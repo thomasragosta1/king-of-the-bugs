@@ -1,0 +1,15 @@
+// node tools/sheet.js out.png bugs|minis|chars|portraits|objs|items|crests [id,id,…|all] ['{"opts":"for objs"}'] — contact sheets of sprites
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const[,,out,kind,ids='all',opt='{}']=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:900}});p.on('pageerror',e=>console.log('PAGEERROR',e.message));p.on('console',m=>console.log('['+m.type()+']',m.text()));
+await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test');await p.waitForFunction(()=>window.Test&&Test.manual);
+const h=await p.evaluate(([kind,ids,opt])=>{opt=JSON.parse(opt);const L=ids==='all'?null:ids.split(',');document.body.innerHTML='';document.body.style.cssText='display:block;overflow:auto;height:auto;background:#fff';const root=document.createElement('div');root.style.cssText='display:flex;flex-wrap:wrap;gap:6px;padding:8px;width:1184px;align-items:flex-end;font:12px sans-serif';document.body.append(root);
+const add=(name,cs,s,bg)=>{const d=document.createElement('div');d.style.cssText='text-align:center;color:#222';const r=document.createElement('div');r.style.cssText='display:flex;align-items:flex-end;background:'+(bg||'linear-gradient(90deg,#86cc5e 50%,#f8f6e8 50%)');cs.forEach(c=>{const e=document.createElement('canvas');e.width=c.width;e.height=c.height;e.getContext('2d').drawImage(c,0,0);e.style.cssText=`width:${c.width*s}px;height:${c.height*s}px;image-rendering:pixelated`;r.append(e);});d.append(r,name);root.append(d);};
+if(kind==='bugs')(L||DEX).forEach(id=>add(id,[BugArt.get(id,{frame:0}),BugArt.get(id,{frame:1})],L&&L.length<=8?4:2));
+if(kind==='gold')(L||DEX).forEach(id=>add(id,[BugArt.get(id,{frame:0,gold:true})],2));
+if(kind==='minis')(L||DEX).forEach(id=>add(id,[BugArt.mini(id,'left',0),BugArt.mini(id,'left',1)],4,'#86cc5e'));
+if(kind==='chars')(L||Object.keys(CHARS)).forEach(id=>{const c=makeCanvas(32*12,36),g=c.getContext('2d');g.imageSmoothingEnabled=false;['down','left','right','up'].forEach((d,i)=>{for(let f=0;f<3;f++)Chars.draw(g,id,16+(i*3+f)*32,32,d,f,{t:0});});add(id,[c],3,'#86cc5e');});
+if(kind==='portraits')(L||Object.keys(CHARS)).forEach(id=>{const c=Chars.portrait(id,{});if(c)add(id,[c],2,'#b8d0e8');});
+if(kind==='objs')(L||Object.keys(OBJ)).forEach(id=>{const d=OBJ[id];if(!d){add('?? '+id,[makeCanvas(16,16)],1);return;}if(d.draw){add(id+' (draw fn)',[makeCanvas(16,16)],1);return;}const n=d.variants?Math.min(4,d.variants):1,cs=[];for(let i=0;i<n;i++)cs.push(objArt(d,{o:opt,seed:i,w:d.w,h:d.h},0));add(`${id} ${d.w}×${d.h}`,cs,3,'#86cc5e');});
+if(kind==='items')(L||Object.keys(ITEMS)).forEach(id=>add(id,[ItemArt.get(id)],3));
+if(kind==='crests')Object.keys(CRESTS).forEach(id=>add(id,[CrestArt.get(id)],4));
+return root.offsetHeight+16;},[kind,ids,opt]);await p.setViewportSize({width:1200,height:Math.min(6000,Math.max(200,h))});await p.waitForTimeout(100);await p.screenshot({path:out});await b.close()})().catch(e=>{console.error(e);process.exit(1)});

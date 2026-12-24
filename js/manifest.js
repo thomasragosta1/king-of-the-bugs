@@ -1,0 +1,39 @@
+'use strict';
+// ─────────────────────────────────────────────────────────────
+// manifest.js — the load order. Add new files here and nowhere else.
+// Plain <script> tags, no build step: open index.html and it runs.
+// ─────────────────────────────────────────────────────────────
+const VERSION='2.0.0';
+const FILES=[
+  'core/util','core/px','core/state','core/input','core/ui','core/scenes','core/fx',
+  'data/bugs','data/moves','data/items',
+  'art/bugart','art/bugs_a','art/bugs_b','art/bugs_c','art/bugs_d','art/chars','art/items_art',
+  'world/terrain','world/maps','world/weather','world/world',
+  'art/objects_nature','art/objects_village','art/objects_city','art/objects_weird','art/objects_interior',
+  'story/dialog','story/script','story/credits','core/test','core/legacy',
+  'audio/audio','audio/songs_a','audio/songs_b',
+  'battle/rules','battle/movefx','battle/backdrops','battle/scene','battle/ceremony',
+  'menus/title','menus/menu','menus/bag','menus/dex','menus/wardrobe','menus/shop','menus/options',
+  'mini/runner','mini/cicada','mini/strider','mini/sudoku','mini/dungball','mini/dragonfly','mini/flight','mini/sorting',
+  'chapters/ch01',
+  'chapters/ch02',
+  'chapters/ch03',
+  'chapters/ch04',
+  'chapters/ch05',
+  'chapters/ch06',
+  'chapters/ch07',
+  'chapters/ch08',
+  'chapters/ch09',
+  'chapters/ch10',
+  'chapters/ch11',
+  'chapters/ch12',
+  'chapters/ch13',
+  'chapters/ch14',
+  'core/main',
+];
+if(/[?&]testmap/.test(location.search))FILES.splice(-1,0,'chapters/zz_testmap');
+(function(){
+  // Written synchronously so the files run in order, before the page finishes loading.
+  for(const f of FILES)document.write(`<script src="js/${f}.js?v=${VERSION}"><\/script>`);
+  document.write('<script src="js/boot.js?v='+VERSION+'"><\/script>');
+})();

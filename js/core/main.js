@@ -1,0 +1,59 @@
+'use strict';
+// ─────────────────────────────────────────────────────────────
+// main.js — fixed 60Hz loop, screen scaling, pointer and touch controls.
+// draw() runs once per displayed frame, update() exactly 60×/s.
+// ─────────────────────────────────────────────────────────────
+const Main={
+  W:document.getElementById('game-wrap'),k:1,acc:0,last:0,frame:0,fps:60,errs:0,
+  resize(){
+    const vw=window.innerWidth,vh=window.innerHeight,touch=Touch.on,land=vw>vh*1.05;let cw,ch;
+    document.body.classList.toggle('touch',touch);document.body.classList.toggle('land',land);document.body.classList.toggle('lefty',!!Opts.lefty);
+    if(touch&&!land){const pad=Math.max(190,Math.min(300,vh*.34));cw=Math.min(vw,(vh-pad)*GW/GH);}else if(touch){cw=Math.min(vw-2*Math.min(150,vw*.17),vh*GW/GH);}else cw=Math.min(vw,vh*GW/GH);
+    cw=Math.floor(cw);ch=Math.floor(cw*GH/GW);
+    const dpr=window.devicePixelRatio||1;this.k=clamp(Math.round(cw*dpr/GW+.25),1,4);
+    if(SCREEN.width!==GW*this.k){SCREEN.width=GW*this.k;SCREEN.height=GH*this.k;}
+    SCREEN.style.width=cw+'px';SCREEN.style.height=ch+'px';this.W.style.width=cw+'px';this.W.style.height=ch+'px';
+    SCREEN.style.imageRendering=(cw*dpr)%GW===0?'pixelated':'auto';
+  },
+  step(){const s=Scenes.top;G.stats.time+=1/60;UI.update();if(typeof Dialog!=='undefined'&&Dialog.active)Dialog.update();else if(s&&s.update){s.t++;s.update();}if(typeof Script!=='undefined')Script.tick();if(typeof Fx!=='undefined')Fx.update();Input.endFrame();this.frame++;},
+  draw(){X.setTransform(this.k,0,0,this.k,0,0);X.imageSmoothingEnabled=false;X.globalAlpha=1;X.globalCompositeOperation='source-over';
+    let i=Scenes.stack.length-1;while(i>0&&Scenes.stack[i].modal)i--;X.fillStyle='#000';X.fillRect(0,0,GW,GH);
+    X.save();if(typeof Fx!=='undefined')Fx.pre();for(;i<Scenes.stack.length&&i>=0;i++){const s=Scenes.stack[i];UI.begin(s.name);X.save();s.draw&&s.draw();X.restore();}
+    if(typeof Dialog!=='undefined'&&Dialog.active){Dialog.draw();}X.restore();if(typeof Fx!=='undefined')Fx.post();UI.drawToasts();},
+  loop(now){requestAnimationFrame(t=>Main.loop(t));if(!this.last)this.last=now;let dt=Math.min(100,now-this.last);this.last=now;
+    this.fps=lerp(this.fps,1000/Math.max(1,dt),.05);if(typeof Test!=='undefined'&&Test.manual)return;
+    this.acc+=dt;let n=0;try{Input.pollPads();while(this.acc>=1000/60-.5&&n<4){this.step();this.acc-=1000/60;n++;}if(n===4)this.acc=0;if(n)this.draw();}
+    catch(e){this.errs++;console.error(e);Input.endFrame();if(this.errs===1)UI.toast('Something went wrong. Your last save is safe.');}
+    Ambient.update();Touch.sync();},
+  async boot(){Touch.init();this.resize();window.addEventListener('resize',()=>this.resize());
+    try{await Promise.race([Promise.all(['20px "Jersey 10"','20px "Jersey 15"','8px "Press Start 2P"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+    document.getElementById('boot')?.remove();if(typeof Test!=='undefined'&&Test.boot)await Test.boot();else Scenes.push('title');requestAnimationFrame(t=>this.loop(t));},
+};
+// ── soft glow around the screen that follows the game's colours ──
+const Ambient={el:document.getElementById('amb'),g:null,n:0,update(){if(!this.el||Touch.on||this.n++%12)return;if(!this.g){this.el.width=20;this.el.height=18;this.g=this.el.getContext('2d');}this.g.globalAlpha=.25;this.g.drawImage(SCREEN,0,0,20,18);}};
+
+// ── pointer on the canvas ──
+(function(){
+  const pos=e=>{const r=SCREEN.getBoundingClientRect();return{x:(e.clientX-r.left)*GW/r.width,y:(e.clientY-r.top)*GH/r.height};};let d=null;
+  SCREEN.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'){Input.mode='touch';}else Input.mode='keys';const p=pos(e);d={x0:p.x,y0:p.y,x:p.x,y:p.y,id:e.pointerId,moved:false,at:performance.now()};Input.hold=p;try{SCREEN.setPointerCapture(e.pointerId);}catch(_){}});
+  SCREEN.addEventListener('pointermove',e=>{const p=pos(e);if(e.pointerType!=='touch')Input.hover=p;if(d&&d.id===e.pointerId){d.x=p.x;d.y=p.y;Input.hold=p;if(!d.moved&&Math.hypot(p.x-d.x0,p.y-d.y0)>9){d.moved=true;Input.drag=d;}}});
+  const up=e=>{if(!d||d.id!==e.pointerId)return;if(!d.moved&&e.type==='pointerup')Input.tap={x:d.x0,y:d.y0};if(Input.drag===d)d.done=true;d=null;Input.hold=null;};
+  SCREEN.addEventListener('pointerup',up);SCREEN.addEventListener('pointercancel',up);SCREEN.addEventListener('pointerleave',()=>{Input.hover=null;});
+  SCREEN.addEventListener('wheel',e=>{e.preventDefault();Input.wheel+=clamp(e.deltaY,-80,80);},{passive:false});SCREEN.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+
+// ── on-screen controls (touch) ──
+const Touch={
+  on:false,ctx:null,
+  init(){this.on=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);window.addEventListener('touchstart',()=>{if(!this.on){this.on=true;Main.resize();}},{passive:true,once:true});
+    window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!this.on){this.on=true;Main.resize();}},{passive:true});
+    const pad=document.getElementById('pad'),nub=document.getElementById('nub');if(!pad)return;let id=null,cur=null;
+    const set=n=>{if(n===cur)return;if(cur)Input.release(cur);cur=n;pad.dataset.d=n||'';if(n){Input.press(n,'touch');Input.buzz(6);}};
+    const mv=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),R=r.width/2;const k=Math.min(1,R*.42/Math.max(1,m));nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;
+      if(m<R*.2){set(null);Input.touchRun=false;return;}Input.touchRun=m>R*.98;const hx=Math.abs(dx)*(cur==='left'||cur==='right'?1.35:1),hy=Math.abs(dy)*(cur==='up'||cur==='down'?1.35:1);set(hx>hy?(dx>0?'right':'left'):(dy>0?'down':'up'));};
+    pad.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;pad.setPointerCapture(id);mv(e);});pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});
+    const up=e=>{if(e.pointerId!==id)return;id=null;set(null);Input.touchRun=false;nub.style.transform='';};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+    document.querySelectorAll('[data-btn]').forEach(el=>{const b=el.dataset.btn;const dn=e=>{e.preventDefault();el.classList.add('on');el.setPointerCapture&&el.setPointerCapture(e.pointerId);Input.press(b,'touch');Input.buzz(10);},u=()=>{el.classList.remove('on');Input.release(b);};el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('contextmenu',e=>e.preventDefault());});},
+  _l:'',sync(){if(!this.on)return;const l=(typeof World!=='undefined'&&Scenes.is('world')&&!Dialog.active&&World.prompt)||'';if(l!==this._l){this._l=l;const e=document.getElementById('alabel');if(e)e.textContent=l;}},
+};
+window.addEventListener('error',e=>{Main.errs++;});

@@ -1,0 +1,58 @@
+'use strict';
+// ─────────────────────────────────────────────────────────────
+// state.js — the one mutable game state (G), saving and loading.
+// Everything that must survive a reload lives in G and is plain JSON.
+// ─────────────────────────────────────────────────────────────
+const SAVE_KEY='kotb3_slot_',OPT_KEY='kotb3_opts',LEGACY_KEY='kotb_v1_slot_',SAVE_V=3,SLOTS=3;
+const Opts={music:.7,sfx:.8,textSpeed:1,run:'hold',frame:0,shake:true,flash:true,timing:true,lefty:false,arrows:true,follower:true,haptics:true};
+try{Object.assign(Opts,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'));}catch(e){}
+function saveOpts(){try{localStorage.setItem(OPT_KEY,JSON.stringify(Opts));}catch(e){}}
+
+function freshState(){return{
+  v:SAVE_V,name:'',map:'dept',x:0,y:0,dir:'down',
+  party:[],box:[],            // bug instances, see newBug() in data/bugs.js
+  seen:{},caught:{},          // species id → count
+  bag:{},                     // item id → count
+  money:300,
+  crests:[],                  // ['moss','ripple',...]
+  flags:{},                   // anything the story wants to remember
+  quest:null,                 // id of the current main quest step
+  gear:{hat:'cap',jacket:'red',pants:'jeans',tool:'backpack'},
+  gearOwned:{cap:1,none:1,red:1,jeans:1,backpack:1},
+  rest:null,                  // {map,x,y,dir} where you wake up after a loss
+  visited:{},                 // map id → true (fast travel)
+  repel:0,
+  hatching:[],                // [{item,species,steps,need}]
+  stats:{steps:0,battles:0,wins:0,catches:0,golden:0,perfect:0,time:0,swats:0,scores:{}},
+  uid:1,
+};}
+let G=freshState();
+/** Which slot autosave writes to (null = not chosen yet). */
+let currentSlot=null;
+
+const flag=(k)=>G.flags[k];
+const setFlag=(k,v=true)=>{if(v===undefined||v===false||v===null)delete G.flags[k];else G.flags[k]=v;};
+const hasItem=(id,n=1)=>(G.bag[id]||0)>=n;
+function addItem(id,n=1){if(typeof ITEMS!=='undefined'&&!ITEMS[id])console.warn('unknown item',id);G.bag[id]=Math.max(0,(G.bag[id]||0)+n);if(!G.bag[id])delete G.bag[id];}
+const hasCrest=id=>G.crests.includes(id);
+
+const Save={
+  info(n){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));if(!d)return null;
+    return{name:d.name||'???',map:d.map,time:d.stats?d.stats.time:0,crests:(d.crests||[]).length,caught:Object.keys(d.caught||{}).length,quest:d.quest,at:d.savedAt,party:(d.party||[]).map(b=>({id:b.id,lv:b.lv,gold:b.gold})),imported:d.imported,gear:d.gear,done:!!(d.flags&&d.flags.gameDone)};}catch(e){return null;}},
+  any(){for(let i=0;i<SLOTS;i++)if(this.info(i))return true;return false;},
+  /** Most recently written slot, or null */
+  latest(){let b=null,bt=0;for(let i=0;i<SLOTS;i++){const s=this.info(i);if(s&&(s.at||0)>=bt){bt=s.at||0;b=i;}}return b;},
+  write(n=currentSlot){if(n===null||n===undefined)return false;
+    try{if(typeof World!=='undefined'&&World.player&&World.map){const p=World.player;G.map=World.map.id;G.x=p.x;G.y=p.y;G.dir=p.dir;}
+      G.savedAt=Date.now();localStorage.setItem(SAVE_KEY+n,JSON.stringify(G));currentSlot=n;return true;}
+    catch(e){console.warn('save failed',e);if(typeof UI!=='undefined')UI.toast('Could not save: storage is full or blocked');return false;}},
+  /** Quiet autosave: safe to call any time; ignored during cutscenes and tests. */
+  auto(){if(currentSlot===null||(typeof Script!=='undefined'&&Script.running)||(typeof Test!=='undefined'&&Test.on))return;this.write();},
+  load(n){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));if(!d)return false;
+      const f=freshState();G=Object.assign(f,d);G.stats=Object.assign(freshState().stats,d.stats||{});G.gear=Object.assign(freshState().gear,d.gear||{});G.v=SAVE_V;
+      const ok=b=>b&&BUGS[b.id];G.party=(G.party||[]).filter(ok);G.box=(G.box||[]).filter(ok);
+      [...G.party,...G.box].forEach(b=>{b.moves=(b.moves||[]).filter(m=>MOVES[m]);if(!b.moves.length)b.moves=movesAt(b.id,b.lv);const s=statsOf(b);b.hp=clamp(b.hp===undefined?s.hp:b.hp,0,s.hp);});
+      currentSlot=n;return true;}
+    catch(e){console.warn('load failed',e);return false;}},
+  erase(n){localStorage.removeItem(SAVE_KEY+n);if(currentSlot===n)currentSlot=null;},
+};

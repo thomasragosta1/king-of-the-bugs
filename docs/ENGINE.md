@@ -1,0 +1,111 @@
+# Engine guide
+
+A static site: no build step, no dependencies, classic scripts in the order listed in `js/manifest.js`.
+Everything is a global. Open `index.html` and it runs. `?test` boots into a scriptable harness.
+
+- **Screen:** 480×432 units (`GW`,`GH`), drawn on the global context `X`. The real canvas is 1–4× that, already scaled, so always draw in units and keep positions on whole units.
+- **World:** 1 world pixel = 2 units. Tiles are 16 world px (`TS`). The view is 240×216 world px (`VW`,`VH`), about 15×13 tiles.
+- **Time:** `update()` runs exactly 60×/s. Count frames, never use `Date`/`setTimeout` in game logic.
+- **State:** `G` (see `core/state.js`) is plain JSON and is what gets saved. `Opts` are device options.
+
+## Drawing text and UI (`core/ui.js`)
+`T(str,x,y,size,color,align,font)` · fonts `'body'` (Jersey 10), `'bold'` (Jersey 15), `'head'` (Press Start 2P, via `H()`).
+**Minimum body size is 18**, dialogue is 22. Headings in `H` are 12–16. Nothing smaller, phones exist.
+`TO(...)` = outlined text for busy backgrounds. `wrap(str,width,size)` → lines. `textW(str,size)`.
+`UI.panel(x,y,w,h,'box'|'dark'|'card'|'glass')`, `UI.bar`, `UI.hp`, `cutRect`, `UI.backdrop()`, `UI.header(title,sub)`, `UI.footer([['a','Choose'],['b','Back']])`.
+
+**Buttons are immediate mode** and work with d-pad, keyboard, gamepad, mouse and touch for free:
+```js
+Scenes.register('demo',{
+  enter(args){ this.n=0; UI.setFocus('ok','demo'); },
+  update(){ if(Input.pressed('b')) Scenes.pop('cancelled'); },   // B always goes back
+  draw(){
+    UI.backdrop(); UI.header('DEMO');
+    if(UI.btn('ok',40,80,160,44,'Do it',{color:'#a8e0a0'})) this.n++;       // returns true once when activated
+    const i=UI.list('things',20,140,430,220,items.length,(i,x,y,w,h,focused)=>{ cutRect(x,y,w,h,focused?'#f8e8a0':PAPER,3); T(items[i],x+12,y+26,20); },{rowH:40});
+    if(i>=0) choose(i);
+    UI.footer([['a','Choose'],['b','Back']]);
+  }});
+const result = await Scenes.push('demo',{...});
+```
+Button hit areas must be at least 40 units tall (32 for dense lists). `UI.hit(id,x,y,w,h)` is an invisible button for custom art.
+Everything must be usable with **only** the d-pad + A/B **and** with only taps.
+
+## Input (`core/input.js`)
+`Input.pressed('a')`, `Input.held('left')`, `Input.repeat('down')`, `Input.dir()`, `Input.running()`. Names: `up down left right a b start l r`.
+`Input.tap` = `{x,y}` for one update, `Input.drag`, `Input.hold`. `Input.label('a')` = what to call that button on this device (Z / A). Never print "press Z" literally.
+
+## Maps
+```js
+defMap('mosswick',{
+  name:'MOSSWICK VILLAGE', theme:'meadow', music:'mosswick', weather:'pollen',   // any of these may be functions
+  light:'day'|'dusk'|'night'|'cave'|'neon'|'dream'|'dark'|'ship'|'#hex',
+  start:[x,y], startDir:'down',
+  rows:[ '^^^TT....', ... ],                    // see LEGEND in world/terrain.js; equal widths please
+  legend:{ 'W':{t:'grass',obj:'well'}, 'P':{t:'pave',obj:'lamp'} },             // extra characters for this map
+  objects:[ ['house',4,6,{roof:'#d85040',door:{to:'pip_house',at:[4,7]},if:'someFlag'}], ['sign',8,9,{text:'Mind the bees.'}] ],
+  npcs:[ {id:'pip',x:5,y:9,dir:'down',move:'wander'|'look',range:2,if:()=>!flag('pipGone'),talk:async s=>{...}} ],
+  exits:[ {x:0,y:10,w:1,h:3,to:'mossywoods',at:[38,12],dir:'left',need:'gotNet',no:'Pip is standing in the road. *"You need a net first!"*'} ],
+  triggers:[ {x:9,y:3,w:3,h:1,once:'sawPond',if:()=>questReached('findPond'),run:async s=>{...}} ],
+  wild:{n:5,terrain:'tall'|'water'|'any',list:[['stag',3,5,10],['ladybug',4,6,5,()=>flag('x')]]},     // [species,min,max,weight,condition]
+  onEnter:async s=>{...},                      // every time you arrive
+  quiet:()=>!flag('woodsQuietBeaten'),         // colour and music drained
+  backdrop(X,cx,cy,t){...},                    // parallax behind ' ' void tiles, in world px, screen space
+  drawUnder(X,cx,cy,t){}, drawOver(X,cx,cy,t){} // world space
+});
+```
+Terrain characters: `.` ground `,` tall grass (wild bugs) `*` flowers `=` path `s` sand `m` mud `g` moss `i` mycelium `~` water (solid) `:` shallow `%` goo `b` planks (walk over water) `-` paving `r` road `_` floor `"` second floor `c` rug `e` metal `^` cliff/raised rock (solid, gets a front face at its bottom edge) `#` interior wall (solid; the bottom ~26px show as a wall face, so make back walls 2 rows thick) `v` ledge (jump down only) ` ` void. Objects: `T` tree `t` bush `o` rock `f` fence `h` hedge.
+Conditions (`if`, `need`, `usable`): a function, `'flag'` or `'!flag'`.
+Natural ground gets rounded edges automatically. Make paths at least 2 wide and avoid staircase diagonals.
+Anything with `text` or `talk` can be used with A. `item:{id,n,flag}` on an object makes it a pickup (add `if:'!flag'`).
+A door exit sits on the building's bottom row; players arrive one tile below it when they leave, so `at` for the way out must be the tile *below* the door.
+`exits` wider than 1 keep your offset. Interiors: exit is usually a rug tile on the bottom row with `dir:'down'`.
+
+**Layout rules for places people want to be in**
+- A town has a reason: a square, water, or a main street everything faces. Front doors face paths. Paths go door to door.
+- Break up every open area bigger than 6×6 with something (tree, pond, flower bed, stall, bench).
+- Edges are trees, cliffs or water, never a hard map edge. Give the eye a landmark on every screen.
+- Leave 2 tiles clear in front of every door, and never put a solid object on a 1-wide path.
+
+## Story scripts (`story/script.js`)
+Plain async functions using `s`:
+`say(who,text|[pages],{mood})` · `read(text)` · `choose(who,text,[..])`→index · `yes(who,text)`→bool · `walk(who,'u3 l2'|[x,y],{speed,run,face})` · `face(who,dir|who2)` · `emote(who,'!'|'?'|'...'|'heart'|'note'|'zzz'|'anger'|'sweat'|'bulb'|'star'|'skull')` · `jump` · `all(...)` · `spawn({id,sprite,x,y,dir,talk})` · `despawn` · `place` · `hide` · `wait(frames)` · `pan(x,y,frames)`/`camBack()` · `shake(mag,n)` · `flash(color,n)` · `fadeOut/fadeIn` · `title([lines],{sub})` · `bars(true)` letterbox · `burst(who|[x,y],kind,n)` · `hum()` · `quiet(on)`/`bloom()` · `music/sfx/mapMusic` · `warp(map,x,y,dir,'door'|'fade'|'white'|'none')` · `setTile(x,y,kind)`.
+Progress: `flag(k,v)` · `has(k)` · `quest(id)` · `give(item,n)` · `take` · `money(n)` · `gear(slot,id,wear)` · `bug(id,lv,{nick,gold})` · `heal()` · `crest(id)` · `rest(map,x,y,dir)` · `shop([ids])` · `mini(name,{must:true,...})`→result · `battle({...})` · `wild(id,lv,{must})`.
+Text markup: `*key words*` red, `~dreamy~` wavy, `^shaking^`, `{name}`. Box holds 3 lines of about 34 characters beside a portrait; longer text pages automatically. Prefer several short pages.
+
+`who` can be a CAST id (`story/dialog.js`), or an NPC on the map with `name:` and `sprite:`.
+
+**Losing never breaks a script.** `s.battle` only returns after a win (it offers a retry; "come back later" aborts the script). So set flags *after* the battle, and make every scripted event re-triggerable until its flag is set.
+
+## Quests, gates and the guide arrow
+```js
+defQuest('findClyde',{text:'Find Clyde at the end of the pier',map:'lilyport',at:'clyde'});   // at: [x,y] | npc id | object id (o.id) | function
+```
+Quests are one ordered list across all chapters: **the main road**. `s.quest('next')` moves on. The guide arrow, the quest log and the test bot all follow `map`/`at`, routing through open exits by themselves, so **every step must point at the exact thing to touch or stand on**. If a step needs several things ("find 5 bees"), make `map`/`at`/`text` functions that return the next unfinished one, with a count in the text.
+`questReached(id)`/`questPast(id)` are good conditions. Every exit onward has `need:` + `no:` until the chapter's fun is done.
+Nothing on the main road may depend on luck.
+
+## Battles
+```js
+await s.battle({ name:'HIKER MARGO', sprite:'margo', team:[['stag',9],['ambush',11,{moves:['Ambush','Bite']}]],
+  bg:'forest', music:'champion', money:400, intro:'Mind your ankles!', lose:'Ha! Well fought.', boss:true,
+  ally:{name:'JESSE',sprite:'jesse',bug:['hornet',22]},          // partner attacks once each round
+  name2:'NELLA', sprite2:'nella',                                // second opponent shown beside the first
+  noItems, noRun, canLose,
+  events:[{when:'start'},{when:'hp',below:.5,do:async ui=>{ await ui.say('margo','Getting serious now.'); }}] });
+```
+Types, stats, XP: `data/bugs.js`. Moves: `data/moves.js`. Level targets per chapter are in `docs/STORY.md`.
+
+## Minigames
+A scene registered under its name. `enter(a)` gets `{level,must,...}`. End with `Scenes.pop({win,score,max})`.
+Must: show a one-screen how-to with the right button names before starting, work with d-pad+A and with taps, allow B to pause → Resume / Quit (`{win:false}`), be winnable by a ten-year-old on the first or second go, and **auto-win when `Test.fast`** (pop `{win:true,score:1}` within a few frames).
+
+## Sound
+`Music('name')` crossfades (same name = no restart), `Music(null)` silence. `Sfx('name',{v,r})`. Names in `audio/`. Unknown names are ignored.
+
+## Testing
+```
+node tools/snap.js out.png '{"map":"mosswick","x":5,"y":6,"party":[["stag",9]],"flags":{"metPip":true},"quest":"tq1"}' 'await Test.run(40); return Test.where()'
+```
+Runs the JS inside the page and saves a 960×864 screenshot (use `-` for no picture). Look at the picture every time. Useful: `Test.press('a')`, `Test.run(n)`, `Test.tap(x,y)`, `Test.settle()`, `Test.fast=true` (skips typing and waits), `Test.winAll=true`, `Test.story({until:'questId'})` which plays the main road like a person following the arrow and reports exactly where it gets stuck.
+`node tools/sheet.js out.png bugs stag,bee,…` · `chars pip,margo` · `objs house,tree` · `items` draws contact sheets of art.
