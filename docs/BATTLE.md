@@ -1,0 +1,37 @@
+# Battle contract
+
+Goal: Pokémon's rhythm, half the waiting. A wild fight takes 10–25 seconds, a boss 1–3 minutes. Big readable sprites, crunchy hits, a reason to press A at the right moment.
+
+## Screen
+480×432. Scene area is the top 480×300, UI the bottom 132. Foe stands with its feet at **(352,176)**, drawn ×2.5 (bosses ×3). Your bug's feet at **(126,292)**, drawn ×3, flipped to face right. `Backdrop.draw(X,name,t)` paints the scene area including the two ground patches under those points.
+
+## Rules
+- Speed decides order. Level 50 formula: `dmg = ((2*L/5+2)*power*atk/def)/50+2`, × type (1.5 / .7) × 1.15 same-type × timing × crit(1.5) × .9–1.
+- **Timing hits** (`Opts.timing`): as your attack lands a ring closes; A in the window = GOOD ×1.15, dead centre = PERFECT ×1.3. As a foe's attack lands, A = GUARD ×.75 / PERFECT GUARD ×.5. Missing costs nothing. With the option off everything counts as GOOD. First three fights are slower with a prompt.
+- **HUM meter**: fills from timing hits, strong hits and being hit; carried between fights in `G.hum` (0–100). Full → **HUM BURST**, your type's ultimate, never misses, 1 turn.
+- No PP. Heavier moves miss more, or recharge, or cost HP.
+- Statuses: `poison` (1/10 per turn), `sleep` (1–3 turns), `stun` (30% skip, half speed), `sticky` (speed quartered, can't flee or switch), `dizzy` (30% hits itself). Buffs/debuffs in stages −3…+3.
+- Types: see `TYPES`. Move buttons show ▲ strong / ▼ weak against the current foe once that species has been seen.
+- XP: `foeLevel*baseYield` scaled by `clamp(1+(foeLv-lv)*.2,.25,3)`, full to bugs that fought, 60% to the rest of the party. Trainers ×1.6. A player who fights every required trainer and a few wild bugs should sit on the level targets in STORY.md with no grinding.
+- Catching: `chance = base(rarity) * (1.35 - hp%) * net * status(1.5) * perk`, three wobbles, a gold star at the end. Ordinary nets are free and unlimited. Show the odds in words (Tricky / Fair / Good / Certain). Can't catch trainers' bugs.
+- Switching costs a turn, except right after a foe goes down (free offer). Fleeing works unless sticky or `noRun`.
+- `first:true` (player swung the net first in the field): foe starts with −15% HP and loses its first move.
+- `tries` (how many times you've lost this one): foes get −10% HP each, up to −30%, no announcement.
+- Golden bugs: sparkle, recoloured, +5% stats, always friendly odds.
+- `kind:'trainer'|'wild'`. `team:[[id,lv,{moves,gold,nick}]]`. Result popped: `{win,lost,caught,ran,bug}`.
+- `ally:{name,sprite,bug:[id,lv]}` attacks once each round, can't be hurt. `sprite2/name2` = second trainer drawn beside the first.
+- `events:[{when:'start'|'turn'|'hp'|'faint'|'end',below:.5,turn:3,index:0,once:true,do:async ui=>{}}]`. The `ui` handed to events: `say(who,text)`, `wait(n)`, `shake`, `flash`, `quiet(0..1)`, `music(name)`, `sfx`, `bg(name)`, `foe`, `mine`, `heal(side,frac)`, `damage(side,frac)`, `status(side,s)`, `silence(i)` (a party bug forgets how to fight: greyed out, can't be sent), `unsilence()`, `swap(side,id,lv,o)` (replace the bug on that side with a flourish), `hum(n)`, `endWin()`.
+
+## Moves (`data/moves.js`)
+`MOVES['Horn Toss']={t:'BEETLE',p:65,acc:95,fx:'horn',fxt:{status:'stun',chance:.2,side:'foe'},desc:'…'}`
+`fxt` kinds: `{status,chance}`, `{stage:{def:-1},side}`, `{heal:.5}`, `{drain:.5}`, `{recoil:.25}`, `{first:true}`, `{multi:[2,4]}`, `{charge:true}`, `{shield:true}`. `p:0` = pure effect.
+`LEARN[id]=[[1,'Bite'],[6,'Horn Toss'],…]`, 5–8 moves per species, mostly its own type, one off-type, flavoured by what the real animal does. Later-learned moves are better. Evolutions keep and extend.
+`BURSTS[type]={name,p,fx}` and `BURSTS.king={name:'LONG LIVE THE KING',…}`.
+
+## Effects (`battle/movefx.js`)
+`MoveFx.play(fx,{from:{x,y},to:{x,y},dir:1|-1,type,crit,power})` → `{hit:frames until impact, len:total frames, update(), draw(X), done}`.
+fx ids: `bite slash horn slam sting spray web gust spores splash bubble beam orbit quake roar buzz light heal shield poison sleep drain swarm dash dig meteor blackhole stamp paper song hail boost lower` and `burst_BEETLE burst_FLYING burst_AQUATIC burst_MOLD burst_VENOM burst_COSMIC burst_king`.
+Also `MoveFx.impact(x,y,{crit,mult})`, `MoveFx.num(x,y,text,color)`, `MoveFx.transition(kind,t,n)` for battle-start wipes (`wild trainer boss quiet`).
+
+## Backdrops (`battle/backdrops.js`)
+`Backdrop.draw(X,name,t)`; names: `meadow forest pond hollow sky stage hive sanctum ship desert pit night city neon dome lab tower rooftop grass ant root heart moon depot hearing void quiet`. Maps pick one through `bg` on the map (`defMap({bg:'forest'})`) or on the battle. Layered, gently animated, same pixel style as the world.

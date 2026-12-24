@@ -85,7 +85,7 @@ Quests are one ordered list across all chapters: **the main road**. `s.quest('ne
 `questReached(id)`/`questPast(id)` are good conditions. Every exit onward has `need:` + `no:` until the chapter's fun is done.
 Nothing on the main road may depend on luck.
 
-## Battles
+## Battles (full contract: docs/BATTLE.md)
 ```js
 await s.battle({ name:'HIKER MARGO', sprite:'margo', team:[['stag',9],['ambush',11,{moves:['Ambush','Bite']}]],
   bg:'forest', music:'champion', money:400, intro:'Mind your ankles!', lose:'Ha! Well fought.', boss:true,

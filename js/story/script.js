@@ -82,7 +82,7 @@ const S={
   // ── big things ──
   /** Trainer/boss battle. Only returns once you have won (losing offers a retry or a way out).
    *  b:{name,sprite,team:[[id,lv,{moves,gold}],...],bg,music,money,intro,lose,boss,canLose,ally,noItems} */
-  async battle(b){for(;;){const r=await Scenes.push('battle',Object.assign({kind:'trainer'},b));if(r&&r.win)return'win';if(b.canLose){healParty();return'lose';}
+  async battle(b){let tries=0;for(;;){const r=await Scenes.push('battle',Object.assign({kind:'trainer',tries},b));tries++;if(r&&r.win)return'win';if(b.canLose){healParty();return'lose';}
       Fx.cover=0;const again=await Dialog.choose(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.'],['Try again','Come back later'],{});healParty();if(again===0)continue;await S.goRest();throw new ScriptAbort();}},
   /** Wild encounter. Returns 'win' | 'caught' | 'ran'. Losing sends you to your last rest spot. */
   async wild(id,lv,o={}){const r=await Scenes.push('battle',Object.assign({kind:'wild',team:[[id,lv,{gold:o.gold}]]},o));if(r&&(r.win||r.caught||r.ran))return r.caught?'caught':r.win?'win':'ran';if(o.must){Fx.cover=0;await Dialog.say(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.']);healParty();return S.wild(id,lv,o);}await S.goRest();throw new ScriptAbort();},
