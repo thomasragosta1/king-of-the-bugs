@@ -1442,7 +1442,7 @@ async function plasterTalk(s){
     await s.say('plaster',['The General. He\'s at the *front*.','I\'ve been watching for him. I\'ve seen the front go past *nine times* today.']);await s.wait(40);await s.emote('plaster','...',50);
     await s.say('plaster','...That\'s not right, is it.');await s.say('plaster','You could get in and *ask* him. Just step in. Mind, it\'s easier than getting *out*.');s.bars(false);s.quest('c10_ring');return;}
   if(Q('c10_ring')){await s.say('plaster','Go on. Just walk into it. It *takes* you.');return;}
-  await s.say('plaster',L('','','Mrs. Dot has knitted me a *second plaster*. I haven\'t got a second knee that\'s hurt. I\'m *looking after* it.','I run tours of the circle. It\'s a short tour. It\'s the *same* tour.'));
+  await s.say('plaster',L('Off you go. We\'re right behind you. I\'m *last*. I asked to be.','','Mrs. Dot has knitted me a *second plaster*. I haven\'t got a second knee that\'s hurt. I\'m *looking after* it.','I run tours of the circle. It\'s a short tour. It\'s the *same* tour.'));
 }
 async function cookTalk(s){
   if(has('beat_cook')){await s.say('cook10','I\'ve been stirring this the *same way* they\'re walking. I\'ve started going *backwards*, to even it out.');return;}

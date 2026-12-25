@@ -274,7 +274,7 @@ const WHO={
     spot:['I SEE ONE!','OI! BUG!','THERE!'],got:['GOT IT! GOT IT!','IT LIKES ME!','LOOK! LOOK! LOOK!'],miss:['COME BACK!','SO FAST!','MY SHOE!'],lost:['AW! GOOD ONE!',"YOU'RE SO QUICK!"],mine:['HAHA! MINE!'],idle:['BUGS BUGS BUGS',"WHERE'S THE DUCK?"]},
   margo:{spd:14,see:9,skill:.5,want:(b,d)=>SP[b.id][1]*7+b.sz*30-d*2-52,keep:(n,o)=>SP[n.id][1]+n.sz*15>SP[o.id][1]+o.sz*15,go:['wood','rocks','pond','wood','glass'],
     spot:['Now THAT is a bug.','Hello, big lad.','Shh. Nobody breathe.'],got:['HA! Look at the SIZE!','Come here. *Hug*.'],miss:['Bah! Slippery!','It winked at me.'],lost:['Fair catch, kid!'],mine:['Too slow, kid!'],idle:['Something HUGE lives here.','Boots off? No. Boots on.']},
-  sal:{spd:11,see:7,skill:.36,cheat:true,want:(b,d)=>50+est(b)*.2-d*4+BO.nearYou(b)*30,keep:(n,o)=>est(n)-points(n).theme>est(o)-points(o).theme,go:['you','camp','you','pond','you'],
+  sal:{spd:11,see:7,skill:.36,cheat:true,want:(b,d)=>b.id==='potato'?200:50+est(b)*.2-d*4+BO.nearYou(b)*30,keep:(n,o)=>n.id==='potato'||o.id!=='potato'&&est(n)-points(n).theme>est(o)-points(o).theme,go:['you','camp','you','pond','you'],
     spot:['That one is *royal property*.','I saw it first. Yesterday.'],got:['The crown is pleased!','I arrested it.'],miss:['It has been banished.','I let it go. Out of mercy.'],lost:['Treason!','I shall write to myself about this.'],mine:['The King takes his tithe!','Ha! Thank you!'],idle:['Nothing to see. No glue here.','Kings do not sweat. This is dew.']},
   tomi:{spd:13,see:7,skill:.64,want:(b,d)=>(BO.theme.set.has(b.id)?70:12)+est(b)*.25-d*3,keep:(n,o)=>est(n)>est(o),go:['pond','wood','look','rocks','glass','meadow'],
     spot:['Page twelve!','Approach from *downwind*.','Bug sighted. 14:07.'],got:['Textbook!','That is a badge.'],miss:['That is not in the book.','I followed ALL the steps.'],lost:['A legal catch. I checked.'],mine:['Rule six! First to net!'],idle:['Checkpoint clear.','Forty-one badges. Forty-two soon.']},
@@ -311,8 +311,8 @@ const BO={
   nearYou(b){const e=this.bugs.find(e=>e.b===b),p=World.player;return e&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<8?1:0;},
   // ── getting ready ──
   begin(o){Object.assign(this,{on:true,dusk:false,t:0,nets:20,jar:null,bugs:[],riv:[],feed:[],conf:[],seq:0,rareT:900,mercy:false,yields:0,pairT:300,sock:0,caught:0,seen:0,warn:0,potato:null,whistle:0},o);this.total=Test.on&&Test.fast&&!this.bot?420:DUR;
-    this.ease=recs().lastWas?1:0;setFlag('saf_on',1);setFlag('noTravel',1);this.map();
-    const spots=[[26,38],[34,38],[24,39],[36,39],[25,41],[35,41]];const who=rosterFor(this.cup,recs().n);if(this.ease&&!who.includes('pettibone'))who[5]='pettibone';who.forEach((id,i)=>{const w=WHO[id],[x,y]=spots[i],c=CAST[id];const e=this.add({id,name:c.name,sprite:c.sprite,noturn:true,talk:s=>rivalTalk(s,e)},{sprite:c.sprite,x,y,dir:'down',r:w,rid:id,jar:null,st:'think',wait:20+i*14,go:i,skill:clamp(w.skill+CUPS[this.cup].skill-(this.ease?.16:recs().n?0:.08),.2,.95),shy:{},n:0});this.riv.push(e);});
+    this.ease=recs().lastWas?1:0;this.pines=!recs().n||chance(.6);setFlag('saf_on',1);setFlag('noTravel',1);this.map();
+    const spots=[[26,38],[34,38],[24,39],[36,39],[25,41],[35,41]];const who=rosterFor(this.cup,recs().n);if(this.ease&&!who.includes('pettibone'))who[5]='pettibone';who.forEach((id,i)=>{const w=WHO[id],[x,y]=spots[i],c=CAST[id];const e=this.add({id,name:c.name,sprite:c.sprite,noturn:true,talk:s=>rivalTalk(s,e)},{sprite:c.sprite,x,y,dir:'down',r:w,rid:id,jar:null,st:'think',wait:20+i*14,go:i,skill:clamp(w.skill+CUPS[this.cup].skill+(this.ease?-.16:this.cup!=='sprout'?0:/jesse|tomi/.test(id)?.05:-.14),.16,.95),shy:{},n:0});this.riv.push(e);});
     for(const h in HAB)for(let i=0;i<(h==='look'?2:h==='glass'?4:5);i++)this.spawn(h,{first:true});
     if(this.ease)this.spawn('meadow',{id:pick([...this.theme.set].filter(i=>SP[i]&&i!=='potato'&&SP[i][0]<2)),lucky:true});},
   /** Which tiles belong to which place, and a fast walkability grid */
@@ -363,7 +363,7 @@ const BO={
   rivTick(e){const r=e.r;if(e.bub&&--e.bub.t<=0)e.bub=null;if(e.moving)return;if(e.wait>0){e.wait--;return;}
     switch(e.st){
       case'think':{// look around for something worth it
-        let best=null,bv=4;for(const b of this.bugs){if(b.held||b.hide||b.lucky||e.shy[b.id]||b.b.id==='potato')continue;const d=Math.abs(b.x-e.x)+Math.abs(b.y-e.y);if(d>r.see)continue;const v=r.want(b.b,d)+rnd(-4,4);if(v>bv){bv=v;best=b;}}
+        let best=null,bv=4;for(const b of this.bugs){if(b.held||b.hide||b.lucky||e.shy[b.id]||b.b.id==='potato'&&!this.wantsPotato(e))continue;const d=Math.abs(b.x-e.x)+Math.abs(b.y-e.y);if(d>r.see)continue;const v=r.want(b.b,d)+rnd(-4,4);if(v>bv){bv=v;best=b;}}
         if(best&&this.chase(e,best)){if(chance(.5)){this.line(e,'spot');if(e.rid==='pip')for(const b of this.bugs)if(b!==best&&!b.held&&!b.hide&&Math.abs(b.x-e.x)+Math.abs(b.y-e.y)<4)this.hop(b,e,2);}else e.emote={k:'!',t:30};e.wait=12;return;}
         if(!e.path||!e.path.length)this.roam(e);e.st='walk';return;}
       case'walk':case'chase':{
@@ -372,7 +372,7 @@ const BO={
           if(r.kind&&this.cup==='sprout'&&this.yields<2&&Math.abs(b.x-World.player.x)+Math.abs(b.y-World.player.y)<=3&&d<=4){this.yields++;e.shy[b.id]=1;this.bub(e,this.yields===1?'Go on. Yours.':"I didn't see it.");e.dir=dirTo(e.x,e.y,World.player.x,World.player.y);e.tgt=null;e.path=null;e.st='think';e.wait=100;return;}
           if(d<=1){e.dir=d?dirTo(e.x,e.y,b.x,b.y):e.dir;b.held=e;e.st='work';e.m=new Meeting(b.b,{calm:58-SP[b.b.id][3]*36+rnd(-8,8)});e.wait=70;e.emote={k:'...',t:60};return;}
           if(++e.age>420||(!e.path||!e.path.length)&&!this.chase(e,b,true)){e.shy[b.id]=1;e.tgt=null;e.path=null;e.st='think';return;}}
-        else if(this.t-(e.lk||0)>40){e.lk=this.t;const near=this.bugs.some(b=>!b.held&&!b.hide&&!b.lucky&&!e.shy[b.id]&&b.b.id!=='potato'&&Math.abs(b.x-e.x)+Math.abs(b.y-e.y)<=r.see&&r.want(b.b,Math.abs(b.x-e.x)+Math.abs(b.y-e.y))>10);if(near){e.st='think';return;}}
+        else if(this.t-(e.lk||0)>40){e.lk=this.t;const near=this.bugs.some(b=>!b.held&&!b.hide&&!b.lucky&&!e.shy[b.id]&&(b.b.id!=='potato'||this.wantsPotato(e))&&Math.abs(b.x-e.x)+Math.abs(b.y-e.y)<=r.see&&r.want(b.b,Math.abs(b.x-e.x)+Math.abs(b.y-e.y))>10);if(near){e.st='think';return;}}
         if(!e.path||!e.path.length){e.path=null;e.st='think';e.wait=rint(20,70);if(chance(.3))this.line(e,'idle');return;}
         const n=e.path[0],nx=n%this.W,ny=n/this.W|0,dir=dirTo(e.x,e.y,nx,ny);if(World.player.x===nx&&World.player.y===ny&&(e.bk=(e.bk||0)+1)<3){e.dir=dir;e.wait=14;return;}e.bk=0;e.path.shift();e.run=r.spd<11||e.st==='chase';World.tryStep(e,dir,e.st==='chase'?Math.max(8,r.spd-2):r.spd,true);return;}
       case'work':{const b=e.tgt,m=e.m;if(!b||b.gone){e.st='think';e.tgt=null;return;}
@@ -383,7 +383,8 @@ const BO={
         if(res==='fled'){this.line(e,'miss');World.burst(b.px+8,b.py+8,'leaf',8);this.drop(b);e.st='think';e.tgt=null;e.act=null;e.wait=70;}return;}
     }},
   chase(e,b,again){const p=this.path(e.x,e.y,(x,y)=>Math.abs(x-b.x)+Math.abs(y-b.y)<=1);if(!p&&!(Math.abs(e.x-b.x)+Math.abs(e.y-b.y)<=1))return false;e.path=p||[];e.tgt=b;e.st='chase';if(!again)e.age=0;return true;},
-  roam(e){const r=e.r;let g=r.go[e.go++%r.go.length];if(g==='camp'||g==='you'&&!this.reach[World.player.y*this.W+World.player.x])g='meadow';const T=g==='you'?null:this.tiles[g];const[tx,ty]=T?pick(T):[World.player.x+rint(-3,3),World.player.y+rint(-3,3)];e.path=this.path(e.x,e.y,(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)<=1)||null;},
+  wantsPotato(e){return e.rid==='sal'&&this.pines&&this.k()>.5&&!!this.potato&&!this.potato.gone;},
+  roam(e){const r=e.r;if(this.wantsPotato(e)){const q=this.potato;e.path=this.path(e.x,e.y,(x,y)=>Math.abs(x-q.x)+Math.abs(y-q.y)<=1)||null;if(e.path){this.bub(e,'...I miss it.',90);return;}}let g=r.go[e.go++%r.go.length];if(g==='camp'||g==='you'&&!this.reach[World.player.y*this.W+World.player.x])g='meadow';const T=g==='you'?null:this.tiles[g];const[tx,ty]=T?pick(T):[World.player.x+rint(-3,3),World.player.y+rint(-3,3)];e.path=this.path(e.x,e.y,(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)<=1)||null;},
   rivCatch(e,b){e.n++;if(e.rid==='margo'&&this.cup==='sprout'){b.b.cond=Math.max(1,b.b.cond-2);b.b.hug=1;}if(e.rid==='pettibone')e.admire=500;const kept=!e.jar||e.r.keep(b.b,e.jar),was=e.jar;if(kept)e.jar=b.b;Sfx('net',{v:.4});World.burst(b.px+8,b.py+6,'star',10);if(this.want===b&&BO.nearYou(b.b)){this.line(e,'mine');}else this.line(e,'got');e.vz=2.4;e.z=.1;b.by=e.rid;this.drop(b);e.tgt=null;e.st='think';e.wait=e.admire||100;e.admire=0;
     this.news(`${CAST[e.rid].name.split(' ').pop()} ${kept?was?'swapped for':'has':'let go of'} ${an(nameOf(b.b))}`,e.rid);},
   // ── one frame ──
@@ -516,7 +517,7 @@ Scenes.register('saf_keep',{
     T('The other one goes free.',240,422,18,'#e8f4e0','center');if(this.done&&!this.auto){const d=this.done;this.done=null;Sfx('select');Scenes.pop(d);}}});
 
 // ═════════════ SCENE: THE JUDGING ═════════════
-const QUIPS={potato:['This is a *potato*.','It has excellent posture. It is a *potato*.'],none:['An empty jar. *Beautifully* clean.'],
+const QUIPS={potato:['This is a *potato*.','You *had* a bug. You swapped it for a *potato*.'],none:['An empty jar. *Beautifully* clean.'],
   big:['Good heavens. Does it pay *rent?*','I shall need a bigger pencil.','That is not a bug, that is a *lodger*.'],small:['I have my glasses on. *There* it is.','Small. But it *means* it.'],
   rare:['I have waited years to write that name down.','I would like a moment. ...Thank you.'],gold:['It is *gold*. Somebody hold my hat.'],mint:['Not a hair out of place.','Better groomed than the committee.'],tatty:['It has had a *long* afternoon.','Somebody chased this one.'],
   theme:['On theme. Bless you.','Exactly what the poster said.'],off:['Lovely. Not what the poster said.','Did you *read* the poster?'],plain:['A sound, honest bug.','I have nothing against it.']};
@@ -882,7 +883,7 @@ const leap=async(s,e,x,y,h)=>{const x0=e.px,y0=e.py,a0=e.arc||0;if(!fastT())for(
 const confetti=n=>{for(let i=0;i<n;i++)BO.conf.push({x:rnd(GW),y:-rnd(260),v:1.6+rnd(1.8),s:rnd(9),c:pick(['#f86060','#f8d048','#60c8f8','#78d878','#f8a0d8','#fff'])});};
 /** What everybody has to show */
 function rows(){const R=BO.riv.map(e=>({who:e.rid,jar:e.jar,e}));
-  const S=R.find(r=>r.who==='sal');if(S&&!S.jar&&BO.cup==='sprout'){S.jar=mkBug('potato',{sz:.4,cond:4});}
+  const S=R.find(r=>r.who==='sal');if(S&&!S.jar&&BO.cup==='sprout'){S.jar=mkBug('potato',{sz:.4,cond:4});S.q='It has excellent posture. It is a *potato*.';}
   if(S&&S.jar&&S.jar.id!=='potato'&&!BO.theme.set.has(S.jar.id)&&BO.cup==='sprout'){S.jar=Object.assign({},S.jar,{cond:1});S.paint=true;S.q={stripes:'The stripes are coming off on my *hands*, Your Majesty.',wings:'Those wings are *paper*. One says *crisps*.',hats:'That is a *bottle cap*. It is tied on.',wet:'You have poured a *drink* on it.',legs:'Two of these legs are *matchsticks*.',pretend:'It is wearing a little *moustache*.',glow:'This is *glitter*. It is on my hat now.'}[BO.theme.id];}
   const P=R.find(r=>r.who==='pettibone');if(P&&!P.jar)P.q='Mr. Pettibone. *Again*.';
   const me={who:'you',jar:BO.jar,e:World.player};const others=R.sort(()=>Math.random()-.5),j=others.findIndex(r=>r.who==='jesse');const last=j>=0?others.splice(j,1):[others.pop()];const all=[...others.slice(0,3),...others.slice(3,4),me,...others.slice(4),...last];

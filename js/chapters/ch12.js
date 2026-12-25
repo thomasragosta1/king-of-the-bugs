@@ -1121,7 +1121,7 @@ async function confession(s){
     if(c===0){
       await s.say('ch12_doc','Has nobody *told* you?');await s.wait(40);await s.read('Nobody has told you.');await s.wait(20);
       await s.say('ch12_doc',['You weren\'t *ill*. I looked it up. You went in small. You were wrapped in silk. You didn\'t eat, and you *grew*.','That isn\'t a coma. That\'s a *pupa*.']);await s.wait(40);
-      await s.say('ch12_doc',['The hospital wanted to *wake you up*. You must never, *ever* do that. They come out half made.','So I bought a white coat. I bought the darkest glasses in the shop. And I put up a sign that said *ENTOMOLOGY*, so they\'d have to bring you to *me*.']);await s.wait(20);
+      await s.say('ch12_doc',['The hospital wanted to *wake you up*. You must never, *ever* do that. They come out half made.','So I bought a white coat. I bought the *darkest* glasses in the shop.','And I put up a sign that said *ENTOMOLOGY*. So they\'d have to bring you to *me*.']);await s.wait(20);
       await s.say('ch12_doc',['There\'s only one treatment. Keep it warm. Keep it quiet.','And *sit* with it.']);await s.wait(70);await s.say('ch12_doc','So I sat with it.');await s.wait(60);
     }else if(c===1){
       await s.say('ch12_doc',['There were *four* jars. The fourth one had a label.','I tore it. You saw me hide the end of it. *-ING.*']);await s.wait(20);
