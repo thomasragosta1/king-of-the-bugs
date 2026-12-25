@@ -506,6 +506,11 @@ defJingle('levelup',{bpm:160,key:'G',vol:.95,echo:{t:.5,fb:.2},tracks:kit(),
 defJingle('heal',{bpm:126,key:'C',vol:1.05,echo:{t:.75,fb:.3},tracks:kit({lead:{inst:'box',vol:.5,echo:.25,verb:.35},bell:{inst:'bell',vol:.2,verb:.45}}),
   A:{bars:2,lead:'E5 - E5 - E5 - C5 E5 | G5:3 A5 C6:2 . .',alto:'C5 - C5 - C5 - G4 C5 | E5:3 F5 E5:2 . .',bass:'C3:4 A2:4 | F2:2 G2:2 C3:2 . .',bell:'.:8 | .:4 G6 C7 - .'},form:['A']},{duck:3.2});
 
+// The start of a chapter: a page turns, and the Hum's five notes go by in a hurry.
+defJingle('chapter',{bpm:132,key:'C',vol:.95,echo:{t:.75,fb:.3},tracks:kit({harp:{inst:'harp',vol:.34,pan:-.25,step:16,at:'G3',verb:.4,echo:.2},brass:{inst:'brass',vol:.24,pan:-.15,verb:.4},pad:{inst:'strings',vol:.24,at:'E3',verb:.5}}),
+  A:{bars:3,ch:'C F | Em7 G | C',lead:"C5 - G5 - A5:4 | E5 - D5:2 G5:2 B5:2 | C6:5 . . .",alto:"G4 - C5 - C5:4 | B4 - B4:2 D5:2 G5:2 | (E5 G5):5 . . .",brass:'.:8 | .:4 [D4 G4 B4]:4 | [E4 G4 C5]:5 . . .',pad:'x:4 x:4 | x:4 x:4 | x:6 . .',harp:'x1 x2 x3 x4 x5 .:3 x1 x2 x3 x4 x5 .:3 | x1 x3 x5 .:5 x1 x2 x3 x4 x5 x6 x7 x8 | x1 x3 x5 x7 x9 .:11',
+    bass:'C3:4 F2:4 | E2:4 G2:4 | C3:5 . . .',bell:'.:8 | .:8 | C6 G6 A6 E6 D6 . . .',drums:{k:'x...............|x.......x.......|x...............',s:'................|........x.x.xxxx|x...............',C:'................|................|x...............',j:'x.x.x.x.x.x.x.x.|%|x...............'}},form:['A']},{duck:4.2});
+
 // A crest: slow, golden, and everybody stands up. The Hum backwards again, coming home.
 defJingle('crest',{bpm:108,key:'D',vol:.95,echo:{t:.75,fb:.3},tracks:kit({brass:{inst:'brass',vol:.3,pan:-.15,verb:.4},choir:{inst:'choir',vol:.26,verb:.5}}),
   A:{bars:4,lead:"(D5 F#5 A5):2 D6 - . (A5 A5) B5 C#6 | E5 - F#5 - B5 - A5 - | D6:7 . | .:8",alto:"(A4 D5 F#5):2 A5 - . (F#5 F#5) G5 A5 | B4 - D5 - G5 - E5 - | F#5:7 . | .:8",brass:"[D4 F#4 A4]:4 .:2 [E4 G4 A4]:2 | [E4 G4 B4]:2 [D4 F#4 B4]:2 [D4 G4 B4]:2 [C#4 E4 A4]:2 | [D4 F#4 A4 D5]:7 . | .:8",

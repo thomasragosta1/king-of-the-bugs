@@ -61,7 +61,7 @@ const World={
     for(const e of this.ents){if(this.moveEnt(e)){if(e.onArrive)e.onArrive();}else if(!e.moving&&free)this.think(e);if(e.emote&&--e.emote.t<=0)e.emote=null;}
     if(p.emote&&--p.emote.t<=0)p.emote=null;this.ents=this.ents.filter(e=>!e.gone);
     if(free&&this.map.wild&&--this.wildT<=0){this.wildT=90;this.spawnWild();}
-    this.updCam();this.updParts();this.quiet+=clamp(this.quietTo-this.quiet,-.02,.02);if(this.banner&&++this.banner.t>170)this.banner=null;
+    this.updCam();this.updParts();this.quiet+=clamp(this.quietTo-this.quiet,-.02,.02);
     this.prompt=free&&!p.moving||free?this.findPrompt():'';if(this.map.update)this.map.update(this);
     if(free&&this.t%3600===0)Save.auto();
   },
@@ -91,7 +91,7 @@ const World={
   /** Frames per tile. Tapping somewhere far away runs there; with 'auto' you break into a run after three steps. */
   speed(auto){const r=Input.running()||(auto?this.path&&this.path.length>3:Opts.run==='auto'&&this.player.streak>=3);this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
   /** Tap-to-walk: go to a tile, or walk up to a thing and use it. */
-  tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont)this.interact();return;}
+  tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont){this.path=null;this.pathDo=null;this.interact();}return;}
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
     let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
     const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
@@ -186,7 +186,7 @@ const World={
     X.save();X.globalCompositeOperation='multiply';X.imageSmoothingEnabled=true;X.drawImage(this._lc,0,0,GW,GH);X.restore();},
   // ── heads-up display ──
   hud(cx,cy){const q=QUESTS[G.quest];
-    if(this.banner){const b=this.banner,k=b.t<18?ease.out(b.t/18):b.t>150?1-ease.in((b.t-150)/20):1,w=textW(b.text,16,'head')+44;UI.panel(14,-40+k*50,w,36,'dark');H(b.text,14+w/2,-40+k*50+25,14,'#fff','center');}
+    if(this.banner){const b=this.banner,k=b.t<18?ease.out(b.t/18):b.t>150?1-ease.in((b.t-150)/20):1,w=textW(b.text,16,'head')+44,y=Math.round(-40+k*50+Fx.barsNow()*34);UI.panel(14,y,w,36,'dark');H(b.text,14+w/2,y+25,14,'#fff','center');}
     if(Script.running||Dialog.active)return;const show=!this.banner&&!UI.toasts.length;if(q&&show){let txt=plain(typeof q.text==='function'?q.text():q.text);const far=this.farAway(),fit=(t,z)=>textW(t,z)<=GW-96;if(far)txt+=fit(txt+' (too far to walk: use the MAP)',18)?' (too far to walk: use the MAP)':' (use the MAP)';const z=fit(txt,18)?18:16,w=Math.min(GW-56,textW(txt,z)+40);UI.panel(8,8,w,28,'glass');X.fillStyle='#f8d048';X.fillRect(18,16,4,8);X.fillRect(18,26,4,3);T(txt,30,28,z,'#fff');}
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
     this.guide(cx,cy);},
@@ -194,7 +194,7 @@ const World={
     if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return true;}return false;},
   /** Where the current quest wants you: {x,y} on this map (target, or the exit that leads there). */
   guideTarget(){const q=QUESTS[G.quest];if(!q)return null;const map=typeof q.map==='function'?q.map():q.map;if(!map)return null;
-    if(map===this.map.id){let a=typeof q.at==='function'?q.at():q.at;if(!a)return null;if(typeof a==='string'){const e=this.ent(a);if(e)return{x:e.x,y:e.y,ent:e};const o=this.objs.find(o=>o.o.id===a);return o?{x:o.x+(o.w>>1),y:o.y+o.h-1,obj:o}:null;}return{x:a[0],y:a[1]};}
+    if(map===this.map.id){let a=typeof q.at==='function'?q.at():q.at;if(!a)return null;if(typeof a==='string'){const e=this.ent(a);if(e)return{x:e.x,y:e.y,ent:e};const o=this.objs.find(o=>o.o.id===a);if(o)return{x:o.x+(o.w>>1),y:o.y+o.h-1,obj:o};const g=this.map.gates&&this.map.gates[a];return g?{x:g[0],y:g[1]}:null;}return{x:a[0],y:a[1]};}
     const key=this.map.id+'>'+map;if(!this._rt||this._rt.key!==key||this.t-this._rt.t>120){const r=routeMaps(this.map.id,map)||routeMaps(this.map.id,map,true);this._rt={key,t:this.t,e:r&&r[0]};}const e=this._rt.e;return e?{x:e.x+((e.w||1)>>1),y:e.y+((e.h||1)>>1),exit:e}:null;},
   /** The quest is somewhere no road leads to from here, but the Bee Line does. */
   farAway(){const q=QUESTS[G.quest],m=q&&(typeof q.map==='function'?q.map():q.map);return!!(m&&m!==this.map.id&&!this.guideTarget()&&G.flags.fastTravel&&!G.flags.noTravel);},

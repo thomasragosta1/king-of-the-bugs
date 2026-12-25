@@ -173,7 +173,7 @@ class Fight{
       case'move':return this.useMove(u,act.m);
       case'burst':{const m=Fight.burstOf(u);G.hum=0;this.cure(u);await this.v.burst(u,this.other(u),m);return this.land(u,this.other(u),m,{grade:'good',burst:true});}
       case'rest':u.rest=false;return this.v.say(`${this.label(u)} needs a moment to recover.`);
-      case'snack':this.snacks--;await this.v.say(`${this.o.name||'The foe'} hands over a honey sandwich!`);return this.heal(u,.45);
+      case'snack':this.snacks--;await this.v.say(this.o.name?`${this.o.name} hands over a honey sandwich!`:`${this.label(u)} pulls itself back together.`);return this.heal(u,.45);
       case'switch':return this.switchTo(act.f);
       case'item':return this.useItem(act.item,act.f);
       case'net':return this.throwNet(act.item);
@@ -313,6 +313,7 @@ class Fight{
   }
   /** Everyone gets something: full XP for bugs that fought, most of it for the rest. */
   async awardXP(foe){
+    if(this.o.vanish)return;   // nobody was there to learn anything from
     const list=[];
     for(const f of this.mine){if(!G.party.includes(f.bug))continue;const n=Rules.xp(foe,f.bug,{trainer:this.trainer,fought:f.fought&&f.hp>0}),before={lv:f.lv,xp:f.bug.xp},r=giveXP(f.bug,n);
       if(r.levels)f.refresh();for(const m of r.learned)this.learned.push([f,m]);if(r.evo)this.evos.set(f,r.evo);if(r.moult)this.moulted.push(f);list.push({f,n,before,r});}

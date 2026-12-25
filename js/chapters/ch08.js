@@ -1226,7 +1226,7 @@ defMap('mushistore2',{
 const roofBackdrop=(X,cx,cy,t)=>{X.save();X.translate(-cx*.35,-cy*.5-8);X.scale(1.05,.72);Backdrop.draw(X,lateNight()?'night':'city',t);X.restore();};
 defMap('storeroof',{
   name:'MUSHI STORE, THE ROOF',theme:'ch08_roof',music:()=>lateNight()?'night':'memory',start:[5,6],startDir:'down',gates:{lift:[5,6]},
-  light:cityLight,weather:()=>lateNight()?'rain':'clouds',backdrop:roofBackdrop,drawOver:scopeView,
+  light:cityLight,weather:()=>lateNight()?'rain':null,backdrop:roofBackdrop,drawOver:scopeView,
   rows:[
     '                       ',
     '                       ',

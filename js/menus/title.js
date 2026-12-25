@@ -336,7 +336,8 @@ Scenes.register('savecode',{
     [this.words,this.box]=el.children;[this.go,this.no]=el.lastChild.children;el.style.fontSize=SCREEN.clientWidth/GW*22+'px';
     if(this.copying){this.words.textContent='This is your whole adventure. Keep it somewhere safe, like a note, and paste it here to carry on. It works on any phone or computer.';this.box.readOnly=true;this.box.value=Save.code(a.n);this.go.textContent='Copy it';}
     else{this.words.textContent='Paste the whole code in here. It starts with KOTB3.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
-    this.go.onclick=()=>this.act();this.no.onclick=()=>{this.got=null;};
+    // the tap that opened this screen arrives a second time as a click, on whatever is under it by then
+    this.go.onclick=()=>{if(this.t>20)this.act();};this.no.onclick=()=>{if(this.t>20)this.got=null;};
     el.onkeydown=e=>{if(e.target!==this.box)return;e.stopPropagation();if(e.key==='Escape')this.got=null;else if(e.key==='Enter'&&e.target===this.box){e.preventDefault();this.act();}};
     SCREEN.parentNode.appendChild(el);if(!this.copying&&Input.mode==='keys')this.box.focus();},
   leave(){this.el.remove();SCREEN.focus();},

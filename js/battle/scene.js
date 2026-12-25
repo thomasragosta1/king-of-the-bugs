@@ -315,7 +315,9 @@
     },
     async heal(t,from,o={}){const s=this.sprite(t);s.hpTo=t.hp/t.max;if(fast())return;Sfx('heal');const p=this.mid(t);this.pop('+'+(t.hp-from),t,'#90f090');for(let i=0;i<12;i++)this.parts.push({x:p.x+rnd(-50,50),y:p.y+rnd(-20,50),vx:0,vy:-1.4,g:0,t:-i,life:30,s:6,c:'#90f090',plus:true});await this.w(o.small?16:30);},
     async faint(f){
-      const s=this.sprite(f);if(!fast()){await this.w(4);Sfx('faint');this.show(`${this.F.label(f)} is worn out!`);this.stop=6;s.white=4;await this.tw(s,{sx:1.08,sy:.9},8);await this.tw(s,{sink:1,sy:.8},18,ease.in);this.burstParts(s.x0,s.y0-6,10,['#e8e0d0','#c8b8a0'],3,{g:-.02});}
+      const s=this.sprite(f);
+      // o.vanish: whoever it was just isn't there any more. No tumble, no words, and the colour comes back.
+      if(this.o.vanish&&f.side==='foe'){Music(null);this.msg=null;this.quietTo=0;if(!fast()){await this.w(50);this.tw(s,{plate:0},40);await this.tw(s,{a:0},90,k=>k);Sfx('bell');await this.w(80);}s.on=false;return;}if(!fast()){await this.w(4);Sfx('faint');this.show(`${this.F.label(f)} is worn out!`);this.stop=6;s.white=4;await this.tw(s,{sx:1.08,sy:.9},8);await this.tw(s,{sink:1,sy:.8},18,ease.in);this.burstParts(s.x0,s.y0-6,10,['#e8e0d0','#c8b8a0'],3,{g:-.02});}
       s.on=false;this.tw(s,{plate:0},10);await this.w(22);
     },
 
@@ -365,7 +367,7 @@
     async learn(bug,m){if(fast())return Test.winAll?-1:bug.moves.map((n,i)=>[MOVES[n].p,i]).sort((a,b)=>a[0]-b[0]).map(e=>MOVES[m].p>e[0]?e[1]:-1)[0];const old=bug.moves.slice(),i=await Scenes.push('learnmove',{bug,move:m,quiet:true});Sfx(i<0?'back':'fanfare');await this.say(i<0?`${bugName(bug)} kept its old moves.`:`${bugName(bug)} forgot ${old[i]} and learned ${m}!`,34);return i;},
     async evolve(bug,into){Music(null);if(Scenes.defs.evolve)await Scenes.push('evolve',{bug,into});},
     async outro(F){
-      const r=F.over,o=this.o;if(r.caught||r.ran)return;
+      const r=F.over,o=this.o;if(r.caught||r.ran||(r.win&&o.vanish))return;
       if(r.lost){Music(null);await this.say('Everyone is worn out…',30);return;}
       Music('victory');Sfx('win');this.tw(this.sp.mine,{y:-10},8).then(()=>this.tw(this.sp.mine,{y:0},8,ease.bounce));
       if(!F.trainer){await this.w(14);return;}
@@ -409,7 +411,7 @@
     drawBug(s){
       if(!s.on||!s.f||s.a<=0)return;const b=s.f.bug,W=64*s.s*Math.abs(s.sx),Hh=64*s.s*s.sy,feet=s.y0+4;
       // a soft shadow keeps feet on the ground while the body jumps about
-      const r=Math.round(24*s.s*Math.min(1,Math.abs(s.sx))*(1-s.sink));X.fillStyle='rgba(16,20,40,.26)';for(let j=-3;j<=3;j++){const w=Math.round(r*Math.sqrt(1-j*j/12));X.fillRect(Math.round(s.x0+s.x-w),Math.round(s.y0+j*2-2),w*2,2);}
+      const r=Math.round(24*s.s*Math.min(1,Math.abs(s.sx))*(1-s.sink));X.globalAlpha=s.a;X.fillStyle='rgba(16,20,40,.26)';for(let j=-3;j<=3;j++){const w=Math.round(r*Math.sqrt(1-j*j/12));X.fillRect(Math.round(s.x0+s.x-w),Math.round(s.y0+j*2-2),w*2,2);}X.globalAlpha=1;
       X.save();if(s.sink){X.beginPath();X.rect(0,0,GW,feet);X.clip();}X.globalAlpha=s.a;
       const x=Math.round(s.x0+s.x-W/2),y=Math.round(s.y0+s.y-58*s.s*s.sy+s.sink*56*s.s),put=o=>X.drawImage(bugImg(b,Object.assign({flip:s.flip!==s.sx<0},o)),x,y,W,Hh);
       if(s.white>0&&(s.white>8||s.white%4>1))put({sil:'#ffffff'});else if(s.dark)put({sil:'#182038'});else{put({});if(s.f.silent){X.globalAlpha=.75;put({sil:'#8c909c'});}}

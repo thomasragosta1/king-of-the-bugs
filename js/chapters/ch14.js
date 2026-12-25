@@ -415,7 +415,7 @@ async function quiet14(s,first){
   // everyone's level with each other for this one
   const k=kingBug(),top=Math.max(...G.party.map(b=>b.lv));while(k.lv<top)k.lv++;k.hp=statsOf(k).hp;
   let gone=false;const finale=async ui=>{if(gone)return;gone=true;await finale14(ui);};
-  await fight(s,{name:'THE QUIET',sprite:null,team:[['nullmoth',63,{nick:'THE QUIET'}]],bg:'quiet',music:null,quiet:true,boss:true,snacks:0,noRun:true,money:0,intro:'...',lose:'...',
+  await fight(s,{name:'THE QUIET',sprite:null,team:[['nullmoth',63,{nick:'THE QUIET'}]],bg:'quiet',music:null,quiet:true,boss:true,vanish:true,snacks:0,noRun:true,money:0,intro:'...',lose:'...',
     events:[{when:'start',do:async ui=>{if(flag('c14_king')){gone=true;return kingUp(ui,1);}gone=false;ui.music(null);ui.quiet(1);await ui.wait(50);await ui.msg('It doesn\'t say anything. It isn\'t anybody.');await ui.msg('Everything you shout at it comes out small.');await ui.stage('foe',{def:2});}},
       {when:'turn',do:async ui=>{if(gone)return loudKing14(ui);if(ui.turn<2)return;const up=ui.fight.mine.filter(f=>f.hp>0&&!f.silent);if(up.length<=1)return finale(ui);await ui.silence();}},
       {when:'faint',side:'mine',do:async ui=>{const F=ui.fight;if(F.hushed&&!F.loud){await ui.msg('King has to have a sit down.');F.over={lost:true};return;}if(!gone&&!ui.fight.mine.some(f=>f.hp>0&&!f.silent))await finale(ui);}},
