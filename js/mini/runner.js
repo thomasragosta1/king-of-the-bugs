@@ -312,7 +312,7 @@ const Arcade=(()=>{
   function demo(g,z){g.drawImage(sky(z),40,70,100,64,0,0,100,64);g.drawImage(turf(z),0,0,100,16,0,46,100,16);g.fillStyle=ramp(STRETCH[z].body)[2];g.fillRect(0,62,100,4);}
 
   Arcade.register('runner',{
-    title:'THE TRUFFLE DREAM',sub:'Run, dreamer. There is a tree at the end.',won:'HIGH, HIGH, HIGH',music:'dream',good:6000,max:12000,
+    title:'THE TRUFFLE DREAM',sub:'Run, dreamer. There is a tree at the end.',won:'HIGH, HIGH, HIGH',music:'dream',good:8000,max:15000,
     howto:[
       {name:'Jump',note:'Hold for higher.',keys:['a'],touch:'tap',pic(g,t){const u=(t%80)/42,h=u<1?Math.sin(u*Math.PI)*24:0;demo(g,0);g.drawImage(bed(),Math.round(92-(t%80)*1.7),26);g.drawImage(kid(h?u<.5?'up':'down':'run'+((t>>2)%6)),18,Math.round(18-h));}},
       {name:'Slide',note:'Also dives, in mid-air.',keys:['down'],touch:'swipe down, or hold low',pic(g,t){const x=Math.round(120-(t%100)*1.5);demo(g,1);g.drawImage(spoon(),x-17,-134);g.drawImage(kid(x<66&&x>8?'slide'+(t>>3&1):'run'+((t>>2)%6)),18,18);}},
@@ -454,9 +454,10 @@ const Arcade=(()=>{
     paintGround(g,z,cam){const im=turf(z),F=MAP.flips,gaps=this.items.filter(o=>o.k==='gap'&&o.x>cam-60&&o.x<cam+PW+60);
       if(z===3)for(let x=0;x<PW;x+=6){const y=Math.round(198+Math.sin((x+cam)*.06+this.clk*.08)*2);g.fillStyle='#e85a24';g.fillRect(x,y,6,PH-y);g.fillStyle='#ffb050';g.fillRect(x,y,6,2);g.fillStyle='#c83c18';if((x+cam|0)%5<2)g.fillRect(x,y+6,4,1);}
       for(let sx=-(Math.floor(cam)%4+4)%4;sx<PW;sx+=4){const wx=Math.floor(cam)+sx,b=this.bump(wx),gap=gaps.find(o=>Math.abs(wx+2-o.x)<o.w/2);
-        const slice=(up)=>{const u=((wx%160)+160)%160;if(gap)return;const near=gaps.some(o=>Math.abs(Math.abs(wx+2-o.x)-o.w/2)<4);const y=Math.round(up?CEIL+b:FLOOR-b);if(up){g.save();g.translate(0,y);g.scale(1,-1);g.drawImage(im,u,0,4,70,sx,-7,4,70);g.restore();}else g.drawImage(im,u,0,4,70,sx,y-7,4,70);if(near){g.fillStyle=ramp(STRETCH[z].body)[0];g.fillRect(sx,up?y-60:y+3,4,60);g.fillStyle=ramp(STRETCH[z].turf)[1];g.fillRect(sx,up?y-9:y,4,9);}};
-        if(wx<F[0]+46||wx>F[1]+30)slice(false);if(wx>F[0]-30&&wx<F[1]+46)slice(true);}},
-    paintItem(g,o,z,cam,t){const up=o.k!=='flip'&&this.upAt(o.x),x=Math.round(o.x-cam),b=this.bump(o.x),base=Math.round(up?CEIL+b:FLOOR-b);if(o.hit&&!o.flat)return;
+        const slice=(up,cut)=>{const u=((wx%160)+160)%160;if(gap)return;if(cut){const y=Math.round(up?CEIL+b-cut:FLOOR-b+cut);g.save();g.translate(0,y);if(up)g.scale(1,-1);g.drawImage(im,u,0,4,70,sx,-7,4,70);g.restore();return;}const near=gaps.some(o=>Math.abs(Math.abs(wx+2-o.x)-o.w/2)<4);const y=Math.round(up?CEIL+b:FLOOR-b);if(up){g.save();g.translate(0,y);g.scale(1,-1);g.drawImage(im,u,0,4,70,sx,-7,4,70);g.restore();}else g.drawImage(im,u,0,4,70,sx,y-7,4,70);if(near){g.fillStyle=ramp(STRETCH[z].body)[0];g.fillRect(sx,up?y-60:y+3,4,60);g.fillStyle=ramp(STRETCH[z].turf)[1];g.fillRect(sx,up?y-9:y,4,9);}};
+        const end=n=>n<0?n:n<34?Math.round(26*Math.pow(1-n/34,2)):0; // where floor or ceiling stops it tapers off, dripping
+        for(const[up,n]of[[false,F[0]+46-wx],[false,wx-F[1]-30],[true,Math.min(wx-F[0]+30,F[1]+46-wx)]])if(n>0)slice(up,end(n));}},
+    paintItem(g,o,z,cam,t){const up=this.upAt(o.x),x=Math.round(o.x-cam),b=this.bump(o.x),base=Math.round(up?CEIL+b:FLOOR-b);if(o.hit&&!o.flat)return;
       const put=(im,ax,ay,h=0,sx=1,sy=1,rot=0)=>{g.save();g.translate(x,Math.round(base+(up?h:-h)));if(up)g.scale(1,-1);if(rot)g.rotate(rot);if(sx!==1||sy!==1)g.scale(sx,sy);g.drawImage(im,-ax,-ay);g.restore();};
       const q=Math.max(0,o.sq||0);
       if(o.k==='bed')put(bed(),24,30,-1,1+q*.12,1-q*.25);

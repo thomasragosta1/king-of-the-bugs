@@ -82,14 +82,20 @@ const Rolling=(()=>{
       let d=1;while(d<=9&&!open(x,y+d))d++; // d: how far down to the floor → the front face of the wall
       if(d<=9)p.set(x,y,d===9?EARTH[4]:d===8?EARTH[3]:FACE[d<2?0:vnoise(x/3,y/6,5)>.56?3:vnoise(x/3,y/6,5)<.3?1:2]);
       else p.set(x,y,!open(x,y-1)&&!open(x-1,y)&&!open(x+1,y)?TEX.dirt(x,y,EARTH):EARTH[3]);}
-    for(let i=0;i<46;i++){const x=Math.floor(hash2(i,k,3)*p.w),y=Math.floor(hash2(k,i,8)*p.h);if([[0,0],[5,0],[-3,0],[0,-4],[0,13],[4,12]].some(([a,b])=>open(x+a,y+b)))continue; // odds and ends on top of the walls
+    for(let y=ROW-1;y<p.h;y+=ROW)for(let x=0;x<p.w;x++)if(![[-4,0],[4,0],[0,-3],[0,3],[0,12]].some(([a,b])=>open(x+a,y+b))){p.set(x,y,EARTH[4]);p.set(x,y+1,EARTH[1]);p.set(x,y+2,EARTH[2]);} // benches, carved out of the earth
+    for(let i=0;i<18;i++){const x=Math.floor(hash2(i,k,3)*p.w),y=Math.floor(hash2(k,i,8)*p.h);if([[0,0],[5,0],[-3,0],[0,-4],[0,13],[4,12]].some(([a,b])=>open(x+a,y+b)))continue; // odds and ends on top of the walls
       const h=hash2(i,k,11);if(h<.35)p.ball(x,y,2.4,1.8,'#a89c94');else if(h<.6){p.line(x,y,x,y-2,'#f0e4d0');p.ell(x,y-3,2,1,'#e89048');}else if(h<.8)p.curve(x-5,y,x,y-4,x+6,y+1,EARTH[1]);else p.ell(x,y,2,1,EARTH[1]);}
     for(let ty=0;ty<L.h;ty++)for(let tx=0;tx<L.w;tx++){const t=Rolling.tile(L,tx,ty),x=ox+tx*Q,y=oy+ty*Q;
       if(t==='~'){const wet=(a,b)=>Rolling.tile(L,tx+a,ty+b)==='~';for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const e=[wet(-1,0)?9:i,wet(1,0)?9:Q-1-i,wet(0,-1)?9:j,wet(0,1)?9:Q-1-j],m=Math.min(...e),cn=Math.min(e[0],e[1])+Math.min(e[2],e[3]);if(m<1||cn<5)continue;p.set(x+i,y+j,m<2||cn<6?'#4c9cc8':m<3?'#d8f6ff':vnoise((x+i)/7,(y+j)/5,2)>.62?'#a8e4f8':'#84cfee');}}
       else if(SLOPE[t]){const[dx,dy]=DIRS[SLOPE[t]];for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const a=dx?i:j,side=dx?j:i,u=(dx+dy>0?a:Q-1-a)/Q;p.set(x+i,y+j,side<2?'#6a4428':side>Q-3?'#4a2c20':mix32('#f0d8a8','#b08452',Math.floor(u*5)/5));}}}});
   const holeArt=done=>Arcade.art('dunghole'+done,Q,Q,p=>{p.ell(9.5,10.5,8.4,7.4,DIRT[3]);p.ell(9.5,11,7.4,6.2,DIRT[1]);p.ell(9.5,11,6.4,5.2,'#2c1622');if(done){p.ball(9.5,11.4,6,4.6,DUNG);p.ell(9.5,11,2,1,DUNG[4]);}else p.ell(9.5,12.4,4.6,3,'#180a16');});
   const flagArt=()=>Arcade.art('dungflag',12,16,p=>{p.rect(2,2,1,13,'#f0e4d0');p.poly([[3,2],[11,4.6],[3,8]],'#58c050');p.path([[4,5],[5,6],[8,3]],'#fff');p.outline();});
-  const crowdArt=f=>Arcade.art('dungcrowd'+f,9,8,p=>{p.ball(6,4.5,1.8,1.4,ANT);p.ball(3.6,3.6,1.2,1.2,ANT);p.set(3,3,'#fff');p.line(3,2,2-f,0,ANT[0]);p.line(4,2,4+f,0,ANT[0]);for(const x of[3,5,7])p.set(x+(f?0:1),6,ANT[0]);p.outline('#3a1420');});
+  /** One witness, 13×13, front view. c: colour · pose 0/1 antennae, 2 arms up · lx,ly: which way the pupils point, so that all of them follow him */
+  const crowdArt=(c,pose,lx,ly)=>Arcade.art('dungcrowd'+c+pose+lx+ly,13,13,p=>{const r=[ANT,ramp('#8c3c34'),ramp('#cc8440'),ramp('#6a4a5c')][c],a=pose===1?1:0;
+    p.ball(6,10,2.6,2,r);p.line(4,3,2+a,1,r[0]);p.line(8,3,10-a,1,r[0]);p.ball(6,6,3.9,3.2,r);
+    if(pose===2){p.line(3,10,1,5,r[1]);p.line(9,10,11,5,r[1]);}
+    for(const x of[3,7]){p.rect(x,5,3,3,'#fff');p.rect(x+1+(lx?1:-1),6+(ly?1:-1)*(ly===2?0:1),1,1,'#1c1420');p.rect(x+1,6,1,1,'#1c1420');}p.outline('#3a1420');});
+  const ROW=12; // pixels between two benches
   /** The examiner. pose: 'write' | 'talk' | 'away' (he turns round and studies the ceiling) */
   const examinerArt=(pose,f)=>Arcade.art('examiner'+pose+f,58,72,p=>{const r=ANT,dark=ramp('#7c3426'),away=pose==='away';
     for(const s of[-1,1]){p.limb([[29+s*5,45],[29+s*15,50],[29+s*13,64]],2,1.4,dark);p.limb([[29+s*4,48],[29+s*9,56],[29+s*7,69]],2,1.5,dark);}
@@ -121,7 +127,9 @@ const Rolling=(()=>{
     leave(){if(World.map)S.mapMusic();},
     setMode(m){this.mode=m;this.mt=0;},
     load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.reset();this.setMode('play');
-      this.crowd=[];for(let i=0;i<60&&this.crowd.length<13;i++){const x=4+hash2(i,k,21)*(YARD[2]/2-14),y=6+hash2(k,i,22)*(YARD[3]/2-14),clear=[[0,0],[9,0],[0,-4],[4,18],[9,8]].every(([a,b])=>Rolling.solid(L,Math.floor((x+a-this.ox)/Q),Math.floor((y+b-this.oy)/Q)));if(clear&&!this.crowd.some(c=>Math.abs(c.x-x)<11&&Math.abs(c.y-y)<9))this.crowd.push({x:Math.round(x),y:Math.round(y),s:i});}},
+      // eleven million seats, most of them taken
+      const free=(x,y)=>[-1,6,13].every(a=>[-1,6,12,21].every(b=>Rolling.solid(L,Math.floor((x+a-this.ox)/Q),Math.floor((y+b-this.oy)/Q))));this.crowd=[];
+      for(let row=0;row*ROW<YARD[3]/2;row++)for(let i=0;i<14;i++){const h=hash2(i,row,k+21),x=Math.round(i*13-(row&1?7:1)+h*3),y=row*ROW-1;if(h<.84&&free(x,y))this.crowd.push({x,y,s:i*7+row*3,c:[0,0,1,0,2,0,3][Math.floor(hash2(row,i,5)*7)]});}},
     reset(){this.s=Rolling.start(this.L);this.past=[];this.moves=0;this.mv=null;this.face='down';this.queue=[];this.hint=null;this.fallen=[];this.stuck=false;this.skin=this.s.b.map((b,i)=>{const m=turn(UNIT,1,0,i*2+.6);return{m,r:radius(0),im:ballArt(m,radius(0))};});},
     say(text){const s=text.replace(/[*~^]/g,'');this.cap={lines:wrap(text,424,22),n:0,t:0,len:s.length};},
     /** Next remark of a kind, in order, so he never repeats himself back to back */
@@ -205,7 +213,10 @@ const Rolling=(()=>{
       if(Dialog.active)UI.items=[]; // the options question owns A and taps while it is up
     },
     drawYard(){const L=this.L,s=this.s,mv=this.mv,t=this.t,{ox,oy}=this;X.drawImage(yardArt(this.k,L,ox,oy),0,0);
-      for(const c of this.crowd){const hop=this.cheer>0?Math.abs(Math.sin((this.cheer+c.s*7)*.25))*4:(t+c.s*37)%160<8?1:0;X.drawImage(crowdArt(Math.floor((t+c.s*9)/20)%2),c.x,c.y-Math.round(hop));}
+      const hx=ox+(mv&&mv.t<mv.n?lerp(mv.from.x,s.x,mv.t/mv.n):s.x)*Q+10,hy=oy+s.y*Q+10,won=this.mode==='pass'||this.mode==='licence',pt=this.hint&&[ox+this.hint.x*Q+10,oy+this.hint.y*Q+10];
+      for(const c of this.crowd){const wave=won?Math.sin(t*.13-c.x*.045+c.y*.01):0,hop=won?Math.max(0,wave)*6:this.cheer>0?Math.abs(Math.sin((this.cheer+c.s*7)*.25))*4:(t+c.s*37)%190<8?1:0,up=won?wave>.2:this.cheer>0&&hop>2,cx=c.x+6,cy=c.y+6;
+        X.drawImage(crowdArt(c.c,up?2:Math.floor((t+c.s*9)/24)%2,hx>cx?1:0,Math.abs(hy-cy)<14?2:hy>cy?1:0),c.x,c.y-Math.round(hop));
+        if(pt){const a=Math.atan2(pt[1]-cy,pt[0]-cx),b=6+(t+c.s*5>>3&1);X.fillStyle='#ffe0a0';for(let i=5;i<=b+2;i++)X.fillRect(Math.round(cx+Math.cos(a)*i),Math.round(cy+3+Math.sin(a)*i),1,1);}} // all of them, pointing
       X.translate(ox,oy);
       for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){const c=Rolling.tile(L,x,y),px=x*Q,py=y*Q;
         if(c==='~'){const g=(t+x*23+y*41)%110;if(g<18){X.fillStyle='#fff';const u=px+5+hash2(x,y)*8|0,v=py+5+hash2(y,x)*8|0,k=g>5&&g<13?1:0;X.fillRect(u-k,v,1+k*2,1);X.fillRect(u,v-k,1,1+k*2);}}

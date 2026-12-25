@@ -710,7 +710,7 @@ async function lunch(s){
 
 // ═══ THE FINAL ═══════════════════════════════════════════════
 async function final(s){
-  if(!await quick(s,4,ER,'elrey',[[BA,'*THEY\'RE BACK! AFTER A NICE SIT DOWN!*'],[ER,'EL REY WAITED. EL REY DID *NOT* SIT DOWN.'],[MO,'He did. He had a *yoghurt*.']])){
+  if(!await quick(s,4,ER,'elrey',[[BA,'*THEY\'RE BACK! AFTER A NICE SIT DOWN!*'],[ER,'EL REY WAITED. EL REY DID *NOT* SIT DOWN.'],[MO,'He did. He had a *yoghurt*.'],['d_norbert','(Psst. *Wings* beat *horns*. The camel\'s right. It\'s in my *notes*.)']])){
   await curtainUp(s,4);HYPE.to=.3;tron({m:'name',b:'elrey',t:'NINE|YEARS',c:'#181828',d:'#242438'});await s.fadeIn(40);await s.wait(40);
   await talk(s,[[BA,'Nine years ago, a man walked into this building.'],[MO,'He was looking for the *swimming pool*.'],[BA,'He has never lost. He has never been *knocked down*. He once pinned a *vending machine*.'],[MO,flag('c8b_vendo')?'It owed him a sandwich. That\'s been *settled*.':'It owed him a sandwich.']]);
   HYPE.to=.8;s.music('dome');s.sfx('crowd');await s.say(BA,`But first! You didn\'t know them at *SIX O\'CLOCK!* You\'d *DIE* for them now! *${ringName()}!*`);HYPE.to=1;wave();await yourEntrance(s,4);

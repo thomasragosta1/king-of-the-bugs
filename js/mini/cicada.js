@@ -278,7 +278,9 @@ const MiniFrame=(()=>{
   const firefly=c=>once('ff'+c,()=>pxCanvas(16,16,p=>{p.ball(4,4,4,2.4,'#c8e0f0',{rot:.5});p.ball(11,4,4,2.4,'#c8e0f0',{rot:-.5});p.ball(7.5,5,3,3,'#503040');p.ball(7.5,10,3.6,4,ramp(c),{amb:.45});p.rect(6,9,2,2,'#ffffff');p.outline();}));
 
   // ── the highway: lanes seen in perspective, vanishing behind the singer ──
-  const VPY=66,HITY=174,TOPY=101,HW=.76,DMAX=(HITY-VPY)/(TOPY-VPY);
+  const VPY=66,TOPY=101,HW=.76;let HITY=174,DMAX=(HITY-VPY)/(TOPY-VPY);
+  /** On touch the rings move up a little, so that the thumb pads never cover them. */
+  const aim=y=>{if(y!==HITY){HITY=y;DMAX=(HITY-VPY)/(TOPY-VPY);}};
   const half=y=>(y-VPY)*HW,laneX=(l,y)=>120+(l-1.5)*half(y)/2;
   /** t: 0 at the hit line, 1 as a note appears, <0 after passing → screen y (true perspective) */
   const roadY=t=>VPY+(HITY-VPY)/(1+(DMAX-1)*Math.max(-.32,t));
@@ -362,7 +364,7 @@ const MiniFrame=(()=>{
     onBeat(b,part){const n=part[0];
       if(b&1)this.drum=12;else if(n!=='hum')this.drum=6;if((n==='chorus'||n==='finale')&&b%8===0)Sfx('crowd',{v:.5*this.crowd/100});},
     /** After a pause the road rolls back three beats, and the sticks count you in again. */
-    resume(){const n=this.notes.find(n=>!n.st&&!n.auto&&n.f>=this.f-9);if(!this.over&&n&&n.f-this.f<BEAT*4)this.count=BEAT*3+(this.f+BEAT*99)%BEAT;},
+    resume(){const n=this.notes.find(n=>!n.st&&!n.auto&&n.f>=this.f-9);if(!this.over&&n&&n.f-this.f<BEAT*4){this.pops=[];this.count=BEAT*3+(this.f+BEAT*99)%BEAT;}},
     countIn(){const v=this.f-this.count+1+LEAD;if((v+BEAT*99)%BEAT===0&&this.count>LEAD)Sfx('gig sticks',{in:wait()});this.count--;for(let i=0;i<4;i++)if(Input.pressed(LANES[i]))this.press[i]=8;},
     enterPart(p){this.part=p;const m={intro:0,verse:0,chorus:1,solo:2,hum:2,finale:3,end:3}[p[0]];if(m!==this.mood){this.was=this.mood;this.mood=m;this.moodT=0;}
       if(p[4])this.shout(p[4],110);
@@ -414,7 +416,7 @@ const MiniFrame=(()=>{
     unleash(){if(this.star<1||this.starT)return;this.star=0;this.starT=BAR*3;Sfx('powerup');Fx.flash('#b0fff0',18);for(const s of[-1,1])for(let y=110;y<HH;y+=5)this.parts.add(120+s*half(y),y,{vx:s*rnd(.3,1.4),vy:-rnd(.5,1.8),life:40,k:'spark',c:pick(['#40e0d0','#ffffff','#a0fff0'])});},
 
     // ── painting ──
-    paint(hud){const f=this.f-this.count,g=V,hum=this.part&&this.part[0]==='hum'&&!this.over?f-this.part[1]*BAR:-1;
+    paint(hud){this.padsOn=hud;const f=this.f-this.count,g=V,hum=this.part&&this.part[0]==='hum'&&!this.over?f-this.part[1]*BAR:-1;
       g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
       // how far the camera has fallen (0 stage … 1 roots) during THE HUM
       const fall=hum<0?0:smooth((hum-14)/70)-smooth((hum-3*BAR+20)/50);
@@ -453,19 +455,18 @@ const MiniFrame=(()=>{
       g.globalAlpha=1;g.globalCompositeOperation='source-over';},
 
     /** The highway slides out from under the singer's feet; `out` 0…1. */
-    paintRoad(g,f,out){const star=this.starT>0,look=this.easy?120:100,edge=TOPY+(HH-TOPY)*ease.out(out);g.save();g.beginPath();g.rect(0,TOPY,W,edge-TOPY);g.clip();
+    paintRoad(g,f,out){const star=this.starT>0,look=this.easy?120:100,edge=TOPY+(HH-TOPY)*ease.out(out),touch=Input.mode==='touch';aim(touch?163:174);g.save();g.beginPath();g.rect(0,TOPY,W,edge-TOPY);g.clip();
       g.drawImage(road(star?1:0),0,0);
       // beat lines
       for(let b=Math.ceil((f-8)/BEAT)*BEAT;b<f+look;b+=BEAT){const y=roadY((b-f)/look),h=half(y);if(y>HH)continue;g.fillStyle=b%BAR===0?'#c8b0ff':'#6a58a8';g.globalAlpha=b%BAR===0?.8:.55;g.fillRect(Math.round(120-h),Math.round(y),Math.round(h*2),y>150&&b%BAR===0?2:1);}g.globalAlpha=1;
       // a struck lane lights up
       for(let l=0;l<4;l++){const a=Math.max(this.glow[l]/14*.55,this.press[l]/8*.22);if(a<=0)continue;g.fillStyle=COL[l];for(let y=112;y<HITY+8;y++){const h=half(y);g.globalAlpha=a*(y-112)/70;g.fillRect(Math.round(120-h+l*h/2),y,Math.round(h/2),1);}}g.globalAlpha=1;
-      const touch=Input.mode==='touch';
       for(let l=0;l<4;l++)g.drawImage(target(l,this.glow[l]>7?2:this.press[l]>0||this.down(l)?1:0),Math.round(laneX(l,HITY)-22),HITY-12);
       // notes, far to near
       const st=star?'s':'';for(let i=this.notes.length-1;i>=this.next;i--){const n=this.notes[i];if(n.auto||n.f-f>look||(n.st===1&&!n.ring))continue;const t=(n.f-f)/look;
         if(n.len){const a=n.st===1?0:t,b=Math.min(1,(n.f+n.len-f)/look);if(b>a){const y0=Math.round(roadY(b)),y1=Math.round(roadY(a)),on=n.st===1;for(let y=y0;y<Math.min(y1,HH);y++){const k=half(y)/half(HITY),w=Math.max(1,Math.round((on?11+Math.sin(y*.5+this.clock*.6)*2.5:9)*k)),x=Math.round(laneX(n.lane,y));g.fillStyle=n.st===2?'#5a5670':ramp(COL[n.lane])[on?3:1];g.fillRect(x-w,y,w*2,1);g.fillStyle=n.st===2?'#76728c':on?'#ffffff':COL[n.lane];g.fillRect(x-(w>>1),y,Math.max(1,w),1);}}}
         if(n.st===1)continue;const y=roadY(t);if(y>HH+14)continue;const z=clamp(Math.round((half(y)/half(HITY)-.3)*12/.7),0,12),im=gem(n.lane,z,st);if(n.st===2)g.globalAlpha=.35;g.drawImage(im,Math.round(laneX(n.lane,y)-im.width/2),Math.round(y-im.height/2));g.globalAlpha=1;}
-      if(touch)for(let l=0;l<4;l++)g.drawImage(padArt(l,this.press[l]>0||this.down(l)?1:0),l*60,PADY/2-6);
+      if(touch&&this.padsOn)for(let l=0;l<4;l++)g.drawImage(padArt(l,this.press[l]>0||this.down(l)?1:0),l*60,PADY/2-6);
       g.restore();},
 
     hud(f){
@@ -481,7 +482,7 @@ const MiniFrame=(()=>{
       else{UI.panel(sx-6,sy+4,110,32,'glass');X.drawImage(starIcon(this.starT?1:0),sx-3,sy+8,24,24);UI.bar(sx+26,sy+16,68,8,pw,this.starT?'#60f0e0':'#ffd048');}
       if(this.say){const w=Math.min(330,textW(this.say.t,20))+28,ls=wrap(this.say.t,w-20,20),h=14+ls.length*22,x=184-Math.min(150,w*.4),y=72-h+(this.sing&1);UI.panel(x,y,w,h,'card');X.fillStyle=INK;X.fillRect(188,y+h-2,14,4);X.fillRect(192,y+h+2,8,3);X.fillStyle=PAPER;X.fillRect(190,y+h-4,10,5);X.fillRect(193,y+h+1,5,2);TW_(ls,x+w/2,y+23,22,20,INK,'center');}
       for(const p of this.pops){const a=p.t<5?ease.back(p.t/5):1;X.globalAlpha=clamp((34-p.t)/10,0,1);TO(p.w,p.x,p.y-ease.out(p.t/34)*(p.big?14:26),Math.max(1,Math.round((p.big?16:20)*a)),p.c,'center',p.big?'head':'bold');X.globalAlpha=1;}
-      if(this.count)TO(Math.min(3,Math.ceil(this.count/BEAT)),GW/2,300,Math.round(40+(this.count%BEAT)*.5),'#ffe070','center','bold');
+      if(this.count){const k=(this.count%BEAT)/BEAT,z=Math.round(56+k*k*28);T(Math.min(3,Math.ceil(this.count/BEAT)),GW/2+3,286+z*.36+3,z,'#140c24','center','head');TO(Math.min(3,Math.ceil(this.count/BEAT)),GW/2,286+z*.36,z,'#ffe070','center','head');}
       if(f<0)TO(f<-30?'Ready?':'ROCK!',GW/2,300,f<-30?28:36,'#ffe070','center','bold');},
   });
 })();

@@ -107,7 +107,7 @@
   function pline(c,x0,y0,x1,y1){const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))/2));for(let i=0;i<n;i++)c.fillRect(Math.round(lerp(x0,x1,i/n)),Math.round(lerp(y0,y1,i/n)),1,2);}
 
   Arcade.register('dragonfly',{
-    title:'THE GREEN DARNER',sub:'Hold on to her thorax.',won:'MOONLIGHT',music:'dragonfly',per:5,good:4500,max:9000,
+    title:'THE GREEN DARNER',sub:'Hold on to her thorax.',won:'MOONLIGHT',music:'dragonfly',per:5,good:5500,max:11000,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(skyline(0),120,100,100,64,0,0,100,64);const x=50+Math.sin(t*.05)*22,y=34+Math.sin(t*.1)*8;g.save();g.translate(x,y);g.rotate(Math.cos(t*.05)*.35);g.drawImage(darner((t>>1)%3),-37,-25);g.restore();}},
       {name:'Barrel roll',note:'Nothing can touch you.',keys:['a'],touch:'a quick tap',pic(g,t){g.drawImage(skyline(2),120,100,100,64,0,0,100,64);const u=(t%80)/80,n=26+u*40;g.save();g.translate(50,36);g.rotate(u>.45&&u<.85?(u-.45)/.4*TAU:0);g.drawImage(darner((t>>1)%3),-37,-25);g.restore();g.globalAlpha=u<.5?1:.4;g.drawImage(net(),50-n/2,34-n/2,n,n);g.globalAlpha=1;}},
@@ -116,7 +116,7 @@
     warm(){const j=[()=>pickWalls(0)];for(let s=0;s<4;s++){j.push(()=>skyline(s));for(let l=0;l<4;l++)j.push(()=>road(s,l));for(let k=0;k<6;k++)j.push(()=>{for(let l=0;l<6;l++)facade(s,k,l);});}for(let i=0;i<7;i++)j.push(()=>board(i));for(const s of[24,48,96])j.push(()=>ring(s,0),()=>ring(s,1));j.push(carriage,net);return j;},
 
     setup(){
-      Object.assign(this,{z:EDGE-110,sec:0,set:0,px:0,py:60,vx:0,vy:0,bank:0,roll:0,cool:0,boost:0,fov:150,wait:70,ringsGot:0,snacks:0,rolls:0,nets:[],shooter:null,thunder:0,topSwarm:0});
+      Object.assign(this,{z:EDGE-110,sec:0,set:0,px:0,py:60,vx:0,vy:0,bank:0,roll:0,cool:0,boost:0,fov:150,wait:70,ringsGot:0,snacks:0,rolls:0,rolled:false,nets:[],shooter:null,thunder:0,topSwarm:0});
       this.items=COURSE.it.map(o=>Object.assign({},o));this.swarm=[];for(let i=0;i<3;i++)this.join();pickWalls(0);
       this.rain=Array.from({length:70},()=>({x:rnd(-70,70),y:rnd(-50,70),z:rnd(10,320)}));this.cars=Array.from({length:16},(_,i)=>({x:[-34,-14,14,34][i%4],z:i*66+rnd(40),v:i%4<2?-3:4.6}));
     },
@@ -141,7 +141,7 @@
       let wx=(Input.held('right')?1:0)-(Input.held('left')?1:0),wy=(Input.held('up')?1:0)-(Input.held('down')?1:0);if(wx&&wy){wx*=.8;wy*=.8;}
       if(this.aim&&(!p.held||p.n>5)){const[sx,sy]=this.screen(this.px,this.py);wx=clamp((this.aim.x-sx)/14,-1,1);wy=clamp((sy-this.aim.y)/14,-1,1);}
       this.vx+=(wx*2.5-this.vx)*.2;this.vy+=(wy*2.2-this.vy)*.2;this.px=clamp(this.px+this.vx,-50,50);this.py=clamp(this.py+this.vy,12,92);
-      if((Input.pressed('a')||(p.up&&p.n<=9))&&this.cool<=0){this.roll=26;this.cool=54;this.rollDir=this.vx<-.4?-1:1;this.vx+=this.rollDir*(Math.abs(this.vx)>.4?2.2:0);Sfx('swing');}
+      if((Input.pressed('a')||(p.up&&p.n<=9))&&this.cool<=0){this.roll=26;this.cool=54;this.rolled=true;this.rollDir=this.vx<-.4?-1:1;this.vx+=this.rollDir*(Math.abs(this.vx)>.4?2.2:0);Sfx('swing');}
       if(this.roll>0)this.roll--;if(this.cool>0)this.cool--;if(this.boost>0)this.boost--;
       this.bank+=(this.vx*.045-this.bank)*.12;
       for(const o of this.items){if(o.done)continue;const d=o.z-this.z;if(d>FAR)break;if(o.k==='nets'){if(d<700){o.done=true;this.shooter={n:o.n,t:0,x:rnd(-30,30),y:84};Sfx('alarm');this.say(drone2(),pick(['FOR A QUIETER TOMORROW, PLEASE HOLD STILL.','THIS NET IS FOR YOUR COMFORT.','YOU ARE FLYING LOUDLY.']),130);}continue;}if(d<=DP)this.meet(o);}
@@ -168,7 +168,7 @@
     beamX(o){return Math.sin(this.clk*.026*this.slow+o.ph)*42;},
     /** A SWATCO drone hangs ahead and lobs nets at wherever you were. */
     fight(sp){
-      const s=this.shooter;if(s){s.t++;s.x+=(Math.sin(s.t*.03)*34-s.x)*.05;if(s.t>34&&(s.t-34)%Math.round(34/this.slow)===0&&s.n>0){s.n--;this.nets.push({x:s.x,y:s.y,tx:this.px,ty:this.py,z:420,z0:420});Sfx('net');}if(s.n<=0&&s.t%34===33)s.off=true;if(s.off){s.y+=2;if(s.y>190)this.shooter=null;}}
+      const s=this.shooter;if(s){s.t++;s.x+=(Math.sin(s.t*.03)*34-s.x)*.05;if(s.t>34&&(s.t-34)%Math.round(42/this.slow)===0&&s.n>0){s.n--;this.nets.push({x:s.x,y:s.y,tx:this.px,ty:this.py,z:420,z0:420});Sfx('net');}if(s.n<=0&&s.t%34===33)s.off=true;if(s.off){s.y+=2;if(s.y>190)this.shooter=null;}}
       for(const n of this.nets){n.z-=sp*.8+1.4*this.slow;const u=clamp((n.z0-n.z)/(n.z0-DP),0,1);n.cx=lerp(n.x,n.tx,u);n.cy=lerp(n.y,n.ty,u)+Math.sin(u*Math.PI)*10;if(!n.done&&n.z<=DP){n.done=true;const[sx,sy]=this.screen(this.px,this.py),d=Math.hypot(this.px-n.tx,(this.py-n.ty)*1.1);if(d<15)this.struck(sx,sy,'NETTED!');else if(d<27)this.close(sx,sy);}}
       this.nets=this.nets.filter(n=>n.z>12);
     },
@@ -177,6 +177,7 @@
     hud(){
       const n=this.swarm.length;X.imageSmoothingEnabled=false;TO('×'+n,426,54,22,'#fff','right','bold');X.drawImage(bugling(0,this.clk>>3&1),424-textW('×'+n,22,'bold')-34,36,30,22);
       if(this.mode!=='play')return;const[sx,sy]=this.screen(this.px,this.py),r=this.cool/54;if(r>0&&!this.boost){X.fillStyle='#12141f';X.fillRect(sx*2-20,sy*2+50,40,6);X.fillStyle='#90e8ff';X.fillRect(sx*2-19,sy*2+51,38*(1-r),4);}
+      if(!this.rolled&&this.sec>0&&(this.warn||this.nets.some(n=>n.z<300))){const y=Math.min(GH-24,sy*2+78);if(Input.mode==='touch')TO('Quick tap: roll!',sx*2,y+6,22,'#90e8ff','center','bold');else{const w=Arcade.cap(sx*2-34,y,'a');TO('Roll!',sx*2-30+w,y+6,22,'#90e8ff','left','bold');}}
       if(this.warn&&(this.clk>>2)&1){H('!',sx*2,sy*2-58,24,'#1a1c2c','center');H('!',sx*2-2,sy*2-60,24,'#ff5058','center');}
     },
     outro(n){

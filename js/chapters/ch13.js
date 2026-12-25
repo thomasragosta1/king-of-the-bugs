@@ -87,7 +87,8 @@ thing('ch13_wall',{w:8,h:1,label:'Look',size:[140,84],light:undefined,paint(p,o)
 /** AWAY. A box with a shutter. o.open lets the lamplight out underneath. */
 thing('ch13_shed',{w:5,h:3,doorX:2,label:'Look',size:[88,86],paint(p,o){const S=ramp('#b8bec6');p.rect(4,20,80,62,S[2]);for(let x=4;x<84;x+=4){p.rect(x,20,1,62,S[3]);p.rect(x+3,20,1,62,S[1]);}p.rect(2,14,84,8,S[3]);p.rect(2,14,84,1,S[4]);p.rect(2,21,84,1,S[0]);
   p.rect(26,44,36,38,S[0]);p.rect(28,46,32,36,WHITE[2]);for(let y=48;y<80;y+=4){p.rect(28,y,32,1,WHITE[4]);p.rect(28,y+3,32,1,WHITE[0]);}
-  if(o.open){p.rect(28,70,32,12,'#4a2c28');p.rect(28,72,32,10,'#f8b850');p.rect(28,76,32,6,'#fff0a8');}
+  if(o.open>1){p.rect(28,46,32,36,'#4a2c28');p.rect(28,46,32,5,WHITE[3]);p.rect(28,51,32,1,WHITE[0]);p.rect(28,52,32,3,'#38201c');p.rect(28,72,32,10,'#a8683c');p.rect(28,72,32,1,'#d89858');p.rect(28,78,32,4,'#e0a860');for(const[x,y,c]of[[33,78,'#d86838'],[47,74,'#58b848'],[54,79,'#f06070'],[40,80,'#f8d048']])p.rect(x,y,3,2,c);}
+  else if(o.open){p.rect(28,70,32,12,'#4a2c28');p.rect(28,72,32,10,'#f8b850');p.rect(28,76,32,6,'#fff0a8');}
   plate(p,22,25,44,15,WHITE);txt(p,'AWAY',44,28,INK,BOLD);p.rect(70,50,8,10,WHITE[1]);p.rect(72,53,4,4,'#d85848');done(p,44,82,40,2.4);}});
 /** The dandelion. o.k: 0 in flower, 1 gone to seed, 2 blown. */
 thing('ch13_dan',{w:1,h:1,solid:false,size:[16,18],paint(p,o){const g=ramp('#58a048');p.curve(8,15,7,11,8,6,g[2]);p.line(8,15,3,13,g[3]);p.line(8,15,13,13,g[2]);p.line(8,15,4,16,g[1]);p.line(8,15,12,16,g[1]);
@@ -552,7 +553,7 @@ async function barrow(s){
 }
 // the way King goes, at the end
 const KP=[[44,20],[39,20],[31,20],[21,20],[14,17],[14,9],[21,6]],KR=[30,64,96,300,340,380,420];
-const POPS=[];for(const[x,y,k]of[[46,24,1],[45,22,1],[37,18,2],[39,22,2],[33,22,2],[30,18,2],[26,22,3],[24,22,3],[22,23,3],[19,23,3],[17,18,3],[23,19,3],[12,22,3],[10,22,3],[6,22,3],[20,14,3],[34,18,3],[33,14,3],[37,16,3],[46,22,3],[52,14,3],[12,18,3],[12,15,4],[15,14,4],[12,9,5],[17,11,5],[20,11,5],[26,11,5],[23,11,5],[21,27,3],[30,29,3],[31,26,3],[22,32,3],[28,32,3],[25,33,3],[44,25,2],[49,24,2],[9,31,3],[12,27,3]])POPS.push([x,y,k]);
+const POPS=[];for(const[x,y,k]of[[46,24,1],[45,22,1],[37,18,2],[39,22,2],[33,22,2],[30,18,2],[26,22,3],[24,22,3],[22,23,3],[19,23,3],[17,18,3],[19,18,3],[12,22,3],[10,22,3],[6,22,3],[20,14,3],[34,18,3],[33,14,3],[38,15,3],[46,22,3],[52,14,3],[12,18,3],[12,15,4],[15,14,4],[12,9,5],[17,11,5],[20,11,5],[26,11,5],[23,11,5],[21,27,3],[30,29,3],[31,26,3],[22,32,3],[28,32,3],[25,33,3],[44,25,2],[49,24,2],[9,31,3],[12,27,3]])POPS.push([x,y,k]);
 // identical answers for the bits of village nobody needs to go into
 const shut=t=>({text:t});
 const wrapN=()=>G.flags.c13_wrap||0,SIGNS=[['WELCOME TO','MOSSWICK'],['WELCOME BACK','TO MOSSWICK'],['STILL','MOSSWICK'],['MOSSWICK ALL','THE WAY ROUND'],['PLEASE','STOP']];
@@ -590,7 +591,7 @@ defMap('quietvillage',{
     ...[1,2,3].map(k=>['ch13_onhouse',45,16,{k,z:19.05,warm:k===1?52:k===2?76:46,up:k===1?96:k===2?56:40,if:()=>!day()&&G.flags.c13_hs===k}]),
     ['ch13_sign',53,14,{s:['NOTHING','HERE'],id:'lot',if:()=>!ck(),label:'Look',talk:lotTalk}],['mailbox',53,14,{if:ck,text:'JESSE. It wasn\'t here this morning. It\'s stuffed *full*.'}],
     ['ch13_dan',55,17,{k:0,warm:16,if:()=>!!flag('c13_planted'),text:()=>ck()?'It told its friends.':'It\'s holding on. It\'s *good* at that.'}],...[[54,16],[56,16],[54,18],[56,18],[55,18],[53,17],[57,17],[53,16]].map(([x,y],i)=>['ch13_dan',x,y,{k:i%4===3?1:0,solid:false,if:()=>ck()&&!!flag('c13_planted')}]),['pickup',56,17,{item:{id:'growjelly',n:2,flag:'c13_p3'},if:()=>ck()&&!!flag('c13_planted')&&!flag('c13_p3')}],
-    ['ch13_shed',47,7,{open:0,if:()=>!flag('c13_eve')||ck(),door:{to:'quietaway',at:'door',dir:'up',need:()=>false,no:shutterTalk}}],['ch13_shed',47,7,{open:1,if:eve,text:'The shutter has stopped a few inches off the ground. There\'s lamplight under it. It *smells of flowers*.'}],
+    ['ch13_shed',47,7,{open:2,if:ck,text:'It\'s open. It\'s *all* open. There\'s nothing left in there to put away.'}],['ch13_shed',47,7,{open:0,if:day,door:{to:'quietaway',at:'door',dir:'up',need:()=>false,no:shutterTalk}}],['ch13_shed',47,7,{open:1,if:eve,text:'The shutter has stopped a few inches off the ground. There\'s lamplight under it. It *smells of flowers*.'}],
     ['ch13_barrow',52,12,{if:()=>!ck(),text:'It has a neat label on the handle. *BARROW.* It squeaks. It\'s the only thing in the village that does.'}],
     ...[['nib1',48,20,'c13_n1'],['nib2',51,17,'c13_n2'],['nib3',50,13,'c13_n3']].map(([id,x,y,f],i)=>['ch13_nib',x,y,{id,warm:9,if:()=>R('c13_sound')&&day(),talk:s=>nib(s,f,i)}]),
     // the Green
@@ -803,7 +804,7 @@ async function nib(s,f,i){
   if(i<2){s.sfx('roll',{v:.4});await s.wait(20);await s.read('*Tk. Tk. Tk.*');}else await s.wait(10);
 }
 async function shutterTalk(s){
-  if(!Q('c13_sound')){return s.read(ck()?'It\'s open. It\'s *all* open. There\'s nothing left in there to put away.':Q('c13_untidy')?'A shutter. *AWAY.* You can\'t get under it. You\'d have to be *put*.':['A shutter with one word on it. *AWAY.*','This must be where things go when they\'re put there.']);}
+  if(!Q('c13_sound')){return s.read(Q('c13_untidy')?'A shutter. *AWAY.* You can\'t get under it. You\'d have to be *put*.':['A shutter with one word on it. *AWAY.*','This must be where things go when they\'re put there.']);}
   if(!flag('c13_n3'))return s.say('ch13_wen',['I haven\'t seen anything. I was asked to *not*.','If I had, it\'d be on the *ground*. It\'d be very small. It\'d be going *that* way.'][flag('c13_x_sh')?1:(setFlag('c13_x_sh'),0)]);
   s.bars(true);if(s.ent('ch13_wen'))s.face('ch13_wen','player');await s.say('ch13_wen','You can\'t go in there. That\'s *Away*.');await s.choose('ch13_wen','',['Something small just went in.','What\'s in there?']);
   await s.say('ch13_wen','Things go Away. *People* don\'t. People are fine.');await s.wait(30);await s.choose(null,'',['What if a person wasn\'t fine?']);await s.wait(50);await s.emote('ch13_wen','...',50);

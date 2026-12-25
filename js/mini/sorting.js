@@ -189,7 +189,8 @@
     landed(p){const[sx,sy]=SIGN[p.d],x=sx+20,y=sy+16;this.flash[p.d]=20;
       if(p.ok){Sfx('coin',{v:.7,r:1+Math.min(.6,this.streak*.04)});this.parts.burst(x,y,14,1.8,{c:[STAMPS[this.at[p.d]][0],'#ffffff'],k:'spark',life:24});this.word(p.d,p.bye||(p.t<p.limit*.35?'QUICK!':'SORTED'),p.bye?'#ffffff':p.t<p.limit*.35?'#ffe070':'#a0f8c0');
         if(p.tick){Fx.shake(4,10);Sfx('explode',{v:.35,r:1.4});this.parts.burst(120,24,26,2.2,{c:['#f8c040','#f06030','#8a88a0'],life:30,s:2});}
-        if(this.streak&&this.streak%10===0){this.pops.push({w:'EMPLOYEE OF THE MINUTE',x:240,y:318,c:'#ffe070',t:-30,big:1});Sfx('buff');for(let i=0;i<30;i++)this.confetti();}}
+        if(this.streak&&this.streak%10===0){this.pops.push({w:'EMPLOYEE OF',x:104,y:276,c:'#ffe070',t:-30,big:1},{w:'THE MINUTE',x:104,y:296,c:'#ffe070',t:-30,big:1});Sfx('buff');for(let i=0;i<30;i++)this.confetti();
+          if(this.bad){this.bad--;this.pops.push({w:'One complaint got lost in the post.',x:240,y:72,c:'#a0f8c0',t:-60});this.parts.burst(58+this.bad*7,13,18,1.6,{c:['#ffffff','#f0e0c8'],k:'bit',g:.04,life:40});}}}      // ten in a row and he loses one of them on purpose
       else{const boom=p.tick;this.fail(p.d,boom?'BOOM.':pick(['WRONG HOLE','OH DEAR','THEY NOTICED','NOT THERE']));if(boom){Sfx('explode');Fx.shake(8,24);this.parts.burst(clamp(PATH[p.d][0],16,224),clamp(PATH[p.d][1],20,160),40,3,{c:['#f8c040','#f06030','#ffffff','#6a6880'],life:36,s:2});}}},
     tooSlow(){const c=this.cur;this.cur=null;this.wait=16;this.gone.push(Object.assign(c,{d:'off',n:0,ok:false}));this.fail('down',c.tick?'BOOM.':'TOO SLOW');if(c.tick){Sfx('explode');Fx.shake(8,24);this.parts.burst(PX,PY-14,40,3,{c:['#f8c040','#f06030','#ffffff','#6a6880'],life:36,s:2});}},
     fail(d,w){this.bad++;this.streak=0;Sfx('deny');Fx.shake(4,10);Input.buzz(40);this.word(d,w,'#ff9090');
@@ -268,6 +269,6 @@
       if(txt){let x=26;if(c&&!this.say){X.drawImage(stamp(c.k,2),20,349,72,72);x=106;}else if(F&&F.st!=='dark'){X.drawImage(spore(1),22,346,74,74);x=106;}
         T(talk?'ANNOUNCEMENT':F?'CONTENTS, PROBABLY':c&&c.tick?'CONTENTS: LISTEN':'CONTENTS',x,365,18,talk?'#ffd860':c&&c.tick?'#d83030':'#8a8478','left','bold');TW_(wrap(txt,456-x,22),x,390,24,22,talk?'#f8f6e8':INK);}
       else if(!F)T('Please hold.',GW/2,390,20,'#b8b2a0','center');
-      for(const q of this.pops){const t=Math.max(0,q.t+(q.big?30:0)),a=t<6?ease.back(t/6):1;X.globalAlpha=clamp((44-q.t)/10,0,1);TO(q.w,q.x,q.y-ease.out(t/40)*12,Math.max(1,Math.round((q.big?16:20)*a)),q.c,'center',q.big?'head':'bold');X.globalAlpha=1;}},
+      for(const q of this.pops){const t=Math.max(0,q.t+(q.big?30:q.t<0?60:0)),a=t<6?ease.back(t/6):1;X.globalAlpha=clamp((44-q.t)/10,0,1);TO(q.w,q.x,q.y-ease.out(t/40)*12,Math.max(1,Math.round((q.big?16:20)*a)),q.c,'center',q.big?'head':'bold');X.globalAlpha=1;}},
   });
 })();
