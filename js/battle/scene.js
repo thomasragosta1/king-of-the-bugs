@@ -83,7 +83,7 @@
     // ── life of the scene ──
     enter(o){
       this.o=o;this.waits=[];this.tweens=[];this.fx=[];this.parts=[];this.clock=0;this.stop=0;this.msg=null;this.menu=null;this.ring=null;this.atk=null;
-      this.people=[];this.trap=null;this.cut=null;this.card=null;this.banner=null;this.thrown=null;this.wipe=null;this.cmd='fight';
+      this.people=[];this.trap=null;this.cut=null;this.card=null;this.banner=null;this.thrown=null;this.wipe=null;this.cmd='fight';this.paints=null;this.warming=null;this.rest=0;
       this.bg=o.bg||this.mapBg();this.quietLv=0;this.quietTo=0;if(o.quiet!==undefined)this.quietTo=this.quietLv=+o.quiet;else if(typeof World!=='undefined'&&World.map&&World.quietTo>.5)this.quietTo=this.quietLv=.9;
       this.song=o.music||(o.boss?'boss':o.kind==='wild'?'battle':'trainer');
       this.sp={mine:this.newSprite(MINE,true),foe:this.newSprite(FOE,false),ally:this.newSprite(ALLY,true)};
@@ -132,13 +132,18 @@
     },
     /** What an effect needs to know: who, whom, which way, how hard. */
     shot(u,t,m,power=m.p){return{from:this.mid(u),to:this.mid(t),dir:u.side==='foe'?-1:1,type:m.t,power};},
-    /** While you're thinking (or the drum roll plays), get the next effects ready, one sprite per frame, so none of them stutters. */
+    /** While you're thinking (or the drum roll plays), get what's coming ready: the bugs still on the bench, then every
+     *  effect these two can use. One small job at a time, and after a slow one it rests, so the menus stay quick. */
     rehearse(){
-      const F=this.F,w=this.warming;if(w){if(!MoveFx.warm(...w))this.warming=null;return;}
-      if(!this.menu||!F||!F.a||!F.d||!this.sp.mine.f||!this.sp.foe.f)return;
-      const go=(u,t,m)=>MoveFx.warm(m.fx,this.shot(u,t,m,m.p||60));
-      if(G.hum>=70&&go(F.a,F.d,Fight.burstOf(F.a)))return;
-      F.a.moves.some(m=>go(F.a,F.d,m))||F.d.moves.some(m=>go(F.d,F.a,m));
+      if(this.rest>0){this.rest--;return;}
+      const F=this.F,w=this.warming,t0=performance.now();
+      if(w){if(!MoveFx.warm(...w))this.warming=null;}
+      else if(this.menu&&F&&F.a&&F.d&&this.sp.mine.f&&this.sp.foe.f){
+        if(!this.paints)this.paints=[...F.foes.map(f=>[f,false]),...F.mine.map(f=>[f,true])].flatMap(([f,flip])=>[0,1].flatMap(frame=>[undefined,'#ffffff'].map(sil=>[f.bug.id,{gold:f.bug.gold,flip,frame,sil}])));
+        const p=this.paints.shift(),go=(u,t,m)=>MoveFx.warm(m.fx,this.shot(u,t,m,m.p||60));
+        if(p)BugArt.get(...p);else if(!(G.hum>=70&&go(F.a,F.d,Fight.burstOf(F.a))))F.a.moves.some(m=>go(F.a,F.d,m))||F.d.moves.some(m=>go(F.d,F.a,m));
+      }
+      this.rest=w?0:Math.min(20,Math.floor((performance.now()-t0)/3));
     },
     /** The button pressed this frame, or null. Disabled ones just complain. */
     take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis){Sfx('deny');return null;}Sfx('select');Input.buzz();return id;},

@@ -667,7 +667,7 @@ defMap('depot',{
     ['trilobite_form',49,4,{label:'Look',usable:()=>true,talk:slip}],
     ['trex_statue_pen',28,22,{text:['*OUR FIRST CUSTOMER.*','"He did try."','His form is on the plinth. It is stamped *NOT VALID*. He couldn\'t reach the last box.']}],
     // take a number
-    ['ticket_machine',31,38,{n:419000001,now:7,id:'ch12_tick',label:'Take a number',usable:()=>true,talk:takeNumber}],['signpost',26,40,{text:['*WEST* Forms. Lost Property.','*EAST* Stamps. Teas. Benches (limited).','*NORTH* Counters 1 to 9,000. *Counter 1 is open.*']}],
+    ['ticket_machine',31,38,{n:419000001,now:7,id:'ch12_tick',label:'Ticket',usable:()=>true,talk:takeNumber}],['signpost',26,40,{text:['*WEST* Forms. Lost Property.','*EAST* Stamps. Teas. Benches (limited).','*NORTH* Counters 1 to 9,000. *Counter 1 is open.*']}],
     ['letter_bin',23,37,{seed:0}],['letter_bin',36,37,{seed:1}],['plant_pot',23,42,{}],['plant_pot',36,42,{}],['bench',24,43,{}],['bench',34,43,{}],
     // the queue
     ...ropes(17,24,[11,14,17]),...ropes(35,42,[11,17]),['ch12_tent',37,14,{text:['*POSITION 12,000,004.* There is a doormat.','The doormat says *PLEASE QUEUE*.']}],
@@ -917,6 +917,8 @@ async function view(s){await s.read('You sit down, and look at the pigeonholes. 
 // Parcels do not walk. Parcels do not walk while anybody is LOOKING.
 const BELTS=[[9,3,23,1],[14,24,42,-1],[18,4,20,1]];
 const SQ={t:0,look:false,strikes:0,warn:0};
+/** Only what the lamp can really see: the same triangle that is drawn on the floor. */
+const inLight=(p,e)=>{const y=e.py+10,d=p.py+12-y;return d>0&&Math.abs(p.px-e.px)<10+146*d/(29.8*16-y);};
 const parcelling=()=>Q('c12_belt'),inLane=p=>p.y>=26&&p.x>6&&p.x<37;
 defMap('sorting',{
   name:'THE SORTING FLOOR',theme:'ch12_sort',music:()=>parcelling()?'sneak':'sorting',bg:'depot',nocompanion:true,nohatch:true,start:[3,28],startDir:'right',gates:{door:[3,28],up:[39,22]},voidColor:'#1c2430',
@@ -927,7 +929,7 @@ defMap('sorting',{
     const e=World.ent('ch12_squint');if(e&&SQ.look&&!flag('c12_squint')){const x=e.px+8,y=e.py+10;X.globalAlpha=.26+.06*Math.sin(t*.2);X.fillStyle='#fff0a0';X.beginPath();X.moveTo(x-4,y);X.lineTo(x+4,y);X.lineTo(x+150,29.8*16);X.lineTo(x-150,29.8*16);X.fill();X.globalAlpha=1;}},
   update(){if(!parcelling()||flag('c12_squint')||Script.running)return;const e=World.ent('ch12_squint'),p=World.player;if(!e)return;SQ.t++;const C=250,u=SQ.t%C;
     if(u===96){e.emote={k:'?',t:34};Sfx('pop');}if(u===132){SQ.look=true;e.dir='down';Sfx('squeak');}if(u===0){SQ.look=false;e.dir='up';}if(!SQ.look&&e.dir==='down')e.dir='up';
-    if(SQ.look&&u>144&&p.moving&&inLane(p)&&(Input.dir()||(typeof Test!=='undefined'&&Test.fast)))Script.run(spotted);},
+    if(SQ.look&&u>144&&p.moving&&inLane(p)&&inLight(p,e)&&(Input.dir()||(typeof Test!=='undefined'&&Test.fast)))Script.run(spotted);},
   rows:[/*sorting*/
     '                                              ',
     '                                              ',

@@ -11,6 +11,7 @@
 const Legacy=(()=>{
   const DONE='kotb3_legacy',TOP=12;
   const read=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);          // Object.hasOwn is missing on older phones
   /** Names lose the characters that mean something in dialog text */
   const plain=(s,n)=>typeof s==='string'?s.replace(/[*~^{}\n]/g,'').trim().slice(0,n).trim():'';
   /** 1–6 stay as they are, higher levels are squeezed into 7–12: a head start, not a walkover */
@@ -21,19 +22,19 @@ const Legacy=(()=>{
     const g=freshState(),was=G;G=g;           // newBug() and gainBug() work on G
     try{
       g.name=plain(d.saveName,10)||'Trainer';g.money=500;g.imported=true;g.flags.veteran=true;
-      const bugs=[...(Array.isArray(d.loadout)?d.loadout:[]),...(Array.isArray(d.storage)?d.storage:[])].map(b=>typeof b==='string'?{id:b}:b).filter(b=>b&&Object.hasOwn(BUGS,b.id))
+      const bugs=[...(Array.isArray(d.loadout)?d.loadout:[]),...(Array.isArray(d.storage)?d.storage:[])].map(b=>typeof b==='string'?{id:b}:b).filter(b=>b&&own(BUGS,b.id))
         .map(b=>newBug(b.id,level(b.level),{nick:plain(b.nickname,10)||null,gold:!!(b.gold||b.golden||b.shiny),met:'Before the long nap'}));
       g.party=bugs.slice(0,PARTY_MAX-1);g.box=bugs.slice(PARTY_MAX-1);      // one place stays free for the starter
-      for(const id of[...(Array.isArray(d.seen)?d.seen:[]),...bugs.map(b=>b.id)])if(Object.hasOwn(BUGS,id))g.seen[id]=g.caught[id]=1;
+      for(const id of[...(Array.isArray(d.seen)?d.seen:[]),...bugs.map(b=>b.id)])if(own(BUGS,id))g.seen[id]=g.caught[id]=1;
       g.stats.golden=bugs.filter(b=>b.gold).length;
-      for(const slot of Object.keys(GEAR)){const id=d.gear&&d.gear[slot];if(id&&Object.hasOwn(GEAR[slot],id)){g.gear[slot]=id;g.gearOwned[id]=1;}}
+      for(const slot of Object.keys(GEAR)){const id=d.gear&&d.gear[slot];if(id&&own(GEAR[slot],id)){g.gear[slot]=id;g.gearOwned[id]=1;}}
       const at=Date.parse(d.savedAt);g.savedAt=at>0?Math.min(at,Date.now()):1;
       return g;
     }finally{G=was;}
   }
 
   return{convert,
-    run(){const done=read(DONE)||{},back=[];
+    run(){const was=read(DONE),done=was&&typeof was==='object'?was:{},back=[];
       for(let n=0;n<SLOTS;n++)try{          // storage may be blocked or full, and old data may be odd: the title must open anyway
         if(done[n]||localStorage.getItem(SAVE_KEY+n)!==null)continue;
         const d=read(LEGACY_KEY+n);if(!d||(!d.loadout&&!d.storage))continue;

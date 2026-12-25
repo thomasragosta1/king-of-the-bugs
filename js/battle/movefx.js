@@ -32,10 +32,10 @@ const Ras=(()=>{
     /** Straight stroke of square pixels */
     line(g,x0,y0,x1,y1,w,c){g.fillStyle=c;w=Math.max(1,R(w));const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))/Math.max(1,w*.6)));for(let i=0;i<=n;i++)g.fillRect(R(lerp(x0,x1,i/n)-w/2),R(lerp(y0,y1,i/n)-w/2),w,w);},
     path(g,pts,w,c){for(let i=1;i<pts.length;i++)this.line(g,pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],w,c);},
-    /** Filled polygon, scanline, no antialiasing */
-    poly(g,pts,c){g.fillStyle=c;let a=1e9,b=-1e9;for(const p of pts){if(p[1]<a)a=p[1];if(p[1]>b)b=p[1];}const n=pts.length;a=Math.max(a,-12);b=Math.min(b,228);   // rows nobody can see cost just as much
-      for(let y=Math.floor(a);y<=Math.ceil(b);y++){const yy=y+.5,xs=[];for(let i=0,j=n-1;i<n;j=i++){const p=pts[i],q=pts[j];if((p[1]>yy)!==(q[1]>yy))xs.push((q[0]-p[0])*(yy-p[1])/(q[1]-p[1])+p[0]);}
-        if(xs.length>2)xs.sort((u,v)=>u-v);else if(xs.length===2&&xs[0]>xs[1])xs.reverse();for(let i=0;i+1<xs.length;i+=2){const l=R(xs[i]),r=R(xs[i+1]);if(r>l)g.fillRect(l,y,r-l,1);}}},
+    /** Filled polygon, scanline, no antialiasing. st = rows per step: 2 halves the cost of something huge */
+    poly(g,pts,c,st=1){g.fillStyle=c;let a=1e9,b=-1e9;for(const p of pts){if(p[1]<a)a=p[1];if(p[1]>b)b=p[1];}const n=pts.length;a=Math.max(a,-12);b=Math.min(b,228);   // rows nobody can see cost just as much
+      for(let y=Math.floor(a/st)*st;y<=Math.ceil(b);y+=st){const yy=y+st/2,xs=[];for(let i=0,j=n-1;i<n;j=i++){const p=pts[i],q=pts[j];if((p[1]>yy)!==(q[1]>yy))xs.push((q[0]-p[0])*(yy-p[1])/(q[1]-p[1])+p[0]);}
+        if(xs.length>2)xs.sort((u,v)=>u-v);else if(xs.length===2&&xs[0]>xs[1])xs.reverse();for(let i=0;i+1<xs.length;i+=2){const l=R(xs[i]),r=R(xs[i+1]);if(r>l)g.fillRect(l,y,r-l,st);}}},
     /** Star polygon: n points, outer radius r, inner radius q */
     star(g,cx,cy,r,q,n,rot,c){const p=[];for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,d=i&1?q:r;p.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d]);}this.poly(g,p,c);},
     /** Crescent blade from A to B. bend bows it sideways, w is its thickest point, u0..u1 draws only part of it. */
@@ -503,7 +503,7 @@ const MoveFx=(()=>{
       if(t===138){shake(16,40);f.spray(70,f.tx,f.ty,9,{k:'streak',s:3,life:34,c:bright(GOLD)});}if(t>140&&t<172)for(let i=0;i<2;i++)f.emit({x:rnd(W),y:-4,vy:rnd(.8,2.2),vx:rnd(-.4,.4),life:60,s:rint(2,3),c:[pick(['#ffe878','#f890b0','#90e8c0','#98c8f8','#fff'])]});},
     back(g,f,t){const k=stage(f,t,2);g.globalAlpha*=k;const lit=seg(t,24,96);Ras.bands(g,[[0,'#0c0818'],[22,'#160e2a'],[46,'#241640'],[66,'#38204c']],86);g.globalAlpha=k*lit;Ras.bands(g,[[0,'#180c2c'],[18,'#2c1240'],[38,'#4c1c4c'],[56,'#7c3050'],[72,'#b85448']],86);g.globalAlpha=k;Ras.rect(g,0,86,W,64,'#1c1024');Ras.rect(g,0,86,W,2,lit>.5?'#ffe8a0':'#6c4060');
       // rays of light rising behind the parade
-      for(let i=0;i<9;i++){const a=-Math.PI*(i+.5+Math.sin(t*.02)*.4)/9;Ras.poly(g,[[120,90],[120+Math.cos(a-.06)*190,90+Math.sin(a-.06)*190],[120+Math.cos(a+.06)*190,90+Math.sin(a+.06)*190]],Ras.pat('#ffe890',4*lit));}
+      const up=lit*(1-seg(t,136,142));if(up>0)for(let i=0;i<9;i++){const a=-Math.PI*(i+.5+Math.sin(t*.02)*.4)/9;Ras.poly(g,[[120,90],[120+Math.cos(a-.06)*190,90+Math.sin(a-.06)*190],[120+Math.cos(a+.06)*190,90+Math.sin(a+.06)*190]],Ras.pat('#ffe890',4*up),2);}   // (they make way for the big ones at the end)
       const u=seg(t,16,116);f.row.forEach((R,r)=>{const[sp,s,y]=[[22,.5,66],[25,.5,84],[40,1,118]][r],len=R.length*sp;R.forEach((b,i)=>{const x=lerp(-30,W+len+40,u)-i*sp-r*9;if(x<-34||x>W+34)return;g.drawImage(lightBug(b.id),Math.round(x-32*s),Math.round(y-58*s-Math.abs(Math.sin(t*.26+b.b))*5*s),64*s,64*s);});});
       Ras.rect(g,0,132,W,18,'#120a1a');Ras.rect(g,0,131,W,1,'#ffe890');for(const[x,y,v]of f.f)if(lit>v)Ras.rect(g,(x+t*v)%W,(y-t*v*.5+HT)%HT,1,1,'#fff4c0');},
     /** King himself: walking, then a ball. Small, gold-rimmed, and the brightest thing on the screen. */
@@ -511,7 +511,7 @@ const MoveFx=(()=>{
       if(t<34){const c=BugArt.mini('pillbug','right',(t>>3)&1);g.drawImage(c,Math.round(x-12),Math.round(y-12),24,24);S.draw(g,'crown',x+5,y-9,{s:.375});}
       else{S.draw(g,'kingball',x,y,{a:x*.12+(t<112?0:(t-112)*(t<126?.4:.9)),s:1.5});if(t<126)S.draw(g,'crown',x,y-17+Math.sin(t*.2)*1.5,{s:.375});}},
     draw(g,f,t){this.king(g,f,t);const k=seg(t,104,116)*(1-seg(t,126,132));if(k>0)S.draw(g,'crown',132,66+Math.sin(t*.15)*2,{s:2*ease.back(k)});},
-    over(g,f,t){if(t<20)Ras.glow(g,f.ax+34,134,24*seg(t,0,14),'#ffe890');const k=t-138;if(k<0)return;const q=1-seg(t,166,184);for(let i=0;i<14;i++){const a=i/14*TAU+k*.012,L=260*ease.out(k/12);Ras.poly(g,[[f.tx,f.ty],[f.tx+Math.cos(a-.09)*L,f.ty+Math.sin(a-.09)*L],[f.tx+Math.cos(a+.09)*L,f.ty+Math.sin(a+.09)*L]],Ras.pat(i&1?'#ffe070':'#fff4c0',9*q));}
+    over(g,f,t){if(t<20)Ras.glow(g,f.ax+34,134,24*seg(t,0,14),'#ffe890');const k=t-138;if(k<0)return;const q=1-seg(t,166,184);for(let i=0;i<12;i++){const a=i/12*TAU+k*.012,L=260*ease.out(k/12);Ras.poly(g,[[f.tx,f.ty],[f.tx+Math.cos(a-.1)*L,f.ty+Math.sin(a-.1)*L],[f.tx+Math.cos(a+.1)*L,f.ty+Math.sin(a+.1)*L]],Ras.pat(i&1?'#ffe070':'#fff4c0',9*q),2);}
       blow(g,f,t,138,GOLD,1.3);if(k>6&&blink(t,172))S.draw(g,'crown',f.tx,f.ty-6-ease.out(k/40)*10,{s:2.4*ease.back((k-6)/14)});}};
 
   // ── getting ready ──

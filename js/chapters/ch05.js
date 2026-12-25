@@ -460,7 +460,7 @@ async function c5Giant(s){
     await s.read('So you both sit down, and wait for her to turn over.');await s.wait(30);
     // the only honest thing anybody says all day
     s.face('jesse','down');s.face('player','down');await s.wait(90);
-    const jj=World.ent('jesse'),me=World.player,jx=jj?jj.x:me.x+1,jy=jj?jj.y:me.y;if(jj){s.pan(13,28,90);await s.walk('jesse',[15,29],{speed:20,ghost:true});}s.face('jesse','up');s.face('player','jesse');await s.wait(50);
+    const jj=World.ent('jesse'),me=World.player,jx=jj?jj.x:me.x+1,jy=jj?jj.y:me.y;if(jj){s.pan(13,30,90);await s.walk('jesse',[15,29],{speed:20,ghost:true});}s.face('jesse','up');s.face('player','jesse');await s.wait(50);
     await s.read(['After a while Jesse gets up, and goes and looks at the field.','They\'ve got their *back* to you.']);await s.wait(50);
     const hush=(n,w)=>s.say('jesse',Array(n).fill('...').join(' '),{pic:null,name:'JESSE'}).then(()=>s.wait(w));
     await hush(3,50);await s.emote('jesse','...',60);await hush(6,60);
@@ -778,7 +778,7 @@ async function c5Bed(s){const i=await s.choose(null,'A big soft bed with bees on
 const c5Stock=()=>['honey','nectar','jelly','berry','leafwrap','honeynet','silknet','waxcoat','sugarwater','citronella',{id:'growjelly',price:1000}].filter(e=>ITEMS[e.id||e]);
 defMap('honeyshop',{name:'THE JAR',theme:'ch05_jarin',music:'shop',bg:'hive',start:[5,8],startDir:'up',gates:{door:[5,8]},light:'#ffe4a8',
   rows:['###########','###########','#_________#','#_________#','#_________#','#__"""""__#','#__"""""__#','#_________#','####___####','###########'],
-  objects:[['shelf_jars',1,2,{}],['shelf_jars',3,2,{}],['comb_shelf',7,2,{}],['honey_wall_window',5,1,{}],['ch05_desk',4,4,{}],['barrel',1,7,{}],['barrel',2,7,{}],['honey_cell',9,4,{}],['honey_cell',9,5,{}],['honey_drip',8,3,{}],['table_round',8,6,{id:'taste',label:'Taste',talk:c5Taste}],['door_mat',5,7,{}]],
+  objects:[['shelf_jars',1,2,{}],['shelf_jars',3,2,{}],['comb_shelf',7,2,{}],['honey_wall_window',5,1,{}],['ch05_desk',4,4,{}],['barrel',1,7,{}],['barrel',2,7,{}],['honey_cell',8,4,{}],['honey_cell',8,5,{}],['honey_drip',8,3,{}],['table_round',8,6,{id:'taste',label:'Taste',talk:c5Taste}],['door_mat',5,7,{}]],
   exits:[{x:4,y:8,w:3,h:1,to:'hivemeadow',at:'jar',dir:'down'}],update(w){const c=w.ent('ch05_clover');if(c)c.z=9;},
   npcs:[{id:'ch05_clover',x:5,y:3,dir:'down',noturn:true,talk:async s=>{await s.say('ch05_clover',c5Over()?'We\'ve named one after you. It\'s *loud*, with a soft middle.':c5Past('c5_queen')?'Fresh in this morning! First new jar in a week. It tastes *relieved*.':['Welcome to The Jar. It\'s a jar. We\'re *in* it.','No fresh honey till the bees start up again. This is all *before*.']);await s.shop(c5Stock(),{title:'THE JAR',keeper:'woman5'});}}],
 });
@@ -858,9 +858,9 @@ async function c5Matron(s){const M='ch05_matron',gr=(t,o)=>s.say('ch05_grub',t,O
   if(!c5Awake())return s.say(M,'Shh. If one of them starts, they *all* start.');
   if(G.quest!=='c5_nurse')return s.say(M,c5Over()?'That one with the question got her wings. First thing she did was go and look at the *sky*.':c5Past('c5_nurse')?'She\'s been telling the others about the sky. Now they *all* want to hear it. Thanks, Brenda.':'You\'re not on babies till you\'ve done beds, Brenda.');
   await s.say(M,'*Brenda!* Thank goodness. They need feeding.');await s.choose(null,'',['"How often?"'],{});await s.say(M,'Oh, about *thirteen hundred times*.');await s.wait(40);await s.say(M,'A day.');await s.wait(50);await s.say(M,'*Each*.');await s.wait(30);
-  const ask=async(t,opts,ok,no)=>{for(;;){s.sfx('squeak');await gr(t);const i=await s.choose(null,'What do you give her?',opts,{});if(i===ok)break;s.sfx('deny');await gr(no);}s.sfx('eat');};
-  await ask('BRENDA! BRENDA! I want the WHITE stuff! I\'m going to be a *QUEEN!*',['Flower dust','Royal jelly','A biscuit'],1,'*NOOOOO!* WHITE! WHITE! *WHITE!*');s.sfx('timing_good');await gr('*(gloop)* I can feel myself getting *important*.');
-  await ask('I want the crunchy one! Made of FLOWERS! It\'s YELLOW!',['Royal jelly','Honey','Flower dust'],2,'That\'s not *CRUNCHY!* I\'m telling!');s.sfx('timing_good');await gr('*(crunch crunch)* You\'re the best Brenda we\'ve had.');
+  const ask=async(t,opts,ok,no,help)=>{for(let n=0;;n++){s.sfx('squeak');await gr(t);const i=await s.choose(null,'What do you give her?',opts,{});if(i===ok)break;s.sfx('deny');await gr(no);if(n>2){await s.say(M,'Give it *here*, Brenda.');break;}if(n)await s.say(M,help);}s.sfx('eat');};
+  await ask('BRENDA! BRENDA! I want the WHITE stuff! I\'m going to be a *QUEEN!*',['Flower dust','Royal jelly','A biscuit'],1,'*NOOOOO!* WHITE! WHITE! *WHITE!*','The *jelly*, Brenda. If in doubt it\'s always the jelly.');s.sfx('timing_good');await gr('*(gloop)* I can feel myself getting *important*.');
+  await ask('I want the crunchy one! Made of FLOWERS! It\'s YELLOW!',['Royal jelly','Honey','Flower dust'],2,'That\'s not *CRUNCHY!* I\'m telling!','*Flower dust*, Brenda. It\'s all down your front.');s.sfx('timing_good');await gr('*(crunch crunch)* You\'re the best Brenda we\'ve had.');
   await s.wait(20);await gr('...I\'m not hungry.');await s.wait(30);await gr('What\'s it like *outside?*');
   const w=await s.choose(null,'She\'s very small. She\'s never been further than the edge of the bed.',['"It\'s mostly sky."','"There\'s a field, and all of it hums."','"Somebody\'s waiting there for me."'],{});await s.wait(30);
   await gr(['How much sky?','...*All* of it?','Do they know you\'re coming back?'][w]);await s.wait(40);await s.read('You think about it.');await s.wait(40);await gr(['I\'m going to go and *count* it.','I\'m going to do that. I\'m going to be a *hum*.','They do. You\'ve got that sort of face.'][w]);await s.wait(30);

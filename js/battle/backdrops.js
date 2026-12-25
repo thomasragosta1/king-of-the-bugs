@@ -269,7 +269,9 @@ const Backdrop=(()=>{
       const hole=(pts)=>{poly(g,pts.map(p=>[p[0]*1,p[1]*1+2]),'#707074');poly(g,pts,'#f2f2ee');const c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);poly(g,pts.map(p=>[lerp(p[0],c[0],.12),lerp(p[1],c[1],.12)]),'#fcfcfa');};const torn=(cx,cy,rx,ry,sd)=>{const p=[];for(let i=0;i<30;i++){const a=i/30*TAU,k=.72+hash2(i,sd)*.42;p.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k]);}hole(p);};torn(-6,20,46,34,3);torn(246,56,28,40,5);torn(120,-8,54,15,8);torn(132,154,34,24,11);torn(236,150,34,26,14);}),
     (g,t)=>{for(let i=0;i<16;i++){const k=((t*(.0016+hash2(i,2)*.0016)+hash2(i,1))%1),x=hash2(i,3)*W+Math.sin(t*.012+i)*9,s=1+Math.floor(hash2(i,4)*3);rect(g,x,k*160-5,s,Math.max(1,s-1),i&1?'#fff':'#7c7c80');}if((t%170)<3)for(let i=0;i<6;i++)rect(g,0,hash2(i,t)*HT,W,1,'#e8e8e8');}]);
 
-  const layersOf=name=>{const n=DEFS[name]?name:'meadow';let L=cache.get(n);if(!L){L=DEFS[n]();cache.set(n,L);}return L;};
+  /** Places without a picture of their own borrow the nearest one */
+  const LIKE={fungus:'ant',home:'lab'};
+  const layersOf=name=>{const n=DEFS[name]?name:LIKE[name]||'meadow';let L=cache.get(n);if(!L){L=DEFS[n]();cache.set(n,L);}return L;};
   return{
     names:Object.keys(DEFS),
     warm(name){layersOf(name);},
