@@ -33,7 +33,7 @@ defQuest('c7_learn',{text:'Teach a bug to DIG',map:'wreckage',at:'rax'});
 defQuest('c7_dig',{text:()=>`Dig up ship parts (${found()} of 4)`,map:'wreckage',at:()=>huntHint()});
 defQuest('c7_dig2',{text:()=>`Dig up ship parts (${found()} of 12)`,map:'wreckage',at:()=>huntHint()});
 defQuest('c7_rest',{text:'Follow the lanterns north',map:'joadsrest',at:'joad'});
-defQuest('c7_bring',{text:()=>`Bring three things for the fire (${brought()} of 3)`,map:()=>bringNext()[0],at:()=>bringNext()[1]});
+defQuest('c7_bring',{text:()=>needs()===NEED[2]&&flag('c7_abel')?"Find the one real thing at Abel's":`Bring three things for the fire (${brought()} of 3)`,map:()=>bringNext()[0],at:()=>bringNext()[1]});
 defQuest('c7_fire',{text:"Sit down at Joad's fire",map:'joadsrest',at:'joad'});
 defQuest('c7_white',{text:'Walk on',map:'whitenight',at:()=>!flag('c7_w1')?[13,9]:!flag('c7_w2')?[20,9]:!flag('c7_w3')?[26,10]:!flag('c7_w4')?[31,9]:[44,10]});
 defQuest('c7_bed',{text:"Sleep in Joad's big tent",map:'joadtent',at:'cushions'});
@@ -517,7 +517,7 @@ defMap('wreckage',{
     {id:'steinbeck',sprite:'camel',x:11,y:44,dir:'right',if:()=>G.companion!=='camel'&&!R('c7_dig'),talk:s=>s.say('steinbeck',pick(['He chews. He considers you. He chews.','He smells of hay, and somehow of soap.']),{name:'STEINBECK'})},
     {id:'rax',x:()=>DONE()?31:31,y:()=>DONE()?24:26,dir:()=>DONE()?'down':'up',if:()=>!R('c7_rest')||dentOpen(),talk:wreckTalk},{id:'zara',x:35,y:()=>DONE()?24:26,dir:()=>DONE()?'left':'up',if:()=>!R('c7_rest')||dentOpen(),talk:wreckTalk},
     {id:'felix',x:()=>R('c7_truck')?49:28,y:()=>R('c7_truck')?47:22,dir:()=>R('c7_truck')?'left':'down',if:()=>flag('c7_felix')&&(!R('c7_rest')||Q('c7_truck')),talk:felixTalk},
-    {id:'gus7',x:29,y:7,dir:'right',if:()=>R('c7_rest')||DONE(),trainer:{sight:5,bg:'desert',money:380,if:()=>R('c7_rest'),team:[['camelspider',31],['scorpion',31]],before:['HALT! Who goes there!','...Sorry. Six years I have been saying that. You are the first one to go.'],won:'Pass, friend! Oh, that felt *wonderful*. Can you go round and come in again?',after:'Mind how you go. HALT! ...No, no, carry on. I just like it.'}},
+    {id:'gus7',x:29,y:7,dir:'right',if:()=>R('c7_rest')||DONE(),trainer:{sight:5,bg:'desert',money:380,if:()=>R('c7_rest'),team:[['camelspider',31],['scorpion',31]],before:['HALT! Who goes there!','...Sorry. Six years I have been saying that. You are the first one to go.'],won:'Pass, friend! Oh, that felt *wonderful*. Can you go round and come in again?',after:['Mind how you go. HALT! ...No, no, carry on. I just like it.',"There's a lot of us Guses. One's got mushrooms. One's got a *roof*, in the city, with bees on. I got this bit."]}},
   ],
   exits:[
     {x:29,y:0,w:5,h:1,to:'joadsrest',at:'south',dir:'up',fixed:true,need:()=>R('c7_rest'),no:s=>s.read(Q('c7_dig')||Q('c7_dig2')?'Steinbeck sits down in the gap. He is not leaving with half a spaceship still in the sand.':'It is a long way to anywhere. Better see to things here first.')},
@@ -561,9 +561,10 @@ defMap('wreckcabin',{name:'INSIDE THE WRECK',theme:'ship',music:'ship',bg:'ship'
   exits:[{x:6,y:9,to:'wreckage',at:[33,23],dir:'down',fixed:true}]});
 
 // ═════════════ Joad's Rest ═════════════
-const NEED=[['c7_hot','teatent','clove'],['c7_sweet','joadsrest','judge'],['c7_true','abeltent',()=>Test.fast||flag('c7_wrong')?'tablet':'abel']];
+const NEED=[['c7_hot','teatent','clove'],['c7_sweet','joadsrest','judge'],['c7_true','abeltent',()=>Test.fast||flag('c7_wrong')?'tablet':flag('c7_abel')?null:'abel']];
+const needs=()=>NEED.find(n=>!flag(n[0]));
 const brought=()=>NEED.filter(n=>flag(n[0])).length;
-const bringNext=()=>{const n=NEED.find(n=>!flag(n[0]));return n?[n[1],typeof n[2]==='function'?n[2]():n[2]]:['joadsrest','joad'];};
+const bringNext=()=>{const n=needs();return n?[n[1],typeof n[2]==='function'?n[2]():n[2]]:['joadsrest','joad'];};
 const awake=()=>phase()!=='gold';
 /** Trevor. He is a camel. There is no need to look at his feet. */
 defObj('ch07_trevor',{w:2,h:1,size:[44,38],solid:true,art(p,o,seed,f){
@@ -732,7 +733,7 @@ async function teaTalk(s){
     const r=await s.scene('ch07_tea');
     if(!r||!r.win){await s.say('clove','Come back when your arm has thought about it.');return;}
     await s.say('clove',r.helped?'There. We shall say you did it.':'Not a drop on the rug. I have *cousins* who cannot do that.');
-    setFlag('c7_hot');s.sfx('fanfare');await s.read(`You got *something hot*! (${brought()} of 3)`);if(brought()===3)s.quest('c7_fire');return;
+    setFlag('c7_hot');s.sfx('fanfare');await s.read([`You got *something hot*! (${brought()} of 3)`,'Clove pours a *saucer* for everybody in your bag.']);s.heal();if(brought()===3)s.quest('c7_fire');return;
   }
   const c=await s.choose('clove',flag('gameDone')?'I poured one from the *roof*. For the King. He fell in. He was delighted.':'Mint or very mint?',['Mint','Very mint','Can I pour again?']);
   if(c===2){const r=await s.scene('ch07_tea');await s.say('clove',r&&r.win?'Show-off.':'The rug forgives you.');return;}
@@ -787,6 +788,7 @@ async function pageant(s){
 async function abelTalk(s){
   if(flag('c7_true')){await s.say('abel',flag('gameDone')?["That doorstop's in a *museum* now. They sent me a new brick.",'The brick is genuine. I checked.']:'A real one! In *my* shop! I feel quite faint. Do you want to buy a pyramid?');return;}
   if(!Q('c7_bring')){await s.say('abel',"*HONEST ABEL'S.* Every piece as real as I am.");return;}
+  if(flag('c7_abel')){setFlag('c7_wrong');return s.say('abel',["Any luck? I'd start with whatever I *haven't* dusted."]);}
   await s.say('abel',["Something *true?* From *my* shop?",'I can do old. I can do very old. I can do old by *Thursday*.']);
   await s.say('abel',["Tell you what. Between us? It's all fake. I make it in the back.","Find one real thing in here and you can *keep* it."]);
   setFlag('c7_abel');
@@ -838,6 +840,9 @@ tent('abeltent',"HONEST ABEL'S",{back:[6,28],objects:[...lamps(3,9),['ch07_table
     ['bones',10,3,{label:'Look',talk:fake('Tooth of the *Terrible Lizard*. It is a parsnip.','It was a *vegetarian* lizard.')}],
     ['pottery',10,6,{v:2,label:'Look',talk:fake(['*CROWN OF THE KING OF THE BUGS.*',"It's a napkin ring. It is very small.","The pillbug tries it on. It nearly fits."],'Tiny king. Tiny crown. It all *adds up*.')}],
     ['bones',2,6,{label:'Look',talk:fake('The *first wheel ever made*. It is a cheese.','And it still *rolls!*')}],
+    ['painting',5,1,{v:1,label:'Look',talk:fake('A very famous lady, smiling. She has Abel\'s *beard*.','They all had beards back then. It was *cold*.')}],['clock_wall',7,1,{label:'Look',talk:fake('A *Roman* wristwatch. It is on the wall because the strap was four feet long.','Big wrists, the Romans. All that *pointing*.')}],
+    ['globe',11,5,{label:'Look',talk:fake('The oldest globe in the world. It only has *this tent* on it.','And look how accurate. To the *inch*.')}],['trophy',1,5,{label:'Look',talk:fake('The *first trophy ever awarded*. It says "BEST TROPHY".','No other entries. Still counts.')}],
+    ['crate_stack',11,8,{text:'*GENUINE ANTIQUES.* Open this end. Allow two hours to dry.'}],['display_case',2,8,{label:'Look',talk:fake('*THE FIRST MICROPHONE.* It is two thousand years older than the plug.','Nobody heard a *word* he said. Tragic career.')}],
     ['ch07_tablet',7,8,{id:'tablet',label:'Look',talk:tablet,if:'!c7_true'}]],
   npcs:[{id:'abel',x:6,y:3,dir:'down',talk:abelTalk}]});
 defObj('ch07_tablet',{w:1,h:1,size:[16,16],solid:false,art(p){p.rect(3,5,10,9,'#a8a094');p.rect(4,4,8,1,'#c8c0b0');p.rect(4,5,8,1,'#d8d0c0');for(let i=0;i<3;i++)p.rect(5,7+i*2,6-(i&1)*2,1,'#6c665e');p.set(10,11,'#6c665e');p.set(12,13,'#6c665e');p.outline('auto');}});

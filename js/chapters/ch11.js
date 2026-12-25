@@ -14,7 +14,7 @@ Object.assign(CAST,{
   jkid:{name:'JESSE, AGED NINE',sprite:'jesse_kid',v:1.5},wmargo:{name:'WARDEN MARGO',sprite:'margo',v:1},
   surveyor:{name:'LONE SURVEYOR',sprite:'bug:weaver',v:1.5},knocker:{name:'DEATHWATCH BEETLE',sprite:'bug:watchbeetle',v:.7},gladys:{name:'ANOTHER BEETLE',sprite:'bug:watchbeetle',v:1.3},
   e_pip:{name:'PIP, REMEMBERING',sprite:'pip',v:1.6},e_deet:{name:'DEET, REMEMBERING',sprite:'deet',v:.8},e_nella:{name:'NELLA, REMEMBERING',sprite:'nella',v:1.3},e_rey:{name:'EL REY, REMEMBERING',sprite:'elrey',v:.6},
-  e_you:{name:'YOU, NINE FEET TALL',sprite:'player',v:.4},e_sal:{name:'SAL, REMEMBERING',sprite:'sal',v:.85},stone11:{name:'THE STONE',sprite:null,v:.6},frog11:{name:'FROG',sprite:'frog',v:.4},well11:{name:'SOMEBODY UP THERE',sprite:null,v:1.6},
+  e_you:{name:'YOU, NINE FEET TALL',sprite:'player',v:.4},e_sal:{name:'SAL, REMEMBERING',sprite:'sal',v:.85},stone11:{name:'THE STONE',sprite:null,v:.6},frog11:{name:'FROG',sprite:'frog',v:.4},well11:{name:'SOMEBODY UP THERE',sprite:null,v:1.6},fly11:{name:'A FLY',sprite:'bug:housefly',v:1.8},
 });
 
 // ══ TOOLS OF THIS CHAPTER ═════════════════════════════════════
@@ -171,7 +171,7 @@ async function close11(s,q){const on=Fx.barsTo;s.bars(false);Fx.bars=0;const r=a
 function rich11(l,x,y,size=22){let on=rich11.on&&!/^\s*$/.test(l)&&false;for(const part of l.split(/(\*)/)){if(part==='*'){on=!on;continue;}if(!part)continue;T(part,x,y,size,on?'#c83838':INK);x+=textW(part,size);}}
 // Who wears it for whom.
 Scenes.register('ch11_crown',{
-  enter(){this.t=0;this.ph=0;this.k=0;this.say='Hold still. He\'s got to hold *still*.';},
+  enter(a){this.t=0;this.k=0;this.again=!!(a&&a.again);this.ph=this.again?3:0;this.say=this.again?'':'Hold still. He\'s got to hold *still*.';},
   update(){this.t++;this.k++;if(typeof Test!=='undefined'&&Test.fast&&this.t>1){Scenes.pop(true);return;}const ok=Input.pressed('a')||Input.tap;Input.tap=null;const go=(p,s)=>{this.ph=p;this.k=0;this.say=s;};
     if(this.ph===0&&this.k>70)go(1,'');                                          // it comes down
     else if(this.ph===1&&this.k===26)Sfx('pop');else if(this.ph===1&&this.k>60)go(2,'He tipped it *off*.');
@@ -181,7 +181,7 @@ Scenes.register('ch11_crown',{
     else if(this.ph===5&&this.k>70){go(6,'...He\'s keeping it *on*.');Sfx('chime');}
     else if(this.ph===6&&this.k>60&&(ok||this.k>260))Scenes.pop(true);},
   draw(){const g=X,t=this.t;g.save();g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(JAR11.back(),0,0);const cx=120,open=this.ph>=5;
-    const l=g.createRadialGradient(cx,110,10,cx,110,120);l.addColorStop(0,'rgba(255,232,150,'+(.42+Math.sin(t*.05)*.05)+')');l.addColorStop(1,'rgba(255,232,150,0)');g.fillStyle=l;g.fillRect(0,0,240,216);
+    if(this.again){const q=g.createLinearGradient(0,0,0,216);q.addColorStop(0,'rgba(255,150,200,.3)');q.addColorStop(1,'rgba(70,20,110,.42)');g.fillStyle=q;g.fillRect(0,0,240,216);}const l=g.createRadialGradient(cx,110,10,cx,110,120);l.addColorStop(0,'rgba(255,232,150,'+(.42+Math.sin(t*.05)*.05)+')');l.addColorStop(1,'rgba(255,232,150,0)');g.fillStyle=l;g.fillRect(0,0,240,216);
     JAR11.moss(g,cx,170,62);JAR11.flies(g,cx,86,t,8,74,40);
     const crowned=this.ph>=4&&this.k>24||this.ph>4,im=BugArt.get('pillbug',{frame:(t>>5)&1}),bob=Math.round(Math.sin(t*.04)*.7);g.drawImage(im,cx-64,52+bob,128,128);
     // the crown: a bottlecap, bent on one side
@@ -190,7 +190,7 @@ Scenes.register('ch11_crown',{
     g.save();g.translate(x+17,y+10);g.rotate(a);g.drawImage(cap,-17,-10);g.restore();
     if(P>=5)for(let i=0;i<10;i++){const u=((t*.007+i*.1)%1);g.globalAlpha=Math.sin(u*3.14);g.fillStyle=i%2?'#fff0a0':'#ffffff';const an=i*2.4+t*.004;g.fillRect(Math.round(cx-10+Math.cos(an)*(20+u*60)),Math.round(70+Math.sin(an)*(12+u*40)),2,2);}g.globalAlpha=1;g.restore();
     if(this.say){const ls=wrap(this.say,420,22);UI.panel(14,352,452,34,'box');rich11(ls[0],30,376);}
-    if(P===3)UI.footer([['a','Put it on him']]);else if(P===6&&k>60)UI.footer([['a','All hail']]);},
+    if(P===3)UI.footer([['a','Put it on him']]);else if(P===6&&k>60)UI.footer([['a',this.again?'Go on':'All hail']]);},
 });
 // The same night, from further off. One of the stars has a window in it.
 // {} : Jesse points it out. {beam:1} : somebody in it has just heard a shout.
@@ -303,6 +303,30 @@ Scenes.register('ch11_crown',{
         const y1=ly-T*(16+ease.in(this.gone)*150)-(T?Math.sin(t*.1)*1.5:0),k1=T?card(lx+12+T*4,y1,-.08+T*.3,0,36):(g.save(),g.translate(lx+12,y1-1),g.rotate(-.08),()=>g.restore());['I','N','G'].forEach((c,i)=>JAR11.pen(g,c,2+i*11.4,-5.6,.86,'#3858b0',1.8));k1();
         if(T>0&&T<1)for(let i=0;i<7;i++){g.fillStyle='#fff8e0';g.fillRect(lx+12+(hash2(i,2)-.5)*26*T,ly-T*20+(hash2(2,i)-.5)*26*T,2,1);}}
       const v=g.createRadialGradient(120,76,60,120,90,170);v.addColorStop(0,'rgba(20,16,60,0)');v.addColorStop(1,'rgba(20,16,60,.6)');g.fillStyle=v;g.fillRect(0,0,240,216);g.restore();}
+  });
+}
+// The inside of a frog. It is roomier than you'd think, for a bit.
+{
+  let bg;const back=()=>bg||(bg=pxCanvas(240,216,p=>{const B=['#2c0c24','#54183a','#842c50','#b8486c','#e07890','#f8a8b0'];
+    for(let y=0;y<216;y++)for(let x=0;x<240;x++){const dx=(x-120)/132,dy=(y-86)/92,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),r=d*7.2+Math.sin(a*5+1)*.12+(vnoise(x/18,y/18,4)-.5)*.5,f=r-Math.floor(r);let v=clamp(.7+d*3.2-(f<.22?1.1:f>.8?-.55:0)-(dy>0?.2:0),0,4.99);const i=Math.floor(v);p.set(x,y,B[v-i>BAYER[((y&3)<<2)|(x&3)]?Math.min(5,i+1):i]);}
+    // the way out, shut
+    p.ell(120,86,17,13,'#2c0c24');p.ell(120,86,14,10,'#1a0618');p.limb([[120,70],[120,80],[121,86]],3.4,4.6,['#842c50','#b8486c','#e07890','#f8a8b0','#ffd8d8']);
+    // the floor is a tongue
+    p.ell(120,206,150,64,'#842c50');p.ell(120,208,146,62,'#e07890');p.ell(116,204,132,54,'#f08c9c');for(let i=0;i<120;i++){const x=hash2(i,2)*230+5,y=152+hash2(2,i)*60;if(((x-116)/132)**2+((y-204)/54)**2<.95){p.set(x,y,'#ffc0c4');p.set(x,y+1,'#c85c78');}}p.line(120,152,120,216,'#d06880');p.line(121,152,121,216,'#ffb4bc');}));
+  Scenes.register('ch11_gut',{
+    enter(){this.t=0;this.lit=0;this.g=0;CH11.gut=this;CH11.gutK=0;},leave(){CH11.gut=null;},
+    update(){this.t++;const k=CH11.gutK;this.lit=clamp(this.lit+(k>0?.12:-1),0,1);this.g=clamp(this.g+(k>1?.03:-1),0,1);if(typeof Test!=='undefined'&&Test.fast){this.lit=k>0?1:0;this.g=k>1?1:0;}},
+    draw(){const g=X,t=this.t,q=this.g,sq=1-ease.back(q)*.13+Math.sin(t*.06)*.012;g.save();g.fillStyle='#14040e';g.fillRect(0,0,GW,GH);g.scale(2,2);g.imageSmoothingEnabled=false;
+      const jx=q?Math.sin(t*.9)*q*1.6:0,z=lerp(1.5,4.4,ease.back(q)),fy=lerp(172,192,q);
+      g.save();g.translate(120+jx,100);g.scale(1/sq*.98,sq);g.drawImage(back(),-122,-102,244,220);g.restore();
+      const man=(id,x,dir,o)=>{g.save();g.translate(x,fy);g.scale(z,z);Chars.draw(g,id,0,0,dir,0,o||{});g.restore();};
+      // the resident
+      const b=BugArt.mini('housefly','left',(t>>5)&1,{});g.fillStyle='#8a5a30';g.beginPath();g.ellipse(196,176,17,6,0,0,7);g.fill();g.fillStyle='#d8a048';g.beginPath();g.ellipse(196,173,17,6,0,0,7);g.fill();g.drawImage(b,180,148-(q?Math.abs(Math.sin(t*.5))*6:0),32,32);g.fillStyle='#f4ecd8';g.fillRect(170,158,11,13);g.fillStyle='#8c8090';for(let i=0;i<4;i++)g.fillRect(172,160+i*3,i===3?4:7,1);
+      man('jesse',120-15*(1+q*.9),'right');man(G.sprite&&G.sprite!=='player_kid'?G.sprite:'player',120+15*(1+q*.9),'left');
+      // dark, except for eyes; then a torch
+      const D=.93*(1-this.lit);if(D>0){g.fillStyle='rgba(16,4,12,'+D+')';g.fillRect(0,0,240,216);g.fillStyle='#ffffff';const bl=t%130<6;if(!bl)for(const x of[101,107,130,136])g.fillRect(x,fy-21,3,3);if(t%90>5)for(const x of[184,190]){g.fillStyle='#e85848';g.fillRect(x,156,3,3);}}
+      if(this.lit){const r=g.createRadialGradient(120,120,20,130,120,150);r.addColorStop(0,'rgba(255,240,170,.34)');r.addColorStop(.6,'rgba(255,220,140,.05)');r.addColorStop(1,'rgba(20,4,14,.62)');g.globalAlpha=this.lit;g.fillStyle=r;g.fillRect(0,0,240,216);g.globalAlpha=1;}
+      g.restore();}
   });
 }
 // Two bits of card, ten years apart.
@@ -567,7 +591,7 @@ const R11={
 
 // ══ WHAT TO DO, IN ORDER ══════════════════════════════════════
 const echoN=()=>['pip','duo','rey'].filter(k=>flag('c11_e_'+k)).length,echoNext=()=>['pip','duo','rey'].find(k=>!flag('c11_e_'+k))||'pip';
-const flyN=()=>[0,1,2,3,4,5,6,7].filter(i=>flag('c11_f'+i)).length,FLIES=[[24,39],[18,37],[26,33],[16,27],[9,24],[31,27],[34,30],[29,19]],flyNext=()=>FLIES[[0,1,2,3,4,5,6,7].find(i=>!flag('c11_f'+i))]||[23,25];
+const flyN=()=>[0,1,2,3,4,5,6,7].filter(i=>flag('c11_f'+i)).length,FLIES=[[24,35],[18,37],[26,33],[16,27],[9,24],[31,27],[34,30],[29,19]],flyNext=()=>FLIES[[0,1,2,3,4,5,6,7].find(i=>!flag('c11_f'+i))]||[23,25];
 defQuest('c11',{text:'Follow the light down',map:'underroot',at:[24,24]});
 defQuest('c11_echo',{text:()=>`Put your ear to the echo stones (${echoN()} of 3)`,map:'underroot',at:()=>'st_'+echoNext()});
 defQuest('c11_door',{text:()=>CH11.tuneAt?'Sing it back: the glowing caps':'Something is humming by the door',map:'underroot',at:()=>CH11.tuneAt&&(CH11.testing()||CH11.oops>1)?'sing'+CH11.HUM[CH11.tuneI||0]:'knot'});
@@ -805,7 +829,7 @@ async function apology(s){
   setFlag('c11_apol0');await s.camBack(30);await jesseNear(s,-2,0);s.face('jesse','player');s.face('player','jesse');await s.wait(30);
   await s.say('jesse',['Iris had the other half of the mushroom. I came down after you.']);await s.say('jesse',['I walked past all of those. The little lights. I didn\'t know anyone was *keeping* them.']);await s.wait(50);
   await s.say('jesse','It was me that shouted.');await s.wait(40);
-  await s.say('jesse',['They were *looking* for a king. To sign for a parcel. Iris told me.','And I stood in a field and *yelled* that we\'d got one.']);await s.wait(40);
+  await s.say('jesse',['They only wanted a king to *sign* for something. Iris told me.','And I stood in a field and *yelled* that we\'d got one.']);await s.wait(40);
   const d=await s.choose(null,'',['I said "louder"','It was a really good shout']);
   if(d)await s.say('jesse',['It *was*, wasn\'t it.']);else await s.emote('jesse','?',40);
   await s.wait(24);await s.say('jesse',d?["You said \"louder\". I'd forgotten that. You kept saying *louder*."]:['You did, didn\'t you. *Three times.*']);await s.wait(40);await s.say('jesse',["I've been telling it wrong. For *ten years*. I always leave you out of it."]);await s.wait(30);
@@ -828,7 +852,7 @@ async function scrap(s){
   await s.say('jesse',["The rest of it's in a box at the doctor's, I think. It just says *ING*."]);await s.wait(30);
   s.companion(null);s.sfx('hop');const p=World.player;s.spawn({id:'roly',sprite:'mini:pillbug',x:p.x,y:p.y+1,dir:'up'});await s.jump('roly',2);await s.wait(30);s.face('player','down');s.face('jesse','roly');
   await s.say('jesse',['He knows you know.']);await s.wait(30);await s.say('jesse',["I tried it on him every birthday. He'd just tip it off. *Every* time.",'You do it.']);
-  await s.give('bottlecap',1,{text:'Jesse gave you a *BOTTLECAP*. It\'s been polished every day for ten years.'});await s.wait(20);await s.read('You put it on him.');s.sfx('pop');await s.wait(60);await s.read('...');await s.wait(40);await s.read('He keeps it *on*.');
+  await s.give('bottlecap',1,{text:'Jesse gave you a *BOTTLECAP*. It\'s been polished every day for ten years.'});await s.wait(16);await close11(s,{name:'ch11_crown',arg:{again:1}});
   await crownKing(s);
 }
 async function crownKing(s){
@@ -870,7 +894,7 @@ async function motherTalk(s){
 defMap('heart',{
   name:'THE HEART',theme:'root',music:()=>G.quest==='c11_tape'?'boss':'mother',bg:'heart',weather:'spores',light:'#8c7cb4',lantern:60,voidColor:'#3c2c68',start:[18,29],startDir:'up',nofollow:true,
   gates:{start:[18,29],well:[6,15],bed:[27,16]},rows:R11.heart,backdrop:CH11.web(true),
-  update(){CH11.tick();if(CH11.inbed){const p=World.player;p.z=13;p.vz=0;}},onStep(x,y){const k=World.kind(x,y);if(k==='myc'||k==='moss')CH11.tread(x,y);},drawUnder(g,cx,cy,t){g.drawImage(CH11.rim(this),0,0);CH11.stepDraw(g,'#ffe0f0');},drawOver:()=>CH11.drawFloats(),
+  update(){CH11.tick();if(CH11.inbed){const p=World.player;p.z=27;p.vz=0;}},onStep(x,y){const k=World.kind(x,y);if(k==='myc'||k==='moss')CH11.tread(x,y);},drawUnder(g,cx,cy,t){g.drawImage(CH11.rim(this),0,0);CH11.stepDraw(g,'#ffe0f0');},drawOver:()=>CH11.drawFloats(),
   lights(glow,t){CH11.stepLight(glow,'#f8a8d8');COURT11.forEach(([id,c],i)=>{const[x,y]=ORB11[i];if(hasCrest(id)||flag('c11_done'))glow(x*16+8,y*16-8,46+Math.sin(t*.04+i)*4,c,.95);});for(const[x,y,r]of[[6,24,80],[31,25,80],[19,28,60]])glow(x*16,y*16,r,'#8858b0',.6);},
   exits:[{x:16,y:31,w:6,h:1,to:'underroot',at:'heart',dir:'up'},{x:2,y:13,w:2,h:5,to:'wishwell',at:'bottom',dir:'up',if:'c11_blessed'}],
   objects:[
@@ -1001,7 +1025,6 @@ const wish=(lines,o={})=>async s=>{s.sfx('coin',{v:.6,r:o.r||1});await s.read(li
 async function growBand(s,n){
   if((G.flags.c11_size||0)>=n)return;setFlag('c11_size',n);s.bars(true);await s.wait(10);s.sfx('grow');s.flash('#fff0d0',26);for(let i=0;i<5;i++){s.burst('player','star',10,{c:pick(['#fff0a0','#a0fff0','#ffb0d8']),v:1.4});s.shake(1+i*.5,8);await s.wait(8);}await s.wait(20);const w=World.ent('companion');if(w)s.face('companion','player');
   if(n===1){await s.read(['*Pop.*','You\'re about as big as a mouse.']);await s.say('jesse',['My *sleeves* have come back up. Have yours?']);}
-  else if(n===2){await s.read(['*Pop.*','Cat. You\'re definitely *cat*.']);await s.say('jesse',['You used to be taller than me.']);await s.choose(null,'',['I still am','Since when?']);await s.say('jesse',['Since about when you were *eleven*. I stood next to the bed and *measured*.']);}
   else{await s.read(['*Pop.*','And there are your *knees*, right where you left them.']);await s.say('jesse',['There we are. *People.*']);await s.wait(20);await s.say('jesse',['...King hasn\'t changed at all.']);}
   s.bars(false);}
 async function theWishes(s){
@@ -1011,22 +1034,36 @@ async function pipCalls(s){
   setFlag('c11_pipcall');s.bars(true);s.music(null);await s.wait(20);await s.say('well11','*HELLOOOOO?*');await s.wait(30);await s.say('jesse',["That's *Pip*. Shouting down a well. At five in the *morning*."]);
   const c=await s.choose(null,'',['(Hum back.)','(Say nothing.)']);if(c===0){await CH11.tune(s,5,null,22);await s.wait(40);await s.say('well11',['...It *HUMMED* at me.']);await s.say('well11','*MUUUUM!*');s.sfx('step');}else{await s.wait(40);await s.say('well11',['It hums if you *wait*.']);await s.wait(30);await s.say('jesse','Oh, go *on*.');await CH11.tune(s,5,null,22);await s.say('well11','*YES!* *MUUUUM!*');}
   await s.wait(30);await s.read('So that\'s who that was.');s.bars(false);s.mapMusic();}
-const froggy=n=>async s=>{const L=[['It\'s a frog. It\'s the size of a *bus*.','It looks at you. It looks at you some *more*.'],['It\'s the same frog. He\'s the size of a sofa now.','He hasn\'t *moved*. You have.'],['Same frog. About as big as a loaf.','He still hasn\'t blinked. He\'s *winning*.'],['He\'s a very small frog on the edge of a well.','He goes *"Ribbit"*, as if he\'s been saving it.']][n];await s.read(L);if(n===0&&G.companion==='jesse')await s.say('jesse','Don\'t look *edible*.');if(n===3&&!flag('c11_frog')){setFlag('c11_frog');await s.read('He pushes something towards you with one foot. It\'s been in his *mouth*.');await s.give('nectar',1);}};
+/** He has never moved. He moves once. */
+async function gulp(s){
+  s.bars(true);s.music(null);setFlag('c11_frogup');World.refresh();const p=World.player,j=World.ent('companion'),f=World.objs.find(o=>o.o.id==='bigfrog');s.face('player','up');if(j)s.face('companion','up');await s.pan(8,36,30);await s.wait(26);
+  await s.say('jesse',['That frog was *behind* us.']);await s.wait(36);
+  const put=(e,x,y)=>{e.px=x;e.py=y;},mx=8*16+8,my=35*16-6;CH11.tongue={x:mx,y:my,k:0};s.sfx('whoosh');for(let i=1;i<=5;i++){CH11.tongue.k=i/5;await s.wait(1);}s.sfx('thud');s.shake(3,10);p.emote={k:'!',t:20};await s.wait(18);
+  const x0=p.px,y0=p.py,a0=j?j.px:0,b0=j?j.py:0;for(let i=1;i<=9;i++){const u=ease.in(i/9);CH11.tongue.k=1-u;put(p,lerp(x0,mx-8,u),lerp(y0,my-10,u));if(j)put(j,lerp(a0,mx-8,u),lerp(b0,my-6,u));await s.wait(1);}
+  CH11.tongue=null;p.hidden=true;if(j)j.hidden=true;s.sfx('eat');await s.wait(44);s.sfx('drop');await s.wait(20);s.bars(false);Fx.bars=0;Scenes.push('ch11_gut');await s.wait(50);
+  await s.read('It\'s dark. It\'s warm. The floor is *licking* you.');s.sfx('tick');CH11.gutK=1;await s.wait(34);await s.say('jesse',flag('c11_frog0')?['I *said* not to look edible.']:['...This is a *frog*. We\'re *in* the frog.']);await s.wait(14);
+  await s.say('fly11',['Oh, *lovely*. A light. I\'ve been on page *one* since Tuesday.']);const c=await s.choose('fly11','',['How do we get out?','Is it a good paper?']);await s.say('fly11',c?['It\'s all about *frogs*. Bit one-sided.']:['Out? You\'d have to be too *big* for it.','...What\'s that *noise?*']);
+  await s.wait(16);s.sfx('grow');CH11.gutK=2;s.shake(3,50);await s.wait(40);await s.read('*Pop.*');await s.say('jesse','Not *now!*');s.shake(5,40);s.sfx('rumble');await s.wait(30);await s.read('The frog goes a funny *colour*.');await s.wait(20);
+  s.sfx('bubble');s.sfx('burst');s.flash('#ffffff',22);Scenes.pop();setFlag('c11_gulp');setFlag('c11_size',2);World.refresh();s.bars(true);p.hidden=false;World.place(p,9,34);p.dir='down';if(j){j.hidden=false;World.place(j,8,34);j.dir='down';}World.cam.follow=true;World.snapCam();p.z=j?.01:0;p.vz=4.4;if(j){j.z=.01;j.vz=3.8;}
+  s.burst([7,34],'splash',26,{c:'#ffb0c0',v:2});s.spawn({id:'fly11',sprite:'mini:housefly',x:7,y:34,dir:'right',solid:false});await s.wait(34);s.sfx('drop');s.shake(2,8);await s.say('fly11',['*Free!* ...I\'ve left my *paper*.']);s.sfx('buzz');s.walk('fly11','r3 u4',{speed:7}).then(()=>s.despawn('fly11'));await s.wait(30);
+  await s.read('Cat. You\'re definitely about as big as a *cat*.');if(j){s.face('companion','player');s.face('player','companion');}await s.say('jesse',['You used to be taller than me.']);await s.choose(null,'',['I still am','Since when?']);await s.say('jesse',['Since about when you were *eleven*. I stood next to the bed and *measured*.']);s.despawn('fly11');s.bars(false);s.mapMusic();}
+const drawTongue=g=>{const q=CH11.tongue,p=World.player;if(!q||q.k<=0)return;const x1=lerp(q.x,CH11.tx=q.k>=1?p.px+8:(CH11.tx||p.px+8),q.k),y1=lerp(q.y,CH11.ty=q.k>=1?p.py-2:(CH11.ty||p.py-2),q.k),n=26;for(const[w,c]of[[9,'#5c1c38'],[7,'#e8607c'],[3,'#ffa0ac']])for(let i=0;i<=n;i++){const u=i/n,x=lerp(q.x,x1,u)+Math.sin(u*3.14)*5,y=lerp(q.y,y1,u),r=w/2*(.75+u*.45);g.fillStyle=c;g.fillRect(Math.round((x-r)*2)/2,Math.round((y-r)*2)/2,r*2,r*2);}g.fillStyle='#e8607c';g.beginPath();g.ellipse(x1,y1,7,6,0,0,7);g.fill();g.fillStyle='#ffa0ac';g.beginPath();g.ellipse(x1-1,y1-2,4,2.6,0,0,7);g.fill();};
+const froggy=n=>async s=>{const L=[['It\'s a frog. It\'s the size of a *bus*.','It looks at you. It looks at you some *more*.'],['It\'s the same frog. He\'s the size of a sofa now.','He hasn\'t *moved*. You have.'],['Same frog. About as big as a loaf.','He won\'t *look* at you.'],['He\'s a very small frog on the edge of a well.','He goes *"Ribbit"*, as if he\'s been saving it.']][n];await s.read(L);if(n===0&&G.companion==='jesse'){await s.say('jesse','Don\'t look *edible*.');setFlag('c11_frog0');}if(n===3&&!flag('c11_frog')){setFlag('c11_frog');await s.read('He pushes something towards you with one foot. It\'s been in his *mouth*. So have *you*.');await s.give('nectar',1);}};
 defMap('wishwell',{
   name:'THE WISHING WELL',theme:'ch11_well',music:()=>World.player&&World.player.y<22?'mosswick':'underroot',bg:'root',weather:'motes',light:()=>{const y=World.player?World.player.y:56,k=clamp(1-y/58,0,1);return mix11('#545890','#f0c8b8',k);},get lantern(){return G.companion==='jesse'&&flag('c11_torch')?92:52;},voidColor:'#20263c',start:[12,56],startDir:'up',nofollow:true,
-  gates:{bottom:[12,57],top:[12,2]},rows:R11.wishwell,backdrop:CH11.well,update(){CH11.tick();},onStep(x,y){if(y>40&&World.kind(x,y)!=='pave')CH11.tread(x,y);},drawUnder(g,cx,cy,t){g.drawImage(CH11.rim(this),0,0);CH11.stepDraw(g);},
+  gates:{bottom:[12,57],top:[12,2]},rows:R11.wishwell,backdrop:CH11.well,update(){CH11.tick();},onStep(x,y){if(y>40&&World.kind(x,y)!=='pave')CH11.tread(x,y);if(y<43&&x<10&&y>39&&G.quest==='c11_up'&&!flag('c11_frogup')){setFlag('c11_frogup');World.refresh();}},drawUnder(g,cx,cy,t){g.drawImage(CH11.rim(this),0,0);CH11.stepDraw(g);},drawOver:drawTongue,
   lights(glow,t){CH11.stepLight(glow);glow(12*16,0,300,'#ffd8b0',1);glow(6*16,59*16,90,'#5898c8',.7);for(const[x,y]of[[16,44],[7,34],[16,24],[8,13]])glow(x*16,y*16,80,'#a898b8',.7);},
   exits:[{x:10,y:61,w:5,h:2,to:'heart',at:'well',dir:'right'},{x:10,y:0,w:5,h:1,to:'mosswick',at:'green',dir:'down',if:()=>flag('c11_done')}],
   objects:[
     ['ch11_coin',4,56,{s:0,c:'b',talk:wish(['A bronze coin as big as a *table*. The wish is still on it.','*"I wish for a pony."*'],{f:'c11_w1',m:200})}],['ch11_coin',16,58,{s:0,c:'g',talk:wish(['Solid gold, stamped *SWATCO*. The wish is very neat.','*"I wish it would STOP."*'],{f:'c11_w2',m:900,j:['She wished on a *well?*','...She must have been so *tired*.']})}],['ch11_coin',19,55,{s:0,c:'s',talk:wish(['*"I wish for the big one."* It smells of *boat*.'],{f:'c11_w3',m:200})}],
     ['ch11_frog',7,59,{s:0,solid:false,talk:froggy(0)}],['sign',15,60,{talk:async s=>{await s.read(['*"PLEASE STOP. It is a very nice ROOF."*',(G.flags.well||0)?'Behind it is a very nice roof. It has *'+(G.flags.well>2?'three dents':G.flags.well>1?'two dents':'one dent')+'*. You recognise the coin.':'Behind it is a very nice roof. It has a great many *dents*.']);}}],['glow_cap',10,54,{c:'mint'}],['glow_cap',17,56,{c:'pink'}],['spore_lamp',8,55,{c:'gold'}],
-    ['ch11_coin',13,43,{s:1,c:'b',talk:theWishes}],['ch11_coin',14,42,{s:1,c:'b',talk:theWishes}],['ch11_coin',18,43,{s:1,c:'s',talk:wish(['Doctor\'s handwriting. You can just about read it.','*"I wish for a little longer."*'],{j:['A little longer for *what?*']})}],['ch11_frog',21,45,{s:1,talk:froggy(1)}],
-    ['ch11_coin',4,33,{s:2,c:'b',talk:wish(['*"I wish I hadn\'t wished for a pony."*'],{f:'c11_w4',m:100})}],['ch11_coin',10,33,{s:2,c:'b',talk:wish(['*"I wish for a hat like the KING\'S."* It\'s from Sal. He *is* the king.'])}],['ch11_frog',5,35,{s:2,talk:froggy(2)}],
+    ['ch11_coin',13,43,{s:1,c:'b',talk:theWishes}],['ch11_coin',14,42,{s:1,c:'b',talk:theWishes}],['ch11_coin',18,43,{s:1,c:'s',talk:wish(['Doctor\'s handwriting. You can just about read it.','*"I wish for a little longer."*'],{j:['A little longer for *what?*']})}],['ch11_frog',21,45,{s:1,talk:froggy(1),if:'!c11_frogup'}],['ch11_frog',8,35,{s:1,id:'bigfrog',if:()=>flag('c11_frogup')&&!flag('c11_gulp')}],
+    ['ch11_coin',4,33,{s:2,c:'b',talk:wish(['*"I wish I hadn\'t wished for a pony."*'],{f:'c11_w4',m:100})}],['ch11_coin',10,33,{s:2,c:'b',talk:wish(['*"I wish for a hat like the KING\'S."* It\'s from Sal. He *is* the king.'])}],['ch11_frog',5,35,{s:2,talk:froggy(2),if:'c11_gulp'}],
     ['ch11_coin',19,24,{s:2,c:'s',talk:wish(['*"I wish somebody would come to the museum."*','There are *nine* of these.'])}],['ch11_coin',13,24,{s:2,c:'b',talk:wish(['*"no wish. just seeing how deep it is"*'],{j:['That\'s *mine*, too.']})}],['ch11_slate',17,22,{text:['Somebody has scratched a line in the brick, at about *knee* height.','*"THE FROG WAS HERE."*']}],
     ['ch11_coin',5,13,{s:3,c:'b',talk:wish(['Just a coin. You could pick it up with two fingers.','You\'ve got *fingers*. Look at them all.'],{f:'c11_w5',m:1})}],['ch11_coin',10,14,{s:3,c:'g',talk:wish(['*"I wish it was my birthday."*','There are three hundred and sixty-*four* of these.'])}],['ch11_frog',9,3,{s:3,talk:froggy(3)}],
   ],
   npcs:[],
-  triggers:[{x:10,y:42,w:12,h:5,if:()=>(G.flags.c11_size||0)<1&&G.quest==='c11_up',run:s=>growBand(s,1)},{x:3,y:31,w:10,h:6,if:()=>(G.flags.c11_size||0)<2&&G.quest==='c11_up',run:s=>growBand(s,2)},{x:3,y:11,w:11,h:5,if:()=>(G.flags.c11_size||0)<3&&G.quest==='c11_up',run:s=>growBand(s,3)},
+  triggers:[{x:10,y:42,w:12,h:5,if:()=>(G.flags.c11_size||0)<1&&G.quest==='c11_up',run:s=>growBand(s,1)},{x:3,y:31,w:10,h:6,if:()=>(G.flags.c11_size||0)<2&&G.quest==='c11_up',run:gulp},{x:4,y:38,w:5,h:2,if:()=>(G.flags.c11_size||0)<2&&G.quest==='c11_up',run:gulp},{x:3,y:11,w:11,h:5,if:()=>(G.flags.c11_size||0)<3&&G.quest==='c11_up',run:s=>growBand(s,3)},
     {x:9,y:6,w:8,h:3,if:()=>!flag('c11_pipcall')&&G.quest==='c11_up',run:pipCalls},{x:7,y:0,w:10,h:2,if:()=>G.quest==='c11_up',run:overTheTop}],
   onLoad(){if(!flag('c11_wellin')&&G.quest==='c11_up')Script.run(s=>this.onEnter(s));},
   async onEnter(s){CH11.floats=[];if(!flag('c11_wellin')&&G.quest==='c11_up'){setFlag('c11_wellin');s.companion('jesse');s.rest('wishwell',12,56,'up');s.bars(true);await s.wait(20);s.sfx('tick');setFlag('c11_torch');s.flash('#fff4c8',16);await s.wait(16);await s.read('*Click.* Jesse has a *torch*.');await s.say('jesse',['I check *every* pocket now.']);await s.wait(16);await s.pan(12,40,90);await s.wait(20);await s.pan(12,54,60);await s.camBack(10);await s.read('It\'s a very long way up. At the top there\'s a circle of sky, about as big as a *penny*.');await s.say('jesse',['...Is this the *well?* On the *green?*']);await s.wait(20);await s.say('jesse',['Oh no.']);await s.choose(null,'',['What?','Why "oh no"?']);await s.say('jesse','Nothing. Don\'t read any of the *coins*.');s.bars(false);}},

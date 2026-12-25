@@ -1279,7 +1279,7 @@ async function confession(s){
       await s.say('ch12_doc','There\'s only one treatment. You keep it warm, and you *sit* with it.');await s.wait(40);await s.scene('ch12_sit');await s.wait(60);await s.say('ch12_doc','You woke up on a *Tuesday*.');await s.wait(50);
     }else if(c===1){
       await s.say('ch12_doc',['There were *four* jars. The fourth one only had half a label.','*-ING.*']);await s.wait(40);
-      await s.say('ch12_doc',['I told myself it could be anything. *Wing.* *Thing.*','It could have been a jar of *thing*.']);await s.wait(40);
+      await s.say('ch12_doc','I told myself it could be *anything*. It could have been a jar of *thing*.');await s.wait(40);
       const w=await s.choose(null,'',['It said KING.','I did the K backwards.']);await s.wait(30);await s.say('ch12_doc',w?'I know. I could see it from the *ship*.':'Yes.');await s.wait(50);
       await s.say('ch12_doc',['You\'d have gone straight to him. He\'d have *signed*. Parcel delivered.','And then they send you *home*.']);await s.wait(50);
       await s.say('ch12_doc','It doesn\'t *rain* there.');await s.wait(60);await s.say('ch12_doc','It doesn\'t do *anything* there.');await s.wait(50);
@@ -1293,8 +1293,8 @@ async function confession(s){
   if(b===0)await s.say('ch12_doc','You *snore*. I never minded.');else if(b===1){await s.wait(20);await s.say('ch12_doc','Yes.');await s.wait(60);}else{await s.wait(90);await s.say('ch12_doc','No. I wouldn\'t know what to say either.');}
   await s.wait(40);await s.read('There is one letter left, at the bottom of the sack. *In his hand*, she said.');s.sfx('paper');await s.wait(40);await s.say('ch12_doc','That\'s Fern\'s writing. She\'s forgotten to fill it in. It just says *ADDRESS*.');await s.wait(70);await s.emote('ch12_marshall','?',40);await s.wait(30);await s.read('He counts on his fingers. He does it *twice*.');await s.wait(50);await s.say('ch12_doc','...*Seven.*');await s.wait(80);
   s.sfx('type');await s.wait(50);await s.read('He writes it in.');await s.wait(60);s.sfx('paper');await s.read(['Then he opens the envelope. It\'s one line.','*"I\'ve known for nine years. Your coffee\'s going cold. F."*']);await s.wait(90);
-  await s.read('He takes a while to fold it up again.');await s.wait(50);s.sfx('open');await s.wait(20);
-  await s.read('He opens a drawer, to keep it safe. There\'s a satin *robe* in there. It has *THE DOCTOR* on the back, in sequins.');await s.wait(60);await s.say('ch12_doc','It was *raining*.');await s.wait(30);s.sfx('close');await s.wait(50);
+  await s.read('He folds it up again. It takes him a while.');s.sfx('open');await s.wait(20);
+  await s.read('He puts it in the drawer. There\'s a satin *robe* in there. It says *THE DOCTOR*, in sequins.');await s.wait(60);await s.say('ch12_doc','It was *raining*.');await s.wait(30);s.sfx('close');await s.wait(50);
   await s.say('ch12_doc','*Right.*');await s.wait(20);await s.say('ch12_doc',['There\'s a *hearing*. Tonight, upstairs. If the King signs in front of them, they have to stop.','I\'ll tell them what I did. I\'ve had it *written down* for years.']);
   await s.say('ch12_doc','Bring the box. Stay close to the *lamp*.');await s.wait(40);
   // and then the lights go out

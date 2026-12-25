@@ -256,7 +256,7 @@
       if(this.out){if(++this.out>46)this.finish();return;}
       const id=UI.fire,k=this.after;UI.fire=null;if(this.hint>0)this.hint--;if(Input.pressed('a')||Input.pressed('b')||Input.pressed('start')||Input.tap)this.hint=200;
       this.held=this.again&&Input.held('b')?this.held+1:0;if(this.held>45||id==='skip'){this.leaveNow();return;}
-      this.press=Input.drag&&!Input.drag.done?this.press+1:0;this.fast=k<0&&(Input.held('a')||this.press>14); // holding a finger on the picture hurries it too
+      this.press=Input.hold||(Input.drag&&!Input.drag.done)?this.press+1:0;this.fast=k<0&&(Input.held('a')||this.press>14); // holding a finger on the picture hurries it too
       this.f=k<0?Math.min(this.total,this.f+(this.fast?4:1)):this.f+1;
       if(k===30)Sfx('blip');if(k===96)Sfx('hop');if(k>=100&&k<170&&k%8===0)Sfx('step',{v:.4});
       if(k>250&&(Input.pressed('a')||Input.pressed('b')||Input.tap||k>1100))this.leaveNow();},
