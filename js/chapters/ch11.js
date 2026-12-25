@@ -599,7 +599,7 @@ defQuest('c11_old',{text:'Get past whoever is asleep',map:'underroot',at:'sevent
 defQuest('c11_four',{text:'Follow the little lights',map:'underroot',at:[23,95]});
 defQuest('c11_mother',{text:()=>flag('c11_met')?'Lie down where you used to sleep':'Go to her',map:'heart',at:()=>flag('c11_met')?'bed':[18,17]});
 defQuest('c11_night',{text:()=>flyN()?`Fireflies in the jar (${flyN()} of 8)`:'Catch fireflies. It is very dark',map:'hollow_past',at:()=>flyNext()});
-defQuest('c11_warden',{text:'Somebody is coming! Into the long grass',map:'hollow_past',at:[30,18]});
+defQuest('c11_warden',{text:'Somebody is coming! Long grass!',map:'hollow_past',at:[30,18]});
 defQuest('c11_tag',{text:'Make his label, at the stump',map:'hollow_past',at:[22,13]});
 defQuest('c11_prac',{text:'Practise for tomorrow',map:'hollow_past',at:'jkid'});
 defQuest('c11_cap',{text:'Find something shiny for a crown',map:'hollow_past',at:()=>['g1','g2','g3'].find(k=>!flag('c11_'+k))||'g1'});
@@ -608,7 +608,7 @@ defQuest('c11_light',{text:'GET HIM BACK',map:'hollow_past',at:[23,12]});
 defQuest('c11_jesse',{text:'There is somebody behind you',map:'heart',at:'jesse'});
 defQuest('c11_tape',{text:'Get that tape off her',map:'heart',at:'tape'});
 defQuest('c11_bless',{text:'Ask her',map:'heart',at:[18,14]});
-defQuest('c11_up',{text:'Climb out, the way the money comes in',map:'wishwell',at:[12,1]});
+defQuest('c11_up',{text:'Climb, the way the money comes in',map:'wishwell',at:[12,1]});
 defQuest('c11_dawn',{text:'Morning',map:'mosswick',at:'green'});
 
 // ══ UNDERROOT ═════════════════════════════════════════════════
@@ -787,7 +787,7 @@ defMap('underroot',{
     ['ch11_lid',33,51,{if:'!c11_lid',talk:async s=>{await s.read(['There\'s a round door in the floor. It says *PUSH*.']);if(!await s.yes(null,'Push it?','Push','Do not push'))return;s.sfx('door');await s.wait(16);const r=await s.wild('trapdoor',47,{bg:'root'});setFlag('c11_lid');World.refresh();await s.read(r==='caught'?'The door says *PUSH* on this side, too.':'Behind the door is a hallway, a hatstand and a snack.');await s.give('nectar',1);}}],
     ...CAPS11.map(([x,y,n])=>['ch11_sing',x,y,{id:'sing'+n,n,talk:singTalk(n),light:{x:8,y:-16,r:52,c:['#c090ff','#90ffe0','#ffd878','#ff9cd4','#90c8ff'][n],a:.95}}]),
     ['roots_arch',19,60,{}],['ch11_knot',20,61,{id:'knot',if:'!c11_open',talk:rootDoorTalk}],
-    ['ch11_bed',20,66,{if:'!c11_moved',solid:true,label:'Knock',talk:s=>seventeen11(s)}],['ch11_bed',15,66,{if:'c11_moved',solid:true,label:'Talk',talk:s=>seventeen11(s)}],['ch11_quilt',20,68,{if:'!c11_moved',z:69.2}],['ch11_quilt',15,68,{if:'c11_moved',z:69.2}],['sign',18,64,{text:['*DO NOT DISTURB.* BACK IN 17 YEARS.','Underneath: *"YES, STILL."*']}],['spore_lamp',14,66,{}],['glow_cap',31,70,{c:'violet'}],['bottlecap',27,69,{text:'He\'s using a bottlecap as a *bath*.'}],['root_pillar',13,63,{}],['root_pillar',30,61,{}],
+    ['ch11_bed',20,66,{if:'!c11_moved',solid:['####','####','##.#'],label:'Knock',talk:s=>seventeen11(s)}],['ch11_bed',15,66,{if:'c11_moved',solid:['####','####','##.#'],label:'Talk',talk:s=>seventeen11(s)}],['ch11_quilt',20,68,{if:'!c11_moved',z:69.2}],['ch11_quilt',15,68,{if:'c11_moved',z:69.2}],['sign',18,64,{text:['*DO NOT DISTURB.* BACK IN 17 YEARS.','Underneath: *"YES, STILL."*']}],['spore_lamp',14,66,{}],['glow_cap',31,70,{c:'violet'}],['bottlecap',27,69,{text:'He\'s using a bottlecap as a *bath*.'}],['root_pillar',13,63,{}],['root_pillar',30,61,{}],
     ...LIGHTS11.map(([x,y,l,t],i)=>['ch11_light',x,y,{n:i,talk:async s=>{await s.say('jesse',t,{name:'JESSE, REMEMBERING'});}}]),
     ['ch11_light',21,95,{n:99,if:()=>!flag('c11_apol'),text:"This one isn't lit yet."}],['ch11_light',21,95,{n:0,if:'c11_apol',talk:async s=>{await s.say('jesse','Hi. It\'s *us*.',{name:'THE LAST ONE'});}}],
     ['pickup',31,9,{item:{id:'jelly',flag:'c11_i1'},if:'!c11_i1'}],['pickup',4,40,{item:{id:'growjelly',flag:'c11_i2'},if:'!c11_i2'}],['pickup',43,37,{item:{id:'honeynet',n:3,flag:'c11_i3'},if:'!c11_i3'}],['pickup',13,71,{item:{id:'nectar',n:2,flag:'c11_i4'},if:'!c11_i4'}],['pickup',33,27,{money:900,flag:'c11_i5',if:'!c11_i5'}],

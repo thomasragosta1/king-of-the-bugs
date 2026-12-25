@@ -66,17 +66,66 @@ function tube(p,left,right,r,cuts=[.1,.36,.7,.9]){
   for(let y=Math.ceil(y0);y<=y1;y++){const a=at(left,y),b=at(right,y);for(let x=Math.round(a);x<=Math.round(b);x++){const u=(x-a)/((b-a)||1);p.set(x,y,u<cuts[0]?r[2]:u<cuts[1]?r[3]:u<cuts[2]?r[2]:u<cuts[3]?r[1]:r[0]);}}
 }
 
-// ── trees ────────────────────────────────────────────────────
-/** Leaf and bark colours by theme. */
-const TREE={
-  meadow:['#4db24a','#97633a'],forest:['#2f8a4c','#7a4e34'],pond:['#6fae58','#8a6a48'],spore:['#4f8f98','#8d7a9c'],sky:['#ffa8d0','#d8a890'],
-  honey:['#f0a828','#a8601c'],desert:['#9aa848','#a86c40'],city:['#4aa860','#8a6450'],neon:['#2f7a78','#5c4a6c'],micro:['#4aa83c','#6cbc48'],
-  ant:['#a8944c','#7a4c30'],root:['#58e0cc','#5a4a78'],moon:['#a8b0e0','#8088a8'],
-};
-const treeRamps=()=>{const c=TREE[theme()]||TREE.city;return[leaves(c[0]),ramp(c[1])];};
-
+// ── foliage ──────────────────────────────────────────────────
+/** Hand-drawn sprays of leaves. Digits are tones: 1 shade, 2 body, 3 lit, 4 shine. */
+const SPRAY={
+  L:[['....33.33....','..333433332..','.33443333222.','.34433332232.','3343333222222','3333323222221','2332222222212','2222212221121','.22122211211.','.11.121.11.1.','....1....1...'],
+     ['...333.......','.33443333....','.344333333322','3443333323222','3333332222222','2333222222221','2222221222121','.221222111211','.1122.121.11.','..1....1.....']],
+  M:[['...333....','.3344332..','334433322.','3433322222','2332222221','2222122211','.212211211','.1.121.1..','....1.....'],
+     ['..33.33...','.34333332.','3443333222','3333322222','2332222212','.222212221','.121211211','..1..11.1.'],
+     ['.333......','34433.33..','3433333322','3333322222','2322222221','2222122121','.221211211','..11.1.1..']],
+  S:[['..33...','.34332.','3433222','2332221','.222121','.1.11..'],['...33..','.33432.','3443222','2333221','1222211','.11.1..']]};
+/** Which ramp step each digit becomes, for a spray in: 0 deep shade, 1 shade, 2 light, 3 sun. */
+const SUN=[[0,0,1,1,2],[0,1,1,2,3],[0,1,2,2,3],[0,1,2,3,4]];
+/** One spray centred on (x,y), with the shade it throws on the leaves behind it. */
+function spray(p,size,k,x,y,sun,L){
+  const all=SPRAY[size],g=all[k%all.length],w=g[0].length,x0=Math.round(x-w/2),y0=Math.round(y-g.length/2),tone=SUN[sun],dark=L[sun?1:0];
+  const stamp=(dx,dy,c)=>g.forEach((row,j)=>{for(let i=0;i<w;i++)if(row[i]!=='.')p.set(x0+i+dx,y0+j+dy,c||L[tone[+row[i]]]);});
+  for(const[a,b]of[[1,0],[1,1],[0,2],[-1,1]])stamp(a,b,dark);stamp(0,0);
+}
+/** Daylight must not show through the middle of a crown: fill enclosed gaps. */
+function plug(p,c){
+  const n=p.w*p.h,out=new Uint8Array(n),q=[];const go=i=>{if(!out[i]&&!(p.d[i]>>>24)){out[i]=1;q.push(i);}};
+  for(let x=0;x<p.w;x++){go(x);go(n-p.w+x);}for(let y=0;y<p.h;y++){go(y*p.w);go(y*p.w+p.w-1);}
+  while(q.length){const i=q.pop(),x=i%p.w;if(x)go(i-1);if(x<p.w-1)go(i+1);if(i>=p.w)go(i-p.w);if(i<n-p.w)go(i+p.w);}
+  const v=c32(c);for(let i=0;i<n;i++)if(!out[i]&&!(p.d[i]>>>24))p.d[i]=v;
+}
+/** A crown: [size,x,y,sun] from the lowest boughs up, so each row hangs over the one below. */
+function boughs(p,list,L){list.forEach(([s,x,y,sun],i)=>spray(p,s,i,x,y,sun,L));plug(p,L[1]);}
 /** Paint a list of clumps [x,y,rx,ry,lift] back to front. */
 const canopy=(p,list,L,rnd)=>{for(const[x,y,rx,ry,l]of list)clump(p,x,y,rx,ry,L,rnd,l);};
+
+// ── trees ────────────────────────────────────────────────────
+/** Bark, then three leaf colours that mix in a wood, by theme. */
+const TREE={
+  meadow:['#97633a','#4db24a','#62bb48','#3da456'],forest:['#7a4e34','#2f8a4c','#42964a','#287c5a'],pond:['#8a6a48','#6fae58','#86b452','#589f62'],
+  spore:['#8d7a9c','#4f8f98','#8468bc','#5c78bc'],sky:['#c89890','#ffa8d0','#b4ccff','#ffd4b4'],honey:['#a8601c','#f0a828','#e48a24','#f4c040'],
+  desert:['#a86c40','#9aa848','#a8a044','#88a04c'],city:['#8a6450','#4aa860','#60b056','#3c986c'],neon:['#5c4a6c','#2f7a78','#3a6494','#3c8468'],
+  micro:['#6cbc48','#4aa83c','#62b43c','#3a9c4c'],ant:['#7a4c30','#a8944c','#a8944c','#a8944c'],root:['#5a4a78','#58e0cc','#58e0cc','#58e0cc'],moon:['#8088a8','#a8b0e0','#c0b0e8','#98c0e8'],
+};
+/** [leaf ramp, bark ramp] of this theme. c:'#hex' repaints the leaves (autumn, blossom). */
+const treeRamps=(c,tint=0)=>{const t=TREE[kinTheme()]||TREE.city;return[leaves(c||t[1+tint]),ramp(t[0])];};
+
+/** Crowns for a 38px wide canvas, from the lowest boughs up. */
+const CROWN={
+  round:[
+    [['L',13,29,1],['L',25,29,0],['M',19,31,0],['L',8,22,2],['L',30,22,1],['L',19,24,1],['M',13,19,2],['L',26,15,2],['L',12,13,3],['L',20,8,3]],
+    [['L',11,29,1],['L',27,29,0],['L',19,30,1],['L',8,21,2],['L',30,21,1],['L',19,22,2],['L',12,14,3],['L',26,14,2],['M',19,8,3]],
+    [['M',10,30,1],['M',28,30,0],['L',19,30,1],['M',7,23,2],['M',31,23,1],['L',14,24,2],['L',24,24,1],['M',10,16,3],['M',28,16,2],['L',19,17,2],['M',14,10,3],['M',23,10,3]],
+    [['L',12,28,1],['L',26,30,0],['L',19,30,1],['L',30,23,1],['L',8,20,2],['L',20,23,2],['L',28,15,2],['M',11,13,3],['L',19,14,2],['L',23,8,3]]],
+  tall:[
+    [['L',13,36,1],['L',25,36,0],['M',19,38,0],['L',8,29,2],['L',30,29,0],['L',19,31,1],['M',12,25,2],['L',28,21,1],['L',10,20,2],['L',19,22,2],['L',25,14,2],['M',13,13,3],['L',19,8,3]],
+    [['L',12,36,1],['L',26,36,0],['L',19,38,0],['M',7,30,2],['M',31,29,1],['L',18,30,1],['L',27,23,1],['L',10,22,2],['L',19,24,2],['L',14,15,3],['M',25,15,2],['M',18,9,3]],
+    [['M',11,37,1],['M',27,37,0],['L',19,38,1],['L',9,30,2],['L',29,30,0],['L',19,31,1],['L',11,22,2],['L',27,22,1],['L',19,24,2],['M',12,15,3],['L',24,15,2],['M',19,9,3]],
+    [['L',13,37,1],['L',26,36,0],['L',29,29,1],['M',8,31,2],['L',18,31,1],['L',9,23,2],['L',24,22,2],['M',30,20,1],['M',10,16,3],['L',18,16,2],['L',23,9,3]]],
+};
+/** Paint a crown whose sprays come in two colours, split at height y. */
+const twoTone=(p,list,y,U,D)=>list.forEach(([s,x,q,sun],i)=>spray(p,s,i,x,q,sun,q<y?U:D));
+/** Little lights caught in the leaves. */
+const twinkles=(p,pts,a,b)=>{p.clip();for(const[x,y]of pts){p.set(x,y,a);if(b){p.set(x+1,y,b);p.set(x,y+1,b);}}p.unclip();};
+
+/** Honey running off a branch. */
+const drips=(p,l)=>{for(const[x,y,n]of l){p.rect(x,y,2,n,'#f8c838');p.set(x,y+n,'#f8c838');p.set(x+1,y+n,'#e09018');p.set(x,y+1,'#fff0a0');}};
 /** One heart-shaped clover leaflet pointing along angle a, with its pale chevron. */
 function leaflet(p,x,y,a,s,r,lit){
   const c=Math.cos(a),n=Math.sin(a),at=(u,v)=>[x+c*u-n*v,y+n*u+c*v],[tone,edge]=lit?[r[3],r[2]]:[r[2],r[1]];
@@ -90,62 +139,57 @@ function leaflet(p,x,y,a,s,r,lit){
 /** A clover head seen at a tilt: n leaflets round a centre. */
 function cloverHead(p,x,y,s,r,n=3,turn=-Math.PI/2){for(let i=0;i<n;i++){const a=turn+TAU*(i+.5)/n;leaflet(p,x,y,a,s,r,Math.sin(a)<.2);}p.ell(x,y,1,1,r[1]);}
 
+/** One jagged skirt of a pine: dark hem, lit left slope, a few needles picked out. */
+function pineTier(p,cx,y,w,h,r){
+  const pts=[[cx,y]],n=5;for(let i=0;i<=n;i++){const u=1-2*i/n;pts.push([cx+w*u,y+h-Math.abs(u)*2.5]);if(i<n)pts.push([cx+w*(u-1/n),y+h-4.5]);}
+  p.poly(pts,r[1]);const lit=pts.map(([a,b])=>[cx-1+(a-cx)*.82,b-2.4]);p.poly(lit,r[2]);
+  p.poly([[cx-1,y+1],[cx-w*.72,y+h-4],[cx-w*.42,y+h-6],[cx-w*.3,y+h-3.5],[cx-1,y+h*.45]],r[3]);
+  p.line(cx-w*.3,y+h*.5,cx-w*.62,y+h-5,r[4]);p.line(cx+w*.2,y+h*.55,cx+w*.42,y+h-5,r[1]);p.line(cx+w*.05,y+h*.4,cx+w*.1,y+h*.7,r[1]);
+}
+/** The pine itself, foot at (cx,base). */
+function pineArt(p,cx,base,v,r,B,bare){
+  if(!bare)trunk(p,cx,base-10,base,2.4,B);const k=[1,.92,1.05][v%3],d=v%3===1?2:0;
+  for(const[y,w,h]of[[22,13.5,16],[31,12,15],[40,9.5,13],[48,6.5,11]])pineTier(p,cx,base-y+d,w*k,h,r);p.set(cx-1,base-46+d,r[4]);
+}
+const pineRamp=()=>leaves({forest:'#2c7a54',pond:'#4a8f64',spore:'#6a68a8',sky:'#80d0c8',honey:'#d08a2c',desert:'#7c9050',city:'#3a8a64',neon:'#2c6a78',root:'#48b8b0'}[theme()]||'#3a9258');
+
+/** How each kind of tree is painted: (p, variant, leaf ramp, bark ramp, {bare: no trunk, dim: in the shade}).
+ *  Leafy ones are 38 wide with the foot of the trunk 3px above the bottom edge. */
 const TREE_FORMS={
   /** Round and lush: the everyday tree. */
-  round(p,v,L,B){
-    trunk(p,16,30,42,3.2,B);
-    canopy(p,[
-      [[16,20,13,11,.6],[8,20,6.5,6.5,.5],[25,20,6,6.5,.2],[16,11,10,8.5,1]],
-      [[16,21,12.5,10,.5],[23,15,7.5,7,.4],[9,15,8,7.5,.9],[16,9.5,8.5,7,1]],
-      [[16,21,14,9.5,.5],[16,14,11,8,.8],[15,8,7,6,1]],
-      [[15,20,12.5,11,.6],[24,19,6.5,7,.3],[13,12,9.5,8.5,1]],
-    ][v],L,seeded(11+v*7));
-    ticks(p,[[9,24],[20,25],[24,14],[14,17]],L[1]);ticks(p,[[7,18],[14,21],[21,9]],L[3]);
-  },
+  round(p,v,L,B,o){if(!o.bare)trunk(p,19,31,44,3.2,B);boughs(p,CROWN.round[v],L);},
   /** Taller and closer, for deep woods. */
-  tall(p,v,L,B){
-    trunk(p,17,36,48,3.6,B);
-    canopy(p,[
-      [[17,27,14,11,.4],[8,24,7,7,.5],[26,23,7,7,.3],[17,17,11.5,9,.6],[16,9,8.5,7,1]],
-      [[17,28,13,10,.4],[25,20,7.5,8,.3],[10,19,8.5,8.5,.7],[18,10,9.5,8,1]],
-      [[17,28,14.5,9.5,.4],[17,20,12,8.5,.5],[17,13,9.5,7.5,.7],[16,7.5,6.5,5.5,1]],
-      [[16,26,13,12,.4],[25,25,7,8,.2],[12,15,9.5,9,.8],[20,10,8,7,1]],
-    ][v],L,seeded(31+v*5));
-    ticks(p,[[9,30],[21,31],[25,18],[13,22]],L[1]);ticks(p,[[6,24],[15,27],[22,13]],L[3]);
-  },
-  /** Weeping willow: a dome with curtains of hanging leaves. */
-  willow(p,v,L,B){
-    const rnd=seeded(5+v*13);trunk(p,20,22,43,3.6,B);p.limb([[20,26],[13,18]],2,1.4,B);p.limb([[21,25],[28,17]],2,1.4,B);
-    // a frond is 4px wide, lit on its left, tapering to a point
-    const frond=(x,y,n,lit)=>{for(let j=0;j<n;j++){const e=j>n-3,w=e?2:4;for(let i=0;i<w;i++)p.set(x+i+(e?1:0),y+j,i===w-1?L[1]:i===0&&lit?L[3]:e?L[1]:L[2]);if(j%5===3&&!e)p.set(x+1,y+j,L[1]);}};
-    for(const[x,n,lit]of[[13,9,0],[24,8,0],[9,17,1],[28,16,0],[1,17,1],[5,22,1],[32,21,0],[35,15,0]])frond(x+(v&1&&x>12&&x<26?1:0),16,n+Math.floor(rnd()*4),lit);
-    canopy(p,[[20,15,18,8.5,.4],[11,12.5,8.5,7,.7],[28,13,8.5,7,.4],[19,9,11,7.5,1]],L,rnd);
-    ticks(p,[[7,17],[17,18],[29,17]],L[1]);
+  tall(p,v,L,B,o){if(!o.bare)trunk(p,19,39,52,3.7,B);boughs(p,CROWN.tall[v],L);},
+  /** Weeping willow: a dome of leaves with curtains hanging from it. */
+  willow(p,v,L,B,o){
+    if(v&1||o.bare){TREE_FORMS.round(p.at(3,3),v,L,B,o);p.at();return;}
+    const c=22;trunk(p,c,24,47,3.8,B);p.limb([[c,29],[c-8,21]],2,1.4,B);p.limb([[c+1,28],[c+8,20]],2,1.4,B);
+    // one frond: leaves in pairs down a cord, lit on the left, ending in a point
+    const frond=(x,y,n,sun)=>{const T=SUN[sun];for(let j=0;j<n;j++){const e=j>n-3;p.rect(x+1,y+j,e?1:3,1,L[T[2]]);if(e)continue;p.set(x+3,y+j,L[T[1]]);if(j%4===1){p.set(x,y+j,L[T[3]]);p.set(x,y+j+1,L[T[2]]);p.set(x+1,y+j,L[T[3]]);}if(j%4===3){p.set(x+4,y+j,L[T[1]]);p.set(x+3,y+j,L[T[2]]);}}};
+    for(const[x,n,s]of[[12,9,0],[29,9,0],[8,16,1],[33,15,0],[16,6,0],[25,7,0],[4,21,2],[37,18,1],[0,15,2],[39,11,0],[10,12,1],[30,12,1]])frond(x,17,n+(v>1?(x*3)%4-1:0),s);
+    boughs(p,[['L',8,19,1],['L',35,19,0],['L',16,20,1],['L',27,20,1],['M',5,15,2],['M',38,15,1],['L',21,17,2],['L',12,12,3],['L',31,12,2],['L',v>1?24:19,8,3]],L);
   },
   /** Something between a tree and a toadstool, dusted with glowing spores. */
-  spore(p,v,L,B){
-    const P=leaves(v&1?'#a070c8':'#7f66b8'),rnd=seeded(3+v*9);trunk(p,17,28,44,3.4,B);
-    p.rect(12,33,4,1,B[4]);p.rect(18,37,3,1,B[4]);
-    canopy(p,[[17,23,14,8.5,.3],[8,21,7,7,.5],[27,20,6.5,7,.3]],P,rnd);canopy(p,[[17,12,11.5,9,1],[24,15,6.5,6,.3]],L,rnd);
-    p.clip();for(const[x,y]of[[9,24],[21,26],[27,18],[13,16],[20,8],[6,19]]){p.set(x,y,'#e8fff4');p.set(x+1,y,'#9ff0d8');p.set(x,y+1,'#9ff0d8');}p.unclip();
+  spore(p,v,L,B,o){
+    const P=leaves(['#9a6cc8','#5c78bc','#b070b8','#7f66b8'][v]);if(!o.bare){trunk(p,19,31,44,3.4,B);p.rect(15,36,4,1,B[4]);p.rect(20,40,3,1,B[4]);}
+    twoTone(p,CROWN.round[v].map(([s,x,y,sun])=>[s,x,y,Math.max(0,sun-(o.dim||0))]),18,L,P);twinkles(p,[[9,25],[23,28],[30,20],[15,17],[22,9],[7,20],[27,13]],'#e8fff4','#9ff0d8');
   },
-  /** Candyfloss on a stick. */
-  cloud(p,v,L,B){TREE_FORMS.round(p,v,v&1?leaves('#b8d8ff'):L,B);p.clip();for(const[x,y]of[[10,9],[22,16],[13,24]])p.set(x,y,'#ffffff');p.unclip();},
+  /** Blossom on a stick of candy. */
+  cloud(p,v,L,B,o){TREE_FORMS.round(p,v,L,B,o);twinkles(p,[[11,11],[25,17],[14,25],[29,24],[20,20]],'#ffffff');},
   /** Amber leaves, dripping. */
-  honey(p,v,L,B){TREE_FORMS.round(p,v,L,B);for(const[x,y,n]of[[8,27,4],[14,30,6],[22,29,5]]){p.rect(x,y,2,n,'#f8c838');p.set(x,y+n,'#f8c838');p.set(x+1,y+n,'#e09018');p.set(x,y+1,'#fff0a0');}},
-  /** Flat-topped acacia. */
+  honey(p,v,L,B,o){TREE_FORMS.round(p,v,L,B,o);if(o.bare)return;drips(p,[[9,31,4],[14,34,5],[25,33,4],[30,31,3]]);},
+  /** Flat-topped acacia: a tray of leaves on a wishbone. */
   acacia(p,v,L,B){
-    const d=v&1?-1:1,x=q=>20+(q-20)*d;p.limb([[x(20),43],[x(18),32],[x(22),22],[x(20),14]],2.8,1.8,B);p.limb([[x(20),28],[x(28),20]],1.8,1.2,B);p.limb([[x(19),30],[x(11),23]],1.6,1.1,B);p.rect(16,43,8,1,B[1]);
-    canopy(p,[[x(29),18,8.5,4.5,.4],[x(11),21,7.5,4,.7],[x(20),12,14.5,6.5,1]],L,seeded(4+v));
+    const d=v&1?-1:1,x=q=>21+(q-21)*d;p.limb([[x(21),45],[x(19),34],[x(24),24],[x(22),16]],2.8,1.8,B);p.limb([[x(20),32],[x(30),21]],1.9,1.2,B);p.limb([[x(20),31],[x(11),23]],1.7,1.1,B);p.limb([[21,45],[17,46]],1.2,.9,B);p.limb([[21,45],[25,46]],1.2,.9,B);
+    boughs(p,[['M',x(10),23,d>0?1:0],['M',x(33),20,d>0?0:1],['S',x(16),22,1],['L',x(8)+(d<0?-1:1),17,d>0?2:1],['L',x(33),14,d>0?1:2],['L',x(18),16,1],['L',x(26),15,1],...(v>1?[['M',x(14),11,3],['L',x(24),9,3]]:[['L',x(15),10,3],['M',x(26),9,2]])],L);
   },
   /** A tidy lollipop in a stone planter. */
   trimmed(p,v,L,B){
-    p.grect(12,24,4,14,[B[1],B[2],B[2],B[3]],{horiz:true});p.rect(12,24,4,3,B[0]);
-    const S=ramp('#c4bfc8');p.grect(6,36,17,7,[S[1],S[2],S[2],S[3]]);p.rect(5,35,19,2,S[4]);p.rect(8,34,13,1,'#5a4038');
-    if(v&1){clump(p,14.5,21,9,7.5,L,seeded(8),.6);clump(p,14.5,10,7,6.5,L,seeded(9),1);}else clump(p,14.5,14.5,11.5,11,L,seeded(6),1);
-    if(theme()==='neon'){p.clip();const c=['#ff70c8','#70f0ff','#ffe870'];for(let i=0;i<9;i++)p.rect(5+(i*7)%19,6+(i*5)%19,1,1,c[i%3]);p.unclip();}
+    p.grect(17,26,4,14,[B[1],B[2],B[2],B[3]],{horiz:true});p.rect(17,26,4,3,B[0]);
+    const S=ramp('#c4bfc8');p.grect(11,38,17,7,[S[1],S[2],S[2],S[3]]);p.rect(10,37,19,2,S[4]);p.rect(10,39,19,1,S[1]);p.rect(13,36,13,1,'#5a4038');
+    boughs(p,v&1?[['M',14,25,1],['M',24,25,0],['M',19,27,0],['L',19,21,2],['S',14,15,1],['M',21,14,1],['M',18,10,3]]:[['M',14,24,0],['M',24,24,0],['M',19,26,0],['M',11,18,2],['M',27,18,1],['M',19,20,1],['M',14,12,3],['M',24,12,2],['M',19,9,3]],L);
   },
-  /** Bug-sized chapter: clover and grass stalks as tall as oaks. */
+  /** Bug-sized chapter: clover and grass as tall as oaks. */
   stalk(p,v,L,B){
     const lean=[1,-2,2,-1][v];p.limb([[19,63],[18+lean,44],[19-lean,20]],2.4,1.7,B);p.line(18,60,17+lean,44,B[4]);
     if(v===1){p.limb([[20,60],[26,50],[29,44]],1.5,.9,B);cloverHead(p,28,42,5,L,3,-1.1);}
@@ -153,10 +197,16 @@ const TREE_FORMS={
     if(v===3){p.poly([[21,62],[30,46],[35,28],[33,46],[23,62]],L[2]);p.line(33,36,22,60,L[3]);}
     cloverHead(p,19-lean,17,9.5,L,v===3?4:3,v===3?0:-Math.PI/2+[0,.25,-.2,0][v]);
   },
+  /** Grass from below, for the thick of the lawn. */
+  lawn(p,v,L){
+    const D=leaves(mixHex(L[2],'#1c6c3c',.35));
+    for(const[x,bx,tx,ty,w,d]of[[[8,4,2,20,3.4,1],[30,35,36,26,3.4,1],[24,26,31,10,3.6,1],[15,14,9,4,4.2,0],[23,22,24,24,3,0]],[[10,12,5,8,3.8,1],[29,30,34,16,3.6,1],[19,18,22,2,4.4,0],[8,4,2,30,3,0],[30,34,35,34,3,0]],[[12,8,2,14,3.6,1],[26,28,24,6,4,1],[31,35,36,22,3.4,0],[17,17,13,18,3.8,0]],[[9,6,10,12,3.8,1],[28,34,33,8,4,0],[19,20,17,20,3.6,1],[13,10,3,28,3.2,0],[25,25,27,30,3,0]]][v])giantBlade(p,x,63,bx,38,tx,ty,w,d?D:L);
+  },
   /** A root pillar in the nest, wrapped in rootlets. */
   root(p,v,L,B){
     p.limb([[16,1],[17-v,14],[13+v,28],[15,42]],6,5,B);for(const l of[[[12,32],[7,39],[2,43]],[[18,34],[23,40],[28,43]],[[18,8],[23,4],[27,1]],[[13,7],[8,3],[4,1]]])p.limb(l,2.8,1.2,B);
-    p.clip();for(const y of[6,13,20,27,34])p.curve(8,y,15,y+4,23,y-1,B[1]);p.line(12,6,11,28,B[4]);p.unclip();p.limb([[21,14],[25,16],[27,21],[26,25]],.9,.6,L);p.limb([[10,10],[6,12],[4,17]],.9,.6,L);p.limb([[11,24],[7,27],[6,31]],.9,.6,L);
+    p.clip();for(const y of[6,13,20,27,34])p.curve(8,y,15,y+4,23,y-1,B[1]);p.line(12,6,11,28,B[4]);p.unclip();
+    const R=ramp('#c09058');for(const l of[[[21,12],[25,14],[25,20],[27,24]],[[10,9],[6,12],[7,17],[4,21]],[[10,23],[6,25],[5,30]]].slice(0,2+(v&1)))p.path(l,R[2]).path(l.map(([x,y])=>[x+1,y]),R[1]);
   },
   /** Coral of light: Mother's threads standing up into the air. */
   mycelium(p,v,L,B){
@@ -164,19 +214,92 @@ const TREE_FORMS={
     const grow=(x,y,a,n,w)=>{const x1=x+Math.cos(a)*n,y1=y+Math.sin(a)*n;p.limb([[x,y],[x1,y1]],w,w*.7,r);if(n<5.5){p.ell(Math.round(x1),Math.round(y1),.9,.9,'#f0fff8');return;}grow(x1,y1,a-.35-rnd()*.3,n*.74,w*.7);grow(x1,y1,a+.35+rnd()*.3,n*.74,w*.7);};
     grow(16,43,-Math.PI/2+(v-1.5)*.06,12.5,2.8);p.limb([[16,42],[8,43]],1.8,1,r);p.limb([[16,42],[24,43]],1.8,1,r);
   },
-  /** Moon rock spire with a crystal heart. */
-  spire(p,v,L,B){
-    const r=ramp('#a4a8c0');p.gpoly([[6,43],[9,24],[13,8+v*2],[18,3+v],[21,14],[25,30],[27,43]],r,{from:[8,20],to:[26,26]});p.poly([[13,8+v*2],[18,3+v],[17,20],[13,42],[9,42],[10,24]],r[3]);p.line(17,20,20,42,r[1]);
-    p.poly([[15,24],[18,20],[21,25],[18,32]],'#a8c8ff');p.line(16,24,18,21,'#ffffff');
+  /** Needles of moon rock; some have a crystal heart. */
+  spire(p,v,L){
+    const r=ramp('#a4a8c0');
+    /** A shard with its foot at (x,y), leaning l, lit face and shaded face meeting on a ridge. */
+    const shard=(x,y,w,h,l)=>{const t=[x+l,y-h],a=[x-w,y],b=[x+w,y],m=[x+w*.15,y+1],s1=[x-w*.72+l*.5,y-h*.55],s2=[x+w*.78+l*.5,y-h*.45];
+      p.poly([a,s1,t,s2,b,m],r[1]);p.poly([a,s1,t,[x+l*.6+w*.1,y-h*.5],m],r[3]);p.poly([[x+w*.55,y],[x+w*.6+l*.5,y-h*.4],s2,b],r[0]);p.line(t[0],t[1]+1,x+l*.6+w*.1,y-h*.5,r[4]);p.line(s1[0]+1,s1[1],t[0]-1,t[1]+3,r[4]);p.line(a[0]+w*.4,y-2,s1[0]+w*.4,s1[1]+4,r[2]);};
+    const heart=(x,y,s)=>{p.poly([[x-s,y+s*.3],[x,y-s*1.5],[x+s,y+s*.3],[x,y+s*2.2]],L[2]);p.poly([[x-s,y+s*.3],[x,y-s*1.5],[x,y+s*2.2]],L[3]);p.line(x-s*.4,y,x,y-s,'#ffffff');};
+    for(const q of[[[23,42,5,21,2],[9,42,4.5,15,-1],[16,43,7,38,1]],[[10,42,6,33,-2],[21,43,6.5,24,2]],[[24,42,4,14,2],[8,42,5,22,-2],[16,43,7.5,30,0]],[[20,42,6.5,40,1],[10,43,6,20,-2],[26,43,3.4,10,1]]][v])shard(...q);
+    if(v===0)heart(15,30,2.6);if(v===2)heart(15,32,3);if(v===3)heart(19,26,2.4);
   },
 };
 /** theme → [form, width, height, shadow half-width] */
-const TREE_FORM={forest:['tall',34,50,12],pond:['willow',40,46,13],spore:['spore',34,46,11],sky:['cloud',32,44,11],honey:['honey',32,44,11],desert:['acacia',40,46,12],city:['trimmed',29,45,11],
-  neon:['trimmed',29,45,11],micro:['stalk',38,66,7],ant:['root',31,45,13],root:['mycelium',32,46,10],moon:['spire',32,45,12],meadow:['round',32,44,11]};
-/** A map with its own theme can borrow a tree shape by name: THEMES.mine.tree='meadow'. Otherwise it gets the trimmed city one. */
-const treeForm=()=>TREE_FORM[theme()]||TREE_FORM[(THEMES[theme()]||0).tree]||TREE_FORM.city;
-defObj('tree',themed({w:1,h:1,variants:4,size:()=>{const f=treeForm();return[f[1],f[2]];},
-  art(p,o,v){const[L,B]=treeRamps(),f=treeForm();TREE_FORMS[f[0]](p,v,L,B);done(p,p.w/2,p.h-3,f[3],3);}}));
+const TREE_FORM={meadow:['round',38,47,12],forest:['tall',38,55,13],pond:['willow',44,50,14],spore:['spore',38,47,12],sky:['cloud',38,47,12],honey:['honey',38,47,12],desert:['acacia',42,48,13],city:['trimmed',38,47,11],
+  neon:['trimmed',38,47,11],micro:['stalk',38,66,7],ant:['root',31,45,13],root:['mycelium',32,46,10],moon:['spire',32,45,13]};
+/** Which theme's trees grow here. A map with its own theme can borrow them by name: THEMES.mine.tree='forest'; one tree
+ *  can ask for them with like:'forest'. A theme nobody told us about gets meadow trees on grass, city ones anywhere else. */
+let _like=null;
+const kinTheme=()=>{const n=_like||theme(),T=THEMES[n]||0;return TREE_FORM[n]?n:TREE_FORM[T.tree]?T.tree:T.ground&&T.ground[0]==='grass'?'meadow':'city';};
+const treeForm=()=>TREE_FORM[kinTheme()];
+/** Finish a tree: soft outline (its own colour, darkened) and its shadow. */
+const rooted=(p,cx,half)=>{p.outline('auto',{k:.4});shade(p,cx,p.h-3,half,3);};
+
+/** Trees that stand shoulder to shoulder become a wood. A tall crown on every other tile, staggered row by row like
+ *  bricks, with undergrowth on the tiles between, so each crown can be seen whole. Every tile still blocks the way. */
+const WOODS={meadow:1,forest:1,pond:1,spore:1,sky:1,honey:1,city:1,neon:1,micro:1};
+/** Tiles with something to pick up or read: a tree in front of one stays low, so it can be seen. */
+const _loot=new WeakMap();
+const lootAt=(x,y)=>{const O=World.objs;let s=_loot.get(O);if(!s)_loot.set(O,s=new Set(O.filter(o=>o.w===1&&o.h===1&&(o.o.item||o.o.talk||o.o.text)).map(o=>o.x+','+o.y)));return s.has(x+','+y);};
+/** 'tree' or 'under' for this tile of trees, and how deep inside the wood it stands (0 = front row). */
+function woodRole(o){
+  if(o._role)return o._role;const m=sides(o),L=m&LEFT,R=m&RIGHT,ix=_near.get(World.objs);
+  let d=0,y=o.y+1;while(World.inside(o.x,y)&&ix.has(o.type+o.x+','+y)){d++;y++;}
+  const crown=!(d&1)&&((o.x+(d>>1))&1),hid=(L&&R)||(m&UP&&m&DOWN);
+  return o._role=[lootAt(o.x,o.y-1)||lootAt(o.x-1,o.y-1)||lootAt(o.x+1,o.y-1)||hid&&!crown?'under':'tree',d,m];
+}
+/** How bright a colour is, 0..1. */
+const lum=c=>{const[r,g,b]=hexRGB(c);return(r*.3+g*.6+b*.1)/255;};
+/** Undergrowth for a tile between two trunks: 26 wide, tile in the middle. It runs on into its neighbours, and is a
+ *  rounded shrub on the sides where the wood ends. Deep inside it is only shade and a few leaves. */
+function underArt(p,L,k,m,front){
+  const D=lum(L[2])>.55?mixHex(L[0],L[1],.45):mixHex(L[0],'#141830',front?.25:.08),l=m&LEFT,r=m&RIGHT,open=!l||!r,b=front?p.h-4:p.h-1,q=front||open?L:[mixHex(L[0],'#141830',.3),L[0],mixHex(L[0],L[1],.6),L[1],L[2]],x0=l?2:7,x1=r?24:19;
+  for(let x=x0;x<x1;x++)p.rect(x,12,1,b-11-((x-x0<2&&!l)||(x1-x<3&&!r)?2:0)+(front&&hash2(x>>1,k,8)<.4?1:0),D);
+  const S=[[['M',8,18,0],['M',19,19,0],['S',13,20,0],['M',12,12,2],['S',20,12,1],['S',6,11,1]],[['M',19,18,0],['M',8,19,0],['M',17,12,1],['M',8,13,2],['S',12,9,2]],[['S',6,18,0],['M',14,18,0],['S',21,17,0],['M',18,12,1],['S',12,11,2],['S',6,12,1]]][k%3];
+  S.forEach(([s,x,y,sun],i)=>spray(p,s,i+k,l||x>8?r||x<18?x:x-3:x+2,y,front||open?sun:Math.min(sun,1),q));
+  if(front&&k===3)for(const x of[11,14]){p.set(x,15,'#ffe890');p.set(x,16,'#e0a840');} // somebody is watching
+  if(front||open)p.outline('auto',{k:.4});
+  if(l)p.rect(0,0,2,p.h,null);if(r)p.rect(24,0,2,p.h,null); // no seam where it runs on
+  if(front)shade(p,13,p.h-3,open?9:12,2);
+}
+const _wood=new Map();
+function woodDraw(g,x,y,t,o){_like=o.o.like||null;try{woodPaint(g,x,y,t,o);}finally{_like=null;}}
+function woodPaint(g,x,y,t,o){
+  const kin=kinTheme(),s=o.seed,f0=treeForm();
+  if(!WOODS[kin]){const im=objArt(PLAIN_TREE,o,t);g.drawImage(im,Math.round(x+(16-im.width)/2),Math.round(y-im.height));return;}
+  const[role,d,m]=woodRole(o),mass=!!(m&(LEFT|RIGHT))&&!!(m&(UP|DOWN)),deep=d>0&&m===15,th=kin;
+  let form=f0,kind=form[0],v=s%4;
+  if(mass&&kind==='trimmed'){form=TREE_FORM.meadow;kind='round';}      // parks, not a hundred flowerpots
+  if(mass&&kind==='willow'&&(s%3||d)){form=TREE_FORM.meadow;kind='round';} // willows stand at the water's edge
+  const tint=mass&&(role==='tree'||d<1)?(s>>2)%3:0,front=d===0,k=role==='under'?(front&&kin==='forest'&&s%11===0?3:s%3):0;
+  const key=role==='under'?[th,'u',kind==='stalk'?v:k,tint,front?1:0,m&(LEFT|RIGHT),o.o.c].join('|'):[th,kind,v,tint,o.o.c].join('|');
+  let im=_wood.get(key);
+  if(!im){
+    const[L,B]=treeRamps(o.o.c,tint);let p;
+    if(role==='under'&&kind==='stalk'){p=new Px(38,66);TREE_FORMS.lawn(p,v,L);p.outline('auto',{k:.4});}
+    else if(role==='under'&&front&&!(m&(LEFT|RIGHT))){p=new Px(26,23);OBJ.bush.art(p,{c:o.o.c||TREE[kin][1+tint]},k%3);}
+    else if(role==='under'){p=new Px(26,front?26:28);underArt(p,L,k,m,front);}
+    else{p=new Px(form[1],form[2]);TREE_FORMS[kind](p,v,L,B,{});rooted(p,kind==='tall'||kind==='round'?19:p.w/2,form[3]);}
+    _wood.set(key,im=p.canvas());
+  }
+  // deep inside, nobody stands exactly in line
+  const dx=deep&&role==='tree'?(s>>3)%5-2:0,dy=deep&&role==='tree'?-((s>>5)%5):role==='under'&&!front?4:0,shake=o.hurt?Math.sin(t)*2:0;
+  g.drawImage(im,Math.round(x+(16-im.width)/2+dx+shake),Math.round(y-im.height+dy));
+}
+/** c:'#hex' repaints the leaves. */
+const TREE_DEF=themed({w:1,h:1,variants:4,joins:true,size:()=>{const f=treeForm();return[f[1],f[2]];},
+  art(p,o,v){const[L,B]=treeRamps(o.c),f=treeForm();
+    if(p.w<f[1]&&CROWN[f[0]==='honey'?'round':f[0]]){ // somebody asked for the small 32×44 tree
+      trunk(p,16,28,41,3,B);boughs(p,CROWN.round[v].map(([s,x,y,q])=>[s,16+(x-19)*.72,y-1,q]),L);
+      if(f[0]==='honey')drips(p,[[8,28,4],[13,31,5],[22,30,4]]);
+    }else TREE_FORMS[f[0]](p,v,L,B,{});
+    rooted(p,p.w/2,Math.min(f[3],p.w/2-4));}});
+const PLAIN_TREE=themed(Object.assign({},TREE_DEF));
+Object.defineProperty(TREE_DEF,'draw',{get:()=>World.map?woodDraw:undefined,enumerable:true});
+/** Mother's threads give a little light. */
+Object.defineProperty(TREE_DEF,'light',{get:()=>theme()==='root'?{y:-26,r:30,c:'#48b8a8',a:.7}:undefined,enumerable:true});
+defObj('tree',TREE_DEF);
 
 /** The landmark oak: huge roots, a knot hole, a rope swing (swing:false to leave it off). */
 defObj('bigtree',themed({w:3,h:2,size:[80,90],art(p,o){
@@ -193,33 +316,25 @@ defObj('bigtree',themed({w:3,h:2,size:[80,90],art(p,o){
   p.outline();shade(p,40,86,33,4);
 }}));
 
-/** One jagged skirt of a pine. */
-function pineTier(p,cx,y,w,h,r){
-  const pts=[[cx,y]],n=5;for(let i=0;i<=n;i++){const u=1-2*i/n;pts.push([cx+w*u,y+h-Math.abs(u)*2.5]);if(i<n)pts.push([cx+w*(u-1/n),y+h-4.5]);}
-  p.poly(pts,r[1]);const lit=pts.map(([a,b])=>[cx-1+(a-cx)*.82,b-2.4]);p.poly(lit,r[2]);
-  p.poly([[cx-1,y+1],[cx-w*.72,y+h-4],[cx-w*.42,y+h-6],[cx-w*.3,y+h-3.5],[cx-1,y+h*.45]],r[3]);
-}
-defObj('pine',themed({w:1,h:1,variants:3,size:[30,54],art(p,o,v){
-  const t=theme(),r=leaves({forest:'#2c7a54',pond:'#4a8f64',spore:'#6a68a8',sky:'#80d0c8',city:'#3a8a64',neon:'#2c6a78'}[t]||'#3a9258'),B=treeRamps()[1];
-  trunk(p,15,42,52,2.4,B);const T=[[30,13.5,16],[21,12,15],[12,9.5,13],[4,6.5,11]],k=[1,.92,1.05][v];
-  for(const[y,w,h]of T)pineTier(p,15,y+(v===1?2:0),w*k,h,r);p.set(14,6+(v===1?2:0),r[4]);p.set(11,18,r[4]);p.set(9,27,r[4]);p.set(7,37,r[4]);
-  done(p,15,51,10,2.6);
-}}));
+/** Pine: 3 heights. */
+defObj('pine',themed({w:1,h:1,variants:3,size:[30,54],art(p,o,v){pineArt(p,15,52,v,o.c?leaves(o.c):pineRamp(),treeRamps()[1]);done(p,15,51,10,2.6);}}));
 
 /** Round fruit with a leaf and a shine. */
-function fruit(p,x,y,r,c){p.ball(x,y,r,r,c);p.set(x-r*.4,y-r*.5,'#ffffff');p.set(x,y-r-.4,'#5a3a20');p.set(x+1,y-r-.4,'#7ad050');}
+function fruit(p,x,y,r,c){const R=ramp(c);p.ell(x,y+.6,r+.8,r+.6,R[0]);p.ball(x,y,r,r,R);p.set(x-r*.4,y-r*.5,'#ffffff');p.set(x,y-r-.4,'#5a3a20');p.set(x+1,y-r-.4,'#a8e860');}
 /** The monarch's jade lantern: thread, gold seam, gold dots. */
 function cocoonArt(p,x,y){
   p.line(x,y-5,x,y,'#f4f4e8');const J=ramp('#5ccb9c');p.ball(x,y+4,3.4,4.4,J);p.ball(x,y+7.5,2.2,3,J);p.rect(x-3,y+2,7,1,'#f8d850');p.set(x-1,y+6,'#f8d850');p.set(x+1,y+7,'#f8d850');p.set(x-1,y+9,'#f8d850');p.set(x-2,y+4,'#d8fff0');p.set(x-1,y-1,'#3a2a20');p.set(x,y-1,'#3a2a20');}
-/** fruit:'#hex', cocoon:true. The world shakes it while o.hurt is set. */
-defObj('fruittree',themed({w:2,h:1,variants:2,label:'Shake',size:[46,54],art(p,o,v){
-  const[L,B]=treeRamps();trunk(p,23,36,52,4,B);p.limb([[24,40],[34,33]],2.4,1.6,B);
-  canopy(p,[[23,27,19,11,.5],[10,24,8.5,8.5,.7],[37,24,8,8.5,.3],[23,14,14,11,1]].map(c=>v?[45-c[0],...c.slice(1)]:c),L,seeded(41+v));
-  ticks(p,[[16,33],[28,34],[38,28],[20,22]],L[1]);ticks(p,[[7,22],[19,29],[31,12]],L[3]);
-  for(const[x,y]of[[11,27],[21,31],[33,27],[29,18],[16,15]])fruit(p,x,y,2.7,o.fruit||'#e8485c');
-  if(o.cocoon)cocoonArt(p,35,40);
-  done(p,23,50,16,3);
+/** Wide crown shared by the fruit tree and the bees' tree, for a 48px wide canvas. */
+const WIDE=[['L',12,33,0],['L',36,33,0],['L',24,35,0],['L',7,26,1],['L',41,26,0],['L',18,28,1],['L',30,28,1],['L',8,18,2],['L',40,19,1],['L',24,21,2],['L',15,12,3],['L',33,12,2],['L',24,7,3]];
+/** fruit:'#hex', cocoon:true, c:'#hex' leaves. The world shakes it while o.hurt is set. */
+defObj('fruittree',themed({w:2,h:1,variants:2,label:'Shake',size:[50,56],art(p,o,v){
+  const[L,B]=treeRamps(o.c);p.at(1,0);trunk(p,23,36,53,4,B);p.limb([[24,42],[36,36]],2.4,1.6,B);
+  boughs(p,v?WIDE.map(([s,x,y,q],i)=>[s,x+(i%3)-1,y+(i&1),q]):WIDE,L);
+  for(const[x,y]of v?[[9,30],[22,32],[37,31],[31,20],[14,18]]:[[11,29],[23,33],[36,29],[31,17],[16,19]])fruit(p,x,y,2.7,o.fruit||'#e8485c');
+  if(o.cocoon)cocoonArt(p,37,43);p.at();
+  p.outline('auto',{k:.38});shade(p,24,52,16,3);
 }}));
+
 
 // ── dead wood ────────────────────────────────────────────────
 /** Cut wood seen end on. */
@@ -256,15 +371,20 @@ function toadstool(p,x,y,s,c,spots){
 }
 
 // ── bushes, rocks ────────────────────────────────────────────
-/** berry:true or '#hex' */
-defObj('bush',themed({w:1,h:1,variants:3,size:[24,21],art(p,o,v){
-  const L=treeRamps()[0];
-  canopy(p,[[[12,12,9.5,5.5,.4],[12,9,7,5.5,1]],[[7,12,5.5,5,.8],[16,11,6,6,1],[12,14,8,3.5,.3]],[[16,12,6,5,.4],[8,10.5,6.5,6.5,1],[13,14,8,3.5,.3]]][v],L,seeded(60+v));
-  if(o.berry){const c=o.berry===true?'#e84858':o.berry;for(const[x,y]of[[6,12],[11,14],[17,13],[14,8],[9,8]]){const r=ramp(c);p.rect(x,y,2,2,r[2]);p.set(x+1,y+1,r[1]);p.set(x,y,r[4]);}}
-  done(p,12,17,10,2.4);
+/** berry:true or '#hex', flower:'#hex' dots it with blossom. */
+defObj('bush',themed({w:1,h:1,variants:3,size:[26,23],art(p,o,v){
+  const L=treeRamps(o.c)[0];p.ell(13,14,9,4,L[0]);
+  boughs(p,[[['M',7,15,1],['M',18,15,0],['S',13,17,0],['L',12,10,2],['S',7,9,3],['S',14,6,3]],
+    [['S',19,16,0],['M',11,16,0],['M',18,12,1],['L',9,11,2],['M',9,7,3]],
+    [['M',6,16,1],['S',12,17,0],['M',19,14,1],['M',9,11,2],['L',16,9,2],['S',14,6,3]]][v],L);
+  if(o.berry){const c=o.berry===true?'#e84858':o.berry;for(const[x,y]of[[6,13],[11,15],[17,14],[15,8],[9,8]]){const r=ramp(c);p.rect(x,y,2,2,r[2]);p.set(x+1,y+1,r[1]);p.set(x,y,r[4]);}}
+  if(o.flower)for(const[x,y]of[[6,13],[12,15],[18,13],[15,7],[9,9]]){const r=ramp(o.flower);p.rect(x-1,y,3,1,r[3]);p.rect(x,y-1,1,3,r[3]);p.set(x,y,'#ffe070');}
+  p.outline('auto',{k:.4});shade(p,13,19,10,2.4);
 }}));
 /** Stone colour by theme. */
 const STONE={meadow:'#a8a19c',forest:'#8e958e',pond:'#929c98',spore:'#8f84ac',sky:'#dcd4f4',honey:'#d49c44',desert:'#c88c5c',city:'#a2a6b4',neon:'#6c6a94',micro:'#aca498',ant:'#a07454',root:'#62588a',moon:'#b4b6cc'};
+/** Moss grows on stones only where there is weather. */
+const MOSSY=()=>!/moon|desert|root|ant|honey|neon|sky/.test(theme());
 const stone=()=>ramp(STONE[theme()]||'#a4a4ac');
 /** A chiselled stone filling the box (x,y,w,h): top plane lit, right side dark. */
 function chisel(p,x,y,w,h,r,k=0){
@@ -280,13 +400,13 @@ defObj('rock',themed({w:1,h:1,variants:3,size:[22,20],art(p,o,v){
   const r=stone();
   if(v===0){chisel(p,3,4,16,13,r);p.line(8,11,10,14,r[1]);}
   if(v===1){chisel(p,8,3,12,14,r,1);chisel(p,2,10,9,7,r);}
-  if(v===2){chisel(p,2,6,17,11,r,1);p.clip();const G=leaves('#6cb84c');for(const[x,y,w]of[[4,8,5],[8,6,6],[13,7,4]]){p.rect(x,y,w,2,G[2]);p.rect(x,y,w-2,1,G[3]);p.rect(x+1,y+2,w-2,1,G[1]);}p.unclip();}
+  if(v===2){chisel(p,2,6,17,11,r,1);if(MOSSY())p.clip();const G=leaves('#6cb84c');if(MOSSY())for(const[x,y,w]of[[4,8,5],[8,6,6],[13,7,4]]){p.rect(x,y,w,2,G[2]);p.rect(x,y,w-2,1,G[3]);p.rect(x+1,y+2,w-2,1,G[1]);}p.unclip();}
   done(p,11,17,10,2.4);
 }}));
 defObj('boulder',themed({w:2,h:2,variants:2,size:[40,40],art(p,o,v){
   const r=stone();chisel(p,4,5,31,31,r,v);
   p.path([[13,20],[16,25],[14,31]],r[1]);p.path([[26,18],[29,24],[27,29]],r[0]);p.path([[16,25],[20,27]],r[1]);p.rect(9,24,3,1,r[3]);p.rect(20,31,4,1,r[3]);
-  if(!/moon|desert|root/.test(theme())){const G=leaves('#66b04a');p.clip();for(const[x,y,w]of v?[[18,5,7],[14,7,9],[12,9,5]]:[[16,5,8],[12,7,10],[10,9,5]]){p.rect(x,y,w,2,G[2]);p.rect(x+1,y-1,w-3,1,G[3]);p.rect(x+1,y+2,w-3,1,G[1]);}p.line(14,10,14,13,G[1]);p.unclip();}
+  if(MOSSY()){const G=leaves('#66b04a');p.clip();for(const[x,y,w]of v?[[18,5,7],[14,7,9],[12,9,5]]:[[16,5,8],[12,7,10],[10,9,5]]){p.rect(x,y,w,2,G[2]);p.rect(x+1,y-1,w-3,1,G[3]);p.rect(x+1,y+2,w-3,1,G[1]);}p.line(14,10,14,13,G[1]);p.unclip();}
   chisel(p,28,28,9,9,r,1);done(p,20,36,18,3.2);
 }}));
 
@@ -295,13 +415,13 @@ const UP=1,RIGHT=2,DOWN=4,LEFT=8,_near=new WeakMap();
 /** Which sides touch another object of the same kind (or the edge of the map). */
 function sides(o){
   if(o._sides!==undefined)return o._sides;let ix=_near.get(World.objs);
-  if(!ix){ix=new Set();for(const q of World.objs)if(q.def.tile)for(let j=0;j<q.h;j++)for(let i=0;i<q.w;i++)ix.add(q.type+(q.x+i)+','+(q.y+j));_near.set(World.objs,ix);}
+  if(!ix){ix=new Set();for(const q of World.objs)if(q.def.joins)for(let j=0;j<q.h;j++)for(let i=0;i<q.w;i++)ix.add(q.type+(q.x+i)+','+(q.y+j));_near.set(World.objs,ix);}
   const has=(x,y)=>!World.inside(x,y)||ix.has(o.type+x+','+y);
   return o._sides=(has(o.x,o.y-1)?UP:0)|(has(o.x+1,o.y)?RIGHT:0)|(has(o.x,o.y+1)?DOWN:0)|(has(o.x-1,o.y)?LEFT:0);
 }
 /** Register an object that joins up: tile(p,o,seed,frame,sides). On contact sheets it shows a middle piece. */
 function defLinked(id,d){
-  const C=new Map();d.art=(p,o,s,f)=>d.tile(p,o,s,f,o.v?UP|DOWN:LEFT|RIGHT);
+  const C=new Map();d.joins=true;d.art=(p,o,s,f)=>d.tile(p,o,s,f,o.v?UP|DOWN:LEFT|RIGHT);
   const draw=(g,x,y,t,o)=>{
     const n=d.frames||1,f=n>1?Math.floor(t/(60/(d.fps||4))+o.seed)%n:0,v=d.variants?o.seed%d.variants:0,m=sides(o),k=[theme(),m,v,f,o.o.c,o.o.v,o.o.picket,o.o.flower].join('|');
     let im=C.get(k);if(!im){const p=new Px(d.size[0],d.size[1]);d.tile(p,o.o,v,f,m);C.set(k,im=p.canvas());}
@@ -524,7 +644,7 @@ function hive(p,x,y,s){
 function tinyBee(p,x,y,f){p.set(x-1,y-1,f&1?'#e8f8ff':'#e8f8ffa0');p.set(x,y-(f&1?2:1),'#e8f8ff');p.rect(x-1,y,3,2,'#f8c828');p.rect(x,y,1,2,'#3a2418');p.set(x-2,y,'#3a2418');}
 defObj('beehive_tree',themed({w:2,h:1,label:'Look',frames:4,fps:6,size:[52,58],art(p,o,s,f){
   const[L,B]=treeRamps();trunk(p,21,36,56,4.4,B);p.limb([[22,40],[32,34],[43,33]],3,1.8,B);
-  canopy(p,[[24,25,21,11,.5],[10,23,8.5,8.5,.7],[40,23,9.5,8.5,.3],[24,14,15,11.5,1]],L,seeded(48));ticks(p,[[14,31],[26,32],[40,27],[20,21]],L[1]);ticks(p,[[7,20],[18,28],[33,12]],L[3]);
+  boughs(p,WIDE.map(([s,x,y,q])=>[s,x+1,y-1,q]),L);
   hive(p,39,33,8);p.outline();
   const at=[[31,45],[47,40],[43,54]];for(let i=0;i<3;i++){const a=f/4*TAU+i*2;tinyBee(p,at[i][0]+Math.round(Math.cos(a)*2),at[i][1]+Math.round(Math.sin(a)*2),f+i);}
   shade(p,21,55,15,3);
