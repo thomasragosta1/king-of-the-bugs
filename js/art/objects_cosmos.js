@@ -107,15 +107,14 @@ function rootWood(p,y0,y1,cen,hw,tw=.13,r=BARKR){for(let y=y0;y<y1;y++){const c=
 // A root of something enormous, on its way up into the dark. Threads of light climb it.
 thing('root_pillar',{w:2,h:2,variants:3,size:[56,126],frames:6,fps:5,light:{x:16,y:-40,r:48,c:'#58d0b8',a:.5},
   paint(p,o,s){const m=s===1?-1:1,cen=y=>28+m*Math.sin(y*.04+s*1.7)*3.4,hw=y=>10+Math.pow(Math.max(0,(y-78)/36),2)*9+Math.pow(Math.max(0,(40-y)/40),2)*7;
-    for(const[a,r0]of[[[[24,104],[12,110],[3,118]],5],[[[33,104],[44,109],[53,117]],5]])p.limb(bend(a),r0,1.4,BARKR);
-    rootWood(p,0,114,cen,hw,m*.12);
-    for(const[a,r0]of[[[[22,102],[17,112],[13,121]],5.4],[[[34,102],[38,113],[44,121]],5.4],[[[28,104],[28,114],[26,122]],5]])p.limb(bend(a),r0,1.8,BARKR);
+    for(const[a,r0]of[[[[22,98],[13,109],[6,117]],6],[[[34,98],[44,109],[51,117]],6],[[[20,100],[17,113],[12,122]],6],[[[36,100],[39,113],[44,122]],6],[[[28,100],[28,114],[27,123]],6]])p.limb(bend(a),r0,1.8,BARKR);
+    rootWood(p,0,109,cen,hw,m*.12);p.line(22,100,21,113,BARKR[0]);p.line(34,99,35,113,BARKR[0]);p.line(15,104,13,110,BARKR[0]);p.line(41,104,44,110,BARKR[0]);
     // a knot, a broken stub, moss on the lit side
     p.ell(cen(58)+m*3,58,4,5.4,BARKR[1]);p.ell(cen(58)+m*3-.6,57.4,2.6,3.8,BARKR[0]);p.ring(cen(58)+m*3,58,5,6.4,BARKR[4],1);
     if(s!==1)p.limb([[cen(34)+8,36],[cen(34)+16,30],[cen(34)+20,22]],3,1.2,BARKR);else p.limb([[cen(30)-8,32],[cen(30)-15,27],[cen(30)-18,18]],3,1.2,BARKR);
     p.clip();for(let i=0;i<9;i++){const y=66+i*5,x=cen(y)-hw(y);p.ell(x+1,y,2.6-(i%3)*.5,1.8,i&1?'#2c8478':'#40a890');p.set(x+1,y-1,'#88e0c0');}p.unclip();
     done(p,28,118,25,4.4,.5);fadeTop(p,34);
-    toad(p,s?45:10,112,3.4,LIGHTS[LK[s]],{h:4,lean:s?1:-1});toad(p,s?49:6,117,2.4,LIGHTS[LK[s]],{h:3});toad(p,cen(74)+(s?-9:10),78,3,LIGHTS.mint,{h:2,lean:s?-3:3});},
+    toad(p,s?45:9,113,3.4,LIGHTS[LK[s]],{h:4,lean:s?1:-1});toad(p,s?49:5,118,2.4,LIGHTS[LK[s]],{h:3});toad(p,cen(74)+(s?-9:10),78,3,LIGHTS.mint,{h:2,lean:s?-3:3});},
   live(p,o,f,s){const m=s===1?-1:1,cen=y=>28+m*Math.sin(y*.04+s*1.7)*3.4,hw=y=>10+Math.pow(Math.max(0,(y-78)/36),2)*9+Math.pow(Math.max(0,(40-y)/40),2)*7;
     for(let k=0;k<3;k++){const L=[];for(let y=112;y>8;y--){const a=(112-y)*.055+k*TAU/3;if(Math.cos(a)<-.05){L.push(null);continue;}L.push([cen(y)+m*Math.sin(a)*(hw(y)-1),y]);}
       L.forEach((q,i)=>{if(!q)return;const d=((i-(f/6)*104-k*35)%104+104)%104,up=q[1]<20?'70':q[1]<30?'b0':'';const b=d<3?4:d<7?3:d<12?2:1;p.set(q[0],q[1],GLOW[b]+up);if(b>2&&!up)p.set(q[0]+1,q[1],GLOW[b-1]);});}}});
@@ -130,19 +129,22 @@ function veinTile(dir,c,s,b){const k=dir+c+s+'|'+b;let im=VEINS.get(k);if(im)ret
   im=pxCanvas(24,24,p=>{p.at(4,4);const E={n:[7.5,-.5],s:[7.5,15.5],w:[-.5,7.5],e:[15.5,7.5]},r=LIGHTS[c],mid=[7.5+(s&1?1.6:-1.4),7.5+(s&2?1.4:-1.2)],a=E[dir[0]]||E.w,outs=dir.length>1?[...dir.slice(1)].map(q=>E[q]):[];
     const leg=(P,Q)=>{const v=Math.abs(P[1]-7.5)>1,h=v?[P[0],lerp(P[1],7.5,.4)]:[lerp(P[0],7.5,.4),P[1]];return bend([P,h,Q],8);};
     const A=leg(a,mid),B=outs.map(q=>leg(q,mid).reverse());if(!B.length)B.push(bend([mid,[mid[0]+(a[0]<4?4:a[0]>12?-4:2),mid[1]+(a[1]<4?4:a[1]>12?-4:2)]],4));
-    const hair=[[A,6,-1],[B[0],5,1]];const all=[A,...B];
-    for(const L of all)for(const[x,y]of L)for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<6&&!(p.get(Math.round(x)+i,Math.round(y)+j)>>>24))p.set(x+i,y+j,r[1]+'30');
-    for(const[L,i,d]of hair){const q=L[Math.min(i+(s>>1),L.length-1)];p.line(q[0],q[1],q[0]+d*3+(s&1),q[1]+3*d+(s&2),'#241a3c');p.line(q[0],q[1],q[0]+d*3+(s&1),q[1]+3*d+(s&2)-1,r[0]);}
-    for(const L of all)for(const[x,y]of L)p.rect(Math.round(x),Math.round(y),2,2,'#241a3c');
-    for(const L of all)for(const[x,y]of L){p.set(Math.round(x),Math.round(y),r[1]);}
-    for(const L of all)L.forEach(([x,y],i)=>{if(i%5===2)p.set(Math.round(x),Math.round(y),r[2]);});
-    p.ell(Math.round(mid[0]),Math.round(mid[1]),1,1,r[1]);p.set(Math.round(mid[0]),Math.round(mid[1]),r[2]);
+    const all=[A,...B];
+    for(const L of all)for(const[x,y]of L)for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<6&&!(p.get(Math.round(x)+i,Math.round(y)+j)>>>24))p.set(x+i,y+j,r[1]+'38');
+    // one or two rootlets, then the thread itself: dark underneath, light on top
+    for(const[L,i,d]of[[A,5,-1],[B[0],4,1]].slice(0,1+(s&1))){const q=L[Math.min(i,L.length-1)],V=Math.abs(a[1]-7.5)>1,e=V?[q[0]+d*4,q[1]+2]:[q[0]+2,q[1]+d*4];p.line(q[0],q[1],e[0],e[1],r[0]);p.set(e[0],e[1],r[1]);}
+    for(const L of all)for(const[x,y]of L)p.rect(Math.round(x)-(Math.abs(a[1]-7.5)>1?1:0),Math.round(y),2,2,r[0]);
+    for(const L of all)for(const[x,y]of L)p.set(Math.round(x),Math.round(y),r[2]);
+    for(const L of all)L.forEach(([x,y],i)=>{if(i%7===3)p.set(Math.round(x),Math.round(y),r[3]);});
+    p.rect(Math.round(mid[0]),Math.round(mid[1]),2,2,r[2]);p.set(Math.round(mid[0]),Math.round(mid[1]),r[4]);
     if(b!==null){const T=[];for(const L of B){let u=0;const M=[...A,...L];M.forEach((q,i)=>{if(i)u+=Math.hypot(q[0]-M[i-1][0],q[1]-M[i-1][1]);T.push([q,u]);});const k2=16/u;for(let i=T.length-M.length;i<T.length;i++)T[i][1]*=k2;}
       for(const[g,al]of[[3,'48'],[2,'90']])for(const[[x,y],u]of T)if(Math.abs(u-b)<2)for(let j=-g;j<=g;j++)for(let i=-g;i<=g;i++)if(i*i+j*j<=g*g){const v=p.get(Math.round(x)+i,Math.round(y)+j);if((v>>>24)<0x48+0x48*(3-g)||!(v>>>24)){p.set(Math.round(x)+i,Math.round(y)+j,null);p.set(x+i,y+j,r[2]+al);}}
       for(const[[x,y],u]of T){const d=b-u;if(d>-1.5&&d<8){const t=d<2.5?4:d<5?3:2;p.set(Math.round(x),Math.round(y),r[t]);if(d<3.4){p.set(Math.round(x)+1,Math.round(y),r[t]);p.set(Math.round(x),Math.round(y)+1,r[3]);p.set(Math.round(x)+1,Math.round(y)+1,r[3]);}}}}});
   VEINS.set(k,im);return im;}
 defObj('myc_vein',{w:1,h:1,flat:true,solid:false,size:[16,16],draw(g,x,y,t,o){const q=o.o||{},dir=q.dir||'we',back=dir.length>1?(dir[dir.length-1]==='w'||dir[dir.length-1]==='n'):(dir==='e'||dir==='s'),at=q.at!==undefined?q.at:back?-(o.x+o.y):o.x+o.y;
-    let b=null;if(!q.still){const u=(((t*.55-at*16)%VP)+VP)%VP,w=u>VP-4?u-VP:u;if(w<24)b=Math.round(w/2)*2;}
+    // the bead carries a small light with it
+    let b=null;if(!q.still){const u=(((t*.55-at*16)%VP)+VP)%VP,w=u>VP-4?u-VP:u;if(w<24)b=Math.round(w/2)*2;
+      if(q.light===undefined||q._bead){q._bead=1;const F={n:[8,0],s:[8,16],w:[0,8],e:[16,8]},c=Math.min(1,Math.max(0,w/16)),A=F[dir[0]],B=F[dir[1]]||[8,8];q.light=w<18?{x:lerp(A[0],B[0],c),y:lerp(A[1],B[1],c)-16,r:30,c:LIGHTS[LIGHTS[q.c]?q.c:'mint'][2],a:.85}:null;}}
     g.drawImage(veinTile(dir,LIGHTS[q.c]?q.c:'mint',(o.seed||0)&3,b),x-4,y-20);}});
 
 // Glowing toadstools in four shapes. o.c: mint pink gold violet (otherwise each shape has its own colour).
@@ -173,5 +175,118 @@ thing('echo_stone',{w:1,h:1,variants:2,size:[36,58],frames:6,fps:4,light:{x:8,y:
   live(p,o,f,s){const c=t=>GLOW[clamp(t,0,4)],X=18,Y=40;// the carved spiral lights up from the inside out
     let n=0;for(let a=0;a<TAU*2.6;a+=.16){const R=1+a*.5,q=a/TAU*2.3,d=((q-f)%6+6)%6;p.set(X+Math.cos(a)*R,Y+Math.sin(a)*R*.92,c(d<1?4:d<2.2?3:d<3.6?2:1));}
     const y=o.bug?14:20;for(let i=0;i<2;i++){const u=(f/6+i*.5)%1,R=5+u*12;p.behind=true;for(let a=Math.PI*1.12;a<Math.PI*1.88;a+=.03)p.set(X+Math.cos(a)*R,26-(1-u)*0+Math.sin(a)*R*(o.bug?.5:.9),GLOW[u<.5?3:2]+(u<.4?'d0':u<.75?'80':'40'));p.behind=false;}
-    if(o.bug&&BUGART[o.bug]&&BUGART[o.bug].mini){const q=new Px(16,16);try{BUGART[o.bug].mini(q,f>>1&1,'left');}catch(e){return;}const b=[0,-1,-1,0,1,1][f];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const v=q.d[j*16+i];if(!(v>>>24))continue;const l=((v&255)*.3+((v>>8)&255)*.59+((v>>16)&255)*.11)/255;p.set(X-8+i,4+b+j,(j+f)%4===3?GLOW[l<.5?0:1]+'b0':l<.2?'#187878c0':l<.42?'#38b8a8d0':l<.7?'#78ecd0e0':'#e8fff8');}}}});
+    if(o.bug&&BUGART[o.bug]&&BUGART[o.bug].mini){const q=new Px(16,16);try{BUGART[o.bug].mini(q,f>>1&1,'left');}catch(e){return;}const b=[0,-1,-1,0,1,1][f];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const v=q.d[j*16+i];if(!(v>>>24))continue;const l=((v&255)*.3+((v>>8)&255)*.59+((v>>16)&255)*.11)/255;p.set(X-8+i,4+b+j,(j+f)%4===3?GLOW[l<.3?0:2]+'c0':l<.13?'#187878d0':l<.3?'#58d0b8e0':l<.55?'#a0f4dc':'#ffffff');}}}});
+
+// The cocoon she kept you in: silk, child-sized, torn open from the inside, blanket still in it.
+// Over it hangs a mobile of ten little lights. She added one every year.
+thing('cocoon_empty',{w:3,h:3,size:[72,98],frames:6,fps:4,light:[{x:24,y:-34,r:52,c:'#ffdcec',a:.9},{x:24,y:-80,r:34,c:'#ffe8a8',a:.9}],paint(p){
+    const S=['#7c6ca4','#b4a4cc','#e0d4ea','#f8f0f8','#ffffff'],cx=36,cy=58;
+    for(const[a,b,c,d]of[[26,36,8,0],[46,36,64,0],[14,64,1,80],[58,64,71,80],[16,76,4,92],[56,76,68,92],[30,84,20,96],[44,84,54,96]]){p.line(a,b,c,d,d?S[2]:S[1]);if(d)p.set(c,d,S[4]);}
+    // the bundle, wound round and round
+    const W=y=>{const t=(y-cy)/33;return Math.sqrt(Math.max(0,1-t*t))*(23+t*3.4);};
+    for(let y=25;y<92;y++)for(let x=8;x<64;x++){const w=W(y),u=(x-cx-Math.sin(y*.09)*1.4)/(w+.3);if(Math.abs(u)>1||w<1)continue;const nz=Math.sqrt(1-u*u),q=(((y+Math.sin(u*1.5)*9+u*7)%6)+6)%6;const v=(-u*.5-(y-cy)/33*.55+nz*.5)*.5+.5;let k=v<.3?0:v<.46?1:v<.66?2:v<.86?3:4;if(q<1)k=Math.max(0,k-1);else if(q>4.6&&k<4&&u<.4)k++;p.set(x,y,S[k]);}
+    p.clip();for(let i=0;i<7;i++){const y=32+i*9;p.curve(8,y+8,34,y-2,64,y-8,i<4?S[4]+'b0':S[1]);}p.unclip();
+    // the tear: a long crooked rip with a hollow of soft old silk behind it
+    const T=[[34,33],[30,40],[31,44],[24,49],[26,55],[21,62],[23,71],[28,79],[37,82],[45,78],[51,70],[49,63],[52,57],[47,51],[48,45],[42,40],[40,34]];p.poly(T.map(([x,y])=>[36+(x-36)*1.12,59+(y-59)*1.05]),S[0]);p.poly(T,'#4c2c5c');
+    const lin=new Px(p.w,p.h);lin.poly(T,'#fff');for(let y=34;y<82;y++)for(let x=18;x<56;x++){if(!lin.d[y*p.w+x])continue;const t=(y-34)/48,q=Math.sin((x-36)*.55+Math.sin(y*.16)*1.2),d=lin.get(x-3,y-2)&&lin.get(x-1,y-4);let c=!d?'#4c2c5c':t<.3?'#6c4478':t<.55?'#8c5c8c':'#b07ca0';if(d&&q>.6&&t>.12)c=mix(c,'#ffd8ec',.28);p.set(x,y,c);}
+    // threads still hanging across the gap
+    for(const[a,b,c,d]of[[31,41,41,45],[30,48,47,52]])p.curve(a,b,(a+c)/2,(b+d)/2+5,c,d,S[2]);for(const[x,y,n]of[[35,36,8],[43,42,7]])for(let j=0;j<n;j++)p.set(x+Math.round(Math.sin(j*.7)),y+j,j%2?S[4]:S[2]);
+    // the blanket, thrown off: out over the edge and across the floor
+    const Q=['#2c4488','#4468b8','#6890e0','#98b8f8','#d0e0ff'],bl=[[24,69],[31,71],[39,68],[46,69],[48,74],[45,79],[37,82],[33,87],[25,93],[8,95],[5,90],[14,86],[20,80]];p.poly(bl,Q[1]);p.poly([[24,69],[31,71],[39,68],[45,69],[44,74],[36,78],[30,84],[22,90],[7,92],[6,90],[14,86],[20,80]],Q[2]);
+    p.line(24,69,31,71,Q[4]);p.line(31,71,39,68,Q[4]);p.line(39,68,46,69,Q[4]);p.line(28,74,22,82,Q[3]);p.line(22,82,13,88,Q[3]);p.line(37,73,29,80,Q[1]);p.line(29,80,20,88,Q[1]);p.line(43,75,34,80,Q[0]);p.line(27,90,9,93,Q[3]);
+    for(let i=0;i<6;i++)p.rect(7+i*3.4,95-(i>3?1:0),1,2,'#fff4e0');for(const[x,y]of[[25,77],[35,72],[31,79],[16,89],[24,86],[42,72]]){p.set(x,y,'#fffbe0');p.set(x-1,y,'#f8d048');p.set(x+1,y,'#f8d048');p.set(x,y-1,'#f8d048');p.set(x,y+1,'#f8d048');}
+    // ragged lips
+    for(const[a,b,c,d]of[[30,43,22,42],[24,50,16,52],[21,62,14,66],[23,73,16,78],[47,46,54,43],[52,57,59,56],[51,70,57,75]]){const mx=(a+c)/2,my=(b+d)/2-2;p.limb([[a,b],[mx,my],[c,d]],2.2,.6,S);p.line(a,b-1,mx,my-1,S[4]);}
+    done(p,36,92,25,4.6,.5);
+    p.curve(13,10,36,22,59,10,S[2]);},
+  live(p,o,f){for(let i=0;i<10;i++){const t=(i+.5)/10,x=Math.round(13+t*46),y0=Math.round(10+2*t*(1-t)*12),n=3+(i*5)%4,sw=f%6>2&&i%2?1:0,y=y0+n,on=(i*7+10-Math.floor(f*10/6))%10<3;for(let j=1;j<n;j++)p.set(x,y0+j,'#e0d4ea');p.rect(x-1+sw,y,3,2,on?'#ffffff':'#ffd878');p.set(x+sw,y+2,on?'#fff0b0':'#e8a050');p.set(x+sw-1,y,'#fff8dc');if(on){p.behind=true;p.ell(x+sw,y+.5,3,3,'#ffe89880');p.behind=false;}}
+    for(let i=0;i<4;i++){const u=(f/6+i*.25)%1,x=37+Math.sin(i*2.4+u*3)*(4+u*4),y=66-u*28;p.set(x,y,u<.75?'#ffffff':'#ffd8ec');}}});
+
+// Two great roots leaning on each other. Walk under. Fringe of threads in the way, made of light, harmless.
+thing('roots_arch',{w:6,h:2,solid:['##..##','##..##'],size:[118,112],frames:6,fps:4,light:[{x:48,y:-58,r:58,c:'#78e0cc',a:.7},{x:12,y:-10,r:34,c:'#ff9cd4',a:.6},{x:84,y:-10,r:34,c:'#ffd468',a:.6}],paint(p){
+    const B=BARKR,leg=(P,r0,r1)=>p.limb(bend(P,8),r0,r1,B);
+    for(const m of[0,1])for(const[P,r0]of[[[[22,88],[12,99],[4,106]],6],[[[29,88],[35,100],[40,107]],6],[[[20,90],[17,102],[13,109]],6],[[[27,90],[27,102],[27,110]],7]])leg(m?P.map(([x,y])=>[118-x,y]):P,r0,1.8);
+    leg([[92,92],[96,74],[90,48],[72,26],[48,16],[28,18]],11,3);// right root goes over
+    leg([[26,92],[21,76],[27,50],[44,28],[68,17],[96,12],[110,4]],12,2.4);
+    rootWood(p,72,105,y=>23.4-(y-72)*-.06,y=>11.6+Math.pow((y-72)/33,2)*6,.12);rootWood(p,72,105,y=>94.6-(y-72)*.04,y=>10.6+Math.pow((y-72)/33,2)*6,-.12);
+    leg([[36,34],[22,24],[12,10]],4.6,1.4);leg([[84,40],[99,32],[107,20]],4.6,1.4);
+    // grain running along the wood
+    p.clip();for(const[P,o1,c]of[[[[22,98],[17,80],[23,50],[41,25],[66,14]],0,B[4]],[[[29,98],[25,82],[31,54],[46,33],[68,21]],0,B[1]],[[[88,98],[92,80],[87,52],[72,33]],0,B[4]],[[[97,98],[101,78],[95,50],[78,28]],0,B[0]],[[[33,98],[30,84],[35,58]],0,B[0]]])p.path(bend(P,8),c);
+    for(const[x,y]of[[20,72],[93,66]]){p.ell(x,y,3,4.4,B[1]);p.ell(x-.4,y-.4,1.8,3,B[0]);p.set(x-3,y-3,B[4]);p.set(x-2,y-4,B[4]);}
+    const moss=(P,off,i0,i1)=>{const L=bend(P,8);for(let i=i0;i<i1;i++){const[x,y]=L[i],q=L[i+1],l=Math.hypot(q[0]-x,q[1]-y)||1,nx=(q[1]-y)/l,ny=-(q[0]-x)/l,z=1.4+hash2(i,off)*2;p.ell(x+nx*off,y+ny*off,z+1,z,'#2c8478');p.ell(x+nx*(off+.8),y+ny*(off+.8),z,z*.6,'#48b49c');if(i%2)p.set(x+nx*off,y+ny*off-1,'#98ecd0');if(i%3===0)p.line(x+nx*off,y+ny*off,x+nx*off,y+ny*off+3+z,'#2c8478');}};
+    moss([[26,92],[21,76],[27,50],[44,28],[68,17],[96,12],[110,4]],9,5,28);p.unclip();
+    done(p,24,107,20,4,.5);shade(p,94,107,20,4);
+    toad(p,9,106,4,LIGHTS.pink,{h:5,lean:-1});toad(p,15,109,2.8,LIGHTS.pink,{h:3});toad(p,108,105,4.4,LIGHTS.gold,{h:6,lean:1});toad(p,102,109,2.8,LIGHTS.gold,{h:3});toad(p,50,17,4,LIGHTS.mint,{h:4,lean:-1});toad(p,57,15,2.8,LIGHTS.mint,{h:3,lean:1});toad(p,103,60,3.6,LIGHTS.mint,{h:2,lean:3});},
+  live(p,o,f){for(let i=0;i<9;i++){const x=38+i*5,top=Math.round(46-Math.sin((i+.7)/9.4*Math.PI)*17),n=8+Math.floor(hash2(i,3)*15),b=(f+i*2)%6;for(let j=0;j<n;j++){const sw=Math.round(Math.sin(f/6*TAU+i+j*.1)*j/n*.9);p.behind=true;p.set(x+sw,top+j,j%3===2?GLOW[2]:GLOW[1]);p.behind=false;if(j===n-1){const on=b<2;p.rect(x+sw,top+n,1,2,on?'#ffffff':GLOW[3]);if(on){p.set(x+sw-1,top+n,GLOW[2]);p.set(x+sw+1,top+n,GLOW[2]);}}}}}});
+
+// ══ 3. THE MOON ═══════════════════════════════════════════════
+const MOONR=['#4c4e70','#74779a','#a0a3c0','#cccfe0','#f2f3fa'];
+/** A crater, any size: bright far lip, dark near wall. */
+const pit=(p,x,y,a,b)=>{p.ell(x,y,a,b,MOONR[3]);p.ell(x+.4,y+.5,a-.8,b-.7,MOONR[0]);p.ell(x+.7,y+1,a-1.5,b-1.3,MOONR[1]);};
+/** Faceted boulder: outline, lit face, top face */
+function moonBoulder(p,pts,lit,top){p.poly(pts,MOONR[1]);p.clip();p.poly(lit,MOONR[2]);p.poly(top,MOONR[3]);p.path([...top].slice(0,3),MOONR[4]);p.unclip();}
+thing('moon_rock',{w:1,h:1,variants:4,size:[34,32],paint(p,o,s){
+    if(s===0){moonBoulder(p,[[5,28],[3,19],[8,9],[18,5],[27,10],[30,20],[28,28]],[[5,28],[3,19],[8,9],[18,5],[20,16],[17,28]],[[8,10],[12,7],[18,5],[25,9],[20,15],[10,15]]);p.clip();pit(p,11,20,3.6,3);pit(p,23,21,2.4,3);pit(p,17,10,2.4,1.4);p.set(14,25,MOONR[1]);p.set(8,26,MOONR[3]);p.unclip();}
+    if(s===1){moonBoulder(p,[[12,28],[11,18],[17,11],[25,12],[30,20],[29,28]],[[12,28],[11,18],[17,11],[21,18],[20,28]],[[13,16],[17,11],[25,12],[21,18]]);p.outline('auto',{k:.5});moonBoulder(p,[[3,29],[3,23],[8,18],[14,20],[16,29]],[[3,29],[3,23],[8,18],[10,23],[9,29]],[[4,22],[8,18],[13,20],[10,23]]);p.clip();pit(p,24,21,2.6,3);p.unclip();p.ell(20,29,2.6,1.6,MOONR[2]);p.set(19,28,MOONR[4]);}
+    if(s===2){moonBoulder(p,[[9,28],[8,16],[13,3],[18,1],[23,12],[26,28]],[[9,28],[8,16],[13,3],[16,13],[16,28]],[[12,6],[13,3],[18,1],[18,5],[15,8]]);p.clip();p.line(16,8,19,17,MOONR[0]);p.line(19,17,17,24,MOONR[0]);pit(p,12,20,2,3);p.unclip();p.outline('auto',{k:.5});moonBoulder(p,[[21,29],[21,23],[26,19],[31,23],[31,29]],[[21,29],[21,23],[26,19],[27,24],[26,29]],[[22,22],[26,19],[30,22],[27,24]]);}
+    if(s===3){// hollow one with moonlight crystals in it
+      moonBoulder(p,[[3,28],[2,21],[7,12],[17,8],[27,12],[31,21],[30,28]],[[3,28],[2,21],[7,12],[17,8],[16,16],[12,28]],[[7,13],[11,10],[17,8],[26,12],[19,14],[10,16]]);p.ell(18,21,8,6,MOONR[0]);p.ell(18.6,22,6.6,4.8,'#34305c');for(const[x,h,c]of[[14,6,0],[18,9,1],[22,6,0],[16,4,1],[20,5,1]]){p.poly([[x-1.6,26],[x-1.6,26-h+2],[x,26-h],[x+1.8,26-h+2],[x+1.8,26]],c?'#a8c8ff':'#7c98f0');p.line(x-1,26-h+2,x-1,25,'#ffffff');}}
+    done(p,17,28,14,2.8,.5);}});
+// Somebody's flag. There's no wind here, so it's held out with a rod and very proud about it. o.c cloth · o.text one short word
+thing('flag_moon',{w:1,h:1,size:[46,56],paint(p,o){p.at(4,0);const c=o.c||'#f8f4e8',F=[mix(c,'#4c4888',.5),mix(c,'#8c88b8',.3),c,mix(c,'#ffffff',.6),'#ffffff'];
+    p.limb([[11,52],[11,4]],1,1,IRON);p.line(10,5,10,50,IRON[4]);p.ball(11,3,2,2,GOLD);p.rect(12,5,27,1,IRON[3]);
+    for(let x=0;x<27;x++){const w=Math.round(Math.sin(x*.42)*1.3),k=Math.cos(x*.42);p.rect(12+x,6+Math.max(0,w),1,17,k>.55?F[3]:k<-.5?F[1]:F[2]);}
+    p.clip();if(o.text)txt(p,o.text,26,11,'#2c3f80',BOLD);else badge(p,25.5,15,11,'#2c3f80','#f8f4e8','#d84840');p.unclip();
+    // foot heaped with dust, and the prints of whoever planted it: eight feet, small claws
+    p.ell(11,51,6,2.6,MOONR[2]);p.ell(10,50,4,1.6,MOONR[4]);done(p,13,52,9,2,.45);p.behind=true;for(const[x,y]of[[22,50],[27,53],[33,50],[37,53]]){p.ell(x,y,1.6,1,'#50527880');p.set(x-1,y-2,'#50527880');p.set(x+1,y-2,'#50527880');}p.behind=false;}});
+
+// ══ 4. THE UNIVERSAL DEPOT ════════════════════════════════════
+// House colours: oak, brass, bottle green and government cream. Red lamps mean somebody is waiting.
+const OAK=['#4c2c28','#84523a','#b8824e','#dcae70','#f8dca4'],GREEN=['#123c38','#1c5c50','#2f7c64','#5aa884','#a0dcb4'],CREAM=['#7c6858','#b8a488','#e4d4ac','#f6ecd0','#fffaea'],LED='#ff6848',LEDOFF='#5c2c30',BLACK='#28242c';
+/** Black display with red digits. */
+function led(p,x,y,w,h,s,on=true,f=BOLD){p.rect(x-1,y-1,w+2,h+2,'#4c4450');p.rect(x,y,w,h,BLACK);p.rect(x,y,w,1,'#18141c');txt(p,s,x+w/2,y+Math.floor((h-(f===BOLD?7:5))/2),on?LED:LEDOFF,f);}
+/** An envelope lying at any angle. c paper, st stamp colour */
+function envelope(p,x,y,w,h,a,c='#f8f0dc',st='#d84840',front=true){const cs=Math.cos(a),sn=Math.sin(a),P=(u,v)=>[x+u*cs-v*sn,y+u*sn+v*cs],q=[P(-w/2,-h/2),P(w/2,-h/2),P(w/2,h/2),P(-w/2,h/2)],D=mix(c,'#5c4060',.42),L=mix(c,'#ffffff',.6);p.poly(q.map(([a,b])=>[a+.6,b+1.4]),mix(c,'#382848',.6));p.poly(q,c);p.line(q[0][0],q[0][1],q[1][0],q[1][1],L);p.line(q[0][0],q[0][1],q[3][0],q[3][1],L);p.line(q[3][0],q[3][1],q[2][0],q[2][1],D);p.line(q[1][0],q[1][1],q[2][0],q[2][1],D);
+  if(front){const s=P(w/2-2.4,-h/2+2.2);p.rect(s[0]-1,s[1]-1,2,h>7?3:2,st);const e=P(-w*.28,h*.12),g=P(w*.12,h*.12),e2=P(-w*.28,h*.12+2),g2=P(w*.02,h*.12+2);p.line(e[0],e[1],g[0],g[1],D);if(h>6)p.line(e2[0],e2[1],g2[0],g2[1],D);}
+  else{const m=P(0,h*.12);p.line(q[0][0],q[0][1],m[0],m[1],D);p.line(q[1][0],q[1][1],m[0],m[1],D);p.rect(m[0]-1,m[1]-1,2,2,st);}}
+/** Brown paper box with string or tape. */
+function pack(p,x,y,w,d,h,c='#c8935a',tie='#f0dcb0',lab=true){const r=ramp(c);box(p,x,y,w,d,h,r);const m=x+(w>>1)-1;p.rect(m,y,2,d+h-1,tie);if(d>3)p.rect(x,y+(d>>1),w,1,tie);if(lab&&w>=12&&h>=8){p.rect(x+2,y+d+h-6,6,4,'#fbf4e0');p.rect(x+3,y+d+h-5,4,1,'#8c7c84');p.rect(x+w-5,y+d+2,3,3,'#d84840');}}
+
+// The back door of the Universal Depot, on the Moon. Deliveries only. The OPEN sign has lost interest.
+// Way in: doorX 2. The big shutter has not been up since the Jurassic.
+thing('depot_gate',{w:9,h:5,size:[164,138],doorX:2,frames:8,fps:4,light:[{x:40,y:-34,r:50,c:'#ffd898',a:.95},{x:40,y:-66,r:46,c:'#ff5878',a:.9},{x:104,y:-52,r:60,c:'#ffe0a8',a:.6}],paint(p){
+    const W=CREAM,x0=8,x1=156,top=34,bot=132;
+    // tubes on the roof: everything ever posted comes through one of these
+    for(const[P,r]of[[[[126,40],[126,18],[136,10],[161,10]],5],[[[108,40],[108,14],[98,5],[70,5],[60,12],[60,36]],5]]){const L=bend(P,6);p.limb(L,r,r,GREEN);p.clip();p.path(L.map(([x,y])=>[x-1.6,y-2]),GREEN[4]);p.unclip();}
+    for(const[x,y]of[[126,28],[108,26],[60,28]]){p.rect(x-7,y,15,4,BRASS[1]);p.rect(x-7,y,15,2,BRASS[3]);p.set(x-5,y+1,BRASS[4]);}p.rect(82,0,4,12,BRASS[1]);p.rect(82,0,2,12,BRASS[3]);
+    // water tank, dish, aerial
+    p.limb([[24,38],[24,22]],1.2,1.2,IRON);p.poly([[13,12],[34,18],[30,28],[18,27]],HULL[1]);p.poly([[13,12],[33,18],[28,25],[18,24]],HULL[3]);p.line(24,20,30,9,IRON[2]);p.ball(31,8,1.8,1.8,'#e04848');
+    p.outline('auto',{k:.42});
+    // wall
+    p.rect(x0,top,x1-x0,bot-top,W[2]);p.rect(x0,top+8,3,bot-top-8,W[3]);p.rect(x1-7,top+8,7,bot-top-8,W[1]);
+    for(let y=top+14;y<bot-14;y+=12)for(let x=x0+((y/12&1)?7:18);x<x1-6;x+=24){p.rect(x,y,9,1,W[1]);p.rect(x,y+1,9,1,W[3]);}
+    p.rect(x0,bot-13,x1-x0,13,GREEN[2]);p.rect(x0,bot-13,x1-x0,1,GREEN[4]);p.rect(x0,bot-12,x1-x0,1,GREEN[1]);p.rect(x0,bot-3,x1-x0,3,GREEN[1]);
+    // parapet with the name of the firm
+    p.rect(x0-4,top-2,x1-x0+8,13,GREEN[2]);p.rect(x0-4,top-2,x1-x0+8,2,GREEN[4]);p.rect(x0-4,top+9,x1-x0+8,2,GREEN[1]);p.rect(x0,top+11,x1-x0,3,W[1]);
+    txt(p,'UNIVERSAL DEPOT',88,top,'#0c2c2c',BOLD);txt(p,'UNIVERSAL DEPOT',87.5,top-.6,'#fff0b0',BOLD);for(const x of[10,150]){p.ball(x,top+4,2.6,2.6,BRASS);}
+    // shutter: three times as tall as anything that ever came through it, dented once
+    p.rect(74,54,70,bot-54,W[0]);p.rect(76,56,66,bot-56,'#5c6078');for(let y=56;y<bot-2;y+=5){p.rect(76,y,66,5,'#8c94a8');p.rect(76,y,66,1,'#c4ccd8');p.rect(76,y+4,66,1,'#5c6078');}
+    p.rect(76,56,3,bot-58,'#70788c');p.rect(139,56,3,bot-58,'#5c6078');dim(p,76,56,66,4,'60');for(const[x,y,w]of[[116,92,11],[113,97,16],[118,102,9]]){p.rect(x,y,w,1,'#5c6078');p.rect(x+1,y+1,w-1,1,'#d8dfe8');}
+    badge(p,102,79,20,'#d8dfe8','#70788c');p.rect(82,109,48,12,'#fbf4e0');p.rect(82,109,48,1,'#ffffff');p.rect(82,120,48,1,'#b8a488');txt(p,'PLEASE USE',106.5,110.5,'#c83c40');txt(p,'OTHER DOOR',106.5,115.8,'#c83c40');
+    for(let i=0;i<70;i++)p.rect(74+i,bot-3,1,3,((i+99)>>2)&1?'#f0c040':'#38303c');p.rect(72,52,74,3,W[1]);p.rect(72,52,74,1,W[4]);
+    // the other door: small, green, ordinary, with a mat
+    p.rect(30,82,22,bot-82,W[0]);p.rect(32,84,18,bot-84,GREEN[1]);p.rect(33,85,15,bot-86,GREEN[2]);p.rect(33,85,1,bot-86,GREEN[3]);p.rect(36,88,9,13,W[0]);p.rect(37,89,7,11,'#ffe8a0');p.rect(37,89,7,2,'#fff8dc');p.line(37,97,41,93,'#ffffff');p.rect(36,106,9,2,BRASS[2]);p.rect(36,106,9,1,BRASS[4]);p.rect(45,111,2,3,BRASS[3]);p.rect(33,bot-7,15,4,BRASS[2]);p.rect(33,bot-7,15,1,BRASS[4]);
+    p.poly([[27,83],[30,77],[52,77],[55,83]],OAK[1]);p.poly([[28,82],[31,77],[51,77],[53,82]],OAK[3]);p.rect(27,83,29,2,OAK[0]);p.rect(28,bot-3,26,3,'#8c3c48');p.rect(28,bot-3,26,1,'#c85c60');
+    p.rect(29,53,24,19,'#382838');p.rect(29,53,24,1,'#685068');p.line(33,48,33,53,'#38303c');p.line(48,48,48,53,'#38303c');
+    // bell with a note, bin, a cactus that gave up, and parcels nobody signed for
+    p.rect(57,99,6,9,CREAM[3]);p.rect(58,100,4,3,BRASS[2]);p.set(59,101,'#c83c40');p.rect(56,109,9,7,'#fbf4e0');p.rect(57,111,6,1,'#8c7c84');p.rect(57,113,5,1,'#8c7c84');
+    p.outline('auto',{k:.42});const q=new Px(p.w,p.h);
+    drum(q,17,113,130,6.6,2.4,IRON);q.ell(17,112,6.6,2.2,IRON[3]);q.rect(15,109,5,2,IRON[2]);q.poly([[12,110],[20,106],[23,109],[15,113]],'#fbf4e0');q.line(13,110,20,107,'#ffffff');
+    pack(q,62,117,14,4,12,'#c8935a','#d84c48');pack(q,137,111,19,6,16,'#b8804c');pack(q,140,101,13,4,8,'#e0b880','#4c78c0',false);q.outline('auto',{k:.42});p.stamp(q,0,0);
+    shade(p,82,bot,78,5);},
+  live(p,o,f){// neon: the O has a bad contact and the N is only here for the pension
+    const dead=[0,0,0,1,0,1,0,0][f],tired=[0,0,1,1,1,0,0,0][f];let x=32;for(const[ch,on]of[['O',!dead],['P',1],['E',1],['N',!tired]]){const c=on?'#ff5878':'#7c3048';txt(p,ch,x+.5,59,c,BOLD,0);if(on){for(let j=0;j<7;j++)for(let i=0;i<5;i++)if((p.get(x+i,59+j)&0xffffff)===(c32('#ff5878')&0xffffff)&&(i+j)%2===0)p.set(x+i,59+j,'#ffd0d8');}x+=ch==='E'?5:5;}
+    p.rect(30,54,22,1,dead?'#584058':'#a04868');const q=new Px(p.w,p.h);
+    // letter shooting round the roof pipe window
+    const g=[0,0,1,2,3,0,0,0][f];p.rect(101,2,8,1,GREEN[4]);if(g)p.rect(68+g*8,3,4,3,'#fff8e0');p.ell(31,8,1.8,1.8,f%8<4?'#ff7070':'#802838');}});
 })();

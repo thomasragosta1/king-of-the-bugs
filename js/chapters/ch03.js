@@ -72,6 +72,53 @@
     p.set(88,70,'#fff');for(const[x,y]of[[70,82],[72,80],[103,66],[105,68]])p.rect(x,y,2,1,'#8c84a4');}});
 }
 
+// ── village things ──
+{
+  const mx=(a,b,t)=>mix32(a,b,t),R=c=>ramp(c),shade=(p,x,y,rx,ry=2.4)=>{p.behind=true;p.ell(x,y,rx,ry,'#1c164058');p.behind=false;};
+  /** Eighteen people drew their dream. It is always the same drawing. */
+  defObj('ch03_drawline',{w:4,h:1,size:[72,34],art(p){for(const x of[3,67]){p.rect(x,4,3,27,R('#8c6048')[2]);p.rect(x,4,1,27,R('#8c6048')[3]);p.ell(x+1,4,2.4,2,'#e8788c');}for(let x=5;x<68;x++)p.set(x,8+Math.round(Math.sin((x-5)/63*Math.PI)*3),'#e8d8b8');
+    const C=[['#f8f4e4','#f0c040','#5868a8'],['#f0e8f4','#f0d860','#58405c'],['#e8f4ec','#f0b838','#4c7c78'],['#f8ecd8','#f8d048','#8c4c5c'],['#f4f0ec','#f0c848','#48487c']];
+    for(let i=0;i<5;i++){const x=8+i*12,y=10+Math.round(Math.sin((i+.7)/5*Math.PI)*3)+(i&1);p.rect(x,y,10,13,C[i][0]);p.rect(x+9,y+1,1,12,'#c8bcc8');p.rect(x,y+12,10,1,'#c8bcc8');p.rect(x+1,y+7,8,4,C[i][2]);p.ell(x+4.5,y+7,3.2,2.2,C[i][1]);p.ell(x+4.5,y+7,1.6,1,'#fffce0');p.rect(x+4,y-1,2,2,'#c06848');if(i===3){p.set(x+4,y+5,'#e03830');p.set(x+5,y+5,'#e03830');p.set(x+4,y+6,'#483040');}else{p.set(x+3,y+5,'#584858');p.set(x+6,y+5,'#584858');}}
+    p.outline();shade(p,4,32,4,1.6);shade(p,68,32,4,1.6);}});
+  /** Lamp of the village: a firefly lives in it. Unlit until its firefly comes home. */
+  const lampArt=(p,on)=>{const w=R('#9c7058');p.limb([[9,33],[8,22],[9,12]],1.6,2.2,w);p.limb([[9,14],[13,9],[17,9]],1,1.3,w);p.line(17,9,17,12,'#58406c');const g=on?R('#ffd860'):R('#7c7898');p.ball(17,18,5.4,6,g,{amb:on?.35:0});if(on){p.ell(17,18,2.6,3,'#fffbd8');}p.rect(14,12,7,2,'#58406c');p.rect(15,24,5,2,'#58406c');p.set(14,16,'#fff');p.set(14,17,'#fff');p.ball(7,31,4,2.4,R('#58b8a8'));p.outline();shade(p,9,33,6);};
+  defObj('ch03_lamp',{w:1,h:1,size:[26,36],art(p,o){lampArt(p,!!o.on);},label:'Look'});
+  defObj('ch03_lamp_on',{w:1,h:1,size:[26,36],light:{x:12,y:-16,r:58,c:'#ffd070',a:.8},art(p){lampArt(p,true);},label:'Look'});
+  /** An escaped firefly, minding its own business. */
+  defObj('ch03_spark',{w:1,h:1,solid:false,light:{y:-14,r:34,c:'#f0ff90',a:.8,flicker:true},label:'Catch',draw(g,x,y,t,o){const im=BugArt.mini('firefly',Math.sin(t*.01+o.seed)>0?'left':'right',Math.floor(t/12)%2,{}),a=t*.03+o.seed;g.fillStyle='rgba(20,16,50,.2)';g.beginPath();g.ellipse(x+8,y-2,4,1.6,0,0,7);g.fill();g.drawImage(im,Math.round(x+8-im.width/2+Math.sin(a)*4),Math.round(y-im.height-7+Math.cos(a*1.7)*3));}});
+  /** A hammock strung between two toadstools. o.puff: somebody is in it, eyes wide open */
+  defObj('ch03_hammock',{w:3,h:1,size:[60,36],variants:1,art(p,o){for(const x of[6,53]){p.limb([[x,33],[x,14]],2.6,2.2,'#e0d0dc');p.ball(x,12,7,5.6,R('#5c94b0'),{dither:.35});p.clip();p.ell(x-2,9,1.6,1.2,'#f0e8f0');p.ell(x+3,12,1.4,1,'#f0e8f0');p.unclip();}
+    const r=R('#d87890');for(let x=8;x<=52;x++){const t=(x-8)/44,y=16+Math.sin(t*Math.PI)*11;for(let j=0;j<7;j++)p.set(x,y+j-(t<.1||t>.9?0:2),j===0?r[4]:j<3?((x>>2)&1?r[3]:'#f8e8dc'):j<5?r[2]:r[1]);}
+    if(o.puff){p.ball(17,18,4.2,3.8,R('#5880c8'));p.ell(20,20,3,2.6,'#f0c8a0');p.set(20,19,'#282038');p.set(22,19,'#282038');p.rect(19,18,2,1,'#fff');for(let x=24;x<46;x++){const y=20+Math.sin((x-24)/22*Math.PI)*3;p.rect(x,y,1,4,(x>>2)&1?'#b8c8e8':'#88a0d0');}p.rect(45,20,3,3,'#f0c8a0');}
+    p.outline();shade(p,6,34,6);shade(p,53,34,6);}});
+  /** Your bag, on the floor, being leaned at */
+  defObj('ch03_bag',{w:1,h:1,size:[18,18],art(p){const r=R('#d8a040');p.ball(9,11,6,5.4,r,{dither:.4});p.rect(4,7,10,3,r[1]);p.rect(5,7,8,1,r[4]);p.rect(7,10,4,4,'#c84838');p.rect(8,11,2,1,'#f8e8a0');p.curve(6,7,9,1,12,7,'#8c5828');p.outline();shade(p,9,16,6,1.6);}});
+  defObj('ch03_cheese',{w:2,h:1,size:[34,30],art(p,o){const w=R('#a87848');p.rect(3,20,28,4,w[2]);p.rect(3,20,28,1,w[4]);p.rect(5,24,3,5,w[1]);p.rect(26,24,3,5,w[1]);const r=R('#f0c048');for(let y=0;y<9;y++)for(let x=-11;x<=11;x++){const q=(x/11.4)**2;if(q<=1)p.set(17+x,11+y+Math.sqrt(1-q)*3.4,y===0?r[3]:x>5?r[1]:r[2]);}p.ell(17,10,11,4.2,r[3]);p.ell(15,9,7,2,r[4]);p.ell(12,16,1.6,1.4,r[0]);p.ell(20,18,1.4,1.2,r[0]);p.ell(23,15,1,1,r[0]);p.set(14,14,'#482830');p.set(19,14,'#482830');p.line(15,17,18,17,'#482830');if(o.cut){p.poly([[17,10],[28,8],[28,15],[19,15]],'#00000000');}p.rect(8,4,1,5,'#a87848');p.rect(5,2,8,4,'#f8f4e4');p.rect(6,3,5,1,'#8c6c60');p.outline();}});
+  /** Le Sty: one table, for one. */
+  defObj('ch03_table',{w:3,h:2,size:[56,46],light:[{x:8,y:-34,r:28,c:'#ffd080',a:.8},{x:40,y:-34,r:28,c:'#ffd080',a:.8}],art(p,o){const c=R('#f4ece8');p.ell(28,25,25,9,c[2]);for(let x=3;x<=53;x++){const k=Math.sqrt(Math.max(0,1-((x-28)/25.4)**2)),y=25+k*9,h=11+Math.sin(x*.7)*1.6;for(let j=0;j<h;j++)p.set(x,y+j,Math.sin(x*.7)>.3?c[1]:mx(c[2],c[1],.3));}p.ell(28,23,25,9,c[3]);p.ell(26,22,20,6,c[4]);
+    for(const x of[12,44]){p.rect(x-1,9,3,12,R('#d8a838')[2]);p.rect(x-3,20,7,2,R('#d8a838')[1]);p.rect(x-1,4,3,6,'#fff8e8');p.rect(x,1,1,3,'#f8b030');p.set(x,2,'#fff8c0');}
+    if(o.plate){p.ell(28,24,10,3.6,'#b8a8c0');p.ell(28,23,10,3.6,'#ffffff');p.ell(28,23,7,2.2,'#e8e0f0');p.ball(28,19,5,4,R('#f0c048'));}else{const s=R('#b8c4d4');p.ell(28,25,11,3.6,s[0]);p.ball(28,20,9.6,8,s,{spec:true});p.rect(27,10,3,3,s[3]);p.poly([[17,20],[39,20],[39,28],[17,28]].map(([x,y])=>[x,y+30]),s[1]);p.ell(28,25,11,2,s[1]);}
+    p.outline();shade(p,28,43,24,2.6);}});
+  defObj('ch03_chaise',{w:3,h:1,size:[52,32],art(p){const r=R('#9c3c68'),g=R('#d8a838');p.ball(9,13,7,10,r,{dither:.4});p.rect(6,14,40,9,r[2]);p.rect(6,14,40,2,r[4]);p.rect(6,20,40,3,r[1]);for(const x of[13,20,27,34,41])p.set(x,17,g[4]);p.ball(45,17,4.4,6,r,{dither:.4});p.rect(5,23,41,2,g[2]);p.rect(5,23,41,1,g[4]);for(const x of[7,42]){p.rect(x,25,3,4,g[1]);}p.outline();shade(p,26,29,22);}});
+  /** Le Sty's walls: velvet, with gold cord */
+  defObj('ch03_drape',{w:2,h:1,solid:false,size:[34,42],variants:1,art(p){const r=R('#8c2c58');for(let x=0;x<34;x++){const w=Math.sin(x*.75)*.5+.5;for(let y=4;y<40+w*2;y++)p.set(x,y,w>.75?r[3]:w>.4?r[2]:w>.15?r[1]:r[0]);}p.rect(0,2,34,3,'#d8a838');p.rect(0,2,34,1,'#f8e088');for(let x=2;x<34;x+=5){p.rect(x,5,1,3,'#f0c858');p.set(x,8,'#d8a838');}}});
+  /** Iris's wall: a number for every day. They go down. */
+  defObj('ch03_tally',{w:4,h:1,solid:false,size:[66,28],art(p){p.rect(1,1,64,24,'#33283c');p.rect(2,2,62,22,'#4c5c58');p.rect(2,2,62,1,'#66786c');const F={0:'757',1:'262',2:'653',3:'636',4:'571',5:'646',6:'475',7:'711',8:'777',9:'751'};const D=(x,y,s,c)=>{for(const ch of s){F[ch]&&[...F[ch]].forEach((n,j)=>{for(let b=0;b<3;b++)if((+n>>(2-b))&1)p.set(x+b,y+j,c);});x+=4;}};let n=3653;for(let j=0;j<4;j++)for(let i=0;i<4;i++){const c=j===3&&i===3?'#f8d048':'#c8d4c8';D(5+i*15,4+j*4,String(n),c);if(!(j===3&&i===3))p.line(5+i*15,5+j*4,19+i*15,5+j*4,'#8ca49888');n-=j<2?1:j===2?9:131;}p.ring(57,18,9,4,'#e86858',1);p.outline();}});
+  /** Witches' butter: a real fungus, and exactly as described */
+  defObj('ch03_butter',{w:3,h:1,size:[54,28],light:{y:-12,r:30,c:'#ffc060',a:.6},variants:1,art(p,o){const r=R('#7c5a4c');p.limb([[5,18],[48,18]],7,7.4,r);p.ell(6,18,5.4,6.6,'#c8a07c');p.ring(6,18,4,5,'#a07858',1);p.ring(6,18,2,2.6,'#a07858',1);p.clip();for(let i=0;i<7;i++)p.line(14+i*5,13+i%3*3,19+i*5,13+i%3*3,r[1]);for(let i=0;i<9;i++)p.ell(12+i*4.4,11+(i%2),2.6,1.6,'#6c9c74');p.unclip();if(!o.bare){const b=R('#f8a830');for(const[x,y,s]of[[24,10,5],[30,9,5.4],[36,11,4.6],[27,14,4],[33,14,4.4],[21,13,3.4]])p.ball(x,y,s,s*.8,b,{dither:.35,spec:true});for(const[x,y]of[[25,11],[31,10],[36,12],[29,14]])p.curve(x-2,y,x,y+2,x+2,y,b[1]);}p.outline();shade(p,27,26,23);}});
+  /** Cans of Quiet. 100% nothing. */
+  defObj('ch03_cans',{w:2,h:1,size:[34,34],art(p){const can=(x,y)=>{const r=R('#a8b0b8');p.rect(x,y,8,10,r[2]);p.rect(x,y,2,10,r[3]);p.rect(x+6,y,2,10,r[1]);p.rect(x,y,8,1,r[4]);p.rect(x,y+3,8,4,'#5c6470');p.rect(x+2,y+4,4,1,'#e8ecf0');};for(const[x,y]of[[2,22],[12,22],[22,22],[7,12],[17,12],[12,2]])can(x,y);p.outline();shade(p,17,32,15,1.6);}});
+  /** The lid of a jam jar, with holes punched in it. Lying in the middle of nothing. */
+  defObj('ch03_lid',{w:1,h:1,flat:true,solid:false,size:[16,16],art(p){p.ell(8,9,5.4,3.6,'#5c4c5c');p.ell(8,8,5.4,3.6,'#b88868');p.ell(8,8,4,2.6,'#d0a078');for(const[x,y]of[[6,7],[9,7],[8,9],[10,9],[6,9]])p.set(x,y,'#3c2c40');p.set(5,6,'#fff0d8');}});
+  /** Dug-out hollow with a spore-bather's head sticking out */
+  defObj('ch03_mound',{w:1,h:1,flat:true,solid:false,size:[30,18],art(p){const r=R('#6d5468');p.ell(15,10,13,6.4,r[1]);p.ell(15,9,12,5.6,r[2]);p.ell(15,10,8,3.4,r[0]);for(let i=0;i<9;i++)p.ell(15+Math.cos(i*.7)*12,9+Math.sin(i*.7)*5.6,2,1.4,i&1?r[3]:r[2]);}});
+  /** Paper lanterns for the night in the clearing are just lights; this is a picnic nobody planned */
+  defObj('ch03_snacks',{w:2,h:1,flat:true,solid:false,size:[36,24],art(p){for(let y=0;y<18;y++)for(let x=0;x<32;x++)p.set(2+x+(y>>2),3+y,((x>>2)+(y>>2))&1?'#e87888':'#fff4ec');p.ball(12,10,4,3,R('#f0c048'));p.ball(21,9,3,2.6,R('#d88858'));p.ball(26,13,3,2.4,R('#e8d0a0'));p.rect(14,14,6,3,'#8cb0d8');p.outline();}});
+  /** Inside the mushrooms everything is made of mushroom */
+  THEMES.ch03_in={ground:['wood','#cfa58c'],tall:'#58a868',path:'#c89c80',sand:'#e0ccb0',mud:'#8c6474',moss:'#80a078',water:'#6a62c0',cliff:['#e8d8d4','#a07c94'],pave:'#d8c8c8',road:'#a090a0',planks:'#b88468',floor:'#cda288',floor2:'#dcc8d0',rug:'#7c5ca4',metal:'#a8a0b0',myc:'#ece4f0',goo:'#60d060',wall:['#e6d2d2','#7c5c80'],wallstyle:'shroom',floorstyle:'wood',flower:['#f0a0e0'],scatter:0};
+  THEMES.ch03_sty={...THEMES.ch03_in,floor:'#8c3c54',floor2:'#e8dcd4',rug:'#c89838',wall:['#5c2444','#3c1830'],ground:['wood','#8c3c54']};delete THEMES.ch03_sty._r;
+}
+
 // ══ SPOREHAM ══════════════════════════════════════════════════
 // Nine giant caps in a ring over the Hollow, tied together with rope. From above, the village is a fairy ring.
 const SPORE_CAPS=[
