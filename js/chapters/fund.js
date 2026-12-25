@@ -57,7 +57,7 @@ function jarArt(p,n,o={}){const W=p.w,cx=W/2-.5,b=p.h-4;
   p.rect(6,14,1,b-22,'#ffffff');p.rect(W-7,15,1,b-24,'#84b4bc');p.outline('#2a4850');ground(p,cx,b,W/2-3,2.6);}
 const jarFill=()=>{const L=offers();if(!L.length)return 0;const p=L.reduce((a,b)=>rem(a.id)<=rem(b.id)?a:b),q=L.reduce((a,b)=>a+pot(b.id),0);return clamp(q/p.price,0,1);};
 const canPay=()=>ready()&&offers().some(p=>G.money>=rem(p.id));
-defObj('fund_jar',{w:1,h:1,label:'Look',size:[34,44],light:{y:-18,r:30,c:'#ffe090',a:.5},draw(g,x,y,t){
+defObj('fund_jar',{w:1,h:1,zoff:3,label:'Look',size:[34,44],light:{y:-18,r:30,c:'#ffe090',a:.5},draw(g,x,y,t){
   const n=Math.round(jarFill()*14)/14,d=allDone();put(g,pix('jar'+n+d,34,42,p=>jarArt(p,n,{pickles:d,lid:d})),x+8,y+2);
   if(canPay()&&t%90<26){const k=Math.sin(t%90/26*Math.PI)*3.4,sx=x+15,sy=y-29+(t%180<90?0:15);g.fillStyle='#ffffff';g.fillRect(sx-k,sy-.5,k*2+1,1);g.fillRect(sx-.5+.5,sy-k,1,k*2+1);}}});
 
@@ -181,14 +181,14 @@ defObj('fund_ribbon',{w:3,h:1,solid:false,zoff:-2,label:null,size:o=>[(o.len||3)
 
 // ═════════════ WHERE IT ALL GOES ═════════════
 // Hum order from the west end of the village to the bridge: 1 5 6 3 2.
-const POSTS=[[10,23,0],[16,15,1],[26,32,2],[34,23,3],[38,23,4]],TUNE=[1,1.5,1.682,1.26,1.122];
+const POSTS=[[10,23,0],[16,15,1],[31,30,2],[34,23,3],[38,23,4]],TUNE=[1,1.5,1.682,1.26,1.122];
 const on=id=>()=>up(id);
 const O=[
   ['fund_jar',22,24,{if:()=>has('fund_on')||ready(),talk:s=>jarTalk(s)}],
   ...POSTS.map(([x,y,n])=>['fund_lantern',x,y,{n,if:on('lanterns'),talk:s=>tapLantern(s,n)}]),
   ['fund_string',12,11,{len:4,n:1,if:on('lanterns')}],['fund_string',12,15,{len:4,n:3,if:on('lanterns')}],['fund_string',26,17,{len:4,n:4,if:on('lanterns')}],
   ['fund_cart',32,32,{if:on('ice'),talk:s=>iceTalk(s)}],
-  ['fund_swings',30,37,{if:on('play'),talk:s=>swingTalk(s)}],['fund_slide',28,36,{if:on('play'),talk:s=>slideTalk(s)}],['fund_snail',34,38,{if:on('play'),talk:s=>snailTalk(s)}],
+  ['fund_swings',30,37,{if:on('play'),talk:s=>swingTalk(s)}],['fund_slide',28,36,{if:on('play'),talk:s=>slideTalk(s)}],['fund_snail',36,38,{if:on('play'),talk:s=>snailTalk(s)}],
   ['fund_hotel',25,34,{if:on('hotel'),talk:s=>hotelTalk(s)}],
   ['fund_duck',52,34,{if:on('duck'),talk:s=>duckTalk(s)}],
   ['fund_clock',35,9,{if:()=>true}],['fund_winder',39,10,{if:on('clock'),talk:s=>clockTalk(s)}],
@@ -196,7 +196,9 @@ const O=[
   ['fund_wheel',50,6,{if:on('wheel'),talk:s=>wheelTalk(s)}],
 ];
 extendMap('mosswick',{objects:O});
-{ const m=MAPS.mosswick,L=m.light;
+{ const m=MAPS.mosswick,L=m.light,W=m.weather;
+  const own=()=>{const v=typeof L==='function'?L():L;return!(v&&v!=='day')&&!F.sky&&paid('clock')?G.flags.fund_time:null;};
+  m.weather=()=>{const t=own();return t==='night'||t==='dusk'||F.sky?'fireflies':typeof W==='function'?W():W;};
   /** The story owns the sky. When it has nothing to say, the clock does. */
   m.light=()=>{const v=typeof L==='function'?L():L;if(F.sky)return F.sky;if(v&&v!=='day')return v;return paid('clock')?HL[G.flags.fund_time||'midday']||v:v;}; }
 // ═════════════ MONEY ═════════════
@@ -361,6 +363,8 @@ extendMap('mosswick',{
 });
 /** The story is using the village today. Plum waits on the green instead of walking up to you. */
 const busy=()=>!has('gameDone')&&questReached('c10')||has('gameDone')&&!has('po_on');
+/** Closed the game half way through a ribbon? Pick it up again from the start. It is already paid for. */
+{ const m=MAPS.mosswick,was=m.onLoad;m.onLoad=function(){if(was)was.call(this);if(G.flags.fund_open)Script.run(async s=>{await s.wait(50);if(Script.running<2&&G.flags.fund_open&&World.map===m)await opening(s,G.flags.fund_open);});}; }
 { const n=MAPS.mosswick.npcs.find(n=>n.id==='c1_plum');if(n){const was=n.talk;n.talk=(s,e)=>ready()?plumTalkFund(s,q=>was(q,e)):was(s,e);} }
 
 // ═════════════ WHAT IT IS ALL FOR ═════════════
@@ -381,7 +385,7 @@ async function iceTalk(s){
   await s.read([`*${c[0]}.* He won't take any money.`,c[1]]);s.sfx('bite');await s.wait(20);s.heal();s.burst('player','heart',6);await s.read('Everybody gets a lick. Everybody feels *better*.');s.face('fund_lad','right');
 }
 // ── playground ──
-async function kidTalk(s){await s.jump('fund_smaller',2);await s.say('fund_smaller',num('fund_best')>=25?'YOU WENT *OVER THE SHED!* WE HAVEN\'T EVEN GOT A SHED!':pick(['I\'M NEXT. I\'VE BEEN NEXT SINCE *BREAKFAST*.','IF YOU LET GO AT THE TOP YOU *FLY*. MUM SAYS YOU DON\'T. *YOU DO*.','THE SNAIL IS CALLED *GEOFF*.']));}
+async function kidTalk(s){await s.jump('fund_smaller',2);await s.say('fund_smaller',num('fund_best')>=40?'YOU WENT *OVER THE SHED!* WE HAVEN\'T EVEN GOT A SHED!':pick(['I\'M NEXT. I\'VE BEEN NEXT SINCE *BREAKFAST*.','IF YOU LET GO AT THE TOP YOU *FLY*. MUM SAYS YOU DON\'T. *YOU DO*.','THE SNAIL IS CALLED *GEOFF*.']));}
 async function swingTalk(s){
   if(!has('fund_swung')){await s.say('fund_small','YOU CAN HAVE THE OTHER ONE. IT\'S THE *SLOW* ONE.');}
   F.ride=1;const r=await s.scene('fund_swing');F.ride=0;if(!r)return;const d=Math.round(r.d||0),was=num('fund_best');if(!d)return;
@@ -488,15 +492,16 @@ Scenes.register('fund_swing',{
       if(UI.btn('fly',340,340,126,52,'LET GO!',{color:'#f8b0a0',nofocus:true}))this.fly();UI.footer([['a','Push'],['b','Let go']]);}
     if(this.st==='land'){if(this.lt>14){UI.panel(110,90,260,96,'box');H(this.d+(this.d===1?' DUCK':' DUCKS'),240,128,18,INK,'center');T(this.rec?'A new record!':'Best: '+this.best+' ducks',240,164,20,this.rec?'#c04838':'#5c5870','center');}
       if(this.lt>30){if(UI.btn('again',120,200,115,46,'Again'))this.reset();if(UI.btn('done',245,200,115,46,'Done'))this.end(Math.max(this.d,this.top||0));}UI.footer([['a','Choose'],['b','Done']]);}
-    if(this.how){UI.panel(50,76,380,230,'box');H('THE SLOW SWING',240,112,14,INK,'center');wrap('Push when you go past the *bottom*. The seat lights up.'.replace(/\*/g,''),330,22).forEach((l,i)=>T(l,76,146+i*26,22));wrap('Let go on the way UP. Distances are in ducks.',330,22).forEach((l,i)=>T(l,76,204+i*26,22));UI.hint(180,280,'a','Get on',INK);}
+    if(this.how){UI.panel(50,76,380,232,'box');H('THE SLOW SWING',240,112,14,INK,'center');wrap('Push when you go past the *bottom*. The seat lights up.'.replace(/\*/g,''),330,22).forEach((l,i)=>T(l,76,146+i*26,22));wrap('Let go on the way UP. Distances are in ducks.',330,22).forEach((l,i)=>T(l,76,204+i*26,22));if(UI.btn('go',150,250,180,44,'Get on',{color:'#b0e4a0'}))this.how=false;}
   }});
 
 /** The pond, from above. Ten years of things people dropped very quietly and were too polite to splash about for. */
-const LOST=[['A left shoe.',2],['Another left shoe.',2],['A *very* good stick.',1],['A kite. It\'s had enough.',4],['A *third* left shoe.',2],['A trumpet. That explains the band.',5],['A sandwich. Still good.',6],['An umbrella. It\'s soaked.',4],['A message in a bottle: *"Sorry about the shoes."*',3],['The *right* shoe.',2]];
-const lostPic=k=>pix('lost'+k,20,18,p=>{if(k===2){p.gpoly([[3,6],[9,6],[10,10],[17,11],[17,15],[3,15]],'#c85848');p.rect(2,14,16,2,'#fff4e0');p.line(9,8,12,10,'#fff');}else if(k===1){p.limb([[3,13],[16,5]],1.8,1.2,WOOD);p.line(10,9,11,4,WOOD[2],1.4);}else if(k===4){p.poly([[10,2],[17,9],[10,15],[3,9]],'#f06880');p.line(10,2,10,15,'#fff0f4');p.line(3,9,17,9,'#fff0f4');}else if(k===5){p.limb([[3,9],[13,9]],1.4,1.4,GOLD);p.poly([[12,9],[18,4],[18,14]],GOLD[3]);p.rect(6,5,1,3,GOLD[4]);p.rect(8,5,1,3,GOLD[4]);}else if(k===6){p.poly([[2,13],[10,4],[18,13]],'#f8e4b0');p.rect(3,11,14,2,'#e85868');p.rect(2,13,16,2,'#e0b070');}else{p.rect(8,3,4,4,'#a87848');p.ball(10,11,5,5,ramp('#78c8b0'));p.rect(8,9,5,4,'#fff8e0');}p.outline();});
+const SHOES=['A left shoe.','Another left shoe.','A third left shoe.','The RIGHT shoe.'];
+const LOST=[['',2],['',2],['A very good stick.',1],['A kite. It\'s had enough.',4],['',2],['A trumpet. That explains the band.',5],['A sandwich. Still good.',6],['An umbrella. It\'s soaked.',7],['In a bottle: "Sorry about the shoes."',3],['',2]];
+const lostPic=k=>pix('lost'+k,20,18,p=>{if(k===2){p.gpoly([[3,6],[9,6],[10,10],[17,11],[17,15],[3,15]],'#c85848');p.rect(2,14,16,2,'#fff4e0');p.line(9,8,12,10,'#fff');}else if(k===1){p.limb([[3,13],[16,5]],1.8,1.2,WOOD);p.line(10,9,11,4,WOOD[2],1.4);}else if(k===4){p.poly([[10,2],[17,9],[10,15],[3,9]],'#f06880');p.line(10,2,10,15,'#fff0f4');p.line(3,9,17,9,'#fff0f4');}else if(k===5){p.limb([[3,9],[13,9]],1.4,1.4,GOLD);p.poly([[12,9],[18,4],[18,14]],GOLD[3]);p.rect(6,5,1,3,GOLD[4]);p.rect(8,5,1,3,GOLD[4]);}else if(k===6){p.poly([[2,13],[10,4],[18,13]],'#f8e4b0');p.rect(3,11,14,2,'#e85868');p.rect(2,13,16,2,'#e0b070');}else if(k===7){const r=ramp('#5c78d0');p.ball(10,8,8,6,r);for(let y=9;y<15;y++)for(let x=0;x<20;x++)p.set(x,y,'#00000000');p.rect(9,2,2,1,GOLD[3]);p.line(10,9,10,15,'#c88850');p.line(10,15,13,15,'#c88850');p.line(6,3,4,8,r[1]);p.line(14,3,16,8,r[1]);}else{p.rect(8,3,4,4,'#a87848');p.ball(10,11,5,5,ramp('#78c8b0'));p.rect(8,9,5,4,'#fff8e0');}p.outline();});
 Scenes.register('fund_boat',{
   enter(){this.t=0;this.x=330;this.y=190;this.vx=0;this.vy=0;this.dir=-1;this.how=true;this.msg='';this.mt=0;this.n=0;this.wake=[];
-    this.items=LOST.map((l,i)=>({i,x:[70,120,210,60,180,300,400,250,120,330][i],y:[90,180,110,270,250,320,290,200,330,110][i],k:l[1]}));this.pads=[[150,130,1],[260,276,0],[96,232,1],[370,216,1],[230,346,0],[410,120,0],[184,196,0]];},
+    this.items=LOST.map((l,i)=>({i,x:[104,250,130,410,300,196,384,90,250,352][i],y:[170,220,122,214,338,330,300,268,100,130][i],k:l[1]}));this.pads=[[150,130,1],[260,276,0],[96,232,1],[370,216,1],[230,346,0],[410,120,0],[184,196,0]];},
   update(){if(Test.fast&&this.t>4)return Scenes.pop({all:true});
     if(this.how){if(Input.pressed('a')||Input.tap){Input.tap=null;this.how=false;Sfx('honk',{r:1.6});}else if(Input.pressed('b'))Scenes.pop({all:false});return;}
     if(Input.pressed('b')){Sfx('back');return Scenes.pop({all:this.n>=LOST.length});}
@@ -506,18 +511,18 @@ Scenes.register('fund_boat',{
     const L=(this.x-240)/206,M=(this.y-218)/150,r=Math.hypot(L,M);if(r>1){this.x=240+L/r*206;this.y=218+M/r*150;this.vx*=-.5;this.vy*=-.5;}
     for(const l of this.pads){const dx=this.x-l[0],dy=(this.y-l[1])*1.4,d=Math.hypot(dx,dy);if(d<34&&d){l[0]-=dx/d*.7;l[1]-=dy/d*.5;l[0]=clamp(l[0],80,400);l[1]=clamp(l[1],110,320);this.vx*=.97;this.vy*=.97;}}
     if(this.t%9===0&&Math.hypot(this.vx,this.vy)>.5)this.wake.push([this.x-this.dir*16,this.y+10,0]);this.wake=this.wake.filter(w=>++w[2]<40);if(this.t%40===0&&(ax||ay))Sfx('splash',{v:.15,r:1.4});
-    const g=this.items.find(i=>Math.hypot(i.x-this.x,(i.y-this.y)*1.2)<27);if(g){this.items=this.items.filter(i=>i!==g);this.n++;this.msg=LOST[this.n-1][0];this.mt=170;Sfx(this.n===LOST.length?'fanfare':'item');if(this.n===LOST.length)this.over=1;}
+    const g=this.items.find(i=>Math.hypot(i.x-this.x,(i.y-this.y)*1.2)<27);if(g){this.items=this.items.filter(i=>i!==g);this.n++;this.msg=g.k===2?SHOES[this.shoe=(this.shoe||0)+1,this.shoe-1]:LOST[g.i][0];this.mt=170;Sfx(this.n===LOST.length?'fanfare':'item');if(this.n===LOST.length)this.over=1;}
     if(this.mt)this.mt--;if(this.over&&++this.over>200)Scenes.pop({all:true});},
   draw(){X.fillStyle='#6cb458';X.fillRect(0,0,GW,GH);for(let i=0;i<90;i++){X.fillStyle=i%2?'#7cc468':'#5ca44c';X.fillRect((i*97)%GW,(i*61)%GH,6,2);}
     const el=(x,y,a,b,c)=>{X.fillStyle=c;X.beginPath();X.ellipse(x,y,a,b,0,0,7);X.fill();};el(240,222,236,180,'#c8a870');el(240,218,232,176,'#7c5c3c');el(240,220,230,174,'#a8e0f8');el(240,221,224,168,'#4c9ce0');el(250,230,170,120,'#3c88d0');el(230,240,90,60,'#3478c0');
     for(let i=0;i<16;i++){const x=50+(i*83)%380,y=84+(i*57)%270,k=Math.sin(this.t*.04+i)*4;if(Math.hypot((x-240)/215,(y-218)/158)<1){X.fillStyle='#a8dcf8';X.fillRect(x+k,y,14,2);X.fillRect(x+k+4,y+3,7,1);}}
     for(const w of this.wake){X.globalAlpha=1-w[2]/40;X.strokeStyle='#e0f6ff';X.lineWidth=2;X.beginPath();X.ellipse(w[0],w[1],5+w[2]*.5,2+w[2]*.2,0,0,7);X.stroke();}X.globalAlpha=1;X.imageSmoothingEnabled=false;
-    for(const l of this.pads){el(l[0],l[1]+2,22,12,'#2c6890');el(l[0],l[1],22,12,'#3c8c48');el(l[0]-2,l[1]-2,17,8,'#5cb05c');X.fillStyle='#3c88d0';X.beginPath();X.moveTo(l[0],l[1]);X.lineTo(l[0]+24,l[1]-6);X.lineTo(l[0]+24,l[1]+4);X.fill();if(l[2]){el(l[0]-4,l[1]-5,7,5,'#f8b0d0');el(l[0]-4,l[1]-7,4,3,'#fff0f8');}}
+    for(const l of this.pads){el(l[0],l[1]+2,22,12,'#2c6890');el(l[0],l[1],22,12,'#3c8c48');el(l[0]-2,l[1]-2,17,8,'#5cb05c');X.strokeStyle='#2c7038';X.lineWidth=2;X.beginPath();X.moveTo(l[0],l[1]);X.lineTo(l[0]+20,l[1]-3);X.moveTo(l[0],l[1]);X.lineTo(l[0]-8,l[1]+9);X.stroke();if(l[2]){el(l[0]-4,l[1]-5,7,5,'#f8b0d0');el(l[0]-4,l[1]-7,4,3,'#fff0f8');}}
     const Z=[...this.items.map(i=>[i.y,()=>{const b=Math.sin(this.t*.05+i.i)*2;X.globalAlpha=.4;el(i.x,i.y+12,16,4,'#d8f4ff');X.globalAlpha=1;X.drawImage(lostPic(i.k),i.x-20,i.y-18+b,40,36);}]),[this.y,()=>{X.save();X.translate(this.x,this.y+20+Math.sin(this.t*.07)*1.5);X.scale(this.dir>0?-2:2,2);const f=Math.floor(this.t/14)%2;X.drawImage(pix('dk'+f,44,34,p=>{p.at(1,1);duckBoat(p,f);}),-22,-34);X.drawImage(pix('cap'+f,14,14,p=>tinyDuck(p,f)),-20,-39);Chars.draw(X,G.sprite||'player',3,-12,'left',0,{t:this.t});X.fillStyle='#f8f4e8';X.fillRect(-6,-14,19,6);X.fillStyle='#d8ccc0';X.fillRect(-6,-9,19,1);X.restore();}]];
     Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());for(let i=0;i<14;i++){const x=i<7?16+i*9:404+(i-7)*9,y=GH-52-(i*37)%34;X.fillStyle='#3c7c3c';X.fillRect(x,y-22,3,40);X.fillStyle='#8a5830';X.fillRect(x-1,y-34,5,14);}
     UI.header('LOST PROPERTY',this.n+' of '+LOST.length);
     if(this.mt>0){const w=Math.min(456,textW(this.msg,22)+36);UI.panel((GW-w)/2,342,w,44,'box');T(this.msg,GW/2,371,22,INK,'center');}
-    if(this.how){UI.panel(50,116,380,190,'box');H('THE DUCK BOAT',240,152,14,INK,'center');wrap('Steer with the arrows, or touch where you want to go. Ten years of lost things are out there.',330,22).forEach((l,i)=>T(l,76,184+i*26,22));UI.hint(176,284,'a','Cast off',INK);}
+    if(this.how){UI.panel(50,116,380,196,'box');H('THE DUCK BOAT',240,152,14,INK,'center');wrap('Steer with the arrows, or touch where you want to go. Ten years of lost things are out there.',330,22).forEach((l,i)=>T(l,76,184+i*26,22));if(UI.btn('go',150,254,180,44,'Cast off',{color:'#b0e4a0'})){this.how=false;Sfx('honk',{r:1.6});}}
     UI.footer(this.how?[['a','Cast off'],['b','Get out']]:[['b','Get out']]);}});
 
 /** Once round. Everywhere you have been comes up over the trees. */
@@ -532,6 +537,9 @@ const land=i=>pix('ld'+i,60,70,p=>{const b=68,D=(c,k=.25)=>mixHex(c,'#a898d0',k)
   if(i===6)for(const[x,h,w]of[[4,26,9],[14,44,10],[25,34,8],[34,58,11],[46,38,10]]){p.rect(x,b-h,w,h,D('#5868a8'));p.rect(x,b-h,2,h,D('#90a0e0'));for(let y=b-h+4;y<b-3;y+=5)for(let q=x+3;q<x+w-1;q+=3)if((q*7+y*3)%5)p.set(q,y,'#ffe890');}
   if(i===7){p.ball(30,b+2,26,22,ramp(D('#a87850')));p.ell(30,b-19,5,2.2,'#4c2c20');for(let q=0;q<9;q++)p.rect(30-q*3,b-17+q*2,2,1,'#302018');}
   p.outline('#4c447c');});
+const VILLAGE=[['shop_general',-4,0],['shop_bakery',84,3],['school',172,-6],['museum',300,0],['house',408,2,{roof:'#5878c8'}]];
+/** A map picture washed towards a colour: distance by day, dark by night */
+function tinted(def,o,seed,c,a){const k='tn'+def.id+seed+c+a;let q=kept.get(k);if(q)return q;const im=objArt(def,{o,seed,def,w:def.w,h:def.h},0);q=makeCanvas(im.width,im.height);const g=q.getContext('2d');g.drawImage(im,0,0);if(a){g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,q.width,q.height);}kept.set(k,q);return q;}
 Scenes.register('fund_ride',{
   enter(a){this.t=0;this.who=a.who;this.k=0;this.st='up';this.i=0;this.lt=0;this.line=0;this.places=SEEN.map((s,i)=>i).filter(i=>questReached(SEEN[i][1])||has('gameDone'));this.song=Audio2.song()&&Audio2.song().name;Music('memory');
     const L={jesse:['jesse',['You can see your bed from here.','(You know where your bed is.)']],pip:['pip',['I CAN SEE MY MUM! MUM! *MUM!*','She\'s waving! She\'s... she\'s pointing at the *washing up*.']],c1_plum:['c1_plum',['One. Two. Three. Four.','...Well, that\'s all of the *places*, then.']]}[this.who];this.L=L?L[1]:['It goes very quiet. The good kind.'];this.name=L?CAST[L[0]].name:'';},
@@ -551,12 +559,12 @@ Scenes.register('fund_ride',{
     // the far country, then the near woods, then the roofs
     X.fillStyle=n?'#3c4478':'#9c90c0';for(let i=0;i<8;i++){X.beginPath();X.ellipse(i*70,H0+66,64,34+(i*7)%16,0,0,7);X.fill();}
     this.places.forEach((i,j)=>{const s=SEEN[i],lit=this.st==='look'&&Math.floor(this.lt/54)===j,up=lit?Math.sin(clamp(this.lt%54/54,0,1)*Math.PI)*7:0;X.drawImage(land(i),s[2]-52*1,H0-52-up+(i%2)*8,96,112);});
-    X.fillStyle=n?'#24386c':'#5c9478';X.fillRect(0,H0+56,GW,GH);const tr=(y,c1,c2,r,o)=>{for(let x=-20+o;x<GW+30;x+=r*1.25){X.fillStyle=c1;X.beginPath();X.ellipse(x,y+(x*7%9),r,r*.8,0,0,7);X.fill();X.fillStyle=c2;X.beginPath();X.ellipse(x-r*.2,y-r*.25+(x*7%9),r*.6,r*.42,0,0,7);X.fill();}};
-    tr(H0+66-D*150,n?'#1c3058':'#3c7c58',n?'#28406c':'#54986c',22,0);X.fillStyle=n?'#182850':'#2f6c48';X.fillRect(0,H0+92-D*190,GW,GH);tr(H0+92-D*190,n?'#182850':'#2f6c48',n?'#243c68':'#48905c',28,11);
-    const vy=H0+118-D*150,roof=(x,y,w,c,wl)=>{X.fillStyle=n?'#e0b870':wl;X.fillRect(x+6,y,w-12,22);X.fillStyle=c;X.beginPath();X.moveTo(x,y+3);X.lineTo(x+10,y-17);X.lineTo(x+w-10,y-17);X.lineTo(x+w,y+3);X.fill();X.fillStyle='rgba(255,255,255,.22)';X.fillRect(x+11,y-17,w-22,3);X.fillStyle=n?'#fff0a0':'#5c80b8';X.fillRect(x+14,y+7,7,8);X.fillRect(x+w-22,y+7,7,8);};
-    roof(26,vy,60,'#2c8c80','#fff4dc');roof(92,vy+10,58,'#d8587c','#fff4dc');roof(196,vy-6,76,'#5870a8','#d4785c');roof(326,vy+8,70,'#c84848','#fff4dc');roof(404,vy,56,'#4878c8','#fff4dc');
-    X.fillStyle='#fffdf0';X.beginPath();X.arc(234,vy-22,9,0,7);X.fill();X.fillStyle='#5870a8';X.fillRect(224,vy-50,20,6);X.fillStyle='#38243c';X.fillRect(233,vy-28,2,7);
-    {const y=vy+44-D*170;X.fillStyle=n?'#142448':'#28603c';X.fillRect(0,y,GW,GH);for(let q=y+(y<200?120:999);q>=y;q-=60)tr(q,n?'#142448':'#28603c',n?'#20345c':'#3c8450',34,q%2?4:20);}
+    // the woods and the village are the real ones, seen from the front
+    const wood=(y,z,tint,a,dx,rows,fill)=>{X.fillStyle=fill;X.fillRect(0,y,GW,GH);for(let r=0;r<rows;r++)for(let i=-1;i*24*z<GW+40;i++){const q=(i*7+r*5+9)%6,im=tinted(OBJ.tree,{},q*167,n?'#141c50':tint,n?.62:a);X.drawImage(im,Math.round(i*24*z+dx+(r%2)*12*z+(q%3)*3-20),Math.round(y+r*17*z-im.height*z*.55+(q%2)*4*z),im.width*z,im.height*z);}};
+    wood(H0+72-D*130,1,'#a0a8d8',.46,0,2,n?'#1c2c58':'#5c9088');wood(H0+104-D*170,1,'#7898b8',.18,9,4,n?'#182850':'#387850');
+    const vy=H0+176-D*190;X.fillStyle=n?'#1c3458':'#7cc468';X.fillRect(0,vy-22,GW,GH);X.fillStyle=n?'#4c4c70':'#dcb880';X.fillRect(0,vy-4,GW,14);
+    VILLAGE.forEach(([t,x,y,o])=>{if(!OBJ[t])return;const im=tinted(OBJ[t],n?Object.assign({lit:true},o):o||{},n?4:3,'#141c50',n?.34:0);X.drawImage(im,x,vy+y-im.height);});
+    if(paid('wheel')){}wood(vy+44-D*170,2,'#000000',0,0,D>.3?7:3,n?'#142448':'#2c6c40');
     // your seat, from behind
     const sw=Math.sin(this.t*.03)*3*(this.st==='talk'||this.st==='sit'?.4:1);X.save();X.translate(GW/2+sw,GH+6);X.fillStyle='#48506c';X.fillRect(-122,-190,6,190);X.fillRect(116,-190,6,190);X.scale(4.4,4.4);const two=!!this.who;Chars.draw(X,G.sprite||'player',two?-10:0,-3,'up',0,{t:this.t});if(two)Chars.draw(X,this.who==='c1_plum'?'man5':this.who,10,-3,'up',0,{t:this.t});X.restore();
     X.fillStyle='#7c3040';X.fillRect(sw|0,GH-54,GW,60);X.fillStyle='#e85868';X.fillRect(sw|0,GH-54,GW,40);X.fillStyle='#f88c94';X.fillRect(sw|0,GH-54,GW,5);X.fillStyle='#f8d458';for(let x=16;x<GW;x+=44){X.beginPath();X.arc(x+sw,GH-38,4,0,7);X.fill();}
