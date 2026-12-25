@@ -57,7 +57,8 @@ kid('mabel',(q,f)=>{hat(q,16,27+f,'#3c4c8c','#26305c');q.sprite(13,20+f,['.g.','
 kid('matron',(q,f)=>{q.poly([[6,27+f],[5,19+f],[16,15+f],[27,19+f],[26,27+f]],'#ffffff');q.rect(6,26+f,20,2,'#c8d0e4');q.rect(14,18+f,4,8,'#e85068');q.rect(12,20+f,8,4,'#e85068');},q=>{q.rect(2,3,6,4,'#fff');q.rect(4,4,2,3,'#e85068');q.rect(3,5,4,1,'#e85068');});
 kid('drone',(q,f)=>{q.poly([[5,30+f],[24,29+f],[24,34+f],[19,37+f],[15,34+f],[11,36+f],[6,35+f]],'#403460');q.line(8,31+f,11,31+f,'#c8a0f0');q.line(17,31+f,21,31+f,'#c8a0f0');q.limb([[20,44+f],[29,46+f],[37,42+f]],2,2,ramp('#f070a0'));},q=>{q.rect(2,8,5,2,'#403460');});
 // the hawk moth, in a stripy jumper it knitted itself
-defBug('ch05_moth',{draw(p,f){BUGART.hawkmoth.draw(p,f);over(p,q=>{q.poly([[4,17],[8,12],[12,12],[13,17]],'#f8c030');q.path([[6,12],[3,6]],'#282038',1);q.path([[11,12],[13,5]],'#282038',1);q.ball(3,5,1.6,1.6,'#f8c030');q.ball(13,4,1.6,1.6,'#f8c030');q.rect(14,43+f,29,11,'#403048');q.rect(15,44+f,27,9,'#fffbea');q.rect(15,44+f,27,2,'#e85048');K.txt(q,'BRENDA',29,47+f,'#403048',K.TINY);},64);},mini(p,f,d){BUGART.hawkmoth.mini(p,f,d);over(p,q=>{q.rect(5,9,2,4,'#f8c030');q.rect(8,9,2,4,'#f8c030');q.set(3,5,'#f8c030');q.set(6,4,'#f8c030');},16);}});
+// the second one is for facing the other way, so the badge still says what it says
+for(const back of[0,1])defBug('ch05_moth'+(back?'r':''),{draw(p,f){BUGART.hawkmoth.draw(p,f);over(p,q=>{q.poly([[4,17],[8,12],[12,12],[13,17]],'#f8c030');q.path([[6,12],[3,6]],'#282038',1);q.path([[11,12],[13,5]],'#282038',1);q.ball(3,5,1.6,1.6,'#f8c030');q.ball(13,4,1.6,1.6,'#f8c030');q.rect(14,43+f,29,11,'#403048');q.rect(15,44+f,27,9,'#fffbea');q.rect(15,44+f,27,2,'#e85048');const t=new Px(64,64);K.txt(t,'BRENDA',29,47+f,'#403048',K.TINY);q.stamp(t,back?-6:0,0,{flip:!!back});},64);},mini(p,f,d){BUGART.hawkmoth.mini(p,f,d);over(p,q=>{q.rect(5,9,2,4,'#f8c030');q.rect(8,9,2,4,'#f8c030');q.set(3,5,'#f8c030');q.set(6,4,'#f8c030');},16);}});
 
 // ── buildings ──
 const wood='#8a5636';
@@ -245,12 +246,14 @@ CH5.drawGrey=(g,cx,cy)=>{
   const base=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){if(id!=='ch05van')return base.apply(Chars,arguments);const e=(o&&o.ent)||{},im=objArt(OBJ.swatco_van,{o:{},seed:3,w:3,h:2},(o&&o.t)||0),j=e.rock?Math.round(Math.sin(o.t*.9)*1.5):e.moving?(o.t>>2)&1:0;e.tall=30;g.save();if(dir==='right'){g.translate(Math.round(x),0);g.scale(-1,1);g.translate(-Math.round(x),0);}g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+4-j));g.restore();};
 }
 /** A bee has been found. Off it goes to stand on its letter; when there are five, that's a meeting. */
+/** Jesse walks up next to you before they say anything, instead of standing on your head. */
+function c5Beside(){const j=World.ent('jesse'),p=World.player;if(!j||j.kind==='npc'&&j.def)return;if(Math.abs(j.x-p.x)+Math.abs(j.y-p.y)===1)return;for(const d of['right','left','down','up']){if(d===p.dir)continue;const[dx,dy]=DIRS[d];if(World.free(p.x+dx,p.y+dy,p,d)){World.place(j,p.x+dx,p.y+dy);j.dir=OPP[d];return;}}}
 async function c5Home(s,f){setFlag(f);s.refresh();await s.wait(6);s.toast(`Bees found: ${c5Found()} of 5`);s.sfx('chime');if(c5Found()===5)s.quest('c5_van');}
 /** A bee leaves the scene upward, in the general direction of the green. */
 async function c5Fly(s,id,dx=6){const e=World.ent(id);if(!e)return;s.sfx('buzz');for(let i=0;i<44;i++){e.z=(e.z||0)+1.4+i*.12;e.px+=dx*.3;e.dir=dx>0?'right':'left';await s.wait(1);}s.despawn(id);e.gone=true;e.hidden=true;}
 
 async function c5Arrive(s){
-  const p=World.player;s.bars(true);s.music(null);await s.walk('player','l4',{speed:20});await s.wait(30);
+  const p=World.player;s.bars(true);s.music(null);if(p.x>57)await s.walk('player','l4',{speed:20});await s.wait(30);
   await s.pan(50,24,60);await s.wait(20);await s.pan(38,10,110);await s.wait(50);await s.pan(26,28,90);await s.wait(20);await s.pan(15,29,60);await s.wait(70);await s.camBack(50);
   s.face('jesse','player');s.face('player','jesse');await s.wait(20);
   await s.say('jesse','You hear that?');await s.wait(40);
@@ -272,9 +275,9 @@ async function c5Nora(s){
     await s.say('august','They\'re only little.');await s.wait(30);
     if(!G.gearOwned.beeveil){await s.say('nora','Take my spare veil. Wasps can\'t stand it. They like to see who they\'re being rude to.');await s.gear('hat','beeveil',false);}
     await s.pan(38,31,50);await s.say('nora','That\'s the compass. They\'ve each got a letter. Find them, and send them here to stand on it.');await s.camBack(30);
-    s.quest('c5_bees');s.refresh();
-    await s.say('nora','Start with *East*. She\'s shy, and she\'s in the tulips, over the canal.');await s.say('august','And Keith\'s in a *cup!*');await s.say('nora','He is, actually. Up at the park. He says it\'s his *residence*.');return;}
-  if(!c5Past('c5_bees')){const k=c5Next();await s.say('nora',({east:'East is over the canal, in the tulips. Look for one that looks *back*.',keith:'Keith\'s at the *lodge*, over by the park. She\'s moved into a trophy.',south:'South went up to the orchard. You\'ll hear her before you see her. You always do.',west:'West was last seen at the pond with a *bad crowd*.',north:'It\'s only North left. She went into the grey on her own. She\'s the *sensible* one.'})[k]);await s.say('august',({east:'Tulips! They\'re *cheese!*',keith:'A cup! He\'s a *tea!*',south:'She once told me a story for *nine hours*. It was about a leaf.',west:'He said he\'s not my little bee any more. He said it from inside a hug.',north:'...'})[k]);return;}
+    s.rest('beehouse',9,4,'left');s.quest('c5_bees');s.refresh();
+    await s.say('nora','Start with *East*. She\'s shy, and she\'s in the tulips, over the canal.');await s.say('august','And Keith\'s in a *cup!*');await s.say('nora','She is, actually. Up at the park. She says it\'s her *residence*.');return;}
+  if(!c5Past('c5_bees')){const k=c5Next();await s.say('nora',({east:'East is over the canal, in the tulips. Look for one that looks *back*.',keith:'Keith\'s at the *lodge*, over by the park. She\'s moved into a trophy.',south:'South went up to the orchard. You\'ll hear her before you see her. You always do.',west:'West was last seen at the pond with a *bad crowd*.',north:'It\'s only North left. She went into the grey on her own. She\'s the *sensible* one.'})[k]);await s.say('august',({east:'Tulips! They\'re *cheese!*',keith:'A cup! She\'s a *tea!*',south:'She once told me a story for *nine hours*. It was about a leaf.',west:'He said he\'s not my little bee any more. He said it from inside a hug.',north:'...'})[k]);return;}
   if(!c5Past('c5_queen')){await s.say('nora','All five. On their letters. I could kiss you, but I\'ve got the mesh on.');await s.say('august','Go and see the *Queen!* Mind your... mind your...');await s.say('nora','He\'s doing it on purpose now.');return;}
   if(c5Night()){await s.say('nora','Listen to them. Forty thousand, and every one of them *moaning about the queue at the door*. Lovely.');return;}
   await c5Secret(s,'nora');
@@ -307,7 +310,7 @@ async function c5Secret(s,w){
 // ── EAST: one tulip in a hundred ──
 const C5_HIDE=[[50,43],[57,41],[47,47]];
 async function c5Tulip(s,k){
-  const T='ch05_east',[x,y]=C5_HIDE[k];
+  c5Beside();const T='ch05_east',[x,y]=C5_HIDE[k];
   if(k===0){await s.read(['This tulip is out of breath.','You look at the tulip. The tulip looks at a different tulip.']);await s.wait(20);}
   else if(k===1){await s.read('A tulip, holding a smaller tulip in front of its face.');await s.wait(20);await s.say(T,'...',{name:'A TULIP'});}
   if(k<2){
@@ -344,26 +347,26 @@ async function c5Orchard(s){
   const D='ch05_douglas',O='ch05_south';
   if(!c5R('c5_bees'))return s.read('A spider and a bee, up a tree. One of them is asleep. The other one is *talking*.');
   if(flag('c5_f_south')){await s.say(D,c5Over()?['She comes on Wednesdays. We\'ve got as far as *leaf seven*.','I\'ve bought a second cushion.']:c5Past('c5_queen')?'She came back to finish the story. I\'ve put the *kettle* on. I don\'t have a kettle. I\'ve put it on anyway.':'...Did she say anything? About the fourth leaf? Only if it comes up.');return;}
-  if(!flag('c5_doug')){
-    s.bars(true);await s.say(O,['...and *another* thing about clover is, people say it\'s got four leaves, but *I* say, right,','and this is what I said to the leaf...']);
+  c5Beside();if(!flag('c5_doug')){
+    s.bars(true);s.pan(55,13,30);await s.say(O,['...and *another* thing about clover is, people say it\'s got four leaves, but *I* say, right,','and this is what I said to the leaf...']);
     s.face(D,'player');await s.wait(30);await s.say(D,'Please. *Please* take her.');await s.emote('jesse','?',30);
     await s.say(D,['It\'s not even my web. I\'m a *crab spider*. We don\'t do webs. I\'m *subletting*.','Two weeks in a quiet orchard, they said. *Quiet!*']);
     await s.say(O,'He\'s got a lovely voice when he cries!');
     await s.say(D,['She\'s been talking since Tuesday. I haven\'t eaten. I can\'t get a *gap*.']);
     await s.say('jesse','So let her go.');await s.wait(20);
-    await s.say(D,['I can\'t just let her *go*. I\'m a spider. The other spiders would hear.','It has to look like there was a *struggle*.']);setFlag('c5_doug');s.bars(false);}
+    await s.say(D,['I can\'t just let her *go*. I\'m a spider. The other spiders would hear.','It has to look like there was a *struggle*.']);setFlag('c5_doug');s.bars(false);await s.camBack(20);}
   else await s.say(D,'She\'s on to *hedges*. I beg you.');
   const i=await s.choose(D,'Would you mind? Just a small one? For the neighbours?',['"Loudly?"','"Give me a minute."'],{cancel:1});
   if(i===1){await s.say(O,'Ooh, take your time! We\'re only on *leaf two!*');return;}
   await s.battle({name:'DOUGLAS',sprite:'bug:crabspider',who:D,team:[['crabspider',21],['crabspider',22],['crabspider',23]],bg:'meadow',music:'trainer',money:320,intro:'*GRR!* (Is that all right? Is that too much?)',lose:'OH NO. MY *LUNCH*.',
     events:[{when:'hp',below:.5,once:true,do:async ui=>{await ui.say(O,'You\'re doing *ever* so well, Douglas! Keep your elbows in! All eight!');}}]});
-  s.bars(true);await s.say(D,'*OH NO. I AM BEATEN. THERE GOES MY LUNCH, EVERYBODY.*');await s.wait(30);await s.say(D,'(Thank you.)');
+  s.bars(true);await s.pan(55,13,20);await s.say(D,'*OH NO. I AM BEATEN. THERE GOES MY LUNCH, EVERYBODY.*');await s.wait(30);await s.say(D,'(Thank you.)');
   await s.say(O,'Am I *going?* But I wasn\'t finished! I hadn\'t got to the bit where the *leaf*...');s.hide('c5south');
   const e=World.ent('c5south');s.sfx('string');if(e){e.hidden=false;for(let i=0;i<50;i++){e.z=(e.z||0)+1+i*.1;e.px-=1.6;await s.wait(1);}e.hidden=true;}
   await s.read('She goes on talking all the way across the canal.');await s.wait(60);s.music(null);
   await s.say(D,'*Listen* to that.');await s.wait(100);await s.say(D,'Nothing. Not a thing.');await s.wait(110);await s.emote(D,'...',50);await s.wait(40);
   s.jump(D,3);s.sfx('hop');await s.say(D,'...*What about the leaf?!*',{mood:'shock'});await s.wait(20);s.mapMusic();
-  await s.read('Douglas gives you a net he isn\'t using. He looks at the hole in the web for a bit.');s.give('honeynet',2);s.bars(false);await c5Home(s,'c5_f_south');
+  await s.read('Douglas gives you a net he isn\'t using. He looks at the hole in the web for a bit.');s.give('honeynet',2);await s.camBack(20);s.bars(false);await c5Home(s,'c5_f_south');
 }
 
 // ── WEST: he's not a bee, he's NEVER been a bee ──
@@ -371,16 +374,16 @@ async function c5Wasps(s){
   const W='ch05_west',P='ch05_pauline';
   if(!c5R('c5_bees'))return s.say(P,'This is *our* blanket. Buzz off.');
   if(flag('c5_f_west'))return;
-  s.bars(true);s.face('player',W);
+  c5Beside();s.bars(true);s.face('player',W);
   if(!flag('c5_wasp1')){
     await s.say('c5sp','*Oi.* This blanket\'s took. We\'re the *YELLOW JACKETS*.',{name:'SPIKE',pic:'bug:yellowjacket'});await s.say('c5ne','We\'re called that because of the *jackets*.',{name:'NEEDLE',pic:'bug:yellowjacket'});
     s.jump(W,2.4);await s.say(W,'Yeah! And I\'m *STING!* I\'m a *wasp!* I\'ve ALWAYS been a wasp!');await s.wait(40);
     await s.say('jesse','You\'ve got pollen on your legs.');await s.wait(30);await s.say(W,'That\'s *crime dust*.');await s.wait(40);
     await s.say('jesse','And the moustache is jam.');await s.say(W,'It\'s a *tattoo!*');await s.say('c5sp','Enough! Get \'em, Needle!',{name:'SPIKE',pic:'bug:yellowjacket'});
-    await s.battle({name:'SPIKE & NEEDLE',sprite:'bug:yellowjacket',sprite2:'bug:yellowjacket',team:[['yellowjacket',22],['yellowjacket',22]],bg:'meadow',music:'trainer',money:340,intro:'Say goodbye to your *scones*!',lose:'Needle! You said you were *the tough one!*'});
+    await s.battle({name:'SPIKE & NEEDLE',sprite:'bug:yellowjacket',sprite2:'bug:yellowjacket',team:[['yellowjacket',22],['yellowjacket',22],['yellowjacket',23]],bg:'meadow',music:'trainer',money:340,intro:'Say goodbye to your *scones*!',lose:'Needle! You said you were *the tough one!*'});
     setFlag('c5_wasp1');await s.say('c5ne','I said I was the *tidy* one.',{name:'NEEDLE',pic:'bug:yellowjacket'});await s.wait(20);s.shake(2,14);s.sfx('stomp');}
   await s.say(P,flag('c5_paul')?'Back again. You\'ve got some *sting* in you, I\'ll say that.':['Who\'s upsetting my lads?','...Oh, it\'s a *person*. I\'ll be quick, then. I\'ve got a pie going cold.']);setFlag('c5_paul');
-  await s.battle({name:'BIG PAULINE',sprite:'bug:hornet',who:P,team:[['yellowjacket',22],['yellowjacket',23],['hornet',24]],bg:'meadow',music:'boss',boss:true,money:480,intro:'I was *head girl* at a school with no survivors.',lose:'Hah. *Good*. That\'s the best tea-time I\'ve had in years.',
+  await s.battle({name:'BIG PAULINE',sprite:'bug:hornet',who:P,team:[['yellowjacket',23],['yellowjacket',23],['hornet',25]],bg:'meadow',music:'boss',boss:true,money:480,intro:'I was *head girl* at a school with no survivors.',lose:'Hah. *Good*. That\'s the best tea-time I\'ve had in years.',
     events:[{when:'hp',index:2,below:.5,once:true,do:async ui=>{await ui.say(W,'You can do it, Pauline! *HUG THEM!*');await ui.wait(20);await ui.say(P,'...Hug?');}}]});
   await s.wait(20);s.face(P,W);await s.say(P,'Come here, Sting. Turn round.');await s.wait(40);await s.say(P,'...Is he *fluffy?*');s.face(W,'right');await s.say(W,'*No!*');await s.say('c5sp','He does keep hugging us, Pauline.',{name:'SPIKE',pic:'bug:yellowjacket'});await s.say(W,'Those were *choke holds!*');
   await s.wait(40);await s.say(P,'They were lovely. That\'s not the point.');await s.wait(20);
@@ -391,14 +394,14 @@ async function c5Wasps(s){
   s.sfx('buzz');await c5Fly(s,W,5);await s.wait(20);
   await s.say(P,['Lads. Put the lady\'s pie back.','*Both* halves, Needle.']);await s.fadeOut(16);await s.wait(10);
   setFlag('c5_f_west');s.refresh();await s.wait(10);await s.fadeIn(16);s.bars(false);
-  if(World.ent('ch05_plum')){await s.say('ch05_plum','They folded the *napkins*. Into *swans*. Here, take a basket. You\'ve earned your tea.');s.give('picnic',1);}
+  if(World.ent('ch05_plum')){await s.say('ch05_plum','They folded the *napkins*. Into *swans*. Sit down. You\'ve earned your tea.');s.heal();await s.read('Your bugs have theirs off a *saucer*. She gives you the basket, too.');s.give('picnic',1);}
   await c5Home(s,'c5_f_west');
 }
 
 // ── NORTH: charades, at the end of the world ──
 const c5Mime=(s,t)=>s.read('*'+t+'*');
 async function c5Grey(s){
-  if(flag('c5_grey1'))return;setFlag('c5_grey1');
+  if(flag('c5_grey1'))return;setFlag('c5_grey1');c5Beside();
   s.bars(true);s.music(null);await s.wait(30);s.face('jesse','player');s.face('player','jesse');await s.wait(20);
   await s.say('jesse','...');await s.wait(20);await s.say('jesse','... ... *...!*');await s.wait(16);await s.read('Jesse is shouting. You can tell by the arms.');await s.wait(30);
   await s.read(['There isn\'t any sound in here. Not theirs. Not yours. Not your *feet*.']);await s.wait(30);await s.read('Jesse holds up one finger. Then two fingers. Then points at their ear.');
@@ -409,14 +412,14 @@ async function c5Giant(s){
   if(!c5R('c5_bees')){await s.read('A sunflower as big as a house, with its face to the floor.');return;}
   if(!flag('c5_grey1'))await c5Grey(s);
   if(c5Found()<4){await s.read(['Up in the flower, in a nightcap, a small bee is asleep.',`You shout. Nothing comes out. This might need all five of... no, wait. *${4-c5Found()} more*, first.`]);return;}
-  s.bars(true);
+  c5Beside();s.bars(true);
   if(!flag('c5_char')){
     await s.read(['Up in the flower, in a nightcap, there\'s a small bee, fast asleep.','You call her name. You can feel yourself doing it.']);await s.wait(20);s.face('player','jesse');s.face('jesse','player');
     await c5Mime(s,'Jesse points at the bee. Jesse tiptoes on the spot. Jesse puts a finger to their lips.');
     for(;;){const i=await s.choose(null,'What are they saying?',['The bee needs new shoes','Don\'t wake her suddenly','The bee is a burglar'],{});if(i===1){s.sfx('good');await s.emote('jesse','star',36);await s.read('Jesse gives you a very small round of applause. You can\'t hear that either.');break;}s.sfx('bad');await s.emote('jesse',i?'anger':'sweat',30);await c5Mime(s,i?'Jesse shakes their head. Jesse does *tiptoe* again, bigger, with knees.':'Jesse looks at their shoes. Jesse looks at you. Jesse does it again, *slower*.');}
     await s.read('So you both sit down, and wait for her to turn over.');await s.wait(30);
     // the only honest thing anybody says all day
-    s.face('jesse','left');const c=World.ent('jesse');await s.wait(90);s.face('player','down');await s.wait(40);
+    s.face('jesse','down');s.face('player','down');await s.wait(90);{const j=World.ent('jesse'),p=World.player;s.face('jesse',!j||j.x===p.x?'up':j.x>p.x?'right':'left');}await s.wait(40);
     await s.read(['After a while Jesse turns and looks out at the field.','They\'ve got their back to you.']);await s.wait(50);
     for(const[n,t]of[[3,60],[6,70],[4,90]]){await s.say('jesse',Array(n).fill('...').join(' '),{pic:null,name:'JESSE'});await s.wait(t);}
     await s.read('They\'re talking. You can see it in their shoulders. It\'s a long one.');await s.wait(70);await s.say('jesse','... ...',{pic:null,name:'JESSE'});await s.wait(130);await s.say('jesse','...',{pic:null,name:'JESSE'});await s.wait(80);
@@ -490,7 +493,7 @@ async function c5Van(s){
   s.sfx('buzz');await s.say('ch05_north','*That way*, please. Everybody.');s.mapMusic();s.quest('c5_hive');CH5.trail=null;s.refresh();s.bars(false);
 }
 async function c5Door(s){
-  if(G.quest!=='c5_hive')return;s.bars(true);const J=World.ent('jesse');s.face('jesse','up');await s.wait(20);
+  if(G.quest!=='c5_hive')return;s.bars(true);c5Beside();const J=World.ent('jesse');s.face('jesse','up');await s.wait(20);
   await s.say('jesse','This is me. I\'ll wait out here.');await s.wait(16);const i=await s.choose(null,'',['"Come in with me."','"Scared of bees?"'],{});
   await s.say('jesse',i?'I\'ve got a hornet called *Gravy*. No.':'Can\'t. Allergic to... wallpaper.');await s.wait(40);
   await s.say('jesse',['Queens look right *through* you. Everyone knows that. It\'s rude.','Go on. They\'re all waiting for you to tell them which way in is.']);
@@ -500,7 +503,7 @@ async function c5Door(s){
 async function c5Jesse2(s){await s.say('jesse',c5Past('c5_dance')?['Is that a *jacket?* Does it say BRENDA?','No. No, it suits you. I\'m not laughing. This is just my face.']:'Go *on*. I\'m busy. This flower isn\'t going to look at itself.');}
 /** What they left. */
 async function c5Note(s){
-  if(flag('c5_note'))return;setFlag('c5_note');s.bars(true);await s.wait(30);s.face('player','right');await s.read('There\'s nobody by the flower.');await s.wait(20);
+  if(flag('c5_note'))return;setFlag('c5_note');s.bars(true);await s.wait(30);s.face('player',flag('c5_jx')>38?'right':'left');await s.read('There\'s nobody by the flower.');await s.wait(20);
   await s.read(['There\'s a bit of paper under a stone.','*"Had to go. It was four o\'clock. Habit. Then I remembered you weren\'t in."*']);await s.wait(30);await s.read(['*"The peel is for HIM, not you.*','*- J. (+0 small)"*']);await s.wait(40);s.sfx('item');await s.read('It\'s a very good bit of potato peel. The bag rustles.');s.give('berry',2);s.bars(false);
 }
 
@@ -523,7 +526,7 @@ async function c5Eat(s){
   await s.say('stranger','...Will you *come?*');const y=await s.choose(null,'Over your head, a very large light clears its throat.',['"Yes."','"Will I be back by morning?"'],{});if(y)await s.say('stranger',['*Time*, child, is a river.']),await s.wait(30),await s.say('stranger','...Probably.');
   // the ship
   s.music('ship');s.sfx('hum');CH5.ship={t:0,k:0,b:0};s.shake(2,90);World.panTo?World.panTo(12,6,60):0;for(let i=0;i<100;i++){CH5.ship.k=ease.inOut(Math.min(1,(i+1)/100));await s.wait(1);}CH5.ship.k=1;s.sfx('light');for(let i=0;i<30;i++){CH5.ship.b=(i+1)/30;await s.wait(1);}
-  if(World.ent('ch05_orla')){}await s.wait(20);await s.read('Your *hair* goes first.');const p=World.player,q=World.ent('c5st');s.sfx('teleport');const up=[p,q,...(World.tail||[])].filter(Boolean);for(let i=0;i<110;i++){up.forEach((e,j)=>{e.z=Math.max(0,i-j*7)*(.6+i*.006);if(e.z>8)e.dir=DIRN[(i>>3)%4];if(e.z>e.py-84)e.hidden=true;});await s.wait(1);if(typeof Test!=='undefined'&&Test.fast)break;}
+  if(World.ent('ch05_orla')){}await s.wait(20);await s.read('Your *hair* goes first.');const p=World.player,q=World.ent('c5st');s.sfx('teleport');const up=[p,q,...(World.tail||[])].filter(Boolean);for(let i=0;i<110;i++){up.forEach((e,j)=>{e.z=Math.max(0,i-j*7)*(.6+i*.006);if(e.z>8)e.dir=DIRN[(i>>3)%4];if(e.z>e.py-72)e.hidden=true;});await s.wait(1);if(typeof Test!=='undefined'&&Test.fast)break;}
   await s.fadeOut(40,'#fff');CH5.ship=null;up.forEach(e=>{e.z=0;e.hidden=false;});s.take('madhoney');setFlag('c5_done');setFlag('c5_dusk');s.quest('c6');s.bars(false);
 }
 
@@ -641,7 +644,8 @@ defMap('hivemeadow',{
     {id:'nora',x:33,y:24,dir:'down',talk:c5Nora},{id:'august',x:31,y:24,dir:'down',talk:c5August},
     ...C5_KIDS.map(([id,f])=>({id,sprite:'x',bugSprite:id,x:C5_SPOT[id][0],y:C5_SPOT[id][1],dir:C5_SPOT[id][0]<38?'right':'left',if:()=>flag(f)&&!c5Night()&&!['c5_hive','c5_dance'].includes(G.quest),talk:s=>c5KidTalk(s,id)})),
     {id:'ch05_douglas',sprite:'big:crabspider',x:55,y:14,dir:'left',noturn:true,if:()=>!c5Night(),talk:c5Orchard},
-    {id:'c5south',sprite:'x',bugSprite:'ch05_south',x:55,y:12,dir:'left',solid:false,if:()=>!flag('c5_f_south')},
+    {id:'c5north',sprite:'x',bugSprite:'ch05_north',x:12,y:28,dir:'right',solid:false,zoff:8,if:()=>!flag(c5Gone),talk:s=>c5Giant(s)},
+    {id:'c5south',sprite:'x',bugSprite:'ch05_south',x:55,y:12,dir:'left',solid:false,if:()=>!flag('c5_f_south'),talk:s=>c5Orchard(s)},
     {id:'ch05_pauline',sprite:'big:hornet',x:33,y:43,dir:'right',noturn:true,if:()=>!flag('c5_f_west'),talk:c5Wasps},{id:'c5sp',name:'SPIKE',sprite:'x',bugSprite:'yellowjacket',x:32,y:45,dir:'right',if:()=>!flag('c5_f_west'),talk:c5Wasps},{id:'c5ne',name:'NEEDLE',sprite:'x',bugSprite:'yellowjacket',x:34,y:46,dir:'right',if:()=>!flag('c5_f_west'),talk:c5Wasps},{id:'ch05_west',sprite:'x',bugSprite:'ch05_west',x:35,y:44,dir:'right',if:()=>!flag('c5_f_west'),talk:c5Wasps},
     {id:'c5_jesse2',sprite:'jesse',x:()=>flag('c5_jx')||35,y:10,dir:'down',noturn:true,if:()=>['c5_dance','c5_job','c5_clean','c5_nurse','c5_guard','c5_queen'].includes(G.quest),talk:c5Jesse2},
     // people
@@ -677,7 +681,7 @@ defMap('hivemeadow',{
     if(c5Bq()&&flag('c5_bee_drama')&&!flag('c5_keith_in')){setFlag('c5_keith_in');await s.wait(16);await s.pan(34,28,40);s.burst([34,28],'star',12);s.sfx('chime');await s.wait(24);await s.say('ch05_keith',c5Contest()?['I have *arrived*.','I was *won*, you know. In front of a *crowd*.']:'I have *arrived*.');await s.camBack(24);s.toast(`Bees found: ${c5Found()} of 5`);if(c5Found()===5){s.quest('c5_van');}}
     if(c5Bq()&&c5Found()===5)s.quest('c5_van');
   },
-  update(w){if(G.quest==='c6'&&!Script.running&&!Dialog.active&&Scenes.top&&Scenes.top.name==='world'){Script.run(c5Up);return;}const d=w.ent('ch05_des');if(d){d.z=34;d.x=28;}const so=w.ent('c5south');if(so&&!Script.running)so.z=22+Math.sin(w.t*.05);
+  update(w){if(G.quest==='c6'&&!Script.running&&!Dialog.active&&Scenes.top&&Scenes.top.name==='world'){Script.run(c5Up);return;}const d=w.ent('ch05_des');if(d){d.z=34;d.x=28;}const no=w.ent('c5north');if(no){no.z=66;no.zoff=10;if(w.t%260===0&&!Script.running)no.emote={k:'zzz',t:70};}const so=w.ent('c5south');if(so&&!Script.running)so.z=22+Math.sin(w.t*.05);
     if(G.quest==='c5_hive'){const p=w.player,T=CH5.trail||(CH5.trail=[]);const L=T[0];if(!L||Math.hypot(L[0]-p.px,L[1]-p.py)>3){T.unshift([p.px,p.py,p.dir]);T.length=Math.min(T.length,90);}}},
   drawUnder(g,cx,cy,t){if(!c5Past('c5_dance')&&G.quest!=='c5_dance')c5Queue(g,t);else c5Traffic(g,t);},
   drawOver(g,cx,cy,t){
@@ -692,7 +696,7 @@ function c5Queue(g,t){const Q=[[39,9],[40,11.5],[39,12],[38,12],[37,12.6],[37,13
 function c5Traffic(g,t){for(let i=0;i<26;i++){const u=((t*(.9+hash2(i,2)*.5)+i*97)%900)/900,out=i&1,k=out?u:1-u,a=hash2(i,5)*TAU5*.9+.3,R=70+k*420,x=38*16+8+Math.cos(a)*R*.95*k+Math.sin(t*.05+i)*6,y=8*16-10+k*k*300*(.4+hash2(i,8))+Math.sin(t*.09+i*2)*4;if(k>.97)continue;g.drawImage(BugArt.mini('honeybee',(Math.cos(a)>0)===!!out?'right':'left',(t>>2)&1),Math.round(x),Math.round(y-14));}}
 defObj('ch05_hivegate',Object.assign({},OBJ.hive_gate,{w:7,doorX:3,_c:undefined,light:(Array.isArray(OBJ.hive_gate.light)?OBJ.hive_gate.light:[]).map(q=>Object.assign({},q,{x:q.x+8}))}));
 /** The visitors' motor, coming down through the stars with its lights on. */
-function c5Ship(g,t){const S=CH5.ship,im=objArt(OBJ.ship_exterior,{o:{},seed:1,w:9,h:6},t),x=12.5*16,y=8*16-34-(1-S.k)*190+Math.sin(t*.05)*2;
+function c5Ship(g,t){const S=CH5.ship,im=objArt(OBJ.ship_exterior,{o:{},seed:1,w:9,h:6},t),x=12.5*16,y=8*16-50-(1-S.k)*190+Math.sin(t*.05)*2;
   if(S.b){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<3;i++){g.globalAlpha=S.b*(.14+.05*Math.sin(t*.2+i));g.fillStyle='#90ffe0';g.beginPath();g.moveTo(x-14-i*7,y-6);g.lineTo(x+14+i*7,y-6);g.lineTo(x+30+i*10,9.8*16);g.lineTo(x-30-i*10,9.8*16);g.fill();}for(let i=0;i<14;i++){const k=((t*.012+hash2(i,3))%1);g.globalAlpha=S.b*(1-k);g.fillStyle='#e8fff8';g.fillRect(Math.round(x+(hash2(i,4)-.5)*50),Math.round(9.6*16-k*90),1,3);}g.restore();}
   g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+10));}
 const C5_BITS=['A strip of brown tape. It says *FRAGILE*, in no language you know, and you know it says *FRAGILE*.','A tiny hat badge. A little wing, and a number: *1*.','A pen. It\'s been *chewed*. There are too many teeth in it.'];
@@ -815,7 +819,7 @@ async function c5Matron(s){const M='ch05_matron',gr=(t,o)=>s.say('ch05_grub',t,O
   await gr(['How much sky?','...*All* of it?','Do they know you\'re coming back?'][w]);await s.wait(40);await s.read('You think about it.');await s.wait(40);await gr(['I\'m going to go and *count* it.','I\'m going to do that. I\'m going to be a *hum*.','They do. You\'ve got that sort of face.'][w]);await s.wait(30);
   await s.say(M,'That\'s three! Only *one thousand two hundred and ninety-seven* to go!');
   await s.fadeOut(20);await s.title(['LATER'],{hold:50});await s.title(['LATER THAN THAT'],{hold:50});await s.title(['NO. LATER.'],{hold:60});await s.wait(10);s.face('player','down');await s.fadeIn(20);await s.wait(30);
-  await s.say(M,['You\'ve got jelly in your eyebrows, Brenda. You\'re a *natural*.','They want you on the front desk. *Guard* duty. You get to say no to people.']);s.quest('c5_guard');await gr('When I grow up I\'m going to be a *Brenda*.');
+  await s.say(M,['You\'ve got jelly in your eyebrows, Brenda. You\'re a *natural*.','They want you on the front desk. *Guard* duty. You get to say no to people.']);s.quest('c5_guard');await s.say(M,'And there\'s two pots left over. *I* never saw you.');s.give('growjelly',2);await gr('When I grow up I\'m going to be a *Brenda*.');
 }
 async function c5Mabel(s){const M='ch05_mabel';
   if(!c5Awake())return s.say(M,'Halt. Join the queue. This isn\'t the queue. This is the *front* of the queue.');
@@ -829,15 +833,15 @@ async function c5Mabel(s){const M='ch05_mabel';
     await visit('v2','ch05_drone');await s.say('v2','I live here. I don\'t *do* anything here. I just live here.',{name:'BARRY',pic:'bug:ch05_drone'});i=await s.choose(null,'In, or out?',['In','Out'],{});
     await s.say(M,i?'That\'s Barry. He\'s a *drone*. He\'s no use at all, but he\'s *ours*.':'Correct. Useless, but *ours*.');await s.walk('v2','u6',{speed:13,ghost:true});s.despawn('v2');setFlag('c5_desk');}
   else await s.say(M,'It\'s still *here*, Brenda. It says it\'s got all day.');
-  const v=s.spawn({id:'v3',sprite:'big:ch05_moth',x:21,y:38,dir:'right'});v.solid=false;s.music(null);await s.walk('v3','u1 l2 u3',{speed:15,ghost:true});s.face('v3','right');s.face('player','v3');await s.wait(40);
+  const v=s.spawn({id:'v3',sprite:'big:ch05_moth',x:21,y:38,dir:'right'});v.solid=false;s.music(null);await s.walk('v3','u1 l2 u3',{speed:15,ghost:true});s.face('v3','right');v.sprite='big:ch05_mothr';s.face('player','v3');await s.wait(40);
   const T='ch05_moth';await s.say(T,'Hello. I am bee.');await s.wait(50);await s.say(M,'*Name?*');await s.wait(20);await s.read('She leans over and looks at the inside of your collar.');await s.wait(30);await s.say(T,'...*Brenda*.');await s.wait(40);await s.emote(M,'?',36);await s.say(M,'*Two* Brendas?');
   const q=await s.choose(null,'You have a few questions.',['"What do bees say?"','"What\'s your job here?"','(sniff her)'],{});if(q===2)await s.read('She smells of *wardrobe*.');await s.say(T,['Bees say... *buzz*. And *honey*. And "I love a queue".','My job is *licking*.','It is a perfume. It is called *jumper*.'][q]);await s.wait(30);
   await s.say(M,'...Brenda. That\'s not a bee.');await s.wait(16);s.sfx('screech');s.shake(3,20);await s.say(T,'*SQUEEEEEAK!*',{mood:'shock'});await s.read('Every bee in the hall stops, and sighs, and goes a bit *soppy*.');await s.say(M,'It\'s doing the *Queen\'s voice*... It\'s so *soothing*... Brenda... *stop it*...');
-  await s.battle({name:'"BRENDA"',sprite:'bug:ch05_moth',who:T,team:[['hawkmoth',24],['hawkmoth',25]],bg:'hive',music:'trainer',money:520,boss:true,intro:'There can be only one Brenda, and it is *all of us*.',lose:'I am *not* bee.',
+  await s.battle({name:'"BRENDA"',sprite:'bug:ch05_moth',who:T,team:[['hawkmoth',24],['hawkmoth',25],['hawkmoth',25]],bg:'hive',music:'trainer',money:520,boss:true,intro:'There can be only one Brenda, and it is *all of us*.',lose:'I am *not* bee.',
     events:[{when:'hp',index:1,below:.5,once:true,do:async ui=>{await ui.say(T,'*Squeak?*');await ui.wait(10);await ui.say(M,'...Not falling for it twice. *Mostly* not.');}}]});
   await s.wait(20);await s.say(T,'I only wanted a *taste*. I\'ve been knitting this since *March*.');await s.wait(40);await s.emote(M,'...',40);await s.say(M,'Is that *moss stitch?*');await s.say(T,'Garter.');await s.wait(50);await s.say(M,['...One lick. *ONE*.']);await s.emote('v3','heart',40);await s.say(M,'And you can show me how you did the *elbows*.');
   await s.fadeOut(12);s.despawn('v3');await s.fadeIn(12);s.mapMusic();
-  await s.say(M,['Cleaner, nurse, guard. In one *morning*. You\'ll burn out, Brenda.','Her Majesty wants a word. Straight up the middle.']);s.quest('c5_queen');s.bars(false);
+  await s.say(M,['Cleaner, nurse, guard. In one *morning*. You\'ll burn out, Brenda.','Get some warm *honey* down you. And your lot.']);s.heal();await s.emote('player','note',36);await s.say(M,'Now. Her Majesty wants a word. Straight up the *middle*.');s.quest('c5_queen');s.bars(false);
 }
 /** They lounge. It's the job. */
 const c5DroneT={bg:'hive',money:600,team:[['honeybee',23],['honeybee',23],['honeybee',24]],before:['Alright, Brenda. We\'re the *drones*. I\'m Barry, that\'s Larry, he\'s also Barry.','We don\'t work. We don\'t sting. We\'re here for the *atmosphere*. Go on, then.'],won:'I\'ve *moved* today. That\'s me done till August.'};
@@ -973,12 +977,12 @@ async function c5Queen(s){const Q='queenbee',E='queen';
     await s.say(Q,'They wanted to know if there was any honey that would wake somebody *up*.');await s.wait(70);
     await s.say(Q,'I told them the truth. You can\'t wake somebody who\'s *listening*.');await s.wait(60);await s.say(Q,'And the next summer, there they\'d be. With the jar.');await s.wait(80);
     setFlag('c5_q1');s.music(null);await s.say(Q,['Well! I don\'t hand out crests for being *kind*. I\'d have none left.','Let\'s see if you\'re any *good*.']);}
-  else{const q=World.ent(E);if(q){q.y=7;q.fy=7;q.py=7*16;}await s.say(Q,'Back again? *Good*. I\'d only just sat down.');}
-  await s.battle({name:'THE QUEEN BEE',sprite:'bug:queenbee',who:Q,team:[['honeybee',24],['honeybee',25],['ladybug',25],['queenbee',27]],bg:'sanctum',music:'boss',boss:true,money:1500,intro:'It\'s *Queen, dear*. Not "Your Majesty". We\'re not at a *wedding*.',lose:'Oh, *well done*. I\'ve not been hit like that since I was a *grub*.',
+  else{const q=World.ent(E);if(q){q.y=7;q.fy=7;q.py=7*16;}await s.say(Q,hasCrest('honey')?'Now. Where *were* we, dear?':'Back again? *Good*. I\'d only just sat down.');}
+  if(!hasCrest('honey')){await s.battle({name:'THE QUEEN BEE',sprite:'bug:queenbee',who:Q,team:[['honeybee',25],['ladybug',25],['honeybee',26],['queenbee',28]],bg:'sanctum',music:'boss',boss:true,money:1500,intro:'It\'s *Queen, dear*. Not "Your Majesty". We\'re not at a *wedding*.',lose:'Oh, *well done*. I\'ve not been hit like that since I was a *grub*.',
     events:[{when:'start',do:async ui=>{await ui.say('ch05_forebee','You show her, *BRENDA!* ...Wait. Who am I cheering for?');}},
       {when:'hp',index:3,below:.62,once:true,do:async ui=>{await ui.say(Q,'Tea, please, girls.');ui.sfx('heal');ui.burst('foe',['#fff8e0','#f8d048'],30);await ui.heal('foe',.22);await ui.msg('The attendants brought her a little cup of royal jelly!');}},
       {when:'hp',index:3,below:.3,once:true,do:async ui=>{ui.music('hum');ui.flash('#ffd060',14);ui.shake(3,50);await ui.msg('Forty thousand bees begin to hum. You can feel it in your *teeth*.');ui.stage('foe',{atk:1});ui.hum(30);await ui.say(Q,'Hear that? That\'s just *Tuesday*, dear. Hum *back*.');}}]});
-  s.music('memory');await s.wait(30);await s.say(Q,['Come here. Stand up straight. There.','It was my mother\'s, and hers, and hers. Mind the *pin*.']);await s.crest('honey');s.music('memory');await s.wait(20);
+  s.music('memory');await s.wait(30);await s.say(Q,['Come here. Stand up straight. There.','It was my mother\'s, and hers, and hers. Mind the *pin*.']);await s.crest('honey');}s.music('memory');await s.wait(20);
   await s.say(Q,['Sit. Not there, dear, that\'s a *footstool*.','...He says he doesn\'t mind.']);await s.wait(20);
   await s.say(Q,['You\'ve had bits of this already. The frogs have a bit. The mushrooms have a bit.','We\'ve got the *pictures*.']);
   await s.scene('ch05_tale',{});await s.wait(30);s.mapMusic();

@@ -11,7 +11,7 @@
 const DOME=(()=>{
 Object.assign(CAST,{
   d_dolores:{name:'DOLORES, FRONT DESK',sprite:'ch08b_dolores',v:.75},d_barry:{name:'BARRY BOOM',sprite:'ch08b_barry',v:.95},d_maureen:{name:'MAUREEN',sprite:'ch08b_maureen',v:.85},
-  d_dentist:{name:'THE DENTIST',sprite:'ch08b_dentist',v:.8},d_nan:{name:'LA TORMENTA',sprite:'ch08b_nan',v:1.15},d_mgmt:{name:'THE MANAGEMENT',sprite:'ch08b_mgmt',v:.7},
+  d_dentist:{name:'THE DENTIST',sprite:'ch08b_dentist',v:.8},d_wool:{name:'OLD LADY',sprite:'ch08b_granny',v:1.15},d_nan:{name:'LA TORMENTA',sprite:'ch08b_nan',v:1.15},d_mgmt:{name:'THE MANAGEMENT',sprite:'ch08b_mgmt',v:.7},
   d_mgmt2:{name:'JUST KEITH',sprite:'ch08b_keith',v:1},d_doug:{name:'DOUG, REFEREE',sprite:'ch08b_doug',v:.7},d_norbert:{name:'NORBERT, AGE 8',sprite:'ch08b_norbert',v:1.5},
   d_unseen:{name:'THE UNSEEN',sprite:'ch08b_unseen',v:.6},d_tango:{name:'TANGO, LIGHTS AND SMOKE',sprite:'ch08b_tango',v:1.1},d_campeon:{name:'CAMPEÓN',sprite:'bug:hercules',v:.4},
   d_mo:{name:'MO, ARCADE',sprite:'ch08b_mo',v:1.05},d_otto:{name:'OTTO, THE CAFE',sprite:'ch08b_otto',v:.75},d_writer:{name:'THE NOVELIST',sprite:'ch08b_writer',v:.95},
