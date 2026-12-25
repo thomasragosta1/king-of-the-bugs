@@ -175,6 +175,10 @@ async function c3Leap(s,o,x,y){
   defObj('ch03_lid',{w:1,h:1,flat:true,solid:false,size:[16,16],art(p){p.ell(8,9,5.4,3.6,'#5c4c5c');p.ell(8,8,5.4,3.6,'#b88868');p.ell(8,8,4,2.6,'#d0a078');for(const[x,y]of[[6,7],[9,7],[8,9],[10,9],[6,9]])p.set(x,y,'#3c2c40');p.set(5,6,'#fff0d8');}});
   /** Dug-out hollow with a spore-bather's head sticking out */
   defObj('ch03_mound',{w:1,h:1,flat:true,solid:false,size:[30,18],art(p){const r=R('#6d5468');p.ell(15,10,13,6.4,r[1]);p.ell(15,9,12,5.6,r[2]);p.ell(15,10,8,3.4,r[0]);for(let i=0;i<9;i++)p.ell(15+Math.cos(i*.7)*12,9+Math.sin(i*.7)*5.6,2,1.4,i&1?r[3]:r[2]);}});
+  /** An extraordinary boot. Somebody lives in it. */
+  defObj('ch03_boot',{w:1,h:1,size:[26,30],frames:2,fps:.7,art(p,o,v,f){const r=R('#9c6844'),g=R('#58a848');
+      p.ball(13,9,6.6,5,g,{dither:.3});for(const x of[8,18]){p.ball(x,4,2.6,2.6,g);p.ell(x,4,1.5,f?.4:1.5,f?g[1]:'#fff8d0');if(!f)p.rect(x-.5,3.5,1,1,'#20203c');}p.line(8,10,18,10,g[0]);p.set(7,9,g[0]);p.set(19,9,g[0]);
+      p.gpoly([[7,12],[19,12],[19,20],[24,22],[25,27],[7,27]],r,{dither:.5});p.rect(7,12,12,2,r[4]);p.rect(7,14,12,1,r[1]);p.rect(6,26,20,2,'#5c3c34');p.rect(6,26,20,1,'#7c5444');for(let i=0;i<3;i++)p.line(14,16+i*2,18,17+i*2,'#f0dcb8');p.ell(9,21,2,2.6,r[1]);p.ell(12,12,2,1.4,g[3]);p.ell(16,12,1.6,1.3,g[3]);p.outline();p.behind=true;p.ell(15,28,10,1.8,'#1c164058');p.behind=false;}});
   /** Paper lanterns for the night in the clearing are just lights; this is a picnic nobody planned */
   defObj('ch03_snacks',{w:2,h:1,flat:true,solid:false,size:[36,24],art(p){for(let y=0;y<18;y++)for(let x=0;x<32;x++)p.set(2+x+(y>>2),3+y,((x>>2)+(y>>2))&1?'#e87888':'#fff4ec');p.ball(12,10,4,3,R('#f0c048'));p.ball(21,9,3,2.6,R('#d88858'));p.ball(26,13,3,2.4,R('#e8d0a0'));p.rect(14,14,6,3,'#8cb0d8');p.outline();}});
   /** Inside the mushrooms everything is made of mushroom */
@@ -258,21 +262,21 @@ async function c3Leap(s,o,x,y){
     mid:pxCanvas(240,400,p=>{for(const[x,w]of[[-2,20],[242,22]]){for(let y=0;y<400;y++){const q=x+Math.sin(y/400*Math.PI*4+x)*4;for(let i=0;i<w;i++)p.set(q-w/2+i,y,i<w*.25?'#a090c4':i<w*.6?'#8c7cb4':'#6c5c98');}}for(const[x,y,r,c]of[[2,90,34,'#7c5ca4'],[240,250,38,'#5c7ca8'],[6,330,24,'#985c8c']]){p.ell(x,y+r*.34,r*.95,r*.26,'#6ce0c8');p.ball(x,y,r,r*.6,R(mixHex(c,'#4c4088',.25)),{dither:.5});p.clip();for(let i=0;i<6;i++)p.ell(x-r*.7+i*r*.28,y-r*.2+(i%2)*6,3,2,'#c8b8e0');p.unclip();}}),
     cap:pxCanvas(92,46,p=>{p.ell(46,26,40,7,'#a84868');for(let i=-36;i<37;i+=4)p.line(46+i*.8,24,46+i,30,'#f8b8c0');p.ball(46,20,42,17,R('#f06a88'),{dither:.5});p.clip();for(const[x,y,q]of[[20,16,5],[40,9,4.4],[60,15,5.4],[76,21,3.6],[32,23,3]])p.ell(x,y,q,q*.62,'#fff0e4');p.unclip();p.outline();}),
     ham:pxCanvas(108,40,p=>{const r=R('#d87890');for(let x=4;x<104;x++){const u=(x-4)/100,y=6+Math.sin(u*Math.PI)*20;for(let j=0;j<9;j++)p.set(x,y+j,j<1?r[4]:(x>>2)&1?r[3]:'#f8e8dc');p.rect(x,y+8,1,2,r[1]);}p.ball(38,18,7,6,R('#5880c8'));p.ell(42,21,5,4,'#f0c8a0');p.rect(41,19,2,3,'#282038');p.rect(45,19,2,3,'#282038');p.outline();}),
-    ground:pxCanvas(240,90,p=>{for(let x=0;x<240;x++){const y=16+Math.sin(x*.05)*3+Math.sin(x*.13)*1.5;for(let j=y|0;j<90;j++){const d=j-y;p.set(x,j,d<2?'#a8c88c':d<14?((x*3+j*7)%11<2?'#94b87c':'#88ac74'):d<16?'#4c4470':'#6a62c0');}if(x%17===3)p.line(x,y,x+2,y-5,'#6c9464');}for(let i=0;i<14;i++)p.rect(hash2(i,1)*230,40+hash2(1,i)*44,8,1,'#8c84d8');for(const[x,c]of[[30,'#f0a0e0'],[72,'#fff0c0'],[150,'#f0a0e0'],[206,'#fff0c0']]){p.rect(x,13,1,5,'#6c9464');p.ell(x,12,2,2,c);}p.outline();}),
+    ground:pxCanvas(240,130,p=>{for(let x=0;x<240;x++){const y=16+Math.sin(x*.05)*3+Math.sin(x*.13)*1.5;for(let j=y|0;j<130;j++){const d=j-y;p.set(x,j,d<2?'#a8c88c':d<14?((x*3+j*7)%11<2?'#94b87c':'#88ac74'):d<16?'#4c4470':'#6a62c0');}if(x%17===3)p.line(x,y,x+2,y-5,'#6c9464');}for(let i=0;i<22;i++)p.rect(hash2(i,1)*230,40+hash2(1,i)*80,8,1,'#8c84d8');for(const[x,c]of[[30,'#f0a0e0'],[72,'#fff0c0'],[150,'#f0a0e0'],[206,'#fff0c0']]){p.rect(x,13,1,5,'#6c9464');p.ell(x,12,2,2,c);}p.outline();}),
   });
   Scenes.register('ch03float',{
     LEN:1640,
     enter(){pics();Object.assign(this,{x:120,vx:0,y:0,vy:.2,t:0,got:0,down:0,parts:[],pop:0,slug:null,hi:0});this.sp=[];for(let i=0;i<50;i++)if(i%10<8)this.sp.push({x:120+Math.sin(i*.4)*58+Math.sin(i*.16+1)*20,y:180+i*27});this.caps=[[330,-1],[610,1],[1010,-1],[1300,1]].map(([y,d])=>({y,x:120+d*88,d,q:0}));},
     update(){this.t++;if(Test.fast){if(this.t>2)Scenes.pop({win:true,score:24});return;}
       for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l--;}this.parts=this.parts.filter(p=>p.l>0);if(this.pop>0)this.pop--;for(const c of this.caps)c.q*=.93;
-      if(this.down){if(++this.down>70||this.down>24&&(Input.pressed('a')||Input.tap))Scenes.pop({win:true,score:this.got});return;}
+      if(this.down){this.down++;if(this.down>24&&this.down<56&&(Input.pressed('a')||Input.tap))this.down=56;if(this.down===56)Fx.to(1,14,'#443a80');if(this.down>71)Scenes.pop({win:true,score:this.got});return;}
       let a=0;if(Input.held('left'))a--;if(Input.held('right'))a++;const h=Input.hold;if(h&&!a){const d=h.x/2-this.x;if(Math.abs(d)>7)a=Math.sign(d);}
       this.vx=clamp(this.vx+a*.085,-2.1,2.1)*(a?.99:.955);this.x+=this.vx;if(this.x<34||this.x>206){this.x=clamp(this.x,34,206);this.vx*=-.5;}
       const want=Input.held('down')?2.3:1.3;this.vy+=clamp(want-this.vy,-.05,.05);this.y+=this.vy;
       for(const c of this.caps)if(this.vy>0&&this.y>c.y-16&&this.y<c.y&&Math.abs(this.x-c.x)<43){this.vy=-2.5;this.vx=-c.d*1.9;c.q=1;Sfx('bounce');Input.buzz(20);for(let i=0;i<5;i++)this.sp.push({x:120-c.d*(i*9-16),y:c.y-30+i*15});this.puff(this.x,c.y-14,'#ffb0c8',10);}
       for(const s of this.sp)if(!s.got&&Math.hypot(s.x-this.x,s.y-(this.y-6))<19){s.got=1;this.got++;this.pop=8;Sfx('coin',{v:.5});this.puff(s.x,s.y,'#ffe880',5);}
       // you are not the only one using it
-      if(!this.slug&&this.y>640)this.slug={x:this.x>120?46:194,y:this.y-150,t:0};const g=this.slug;if(g){g.t++;const by=g.t<330?this.y-4:this.y+400;g.y+=clamp((by-g.y)*.045,-1,g.t<330?4:5);g.x+=((this.x>120?60:180)-g.x)*(g.t<330?.004:0);if(g.t===330)Sfx('whoosh',{v:.5});}
+      if(!this.slug&&this.y>640)this.slug={x:this.x>120?46:194,y:this.y-150,t:0};const g=this.slug;if(g){g.t++;const by=g.t<330?this.y+22:this.y+400;g.y+=clamp((by-g.y)*.045,-1,g.t<330?4:5);g.x+=((this.x>120?54:186)-g.x)*(g.t<330?.02:0);if(g.t===330)Sfx('whoosh',{v:.5});}
       if(this.y>=this.LEN){this.y=this.LEN;this.down=1;Sfx('land');Fx.shake(2,8);this.puff(this.x,this.y+16,'#d8f0c0',16);}},
     puff(x,y,c,n){for(let i=0;i<n;i++)this.parts.push({x,y,vx:rnd(-1.4,1.4),vy:rnd(-1.6,.4),c,l:24+rnd(0,16)});},
     draw(){const g=X,p=pics(),cam=Math.min(this.y-78,this.LEN-112),k=clamp(this.y/this.LEN,0,1);g.save();const s=g.createLinearGradient(0,0,0,432);s.addColorStop(0,mixHex('#b89cd0','#443a80',k));s.addColorStop(1,mixHex('#6c5ca8','#5c7ca0',k*k));g.fillStyle=s;g.fillRect(0,0,480,432);g.scale(2,2);g.imageSmoothingEnabled=false;
@@ -299,7 +303,7 @@ async function c3Down(s){
   const first=!flag('c3_quick');if(first)await s.read(['*THE QUICK WAY DOWN.* A rack of parachute mushrooms, tugging at their strings.','"Hold the stalk. Step off. *Do not think about it.*"']);
   if(await s.choose(null,first?'It really is a very long way.':'Down to the pond?',['Step off','Not just now'],{cancel:1}))return;
   World.path=null;s.bars(false);s.sfx('hop');await s.jump('player',2);s.sfx('whoosh');await s.fadeOut(12,'#443a80');const go=s.mini('ch03float');s.fadeIn(18);const r=await go;
-  setFlag('c3_quick');s.rest('hollow',39,43,'down');await s.warp('hollow',39,43,'down');
+  setFlag('c3_quick');s.rest('hollow',39,43,'down');await s.fadeOut(0,'#443a80');await s.warp('hollow',39,43,'down','none');await s.fadeIn(20);
   s.sfx('drop');s.burst('player','dust',8,{c:'#d8f0c0'});
   if(first){const e=s.spawn({id:'slugpal',bugSprite:'slug',x:41,y:42,dir:'left'});await s.wait(40);s.face('player','right');await s.wait(50);await s.read('The slug landed first. It doesn\'t mention it.');await s.wait(20);if(e){e.dir='right';await s.walk('slugpal','r1',{speed:60});s.despawn('slugpal');}}
   const n=(r&&r.score||0)*(first?5:1);if(n)await s.money(n);
@@ -312,8 +316,8 @@ async function c3Up(s,o){
   if(!Test.fast){await s.walk('player',[o.x,o.y],{speed:9});s.face('player','down');p.px=p.x*16+8;p.py=p.y*16-9;p.zoff=24;
     for(const v of[2.4,3.6,5]){o.hop=26;s.sfx('bounce');await s.jump('player',v);s.shake(2,6);}
     o.hop=30;s.sfx('bounce');s.sfx('whoosh');p.vz=13;p.z=.1;s.burst('player','spark',12,{c:'#ffe0a0'});await s.wait(8);await s.fadeOut(24,'#d8b8e8');p.z=0;p.vz=0;p.zoff=0;}
-  setFlag('c3_upped');const w=s.warp('sporeham',17,12,'down'),q=World.player;
-  if(!Test.fast){await s.wait(2);for(let i=0;i<40&&World.map.id!=='sporeham';i++)await s.wait(1);q.z=170;q.vz=0;await w;for(let i=0;i<60&&q.z>0;i++)await s.wait(1);}else await w;
+  setFlag('c3_upped');await s.fadeOut(0,'#d8b8e8');await s.warp('sporeham',17,12,'down','none');const q=World.player;q.hidden=true;await s.fadeIn(20);
+  if(!Test.fast){await s.wait(34);q.z=170;q.vz=-2;s.sfx('whoosh');}q.hidden=false;for(let i=0;i<60&&q.z>0;i++)await s.wait(1);
   s.sfx('drop');s.shake(3,12);s.burst('player','leaf',14,{c:'#e8c860'});await s.wait(16);
   if(first){await s.wait(20);s.face('player','up');await s.wait(30);await s.read(['You land by the haystack. *By* it.','Granny Oyster is at her window. She holds up a card. It says *7.*']);}
 }
@@ -323,6 +327,7 @@ async function c3Bow(s){
   for(let i=1;i<=50;i++){ch3.bow=i*4;if(i%12===1)s.sfx('squeak',{v:.25});await s.wait(1);}await s.wait(50);
   await s.read('All along the road, the mushrooms *bow.*');await s.wait(30);
   s.face('player','right');await s.wait(50);await s.read("You look behind you. There's nobody behind you.");s.face('player','left');await s.wait(40);
+  if(s.ent('gus')){s.face('gus','up');await s.wait(20);await s.read("*Gus* bows as well. He couldn't tell you why.");await s.wait(20);}
   await s.read('In the lunchbox, something small turns over in its sleep.');await s.wait(20);
   for(let i=50;i>=0;i-=2){ch3.bow=i*4;await s.wait(1);}ch3.bow=0;s.bars(false);s.mapMusic();
 }
@@ -557,8 +562,8 @@ defMap('hollow',{
     '=*.....========......===.....======..bbbb~~~~~~~~~...M',
     'MM.....,,,,,,...ggg..===....*..======~~~~~~~~~~~~....M',
     'MM....,,,,,,,..ggggg.===.,,,,....=====~~~~~~~~~~~....M',
-    'MMM....,,,,,....gMM..=====,,,,.MMMgg==....~~~~~~~gg..M',
-    'MMMMMM.........MMMMMMM=====,,,.ggMgg...........~~gggMM',
+    'MMM....,,,,,....gMM..=====,,,,.....g==....~~~~~~~gg..M',
+    'MMMMMM.........MMMMMMM=====,,,.................~~gggMM',
     'MMMMMMMMMMMMMMMMM....M..===.ggggggM...........bbgggMMM',
     'MMMMMMMMMMMMMMMM.......====*ggggg.........,,,bb..gMMMM',
     'MMMMMMMMMMMMMMMM,,,.=======..gggg.MM....ggg,,~~.MMMMMM',
@@ -582,10 +587,10 @@ defMap('hollow',{
     ['ch03_circle',16,4,{}],['ch03_lid',21,8,{if:()=>flag('c3_done'),text:'The lid of a jam jar, punched full of holes with a fork. It was always going to be a jam jar.'}],
     ...[19,20,21,22,23,24].map(x=>['ch03_tree',x,15,{id:x===22?'ring':undefined,if:'!c3_parted',label:'Knock',talk:s=>c3Ring(s)}]),
     // the way in: they were smaller, last time
-    ['mushroom_giant',19,59,{}],['mushroom_giant',28,59,{}],['sign',27,58,{text:['*MUSHROOM HOLLOW*','Please do not pick the mushrooms.','Underneath, in a different hand: "they notice"']}],
+    ['mushroom_giant',19,59,{}],['mushroom_giant',28,59,{}],['sign',22,58,{text:['*MUSHROOM HOLLOW*','Please do not pick the mushrooms.','Underneath, in a different hand: "they notice"']}],
     ...[[21,56],[27,56],[19,54],[26,54],[18,50]].map(([x,y])=>['ch03_lean',x,y,{text:"It's leaning. You lean the other way. So does it."}]),
     ['glowshroom',17,56,{}],['mushroom_m',30,57,{}],['glowshroom',29,54,{}],['log_mossy',29,50,{}],['mushroom_s',16,51,{}],['mushroom_m',24,48,{}],
-    ['ch03_snacks',28,47,{id:'stusnack',solid:true,text:'A picnic for one. There is one bite out of everything, including the *plate.*'}],['lantern_post',23,50,{}],['mushroom_giant',29,44,{}],['fairyring',17,47,{}],
+    ['ch03_snacks',26,49,{id:'stusnack',solid:true,text:'A picnic for one. There is one bite out of everything, including the *plate.*'}],['lantern_post',23,50,{}],['mushroom_giant',29,44,{}],['fairyring',17,47,{}],
     // crossroads
     ['signpost',20,40,{text:['*WEST:* Sporeham. Up, then across, then don\'t look down.','*NORTH:* The clearing. (Somebody has crossed this out.)','*EAST:* The pond. Quiet anglers only.']}],
     ['mushroom_giant',17,35,{}],['mushroom_giant',25,33,{}],['ch03_lean',24,35,{}],['ch03_lean',20,34,{}],['lantern_post',25,40,{}],['ch03_lean',27,40,{}],['mushroom_m',18,42,{}],
@@ -604,11 +609,11 @@ defMap('hollow',{
     ['waterfall',32,12,{}],['ch03_bounce',31,20,{id:'hopA',talk:(s,o)=>c3Hop(s,o,38,20)}],['ch03_bounce',36,21,{id:'hopB',talk:(s,o)=>c3Hop(s,o,29,21)}],
     ['ch03_lean',41,18,{}],['ch03_lean',45,19,{}],['ch03_lean',45,22,{}],['ch03_lean',41,22,{}],['mushroom_giant',46,25,{}],['glowshroom',40,16,{}],['glowshroom',38,24,{}],['mushroom_m',44,15,{}],['glowshroom',14,9,{}],['glowshroom',30,9,{}],
     ...[['dig1',40,51],['dig2',9,25],['dig3',43,20]].map(([id,x,y])=>['dig_spot',x,y,{id,if:()=>questReached('c3_'+id)&&!flag('c3_'+id+'_done'),label:'Dig',talk:s=>c3Dig(s,id)}]),
-    ...[['dig1',40,51],['dig3',43,20]].map(([id,x,y])=>['dug_hole',x,y,{if:'c3_'+id+'_done'}]),['ch03_mound',9,25,{if:'c3_dig2_done'}],
-    ['pickup',43,54,{item:{id:'honey',n:1,flag:'it_h1'},if:'!it_h1'}],['pickup',5,20,{item:{id:'silknet',n:3,flag:'it_h2'},if:'!it_h2'}],['pickup',49,18,{item:{id:'growjelly',n:1,flag:'it_h3'},if:'!it_h3'}],['pickup',27,45,{item:{id:'berry',n:3,flag:'it_h4'},if:'!it_h4'}],['pickup',46,33,{item:{id:'waxcoat',n:1,flag:'it_h5'},if:'!it_h5'}],['pickup',15,40,{item:{id:'leafwrap',n:2,flag:'it_h6'},if:'!it_h6'}],['pickup',20,32,{item:{money:180,flag:'it_h7'},if:'!it_h7'}],
+    ...[['dig1',40,51],['dig3',43,20]].map(([id,x,y])=>['dug_hole',x,y,{if:'c3_'+id+'_done'}]),['ch03_mound',9,25,{if:'c3_dig2_done'}],['ch03_boot',40,50,{if:()=>!!(ch3.boot||flag('c3_dig1_done')),label:'Look',text:'An *extraordinary* boot. The frog has had a letterbox put in.'}],
+    ['pickup',40,55,{item:{id:'honey',n:1,flag:'it_h1'},if:'!it_h1'}],['pickup',5,20,{item:{id:'silknet',n:3,flag:'it_h2'},if:'!it_h2'}],['pickup',49,18,{item:{id:'growjelly',n:1,flag:'it_h3'},if:'!it_h3'}],['pickup',27,45,{item:{id:'berry',n:3,flag:'it_h4'},if:'!it_h4'}],['pickup',46,33,{item:{id:'waxcoat',n:1,flag:'it_h5'},if:'!it_h5'}],['pickup',15,40,{item:{id:'leafwrap',n:2,flag:'it_h6'},if:'!it_h6'}],['pickup',20,32,{item:{money:180,flag:'it_h7'},if:'!it_h7'}],
   ],
   npcs:[
-    {id:'stu',x:26,y:48,dir:'left',trainer:{name:'FORAGER STU',sight:5,team:[['slug',14],['carrion',14]],bg:'hollow',money:180,before:['Ooh. Is that one *edible?*','No, your *bug.* Is your bug edible?'],won:'I withdraw the question.',after:["I've eaten one of everything in this Hollow. The red ones made me see through time.",'Time is mostly queueing.']}},
+    {id:'stu',x:26,y:47,dir:'left',trainer:{name:'FORAGER STU',sight:5,team:[['slug',14],['carrion',14]],bg:'hollow',money:180,before:['Ooh. Is that one *edible?*','No, your *bug.* Is your bug edible?'],won:'I withdraw the question.',after:["I've eaten one of everything in this Hollow. The red ones made me see through time.",'Time is mostly queueing.']}},
     {id:'gus',x:10,y:40,dir:'up',trainer:{name:'HIKER GUS',sight:5,team:[['shroomfly',14],['millipede',15]],bg:'hollow',money:200,before:["You'll never guess what they call me round here.",'...Go on. Guess. My name is *Gus.*'],won:"FUN GUS! It's FUN GUS! You never even *guessed!*",after:["Beetles, mate. You want beetles. They eat mushrooms for breakfast.","The lady up north has nothing *but* mushroomy bugs. I'm just saying. I'm a *fun guy.*"]}},
     {id:'milo',x:24,y:26,dir:'left',trainer:{name:'CAMPER MILO',sight:8,team:[['mayfly',16],['fungus',16]],bg:'hollow',money:220,before:['Shhh! This is where it *happened.* Ten years ago, *this very path...*','A kid came up here in the dark. And then, *FWOOM.* Turned into *LIGHT.*'],won:'You fight like someone who\'s *heard* the story.'},talk:c3Milo},
     {id:'pike',x:40,y:38,dir:'right',noturn:true,talk:c3Pike},
@@ -623,7 +628,7 @@ defMap('hollow',{
   triggers:[
     {x:15,y:55,w:18,h:1,if:()=>G.quest==='c3',run:c3LeanScene},
     {x:16,y:31,w:15,h:1,if:()=>G.quest==='c3_jesse',run:c3Jesse},{x:15,y:33,w:1,h:9,if:()=>G.quest==='c3_jesse',run:c3Jesse},
-    {x:11,y:34,w:1,h:8,if:()=>G.quest==='c3_show'&&!flag('c3_bowed')&&G.party.some(b=>b.key==='king'),run:c3Bow},
+    {x:11,y:34,w:1,h:8,if:()=>G.quest==='c3_show'&&!flag('c3_bowed'),run:c3Bow},
     {x:12,y:4,w:20,h:9,if:()=>G.quest==='c3_eat',run:c3Dream},
   ],
   wild:{n:7,if:()=>!c3Night(),list:[['carrion',12,15,9],['slug',12,14,9],['shroomfly',12,15,9],['fungus',13,16,8],['mayfly',12,15,6],['millipede',13,15,7],['grub',12,14,5]]},
@@ -689,7 +694,7 @@ async function c3Dig(s,id){
   const dig=async n=>{for(let i=0;i<n;i++){s.sfx('dig');World.burst(o.x*16+8,o.y*16+8,'dust',9,{c:'#8c6c80',v:1.3});s.shake(1,8);await s.wait(16);}};
   if(id==='dig1'){
     await s.say('pig',['*Shh.* (sniff)','Ahh. Autumn. Regret. A hint of... *walnut.*','Stand back. I am about to be *excellent.*']);
-    await dig(4);await s.wait(20);await s.emote('pig','...',50);
+    await dig(4);ch3.boot=1;World.refresh();s.sfx('pop');World.burst(o.x*16+8,o.y*16-4,'dust',10,{c:'#8c6c80'});await s.wait(40);await s.emote('pig','...',50);
     await s.read("It's a boot.");await s.say('pig',"It is an *extraordinary* boot.");
     await s.read("There's a frog in the boot. There's a card under the frog.");s.sfx('paper');
     await s.read(['*SORRY WE MISSED YOU!* We called to collect one (1) item.','*Reason not collected:* ~small person in the way.~']);
@@ -697,7 +702,7 @@ async function c3Dig(s,id){
     await s.read(["There's a date on it. Ten years old, to the day.","You know that date. It's on your *hospital bracelet.*"]);
     await s.emote('player','...',60);addItem('slip');s.sfx('item');await s.wait(10);s.mapMusic();
     await s.say('pig',['Do put it down. One does not know where it has been.','*Onward.* I smell something in the west. Something *aged.*']);
-    setFlag('c3_dig1_done');s.bars(false);s.quest('c3_dig2');return;}
+    setFlag('c3_dig1_done');ch3.boot=0;s.bars(false);s.quest('c3_dig2');return;}
   if(id==='dig2'){
     const again=flag('c3_lin');
     await s.say('pig',again?'He\'s put himself *back.* I admire that. Again!':['(sniff) Oh. *Oh,* yes. Mature. Full-bodied. A little damp.','Ten years in the ground, I should say. *Untouched.*']);
@@ -772,7 +777,7 @@ async function c3Jesse(s){
   await s.wait(30);
   await s.say('jesse',["He eats potato peel. Not the potato. The *peel.*","He'll pretend he wants the potato. Don't fall for it."]);
   await s.wait(40);await s.say('jesse',"And don't put him in a jar.");await s.wait(60);await s.say('jesse','I mean it.');
-  if(!flag('gotPillbug')){const b=newBug('pillbug',Math.max(16,partyLevel()-2),{key:'king',met:'A gift from Jesse'}),w=gainBug(b);setFlag('gotPillbug');s.sfx('item');await s.read('*PILLBUG* joined you.',{});if(w==='box')await s.read('Your team is full, so his lunchbox goes in the *BUG HOTEL.* You can swap him in from the menu.');}
+  if(!flag('gotPillbug')){const b=newBug('pillbug',Math.max(16,partyLevel()-2),{key:'king',met:'A gift from Jesse'}),w=gainBug(b);setFlag('gotPillbug');s.sfx('item');await s.read('*PILLBUG* joined you.',{});if(w==='box')await s.read(["Your team is full, so on paper he's at the *BUG HOTEL.* You can swap him in from the menu.",'The lunchbox stays under your arm.']);}
   await s.wait(20);s.face('jesse','right');ch3.hide();await s.wait(50);
   await s.read("Jesse hasn't looked at the box once. Or at you.");
   await s.walk('jesse','d2',{speed:18});await s.wait(70);await s.emote('jesse','...',70);
@@ -853,7 +858,7 @@ const C3_OUT={x:0,h:1,w:2,to:'sporeham',dir:'down',fixed:true};
 defMap('irislab',{
   name:"IRIS'S LABORATORY",theme:'ch03_in',light:c3In,music:'dept',bg:'hollow',start:[6,8],startDir:'up',gates:{door:[6,8]},weather:'spores',drawOver:c3Pill,
   rows:['##############','##############','#____________#','#____________#','#____""""____#','#____""""____#','#____________#','#____________#','#____________#','######cc######'],
-  objects:[['ch03_tally',4,1,{label:'Read',text:["Ten years of numbers, in chalk. One a day. They only ever go *down.*",'The last few aren\'t days any more. Somebody has started writing *hours.*']}],['ch03_window',9,1,{}],
+  objects:[['ch03_tally',4,1,{label:'Read',text:["Ten years of numbers, in chalk. One a day. They only ever go *down.*",'The last few aren\'t days any more. Somebody has started writing *hours.*']}],['ch03_window',8,1,{}],
     ['bookcase',1,2,{text:'"WHAT THE MUSHROOMS SAID", volumes 1 to 40. Volume 41 just says: "They\'ve gone shy."'}],['mushroom_rack',10,2,{}],['cauldron',11,5,{text:'It smells like rain in a library. There\'s a label. It says *TUESDAY.*'}],['distiller',1,5,{}],['microscope',12,3,{}],
     ['mushroom_telephone',6,3,{id:'phone',label:'Listen',talk:async s=>{await s.read(c3Done()?'*Tock.* ...*Tock.* Much slower. Almost as if it\'s waiting for you to catch up.':'You put your ear to it. A long way down, somebody is *counting.*');}}],
     ['glowshroom',1,8,{}],['glowshroom',12,8,{}],['mushroom_s',3,8,{}],['plant_pot',12,7,{text:'It\'s a mushroom in a plant pot. It looks a bit embarrassed.'}],['rug_round',5,6,{flat:true}],['pickup',2,7,{item:{id:'growjelly',n:1,flag:'it_i1'},if:'!it_i1'}]],
@@ -987,7 +992,7 @@ async function c3Hush(s){
 defMap('house_oyster',{
   name:"GRANNY OYSTER'S",theme:'ch03_in',light:c3In,music:'sporeham',bg:'hollow',start:[5,7],startDir:'up',gates:{door:[5,7]},
   rows:['############','############','#__________#','#__________#','#__""""____#','#__""""____#','#__________#','#__________#','#####cc#####'],
-  objects:[['ch03_window',2,1,{}],['fireplace',5,1,{}],['bookcase',1,2,{text:'"CHEESE, A LIFE." "CHEESE, A DEATH." "CHEESE, WHAT NOW?"'}],['ch03_cheese',7,3,{id:'cheese',label:'Greet',talk:c3Cheese}],['table_round',3,4,{}],['bed',10,2,{}],['rug_round',3,5,{flat:true}],['plant_pot',10,7,{}],['mushroom_rack',9,5,{}],['pickup',1,7,{item:{id:'berry',n:2,flag:'it_o1'},if:'!it_o1'}]].filter(o=>OBJ[o[0]]),
+  objects:[['ch03_window',3,1,{}],['fireplace',5,1,{}],['bookcase',1,2,{text:'"CHEESE, A LIFE." "CHEESE, A DEATH." "CHEESE, WHAT NOW?"'}],['ch03_cheese',7,3,{id:'cheese',label:'Greet',talk:c3Cheese}],['table_round',3,4,{}],['bed',10,2,{}],['rug_round',3,5,{flat:true}],['plant_pot',10,7,{}],['mushroom_rack',9,5,{}],['pickup',1,7,{item:{id:'berry',n:2,flag:'it_o1'},if:'!it_o1'}]].filter(o=>OBJ[o[0]]),
   npcs:[{id:'oyster',x:5,y:4,dir:'down',noturn:true,if:()=>!c3Night(),talk:c3Oyster},{id:'ocat',sprite:'cat',name:'BISCUIT',x:2,y:6,dir:'right',talk:async s=>s.say('ocat',c3Done()?'(a purr, asleep, from inside the slipper)':'(blink) The cat hasn\'t slept in ten years either. The cat is *furious.*')}],
   exits:[{...C3_OUT,x:5,y:8,at:'oyster'}],
 });
@@ -1027,7 +1032,8 @@ Scenes.register('ch03plate',{
     this.art={toast:pxCanvas(46,12,p=>{const r=ramp('#d8964c');p.rect(1,3,44,8,r[2]);p.rect(1,3,44,2,r[4]);p.rect(1,9,44,2,r[1]);for(let i=0;i<22;i++)p.set(2+i*2,1+hash2(i,2)*2|0,r[4]);p.outline();}),
       cheese:pxCanvas(42,13,p=>{const r=ramp('#f0c040');p.rect(0,4,42,5,r[2]);p.rect(0,4,42,2,r[4]);for(let x=0;x<42;x+=5)p.ell(x+2,9+hash2(x,1)*3,2.4,2+hash2(2,x)*2,r[2]);p.ell(12,6,2,1.4,r[1]);p.ell(28,7,2.4,1.4,r[1]);p.outline();}),
       butter:pxCanvas(38,14,p=>{const r=ramp('#f8a830');for(const[x,y,s]of[[7,9,5],[14,7,6],[22,8,6],[30,9,5],[18,4,4]])p.ball(x,y,s,s*.8,r,{dither:.35,spec:true});p.outline();}),
-      larva:BugArt.mini('mosquito','down',0,{})};this.larva2=BugArt.mini('mosquito','down',1,{});},
+      larva:this.grub(0)};this.larva2=this.grub(1);},
+  grub(f){const im=BugArt.get('mosquito',{frame:f}),c=makeCanvas(44,44),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,im.width,im.height,-2,-3,48,48);return c;},
   top(){return 344-this.stack.reduce((a,l)=>a+l.h,0);},
   update(){this.t++;this.msgT=Math.max(0,this.msgT-1);if(this.wob>0)this.wob*=.93;for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--;}this.parts=this.parts.filter(p=>p.l>0);
     const L=this.LAYERS[this.i];
@@ -1049,7 +1055,7 @@ Scenes.register('ch03plate',{
     UI.panel(10,8,150,104,'card');T('ORDER 001',85,28,11,'#8c5c58','center','head');this.LAYERS.forEach((l,j)=>{const d=j<this.i;T((d?'- ':'  ')+l[1],22,50+j*17,16,d?'#b8a898':INK);if(d){X.fillStyle='#d8483c';X.fillRect(20,45+j*17,textW(l[1],16)+14,2);}});
     if(this.msgT>0&&this.state!=='end')TO(this.msg,240,210,20,this.msg==='PERFECT!'?'#ffe070':'#fff','center','head');
     if(this.state==='end'){UI.panel(60,60,360,92,'box');T(this.score>=11?'IT STANDS UP ON ITS OWN!':'IT IS LEANING. IT IS ART.',240,96,12,ACCENT,'center','head');T('Stacked '+this.score+' out of 12. The larva is waving.',240,126,20,INK,'center');}
-    else{UI.panel(100,384,280,40,'dark');T(`${Input.label('a')}: drop the ${this.LAYERS[Math.min(this.i,3)][1].toLowerCase()}`,240,410,20,'#fff','center');}
+    else{UI.panel(100,384,280,40,'dark');T(`${Input.label('a')}: drop the ${this.LAYERS[Math.min(this.i,3)][1].toLowerCase().replace(/^the /,'')}`,240,410,20,'#fff','center');}
   },
 });
 // People whose sprite has a different name from their id

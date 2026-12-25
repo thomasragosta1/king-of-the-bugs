@@ -782,7 +782,7 @@ defMap('mossywoods',{
   ],
   objects:[
     ['log_cabin',33,8,{door:{to:'margocabin',at:'door',dir:'up',need:()=>hasCrest('moss')||questReached('c1_crest'),no:'A note on the door: *"Out being outdoors. - M."*'}}],
-    ...[['ft1',23,8],['ft2',28,7],['ft3',29,10]].map(([id,x,y])=>['fruittree',x,y,{id,fruit:'#f0a030',cocoon:id==='ft3',label:'Shake',usable:()=>questReached('c1_shake'),talk:(s,o)=>shakeTree(s,o,id)}]),
+    ...[['ft1',23,8],['ft2',28,7],['ft3',29,10]].map(([id,x,y])=>['fruittree',x,y,{id,get fruit(){return flag(id)?'#6cba50':'#f0a030';},get cocoon(){return id==='ft3'&&!flag(id);},label:'Shake',usable:()=>questReached('c1_shake'),talk:(s,o)=>shakeTree(s,o,id)}]),
     ...[['post1',39,29],['post2',25,29],['post3',15,37]].flatMap(([id,x,y])=>[['ch01_post',x,y,{id,down:true,label:'Look',if:()=>!flag(id)&&!(id==='post3'&&G.flags.antRun),talk:s=>fixSign(s,id)}],['ch01_post',x,y,{id,if:()=>flag(id),talk:s=>fixSign(s,id)}]]),
     ...[[1,10,38],[2,7,39]].map(([n,x,y])=>['ch01_post',x,y,{id:'post3',ants:true,label:'Catch',if:()=>!flag('post3')&&G.flags.antRun===n,talk:antSign}]),
     ['ch01_steps',35,17,{}],['waterfall',43,17,{}],
@@ -866,7 +866,7 @@ async function shakeTree(s,o,id){
   else{await s.read(['Something small and green is hanging from the last branch, like a lantern.','You cup your hands under it, and it lets go.']);await s.give('chrysalis');}
   if(shaken()===3){
     await s.say('margo',['WHAT\'D YOU GET? OH! *Oh*, that\'s a beauty!',"Monarch. Eats nothing but poison, and grows up *gorgeous*. There's a lesson there, and I'll not be learning it."],{pic:'margo'});
-    await s.say('margo',"Carry it about, and it'll hatch. While you're at it, the wind's had my trail signs down. *Three of 'em*, back the way you came. Pop 'em up for me?",{pic:'margo'});
+    await s.say('margo',["Carry it about, and it'll hatch.","While you're at it, the wind's had my trail signs down. *Three of 'em*, back the way you came. Pop 'em up for me?"],{pic:'margo'});
     s.sfx('whoosh');await s.wait(30);s.sfx('thud');s.heal();s.burst('player','heart',8);await s.read(['A sandwich comes flying up over the bluff and lands in your arms.','It is mostly moss. Your bugs think it\'s the best thing that has ever happened.']);
     s.quest('c1_signs');
   }
@@ -927,10 +927,10 @@ async function quietFight(s){
 }
 async function margoCrest(s){
   if(hasCrest('moss')){await s.say('margo',flag('gameDone')?['I shouted for him, you know. At that hearing. Loudest one there.','They asked me to stop. I did *not* stop.']:pick(['East gate\'s open! Mind the pond. It\'s *full* of water.','Eight courts, eight crests. My gran had stories. Can\'t remember a word of \'em. Nobody can. Funny, that.']));return;}
-  if(G.quest!=='c1_crest'){await s.say('margo',"It's gone all wrong up in the north-west clearing. The *colour's* come off. I've been a warden thirty years, and I don't know what to do about a colour.");return;}
+  if(G.quest!=='c1_crest'){await s.say('margo',["It's gone all wrong up in the north-west clearing. The *colour's* come off.","I've been a warden thirty years, and I don't know what to do about a colour."]);return;}
   await s.say('margo',['I\'ve walked that clearing every day for thirty years. This morning I couldn\'t make my legs go in.','And you just *strolled* up and thumped it. Fresh out of bed!']);
   await s.say('margo',"Right then. The *Moss Crest* isn't a badge. You don't earn it. The woods say yes to you, or they don't. Let's ask 'em. *LOUDLY!*");await s.say('margo','But eat something first. I\'m loud, I\'m not a *monster*.');s.heal();s.burst('player','heart',6);await s.wait(24);
-  await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',team:c1_fit([['worm',5],['ladybug',7],['stag',8]],[['worm',6],['ladybug',7],['stag',8]],[['worm',4],['ladybug',6],['stag',7]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *lovely!*',
+  await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',team:c1_fit([['worm',6],['ladybug',7],['stag',9]],[['worm',6],['ladybug',7],['stag',8]],[['worm',4],['ladybug',6],['stag',7]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *lovely!*',
     events:[{when:'hp',index:2,below:.5,once:true,do:async ui=>{await ui.say('margo','OH, NOW HE\'S CROSS! I love it when he\'s cross!');ui.shake(4,20);}}]});
   await s.crest('moss');
   await s.say('margo',['There\'s *eight*, kid. Eight courts of bugs, eight crests. Nobody has had the full set since...','...Huh. Since *anybody*, I don\'t think.']);

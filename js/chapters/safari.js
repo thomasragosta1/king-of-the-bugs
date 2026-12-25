@@ -933,7 +933,7 @@ async function lodgeEnter(s){
 function lodgeTick(w){if(SafCup.up>0&&!Script.running)SafCup.up=Math.max(0,SafCup.up-.08);if(!flag('c5_bee_drama')&&!Script.running){const p=w.player,d=Math.abs(p.x-6)+Math.abs(p.y-6);if(d<4&&w.t%240===10){SafCup.buzz=24;Sfx('buzz',{v:.5});}}if(SafCup.buzz>0)SafCup.buzz--;if(flag('saf_on')&&!BO.on&&!Script.running){setFlag('saf_on',0);setFlag('noTravel',0);}}
 /** The game was closed in the middle of a contest */
 async function wakeUp(s){const cup=CUPS[flag('saf_on')]?flag('saf_on'):'sprout',res=flag('saf_fin');await s.fadeOut(1);BO.wipe();
-  if(res&&!flag('contest_done')){BO.theme=TH[0];BO.cup='sprout';await onStage(s,res.who);await s.say('saf_judge','Now. Where was I? *Yes.*');await afterwards(s,res);return;}setFlag('saf_on',0);setFlag('noTravel',0);await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(20);
+  if(res){BO.theme=TH.find(t=>t.id===res.th)||TH[0];BO.cup=res.cup;await onStage(s,res.who);await s.say('saf_judge','Now. Where was I? *Yes.*');await afterwards(s,res);return;}setFlag('saf_on',0);setFlag('noTravel',0);await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(20);
   await s.say('saf_steward',['There you are! You nodded off in the *deckchair*. We put a hat on you.','Nothing lost. Your team ate *most* of the buffet.']);
   const k=await s.choose('saf_steward','Shall we start again from the top?',['Yes, start again','In a minute'],{cancel:1});if(k===0)await start(s,cup,flag('contest_done')?nextTheme():TH[0]);}
 
@@ -973,7 +973,7 @@ async function judging(s){
   const r=recs(),by=Object.assign({},r.by),pts=me.pt.total;if(me.jar&&(!by[BO.theme.id]||by[BO.theme.id].pts<pts))by[BO.theme.id]={id:me.jar.id,gold:!!me.jar.gold,pts};
   const cups=Object.assign({},r.cups),firstWin=pl===1&&!cups[BO.cup];if(pl===1)cups[BO.cup]=(cups[BO.cup]||0)+1;
   setFlag('saf_rec',{n:r.n+1,wins:r.wins+(pl===1?1:0),best:Math.max(r.best,pts),last:pl,lastWas:pl===7,by,cups});
-  const res={pl,pts,cup:BO.cup,who:order.map(r=>r.who),jar:me.jar||null,firstWin,best:pts>r.best};if(!flag('contest_done'))setFlag('saf_fin',res);
+  const res={pl,pts,cup:BO.cup,th:BO.theme.id,who:order.map(r=>r.who),jar:me.jar||null,firstWin,best:pts>r.best};setFlag('saf_fin',res);if(currentSlot!==null&&!Test.on)Save.write();
   await afterwards(s,res);}
 /** Everybody on the boards at dusk, the public on the benches */
 async function onStage(s,who){
@@ -985,20 +985,21 @@ async function onStage(s,who){
   seat({id:'saf_c1',name:'DORA, 105'},33,41,{sprite:'old2'});seat({id:'saf_c2',name:'OLLIE, 5'},34,41,{sprite:'kid3'});seat({id:'saf_c3',name:'MR. LOWE'},24,41,{sprite:'camper'});seat({id:'saf_c4',name:'WINNIE'},36,41,{sprite:'woman4'});seat({id:'saf_c5',name:'MR. BUNTING'},26,41,{sprite:'saf_steward'});
   G.party.slice(0,6).forEach((b,i)=>seat({id:'saf_b'+i},27+i,39,{bugSprite:b.id,sprite:'pip',gold:b.gold,dir:i%2?'left':'right'}));
   World.refresh();await s.pan(30,38,1);s.music('party');await s.fadeIn(20);}
-/** Prizes and goodbyes. The first time every prize has its own flag, so closing the game half-way can neither lose one nor pay it twice. */
+/** Prizes and goodbyes. Every prize has its own flag, so closing the game half-way can neither lose one nor pay it twice. */
 async function afterwards(s,res){const{pl,cup,jar,firstWin}=res,first=!flag('contest_done'),order=res.who.map(who=>({who,jar:who==='you'?jar:null})),all=order;
-  const once=async(k,fn)=>{if(first){if(flag('saf_z'+k))return;setFlag('saf_z'+k);}await fn();};
+  const once=async(k,fn)=>{if(flag('saf_z'+k))return;setFlag('saf_z'+k);await fn();};
   if(first)await s.say('saf_judge',['And something for *every* competitor. The jacket. We had them made in *one* size and then washed them.']);
   if(first){await once(1,()=>s.gear('jacket','bee',true));await once(2,()=>s.give('growjelly',1));}
   await once(3,()=>{const purse={sprout:first?[600,400,250,120]:[300,200,120,60],silver:[600,400,250,120],kings:[900,600,400,200]}[cup][Math.min(3,pl-1)];s.money(purse);UI.toast(`${ORDW[pl][0].toUpperCase()+ORDW[pl].slice(1)} prize: ${purse} coins`);});
   await once(4,()=>pl===1?s.give(cup==='sprout'?'honeynet':'silknet',2):pl<=3?s.give('honeynet',1):s.give('nectar',1));
-  if(firstWin&&cup!=='sprout'){await s.say('saf_judge',cup==='kings'?["The *KING'S CUP*. There's only one name on it so far.",'It was scratched on with a *pin*. It says *KING*. Room for one more.']:['The *SILVER CUP* is silver all the way *through*. We checked. That is why it has a hole.']);await s.give('jelly',2);}
+  if(firstWin&&cup!=='sprout'){await s.say('saf_judge',cup==='kings'?["The *KING'S CUP*. There's only one name on it so far.",'It was scratched on with a *pin*. It says *KING*. Room for one more.']:['The *SILVER CUP* is silver all the way *through*. We checked. That is why it has a hole.']);await once(6,()=>s.give('jelly',2));}
   if(res.best&&!first)UI.toast('New best score: '+res.pts);
   if(first)await beeDrama(s,pl,all,order);
   // home
-  if(jar)await once(5,async()=>{if(jar.id==='potato'){await s.say('saf_judge','You may keep the *potato*.');await s.give('picnic',1,{text:'You ate the potato. No: you made a *PICNIC BASKET* of it. That is what stripes are *for*.'});}else await s.bug(jar.id,jar.lv,{gold:jar.gold,text:`The *${nameOf(jar)}* climbed out of the jar and into your team. It thinks it *won*.`});});
+  if(jar&&jar.id==='potato'&&!flag('saf_z5'))await s.say('saf_judge','You may keep the *potato*.');
+  if(jar)await once(5,async()=>{if(jar.id==='potato'){await s.give('picnic',1,{text:'You ate the potato. No: you made a *PICNIC BASKET* of it. That is what stripes are *for*.'});}else await s.bug(jar.id,jar.lv,{gold:jar.gold,text:`The *${nameOf(jar)}* climbed out of the jar and into your team. It thinks it *won*.`});});
   if(first)await numbers(s,pl,order);
-  await s.fadeOut(20);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);if(first){setFlag('c5_bee_drama');setFlag('contest_done');setFlag('saf_fin',0);for(let i=1;i<6;i++)setFlag('saf_z'+i,0);}
+  await s.fadeOut(20);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);if(first){setFlag('c5_bee_drama');setFlag('contest_done');}setFlag('saf_fin',0);for(let i=1;i<7;i++)setFlag('saf_z'+i,0);
   s.place('you',30,40,'down');await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(16);
   if(first)await s.say('saf_steward',['That\'s the park *open*, then. For you. For good. Come and go as you like.','There\'s a new theme every time. Next one is *'+nextTheme().name+'*.']);
   if(first&&G.companion==='jesse'){await s.wait(14);await s.say('jesse',"Come on. Keith'll have told *everybody* by now.");}

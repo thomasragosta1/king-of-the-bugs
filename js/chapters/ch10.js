@@ -1166,6 +1166,7 @@ async function palaceNo(s){if(Q('c10_palace')){await palaceTalk(s);return;}await
 async function palaceTalk(s){
   if(!Q('c10_palace')){if(has('c10_led')||has('c10_crest'))await s.say('palaceguard',L('In you go. *Wipe everything.*','In you go. *Wipe everything.*','She\'s still talking about it. She\'s *all* still talking about it.','You\'re on the *guest list*. You\'re the only one on it. It\'s a *long* list with one name.'));else await palaceNo(s);return;}
   s.bars(true);await s.say('palaceguard','*Timesheet.* Hat. One leaf, on time, not nibbled. That\'s *very good*.');s.sfx('stamp');await s.wait(30);
+  await s.say('palaceguard','*Wages.* You\'re paid in jelly. Everybody\'s paid in jelly.');await s.give('growjelly',2);
   await s.say('palaceguard','And your *rolling licence*.');await s.wait(40);await s.emote('player','...',40);
   await s.say('guard2','There isn\'t one. I looked in the *hat*.');await s.say('palaceguard',['The road to the Court crosses *Dung Street*. There are *spheres*.','Nobody meets Her Manyness who can\'t handle a *sphere*.']);
   await s.pan(49,32,70);await s.wait(30);await s.say('palaceguard','The school\'s over there. It\'s a *practical*.');await s.camBack(40);s.bars(false);s.quest('c10_exam');
@@ -1426,7 +1427,7 @@ defMap('fungusfarm',{
   exits:[{x:39,y:15,w:1,h:5,to:'formica',at:'farm',fixed:true,dir:'right'}],
   triggers:[{x:6,y:16,w:3,h:3,if:()=>Q('c10_farm'),run:s=>greyScene(s)},{x:13,y:16,w:2,h:3,if:()=>!R('c10_farm')&&!alive(),run:async s=>{await s.say('farmer10','Not in there, love. Not on your *own*. Bring me that *leaf* first.');await s.walk('player','r2');}}],
   wild:{n:4,terrain:'any',list:[['springtail',41,43,9],['termite',41,43,6],['aphid',41,43,4]],if:()=>R('c10_palace')},
-  onEnter:async s=>{if(!has('c10_sawfarm')){s.flag('c10_sawfarm',true);await s.pan(24,16,60);await s.wait(30);await s.pan(8,16,120);await s.wait(70);await s.camBack(70);}},
+  onEnter:async s=>{if(!has('c10_sawfarm')){s.flag('c10_sawfarm',true);await s.pan(22,10,70);await s.wait(50);await s.pan(8,16,120);await s.wait(70);await s.camBack(70);}},
 });
 async function oldOne(s){
   await s.read(['*THE OLD ONE.* Every garden in Formica is a cutting off this one.','It was planted fifty million years ago, by somebody who\'d kept a bit of the last one in her *cheek*.']);
