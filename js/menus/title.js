@@ -245,6 +245,7 @@ async function playSlot(n){
   if(!MAPS[G.map])Object.assign(G,G.rest&&MAPS[G.rest.map]?G.rest:{map:'dept',x:undefined,y:undefined});
   Scenes.reset('world',{map:G.map,x:G.x,y:G.y,dir:G.dir});
   if(!World.ground(World.player.x,World.player.y))World.place(World.player,...World.map.start);   // the map changed since this was saved
+  World.spawnFollower(true);
   if(World.map.onLoad)World.map.onLoad();   // onEnter is for arriving on foot; this is for picking up where you left off
   Fx.to(0,26,'#000','iris');
 }

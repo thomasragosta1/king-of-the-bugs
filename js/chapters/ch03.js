@@ -612,7 +612,7 @@ defMap('hollow',{
     // the west glade
     ['mushroom_giant',4,18,{}],['log_mossy',11,18,{}],['fairyring',6,22,{}],['ch03_lean',11,26,{}],['ch03_lean',7,26,{}],['glowshroom',13,22,{}],['glowshroom',4,26,{}],['mushroom_m',12,25,{}],
     // over the water
-    ['waterfall',32,12,{}],['ch03_bounce',31,20,{id:'hopA',talk:(s,o)=>c3Hop(s,o,38,20)}],['ch03_bounce',36,21,{id:'hopB',talk:(s,o)=>c3Hop(s,o,29,21)}],
+    ['waterfall',32,12,{}],['ch03_bounce',31,20,{id:'hopA',hop:[38,20],talk:(s,o)=>c3Hop(s,o,38,20)}],['ch03_bounce',36,21,{id:'hopB',hop:[29,21],talk:(s,o)=>c3Hop(s,o,29,21)}],
     ['ch03_lean',41,18,{}],['ch03_lean',45,19,{}],['ch03_lean',45,22,{}],['ch03_lean',41,22,{}],['mushroom_giant',46,25,{}],['glowshroom',40,16,{}],['glowshroom',38,24,{}],['mushroom_m',44,15,{}],['glowshroom',13,7,{}],['glowshroom',30,9,{}],
     ...[['dig1',40,51],['dig2',9,25],['dig3',43,20]].map(([id,x,y])=>['dig_spot',x,y,{id,if:()=>questReached('c3_'+id)&&!flag('c3_'+id+'_done'),label:'Dig',talk:s=>c3Dig(s,id)}]),
     ...[['dig1',40,51],['dig3',43,20]].map(([id,x,y])=>['dug_hole',x,y,{if:'c3_'+id+'_done'}]),['ch03_mound',9,25,{if:'c3_dig2_done'}],['ch03_boot',40,50,{if:()=>!!(ch3.boot||flag('c3_dig1_done')),label:'Look',text:'An *extraordinary* boot. The frog has had a letterbox put in.'}],

@@ -13,7 +13,9 @@ const r=await p.evaluate(async([id,scale,js])=>{await Test.start({map:id,party:[
  for(const e of World.ents)if(e.kind==='npc'&&!walk(e.x,e.y))notes.push(`npc ${e.id} stands on something solid at ${e.x},${e.y}`);
  for(const e of exitsOf(m)){if(e.isDoor&&!walk(e.x,e.y+1))notes.push(`door to ${e.to} at ${e.x},${e.y}: the tile below is blocked`);if(e.to&&!MAPS[e.to])notes.push(`exit to unknown map ${e.to}`);}
  // reachability from start
- const seen=new Set([st+'']),q=[st];while(q.length){const[x,y]=q.shift();for(const d of DIRN){const nx=x+DIRS[d][0],ny=y+DIRS[d][1],k=nx+','+ny;if(seen.has(k)||!walk(nx,ny))continue;if(World.kind(nx,ny)==='ledge'&&d!=='down')continue;seen.add(k);q.push([nx,ny]);}}
+ const seen=new Set([st+'']),q=[st];while(q.length){const[x,y]=q.shift();for(const d of DIRN){const nx=x+DIRS[d][0],ny=y+DIRS[d][1],k=nx+','+ny;if(seen.has(k)||!walk(nx,ny))continue;if(World.kind(nx,ny)==='ledge'&&d!=='down')continue;seen.add(k);q.push([nx,ny]);}
+  // things that throw you somewhere: hop:[x,y] on the object says where you land
+  for(const o of World.objs)if(o.o.hop&&!seen.has(o.o.hop+'')&&Math.abs(o.x-x)+Math.abs(o.y-y)===1){seen.add(o.o.hop+'');q.push([o.o.hop[0],o.o.hop[1]]);}}
  if(!THEMES[m.theme])notes.push('unknown theme '+m.theme+', drawn as meadow');
  // things you have to find that are painted over by something taller in front of them
  const cover=(x,y,self,base)=>{let hid=0,all=0;const px=[];for(const o of World.objs){if(o===self||o.o.flat||o.def.flat||o.def.missing||!o.def.art||(o.y+o.h)*16<=base)continue;const im=objArt(o.def,o,0);px.push([o,im.getContext('2d').getImageData(0,0,im.width,im.height).data,im.width,im.height,Math.round(o.x*16+(o.w*16-im.width)/2+(o.def.ox||0)),o.y*16+o.h*16-im.height+(o.def.oy||0)]);}

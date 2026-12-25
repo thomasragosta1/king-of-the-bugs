@@ -85,7 +85,7 @@ const S={
   async gear(slot,id,wear){G.gearOwned[id]=1;if(wear)G.gear[slot]=id;Sfx('fanfare');const g=GEAR[slot][id];await Dialog.say(null,[`You got the *${g.name}*!`,g.perkText?`Wear it for: *${g.perkText}*. Change clothes in the menu.`:wear?'You put it on.':'Change clothes in the menu.']);},
   /** Give a bug (new or pre-made). Returns the instance. */
   async bug(id,lv,o={}){const b=newBug(id,lv,o),w=gainBug(b);Sfx('caught');await Dialog.say(null,o.text||`*${bugName(b)}* joined you!`,{pic:'bug:'+id});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');if(!World.follower)World.spawnFollower();return b;},
-  async hatch(h){const b=newBug(h.species,Math.max(5,partyLevel()-1),{met:World.map.name});Sfx('spot');await Scenes.push('evolve',{hatch:true,from:h.item,bug:b});gainBug(b);S.flag('hatched_'+h.species);await Dialog.say(null,`*${bugName(b)}* crawled out and looked right at you!`,{pic:'bug:'+h.species});World.refresh();},
+  async hatch(h){const b=newBug(h.species,Math.max(5,partyLevel()-1),{met:World.map.name});Sfx('spot');await Scenes.push('evolve',{hatch:true,from:h.item,bug:b});const w=gainBug(b);S.flag('hatched_'+h.species);await Dialog.say(null,`*${bugName(b)}* crawled out and looked right at you!`,{pic:'bug:'+h.species});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');World.refresh();},
   heal(){healParty();Sfx('heal');},
   /** Award a crest with the full ceremony. */
   async crest(id){if(!hasCrest(id))G.crests.push(id);await Scenes.push('crest',{id});},
@@ -96,7 +96,7 @@ const S={
   async battle(b){let tries=0;for(;;){const r=await Scenes.push('battle',Object.assign({kind:'trainer',tries},b));tries++;if(r&&r.win)return'win';if(b.canLose){healParty();return'lose';}
       if(await S.tryAgain())continue;await S.goRest();throw new ScriptAbort();}},
   /** Wild encounter. Returns 'win' | 'caught' | 'ran'. Losing sends you to your last rest spot. */
-  async wild(id,lv,o={}){const r=await Scenes.push('battle',Object.assign({kind:'wild',team:[[id,lv,{gold:o.gold}]]},o));if(r&&(r.win||r.caught||r.ran))return r.caught?'caught':r.win?'win':'ran';if(o.must&&await S.tryAgain())return S.wild(id,lv,o);await S.goRest();throw new ScriptAbort();},
+  async wild(id,lv,o={}){const r=await Scenes.push('battle',Object.assign({kind:'wild',team:[[id,lv,{gold:o.gold}]]},o));if(r&&(r.win||r.caught||r.ran))return r.caught?'caught':r.win?'win':'ran';if(o.must&&await S.tryAgain())return S.wild(id,lv,Object.assign({},o,{tries:(o.tries||0)+1}));await S.goRest();throw new ScriptAbort();},
   /** After a lost fight: true to have another go. */
   async tryAgain(){Fx.cover=0;const i=await Dialog.choose(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.'],['Try again','Come back later'],{});healParty();return i===0;},
   async goRest(){healParty();const r=G.rest||{map:'dept',x:MAPS.dept?MAPS.dept.start[0]:1,y:MAPS.dept?MAPS.dept.start[1]:1};Fx.cover=0;World.quietTo=0;await S.warp(r.map,r.x,r.y,r.dir||'down','fade');await Dialog.say(null,'You hurried back to somewhere safe. Everyone is rested.');},

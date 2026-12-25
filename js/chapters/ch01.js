@@ -910,7 +910,6 @@ async function plantSign(s,id,line){
   if(G.quest==='c1_quiet')await quietBegins(s);
 }
 async function quietBegins(s){
-  if(G.box.some(b=>b.id==='monarch')&&!G.party.some(b=>b.id==='monarch'))await s.read(['Your team is full, so the monarch has flown on ahead to the *BUG HOTEL*.','There\'s one in the Department, and one in Margo\'s cabin.']);
   await s.wait(20);s.music(null);await s.emote('player','...',60);
   await s.read(['Then, all at once, every bird stops.','Up in the north-west, a patch of the woods has gone the colour of ash.']);
 }

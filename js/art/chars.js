@@ -1779,6 +1779,8 @@ function owSprite(id,dir,fr,o){
     else{owPerson(p,specOf(id,o.gear),VIEW[dir],fr,{run});p.outline();}
     const im=p.canvas();return dir==='right'?flipCanvas(im):im;});}
 return{
+  /** What each piece of gear looks like when worn; chapters may add to these. */
+  looks:{hat:HATS_BY_GEAR,jacket:TOPS_BY_GEAR,pants:PANTS_BY_GEAR,tool:TOOLS_BY_GEAR},
   draw(g,id,x,y,dir='down',fr=0,o={}){
     x=Math.round(x*2)/2;y=Math.round(y*2)/2;const c=CUSTOM[id];
     if(o.swing>0&&!(c&&c.ow)){const k=clamp(14-o.swing,0,13);const im=swingSprite(id,dir,k,o);g.drawImage(im,x-im.width/2,y-im.height+10);return;}

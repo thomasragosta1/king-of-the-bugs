@@ -30,8 +30,13 @@ const World={
     for(const e of exitsOf(m))if(e.isDoor&&cond(e.if))this.block.delete(e.x+','+e.y);
   },
   /** Who walks behind you: a companion (G.companion, a character id), your lead bug, then a swarm (G.swarm, species ids). */
-  spawnFollower(){this.tail=[];this.trail=[];this.follower=null;const m=this.map,p=this.player;if(!m||!p)return;const add=o=>this.tail.push(this.mk(Object.assign({kind:'follower',x:p.x,y:p.y,dir:p.dir,solid:false},o)));
-    if(G.companion&&!m.nocompanion)add({id:'companion',kind:'npc',sprite:G.companion});const b=G.party.find(b=>b.hp>0);if(b&&Opts.follower&&!m.nofollow)add({id:'follower',bug:b.id,gold:b.gold});if(G.swarm&&!m.nofollow)G.swarm.slice(0,14).forEach((id,i)=>add({id:'swarm'+i,bug:id}));this.follower=this.tail[0]||null;},
+  /** Put companion, lead bug and swarm back on the map. `behind`: in a line behind the player (after the menu or Continue) instead of on the player's own tile. */
+  spawnFollower(behind){const was=(this.tail||[]).map(f=>[f.x,f.y]);this.tail=[];this.trail=[];this.follower=null;const m=this.map,p=this.player;if(!m||!p)return;const add=o=>this.tail.push(this.mk(Object.assign({kind:'follower',x:p.x,y:p.y,dir:p.dir,solid:false},o)));
+    if(G.companion&&!m.nocompanion)add({id:'companion',kind:'npc',sprite:G.companion});const b=G.party.find(b=>b.hp>0);if(b&&Opts.follower&&!m.nofollow)add({id:'follower',bug:b.id,gold:b.gold});if(G.swarm&&!m.nofollow)G.swarm.slice(0,14).forEach((id,i)=>add({id:'swarm'+i,bug:id}));this.follower=this.tail[0]||null;if(behind)this.lineUp(was);},
+  /** Everybody stands where they stood, or on free tiles leading away behind the player. */
+  lineUp(was){const p=this.player,free=(x,y)=>this.inside(x,y)&&this.ground(x,y)&&this.kind(x,y)!=='ledge'&&!this.entAt(x,y,p)&&!was.some(q=>q[0]===x&&q[1]===y)&&!(x===p.x&&y===p.y);was=was.slice(0,this.tail.length);
+    if(was.length<this.tail.length||was.every(q=>q[0]===p.x&&q[1]===p.y)){was=[];let x=p.x,y=p.y,d=OPP[p.dir];for(let i=0;i<this.tail.length;i++){const n=[d,...DIRN.filter(k=>k!==d&&k!==OPP[d]),OPP[d]].slice(0,i?4:1).find(k=>free(x+DIRS[k][0],y+DIRS[k][1]));if(n){x+=DIRS[n][0];y+=DIRS[n][1];d=n;}was.push([x,y]);}}
+    this.trail=was.map(q=>[q[0],q[1]]);this.tail.forEach((f,i)=>{const[x,y]=was[i],q=i?was[i-1]:[p.x,p.y];f.x=f.fx=x;f.y=f.fy=y;f.px=x*TS;f.py=y*TS;if(q[0]!==x||q[1]!==y)f.dir=dirTo(x,y,q[0],q[1]);});},
   ent(id){return id==='player'||id==='you'?this.player:this.ents.find(e=>e.id===id)||(this.tail||[]).find(e=>e.id===id||(e.id==='companion'&&(id===G.companion||(CAST[id]&&CAST[id].sprite===G.companion))));},
   // ── collisions ──
   inside(x,y){return x>=0&&y>=0&&x<this.map.w&&y<this.map.h;},
@@ -63,7 +68,7 @@ const World={
   tileAt(pt){return{x:Math.floor((pt.x/2+this.cam.x)/TS),y:Math.floor((pt.y/2+this.cam.y)/TS)};},
   control(){
     const p=this.player,l=this.later,recent=at=>at!==undefined&&this.t-at<16;this.later={};
-    if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower();});return;}
+    if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return;}
     if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact())return;}
     let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(d){this.path=null;this._idle=0;}
     if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
@@ -171,15 +176,15 @@ const World={
   drawLight(cx,cy){const m=this.map;let l=typeof m.light==='function'?m.light():m.light;if(!l||l==='day')return;const A={dusk:'#f0b89c',night:'#5a68b8',cave:'#6c6494',neon:'#7a78c0',dream:'#ffe8f8',dark:'#3a3a68',ship:'#a8b8e0'}[l]||l;if(!this._lc){this._lc=makeCanvas(VW/2,VH/2);}const g=this._lc.getContext('2d'),S=.5;g.globalCompositeOperation='source-over';g.fillStyle=A;g.fillRect(0,0,VW,VH);g.globalCompositeOperation='lighter';
     const glow=(x,y,r,c,a=1)=>{x=(x-cx)*S;y=(y-cy)*S;r*=S;if(x<-r||y<-r||x>VW*S+r||y>VH*S+r)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(.45,mixHex(c,'#000000',.45));q.addColorStop(1,'#000000');g.globalAlpha=a;g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.globalAlpha=1;};this._glow=glow;
     for(const o of this.objs){const li=o.o.light||o.def.light;if(!li)continue;const f=li.flicker?.88+Math.sin(this.t*.21+o.seed)*.06+Math.sin(this.t*.13)*.06:1;for(const q of Array.isArray(li)?li:[li])glow(o.x*TS+(q.x===undefined?o.w*8:q.x),(o.y+o.h)*TS+(q.y===undefined?-12:q.y),(q.r||40)*f,q.c||'#ffd890',q.a||.9);}
-    const p=this.player;if(l!=='dusk'&&l!=='dream')glow(p.px+8,p.py+6,m.lantern||44,'#c8b890',.75);for(const e of this.ents)if(e.def&&e.def.light)glow(e.px+8,e.py+4,e.def.light.r||40,e.def.light.c||'#ffd890');if(m.lights)m.lights(glow,this.t);
+    const p=this.player;if(l!=='dusk'&&l!=='dream'&&m.lantern!==0)glow(p.px+8,p.py+6,m.lantern||44,'#c8b890',.75);for(const e of this.ents)if(e.def&&e.def.light)glow(e.px+8,e.py+4,e.def.light.r||40,e.def.light.c||'#ffd890');if(m.lights)m.lights(glow,this.t);
     X.save();X.globalCompositeOperation='multiply';X.imageSmoothingEnabled=true;X.drawImage(this._lc,0,0,GW,GH);X.restore();},
   // ── heads-up display ──
   hud(cx,cy){const q=QUESTS[G.quest];
     if(this.banner){const b=this.banner,k=b.t<18?ease.out(b.t/18):b.t>150?1-ease.in((b.t-150)/20):1,w=textW(b.text,16,'head')+44;UI.panel(14,-40+k*50,w,36,'dark');H(b.text,14+w/2,-40+k*50+25,14,'#fff','center');}
-    if(Script.running||Dialog.active)return;const show=!this.banner&&!UI.toasts.length;if(q&&show){let txt=plain(typeof q.text==='function'?q.text():q.text);if(this.farAway())txt+=' (too far to walk: use the MAP)';const w=Math.min(360,textW(txt,18)+40);UI.panel(8,8,w,28,'glass');X.fillStyle='#f8d048';X.fillRect(18,16,4,8);X.fillRect(18,26,4,3);T(txt,30,28,18,'#fff');}
+    if(Script.running||Dialog.active)return;const show=!this.banner&&!UI.toasts.length;if(q&&show){let txt=plain(typeof q.text==='function'?q.text():q.text);const far=this.farAway(),fit=(t,z)=>textW(t,z)<=GW-96;if(far)txt+=fit(txt+' (too far to walk: use the MAP)',18)?' (too far to walk: use the MAP)':' (use the MAP)';const z=fit(txt,18)?18:16,w=Math.min(GW-56,textW(txt,z)+40);UI.panel(8,8,w,28,'glass');X.fillStyle='#f8d048';X.fillRect(18,16,4,8);X.fillRect(18,26,4,3);T(txt,30,28,z,'#fff');}
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
     this.guide(cx,cy);},
-  hudTap(p){if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower();});return true;}return false;},
+  hudTap(p){if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return true;}return false;},
   /** Where the current quest wants you: {x,y} on this map (target, or the exit that leads there). */
   guideTarget(){const q=QUESTS[G.quest];if(!q)return null;const map=typeof q.map==='function'?q.map():q.map;if(!map)return null;
     if(map===this.map.id){let a=typeof q.at==='function'?q.at():q.at;if(!a)return null;if(typeof a==='string'){const e=this.ent(a);if(e)return{x:e.x,y:e.y,ent:e};const o=this.objs.find(o=>o.o.id===a);return o?{x:o.x+(o.w>>1),y:o.y+o.h-1,obj:o}:null;}return{x:a[0],y:a[1]};}

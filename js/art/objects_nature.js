@@ -173,7 +173,8 @@ const TREE_FORMS={
 /** theme → [form, width, height, shadow half-width] */
 const TREE_FORM={forest:['tall',34,50,12],pond:['willow',40,46,13],spore:['spore',34,46,11],sky:['cloud',32,44,11],honey:['honey',32,44,11],desert:['acacia',40,46,12],city:['trimmed',29,45,11],
   neon:['trimmed',29,45,11],micro:['stalk',38,66,7],ant:['root',31,45,13],root:['mycelium',32,46,10],moon:['spire',32,45,12],meadow:['round',32,44,11]};
-const treeForm=()=>TREE_FORM[theme()]||TREE_FORM.city;
+/** A map with its own theme can borrow a tree shape by name: THEMES.mine.tree='meadow'. Otherwise it gets the trimmed city one. */
+const treeForm=()=>TREE_FORM[theme()]||TREE_FORM[(THEMES[theme()]||0).tree]||TREE_FORM.city;
 defObj('tree',themed({w:1,h:1,variants:4,size:()=>{const f=treeForm();return[f[1],f[2]];},
   art(p,o,v){const[L,B]=treeRamps(),f=treeForm();TREE_FORMS[f[0]](p,v,L,B);done(p,p.w/2,p.h-3,f[3],3);}}));
 

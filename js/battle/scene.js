@@ -134,7 +134,7 @@
     /** Say something in the bottom panel and wait until it's been read. A skips, B hurries. */
     say(text,hold){this.show(text);if(fast())return Promise.resolve();const g=this.msg;g.hold=hold===undefined?20+g.len*.35:hold;return new Promise(res=>{g.res=res;});},
     /** Same, without waiting. */
-    show(text){if(this.msg&&this.msg.res)this.msg.res();const lines=wrap(text,424,24);this.msg={lines,len:lines.join('').length,n:0,hold:0};},
+    show(text){if(this.msg&&this.msg.res)this.msg.res();const lines=wrap(plain(text),424,24);this.msg={lines,len:lines.join('').length,n:0,hold:0};},
     /** A word that pops over a bug. */
     pop(text,at,col='#fff',size=30,dy=0){const p=this.mid(at);if(!fast())this.fx.push(wordFx(text,p.x,p.y+dy,col,size));},
     showCard(c){if(fast())return Promise.resolve();return new Promise(res=>{this.card=Object.assign(c,{t:0,res});});},

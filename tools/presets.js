@@ -3,7 +3,7 @@ const F=(...a)=>Object.fromEntries(a.map(k=>[k,1]));
 const base=F('woke','gotStarter','dressed','metPip','hasNet','museumDone','woodsBack','firstCatch','enteredQuiet','ex_bed','ex_spoon','ex_photo','ft1','ft2','ft3','post1','post2','post3','hatched_monarch','c1_done','fernToast','pipNets','starter');base.starter='firefly';
 const upto=n=>{const f=Object.assign({},base,{chapter:n-1});for(let i=2;i<n;i++)f['c'+i+'_done']=1;if(n>3)Object.assign(f,F('gotPillbug','metJesse'));if(n>4)f.sawHum=1;if(n>5)Object.assign(f,F('fastTravel','c5_open'));if(n>8)f.c9_open=0;return f;};
 module.exports={
-  c2:{map:'mossywoods',at:'cabin',crests:1,flags:upto(2),party:[['firefly',9],['monarch',8],['ladylarva',8]],items:{bugnet:1,silknet:5,berry:5,slip:1}},
+  c2:{map:'mossywoods',at:'cabin',crests:1,flags:upto(2),party:[['firefly',8],['monarch',7],['ladylarva',7]],items:{bugnet:1,silknet:5,berry:5,slip:1}},
   c3:{map:'murkypond',at:'north',crests:2,flags:upto(3),party:[['firefly',14],['monarch',13],['stag',13],['strider',13]],items:{bugnet:1,silknet:6,berry:6,lakerake:1,lakeweed:1,slip:1}},
   c4:{map:'hollow',at:'clearing',crests:3,flags:Object.assign(upto(4),F('c3_in','c3_seen','c3_parted','c3_phoned')),party:[['firefly',19],['monarch',18],['pillbug',18,{key:'king'}],['stag',18],['strider',17]],items:{bugnet:1,silknet:6,berry:6,slip:1}},
   safari:{map:'safarilodge',at:'door',crests:4,flags:Object.assign(upto(5),{c5_open:1}),party:[['firefly',23],['monarch',22],['pillbug',22,{key:'king'}],['stag',22],['strider',21]],items:{bugnet:1,honeynet:6,honey:6,slip:1}},

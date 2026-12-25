@@ -3,6 +3,7 @@
 //   no --from        a brand-new game from the bed
 //   --from c5        looks up docs/CHAPTERS.md-style presets below for the state at the start of that chapter
 //   --play           really plays the battles with a simple AI instead of auto-winning them
+//   --starter X      the starter to pick: firefly (default), ambush or strider
 //   --reload         saves, closes and reopens the page at every step forward, to catch anything a save forgets
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs');
 const A={};process.argv.slice(2).forEach((a,i,l)=>{if(a.startsWith('--'))A[a.slice(2)]=l[i+1]&&!l[i+1].startsWith('--')?l[i+1]:true;});
@@ -14,9 +15,9 @@ const pre=P[A.from]||{};const st={map:A.map||pre.map||'dept',party:A.party?A.par
 const setup=([o])=>{const std=(n,r)=>{if(!Scenes.defs[n]){console.warn('stand-in for scene '+n);Scenes.register(n,{update(){Scenes.pop(typeof r==='function'?r(this):r);},draw(){}});}};
  std('battle',{win:true});std('evolve');std('crest');std('credits');std('shop');std('hotel');for(const m of['runner','cicada','strider','sudoku','dungball','dragonfly','flight','sorting'])std(m,{win:true,score:100});
  if(o.until&&!QUESTS[o.until])defQuest(o.until,{text:'(not written yet)'});   // the next chapter may still be a stub
- Test.fast=true;Test.winAll=!o.play;
+ Test.fast=true;Test.winAll=!o.play;if(o.starter)Test.starter=o.starter;
  window.__fights=[];const push=Scenes.push;Scenes.push=function(n,a){const r=push.call(this,n,a);if(n==='battle')r.then(x=>{const L=a.foes||a.team||a.foe||a.wild||[],who=a.name||(Array.isArray(L)?L:[L]).map(f=>f&&(f.id||f[0]||f)).join('+')||'wild';__fights.push(`${who} ${x&&x.win?'won':x&&x.lose?'LOST':JSON.stringify(x)} (team ${G.party.map(b=>b.lv).join(' ')})`);});return r;};};
-const O={until:A.until===true?undefined:A.until,play:!!A.play,reload:!!A.reload};
+const O={starter:A.starter,until:A.until===true?undefined:A.until,play:!!A.play,reload:!!A.reload};
 const begin=async([st,o])=>{if(typeof st.at==='string'){if(/,/.test(st.at))[st.x,st.y]=st.at.split(',').map(Number);else[st.x,st.y]=arrival(st.map,st.at);}
  const k=st.flags.kingBug;if(typeof k==='string')st.flags.kingBug=newBug(k.split(':')[0],+k.split(':')[1],{key:'king'});
  await Test.start(st);};
