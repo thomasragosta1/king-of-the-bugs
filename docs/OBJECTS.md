@@ -35,6 +35,44 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `buoy` | 1×1 | gives light · animated · 3 variants · options: lit, v |
 | `rowboat_moored` | 2×1 | animated · 3 variants · options: lit, v |
 | `palace_sal` | 7×4 | door 3 · gives light · animated · 3 variants · options: lit, v |
+| `shroom_house` | 5×4 | door 2 · gives light · animated · 3 variants · options: lit, v |
+| `shroom_house_tall` | 4×3 | door 2 · gives light · animated · 3 variants · options: lit, v |
+| `shroom_shop` | 5×3 | door 2 · gives light · 3 variants · options: lit, v |
+| `shroom_inn` | 7×4 | door 3 · gives light · animated · 3 variants · options: lit, v |
+| `shroom_lamp` | 1×1 | gives light · animated · 1 variants · options: lit, v |
+| `spore_well` | 2×2 | gives light · animated · 1 variants · options: lit, v |
+| `mushroom_telephone` | 2×2 | gives light · animated · 1 variants · options: lit, v |
+| `pigsty` | 5×3 | door 2 · gives light · 3 variants · options: lit, v |
+| `beekeeper_house` | 6×3 | door 3 · gives light · animated · 3 variants · options: lit, v |
+| `hive_box` | 1×1 | animated · 3 variants · options: lit, v |
+| `hive_skep` | 2×2 | animated · 1 variants · options: lit, v |
+| `honey_stall` | 3×1 | gives light · animated · 1 variants · options: lit, v |
+| `lamp` | 1×1 | gives light · 1 variants · options: lit, v |
+| `bench` | 2×1 | 1 variants · options: lit, v |
+| `signpost` | 1×1 | 1 variants · options: lit, v |
+| `noticeboard` | 2×1 | 1 variants · options: lit, v |
+| `mailbox` | 1×1 | 3 variants · options: lit, v |
+| `well` | 2×2 | 1 variants · options: lit, v |
+| `fountain` | 3×3 | animated · 1 variants · options: lit, v |
+| `statue_kid` | 2×2 | 1 variants · options: lit, v |
+| `flowerpot` | 1×1 | 3 variants · options: lit, v |
+| `planter` | 2×1 | 3 variants · options: lit, v |
+| `barrel` | 1×1 | 1 variants · options: lit, v |
+| `crate` | 1×1 | 1 variants · options: lit, v |
+| `haystack` | 2×2 | 1 variants · options: lit, v |
+| `clothesline` | 3×1 | animated · 1 variants · options: lit, v |
+| `picketfence` | 1×1 | 1 variants · options: lit, v |
+| `gate` | 2×1 | 1 variants · options: lit, v |
+| `market_stall` | 3×1 | gives light · 3 variants · options: lit, v |
+| `cart` | 2×1 | 1 variants · options: lit, v |
+| `birdbath` | 1×1 | animated · 1 variants · options: lit, v |
+| `umbrella_table` | 2×2 | 3 variants · options: lit, v |
+| `banner_bunting` | 5×1 | walk-through · animated · 1 variants · options: lit, v |
+| `bike` | 2×1 | 3 variants · options: lit, v |
+| `cat_bed` | 1×1 | animated · 3 variants · options: lit, v |
+| `gravestone` | 1×1 | 3 variants · options: lit, v |
+| `scarecrow` | 1×1 | 1 variants · options: lit, v |
+| `bridge_wood` | 3×2 | walk-through · flat on the ground · 1 variants · options: lit, v |
 | `tower_a` | 6×4 | door 2 · gives light · 4 variants |
 | `tower_b` | 5×4 | door 3 · 4 variants |
 | `tower_c` | 7×4 | door 3 · gives light · 3 variants |
@@ -50,6 +88,94 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `bug_dome` | 11×6 | door 5 · gives light · animated |
 | `arcade_hall` | 6×4 | door 2 · gives light · animated |
 | `train_station` | 9×4 | door 4 · gives light |
+| `swatco_tower` | 9×5 | door 4 · gives light · animated |
+| `car` | 3×2 | 8 variants |
+| `taxi` | 3×2 |  |
+| `swatco_van` | 3×2 | animated |
+| `billboard_swatco` | 4×1 | gives light · animated |
+| `billboard_big` | 4×1 | gives light · animated · 7 variants |
+| `neon_sign` | 1×1 | animated |
+| `street_lamp_city` | 1×1 | gives light |
+| `traffic_light` | 1×1 | gives light · animated |
+| `hydrant` | 1×1 |  |
+| `bin` | 1×1 | 2 variants |
+| `bench_city` | 2×1 |  |
+| `planter_city` | 2×1 | 3 variants |
+| `tree_city` | 1×1 | 3 variants |
+| `bus_stop` | 3×1 | gives light |
+| `phone_booth` | 1×1 | gives light |
+| `vending` | 1×1 | gives light · animated · 3 variants |
+| `manhole` | 1×1 | walk-through · flat on the ground |
+| `newsstand` | 2×1 | gives light |
+| `scooter` | 2×1 | 4 variants |
+| `truck_felix` | 4×2 | animated |
+| `statue_beetle` | 3×3 | gives light · animated |
+| `subway_entrance` | 3×2 | door 1 · gives light |
+| `food_cart` | 2×1 | gives light · animated · 2 variants |
+| `crate_stack` | 1×1 | 3 variants |
+| `pipes` | 2×1 | animated · 2 variants |
+| `ac_unit` | 1×1 | animated |
+| `string_lights` | 6×1 | walk-through · gives light · animated |
+| `crosswalk` | 2×3 | walk-through · flat on the ground |
+| `road_line` | 3×1 | walk-through · flat on the ground |
+| `puddle_neon` | 2×1 | walk-through · flat on the ground · animated · 3 variants |
+| `bridge_city` | 6×4 | solid ["################","................","................","################"] · flat on the ground |
+| `rooftop_helipad` | 6×6 | walk-through · flat on the ground · gives light · animated |
+| `rooftop_vent` | 1×1 | animated |
+| `water_tank` | 3×3 |  |
+| `antenna_quiet` | 4×3 | animated |
+| `glass_jar_wall` | 3×1 | animated · 4 variants |
+| `jar_big` | 1×2 | animated |
+| `desk_reception` | 4×1 | gives light |
+| `elevator` | 2×2 | door 0 · gives light · animated |
+| `sofa_corp` | 2×1 |  |
+| `plant_corp` | 1×1 |  |
+| `cubicle` | 3×2 | gives light · animated · 3 variants |
+| `copier` | 1×1 | animated |
+| `server_rack` | 1×1 | gives light · animated · 3 variants |
+| `lab_bench` | 3×1 | gives light · animated |
+| `sleeping_guard_chair` | 1×1 | animated |
+| `laser_gate` | 2×1 | animated |
+| `poster_quiet` | 1×1 | 3 variants |
+| `squeaky_board` | 1×1 | walk-through · flat on the ground · 2 variants |
+| `penthouse_window` | 6×2 | gives light · animated |
+| `desk_winks` | 4×2 | gives light · animated |
+| `pill_bottle_pile` | 1×1 |  |
+| `coffee_mountain` | 1×1 | animated |
+| `ship_exterior` | 9×6 | door 4 · gives light · animated · options: v |
+| `console` | 3×1 | gives light · animated · options: v |
+| `console_big` | 5×2 | gives light · animated · options: v |
+| `chair_crew` | 1×1 | options: v |
+| `porthole` | 2×2 | gives light · animated · options: v |
+| `brainwave_chair` | 2×2 | gives light · animated · options: v |
+| `flask_giant` | 2×3 | gives light · animated · options: v |
+| `blue_thing` | 1×1 | gives light · animated · options: v |
+| `teleporter` | 3×3 | walk-through · flat on the ground · gives light · animated · options: v |
+| `parcel` | 1×1 | 6 variants · options: v |
+| `parcel_stack` | 2×2 | animated · 3 variants · options: v |
+| `clipboard_holo` | 1×1 | gives light · animated · options: v |
+| `door_ship` | 2×2 | door 0 · gives light · animated · options: v |
+| `reactor` | 3×3 | gives light · animated · options: v |
+| `cable` | 1×1 | walk-through · flat on the ground · 3 variants · options: v |
+| `conveyor` | 1×1 | walk-through · flat on the ground · animated · options: v |
+| `bed` | 1×2 | 4 variants |
+| `bed_double` | 2×2 | 2 variants |
+| `bed_hospital` | 1×2 |  |
+| `bed_white` | 1×2 |  |
+| `table` | 2×1 | 4 variants |
+| `table_round` | 2×2 | 4 variants |
+| `chair` | 1×1 |  |
+| `chair_white` | 1×1 |  |
+| `stool` | 1×1 |  |
+| `desk` | 2×1 | gives light |
+| `shelf_books` | 2×1 | 4 variants |
+| `bookcase` | 2×1 | 3 variants |
+| `shelf_jars` | 2×1 | 4 variants |
+| `shelf_shop` | 2×1 | 4 variants |
+| `cupboard` | 2×1 | 2 variants |
+| `filing_cabinet` | 1×1 | 2 variants |
+| `counter` | 1×1 | options: end, _cq |
+| `cash_register` | 1×1 |  |
 
 ## Objects: nature
 | id | size | details |
@@ -111,10 +237,10 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `twig` | 2×1 | 2 variants |
 | `leaf_fallen` | 1×1 | walk-through · flat on the ground · 4 variants · options: c |
 | `dungball` | 1×1 |  |
-| `sign` | 1×1 |  |
+| `sign` | 1×1 | 1 variants · options: lit, v |
 
 ## Characters (sprite ids)
-player · player_kid · jesse · jesse_kid · doctor · doc · doctor_human · nurse · pip · margo · jessekin · pettibone · clyde · barb · sal · tomi · iris · spore1 · spore2 · nora · august · alien_cmd · alien_nav · alien_eng · nav_taxi · eng_repair · cmd_post · clerk · rax · zara · joad · nomad1 · nomad2 · felix · deet · nella · winks · elrey · guard · scientist · punk · business · chef · shopkeep · wrestler1 · wrestler2 · musician · hiker · camper · fisher · man1 · man2 · man3 · man4 · man5 · woman1 · woman2 · woman3 · woman4 · woman5 · kid1 · kid2 · kid3 · kid4 · old1 · old2
+pig · camel · auditor · mother · cat · dog · pigeon · frog · player · player_kid · jesse · jesse_kid · doctor · doc · doctor_human · nurse · pip · margo · jessekin · pettibone · clyde · barb · sal · tomi · iris · spore1 · spore2 · nora · august · alien_cmd · alien_nav · alien_eng · nav_taxi · eng_repair · cmd_post · clerk · rax · zara · joad · nomad1 · nomad2 · felix · deet · nella · winks · elrey · guard · scientist · punk · business · chef · shopkeep · wrestler1 · wrestler2 · musician · hiker · camper · fisher · man1 · man2 · man3 · man4 · man5 · woman1 · woman2 · woman3 · woman4 · woman5 · kid1 · kid2 · kid3 · kid4 · old1 · old2
 
 ## Items
 `berry` WILD BERRY (heal) · `honey` HONEY JAR (heal) · `nectar` ROYAL NECTAR (heal) · `jelly` ROYAL JELLY (heal) · `leafwrap` LEAF WRAP (heal) · `picnic` PICNIC BASKET (heal) · `silknet` SILK NET (net) · `honeynet` HONEY NET (net) · `coffee` FERN'S COFFEE (boost) · `thornoil` THORN OIL (boost) · `waxcoat` WAX COAT (boost) · `citronella` CITRONELLA (field) · `growjelly` GROW JELLY (field) · `sugarwater` SUGAR WATER (field) · `scrap` SCRAP METAL (field) · `shinyrock` SHINY ROCK (field) · `chrysalis` CHRYSALIS (egg) · `silkpod` SILK POD (egg) · `igbean` JUMPING BEAN (egg) · `bugnet` YOUR OLD NET (key) · `slip` "SORRY WE MISSED YOU" (key) · `lakerake` LAKE WEED RAKE (key) · `lakeweed` LAKE WEED (key) · `larvaplate` LARVA AU GRATIN (key) · `truffle` MYSTERY TRUFFLE (key) · `madhoney` MAD HONEY (key) · `digscroll` DIG SCROLL (key) · `metal` STRANGE METAL (key) · `wire` SALVAGE WIRE (key) · `orb` STRANGE ORB (key) · `gravcore` ANTI-GRAV CORE (key) · `shrinkcap` SMALLER SIDE (key) · `exampass` ROLLING LICENCE (key) · `blessing` MOTHER'S PERMISSION (key) · `ticket` TICKET 419,000,001 (key) · `bottlecap` BOTTLECAP (key)
@@ -135,7 +261,7 @@ player · player_kid · jesse · jesse_kid · doctor · doc · doctor_human · n
 meadow · forest · pond · spore · sky · honey · desert · city · neon · micro · ant · root · moon · ship · lab · home · depot · tower
 
 ## Scenes
-world · title · slots · naming · prologue · welcome · party · summary · learnmove · bag · dex · dexentry · runner · cicada · sudoku · starter
+world · credits · battle · learnmove · evolve · crest · title · slots · naming · prologue · welcome · confirm · saved · menu · questlog · travel · party · summary · bag · dex · dexentry · wardrobe · shop · hotel · options · runner · cicada · strider · sudoku · dungball · dragonfly · flight · starter
 
 ## Songs
 

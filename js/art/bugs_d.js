@@ -51,6 +51,10 @@ function puff(q,P,r,o={},detail){
   return m;}
 /** A puff on its own layer with its own outline: the usual way to add a body part. */
 function lump(p,P,r,o={},detail){return part(p,q=>puff(q,o.sharp?P:soft(P),r,o,detail),o);}
+/** A moth's feather antenna along P, w wide: vane colour, barbs, rib, outline. */
+function plume(p,P,w,vane,barb,rib,line){part(p,q=>{const S=flow(P,8),n=S.length,L=[],R=[];
+  S.forEach(([x,y],i)=>{const A=S[Math.max(0,i-1)],B=S[Math.min(n-1,i+1)],l=Math.hypot(B[0]-A[0],B[1]-A[1])||1,k=w*Math.pow(Math.sin(Math.PI*Math.min(1,.12+i/(n-1)*.9)),.7),nx=(B[1]-A[1])/l*k,ny=(B[0]-A[0])/l*k;L.push([x-nx,y+ny]);R.unshift([x+nx,y-ny]);});
+  q.poly([...L,...R],vane);q.clip();for(let i=3;i<n;i+=4){const[x,y]=S[i];q.line(x,y,x-6,y-4,barb);q.line(x,y,x+6,y-4,barb);}q.path(S,rib);},{line});}
 /** Shrink a polygon toward a point. */
 const inset=(P,cx,cy,k)=>P.map(([x,y])=>[cx+(x-cx)*k,cy+(y-cy)*k]);
 /** 16×16 walker: hand-placed rows, then an outline. Thin legs and feelers go on afterwards so they stay one pixel wide. */
@@ -273,7 +277,7 @@ defBug('watchbeetle',{latin:'Xestobium rufovillosum',size:'5–9 mm',
     hair(p,flow([[8,34],[4,32],[2,36]]),k[0]);part(p,q=>q.limb([[2,37],[2,41]],1,1.2,h),{line:null});                               // three-jointed club
     eye(p,8,38,1.7,2.6,'#ffc040',{line:'#1c0c20',g:1});eye(p,14.6,38.4,3.4,3.7,'#ffb430',{pupil:'#2c1018',pr:1.2,px:-.5,py:.4,line:'#1c0c20'});
     p.at(0,0);
-    if(f)for(const[x,y,X2,Y2]of[[2,47,0,44],[5,48,2,50],[20,49,24,47]])p.line(x,y,X2,Y2,'#fffbe0');
+    if(f)for(const[x,y,X2,Y2]of[[3,53,1,51],[22,51,25,49],[19,55,22,57]])p.line(x,y,X2,Y2,'#ffd040');
   },
   mini(p,f){
     mini(p,['.....hhhh.....','...hhyhhhbbb..','..hhhhhhbybbb.','..hyhhhybbbybb','..hhhhhhbybbbb','.hhhhhyhbbbybb','..HhhhhhbbbbbB','...HHHHHBBBBB.'],
@@ -320,7 +324,7 @@ defBug('trapdoor',{latin:'Bothriocyrtum californicum',size:'18–33 mm',
 defBug('molecricket',{latin:'Gryllotalpa gryllotalpa',size:'35–46 mm',
   fact:'Digs a burrow shaped like a trumpet, then sings inside it. The ground does the amplifying.',
   draw(p,f){
-    const b=['#40202c','#743c2c','#a86830','#d49c48','#f4d488'],d=['#301824','#54302a','#7c4c2c','#a47038','#cc9c58'],l=['#7c4c34','#b8844c','#e4b870','#f8dc9c','#fff4cc'],sp=['#6c3c34','#a86c40','#dca458','#f8d084','#fff0b8'],cl=['#2c1824','#5c3434','#98605c','#dcb098','#fff4e0'],a=f?1:0;
+    const b=['#341a26','#5e3029','#8e5430','#bc803e','#e4b868'],d=['#301824','#54302a','#7c4c2c','#a47038','#cc9c58'],l=['#7c4c34','#b8844c','#e4b870','#f8dc9c','#fff4cc'],sp=['#6c3c34','#a86c40','#dca458','#f8d084','#fff0b8'],cl=['#2c1824','#5c3434','#98605c','#dcb098','#fff4e0'],a=f?1:0;
     // a digging hand: broad palm, four claws like a garden fork. (x,y) wrist, ang = where the fingers point, s = size
     const spade=(x,y,ang,r,s)=>{const cs=Math.cos(ang)*s,sn=Math.sin(ang)*s,P=(u,v)=>[x+u*cs-v*sn,y+u*sn+v*cs];
       for(const[v,len,lean,w]of[[-6.6,8,-2.5,2],[-2.4,11,-1,2.2],[2.2,10.5,1.2,2.2],[6.2,7,3,1.8]])lump(p,[P(7,v-w),P(7+len*.6,v-w*.8+lean*.5),P(7+len,v+lean),P(7+len*.5,v+w+lean*.3),P(6,v+w)],cl,{sharp:1,bias:-.12});
@@ -342,8 +346,8 @@ defBug('molecricket',{latin:'Gryllotalpa gryllotalpa',size:'35–46 mm',
     if(f)for(const[x,y,s]of[[3,40,2],[8,8,1],[26,6,2],[5,19,1]])p.rect(x,y,s,s,'#74503a');                                 // dirt
   },
   mini(p,f){
-    mini(p,['....bbb.......','...bbbbbb.....','.hhbbLbbbbww..','hhhbLbbbbbwwww','hkWhbbbbbblwDD','hkkhbbbbbDlDlDl','.hhsssbbBDlDlD','.ssssSsBB.dld.','cSsSsSs.......','.cSsSsS.......','c.csss........'],
-      {b:'#b87838',L:'#ecc070',B:'#743c2c',h:'#7c4c2c',k:'#1c1018',W:'#ffffff',w:'#8c5830',l:'#f0cc94',D:'#c89458',d:'#a06c40',s:'#e8b468',S:'#a86c40',c:'#f4e0c8'},{x:1,y:f?2:3,k:.28});
+    mini(p,['....bbbb......','..hbbLLbbb....','.hhbbLbbbbww..','hhhbbbbbbbwwww','hkWhbbbbbBDwwDD','hkkhbbbbbBDdDd.','.hhsssbbBBDdDd','.sssssSBB..dd.','cSsSsSs.......','.cSsSsS.......','c.csss........'],
+      {b:'#a86a34',L:'#dca458',B:'#743c2c',h:'#7c4c2c',k:'#1c1018',W:'#ffffff',w:'#8c5830',l:'#f0cc94',D:'#c89458',d:'#a06c40',s:'#e8b468',S:'#a86c40',c:'#f4e0c8'},{x:1,y:f?2:3,k:.28});
     p.path([[3,6],[1,4],[0,5]],'#301824');p.line(14,7,15,4,'#301824');steps(p,[9,12],12,f,'#301824',3);
   }});
 
@@ -368,10 +372,10 @@ defBug('velvetworm',{latin:'Euperipatoides rowelli',size:'30–50 mm',
     p.ell(9.5,22,2.4,2.8,'#141428');p.rect(8,20,2,2,'#ffffff');p.set(10,24,'#6c88c8');p.ell(17,22,1.4,2.2,'#141428');p.set(17,21,'#ffffff');
     p.path([[7,27],[8,28],[10,28],[11,27]],'#1c2450');
     p.rect(16,26,3,1,'#f090a8');
-    // glue nozzles, one on each cheek
-    part(p,q=>q.limb([[13,31],[11,33.5]],1.8,1.4,b));part(p,q=>q.limb([[5.4,29],[4.4,31.5]],1.4,1.1,b));
+    // glue nozzle on the cheek (there is one on the other side too)
+    part(p,q=>q.limb([[14.6,29.6],[13,31.4]],1.5,1.1,b));
     p.at(0,0);
-    if(f){p.path([[10,36],[8,38],[8,41],[5,42],[5,45],[2,47]],'#ffffff');p.path([[4,33],[2,35],[3,38],[1,40]],'#ffffff');}
+    if(f)part(p,q=>q.limb(flow([[12,34],[9,37],[10,41],[5,43],[6,47],[3,50]]),.9,.5,['#dcecff','#ffffff']),{line:'#7c9cd0'});
   },
   mini(p,f){
     for(const[i,x]of[3,6,9,12].entries()){const u=(i+f)%2;p.rect(x-u,11,2,3-u,'#4668a8');}
@@ -384,7 +388,7 @@ defBug('velvetworm',{latin:'Euperipatoides rowelli',size:'30–50 mm',
 defBug('isopod',{latin:'Bathynomus giganteus',size:'190–360 mm',
   fact:'One in a Japanese aquarium went five years without eating. The keepers kept offering.',
   draw(p,f){
-    const s=['#5c3c70','#9874a8','#d0acd0','#f0d8e8','#ffffff'],l=['#4c3464','#7c5c94','#b08cb8','#d8b8d4','#f8e8f0'],dk=['#3c2854','#5c4078','#846498'],a=f?1:0;
+    const s=['#54346c','#8c68a0','#c098c4','#e4c4dc','#fff0f8'],l=['#48305e','#75568c','#a884b4','#d0aece','#f4e0ec'],dk=['#3c2854','#5c4078','#846498'],a=f?1:0;
     for(let i=0;i<7;i++){const x=18+i*5.6;leg(p,[[x,46],[x-3,51],[x-2+(i%2?a:-a),57]],dk,1.4,.7);}                          // far legs
     // tail fan, spiked like a comb
     lump(p,[[49,36],[56,36],[61,42],[62,48],[60,52],[59,49],[57,54],[56,50],[53,55],[52,51],[48,50]],l,{sharp:1,bias:0},q=>{q.line(50,42,59,46,l[1]);q.line(50,46,56,51,l[1]);});
@@ -441,59 +445,64 @@ defBug('tardigrade',{latin:'Milnesium tardigradum',size:'up to 1 mm',
 defBug('radiocockroach',{latin:'Periplaneta frequentia',size:'one AM wavelength',
   fact:'Survives everything, including jazz. If one is playing your song, it has already read your post.',
   draw(p,f){
-    const c=['#1e2244','#46527e','#2c3560','#7c94bc','#b8d0e4','#f4fcff'],k=['#141830','#2c3558','#4a5884','#7c90b8','#b4c8e0'],mg='#ff4fb0',cy='#48f0e0',gr='#a8ff60',a=f?1:0;
+    const c=['#1c2048','#3c4c80','#7494c0','#b8d4ec','#ffffff'],k=['#12162c','#28305c','#485888','#7c90b8','#b8cce8'],mg='#ff4fb0',cy='#48f0e0',gr='#a8ff60',wood=['#5c2430','#98442c','#d07c3c','#f4b45c','#ffe09c'],a=f?1:0;
     // radio waves off the aerial tips
     const wave=(x,y,dir,big)=>{const n=big?4:2;for(let t=-n;t<=n;t++)p.set(x+dir*((big?8:5)-Math.round(t*t/(big?6:3))),y+t,big?'#2ab8b8':cy);};
-    for(const big of f?[0,1]:[0]){wave(9,11,-1,big);wave(33,8,1,big);}
-    for(const L of[[[20,46],[10,46],[4,55]],[[32,48],[27,53],[20,57]],[[46,46],[56,48],[61,57]]])leg(p,L,k,1.5,.6);
+    for(const big of f?[0,1]:[0]){wave(10,7,-1,big);wave(37,6,1,big);}
+    // tail feelers and the far legs, spiny as only a cockroach's can be
+    part(p,q=>{q.limb([[56,42],[62,37]],1.5,.6,k);q.limb([[57,45],[62,45]],1.5,.6,k);});
+    const spiny=(L,r)=>{for(let i=1;i<4;i++){const u=i/4,x=lerp(L[1][0],L[2][0],u),y=lerp(L[1][1],L[2][1],u);p.line(x-2,y-1,x+2,y+1,k[0]);}leg(p,L,r,2,.7);};
+    spiny([[22,46],[12,46],[5,56]],k);spiny([[34,48],[30,52],[23,58]],k);spiny([[48,47],[57,49],[61,58]],k);
     // telescopic aerials: three stages and a red bobble
-    for(const[P,T]of[[[17,32],[9,11]],[[22,30],[33,8]]]){const m=u=>[lerp(P[0],T[0],u),lerp(P[1],T[1],u)];part(p,q=>{q.limb([m(0),m(.4)],1.4,1.4,k);q.limb([m(.4),m(1)],.6,.6,['#7c94bc','#b8d0e4','#f4fcff']);});part(p,q=>q.ball(T[0],T[1],2.2,2.2,'#ff5048',{spec:true}));}
-    // wing cases: polished chrome with a neon seam and a speaker grille
-    part(p,q=>{q.ball(40,40,21.5,12,c,{rot:.1,light:[-.3,-.85]});q.clip();q.curve(22,34,42,30,62,42,'#141830');q.curve(22,35,42,31,62,43,mg);q.line(56,34,56,52,'#46527e');
-      for(let y=0;y<4;y++)for(let x=0;x<5-(y>2?1:0);x++)q.rect(36+x*3+(y&1),40+y*2.4,1.6,1.2,'#141830');q.line(27,45,33,47,gr);q.line(27,48,31,49,mg);});
-    for(const L of[[[24,47],[16,50],[9,58]],[[36,50],[36,54],[31,59]],[[48,49],[55,52],[52,59]]]){leg(p,L,c,1.9,.8);p.rect(L[1][0]-1,L[1][1]-1,2,2,cy);}
+    for(const[P,T]of[[[17,30],[10,7]],[[24,28],[37,6]]]){const m=u=>[lerp(P[0],T[0],u),lerp(P[1],T[1],u)];part(p,q=>{q.limb([m(0),m(.45)],1.5,1.5,k);q.limb([m(.45),m(1)],.6,.6,['#7494c0','#b8d4ec','#ffffff']);});part(p,q=>q.ball(T[0],T[1],2.4,2.4,'#ff4048',{spec:true}));}
+    // wing cases: polished chrome round a walnut cabinet, with a speaker grille and two knobs
+    lump(p,[[22,40],[25,31],[36,25],[49,27],[58,34],[62,43],[56,49],[42,52],[27,50]],c,{depth:9,bias:-.02},q=>{
+      q.path(flow([[24,34],[38,28],[52,31],[62,42]]),k[0]);q.path(flow([[24,35],[38,29],[52,32],[61,43]]),mg);
+      q.poly([[32,35],[50,35],[57,41],[54,47],[34,47]],k[0]);q.gpoly([[33,36],[50,36],[56,41],[53,46],[35,46]],wood,{from:[33,34],to:[52,50]});
+      for(let y=0;y<4;y++)for(let x=0;x<5;x++)q.rect(35+x*2.6+(y&1),37+y*2.4,1.4,1.4,k[0]);
+      q.ell(51.4,39.6,1.6,1.6,'#ffe8a0');q.ell(51.6,44,1.4,1.4,gr);q.set(51,39,'#8c4c2c');});
+    for(const L of[[[25,48],[16,51],[10,59]],[[37,51],[38,55],[32,60]],[[49,50],[56,53],[53,60]]]){spiny(L,c);p.rect(L[1][0]-1,L[1][1]-1,2,2,cy);}
     // head, tucked under the dashboard
-    part(p,q=>{q.ball(11,44,5.6,6,k);q.limb([[8,48],[6,52]],1.2,.7,k);});
-    eye(p,9.5,42.5,2.6,3,'#a8ff60',{line:'#10281c',g:1});
+    lump(p,[[5,41],[9,38],[15,40],[17,47],[14,53],[9,53],[5,48]],k,{bias:-.04});part(p,q=>q.limb([[9,52],[6,55]],1.3,.8,k));
+    eye(p,9.4,44,2.8,3.2,'#a8ff60',{line:'#10281c',glow:'#f0ffd0'});
     // the collar shield is a tuning dial
-    p.at(0,a?0:0);
-    part(p,q=>{q.ball(21,38,10.5,10,c,{light:[-.3,-.85]});});
-    p.ell(20.5,37,6.6,6.2,'#141830');p.ell(20.5,37,5.6,5.2,'#1c5a5c');p.ell(20.5,36.5,4.6,4,'#28988c');
-    for(let i=0;i<7;i++){const u=Math.PI*(1+i/6);p.set(20.5+Math.cos(u)*4.6,38.4+Math.sin(u)*4.6,'#d8ffe8');}
-    p.line(20.5,39,f?24:17,f?34.5:34,'#ffec60');p.rect(20,39,2,2,'#ff5048');
+    lump(p,[[9,38],[11,30],[18,25],[27,26],[33,32],[33,41],[27,47],[17,47],[11,44]],c,{depth:5,bias:-.02});
+    p.ell(21.5,36,8,7.4,k[0]);p.ell(21.5,36,7,6.4,'#145054');p.ell(21.5,35.6,6,5.4,'#1c8c84');p.ell(20.6,34,4,3,'#30b8a4');
+    for(let i=0;i<9;i++){const u=Math.PI*(1+i/8);p.set(21.5+Math.cos(u)*5.8,38+Math.sin(u)*6.2,i%2?'#a8f0d8':'#ffffff');}
+    p.line(21.5,39,f?25:17.6,f?33:32.6,'#ffec60');p.rect(20.5,38,3,2,'#ff4048');p.rect(17,41,9,1,'#145054');
   },
   mini(p,f){
-    mini(p,['r.....r.......','.c...c........','..c.c.........','..cwwcwwww....','.cDDDcccmmcww.','.cDyDCcCcCcmmc','GGCDCCCkCkCkCc','GGCCCCCCCCCCC.','.CC...........'],
-      {r:'#ff5048',c:'#b0c4dc',w:'#f4fcff',C:'#566890',D:'#28988c',y:'#ffec60',m:'#ff4fb0',G:'#a8ff60',k:'#1e2244'},{x:1,y:3,k:.3});steps(p,[4,8,12],12,f,'#1e2244');
-    if(f){p.set(0,2,'#48f0e0');p.set(9,2,'#48f0e0');}
+    mini(p,['r......r......','.c....c.......','..c..c........','..cwwwcwww....','.cDDDccmmmcc..','.DDyDDccccmmc.','.cDyDCWkWkWcmc','GCDDDCkWkWkWcc','GGCCCCWkWkWkC.','.CC..CCCCCC...'],
+      {r:'#ff4048',c:'#b8d4ec',w:'#ffffff',C:'#50689c',D:'#1ca090',y:'#ffec60',m:'#ff4fb0',G:'#a8ff60',k:'#28182c',W:'#d8843c'},{x:1,y:2,k:.3});steps(p,[4,8,12],12,f,'#1c2048');
+    if(f){p.set(0,1,'#48f0e0');p.set(10,1,'#48f0e0');}
   }});
 
 // Cyber ant: gunmetal, hinges and one long glowing visor. Lifts fifty times its own hard drive.
 defBug('cyberant',{latin:'Formica processor',size:'8 mm, 64 GB',
   fact:'Every colony is one computer, and every ant thinks it is the mouse.',
   draw(p,f){
-    const c=['#1c1c3c','#4a4a78','#2c2c54','#8484b8','#c0c4ec','#f8f8ff'],j=['#181830','#30305c','#50508c','#8080b8','#b0b0dc'],mg='#ff3fa8',mg2='#ff9cd4',cy='#40f0ff',a=f?1:0;
+    const c=['#1c1840','#48407c','#8880bc','#c8c4f0','#ffffff'],j=['#141430','#2c2c5c','#4c4c90','#8080c0','#b8b8e8'],mg='#ff3fa8',mg2='#ffb0e0',cy='#40f0ff',a=f?1:0;
     // a jointed strut: thin rod, glowing hinge, blade foot
-    const strut=(L,r,lit)=>{part(p,q=>{q.limb([L[0],L[1]],1.5,1.3,r);q.limb([L[1],L[2]],2,.5,r);});p.rect(L[1][0]-1,L[1][1]-1,2,2,lit);};
-    strut([[28,38],[20,44],[17,57]],j,'#2090a8');strut([[33,38],[40,23],[42,57]],j,'#2090a8');strut([[36,38],[54,34],[61,57]],j,'#2090a8');
-    // tail section with reactor rings
-    part(p,q=>{q.ball(49,27+a,12.5,11,c,{rot:-.3,light:[-.4,-.8]});q.clip();for(const[x,k]of[[45,0],[51,1],[57,2]]){q.curve(x,12+a,x+5,26+a,x-1,42+a,'#181830',2);q.curve(x,12+a,x+5,26+a,x-1,42+a,k===(f?1:0)?mg2:mg);}});
-    part(p,q=>q.limb([[58,23+a],[61,17+a]],1.2,.4,['#c02878','#ff3fa8','#ffc0e4']));
-    part(p,q=>q.ball(38,35,3.6,4,j));p.rect(37,34,2,2,mg);
-    part(p,q=>{q.ball(30,37,8.5,6.8,c,{rot:.2,light:[-.4,-.8]});q.clip();q.line(26,31,29,43,'#1c1c3c');q.line(32,32,35,42,'#1c1c3c');});
-    strut([[26,41],[14,46],[8,58]],c,cy);strut([[31,42],[28,50],[24,59]],c,cy);strut([[35,41],[46,46],[49,59]],c,cy);
+    const strut=(L,r,lit)=>{part(p,q=>{q.limb([L[0],L[1]],1.6,1.4,r);q.limb([L[1],L[2]],2.4,.5,r);});p.rect(L[1][0]-1,L[1][1]-1,2,2,lit);};
+    strut([[30,39],[21,43],[19,57]],j,'#2090a8');strut([[35,38],[42,20],[45,57]],j,'#2090a8');strut([[38,38],[56,32],[61,57]],j,'#2090a8');
+    // tail section with reactor rings and an exhaust
+    part(p,q=>{q.limb([[57,16+a],[61,10+a]],2,1,j);});p.rect(60,8+a,3,2,f?mg2:mg);
+    lump(p,[[37,30],[38,20],[45,12],[54,11],[61,18],[62,28],[57,37],[48,40],[40,37]].map(([x,y])=>[x,y+a]),c,{depth:12,bias:.02},q=>{for(const[x,k]of[[43,0],[49.5,1],[56,2]]){const S=flow([[x+1,8+a],[x+5,25+a],[x-1,43+a]]);q.path(S,j[0],3);q.path(S,k===a?mg2:mg);}});
+    part(p,q=>q.ball(39,38,3.8,4.4,j));p.rect(38,36,2,2,mg);
+    lump(p,[[23,38],[25,32],[31,30],[37,33],[38,39],[34,44],[27,44]],c,{bias:0},q=>{q.path(flow([[28,29],[28,37],[30,46]]),c[0]);q.path(flow([[33,30],[34,37],[34,46]]),c[0]);});
+    strut([[27,42],[15,47],[9,59]],c,cy);strut([[32,43],[29,51],[25,60]],c,cy);strut([[36,42],[48,46],[51,60]],c,cy);
     // elbowed aerials
-    hair(p,[[13,22],[14,12],[6,5]],'#30305c');hair(p,[[18,21],[23,10],[31,6-a]],'#30305c');p.ell(6,5,1.3,1.3,cy);p.ell(31,6-a,1.3,1.3,cy);
-    // head, jaws like bolt cutters
-    part(p,q=>q.limb([[12,36],[4,38],[4,45]],2,.8,j));
-    part(p,q=>{q.ball(16,29,10,9,c,{rot:.25,light:[-.4,-.8]});});
-    part(p,q=>q.limb([[17,37],[9,41-a],[8,49-a]],2.6,.9,c));p.rect(16,36,2,2,mg);
+    hair(p,[[12,16],[13,7],[5,3]],j[1]);hair(p,[[18,15],[23,6],[31,3-a]],j[1]);for(const[x,y]of[[5,3],[31,3-a]]){p.ell(x,y,1.4,1.4,cy);p.set(x-1,y-1,'#ffffff');}
+    // jaws like bolt cutters
+    part(p,q=>{q.limb([[8,35],[2.6,39],[4,46]],2.4,.7,j);});
+    lump(p,[[4,28],[6,20],[13,15],[21,16],[27,22],[28,30],[23,37],[14,39],[7,36]],c,{depth:9,bias:0},q=>{q.path(flow([[8,18],[15,19],[23,18]]),c[1]);q.line(20,33,25,30,c[0]);});
+    part(p,q=>{q.limb([[17,37],[10,42-a],[8,50-a]],3,.8,c);});for(const[x,y]of[[12,44],[11,47]])p.set(x-1,y-a,j[0]);p.rect(16,36,2,2,mg);
     // visor
-    part(p,q=>{q.poly([[6,26],[13,23],[25,26],[24,31],[13,30],[7,31]],'#0c6c88');q.clip();q.poly([[7,27],[13,24.6],[23,27],[22,30],[13,29],[8,30]],cy);q.rect(f?15:10,25,3,5,'#ffffff');q.line(8,27,12,26,'#e0ffff');},{line:'#101028'});
+    part(p,q=>{q.poly([[3,24],[12,21],[27,24],[26,31],[13,30],[4,31]],'#0c5c80');q.clip();q.poly([[4,25],[12,22.4],[25,25],[24,30],[13,28.6],[5,30]],'#20c8f0');q.poly([[4,25],[12,22.4],[25,25],[25,26.6],[12,24.6],[4,27]],'#a0fcff');q.poly([[f?17:9,20],[f?21:13,20],[f?19:11,32],[f?15:7,32]],'#ffffff');},{line:'#141030'});
   },
   mini(p,f){
-    mini(p,['c....c........','.k..k.....www.','.wwww....wlmll','wllllk..wllmlm','CCNCCl..llmllm','cNNNCl.lkLmLLm','kllllkllkLLmL.','l.kkkkLLk.....','l.............'],
-      {c:'#40f0ff',k:'#2c2c54',w:'#f0f0ff',l:'#a8a8d8',L:'#62629c',C:'#18a8d0',N:'#a0ffff',m:'#ff3fa8'},{x:1,y:3,k:.3});steps(p,[5,8,11],11,f,'#24244a',3);
+    mini(p,['c....c........','.k..k.....www.','.wwww....wmlm.','wllllw..wlmlml','CNNCCl..llmlml','cNNNCl.lkLmLmL','kllllkllkLLmL.','l.kkkkLLk.....','l.............'],
+      {c:'#40f0ff',k:'#2c2858',w:'#ffffff',l:'#b0acdc',L:'#6860a0',C:'#18b0e0',N:'#c8ffff',m:'#ff3fa8'},{x:1,y:3,k:.3});steps(p,[5,8,11],11,f,'#24204c',3);
   }});
 
 // Void fruit fly: a fly-shaped hole with the night sky showing through.
@@ -561,8 +570,7 @@ defBug('beanmoth',{latin:'Cydia intergalactica',size:'2 light-seconds, folded',
     part(p,q=>{q.limb([[27,38],[33,47],[37,55]],7,3,sh);q.clip();for(const y of[43,47,51,55])q.line(20,y+4,44,y-4,sh[1]);});
     for(const L of[[[18,42],[11,44],[8,50]],[[21,44],[16,51],[16,57]],[[26,45],[25,52],[28,58]]])leg(p,L,sh,1,.5);
     // feathered antennae
-    const plume=(x,y,mx,my,tx,ty)=>part(p,q=>{for(let i=2;i<=10;i++){const u=i/10,v=1-u,X_=v*v*x+2*v*u*mx+u*u*tx,Y_=v*v*y+2*v*u*my+u*u*ty,l=1+3*Math.sin(Math.PI*u);q.line(X_-l,Y_+l*.4,X_+l,Y_-l*.4,i%2?'#e8c48c':'#fce8bc');}q.curve(x,y,mx,my,tx,ty,'#90482e');});
-    plume(12,29,4,22,5,12+(f?1:0));plume(18,28,15,18,17,9+(f?1:0));
+    plume(p,[[11,29],[6,23],[4,13+(f?1:0)]],2.8,'#fce4b0','#d8a060','#8c4030','#5c2c38');plume(p,[[17,28],[14,19],[17,8+(f?1:0)]],3,'#fce4b0','#d8a060','#8c4030','#5c2c38');
     part(p,q=>{q.ball(25,36,8.6,8,fz);q.clip();for(const[x,y]of[[21,31],[25,30],[29,32],[22,36],[27,36],[25,41],[30,40]])q.line(x,y,x+1,y+2,fz[1]);});
     part(p,q=>{q.ball(15,34,6.8,6.4,fz);q.ell(10,39,2.4,1.4,fz[1]);});
     eye(p,12.5,33,3.6,4.2,'#30c8c0',{pupil:'#0c2838',pr:1.2,px:-.6,py:.6});
@@ -582,30 +590,34 @@ function torn(q,P,seed,rim=1.6){
   let cx=0,cy=0,R=0;for(const[x,y]of P){cx+=x/P.length;cy+=y/P.length;}for(const[x,y]of P)R+=Math.hypot(x-cx,y-cy)/P.length;
   q.poly(rag(P,0,2.6),PAPER_E);q.gpoly(rag(inset(P,cx,cy,1-rim/R),500,2),PAPER_G.slice(1));return[cx,cy];}
 
-// Quiet mite: a scrap of torn grey paper that has learned to walk. One pale eye.
+// Quiet mite: a crumpled scrap of grey paper that has learned to walk. Lit from the inside, mouth taped shut.
 defBug('quietmite',{latin:'Silentium acarus',size:'the size of a pause',
   fact:'It eats sound. A small one can get through a whole birdsong and still look at you as if you owed it something.',
   draw(p,f){
-    const g=PAPER_G,a=f?1:0;
-    // eight folded paper legs
+    const g=PAPER_G,ink='#26282e',a=f?1:0;
+    // eight folded paper legs: a pale fold, a dark fold, a torn point
     const strip=(q,A,B,w0,w1,c)=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1])||1,nx=-(B[1]-A[1])/L,ny=(B[0]-A[0])/L;q.poly([[A[0]+nx*w0,A[1]+ny*w0],[B[0]+nx*w1,B[1]+ny*w1],[B[0]-nx*w1,B[1]-ny*w1],[A[0]-nx*w0,A[1]-ny*w0]],c);};
-    const fold=(L,c)=>part(p,q=>{strip(q,L[0],L[1],1.6,2.4,g[c+1]);strip(q,L[1],L[2],2.8,.9,g[c]);},{line:'#26282e'});
-    for(const L of[[[24,34],[13,22],[4,33+a]],[[30,30],[25,13],[15,7+a]],[[40,30],[47,12],[57,15-a]],[[46,34],[57,29],[61,43]]])fold(L,1);
-    part(p,q=>{torn(q,[[16,34],[22,22],[33,17],[45,19],[54,29],[53,41],[44,50],[30,52],[19,46]],3);
-      q.clip();q.poly([[33,17],[45,19],[54,29],[53,41],[38,35]],g[3]);q.poly([[38,35],[53,41],[44,50],[30,52]],g[1]);q.line(33,18,38,35,g[4]);q.line(38,35,53,41,g[4]);q.line(38,35,30,52,g[0]);      // creases
-      q.ring(35,34,19,17,PAPER_E,1);},{line:'#26282e'});
-    // a rip right through it
-    p.poly([[42,24],[45,27],[43,29],[47,33],[44,32],[41,28]],'#26282e');p.line(43,26,43,28,'#50545e');
-    for(const L of[[[22,42],[11,41],[5,54]],[[30,47],[23,50],[19,59]],[[39,47],[42,52],[37,59]],[[46,44],[55,48],[54,58]]])fold(L,2);
-    // the eye: a hole with a light on inside
-    part(p,q=>{q.ell(23,35,6.4,6.6,'#1c1e26');q.ell(23,35,4,4.2,'#5cb4bc');q.ell(23,35,3,3.2,VOICE);q.ell(22.4,35,1.2,1.4,'#ffffff');},{line:PAPER_E});
-    
+    const fold=(L,c)=>part(p,q=>{strip(q,L[1],L[2],3,.8,g[c]);strip(q,[L[1][0]-.8,L[1][1]],[L[2][0]-.8,L[2][1]],1,.4,g[c+1]);strip(q,L[0],L[1],1.8,2.8,g[c+2]);strip(q,[L[0][0],L[0][1]+1],[L[1][0],L[1][1]+1],.6,.8,g[c+1]);},{line:ink});
+    for(const L of[[[23,30],[12,17],[3,27+a]],[[29,20],[21,6],[12,6+a]],[[43,20],[51,5],[60,9-a]],[[50,30],[59,22],[61,36]]])fold(L,0);
+    // the ball itself: ragged white rim, flat facets, light from the top left
+    const T=[[17,24],[24,14],[35,10],[47,13],[55,23],[56,36],[49,47],[37,52],[24,48],[16,37]],P=[30,22],Q=[44,24],R=[39,39],V=[23,36];
+    part(p,q=>{torn(q,T,3,2.4);const I=inset(T,36,31,.9),F=(c,...v)=>q.poly(v,c);
+      F(g[3],I[0],I[1],P,V);F('#e4e6e6',I[1],I[2],P);F(g[4],I[2],I[3],Q,P);F(g[3],I[3],I[4],Q);F(g[2],I[4],I[5],Q);F(g[1],Q,I[5],R);F(g[0],I[5],I[6],I[7],R);F(g[1],I[7],I[8],V,R);F(g[2],I[8],I[9],V);F(g[3],I[9],I[0],V);F('#bcbfc6',P,Q,R,V);
+      q.clip();for(const[A,B,c]of[[P,Q,PAPER_E],[P,V,PAPER_E],[Q,R,g[1]],[P,I[1],PAPER_E],[P,I[2],PAPER_E],[Q,I[3],PAPER_E],[Q,I[5],g[3]],[R,I[7],g[2]],[R,V,g[1]],[V,I[8],g[1]]])q.line(A[0],A[1],B[0],B[1],c);},{line:ink});
+    p.poly([[45,17],[50,19],[49,23],[52,27],[47,26],[44,21]],PAPER_E);p.poly([[46,18],[49,20],[48,23],[50,25],[47,25],[45,21]],'#16181e');                  // a rip with nothing in it
+    for(const L of[[[21,43],[11,40],[4,54]],[[28,48],[20,50],[16,60]],[[40,49],[45,52],[42,60]],[[49,44],[58,46],[59,58]]])fold(L,2);
+    // two holes where the light gets out
+    const hole=(x,y,rx,ry)=>part(p,q=>{q.ell(x,y,rx,ry,'#16181e');q.ell(x,y,rx-1.2,ry-1.4,'#4ca0ac');q.ell(x,y+.4,rx-2,ry-2.4,VOICE);q.rect(Math.round(x-1),Math.round(y-1),2,2,'#ffffff');},{line:PAPER_E});
+    hole(20,29,3.4,5);hole(32.4,30.4,5.4,6);
+    // shh
+    part(p,q=>{q.poly([[15,39],[31,41],[31,45],[15,43]],PAPER_E);q.poly([[15,42],[31,44],[31,45],[15,43]],g[4]);},{line:ink});part(p,q=>{q.poly([[20,37],[24,37.4],[26,47],[22,47]],PAPER_E);},{line:ink});p.rect(22,40,2,4,PAPER_E);
     // scraps coming loose
-    for(const[x,y,s]of[[54,20-a*2,2],[58,8-a*2,1],[48,8-a,2],[8,14+a,1]])p.rect(x,y,s,s,g[3]);
+    for(const[x,y,s]of[[59,16-a*2,2],[33,4-a,2],[5,14+a,1],[57,3-a,1]])p.rect(x,y,s,s,g[3]);
   },
   mini(p,f){const k='#2c2e34',s=f?1:0;
-    mini(p,['....w.ww......','...wgggGww....','..wgggGGGw....','.wgggwGGGGw...','.CCggwGGkGw...','CcCgwgggkGw...','CCgwgGGGgw....','.w.wGGGGww....','....w.w.......'],{w:'#f0f0ec',g:'#a9acb3',G:'#868992',k:'#44464e',C:'#1c2a30',c:'#a4f0f4'},{x:2,y:4,line:k});
-    for(const P of[[[4,6],[2,4],[0,6+s]],[[7,4],[6,1],[4-s,1]],[[10,4],[11,1],[13+s,2]],[[12,7],[14,6],[15,9-s]],[[4,11],[1,11],[1+s,14]],[[6,12],[5,14],[4-s,15]],[[9,12],[10,14],[9+s,15]],[[11,10],[14,11],[14-s,14]]])p.path(P,k);
+    for(const P of[[[4,6],[2,4],[0,6+s]],[[7,4],[6,1],[4-s,1]],[[10,4],[11,1],[13+s,2]],[[12,7],[14,6],[15,9-s]]])p.path(P,k);
+    mini(p,['...wwwww....','..wwwggGw...','.wggggGGGw..','wCCgCCCGGGw.','wcCgcwCgkGw.','wCCgCCCggGw.','.wggggggGw..','.wTTTTGGw...','..wgTggw....'],{w:'#f0f0ec',g:'#b4b7be',G:'#868992',k:'#16181e',C:'#16181e',c:'#a4f0f4',T:'#ffffff'},{x:2,y:3,line:k});
+    for(const P of[[[3,10],[1,11],[1+s,14]],[[6,12],[5,14],[4-s,15]],[[9,12],[10,14],[9+s,15]],[[12,10],[14,11],[14-s,14]]])p.path(P,k);
   }});
 
 // Null moth: a moth torn out of a blank form. The lines are still on it.
@@ -627,9 +639,10 @@ defBug('nullmoth',{latin:'Nihil nocturna',size:'whatever was there before',
     part(p,q=>{q.limb([[33,36],[35,46],[37,56]],5.6,2,g);q.clip();for(const y of[42,46,50,54])q.line(26,y+1,46,y-1,g[0]);},{line:'#26282e'});
     part(p,q=>{q.ball(32,32,7.4,7,g);q.clip();for(const[x,y]of[[28,28],[32,27],[36,30],[29,33],[34,34],[31,37]])q.line(x,y,x+1,y+2,PAPER_E);},{line:'#26282e'});
     // antennae like torn margins
-    for(const[x,y,tx,ty]of[[23,23,15,8+d],[29,22,32,6+d]]){part(p,q=>{for(let i=2;i<9;i++){const u=i/8,X_=lerp(x,tx,u),Y_=lerp(y,ty,u);q.line(X_-2,Y_+1,X_+2,Y_-1,i%2?g[3]:PAPER_E);}q.line(x,y,tx,ty,g[0]);},{line:'#26282e'});}
-    part(p,q=>{q.ball(25,28,6.4,6,g);q.ell(20.5,32,2,1.4,g[1]);},{line:'#26282e'});
-    part(p,q=>{q.ell(22.5,27.5,3,3.6,'#1c1e26');q.ell(22.5,27.5,1.8,2.4,VOICE);q.set(22,26,'#ffffff');},{line:'#16181e'});
+    plume(p,[[22,23],[17,16],[15,6+d]],2.8,PAPER_E,g[2],g[0],'#26282e');plume(p,[[27,22],[28,14],[33,5+d]],2.8,PAPER_E,g[2],g[0],'#26282e');
+    lump(p,[[17,28],[19,22],[25,20],[31,24],[32,30],[28,35],[21,35],[17,32]],g,{line:'#26282e',bias:.02},q=>{q.path([[17,32],[20,33],[22,33]],g[0]);});
+    part(p,q=>{q.ell(18.4,27.5,1.6,3,'#1c1e26');q.ell(18.2,27.5,.8,1.8,VOICE);},{line:null});
+    part(p,q=>{q.ell(24.4,27.5,3.4,4,'#1c1e26');q.ell(24.2,27.5,2.4,2.9,'#5cb4bc');q.ell(24,27.4,1.8,2.2,VOICE);q.rect(23,26,2,2,'#ffffff');},{line:'#16181e'});
   },
   mini(p,f){
     mini(p,f?['.w........w.','.gw......wg.','.ggw....wgg.','.gkgw..wgkg.','.wggcGGcggw.','..gggGGggg..','..wggGGggw..','..ggwGGwgg..','..gkgGGgkg..','...ww.G.ww..']
@@ -644,27 +657,29 @@ defBug('nullmoth',{latin:'Nihil nocturna',size:'whatever was there before',
 defBug('stamptick',{latin:'Ixodes philatelicus',size:'24 × 30 mm, perforated',
   fact:'Once attached it can only be removed with steam. Collectors pay extra for one that has not been licked.',
   draw(p,f){
-    const b=['#4a2430','#7c3a34','#a85c3c','#cc8850','#f0bc80'],d=['#3c1e2c','#5c2c30','#7c4234','#9c6040','#bc8454'],cr='#fbf2dc',a=f?1:0;
-    for(const L of[[[20,36],[13,27],[4,30+a]],[[23,34],[20,22],[11,16+a]],[[30,46],[33,54],[29,59]],[[34,46],[43,54],[47,59]]])leg(p,L,d,1.7,.7);
-    // the abdomen is a stamp: tilted sheet, bitten all the way round, bulging in the middle
-    const C=[[21,13-a],[55,6-a],[62,43],[29,52]],at=(u,v)=>[lerp(lerp(C[0][0],C[1][0],u),lerp(C[3][0],C[2][0],u),v),lerp(lerp(C[0][1],C[1][1],u),lerp(C[3][1],C[2][1],u),v)];
-    const quad=(q,u0,v0,u1,v1,c)=>q.poly([at(u0,v0),at(u1,v0),at(u1,v1),at(u0,v1)],c);
-    part(p,q=>{quad(q,0,0,1,1,cr);for(let i=0;i<8;i++){const u=(i+.5)/8;for(const e of[at(u,0),at(u,1),at(0,u),at(1,u)])q.ell(e[0],e[1],1.2,1.2,null);}
-      q.clip();quad(q,.02,.93,1,1,'#d8c6a8');quad(q,.93,.02,1,1,'#e4d6bc');
-      quad(q,.13,.11,.88,.88,'#c83848');quad(q,.13,.11,.88,.5,'#e05058');quad(q,.13,.11,.6,.3,'#f07870');               // red ink
-      const[x,y]=at(.52,.52);q.ball(x,y,8,8,['#30408c','#3c68b8','#58a0d8','#98d8e8','#e8fcf4']);                       // portrait of a planet, wrong one
-      q.ell(x-2,y-2,3,1.6,'#78c070');q.ell(x+3,y+3,2.6,1.6,'#78c070');q.curve(x-12,y+4,x,y+10,x+12,y-5,'#f8d060');q.curve(x-12,y+3,x,y+9,x+12,y-6,'#f8d060');
-      for(let k=0;k<3;k++){const[X0,Y0]=at(.62,.12+k*.09);for(let i=0;i<20;i++)q.set(X0+i,Y0-i*.2+Math.round(Math.sin(i*.9)),'#3c2840');}     // postmark
-      const n=at(.2,.68);q.sprite(n[0],n[1],['.w','ww','.w','.w'],{w:cr});});
-    // tick front end: scutum, legs, mouthparts
-    part(p,q=>q.limb([[11,41],[4,44]],2,1,d));part(p,q=>q.limb([[12,44],[7,48]],1.6,.9,d));
-    part(p,q=>{q.ball(21,39,11.5,9.4,b,{rot:.2,spec:'#fff0d0'});q.clip();q.curve(27,31,33,39,28,48,b[1]);q.ell(30,37,1.4,1,b[1]);q.ell(29,42,1.4,1,b[1]);});
-    for(const L of[[[15,45],[7,49],[4,58]],[[20,46],[16,51],[13,59]],[[25,46],[25,52],[21,59]],[[29,45],[37,50],[37,59]]])leg(p,L,b,1.9,.8);
-    p.ell(14,37.5,2.2,2.6,'#201018');p.rect(13,36,2,2,'#ffffff');p.ell(22,36.5,2,2.4,'#201018');p.rect(21,35,2,2,'#ffffff');p.line(15,42.5,18,42.5,'#4a2430');p.set(14,41.5,'#4a2430');
+    const b=['#3c1c2c','#743438','#a85a40','#d48c54','#f8c890'],d=['#28142a','#50262e','#7c4234','#a06444','#c48c60'],cr=['#b8a08c','#dcc8a8','#f4e8cc','#fffaec','#ffffff'],rd=['#8c1c3c','#c42c44','#e84850','#fc7c6c','#ffb8a0'],a=f?1:0;
+    for(const L of[[[18,34],[9,30],[3,40-a]],[[21,30],[15,19],[6,18+a]],[[28,47],[27,53],[24,58]],[[44,46],[56,50],[59,59]]])leg(p,L,d,1.8,.8);
+    // the swollen back is a stamp. sq(k) = a tilted, plump square, k = how big
+    const cx=40,cy=26-a,rot=.13,sq=(k,n=44)=>{const o=[];for(let i=0;i<n;i++){const u=i/n*Math.PI*2,c=Math.cos(u),s=Math.sin(u),x=Math.sign(c)*Math.pow(Math.abs(c),.55)*21*k,y=Math.sign(s)*Math.pow(Math.abs(s),.55)*21.5*k;o.push([cx+x*Math.cos(rot)-y*Math.sin(rot),cy+x*Math.sin(rot)+y*Math.cos(rot)]);}return o;};
+    part(p,q=>{puff(q,sq(1),cr,{depth:7,bias:.0});
+      // bitten all the way round, at even spacing
+      const E=sq(1.03,220);let acc=0;for(let i=1;i<E.length;i++){acc+=Math.hypot(E[i][0]-E[i-1][0],E[i][1]-E[i-1][1]);if(acc>5.1){acc=0;q.ell(E[i][0],E[i][1],1.25,1.25,null);}}
+      puff(q,sq(.78),rd,{depth:16,bias:-.02},()=>{
+        q.ell(42,27-a,10.5,10.5,rd[1]);q.ball(42,27-a,8.4,8.4,['#2c3c90','#3c70c4','#58b0e0','#a0e4f0','#f0fffc']);q.ell(39.6,24-a,3,1.7,'#70c868');q.ell(45,30-a,2.6,1.6,'#58b060');                    // portrait of a planet, the wrong one
+        q.path(flow([[29,34-a],[37,36-a],[47,29-a],[55,20-a]]),'#ffd868');q.path(flow([[29,33-a],[37,35-a],[47,28-a],[55,19-a]]),'#fff0a8');
+        q.sprite(27,13-a,['.ww','ww.','.ww'],{w:rd[4]});});
+      q.unclip();
+      for(let k=0;k<3;k++)for(let i=0;i<17;i++)q.set(43+i,8-a+k*3+i*.3+Math.round(Math.sin(i*.8)*1.1),'#3c2844');});                                                                                     // postmark
+    // tick front end: scutum with an eye on either side, then the business end
+    part(p,q=>q.limb([[9,46],[4,50]],1.8,1,d));part(p,q=>q.limb([[14,49],[9,53]],1.8,1,b));
+    lump(p,[[7,39],[11,32],[19,28],[27,31],[31,39],[27,47],[18,50],[10,47]],b,{depth:10,bias:-.02},q=>{q.path(flow([[25,29],[25,38],[21,50]]),b[1]);q.ell(16,31.5,2.4,1,'#ffe8c0');for(const[x,y]of[[27,36],[28,41],[25,45]])q.set(x,y,b[0]);});
+    for(const L of[[[14,48],[8,52],[4,60]],[[20,49],[16,54],[14,61]],[[26,47],[27,54],[24,61]],[[31,45],[40,50],[41,60]]])leg(p,L,b,2,.9);
+    p.ell(10.6,39,1.8,3,'#24101c');p.set(10,37,'#ffffff');p.set(10,38,'#ffffff');p.ell(19,39,3.2,3.6,'#24101c');p.rect(17,37,2,2,'#ffffff');p.set(19,37,'#ffffff');p.set(20,41,'#8c4c5c');p.path([[12,44],[13,45],[15,45],[16,44]],b[0]);p.rect(23,42,2,1,'#fc8c74');
   },
   mini(p,f){
-    mini(p,['......w.w.w.w.','.....wwwwwwwww','......wrrrrrw.','.bbb.wwrbbyrww','bbbbb.wybtbrw.','bkbkbbwrbbrrww','bbbbbbwrrrrrw.','.bbbB.wwwwwwww','......w.w.w.w.'],{w:'#fbf2dc',r:'#dc4450',b:'#c07c4c',B:'#7c3a34',k:'#180c14',y:'#f8d060',t:'#58b0e0'},{x:1,y:3,k:.32});
-    p.set(9,6,'#4888d0');p.set(10,6,'#78c0e8');p.set(9,7,'#3868b0');p.set(9,8,'#4888d0');p.set(10,8,'#3868b0');steps(p,[2,4,6,8],11,f,'#3c1e2c',3);p.line(1,6,0,4+(f?1:0),'#3c1e2c');
+    mini(p,['....w.w.w.w...','...wwwwwwwwww.','....wrrrrrrw..','..bbwwrBBbrww.','.bbbbwBBtGrw..','bbbbbbBGBBrww.','kbkbbwrBBrrw..','bbbbbwwrrrrww.','.bbbwwwwwwwww.','....w.w.w.w...'],
+      {w:'#fff6e0',r:'#e84850',b:'#c47c4c',B:'#3c80d0',t:'#a0e4f0',G:'#70c868',k:'#24101c'},{x:1,y:2,k:.3});
+    steps(p,[3,5,8,11],12,f,'#3c1e2c',3);p.path([[2,5],[1,3],[0,4+(f?1:0)]],'#3c1e2c');
   }});
 
 // Parcel mimic: brown paper, string, a postcode, and teeth.

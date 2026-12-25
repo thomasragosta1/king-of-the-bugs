@@ -121,7 +121,9 @@
       this.rain=Array.from({length:70},()=>({x:rnd(-70,70),y:rnd(-50,70),z:rnd(10,320)}));this.cars=Array.from({length:16},(_,i)=>({x:[-34,-14,14,34][i%4],z:i*66+rnd(40),v:i%4<2?-3:4.6}));
     },
     start(){this.wait=74;this.banner('HOLD ON','She has never had a passenger.');Sfx('siren');},
-    retry(){this.z=COURSE.from[this.sec]-DP-140;this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(o.z>this.z)o.done=o.lit=false;},
+    /** Back up to a clear piece of street just before the place where you fainted. */
+    retry(){const from=COURSE.from[this.sec]-DP-140,hard=o=>o.k!=='ring'&&o.k!=='mos'&&o.k!=='cloud',busy=()=>this.items.some(o=>hard(o)&&o.z>this.z+DP-20&&o.z<this.z+DP+330);
+      this.z-=260;while(this.z>from&&busy())this.z-=40;this.z=Math.max(from,this.z);this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(hard(o)&&o.z>this.z+DP)o.done=false;},
     progress(){return(this.z-EDGE)/(COURSE.end-EDGE);},
     stats(){return[['Rings',this.ringsGot+' of '+RINGS],['Bugs in the swarm',this.topSwarm],['Mosquitoes eaten',this.snacks],['Best combo',this.topChain]];},
     join(){const i=this.swarm.length,a=i*2.4,r=26+(i%8)*4;this.swarm.push({n:i%FREED.length,dx:Math.cos(a)*r*1.35,dy:Math.abs(Math.sin(a))*r*.62+8,x:rnd(PW),y:PH+20,ph:rnd(9)});this.topSwarm=Math.max(this.topSwarm,this.swarm.length);},

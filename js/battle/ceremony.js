@@ -67,7 +67,7 @@
   Scenes.register('evolve',Object.assign({},ceremony,{
     enter(o){
       this.begin(CARD+26);this.bug=o.bug;this.hatch=!!o.hatch;this.item=o.from;this.done=false;
-      this.from=o.bug.id;this.into=o.hatch?o.bug.id:o.into||o.to;
+      this.from=o.bug.id;this.into=o.hatch?o.bug.id:o.into||o.to;                   // (the bag says `to`)
       this.fresh=!G.caught[this.into];this.was=bugName(o.bug);
       this.pal=ramp(TYPES[BUGS[this.into].type].col);
       this.info=this.card();
@@ -122,7 +122,7 @@
       if(pulse>0){Ras.glow(g,CX,CY,54+pulse*26,P[2]);Ras.disc(g,CX,CY,42+pulse*10,Ras.pat(P[3],6+pulse*6));}
       if(this.hatch)this.egg(g,t,pulse);
       else{
-        if(wound<1)this.put(g,this.from,1.5,{},Math.abs(Math.sin(t*.12))*-3*(1-wound));
+        if(wound<1)this.put(g,this.from,1.5-Math.round(wound*14)*.05,{},Math.abs(Math.sin(t*.12))*-3*(1-wound));   // it curls up as the silk rises
         this.silk(g,t,wound,pulse);
       }
       if(t>=CRACK)this.cracks(g,t);
@@ -162,7 +162,6 @@
       for(const s of[-1,1])for(const[a,L,w]of[[-.62,104,44],[.42,76,36]]){
         const b=lerp(1.35*Math.sign(a),a,open)+flap*Math.sign(a),ex=CX+s*Math.cos(b)*L*open,ey=CY+Math.sin(b)*L*open,q=-s*Math.sign(a);
         for(const[z,c]of[[1,P[1]],[.88,P[2]],[.72,P[3]],[.46,P[4]]])Ras.blade(g,CX+s*4,CY,lerp(CX,ex,.12+z*.88),lerp(CY,ey,.12+z*.88),q*L*.12,w*z*open,c);
-        for(let i=1;i<4;i++)Ras.line(g,CX+s*6,CY,lerp(CX,ex,.3+i*.17),lerp(CY,ey,.3+i*.17)+(i-2)*w*.13,1,'#fff');
       }
       g.restore();
     },
@@ -233,7 +232,7 @@
         if(won>0)rays(g,BX,BY,t,14,P[2],won*.32,220);
         if(on){g.globalAlpha=.13;for(const[a,b]of[[13,92],[9,66],[6,42]])Ras.poly(g,[[BX-a,-2],[BX+a,-2],[BX+b,194],[BX-b,194]],'#fff4d0');g.globalAlpha=1;}
         Ras.rect(g,0,184,W,32,'#1c1830');Ras.rect(g,0,184,W,1,'#3c3458');if(on){Ras.ell(g,BX,197,94,12,mixHex('#1c1830',P[2],.4));Ras.ell(g,BX,197,66,8,mixHex('#1c1830',P[3],.55));}
-        if(won>0)Ras.glow(g,BX,BY,60+Math.sin(t*.05)*4,P[2],won);
+        if(won>0){g.globalAlpha=won*.3;for(const r of[74,58])Ras.disc(g,BX,BY,r+Math.sin(t*.05)*3,P[3]);g.globalAlpha=1;}
         this.badge(g,t);this.audience(g,t);this.row(g,t);this.sp.draw(g);
         if(t>=LAND)flash(g,.8*(1-seg(t,LAND,LAND+14)),P[4]);
       });
@@ -261,7 +260,7 @@
       const k=seg(t,SLOTS-14,SLOTS);if(k<=0)return;
       this.ids.forEach((id,i)=>{const[x,y]=this.slotAt(i),dy=Math.round((1-ease.back(seg(t,SLOTS-14+i,SLOTS+i)))*30),mine=id===this.id,have=hasCrest(id)&&(!mine||t>=FLY[1]);g.globalAlpha=k;
         cutRect(x-11,y-11+dy,22,22,mine?this.pal[3]:'#3c3860',2,g);cutRect(x-10,y-10+dy,20,20,'#17142a',2,g);const pop=mine&&t>=FLY[1]?1+.5*(1-seg(t,FLY[1],FLY[1]+12)):1,z=Math.round(16*pop);g.drawImage(have?CrestArt.get(id):this.empty[i],Math.round(x-z/2),Math.round(y-z/2)+dy,z,z);g.globalAlpha=1;});
-      const f=seg(t,FLY[0],FLY[1]);if(f>0&&f<1){const[x,y]=this.slotAt(this.slot),u=ease.in(f),z=Math.round(lerp(96,16,ease.out(f)));g.drawImage(this.white,Math.round(lerp(BX,x,u)-z/2),Math.round(lerp(BY,y,u)-z/2),z,z);}
+      const f=seg(t,FLY[0],FLY[1]);if(f>0&&f<1){const[x,y]=this.slotAt(this.slot),u=ease.in(f),z=Math.round(lerp(96,16,ease.out(f)));g.drawImage(this.face,Math.round(lerp(BX,x,u)-z/2),Math.round(lerp(BY,y,u)-z/2),z,z);}
     },
     words(t){
       const k=ease.back(seg(t,TITLE,TITLE+12));if(k>0){X.save();X.translate(GW/2,252);X.scale(Math.max(.01,k),Math.max(.01,k));TO(this.c.name,0,0,24,'#fff','center','head','#1a1428',3);X.restore();}

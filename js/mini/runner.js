@@ -12,7 +12,7 @@
  *  def supplies:
  *    title, music, max (score for three stars), good (score for two), par text etc.
  *    howto:[{pic(g,clk),name,keys:[..],touch,note}]   three rows at most
- *    setup()            fresh run            retry()   back to the last checkpoint
+ *    setup()            fresh run            retry()   carry on from just before the faint
  *    step()             one frame of play    outro(n)  win cinematic, true when over
  *    paint(g)           the 240×216 picture  hud()     extras in 480×432 units
  *    per                combo links per multiplier step
@@ -44,8 +44,8 @@ const Arcade=(()=>{
     },
     leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
     /** 1 at first, then a little slower after each time the hearts ran out. */
-    get slow(){return[1,.87,.77][Math.min(2,this.fails)];},
-    heal(){this.maxH=this.fails?5:3;this.hearts=this.maxH;},
+    get slow(){return[1,.86,.76,.68][Math.min(3,this.fails)];},
+    heal(){this.maxH=[3,5,6][Math.min(2,this.fails)];this.hearts=this.maxH;},
     pause(on){if(on&&this.mode!=='play'&&this.mode!=='howto')return;if(on===this.paused)return;this.paused=on;Sfx(on?'open':'close');if(on)UI.setFocus('resume',this.name);else{this.ready=this.mode==='play'?50:0;UI.setFocus('go',this.name);}},
     win(){if(this.mode==='play'){this.mode='outro';this.mt=0;this.inv=0;}},
     finish(win){Scenes.pop({win,score:win?Math.max(1,this.score):this.score,max:this.max});},
@@ -302,7 +302,13 @@ const Arcade=(()=>{
     stand(){Object.assign(this,{h:0,vh:0,air:false,coyote:6,buf:0,slide:0,bounced:false,bubble:0,flew:0,holdA:false,diving:false});},
     enterZone(n){this.old=this.zone;this.zone=n;this.bloom=0;this.zoneT=0;const s=STRETCH[n];if(n)this.hearts=Math.min(this.maxH,this.hearts+1);this.banner(s.name,s.sub);Sfx('bloom');},
     /** Out of hearts: to the start of this stretch, with everything put back except what you already collected. */
-    retry(){if(this.climb){this.startClimb();return;}const z=MAP.zones[this.zone];this.x=z.from;this.stand();this.flip=this.flipTo=0;for(const o of this.items)if(o.x>=z.from){o.hit=false;if(o.k==='flip'||o.k==='pig')o.done=false;}},
+    /** Carry on from a clear bit of ground just before the place where you fainted. */
+    retry(){
+      const c=this.climb;if(c){c.d=Math.max(0,c.d-60);c.hop=1;for(const o of c.rows)if((o.k==='x'||o.k==='s')&&o.d>c.d-40&&o.d<c.d+130)o.hit=true;return;}
+      const from=MAP.zones[this.zone].from,busy=()=>this.items.some(o=>(HIT[o.k]||o.k==='gap'||o.k==='spoon'||o.k==='flip')&&o.x>this.x-50&&o.x<this.x+130);
+      this.x-=120;while(this.x>from&&busy())this.x-=20;this.x=Math.max(from,this.x);this.stand();
+      for(const o of this.items){o.bumped=false;if(o.k==='flip')o.done=o.x<this.x;}
+      this.flip=this.flipTo=this.items.filter(o=>o.k==='flip'&&o.x<this.x).length%2;},
     progress(){return this.climb?.78+.22*this.climb.d/(CLIMB.length*ROW):.78*this.x/MAP.end;},
     stats(){const n=Object.keys(this.letters).length;return[['Spores',this.got+' of '+SPORES],['Clocks snoozed',this.snoozed],['Letters','DREAM'.split('').map(c=>this.letters[c]?c:'·').join(' ')+(n===5?'  +1000':'')],['Best combo',this.topChain]];},
 

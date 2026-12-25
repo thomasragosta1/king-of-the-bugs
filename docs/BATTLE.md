@@ -11,7 +11,9 @@ Goal: Pokémon's rhythm, half the waiting. A wild fight takes 10–25 seconds, a
 - **HUM meter**: fills from timing hits, strong hits and being hit; carried between fights in `G.hum` (0–100). Full → **HUM BURST**, your type's ultimate, never misses, 1 turn.
 - No PP. Heavier moves miss more, or recharge, or cost HP.
 - Statuses: `poison` (1/10 per turn), `sleep` (1–3 turns), `stun` (30% skip, half speed), `sticky` (speed quartered, can't flee or switch), `dizzy` (30% hits itself). Buffs/debuffs in stages −3…+3.
-- Types: see `TYPES`. Move buttons show ▲ strong / ▼ weak against the current foe once that species has been seen.
+- **What beats what** (`TYPES` in data/bugs.js holds the reasons too): BEETLE beats AQUATIC, MOLD · FLYING beats BEETLE, COSMIC · AQUATIC beats FLYING, VENOM · MOLD beats AQUATIC, COSMIC · VENOM beats FLYING, MOLD · COSMIC beats BEETLE, VENOM. Each type loses to two and is even with one. The starters form a circle. `node tools/logic.js` checks this and every other rule a player would notice.
+- Hiding moves (Wing Case, Tailwind, Air Bubble) can't be used twice in a row; repeated healing halves each time.
+- Move buttons show ▲ strong / ▼ weak against the current foe once that species has been seen.
 - XP: `foeLevel*baseYield` scaled by `clamp(1+(foeLv-lv)*.2,.25,3)`, full to bugs that fought, 60% to the rest of the party. Trainers ×1.6. A player who fights every required trainer and a few wild bugs should sit on the level targets in STORY.md with no grinding.
 - Catching: `chance = base(rarity) * (1.35 - hp%) * net * status(1.5) * perk`, three wobbles, a gold star at the end. Ordinary nets are free and unlimited. Show the odds in words (Tricky / Fair / Good / Certain). Can't catch trainers' bugs.
 - Switching costs a turn, except right after a foe goes down (free offer). Fleeing works unless sticky or `noRun`.

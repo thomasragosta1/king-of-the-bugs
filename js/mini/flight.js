@@ -110,7 +110,8 @@
       this.stars=Array.from({length:46},(_,i)=>({x:rnd(PW),y:rnd(PH),v:[.7,1.3,2.4][i%3]}));
     },
     start(){this.wait=80;this.banner('LIFT-OFF','Next stop: the Moon.');Sfx('rumble');Fx.shake(5,50);},
-    retry(){const p=this.phase;this.d=ROUTE.from[p];this.next=ROUTE.it.findIndex(o=>o.d>=this.d);this.things=[];this.shots=[];this.thuds=[];this.comets=[];this.sets={};this.warp=0;this.wall=null;this.x=PW/2;this.y=150;this.vx=this.vy=0;this.charge=Math.max(this.charge,FULL/2|0);},
+    /** Back a couple of seconds, with a clear sky. */
+    retry(){this.d=Math.max(ROUTE.from[this.phase],this.d-150);this.next=ROUTE.it.findIndex(o=>o.d>=this.d);this.things=[];this.shots=[];this.thuds=[];this.comets=[];this.sets={};this.warp=0;this.wall=null;this.x=PW/2;this.y=150;this.vx=this.vy=0;this.charge=Math.max(this.charge,FULL/2|0);},
     progress(){return this.d/ROUTE.end;},
     stats(){return[['Parcels stamped PAID',this.paid],['Stamps collected',this.got],['Blue thing touched',this.touched===1?'once':this.touched+' times'],['Best combo',this.topChain]];},
 

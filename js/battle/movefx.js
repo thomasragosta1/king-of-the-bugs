@@ -136,7 +136,7 @@ const MoveFx=(()=>{
     /** n particles thrown outward from a point */
     spray(n,x,y,v,o={}){for(let i=0;i<n;i++){const a=o.a===undefined?rnd(TAU):o.a+rnd(-(o.sp||.6),o.sp||.6),k=v*rnd(.35,1);this.emit(Object.assign({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,life:rint(12,26),s:rint(1,3)},o,{a:o.rot?rnd(TAU):a,t:o.t||0}));}}
     update(){
-      if(this.done)return;this.t++;if(this.cues&&this.cues[this.t])Sfx(this.cues[this.t]);
+      if(this.done)return;this.t++;
       if(this.def.step)this.def.step(this,this.t);
       for(const p of this.parts){if(++p.t<=0)continue;p.x+=p.vx;p.y+=p.vy;p.vx*=p.drag;p.vy=p.vy*p.drag+p.g;if(p.va)p.a=(p.a||0)+p.va;if(p.floor&&p.y>p.floor){p.y=p.floor;p.vy*=-.4;p.vx*=.6;}}
       this.parts=this.parts.filter(p=>p.t<p.life);
@@ -507,7 +507,8 @@ const MoveFx=(()=>{
     else if(t<=n&&kind!=='quiet'){const intro=.3;if(k<intro){const p=(k/intro*2)%1;dim(X,(p<.5?.55:0)*(Opts.flash?1:.4),kind==='boss'?'#400818':'#fff8e0',216);}else fn(X,(k-intro)/(1-intro));}
     else fn(X,k);X.restore();}
 
-  // What each burst sounds like, frame by frame (names from audio.js)
+  // What each burst sounds like: frame → name in audio.js. This file stays silent: the battle scene plays run.cues,
+  // and for effects without cues the sound that has the same name as the effect.
   const CUES={
     burst_BEETLE:{1:'hum',18:'rumble',50:'quake',92:'roar',116:'explode'},burst_FLYING:{1:'hum',16:'wind',60:'gust',70:'thunder',96:'thunder',114:'explode'},
     burst_AQUATIC:{1:'hum',20:'rumble',54:'whoosh',84:'wind',104:'splash',108:'explode'},burst_MOLD:{1:'hum',24:'pop',36:'pop',46:'pop',58:'pop',70:'pop',80:'quake',112:'spores',114:'explode'},
@@ -518,6 +519,6 @@ const MoveFx=(()=>{
   return{
     /** Start an effect. Unknown names fall back to a dash of the right colour so nothing ever breaks. */
     play(fx,o={}){if(!FX[fx])console.warn('unknown move effect',fx);const r=new Run(FX[fx]||FX.dash,o);r.cues=CUES[fx];return r;},
-    impact,num,transition,SOLID,ids:Object.keys(FX),
+    impact,num,transition,ids:Object.keys(FX),
   };
 })();
