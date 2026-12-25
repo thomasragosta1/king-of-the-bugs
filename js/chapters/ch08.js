@@ -652,7 +652,7 @@ async function tullyTalk(s){
   if(c===1){await s.read('Your bug waves. Fourteen shoeboxes go very quiet, and then very loud.');await s.say('tully','Oh! Oh, you\'ve got *one of them!* On *purpose!*');}
   else if(c===2)await s.say('tully','*Shoes.* I\'ve a great many feet.');
   else await s.say('tully','I don\'t get post. I\'ve been ever so careful not to *exist*.');
-  s.sfx('paper');await s.read(['She opens it with a hatpin. It\'s from next door.','*"Dear 3B. Your cricket is out of tune. We noticed, because on Sunday it STOPPED. Please could it not. We have got used to it. - 3C."*']);
+  s.sfx('paper');await s.read(['She opens it with a hatpin. It\'s from next door.','*"Dear 3B. Your cricket is out of tune. We noticed, because on Sunday it STOPPED."*','*"Please could it not. We have got used to it. - 3C."*']);
   await s.wait(60);await s.say('tully','...A year I\'ve had a pillow over that box.');await s.wait(30);
   await s.walk('tully',[7,3],{speed:16});s.face('tully','up');s.sfx('open');setFlag('c8_window');s.refresh();await s.wait(30);s.sfx('chirp');await s.wait(20);s.sfx('chirp');await s.wait(26);await s.hum(40);
   await s.read('It *is* out of tune. Somewhere down in the courtyard, somebody claps.');
@@ -720,7 +720,7 @@ async function gusTalk(s){
     await s.wait(20);s.face('gus','player');await s.say('gus',['He\'s never given *anything* back. He\'s got my other *shoe*.']);
   }else await s.say('gus','Go on, then. Quick, before *Keith* sees.');
   s.sfx('paper');await s.wait(20);
-  await s.read(['The envelope is sealed with wax. Actual *wax*.','*"To the man on the roof. Four of my daughters lodge with you. They write home. The view is good, the honey is poor, and they miss the singing."*','*"Kindly resume. - Q."*']);
+  await s.read(['The envelope is sealed with wax. Actual *wax*.','*"To the man on the roof. Four of my daughters lodge with you. They write home."*','*"The view is good, the honey is poor, and they miss the singing."*','*"Kindly resume. - Q."*']);
   await s.wait(30);await s.say('gus',['The *Queen* wrote to me?']);await s.say('gus',['I used to sing to \'em, see. Evenings. Then they went quiet, and I thought, well. It\'s rude to sing at a *funeral*.']);
   const c=await s.choose('gus','I\'m not very good.',['Neither is the cricket in 3B','She did say "kindly"','(hum the first bit)']);
   await s.wait(20);s.music(null);await s.emote('gus','note');await s.read('Gus sings to a wooden box, on a roof, fifteen floors up. He *isn\'t* very good.');
