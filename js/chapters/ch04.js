@@ -556,6 +556,7 @@ async function doorTalk(s,k){
   if(!flag('c4_doc')){setFlag('c4_doc');s.sfx('door');s.flash('#80ffe8',20);await s.wait(20);await s.read(['Behind the gold door is a *round room* full of small lights.','Four chairs, bolted to the floor. Three have been sat in. The *fourth* is thick with dust.','A calm voice says *"Not yet, please,"* and the door shuts itself.']);await s.say('doorman',['I *said* not the gold one.','What was it this time? It\'s the *sea*, usually.']);}else await s.read('It\'s only a wall now. Somebody has written *"NOT YET"* on the bricks.');
 }
 async function stairsTalk(s){
+  if(CH4.over()){await s.read('From here they go *down* to nowhere. That\'s not a joke. That\'s just a *hole*.');return;}
   await s.read(['Stairs. They go up, and then they stop going up.','A sign: *"MIND THE LAST STEP. THERE ISN\'T ONE."*']);if(!await s.yes(null,'Go up anyway?','Go up','Best not'))return;
   const p=World.player,n=Test.fast?2:1;World.place(p,38,9);p.dir='right';const at=i=>{p.px=601+i*5.4;p.arc=35+i*6.4;};World.tail.forEach(e=>e.hidden=true);
   for(let i=0;i<11;i+=n){at(i);s.sfx('step');p.anim=(p.anim+.25)%4;await s.wait(9);}at(10.6);await s.wait(30);p.dir='down';await s.pan(41,3,40);await s.wait(20);

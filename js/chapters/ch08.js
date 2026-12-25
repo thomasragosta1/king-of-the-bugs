@@ -435,7 +435,7 @@ defMap('mushicity',{
     ['ch08_rail',0,63,{w:8}],['ch08_rail',10,63,{w:38}],['ch08_rail',53,63,{w:47}],...rep('bench_city',[[18,62],[29,62],[39,62],[61,62],[71,62],[81,62],[91,62]]),...rep('tree_city',[[21,62],[36,62],[58,62],[74,62],[88,62]],{blossom:true}),
     ['ch08_scope',54,67,{id:'scope0',label:'Look, 1 coin',usable:()=>true,talk:async s=>{s.sfx('coin');await s.read(['Click. The sea. A long way off, a very small *island* with a very large *light* on it.','Click. Your minute is up.']);}}],['bench',47,67,{text:'You sit and look at the water for a while. The city hums behind you. It\'s the *wrong* hum.'}],['crab_pot',46,68,{}],['lantern_post',48,65,{}],['lantern_post',52,65,{}],['rowboat_moored',44,65,{solid:false,flip:true}],['buoy',30,67,{}],['buoy',70,66,{}],['buoy',12,68,{}],['rowboat',20,66,{solid:false}],['rowboat',84,67,{solid:false}],
     ['food_cart',64,62,{sign:'YUM',text:'*DUMPLINGS.* "One very good place," Felix said. This is it. There\'s a queue of eleven, and a dog.'}],
-    ...rep('ch08_tannoy',[[17,55],[50,54],[73,55],[53,41],[40,20],[62,20],[83,36]],{text:()=>after()?'A loudspeaker. Somebody has planted *geraniums* in it.':['A loudspeaker. There\'s a little plate on the pole.','*"FOUR O\'CLOCK. EVERY DAY. ONE MINUTE OF NOTHING. - SWATCO."*']}),
+    ...rep('ch08_tannoy',[[20,55],[50,54],[73,55],[53,41],[40,20],[62,20],[83,36]],{text:()=>after()?'A loudspeaker. Somebody has planted *geraniums* in it.':['A loudspeaker. There\'s a little plate on the pole.','*"FOUR O\'CLOCK. EVERY DAY. ONE MINUTE OF NOTHING. - SWATCO."*']}),
     // things lying about
     ['pickup',55,67,{item:{id:'honeynet',n:2,flag:'c8_i1'},if:'!c8_i1'}],['pickup',61,31,{item:{id:'nectar',n:1,flag:'c8_i2'},if:'!c8_i2'}],['pickup',25,38,{item:{id:'coffee',n:2,flag:'c8_i3'},if:'!c8_i3'}],['pickup',98,50,{item:{id:'growjelly',n:1,flag:'c8_i4'},if:'!c8_i4'}],['pickup',8,65,{item:{money:350,flag:'c8_i7'},if:'!c8_i7'}],
   ],
@@ -661,6 +661,9 @@ async function margeTalk(s){
   const d=await s.choose('cabnav','Why have you come?',['Felix is rebuilding the ship','We need a navigator','I need a lift']);
   await s.say('cabnav',[d===1?'And you thought of *me?*':d===2?'I can do that. I can *nearly* do that.':'The ship. She has a chair that goes round.','Get in. I know *exactly* where his laboratory is.']);
   await taxiTrip(s);
+  await s.wait(30);s.sfx('click');s.face('player','right');await s.wait(24);await s.read('The drinks machine has been thinking about that *bang*.');
+  s.sfx('rumble');s.shake(2,24);for(let i=0;i<4;i++){s.burst([11,4],'dust',10,{c:'#8a5a3c',v:2});await s.wait(8);}
+  await s.read('It lets go of every cup anybody ever paid for. *All at once.*');s.sfx('eat');s.heal();await s.read('Your bugs help with the puddle. They feel *wonderful*.');
   setFlag('c8_nav');s.refresh();s.bars(false);s.save();await crewTicked(s);
 }
 /** The scenic route. Real places, one parked cab, and back again before anything is saved. */
@@ -799,6 +802,7 @@ async function crispScene(s){
     await s.say('tully','...Would Susan like a *shoebox?*');await s.wait(50);await s.emote('crisp','heart');
     await s.read('Mr Crisp takes out the lease, and a pen, and crosses out clause nine. Then he crosses it out again, to be *sure*.');
     await s.say('crisp','Rent\'s still due *Friday*.');s.face('crisp','down');await s.walk('crisp',[x,9],{ghost:true,speed:14});s.sfx('door');for(const k of['crisp','cm1','cm2'])s.despawn(k);await s.wait(30);
+    await s.read('Miss Tully puts down fourteen saucers of *sugar water*. Then she counts your bugs, and puts down some more.');s.sfx('eat');s.heal();await s.wait(20);
   }
   s.face('tully','player');
   if(flag('c8_hush4')){await s.say('tully',['...Hang on. I know that *nose*. You\'re the *sneeze!*','"Bless you." That was *me*. It just came out! I\'ve had to tape up the *window*.']);await s.wait(16);}
@@ -1070,7 +1074,7 @@ defMap('taxioffice',{
   ],
   objects:[
     ['ch08_radio',4,4,{text:'A radio, a street map, and a mug that says *BOSS*. The map has one pin in it. It\'s in the *sea*.'}],['window',2,1,{}],['clock_wall',5,1,{}],['noticeboard',8,2,{text:['*STAR DRIVERS*','Denise: 4.8. Ron: 4.6. Car Nine: *5.0*. "Took me somewhere better." - all of them.']}],
-    ['filing_cabinet',1,2,{}],['filing_cabinet',1,3,{text:'LOST PROPERTY. Umbrellas, a tuba, one duck (collected).'}],['plant_pot',1,10,{}],['bench',2,9,{}],['vending_coffee',11,2,{text:'It takes coins and gives nothing. Everyone here has made peace with it.'}],['tv',12,2,{text:'It\'s showing the traffic. The traffic is showing a *yellow cab* on the wrong side of the river.'}],
+    ['filing_cabinet',1,2,{}],['filing_cabinet',1,3,{text:'LOST PROPERTY. Umbrellas, a tuba, one duck (collected).'}],['plant_pot',1,10,{}],['bench',2,9,{}],['vending_coffee',11,2,{text:()=>flag('c8_nav')?'Empty. It looks *years* younger.':'It takes coins and gives nothing. Everyone here has made peace with it.'}],['tv',12,2,{text:'It\'s showing the traffic. The traffic is showing a *yellow cab* on the wrong side of the river.'}],
     ['sofa_corp',9,6,{if:'!c8_crash',text:'A very nice sofa. There\'s still plastic on it. *"JUST DELIVERED."*'}],['lamp_floor',11,6,{if:'!c8_crash'}],['table_round',9,8,{if:'!c8_crash',text:'Dominoes. Somebody is about to win, and has been since *lunch*.'}],
     ['ch08_hole',12,4,{if:'c8_crash',z:8}],['ch08_rubble',11,4,{if:'c8_crash',seed:1}],['ch08_rubble',12,9,{if:'c8_crash',seed:2}],['ch08_rubble',9,8,{if:'c8_crash',seed:0}],['taxi',10,6,{if:'c8_crash',text:'Car Nine. It\'s still warm. There\'s a duck in the back.'}],
     ['door_mat',7,11,{flat:true,solid:false}],

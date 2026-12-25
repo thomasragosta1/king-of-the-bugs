@@ -7,11 +7,17 @@
 // that lean (not at you: at your bag), four o'clock, the phone that said "oh."
 // ─────────────────────────────────────────────────────────────
 
+/** Four faces of Sporeham, so nobody in the village shares one. */
+defChar('ch03_morel',{skin:'#9a6444',hair:'#d8d0d0',hairStyle:'bob',hat:'mushroom',hatC:'#a8703c',hatC2:'#5c3a28',hatC3:'#f0dcb8',top:'apron',topC:'#f4ead0',topC2:'#8a5aa0',bottomC:'#6a4a78',shoes:'#5a4030',lash:true,glasses:'round',glassesC:'#c89038',build:'round',age:1,eyeC:'#5a3a28',backdrop:['#c8a070','spores'],pose:'hip'});
+defChar('ch03_cep',{skin:'#f0c098',hair:'#a84c28',hairStyle:'curly',hat:'toque',hatC:'#fbfbf8',hatC2:'#e8e0dc',top:'apron',topC:'#f4f0ec',topC2:'#a86c3c',bottomC:'#5a4a58',shoes:'#3a3038',lash:true,freckles:true,build:'round',blush:'#f09880',eyes:'sleepy',eyeC:'#5a6a38',extra:[['kerchief','#a86c3c']],backdrop:['#f0b888','dots'],pose:'hip'});
+defChar('ch03_puff',{skin:'#e0a880',hair:'#f0e8e0',hairStyle:'long',hat:'mushroom',hatC:'#f0ead8',hatC2:'#c8b8a0',hatC3:'#ffffff',top:'robe',topC:'#a8c8b8',topC2:'#587868',beltC:'#e8d8a0',shoes:'#6a4a3a',lash:true,eyes:'sleepy',bags:true,build:'round',eyeC:'#4a6858',backdrop:['#a8c8b0','spores'],pose:'soft'});
+defChar('ch03_twill',{skin:'#d8a078',hair:'#c8c4c4',hairStyle:'side',beard:'full',beardC:'#c8c4c4',hat:'bucket',hatC:'#7a8a4c',top:'vest',topC:'#8a5a3c',innerC:'#d8c8a0',sleeveC:'#d8c8a0',bottomC:'#5a6048',shoes:'#4a3428',build:'old',age:2,eyes:'old',eyeC:'#4a5a38',extra:[['cane']],backdrop:['#a8b888','plain'],pose:'cane'});
+
 Object.assign(CAST,{
   button:{name:'BUTTON',sprite:'kid1',v:1.5},blewit:{name:'LAMPLIGHTER BLEWIT',sprite:'old2',v:.7},dorma:{name:'INNKEEPER DORMA',sprite:'woman3',v:1},oyster:{name:'GRANNY OYSTER',sprite:'old1',v:.95},
-  bello:{name:'PORTER BELLO',sprite:'man2',v:.8},cep:{name:'COOK CEP',sprite:'chef',v:1.1},morel:{name:'MRS. MOREL',sprite:'spore2',v:1.1},hush:{name:'MR. HUSH OF SWATCO',sprite:'business',v:.75},enoki:{name:'ENOKI',sprite:'spore1',v:1.3},
-  puff:{name:'PUFF',sprite:'spore1',v:.9},chanter:{name:'CHANTERELLE',sprite:'woman5',v:1.35},pin:{name:'PIN',sprite:'kid3',v:1.6},linus:{name:'SPORE-BATHER LINUS',sprite:'man4',v:.65},
-  stu:{name:'FORAGER STU',sprite:'man5',v:.9},gus:{name:'HIKER GUS',sprite:'hiker',v:.8},milo:{name:'CAMPER MILO',sprite:'camper',v:1.1},pike:{name:'ANGLER PIKE',sprite:'fisher',v:.7},flora:{name:'NIGHT JOGGER FLORA',sprite:'woman4',v:1.2},twill:{name:'RAMBLER TWILL',sprite:'old1',v:.75},
+  bello:{name:'PORTER BELLO',sprite:'man2',v:.8},cep:{name:'COOK CEP',sprite:'ch03_cep',v:1.1},morel:{name:'MRS. MOREL',sprite:'ch03_morel',v:1.1},hush:{name:'MR. HUSH OF SWATCO',sprite:'business',v:.75},enoki:{name:'ENOKI',sprite:'spore1',v:1.3},
+  puff:{name:'PUFF',sprite:'ch03_puff',v:.9},chanter:{name:'CHANTERELLE',sprite:'woman5',v:1.35},pin:{name:'PIN',sprite:'kid3',v:1.6},linus:{name:'SPORE-BATHER LINUS',sprite:'man4',v:.65},
+  stu:{name:'FORAGER STU',sprite:'man5',v:.9},gus:{name:'HIKER GUS',sprite:'hiker',v:.8},milo:{name:'CAMPER MILO',sprite:'camper',v:1.1},pike:{name:'ANGLER PIKE',sprite:'fisher',v:.7},flora:{name:'NIGHT JOGGER FLORA',sprite:'woman4',v:1.2},twill:{name:'RAMBLER TWILL',sprite:'ch03_twill',v:.75},
   kevin:{name:'KEVIN',sprite:'bug:firefly',v:1.9},phone:{name:'the telephone',sprite:null,v:.4},
 });
 
@@ -607,7 +613,7 @@ defMap('hollow',{
     ['mushroom_giant',4,18,{}],['log_mossy',11,18,{}],['fairyring',6,22,{}],['ch03_lean',11,26,{}],['ch03_lean',7,26,{}],['glowshroom',13,22,{}],['glowshroom',4,26,{}],['mushroom_m',12,25,{}],
     // over the water
     ['waterfall',32,12,{}],['ch03_bounce',31,20,{id:'hopA',talk:(s,o)=>c3Hop(s,o,38,20)}],['ch03_bounce',36,21,{id:'hopB',talk:(s,o)=>c3Hop(s,o,29,21)}],
-    ['ch03_lean',41,18,{}],['ch03_lean',45,19,{}],['ch03_lean',45,22,{}],['ch03_lean',41,22,{}],['mushroom_giant',46,25,{}],['glowshroom',40,16,{}],['glowshroom',38,24,{}],['mushroom_m',44,15,{}],['glowshroom',14,9,{}],['glowshroom',30,9,{}],
+    ['ch03_lean',41,18,{}],['ch03_lean',45,19,{}],['ch03_lean',45,22,{}],['ch03_lean',41,22,{}],['mushroom_giant',46,25,{}],['glowshroom',40,16,{}],['glowshroom',38,24,{}],['mushroom_m',44,15,{}],['glowshroom',13,7,{}],['glowshroom',30,9,{}],
     ...[['dig1',40,51],['dig2',9,25],['dig3',43,20]].map(([id,x,y])=>['dig_spot',x,y,{id,if:()=>questReached('c3_'+id)&&!flag('c3_'+id+'_done'),label:'Dig',talk:s=>c3Dig(s,id)}]),
     ...[['dig1',40,51],['dig3',43,20]].map(([id,x,y])=>['dug_hole',x,y,{if:'c3_'+id+'_done'}]),['ch03_mound',9,25,{if:'c3_dig2_done'}],['ch03_boot',40,50,{if:()=>!!(ch3.boot||flag('c3_dig1_done')),label:'Look',text:'An *extraordinary* boot. The frog has had a letterbox put in.'}],
     ['pickup',40,55,{item:{id:'honey',n:1,flag:'it_h1'},if:'!it_h1'}],['pickup',5,20,{item:{id:'silknet',n:3,flag:'it_h2'},if:'!it_h2'}],['pickup',49,18,{item:{id:'growjelly',n:1,flag:'it_h3'},if:'!it_h3'}],['pickup',27,45,{item:{id:'berry',n:3,flag:'it_h4'},if:'!it_h4'}],['pickup',46,33,{item:{id:'waxcoat',n:1,flag:'it_h5'},if:'!it_h5'}],['pickup',15,40,{item:{id:'leafwrap',n:2,flag:'it_h6'},if:'!it_h6'}],['pickup',20,32,{item:{money:180,flag:'it_h7'},if:'!it_h7'}],
@@ -833,8 +839,8 @@ async function c3Dream(s){
   if(c===1)await s.say('iris',"Last time, *I* saw a very long corridor and a man selling hats. I bought one. This is it.");
   if(c===2)await s.say('iris','Nobody ever is. Open wide.');
   // someone else came too
-  await s.wait(20);s.spawn({id:'jesse9',sprite:'jesse',x:13,y:9,dir:'right'});await s.pan(14,8,50);await s.wait(50);await s.emote('jesse9','...',70);
-  s.face('jesse9','left');await s.wait(40);await s.walk('jesse9','l1',{speed:20});s.despawn('jesse9');await s.wait(20);await s.pan(21,8,50);
+  await s.wait(20);{const e=s.spawn({id:'jesse9',sprite:'jesse',x:14,y:9,dir:'right'});e.lan=1;await s.pan(15,8,50);await s.wait(70);await s.emote('jesse9','...',70);
+  await s.wait(40);e.lan=0;s.sfx('tick');await s.wait(50);s.face('jesse9','left');await s.wait(30);await s.walk('jesse9','l2',{speed:20});s.despawn('jesse9');}await s.wait(20);await s.pan(21,8,50);
   s.take('truffle');s.sfx('eat');await s.wait(40);
   await s.read(['It tastes like soil. And rain. And the inside of a tent.','It tastes like being *nine.*']);
   s.music('memory');await s.wait(30);await s.hum(80);
