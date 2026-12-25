@@ -119,7 +119,7 @@ const Customs=(()=>{
     },
     update_howto(start){if(!start)return;Sfx('select');if(this.cap){this.setMode('play');this.select(this.sel);}else this.setMode('print');},
     update_print(){if(this.mt===1){Sfx('paper',{r:.7});this.say(this.p.d.open);}if(this.mt>=44){this.setMode('play');this.select(this.sel);}},
-    update_done(_,go){const last=this.lastPage;if(this.mt===26){Sfx('slam');Fx.shake(last?10:5,last?40:16);if(last)this.queue.push(['eng','What happens now?'],['cmd','I don\'t know. Nobody has EVER—']);}
+    update_done(_,go){const last=this.lastPage;if(this.mt===26){Sfx('slam');Fx.shake(last?10:5,last?40:16);if(last)this.queue.push(['eng','What happens now?'],['cmd','I don\'t know. Nobody has EVER...']);}
       if(last&&this.mt>30&&this.mt%50===0)Sfx('alarm');
       if(this.mt>(last?480:170)||(go&&this.mt>(last?120:60))){if(last)Scenes.pop({win:true,score:this.score,max:300});else this.setMode('tear');}},
     update_tear(){if(this.mt===1)Sfx('paper');if(this.mt>=30){this.load(this.k+1);this.setMode('print');}},

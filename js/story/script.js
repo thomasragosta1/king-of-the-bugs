@@ -53,7 +53,8 @@ const S={
   mapMusic(){const m=World.map;Music(typeof m.music==='function'?m.music():m.music);},
   // ── the world ──
   /** Go to a map. x can be a gate name: s.warp('mosswick','north') */
-  async warp(map,x,y,dir,fx='fade'){if(typeof x==='string'||x===undefined){[x,y]=arrival(map,x);}const p=World.player,c=World.cam;if(fx!=='none'){if(fx==='door'){Sfx('door');Fx.irisAt((p.px+8-c.x)*2,(p.py+4-c.y)*2);await Fx.to(1,Test.fast?1:16,'#000','iris');}else await Fx.to(1,Test.fast?1:14,fx==='white'?'#fff':'#000');}
+  /** s.warp('map',x,y,'down','white') or s.warp('map','gate','down','white'). fx: fade, white, door, none */
+  async warp(map,x,y,dir,fx='fade'){if(typeof x==='string'&&DIRS[y]){fx=dir||fx;dir=y;}if(typeof x==='string'||x===undefined){[x,y]=arrival(map,x);}const p=World.player,c=World.cam;if(fx!=='none'){if(fx==='door'){Sfx('door');Fx.irisAt((p.px+8-c.x)*2,(p.py+4-c.y)*2);await Fx.to(1,Test.fast?1:16,'#000','iris');}else await Fx.to(1,Test.fast?1:14,fx==='white'?'#fff':'#000');}
     World.load(map,x,y,dir);const q=World.player;World.draw();if(MAPS[map].onEnter&&fx!=='silent'){S._enter=MAPS[map].onEnter;}if(fx!=='none'){Fx.irisAt((q.px+8-World.cam.x)*2,(q.py+4-World.cam.y)*2);await Fx.to(0,Test.fast?1:16,Fx.coverC,fx==='door'?'iris':'fade');}if(S._enter){const f=S._enter;S._enter=null;await f(S);}},
   refresh:()=>World.refresh(),
   quiet(on=true,instant){World.quietTo=on?1:0;if(instant)World.quiet=World.quietTo;if(on)Music('quiet');},

@@ -1,7 +1,7 @@
 // node tools/mapview.js out.png mapId [scale=2] ['js before drawing, e.g. setFlag("x")']  — renders a WHOLE map: ground, objects, people, exits, quest targets.
 // Red boxes = exits, yellow = triggers, green dot = start, magenta block = object that doesn't exist. Prints warnings and layout problems.
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs');
-(async()=>{const[,,out,id,scale='2',js='']=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:864}});p.on('pageerror',e=>console.log('PAGEERROR',e.message));p.on('console',m=>console.log('['+m.type()+']',m.text()));
+(async()=>{const[,,out,id,scale='2',js='']=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:864}});p.on('pageerror',e=>console.log('PAGEERROR',e.message));p.on('console',m=>{if(!/willReadFrequently/.test(m.text()))console.log('['+m.type()+']',m.text());});
 await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test'+(process.env.TESTMAP?'&testmap':''));await p.waitForFunction(()=>window.Test&&Test.manual);
 const r=await p.evaluate(async([id,scale,js])=>{await Test.start({map:id,party:[['stag',9]]});if(js){(0,eval)(js);World.refresh();}const m=World.map,S=+scale,c=makeCanvas(m.w*16*S,m.h*16*S),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(S,S);g.fillStyle='#223';g.fillRect(0,0,c.width,c.height);const P=Terrain.CT*TS;for(let j=0;j*Terrain.CT<m.h;j++)for(let i=0;i*Terrain.CT<m.w;i++)g.drawImage(Terrain.chunk(m,i,j).c,i*P,j*P);
  const list=[];for(const o of World.objs){(o.o.flat||o.def.flat)?list.push([-1,o]):list.push([(o.y+o.h)*TS,o]);}for(const e of World.ents)if(e.kind!=='bug')list.push([e.py+15,e]);list.sort((a,b)=>a[0]-b[0]);
@@ -14,6 +14,12 @@ const r=await p.evaluate(async([id,scale,js])=>{await Test.start({map:id,party:[
  for(const e of exitsOf(m)){if(e.isDoor&&!walk(e.x,e.y+1))notes.push(`door to ${e.to} at ${e.x},${e.y}: the tile below is blocked`);if(e.to&&!MAPS[e.to])notes.push(`exit to unknown map ${e.to}`);}
  // reachability from start
  const seen=new Set([st+'']),q=[st];while(q.length){const[x,y]=q.shift();for(const d of DIRN){const nx=x+DIRS[d][0],ny=y+DIRS[d][1],k=nx+','+ny;if(seen.has(k)||!walk(nx,ny))continue;if(World.kind(nx,ny)==='ledge'&&d!=='down')continue;seen.add(k);q.push([nx,ny]);}}
+ if(!THEMES[m.theme])notes.push('unknown theme '+m.theme+', drawn as meadow');
+ // things you have to find that are painted over by something taller in front of them
+ const cover=(x,y,self,base)=>{let hid=0,all=0;const px=[];for(const o of World.objs){if(o===self||o.o.flat||o.def.flat||o.def.missing||!o.def.art||(o.y+o.h)*16<=base)continue;const im=objArt(o.def,o,0);px.push([o,im.getContext('2d').getImageData(0,0,im.width,im.height).data,im.width,im.height,Math.round(o.x*16+(o.w*16-im.width)/2+(o.def.ox||0)),o.y*16+o.h*16-im.height+(o.def.oy||0)]);}
+  for(let j=-6;j<16;j+=2)for(let i=1;i<16;i+=2){all++;for(const[,d,w,h,ox,oy]of px){const a=x*16+i-ox,b=y*16+j-oy;if(a>=0&&b>=0&&a<w&&b<h&&d[(b*w+a)*4+3]>200){hid++;break;}}}return hid/all;};
+ for(const e of World.ents)if(e.kind==='npc'&&cover(e.x,e.y,null,e.y*16+15)>.6)notes.push(`npc ${e.id} at ${e.x},${e.y} is hidden behind something`);
+ for(const o of World.objs)if((o.o.item||o.o.talk||o.o.text)&&o.w===1&&o.h===1&&cover(o.x,o.y,o,(o.y+1)*16)>.6)notes.push(`${o.type} at ${o.x},${o.y} is hidden behind something`);
  const near=(x,y,w=1,h=1)=>{for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++)if(seen.has((x+i)+','+(y+j)))return true;return false;};for(const e of exitsOf(m))if(!near(e.x,e.y,e.w,e.h))notes.push(`exit to ${e.to} at ${e.x},${e.y} can't be reached from start`);for(const e of World.ents)if(e.kind==='npc'&&!near(e.x,e.y))notes.push(`npc ${e.id} can't be reached`);for(const o of World.objs)if(o.o.item&&!near(o.x,o.y,o.w,o.h))notes.push(`item ${JSON.stringify(o.o.item)} can't be reached`);
  return{img:c.toDataURL(),size:[m.w,m.h],walkable:seen.size,notes};},[id,scale,js]);
 fs.writeFileSync(out,Buffer.from(r.img.split(',')[1],'base64'));delete r.img;console.log(JSON.stringify(r,null,1));await b.close();})().catch(e=>{console.error(e);process.exit(1)});
