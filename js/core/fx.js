@@ -15,8 +15,10 @@ const Fx={
   update(){if(this.shakeT>0)this.shakeT--;if(this.flashT>0)this.flashT--;const w=this.tw;if(w){w.t++;this.cover=lerp(w.a,w.b,smooth(w.t/w.n));if(w.t>=w.n){this.cover=w.b;this.tw=null;w.res();}}this.bars+=clamp(this.barsTo-this.bars,-.06,.06);
     const c=this.card;if(c){c.t++;const skip=Input.pressed('a')||Input.tap||(typeof Test!=='undefined'&&Test.fast);if(!c.out&&((c.hold&&c.t>=c.hold)||(c.t>24&&skip))){c.out=1;Input.eat('a');Input.tap=null;}else if(c.out&&++c.out>16){this.card=null;c.res();}}},
   pre(){if(this.shakeT>0){const k=this.shakeT/this.shakeN*this.shakeM;X.translate(Math.round(rnd(-k,k)),Math.round(rnd(-k,k)));}},
+  /** Film bars belong to the walking-about screen; battles, menus and pictures opened on top get the whole screen. */
+  barsNow(){return Scenes.is('world')?this.bars:0;},
   post(){
-    if(this.bars>0){const h=Math.round(this.bars*34);X.fillStyle='#000';X.fillRect(0,0,GW,h);X.fillRect(0,GH-h,GW,h);}
+    if(this.barsNow()>0){const h=Math.round(this.bars*34);X.fillStyle='#000';X.fillRect(0,0,GW,h);X.fillRect(0,GH-h,GW,h);}
     if(this.flashT>0){X.globalAlpha=(this.flashT/this.flashN)*(Opts.flash?.92:.3);X.fillStyle=this.flashC;X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
     const v=this.cover;if(v>0){X.fillStyle=this.coverC;if(this.mode==='iris'){const R=Math.hypot(GW,GH)*(1-v);X.beginPath();X.rect(0,0,GW,GH);X.arc(this.cx,this.cy,Math.max(0,R),0,Math.PI*2,true);X.fill('evenodd');}
       else if(this.mode==='bars'){const n=12,h=GH/n;for(let i=0;i<n;i++){const w=GW*clamp(v*1.6-(i%2?.3:0)-i*.025,0,1);X.fillRect(i%2?GW-w:0,i*h,w,h+1);}if(v>=1)X.fillRect(0,0,GW,GH);}

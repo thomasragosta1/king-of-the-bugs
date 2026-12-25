@@ -193,7 +193,7 @@ const PLACES={
   mosswick:{at:[88,88],r:0,text:'Home. There is a museum about you.'},mossywoods:{at:[86,56],r:15,text:'Trees, and Margo laughing somewhere.'},
   murkypond:{at:[124,66],r:14,text:'Weeds. Ripples. A king, he says.'},lilyport:{at:[128,98],r:14,text:'A town on stilts. Mind the gaps.'},
   hollow:{at:[134,38],r:14,text:'Where they found you.'},sporeham:{at:[108,28],r:13,text:'Everybody lives in a mushroom.'},
-  high:{at:[42,22],r:0,sky:true,text:'Up past the top of the last tree.'},hivemeadow:{at:[44,78],r:20,text:'Flowers, and somebody humming.'},hive:{at:[24,62],r:0,text:"The Queen's front door."},
+  high:{at:[42,22],r:0,sky:true,text:'Up past the top of the last tree.'},hivemeadow:{at:[44,78],r:20,text:'Flowers, and somebody humming.'},safaripark:{at:[58,94],r:0,text:'One park, one jar, one very proud duck.'},hive:{at:[24,62],r:0,text:"The Queen's front door."},
   wreckage:{at:[176,100],r:17,text:'Sand, and quite a lot of spaceship.'},joadsrest:{at:[198,122],r:16,text:'Lanterns, soup, one excellent camel.'},antlionpit:{at:[166,126],r:13,text:'Do not lean over.'},
   mushicity:{at:[206,62],r:20,text:'Eight million people and a neon beetle.'},swatlobby:{at:[222,44],r:0,text:'A quieter tomorrow. Shh.'},
   undergrass:{at:[66,108],r:0,text:'The village green, from ankle height.'},formica:{at:[84,124],r:15,text:'Population: eleven million. One of them says hi.'},underroot:{at:[112,130],r:14,text:'Down, and down, and glowing.'},

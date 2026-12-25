@@ -10,7 +10,7 @@ const Script={
   running:0,waits:[],
   tick(){if(!this.waits.length)return;const w=this.waits;this.waits=[];for(const q of w){if(--q.n<=0)q.res();else this.waits.push(q);}},
   wait(n){return n<=0?Promise.resolve():new Promise(res=>this.waits.push({n:typeof Test!=='undefined'&&Test.fast?Math.min(n,2):n,res}));},
-  async run(fn){this.running++;try{return await fn(S);}catch(e){if(e instanceof ScriptAbort){Fx.barsTo=0;if(World.cam)World.cam.follow=true;}else{Main.errs++;console.error('script error',e);UI.toast('Something went wrong here, but you can keep playing.');if(Fx.cover>0)Fx.to(0,10);Fx.barsTo=0;if(World.cam)World.cam.follow=true;}}finally{this.running--;if(!this.running&&World.map){World.refresh();if(!World.follower)World.spawnFollower();Save.auto();}}},
+  async run(fn){this.running++;try{return await fn(S);}catch(e){if(e instanceof ScriptAbort){Fx.barsTo=0;if(World.cam)World.cam.follow=true;}else{Main.errs++;console.error('script error',e);UI.toast('Something went wrong here, but you can keep playing.');if(Fx.cover>0)Fx.to(0,10);Fx.barsTo=0;if(World.cam)World.cam.follow=true;}}finally{this.running--;if(!this.running)Fx.barsTo=0;if(!this.running&&World.map){World.refresh();if(!World.follower)World.spawnFollower();Save.auto();}}},
 };
 /** The script API. Every method is awaitable. `who` is an NPC id, 'player', a CAST id, or null for the narrator. */
 const S={
@@ -66,7 +66,7 @@ const S={
   // ── progress ──
   flag:(k,v)=>setFlag(k,v),has:k=>!!G.flags[k],
   /** Move the main story on. Shows the new objective. */
-  quest(id){if(!QUESTS[id]){console.warn('unknown quest',id);return;}if(G.quest===id)return;G.quest=id;Sfx('quest');const q=QUESTS[id],t=typeof q.text==='function'?q.text():q.text;UI.toast(t,{life:200,color:'#3a4a80'});World.refresh&&World.map&&World.refresh();},
+  quest(id){if(!QUESTS[id]){console.warn('unknown quest',id);return;}if(G.quest===id)return;G.quest=id;if(typeof Test!=='undefined'&&Test.reached)Test.reached.add(id);Sfx('quest');const q=QUESTS[id],t=typeof q.text==='function'?q.text():q.text;UI.toast(t,{life:200,color:'#3a4a80'});World.refresh&&World.map&&World.refresh();},
   /** Chapter card. s.chapter(2,'WEEDS') */
   async chapter(n,title,act){setFlag('chapter',n);if(act)await Fx.title([act],{hold:110});await Fx.title(['CHAPTER '+['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN'][n],title],{hold:140});},
   /** Someone walks behind you from now on (character id), or null to stop */

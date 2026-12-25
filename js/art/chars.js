@@ -798,7 +798,7 @@ const TOPS_BY_GEAR={
 };
 const PANTS_BY_GEAR={jeans:{bottom:'pants',bottomC:'#3f6cc0'},khaki:{bottom:'pants',bottomC:'#c4a468',cargo:true},brown:{bottom:'pants',bottomC:'#85502c'},black:{bottom:'pants',bottomC:'#3a3648'},pajama:{bottom:'pjs',bottomC:'#8ecfc8'}};
 const TOOLS_BY_GEAR={backpack:['backpack','#e0a83c','#7a4a28'],net:['net'],jar:['jar'],magnifier:['magnifier'],rake:['rake'],guitar:['guitar','#d06a2c']};
-/** The player's look: a base body plus whatever gear is worn. */
+/** The player's look: a base body plus whatever gear is worn. New clothes: add the item to GEAR and its look to Chars.looks.hat/jacket/pants/tool. */
 function playerSpec(gear){const g=Object.assign({hat:'cap',jacket:'red',pants:'jeans',tool:'backpack'},gear||(typeof G!=='undefined'&&G.gear)||{}),base=CHARS.player;
   return Object.assign({},base,HATS_BY_GEAR[g.hat]||{},TOPS_BY_GEAR[g.jacket]||TOPS_BY_GEAR.red,PANTS_BY_GEAR[g.pants]||PANTS_BY_GEAR.jeans,{extra:TOOLS_BY_GEAR[g.tool]?[TOOLS_BY_GEAR[g.tool]]:[],gear:g});}
 const gearKey=g=>{g=g||(typeof G!=='undefined'&&G.gear)||{};return[g.hat,g.jacket,g.pants,g.tool].join('.');};

@@ -542,7 +542,7 @@ const stoneMarshall=async s=>{await listen(s,1);const st=(CH11.md=(CH11.md||0)+1
 
 // ── the five that sing ──
 const CAPS11=[[17,57,1],[19,56,3],[24,55,0],[26,57,4],[27,59,2]];   // x, y, which note
-async function doorTalk(s){
+async function rootDoorTalk(s){
   if(G.quest!=='c11_door'){await s.read(flag('c11_e_pip')||flag('c11_e_duo')||flag('c11_e_rey')?'The roots are holding hands. They\'re waiting for something.':'Roots, knotted right across the way. They\'re warm.');return;}
   if(!flag('c11_doorsaid')){setFlag('c11_doorsaid');await s.read(['The roots are knotted tight. They\'re *humming*, all together, very low.','Your pillbug rolls up to the nearest mushroom and bumps it with his head.']);}
   await playTune(s);
@@ -551,7 +551,7 @@ async function playTune(s){const r=G.flags.c11_round||0,n=[2,3,5][r]||5;CH11.tun
   for(let i=0;i<n;i++){CH11.ringN=i;CH11.ring=22;CH11.note(i);const c=CAPS11.find(c=>c[2]===i);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});await s.wait(30);}
   CH11.ring=0;if(!flag('c11_sang')){setFlag('c11_sang');await s.read('*Touch the glowing caps in the same order.* Nobody minds if you get it wrong.');}}
 const singTalk=n=>async s=>{CH11.ringN=n;CH11.ring=22;CH11.note(n);const c=CAPS11.find(c=>c[2]===n);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});
-  if(G.quest!=='c11_door')return;if(!CH11.tuneAt){await s.wait(20);await doorTalk(s);return;}
+  if(G.quest!=='c11_door')return;if(!CH11.tuneAt){await s.wait(20);await rootDoorTalk(s);return;}
   const r=G.flags.c11_round||0,len=[2,3,5][r]||5;
   if(n!==CH11.tuneI){CH11.oops=(CH11.oops||0)+1;await s.wait(22);s.sfx('deny',{v:.5});await s.read(pick(["The roots shuffle about, kindly. They'll sing it again.",'Not quite. The roots hum it for you once more.']));await playTune(s);return;}
   CH11.tuneI++;await s.wait(6);if(CH11.tuneI<len)return;
@@ -644,7 +644,7 @@ defMap('underroot',{
     ['root_pillar',16,34,{}],['root_pillar',27,41,{}],['root_pillar',0,46,{}],['mushroom_giant',9,30,{}],['crystal',38,34,{}],['crystal',2,48,{}],['dewdrop',29,48,{text:'A drop of water the size of a *sofa*. You can see yourself in it, upside down, waving.'}],['dewdrop',14,44,{text:'It wobbles when you hum at it.'}],
     ['ch11_lid',33,51,{if:'!c11_lid',talk:async s=>{await s.read(['There\'s a round door in the floor. It says *PUSH*.']);if(!await s.yes(null,'Push it?','Push','Do not push'))return;s.sfx('door');await s.wait(16);const r=await s.wild('trapdoor',47,{bg:'root'});setFlag('c11_lid');World.refresh();await s.read(r==='caught'?'The door says *PUSH* on this side, too.':'Behind the door is a hallway, a hatstand and a snack.');await s.give('nectar',1);}}],
     ...CAPS11.map(([x,y,n])=>['ch11_sing',x,y,{id:'sing'+n,n,talk:singTalk(n),light:{x:8,y:-16,r:52,c:['#c090ff','#90ffe0','#ffd878','#ff9cd4','#90c8ff'][n],a:.95}}]),
-    ['roots_arch',19,60,{}],['ch11_knot',20,61,{id:'knot',if:'!c11_open',talk:doorTalk}],
+    ['roots_arch',19,60,{}],['ch11_knot',20,61,{id:'knot',if:'!c11_open',talk:rootDoorTalk}],
     ['ch11_bed',20,66,{if:'!c11_moved'}],['ch11_bed',15,66,{if:'c11_moved'}],['ch11_quilt',20,68,{if:'!c11_moved',z:69.2}],['ch11_quilt',15,68,{if:'c11_moved',z:69.2}],['sign',18,64,{text:['*DO NOT DISTURB.* BACK IN 17 YEARS.','Underneath: *"YES, STILL."*']}],['spore_lamp',14,66,{}],['glow_cap',31,70,{c:'violet'}],['bottlecap',27,69,{text:'He\'s using a bottlecap as a *bath*.'}],['root_pillar',13,63,{}],['root_pillar',30,61,{}],
     ...LIGHTS11.map(([x,y,l,t],i)=>['ch11_light',x,y,{n:i,talk:async s=>{await s.say('jesse',t,{name:'JESSE, REMEMBERING'});}}]),
     ['ch11_light',21,95,{n:99,if:()=>!flag('c11_apol'),text:"This one isn't lit yet."}],['ch11_light',21,95,{n:0,if:'c11_apol',talk:async s=>{await s.say('jesse','Hi. It\'s *us*.',{name:'THE LAST ONE'});}}],

@@ -10,7 +10,7 @@
 Object.assign(CAST,{
   clove:{name:'MADAM CLOVE',sprite:'woman3',v:.9},abel:{name:'HONEST ABEL',sprite:'man4',v:1.1},judge:{name:'JUDGE PRIM',sprite:'old2',v:1.15},
   oom:{name:'MADAME OOM',sprite:'nomad2',v:.7},pearl:{name:'LUCKY PEARL',sprite:'woman5',v:1.2},safi:{name:'SAFI',sprite:'kid4',v:1.45},otis:{name:'OTIS',sprite:'old1',v:.75},
-  gus:{name:'NIGHT GUARD GUS',sprite:'nomad1',v:.8},dune_keep:{name:'SHOPKEEPER DUNE',sprite:'shopkeep',v:.95},tourist1:{name:'TOURIST',sprite:'man2',v:1},tourist2:{name:'TOURIST',sprite:'woman2',v:1.15},
+  gus7:{name:'NIGHT GUARD GUS',sprite:'nomad1',v:.8},dune_keep:{name:'SHOPKEEPER DUNE',sprite:'shopkeep',v:.95},tourist1:{name:'TOURIST',sprite:'man2',v:1},tourist2:{name:'TOURIST',sprite:'woman2',v:1.15},
   oldant:{name:'THE OLD ANTLION',sprite:'bug:antlion',v:.5},grand1:{name:'GRANDSON',sprite:'bug:antlion',v:1.4},grand2:{name:'OTHER GRANDSON',sprite:'bug:antlion',v:1.5},
   hedge:{name:'???',sprite:'doctor',v:.9},hailkid:{name:'???',sprite:'jesse_kid',v:1.4},trevor:{name:'TREVOR',sprite:'camel',v:1},
 });
@@ -415,7 +415,7 @@ defMap('wreckage',{
     {id:'steinbeck',sprite:'camel',x:11,y:44,dir:'right',if:()=>G.companion!=='camel'&&!R('c7_dig'),talk:s=>s.say('steinbeck',pick(['He chews. He considers you. He chews.','He smells of hay, and somehow of soap.']),{name:'STEINBECK'})},
     {id:'rax',x:31,y:26,dir:'up',if:()=>!R('c7_rest'),talk:wreckTalk},{id:'zara',x:35,y:26,dir:'up',if:()=>!R('c7_rest'),talk:wreckTalk},
     {id:'felix',x:()=>R('c7_truck')?46:28,y:()=>R('c7_truck')?44:22,dir:'down',if:()=>flag('c7_felix')&&(!R('c7_rest')||Q('c7_truck')),talk:felixTalk},
-    {id:'gus',x:29,y:7,dir:'right',if:()=>R('c7_rest')||DONE(),trainer:{sight:5,bg:'desert',money:380,if:()=>R('c7_rest'),team:[['camelspider',31],['scorpion',31]],before:['HALT! Who goes there!','...Sorry. Six years I have been saying that. You are the first one to go.'],won:'Pass, friend! Oh, that felt *wonderful*. Can you go round and come in again?',after:'Mind how you go. HALT! ...No, no, carry on. I just like it.'}},
+    {id:'gus7',x:29,y:7,dir:'right',if:()=>R('c7_rest')||DONE(),trainer:{sight:5,bg:'desert',money:380,if:()=>R('c7_rest'),team:[['camelspider',31],['scorpion',31]],before:['HALT! Who goes there!','...Sorry. Six years I have been saying that. You are the first one to go.'],won:'Pass, friend! Oh, that felt *wonderful*. Can you go round and come in again?',after:'Mind how you go. HALT! ...No, no, carry on. I just like it.'}},
   ],
   exits:[
     {x:29,y:0,w:5,h:1,to:'joadsrest',at:'south',dir:'up',fixed:true,need:()=>R('c7_rest'),no:s=>s.read(Q('c7_dig')||Q('c7_dig2')?'Steinbeck sits down in the gap. He is not leaving with half a spaceship still in the sand.':'It is a long way to anywhere. Better see to things here first.')},

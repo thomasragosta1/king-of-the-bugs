@@ -524,10 +524,10 @@ async function ride9(s){
   await s.fadeOut(8);s.hide('osbert9');tail(false);World.objs=World.objs.filter(o=>o.type!=='ch09_duchess');s.place('player',8,10,'right');s.playAs('ch09:ride');await s.fadeIn(8);
   s.bars(false);s.sfx('bell');await s.wait(30);s.music('dragonfly');s.sfx('engine');s.shake(2,20);await s.wait(16);
   let i=0;const old=World.map.onStep;const paper=(x,y)=>{s.burst([x,y],'leaf',7,{c:'#fffdf0',v:2.2});};
-  World.map.onStep=(x,y)=>{i++;if(i%2)Sfx('squeak',{v:.7});if(i%3===0)paper(x-1,y);for(const o of sleepers9()){const n=Math.hypot(o.x-x,o.y-y)<3;if(n&&!o.hurt)Sfx('spring');o.hurt=n;}for(const o of World.objs)if(o.type==='ch09_desk')o.hurt=Math.hypot(o.x+.5-x,o.y-y)<2.6;};
+  World.map.onStep=(x,y)=>{i++;if(i%2)Sfx('squeak',{v:.7});if(i%3===0)paper(x-1,y);for(const o of sleepers9()){const n=Math.hypot(o.x-x,o.y-y)<3;if(n&&!o.hurt)Sfx('bounce');o.hurt=n;}for(const o of World.objs)if(o.type==='ch09_desk')o.hurt=Math.hypot(o.x+.5-x,o.y-y)<2.6;};
   try{
-    await run('r10');s.toast('Weeeeeee',{life:80});s.sfx('bell');await run('r2 u2');s.sfx('skid');await run('r10');s.sfx('bell');paper(28,9);await run('d3 l4');s.sfx('skid');await run('d5');paper(24,14);await run('l4 d3');s.sfx('bell');await run('r1');
-    s.sfx('skid');s.sfx('bump');s.shake(4,14);s.burst('player','leaf',26,{c:'#fffdf0',v:2.6});
+    await run('r10');s.toast('Weeeeeee',{life:80});s.sfx('bell');await run('r2 u2');s.sfx('whoosh');await run('r10');s.sfx('bell');paper(28,9);await run('d3 l4');s.sfx('whoosh');await run('d5');paper(24,14);await run('l4 d3');s.sfx('bell');await run('r1');
+    s.sfx('whoosh');s.sfx('bump');s.shake(4,14);s.burst('player','leaf',26,{c:'#fffdf0',v:2.6});
   }finally{World.map.onStep=old;for(const o of World.objs)o.hurt=false;s.playAs(null);}
   s.bars(true);s.music(null);await s.wait(30);setFlag('c9_ride');s.refresh();s.place('player',23,19,'down');tail(true);World.spawnFollower();await s.wait(40);
   await s.read('A thousand sheets of paper settle, one by one. Somebody mumbles *"in triplicate"*, and rolls over.');
@@ -836,7 +836,7 @@ async function kingHome(s){
   if(!b){b=G.flags.kingBug||newBug('pillbug',Math.max(35,partyLevel()-4),{key:'king'});b.key='king';delete G.flags.kingBug;const to=Math.min(MAX_LV,Math.max(b.lv+3,partyLevel()-1)),from=b.lv;while(b.lv<to){const r=giveXP(b,xpNext(b.lv)-b.xp);for(const m of r.learned)if(b.moves.length<4)b.moves.push(m);}b.hp=statsOf(b).hp;b.status=null;C9.up=b.lv-from;
     if(G.party.length<PARTY_MAX)G.party.push(b);else{let i=0;G.party.forEach((q,n)=>{if(n&&q.lv<G.party[i||1].lv)i=n;});i=i||G.party.length-1;const out=G.party[i];G.party[i]=b;G.box.push(out);C9.out=bugName(out);}}
   else C9.up=0;
-  setFlag('c9_home');s.despawn('king9');World.spawnFollower();s.sfx('victory');s.sfx('caught');await s.read(`*${bugName(b)}* climbs up your sleeve, turns round twice, and goes back in his usual pocket.`);
+  setFlag('c9_home');s.despawn('king9');World.spawnFollower();s.sfx('win');s.sfx('caught');await s.read(`*${bugName(b)}* climbs up your sleeve, turns round twice, and goes back in his usual pocket.`);
   if(C9.up)await s.read(`He went up *${C9.up} levels*. He\'s been doing laps.`);if(C9.out){await s.read(`Your team was full, so *${C9.out}* has gone to the BUG HOTEL, and is being very decent about it.`);C9.out=null;}
 }
 

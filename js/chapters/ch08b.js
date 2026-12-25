@@ -489,7 +489,7 @@ async function mgmtTalk(s){
   s.bars(true);await s.say(MG,['Good evening. I\'m *THE MANAGEMENT*. I am required to wear the mask.','SWATCO are tonight\'s *sponsor*. SWATCO would like tonight to go *smoothly*.']);
   await s.say(MG,'Nobody shouting. Nobody *upset*. Everybody home by nine and straight to... well. Not to *sleep*. Nobody does that.');
   const c=await s.choose(MG,'You lose. Quietly. You get *five thousand coins*. Sign here.',['Sign it','No, thank you']);
-  if(c===0){s.sfx('scratch');await s.wait(40);await s.read('You sign it. The pen doesn\'t work.');await s.emote(MG,'...',40);await s.say(MG,['It\'s a *SWATCO* pen. It stops when it thinks you\'ve written *enough*.','It thinks that quite *early*.']);await s.wait(20);await s.say(MG,'We\'ll have to do it the *loud* way. The *moderately* loud way.');}
+  if(c===0){s.sfx('rustle');await s.wait(40);await s.read('You sign it. The pen doesn\'t work.');await s.emote(MG,'...',40);await s.say(MG,['It\'s a *SWATCO* pen. It stops when it thinks you\'ve written *enough*.','It thinks that quite *early*.']);await s.wait(20);await s.say(MG,'We\'ll have to do it the *loud* way. The *moderately* loud way.');}
   else await s.say(MG,['I see. I\'m required to tell you that was a *warm* offer.','I can\'t feel it either.']);
   await s.wait(20);s.face(MG,'left');await s.wait(16);s.face(MG,'player');await s.say(MG,['(I\'m *Keith*.)','(I applied for *Accounts*. They said there was a mask. I thought it was for the *dust*.)']);await s.emote(MG,'sweat',36);s.face(MG,'left');setFlag('c8b_deal');s.bars(false);
 }
@@ -663,7 +663,7 @@ async function arcTalk(s,i){
 // ═══ THE CAFE ════════════════════════════════════════════════
 const OT='d_otto',IN='d_ines',WA='d_walt',WR='d_writer';
 async function ottoTalk(s){
-  if(!flag('c8b_cup')){await s.say(OT,'You look like somebody who *slept* once. Sit. First one\'s on the house.');s.sfx('pour');await s.wait(24);await s.read('It\'s hot, and it\'s got a little *moth* drawn in the foam. Everybody feels better.');s.heal();s.burst('player','heart',8);await s.give('coffee',1);setFlag('c8b_cup');
+  if(!flag('c8b_cup')){await s.say(OT,'You look like somebody who *slept* once. Sit. First one\'s on the house.');s.sfx('drip');await s.wait(24);await s.read('It\'s hot, and it\'s got a little *moth* drawn in the foam. Everybody feels better.');s.heal();s.burst('player','heart',8);await s.give('coffee',1);setFlag('c8b_cup');
     await s.say(OT,['Forty of those go up to the *top floor* of that tower. Every day. Black. For *one* lady.','...I shouldn\'t tell you this. Since the spring I\'ve been sending her *decaf*.']);await s.wait(20);await s.say(OT,'She came in, once. She looked so *tired*. I didn\'t know what else to do.');return;}
   const c=await s.choose(OT,L4('Back again! What\'ll it be?','Come in, come in. Shut the door. It\'s a funny sort of *night*.','Look at them! Nobody\'s ordered in an *hour!* They\'re all *asleep!*','For *you?* Anything. Sit. *Sit.*'),['Something to take with me','Just a chat','Nothing, thanks']);
   if(c===0){await s.shop(['coffee','honey','nectar','picnic','leafwrap'],{name:'OTTO\'S'});return;}
@@ -702,7 +702,7 @@ async function writerTalk(s){
 async function dateTalk(s,w){
   await s.say(w?'d_lulu':'d_tom',w?L4(['He\'s been looking at the menu for an hour. It\'s *upside down*.','I like him. I don\'t want to *say* anything.'],['He\'s holding my hand. He thinks I haven\'t *noticed*.'],['*Shhh.* He\'s asleep on my shoulder. My arm\'s gone *dead*. It\'s the best day of my life.'],['We got *married!* In a taxi! It went to the wrong *country!*','There were *ducks*.']):L4(['Is she still *there?* Don\'t look. What\'s she *doing?*','I\'ve been reading this menu for an hour. I think it\'s in *Dutch*.'],['I\'ve got hold of her hand and I don\'t know how you *stop*.'],['*Zzz.* ...the soup\'s in *Dutch*...'],['I know what I want now. *Two teas.* Easy.']));
 }
-async function catTalk(s){s.sfx('purr');s.burst([15,3],'heart',3);await s.read(L4(['*CROISSANT.* It\'s written on the bowl.','He opens one eye. You\'ve been *weighed*.'],'Croissant is under the blanket. Only the *ears* are out. They\'re pointing at the tower.','Croissant is asleep. But he was always asleep. He\'d like that *noted*.','Croissant has caught a *toy mouse*. He brings it to you. It\'s one of *ENG\'s*. It\'s still trying to file a report.'));}
+async function catTalk(s){s.sfx('snore');s.burst([15,3],'heart',3);await s.read(L4(['*CROISSANT.* It\'s written on the bowl.','He opens one eye. You\'ve been *weighed*.'],'Croissant is under the blanket. Only the *ears* are out. They\'re pointing at the tower.','Croissant is asleep. But he was always asleep. He\'d like that *noted*.','Croissant has caught a *toy mouse*. He brings it to you. It\'s one of *ENG\'s*. It\'s still trying to file a report.'));}
 // ═══ AFTER EVERYTHING: THE CHAMPIONSHIP ══════════════════════
 /** Eighteen matches, levels 60 to 75. [who, ring name, second sprite, colours, species, before, intro, lose, prize] */
 const LADDER=[

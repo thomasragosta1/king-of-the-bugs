@@ -14,7 +14,7 @@ Object.assign(CAST,{
   nav8:{name:'NAV',sprite:'nav_taxi',v:.9},eng8:{name:'ENG',sprite:'eng_repair',v:.8},cmd8:{name:'CMD',sprite:'cmd_post',v:.8},
   murmur:{name:'INSPECTOR MURMUR',sprite:'guard',v:.6},marge:{name:'MARGE, DISPATCH',sprite:'woman4',v:1.1},denise:{name:'BIG DENISE',sprite:'woman5',v:.8},
   proudfoot:{name:'MR PROUDFOOT',sprite:'ch08_proudfoot',v:.8},crisp:{name:'MR CRISP, LANDLORD',sprite:'ch08_crisp',v:.65},tully:{name:'MISS TULLY, 3B',sprite:'old1',v:1.1},oller:{name:'MR OLLER, KEEPER',sprite:'old2',v:.7},
-  gus:{name:'GUS, ROOF',sprite:'fisher',v:.8},static:{name:'STATIC',sprite:'punk',v:1},fuzz:{name:'FUZZ',sprite:'ch08_fuzz',v:1.3},geoff:{name:'GEOFF',sprite:'man3',v:.9},
+  gus8:{name:'GUS, ROOF',sprite:'fisher',v:.8},static:{name:'STATIC',sprite:'punk',v:1},fuzz:{name:'FUZZ',sprite:'ch08_fuzz',v:1.3},geoff:{name:'GEOFF',sprite:'man3',v:.9},
   navradio:{name:'CAR NINE, SOMEWHERE',v:.9},
   bo:{name:'BO',sprite:'musician',v:1},perkins:{name:'LIFT ATTENDANT',sprite:'guard',v:.8},
 });
@@ -142,7 +142,7 @@ const here=()=>typeof World!=='undefined'&&World.map?World.map.id:'';
 function crewStep(){
   const nav=()=>!flag('beat_denise')?['Ask at the taxi rank','mushicity','denise']:['Talk Car Nine in from the taxi office','taxioffice','marge'];
   const eng=()=>flag('c8_gotToaster')?['Take the blue toaster back','toastershop','toasteng']:flag('c8_blue')?['Get the blue toaster off the Earwigs','neonrow','static']:['A toaster mender, down on Neon Row','toastershop','toasteng'];
-  const cmd=()=>!flag('c8_ticket')?['Take a number at the Post Office','postoffice','machine']:!flag('c8_letters')?['Number 43: go to window one','postoffice','postcmd']:!flag('c8_l1')?['Letter 1: Flat 3B, Cocoon Court','cocoonflat','tully']:!flag('c8_l2')?['Letter 2: The Butterflies, The Park','mushicity','oller']:!flag('c8_l3')?['Letter 3: The Roof, Mushi Store','storeroof','gus']:['Tell "Colin" the letters are delivered','postoffice','postcmd'];
+  const cmd=()=>!flag('c8_ticket')?['Take a number at the Post Office','postoffice','machine']:!flag('c8_letters')?['Number 43: go to window one','postoffice','postcmd']:!flag('c8_l1')?['Letter 1: Flat 3B, Cocoon Court','cocoonflat','tully']:!flag('c8_l2')?['Letter 2: The Butterflies, The Park','mushicity','oller']:!flag('c8_l3')?['Letter 3: The Roof, Mushi Store','storeroof','gus8']:['Tell "Colin" the letters are delivered','postoffice','postcmd'];
   if(crew()===3)return['Everyone back to Felix\'s lab','felixlab','felix'];
   if(crew()===2&&!flag('c8_call1')&&!/office|shop|neon|flat|store/.test(here()))return['A phone box is ringing','mushicity','phone'];
   const m=here();if(!flag('c8_eng')&&/neonrow|toastershop/.test(m))return eng();if(!flag('c8_cmd')&&/postoffice|cocoonflat|mushistore|storeroof/.test(m))return cmd();
@@ -706,29 +706,29 @@ async function ollerTalk(s){
   setFlag('c8_l2');s.bars(false);s.refresh();
 }
 async function gusTalk(s){
-  if(flag('c8_l3')){await s.say('gus',L4(['*Four* of them are humming now. The big one\'s flat. That\'s my side of the family.'],['They\'ve all gone in and shut the door. Bees know weather. This isn\'t *weather*.'],['You can hear it from the pavement now. A woman came up all fifteen floors to *complain*. She stayed for lunch.'],['Her Majesty wrote again. She\'d like the recipe for *shepherd\'s pie*.']));return;}
-  if(!flag('c8_letters')){await s.say('gus','Staff only up here. I\'m not staff. I just came up to fix a pipe in *spring*, and nobody\'s asked for me back.');return;}
+  if(flag('c8_l3')){await s.say('gus8',L4(['*Four* of them are humming now. The big one\'s flat. That\'s my side of the family.'],['They\'ve all gone in and shut the door. Bees know weather. This isn\'t *weather*.'],['You can hear it from the pavement now. A woman came up all fifteen floors to *complain*. She stayed for lunch.'],['Her Majesty wrote again. She\'d like the recipe for *shepherd\'s pie*.']));return;}
+  if(!flag('c8_letters')){await s.say('gus8','Staff only up here. I\'m not staff. I just came up to fix a pipe in *spring*, and nobody\'s asked for me back.');return;}
   s.bars(true);
   if(!flag('c8_pigeon')){
-    await s.say('gus','Post? For the *Roof?* Nobody\'s ever had post for the Roof. Give it he- ');
-    s.place('pig8',17,11,'left');s.sfx('gust');await s.walk('pig8',[15,10],{ghost:true,speed:3});s.jump('pig8');s.burst('player','dust',8,{c:'#c8ccdc'});s.sfx('paper');s.face('player','pig8');s.face('gus','pig8');await s.emote('player','!');
-    await s.read('A pigeon has your letter.');await s.say('gus',['That\'s *Keith*. He thinks he runs this roof.','...He does, a bit.']);
+    await s.say('gus8','Post? For the *Roof?* Nobody\'s ever had post for the Roof. Give it he- ');
+    s.place('pig8',17,11,'left');s.sfx('gust');await s.walk('pig8',[15,10],{ghost:true,speed:3});s.jump('pig8');s.burst('player','dust',8,{c:'#c8ccdc'});s.sfx('paper');s.face('player','pig8');s.face('gus8','pig8');await s.emote('player','!');
+    await s.read('A pigeon has your letter.');await s.say('gus8',['That\'s *Keith*. He thinks he runs this roof.','...He does, a bit.']);
     await s.choose('pig8','*Coo.*',['That\'s registered post!','Coo.','(hold out your hand)'],{name:'KEITH'});
     s.face('pig8','player');await s.wait(40);await s.read(['Keith looks at your bugs. Keith gets out his lunchbox.','His *lunch* climbs out, and lines up.']);s.bars(false);
     await s.battle({name:'KEITH',sprite:'pigeon',who:'pig8',team:[['termite',35],['housefly',35],['silverfish',36],['jewel',36]],bg:'city',money:12,intro:'*Coo.*',lose:'*...Coo.*'});
     setFlag('c8_pigeon');s.bars(true);await s.read(['Keith\'s lunch shakes your hand, all twenty-four feet of it, and leaves by the *stairs*.','Keith gives you the letter back. He has *signed* for it.']);
-    await s.wait(20);s.face('gus','player');await s.say('gus',['He\'s never given *anything* back. He\'s got my other *shoe*.']);
-  }else await s.say('gus','Go on, then. Quick, before *Keith* sees.');
+    await s.wait(20);s.face('gus8','player');await s.say('gus8',['He\'s never given *anything* back. He\'s got my other *shoe*.']);
+  }else await s.say('gus8','Go on, then. Quick, before *Keith* sees.');
   s.sfx('paper');await s.wait(20);
   await s.read(['The envelope is sealed with wax. Actual *wax*.','*"To the man on the roof. Four of my daughters lodge with you. They write home."*','*"The view is good, the honey is poor, and they miss the singing."*','*"Kindly resume. - Q."*']);
-  await s.wait(30);await s.say('gus',['The *Queen* wrote to me?']);await s.say('gus',['I used to sing to \'em, see. Evenings. Then they went quiet, and I thought, well. It\'s rude to sing at a *funeral*.']);
-  const c=await s.choose('gus','I\'m not very good.',['Neither is the cricket in 3B','She did say "kindly"','(hum the first bit)']);
-  await s.wait(20);s.music(null);await s.emote('gus','note');await s.read('Gus sings to a wooden box, on a roof, fifteen floors up. He *isn\'t* very good.');
+  await s.wait(30);await s.say('gus8',['The *Queen* wrote to me?']);await s.say('gus8',['I used to sing to \'em, see. Evenings. Then they went quiet, and I thought, well. It\'s rude to sing at a *funeral*.']);
+  const c=await s.choose('gus8','I\'m not very good.',['Neither is the cricket in 3B','She did say "kindly"','(hum the first bit)']);
+  await s.wait(20);s.music(null);await s.emote('gus8','note');await s.read('Gus sings to a wooden box, on a roof, fifteen floors up. He *isn\'t* very good.');
   await s.wait(70);s.sfx('buzz');await s.wait(40);s.sfx('buzz');await s.hum(60);s.burst([15,5],'spark',12,{c:'#f8d048'});
   await s.read('From inside the box, somebody joins in.');s.mapMusic();await s.wait(20);
-  await s.say('gus',['Ha! *HA!* Give me that pen!','Here, have some of the honey. Her Majesty\'s right, it\'s *shocking*. But it\'s got a view in it.']);await s.give('honey',3);
-  await s.say('gus',['And there was this, in the bottom of the envelope. "For the *carrier*." That\'ll be you.']);await s.give('growjelly',1);
-  await s.say('gus','Try the telescope before you go. Point it at that tower. There\'s one light up there that never goes *off*.');
+  await s.say('gus8',['Ha! *HA!* Give me that pen!','Here, have some of the honey. Her Majesty\'s right, it\'s *shocking*. But it\'s got a view in it.']);await s.give('honey',3);
+  await s.say('gus8',['And there was this, in the bottom of the envelope. "For the *carrier*." That\'ll be you.']);await s.give('growjelly',1);
+  await s.say('gus8','Try the telescope before you go. Point it at that tower. There\'s one light up there that never goes *off*.');
   setFlag('c8_l3');s.bars(false);s.refresh();
 }
 let SCOPE=0;
@@ -1117,7 +1117,7 @@ defMap('storeroof',{
     ['ch08_scope',20,6,{id:'scope',label:'Look, 1 coin',usable:()=>true,talk:telescope}],['planter',7,9,{}],['clothesline',5,11,{text:'Two vests, one beekeeper\'s veil and a very small knitted jumper with *six* sleeves.'}],
     ['pickup',21,12,{item:{id:'nectar',n:1,flag:'c8_i6'},if:'!c8_i6'}],['ch08_rail',0,14,{w:23}],['planter',9,13,{text:'Tomatoes. A lollipop stick says *"PLEASE DON\'T WHISPER. THEY LIKE A CHAT."*'}],['planter',13,13,{}],['planter',17,13,{}],['bench',2,12,{text:'Two flasks, two sandwiches, one flat cap. The bees get the *crusts*.'}],
   ],
-  npcs:[{id:'gus',x:13,y:7,dir:'down',talk:gusTalk},{id:'pig8',sprite:'pigeon',name:'KEITH',x:19,y:10,dir:'left',move:'wander',range:2,talk:async s=>{await s.read(flag('c8_pigeon')?'Keith is eating a sandwich. He looks at your bug, and shuffles the sandwich a bit *closer*.':'The pigeon looks at your bug, and then at you. It\'s doing *sums*.');}}],
+  npcs:[{id:'gus8',x:13,y:7,dir:'down',talk:gusTalk},{id:'pig8',sprite:'pigeon',name:'KEITH',x:19,y:10,dir:'left',move:'wander',range:2,talk:async s=>{await s.read(flag('c8_pigeon')?'Keith is eating a sandwich. He looks at your bug, and shuffles the sandwich a bit *closer*.':'The pigeon looks at your bug, and then at you. It\'s doing *sums*.');}}],
   exits:[],
 });
 

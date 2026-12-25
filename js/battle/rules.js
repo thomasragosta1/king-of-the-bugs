@@ -120,7 +120,7 @@ class Fight{
   other(f){return f===this.d?this.a:this.d;}
   get canRun(){return !this.trainer&&!this.o.noRun&&this.a.status!=='sticky';}
   get canSwitch(){return this.a.status!=='sticky';}
-  get canCatch(){return !this.trainer&&!this.o.noCatch;}
+  get canCatch(){return !this.trainer&&!this.o.noCatch&&!this.o.nocatch;}
   get bench(){return this.mine.filter(f=>f!==this.a&&f.usable);}
   catchChance(net){return this.o.sure?1:Rules.catchChance(this.d,{net:net&&ITEMS[net]?ITEMS[net].rate:1,misses:this.nets});}
   addHum(n){G.hum=clamp((G.hum||0)+n*(n>0&&hasPerk('hum')?1.4:1),0,100);}

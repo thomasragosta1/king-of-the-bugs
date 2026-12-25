@@ -15,6 +15,8 @@ const FONT={body:'"Jersey 10"',bold:'"Jersey 15"',head:'"Press Start 2P"'};
 function T(str,x,y,size=20,col=INK,align='left',font='body',ctx=X){
   ctx.font=`${size}px ${FONT[font]||font}, monospace`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=col;ctx.fillText(String(str),x,y);
 }
+/** The same words without the *red*, ~wavy~ and ^shaky^ marks that only the talk box understands */
+const plain=s=>String(s).replace(/([*~^])([^*~^]+)\1/g,'$2');
 /** Heading in the chunky font */
 const H=(s,x,y,size=16,col=INK,align='left')=>T(s,x,y,size,col,align,'head');
 /** Text with a 1–2px dark outline, for text over busy art */
@@ -99,8 +101,8 @@ const UI={
     if(!b){for(const i of its){if(i.id===c.id)continue;const ix=i.x+i.w/2,iy=i.y+i.h/2,al=(ix-cx)*dx+(iy-cy)*dy,per=dx?Math.abs(iy-cy):Math.abs(ix-cx);const ov=dx?per<Math.max(c.h,i.h)*.6:per<Math.max(c.w,i.w)*.6;if(ov&&al<bs){bs=al;b=i;}}}
     return b;},
   // ── toasts ──
-  toast(msg,o={}){this.toasts.push({msg,t:0,life:o.life||150,icon:o.icon,color:o.color});if(this.toasts.length>3)this.toasts.shift();},
-  drawToasts(){let y=10;for(const t of this.toasts){t.t++;const a=t.t<10?ease.out(t.t/10):t.t>t.life-14?clamp((t.life-t.t)/14,0,1):1,w=Math.min(440,textW(t.msg,20)+(t.icon?52:32)),x=(GW-w)/2,yy=y-(1-a)*30;X.globalAlpha=a;this.panel(x,yy,w,32,'dark',{bg:t.color});if(t.icon)t.icon(x+20,yy+16);T(t.msg,x+w/2+(t.icon?10:0),yy+22,20,'#f8f6e8','center');X.globalAlpha=1;y+=36*a;}this.toasts=this.toasts.filter(t=>t.t<t.life);},
+  toast(msg,o={}){this.toasts.push({msg:plain(msg),t:0,life:o.life||150,icon:o.icon,color:o.color});if(this.toasts.length>3)this.toasts.shift();},
+  drawToasts(){let y=10+Math.round(Fx.barsNow()*34);if(typeof World!=='undefined'&&World.banner&&Scenes.is('world'))y=Math.max(y,56);for(const t of this.toasts){t.t++;const a=t.t<10?ease.out(t.t/10):t.t>t.life-14?clamp((t.life-t.t)/14,0,1):1,w=Math.min(440,textW(t.msg,20)+(t.icon?52:32)),x=(GW-w)/2,yy=y-(1-a)*30;X.globalAlpha=a;this.panel(x,yy,w,32,'dark',{bg:t.color});if(t.icon)t.icon(x+20,yy+16);T(t.msg,x+w/2+(t.icon?10:0),yy+22,20,'#f8f6e8','center');X.globalAlpha=1;y+=36*a;}this.toasts=this.toasts.filter(t=>t.t<t.life);},
   /** Little key-cap hint, e.g. UI.hint(x,y,'a','Talk') → returns width */
   hint(x,y,b,label,col='#f8f6e8'){const k=Input.label(b),kw=Math.max(18,textW(k,15,'bold')+10);cutRect(x,y-9,kw,18,'#12141f',3);cutRect(x+1,y-8,kw-2,15,'#f8f6e8',3);T(k,x+kw/2,y+4,15,INK,'center','bold');if(label)TO(label,x+kw+5,y+5,18,col,'left','body','#1a1c2c',1);return kw+8+(label?textW(label,18):0);},
   /** Full-screen menu backdrop: slow drifting diagonal pattern */

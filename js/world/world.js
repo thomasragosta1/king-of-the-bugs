@@ -99,7 +99,7 @@ const World={
   findTarget(){const p=this.player,[dx,dy]=DIRS[p.dir];let t=this.targetAt(p.x+dx,p.y+dy);if(t&&t.counter)t=this.targetAt(p.x+dx*2,p.y+dy*2);if(t&&!t.counter)return t;const here=this.targetAt(p.x,p.y);if(here&&!here.counter)return here;for(const d of DIRN){const[a,b]=DIRS[d];t=this.targetAt(p.x+a,p.y+b);if(t&&t.counter)t=this.targetAt(p.x+a*2,p.y+b*2);if(t&&!t.counter)return Object.assign(t,{turn:d});}return null;},
   findPrompt(){const t=this.findTarget();this.promptAt=t;return t?t.label:'';},
   interact(){const t=this.findTarget();if(!t)return false;const p=this.player;if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
-    const o=t.obj,ob=o.o;if(ob.item){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else if(ob.text)Script.run(s=>s.read(ob.text));return true;},
+    const o=t.obj,ob=o.o;if(ob.item&&typeof ob.item==='object'){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else{const w=typeof ob.text==='function'?ob.text():ob.text;if(w)Script.run(s=>s.read(w));}return true;},
   talkTo(e){const d=e.def;Script.run(async s=>{if(d.trainer&&!G.flags['beat_'+e.id]&&!d.talkFirst)await this.trainerFight(s,e);else if(typeof d.talk==='function')await d.talk(s,e);else if(d.trainer&&d.trainer.after)await s.say(e.id,d.trainer.after);else if(d.text||d.talk)await s.say(e.id,d.text||d.talk);});},
   async trainerFight(s,e){const t=e.def.trainer;if(t.before)await s.say(e.id,t.before);await s.battle(Object.assign({name:e.def.name,sprite:e.sprite,who:e.id},t));setFlag('beat_'+e.id);if(t.won)await s.say(e.id,t.won);if(t.reward)await t.reward(s,e);},
   exitAt(x,y){return exitsOf(this.map).find(e=>x>=e.x&&y>=e.y&&x<e.x+e.w&&y<e.y+e.h&&cond(e.if));},
@@ -146,7 +146,7 @@ const World={
     const list=[];for(const o of this.objs){const wpx=o.x*TS,wpy=(o.y+o.h)*TS;if(wpx>cx+VW+80||wpx+o.w*TS<cx-80||wpy<cy-20||wpy>cy+VH+280)continue;const flat=o.o.flat||o.def.flat;if(flat)this.drawObj(o);else list.push([o.o.z!==undefined?o.o.z*TS:wpy-(o.def.zoff||0),0,o]);}
     for(const e of[...this.ents,this.player,...(this.tail||[])]){if(!e||e.hidden)continue;if(e.px<cx-40||e.px>cx+VW+40||e.py<cy-40||e.py>cy+VH+50)continue;list.push([e.py+TS-(e.kind==='follower'?1.5:e.kind==='player'?.5:1)+(e.zoff||0),1,e]);}
     list.sort((a,b)=>a[0]-b[0]);for(const[,k,v]of list)k?this.drawEnt(v):this.drawObj(v);
-    for(const o of this.objs)if(o.def.over||o.o.over){const f=o.o.over||o.def.over;f(X,o.x*TS,o.y*TS,t,o);}
+    for(const o of this.objs){const f=o.o.over||o.def.over;if(typeof f==='function')f(X,o.x*TS,o.y*TS,t,o);}
     this.drawParts();if(m.drawOver)m.drawOver(X,cx,cy,t);for(const e of[...this.ents,this.player])if(e.emote)this.drawEmote(e);this.drawPrompt();
     X.restore();this.drawLight(cx,cy);if(this.quiet>0){X.save();X.globalCompositeOperation='saturation';X.globalAlpha=this.quiet;X.fillStyle='#808080';X.fillRect(0,0,GW,GH);X.globalCompositeOperation='source-over';X.globalAlpha=this.quiet*.16;X.fillStyle='#606878';X.fillRect(0,0,GW,GH);X.restore();}
     if(typeof Weather!=='undefined')Weather.draw(m,cx,cy,t);if(!this.nohud)this.hud(cx,cy);
@@ -176,7 +176,7 @@ const World={
   // ── heads-up display ──
   hud(cx,cy){const q=QUESTS[G.quest];
     if(this.banner){const b=this.banner,k=b.t<18?ease.out(b.t/18):b.t>150?1-ease.in((b.t-150)/20):1,w=textW(b.text,16,'head')+44;UI.panel(14,-40+k*50,w,36,'dark');H(b.text,14+w/2,-40+k*50+25,14,'#fff','center');}
-    if(Script.running||Dialog.active)return;const show=!this.banner;if(q&&show){const txt=typeof q.text==='function'?q.text():q.text,w=Math.min(360,textW(txt,18)+40);UI.panel(8,8,w,28,'glass');X.fillStyle='#f8d048';X.fillRect(18,16,4,8);X.fillRect(18,26,4,3);T(txt,30,28,18,'#fff');}
+    if(Script.running||Dialog.active)return;const show=!this.banner&&!UI.toasts.length;if(q&&show){let txt=plain(typeof q.text==='function'?q.text():q.text);if(this.farAway())txt+=' (too far to walk: use the MAP)';const w=Math.min(360,textW(txt,18)+40);UI.panel(8,8,w,28,'glass');X.fillStyle='#f8d048';X.fillRect(18,16,4,8);X.fillRect(18,26,4,3);T(txt,30,28,18,'#fff');}
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
     this.guide(cx,cy);},
   hudTap(p){if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower();});return true;}return false;},
@@ -184,6 +184,8 @@ const World={
   guideTarget(){const q=QUESTS[G.quest];if(!q)return null;const map=typeof q.map==='function'?q.map():q.map;if(!map)return null;
     if(map===this.map.id){let a=typeof q.at==='function'?q.at():q.at;if(!a)return null;if(typeof a==='string'){const e=this.ent(a);if(e)return{x:e.x,y:e.y,ent:e};const o=this.objs.find(o=>o.o.id===a);return o?{x:o.x+(o.w>>1),y:o.y+o.h-1,obj:o}:null;}return{x:a[0],y:a[1]};}
     const key=this.map.id+'>'+map;if(!this._rt||this._rt.key!==key||this.t-this._rt.t>120){const r=routeMaps(this.map.id,map)||routeMaps(this.map.id,map,true);this._rt={key,t:this.t,e:r&&r[0]};}const e=this._rt.e;return e?{x:e.x+((e.w||1)>>1),y:e.y+((e.h||1)>>1),exit:e}:null;},
+  /** The quest is somewhere no road leads to from here, but the Bee Line does. */
+  farAway(){const q=QUESTS[G.quest],m=q&&(typeof q.map==='function'?q.map():q.map);return!!(m&&m!==this.map.id&&!this.guideTarget()&&G.flags.fastTravel&&!G.flags.noTravel);},
   guide(cx,cy){if(!Opts.arrows)return;const g=this.guideTarget();if(!g)return;const sx=(g.x*TS+8-cx)*2,sy=(g.y*TS+8-cy)*2,b=Math.sin(this.t*.1)*4;if(sx>10&&sx<GW-10&&sy>10&&sy<GH-10){if(this.promptAt&&this.prompt&&this.promptAt.x===g.x&&this.promptAt.y===g.y)return;const y=sy-50+b-(g.exit?-10:0);X.fillStyle='#1c2030';X.beginPath();X.moveTo(sx-13,y-10);X.lineTo(sx+13,y-10);X.lineTo(sx,y+8);X.fill();X.fillStyle='#f8d048';X.beginPath();X.moveTo(sx-8,y-7);X.lineTo(sx+8,y-7);X.lineTo(sx,y+4);X.fill();return;}
     const px=(this.player.px+8-cx)*2,py=(this.player.py+4-cy)*2,a=Math.atan2(sy-py,sx-px),R=62+b;X.save();X.globalAlpha=.9;X.translate(px+Math.cos(a)*R,py+Math.sin(a)*R);X.rotate(a);X.fillStyle='#1c2030';X.beginPath();X.moveTo(-14,-13);X.lineTo(19,0);X.lineTo(-14,13);X.lineTo(-6,0);X.fill();X.fillStyle='#f8d048';X.beginPath();X.moveTo(-9,-8);X.lineTo(13,0);X.lineTo(-9,8);X.lineTo(-2,0);X.fill();X.restore();},
 };
