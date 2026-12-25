@@ -19,9 +19,9 @@
     {name:'LOW ORBIT',sub:'Stickers are automatic. Steering is not.',ink:['#101638','#16244e','#1c3c68','#22607c','#4a9490','#a8cca8'],
       lay:'_40 s0 _30 f3 _100 p2 _18 p5 _18 p8 _60 f6 _95 m4 _30 p7 _24 p1 _70 v5 _100 b5 _90 p2 _14 p4 _14 p6 _14 p8 _60 h3 _30 f7 _110'},
     {name:'RETURN TO SENDER',sub:'The Returns Department has noticed you.',ink:['#1c0e34','#321448','#541c54','#842a50','#c04a48','#f09058'],
-      lay:'_50 s1 _20 r52 _95 p2 _20 p7 _50 t _75 t _80 f4 _80 r23 r73 _95 b3 _60 t _70 v5 _70 m7 _20 m2 _60 r13 r43 r73 _110 h6 _30 f5 _70 t _46 t _46 t _110 b6 _40 p2 _80'},
+      lay:'_50 s1 _20 r52 _95 p2 _20 p7 _50 t _70 t _80 f4 _40 t _50 r23 r73 _50 p5 _45 b3 _45 t _40 t _60 v5 _45 t _30 m7 _20 m2 _60 r13 r43 r73 _50 p3 p6 _60 h6 _30 f5 _50 t _42 t _42 t _42 t _95 b6 _40 t _40 p2 _80'},
     {name:'COMET CROSSING',sub:'Look both ways.',ink:['#0a1030','#101c48','#1c2e6c','#3a4c94','#8c84b0','#f0d090'],
-      lay:'_50 s2 _20 c0 _75 c9 _80 p4 _20 p6 _60 c2 c7 _100 f5 _80 w _110 c1 _34 c5 _34 c9 _90 m3 _20 m6 _60 v4 _60 c0 c9 _100 h5 _40 b2 b7 _90 c3 _28 c6 _28 c2 _28 c7 _110'},
+      lay:'_50 s2 _20 c0 _75 c9 _70 p4 _20 p6 c1 _70 c2 c7 _90 f5 _30 c8 _60 w _110 c1 _32 c5 _32 c9 _80 m3 _20 m6 c0 _60 v4 _30 c8 _40 c0 c9 _50 c4 _60 h5 _40 b2 b7 _40 c5 _60 c3 _28 c6 _28 c2 _28 c7 _28 c0 _28 c9 _110'},
   ];
   const SAY=['Hands on the wheel. Eyes on the road. There is no road.','Red box means MOVE. Do not stand in the red box.','Comets follow the dotted line. You should not.'];
   const HUM='The blue thing is humming. Do NOT touch the blue thing.';
@@ -96,7 +96,7 @@
     for(const[x,y,r]of[[38,38,17],[196,30,13],[92,62,20],[166,66,14],[222,62,18],[14,70,12],[140,28,6],[70,26,5]]){p.ell(x,y,r,r*.34,c[0]);p.ell(x,y+1,r-1.5,r*.34-1,c[3]);p.ell(x+1,y+2.4,r-3.5,r*.34-2,c[2]);}});
 
   Arcade.register('flight',{
-    title:'TO THE MOON',sub:'One careful owner. Several careless ones.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:7500,max:14000,
+    title:'TO THE MOON',sub:'One careful owner. Several careless ones.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:10500,max:16500,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(sky(0),0,(t>>1)%200,100,64,0,0,100,64);const x=50+Math.sin(t*.045)*24;for(let i=0;i<3;i++)g.drawImage(sticker(),Math.round(x-9),Math.round(28-((t*3+i*18)%54)));g.drawImage(ship(Math.round(Math.cos(t*.045))),Math.round(x-24),24);}},
       {name:'Collect stamps',keys:[],touch:'They charge the blue thing.',pic(g,t){g.drawImage(sky(1),0,40,100,64,0,0,100,64);const u=t%90;if(u<40)g.drawImage(parcel(1,1),35,16+Math.round(Math.sin(t*.2)*(u>25?2:0)));else for(let i=0;i<5;i++){const a=i*TAU/5-1.2,r=Math.min(24,(u-40)*2);g.drawImage(stamp(i),Math.round(44+Math.cos(a)*r*1.4),Math.round(24+Math.sin(a)*r*.8));}}},
@@ -131,7 +131,7 @@
     },
     /** Sky, stars and the things already falling out of the picture. */
     drift(v){this.v=v;this.scroll+=v;if(this.fade<1)this.fade=Math.min(1,this.fade+.012);for(const q of this.stars){q.y+=q.v*v*.6;if(q.y>PH){q.y-=PH+rnd(20);q.x=rnd(PW);}}
-      for(const t of this.trash){t.x+=t.vx;t.y+=t.vy+v*.2;t.vy+=.06;t.a+=t.va;}this.trash=this.trash.filter(t=>t.y<PH+20);
+      for(const t of this.trash){t.x+=t.vx;t.y+=t.vy+v*(t.im?.1:.2);t.vy+=.06;t.a+=t.va;}this.trash=this.trash.filter(t=>t.y<PH+20);
       this.trail.unshift([this.x,this.y]);this.trail.length=Math.min(this.trail.length,14);},
     enterPhase(n){this.phase=n;this.skyA=this.skyB;this.skyB=n;this.fade=0;this.hearts=Math.min(this.maxH,this.hearts+1);this.banner(PHASE[n].name,PHASE[n].sub);Sfx('bell');},
     onBtn(x,y){return Math.hypot(x-BTN.x,y-BTN.y)<BTN.r+4;},
@@ -150,7 +150,7 @@
       this.burst(this.x,this.y,26,{v:5,g:0,life:30,c:['#40b8ff','#c8f4ff','#fff']});this.burst(this.x,this.y,1,{k:'ring',s:60,v:0,g:0,life:26,c:['#c8f4ff']});
       if(this.wall){this.wall.t=1;this.warp=999;this.say('alien_eng','WHO SAID IT COULD DO THAT?',150);Sfx('thunder');}else this.say('alien_eng',TOUCHED[Math.min(this.touched-1,3)],120);
     },
-    shoot(){if(--this.fire>0||this.warp>0||(this.wall&&this.wall.n>100))return;this.fire=9;const n=this.mult>=4?3:this.mult>=2?2:1;for(let i=0;i<n;i++){const k=i-(n-1)/2;this.shots.push({x:this.x+k*20,y:this.y-22+Math.abs(k)*6,vx:k*(n===3?.5:.1)});}if(this.clk%18<9)Sfx('paper',{v:.22,r:1.5});},
+    shoot(){if(--this.fire>0||this.warp>0||(this.wall&&this.wall.full))return;this.fire=9;const n=this.mult>=4?3:this.mult>=2?2:1;for(let i=0;i<n;i++){const k=i-(n-1)/2;this.shots.push({x:this.x+k*20,y:this.y-22+Math.abs(k)*6,vx:k*(n===3?.5:.1)});}if(this.clk%18<9)Sfx('paper',{v:.22,r:1.5});},
 
     // ── the post ──
     spawn(o){
@@ -204,16 +204,22 @@
     close(){if(this.inv>0)return;this.gain(20,this.x,this.y-24,'#c8d8ff','CLOSE!');},
 
     // ── the last bit ──
-    /** Four hundred million years of undelivered post, all at once. */
-    backlog(){const rows=[];for(let r=0;r<6;r++)for(let i=0;i<8;i++)rows.push({x:14+i*30+(r%2?8:0)+rnd(-3,3),y:-r*25,s:(i*3+r*5)%7===0?2:1,n:(i+r*3)%4,a:rnd(-.12,.12)});rows.sort((a,b)=>a.y-b.y||a.s-b.s);this.wall={y:-34,t:0,n:0,rows};this.warp=Math.min(this.warp,16);this.things.forEach(o=>o.vy+=1);this.thuds=[];this.comets=[];this.banner('THE BACKLOG','419 million years of it.');Sfx('quake');},
+    /** Four hundred million years of undelivered post, all at once. It posts itself back at you until the blue thing is full. */
+    backlog(){const rows=[];for(let r=0;r<6;r++)for(let i=0;i<8;i++)rows.push({x:14+i*30+(r%2?8:0)+rnd(-3,3),y:-r*25,s:(i*3+r*5)%7===0?2:1,n:(i+r*3)%4,a:rnd(-.12,.12)});rows.sort((a,b)=>a.y-b.y||a.s-b.s);this.wall={y:-34,t:0,n:0,full:0,sent:0,rows};this.charge=Math.min(this.charge,FULL/3|0);this.warp=Math.min(this.warp,16);this.things.forEach(o=>o.vy+=1);this.thuds=[];this.comets=[];this.banner('THE BACKLOG','419 million years of it.');Sfx('quake');},
     finale(){const w=this.wall;w.n++;
-      if(!w.t){w.y+=(62-w.y)*.022;if(w.n%26===0)Fx.shake(2,8);for(const s of this.shots)if(s.y<w.y+14){s.off=true;this.burst(s.x,s.y,2,{c:['#e84830','#fff'],v:1.4});}
-        if(w.n===110)this.say('alien_eng','There is no way round. …Fine. FINE. Touch the blue thing.',9999);if(w.n>=110&&this.charge<FULL){this.charge=FULL;Sfx('powerup');}
-        this.y+=clamp(clamp(this.y,w.y+72,142)-this.y,-2.8,2.8);if(w.n>720&&this.warp<=0){this.touchBlue();this.say('alien_eng','OH, LET ME DO IT.',140);}
+      if(!w.t){w.y+=((w.full?62:42)-w.y)*.024;if(w.n%26===0)Fx.shake(2,8);for(const s of this.shots)if(s.y<w.y+14){s.off=true;this.burst(s.x,s.y,2,{c:['#e84830','#fff'],v:1.4});}
+        if(w.n===56)this.say('alien_eng','It is posting BACK! Stamp everything!',150);
+        if(!w.full){if(w.n>60&&w.n%Math.round((w.n<190?24:17)/this.slow)===0)this.volley(w);if(w.n===190&&!this.fails)this.spawn({k:'t'});
+          if(this.charge>=FULL||w.n>560){w.full=w.n;this.charge=FULL;Sfx('powerup');this.heard=true;this.say('alien_eng','There is no way round. …Fine. FINE. Touch the blue thing.',9999);}}
+        else if(w.n>w.full+600&&this.warp<=0){this.touchBlue();this.say('alien_eng','OH, LET ME DO IT.',140);}
+        this.y+=clamp(clamp(this.y,w.y+72,w.full?142:166)-this.y,-2.8,2.8);
         return;}
       w.t++;this.y+=(118-this.y)*.05;this.x+=(PW/2-this.x)*.04;
-      if(w.t===22){Sfx('explode');Fx.shake(12,40);Fx.flash('#ffffff',12);this.score+=500*this.mult;this.pop(PW/2,80,'BACKLOG CLEARED!','#c8f4ff',28);this.burst(PW/2,60,60,{v:6,c:['#c89858','#e8c890','#8a5a30','#e84830'],s:4,g:.04,life:50});for(let i=0;i<14;i++)this.trash.push({x:rnd(PW),y:rnd(20,90),vx:rnd(-4,4),vy:rnd(-4,-1),a:rnd(6),va:rnd(-.3,.3),n:i%JUNK.length});w.rows=[];}
+      if(w.t===22){Sfx('explode');Fx.shake(12,40);Fx.flash('#ffffff',12);this.score+=500*this.mult;this.pop(PW/2,80,'BACKLOG CLEARED!','#c8f4ff',28);this.burst(PW/2,60,60,{v:6,c:['#c89858','#e8c890','#8a5a30','#e84830'],s:4,g:.04,life:50});for(let i=0;i<14;i++)this.trash.push({x:rnd(PW),y:rnd(20,90),vx:rnd(-4,4),vy:rnd(-4,-1),a:rnd(6),va:rnd(-.3,.3),n:i%JUNK.length});
+        for(const b of w.rows){const y=b.y+w.y;if(y>-40){const a=Math.atan2(y-110,b.x-PW/2)+rnd(-.3,.3),v=rnd(1.6,5.2);this.trash.push({x:b.x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8,a:b.a,va:rnd(-.2,.2),im:parcel(b.s,b.n)});}}for(let i=0;i<26;i++)this.drop(rnd(16,PW-16),rnd(8,96));w.rows=[];}
       if(w.t>150){this.line=null;this.win();}},
+    /** One parcel comes loose. Every third one knows where you are. */
+    volley(w){const m=w.sent%4===3?1:0,r=m?13:8,x=w.sent%3===1?this.x+rnd(-6,6):rnd(20,PW-20);w.sent++;this.things.push({k:'box',size:m,n:rint(0,3),x:clamp(x,r+2,PW-r-2),y:w.y+4,vx:rnd(-.25,.25),vy:(m?1.35:1.6)*this.slow,a:rnd(-.4,.4),va:rnd(-.05,.05),r,hp:1+m,marks:[],hit:0});this.burst(x,w.y+10,4,{c:['#e8c890','#8a5a30'],v:1.6});Sfx('whoosh',{v:.35,r:1.3});},
     outro(n){this.landT=n;
       if(n===1){this.warp=0;this.trash=[];Fx.flash('#ffffff',40);Sfx('engine');}
       if(n===150){Sfx('land');Fx.shake(5,18);}if(n>=60&&n<200&&n%3===0)this.burst(120+rnd(-10,10),172,1,{ang:rnd()<.5?0:Math.PI,fan:.3,v:2.2,g:0,life:44,c:['#d8d4c4','#a8a498'],s:3});
@@ -226,7 +232,7 @@
       const n=full?2:this.charge>FULL/2?1:0;X.drawImage(orb(n,full&&(this.clk>>3)&1?1:0),x-44-bump/2,y-44-bump/2,88+bump,88+bump);
       for(let i=0;i<FULL;i++){const a=-Math.PI/2+i*TAU/FULL,on=i<this.charge;X.fillStyle='#12141f';X.fillRect(x+Math.cos(a)*47-4,y+Math.sin(a)*47-4,8,8);X.fillStyle=on?'#60d0ff':'#4a5070';X.fillRect(x+Math.cos(a)*47-2,y+Math.sin(a)*47-2,4,4);}
       if(full){if(Input.mode==='touch')H('TAP',x+1,y+6,14,'#103050','center');else Arcade.cap(x-10,y+2,'a');
-        if(this.wall&&!this.wall.t&&this.wall.n>128){const k=(this.clk>>4)&1;UI.panel(60,172,360,38,'glass');H('TOUCH THE BLUE THING',GW/2+2,198,16,'#12141f','center');H('TOUCH THE BLUE THING',GW/2,196,16,k?'#fff':'#60d0ff','center');}}
+        if(this.wall&&!this.wall.t&&this.wall.full&&this.wall.n>this.wall.full+18){const k=(this.clk>>4)&1;UI.panel(60,172,360,38,'glass');H('TOUCH THE BLUE THING',GW/2+2,198,16,'#12141f','center');H('TOUCH THE BLUE THING',GW/2,196,16,k?'#fff':'#60d0ff','center');}}
     },
 
     // ── painting ──
@@ -235,7 +241,7 @@
       this.paintSky(g);const t=this.clk;
       for(const r of this.thuds)this.paintInk(g,r);
       if(this.wall)for(const b of this.wall.rows){const y=b.y+this.wall.y,j=this.wall.t?rnd(-2,2):Math.sin(t*.3+b.x)*.6;if(y>-30)this.sprite(g,parcel(b.s,b.n),b.x+j,y+j,b.a);}
-      for(const q of this.trash)this.sprite(g,junk(q.n),q.x,q.y,q.a);
+      for(const q of this.trash)this.sprite(g,q.im||junk(q.n),q.x,q.y,q.a);
       for(const o of this.things){if(o.k==='fly'){if(o.y>-20)this.sprite(g,flyer((o.t>>2)&1),o.x,o.y,Math.sin(o.t*.09)*.18);}
         else if(o.k==='bear')this.sprite(g,BugArt.get('tardigrade',{frame:(t>>4)&1,flip:true}),o.x,o.y,o.a);
         else{const j=o.hit?rnd(-1,1):0;g.save();g.translate(Math.round(o.x+j),Math.round(o.y));g.rotate(o.a);const im=parcel(o.size,o.n);g.drawImage(im,-im.width>>1,-im.height>>1);for(const[mx,my,a]of o.marks){g.save();g.translate(mx|0,my|0);g.rotate(a);g.drawImage(sticker(),-9,-4);g.restore();}g.restore();}}

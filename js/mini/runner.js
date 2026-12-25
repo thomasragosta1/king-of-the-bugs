@@ -48,8 +48,8 @@ const Arcade=(()=>{
     },
     leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
     /** 1 at first, then a little slower after each time the hearts ran out. */
-    get slow(){return[1,.86,.76,.68][Math.min(3,this.fails)];},
-    heal(){this.maxH=[3,5,6][Math.min(2,this.fails)];this.hearts=this.maxH;},
+    get slow(){return[1,.9,.76,.68][Math.min(3,this.fails)];},
+    heal(){this.maxH=[3,4,6][Math.min(2,this.fails)];this.hearts=this.maxH;},
     pause(on){if(on&&this.mode!=='play'&&this.mode!=='howto')return;if(on===this.paused)return;this.paused=on;this.still=0;if(!on)this.away=false;Sfx(on?'open':'close');if(on)UI.setFocus('resume',this.name);else{this.ready=this.mode==='play'?50:0;UI.setFocus('go',this.name);}},
     win(){if(this.mode==='play'){this.mode='outro';this.mt=0;this.inv=0;}},
     finish(win,o){if(win)losses[this.name]=0;Scenes.pop(Object.assign({win,score:win?Math.max(1,this.score):this.score,max:this.max},o));},
