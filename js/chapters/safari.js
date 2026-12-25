@@ -641,7 +641,7 @@ Object.assign(BO,{
 });
 /** The golden one starts out fresh and nobody's first go is a good one. The longer it has been running, the more out of breath it is; but it remembers whoever has missed it. The same for everybody */
 const puffed=(b,who='you')=>{const B=BO.saf&&BO.saf.bell,n=B&&b.t0!==undefined?clamp(Math.floor((B.t-b.t0)/(60*14)),0,3):0;const k=(b.knows||{})[who]||0;return{n,calm:Math.max(8,32+n*12-k*12),wild:[2.6,1.9,1.4,1.1][n],say:'You get *one swing*. '+(k>1?'It *knows* you by now.':['It is not even *tired*.','It is getting *puffed*.','It is out of *breath*.','It has sat *down*.'][n])};};
-const BELLSKILL={three:.09,big:.22,sorts:.36,spot:.3,gold:.66};
+const BELLSKILL={three:.11,big:.1,sorts:.36,spot:.24,gold:.6};
 const sName=id=>id==='you'?'You':CAST[id].name.replace(/,.*/,'').split(' ').pop().replace(/^(LOWE)$/,'MR. LOWE');
 // ═════════════ SCENE: A MEETING ═════════════
 const PINK='#f8b8d8',INKY='#1c2030';
@@ -1245,13 +1245,13 @@ async function steward(s){
   if(BO.on||flag('saf_on')){BO.clear();}
   if(!flag('contest_done')){
     if(!flag('saf_met')){
-      await s.say('saf_steward',['Welcome to *THE GREAT BUG-OFF!* Ages *five* to a *hundred and five*.','Mind the step. There isn\'t one.']);
+      await s.say('saf_steward','Welcome to *THE GREAT BUG-OFF!* Ages *five* to a *hundred and five*.');
       Sfx('buzz');SafCup.buzz=40;await s.wait(30);SafCup.buzz=0;await s.say('saf_steward','...Ignore the cup.');
       await s.choose('saf_steward','',["Is there a bee in that cup?","Is that Keith?"]);
       await s.say('saf_steward','So it\'s *Keith*. Keith came on Tuesday, looked at the trophy, and *moved in*.');
       await s.pan(6,7,30);Sfx('buzz');await beeUp(s,1);await s.wait(10);await s.say('ch05_keith',['I shall come out for *a competitor*.','Somebody who has *tried*. In *public*.']);await s.wait(16);await s.say('ch05_keith','...Is *that* a competitor?');
       await s.say('saf_steward','Not yet, Keith.');await s.say('ch05_keith','Then it is a *draught*.');await beeUp(s,0);await s.camBack();
-      await s.say('saf_steward',['So if you want Keith, you\'ll have to *enter*. Nobody has to *win*.','Sign the *entry book*, by the garden doors.']);
+      await s.say('saf_steward','So for Keith, you have to *enter*. Nobody has to *win*. The *entry book* is by the garden doors.');
       setFlag('saf_met');return;}
     if(!flag('saf_signed')){await s.say('saf_steward','The *entry book* is by the garden doors. Your friend is hogging the pen.');return;}
     return brief(s,true);}
