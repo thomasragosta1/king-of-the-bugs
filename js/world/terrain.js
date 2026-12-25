@@ -163,13 +163,21 @@ const Terrain={
   // tall grass, flowers, ledges and small free decorations
   _plants(m,cx,cy,out,th,R,o){const CT=this.CT,P=CT*TS,K=KI,tall=R.tall||R.ground;
     for(let ty=cy*CT-1;ty<=(cy+1)*CT;ty++)for(let tx=cx*CT-1;tx<=(cx+1)*CT;tx++){if(tx<0||ty<0||tx>=m.w||ty>=m.h)continue;const k=m.kind[ty*m.w+tx],px=tx*TS-cx*P,py=ty*TS-cy*P;out.at(px,py);
-      if(k===K.tall)this.tuft(out,0,0,tall,tx,ty);
+      if(k===K.tall){const is=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.kind[y*m.w+x]===K.tall;this.tuft(out,0,0,tall,tx,ty,{l:is(tx-1,ty),r:is(tx+1,ty),u:is(tx,ty-1),d:is(tx,ty+1),dry:/sand|dust/.test(th.ground[0])});}
       else if(k===K.flowers)for(let i=0;i<4;i++){const h=hash2(tx,ty,20+i),fx=2+(i&1)*8+Math.floor(h*4),fy=2+(i>>1)*8+Math.floor(hash2(ty,tx,i)*4),c=th.flower[Math.floor(hash2(tx,ty,40+i)*th.flower.length)];this.flower(out,fx,fy,c,R.ground);}
       else if(k===K.ledge){const g=R.ground,e=R.cface;for(let x=0;x<16;x++){const w=vnoise((tx*16+x)/5,1,3)>.5?1:0;out.set(x,6+w,g[4]);out.set(x,7+w,g[3]);out.set(x,8+w,g[1]);for(let y=9+w;y<13;y++)out.set(x,y,y<11?e[2]:e[1]);out.set(x,13,e[0]);out.set(x,14,mix32(g[2],'#201838',.3));}}
       else if(k===K.grass&&th.scatter&&!(m.plain)){const h=hash2(tx,ty,77);if(h<.03*th.scatter)this.flower(out,4+Math.floor(h*200)%8,5+Math.floor(h*900)%7,th.flower[Math.floor(hash2(ty,tx,5)*th.flower.length)],R.ground);else if(h>1-.02*th.scatter){const e=R.cface||R.mud;out.rect(6,9,4,2,e[3]);out.rect(5,10,6,2,e[2]);out.rect(5,12,6,1,e[0]);out.set(7,9,e[4]);}}
     }out.at(0,0);},
   flower(p,x,y,c,g){const r=ramp(c);p.set(x+1,y+3,g[0]);p.set(x+1,y+4,g[1]);p.set(x+2,y+4,g[1]);p.set(x+1,y,r[3]);p.set(x,y+1,r[2]);p.set(x+2,y+1,r[2]);p.set(x+1,y+2,r[1]);p.set(x+1,y+1,c==='#f8d048'||c==='#f8e060'?'#e08030':'#f8d048');},
-  /** One 16×16 tile of tall grass */
-  tuft(p,x,y,r,tx=0,ty=0){for(let j=0;j<16;j++)for(let i=0;i<16;i++)p.set(x+i,y+j,j>12?r[0]:r[1]);
-    for(let row=0;row<2;row++)for(let i=0;i<4;i++){const bx=x+i*4+(row?2:0),by=y+row*8,h=Math.floor(hash2(tx*4+i,ty*2+row,3)*3);const B=[[1,0,4],[1,1,3],[0,2,3],[1,2,3],[2,2,2],[0,3,2],[1,3,3],[2,3,2],[0,4,2],[1,4,2],[2,4,1],[3,3,2],[3,4,2],[0,5,2],[1,5,2],[2,5,1],[3,5,1],[0,6,1],[1,6,2],[2,6,1]];for(const[a,b,c]of B)if(bx+a<x+16)p.set(bx+a,by+b+(h>1?1:0)+1,r[c]);}},
+  /** Dry country: tall grass grows as fans of blades with bare ground between them. */
+  clumps(p,x,y,r,tx,ty){for(let c=0;c<4;c++){const h=hash2(tx*2+(c&1),ty*2+(c>>1),13),cx=x+4+(c&1)*8+(c>1?-2:1)+Math.floor(h*3)-1,by=y+7+(c>>1)*8+Math.floor(h*10)%2,b=h>.5?1:0;
+      for(let i=-3;i<=3;i++)p.set(cx+i,by+1,i*i>4?'#3a243028':'#3a243050');
+      const L=[[-3,4,1],[3,4,1],[-2,5+b,2],[2,6-b,2],[-1,6,3],[1,5+b,2],[0,7,3]];
+      for(const[lean,len,tone]of L)for(let k=0;k<len;k++){const px=cx+Math.round(lean*(k/len)*(k/len)*1.15+lean*.3),py=by-k;p.set(px,py,k===len-1?r[4]:k<2?r[Math.max(0,tone-2)]:r[tone]);}}},
+  /** One 16×16 tile of tall grass. `n` says which neighbours are tall too: open sides get a ragged edge, and on sand it grows in separate clumps. */
+  tuft(p,x,y,r,tx=0,ty=0,n={l:1,r:1,u:1,d:1}){if(n.dry)return this.clumps(p,x,y,r,tx,ty);const wob=(k,s)=>Math.floor(vnoise(k/2.3,s,9)*3.4);
+    for(let j=0;j<16;j++)for(let i=0;i<16;i++){const gx=tx*16+i,gy=ty*16+j;
+      if(!n.l&&i<wob(gy,1)||!n.r&&15-i<wob(gy,2)||!n.u&&j<1+wob(gx,3)||!n.d&&15-j<wob(gx,4))continue;
+      p.set(x+i,y+j,j>12||(!n.d&&j>11)?r[0]:r[1]);}
+    for(let row=0;row<2;row++)for(let i=0;i<4;i++){if(row&&i===3&&!n.r)continue;const bx=x+i*4+(row?2:0),by=y+row*8,h=Math.floor(hash2(tx*4+i,ty*2+row,3)*3);const B=[[1,0,4],[1,1,3],[0,2,3],[1,2,3],[2,2,2],[0,3,2],[1,3,3],[2,3,2],[0,4,2],[1,4,2],[2,4,1],[3,3,2],[3,4,2],[0,5,2],[1,5,2],[2,5,1],[3,5,1],[0,6,1],[1,6,2],[2,6,1]];for(const[a,b,c]of B)if(bx+a<x+16)p.set(bx+a,by+b+(h>1?1:0)+1,r[c]);}},
 };
