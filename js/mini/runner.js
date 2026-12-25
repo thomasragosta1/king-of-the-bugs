@@ -40,19 +40,22 @@ const Arcade=(()=>{
   const Shell={
     per:12,capBox:[30,420],
     // ── life of a run ──
-    enter(a){
-      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:Math.min(2,(a.easy?1:0)+(losses[this.name]||0)),overs:0,acts:0,still:0,away:false,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,
-        best:G.stats.scores[this.name+(a.level||'')]||0,ptr:{down:false,held:false,up:false,x:0,y:0,x0:0,y0:0,n:0},aim:null});
-      this.cap=this.fails+2;this.heal();this.setup();this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);
+    enter(a){this.kept=0;this.best=G.stats.scores[this.name+(a.level||'')]||0;this._fresh(a);this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);
       this._hide=()=>{if(document.hidden)this.pause(true);};document.addEventListener('visibilitychange',this._hide);
     },
+    _fresh(a){
+      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:Math.min(2,(a.easy?1:0)+(losses[this.name]||0)),overs:0,acts:0,still:0,away:false,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,ptr:{down:false,held:false,up:false,x:0,y:0,x0:0,y0:0,n:0},aim:null});
+      this.cap=this.fails+2;this.heal();this.setup();
+    },
+    /** Once more from the top for the missing stars. The win you already have stays won. */
+    encore(){this.kept=Math.max(this.kept,this.score,1);this.best=Math.max(this.best,this.score);losses[this.name]=0;this._fresh(this.a);this.mode='play';Sfx('go');this.start();},
     leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
     /** 1 at first, then a little slower after each time the hearts ran out. */
     get slow(){return[1,.9,.76,.68][Math.min(3,this.fails)];},
     heal(){this.maxH=[3,4,6][Math.min(2,this.fails)];this.hearts=this.maxH;},
     pause(on){if(on&&this.mode!=='play'&&this.mode!=='howto')return;if(on===this.paused)return;this.paused=on;this.still=0;if(!on)this.away=false;Sfx(on?'open':'close');if(on)UI.setFocus('resume',this.name);else{this.ready=this.mode==='play'?50:0;UI.setFocus('go',this.name);}},
     win(){if(this.mode==='play'){this.mode='outro';this.mt=0;this.inv=0;}},
-    finish(win,o){if(win)losses[this.name]=0;Scenes.pop(Object.assign({win,score:win?Math.max(1,this.score):this.score,max:this.max},o));},
+    finish(win,o){if(win)losses[this.name]=0;Scenes.pop(Object.assign({win:win||!!this.kept,score:win?Math.max(1,this.score,this.kept):this.kept||this.score,max:this.max},o));},
     /** Another go after a lost one: from the start of this part, or from the very beginning if nobody pressed anything. */
     another(){const asleep=this.acts<4;this.cap=this.fails+2;this.acts=0;this.heal();this.parts=[];this.pops=[];this.line=null;this.ban=null;this.chain=0;if(asleep){this.score=0;this.setup();this.mode='play';this.mt=0;this.start();}
       else{this.again();this.mode='play';this.mt=0;this.inv=90;this.ready=50;this.banner(this.sect(),'More hearts. Slower world.');}Sfx('go');},
@@ -83,7 +86,7 @@ const Arcade=(()=>{
       else if(this.mode==='howto'){if(on('go')){this.mode='play';this.mt=0;Sfx('go');this.start();}else if(on('pause'))this.pause(true);}
       else if(this.mode==='play'){if(on('pause'))this.pause(true);}
       else if(this.mode==='over'&&this.mt>30){if(on('again'))this.another();else if(on('stop'))this.finish(this._enough(),this._enough()?{skipped:true}:{});}
-      else if(this.mode==='tally'&&this.mt>30&&on('done')){if(this.shown<this.score)this.shown=this.score;else this.finish(true);}},
+      else if(this.mode==='tally'&&this.mt>30){if(on('done')){if(this.shown<this.score)this.shown=this.score;else this.finish(true);}else if(on('more'))this.encore();}},
     /** After two lost goes a story race may be waved through. */
     _enough(){return !!this.a.must&&(losses[this.name]||0)>1;},
     /** Is anybody there? Counts what they do, too. */
@@ -173,7 +176,7 @@ const Arcade=(()=>{
       rows.forEach(([l,v],i)=>{T(l,104,y+130+i*26,20,'#5a5e74');T(v,376,y+130+i*26,20,INK,'right','bold');});
       const by=y+126+rows.length*26;X.fillStyle='#d8d0b8';X.fillRect(100,by-10,280,2);T('Score',104,by+16,24,INK,'left','bold');T(this.shown,376,by+16,26,ACCENT,'right','bold');
       const rec=this.record&&this.shown>=this.score;const top=Math.max(this.best,this.record?0:this.score);if(rec||top)T(rec?'New best!':'Best '+top,GW/2,by+16,20,rec&&this.t%30<18?'#2a9a50':'#8a8e98','center');
-      X.globalAlpha=1;UI.btn('done',150,y+h-62,180,46,'Continue',{color:'#f8e08a'});},
+      X.globalAlpha=1;UI.btn('done',92,y+h-62,150,46,'Continue',{color:'#f8e08a'});UI.btn('more',250,y+h-62,138,46,'Play again');},
   };
   return{PW,PH,art,glyphs,fullMoon,cap,register(name,def){Scenes.register(name,Object.defineProperties(Object.create(Shell),Object.getOwnPropertyDescriptors(def)));}};
 })();

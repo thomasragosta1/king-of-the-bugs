@@ -237,7 +237,7 @@ defObj('saf_season',{w:1,h:1,size:[32,38],light:{y:-18,r:24,c:'#fff0c0'},draw(g,
 /** The Spotter's Card, framed: one dot of colour for every kind you have stamped */
 defObj('saf_spotter',{w:1,h:1,solid:false,size:[18,28],light:{y:-16,r:24,c:'#fff4d0'},draw(g,x,y,t){const S=stamps().st,n=CARD.filter(id=>S[id]).length;put(g,pic('spotter'+n,18,28,p=>{p.grect(1,1,16,24,GOLD);p.rect(3,3,12,20,'#fff8e4');CARD.forEach((id,i)=>{p.rect(3+(i%6)*2,5+Math.floor(i/6)*2,2,2,S[id]?HCOL[CARDH[id]]:(i+Math.floor(i/6))&1?'#d8ccb0':'#eadfc4');});p.rect(3,3,12,2,RED[2]);p.ell(9,24,2.4,2.4,RED[2]);p.ell(8.6,23.6,1,1,RED[4]);p.rect(7,26,1,2,RED[1]);p.rect(10,26,1,2,RED[1]);p.outline();}),x-1,y-30);}});
 /** The hot spot: a ring of flags on the grass */
-defObj('saf_ring',{w:1,h:1,flat:true,solid:false,size:[8,8],draw(g,x,y,t,o){const R=(o.o.r+.5)*TS,cx=x+8,cy=y-8;g.save();g.globalAlpha=.20+Math.sin(t*.08)*.06;g.fillStyle='#fff06a';g.beginPath();g.ellipse(cx,cy,R,R,0,0,7);g.fill();g.globalAlpha=.9;const n=24;for(let i=0;i<n;i++){const a=i/n*TAU+t*.006;g.fillStyle=i&1?'#ffffff':'#f05a4a';g.fillRect(Math.round(cx+Math.cos(a)*R)-2,Math.round(cy+Math.sin(a)*R)-2,4,4);}g.restore();}});
+defObj('saf_ring',{w:1,h:1,flat:true,solid:false,size:[8,8],draw(g,x,y,t,o){const R=(o.o.r+.5)*TS,cx=x+8,cy=y-8;g.save();g.globalAlpha=.20+Math.sin(t*.08)*.06;g.fillStyle='#fff06a';g.beginPath();g.ellipse(cx,cy,R,R,0,0,7);g.fill();g.globalAlpha=.9;const n=24;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+t*.006;g.fillStyle=i&1?'#ffffff':'#f05a4a';g.fillRect(Math.round(cx+Math.cos(a)*R)-2,Math.round(cy+Math.sin(a)*R)-2,4,4);}g.restore();}});
 // ═════════════ SPECIES IN THE PARK ═════════════
 // id:[rarity 0–3, how big the kind is 0–15, cm, nerves 0–1, how it moves]
 const SP={
@@ -570,7 +570,7 @@ Object.assign(BO,{
   openPark(){const V=this.saf;Object.assign(this,{on:false,dusk:false,t:0,total:1e9,nets:V.qual?12:V.nets0,jar:null,bugs:[],riv:[],feed:[],conf:[],seq:0,rareT:1e9,mercy:true,yields:0,pairT:300,sock:0,caught:0,seen:0,warn:0,potato:null,whistle:0,scr:true,golden:true,visits:0,since:9,tip:V.qual?1:0,ease:0,pines:false,crowd:[]});
     this.map();const spots=[[27,43],[34,42],[25,41],[35,45],[31,40],[29,41]];V.who.forEach((id,i)=>{const w=WHO[id],[x,y]=spots[i],c=CAST[id];const e=this.add({id,name:c.name,sprite:c.sprite,noturn:true,talk:s=>visitorTalk(s,e)},{sprite:c.sprite,x,y,dir:'up',r:w,rid:id,jar:null,st:'think',wait:20+i*24,go:i,skill:clamp(w.skill+CUPS[this.cup].skill-.1,.16,.9),shy:{},n:0,mine:[]});this.riv.push(e);});
     for(const h in HAB)for(let i=0;i<(h==='look'?1:h==='glass'?2:3);i++)this.spawn(h,{first:true});
-    if(!V.qual){for(let i=0;i<3;i++)this.spawn(V.season.h,{id:V.season.id,first:true});for(const id of this.lacking())this.spawn(CARDH[id],{id,first:true});}
+    if(!V.qual){for(let i=0;i<3;i++)this.spawn(V.season.h,{id:V.season.id,first:true});for(const id of this.lacking())this.spawn(CARDH[id],{id,first:true});V.few=CARD.filter(id=>!stamps().st[id]).length<=12;}// a card nearly full: the odd ones come out sooner
     else for(const id of['ladybug','bee'])this.spawn('meadow',{id,first:true,at:this.open(World.player,9).filter(([x,y])=>Math.abs(x-30)>3).sort(()=>Math.random()-.5)[0]});},
   /** Kinds you still lack that are certain to be about today: one in each place, two when the card is nearly full. The card says where */
   lacking(){const V=this.saf,S=stamps().st,t=TICK[V.cup].tier,L=CARD.filter(id=>!S[id]&&(TIER[id]||0)<=t&&id!==V.season.id&&!V.rares.includes(id)&&id!=='cometfly'),out=[];for(const h in HAB)out.push(...rot(L.filter(id=>CARDH[id]===h),V.n).slice(0,L.length<16?2:1));return out;},
@@ -609,21 +609,21 @@ Object.assign(BO,{
   // ── one frame of a visit ──
   /** Is it time for something? True if a scene took over */
   safTick(w){const V=this.saf,B=V.bell,p=w.player;if(B){if(B.over||B.t>=B.total){Script.run(bellEnd);return true;}return false;}
-    if(p.moving||this.big&&this.big.t<50)return false;const quick=fastT()&&!this.bot;
-    if(V.qual){if(V.got.length>=2){Script.run(V.belled?goHome:ringBell);return true;}return false;}
+    if(this.big&&this.big.t<50)return false;const quick=fastT()&&!this.bot,busy=()=>{if(!p.moving)return false;w.lock=1;w.path=null;return true;};// due: finish the step you are on, even with the button held down
+    if(V.qual){if(V.got.length>=2){if(busy())return false;Script.run(V.belled?goHome:ringBell);return true;}return false;}
     const out=V.steps<=0||this.nets<=0||quick&&V.belled&&this.t>420;
-    if(!V.belled&&(out||quick&&this.t>120||this.t>60*15&&(V.steps<=V.steps0*V.at||this.nets<=V.nets0*.58))){Script.run(ringBell);return true;}
-    if(out){Script.run(goHome);return true;}return false;},
+    if(!V.belled&&(out||quick&&this.t>120||this.t>60*6&&(V.steps<=V.steps0*V.at||this.nets<=V.nets0*.58))){if(busy())return false;Script.run(ringBell);return true;}
+    if(out){if(busy())return false;Script.run(goHome);return true;}return false;},
   safStep(w,busy){const V=this.saf,B=this.bell,p=w.player;
     if(B){B.t++;for(const k in B.sc)if(B.sc[k].pop>0)B.sc[k].pop--;if(B.t%24===0&&this.bugs.filter(b=>!b.held&&!b.hide&&Math.abs(b.x-p.x)<=8&&Math.abs(b.y-p.y)<=7).length<(B.kind==='gold'?4:6))this.bellBug();if(B.t===B.total-10*60&&B.total>999){Sfx('horn',{v:.5});this.news('Ten seconds!','saf_loud');}return;}
     // the odd ones out turn up once each, and stay a while
-    const used=Math.max(1-V.steps/V.steps0,1-this.nets/V.nets0);if(!V.qual&&V.rares.length&&!busy&&(V.seenR||0)<=(V.belled?1:0)+(used>=.7?1:0)&&this.t>240&&this.t-(V.lastR||-9e9)>60*20){V.seenR=(V.seenR||0)+1;V.lastR=this.t;const id=V.rares.shift(),h=homeOf(id),e=this.spawn(h,{id,rare:true});if(e){e.life=60*110;Sfx('chime');this.news(`Something *odd* ${WHERE[h]}`,'saf_loud');}}
+    const used=Math.max(1-V.steps/V.steps0,1-this.nets/V.nets0);if(!V.qual&&V.rares.length&&!busy&&(V.seenR||0)<=(V.belled?1:0)+(used>=.7?1:0)+(V.few?1:0)&&this.t>240&&this.t-(V.lastR||-9e9)>60*(V.few?9:20)){V.seenR=(V.seenR||0)+1;V.lastR=this.t;const id=V.rares.shift(),h=homeOf(id),e=this.spawn(h,{id,rare:true});if(e){e.life=60*110;Sfx('chime');this.news(`Something *odd* ${WHERE[h]}`,'saf_loud');}}
     // on the first visit, one comes to find you
     if(V.qual&&!busy&&!V.belled&&++V.lone>60*22&&!this.bugs.some(b=>b.lucky)){V.lone=0;const T=this.near?this.near(5,8):this.open(p,8);if(T.length){this.spawn('meadow',{at:pick(T),id:'ladybug',lucky:true});this.news('Something is following you');}}},
   /** Every step on the grass comes off the ticket. Not while the bell is on: running is free */
   stepped(){const V=this.saf;if(!V||V.qual||this.bell||Script.running)return;V.steps=Math.max(0,V.steps-1);if(V.steps===50||V.steps===20){Sfx('ding');this.news(`*${V.steps}* steps left`,'saf_loud');this.loud=120;}},
 });
-const BELLSKILL={three:.04,big:.1,sorts:.18,spot:.14,gold:.24};
+const BELLSKILL={three:.08,big:.22,sorts:.36,spot:.3,gold:.5};
 const sName=id=>id==='you'?'You':CAST[id].name.replace(/,.*/,'').split(' ').pop().replace(/^(LOWE)$/,'MR. LOWE');
 // ═════════════ SCENE: A MEETING ═════════════
 const PINK='#f8b8d8',INKY='#1c2030';
@@ -655,8 +655,10 @@ Scenes.register('saf_net',{
   ringR(){const k=(this.pt%96)/96;return lerp(150,18,k);},
   visit(){const v=VISIT[this.v],m=this.m;m.calm=clamp(m.calm+v.calm,8,100);if(v.near)m.near=Math.min(2,m.near+1);if(v.shake){this.shake=26;Sfx('thud');}},
   end(r){this.result=r;if(this.debt>0){BO.pass(this.debt);this.debt=0;}Scenes.pop({r,b:this.a.b});},
+  /** On safari, the last net has missed: nothing left to do here but wave */
+  dry(){return !this.a.practice&&BO.saf&&!BO.bell&&BO.nets<=0;},
   /** Back to the four buttons, unless somebody drops in or the horn has gone */
-  again(){const m=this.m,a=this.a;if(this.out()){if(this.last||BO.nets<=0){this.end('left');return;}this.last=1;Sfx('horn');this.msg='The *horn!* One last swing!';this.go('aim');return;}
+  again(){const m=this.m,a=this.a;if(this.dry()){this.end('left');return;}if(this.out()){if(this.last||BO.nets<=0){this.end('left');return;}this.last=1;Sfx('horn');this.msg='The *horn!* One last swing!';this.go('aim');return;}
     if(!a.practice&&(BO.on||BO.saf&&!BO.bell&&!BO.saf.qual)&&!this.v&&(this.res==='ok'||this.res==='spook')&&!m.tame){const g=BO.guest(a.hab);if(g){this.v=g;this.va=VISIT[g];Sfx(g==='duck'?'honk':'rustle');this.go('guest');return;}}
     this.go('choose');const f=UI.focus.saf_net;if(a.practice||a.help)UI.setFocus(m.drops===3&&m.calm<70?'nectar':m.near<1?'creep':'net','saf_net');else if(f==='nectar'&&(!m.drops||m.calm>88)||f==='creep'&&m.near>1)UI.setFocus('net','saf_net');},
   update(){this.pt++;if(this.debt>0&&!this.auto){const n=Math.min(this.debt,5);this.debt-=n;BO.pass(n);}const m=this.m,a=this.a;this.shown+=(m.calm-this.shown)*.12;this.zoom+=([1,1.28,1.6][m.near]-this.zoom)*.12;if(this.shake>0)this.shake--;this.fx=this.fx.filter(f=>++f.t<50);
@@ -669,7 +671,7 @@ Scenes.register('saf_net',{
     else if(this.phase==='aim'){if(this.last&&this.pt>420){this.end('left');return;}if(this.pt>8&&(Input.pressed('a')||Input.tap)){Input.tap=null;this.swing();}else if(this.pt>8&&!this.last&&Input.pressed('b')){this.go('choose');this.msg='You wait. So does it.';}}
     else if(this.phase==='swing'){if(this.pt===12){Sfx('net');Fx.shake(3,8);}
       if(this.r==='ok'){if(this.pt===34||this.pt===56)Sfx('wobble');if(this.pt===78){Sfx('caught');Fx.flash('#fff8d8',10);for(let i=0;i<16;i++)this.fx.push({k:'star',t:0,a:i*.39,v:2+rnd(3)});this.msg=`Got it! ${nameOf(a.b)}, *${cmOf(a.b)}*.`;}if(this.pt>118&&(this.pt>200||Input.pressed('a')||Input.tap)){Input.tap=null;this.end('caught');}}
-      else if(this.pt>30)this.after(this.r,this.r==='fled'?NETSAY.fled[SP[a.b.id][4]]:pick(NETSAY.miss));}},
+      else if(this.pt>30)this.after(this.r,this.r==='fled'?NETSAY.fled[SP[a.b.id][4]]:this.dry()?'That was the last *net*. It gives you a small *wave*.':pick(NETSAY.miss));}},
   /** Top right on a visit: how long it is, whether you have one, and what the bell makes of it */
   yours(b){const V=BO.saf,B=V.bell,have=(G.caught[b.id]||0),st=stamps().st[b.id];UI.panel(318,8,154,B?92:66,'box');T('Lv '+b.lv,332,30,18,'#5a6078');T(cmOf(b),458,30,18,INKY,'right','bold');cutRect(332,38,126,20,st?'#d0c8b8':'#d8483c',3);T(st?`you have ${have}`:CARDH[b.id]?'NEW STAMP!':'NEW!',395,53,15,st?'#6a6458':'#fff','center','bold');
     if(B){const q=B.sc.you,e=this.a.e,[g,tx]=B.kind==='big'?[cmN(b)>q.v,q.v?`best: ${BELLS.big.val(q.v)}`:'first one!']:B.kind==='sorts'?[!q.sp.has(b.id),q.sp.has(b.id)?'got that kind':'new kind!']:B.kind==='spot'?[e&&BO.inRing(e.x,e.y),e&&BO.inRing(e.x,e.y)?'counts DOUBLE':'counts once']:B.kind==='gold'?[e&&e.prize,e&&e.prize?'THE ONE!':'not that one']:[true,`${q.v} of 3 so far`];cutRect(332,64,126,22,B.over?'#8a8478':g?'#48a860':'#b89868',3);T(B.over?'bell is over':tx,395,80,15,'#fff','center','bold');}},

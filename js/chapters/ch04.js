@@ -460,9 +460,7 @@ async function kingTalk(s){
     await s.say('kingthorn','*HALT!* Nobody goes u');s.music(null);await s.wait(50);await s.emote('kingthorn','?',50);
     await s.say('kingthorn','You\'re going *down*.');await s.read('He gets the order out and reads it. He turns it over. He holds it up to the light.');
     const c=await s.choose('kingthorn','It doesn\'t say anything about *down*.',['Mind if I...?','Lovely crown']);await s.wait(30);await s.say('kingthorn',c?['It is, isn\'t it.','...I\'m not going to *cry*. Kings don\'t.']:['Who goes *down* to a show? It was *airtight*!']);
-    await s.say('kingthorn',['They put posters up. All over. *"EVERYBODY WELCOME."*','Nobody came and *told* me, though. Did they. Nobody came up and said.']);
-    await s.choose('kingthorn','So.',['You\'re welcome to come','Everybody means you']);await s.wait(40);
-    await s.say('kingthorn',['...','Well, I\'ve *said* it now. I\'ve said no in front of people. We\'ll have to have a battle about it.']);setFlag('c4_king1');}
+    await s.wait(40);await s.say('kingthorn',['Well, I\'ve *said* it now. I\'ve said no in front of people. We\'ll have to have a battle about it.']);setFlag('c4_king1');}
   else await s.say('kingthorn','Back to kneel? No? Battle it is.');
   await s.battle({name:'KING THORN',sprite:'bug:treehopper',team:[['treehopper',20],['atlas',20],['treehopper',21]],bg:'sky',music:'boss',money:420,boss:true,intro:'For the *steps!*',lose:'The crown is itchy, if you must know.'});
   setFlag('c4_king');s.music(null);await s.wait(20);
@@ -648,7 +646,7 @@ defMap('high',{name:'HIGH, HIGH, HIGH',theme:'ch04_sky',music:'high',bg:'sky',we
     ['mailbox',42,26,{text:()=>questPast('c4_luna')?['*Your* mailbox. It\'s full. Ten years of post, and every single one says *"Get well soon."*','They\'re all in the same handwriting.']:'A mailbox. The name\'s rubbed off.'}],
     ['ch04_poster',26,23,{text:()=>['*THE SEVENTEEN. TONIGHT. EVERYBODY WELCOME.*',flag('c4_king')?'Under it: *"YES, ALL RIGHT. EVERYBODY. BY ORDER OF THE KING."*':'Under it: *"NO THEY AREN\'T. BY ORDER OF THE KING."*']}],['noticeboard',37,24,{text:()=>[flag('c4_king')?'*"SIT. STAND. DO WHAT YOU WANT. BY ORDER OF THE KING."*':'*"NO SITTING."* And next to it, *"NO STANDING. BY ORDER OF THE KING."*','*"LOST: one brother. Caterpillar. May now be a moth. Likes lamps."*']}],
     ['market_stall',22,33,{v:1,label:'Shop',talk:holesTalk}],['bench',35,37,{text:'*"THIS IS A BENCH. BY ORDER OF THE KING."* He was running out by then.'}],['star_lantern',21,37,{id:'lantern'}],['star_lantern',29,24,{}],['star_lantern',34,24,{}],
-    ['clothesline',41,37,{label:'Look',talk:async s=>flag('c4_t2')&&!flag('c4_tdone')?tinyTalk(s):s.read('Eleven socks. No two the same, and none of them with a *hole*. It\'s a dream, all right.')}],['tulip',9,37,{color:'#ff80b8',text:'A tulip. It\'s doing its best.'}],
+    ['clothesline',41,37,{label:'Look',talk:async s=>flag('c4_t2')&&!flag('c4_tdone')?tinyTalk(s):s.read('A whole line of socks. No two the same, and none of them with a *hole*. It\'s a dream, all right.')}],['tulip',9,37,{color:'#ff80b8',text:'A tulip. It\'s doing its best.'}],
     ['sky_tree',16,33,{v:2}],['sky_tree',46,37,{v:1}],['sky_tree',35,20,{v:2}],['sky_tree',26,20,{v:0}],['cloud_big',37,20,{}],['balloon',27,41,{v:0}],['balloon',36,41,{v:2}],
     ['signpost',37,31,{if:'c4_done',text:()=>flag('gameDone')?['*"BACK IN 17 YEARS."*','Under it, new, in soil: *"HEARD THE ENCORE. NOT BAD. NOW SHUSH."*']:['A sign, stuck in the cloud where he used to stand.','*"BACK IN 17 YEARS."* Somebody has crossed it out and put *"16 AND A BIT"*.']}],['pickup',46,34,{item:{id:'honeynet',n:2,flag:'it_c4b'},if:'!it_c4b'}],
     // the lake, and who's tied up in it
@@ -1023,7 +1021,7 @@ async function sleepTalk(s){
   if(!await s.yes(null,'It\'s the softest thing in the world. Lie down?','Lie down','Not yet'))return;
   const m=ch4Mine();s.music('memory');s.spawn({id:'ch04me',sprite:'mini:'+m.id,x:21,y:24,dir:'right'});World.tail.forEach(e=>e.hidden=true);
   await s.say('ch04_me',['Budge up.','...','That was good. *You* were good. Well done.']);await s.wait(40);await s.fadeOut(70);await s.wait(40);
-  await s.say('ch04_me','You\'re waking up, aren\'t you. You\'re going see-through.',{pic:null});await s.say('ch04_me','*Quick*. Listen. It\'s important. The round one. He isn\'t a pillbug, he\'s the k',{pic:null});
+  await s.say('ch04_me','You\'re waking up, aren\'t you. You\'re going see-through.',{pic:null});await s.say('ch04_me','*Quick*. Listen. It\'s important. The round one. Ask him his n',{pic:null});
   await s.wait(30);await s.scene('ch04_fall',{});s.despawn('ch04me');await ch4Wake(s);
 }
 /** Down, past everything. */

@@ -811,11 +811,11 @@ async function meetMother(s){
   await s.say('mother','hello, small one.');await s.wait(50);await s.say('mother','you grew.');await s.wait(50);await s.say('mother','i kept you as long as i could.');await s.wait(30);
   const c=await s.choose('mother','',['Who are you?','Are you... the mushrooms?']);await s.say('mother',c?'yes. all of them.':"i'm the mushrooms.");await s.wait(20);await s.say('mother',"it's a lot of *hats*.");await s.wait(20);
   await s.say('mother',['i was a parcel, once. i was for somebody else.','they got the address wrong. and now there\'s *everybody*.']);await s.wait(16);
-  await s.say('mother',["they'd like me back now. they've sent a form."]);await s.wait(16);await s.say('mother',['i was counting down the hours. i\'d got to six hundred and four.','then i heard *him* hum. i think i said "oh".']);
+  await s.say('mother',["they'd like me back now. they've sent a form."]);await s.wait(16);await s.say('mother',['i was counting down the hours. i\'d got to six hundred and *three*.','then i heard *him* hum. i think i said "oh".']);
   const r=World.ent('companion');if(r){await s.camBack(30);await s.emote(r.id,'heart',50);await s.pan(18,8,30);}
   await s.say('mother',['you came to ask me something. the answer\'s yes.','but you don\'t know what you\'re asking yet. you were only little.']);
   const d=await s.choose('mother','shall i show you the night?',["Yes","I don't remember it"]);if(d)await s.say('mother','no. you were *busy*. i remember it.');
-  await s.say('mother',["go and lie down. i've kept it the right size. it's *you* that keeps changing."]);setFlag('c11_met');await s.camBack(30);s.bars(false);
+  await s.say('mother',['they had the outside of you upstairs, in a bed. i had the *rest*.',"go and lie down. i've kept it the right size. it's *you* that keeps changing."]);setFlag('c11_met');await s.camBack(30);s.bars(false);
 }
 async function lieDown(s){
   if(G.quest!=='c11_mother'){await s.read(flag('gameDone')?['Ten little lights on strings. She put one up every year.','There\'s an eleventh now. It\'s *facing the door*.']:['The cocoon. There\'s still a dent in it.','Ten little lights hang over it, on strings. She put one up every *year*.']);return;}
@@ -832,7 +832,7 @@ async function apology(s){
   await s.say('jesse','Hi. It\'s me.');await s.wait(20);const c=await s.choose(null,'',['Hi. It\'s me.',"You're late. It's gone four."]);await s.wait(20);
   if(c===0){await s.say('jesse','...That\'s *my* line.');}else{await s.say('jesse',['There was a *queue*. It was all ants.']);}
   setFlag('c11_apol0');await s.camBack(30);await jesseNear(s,-2,0);s.face('jesse','player');s.face('player','jesse');await s.wait(30);
-  await s.say('jesse',['Iris had the other half of the mushroom. I came down after you.']);await s.say('jesse',['I walked past all of those. The little lights. I didn\'t know anyone was *keeping* them.']);await s.wait(50);
+  await s.say('jesse',['Iris had another mushroom. I asked her which side *four times*.','I came down after you.']);await s.say('jesse',['I walked past all of those. The little lights. I didn\'t know anyone was *keeping* them.']);await s.wait(50);
   await s.say('jesse','It was me that shouted.');await s.wait(40);
   await s.say('jesse',['They only wanted a king to *sign* for something. Iris told me.','And I stood in a field and *yelled* that we\'d got one.']);await s.wait(40);
   const d=await s.choose(null,'',['I said "louder"','It was a really good shout']);
@@ -903,7 +903,7 @@ defMap('heart',{
   lights(glow,t){CH11.stepLight(glow,'#f8a8d8');COURT11.forEach(([id,c],i)=>{const[x,y]=ORB11[i];if(hasCrest(id)||flag('c11_done'))glow(x*16+8,y*16-8,46+Math.sin(t*.04+i)*4,c,.95);});for(const[x,y,r]of[[6,24,80],[31,25,80],[19,28,60]])glow(x*16,y*16,r,'#8858b0',.6);},
   exits:[{x:16,y:31,w:6,h:1,to:'underroot',at:'heart',dir:'up'},{x:2,y:13,w:2,h:5,to:'wishwell',at:'bottom',dir:'up',if:'c11_blessed'}],
   objects:[
-    ['heart_mother',12,5,{id:'mum',label:'Talk',talk:motherTalk}],['cocoon_empty',26,12,{id:'bed',label:'Look',talk:lieDown}],['ch11_parcel',6,11,{talk:async s=>{await s.read(['A cardboard box the size of a *church*, split down one side. It\'s nearly all moss now.','The label says *"FRAGILE. LIVING THINGS. THIS WAY UP."*']);await s.read('It landed the other way up.');}}],
+    ['heart_mother',12,5,{id:'mum',label:'Talk',talk:motherTalk}],['cocoon_empty',26,12,{id:'bed',label:'Look',talk:lieDown}],['ch11_parcel',6,11,{talk:async s=>{await s.read(['A cardboard box the size of a *church*. It\'s nearly all moss now.','The label says *"INNER BOX. LIVING THINGS. THIS WAY UP."*']);await s.read('It landed the other way up.');}}],
     ...COURT11.map(([id,c,t],i)=>['ch11_court',...ORB11[i],{c,i,text:t}]),
     ['ch11_shoe',26,17,{if:()=>!!CH11.shoe}],['ch11_tape',30,12,{id:'tape',if:()=>flag('c11_tapeon')&&!flag('c11_tapeoff'),talk:tapeFight}],['root_pillar',30,12,{if:()=>!(flag('c11_tapeon')&&!flag('c11_tapeoff'))}],
     ['roots_arch',1,13,{if:'!c11_neverr',z:14}],['ch11_knot',2,16,{if:'!c11_blessed',text:'Roots, wound up tight. There\'s a *draught* behind them. It smells of rain and old coins.'}],
@@ -923,7 +923,8 @@ async function enterPast(s){s.playAs('player_kid');s.companion('jesse_kid');cons
 async function nightIntro(s){
   if(flag('c11_visit')){await s.say('jkid','You came *back!* ...I mean. You never *left*. It\'s complicated.');return;}
   s.bars(true);UI.toasts=[];if(Fx.cover>=1&&!(typeof Test!=='undefined'&&Test.fast))for(let i=1;i<=30;i++){Fx.coverC=mixHex('#ffe8f0','#1c1838',i/30);await s.wait(1);}await s.fadeOut(1,'#1c1838');UI.toasts=[];World.banner=null;s.place('player',23,39,'up');World.snapCam();{const j=World.ent('companion');if(j)World.place(j,24,39);}s.face('player','companion');s.face('companion','player');await Fx.title(['TEN YEARS AGO'],{hold:80,sub:'about twenty to eleven'});await s.fadeIn(50);await s.wait(20);
-  await s.say('jkid',['Did anyone *see* us?']);await s.choose('jkid','',['A cow','A lady in a car. Yawning']).then(c=>s.say('jkid',c?['She\'ll be asleep by *eleven*, then. Right. *Torch.*']:['Did it look like it would *tell?* ...Right. *Torch.*']));await s.wait(30);await s.say('jkid','...');await s.choose('jkid','You\'ve got the torch.',["I thought YOU had it",'What torch?']);
+  await s.say('jkid',['Did anyone *see* us?']);await s.choose('jkid','',['A cow','A lady in a car. Yawning']).then(c=>s.say('jkid',c?['She\'ll be asleep by *eleven*, then.']:['Did it look like it would *tell?*']));await s.wait(30);
+  await s.say('jkid','You\'ve only got one *shoe* on.');await s.choose('jkid','',['It\'s on the green. We were running.','I\'m resting the other foot.']);await s.say('jkid',['We\'ll get it *tomorrow*.','Right. *Torch.*']);await s.wait(30);await s.say('jkid','...');await s.choose('jkid','You\'ve got the torch.',["I thought YOU had it",'What torch?']);
   await s.wait(20);await s.say('jkid',['So *nobody\'s* got the torch.']);await s.wait(30);await s.say('jkid',['Plan B. *Fireflies*. Eight in a jar is *basically* a torch. My cousin said.']);
   await s.say('jkid',["Put them in with *him*. He won't mind. He likes company."]);await s.wait(10);await s.read('You\'ve got the jar. You did the air holes with a *fork*. Something small in it is asleep.');
   await s.read('*Walk into the fireflies to net them.*');s.bars(false);setFlag('c11_nightin');s.rest('hollow_past',23,42,'up');}
@@ -954,6 +955,7 @@ async function nameTag(s){
   await s.wait(20);s.face('jkid','up');await s.wait(40);s.face('player','up');await close11(s,'ch11_star');s.face('jkid','left');s.face('player','right');await s.say('jkid',['Somebody\'s up *late*.']);
   s.despawn('jkid');s.bars(false);s.quest('c11_prac');World.refresh();}
 async function practice(s){
+  if(!CH11.nums){CH11.nums=1;await s.say('jkid',["I got our *numbers*. You're thirty-one. I'm thirty-*two*.","Don't lose it. They won't give you *another*."]);await s.wait(16);}
   await s.say('jkid',["Contest's at *ten*. We've never done a battle. Not a *real* one."]);if(!await s.yes('jkid',"I'll be SIR SPOTS. You be King. Rules are: nobody gets *hurt* and we both *win*.",'Ready!','Hang on'))return;
   const keep=G.party,st=JSON.stringify(G.stats);let r='win';const k=newBug('pillbug',6,{nick:'KING',moves:['Bite','Curl Up','Roll Out']}),b=newBug('ladybug',5,{nick:'SIR SPOTS',moves:['Bite','Stink Cloud']});
   try{G.party=[k];G.c11party=keep;r=await s.battle({name:'JESSE, AGED NINE',sprite:'jesse_kid',who:'jkid',team:[['ladybug',4,{nick:'SIR SPOTS',moves:['Bite']}]],bg:'night',music:'memory',money:0,noItems:true,noRun:true,canLose:true,intro:'En *guard!* ...That\'s what you say.',lose:'We both won!',
@@ -983,7 +985,7 @@ async function coronation(s){
 const shut11=()=>{if(Scenes.top===CH11.hands||Scenes.top===CH11.star)Scenes.pop();};
 async function theLight(s){
   s.bars(true);UI.toasts=[];s.music(null);await s.walk('player',[23,12],{run:true});s.face('player','up');s.sfx('hop');await s.jump('player',3.4);CH11.lift=.01;s.flash('#ffffff',40);s.sfx('glass');s.shake(6,40);setFlag('c11_jarset',0);setFlag('c11_broke');World.refresh();
-  await s.wait(30);await s.read(['The jar cracks right down the middle.','You\'ve *got* him. You\'ve lost a *shoe*. It goes off into the long grass.']);await s.wait(20);
+  await s.wait(30);await s.read(['The jar cracks right down the middle.','You\'ve *got* him.']);await s.wait(20);
   for(let i=0;i<8;i++){s.burst([23,12],'spark',10,{c:'#ffffff',v:2,g:-.08});await s.wait(4);}
   await s.walk('jkid',[23,13],{run:true});s.face('jkid','up');s.flash('#ffffff',24);await s.wait(6);s.bars(false);Fx.bars=0;Scenes.push('ch11_hands');await s.wait(16);CH11.hold=1;await s.wait(22);s.sfx('thud',{v:.5});s.shake(2,10);
   await s.say('jkid',["I've got your *hand!* I've got you! I've *got* you!"]);await s.wait(16);await s.read('You\'re going *up*. They aren\'t heavy enough to stop it.');await s.wait(24);
@@ -1033,7 +1035,7 @@ async function growBand(s,n){
   s.bars(false);}
 async function theWishes(s){
   s.sfx('coin',{v:.5});await s.read(['There\'s a great big heap of them here. All the *same* coin.','*"I wish they\'d wake up."*']);s.sfx('coin',{v:.4});await s.read('*"I wish they\'d wake up."* *"I wish they\'d wake up."* *"I wish they\'d wake up."*');
-  if(G.companion==='jesse'){await s.wait(20);await s.say('jesse','Don\'t read those.');await s.wait(16);if(!flag('c11_wishes')){const c=await s.choose(null,'',['Every Sunday?','It worked']);await s.say('jesse',c?['It took its *time*.']:['Two on *Sundays*. In case the first one missed.']);await s.wait(16);await s.say('jesse',['That\'s four hundred and eighty in *change*, that is. I want it back.']);await s.wait(20);await s.say('jesse',['...No I don\'t.']);setFlag('c11_wishes');}}}
+  if(G.companion==='jesse'){await s.wait(20);await s.say('jesse','Don\'t read those.');await s.wait(16);if(!flag('c11_wishes')){const c=await s.choose(null,'',['Every Sunday?','It worked']);await s.say('jesse',c?['It took its *time*.']:['Two on *Sundays*. In case the first one missed.']);await s.wait(16);await s.say('jesse',['That\'s a thousand and *forty* in change, that is. I want it back.']);await s.wait(20);await s.say('jesse',['...No I don\'t.']);setFlag('c11_wishes');}}}
 async function pipCalls(s){
   setFlag('c11_pipcall');s.bars(true);s.music(null);await s.wait(20);await s.say('well11','*HELLOOOOO?*');await s.wait(30);await s.say('jesse',["That's *Pip*. Shouting down a well. At five in the *morning*."]);
   const c=await s.choose(null,'',['(Hum back.)','(Say nothing.)']);if(c===0){await CH11.tune(s,5,null,22);await s.wait(40);await s.say('well11',['...It *HUMMED* at me.']);await s.say('well11','*MUUUUM!*');s.sfx('step');}else{await s.wait(40);await s.say('well11',['It hums if you *wait*.']);await s.wait(30);await s.say('jesse','Oh, go *on*.');await CH11.tune(s,5,null,22);await s.say('well11','*YES!* *MUUUUM!*');}
@@ -1046,7 +1048,7 @@ async function gulp(s){
   const x0=p.px,y0=p.py,a0=j?j.px:0,b0=j?j.py:0;for(let i=1;i<=9;i++){const u=ease.in(i/9);CH11.tongue.k=1-u;put(p,lerp(x0,mx-8,u),lerp(y0,my-10,u));if(j)put(j,lerp(a0,mx-8,u),lerp(b0,my-6,u));await s.wait(1);}
   CH11.tongue=null;p.hidden=true;if(j)j.hidden=true;s.sfx('eat');await s.wait(44);s.sfx('drop');await s.wait(20);s.bars(false);Fx.bars=0;UI.toasts=[];Scenes.push('ch11_gut');await s.wait(50);
   await s.read('It\'s dark. It\'s warm. The floor is *licking* you.');s.sfx('tick');CH11.gutK=1;await s.wait(34);await s.say('jesse',flag('c11_frog0')?['I *said* not to look edible.']:['...This is a *frog*. We\'re *in* the frog.']);await s.wait(14);
-  await s.say('fly11',['Oh, *lovely*. A light. I\'ve been on page *one* since Tuesday.']);const c=await s.choose('fly11','',['How do we get out?','Is it a good paper?']);await s.say('fly11',c?['It\'s all about *frogs*. Bit one-sided.']:['Out? You\'d have to be too *big* for it.','...What\'s that *noise?*']);
+  await s.say('fly11',['Oh, *lovely*. A light. I\'ve been on page *one* all my life.']);const c=await s.choose('fly11','',['How do we get out?','Is it a good paper?']);await s.say('fly11',c?['It\'s all about *frogs*. Bit one-sided.']:['Out? You\'d have to be too *big* for it.','...What\'s that *noise?*']);
   await s.wait(16);s.sfx('grow');CH11.gutK=2;s.shake(3,50);await s.wait(40);await s.read('*Pop.*');await s.say('jesse','Not *now!*');s.shake(5,40);s.sfx('rumble');await s.wait(30);await s.read('The frog goes a funny *colour*.');await s.wait(20);
   s.sfx('bubble');s.sfx('burst');s.flash('#ffffff',22);Scenes.pop();setFlag('c11_gulp');setFlag('c11_size',2);World.refresh();s.bars(true);p.hidden=false;World.place(p,9,34);p.dir='down';if(j){j.hidden=false;World.place(j,8,34);j.dir='down';}World.cam.follow=true;World.snapCam();p.z=j?.01:0;p.vz=4.4;if(j){j.z=.01;j.vz=3.8;}
   s.burst([7,34],'splash',26,{c:'#ffb0c0',v:2});s.spawn({id:'fly11',sprite:'mini:housefly',x:7,y:34,dir:'right',solid:false});await s.wait(34);s.sfx('drop');s.shake(2,8);await s.say('fly11',['*Free!* ...I\'ve left my *paper*.']);s.sfx('buzz');s.walk('fly11','r3 u4',{speed:7}).then(()=>s.despawn('fly11'));await s.wait(30);

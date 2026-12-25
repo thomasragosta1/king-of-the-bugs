@@ -429,7 +429,7 @@ async function c3Oyster(s){
 }
 async function c3DreamCheck(s){
   const n=c3Dreams();if(n<3){s.toast(`The same dream: ${n} of 3`);return;}
-  await s.read(['A light on the ground. Somebody small, with a bag. A jar.','Everybody in this village has been dreaming about the worst night of your life.']);
+  await s.read(['A light on the ground. Somebody small, with a bag. A jar.','You used to have a bag like that.']);
   s.quest('c3_iris');await s.read("They all said the same thing at the end, too: *ask Iris.* The purple tower, on the north cap.");
 }
 /** Say something nice to a cheese */
@@ -677,7 +677,7 @@ async function c3Milo(s){
 async function c3Pike(s){
   if(flag('c3_done'))return s.say('pike','Slept like a log. Woke up on a log. *Different* log.');
   if(!c3Larva()&&G.quest==='c3_bits'){
-    await s.say('pike',["I'm not after fish. I'm after *nodding off.* Nine years, not a nibble.",'You want a *larva?* Got a mosquito larva here. He keeps getting on the hook. I think he likes the ride.']);
+    await s.say('pike',["I'm not after fish. I'm after *nodding off.* All my *life*, not a nibble.",'You want a *larva?* Got a mosquito larva here. He keeps getting on the hook. I think he likes the ride.']);
     await s.bug('mosquito',14,{met:'Borrowed from an angler',text:'*MOSQUITO LARVA* hopped in, before anybody asked him.'});setFlag('c3b_larva');
     await s.say('pike','For *who?* The pig? ...Tell him to sit up straight, then. The larva, I mean. *And* the pig.');return;}
   await s.say('pike',c3Larva()&&questReached('c3_bits')&&!questPast('c3_bits')?"That larva of yours has excellent posture. He'd look well on a *plate.*":["Shh. I very nearly yawned.",'...Gone. You frightened it.']);
@@ -836,7 +836,7 @@ async function c3Dream(s){
   await s.walk('player',[21,8],{speed:22});await s.walk('iris',[22,8],{speed:18});s.face('iris','left');s.face('player','down');
   const c=await s.choose('iris',"I won't let go. I'm very strong. It's all the *stirring.*",["What if I don't wake up?",'What will I see?',"I'm ready"]);
   if(c===0){await s.wait(30);await s.say('iris',['Then we\'ll keep your bed made.','...That was meant to be comforting. I don\'t get out much.']);}
-  if(c===1)await s.say('iris',"Last time, *I* saw a very long corridor and a man selling hats. I bought one. This is it.");
+  if(c===1)await s.say('iris',"One of his *potatoes* gave me a long corridor and a man selling hats. This is the *hat*.");
   if(c===2)await s.say('iris','Nobody ever is. Open wide.');
   // someone else came too
   await s.wait(20);{const e=s.spawn({id:'jesse9',sprite:'jesse',x:14,y:9,dir:'right'});e.lan=1;await s.pan(15,8,50);await s.wait(70);await s.emote('jesse9','...',70);
@@ -865,7 +865,7 @@ defMap('irislab',{
   name:"IRIS'S LABORATORY",theme:'ch03_in',light:c3In,music:'dept',bg:'hollow',start:[6,8],startDir:'up',gates:{door:[6,8]},weather:'spores',drawOver:c3Pill,
   rows:['##############','##############','#____________#','#____________#','#____""""____#','#____""""____#','#____________#','#____________#','#____________#','######cc######'],
   objects:[['ch03_tally',4,1,{label:'Read',text:["Ten years of numbers, in chalk. One a day. They only ever go *down.*",'The last few aren\'t days any more. Somebody has started writing *hours.*']}],['ch03_window',8,1,{}],
-    ['bookcase',1,2,{text:'"WHAT THE MUSHROOMS SAID", volumes 1 to 40. Volume 41 just says: "They\'ve gone shy."'}],['mushroom_rack',10,2,{}],['cauldron',11,5,{text:'It smells like rain in a library. There\'s a label. It says *TUESDAY.*'}],['distiller',1,5,{}],['microscope',12,3,{}],
+    ['bookcase',1,2,{text:'"WHAT THE MUSHROOMS SAID", volumes 1 to 40. Volume 41 just says: "They\'ve gone shy."'}],['mushroom_rack',10,2,{}],['cauldron',11,5,{text:'It smells of wet *coat*. There\'s a label. It says *TUESDAY.*'}],['distiller',1,5,{}],['microscope',12,3,{}],
     ['mushroom_telephone',6,3,{id:'phone',label:'Listen',talk:async s=>{await s.read(c3Done()?'*Tock.* ...*Tock.* Much slower. Almost as if it\'s waiting for you to catch up.':'You put your ear to it. A long way down, somebody is *counting.*');}}],
     ['glowshroom',1,8,{}],['glowshroom',12,8,{}],['mushroom_s',3,8,{}],['plant_pot',12,7,{text:'It\'s a mushroom in a plant pot. It looks a bit embarrassed.'}],['rug_round',5,6,{flat:true}],['pickup',2,7,{item:{id:'growjelly',n:1,flag:'it_i1'},if:'!it_i1'}]],
   npcs:[{id:'iris',x:8,y:5,dir:'left',noturn:true,if:()=>!c3Night(),talk:c3Iris}],
@@ -876,7 +876,7 @@ async function c3Iris(s){
   if(G.quest==='c3_iris'){
     s.face('iris','left');await s.say('iris','*Shh.* It\'s on the phone.');await s.wait(40);await s.read('*Tock. Tock. Tock.*');await s.wait(20);s.face('iris','player');await s.emote('iris','!',30);
     await s.say('iris',['Oh! It\'s *you.* You\'re late.',"Ten years. No, that's fine. That's *inside the window.*"]);
-    await s.say('iris',["I'm Iris. I brew things, and I talk to mushrooms. Mostly they talk to *me.* Mostly about *you.*",'You left something in the ground when you fell. Not a *thing.* The *start of a dream.*']);
+    await s.say('iris',["I'm Iris. I brew things, and I talk to mushrooms. Mostly they talk to *me.* Mostly about *you.*",'You left something in the ground when you fell. The *front half* of a dream.']);
     await s.say('iris',["The mushrooms remember it. We live on the mushrooms. So every night, everybody here gets a bit of it.",'And it *stops,* love. Right at the good bit. Nobody can sleep through that.']);
     const c=await s.choose('iris','You\'ll have to come and dream the rest.',['How?','Do I have to?'],{cancel:1});if(c===1)await s.say('iris','No. But there are eighteen people out there who\'d like to go to bed.');
     await s.say('iris',["With a *mystery truffle.* You eat it on the spot, and it finds the end for you.",'There\'s one. There\'s only ever one. And only one nose that can find it.']);
@@ -917,7 +917,7 @@ defMap('pigsty',{
   rows:['############','############','#__________#','#__________#','#__________#','#____""____#','#____""____#','#____""____#','#____""____#','#####cc#####'],
   objects:[...[1,3,7,9].map(x=>['ch03_drape',x,1,{}]),['painting',5,1,{text:'A portrait of his mother. She\'s holding an acorn like a champion.'}],
     ['ch03_table',4,4,{if:()=>!questReached('c3_serve')||questPast('c3_serve')}],['ch03_table',4,4,{plate:1,if:()=>G.quest==='c3_serve'&&ch3.lan}],['ch03_table',4,4,{if:()=>G.quest==='c3_serve'&&!ch3.lan}],
-    ['ch03_chaise',8,3,{text:'A chaise longue. Even the cushions have cushions.'}],['bookcase',1,2,{text:'"TRUFFLES I HAVE KNOWN." Volume one of one. It\'s mostly *photographs.*'}],['velvet_rope',3,7,{}],['velvet_rope',7,7,{}],['lamp_floor',1,7,{}],['lamp_floor',10,7,{}],['vase',10,2,{}]].filter(o=>OBJ[o[0]]),
+    ['ch03_chaise',8,3,{text:'A chaise longue. Even the cushions have cushions.'}],['bookcase',1,2,{text:'"TRUFFLES I HAVE KNOWN." Volume one of one. It\'s all *photographs.*'}],['velvet_rope',3,7,{}],['velvet_rope',7,7,{}],['lamp_floor',1,7,{}],['lamp_floor',10,7,{}],['vase',10,2,{}]].filter(o=>OBJ[o[0]]),
   npcs:[{id:'pig',x:5,y:3,dir:'down',noturn:true,if:()=>G.companion!=='pig'&&!c3Night(),talk:c3Pig,label:'Approach'}],
   exits:[{...C3_OUT,x:5,y:9,at:'pig'}],
 });
@@ -952,7 +952,7 @@ defMap('inn_spore',{
   name:'THE FORTY WINKS',theme:'ch03_in',light:c3In,music:'sporeham',bg:'hollow',start:[6,8],startDir:'up',gates:{door:[6,8]},
   rows:['####################','####################','#__________#_______#','#__________#_______#','#__________#_______#','#__________#_______#','#__________________#','#__________________#','#__________#_______#','######cc############'],
   objects:[['counter',4,4,{}],['counter',5,4,{}],['counter',6,4,{}],['shelf_shop',5,2,{}],['bed',1,2,{text:'Somebody is in it, wide awake, looking at the ceiling. They wave.'}],['bed',1,5,{text:'"Don\'t mind me," says the lump. "I\'m on *night eleven thousand.*"'}],['bed',9,2,{text:'Two feet sticking out. The feet are *also* awake.'}],['bed',9,5,{text:'A note on the pillow: "GONE FOR A WALK. AGAIN."'}],['rug_round',5,6,{flat:true}],['ch03_window',3,1,{}],['ch03_window',8,1,{}],['lamp_floor',1,8,{}],['plant_pot',10,8,{}],
-    ['stove',13,2,{}],['kitchen_counter',14,2,{}],['sink',16,2,{}],['fridge',18,2,{text:'Eleven kinds of mushroom. One yoghurt. The yoghurt has a name on it. The name is *HANDS OFF.*'}],['kitchen_counter',15,5,{}],['kitchen_counter',16,5,{}],['ch03_window',15,1,{}],['barrel',18,8,{}],['crate',12,8,{}],
+    ['stove',13,2,{}],['kitchen_counter',14,2,{}],['sink',16,2,{}],['fridge',18,2,{text:'Every kind of mushroom. One yoghurt. The yoghurt has a name on it. The name is *HANDS OFF.*'}],['kitchen_counter',15,5,{}],['kitchen_counter',16,5,{}],['ch03_window',15,1,{}],['barrel',18,8,{}],['crate',12,8,{}],
     ['pickup',12,7,{item:{id:'leafwrap',n:1,flag:'it_n1'},if:'!it_n1'}]].filter(o=>OBJ[o[0]]),
   npcs:[{id:'dorma',x:5,y:3,dir:'down',noturn:true,talk:c3Dorma},{id:'cep',x:15,y:3,dir:'down',noturn:true,talk:c3Cep},
     {id:'insom',sprite:'woman2',name:'MISS TILLY',x:3,y:7,dir:'right',talk:async s=>s.say('insom',c3Done()?'(snoring, gently, like a small boat)':["I've read every book in this inn. I've read the *fire notice.* Twice.",'I liked the ending. Everybody gets out.'],{name:'MISS TILLY'})}],

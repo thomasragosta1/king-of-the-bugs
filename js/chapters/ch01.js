@@ -145,7 +145,7 @@ defMap('dept',{
     ['tray_bugs',9,7,{id:'tray',usable:()=>G.quest==='c1_pick',label:'Choose',talk:s=>chooseStarter(s)}],
     ['shelf_jars',13,2,{text:'Hundreds of empty jars, each with a little hand-written apology.'}],['shelf_jars',15,2,{}],['bookcase',17,2,{text:'"Humans: A Beginner\'s Guide." "What Is Blood For?" "Sleep: The Complete Works."'}],
     ['machine_heal',16,5,{id:'healer',label:'Rest',talk:s=>restHere(s)}],['bug_hotel',2,8,{label:'Open',usable:()=>flag('gotStarter')||c1_old()>0,talk:s=>s.scene('hotel')}],
-    ['ch01_toast',17,9,{text:['*TOAST, MORNING 3652.* It is still warm.','The other three thousand, six hundred and fifty-one are not here. Fern will not discuss it.']}],
+    ['ch01_toast',17,9,{text:['*TOAST, MORNING 3652.* It is still warm.','The other three thousand, six hundred and fifty-one are not here. Nine years of them were *Fern*.']}],
     ['filing_cabinet',14,9,{text:'PATIENTS, A to Z. There is one file in it. It is very thick, and it is about you.'}],['plant_pot',1,11,{}],['plant_pot',18,11,{}],['stool',12,9,{}],['wheelchair',5,10,{text:'It squeaks. You give it one go across the lino. Two goes.',}],['door_mat',9,12,{flat:true,solid:false}],
   ],
   npcs:[
@@ -422,7 +422,7 @@ async function meetPip(s){
   await s.say('pip',[c1_old()>1?"I'm PIP! I'm EIGHT! Are ALL of those yours? Are they STRONG? I've got ONE!":"I'm PIP! I'm EIGHT! Is that your BUG? Is it STRONG? I've got a bug too!",'We should make them FIGHT! In a FRIENDLY way! They LOVE it! Ready? GO!']);
   await s.battle({name:'BUG KID PIP',sprite:'pip',who:'pip',team:c1_fit([['worm',3]],[['worm',4]],[['worm',2]]),bg:'meadow',money:60,lose:'BEST! DAY! EVER!'});
   await s.say('pip',["You're SO good! And you were ASLEEP! Imagine if you'd been AWAKE!"]);
-  await s.say('pip',["Are you going to see your house? It's the BEST one. It's got a rope. I've been eleven times.","They let me touch your spoon once."]);
+  await s.say('pip',["Are you going to see your house? It's the BEST one. It's got a rope. I go every *Saturday*.","They let me touch your spoon once."]);
   await s.emote('player','?',40);
   await s.say('pip',"It's THAT way! Past the oak, over the bridge! I'll RACE you! *GO!*");
   s.bars(false);setFlag('metPip');s.quest('c1_home');s.sfx('dash');await s.walk('pip',[20,18],{run:true});s.place('pip',46,20,'left');
@@ -497,10 +497,10 @@ async function wellTalk(s){
   setFlag('well',n+1);s.sfx('whoosh');await s.wait(80);s.sfx('drip');await s.wait(60);
   if(n===0){s.sfx('coin');await s.read(broke?['*Ting.* Your button comes back up, with a coin. The coin has a note on it.','*"You looked like you needed it."*']:['*Ting.* Your coin comes back up and lands by your foot.','It\'s been *polished*.']);G.money++;}
   else if(n===1){s.sfx('coin');await s.read([broke?'Your button comes back up. So do two coins, from 1962.':'Your coin comes back up. So does another one, from 1962.','They have all been polished, and they are wearing tiny *scarves*.']);G.money+=2;}
-  else{s.sfx('paper');await s.read(['This time it\'s a note, folded eleven times. The handwriting is about a millimetre high.','*"PLEASE STOP. It is a very nice roof and you are DENTING it. Yours, Everyone Down Here."*','There\'s some money with it. For the bus, it says.']);await s.money(60);}
+  else{s.sfx('paper');await s.read(['This time it\'s a note, folded very, very small. The handwriting is about a millimetre high.','*"PLEASE STOP. It is a very nice roof and you are DENTING it. Yours, Everyone Down Here."*','There\'s some money with it. For the bus, it says.']);await s.money(60);}
 }
 async function antTalk(s){
-  await s.read(flag('gameDone')?'The ant looks up from its clipboard, and salutes.':flag('antForm')&&!flag('antKnows')?['The ant with the clipboard knows you at once. It gets out your form.',flag('antForm')==='yes'?'It has been *stamped*. Eleven times. The last stamp says *"NICE HANDWRITING"*.':'It has been filed under *"SORRY, BUT NO"*. There is only one form in that file.']:flag('antSeen')?'The ant with the clipboard looks at you, looks at its clipboard, and turns over a page.':['An ant hole. A line of ants goes in with crumbs. One ant isn\'t carrying anything.','It looks at you. It writes something down.']);if(flag('antForm'))setFlag('antKnows');setFlag('antSeen');
+  await s.read(flag('gameDone')?'The ant looks up from its clipboard, and salutes.':flag('antForm')&&!flag('antKnows')?['The ant with the clipboard knows you at once. It gets out your form.',flag('antForm')==='yes'?'It has been *stamped*. Six times. Once per *leg*. The last one says *"NICE HANDWRITING"*.':'It has been filed under *"SORRY, BUT NO"*. There is only one form in that file.']:flag('antSeen')?'The ant with the clipboard looks at you, looks at its clipboard, and turns over a page.':['An ant hole. A line of ants goes in with crumbs. One ant isn\'t carrying anything.','It looks at you. It writes something down.']);if(flag('antForm'))setFlag('antKnows');setFlag('antSeen');
 }
 
 // ── Agnes and the crickets ──────────────────────────────────
@@ -519,7 +519,7 @@ async function agnesTalk(s){
   }
   if(flag('cricketsAsked')){const L=[['cr1','One went down by the well.'],['cr2','One\'s at the edge of the barley, on the green side.'],['cr3',"One went round the back of *your house*, where you lot used to play."]].filter(([k])=>!flag(k)).map(q=>q[1]);return s.say('agnes',[`That's ${['none','one','two'][c1_crickets()]} so far.`,...L]);}
   await s.say('agnes',hasCrest('moss')?"Did you hear the woods come back? I had my window open. It was like somebody taking a pillow off a radio.":["Quiet lately, isn't it?","No, I mean it. I used to have crickets. I didn't *like* them. But I had them."]);
-  await s.say('agnes',['Three of them, on this step, every night for eleven years. Then they stopped, and then they *went*.','You\'re young. You\'ve had a rest. Would you look for them?','One went down by the well. One\'s over by the barley. One went round the back of *your house*, where you lot used to play.']);setFlag('cricketsAsked');s.toast('Find Agnes\'s three crickets');
+  await s.say('agnes',['Three of them, on this step, every night since my knees went. Then they stopped, and then they *went*.','You\'re young. You\'ve had a rest. Would you look for them?','One went down by the well. One\'s over by the barley. One went round the back of *your house*, where you lot used to play.']);setFlag('cricketsAsked');s.toast('Find Agnes\'s three crickets');
 }
 async function cricketTalk(s,id){
   if(!flag('cricketsAsked')){await s.read(['A cricket. It rubs its legs together, over and over.','Nothing comes out. It looks at you as if you might know why.']);return;}
@@ -542,8 +542,8 @@ async function cricketConcert(s){
 // ── the bakery round ────────────────────────────────────────
 async function bakerTalk(s){
   if(flag('gameDone'))return s.say('c1_baker','The new one\'s called the King. It\'s a pea. We sell *four hundred a day*.');
-  if(!flag('napperBun')){setFlag('napperBun');await s.say('c1_baker',["I named a bun after you. The Napper. It's mostly pillow."]);await s.give('honey',1,{text:'He gives you a bun. Inside the bun is a whole *HONEY JAR*.'});}
-  if(flag('bunsDone'))return s.say('c1_baker',hasCrest('moss')?'I dropped a tray this morning. *CLANG!* I did it again. I\'ve done it nine times.':'The Napper\'s selling well. People like to lie down after.');
+  if(!flag('napperBun')){setFlag('napperBun');await s.say('c1_baker',["I named a bun after you. The Napper. You can eat it with your eyes *shut*."]);await s.give('honey',1,{text:'He gives you a bun. Inside the bun is a whole *HONEY JAR*.'});}
+  if(flag('bunsDone'))return s.say('c1_baker',hasCrest('moss')?'I dropped a tray this morning. *CLANG!* I did it again. I\'m doing it at *ten*, if you\'re free.':'The Napper\'s selling well. People like to lie down after.');
   if(flag('bunsAsked')){const L=[['bunWendell','Wendell, on the green'],['bunSchool','Miss Marrow, at the school'],['bunJesse',"Next door to yours, the *blue* roof. Just leave it on the step"]].filter(([k])=>!flag(k)).map(q=>q[1]);return s.say('c1_baker','Still to go: '+L.join('. ')+'.');}
   await s.say('c1_baker',["Three Nappers, still warm, and my delivery lad's gone.","He handed in his notice. It was in *mime*. I'd thought we were playing charades."]);
   if(!(await s.yes('c1_baker','You\'ve got legs. Would you take them round?','Load me up','Not now')))return s.say('c1_baker','Fair enough. You\'ve only had them back an hour.');
@@ -578,7 +578,7 @@ defMap('museum',{
     ['display_case',9,4,{id:'ex_spoon',label:'Look',talk:s=>exhibit(s,'ex_spoon',['*EXHIBIT B: A SPOON*','"Believed to have been used by the Sleeper."','You have never seen this spoon in your life.'])}],
     ['exhibit_photo',13,1,{id:'ex_photo',label:'Look',talk:s=>exhibit(s,'ex_photo',['*EXHIBIT C: PHOTOGRAPH*','Two kids, one jar. One of them is you. The other is *JESSE*, pulling a face.','You can nearly see what\'s in the jar. The caption says: *"The Sleeper, a friend, and an unidentified crustacean."*','...Crustacean?'])}],
     ['velvet_rope',2,7,{}],['velvet_rope',4,7,{}],['velvet_rope',6,7,{}],['ticket_booth',12,7,{}],['gift_rack',15,4,{label:'Browse',talk:giftShop}],['gift_rack',16,4,{label:'Browse',talk:giftShop}],
-    ['window',3,1,{}],['window',8,1,{}],['fireplace',5,1,{}],['clock_wall',11,1,{text:'Stopped at 7:04. "The Time Of The Nap."'}],['plant_pot',1,10,{}],['plant_pot',16,10,{}],['donation_box',10,10,{text:'"Help us keep the Sleeper asleep." Awkward.'}],
+    ['window',3,1,{}],['window',8,1,{}],['fireplace',5,1,{}],['clock_wall',11,1,{text:'Stopped at 7:04. "The Time Of The Nap. (Approx.)"'}],['plant_pot',1,10,{}],['plant_pot',16,10,{}],['donation_box',10,10,{text:'"Help us keep the Sleeper asleep." Awkward.'}],
     ['ch01_can',7,2,{text:['One tin, one string, out through the window to next door.','You pick it up. *"Hello?"*','Somebody has left the other one off the hook. You can hear an empty room.']}],
     ['display_case',14,9,{item_shown:'bugnet',id:'netcase',text:()=>null,talk:async s=>s.read(flag('hasNet')?'An empty case. "ON LOAN TO ITS OWNER."':['*EXHIBIT D: THE NET*','That\'s your *net*. That is actually your net.'])}],
   ],
@@ -619,7 +619,7 @@ async function pettiboneTalk(s){
     await s.say('pettibone',['The nets in the shop are all right. That one *knows* things.','If you want bugs, Mossy Woods is north. Though they say it\'s gone a bit... quiet in there.']);
     setFlag('museumDone');s.heal();s.rest('mosswick',48,19,'down');s.quest('c1_north');return;
   }
-  await s.say('pettibone',flag('gameDone')?["I've repainted the sign. *FORMERLY ASLEEP: THE MUSEUM.*",'Admission is free to monarchs. He has been in four times. He mostly looks at the spoon.']:hasCrest('moss')?['I looked up "crustacean". It says here that a *pillbug* is one.','So the caption was right. I\'m not sure that\'s made either of us feel better.']:["I'll keep the bed made up. Not as a threat."]);
+  await s.say('pettibone',flag('gameDone')?["I've repainted the sign. *FORMERLY ASLEEP: THE MUSEUM.*",'Admission is free to monarchs. He has been in four times. He mostly looks at the spoon.']:flag('gotPillbug')?['I looked up "crustacean". It says here that a *pillbug* is one.','So the caption was right. I\'m not sure that\'s made either of us feel better.']:["I'll keep the bed made up. Not as a threat."]);
 }
 
 // ── Jesse's house: nobody's home ────────────────────────────
@@ -628,7 +628,7 @@ defMap('jessehouse',{
   rows:['##############','##############','#____________#','#____________#','#____cccc____#','#____cccc____#','#____________#','#____________#','#____________#','######cc######'],
   objects:[
     ['bed',2,2,{text:['Made. Tight as a drum.','Nobody has slept in this for a long while.']}],['window',5,1,{}],['desk',9,2,{label:'Read',text:()=>null,talk:jesseDesk}],['terrarium',11,5,{label:'Look',talk:async s=>{await s.read(['An empty glass tank with a soft light over it. Fresh soil. A slice of *potato*. A tiny ramp.','There\'s a bottlecap in there, polished until it shines.','Somebody looks after something very, very small.']);}}],
-    ['shelf_books',7,2,{text:'"Mycelium and Memory." "Coma: What Families Ask." "Coma" again. And again. There are eleven.'}],['table',5,5,{text:'One mug. One bowl. One very, *very* small bowl.'}],['chair',4,5,{}],['plant_pot',12,8,{}],['painting',11,1,{text:'A drawing in crayon. Two stick kids and one round grey dot. The dot is wearing something yellow.'}],['lamp_floor',1,7,{}],['boots_pile',10,8,{}],['door_mat',6,9,{flat:true,solid:false}],
+    ['shelf_books',7,2,{text:'"Mycelium and Memory." "Coma: What Families Ask." "Coma" again. And again. It\'s a whole *shelf*.'}],['table',5,5,{text:'One mug. One bowl. One very, *very* small bowl.'}],['chair',4,5,{}],['plant_pot',12,8,{}],['painting',11,1,{text:'A drawing in crayon. Two stick kids and one round grey dot. The dot is wearing something yellow.'}],['lamp_floor',1,7,{}],['boots_pile',10,8,{}],['door_mat',6,9,{flat:true,solid:false}],
     ['ch01_can',1,4,{talk:canPhone}],
   ],
   exits:[{x:6,y:9,w:2,h:1,to:'mosswick',at:'jesse',dir:'down',fixed:true}],
@@ -643,7 +643,7 @@ async function jesseDesk(s){await s.read(flag('metJesse')?'The top page just say
 defMap('piphouse',{
   name:"PIP'S HOUSE",theme:'home',music:'mosswick',start:[5,7],startDir:'up',gates:{door:[5,7]},
   rows:['############','############','#__________#','#__________#','#___""""___#','#___""""___#','#__________#','#__________#','#####cc#####'],
-  objects:[['stove',2,2,{}],['kitchen_counter',3,2,{}],['fridge',5,2,{text:'A drawing of you asleep. It says "MY HERO". You\'re dribbling in it.'}],['window',7,1,{}],['bed',9,2,{text:'Under the pillow: a torch, a jar, and *"The Sleeper: Unauthorised"*, chapter one. It\'s one page. It\'s mostly the word "THEN".'}],['table',5,4,{text:'Five places set for breakfast. Four of them are for worms.'}],['chair',4,4,{}],['chair',7,4,{}],['tv',10,5,{text:'"...and in other news, *SWATCO* shares are up again, as sales of silence..." Click.'}],['plant_pot',10,7,{}],['cupboard',1,6,{text:'Cups. Every one of them has your face on it.'}],['poster_bug',9,1,{text:'"BUGS OF THE WORLD". Pip has written BEST next to every single one.'}],['door_mat',5,8,{flat:true,solid:false}]],
+  objects:[['stove',2,2,{}],['kitchen_counter',3,2,{}],['fridge',5,2,{text:'A drawing of you asleep. It says "MY HERO". You\'re dribbling in it.'}],['window',7,1,{}],['bed',9,2,{text:'Under the pillow: a torch, a jar, and *"The Sleeper: Unauthorised"*, chapter one. It\'s one page. It ends *"AND THEN"*.'}],['table',5,4,{text:'Five places set for breakfast. Four of them are for worms.'}],['chair',4,4,{}],['chair',7,4,{}],['tv',10,5,{text:'"...and in other news, *SWATCO* shares are up again, as sales of silence..." Click.'}],['plant_pot',10,7,{}],['cupboard',1,6,{text:'Cups. Every one of them has your face on it.'}],['poster_bug',9,1,{text:'"BUGS OF THE WORLD". Pip has written BEST next to every single one.'}],['door_mat',5,8,{flat:true,solid:false}]],
   npcs:[{id:'pipmum',x:7,y:6,dir:'left',talk:async s=>{await s.say('pipmum',flag('gameDone')?'Pip asked for a pillbug for their birthday. I said, love, they\'re in the *garden*. They\'re just *in* the garden.':hasCrest('moss')?['Pip did the whole battle for me at dinner. They were you. I was the stag.','I lost. Go on, sit. Your little ones look tired.']:['Pip talks about you all day. I feel like I know your sleeping face better than my own.','Go on, sit. Your little ones look tired.']);s.heal();s.rest('piphouse',5,6,'up');s.toast('Everyone feels better');}}],
   exits:[{x:5,y:8,w:2,h:1,to:'mosswick',at:'pip',dir:'down',fixed:true}],
 });
@@ -790,10 +790,10 @@ defMap('mossywoods',{
     ...[['post1',40,25],['post2',25,29],['post3',15,37]].flatMap(([id,x,y])=>[['ch01_post',x,y,{id,down:true,label:'Look',if:()=>!flag(id)&&!(id==='post3'&&G.flags.antRun),talk:s=>fixSign(s,id)}],['ch01_post',x,y,{id,if:()=>flag(id),talk:s=>fixSign(s,id)}]]),
     ...[[1,10,38],[2,7,39]].map(([n,x,y])=>['ch01_post',x,y,{id:'post3',ants:true,label:'Catch',if:()=>!flag('post3')&&G.flags.antRun===n,talk:antSign}]),
     ['ch01_steps',35,17,{}],['waterfall',43,17,{}],
-    ['sign',29,43,{text:['*MOSSY WOODS*','Stay on the path. Or don\'t. The path is mostly a suggestion.','- Warden M.']}],['sign',52,25,{text:'*EAST:* Murky Pond. "It\'s not that murky." - The Pond'}],['sign',16,32,{text:['*LEDGE.* Hop down, never up.','Warden\'s record: eleven in a row. Broke a toe on nine.']}],
+    ['sign',29,43,{text:['*MOSSY WOODS*','Stay on the path. Or don\'t. The path is a *suggestion*.','- Warden M.']}],['sign',52,25,{text:'*EAST:* Murky Pond. "It\'s not that murky." - The Pond'}],['sign',16,32,{text:['*LEDGE.* Hop down, never up.','Warden\'s record: twelve in a row. Broke a toe on *thirteen*.']}],
     ['bigtree',30,24,{text:'The oldest tree in the wood. Margo calls it Gerald. She calls all of them Gerald, but this one is *Gerald*.'}],['log_mossy',18,42,{}],['log',5,29,{}],['stump',15,24,{}],['boulder',20,19,{}],['boulder',48,19,{}],['rock',50,20,{}],['stump',32,42,{}],['log_mossy',32,38,{}],
     ['mushroom_m',34,43,{}],['mushroom_s',29,37,{}],['mushroom_s',22,31,{}],['mushroom_m',26,18,{}],['mushroom_s',28,19,{}],['mushroom_m',40,19,{}],['lilypad',36,39,{}],['lilyflower',34,41,{}],['reeds',38,41,{}],['cattail',39,35,{}],['lilypad',46,9,{}],['reeds',40,10,{}],
-    ['campfire',40,15,{}],['bench',38,14,{text:'A log bench. Someone has carved *J + ? + K* into it, small and long ago. The middle letter is you.'}],['barrel',32,10,{text:'Fallen fruit. Labelled *"FALLEN"*, *"PUSHED"*, and *"DON\'T KNOW"*.'}],['beehive_tree',24,15,{text:'Bees. They are discussing you.'}],
+    ['campfire',40,15,{}],['bench',38,14,{text:()=>flag('gameDone')?`*J + ${(G.name||'you')[0].toUpperCase()} + K.* You've done yours now. It's a *bit* later than tomorrow.`:'A log bench. Someone has carved *J + ? + K* into it, small and long ago. The middle letter is you.'}],['barrel',32,10,{text:'Fallen fruit. Labelled *"FALLEN"*, *"PUSHED"*, and *"DON\'T KNOW"*.'}],['beehive_tree',24,15,{text:'Bees. They are discussing you.'}],
     ['fairyring',9,8,{flat:true,solid:false,if:()=>!flag('woodsBack')}],['rock',6,11,{}],['stump',13,7,{}],['web',5,6,{solid:false}],...[[8,8],[11,8],[9,6],[10,10],[7,9],[12,9]].map(([x,y])=>['bigflower',x,y,{if:'woodsBack'}]),
     // the ring
     ['stump',45,37,{}],['stump',50,37,{}],['stump',45,40,{}],['stump',50,40,{}],['ch01_ring',46,38,{}],['mushroom_giant',51,32,{}],['mushroom_m',45,34,{}],
@@ -817,7 +817,7 @@ defMap('mossywoods',{
     {x:20,y:43,w:16,h:1,once:'firstCatch',if:'hasNet',run:firstCatch},
     {x:9,y:15,w:4,h:2,once:'enteredQuiet',if:()=>questReached('c1_quiet'),run:enterQuiet},
     {x:6,y:11,w:9,h:2,if:()=>G.quest==='c1_quiet'&&!flag('woodsBack'),run:quietFight},
-    {x:9,y:17,w:4,h:1,if:()=>!questReached('c1_quiet'),run:async s=>{await s.read('Up ahead it goes grey. It isn\'t dark, just grey. Your bug won\'t take another step.');await s.walk('player','d2');}},
+    {x:9,y:17,w:4,h:1,if:()=>!questReached('c1_quiet'),run:async s=>{await s.read('Up ahead it goes grey, like a *photo* of a wood. Your bug won\'t take another step.');await s.walk('player','d2');}},
   ],
   wild:{n:8,if:()=>flag('firstCatch'),list:[['bee',5,7,30,()=>World.player.y<17],['stag',4,7,5],['bee',4,7,8],['stinkbug',4,6,9],['worm',3,6,9],['cricket',3,6,9],['ladylarva',4,6,10],['ladybug',9,10,3,()=>hasCrest('moss')],['ambush',5,7,2],['firefly',5,7,2],['silkworm',4,6,2,()=>flag('hatched_monarch')]]},
 });
@@ -871,7 +871,7 @@ async function shakeTree(s,o,id){
   if(shaken()===3){
     await s.say('margo',['WHAT\'D YOU GET? OH! *Oh*, that\'s a beauty!',"Monarch. Eats nothing but poison, and grows up *gorgeous*. There's a lesson there, and I'll not be learning it."],{pic:'margo'});
     await s.say('margo',["Carry it about, and it'll hatch.","While you're at it, the wind's had my trail signs down. *Three of 'em*, back the way you came. Pop 'em up for me?"],{pic:'margo'});
-    s.sfx('whoosh');await s.wait(30);s.sfx('thud');s.heal();s.burst('player','heart',8);await s.read(['A sandwich comes flying up over the bluff and lands in your arms.','It is mostly moss. Your bugs think it\'s the best thing that has ever happened.']);
+    s.sfx('whoosh');await s.wait(30);s.sfx('thud');s.heal();s.burst('player','heart',8);await s.read(['A sandwich comes flying up over the bluff and lands in your arms.','There is nothing in it but *moss*. Your bugs think it\'s the best thing that has ever happened.']);
     s.quest('c1_signs');
   }
 }
@@ -946,7 +946,7 @@ async function margoCrest(s){
 defMap('margocabin',{
   name:"MARGO'S CABIN",theme:'home',music:'woods',start:[5,8],startDir:'up',gates:{door:[5,8]},
   rows:['############','############','#__________#','#__________#','#___cccc___#','#___cccc___#','#__________#','#__________#','#__________#','#####cc#####'],
-  objects:[['stove_wood',1,2,{}],['bed_double',8,2,{label:'Rest',talk:async s=>{s.heal();s.rest('margocabin',5,7,'up');await s.read('You and your bugs lie down for a minute. *All better!*');}}],['antlers',5,1,{text:'Antlers. On closer inspection, a stick. "He put up a hell of a fight," says the plaque.'}],['map_table',5,4,{text:'A map of the woods, with every tree given a name. This one\'s Gerald. They are *all* Gerald.'}],['boots_pile',1,7,{}],['window',3,1,{}],['window',7,1,{}],['shelf_books',3,2,{text:'"Moss." "Moss II." "Moss: The Reckoning."'}],['bug_hotel',9,6,{label:'Open',talk:s=>s.scene('hotel')}],['plant_pot',10,8,{text:'Moss. In a pot. It has its own chair.'}],['stool',9,8,{}],['door_mat',5,9,{flat:true,solid:false}]],
+  objects:[['stove_wood',1,2,{}],['bed_double',8,2,{label:'Rest',talk:async s=>{s.heal();s.rest('margocabin',5,7,'up');await s.read('You and your bugs lie down for a minute. *All better!*');}}],['antlers',5,1,{text:'Antlers. On closer inspection, a stick. "He put up a *terrible* fight," says the plaque.'}],['map_table',5,4,{text:'A map of the woods, with every tree given a name. This one\'s Gerald. They are *all* Gerald.'}],['boots_pile',1,7,{}],['window',3,1,{}],['window',7,1,{}],['shelf_books',3,2,{text:'"Moss." "Moss II." "Moss: The Reckoning."'}],['bug_hotel',9,6,{label:'Open',talk:s=>s.scene('hotel')}],['plant_pot',10,8,{text:'Moss. In a pot. It has its own chair.'}],['stool',9,8,{}],['door_mat',5,9,{flat:true,solid:false}]],
   exits:[{x:5,y:9,w:2,h:1,to:'mossywoods',at:'cabin',dir:'down',fixed:true}],
 });
 // The chrysalis can hatch at any point on the way round; carry on from there.

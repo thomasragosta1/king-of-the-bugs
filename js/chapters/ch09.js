@@ -740,9 +740,9 @@ async function duo9(s){
   else{await s.walk('player',[32,12]);s.face('player','up');}
   s.face('deet','down');s.face('nella','down');await s.say('nella','Right. Last one. We win this, we get *carpets*.');await s.say('deet','We\'ve never had carpets.');s.bars(false);
   await s.battle(kept9('c9_tryd',{name:'DEET & NELLA',name2:'DEET & NELLA',sprite:'deet',sprite2:'nella',who:'nella',team:[['mosquitoad',40],['cockroach',40],['bedbug',41],['centipede',41]],bg:'lab',music:'boss',money:1600,boss:true,intro:'*Carpets*, Deet!',lose:'...I didn\'t really want carpets.',
-    events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('deet','That\'s all right, *Kevin*. You did your best.');await ui.wait(30);await ui.say('nella','You *named* them?');}},{when:'faint',index:1,once:true,do:async ui=>{await ui.say('nella','Oh, *Susan*. ...No, well done. Well *done*, Susan.');await ui.wait(30);await ui.say('deet','You named *yours*.');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('nella','Deet? What do I call the *last* one?');await ui.say('deet','You can call him what you *like*, Nella.');}}]}));
+    events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('deet','That\'s all right, *Nigel*. You did your best.');await ui.wait(30);await ui.say('nella','You *named* them?');}},{when:'faint',index:1,once:true,do:async ui=>{await ui.say('nella','Oh, *Janet*. ...No, well done. Well *done*, Janet.');await ui.wait(30);await ui.say('deet','You named *yours*.');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('nella','Deet? What do I call the *last* one?');await ui.say('deet','You can call him what you *like*, Nella.');}}]}));
   s.bars(true);s.music(null);await s.wait(40);
-  await s.say('nella','Every time. *Every* time, Deet.');await s.wait(60);await s.say('deet','Nella? Do you *like* this job?');await s.wait(90);await s.say('nella','Nobody\'s ever asked me that.');await s.wait(40);
+  await s.say('nella','Every time. *Every* time, Deet.');await s.wait(60);await s.say('deet','Nella? Do you *like* this job?');await s.wait(90);await s.say('nella','...You\'re asking me that *now?*');await s.wait(40);
   await s.say('nella','...I wanted to do *picnics*.');await s.say('deet','I know. You talk about it every *stakeout*.');await s.say('nella',['Proper ones. A *blanket*. Little forks.']);s.face('deet','nella');await s.wait(50);await s.say('deet','I\'d come.');s.face('nella','deet');await s.wait(70);await s.emote('nella','heart',50);
   await picnic9(s);
   s.music('small');s.face('nella','player');s.face('deet','player');await s.say('nella',['Here. Hats. They *itch*.','And that\'s our badges. It takes two at once. That\'s why they put us together. Nobody else would do it.']);
@@ -947,7 +947,7 @@ defMap('swatroof',{
     ['ac_unit',2,9],['ac_unit',2,10],['rooftop_vent',20,9],['rooftop_vent',20,15],['pipes',2,16],['pipes',18,16],['ac_unit',12,3],['ac_unit',13,3],['crate_stack',21,12],
     ['ch09_alarm',6,8,{text:'*(ALARM.)*'}],
     ['ch09_skylight',5,12,{who:true,if:()=>!out9(),label:'Look down',talk:async s=>{await s.read(flag('c9_done')?'She\'s taken *all* of the blanket.':['You can see right down into floor forty.','She\'s turned over. Somebody\'s put the *lamp* out.']);}}],['ch09_skylight',5,12,{if:()=>out9(),label:'Look down',text:'An empty bed, very neatly *made*.'}],
-    ['clothesline',17,13,{text:['A guard\'s uniform, out in the rain. The label says *GORDON*.','It\'s been up here since Tuesday. It\'s *very* clean.']}],
+    ['clothesline',17,13,{text:['A guard\'s uniform, out in the rain. The label says *GORDON*.','It\'s been up here since the spring. It\'s *very* clean.']}],
     ['bench_city',15,6,{label:'Sit',text:['There\'s a sandwich box under the bench. *"GORDON\'S. PLEASE."*','You can see the whole city from here. You can even hear it, a *bit*.']}],['puddle_neon',8,6,{seed:0}],['puddle_neon',9,15,{seed:1}],['puddle_neon',3,9,{seed:2}],['puddle_neon',14,15,{seed:0}],
     ['pickup',20,5,{item:{id:'jelly',n:2,flag:'c9_it9'},if:'!c9_it9'}],
   ],
