@@ -302,7 +302,7 @@ defMap('mosswick',{
     'TTTT..................=============......~~~~~~~.......==TTTTT',
     'TTTT.....................=======......T~~~~~~~~~~~.....==TTTTT',
     'TTTT..========================......T.~~~~~~~~~~~~~~~~~==T.TTT',
-    'TTTT..========================...T....~~~~~~~~~~~~~T~~===T.TTT',
+    'TTTT..========================...T....~~~~~~~~~~~~~~~~===T.TTT',
     'TTT........................===.T......~~~~~~~~~~~~~~~~==~..TTT',
     'TT...wwwwwwwwwwwwwwwwww....===........~~~~~~~~~~~~~~~~==~..TTT',
     'TTT.wwwwww.......wwwwwww...=======bbbbbbb~~~~~~~~~~~~~==~..TTT',
@@ -328,7 +328,7 @@ defMap('mosswick',{
     // the green
     ['bandstand',21,19,{text:'The Mosswick Silver Band. Ten years of Tuesday rehearsals, every one of them in mime.'}],['bigtree',32,20,{text:'The Green Oak. Someone has tied a tiny scarf round every branch that used to creak.'}],
     ['statue_kid',27,21,{label:'Rub nose',talk:rubNose}],['bench',24,24,{}],['bench',31,24,{}],['lamp',20,24,{}],['lamp',36,24,{}],['lamp',26,17,{}],['lamp',30,17,{}],['tulip',26,23,{}],['tulip',29,23,{}],['tulip',26,20,{}],['tulip',29,20,{}],
-    ['signpost',31,15,{left:true,right:true,up:true,text:['*NORTH* Mossy Woods','*EAST* The Museum','*WEST* The Hive (road closed)','*SOUTH* Pond. Do not feed it.']}],
+    ['signpost',32,15,{left:true,right:true,up:true,text:['*NORTH* Mossy Woods','*EAST* The Museum','*WEST* The Hive (road closed)','*SOUTH* Pond. Do not feed it.']}],
     // school
     ['school',32,7,{door:{to:'school',at:'door',dir:'up'}}],['ch01_chalk',37,11,{}],...[31,32,33].map(x=>['ch01_veg',x,11,{}]),['ch01_veg',31,10,{v:2}],['picketfence',30,11,{v:1}],['picketfence',30,10,{v:1}],
     // your house, and next door
@@ -745,10 +745,10 @@ defMap('mossywoods',{
     'T................TTTTTTT.........................TTTTTTT',
     'TT...............TTTTTTT...............*..~~~~...TTTTTTT',
     'TT................TTTT...==....***.....*..~~~~~~.TTTTTTT',
-    'TTT...............TTT....==.............~~~~~~~~~TTTTTTT',
-    'TTT..............TTT.....==........===.~~~~~~~~~~TTTTTTT',
-    'TTTT............TTTT.....=============.~~~~~~~~~~~TTTTTT',
-    'TTTTT...........TTTT.....=============..~~~~~~~~~~TTTTTT',
+    'TTT...............TTT....==.............~~~~~~~~.TTTTTTT',
+    'TTT..............TTT.....==........===.~~~~~~~~..TTTTTTT',
+    'TTTT............TTTT.....=============.~~~~~~~~~..TTTTTT',
+    'TTTTT...........TTTT.....=============..~~~~~~~...TTTTTT',
     'TTTTTT....==....TTTTTTT..,,,,,,....===....~~~~~~.TTTTTTT',
     'TTTTTTTTT.==.TTTTTTTTTT..,,,,......===.....~~~...TTTTTTT',
     'TTTTTTTTT.==.TTTTTTTTTT............===.....~~~...TTTTTTT',

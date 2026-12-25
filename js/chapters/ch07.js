@@ -630,8 +630,8 @@ defMap('joadsrest',{
     '^^^............g==g~~~~~~~~~~~~~~ggg~~ggg===sssssssss^^^',
     '^^^............g==g~~~~~~~~~~~~~~~~~~~g**==.sssssssss.^^',
     '^^^.............==g*~~~~~~bbbb~~~~~~~gggg==.sssssssss.^^',
-    '^^^.............==gg::~~~~bbbb~~~~~::gggg==g.sssssss..^^',
-    '^^^.............==gg:::::::bb~~~~:::ggggg==g..........^^',
+    '^^^.............==gg:::~~~bbbb~~~~:::gggg==g.sssssss..^^',
+    '^^^.............==gg:::::::bb:::::::ggggg==g..........^^',
     '^^..==============..gg:::::bb::::::gggggg==...........^^',
     '^^..==============...ggggggbb::::gggggg.g==...........^^',
     '^^..............==....gggg*bbgggg*gg*gg..==...........^^',
@@ -676,7 +676,7 @@ defMap('joadsrest',{
     // the Scarab Derby
     ['ch07_track',35,9,{}],['ch07_glow',38,10,{}],['ch07_glow',45,10,{}],['lantern_post',40,12,{}],['lantern_post',48,12,{}],['lantern_string',37,8,{}],['lantern_string',43,8,{}],['sign',34,12,{text:['*SCARAB DERBY.*','No shouting at the beetles. Shouting *near* the beetles is fine.']}],
     ['well_desert',44,16,{text:'You drop a pebble in. After a while, very politely, somebody throws it back.'}],['tent_nomad',46,31,{c:'#e08a3c',text:["*SNAKE CHARMING SCHOOL.*",'Students only. The students are the *snakes*.']}],['pottery',45,33,{}],['cart',21,45,{text:'Umbrellas. Four hundred of them. All dry.'}],['crate',20,46,{}],['camel_trough',8,45,{}],
-    ['signpost',24,46,{text:["*JOAD'S REST.*",'Population: *stayed*.']}],
+    ['signpost',23,47,{text:["*JOAD'S REST.*",'Population: *stayed*.']}],
     // the end of the pier
     ['bench',27,25,{text:'You sit at the end of the pier. The stars are in the lake too. Every one of them.'}],
     // the terrace

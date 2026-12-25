@@ -328,7 +328,7 @@ defMap('swatlobby',{
     ['ch09_lift',13,0,{floor:'G',text:['*OUT OF ORDER.*','Underneath, smaller: *(Sorry. It was the ding.)*']}],
     ['ch09_jigsaw',11,4,{label:'Look',talk:async s=>jigsaw(s)}],
     ['ch09_hush',10,15,{}],['ch09_plaque',8,20,{label:'Read',text:['A very large marble person, asking you to keep it down.','The plaque says *"OUR FOUNDER\'S FIRST WORDS"*.']}],
-    ['desk_reception',10,20,{}],
+    ['desk_reception',10,20,{swat:true}],
     post9(4,1,0),post9(18,1,1),post9(3,9,2,['*REST.*','*"A rested worker is a quiet worker. A quiet worker is a rested worker." Page 1 of 1.*']),post9(20,9,0,['*SHH.*','Someone has written *"make me"* underneath, in very small, very quiet handwriting.']),
     ['clock_wall',7,9,{text:'Quarter past nine. The clock has had its *tick* taken out.'}],
     ['lamp_floor',1,10],['lamp_floor',22,10],['lamp_floor',1,2],['lamp_floor',22,2],['plant_corp',7,2],['plant_corp',16,2],['plant_corp',9,25],['plant_corp',14,25],['plant_corp',1,18],['plant_corp',22,18],
@@ -944,7 +944,7 @@ defMap('swatroof',{
   ],/*END*/
   objects:[
     ['stairs_down',4,4,{door:{to:'swattop',at:'stairs',dir:'down',dx:0}}],['rooftop_helipad',10,8],['antenna_quiet',17,3,{text:['The mast that keeps the city *quiet*. It\'s been switched off at the wall.','Somebody\'s written on the switch, in beautiful handwriting: *"please"*.']}],['water_tank',7,3,{text:'Rain on a water tank. It\'s the loudest thing they\'ve got.'}],
-    ['ac_unit',2,9],['ac_unit',2,10],['rooftop_vent',20,9],['rooftop_vent',20,15],['pipes',2,16],['pipes',18,16],['ac_unit',12,3],['ac_unit',13,3],['crate_stack',21,12],
+    ['ac_unit',2,9],['ac_unit',2,10],['rooftop_vent',20,9],['rooftop_vent',20,15],['pipes',2,16],['pipes',18,16],['ch08_rail',2,18,{w:20}],['ac_unit',12,3],['ac_unit',13,3],['crate_stack',21,12],
     ['ch09_alarm',6,8,{text:'*(ALARM.)*'}],
     ['ch09_skylight',5,12,{who:true,if:()=>!out9(),label:'Look down',talk:async s=>{await s.read(flag('c9_done')?'She\'s taken *all* of the blanket.':['You can see right down into floor forty.','She\'s turned over. Somebody\'s put the *lamp* out.']);}}],['ch09_skylight',5,12,{if:()=>out9(),label:'Look down',text:'An empty bed, very neatly *made*.'}],
     ['clothesline',17,13,{text:['A guard\'s uniform, out in the rain. The label says *GORDON*.','It\'s been up here since the spring. It\'s *very* clean.']}],

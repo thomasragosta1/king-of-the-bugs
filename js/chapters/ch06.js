@@ -330,7 +330,7 @@ defMap('ship',{name:'THE SHIP',theme:'ship',weather:'none',start:[16,14],startDi
     ['teleporter',15,13,{}],
     ['ch06_lamp',10,10,{}],['ch06_lamp',22,10,{}],['ch06_lamp',10,18,{}],['ch06_lamp',22,18,{}],
     ['desk_reception',10,6,{counter:true,label:'Ring',talk:async s=>{if(step('c6_desk'))return desk(s);if(step('c6_shift'))return shift(s);await s.read(['A bell, and a card: *RING FOR SERVICE*.','Somebody has worn the bell down to a flat plate.']);}}],['filing_cabinet',10,4,{text:'Drawer one: *COMPLAINTS*. Drawer two: *COMPLAINTS*. Drawer three: biscuits.'}],['phone_switchboard',13,4,{id:'ch06_phone',talk:phone}],
-    ['ch06_sign',14,8,{t:'CUSTOMER|SERVICE',solid:false}],
+    ['ch06_sign',15,7,{t:'CUSTOMER|SERVICE',solid:false}],
     ['machine_heal',19,3,{label:'Rest',talk:async s=>{await s.read('It scans your bugs, gives each one a tiny blanket, and hums at them until they feel better.');s.heal();s.rest('ship',19,5,'up');await s.wait(20);await s.read('Everyone is rested. If things go wrong, you will wake up here.');}}],
     ['vending',21,4,{label:'Buy',talk:vending}],['vending',22,4,{seed:3,label:'Buy',talk:vending}],
     ['sofa_corp',2,12,{text:'The waiting room. You sink into a sofa that has been waiting longer than you have.'}],['table',3,14,{text:'Magazines. *WHICH SPIRAL ARM ARE YOU?* The quiz has been filled in, in three different pens.'}],['plant_corp',2,9,{}],['plant_corp',9,9,{}],

@@ -1049,14 +1049,22 @@ function rockLights(X,cx,cy,t){const m=World.map,x0=Math.floor(cx/16),y0=Math.fl
   for(let y=y0;y<=y0+14;y++)for(let x=x0;x<=x0+15;x++){if(!m.rows[y]||m.rows[y][x]!=='^'||!m.rows[y+1]||m.rows[y+1][x]!=='^'||!m.rows[y+2]||m.rows[y+2][x]!=='^')continue;const q=hash2(x,y*3);if(q>.34)continue;const px=x*16+3+Math.floor(q*20),py=y*16+4,on=((t>>7)+Math.floor(q*400))%17!==0;X.fillStyle='#3a1e14';X.fillRect(px,py,7,8);X.fillStyle=on?'#ffcc68':'#5c3424';X.fillRect(px+1,py+1,5,6);if(on){X.fillStyle='#fff0b0';X.fillRect(px+1,py+1,5,1);if(q<.1){X.fillStyle='#8c3020';X.fillRect(px+2+((t>>5)&1),py+4,3,3);}X.fillStyle='rgba(255,190,90,.12)';X.fillRect(px-3,py-3,13,14);}}}
 /** Highway One: four lanes, no brakes, and everybody goes round you. */
 const HATS=['leaf','leaf','leaf','bowler','hard','cap','visor','crumb'];
-function traffic(X,cx,cy,t){rockLights(X,cx,cy,t);if(siege()){besiegers(X,cx,cy,t);return;}const p=World.player;
+/** Where the paving stops at the gap: a hand's depth of earth, and roots with nothing to hold on to. */
+let edge10=null;
+function gapEdge(X){if(!edge10){edge10=makeCanvas(27*16,30);const p=edge10.getContext('2d'),R=(x,y,w,h,c)=>{p.fillStyle=c;p.fillRect(x,y,w,h);};
+    for(let x=0;x<432;x+=2){const h=10+Math.round(Math.sin(x*.05)*1.5+hash2(x>>3,3)*4);R(x,0,2,h,'#381b14');R(x,h,2,2,'#200b0b');}
+    for(let i=0;i<44;i++){const x=i*10+Math.floor(hash2(i,7)*5),w=4+Math.floor(hash2(i,8)*7),h=3+Math.floor(hash2(i,9)*5);R(x,3,w,h,'#50301f');R(x,3,w,1,'#915a35');}
+    R(0,0,432,1,'#c68b59');R(0,1,432,2,'#915a35');
+    for(let i=0;i<30;i++){const n=5+Math.floor(hash2(i,12)*12);let x=i*14.6+hash2(i,11)*8;for(let k=0;k<n;k++){R(Math.round(x),10+k,1,1,k<n*.5?'#a87c50':'#6c4a34');x+=(hash2(i,k+20)-.5)*1.3;}}}
+  X.drawImage(edge10,0,0,16*16,30,13*16,43*16,16*16,30);X.drawImage(edge10,19*16,0,8*16,30,32*16,43*16,8*16,30);}
+function traffic(X,cx,cy,t){rockLights(X,cx,cy,t);gapEdge(X);if(siege()){besiegers(X,cx,cy,t);return;}const p=World.player;
   for(let r=0;r<4;r++){const y=(22+r)*16;if(y<cy-24||y>cy+VH+8)continue;const d=r<2?-1:1,sp=[1.25,.95,1.05,1.35][r],gap=26,span=48*16;for(let i=0;i<30;i++){let x=((i*gap+hash2(i,r)*12+d*t*sp)%span+span)%span;if(x<cx-20||x>cx+VW+20)continue;let py=y+(hash2(i,r+9)*4|0);if(p&&Math.abs(x+8-p.px-8)<20&&Math.abs(py-p.py)<13)py+=py<p.py?-9:9;
       const flip=d>0;X.fillStyle='rgba(20,10,10,.25)';X.fillRect(x+3,py+14,10,2);if(i%9===4){X.drawImage(BugArt.mini('weaver',flip?'right':'left',Math.floor(t*.2+i)%2),Math.round(x),py);continue;}Chars.draw(X,'c10:leafcutter:'+HATS[(i*5+r)%8],Math.round(x)+8,py+16,flip?'right':'left',0,{t:t+i*13,ent:{moving:true,anim:t*.12+i,bob:0}});}}}
 /** Everybody who is not on the bridge yet. */
 function besiegers(X,cx,cy,t){const n=FOES.filter(f=>has(f.flag)).length,front=(51+n*2)*16;
   for(let y=front;y<66*16;y+=13){if(y<cy-20||y>cy+VH+10)continue;const j=(y-front)/13|0,wide=y>59*16?9:y>52*16+4&&y<57*16?6:5;for(let i=0;i<wide;i++){const q=hash2(i,j),x=30.5*16+(i-(wide-1)/2)*15+(q-.5)*6-8,st=Math.sin(t*.16+q*9+j)*1.2;X.fillStyle='rgba(16,8,16,.3)';X.fillRect(x+3,y+13,10,2);X.drawImage(BugArt.mini(q>.93?'bullet':'armyant',q>.5?'right':'left',Math.floor(t*.15+q*8)%2),Math.round(x),Math.round(y+st));if(q<.06){X.fillStyle='#6c4424';X.fillRect(x+13,y-14+st,1,20);X.fillStyle='#d84848';X.fillRect(x+14,y-14+st,8+((t>>4)+i)%2,5);}}}}
 defMap('formica',{
-  name:'FORMICA',theme:'ch10_city',music:()=>siege()?'armyants':'formica',bg:'ant',light:()=>siege()?'#8c6c88':'cave',lights(glow,t){if(siege()){glow(30.5*16,45*16,96,'#ffc890',.75);glow(30.5*16,55*16,130+Math.sin(t*.09)*6,'#ff9468',.9);}},start:[30,65],startDir:'up',
+  name:'FORMICA',theme:'ch10_city',music:()=>siege()?'armyants':'formica',bg:'ant',light:()=>siege()?'#8c6c88':'#b8a4a0',lights(glow,t){if(siege()){glow(30.5*16,45*16,96,'#ffc890',.75);glow(30.5*16,55*16,130+Math.sin(t*.09)*6,'#ff9468',.9);}},start:[30,65],startDir:'up',
   gates:{gate:[30,65],farm:[2,24],palace:[29,15],deep:[51,13],office:[9,35],bar:[18,41]},rows:C10ROWS.formica,
   legend:{},
   backdrop:cityLights,drawUnder:traffic,drawOver:leafOver,

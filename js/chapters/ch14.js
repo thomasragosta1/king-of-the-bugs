@@ -31,7 +31,7 @@ const fight=async(s,o)=>{s.bars(false);const r=await s.battle(o);s.bars(true);re
 const screen=async(s,name,a={})=>{s.bars(false);const r=await Scenes.push(name,a);s.bars(true);return r;};
 const note=(i,v=1)=>i<5&&window.CH11?CH11.note(i,v):Sfx('ch14_n5',{v});
 // The sixth note. It has been missing since chapter one.
-defJingle('ch14_n5',{bpm:96,key:'F',vol:1.2,tracks:{a:{inst:'glass',vol:.55,verb:.6},b:{inst:'hum',vol:.4,verb:.6},c:{inst:'hum',vol:.3,verb:.6}},A:{bars:1,ch:'F',a:'F6:8 . .',b:'F4:8 . .',c:'A4:8 . .'},form:['A']},{});
+defJingle('ch14_n5',{bpm:96,key:'F',vol:1.2,tracks:{a:{inst:'glass',vol:.55,verb:.6},b:{inst:'hum',vol:.4,verb:.6},c:{inst:'hum',vol:.3,verb:.6}},A:{bars:1,ch:'F',a:'F6:8',b:'F4:8',c:'A4:8'},form:['A']},{});
 
 // ══ ART ═══════════════════════════════════════════════════════
 THEMES.ch14_court=Object.assign({},THEMES.tower,{ground:['tile','#d2dbec'],path:'#e8dcb8',pave:'#c0cce2',floor:'#d2dbec',floor2:'#b0bedc',rug:'#34488c',metal:'#8c98b4',moss:'#5cb054',tall:'#3f9f4c',mud:'#8c5c3c',sand:'#f0d494',water:'#4c9ce8',myc:'#e8dcf8',goo:'#f4ac1c',flower:['#f06070','#f8d048','#ffffff'],scatter:0});delete THEMES.ch14_court._r;
@@ -61,7 +61,7 @@ thing('ch14_crate',{w:2,h:1,solid:true,size:[52,48],paint(p,o){crateArt(p,o.flip
 // The petition. It goes all the way down the carpet and out of the door.
 thing('ch14_scroll',{w:3,h:18,flat:true,solid:false,size:[52,292],paint(p){const P=['#a89878','#d8ccac','#f0e8d0','#fbf6e6','#ffffff'];
   for(let y=2;y<284;y++){const w=Math.round(Math.sin(y/31)*2.4);p.rect(5+w,y,40,1,P[3]);p.set(5+w,y,P[4]);p.set(44+w,y,P[1]);p.set(45+w,y,P[0]+'80');}
-  for(let j=0;j<68;j++)for(let c=0;c<3;c++){const y=8+j*4,w=Math.round(Math.sin(y/31)*2.4),x=9+w+c*12;if(j===21&&c===1){p.rect(x-1,y-2,14,6,'#f8e070');txt(p,'STEVE',x+6,y-1,'#803828',TINY);}else p.rect(x,y,6+(hash2(j,c)*3|0),1,'#7c6c60');}
+  for(let j=0;j<68;j++)for(let c=0;c<3;c++){const y=8+j*4,w=Math.round(Math.sin(y/31)*2.4),x=9+w+c*12;if(j===21){if(c===2){p.rect(x-18,y-2,23,7,'#f8e070');txt(p,'STEVE',x-6,y-1,'#803828',TINY);}}else p.rect(x,y,6+(hash2(j,c)*3|0),1,'#7c6c60');}
   p.ball(25,285,22,4,P);p.rect(4,284,42,1,P[1]);}});
 // Red tape across the way. o.n tiles wide.
 thing('ch14_tape',{w:1,h:1,solid:true,size:[20,26],frames:4,fps:4,paint(p){const T=RED;for(const[y0,y1,k]of[[6,17,2],[16,5,3],[12,20,2]])for(let x=0;x<20;x++){const y=Math.round(lerp(y0,y1,x/19)+Math.sin(x*.7+k)*1);p.rect(x,y,1,3,T[k]);p.set(x,y,T[4]);p.set(x,y+3,T[0]);}
