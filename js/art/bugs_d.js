@@ -820,34 +820,38 @@ const COURT_GEMS=['#5ac848','#38a0f0','#b464e0','#f8a0d8','#ffb428','#e87838','#
 defBug('king',{latin:'Armadillidium vulgare rex',size:'14 mm',
   fact:'Technically a crustacean. Breathes through gills, eats potato peel, rules ten quintillion subjects.',
   draw(p,f){
-    const y=f?1:0,gold=['#7c4414','#c88020','#fcc430','#ffe878','#fffcdc'],pl=['#181c4c','#30428c','#4c74c4','#84b0ec','#d0ecff'],sk=['#3c4460','#6c7c9c','#98a8c0','#c0d0dc','#e8f4f8'],lg=['#5c5468','#948c9c','#ccc4cc'];
+    const y=f?1:0,gold=['#7c4414','#c88020','#fcc430','#ffe878','#fffcdc'],pl=['#181c4c','#30428c','#4c74c4','#84b0ec','#d0ecff'],sk=['#3c4460','#62728f','#8698b2','#aabccc','#ccdce6'],lg=['#5c5468','#948c9c','#ccc4cc'];
     // the sun comes up behind him
-    const star=(R,r)=>{const o=[];for(let i=0;i<36;i++){const u=i/36*Math.PI*2+(f?.045:0),k=i%2?r:(i%4?R-3.5:R);o.push([36+Math.cos(u)*k*.93,32+Math.sin(u)*k]);}return o;};
-    part(p,q=>{q.poly(star(31,23),gold[2]);q.clip();q.poly(star(28,21),gold[3]);q.ell(36,32,19.5,20.5,gold[4]);q.unclip();q.rect(0,52,64,12,null);},{line:gold[0]});
-    for(let i=0;i<7;i++)leg(p,[[25+i*5,52],[23+i*5+(i%2?-y:y),56],[21+i*5,59]],lg,1.2,.7,{line:'#282038'});
+    const star=(R,r)=>{const o=[];for(let i=0;i<36;i++){const u=i/36*Math.PI*2+(f?.045:0),k=i%2?r:(i%4?R-3.5:R);o.push([35.5+Math.cos(u)*k*.88,32+Math.sin(u)*k]);}return o;};
+    part(p,q=>{q.poly(star(31,23),gold[2]);q.clip();q.poly(star(28,21),gold[3]);q.ell(35.5,32,18.5,20.5,gold[4]);q.unclip();q.rect(0,52,64,12,null);},{line:gold[0]});
+    part(p,q=>{for(let i=0;i<7;i++){const x=26+i*5,s=i%2?-y:y;q.path([[x,52],[x-1+s,56],[x-3+s,59]],lg[2]);q.path([[x+1,52],[x+s,56],[x-2+s,59]],lg[1]);}},{line:'#282038'});
     p.at(0,y);
     lump(p,[[52,42],[58,45],[62,51],[60,55],[53,56],[49,51]],pl,{bias:.05},q=>q.path(flow([[54,42],[57,49],[55,57]]),gold[2]));                             // tail plate
     // the dome: seven plates, each hemmed in gold, each with its stone
-    const top=flow([[17,44],[19,33],[25,23],[34,17],[44,18],[52,25],[57,35],[59,48]],8),hem=[];for(let i=0;i<=14;i++)hem.push([59-i*3,i%2?52:56]);
+    const top=flow([[18,44],[20,33],[26,23],[35,17],[45,18],[53,25],[58,35],[60,48]],8),hem=[],seam=i=>{const u=i/5;return flow([[27+u*28,17-Math.sin(u*2.7+.3)*5+u*u*12],[30.4+u*28.6,33-Math.sin(u*2.7+.3)*4+u*u*6],[27+u*29,58]],14);};
+    for(let i=0;i<=14;i++)hem.push([60-i*3,i%2?52:56]);
     part(p,q=>puff(q,[...top,...hem],pl,{depth:16,bias:.05},()=>{
-      for(let i=0;i<6;i++){const u=i/5,a=24.5+u*29,b=22.5+u*32,ya=21-Math.sin(u*2.7+.3)*5+u*u*11,c=flow([[a,ya-3],[a+3+u*1.4,ya+13-u*4],[b+1.4,57]],10);q.path(c.map(v=>[v[0]-2,v[1]]),gold[3]);q.path(c.map(v=>[v[0]-1,v[1]]),gold[1]);q.path(c,pl[0]);}
-      for(let x=17;x<61;x++){let b=57;while(b>40&&!(q.get(x,b)>>>24))b--;q.set(x,b,gold[1]);q.set(x,b-1,gold[2]);}
-      q.path(flow([[24,28],[31,21],[38,19]]),pl[4]);}));
-    [[22.4,40],[28,37],[33.6,36],[39,36.4],[44.4,38],[49.4,41],[54.4,45.4]].forEach(([x,yy],i)=>{p.ell(x,yy,1.7,2.4,gold[0]);p.rect(Math.round(x)-1,Math.round(yy)-1,2,3,COURT_GEMS[i]);p.set(Math.round(x)-1,Math.round(yy)-1,'#ffffff');});
+      for(let i=0;i<6;i++){const c=seam(i);for(let j=1;j<c.length;j++)q.line(...c[j-1],...c[j],c[j][1]<31?pl[2]:c[j][1]<44?pl[1]:pl[0]);q.path(c.map(v=>[v[0]-1,v[1]]),i>3?gold[2]:gold[3]);}
+      for(let x=17;x<62;x++){let b=57;while(b>40&&!(q.get(x,b)>>>24))b--;q.set(x,b,gold[1]);q.set(x,b-1,gold[2]);}
+      q.path(flow([[25,28],[32,21],[39,19]]),pl[4]);}));
+    const mid=i=>{const yy=38+Math.abs(i-2)*.9,at=s=>s.reduce((m,v)=>Math.abs(v[1]-yy)<Math.abs(m[1]-yy)?v:m)[0];return[i?(at(seam(i-1))+(i<6?at(seam(i)):58.6))/2:27.4,yy];};
+    for(let i=0;i<7;i++){const X0=Math.round(mid(i)[0]),Y0=Math.round(mid(i)[1]);p.sprite(X0-2,Y0-2,['.gG.','GwcG','GccG','.Gg.'],{g:gold[3],G:gold[0],w:'#ffffff',c:COURT_GEMS[i+1]});}
     // ermine, borrowed from a moth
-    lump(p,[[17,33],[22,32],[25,37],[26,44],[25,51],[21,56],[16,55],[19,46]],['#a49cb4','#d0c8d8','#f0ecf0','#ffffff'],{bias:-.02},q=>{for(const[x,yy]of[[21,36],[23,43],[21,50]])q.rect(x,yy,1,3,'#2c2440');});
+    lump(p,[[17,33],[23,31],[28,36],[29,44],[27,52],[22,57],[16,56],[19,46]],['#a49cb4','#d0c8d8','#f0ecf0','#ffffff'],{bias:-.02},q=>{for(const[x,yy]of[[24,35],[26,40],[24,45],[26,50],[22,53]])q.rect(x,yy,1,2,'#2c2440');});
     // feelers, head, face
     leg(p,flow([[8,38],[3,35-y],[2,43-y]]),sk,.9,.6);
     lump(p,[[17,36],[11,37],[6.4,41],[4.6,47],[7,53],[13,56],[19,54],[22,48],[21,40]],sk,{bias:.0},q=>{q.ell(8,53,2,.8,sk[1]);});
-    p.ell(11.5,46,3.2,3.9,'#1c1626');p.ell(12.4,48.2,1.7,1.4,'#5c4484');p.rect(10,43.4,2,2,'#ffffff');p.set(9,44,'#ffffff');p.set(13,49,'#8c6cb8');
-    p.path([[6,50],[7,51.4],[9,51.6],[11,51]],sk[0]);p.rect(14,51,3,1,'#f0a0a8');p.rect(15,52,2,1,'#f0a0a8');
-    // the crown: a bottlecap worn teeth-up. It fits him now.
-    p.at(0,y);
-    part(p,q=>{q.poly([[3,38],[1,28],[4,31],[6,25],[9,30],[12,23],[15,29],[19,23],[20,29],[24,26],[22,37],[13,40]],gold[2]);q.clip();
-      for(const[x,x2]of[[1,4],[6,7],[12,11.5],[19,16.5],[24,20]]){q.line(x,24,x2,37,gold[4]);q.line(x+1,24,x2+1,37,gold[3]);q.line(x+3,24,x2+2.4,37,gold[1]);}
-      q.poly([[2,34.6],[12,37],[24,33.4],[24,41],[2,41]],'#e03040');q.path([[2,34.6],[12,37],[24,33.4]],gold[0]);q.path([[3,36],[8,37.4]],'#ff9c8c');q.path([[4,39],[12,41],[22,37]],'#8c1840');},{line:'#5c2c14'});
-    for(const[x,yy]of[[6,26],[12,24],[19,24]])p.set(x,yy,'#ffffff');
-    p.ell(12.5,37,2.1,2.1,gold[0]);p.rect(12,36,2,3,COURT_GEMS[7]);p.set(12,36,'#ffffff');
+    p.sprite(9,43,['.kkkk.','kwwkkk','kwwkkk','kwkkkk','kkkkpk','kkkppk','kkpPpk','.kppk.'],{k:'#1c1626',w:'#ffffff',p:'#4a3c78',P:'#8c70c0'});
+    p.path([[6,51],[7,52],[9,52]],'#2c3048');p.rect(14,51,3,1,'#f0a0a8');p.rect(15,52,2,1,'#f0a0a8');
+    // the crown: a bottlecap worn teeth-up, crimps and all. It fits him now.
+    const rd=['#5c1030','#a01c3c','#e03444','#fc7464','#ffc0a0'],zig=[[1.6,31],[3,24.6],[6,29.6],[8.6,24],[11.4,30],[13.8,23.6],[16.4,29.8],[18.8,23.8],[21.4,29.4],[24.4,24.4],[25.4,31]];
+    part(p,q=>{q.poly([[3,31],[5,25.4],[8,28],[11,24.4],[14,27],[17,24.4],[20,27.6],[23,25.4],[25,31],[14,34]],'#7c1836');q.path([[3,29],[5,26],[8,28],[11,25],[14,27],[17,25],[20,28],[23,26],[25,29]],'#a86024');},{line:'#48102c'});     // far side
+    part(p,q=>{q.poly([...zig,[22.6,38],[13.6,41],[4.6,38]],rd[2]);q.clip();
+      for(const[x,x2]of[[3,5.4],[8.6,9.6],[13.8,13.8],[18.8,18],[24.2,21.8]]){q.line(x-1,25,x2-1,38,rd[3]);q.line(x+2,27,x2+1.6,38,rd[1]);q.line(x+3,29,x2+2.2,38,rd[0]);}
+      q.path(zig.map(([x,yy])=>[x,yy+1]),gold[2]);q.path(zig,gold[3]);
+      const B=flow([[3,35.6],[13.6,38.4],[24.4,35.6]]);for(const[k,c]of[[0,gold[4]],[1,gold[2]],[2,gold[2]],[3,gold[1]]])q.path(B.map(([x,yy])=>[x,yy+k]),c);},{line:'#48102c'});
+    for(const[x,yy]of[[3,24],[8.6,23.4],[13.8,23],[18.8,23.2],[24.2,24]])part(p,q=>{q.rect(Math.round(x)-1,Math.round(yy)-1,2,2,gold[3]);q.set(Math.round(x)-1,Math.round(yy)-1,'#ffffff');},{line:gold[0]});
+    p.sprite(12,36,['.oo.','owco','occo','.oo.'],{o:'#48102c',w:'#ffffff',c:COURT_GEMS[0]});
     p.at(0,0);
     twinkle(p,f?[[58,8],[4,16],[30,3]]:[[61,16],[8,12],[48,4]],'#fff6c0',2);
   },

@@ -136,7 +136,7 @@ const MoveFx=(()=>{
     /** n particles thrown outward from a point */
     spray(n,x,y,v,o={}){for(let i=0;i<n;i++){const a=o.a===undefined?rnd(TAU):o.a+rnd(-(o.sp||.6),o.sp||.6),k=v*rnd(.35,1);this.emit(Object.assign({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,life:rint(12,26),s:rint(1,3)},o,{a:o.rot?rnd(TAU):a,t:o.t||0}));}}
     update(){
-      if(this.done)return;this.t++;
+      if(this.done)return;this.t++;warm(this.fx);
       if(this.def.step)this.def.step(this,this.t);
       for(const p of this.parts){if(++p.t<=0)continue;p.x+=p.vx;p.y+=p.vy;p.vx*=p.drag;p.vy=p.vy*p.drag+p.g;if(p.va)p.a=(p.a||0)+p.va;if(p.floor&&p.y>p.floor){p.y=p.floor;p.vy*=-.4;p.vx*=.6;}}
       this.parts=this.parts.filter(p=>p.t<p.life);
@@ -336,7 +336,10 @@ const MoveFx=(()=>{
   // Staged as if you attack from the left; the whole picture is mirrored when the foe does it.
   // Everyone's burst starts with the same second of gathering light, then the world changes.
   /** Bug silhouettes facing the way the attack goes. s must be .5, 1, 2… to stay on the pixel grid. */
-  function sil(g,id,col,x,y,s,frame,bob=0){const c=BugArt.get(id,{sil:col,flip:true,frame});g.drawImage(c,Math.round(x-32*s),Math.round(y-58*s-bob),64*s,64*s);}
+  function sil(g,id,col,x,y,s,frame,bob=0){g.drawImage(shape(id,frame,col),Math.round(x-32*s),Math.round(y-58*s-bob),64*s,64*s);}
+  /** One-colour copy of a bug, facing right. Tinting a finished sprite is far cheaper than asking BugArt to draw it again. */
+  const shapes=new Map();
+  function shape(id,frame,col){const k=id+frame+col;let c=shapes.get(k);if(c)return c;c=makeCanvas(64,64);const g=c.getContext('2d');g.drawImage(BugArt.get(id,{flip:true,frame}),0,0);g.globalCompositeOperation='source-atop';g.fillStyle=col;g.fillRect(0,0,64,64);shapes.set(k,c);return c;}
   /** Draw something the right way round even when the stage is mirrored (lettering) */
   function upright(g,f,x,fn){g.save();g.translate(Math.round(x),0);if(f.dir<0)g.scale(-1,1);fn();g.restore();}
   /** The stage fades in over frames a..a+14 and out at the very end */
@@ -445,16 +448,15 @@ const MoveFx=(()=>{
   const lit=new Map();
   function lightBug(id){let c=lit.get(id);if(c)return c;const b=BugArt.get(id,{flip:true});c=makeCanvas(b.width,b.height);const g=c.getContext('2d');g.drawImage(b,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data;
     for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=(d[i]*.3+d[i+1]*.55+d[i+2]*.15)/255,k=hexRGB(l<.16?'#7c3414':l<.32?'#c87420':l<.5?'#f0a830':l<.72?'#ffdc70':'#fffbe0');d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2];}g.putImageData(im,0,0);lit.set(id,c);return c;}
+  const paraders=()=>{const ids=DEX.filter(id=>G.seen[id]&&id!=='king'&&id!=='pillbug');return ids.length?ids:G.party.map(b=>b.id);};
   FX.burst_king={hit:138,len:184,burst:true,
-    init(f){let ids=DEX.filter(id=>G.seen[id]&&id!=='king'&&id!=='pillbug');if(!ids.length)ids=G.party.map(b=>b.id);const n=Math.max(24,ids.length);f.row=[[],[],[]];
+    init(f){const ids=paraders(),n=Math.max(24,ids.length);f.row=[[],[],[]];
       // Three ranks. However many species you know, the whole procession passes in the same time.
-      for(let i=0;i<n;i++)f.row[i%3].push({id:ids[i%ids.length],b:rnd(6)});f.q=f.row.flat();f.f=Array.from({length:40},()=>[rnd(W),rnd(HT),rnd(.2,.9)]);},
+      for(let i=0;i<n;i++)f.row[i%3].push({id:ids[i%ids.length],b:rnd(6)});f.f=Array.from({length:40},()=>[rnd(W),rnd(HT),rnd(.2,.9)]);},
     /** King's place on the ground, and how far he has rolled */
     kx(f,t){return t<112?lerp(f.ax+34,132,ease.inOut(seg(t,12,108))):lerp(132,f.tx,ease.in(seg(t,126,138)));},
     ky(f,t){return lerp(134,f.gy-4,ease.in(seg(t,126,138)))-(t>=110&&t<126?Math.abs(Math.sin((t-110)*.2))*10:0);},
-    step(f,t){// draw the silhouettes ahead of time, a few per frame, so the parade never stutters
-      for(let i=0;i<4&&f.q.length;i++)lightBug(f.q.shift().id);
-      if(t>10&&t<110&&t%3===0)f.emit({x:this.kx(f,t)-6,y:140,vx:-1,vy:rnd(-1,-.2),life:18,s:2,c:bright(GOLD)});if(t>30&&t<120)f.emit({x:rnd(W),y:rnd(30,130),vy:-.5,life:30,s:2,layer:-1,c:bright(GOLD)});if(t===40)Fx.shake(3,70);
+    step(f,t){if(t>10&&t<110&&t%3===0)f.emit({x:this.kx(f,t)-6,y:140,vx:-1,vy:rnd(-1,-.2),life:18,s:2,c:bright(GOLD)});if(t>30&&t<120)f.emit({x:rnd(W),y:rnd(30,130),vy:-.5,life:30,s:2,layer:-1,c:bright(GOLD)});if(t===40)Fx.shake(3,70);
       if(t>104&&t<128){const a=rnd(TAU),d=rnd(40,120);for(let i=0;i<3;i++)f.emit({x:132+Math.cos(a+i)*d,y:70+Math.sin(a+i)*d*.6,vx:-Math.cos(a+i)*d/14,vy:(-Math.sin(a+i)*d*.6+0)/14,life:14,s:3,c:[GOLD[2],GOLD[3],'#fff']});}
       if(t>=126&&t<138)f.emit({x:this.kx(f,t),y:this.ky(f,t),k:'puff',s:7,life:12,c:bright(GOLD)});
       if(t===138){Fx.shake(16,40);f.spray(70,f.tx,f.ty,9,{k:'streak',s:3,life:34,c:bright(GOLD)});}if(t>140&&t<172)for(let i=0;i<2;i++)f.emit({x:rnd(W),y:-4,vy:rnd(.8,2.2),vx:rnd(-.4,.4),life:60,s:rint(2,3),c:[pick(['#ffe878','#f890b0','#90e8c0','#98c8f8','#fff'])]});},
@@ -470,6 +472,14 @@ const MoveFx=(()=>{
     draw(g,f,t){this.king(g,f,t);const k=seg(t,104,116)*(1-seg(t,126,132));if(k>0)S.draw(g,'crown',132,66+Math.sin(t*.15)*2,{s:2*ease.back(k)});},
     over(g,f,t){if(t<20)Ras.glow(g,f.ax+34,134,24*seg(t,0,14),'#ffe890');const k=t-138;if(k<0)return;const q=1-seg(t,166,184);for(let i=0;i<14;i++){const a=i/14*TAU+k*.012,L=260*ease.out(k/12);Ras.poly(g,[[f.tx,f.ty],[f.tx+Math.cos(a-.09)*L,f.ty+Math.sin(a-.09)*L],[f.tx+Math.cos(a+.09)*L,f.ty+Math.sin(a+.09)*L]],Ras.pat(i&1?'#ffe070':'#fff4c0',9*q));}
       blow(g,f,t,138,GOLD,1.3);if(k>6&&blink(t,172))S.draw(g,'crown',f.tx,f.ty-6-ease.out(k/40)*10,{s:2.4*ease.back((k-6)/14)});}};
+
+  // ── getting ready ──
+  // Drawing a bug for the first time costs a few milliseconds, and these two need crowds. Each frame of the burst
+  // builds one more, in the order they march on. The battle scene can start even earlier by calling warm(fx) every frame.
+  const CROWD={burst_BEETLE:()=>HORNED.flatMap(id=>[0,1].map(frame=>[id,frame])),burst_king:()=>paraders().map(id=>[id,0])};
+  const built=new Set();
+  /** Build one sprite this effect will need. Returns false once there's nothing left to do. */
+  function warm(fx){const next=CROWD[fx]&&CROWD[fx]().find(([id,frame])=>!built.has(id+frame));if(!next)return false;built.add(next[0]+next[1]);if(fx==='burst_king')lightBug(next[0]);else BugArt.get(next[0],{flip:true,frame:next[1]});return true;}
 
   // ── impact, numbers ──
   // Both return the same kind of object as play(): call update() and draw(X) until done.
@@ -518,7 +528,7 @@ const MoveFx=(()=>{
 
   return{
     /** Start an effect. Unknown names fall back to a dash of the right colour so nothing ever breaks. */
-    play(fx,o={}){if(!FX[fx])console.warn('unknown move effect',fx);const r=new Run(FX[fx]||FX.dash,o);r.cues=CUES[fx];return r;},
-    impact,num,transition,ids:Object.keys(FX),
+    play(fx,o={}){if(!FX[fx])console.warn('unknown move effect',fx);const r=new Run(FX[fx]||FX.dash,o);r.fx=fx;r.cues=CUES[fx];return r;},
+    impact,num,transition,warm,ids:Object.keys(FX),
   };
 })();

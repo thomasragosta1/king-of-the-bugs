@@ -151,7 +151,7 @@
 
     // ── one frame ──
     tick(){this.f++;this.clock++;this.parts.tick();for(const q of this.pops)q.t++;this.pops=this.pops.filter(q=>q.t<44);for(const o of[this.flash,this.flap])for(const k in o)if(o[k])o[k]--;if(this.swing)this.swing--;
-      for(const p of this.gone)p.n++;this.gone=this.gone.filter(p=>{if(p.n===20)this.landed(p);return p.n<24;});
+      for(const p of this.gone)p.n++;this.gone=this.gone.filter(p=>{if(p.n===20&&p.d!=='off')this.landed(p);return p.n<24;});
       if(!this.fin&&!this.over)this.off+=1+this.speed*.25;if(this.slide>0)this.slide=Math.max(0,this.slide-3);
       if(this.over)return this.ending();
       if(this.fin)return this.finale();
@@ -164,9 +164,10 @@
       const go=d||this.queued;this.queued=null;c.t++;
       if(c.tick&&c.t%(c.t>c.limit*.6?12:24)===0)Sfx('click',{v:.9,r:c.t%48<24?1:.8});
       if(go)this.send(go);else if(c.t>=c.limit)this.tooSlow();},
-    /** The direction asked for by d-pad or by a tap: whichever chute is nearest to the finger */
+    /** The direction asked for by d-pad or by a tap: the sign under the finger, or else the side of the plate it is on */
     wanted(){for(const d of DIRN)if(Input.pressed(d))return d;
-      const h=Input.hold,p=h?(this.finger?null:h):Input.tap&&!this.finger?Input.tap:null;this.finger=!!h;if(!p||p.y<44)return null;
+      const h=Input.hold,p=h?(this.finger?null:h):Input.tap&&!this.finger?Input.tap:null;this.finger=!!h;if(!p||p.y<44||(p.y>=344&&Math.abs(p.x-240)>70))return null;
+      for(const d of DIRN){const[x,y]=SIGN[d];if(p.x>=x*2-6&&p.x<=x*2+90&&p.y>=y*2-6&&p.y<=y*2+88)return d;}
       const x=p.x-PX*2,y=p.y-PY*2+16;return Math.abs(x)>Math.abs(y)*1.1?(x<0?'left':'right'):y<0?'up':'down';},
     next(){const j=this.jobs.shift();if(!j){this.fin={n:0,st:'dark'};return;}
       if(j.say){this.event=Object.assign({t:0},j);this.say=j.say;Sfx('ding');return;}
@@ -183,7 +184,7 @@
       const ok=d===this.answer(c);this.cur=null;this.wait=6;this.swing=14;this.turn=12;this.dir=d;this.flap[d]=24;this.gone.push(Object.assign(c,{d,ok,n:0}));Sfx(d==='up'?'whoosh':'swing',{v:.8});Input.buzz(6);
       if(ok){const fast=c.t<c.limit*.35;this.streak++;this.sorted++;this.best=Math.max(this.best,this.streak);if(fast)this.quick++;this.score+=(100+(fast?100:Math.round(80*(1-c.t/c.limit))))*this.mult;}},
     get mult(){return Math.min(3,1+Math.floor(this.streak/8));},
-    word(d,w,c){const[x,y]=SIGN[d];this.pops.push({w,x:clamp(x*2+42,74,GW-74),y:d==='down'?y*2-6:y*2+106,c,t:0});},
+    word(d,w,c){const[x,y]=SIGN[d];this.pops=this.pops.filter(q=>q.d!==d);this.pops.push({d,w,x:clamp(x*2+42,74,GW-74),y:d==='down'?y*2-6:y*2+106,c,t:0});},
     /** A parcel arrives in its chute */
     landed(p){const[sx,sy]=SIGN[p.d],x=sx+20,y=sy+16;this.flash[p.d]=20;
       if(p.ok){Sfx('coin',{v:.7,r:1+Math.min(.6,this.streak*.04)});this.parts.burst(x,y,14,1.8,{c:[STAMPS[this.at[p.d]][0],'#ffffff'],k:'spark',life:24});this.word(p.d,p.bye||(p.t<p.limit*.35?'QUICK!':'SORTED'),p.bye?'#ffffff':p.t<p.limit*.35?'#ffe070':'#a0f8c0');
@@ -266,6 +267,7 @@
       const c=this.cur,txt=this.say||(c?c.text:''),talk=!!this.say&&!F;if(txt||!F)UI.panel(8,344,464,82,talk?'dark':'card');
       if(txt){let x=26;if(c&&!this.say){X.drawImage(stamp(c.k,2),20,349,72,72);x=106;}else if(F&&F.st!=='dark'){X.drawImage(spore(1),22,346,74,74);x=106;}
         T(talk?'ANNOUNCEMENT':F?'CONTENTS, PROBABLY':c&&c.tick?'CONTENTS: LISTEN':'CONTENTS',x,365,18,talk?'#ffd860':c&&c.tick?'#d83030':'#8a8478','left','bold');TW_(wrap(txt,456-x,22),x,390,24,22,talk?'#f8f6e8':INK);}
+      else if(!F)T('Please hold.',GW/2,390,20,'#b8b2a0','center');
       for(const q of this.pops){const t=Math.max(0,q.t+(q.big?30:0)),a=t<6?ease.back(t/6):1;X.globalAlpha=clamp((44-q.t)/10,0,1);TO(q.w,q.x,q.y-ease.out(t/40)*12,Math.max(1,Math.round((q.big?16:20)*a)),q.c,'center',q.big?'head':'bold');X.globalAlpha=1;}},
   });
 })();

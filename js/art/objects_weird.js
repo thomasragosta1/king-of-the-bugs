@@ -108,6 +108,155 @@ const HONEY=['#8c3c08','#c86a10','#f0a018','#fcd048','#fff4b0'],WAX=['#a0621c','
 const HULL=['#59628e','#98a4ca','#cdd6ea','#eef2fa','#ffffff'],NAVY=['#141a44','#1e2a60','#2c3f80','#4a64b0','#7c98dc'],GOLD=['#8c4c14','#c88020','#f0c040','#fce078','#fffcd0'],GLASS=['#1c5c78','#3498a8','#70d8d0','#b0f4e4','#ffffff'];
 const MINT=['#0c5c68','#20a090','#58e0b8','#b0ffe0','#f4fffa'],CREW_LAMP='#f0a830';
 
+// ══ HIGH, HIGH, HIGH ══════════════════════════════════════════
+const PASTEL={pink:['#a85c9c','#e08cc4','#ffb8dc','#ffd8ec','#fff4fa'],mint:['#3c8c94','#68c4a8','#a0ecc4','#ccfadc','#f4fff6'],lilac:['#6860b4','#a08ce4','#ccb8fc','#e6dcff','#fbf8ff'],peach:['#b46478','#f0987c','#ffc49c','#ffe2c0','#fff8ec'],sky:['#4870b8','#78b0f0','#a8dcff','#d4f2ff','#f6fdff'],gold:['#b87030','#f0ac40','#ffdc78','#fff0b0','#fffce8']};
+const PK=Object.keys(PASTEL),BARK=['#6c5498','#9478bc','#c0a4d8','#dcc8ec','#f4ecfc'];
+/** Cloud: heaped puffs with a lavender underside. */
+const cloud=(p,list)=>heap(p,list,CLOUD,{depth:1.6});
+/** Leafy pastel crown with blossom flecks. */
+function crown(p,list,r,seed=1){for(const[x,y,a,b]of list)p.ell(x,y+2,a,b,r[0]);heap(p,list,r,{depth:1.8});p.clip();list.forEach(([x,y,a,b],i)=>{for(let k=0;k<3;k++){const u=hash2(i,k,seed)-.5,v=hash2(k,i,seed+3)-.4,q=x+u*a*1.3,w=y+v*b*1.2;p.set(q,w,r[1]);p.set(q+1,w+1,r[1]);p.set(q+2,w,r[1]);}});p.unclip();}
+
+// Clouds you can bump into. Three shapes.
+thing('cloud_puff',{w:1,h:1,variants:3,size:[34,28],paint(p,o,s){cloud(p,[[[9,19,7,6],[24,19,7.4,6],[17,13,9,9],[17,21,12,5]],[[8,20,6,5],[17,16,8,8],[26,18,6,6.4],[17,22,13,4]],[[7,19,5.6,5.4],[14,13,7,7],[24,15,8,7.4],[18,21,13,5]]][s]);done(p,17,24,14,3,.62);}});
+thing('cloud_big',{w:3,h:2,variants:2,size:[66,50],paint(p,o,s){const L=[[12,36,11,10],[54,36,11,10],[24,24,14,13],[42,20,15,15],[33,36,24,11]];cloud(p,s?L.map(([x,y,a,b])=>[66-x,y,a,b]):L);done(p,33,45,29,4,.62);}});
+// The bed at the end of the dream: moon headboard, cloud mattress, quilt turned down for you.
+thing('cloud_bed',{w:4,h:2,size:[82,74],light:{x:32,y:-52,r:40,c:'#ffe8a0',a:.6},paint(p){
+    // headboard: a crescent moon asleep in a cloud, stars on strings
+    cloud(p,[[12,36,10,12],[70,36,10,12],[24,26,12,13],[58,26,12,13],[41,20,17,16],[41,38,30,14]]);p.outline('auto',{k:.62});
+    p.ball(41,18,12,12,PASTEL.gold);p.clip();p.ell(47,14.5,10,10,CLOUD[2]);p.ell(46.4,13.4,9,8.6,CLOUD[3]);p.unclip();p.line(33,20,35,21,'#a86030');p.set(32,19,'#a86030');p.set(36,20,'#a86030');p.set(35,25,'#a86030');p.set(36,25,'#a86030');p.set(32,23,'#ff9ca8');
+    // pillows
+    for(const[x,r]of[[26,PASTEL.pink],[56,PASTEL.sky]]){p.ell(x,41,13,7,r[1]);p.ell(x-.4,40,12.4,6,r[3]);p.ell(x-2,38.6,8,3.4,r[4]);p.set(x-12,37,r[2]);p.set(x+12,37,r[2]);p.line(x-3,42,x+4,43,r[2]);}
+    // mattress, then the quilt with its corner turned back
+    p.rect(6,45,70,17,CLOUD[1]);p.rect(6,45,70,9,CLOUD[3]);p.rect(6,45,70,2,CLOUD[4]);
+    const Q=[PASTEL.pink,PASTEL.lilac,PASTEL.sky,PASTEL.mint,PASTEL.peach];for(let y=50;y<68;y++)for(let x=5;x<77;x++){if(y<58&&x+y*1.6<98)continue;const u=(x-5)/72,sag=y>57?1:0,i=Math.floor((x-5)/9),j=Math.floor((y-50)/6),r=Q[(i+j*2)%5];let v=sag?1:2;if((x-5)%9===0||(y-50)%6===0)v=sag?0:1;if(u<.1&&v===2)v=3;p.set(x,y,r[v+(sag&&v===1&&y<62?1:0)]);}
+    p.poly([[18,50],[5,58],[5,51]],PASTEL.gold[3]);p.line(18,50,5,58,PASTEL.gold[1]);
+    for(const[x,y]of[[27,60],[45,54],[63,60],[54,64],[36,65]]){p.set(x,y,'#fff');p.set(x-1,y,'#fff8d0');p.set(x+1,y,'#fff8d0');p.set(x,y-1,'#fff8d0');p.set(x,y+1,'#fff8d0');}
+    for(let x=5;x<77;x+=6)p.ell(x+3,68,3,2,PASTEL.pink[x%12<6?3:4]);p.outline('auto',{k:.5});
+    const q=new Px(82,74);cloud(q,[[7,66,7,6],[74,66,7,6],[17,69,7,4],[64,69,7,4]]);q.outline('auto',{k:.62});p.stamp(q,0,0);
+    for(const[x,y]of[[10,16],[72,16]]){p.line(x,2,x,y-4,'#e0b860');p.poly(star(x,y,4.6,2),PASTEL.gold[2]);p.poly(star(x-.4,y-.6,3,1.2),PASTEL.gold[4]);}
+    shade(p,41,70,37,3);}});
+/** Five-pointed star */
+function star(cx,cy,R,r=R*.45,rot=0){const a=[];for(let i=0;i<10;i++){const q=rot+i*TAU/10,k=i&1?r:R;a.push([cx+Math.sin(q)*k,cy-Math.cos(q)*k]);}return a;}
+// Rainbow with its feet in two clouds. Walk under it.
+thing('rainbow_arch',{w:8,h:2,solid:['##....##','##....##'],size:[156,122],frames:6,fps:4,light:[{x:14,y:-16,r:34,c:'#fff0c8',a:.4},{x:114,y:-16,r:34,c:'#fff0c8',a:.4}],paint(p){
+    const C=['#ff7890','#ffa868','#ffe078','#90e8a0','#80c8ff','#b898ff'],cx=77.5,cy=104;
+    for(let y=4;y<112;y++)for(let x=0;x<156;x++){const dx=x-cx,dy=y>cy?0:y-cy,a=Math.hypot(dx/68,dy/98),b=Math.hypot(dx/38,dy/66);if(a>1||b<1)continue;const t=(1-a)/((1-a)+(b-1)*.56),i=clamp(Math.floor(t*6),0,5),f=t*6-i;let c=C[i];if(f<.2)c=mix(c,'#ffffff',.5);else if(f>.84)c=mix(c,'#8060c0',.22);if(dx>30&&dy>-60)c=mix(c,'#a090e0',.16);if(t<.03||t>.975)c='#ffffff';p.set(x,y,c);}
+    const q=new Px(156,122);cloud(q,[[14,104,13,11],[42,106,12,9],[28,98,15,13],[28,111,25,7]]);cloud(q,[[141,104,13,11],[113,106,12,9],[127,98,15,13],[127,111,25,7]]);q.outline('auto',{k:.62});p.stamp(q,0,0);shade(p,28,116,24,3.4);shade(p,127,116,24,3.4);},
+  live(p,o,f){const S=[[24,60],[46,24],[78,10],[110,26],[133,62],[60,38],[98,40]];S.forEach(([x,y],i)=>{const k=(f+i*2)%6;if(k<3)twinkle(p,x,y,k===1?3:1,'#ffffff');});}});
+// Candy-floss tree. o.c: pink mint lilac peach sky gold
+thing('sky_tree',{w:3,h:2,variants:3,size:[70,86],paint(p,o,s){const r=PASTEL[o.c]||PASTEL[PK[s]];p.limb([[35,80],[34,62],[36,44]],6,4,BARK);p.limb([[35,58],[24,44]],3,2,BARK);p.limb([[35,60],[48,44]],3,2,BARK);p.poly([[26,81],[31,72],[39,72],[45,81]],BARK[1]);p.poly([[26,81],[31,72],[34,72],[33,81]],BARK[3]);
+    p.curve(34,70,32,66,35,64,BARK[0]);crown(p,[[16,42,14,12],[54,42,14,12],[35,46,20,11],[22,26,15,14],[48,24,16,15],[35,15,15,13],[35,32,18,14]],r,s+2);
+    const g=PASTEL[s===1?'pink':'gold'];for(const[x,y]of[[18,36],[47,30],[33,18],[56,44],[28,48]]){p.set(x,y,g[4]);p.set(x-1,y,g[2]);p.set(x+1,y,g[2]);p.set(x,y-1,g[2]);p.set(x,y+1,g[1]);}
+    done(p,35,81,20,4,.55);cloud(p,[[24,82,5,3],[46,83,6,3]]);}});
+// A cottage in the top of a cloud tree. o.roof / o.door colours. Way in: doorX 2.
+thing('sky_house',{w:5,h:3,variants:3,size:[116,130],doorX:2,frames:4,fps:3,light:[{x:40,y:-20,r:36,c:'#ffe0a0',a:.6},{x:62,y:-34,r:20,c:'#ffe0a0',a:.6}],paint(p,o,s){
+    const r=PASTEL[o.c]||PASTEL[['mint','pink','lilac'][s]],R=o.roof?cloth(o.roof):[['#8c2c5c','#cc4c78','#f87898','#ffa8b8','#ffd8dc'],['#3c5cac','#5888dc','#80b4f8','#b0d8ff','#e0f4ff'],['#a85c20','#e08c30','#fcb850','#ffd888','#fff0c8']][s];
+    crown(p,[[16,84,15,16],[100,84,15,16],[24,60,17,18],[92,58,17,18],[40,44,18,16],[78,42,18,16],[14,106,13,12],[102,106,13,12]],r,s);
+    p.outline('auto',{k:.55});
+    // round plaster walls
+    const W=['#a890b8','#d8c4d8','#fff4e4','#fffcf4','#ffffff'];drum(p,58,66,119,31,5,W,{flat:true});p.rect(27,114,63,8,W[1]);for(let x=-31;x<=31;x++){const e=Math.sqrt(1-(x/31.4)**2)*5;p.rect(58+x,117+e,1,3,'#b0a0c8');p.set(58+x,117+e,'#dcd0ec');}
+    // cone roof with scalloped shingles
+    for(let y=14;y<74;y++){const t=(y-14)/60,hw=3+t*36+t*t*5;for(let x=Math.ceil(-hw);x<=hw;x++){const u=x/hw,e=Math.sqrt(Math.max(0,1-u*u))*6*t,yy=y+e,j=Math.floor(y/8),f=y%8,q=(Math.asin(clamp(u,-1,1))/Math.PI+.5)*(5+j*1.4)+(j&1)*.5,fr=q-Math.floor(q);let v=u<-.6?2:u<-.05?3:u<.5?2:1;if(f>=7||(f>4&&(fr<.12||fr>.88)))v=Math.max(0,v-1);else if(f<2&&v<4&&u<.3)v++;p.set(58+x,yy,R[v]);}}
+    for(let x=-43;x<=43;x++){const e=Math.sqrt(Math.max(0,1-(x/43.4)**2))*6;p.rect(58+x,73+e,1,3,R[x<0?1:0]);p.set(58+x,73+e,'#fff4e4');}dim(p,28,79,61,4,'30');
+    p.limb([[58,16],[58,8]],1.4,1,GOLD);p.poly(star(58,6,6,2.6),GOLD[2]);p.poly(star(57.4,5.2,4,1.6),GOLD[4]);
+    // chimney
+    p.poly([[80,44],[80,26],[88,26],[88,54]],W[2]);p.rect(86,26,2,26,W[1]);p.rect(78,24,12,4,R[2]);p.rect(78,24,12,1,R[4]);
+    // door, heart window, porthole, flower box
+    p.poly([[48,121],[48,98],[52,91],[64,91],[68,98],[68,121]],'#c8a8d0');const D=cloth(o.doorCol||['#58a0d8','#e87898','#8c78d8'][s]);p.poly([[50,121],[50,99],[53,93],[63,93],[66,99],[66,121]],D[2]);p.poly([[50,121],[50,99],[53,93],[57,93],[57,121]],D[3]);p.rect(58,94,1,27,D[1]);p.poly(star(58,102,4,1.8),'#fff4b0');p.ell(63,109,1,1,GOLD[2]);p.rect(46,121,24,3,'#e8dcf4');p.rect(46,121,24,1,'#fff');
+    for(const x of[37,80]){p.ell(x,100,6.4,6.4,'#c8a8d0');p.ell(x,100,5,5,'#ffe8a8');p.ell(x-.6,99.4,3.6,3.6,'#fff8dc');p.line(x,95,x,105,'#c8a8d0');p.line(x-5,100,x+5,100,'#c8a8d0');p.rect(x-6,107,13,3,BARK[1]);for(let i=0;i<4;i++)p.ell(x-5+i*3.4,106,1.4,1.4,['#ff90b8','#ffe078','#fff','#b8a0ff'][i]);}
+    p.outline('auto',{k:.42});
+    const q=new Px(116,130);cloud(q,[[14,120,13,7],[34,122,9,5],[102,120,13,7],[82,122,9,5]]);crown(q,[[20,110,9,8],[97,111,9,8]],r,s+4);q.outline('auto',{k:.55});p.stamp(q,0,0);shade(p,58,125,52,4);},
+  live(p,o,f){smoke(p,84,22,f,4,{k:2,H:20,g:3,s:2,drift:4,r:CLOUD});}});
+
+// ── the band ──
+/** Speaker cabinet with n cones; pump>0 pushes the cones out. */
+function cab(p,x,y,w,h,n,pump=0,c='#e87848'){const r=ramp(c);p.rect(x,y,w,h,r[1]);p.rect(x,y,w-1,h-1,r[2]);p.rect(x,y,w,1,r[4]);p.rect(x,y,1,h,r[3]);p.rect(x+2,y+2,w-4,h-4,'#3c2850');const H=(h-4)/n;for(let i=0;i<n;i++){const cx=x+w/2-.5,cy=y+2+H*(i+.5)-.5,R=Math.min(w,H+4)/2-3;p.ell(cx,cy,R,R,'#1c1030');p.ell(cx,cy,R-1,R-1,'#6c5888');p.ell(cx-.4,cy-.4,R-2-pump*.4,R-2-pump*.4,'#8c78ac');p.ell(cx,cy,R*.42+pump*.7,R*.42+pump*.7,pump?'#fff0b0':'#d8c8f0');p.set(cx-R*.4,cy-R*.5,'#c0b0dc');}}
+// Amplifier. o.c cabinet colour, o.stack: head on a cab
+thing('amp',{w:1,h:1,size:[24,42],frames:2,fps:4,paint(p,o){const c=o.c||'#e87848',r=ramp(c),h=o.stack?0:14;
+    p.rect(3,h+2,18,10,r[2]);p.rect(3,h+2,18,1,r[4]);p.rect(3,h+2,1,10,r[3]);p.rect(20,h+2,1,10,r[1]);p.rect(5,h+4,14,6,GOLD[2]);p.rect(5,h+4,14,1,GOLD[4]);for(let i=0;i<4;i++){p.set(7+i*3,h+6,'#3c2850');p.set(7+i*3,h+7,'#8c5010');}p.rect(17,h+8,1,1,'#ff4848');p.rect(9,h,7,2,'#3c2850');
+    if(o.stack)cab(p,2,h+12,20,26,2,0,c);else cab(p,2,h+12,20,12,1,0,c);p.rect(3,38,3,2,'#3c2850');p.rect(18,38,3,2,'#3c2850');done(p,12,39,10,2);},
+  live(p,o,f){if(f){if(o.stack)cab(p,2,12,20,26,2,1,o.c);else cab(p,2,26,20,12,1,1,o.c);}p.rect(17,(o.stack?0:14)+8,2,1,f?'#ff9090':'#ff4848');}});
+// Acorn-cap drums and leaf cymbals, waiting for somebody big enough to play them
+thing('drumkit',{w:2,h:1,size:[60,46],zoff:12,paint(p){const S=ramp('#e05878'),skin='#fff8e4';
+    for(const[x,y,d]of[[9,10,-1],[50,9,1]]){p.limb([[x,42],[x,y]],1,.8,IRON);p.poly([[x-9,y+d],[x,y-2],[x+9,y-d],[x,y+2]],PASTEL.mint[2]);p.line(x-8,y+d,x+8,y-d,PASTEL.mint[4]);p.line(x-7,y+d+1,x+7,y-d+1,PASTEL.mint[0]);p.set(x,y-2,GOLD[2]);}
+    drum(p,20,18,26,7.4,2.8,S);p.ell(20,18,6.4,2,skin);drum(p,39,18,26,7.4,2.8,S);p.ell(39,18,6.4,2,skin);
+    drum(p,8,29,40,7,2.6,ramp('#b88858'));p.ell(8,29,6,1.9,skin);drum(p,51,28,41,7.4,2.8,ramp('#b88858'));p.ell(51,28,6.4,2,skin);
+    p.ell(30,33,12.6,11,S[0]);p.ell(29.6,32.6,12,10.4,S[2]);p.ell(30,33,10,8.8,skin);p.ell(29,31.6,8,6.4,'#ffffff');p.ring(30,33,10.4,9.2,GOLD[2],1);txt(p,'17',30.5,29.5,'#d83860',BOLD);
+    p.rect(20,42,2,2,IRON[2]);p.rect(38,42,2,2,IRON[2]);done(p,30,43,27,2.6);}});
+// Dandelion microphone
+thing('mic',{w:1,h:1,size:[20,38],paint(p){p.limb([[10,34],[10,14]],1,.9,IRON);p.limb([[4,35],[10,31],[16,35]],1.1,1.1,IRON);p.limb([[10,16],[8,11]],1.2,1.2,GOLD);p.ball(7.6,7.6,4.6,4.6,CLOUD);for(let i=0;i<8;i++){const a=i*TAU/8;p.set(7.6+Math.sin(a)*3,7.6+Math.cos(a)*3,PASTEL.pink[1]);}p.set(7,7,PASTEL.pink[1]);p.curve(8,13,18,22,14,35,'#4c3868');done(p,10,35,7,1.8);}});
+// A star in a jar on a crooked stalk. o.c glass colour
+thing('star_lantern',{w:1,h:1,size:[30,58],frames:4,fps:3,light:{x:11,y:-40,r:50,c:'#ffe890',a:.9},paint(p){p.limb([[18,54],[17,34],[20,16],[13,7]],2,1.3,BARK);p.curve(18,36,24,34,26,28,BARK[2]);p.ell(26,27,2.6,1.6,PASTEL.mint[2]);p.line(13,7,12,11,BARK[1]);cloud(p,[[14,54,5,3],[22,55,6,3]]);p.outline('auto',{k:.5});shade(p,18,56,9,1.8);},
+  live(p,o,f){const x=12,y=21+[0,1,1,0][f],q=new Px(30,58);halo(p,x,y,12,13,'#ffe890',[['60',.7],['30',1]]);q.rect(x-2,y-11,5,2,GOLD[1]);q.rect(x-2,y-11,5,1,GOLD[4]);q.poly(star(x,y,8.4,3.8,(f-1.5)*.03),PASTEL.gold[2]);q.poly(star(x-.4,y-.6,5.6,2.6),PASTEL.gold[3]);q.poly(star(x-.4,y-.6,3.4,1.6),'#ffffff');q.outline('auto',{k:.55});p.stamp(q,0,0);if(f%2)twinkle(p,x+8,y-8,2,'#ffffff');}});
+// The bass player has rolled himself up. o.open: an empty, unrolled leaf.
+thing('leaf_roll',{w:2,h:1,size:[44,32],frames:4,fps:2,paint(p,o){if(o.open){p.poly([[3,24],[12,17],[30,16],[41,20],[32,27],[14,29]],'#58b048');p.poly([[6,24],[13,19],[30,18],[38,20],[30,25],[14,27]],'#84d468');p.line(5,24,38,20,'#3c8c3c');for(let i=0;i<4;i++){p.line(12+i*7,23-i,15+i*7,19,'#3c8c3c');p.line(12+i*7,23-i,16+i*7,26-i*.4,'#3c8c3c');}for(const x of[14,26])p.rect(x,20,1,6,'#fffcf0');done(p,22,27,19,2.4);}},
+  live(p,o,f){if(o.open)return;const b=[0,0,1,1][f],L=['#2c6c38','#489c40','#74c850','#a8ec78','#e0ffb0'];
+    // tail end with stubby feet, sticking out
+    p.limb([[34,22],[41,23-b]],5,3.4,['#2c4870','#3c70a0','#68a8d0','#a0d8f0','#e0f8ff']);for(const x of[36,39])p.rect(x,26,2,3,'#3c2850');p.set(43,19-b,'#f0a040');p.set(42,18-b,'#f0a040');
+    p.limb([[7,20-b*.5],[34,20-b*.5]],8.6+b*.6,8+b*.6,L);
+    p.ell(6,20,5,8+b*.6,L[1]);p.ell(6,20,3.6,6,L[3]);p.ell(6.4,20.4,2.4,4,L[0]);p.ell(6.6,20.6,1.2,2.4,L[2]);
+    p.line(10,14,34,15,L[4]);p.line(11,20,35,20,L[1]);for(let i=0;i<4;i++)p.line(14+i*6,20,18+i*6,14,L[1]);
+    for(const x of[14,24]){for(let y=-9;y<=9;y++)p.set(x+Math.round(Math.sqrt(1-(y/9.6)**2)*2),20+y,'#fffcf0');p.set(x+1,12,'#fff');}
+    p.poly([[33,12],[42,6],[39,14]],L[2]);p.line(33,12,42,6,L[4]);done(p,22,28,19,2.4);}});
+// Party balloon tied to a very small cloud. o.c colour name; variants change the shape
+thing('balloon',{w:1,h:1,variants:4,size:[28,56],frames:6,fps:4,paint(p){cloud(p,[[10,50,4,3],[18,50,4.4,3],[14,48,5,4]]);p.outline('auto',{k:.62});shade(p,14,53,8,1.8);},
+  live(p,o,f,s){const r=PASTEL[o.c]||[['#8c1c48','#d03860','#f86880','#ffa0a8','#ffe8e8'],PASTEL.gold,PASTEL.sky,PASTEL.lilac][s],b=Math.round(Math.sin(f/6*TAU)*2),x=14+Math.round(Math.sin(f/6*TAU+1)),y=15+b,q=new Px(28,56);
+    p.curve(14,46,10+b,36,x,y+13,'#7c6ca8');if(s===1){q.poly(star(x,y,13,6.6),r[1]);q.poly(star(x-.4,y-.8,11.6,5.6),r[2]);q.poly(star(x-1.6,y-2,6.6,3.6),r[3]);}
+    else if(s===3){q.ball(x-4.4,y-3,6.4,6.4,r);q.ball(x+4.4,y-3,6.4,6.4,r);q.poly([[x-10,y],[x+11,y],[x+.5,y+12]],r[2]);q.poly([[x-9.6,y-1],[x,y-2],[x,y+9]],r[3]);q.poly([[x+5,y],[x+11,y],[x+1,y+12]],r[1]);}
+    else{q.ball(x,y,9.6,11,r);}
+    q.poly([[x-2,y+14],[x+3,y+14],[x+.5,y+11]],r[1]);q.line(x-5,y-6,x-6,y-2,'#ffffff');q.set(x-4,y-7,'#fff');q.outline('auto',{k:.5});p.stamp(q,0,0);}});
+
+// The Seventeen's stage: a cicada the size of a church with stained-glass wings, and everything turned up to 17.
+// People can climb the steps (middle front tile) and stand on the deck; whoever stands on it is drawn in front.
+const STG={W:200,H:178,x0:28,cx:100,back:110,front:158,bot:174};
+let WINGPIX=null;
+/** Pixels of the right wing, grouped into panes between the veins. */
+function wingPanes(){if(WINGPIX)return WINGPIX;const q=new Px(STG.W,STG.H),A=[[108,64],[124,42],[146,28],[168,22],[184,26],[190,38],[184,56],[168,74],[146,90],[124,100],[110,96]],B=[[108,86],[126,96],[150,96],[166,104],[160,118],[138,122],[114,116]];
+  const out=[];for(const[P,rx,ry,k]of[[B,104,84,1],[A,104,72,0]]){const m=new Px(STG.W,STG.H);m.poly(P,'#fff');for(let y=0;y<STG.H;y++)for(let x=0;x<STG.W;x++){if(!m.d[y*STG.W+x])continue;const a=Math.atan2(y-ry,x-rx),d=Math.hypot(x-rx,y-ry),n=(a+1.1)*4.6,i=Math.floor(n),j=Math.floor((d+hash2(i,k,3)*9)/(15+hash2(i,k,6)*5));
+      const edge=!m.get(x-1,y)||!m.get(x+1,y)||!m.get(x,y-1)||!m.get(x,y+1),a2=(Math.atan2(y-ry,x+1-rx)+1.1)*4.6,a3=(Math.atan2(y+1-ry,x-rx)+1.1)*4.6,d2=Math.hypot(x+1-rx,y-ry),d3=Math.hypot(x-rx,y+1-ry),J=v=>Math.floor((v+hash2(i,k,3)*9)/(15+hash2(i,k,6)*5));
+      const vein=edge||Math.floor(a2)!==i||Math.floor(a3)!==i||J(d2)!==j||J(d3)!==j;out.push([x,y,vein?-1:Math.floor(hash2(i+k*20,j,8)*5),d+k*20,edge,(x+y)%9<2]);}}
+  return WINGPIX=out;}
+const PANE=[['#c83878','#ff70a8','#ffb8d8'],['#d88020','#ffc048','#fff0a0'],['#1c9c88','#50e0b8','#c0ffe8'],['#3868d8','#70b0ff','#d0ecff'],['#8848d0','#c088ff','#ecd4ff']];
+thing('stage_cicada',{w:9,h:4,solid:['#########','##.....##','##.....##','####.####'],size:[STG.W,STG.H],zoff:64,frames:8,fps:7,
+  light:[{x:72,y:-60,r:90,c:'#ffc8f0',a:.8},{x:16,y:-40,r:40,c:'#80d8ff',a:.6},{x:128,y:-40,r:40,c:'#ffd070',a:.6},{x:72,y:-126,r:40,c:'#fff0b0',a:.8}],
+  paint(p){const{cx,x0,back,front,bot}=STG,T=['#40386c','#6c60a0','#9c90d0','#ccc4f4','#f4f0ff'];
+    // lighting towers and top truss
+    const truss=(x,y0,y1)=>{p.rect(x,y0,10,y1-y0,'#2c2450');p.rect(x,y0,2,y1-y0,T[3]);p.rect(x+8,y0,2,y1-y0,T[1]);for(let y=y0;y<y1-4;y+=10){p.line(x+1,y,x+8,y+9,T[2]);p.line(x+8,y,x+1,y+9,T[2]);p.rect(x,y,10,1,T[3]);}};
+    truss(6,16,front);truss(184,16,front);p.rect(4,8,192,9,'#2c2450');p.rect(4,8,192,2,T[4]);p.rect(4,15,192,2,T[1]);for(let x=6;x<192;x+=8){p.line(x,15,x+4,9,T[2]);p.line(x+4,9,x+8,15,T[2]);}
+    // deck: warm boards, darker towards the back
+    for(let y=back;y<front;y++)for(let x=x0;x<172;x++){const j=(y-back)/(front-back),b=Math.floor((x-cx)/(5+j*2)+60),f=(x-cx)/(5+j*2)+60-b;p.set(x,y,mix(f<.16?'#8c4c5c':b%3?'#e09878':'#e8a888','#5c3070',j<.12?.45:j<.3?.2:0));}
+    p.rect(x0,back,144,2,'#5c3060');p.rect(x0,front-2,144,2,'#ffd0b0');
+    // front face with foot lights, steps in the middle
+    p.rect(x0,front,144,bot-front,'#8c4870');p.rect(x0,front,144,2,'#fff0d8');for(let x=x0;x<172;x+=9)p.rect(x,front+2,1,bot-front-2,'#6c3460');p.rect(x0,bot-2,144,2,'#542850');
+    p.rect(cx-9,front-2,18,18,'#6c3460');for(let i=0;i<4;i++){p.rect(cx-9,front-1+i*4,18,2,'#ffe4c8');p.rect(cx-9,front+1+i*4,18,2,'#c07888');}
+    p.outline();
+    // the great cicada: abdomen, thorax, broad head
+    const G=['#1c3c48','#2c6c5c','#4ca070','#88d890','#d8ffc0'],K=['#1c1838','#2c2850','#483c74','#6c5ca0','#a898d8'];
+    p.ball(cx,96,15,30,G);p.clip();for(let i=0;i<5;i++){for(let x=-16;x<=16;x++)p.rect(cx+x,82+i*8+Math.sqrt(1-(x/17)**2)*4,1,3,K[x<-4?2:1]);}p.unclip();
+    p.ball(cx,66,23,17,G);p.clip();p.path([[cx-14,56],[cx-7,68],[cx,58],[cx+7,68],[cx+14,56]],K[1],4);p.path([[cx-14,55],[cx-7,67],[cx,57],[cx+7,67],[cx+14,55]],K[3],1);p.ell(cx,76,5,4,GOLD[2]);p.ell(cx-.6,75,3.4,2.6,GOLD[4]);p.unclip();
+    p.ball(cx,46,22,12,G);p.poly([[cx-6,50],[cx+7,50],[cx+3,62],[cx-2,62]],G[1]);for(let i=0;i<4;i++)p.line(cx-5+i,51+i*3,cx+5-i,51+i*3,G[3]);
+    for(const s of[-1,1]){p.limb([[cx+s*8,38],[cx+s*14,28]],1.2,.8,K);p.limb([[cx+s*16,74],[cx+s*26,88],[cx+s*22,106]],2.6,1.6,G);}
+    p.outline();
+    // drum riser
+    drum(p,cx,112,120,30,6,['#5c2c6c','#8c48a0','#c070d0','#e8a8f0','#ffe0ff']);p.ell(cx,111.6,27,4.6,'#a058b8');
+    // speaker walls
+    for(const x of[x0+1,142]){cab(p,x,80,29,24,1,0,'#f07858');cab(p,x,104,29,22,2,0,'#f0a048');cab(p,x,126,29,26,1,0,'#e85888');}
+    // bulb sign
+    p.poly([[cx-20,18],[cx-16,1],[cx+16,1],[cx+20,18],[cx+16,26],[cx-16,26]],'#a82c5c');p.poly([[cx-17,18],[cx-14,3],[cx+14,3],[cx+17,18],[cx+14,24],[cx-14,24]],'#e84878');txt(p,'17',cx+.5,5,'#fff8d0',BOLD,.5,2);
+    // cloud skirts, because this is the sky
+    const q=new Px(p.w,p.h);cloud(q,[[14,166,14,9],[34,170,12,6],[4,160,9,8],[186,166,14,9],[166,170,12,6],[196,160,9,8]]);q.outline('auto',{k:.62});p.stamp(q,0,0);shade(p,cx,bot,92,4);},
+  live(p,o,f){const{cx,x0,front}=STG,t=f/8*TAU;
+    // wings: a wave of light runs outwards through the panes. Painted behind the body.
+    p.behind=true;for(const[x,y,k,d,edge,glint]of wingPanes()){const w=Math.sin(d*.075-t),v=k<0?0:w>.35?2:w>-.45?1:0,c=k<0?(edge?'#4c2c18':'#8c4c20'):(glint&&v===2?'#ffffff':PANE[k][v]);p.set(x,y,c);p.set(2*cx-x,y,c);}
+    // spot beams from the truss
+    const B=['#ff90d0','#90e0ff','#fff0a0','#b0ffb8'];[24,60,140,176].forEach((x,i)=>{const a=Math.sin(t+i*1.7)*.32+(x<cx?.24:-.24),L=100,ex=x+Math.sin(a)*L,ey=18+Math.cos(a)*L;p.poly([[x-2,18],[x+3,18],[ex+15,ey],[ex-15,ey]],B[(i+(f>>2))%4]+'50');});p.behind=false;
+    [24,60,140,176].forEach((x,i)=>{p.rect(x-4,14,9,6,'#2c2450');p.rect(x-3,19,7,2,B[(i+(f>>2))%4]);p.rect(x-2,20,5,1,'#ffffff');});
+    // eyes, bulbs, foot lights, pumping speakers
+    const e=f%4<2;for(const s of[-1,1]){p.ball(cx+s*20,43,7,7,e?['#8c1030','#e02848','#ff6068','#ffb0a0','#ffffff']:['#701030','#b81c40','#e84050','#ff8880','#ffe0d0']);}for(const[x,y]of[[-4,39],[4,39],[0,35]])p.ball(cx+x,y,1.6,1.6,GOLD);
+    const ring=[];for(let i=0;i<7;i++){ring.push([cx-14+i*4.8,2]);ring.push([cx-14+i*4.8,24]);}ring.push([cx-18,10],[cx+18,10],[cx-19,17],[cx+19,17]);ring.forEach(([x,y],i)=>{const on=(i+f)%3!==0;p.rect(x-1,y-1,2,2,on?'#fff8c0':'#c07030');});
+    for(let i=0;i<15;i++){const x=x0+5+i*9.6;if(Math.abs(x-cx)<11)continue;const c=B[(i+f)%4];p.rect(x-1,front+5,4,4,c);p.rect(x,front+5,2,2,'#ffffff');}
+    if(f%2===0)for(const x of[x0+1,142]){cab(p,x,80,29,24,1,1,'#f07858');cab(p,x,126,29,26,1,1,'#e85888');}}});
+
 // ══ DUST ══════════════════════════════════════════════════════
 const SAND=['#8c5c48','#cc9c64','#efcf8e','#f7e0ac','#fff2cc'],SANDSH='#c8965a',CLAY=ramp('#c87848'),ADOBE=ramp('#dca870');
 /** Sand banked up against something: lit crest, body in the ground's own colour so it melts into the map.
@@ -150,7 +299,7 @@ thing('wreck_hull',{w:8,h:5,size:[178,164],doorX:3,frames:8,fps:5,light:[{x:28,y
     p.at();parcel(p,110,138,15,5,9,{c:'#c8935a'});parcel(p,126,132,12,4,8,{c:'#88a8dc',tape:'#fff4d8'});p.poly([[12,152],[26,148],[29,157],[15,160]],HULL[2]);p.line(12,152,26,148,HULL[4]);p.poly([[14,154],[17,153],[20,159],[17,159]],NAVY[2]);
     for(const[x,y,w]of[[108,151,20],[124,143,16]]){p.rect(x,y,w,2,SAND[2]);p.rect(x+2,y-1,w-6,1,SAND[3]);}
     p.behind=true;p.ell(88,158,84,6,'#a0683c60');p.behind=false;},
-  live(p,o,f){smoke(p,34,72,f,8,{k:5,H:70,g:8,s:3,drift:12});smoke(p,122,34,(f+3)%8,8,{k:3,H:34,g:4,s:1.6,drift:10});
+  live(p,o,f){smoke(p,34,72,f,8,{k:7,H:74,g:9,s:4,drift:14});smoke(p,122,34,(f+3)%8,8,{k:3,H:34,g:4,s:1.6,drift:10});
     const s=[[36,84],[44,92],[30,88],[40,76]][f%4];if(f%3!==2)twinkle(p,s[0],s[1],f%2+1,'#fff8c0','#ffb040');
     const e=[1,0,2,1][f%4];p.clip();p.ell(41,84,3+e,2.4+e*.6,'#ffd880');p.unclip();}});
 

@@ -181,7 +181,7 @@ fit('bed_hospital',{w:1,h:2,size:[32,46],
     }},
   shine(p,o){if(!o.cocoon)return;const w='#ffffffd8',d='#ece4f4a8';
     for(const[a,b,cx,cy,c,e]of[[9,16,5,13,1,17],[8,22,4,23,0,29],[8,28,4,32,1,38],[9,33,6,40,4,44],[23,15,28,12,30,17],[24,22,29,24,31,30],[24,28,28,34,31,38],[22,34,26,40,28,44],[13,12,11,6,8,3],[19,12,22,6,24,2],[16,11,17,7,15,3]])p.curve(a,b,cx,cy,c,e,(a+b)&1?w:d);
-    p.curve(13,29,16,32,20,29,'#ffffff90');p.curve(13,18,16,19,18,17,'#ffffff78');
+    
     for(const[x,y]of[[3,17],[28,20],[6,31],[27,33],[12,8]])p.set(x,y,'#ffffff');}});
 /** The Quiet ward's bed: no pattern, no shadow side, perfectly symmetrical. */
 const BLAND=['#a8acb4','#c4c8ce','#dcdfe3','#eceef0','#f8f8f8'];
@@ -416,7 +416,7 @@ fit('kitchen_counter',{w:2,h:1,size:o=>[(o.w||2)*16+2,46],variants:3,paint(p,o,s
   if(o.upper){const r=R(o.color||'#e8dcc0');p.rect(1,1,W,13,r[2]);p.rect(1,1,W,1,r[4]);p.rect(1,13,W,1,r[0]);for(let i=0;i<Math.round(W/16);i++)door(p,3+i*16,3,13,9,r,i&1?'l':'r');}
   const T=[()=>{p.rect(4,y+4,9,5,'#d8a868');p.rect(4,y+4,9,1,'#f0cc94');p.rect(5,y+3,6,3,'#c87838');p.rect(5,y+3,6,1,'#f0b870');for(const d of[6,8,10])p.set(d,y+4,'#8a4a20');p.line(14,y+9,14,y+4,'#e8f0f4');p.rect(14,y+8,1,3,'#5c3c2c');},
     ()=>{for(const[a,c]of[[4,'#d85c50'],[9,'#e8b040']]){const q=R(c);p.rect(a,y-3,5,8,q[2]);p.rect(a,y-3,1,8,q[4]);p.rect(a+4,y-3,1,8,q[1]);p.rect(a,y-4,5,2,'#e8f0f4');p.rect(a+1,y,3,2,'#fff4d8');}},
-    ()=>{pot(p,8,y+6,7,5,'#e8e0d0');foliage(p,8,y+1,2,.5);}];
+    ()=>{pot(p,9,y+7,8,5,'#5888b8');foliage(p,9,y+2,3,.55);}];
   T[s%3]();if(W>24){const q=(s+1)%3;p.ball(W-6,y+3,3.4,2.8,STEEL);p.rect(W-9,y,7,1,STEEL[3]);p.rect(W-7,y-2,2,2,'#40384c');if(q)p.path([[W-14,y+2],[W-10,y+2]],STEEL[2]);p.ell(W-15,y+7,2.4,1.4,'#ffffff');p.ell(W-15,y+7,1.4,.8,'#d8e4f0');}}});
 /** Kitchen sink with a tap that drips. */
 fit('sink',{w:1,h:1,size:[18,46],frames:6,fps:5,paint(p,o,s,f){const y=unit(p,1,16,o);rr(p,3,y+2,12,8,STEEL[4]);rr(p,4,y+3,10,6,STEEL[1]);p.rect(5,y+5,8,3,STEEL[2]);p.rect(9,y+7,2,1,STEEL[0]);p.rect(8,y-6,2,8,STEEL[3]);p.rect(8,y-6,1,8,STEEL[4]);p.rect(8,y-7,5,2,STEEL[3]);p.rect(8,y-7,5,1,STEEL[4]);p.rect(12,y-5,1,2,STEEL[2]);p.rect(6,y,2,2,'#d85c50');p.rect(11,y,2,2,'#4888d0');if(f<4)p.rect(12,y-3+f*3,1,2,'#78c8f0');}});
@@ -443,7 +443,7 @@ function crackedJar(p,x,y){jar(p,x,y,13,15,{lid:'#b8a070'});p.rect(x+4,y+7,9,6,'
   p.rect(x+6,y+8,1,4,'#803848');p.rect(x+8,y+8,1,4,'#803848');p.rect(x+10,y+8,1,4,'#803848');p.set(x+9,y+9,'#803848');p.rect(x+11,y+9,2,1,'#803848');p.rect(x+11,y+11,2,1,'#803848');}
 fit('jar_cracked',{w:1,h:1,raised:true,solid:false,size:[18,24],paint(p){crackedJar(p,2,5);},shine(p){p.path([[4,6],[7,9],[5,12],[8,15],[6,18]],'#5c88a0');p.path([[7,9],[11,8],[14,10]],'#5c88a0');p.path([[8,9],[12,9]],'#ffffff');p.path([[5,13],[3,15]],'#5c88a0');}});
 /** Dr. Marshall's desk (3×1): microscope, coffee with soil in it, a crossword, jars, stacks of notes. */
-fit('desk_doctor',{w:3,h:1,size:[52,46],frames:4,fps:4,light:{x:42,y:-26,r:24,c:'#ffe0a0',a:.6},paint(p,o){const r=R(o.color||'#b0744c'),y=20;
+fit('desk_doctor',{w:3,h:1,size:[52,49],frames:4,fps:4,light:{x:30,y:-26,r:24,c:'#ffe0a0',a:.6},paint(p,o){const r=R(o.color||'#b0744c'),y=20;
   p.rect(18,y+16,16,7,r[0]);box(p,1,y,50,14,12,r);p.rect(18,y+18,16,8,mix(r[0],'#1c1640',.5));p.rect(18,y+17,16,1,r[0]);for(const x of[2,35]){door(p,x,y+17,15,4,r);door(p,x,y+21,15,5,r);}
   p.rect(17,y+3,17,9,'#486858');p.rect(18,y+4,15,7,'#5c8470');
   // crossword
@@ -451,7 +451,7 @@ fit('desk_doctor',{w:3,h:1,size:[52,46],frames:4,fps:4,light:{x:42,y:-26,r:24,c:
   microscope(p,3,y-7);mug(p,37,y+4,'#f4f0ea');p.ell(36,y+11,2.4,1,'#ffffff');p.line(34,y+11,38,y+10,STEEL[2]);p.set(39,y+5,'#4a3018');
   jar(p,44,y-3,6,9,{lid:'#4888c8',bug:null});p.line(46,y+4,47,y+1,'#58a048');for(let k=0;k<3;k++){p.rect(18+(k&1),y-1-k*2,9,2,'#fffaf0');p.rect(18+(k&1),y-k*2,9,1,'#c8bccc');}
   p.rect(30,y-5,1,8,GOLD[2]);p.ell(30.5,y+2,2.4,1,GOLD[2]);p.poly([[27,y-5],[29,y-9],[33,y-9],[35,y-5]],R('#3c9068')[2]);p.rect(29,y-9,4,1,'#90e0b0');p.rect(27,y-5,8,1,'#fff0a8');},
-  shine(p,o,s,f){steam(p,39,p.h-24,f,2);}});
+  shine(p,o,s,f){steam(p,39,21,f,2);}});
 /** The three starters, in jars on a cloth on a trolley. The one you chose (G.flags.starter) disappears by itself;
  *  hide:['firefly'] or hide:[0,2] removes others. */
 fit('tray_bugs',{w:2,h:1,size:[38,42],frames:4,fps:2,key:()=>typeof G!=='undefined'&&G&&G.flags?G.flags.starter||'':'',paint(p,o,s,f){
@@ -504,5 +504,109 @@ fit('bug_hotel',{w:2,h:2,size:[40,58],frames:6,fps:1,light:[{x:16,y:-22,r:34,c:'
   win(15,28,10,9,1);win(5,40,9,9,2);win(26,40,9,9,3);p.rect(5,49,9,2,'#58a848');p.rect(26,49,9,2,'#58a848');for(const x of[6,9,12,27,30,33])p.set(x,49,['#f07090','#f8d048','#ffffff'][x%3]);
   // door and awning
   p.poly([[16,53],[16,43],[18,41],[22,41],[24,43],[24,53]],'#7c3c50');p.rect(17,43,1,9,'#b05c70');p.rect(22,47,1,1,GOLD[4]);p.rect(18,43,4,3,'#ffd868');for(let i=0;i<12;i++)p.rect(14+i,38,1,3-(i%4===3?1:0),(i>>1)&1?'#fff4e0':'#d85c50');}});
+
+// ══ 13. LABS AND LEARNING ═════════════════════════════════════
+/** Glass tank on a wooden stand. Paint the inside with fill(x,y,w,h). */
+function tank(p,W,y,h,r,fill){const f=box(p,1,y+h-3,W-2,4,12,r);for(let i=0;i<Math.round((W-2)/16);i++)door(p,3+i*16,f,13,8,r,i&1?'l':'r');
+  p.rect(2,y,W-4,h,'#c8ecf4');fill(3,y+2,W-6,h-4);p.rect(2,y,W-4,2,IRON[2]);p.rect(2,y,W-4,1,IRON[4]);p.rect(2,y+h-2,W-4,2,IRON[1]);p.rect(2,y,1,h,IRON[3]);p.rect(W-3,y,1,h,IRON[1]);}
+/** Terrarium kept ready for somebody small: soil, a slice of potato, a tiny ramp, a polished bottlecap. */
+fit('terrarium',{w:2,h:1,size:[36,48],light:{x:16,y:-30,r:36,c:'#fff0b0',a:.9},paint(p,o){
+  p.rect(16,1,2,4,IRON[2]);p.poly([[9,8],[12,3],[24,3],[27,8]],R('#4c9c80')[2]);p.rect(12,3,12,1,'#a0e0c8');p.rect(9,8,18,1,'#fff4b0');
+  tank(p,36,11,21,bodyCol(o),(x,y,w,h)=>{p.rect(x,y,w,h,'#f4f8e8');p.rect(x,y,w,4,'#fffce0');
+    const s=R('#8a5c3c');for(let i=0;i<w;i++){const q=5+Math.round(Math.sin(i*.4)*1);p.rect(x+i,y+h-q,1,q,s[2]);p.set(x+i,y+h-q,s[3]);if(hash2(i,3)<.25)p.set(x+i,y+h-2,s[1]);}
+    p.poly([[x+2,y+h-5],[x+11,y+h-10],[x+11,y+h-5]],'#d8a868');p.line(x+2,y+h-5,x+11,y+h-10,'#f4d498');p.rect(x+10,y+h-9,1,4,'#a87440');
+    p.ell(x+17,y+h-6,3.4,2,'#c89858');p.ell(x+17,y+h-6.6,2.8,1.5,'#fff0b8');p.set(x+16,y+h-7,'#e0c888');
+    p.ell(x+25,y+h-6,2.4,1.4,GOLD[1]);p.rect(x+23,y+h-8,5,2,'#e84838');p.rect(x+23,y+h-8,1,1,'#ffffff');p.rect(x+24,y+h-9,3,1,'#f8a090');
+    const g=R('#58a848');p.path([[x+13,y+h-5],[x+13,y+h-12],[x+14,y+h-14]],g[1]);for(const[a,b]of[[11,-9],[14,-11],[12,-13],[15,-14]])p.rect(x+a,y+h+b,2,1,g[3]);});},
+  shine(p){glint(p,4,14,26,14,'#ffffff50',.1);for(let j=0;j<7;j++)p.rect(9-(j>>1),9+j,18+(j&~1),1,'#fff4a81c');p.sprite(27,21,['.w.','www','.w.'],{w:'#ffffffc0'});}});
+/** Aquarium (3×1): weeds, bubbles, a diving beetle, a water boatman and a very small castle. */
+fit('aquarium',{w:3,h:1,size:[52,48],frames:8,fps:5,light:{x:24,y:-28,r:44,c:'#80d8ff',a:.85},paint(p,o,s,f){tank(p,52,5,27,R(o.color||(theme()==='home'?WALNUT:'#5c7890')),(x,y,w,h)=>{
+    p.rect(x,y,w,h,'#58b4e8');p.rect(x,y,w,2,'#e0f8ff');p.rect(x,y+2,w,5,'#78ccf4');p.rect(x,y+h-9,w,9,'#3c8cc8');for(let i=0;i<w;i++){const q=3+Math.round(Math.sin(i*.3)*.8+.4);p.rect(x+i,y+h-q,1,q,'#e8d098');p.set(x+i,y+h-q,'#fff0c0');if(hash2(i,7)<.2)p.set(x+i,y+h-1,'#c8a060');}
+    const g=R('#3c9c58'),sw=[0,1,1,0,0,-1,-1,0][f];for(const[a,l]of[[4,13],[7,9],[32,15],[35,10],[43,12]])for(let j=0;j<l;j++){const u=Math.round(Math.sin(j*.6+a)*1+sw*j/l);p.rect(x+a+u,y+h-3-j,2,1,j%3?g[2]:g[3]);}
+    const c=R('#b8a8b8');p.rect(x+16,y+h-9,9,7,c[2]);p.rect(x+16,y+h-9,1,7,c[4]);p.rect(x+24,y+h-9,1,7,c[1]);for(const a of[14,24]){p.rect(x+a,y+h-12,4,10,c[2]);p.rect(x+a,y+h-12,1,10,c[4]);p.rect(x+a+3,y+h-12,1,10,c[1]);p.rect(x+a,y+h-13,1,1,c[3]);p.rect(x+a+2,y+h-13,1,1,c[3]);}p.rect(x+19,y+h-6,3,4,'#403050');
+    // swimmers: positions loop over the 8 frames
+    const bx=x+4+f*2,by=y+7+(f&1),q=x+38-f*2,qy=y+4+((f>>1)&1);p.sprite(bx,by,f&1?['.ddDd..','ddddddo','.l.l...','l.l....']:['.ddDd..','ddddddo','..l.l..','...l.l.'],{d:'#384c38',D:'#90b868',o:'#f0d060',l:'#28342c'});
+    p.sprite(q,qy,f&1?['.bbB.','obbbb','..l..','.l...']:['.bbB.','obbbb','..l..','...l.'],{b:'#a05838',B:'#f0b080',o:'#201828',l:'#5c3020'});
+    for(const[a,k]of[[12,0],[13,4],[29,2],[29,6]]){const j=(f+k)%8;p.rect(x+a+(j&1),y+h-6-j*2,j>4?2:1,j>4?2:1,'#d8f8ff');}});},
+  shine(p){glint(p,4,9,42,18,'#ffffff48',.05);glint(p,30,9,18,18,'#ffffff30',.2);}});
+/** Incubator (2×2): glowing glass dome over a nest of eggs. */
+fit('incubator',{w:2,h:2,size:[38,50],frames:4,fps:3,light:{x:16,y:-26,r:52,c:'#ffd890',a:1},paint(p,o,s,f){const r=R(o.color||STEEL),glow=['#ffd070','#ffdc88','#ffe8a0','#ffdc88'][f];
+  p.rect(3,28,32,18,r[2]);p.rect(3,28,2,18,r[4]);p.rect(33,28,2,18,r[1]);p.rect(3,45,32,1,r[0]);p.ell(18.5,28,17,6,r[1]);p.ell(18.5,27,17,6,r[3]);p.ring(18.5,27,17,6,r[4]);p.rect(8,36,12,6,'#183848');p.rect(9,37,10,4,'#204c5c');words(p,'37',10,36.5,'#70ffb0');p.rect(18,38,1,1,'#70ffb0');for(const[x,c]of[[23,'#e05048'],[27,'#f8d048'],[31,'#58c878']]){p.rect(x-1,37,3,3,r[1]);p.rect(x-1,37,2,2,(f+x)%4?c:'#ffffff');}p.rect(22,42,10,1,r[1]);p.rect(6,46,4,2,IRON[1]);p.rect(28,46,4,2,IRON[1]);
+  p.ell(18.5,17,15,14.6,glow);p.rect(4,17,30,10,glow);p.ell(18.5,27,15,4.6,glow);p.ell(18.5,20,10,9,'#fff4c8');
+  p.ell(18.5,26,12.5,4.4,'#a87038');p.ell(18.5,25,11.5,3.6,'#d8a058');for(let i=0;i<9;i++)p.line(8+i*2.5,28-(i%3),10+i*2.4,24,i&1?'#f0c880':'#8a5828');
+  const wob=f===1?-1:f===3?1:0;p.ball(12,20+0,4,5,'#a8dcc0',{spec:true});p.ball(25,20,4,5,'#e8b0c8',{spec:true});p.ball(18.5+wob,18,4.8,6.2,'#f8f0e0',{spec:true});for(const[a,b]of[[17,20],[20,16],[21,21]])p.rect(a+wob,b,2,1,'#e8a850');p.rect(11,22,2,1,'#58a888');p.rect(25,17,2,1,'#c06890');},
+  shine(p){p.curve(6,20,6,9,14,4,'#ffffffd0',1);p.curve(8,20,8,11,14,7,'#ffffff70',1);p.line(30,12,32,18,'#ffffff90');}});
+/** Globe on a brass stand. on:true for a table. */
+fit('globe',{w:1,h:1,size:[20,32],paint(p,o){const y=11;p.ball(9.5,y,7,7,'#58a8e0');p.clip();const g=R('#68b858');p.ell(7,y-3,3.4,2.4,g[2]);p.ell(6,y+2,1.8,3,g[2]);p.ell(13,y,2.8,3.4,g[2]);p.ell(12,y-4,2,1.4,g[3]);p.ell(7,y-4,2,1,g[3]);p.unclip();p.rect(6,y-5,2,2,'#ffffff');p.ring(9.5,y,8.6,8.6,GOLD[2]);for(let j=-9;j<10;j++)for(let i=-10;i<-2;i++)if(j>-7&&j<6&&i<-6&&Math.hypot(i,j)>7.9)p.set(9.5+i,y+j,null);p.set(12,2,GOLD[4]);
+  const b=o.on?20:19;p.rect(8,b,3,o.on?4:7,GOLD[1]);p.rect(8,b,1,o.on?4:7,GOLD[3]);const w=R(WALNUT),z=o.on?25:26;p.ell(9.5,z,6,2,w[1]);p.ell(9.5,z-1,6,2,w[2]);p.ell(9,z-1.5,5,1.2,w[4]);if(!o.on)for(const x of[4,14])p.rect(x,z+1,2,2,w[1]);}});
+/** Brass telescope on a tripod, pointing up and to the left. */
+fit('telescope',{w:1,h:1,size:[34,44],paint(p,o){const w=R(WALNUT),b=R(o.color||'#4870a0');for(const[a,c]of[[10,2],[17,1],[25,2]])p.line(17,24,a,40,w[c],2);p.line(12,34,22,34,GOLD[1]);p.ball(17,23,2.6,2.6,GOLD);
+  p.limb([[24,26],[13,14]],3,3.8,b);p.limb([[14,15],[6,6]],4.6,5,b);p.clip();p.line(8,13,14,6,GOLD[3],2);p.line(17,22,21,18,GOLD[2]);p.unclip();p.limb([[27,29],[24,26]],1.6,1.8,GOLD);p.line(3,8,9,2,GOLD[3],2);p.line(2,7,8,1,GOLD[4]);p.poly([[4,8],[9,3],[8,2],[3,7]],'#a8e8ff');p.limb([[21,17],[14,9]],1.2,1.2,GOLD);p.line(10,8,18,17,b[4]);}});
+/** Computer on a desk: chunky terminal, green text. */
+fit('computer',{w:1,h:1,size:[22,40],frames:4,fps:3,light:{x:8,y:-24,r:24,c:'#80f0b0',a:.7},paint(p,o,s,f){const r=bodyCol(o),c=['#6c6880','#a8a498','#d8d4c0','#eeeadc','#ffffff'],y=o.on?p.h-16:23;if(!o.on){const q=box(p,1,24,20,7,7,r);door(p,3,q-1,16,4,r);p.rect(4,37,14,1,null);}
+  p.rect(3,3,16,15,c[2]);p.rect(3,3,16,1,c[4]);p.rect(3,3,1,15,c[3]);p.rect(18,4,1,14,c[1]);p.rect(3,17,16,1,c[1]);p.rect(5,5,12,9,'#142c28');const L=[7,9,5,8,6,10];for(let j=0;j<4;j++)p.rect(6,6+j*2,L[(j+f)%6],1,'#58e898');if(f&1)p.rect(6+L[(3+f)%6]+1,12,1,1,'#c8ffd8');p.rect(5,15,2,1,'#e05048');p.rect(12,15,5,1,c[1]);p.rect(7,18,8,2,c[1]);p.rect(2,20,18,4,c[2]);p.rect(2,20,18,1,c[4]);p.rect(2,24,18,1,c[1]);p.rect(12,22,6,1,'#403c50');
+  p.rect(3,26,13,3,c[3]);p.rect(3,28,13,1,c[1]);for(let i=0;i<6;i++)p.set(4+i*2,27,c[1]);p.rect(17,27,2,2,c[4]);},
+  shine(p){p.line(7,8,9,6,'#ffffff60');}});
+/** Blackboard (3×1). art:'sums'|'bug'|'visitor'|'metamorphosis'|'king'|'map' */
+const CHALK='#e8f4ec',CHALKS={
+  sums(p){words(p,'E=MC2',6,5,CHALK);words(p,'+BUG',28,5,'#f8e080');p.path([[6,13],[12,13]],CHALK);p.curve(14,15,18,10,22,15,'#a8e0f8');p.path([[24,12],[30,12]],CHALK);p.path([[28,10],[31,12],[28,14]],CHALK);words(p,'?!',34,11,'#f8a0b0');},
+  bug(p){p.ring(24,11,7,5,CHALK);p.line(24,6,24,16,CHALK);p.ring(15,11,2.4,2.4,CHALK);for(const x of[20,24,28]){p.line(x,16,x-2,17,CHALK);p.line(x,6,x-2,4,CHALK);}p.line(13,9,10,6,CHALK);p.line(33,8,37,6,'#f8e080');p.rect(38,6,4,1,'#f8e080');p.line(33,14,37,15,'#a8e0f8');p.rect(38,15,4,1,'#a8e0f8');},
+  visitor(p){p.ell(13,10,5,2,null);p.ring(13,10,7,2.4,CHALK);p.curve(9,8,13,3,17,8,CHALK);p.line(9,13,6,17,'#f8e080');p.line(17,13,20,17,'#f8e080');words(p,'WHO?',24,5,CHALK);p.path([[25,14],[40,14]],'#f8a0b0');},
+  metamorphosis(p){p.ell(8,11,1.4,1.8,CHALK);p.path([[15,12],[17,10],[19,11],[21,9]],'#a8e898',2);p.ring(29,11,2,4,'#f8e080');p.sprite(35,8,['ww.ww','wwbww','.wbw.','ww.ww'],{w:'#f8a870',b:CHALK});for(const x of[11,24,32])p.set(x,11,CHALK);words(p,'?',28,3,CHALK);},
+  king(p){p.path([[18,10],[17,5],[21,8],[24,4],[27,8],[31,5],[30,10],[18,10]],'#f8e080');p.ring(24,14,6,3,CHALK);for(const x of[21,24,27])p.line(x,12,x,16,CHALK);},
+  map(p){p.path([[5,14],[10,8],[16,10],[22,6],[30,9],[36,5],[42,9]],CHALK);p.ring(16,10,2,2,'#f8a0b0');p.path([[34,12],[38,16]],'#f8e080');p.path([[38,12],[34,16]],'#f8e080');p.path([[18,12],[24,14],[31,14]],'#a8e0f8');},
+};
+fit('blackboard',{w:3,h:1,wall:true,size:[50,26],variants:4,paint(p,o,s){frame(p,1,1,48,19,R(o.color||'#b87c48'));p.rect(3,3,44,14,'#2c5c4c');p.rect(3,3,44,1,'#1c4438');for(const[x,y,w]of[[6,15,9],[30,4,12],[20,9,7]])p.rect(x,y,w,1,'#38705c');(CHALKS[o.art||['sums','bug','visitor','metamorphosis'][s%4]]||CHALKS.sums)(p);p.rect(3,18,44,2,R('#b87c48')[3]);p.rect(8,17,3,1,'#ffffff');p.rect(13,17,2,1,'#f8e080');p.rect(36,16,6,2,'#c85848');}});
+/** Tesla coil (2×2): copper ring, glass insulators and live arcs. on:false for quiet. */
+fit('tesla_coil',{w:2,h:2,size:[56,78],frames:6,fps:10,light:{x:16,y:-56,r:66,c:'#a8c8ff',flicker:true},paint(p,o,s,f){const c=R('#d88048'),cx=27.5,b=IRON;
+  rr(p,12,62,32,12,b[2]);p.rect(13,62,30,1,b[4]);p.rect(12,63,1,10,b[3]);p.rect(43,63,1,10,b[1]);p.rect(12,56,32,7,b[3]);p.rect(12,56,32,1,b[4]);for(let i=0;i<4;i++)p.rect(14+i*7,65,5,6,b[1]);for(let i=0;i<4;i++)p.rect(15+i*7,66,3,2,(f+i)%4===0?'#ffffff':['#f8d048','#e05048','#58c878','#58a8f0'][i]);for(let i=0;i<16;i++)p.rect(12+i*2,72,1,1,i%4<2?'#f8d048':'#201c30');
+  for(const x of[15,38]){for(let j=0;j<4;j++){p.ell(x+1.5,56-j*4,3,1.6,'#78c8b8');p.ell(x+1.5,55-j*4,3,1.2,'#c8f8ec');}p.rect(x,40,3,3,GOLD[2]);}
+  p.rect(cx-5,26,11,32,c[2]);for(let j=0;j<32;j++){p.rect(cx-5,26+j,11,1,j&1?c[1]:c[3]);p.set(cx-4,26+j,c[4]);p.rect(cx+4,26+j,2,1,j&1?c[0]:c[1]);}
+  p.ell(cx,57,8,2.4,c[1]);p.ell(cx,24,5,2,b[2]);p.ell(cx,17,15,6.4,STEEL[1]);p.ell(cx-.6,15.6,14.4,5.4,STEEL[2]);p.ell(cx-2,14.4,12,3.8,STEEL[3]);p.ell(cx-4,13.4,7,1.8,STEEL[4]);p.ell(cx,13,4,1.4,STEEL[1]);p.ball(cx,8.4,4.2,4.2,STEEL,{spec:true});},
+  shine(p,o,s,f){if(o.on===false)return;const cx=27.5,arc=(x0,y0,x1,y1,k)=>{let x=x0,y=y0;const n=6,pts=[[x,y]];for(let i=1;i<=n;i++){const t=i/n,j=i<n?(hash2(i*7+k,f*13,5)-.5)*9:0;pts.push([lerp(x0,x1,t)+j,lerp(y0,y1,t)+(i<n?(hash2(i,f*3+k,9)-.5)*6:0)]);}p.path(pts,'#88a8ff90',3);p.path(pts,'#e8f4ff');p.path(pts.map(([a,b])=>[a,b]),'#ffffff');};
+    const T=[[cx-13,17,2,36],[cx+13,17,54,30],[cx-3,6,14,1],[cx+4,6,46,3],[cx-14,18,16,40],[cx+14,18,40,40]];for(const k of[f%6,(f+3)%6])arc(...T[k],k);p.rect(cx-1,4,2,1,'#ffffff');}});
+/** Workbench (3×1): vice, tools, a half-finished something. */
+fit('workbench',{w:3,h:1,size:[52,44],variants:3,paint(p,o,s){const r=R(o.color||'#b07c48'),y=18;table(p,1,y,50,14,10,r);p.rect(5,y+22,42,2,r[2]);p.rect(5,y+22,42,1,r[4]);p.rect(9,y+17,9,6,'#5878a8');p.rect(9,y+17,9,1,'#98b8e0');p.rect(12,y+18,3,1,'#fff4d8');p.rect(28,y+16,12,7,'#c84840');p.rect(28,y+16,12,1,'#f08878');p.rect(32,y+14,4,2,IRON[2]);p.rect(33,y+18,2,2,GOLD[3]);
+  // vice
+  p.rect(42,y+6,7,5,IRON[2]);p.rect(42,y+6,7,1,IRON[4]);p.rect(41,y+2,3,5,STEEL[2]);p.rect(47,y+2,3,5,STEEL[2]);p.rect(41,y+2,3,1,STEEL[4]);p.rect(47,y+2,3,1,STEEL[4]);p.rect(44,y+4,3,1,STEEL[0]);
+  // hammer, screwdriver, saw, coil of wire
+  p.line(5,y+10,12,y+5,'#d8a058',2);p.rect(11,y+2,4,5,STEEL[2]);p.rect(11,y+2,4,1,STEEL[4]);p.line(16,y+11,20,y+9,'#e05048',2);p.line(20,y+9,25,y+7,STEEL[3]);p.ring(35,y+7,3.6,2.6,'#e08848',2);
+  if(s===0){p.ball(26,y+1,5,5,STEEL,{spec:true});p.rect(24,y-6,4,2,'#e05048');p.rect(25,y-9,1,4,STEEL[2]);p.rect(23,y,2,2,'#203040');p.rect(27,y,2,2,'#203040');p.rect(23,y+5,6,3,IRON[2]);}
+  else if(s===1){p.rect(20,y-6,13,11,'#d8d0b8');p.rect(20,y-6,13,1,'#ffffff');p.rect(32,y-5,1,10,'#a09880');p.rect(22,y-4,2,3,'#58483c');p.rect(26,y-4,2,3,'#58483c');p.path([[30,y-6],[32,y-10],[36,y-9]],'#58a0d8');p.path([[24,y-6],[22,y-10]],'#e05048');p.rect(22,y+1,7,1,STEEL[2]);}
+  else{for(let k=0;k<3;k++){const a=22+k*5,q=['#e05048','#f0c040','#58a8d8'][k];p.ring(a,y+(k&1)*2,3,3,R(q)[2],2);p.set(a-2,y-2+(k&1)*2,'#ffffff');}}}});
+/** Model rocket on its launch stand. */
+fit('rocket_model',{w:1,h:1,size:[24,48],paint(p,o){const r=R(o.color||'#e05048'),w=WHITE,cx=11.5;p.rect(4,40,16,4,IRON[2]);p.rect(4,40,16,1,IRON[4]);p.rect(18,12,2,28,IRON[2]);p.rect(18,12,1,28,IRON[4]);for(let y=14;y<38;y+=5)p.rect(16,y,3,1,'#e05048');
+  p.poly([[cx-5,30],[cx-9,38],[cx-9,41],[cx-4,37]],r[2]);p.poly([[cx+6,30],[cx+9,38],[cx+9,41],[cx+4,37]],r[1]);p.limb([[cx,14],[cx,34]],5,5.4,w);p.rect(cx-5,36,11,3,r[2]);p.rect(cx-5,36,11,1,r[4]);p.rect(cx-3,39,7,2,IRON[2]);
+  p.poly([[cx+.5,1],[cx+4,6],[cx+6,13],[cx-5,13],[cx-3,6]],r[2]);p.line(cx-1,5,cx-3,12,r[4]);p.poly([[cx+2,4],[cx+4,6],[cx+6,13],[cx+3,13]],r[1]);p.rect(cx-5,13,11,1,w[1]);p.ball(cx+.5,20,2.6,2.6,'#58b0e8',{spec:true});p.ring(cx+.5,20,3.4,3.4,GOLD[2]);p.rect(cx-1,31,3,8,r[3]);p.rect(cx+1,31,1,8,r[1]);p.rect(cx-4,26,9,1,r[2]);}});
+/** Shelf of salvage: cogs, coils, a toaster, half a robot. */
+fit('scrap_shelf',{w:2,h:1,size:[36,48],variants:2,paint(p,o,s){const L=shelfUnit(p,1,5,34,41,R(o.color||'#7c8ca4'),3,'#38344c');
+  const cog=(x,y,q,c)=>{const g=R(c);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;p.rect(x+Math.cos(a)*q-.5,y+Math.sin(a)*q-.5,2,2,g[i<4?1:2]);}p.ball(x,y,q-1,q-1,g);p.ell(x,y,1,1,'#38344c');};
+  const thing=[(x,y)=>cog(x+4,y-5,4,'#c89048'),(x,y)=>{p.rect(x,y-7,10,7,STEEL[2]);p.rect(x,y-7,10,1,STEEL[4]);p.rect(x+9,y-7,1,7,STEEL[1]);p.rect(x+2,y-9,3,2,'#e8b878');p.rect(x+6,y-9,3,2,'#e8b878');p.rect(x+4,y-4,2,2,'#e05048');},(x,y)=>{for(let j=0;j<4;j++){p.rect(x,y-2-j*2,8,1,'#f0a060');p.rect(x,y-1-j*2,8,1,'#a85c30');}},
+    (x,y)=>{p.rect(x,y-8,9,8,'#58a098');p.rect(x,y-8,9,1,'#a0e0d8');p.rect(x+1,y-6,2,2,'#fff0a0');p.rect(x+6,y-6,2,2,'#fff0a0');p.rect(x+2,y-3,5,1,'#204040');p.rect(x+4,y-10,1,2,STEEL[3]);p.set(x+4,y-11,'#e05048');},(x,y)=>{p.poly([[x,y],[x+2,y-6],[x+7,y-7],[x+9,y]],'#8878a8');p.line(x+2,y-6,x+7,y-7,'#c8b8e0');p.line(x+4,y-3,x+8,y-8,STEEL[3]);},(x,y)=>{cog(x+3,y-3,2.6,'#98a8b8');cog(x+8,y-4,3.2,'#b87048');}];
+  L.forEach((y,k)=>{for(let i=0;i<3;i++)thing[(k*3+i+s*2)%6](3+i*10.4,y);});p.rect(3,1,12,4,'#c89058');p.rect(3,1,12,1,'#e8bc84');p.path([[20,5],[22,1],[26,3],[30,0]],'#58a0d8');p.path([[24,5],[27,2],[32,4]],'#e05048');}});
+/** Bubbling cauldron on embers (2×1). color = brew. */
+fit('cauldron',{w:2,h:1,size:[38,42],frames:4,fps:5,light:{x:16,y:-22,r:44,c:'#a0ff90',flicker:true},paint(p,o,s,f){const b=R(o.color||'#78d858'),k=['#241c34','#383050','#50486c','#78709c','#b0a8d0'];
+  for(const[x,y]of[[8,38],[14,39],[21,39],[28,38]]){p.line(x-3,y,x+4,y-2,'#7c4a30',3);p.set(x,y-1,'#f88828');}fire(p,18.5,38,12,7,f);
+  p.ball(18.5,24,15.4,13,k);p.rect(4,10,29,3,k[2]);p.ell(18.5,12,16,5,k[1]);p.ell(18.5,11,16,5,k[3]);p.ell(18.5,11,14,4,b[1]);p.ell(18,10.8,13,3.2,b[2]);p.ell(15,10,7,1.6,b[3]);
+  for(const[a,c,q]of[[10,11,0],[18,9,1],[25,11,2],[21,12,3]]){const z=(f+q)%4;if(z<3)p.ball(a,c-z*.6,1+z*.8,1+z*.7,b,{spec:z===2});}
+  for(const x of[2,32]){p.ring(x+1,18,2.6,3,k[4]);}p.curve(8,18,8,28,15,33,k[4]);p.rect(12,36,3,4,k[1]);p.rect(23,36,3,4,k[1]);p.line(27,10,33,0,'#c88850',2);p.path([[8,14],[8,18]],b[3],2);p.set(8,20,b[3]);},
+  shine(p,o,s,f){const c=R(o.color||'#78d858')[4];for(let k=0;k<4;k++){const j=(f*2+k*3)%9;p.set(9+k*6+(j&1),8-j,c+['e0','c8','b0','98','80','68','50','38','28'][j]);p.set(10+k*6+(j&1),8-j,c+['c0','a8','90','78','60','48','30','28','18'][j]);}}});
+/** Distiller (2×1): flask, coil and a drip of something glowing. */
+fit('distiller',{w:2,h:1,size:[38,48],frames:8,fps:6,light:{x:16,y:-24,r:32,c:'#c8a0ff',a:.7},paint(p,o,s,f){const r=bodyCol(o),c=R(o.color||'#b068e0'),e=R('#58d8c0'),y=30;table(p,1,y,36,8,7,r);
+  p.rect(5,y-3,9,3,IRON[2]);p.rect(8,y-6,3,3,'#58a8d8');p.rect(8,y-8,3,2,f&1?'#a8d8ff':'#68b8ff');p.rect(9,y-9,1,1,'#ffffff');
+  p.ball(9.5,y-15,7,6.4,GLASS);p.clip();p.rect(2,y-16,16,9,c[2]);p.rect(2,y-16,16,1,c[4]);for(const[a,k]of[[5,0],[9,3],[12,6]]){const j=(f+k)%8;p.rect(a+(j&1),y-9-j,1+(j>3?1:0),1,c[4]);}p.unclip();p.rect(8,y-25,4,5,GLASS);p.rect(8,y-25,1,5,'#ffffff');p.rect(7,y-26,6,2,'#c89058');p.set(5,y-18,'#ffffff');p.set(5,y-17,'#ffffff');
+  p.path([[10,y-26],[12,y-29],[20,y-28],[24,y-24]],GLASS,2);for(let j=0;j<5;j++){p.ell(25,y-22+j*3,5,1.6,'#88b8c8');p.ell(25,y-22.6+j*3,5,1.2,'#e8fbff');}const q=f%5;p.set(21+q*2,y-22+q*3,c[2]);p.set(22+q*2,y-22+q*3,c[2]);
+  p.poly([[25,y-6],[28,y-6],[32,y],[21,y]],GLASS);p.poly([[23,y-3],[30,y-3],[32,y],[21,y]],e[2]);p.line(23,y-3,30,y-3,e[4]);if(f<4)p.rect(26,y-8+f,1,2,e[3]);p.rect(34,y-20,1,20,STEEL[2]);p.rect(30,y-13,5,1,STEEL[2]);p.rect(33,y-1,3,1,STEEL[1]);}});
+/** Rack of glowing mushrooms growing in trays. */
+fit('mushroom_rack',{w:2,h:1,size:[38,48],variants:3,light:{x:16,y:-26,r:40,c:'#c890ff',a:.8},paint(p,o,s){const L=shelfUnit(p,2,3,34,43,R(o.color||'#8c6c94'),3,'#2c2040'),C=['#e07ab0','#58d8c0','#f0b048','#a080f0','#e86058'];
+  L.forEach((y,k)=>{p.rect(4,y-3,30,3,'#6c4838');p.rect(4,y-3,30,1,'#94684c');for(let i=0;i<4;i++){const c=R(C[(i+k*2+s)%5]),x=7.5+i*7.6,h=4+((i*3+k+s)%3)*1.6,q=2.4+((i+k)%2)*.9;p.rect(x-1,y-3-h,2,h,'#f4ead8');p.rect(x,y-3-h,1,h,'#c8b8c8');p.ball(x-.5,y-3-h,q,q*.8,c);p.rect(x-q,y-3-h+1,q*2,1,c[0]);p.set(x-1,y-4-h,'#ffffff');p.set(x+1,y-3-h,c[4]);}});},
+  shine(p,o,s){for(let k=0;k<7;k++)p.set(6+(k*11+s*5)%27,6+(k*17)%36,'#e8d0ffa0');}});
+/** Iris's mushroom telephone exchange (2×1): caps for bells, plugs, cords and winking lamps. */
+fit('phone_switchboard',{w:2,h:1,size:[38,52],frames:6,fps:4,light:{x:16,y:-30,r:36,c:'#ffd0a0',a:.7},paint(p,o,s,f){const r=R(o.color||'#9c6444'),m=R('#d85c68');box(p,1,29,36,9,11,r);
+  p.rect(3,8,32,24,r[2]);p.rect(3,8,32,1,r[4]);p.rect(3,8,1,24,r[3]);p.rect(34,9,1,23,r[1]);p.rect(5,10,28,20,'#3c2c40');for(let j=0;j<3;j++)for(let i=0;i<6;i++){const x=7+i*4.4,y=12+j*4,l=(i*5+j*3+f)%7;p.rect(x,y,2,2,l===0?'#fff0a0':l===1?'#ff8078':'#7c6470');p.rect(x,y+2,2,1,'#1c1428');}
+  for(let i=0;i<4;i++){const x=8+i*7;p.rect(x,25,3,3,GOLD[2]);p.set(x,25,GOLD[4]);}const cord=(a,b,c,d,q)=>p.curve(a,b,(a+c)/2,Math.max(b,d)+9,c,d,q);cord(9,27,20,17,'#58d8c0');cord(16,27,29,13,'#f0b048');cord(23,27,12,21,'#e07ab0');
+  // two mushroom bells and the ear-trumpet
+  const ring=f<2?(f?1:-1):0;for(const x of[10,27]){p.rect(x-1,4,3,5,'#f4ead8');p.ball(x+ring,4,6,3.6,m);for(const d of[-3,1,3])p.rect(x+d+ring,3+(d===1?-1:0),1,1,'#fff4e8');}
+  p.rect(5,33,9,2,'#fff4d8');for(let i=0;i<3;i++)p.rect(6+i*3,33,1,1,'#a08868');p.path([[31,34],[27,33],[22,34]],GOLD[2],2);p.ell(20,34,2.4,1.8,GOLD[3]);p.ell(20,34,1.2,.8,'#3c2c40');}});
 
 })();

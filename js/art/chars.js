@@ -852,9 +852,12 @@ class Cel{
   /** Paint a mask. o: sh/hi inset sizes, line:false no ink, ink colour, in:mask to stay inside, k tone shift, flat */
   paint(m,r,o={}){if(typeof r==='string')r=ramp(r);const p=this.p,W=p.w,H=p.h,s=this.s,sh=o.sh===undefined?Math.max(1,Math.round(3*s)):o.sh,hi=o.hi===undefined?Math.max(1,Math.round(1.6*s)):o.hi,dy=Math.max(1,Math.round(sh*.7)),I=o.in,mn=this.minY>-1e8?this.Y(this.minY):-1,k0=o.k||0;
     const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H?m[y*W+x]:(y>=H||x<0||x>=W?m[clamp(y,0,H-1)*W+clamp(x,0,W-1)]:0);
-    for(let y=Math.max(0,Math.ceil(mn));y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i]||(I&&!I[i]))continue;let t=2;if(!o.flat){if(sh&&(!at(x+sh,y+dy)||(o.core&&!at(x+sh*2,y))))t=1;else if(hi&&!at(x-hi,y-hi))t=3;}p.set(x,y,r[clamp(t+k0,0,r.length-1)]);}
-    if(o.line!==false){const c=o.ink||inkOf(r);for(let y=Math.max(0,Math.ceil(mn));y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(m[i]||(I&&!I[i]))continue;if((x>0&&m[i-1])||(x<W-1&&m[i+1])||(y>0&&m[i-W])||(y<H-1&&m[i+W]))p.set(x,y,c);}}
-    this.last=m;return m;}
+    // only the shape's own box (plus its outline) needs visiting
+    let bx0=W,bx1=-1,by0=H,by1=-1;for(let y=0;y<H;y++)for(let x=0,i=y*W;x<W;x++,i++)if(m[i]){if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;by1=y;}
+    this.last=m;if(by1<0)return m;bx0=Math.max(0,bx0-1);bx1=Math.min(W-1,bx1+1);by0=Math.max(0,Math.ceil(mn),by0-1);by1=Math.min(H-1,by1+1);
+    for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const i=y*W+x;if(!m[i]||(I&&!I[i]))continue;let t=2;if(!o.flat){if(sh&&(!at(x+sh,y+dy)||(o.core&&!at(x+sh*2,y))))t=1;else if(hi&&!at(x-hi,y-hi))t=3;}p.set(x,y,r[clamp(t+k0,0,r.length-1)]);}
+    if(o.line!==false){const c=o.ink||inkOf(r);for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const i=y*W+x;if(m[i]||(I&&!I[i]))continue;if((x>0&&m[i-1])||(x<W-1&&m[i+1])||(y>0&&m[i-W])||(y<H-1&&m[i+W]))p.set(x,y,c);}}
+    return m;}
   shape(pts,r,o={}){return this.paint(this.mask(pts,o),r,o);}
   /** One-pixel stroke (never thinner, at any scale) */
   line(pts,c,o={}){const p=this.p,I=o.in,W=p.w,mn=this.minY>-1e8?this.Y(this.minY):-1;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],x0=this.X(a[0]),y0=this.Y(a[1]),x1=this.X(b[0]),y1=this.Y(b[1]),n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));
@@ -1467,8 +1470,8 @@ CUSTOM.pig={backdrop:['#b890a8','frame'],
   ow(p,v,fr){const G=OW.G,b=fr?1:0;
     if(v===1){sideLegs(p,[3,11,5,13],G-4,PIG,fr,2,PIGD);p.curve(16,G-9,18,G-11,17,G-12,PIG[1]);p.set(18,G-10,PIG[2]);p.ball(9.5,G-7+b,7,4.6,PIG);p.ball(2,G-9+b,4.4,4,PIG);p.rect(-4,G-9+b,3,3,PIG[3]);p.rect(-4,G-7+b,3,1,PIG[1]);p.set(-4,G-8+b,PIGD);
       p.poly([[3,G-12+b],[5,G-16+b],[7,G-11+b]],PIG[1]);p.rect(1,G-11+b,2,2,'#fff8f0');p.set(1,G-10+b,'#241420');p.ring(1.4,G-10.4+b,2,2,'#f0c848');p.line(3,G-8+b,5,G-6+b,'#d8a838');p.rect(3,G-5+b,2,2,'#5a3a90');p.rect(6,G-5+b,2,2,'#7a58b8');p.set(5,G-4+b,'#3a2468');}
-    else if(v===0){frontLegs(p,[3,10],G-3,PIG,fr,3,PIGD);p.ball(7.5,G-5+b,6,4,PIG);const h=G-10+b;p.poly([[2,h-2],[0,h-7],[6,h-4]],PIG[2]);p.poly([[13,h-2],[15,h-7],[9,h-4]],PIG[1]);p.set(2,h-4,PIG[1]);p.ball(7.5,h,7,5.6,PIG);
-      p.ell(7.5,h+2,3,2,PIG[1]);p.ell(7.5,h+1.6,2.6,1.6,PIG[4]);p.rect(6,h+1,1,2,PIGD);p.rect(9,h+1,1,2,PIGD);p.rect(3,h-1,1,2,'#241420');p.set(2,h-1,'#ffffff');p.rect(10,h-2,3,3,'#fff8f0');p.rect(11,h-1,1,2,'#241420');p.ring(11,h-.5,2.4,2.4,'#e8b838');p.line(13,h+2,12,h+6,'#d8a838');p.rect(4,h+6,3,2,'#5a3a90');p.rect(9,h+6,3,2,'#5a3a90');p.rect(7,h+6,2,2,'#9a78d8');}
+    else if(v===0){frontLegs(p,[3,10],G-3,PIG,fr,3,PIGD);p.ball(7.5,G-5+b,6,4,PIG);const h=G-10+b;p.ball(7.5,h,7,5.6,PIG);for(const[e,x,k]of[[1,1,3],[-1,14,2]])for(let j=0;j<4;j++)for(let i=0;i<=Math.min(3,j+1);i++)p.set(x+e*i,h-7+j,j>1&&i===1?PIG[1]:PIG[k]);
+      p.rect(5,h+1,5,3,PIG[1]);p.rect(4,h+2,7,1,PIG[1]);p.rect(4,h+1,7,2,'#ee98a4');p.rect(5,h,5,1,'#ee98a4');p.rect(5,h,4,1,PIG[3]);p.rect(5,h+1,1,2,PIGD);p.rect(9,h+1,1,2,PIGD);p.rect(3,h-1,1,2,'#241420');p.set(2,h-1,'#ffffff');p.rect(10,h-2,3,3,'#fff8f0');p.rect(11,h-1,1,2,'#241420');p.ring(11,h-.5,2.4,2.4,'#e8b838');p.line(13,h+2,12,h+6,'#d8a838');p.rect(4,h+6,3,2,'#5a3a90');p.rect(9,h+6,3,2,'#5a3a90');p.rect(7,h+6,2,2,'#9a78d8');}
     else{frontLegs(p,[4,10],G-4,PIG,fr,3,PIGD);p.ball(7.5,G-11+b,5,4,PIG);p.poly([[3,G-13+b],[2,G-16+b],[6,G-14+b]],PIG[1]);p.poly([[12,G-13+b],[13,G-16+b],[9,G-14+b]],PIG[1]);p.ball(7.5,G-7+b,6.4,5.4,PIG);p.curve(7,G-8+b,10,G-11+b,8,G-6+b,PIG[0]);}},
   portrait(p,mood,o){const c=new Cel(p),r=PIG,ink=inkOf(r);
     c.shape([[2,80],[6,62],[20,52],[56,52],[70,62],[74,80]],r,{sh:5});
