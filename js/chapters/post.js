@@ -223,7 +223,7 @@ function via(map,at){const here=World.map&&World.map.id;if(!map||!here)return[nu
   const go=(m,a)=>here===m||routeMaps(here,m)?[m,a]:null,small=SMALL.has(here),r=(()=>{
     if(map==='highunder'&&here!==map)return go('highroom','kidbed')||go('dept',[2,5])||['highroom','kidbed'];
     if(DEEP.has(map)&&!DEEP.has(here)){if(small)return go('formica',[51,13]);return go('mosswick','iris11');}
-    if(small&&!SMALL.has(map))return go('undergrass',(MAPS.undergrass||{}).start);
+    if(small&&!SMALL.has(map))return go('undergrass',[14,34]);
     const d=go(map,at);if(d)return d;if(SMALL.has(map))return go('mosswick','iris11');if(SKY.has(map))return go('dept',[2,5]);if(SPACE.has(map))return go('ch12_bridge','nav')||['ch12_bridge','nav'];return null;})()||[map,at]; // nowhere to walk to: the line at the top says to use the map
   VIA.k=k;VIA.t=World.t;VIA.v=r;VIA.open=here===r[0]||!!routeMaps(here,r[0]);return r;}
 /** Never point at a door that will not open: no road there means no arrow, and the line at the top says to use the map. */
@@ -288,6 +288,7 @@ function after(W){if(!G||!W.map)return;if(!G.flags.gameDone){if(DEX.length>100)d
   if(!PO()){if(!G.quest)G.quest='post';if(W.map.id==='mosswick'&&free&&(nextTick.idle>50||++nextTick.wait>500))Script.run(begin);return;}
   if(!G.quest)G.quest='post';if(W.player&&W.player.flat&&!Script.running)W.player.flat=false;
   if(!free)return;
+  if(G.flags.noTravel&&!G.flags.saf_on&&W.map.id==='mosswick')set('noTravel',0); // you can leave the small world by the wishing well, which forgets to say so
   if(G.stats.steps-num('po_st')>DAYSTEPS){newDay();W.refresh();UI.toast('A new day. The noticeboard will have changed.',{life:190,color:'#8a5a28'});}
   if(nextTick.map!==W.map.id){nextTick.map=W.map.id;nextTick.idle=0;}
   if(nextTick.idle===30&&G.companion==='jesse')jesseSays(W.map.id);

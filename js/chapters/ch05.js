@@ -257,8 +257,6 @@ CH5.drawBarley=(g,cx,cy)=>{
   _tf.ch05_gold=p.canvas();}
 /** The trees out here are meadow trees. (A made-up colour theme gets city ones, in pots.) */
 CH5.asMeadow=(f,k='meadow')=>{const m=World.map;if(!m)return f();const t=m.theme;m.theme=k;try{return f();}finally{m.theme=t;}};
-defObj('ch05_tree',{w:1,h:1,variants:4,size:[32,44],art(p,o,v){CH5.asMeadow(()=>OBJ.tree.art(p,o,v));}});
-defObj('ch05_honeytree',{w:1,h:1,variants:4,size:[32,44],art(p,o,v){CH5.asMeadow(()=>OBJ.tree.art(p,o,v),'honey');}});
 defObj('ch05_oak',Object.assign({},OBJ.bigtree,{byTheme:undefined,_c:undefined,art(p,o,v){CH5.asMeadow(()=>OBJ.bigtree.art(p,o,v));}}));
 CH5.drawGrey=(g,cx,cy)=>{
   if(flag('c5_bloom')&&!CH5.hole)return;const W=26*16,H=56*16;if(cx>W)return;
@@ -587,7 +585,7 @@ const C5_TULIPS=[];C5_ROWS.forEach(([y,c],r)=>{for(let x=47;x<=59;x++){if(x===53
 const c5Bq=()=>G.quest==='c5_bees';
 const c5Say=(id,f)=>async s=>{const t=f();await s.say(id,t);};
 defMap('hivemeadow',{
-  name:'HIVE MEADOW',legend:{'T':{t:'grass',obj:'ch05_tree'},'A':{t:'grass',obj:'ch05_honeytree'}},theme:'ch05_gold',bg:'meadow',start:[60,31],startDir:'left',fastTravel:[41,34],
+  name:'HIVE MEADOW',legend:{'A':{t:'grass',obj:'tree',o:{like:'honey'}}},theme:'ch05_gold',bg:'meadow',start:[60,31],startDir:'left',fastTravel:[41,34],
   music:()=>c5Night()?'night':!flag('c5_arr')?null:c5Past('c5_dance')?'hive':'mosswick',
   weather:()=>c5Night()?'fireflies':'pollen clouds',light:()=>c5Night()?'night':'day',
   gates:{east:[61,31],hive:[38,9],park:[55,29],house:[32,23],jar:[45,23],barley:[14,14],west:[25,30]},
