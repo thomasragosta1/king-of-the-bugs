@@ -175,7 +175,7 @@ const BOXES={
   cloud:{ask:'Is it quiet? The label says QUIET. We have had a complaint.',claim:['BOX 3. IS THE ITEM QUIET?','IT WAS SOLD AS QUIET. THERE HAS BEEN ONE COMPLAINT.'],async run(s){
     await drop(s,{m:7});await s.say('nav','It\'s a *hole*. We had to deliver the *hole*.');await s.say('cmd',['There was a note on it. *"DO NOT WAKE. SIXTEEN YEARS TO GO."*']);await pop14(s);s.spawn({id:'w',sprite:'big:cicada',x:18,y:11,dir:'left',noturn:true});s.sfx('snore');await s.emote('w','zzz',50);await s.say('seventeen','Zzzzz.');
     await aud(s,'WAKE THE WITNESS.');const c=await s.choose(null,'',['WAKE UP!','(Whisper) Encore.']);if(c===0){await s.emote('w','zzz',40);await s.read('He turns over. The floor gets a new *crack*.');await s.wait(16);await s.read('You try again. This time you whisper *"Encore."*');}
-    s.music(null);await s.wait(30);await s.emote('w','!',30);await s.say('seventeen',['...*One* song.']);const e=World.ent('w');if(e)e.jam=true;s.shake(6,150);s.music('concert');for(let i=0;i<9;i++){s.burst('w','note',7,{c:pick(['#ffd048','#ff80b8','#70d0ff']),v:1.8});s.burst([5+i,8],'dust',2,{c:'#ffffff'});s.flash(['#ff80b8','#70d0ff','#ffd048'][i%3],8);await s.wait(16);}
+    s.music(null);await s.wait(30);await s.emote('w','!',30);await s.say('seventeen',['...*One* song.']);const e=World.ent('w');if(e)e.jam=true;s.shake(6,150);s.music('cicada');for(let i=0;i<9;i++){s.burst('w','note',7,{c:pick(['#ffd048','#ff80b8','#70d0ff']),v:1.8});s.burst([5+i,8],'dust',2,{c:'#ffffff'});s.flash(['#ff80b8','#70d0ff','#ffd048'][i%3],8);await s.wait(16);}
     s.music(null);if(e)e.jam=false;await s.wait(40);await s.read('Every pen in the room has rolled off its desk.');await s.wait(16);await s.read(['The Auditor\'s *foot* is tapping.','It looks at the foot. The foot stops.']);
     await aud(s,['THERE WAS ONE COMPLAINT. FROM A MS. C. WINKS.','IT IS TEN YEARS OF LETTERS. THE LAST ONE READS, IN FULL, *"NEVER MIND."*']);await s.say('seventeen',['Never had a *bad* review I couldn\'t outlive.']);s.music('hearing');await stamp14(s,'WITHDRAWN','#d060a0');
     await aud(s,'THIS OFFICE WILL CROSS-EXAMINE THE WITNESS.');await s.emote('w','zzz',40);await s.say('eng','He\'s gone off again.');await aud(s,'THIS OFFICE WILL CROSS-EXAMINE HIM *ASLEEP*.');
@@ -223,7 +223,7 @@ defMap('courtroom',{
   drawUnder(g){g.drawImage(window.CH11?CH11.rim(this):once('nil',()=>makeCanvas(1,1)),0,0);},
   drawOver(g,cx,cy,t){if(H14.tapes)for(const q of H14.tapes)q(g,t);drawStamp(g,cx,cy);},
   lights(glow,t){if(H14.dark===2){glow(12*16+8,12*16,80,'#fff4d0',1);glow(12*16+8,9*16,60,'#fff4d0',.8);}for(const[id,x,y]of BAN)if(lit14(id))glow(x*16+16,y*16-24,40+Math.sin(t*.05+x+y)*3,CRESTS[id].col,.8);},
-  update(){if(!H14.grown){H14.grown=1;growAll();World.refresh();}},
+  update(){if(Script.running)return;const k=EVE.filter(has14).join();if(H14.grown!==k){H14.grown=k;growAll();}},
   objects:[
     ['bench_judge',8,8,{id:'bench',talk:benchTalk}],['ch14_lectern',12,13,{id:'lectern',label:'Speak',talk:lectern}],['witness_stand',5,9,{}],
     ['form_giant',8,16,{}],
@@ -272,7 +272,7 @@ defMap('courtroom',{
     ...[['ch14_spider','crabspider',20,28],['ch14_milli','millipede',2,26],['ch14_slug','slug',23,32],['ch14_iso','isopod',5,32],['ch14_cricket','cricket',22,26],['p1','ladybug',1,26],['p2','stinkbug',20,26],['p3','silverfish',21,28],['p4','mantis',1,32],['p5','luna',4,32],['p6','jewel',22,32],['p7','bedbug',1,28],['p8','weevil',2,28],['p9','stickbug',22,30],['p10','springtail',23,30],['p11','velvetworm',4,26],['p12','termite',3,28],['p13','lacewing',21,26],['p14','bombardier',23,26],['p15','firefly',22,28]].map(([id,b,x,y],i)=>({id,sprite:'mini:'+b,x,y,dir:i%2?'left':'right',noturn:true,if:()=>boxN()>=(i<5?8:1+(i%7)),talk:async s=>{if(frozen())return dots(s);await s.say(CAST[id]?id:null,CAST[id]?{ch14_spider:'Eight. *Eight*. Nobody\'s ever asked me to turn them round and show the *back* ones.',ch14_milli:'I\'ve lost count. I *always* lose count. I got to two hundred and somebody waved.',ch14_slug:'None. I\'ve got *none*. I\'ve been a bug my whole life.',ch14_iso:'Don\'t look at me. *Don\'t* look at me. I\'m also a you-know-what.',ch14_cricket:'I\'m being as quiet as I can! It\'s just my *legs!*'}[id]:pick(['It shuffles up to make room for you.','It\'s come all the way from *Mosswick*. It\'s brought sandwiches.','It says it had the day off *anyway*.','It wants to know if this is the queue for the *toilet*.']));}})),
   ],
   triggers:[{x:12,y:14,w:1,h:1,if:()=>Q('c14')&&flag('c14_in'),run:opening14},{x:8,y:17,w:8,h:4,if:()=>Q('c14_sign'),run:objection14}],
-  async onEnter(s){C14.crate=null;H14.dark=0;H14.lit=null;H14.scroll=0;H14.st=null;H14.down=0;H14.tapes=null;H14.grown=1;growAll();
+  async onEnter(s){C14.crate=null;H14.dark=0;H14.lit=null;H14.scroll=0;H14.st=null;H14.down=0;H14.tapes=null;H14.grown=null;growAll();
     if(!flag('c14_in'))await arrive14(s);else if(Q('c14_survey')&&!flag('c14_surv'))await delivered14(s);},
 });
 {const m=MAPS.courtroom;m.kind0=m.kind.slice?Array.from(m.kind):m.kind;for(let i=0;i<m.kind0.length;i++)m.kind0[i]=KN[m.kind0[i]];}
@@ -354,7 +354,7 @@ async function force14(s,first){
 const tapeDraw=(g,t)=>{for(let i=0;i<9;i++){const y0=20+i*26,s=i%2?-1:1,u=(t*2.2+i*70)%420;g.fillStyle=['#a8242c','#d83c48','#f06068'][i%3];for(let x=0;x<u;x+=2){const px=s>0?x-10:410-x,yy=y0+Math.sin(x*.035+i)*14;g.fillRect(px,yy,2,4);}}};
 async function quiet14(s,first){
   bringKing();s.bars(true);s.face('player','up');await s.pan(12,8,first?20:30);
-  if(!flag('c14_qsaid')){s.music(null);await s.wait(40);await aud(s,'THAT WAS ALL OF THE STAFF.');await s.wait(50);await aud(s,['THERE IS ONE MORE THING. IT IS IN THE *BOTTOM DRAWER*.','IT WAS HERE BEFORE THE OFFICE. WE ONLY DO ITS *PAPERWORK*.']);await s.wait(30);s.sfx('drawer');s.sfx('click');await s.wait(50);await s.read('It opens the drawer.');await s.wait(40);
+  if(!flag('c14_qsaid')){s.music(null);await s.wait(40);await aud(s,'THAT WAS ALL OF THE STAFF.');await s.wait(50);await aud(s,['THERE IS ONE MORE THING. IT IS IN THE *BOTTOM DRAWER*.','IT WAS HERE BEFORE THE OFFICE. WE ONLY DO ITS *PAPERWORK*.']);await s.wait(30);s.sfx('open');s.sfx('click');await s.wait(50);await s.read('It opens the drawer.');await s.wait(40);
     s.sfx('quiet');s.quiet(true);await s.wait(70);await s.pan(3,17,60);await s.read('Margo has stopped, halfway through a *word*.');await s.pan(21,17,70);await s.wait(20);await s.read('Eleven million people have stopped.');await s.pan(12,8,60);await s.wait(20);await s.read(['The Auditor has stopped as well. It looks a bit *surprised*.']);setFlag('c14_qsaid');}
   else{s.quiet(true);await s.wait(30);}
   await s.wait(30);s.heal();
@@ -435,7 +435,7 @@ defMap('everywhere',{
   name:'EVERYWHERE',theme:'ch14_paper',music:()=>zN()===0?null:zN()>=9?'mosswick':'hum',bg:'meadow',light:'#fffaf0',voidColor:'#e8e0c8',start:[13,3],startDir:'down',nocompanion:true,nofollow:true,nohatch:true,
   gates:{start:[13,3],dot:[13,111]},rows:ROWS14.every,
   backdrop(g,cx,cy,t){g.fillStyle='#f2ead4';g.fillRect(0,0,VW,VH);g.fillStyle='rgba(90,100,170,.16)';for(let y=-(cy%16);y<VH;y+=16)g.fillRect(0,y,VW,1);g.fillStyle='rgba(220,90,90,.3)';g.fillRect(14-cx,0,1,VH);},
-  update(){for(let i=0;i<9;i++)if(zOn(i)&&bloomR[i]<420)bloomR[i]+=bloomR[i]<60?1.6:5;const p=World.player;if(p&&World.t%5===0&&p.moving&&G.quest==='c14_dot'&&H14.inky>0){H14.inky--;H14.trail.push([p.px+8,p.py+12]);}},
+  update(){for(let i=0;i<9;i++)if(bloomR[i]===undefined)bloomR[i]=zOn(i)?999:0;else if(zOn(i)&&bloomR[i]<420)bloomR[i]+=bloomR[i]<60?1.6:5;const p=World.player;if(p&&World.t%5===0&&p.moving&&G.quest==='c14_dot'&&H14.inky>0){H14.inky--;H14.trail.push([p.px+8,p.py+12]);}},
   drawUnder(g){g.drawImage(paperTop(),0,0);if(H14.trail){g.fillStyle='#28285c';for(const[x,y]of H14.trail){g.fillRect(Math.round(x)-2,Math.round(y)-1,5,3);}}},
   drawOver(g,cx,cy,t){
     for(let i=0;i<9;i++){const Z=ZN[i],r=zOn(i)?bloomR[i]:0;if(r>=420||Z.y0*16>cy+VH+10||Z.y1*16<cy-10)continue;const W=24*16,mx=Z.m[0]*16+8,my=Z.m[1]*16+8;
@@ -491,7 +491,7 @@ async function zoneUp(s,i){
   if(i===0)s.music('hum');if(i===8)s.music('mosswick');
   const folk=World.ents.filter(e=>e.y>=Z.y0&&e.y<Z.y1&&e.id&&e.id.startsWith('z_'));
   for(let j=0;j<=Math.min(4,i);j++){note((i-Math.min(4,i)+j)%5,.8);const e=folk[j%Math.max(1,folk.length)];if(e){e.vz=2.6;e.z=.01;World.burst(e.px+8,e.py-10,'note',4,{c:['#ff90c0','#ffd860','#50d890','#60b0ff','#c080ff'][j]});}await s.wait(12);}
-  for(const[y,x]of[[20,12],[32,11],[44,11],[56,14],[68,13],[80,13],[92,12],[104,13]].slice(i,i+1)){for(const d of[0,1,2])World.burst((x+d)*16+8,y*16+8,'leaf',7,{c:'#e04848',v:1.8});s.sfx('snap');s.sfx('web');}
+  for(const[y,x]of[[20,12],[32,11],[44,11],[56,14],[68,13],[80,13],[92,12],[104,13]].slice(i,i+1)){for(const d of[0,1,2])World.burst((x+d)*16+8,y*16+8,'leaf',7,{c:'#e04848',v:1.8});s.sfx('slash');s.sfx('web');}
   UI.toasts.length=0;s.toast(['The Hollow','The woods','The harbour','The High','The hives','The dunes','The city','The long grass','Mosswick'][i]+(i===8?' is home':pick([' is back',' has come up lovely',' is itself again'])));
   if(i===8){s.quest('c14_dot');}else G.quest='c14_roll';
 }
@@ -508,7 +508,7 @@ Scenes.register('ch14_sign',{
   enter(){this.x=40;this.y=300;this.vx=this.vy=0;this.a=0;this.ink=1;this.len=0;this.pts=[];this.stroke=null;this.f=0;this.stamp=0;this.done=0;},
   update(){this.f++;if(Test.fast){if(this.t>3)Scenes.pop({sig:DEFSIG});return;}if(this.done){this.done++;if(this.done===40){Sfx('stamp');Fx.shake(9,30);this.stamp=1;}if(this.stamp)this.stamp++;if(this.done>150)Scenes.pop({sig:this.sig});return;}
     let dx=0,dy=0;if(Input.held('left'))dx--;if(Input.held('right'))dx++;if(Input.held('up'))dy--;if(Input.held('down'))dy++;const d=Input.drag;if(d&&!d.done&&d.x!==undefined){const tx=(d.x===undefined?this.x:d.x)-this.x,ty=d.y-this.y,l=Math.hypot(tx,ty);if(l>10){dx=tx/l;dy=ty/l;}}
-    const l=Math.hypot(dx,dy)||1;this.vx=(this.vx+dx/l*.42)*.9;this.vy=(this.vy+dy/l*.42)*.9;const ox=this.x,oy=this.y;this.x=clamp(this.x+this.vx,34,444);this.y=clamp(this.y+this.vy,204,390);const m=Math.hypot(this.x-ox,this.y-oy);this.a+=(this.x-ox+this.y-oy)*.09;if(m>.1){this.len+=m;if(this.f%14===0)Sfx('scratch',{v:.12});const q=this.pts[this.pts.length-1];if(!q||Math.hypot(q[0]-this.x,q[1]-this.y)>9)this.pts.push([this.x,this.y]);}
+    const l=Math.hypot(dx,dy)||1;this.vx=(this.vx+dx/l*.42)*.9;this.vy=(this.vy+dy/l*.42)*.9;const ox=this.x,oy=this.y;this.x=clamp(this.x+this.vx,34,444);this.y=clamp(this.y+this.vy,204,390);const m=Math.hypot(this.x-ox,this.y-oy);this.a+=(this.x-ox+this.y-oy)*.09;if(m>.1){this.len+=m;if(this.f%14===0)Sfx('rustle',{v:.12});const q=this.pts[this.pts.length-1];if(!q||Math.hypot(q[0]-this.x,q[1]-this.y)>9)this.pts.push([this.x,this.y]);}
     if((Input.pressed('a')&&this.len>140)||this.x>436&&this.len>380||this.pts.length>165)this.finish();},
   finish(){this.done=1;this.sig=enc14(this.pts.map(([x,y])=>[(x-34)/410,(y-204)/186]));Sfx('ding');},
   draw(){X.save();X.scale(2,2);X.drawImage(formBig(),0,0);X.restore();
@@ -628,7 +628,7 @@ if(MAPS.museum)extendMap('museum',{objects:[['ch14_easel',3,9,{if:'c14_sign2',id
 async function home14(s){
   s.bars(true);const D='ch14_doc';await s.walk('player',[14,11],{speed:12}).catch(()=>{});s.face('player','up');await s.wait(10);s.face(D,'down');await s.say(D,['Ah. I was just... I have been standing here since *six*.']);await s.wait(16);await s.say(D,['There is a form. *CHANGE OF ADDRESS*. It wants to know where I *live*.']);const c=await s.choose(D,'I have got as far as *"The"*.',['Where do you live?','Have you tried the door?']);await s.wait(16);await s.say(D,c?'I have got a key. It is for *work*.':['I have a desk, in a queue, in a room with no *sky*. I have been there twice since the ferns.']);
   await s.wait(20);s.sfx('door');s.spawn({id:'fernx',sprite:'nurse',x:13,y:9,dir:'down',solid:false});await s.walk('fernx','d1',{speed:12,ghost:true});s.face('fernx','right');s.face(D,'left');await s.say('fern','There\'s a *draught*. Are you in or out?');await s.wait(40);await s.say(D,'It is asking me for an *address*. Seven letters.');await s.wait(40);await s.read('Fern looks at the form. She looks at him. She looks at his *suitcase*, which is a biscuit tin.');await s.wait(16);await s.say('fern','Four.');await s.wait(80);
-  s.face(D,'down');s.sfx('scratch');await s.wait(24);s.sfx('scratch');await s.wait(40);await s.read(['He writes it very slowly. *HOME*.','Then the form gets wet, and you can\'t read it any more.']);await s.wait(20);
+  s.face(D,'down');s.sfx('rustle');await s.wait(24);s.sfx('rustle');await s.wait(40);await s.read(['He writes it very slowly. *HOME*.','Then the form gets wet, and you can\'t read it any more.']);await s.wait(20);
   s.sfx('rustle');s.spawn({id:'kitx',sprite:'ch12_kit',x:19,y:11,dir:'left',solid:false});await s.walk('kitx','l3',{speed:7,ghost:true});await s.say('ch14_kit','It\'s all right! I\'ve got *another!* I brought a *box!*');await s.wait(16);s.face('kitx','up');await s.say('ch14_kit','Are you a *real* doctor?');s.face(D,'right');await s.say(D,'It\'s on the *mug*.');await s.wait(30);s.face(D,'left');await s.say('fern',['There\'s a fourth chair. I\'d put the *coats* on it.']);await s.wait(50);await s.say('fern','I\'ve moved the coats.');await s.wait(50);await s.walk('fernx','u1',{speed:14,ghost:true});s.despawn('fernx');s.sfx('door');await s.wait(30);
   s.face(D,'up');await s.read('He puts his sunglasses on, to go indoors.');await s.wait(40);await s.read('He takes them *off* again.');await s.walk(D,'u1',{speed:20,ghost:true});s.sfx('door');s.hide(D);await s.wait(40);await s.read('You can hear him, through the door. He\'s asking where the *towels* live.');s.despawn('kitx');s.bars(false);s.quest('c14_museum');World.refresh();
 }
