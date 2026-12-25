@@ -980,7 +980,7 @@ async function atTheTower(s){
   await s.say('felix',['That\'s the quietest building in the *world*. A thousand people in there, and by nine they\'re all *asleep*.','Every one but her.']);
   await s.wait(20);await s.pan(50,8,50);await s.wait(70);await s.camBack(30);
   await s.say('eng8',['A shutter is only a *toaster* that has not been opened yet.','Give me one minute. Do not touch anything *blue*.']);
-  setFlag('c8_done');s.rest('mushicity',50,20,'up');s.bars(false);s.save();s.despawn('nav8');s.despawn('eng8');s.despawn('cmd8');s.despawn('felix');World.objs=World.objs.filter(o=>o!==T);await s.quest('c9');
+  setFlag('c8_done');s.rest('mushicity',50,20,'up');s.bars(false);s.save();await s.fadeOut(16);s.despawn('nav8');s.despawn('eng8');s.despawn('cmd8');s.despawn('felix');World.objs=World.objs.filter(o=>o!==T);await s.quest('c9');s.sfx('click');await s.wait(40);await s.fadeIn(16);
 }
 async function caveTalk(s){
   if(flag('c8_slip')){await s.read('The deer still looks annoyed.');return;}
@@ -996,7 +996,7 @@ async function mysteryBox(s){
   const r=await s.wild('jumper',34,{gold:true,noRun:true,bg:'neon'});setFlag('c8_gold');if(r!=='caught')await s.read('It was gold. It was definitely *gold*. The machine says *"NO REFUNDS"*.');
 }
 async function boTalk(s){
-  if(flag('c8_bo')){await s.say('bo',L4('Listen to *that!* I can hear my own *mistakes!*','Strings are damp. I\'ll play anyway. It keeps the street *company*.','I\'ve got *backing singers* now. Six legs each.'));if(!lateNight())s.sfx('win');return;}
+  if(flag('c8_bo')||after()){await s.say('bo',L4('Listen to *that!* I can hear my own *mistakes!*','Strings are damp. I\'ll play anyway. It keeps the street *company*.','I\'ve got *backing singers* now. Six legs each.'));if(!lateNight())s.sfx('win');return;}
   await s.say('bo',['I\'ve played this pitch for *four hours*.','Nothing comes out. The strings go. The bow goes. *Nothing comes out.*']);s.emote('bo','sweat',30);
   const c=await s.choose('bo','Is it the violin? I\'ve had it since I was *six*.',['It isn\'t you. It\'s the tower','Try by the fountain','Sounds great!']);
   if(c===2){await s.say('bo','That is the *kindest* thing anybody has ever lied to me.');return;}
@@ -1042,7 +1042,7 @@ defMap('felixlab',{
     ['ch08_hush',13,10,{if:'c8_box'}],['door_mat',11,15,{flat:true,solid:false}],
   ],
   npcs:[
-    {id:'felix',x:()=>robbed()?6:11,y:()=>robbed()?10:9,dir:'down',if:()=>G.quest!=='c8_chase',talk:felixTalk},
+    {id:'felix',x:()=>robbed()?6:11,y:()=>robbed()?10:9,dir:'down',if:()=>!['c8_chase','c9','c9_lobby'].includes(G.quest),talk:felixTalk},
     {id:'cmd8',x:9,y:9,dir:'down',sprite:'cmd_post',if:()=>flag('c8_cmd')&&!lateNight()&&!questReached('c9')&&!flag('c8_done'),talk:s=>crewChat(s,'cmd8')},
     {id:'nav8',x:14,y:9,dir:'left',sprite:'nav_taxi',if:()=>flag('c8_nav')&&!lateNight()&&!flag('c8_done')&&(crew()===3||G.quest==='c8_dome'),talk:s=>crewChat(s,'nav8')},
     {id:'eng8',x:15,y:10,dir:'left',sprite:'eng_repair',if:()=>flag('c8_eng')&&!lateNight()&&!flag('c8_done'),talk:s=>crewChat(s,'eng8')},

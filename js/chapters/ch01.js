@@ -9,7 +9,7 @@
 // Mosswick has been whispering for ten years. You are the reason, and the cure.
 // ─────────────────────────────────────────────────────────────
 Object.assign(CAST,{
-  hugo:{name:'HUGO',sprite:'kid2',v:1.5},birdie:{name:'CAMPER BIRDIE',sprite:'camper',v:1.2},dot:{name:'SHOPKEEPER DOT',sprite:'shopkeep',v:1.05},
+  hugo:{name:'HUGO',sprite:'kid1',v:1.5},birdie:{name:'CAMPER BIRDIE',sprite:'camper',v:1.2},dot:{name:'SHOPKEEPER DOT',sprite:'shopkeep',v:1.05},
   wendell:{name:'WENDELL',sprite:'old2',v:.7},agnes:{name:'AGNES',sprite:'old1',v:1},pipmum:{name:"PIP'S MUM",sprite:'woman2',v:1.1},
   c1_plum:{name:'BANDMASTER PLUM',sprite:'man5',v:.8},c1_len:{name:'DRIVER LEN',sprite:'man2',v:.75},c1_baker:{name:'BAKER',sprite:'chef',v:.9},
   c1_miss:{name:'MISS MARROW',sprite:'woman4',v:1.05},c1_ned:{name:'NED',sprite:'kid1',v:1.5},c1_ottie:{name:'OTTIE',sprite:'kid3',v:1.65},c1_fig:{name:'FIG',sprite:'kid4',v:1.4},
@@ -101,7 +101,7 @@ defQuest('c1_eyes',{text:'Read the eye chart on the wall',map:'dept',at:'eyes'})
 defQuest('c1_pick',{text:()=>c1_old()?'Find the bug you were holding':'Choose your bug from the tray',map:'dept',at:'tray'});
 defQuest('c1_out',{text:'Step outside',map:'mosswick',at:'pip'});
 defQuest('c1_home',{text:'Go home. Your house is to the east',map:'museum',at:'pettibone'});
-defQuest('c1_tour',{text:()=>`Take the tour (${tourSeen()} of 3)`,map:'museum',at:()=>['ex_bed','ex_spoon','ex_photo'].find(k=>!flag(k))||'pettibone'});
+defQuest('c1_tour',{text:()=>tourSeen()<3?`Take the tour (${tourSeen()} of 3)`:'Tell the curator what is wrong',map:'museum',at:()=>['ex_bed','ex_spoon','ex_photo'].find(k=>!flag(k))||'pettibone'});
 defQuest('c1_north',{text:'Go north into Mossy Woods',map:'mossywoods',at:[27,43]});
 defQuest('c1_margo',{text:'Find the warden, Hiker Margo',map:'mossywoods',at:'margo'});
 defQuest('c1_shake',{text:()=>`Shake the fruit trees (${shaken()} of 3)`,map:'mossywoods',at:()=>['ft1','ft2','ft3'].find(k=>!flag(k))||'margo'});
@@ -112,6 +112,8 @@ defQuest('c1_crest',{text:"Battle Margo at her cabin",map:'mossywoods',at:'margo
 /** Three starters, three type charts: first fights fit whichever bug you picked. An old team brought over from last time gets a proper match. */
 const c1_up2=()=>flag('veteran')?clamp(Math.max(0,...G.party.map(b=>b.lv))-8,0,4):0;
 const c1_fit=(firefly,ambush,strider)=>(({ambush,strider})[flag('starter')]||firefly).map(([id,lv])=>[id,lv+c1_up2()]);
+/** Two mornings when nobody is at the Department: the day the ship comes down, and the day it goes up */
+const c1_shut=()=>['c10','c10_hole','c12','c12_post','c12_board','c12_blue'].includes(G.quest);
 /** Bugs that came with you from before the nap (an imported save) */
 const c1_old=()=>flag('veteran')?G.party.concat(G.box).filter(b=>b.met==='Before the long nap').length:0;
 const tourSeen=()=>['ex_bed','ex_spoon','ex_photo'].filter(flag).length;
@@ -141,7 +143,7 @@ defMap('dept',{
     ['xray_lightbox',5,1,{text:['An x-ray of something small and round, with an awful lot of legs.','Somebody has drawn a tiny crown on it in pencil. Somebody has tried to rub it out.']}],
     ['ch01_eyes',8,1,{id:'eyes',talk:readEyes}],
     ['bed_hospital',3,3,{cocoon:true,text:["Your bed. The sheets are covered in fine white threads, like silk.","They don't brush off."]}],['iv_stand',2,3,{}],['medical_curtain',1,5,{}],
-    ['desk_doctor',9,3,{text:['Coffee, black, with a teaspoon of *soil* stirred in.','And a crossword. Seven letters, "home". He has written *?????* and pressed quite hard.']}],
+    ['desk_doctor',9,3,{text:()=>!c1_shut()?['Coffee, black, with a teaspoon of *soil* stirred in.','And a crossword. Seven letters, "home". He has written *?????* and pressed quite hard.']:G.quest.startsWith('c10')?['There is somebody under the desk. They are wearing a *bucket*.','"I am not *in*," says the bucket.']:['There\'s nobody under the desk. There\'s a clean circle on the lino, about as big as a *bucket*.','His coffee is still here. It\'s *cold*.']}],
     ['tray_bugs',9,7,{id:'tray',usable:()=>G.quest==='c1_pick',label:'Choose',talk:s=>chooseStarter(s)}],
     ['shelf_jars',13,2,{text:'Hundreds of empty jars, each with a little hand-written apology.'}],['shelf_jars',15,2,{}],['bookcase',17,2,{text:'"Humans: A Beginner\'s Guide." "What Is Blood For?" "Sleep: The Complete Works."'}],
     ['machine_heal',16,5,{id:'healer',label:'Rest',talk:s=>restHere(s)}],['bug_hotel',2,8,{label:'Open',usable:()=>flag('gotStarter')||c1_old()>0,talk:s=>s.scene('hotel')}],
@@ -149,8 +151,8 @@ defMap('dept',{
     ['filing_cabinet',14,9,{text:'PATIENTS, A to Z. There is one file in it. It is very thick, and it is about you.'}],['plant_pot',1,11,{}],['plant_pot',18,11,{}],['stool',12,9,{}],['wheelchair',5,10,{text:'It squeaks. You give it one go across the lino. Two goes.',}],['door_mat',9,12,{flat:true,solid:false}],
   ],
   npcs:[
-    {id:'marshall',sprite:'doctor',x:11,y:5,dir:'down',if:()=>!flag('docGone'),talk:marshallTalk},
-    {id:'fern',sprite:'nurse',x:15,y:7,dir:'left',move:'look',talk:fernTalk},
+    {id:'marshall',sprite:'doctor',x:11,y:5,dir:'down',if:()=>!c1_shut(),talk:marshallTalk},
+    {id:'fern',sprite:'nurse',x:15,y:7,dir:'left',move:'look',if:()=>!c1_shut(),talk:fernTalk},
   ],
   exits:[{x:9,y:12,w:2,h:1,to:'mosswick',at:'dept',dir:'down',fixed:true,need:'gotStarter',who:'fern',no:async s=>s.say('fern',c1_old()?"Not in your pyjamas, and not while there's still a *mix-up* on the tray. We have standards. We have two.":"Not in your pyjamas, and not without a bug. We have *standards*. We have two.")}],
   async onEnter(s){if(!flag('woke'))await wakeUp(s);},
@@ -184,7 +186,7 @@ async function wakeUp(s){
   await s.say('marshall',old?'But the one you were *holding*... There has been a small mix-up.':'There has been... a small mix-up with your belongings.');
   s.bars(false);s.quest('c1');await s.wait(30);
   await s.say('marshall','Please walk to me. One foot, and then the other foot. I am told there are two.');
-  s.toast(Input.mode==='touch'?'Slide a thumb on the left to walk. *A* talks.'.replace(/\*/g,''):Input.mode==='pad'?'Stick or d-pad to walk. A talks.':`Arrow keys walk. ${Input.label('a')} talks.`,{life:260});
+  s.toast(Input.mode==='touch'?`Tap where to go, or slide your ${Opts.lefty?'right':'left'} thumb. A talks.`:Input.mode==='pad'?'Stick or d-pad to walk. A talks.':`Arrow keys walk. ${Input.label('a')} talks.`,{life:Input.mode==='touch'?420:260});
 }
 
 async function marshallTalk(s){
@@ -413,6 +415,7 @@ async function wakeVillage(s){
   setFlag('villageAwake');s.mapMusic();
   for(let i=0;i<6;i++){for(const w of['c1_tuba','c1_horn'])s.burst(w,'note',4);s.burst([rint(20,34),rint(18,26)],pick(['petal','star','note']),6);s.jump(all[i%5],2.2);await s.wait(24);}
   s.sfx('applause');await s.wait(40);await s.camBack(40);
+  await s.wait(16);s.refresh();s.sfx('click');s.burst([18,9],'star',10,{c:'#f8d048'});await s.wait(44);   // the board by the door: nights without waking the Sleeper, 0
 }
 async function meetPip(s){
   s.bars(true);
@@ -452,8 +455,8 @@ async function pipTalk(s){
   await s.say('pip','HI AGAIN!');
 }
 async function wendellTalk(s){
-  if(flag('gameDone'))return s.say('wendell',"I bowed to a pillbug this morning. He bowed back. It's harder to tell than you'd think.");
   if(flag('bunsAsked')&&!flag('bunWendell')){setFlag('bunWendell');await s.say('wendell',['Is that a Napper? For me?','(He listens to it.) Ooh, lovely. It still *sighs* when you squeeze it.']);await bunDone(s);return;}
+  if(flag('gameDone'))return s.say('wendell',"I bowed to a pillbug this morning. He bowed back. It's harder to tell than you'd think.");
   await s.say('wendell',flag('museumDone')?['You used to be shorter.','And asleep.']:"You've got a look of that statue about you. It's the nose.");
   if(!flag('museumDone')&&flag('raceDone'))await s.say('wendell','Did a small person go through your house just now? One went through mine.');
   if(hasCrest('moss'))await s.say('wendell',"Saw one of those circles again last night. In the barley. Flat as a plate. Third this *month*.");
@@ -461,7 +464,7 @@ async function wendellTalk(s){
 function plumTalk(s){return s.say('c1_plum',flag('gameDone')?['We have written an anthem for him. It lasts four seconds.','He is very small. We didn\'t want to go *on*.']:hasCrest('moss')?["We hit a high note on Thursday and the pond hummed it *back*.",'I have told nobody. Nobody has asked. Ask me again, would you?']:['Ten years we have rehearsed this piece in silence.','It is only now we discover that we were each playing a *different one*.']);}
 async function noticeboard(s){
   const p=['*LOST:* one cricket. Then all the crickets. Answers to nothing, now. See *AGNES*, by the thatched cottage.','*TIRED OF BUZZING?* SWATCO is coming to a home near you. *A QUIETER TOMORROW.*'];
-  if(flag('gameDone'))p.splice(0,2,'*FOUND:* all the crickets. Please collect them. Please.');else if(flag('choirSang')||hasCrest('moss'))p[0]="*FOUND:* one cricket. He won't shut up. Marvellous.";
+  if(flag('gameDone')&&flag('choirSang'))p.splice(0,2,'*FOUND:* all the crickets. Please collect them. Please.');else if(flag('gameDone'))p.pop();else if(flag('choirSang')||hasCrest('moss'))p[0]="*FOUND:* one cricket. He won't shut up. Marvellous.";
   if(!flag('bunsDone'))p.push('*HELP WANTED* at the bakery. Must have legs.');
   if(!flag('schoolPrize'))p.push('*GUEST SPEAKER WANTED* at the school. Must be awake.');
   if(hasCrest('moss')&&!flag('goldCricket'))p.push('*SEEN:* something gold in the east end of the barley. Finder keeps it. It jumps.');
@@ -507,7 +510,7 @@ async function antTalk(s){
 // Three crickets who have forgotten how. They only remember once the colour is back in the woods.
 const c1_crickets=()=>['cr1','cr2','cr3'].filter(flag).length;
 async function agnesTalk(s){
-  if(flag('gameDone'))return s.say('agnes','The crickets are doing requests now. I only know the one song. They only know the *other* one.');
+  if(flag('gameDone')&&flag('choirSang'))return s.say('agnes','The crickets are doing requests now. I only know the one song. They only know the *other* one.');
   if(flag('choirSang'))return s.say('agnes',"I still don't like them. ...Leave the gate open, would you? I can hear them better.");
   if(flag('choirHome')){if(flag('woodsBack'))return cricketConcert(s);return s.say('agnes','Still not a peep. They keep looking at the woods. Like they\'re waiting for somebody to go first.');}
   if(c1_crickets()===3){
@@ -541,12 +544,12 @@ async function cricketConcert(s){
 
 // ── the bakery round ────────────────────────────────────────
 async function bakerTalk(s){
-  if(flag('gameDone'))return s.say('c1_baker','The new one\'s called the King. It\'s a pea. We sell *four hundred a day*.');
+  if(flag('gameDone')&&flag('bunsDone'))return s.say('c1_baker','The new one\'s called the King. It\'s a pea. We sell *four hundred a day*.');
   if(!flag('napperBun')){setFlag('napperBun');await s.say('c1_baker',["I named a bun after you. The Napper. You can eat it with your eyes *shut*."]);await s.give('honey',1,{text:'He gives you a bun. Inside the bun is a whole *HONEY JAR*.'});}
   if(flag('bunsDone'))return s.say('c1_baker',hasCrest('moss')?'I dropped a tray this morning. *CLANG!* I did it again. I\'m doing it at *ten*, if you\'re free.':'The Napper\'s selling well. People like to lie down after.');
   if(flag('bunsAsked')){const L=[['bunWendell','Wendell, on the green'],['bunSchool','Miss Marrow, at the school'],['bunJesse',"Next door to yours, the *blue* roof. Just leave it on the step"]].filter(([k])=>!flag(k)).map(q=>q[1]);return s.say('c1_baker','Still to go: '+L.join('. ')+'.');}
   await s.say('c1_baker',["Three Nappers, still warm, and my delivery lad's gone.","He handed in his notice. It was in *mime*. I'd thought we were playing charades."]);
-  if(!(await s.yes('c1_baker','You\'ve got legs. Would you take them round?','Load me up','Not now')))return s.say('c1_baker','Fair enough. You\'ve only had them back an hour.');
+  if(!(await s.yes('c1_baker','You\'ve got legs. Would you take them round?','Load me up','Not now')))return s.say('c1_baker',hasCrest('moss')?'Fair enough. I hear they\'ve been *all over*.':'Fair enough. You\'ve only had them back an hour.');
   setFlag('bunsAsked');s.sfx('item');await s.say('c1_baker',['One for *Wendell*, on the green. One for *Miss Marrow*, at the school.','And one for next door to yours, the *blue* roof. There\'s never anyone in. Leave it on the step. It\'s always gone by morning.']);s.toast('Deliver three Nappers');
 }
 const c1_buns=()=>['bunWendell','bunSchool','bunJesse'].filter(flag).length;
@@ -603,8 +606,8 @@ async function pettiboneTalk(s){
   if(G.quest==='c1_tour'){
     if(tourSeen()<3){await s.say('pettibone',"Three exhibits. No running. No lying down.");return;}
     if(!flag('c1_duel')){
-    const c=await s.choose('pettibone','Well then, "Sleeper". One thing in this museum is *wrong*. What is it?',['The bed','The spoon','The photograph']);
-    if(c!==2){await s.say('pettibone',c===0?'The bed is accurate to the *crumb*. Look again.':'How DARE you. That spoon has been *authenticated*.');return;}
+    const O=['The bed','The spoon','The photograph'].filter((t,i)=>!flag('c1_no'+i)),a=O[await s.choose('pettibone',O.length<3?'Well? What *is* wrong, then?':'Well then, "Sleeper". One thing in this museum is *wrong*. What is it?',O)];
+    if(a!=='The photograph'){setFlag(a==='The bed'?'c1_no0':'c1_no1');await s.say('pettibone',a==='The bed'?'The bed is accurate to the *crumb*. Look again.':'How DARE you. That spoon has been *authenticated*.');return;}
     await s.choose('pettibone','The photograph? I wrote that caption myself.',["It wasn't a crustacean",'He had a name'],{});
     await s.wait(30);await s.emote('player','...',50);
     await s.read('He had a name. It\'s right there. It\'s on the tip of your...','');
@@ -678,7 +681,7 @@ defMap('school',{
 const c1_types=['BEETLE','FLYING','AQUATIC','MOLD','VENOM','COSMIC'];
 async function missTalk(s){
   if(flag('bunsAsked')&&!flag('bunSchool')){setFlag('bunSchool');await s.say('c1_miss',['A Napper! Oh, put it on the desk. No, *behind* the books.','They can smell a bun through a wall.']);await s.say('c1_ned','WE CAN SMELL A BUN.');await bunDone(s);if(flag('schoolPrize'))return;}
-  if(flag('gameDone'))return s.say('c1_miss','We\'ve a new subject. It\'s called *Listening*. It turns out there was a great deal to hear.');
+  if(flag('gameDone')&&flag('schoolPrize'))return s.say('c1_miss','We\'ve a new subject. It\'s called *Listening*. It turns out there was a great deal to hear.');
   if(!flag('schoolHi')){
     setFlag('schoolHi');await s.say('c1_miss','Class! It\'s our *guest speaker!* What do we say?');
     s.shake(6,26);for(const k of['c1_ned','c1_ottie','c1_fig'])s.jump(k,3);await s.say('c1_all','*^GOOD MORNING SLEEPER!^*',{pic:null,name:'THREE CHILDREN'});
@@ -843,7 +846,7 @@ async function firstCatch(s){
   await s.emote('player','!');await s.say('pip','THERE! Right THERE! A *LADYBUG LARVA!* Oh my GOSH!',{name:'PIP, FROM THE VILLAGE',pic:'pip'});
   await s.read(['Somehow you can hear Pip from here.',c1_old()?'Your hands have done this before. Weaken it a little, then throw the *net*. You feel quite smug about it.':'Bugs you can see in the long grass are fair game. Weaken it a little, then throw the *net*.']);
   await s.walk('demo','d2',{speed:16});s.despawn('demo');
-  const r=await s.wild('ladylarva',3,{must:true,sure:true,first:true,bg:'forest'});
+  const r=await s.wild('ladylarva',flag('starter')==='firefly'?5:3,{must:true,sure:true,first:true,bg:'forest'});   // a firefly burns: a smaller one wouldn't be there to catch
   if(r==='caught')await s.say('pip','YOU GOT IT! YOU GOT IT! I felt it from HERE!',{name:'PIP, FROM THE VILLAGE',pic:'pip'});
   else{
     s.spawn({id:'demo',bugSprite:'ladylarva',x:27,y:World.player.y-3,dir:'down'});await s.wait(40);await s.emote('demo','...',40);
@@ -920,7 +923,7 @@ async function quietFight(s){
   s.bars(true);await s.pan(10,8,50);s.shake(3,30);s.sfx('rumble');await s.wait(40);
   await s.read(['The grey bunches up, like paper in a fist.','And then it has legs.']);
   s.spawn({id:'c1_qm',bugSprite:'quietmite',x:10,y:9,dir:'down'});s.burst('c1_qm','dust',16);await s.jump('c1_qm',3);await s.wait(30);await s.camBack(20);await s.walk('c1_qm','d1',{speed:10});
-  try{await s.wild('quietmite',9+c1_up2(),{must:true,noRun:true,noCatch:true,boss:true,bg:'quiet',music:'boss'});}finally{s.despawn('c1_qm');s.bars(false);}
+  try{await s.wild('quietmite',(flag('starter')==='firefly'?9:8)+c1_up2(),{must:true,noRun:true,noCatch:true,boss:true,bg:'quiet',music:'boss'});}finally{s.despawn('c1_qm');s.bars(false);}
   setFlag('woodsBack');World.quiet=1;await s.wait(20);await s.bloom();s.refresh();s.mapMusic();
   await s.read(['Colour floods back in from the edges, and the noise comes with it. Crickets. Bees. *Everything.*','The cricket on the stone looks astonished. Then it starts up, and it won\'t stop.']);
   for(let i=0;i<4;i++){s.sfx('chirp',{r:1+i*.12});s.jump('c1_mute',1.6);await s.wait(10);}

@@ -269,7 +269,7 @@ defQuest('c9_roof',{map:'swatroof',at:[13,11],text:'Up to the roof. On tiptoe'})
 // ═════════════ the forecourt: every door is a toaster ═════════════
 extendMap('mushicity',{npcs:[
   {id:'eng9',x:50,y:18,dir:'up',if:()=>G.quest==='c9'&&!flag('c9_open'),talk:s=>toastDoor(s)},{id:'eng9',x:52,y:18,dir:'left',if:()=>flag('c9_open')&&/^c9(_lobby)?$/.test(G.quest),talk:s=>toastDoor(s)},
-  {id:'cmd9',x:48,y:19,dir:'right',if:()=>/^c9(_lobby)?$/.test(G.quest),talk:s=>s.say('cmd9',['There is a form for a *missing* crew member. I have filled it in.','Name: *unknown*. Height: *one centimetre*. Reason for absence: *stolen*.'])},
+  {id:'cmd9',x:49,y:21,dir:'up',if:()=>/^c9(_lobby)?$/.test(G.quest),talk:s=>s.say('cmd9',['There is a form for a *missing* crew member. I have filled it in.','Name: *unknown*. Height: *one centimetre*. Reason for absence: *stolen*.'])},
   {id:'felix9',x:53,y:19,dir:'left',if:()=>/^c9(_lobby)?$/.test(G.quest),talk:s=>s.say('felix9',['It\'s gone nine. They\'ll all be *off* by now. It\'s in their contracts.','I did a tour once. I said "wow", and they asked me to *leave*.'])},
   {id:'nav9',x:47,y:21,dir:'up',if:()=>/^c9(_lobby)?$/.test(G.quest),talk:s=>s.say('nav9',['I have parked across *two* spaces. It is what a getaway looks like.','I looked it up.'])},
 ],enter:{if:'noTravel',run:async()=>{setFlag('noTravel',false);}}});

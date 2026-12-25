@@ -470,7 +470,7 @@ async function kingTalk(s){
   if(ch4Bag()){await s.read('He isn\'t looking at you. He\'s looking at your *bag*.');s.sfx('heartbeat');await s.wait(60);{const e=World.ent('kingthorn');if(e)e.kneel=1;}s.sfx('thud');await s.wait(30);await s.read('The King of the Steps has got down on *all six* knees.');await s.wait(40);
     const c=await s.choose('kingthorn','Why didn\'t you *say*?',['Say what?','Are you all right?']);await s.say('kingthorn',['Nothing. Nobody. It\'s a very nice bag.','Those signs all over town, sir. I am *so* sorry about the signs.']);if(c===0)await s.say('kingthorn','He\'s asleep. *Good*. Let\'s not wake him. Let\'s all just walk backwards.');}
   else await s.say('kingthorn','Sorry. Thought I saw somebody I should kneel to. It comes over you.');
-  await s.say('kingthorn','I\'ll do the *tickets*. Off you go. Everyone\'s gone up already.');s.mapMusic();s.quest('c4_seat');s.refresh();
+  await s.say('kingthorn','I\'ll do the *tickets*. Off you go. Everyone\'s gone up already.');{const e=World.ent('kingthorn');if(e)e.kneel=0;}await s.walk('kingthorn',[28,6],{ghost:true,speed:12});s.face('kingthorn','right');s.mapMusic();s.quest('c4_seat');s.refresh();
 }
 /** The only one in town who thinks he's the right way up. */
 async function ceilingTalk(s){
@@ -925,7 +925,7 @@ async function stageTalk(s){
     if(c===0)await s.say('seventeen','Nor did I. I just stood near the *noise*.');else await s.say('seventeen','*That\'s* it. That\'s the voice.');
     s.sfx('crowd');await s.say('tiny','Are they in the seat? I can\'t see them in the *seat*.');await s.say('seventeen','Look *left*, you great lump.');await s.wait(30);await s.emote('tiny','heart',50);await s.say('tiny','*Ohh*.');
     await s.say('seventeen','Shut your eyes, kid. You know this one.');
-    await s.mini('cicada',{must:true});setFlag('c4_gig');setFlag('sawHum');}
+    await s.mini('cicada',{must:true});setFlag('c4_gig');setFlag('sawHum');s.save();}
   if(!flag('c4_after')){
     s.music(null);s.bars(true);s.place('player',14,14,'down');await s.pan(14,14,1);await s.wait(90);
     CH4.mood.glowTo=1;s.sfx('hum');await s.hum(120);await s.wait(30);await s.read(['Nobody claps. Nobody *moves*.','There\'s a light coming up through the floor.']);await s.pan(20,24,80);
@@ -940,7 +940,7 @@ async function stageTalk(s){
     s.rest('highstage',14,15,'up');
     await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',team:[['luna',21],['tentcat',21],['elephant',22],['cicada',23]],bg:'sky',music:'champion',money:800,boss:true,intro:'From the *top!*',lose:'*HA!* Oh, that was worth getting up for.',
       events:[{when:'start',do:async ui=>{await ui.say('seventeen','Luna! Rollo! Tiny! *With* me!');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('seventeen',['That\'s the band down.','*Solo.*']);ui.flash('#ffe890');ui.shake(6,20);}},{when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('seventeen','Seventeen years I saved this note!');ui.flash('#fff');ui.shake(10,30);if(ui.stage)await ui.stage('foe',{atk:1});}}]});
-    setFlag('c4_won');}
+    setFlag('c4_won');s.save();}
   if(!hasCrest('cloud')){
     s.place('player',14,14,'up');await s.pan(14,13,1);
     await s.say('seventeen',['*Ha!* Look at that. I\'m out of breath. I haven\'t been out of breath since I was *four*.']);await s.wait(30);

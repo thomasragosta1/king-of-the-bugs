@@ -730,7 +730,7 @@ const inGreen=()=>Q('c10')||Q('c10_hole');
 /** The way back from small to large and back again, once the story allows it */
 async function mushroomChoice(s){
   if(!DONE()||small())return;
-  if(!await s.yes('iris','Fancy another nibble? It\'s a lovely time of year to be *four millimetres*.','Nibble','Not today'))return;
+  if(!await s.yes('iris11','Iris has put me in charge of the *nibbling*. Fancy another? It\'s a lovely time of year to be *four millimetres*.','Nibble','Not today'))return;
   await shrinkScene(s);setFlag('noTravel');await s.warp('undergrass','start','down','white');
 }
 async function shrinkScene(s){s.music(null);s.bars(true);await Scenes.push('ch10_shrink',{});s.bars(false);}
@@ -744,7 +744,7 @@ extendMap('mosswick',{
     {id:'iris10',sprite:'iris',name:'MYCOLOGIST IRIS',x:34,y:27,dir:'left',noturn:true,if:inGreen,talk:s=>irisTalk(s)},
     {id:'pip10',sprite:'pip',name:'BUG KID PIP',x:32,y:27,dir:'right',noturn:true,if:()=>inGreen()&&has('c10_in'),talk:s=>s.say('pip',Q('c10')?['GO AND LOOK AT THE SHIP! I\'ve seen it FOUR times!','I\'m having a rest. This is an ANT HOLE. It\'s the best one in town.']:['I\'VE PUT MY FINGER IN IT!','Something *shook hands with me!*'])},
     {id:'fern10',sprite:'nurse',name:'NURSE FERN',x:31,y:29,dir:'up',if:inGreen,talk:s=>s.say('fern',['Dr. Marshall sends his love. He\'s under his desk.','He\'s wearing a *bucket*. He says it\'s a cold. He says it\'s *that* sort of cold.','He went very pale when the ship came down. Paler. You know what he\'s like.'])},
-    {id:'iris11',sprite:'iris',name:'MYCOLOGIST IRIS',x:34,y:27,dir:'left',if:OVER,talk:s=>mushroomChoice(s)},
+    {id:'iris11',sprite:'scientist',name:'TRAINEE MYCOLOGIST',x:34,y:27,dir:'left',if:OVER,talk:s=>mushroomChoice(s)},
   ],
   enter:[{if:()=>Q('c10')&&!has('c10_in'),run:s=>greenArrive(s)}],
 });

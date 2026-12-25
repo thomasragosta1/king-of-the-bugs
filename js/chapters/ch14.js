@@ -356,7 +356,7 @@ const LEG14=c=>once('leg'+c,()=>pxCanvas(18,78,p=>{const L=R(c);p.limb([[9,76],[
 const VOTES=[['THE COURT OF THE WOODS','412','moss',14],['THE COURT OF ROT','1,104 (MOSTLY ONE PERSON)','spore',26],['THE COURT OF SONG','6 (ASLEEP)','cloud',6],['THE COURT OF STILL WATER','388','ripple',14],['THE COURT OF HONEY','240,000','honey',22],['WALLS AND DRAINS','9,999','neon',18],['THE COURT OF DUST','6, EVENTUALLY','dune',6],['THE COURT OF WE','66,000,000, AND STEVE','colony',34]];
 Scenes.register('ch14_vote',{
   enter(){this.f=0;this.k=0;this.legs=[];this.tot=0;this.show=0;this.sum=[412,1104,6,388,240000,9999,6,66000006];this.leg=0;this.lw=0;},
-  update(){if(Test.fast){if(this.t>3)Scenes.pop({});return;}if(Input.pressed('a')||Input.tap)this.tapd=1;const fast=!this.leg&&(Input.held('a')||Input.drag&&!Input.drag.done)?3:1;for(let i=0;i<fast;i++)this.step();},
+  update(){if(Test.fast){if(this.t>3)Scenes.pop({});return;}if(Input.pressed('a')||Input.tap)this.tapd=1;const fast=!this.leg&&(Input.held('a')||Input.hold)?3:1;for(let i=0;i<fast;i++)this.step();},
   step(){const D=58,n=VOTES.length;if(this.leg){for(const l of this.legs)l.t++;if(this.slug)this.slug++;if(this.leg<0){if(++this.lw>600||this.lw>20&&this.tapd){this.leg=1;this.tot++;this.show=this.tot;Sfx('squeak');Fx.shake(3,10);}this.tapd=0;return;}if(++this.leg<110)return;if(this.leg===110)this.f++;}const f=++this.f;if(this.k<n){const u=f-this.k*D-20;if(u===0){const v=VOTES[this.k];Sfx(['bump','bubble','snore','splash','buzz','zap','dig','stomp'][this.k],{v:.8});for(let i=0;i<v[3];i++)this.legs.push({x:rnd(-6,GW-20),c:CRESTS[v[2]].col,h:rnd(70,190),t:-rint(0,26),w:rnd(0,7),z:rnd(1.4,2.2)});this.tot+=this.sum[this.k];}if(u>=D-1)this.k++;}
     else{const u=f-n*D-20;this.end=u;if(u===20)Sfx('squeak');if(u===30){this.slug=1;}if(u===112&&!this.leg){this.leg=-1;this.show=this.tot;return;}if(u===120)Sfx('bell');if(u===210)Sfx('chirp');if(u===330){Sfx('fanfare');}if(u>400){Scenes.pop({});return;}}
     for(const l of this.legs)l.t++;this.legs=this.legs.sort((a,b)=>a.z-b.z);this.show+=Math.max(1,(this.tot-this.show)*.08);if(this.show>this.tot)this.show=this.tot;if(this.slug)this.slug++;},
@@ -395,7 +395,7 @@ async function objection14(s){
   await s.pan(12,8,60);await aud(s,'HOW MANY OF YOU ARE THERE.');await s.wait(30);s.sfx('rustle');s.shake(2,30);await s.read('It sounds like a wood, when the wind gets up. It\'s *everybody shuffling*.');await aud(s,'THEN IT IS A MATTER FOR THE COURTS.');await s.pan(21,18,40);await s.say('antqueen','*Votes*. We did *start* to say.');await s.pan(12,8,40);await aud(s,'ALL THOSE WHO SAY HE IS A BUG. PLEASE RAISE A *LEG*.');await s.wait(20);s.music('mother');await s.fadeOut(16);s.bars(false);const v=Scenes.push('ch14_vote',{});await s.fadeIn(16);await v;s.bars(true);await s.fadeOut(12);await s.fadeIn(20);
   await s.pan(12,14,20);if(H14.ring){H14.ring.dim=0;for(let i=0;i<8;i++)s.jump('eight'+i,1.8);}await s.wait(20);await s.say('antqueen','He\'s one of us.');await s.wait(30);const r=World.ent('roly');s.emote('roly','heart',60);await s.wait(60);await s.read('King unrolls. One foot at a time. It takes a while. He\'s got a lot to *unroll*.');await s.wait(20);await s.pan(12,8,40);await aud(s,'THE VOTE IS UNANIMOUS.');await s.say('margo','^YEEEESSS!^');s.shake(4,20);await aud(s,['THE VOTE HAS BEEN *NOTED*.']);s.music(null);await s.wait(60);await page14(s);
   await aud(s,'AS FOR THE VOTE. THERE HAS NEVER BEEN A *BOX* FOR IT. THE VAN WAS BOOKED AT *LUNCHTIME*.');await s.wait(30);await s.say('ch14_doc','It was never going to... You were never going to *stop?*');await aud(s,'THIS OFFICE DOES NOT STOP. THIS OFFICE HAS A FORM FOR STOPPING. IT IS ON *ORDER*.');
-  setFlag('c14_voted');s.despawn('roly');G.quest='c14_force';World.refresh();await force14(s,true);
+  setFlag('c14_voted');s.despawn('roly');G.quest='c14_force';World.refresh();s.save();await force14(s,true);
 }
 async function force14(s,first){
   eightOff(s);const FR=['IT SAYS *FRAGILE* ON YOUR LABEL. THIS OFFICE IS SORRY ABOUT THAT.','IT SAYS *NOT FRAGILE* ON YOUR LABEL. GOOD.','IT SAYS *"DEPENDS WHO\'S ASKING"* ON YOUR LABEL. THIS OFFICE IS ASKING.'][G.flags.c12_f2];
@@ -403,7 +403,7 @@ async function force14(s,first){
   if(!flag('c14_fsaid')){setFlag('c14_fsaid');await s.wait(40);await s.read('Behind the bench, the *wrapping paper* starts to move.');await aud(s,['THIS OFFICE REGRETS THE INCONVENIENCE.','PLEASE HOLD STILL. IT WILL BE OVER BY *THURSDAY*.']);}else await aud(s,'THIS OFFICE STILL REGRETS IT.');s.heal();
   await fight(s,{name:'THE AUDITOR',sprite:'auditor',who:'auditor',team:[['stamptick',57,{nick:'THE STAMP'}],['cyberant',57,{nick:'THE CLERK'}],['cometfly',57,{nick:'THE VAN'}],['holebeetle',58,{nick:'THE HOLE PUNCH'}],['redtape',59,{nick:'THE RED TAPE'}]],bg:'hearing',music:'finalboss',boss:true,noRun:true,money:4190,intro:FR||'PLEASE HOLD STILL. THIS WILL BE OVER BY *THURSDAY*.',lose:'THAT IS NOT IN THE *MANUAL*.',
     events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('elrey','EL REY WOULD LIKE A *TURN*.');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('auditor','THAT WAS A *RENTAL*.');}},{when:'faint',index:3,once:true,do:async ui=>{ui.shake(4,30);await ui.say('margo','^GO ON, {name}!^');await ui.heal('mine',.35);await ui.msg('Somebody in the third row threw a sandwich. It helped.');}},{when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.say('auditor','THIS OFFICE HAS NEVER HAD TO FILL IN THIS PART.');await ui.stage('foe',{atk:1});}}]});
-  H14.tapes=null;setFlag('c14_forced');s.quest('c14_quiet');await quiet14(s,true);
+  H14.tapes=null;setFlag('c14_forced');s.quest('c14_quiet');s.save();await quiet14(s,true);
 }
 const tapeDraw=(g,t)=>{for(let i=0;i<9;i++){const y0=20+i*26,s=i%2?-1:1,u=(t*2.2+i*70)%420;g.fillStyle=['#a8242c','#d83c48','#f06068'][i%3];for(let x=0;x<u;x+=2){const px=s>0?x-10:410-x,yy=y0+Math.sin(x*.035+i)*14;g.fillRect(px,yy,2,4);}}};
 async function quiet14(s,first){
@@ -563,7 +563,7 @@ async function zoneUp(s,i){
   UI.toasts.length=0;s.toast(['The Hollow','The woods','The harbour','The High','The hives','The dunes','The city','The long grass','Mosswick'][i]+(i===8?' is home':pick([' is back',' has come up lovely',' is itself again'])));
   if(i===8){s.quest('c14_dot');const l=G.flags.c13_line;await s.jump('z_pip',3);await s.say('pip',['^I\'M STILL EIGHT!^','^NOTHING\'S WRONG!^ ^I JUST LIKE SHOUTING IT!^','^MY FAVOURITE ANIMAL IS A PILLBUG!^'][l]||'^HE\'S ROLLING! HE\'S ROLLING!^');}else G.quest='c14_roll';
 }
-async function afterQuiet(s){s.bars(true);s.music(null);s.quiet(false);await s.wait(20);await s.read('The Quiet doesn\'t fall over. It just isn\'t there. It\'s as if somebody had been standing in front of a *window*.');await s.wait(20);await s.read('Then, a very long way down, something small starts to *roll*.');s.heal();s.quest('c14_roll');s.playAs('ch14_king');await s.fadeOut(50,'#fff8e4');await s.wait(16);await s.warp('everywhere','start','down','white');}
+async function afterQuiet(s){s.bars(true);s.music(null);s.quiet(false);await s.wait(20);await s.read('The Quiet doesn\'t fall over. It just isn\'t there. It\'s as if somebody had been standing in front of a *window*.');await s.wait(20);await s.read('Then, a very long way down, something small starts to *roll*.');s.heal();s.quest('c14_roll');s.save();s.playAs('ch14_king');await s.fadeOut(50,'#fff8e4');await s.wait(16);await s.warp('everywhere','start','down','white');}
 
 // ══ THE DOTTED LINE ═══════════════════════════════════════════
 const GUIDE=[[[.2,.16],[.2,.86]],[[.05,.18],[.19,.5],[.05,.86]],[[.33,.16],[.33,.86]],[[.46,.86],[.46,.16],[.6,.86],[.6,.16]],[[.87,.26],[.79,.16],[.71,.34],[.71,.7],[.8,.88],[.89,.72],[.89,.56],[.8,.56]]];
@@ -584,7 +584,7 @@ Scenes.register('ch14_sign',{
     X.fillStyle='#28285c';for(let i=1;i<this.pts.length;i++){const[a,b]=this.pts[i-1],[c,d]=this.pts[i],n=Math.ceil(Math.hypot(c-a,d-b)/3);for(let j=0;j<=n;j++){const x=lerp(a,c,j/n),y=lerp(b,d,j/n),w=6+((i*7+j)%3);X.fillRect(Math.round((x-w/2)/2)*2,Math.round((y-w/2)/2)*2,w,w);}}
     if(!this.stamp)H14.rollKscale(X,this.x,this.y+10,this.a);
     if(this.stamp){const k=clamp(this.stamp/7,0,1),z=lerp(3.4,1,k);X.save();X.translate(250,290);X.rotate(-.12);X.scale(z,z);X.globalAlpha=k;X.strokeStyle='#d02838';X.lineWidth=6;X.strokeRect(-172,-40,344,80);X.lineWidth=2;X.strokeRect(-162,-31,324,62);H('DELIVERED',0,14,32,'#d02838','center');X.restore();}
-    if(!this.done){if(this.len<20)TO('Roll him along the line. Any way you like.',GW/2,402,22,'#fff','center');UI.hint(GW-150,GH-12,'a','That\'ll do');}}});
+    if(!this.done){if(this.len<20)TO('Roll him along the line. Any way you like.',GW/2,402,22,'#fff','center');if(this.len>140)UI.hint(GW-150,402,'a','That\'ll do');}}});
 H14.rollKscale=(g,x,y,a)=>{g.save();g.scale(2,2);H14.rollK(g,x/2,y/2,a,1.5);g.restore();};
 async function sign14(s){
   if(!H14.inky&&!testing()){await s.read('The dotted line. He needs to be *inky* first.');await s.walk('player','u2');return;}
@@ -774,7 +774,7 @@ async function hill14(s){
   setFlag('c14_hilldone');await ending14(s);
 }
 // one shout, held as long as you like
-Scenes.register('ch14_shout',{modal:true,enter(){this.p=0;this.done=0;},update(){if(Test.fast){if(this.t>3)Scenes.pop({});return;}if(this.done){if(++this.done>14)Scenes.pop({});return;}const h=Input.held('a')||Input.drag&&!Input.drag.done;if(h){this.p=Math.min(1,this.p+.012);if(this.t%6===0)Sfx('tick',{v:.2+this.p*.5,r:1+this.p});}else if(this.p>.25||this.t>900)this.done=1;else this.p=Math.max(0,this.p-.02);if(this.p>=1)this.done=1;},
+Scenes.register('ch14_shout',{modal:true,enter(){this.p=0;this.done=0;},update(){if(Test.fast){if(this.t>3)Scenes.pop({});return;}if(this.done){if(++this.done>14)Scenes.pop({});return;}const h=Input.held('a')||!!Input.hold;if(h){this.p=Math.min(1,this.p+.012);if(this.t%6===0)Sfx('tick',{v:.2+this.p*.5,r:1+this.p});}else if(this.p>.25||this.t>900)this.done=1;else this.p=Math.max(0,this.p-.02);if(this.p>=1)this.done=1;},
   draw(){const w=300,x=GW/2-w/2,y=GH-86;cutRect(x-5,y-5,w+10,30,'#181c38',4);cutRect(x,y,w,20,'#3c3c70',3);for(let i=0;i<w*this.p;i+=6){X.fillStyle=mixHex('#ffd860','#ff5078',i/w);X.fillRect(x+i,y+2,4,16);}H(this.p>.8?'LOUDER!!':this.p>.4?'LOUDER!':'LOUDER',GW/2,y-14,14,'#fff8e0','center');if(!this.done&&this.p<.05)UI.hint(GW/2-74,GH-34,'a','Hold. Breathe in.');}});
 
 async function ending14(s){

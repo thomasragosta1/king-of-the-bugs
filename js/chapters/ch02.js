@@ -470,7 +470,7 @@ place('lilyport',{
     ['pickup',49,52,{item:{gear:['tool','magnifier'],flag:'it_l5'},if:'!it_l5'}],
   ],
   npcs:[
-    {id:'c2_rod',x:45,y:()=>flag('beat_c2_rod')?23:24,dir:'left',if:()=>questReached('c2_ropes'),trainer:{sight:3,if:()=>questReached('c2_ropes'),team:[['diver',10],['raft',10]],bg:'pond',money:150,before:["That rope? That rope is in *my* spot. I've stood in this spot since before it *was* one.","I met my wife in this spot. She told me to move."],won:"Fine. Pull it. But I'm standing *near* my spot.",reward:async s=>{await s.walk('c2_rod',[45,23]);s.face('c2_rod','down');},after:["Nine years I've heard those frogs, every night. Then last month, one night: *nothing*.",'And then they all started up again, like somebody had said *as you were*.']}},
+    {id:'c2_rod',x:45,y:()=>flag('beat_c2_rod')?23:24,dir:'left',if:()=>questReached('c2_ropes'),trainer:{sight:3,if:()=>questReached('c2_ropes'),team:[['diver',10],['raft',10]],bg:'pond',money:150,before:["That rope? That rope is in *my* spot. I've stood in this spot since before it *was* one.","I met my wife in this spot. She told me to move."],won:"Fine. Pull it. But I'm standing *near* my spot.",reward:async s=>{if(World.player.x===45&&World.player.y===23){await s.walk('player','l1');s.face('player','c2_rod');}await s.walk('c2_rod',[45,23]);s.face('c2_rod','down');},after:["Nine years I've heard those frogs, every night. Then last month, one night: *nothing*.",'And then they all started up again, like somebody had said *as you were*.']}},
     {id:'tomi',x:36,y:21,dir:'down',move:'look',if:()=>questReached('c2_invite')&&!party(),talk:tomiTalk},
     {id:'c2_gill',x:45,y:22,dir:'down',talk:async s=>s.say('c2_gill',after()?'Royal order! Forty fish! He came *himself*. He shook my hand. He shook the *fish\'s* hand.':["Fresh fish! Don't look at the cat. The cat is an *employee*.",'She does nights.'])},
     {id:'c2_cat',name:'CAT',sprite:'cat',x:41,y:22,dir:'right',talk:async s=>{await s.emote('c2_cat','note');await s.read('The cat is on her break.');}},
@@ -524,8 +524,10 @@ place('barbs',{
     '#######cc######',
   ],
   objects:[['ch02_dad',8,4,{if:()=>Dinner.on}],['stove',1,2,{}],['kitchen_counter',2,2,{}],['sink',4,2,{}],['ch02_window',6,1,{}],['aquarium',9,2,{text:['Toe-biters, a whole family. The little ones wave.','A label: *"PLEASE DO NOT TAP. THEY TAP BACK."*']}],['bed_double',12,8,{label:'Rest',talk:async s=>{s.heal();s.rest('barbs',11,8,'left');await s.read("You borrow a corner of the quilt. Your bugs borrow the rest. *All better!*");}}],['painting',5,1,{v:2,text:['A framed photo. A young man in a boat is screaming. There is a water bug on his toe.','A young woman is laughing so hard that she is out of focus. *"THE DAY WE MET."*']}],
-    ['table_round',7,5,{v:1,id:'c2_table',text:()=>null,talk:async s=>s.read(flag('c2_dinnerDone')?'Three little plates, licked clean. One of them has been bitten.':'The table is laid for five. Three of the places have very small plates.')}],['chair',6,6,{if:()=>!Dinner.on}],['chair',9,6,{if:()=>!Dinner.on}],['shelf_jars',1,5,{text:'Jam, jam, pickled weed, jam, a jar of toenail. No label on the last one. It must be a story.'}],['plant_pot',1,10,{}],['lamp_floor',11,8,{}],['ch02_window',11,1,{if:()=>false}],['bookcase',12,2,{text:'"Boats." "More Boats." "Your Husband And You: A Handbook." That one has never been opened.'}],['rug_round',2,7,{flat:true}],['sofa_corp',2,8,{text:'Clyde\'s side has a dent. Barb\'s side has a dent. There is a third, very small dent.'}],['net_rack',4,10,{}],['ch02_bucket',11,5,{n:3,if:()=>questReached('c2_rake'),text:()=>null,talk:async s=>s.read(after()?'An empty bucket, polished.':'Three giant water bugs, full of pudding.')}],['door_mat',7,11,{flat:true,solid:false}]],
-  npcs:[{id:'barb',x:7,y:4,dir:'down',if:()=>!raceDay()&&!party(),talk:barbTalk}],
+    ['table_round',7,5,{v:1,id:'c2_table',text:()=>null,talk:async s=>s.read(flag('c2_dinnerDone')?'Three little plates, licked clean. One of them has been bitten.':'The table is laid for five. Three of the places have very small plates.')}],['chair',6,6,{if:()=>!Dinner.on}],['chair',9,6,{if:()=>!Dinner.on}],['shelf_jars',1,5,{text:'Jam, jam, pickled weed, jam, a jar of toenail. No label on the last one. It must be a story.'}],['plant_pot',1,10,{}],['lamp_floor',12,7,{}],['ch02_window',11,1,{if:()=>false}],['bookcase',12,2,{text:'"Boats." "More Boats." "Your Husband And You: A Handbook." That one has never been opened.'}],['rug_round',2,7,{flat:true}],['sofa_corp',2,8,{text:'Clyde\'s side has a dent. Barb\'s side has a dent. There is a third, very small dent.'}],['net_rack',4,10,{}],['ch02_bucket',11,5,{n:3,if:()=>questReached('c2_rake'),text:()=>null,talk:async s=>s.read(after()?'An empty bucket, polished.':'Three giant water bugs, full of pudding.')}],['door_mat',7,11,{flat:true,solid:false}]],
+  npcs:[{id:'barb',x:7,y:4,dir:'down',if:()=>!raceDay()&&!party(),talk:barbTalk},
+    // still at the table for as long as you stay in the room
+    {id:'clyde',x:7,y:7,dir:'up',noturn:true,if:()=>Dinner.on&&flag('c2_dinnerDone'),talk:async s=>s.say('clyde','Best Tuesday I ever had.')},...[['c2_g1',6,'right'],['c2_g2',9,'left']].map(([id,x,dir])=>({id,name:'A GUEST',bugSprite:'waterbug',x,y:6,dir,noturn:true,if:()=>Dinner.on&&flag('c2_dinnerDone'),talk:s=>s.read('It has its napkin on. It is having *seconds*.')}))],
   exits:[{x:7,y:11,w:2,h:1,to:'lilyport',at:[11,28],dir:'down',fixed:true}],
 });
 place('lily_tackle',{
@@ -832,7 +834,7 @@ async function dinner(s){
   G.gearOwned.rake=1;G.gear.tool='rake';await s.give('lakerake');
   await s.say('barb',"It's a rake. I said thank you until it got *dark*.");
   await s.say('clyde',["That'd shift pond weed, that would. Nobody's had the heart to try.",'Starts up the west shore, past the palace chain. If it was clear, you could walk right round the *back* of him.']);
-  setFlag('c2_dinnerDone');s.heal();s.rest('barbs',11,8,'left');s.bars(false);s.quest('c2_rake');
+  setFlag('c2_dinnerDone');s.heal();s.rest('barbs',11,8,'left');s.bars(false);for(const id of['clyde','c2_g1','c2_g2'])s.despawn(id);s.quest('c2_rake');s.refresh();
 }
 async function pullRope(s,n){
   const id='c2_rope'+n;if(flag(id))return;
@@ -1111,9 +1113,9 @@ async function kingFight(s){
   await s.say('sal',"I only put that chain up so that somebody would come and ask me to take it *down*.");await s.wait(40);await s.say('sal',"It turned out to be a very good chain.");
   await s.wait(40);await s.say('c2_frog','Ribbit.');await s.say('sal',["He's right. He says a king who won't battle is just a man in a *hat*.","EN GARDE! Is that what you say? I've never had to *say* it!"]);
   s.bars(false);
-  await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['boatman',13],['whirligig',13],['raft',14],['waterbug',15]],bg:'pond',music:'champion',money:600,boss:true,lose:'That was... that was *brilliant!* Is it always like that?',
+  await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['boatman',13],['whirligig',13],['raft',14],['waterbug',15]],bg:'pond',music:'champion',money:600,boss:true,snacks:0,lose:'That was... that was *brilliant!* Is it always like that?',
     events:[{when:'start',once:true,do:async ui=>{await ui.say('sal','BEHOLD! ...I have always wanted to say *behold*.');}},
-      {when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('c2_frog','Ribbit.');await ui.say('sal','The Lord Chancellor calls a *ROYAL SNACK BREAK!*');await ui.heal('foe',.25);await ui.wait(20);}}]});
+      {when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('c2_frog','Ribbit.');await ui.say('sal','The Lord Chancellor calls a *ROYAL SNACK BREAK!*');await ui.heal('foe',.4);await ui.wait(20);}}]});
   await s.say('sal',"The pond says yes to you. It doesn't say it to me, much. It says it *very* quietly. Listen.");
   await s.crest('ripple');
   await s.say('sal','And you should have this. I\'d like somebody else to have one.');await s.gear('hat','papercrown',false);

@@ -935,7 +935,7 @@ async function review(s){
   await s.say('cmd',["I'm going to have this *framed*. And then I'm going to have the *frame* framed."]);
   await Scenes.push('ch06_cert',{n:3});setFlag('ch06_s3');s.burst('cmd','heart',8);
   await s.say('cmd',["That's *three*. Nobody has ever got three. Oh! Oh, there's an *interview* now!","Could you fetch NAV up from the front desk? If he comes by himself he ends up in a *cupboard*."]);
-  await s.walk('cmd',[5,6],{speed:8});await s.walk('cmd',[13,7],{speed:6});await s.walk('cmd','d5',{speed:6});s.hide('cmd');Sfx('door');
+  await s.walk('cmd',[5,6],{speed:8});await s.walk('cmd',[14,16],{speed:6});s.hide('cmd');Sfx('door');
   await s.quest('c6_shift');
 }
 

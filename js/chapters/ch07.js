@@ -868,7 +868,7 @@ async function sleepHere(s){
   s.quest('c7_pit');World.refresh();s.spawn({id:'zara2',sprite:'zara',name:'DUNE SCOUT ZARA',x:5,y:6,dir:'up'});s.place('player',5,5,'down');await s.fadeIn(40);s.mapMusic();
   await s.say('zara','Up! We found it. Rax fell *in* it. Only a bit. He is fine. He is cross.');
   await s.say('zara',["East of the wreck, past the bones. Bring rope. Actually, don't. He *eats* rope."]);
-  await s.walk('zara2','d2',{run:true});s.despawn('zara2');
+  await s.walk('zara2',[6,9],{run:true});s.sfx('door');s.despawn('zara2');
 }
 async function fortune(s){
   if(flag('gameDone'))return s.say('oom',['I saw *all* of it, you know.',"I didn't say because you had such a nice face."]);
@@ -879,10 +879,10 @@ async function fortune(s){
   await s.say('oom',['When everything is grey, look for something *small*.','No. Smaller than that.']);await s.wait(30);await s.read('The pillbug waves at her. She waves back.');setFlag('c7_oom');s.mapMusic();await s.give('honey',2);
 }
 async function rugGirl(s){
-  if(flag('gameDone'))return s.say('safi',"It goes as high as the *tent* now. Mum says no higher. I've been higher.");
+  if(flag('gameDone')&&flag('c7_rug'))return s.say('safi',"It goes as high as the *tent* now. Mum says no higher. I've been higher.");
   if(flag('c7_rug'))return s.say('safi','Shh. It thinks it is a *bird*.');
-  if(!hasItem('gravcore')){await s.say('safi',["This is a *flying* carpet.","It's just not flying *yet*."]);return;}
-  await s.say('safi',["What's that in your bag? It's making my *plaits* go up."]);await s.read('You hold the anti-grav core over the rug.');s.sfx('hum');s.music(null);await s.wait(40);
+  if(!hasItem('gravcore')&&!flag('gameDone')){await s.say('safi',["This is a *flying* carpet.","It's just not flying *yet*."]);return;}
+  await s.say('safi',["What's that in your bag? It's making my *plaits* go up."]);await s.read(hasItem('gravcore')?'You hold the anti-grav core over the rug.':'There\'s some fluff in there, off an old *anti-grav core*. It\'s trying to leave. You drop it on the rug.');s.sfx('hum');s.music(null);await s.wait(40);
   const e=World.ent('safi');if(e){for(let k=0;k<26;k++){e.z=k*.5;e.vz=0;await s.wait(2);}}await s.wait(40);await s.say('safi','...');await s.wait(30);await s.say('safi','*MUUUUUUUM!*');
   if(e){for(let k=26;k>4;k--){e.z=k*.5;await s.wait(2);}e.z=0;}setFlag('c7_rug');s.mapMusic();await s.say('safi',"Have my hat! I don't need a hat! I live *up* now!");await s.gear('hat','straw');
 }
@@ -1207,7 +1207,7 @@ async function oldAnt(s){
   await s.read(['Steinbeck floats over at head height and puts the core in your hand.','Then he comes down, one leg at a time.']);if(z){for(let k=24;k>=0;k--){z.z=k*.8;z.vz=0;await s.wait(2);}z.z=0;}
   await s.give('gravcore');await s.read('*Twelve of twelve.*');
   await s.say('zara',["Felix has the truck running. He's been running it since *noon*.","He says there's a workshop in the city. He says it a lot."]);
-  s.quest('c7_truck');World.refresh();
+  await s.fadeOut(14);s.quest('c7_truck');World.refresh();await s.wait(16);await s.fadeIn(14);
 }
 
 // ═════════════ the tea: pour from higher, and higher, and higher ═════════════

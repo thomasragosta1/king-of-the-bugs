@@ -260,6 +260,9 @@ const shipIn=()=>launch()||over();
 for(const n of MAPS.mosswick.npcs)if(['pip','wendell','agnes','villager_a','c1_len','moss_cat'].includes(n.id)){const old=n.if;n.if=()=>!launch()&&(old===undefined||(typeof old==='function'?old():old[0]==='!'?!flag(old.slice(1)):flag(old)));}
 // the ship is parked on the pond right in front of the bus stop, so afterwards Len waits on the path beside it
 for(const n of MAPS.mosswick.npcs)if(n.id==='c1_len'){const[x,y]=[n.x,n.y];n.x=()=>shipIn()?53:x;n.y=()=>shipIn()?26:y;}
+// everybody who came to wave is on the green, so nobody is at home
+const WAVERS=new Set(['margo2','clyde','barb','tomi','sal','iris','pig','nora','august','queen','felix','winks','deet','nella','elrey','rax','zara','joad','steinbeck','pettibone','c1_baker']);
+for(const id in MAPS)if(id!=='mosswick')for(const n of MAPS[id].npcs)if(WAVERS.has(n.id)){const old=n.if;n.if=()=>!launch()&&cond(old);}
 for(const o of MAPS.mosswick.objects)if(o[0]==='mailbox'&&o[1]===58&&o[2]===19){const old=o[3].if;o[3]=Object.assign({},o[3],{if:()=>!launch()&&!flag('c12_l_jesse')&&!old});}
 
 const one=(id,lines,after)=>s=>s.say(id,after&&R('c12_board')?after:lines);
@@ -754,6 +757,7 @@ async function windowOne(s){
   s.face('jesse','player');await s.wait(40);s.face('player','jesse');await s.wait(50);await s.say('jesse','*No.*');await s.wait(50);await s.say('jesse','...How much do you *weigh?*');await s.wait(40);
   await s.say('ch12_clerk',['Posting of Self. One *box*. One *Form 1-B*. *Stamps*, to the weight.','It\'s *very* popular.']);await s.say('jesse','Is it?');await s.say('ch12_clerk','No.');await s.wait(20);
   await s.say('jesse',["One of us has to keep our *place*. In case it doesn't work.","I'll do it. I'm good at *waiting*."]);await s.wait(50);await s.say('jesse','I\'ve had the practice.');
+  await s.walk('jesse',[29,17],{speed:7});   // off down the hall, to the back of the queue
   setFlag('c12_jq');s.companion(null);World.refresh();s.bars(false);s.quest('c12_box');s.toast('Jesse is keeping your place.');
 }
 // ── a box ──

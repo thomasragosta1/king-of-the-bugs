@@ -440,7 +440,7 @@ async function wheelTalk(s,first){
 
 // ═════════════ SCREENS ═════════════
 Scenes.register('fund_give',{
-  enter(){this.L=offers();this.i=0;const best=this.L.findIndex(p=>G.money>=rem(p.id));if(best>0)this.i=best;this.t=0;this.focus();},
+  enter(){this.L=offers();this.i=0;const best=this.L.findIndex(p=>G.money>=rem(p.id));if(best>0)this.i=best;this.t=0;UI.setFocus('no','fund_give');},   // opens on Not now: hurrying through the talk must never empty a purse
   get p(){return this.L[this.i];},
   focus(){const r=rem(this.p.id),m=G.money;UI.setFocus(m>=r?'all':m>=1000&&r>1000?'k':m>=100&&r>100?'c':'no','fund_give');},
   done(n){Sfx(n?'coin':'back');Scenes.pop(n?{id:this.p.id,n}:null);},
@@ -456,9 +456,9 @@ Scenes.register('fund_give',{
     // how much
     const y=L.length>1?256:166;T('Put in...',L.length>1?18:152,y+16,20,'#e8f8e0');const Y=y+24;
     const X0=L.length>1?14:150,W0=L.length>1?452:316,w1=Math.floor((W0-20)*.5),w2=Math.floor((W0-20)*.25);
-    if(UI.btn('all',X0,Y,w1,50,'All of it',{color:'#b0e4a0',sub:fmt(r)+' coins',disabled:m<r}))this.done(r);
-    if(UI.btn('k',X0+w1+10,Y,w2,50,'1,000',{disabled:m<1000||r<=1000}))this.done(1000);
-    if(UI.btn('c',X0+w1+w2+20,Y,w2,50,'100',{disabled:m<100||r<=100}))this.done(100);
+    if(UI.btn('all',X0,Y,w1,50,'All of it',{color:'#b0e4a0',sub:fmt(r)+' coins',disabled:m<r,nofocus:m<r}))this.done(r);
+    if(UI.btn('k',X0+w1+10,Y,w2,50,'1,000',{disabled:m<1000||r<=1000,nofocus:m<1000||r<=1000}))this.done(1000);
+    if(UI.btn('c',X0+w1+w2+20,Y,w2,50,'100',{disabled:m<100||r<=100,nofocus:m<100||r<=100}))this.done(100);
     if(UI.btn('no',X0,Y+62,W0,44,'Not now'))this.done(0);
     UI.footer([['a','Choose'],['b','Not now']]);
   }});

@@ -700,6 +700,7 @@ async function c3Dig(s,id){
   const dig=async n=>{for(let i=0;i<n;i++){s.sfx('dig');World.burst(o.x*16+8,o.y*16+8,'dust',9,{c:'#8c6c80',v:1.3});s.shake(1,8);await s.wait(16);}};
   if(id==='dig1'){
     await s.say('pig',['*Shh.* (sniff)','Ahh. Autumn. Regret. A hint of... *walnut.*','Stand back. I am about to be *excellent.*']);
+    if(World.player.x===o.x&&World.player.y===o.y-1){await s.walk('player','l1');s.face('player','right');}
     await dig(4);ch3.boot=1;World.refresh();s.sfx('pop');World.burst(o.x*16+8,o.y*16-4,'dust',10,{c:'#8c6c80'});await s.wait(40);await s.emote('pig','...',50);
     await s.read("It's a boot.");await s.say('pig',"It is an *extraordinary* boot.");
     await s.read("There's a frog in the boot. There's a card under the frog.");s.sfx('paper');

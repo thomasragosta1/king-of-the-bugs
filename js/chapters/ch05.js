@@ -395,7 +395,7 @@ async function c5Orchard(s){
   else await s.say(D,'She\'s on to *hedges*. I beg you.');
   const i=await s.choose(D,'Would you mind? Just a small one? For the neighbours?',['"Loudly?"','"Give me a minute."'],{cancel:1});
   if(i===1){await s.say(O,'Ooh, take your time! We\'re only on *leaf two!*');return;}
-  await s.battle({name:'DOUGLAS',sprite:'bug:crabspider',who:D,team:[['crabspider',21],['crabspider',22],['crabspider',23]],bg:'meadow',music:'trainer',money:320,intro:'*GRR!* (Is that all right? Is that too much?)',lose:'OH NO. MY *LUNCH*.',
+  await s.battle({name:'DOUGLAS',sprite:'bug:crabspider',who:D,team:[['crabspider',22],['housefly',22,{nick:'LEFTOVERS'}],['crabspider',23,{nick:'DOUGLAS'}]],bg:'meadow',music:'trainer',money:320,intro:'*GRR!* (Is that all right? Is that too much?)',lose:'OH NO. MY *LUNCH*.',
     events:[{when:'hp',below:.5,once:true,do:async ui=>{await ui.say(O,'You\'re doing *ever* so well, Douglas! Keep your elbows in! All eight!');}}]});
   s.bars(true);await s.pan(55,13,20);await s.say(D,'*OH NO. I AM BEATEN. THERE GOES MY LUNCH, EVERYBODY.*');await s.wait(30);await s.say(D,'(Thank you.)');
   await s.say(O,'Am I *going?* But I wasn\'t finished! I hadn\'t got to the bit where the *leaf*...');s.hide('c5south');
@@ -417,10 +417,10 @@ async function c5Wasps(s){
     s.jump(W,2.4);await s.say(W,'Yeah! And I\'m *STING!* I\'m a *wasp!* I\'ve ALWAYS been a wasp!');await s.wait(40);
     await s.say('jesse','You\'ve got pollen on your legs.');await s.wait(30);await s.say(W,'That\'s *crime dust*.');await s.wait(40);
     await s.say('jesse','And the moustache is jam.');await s.say(W,'It\'s a *tattoo!*');await s.say('c5sp','Enough! Get \'em, Needle!',{name:'SPIKE',pic:'bug:yellowjacket'});
-    await s.battle({name:'SPIKE & NEEDLE',sprite:'bug:yellowjacket',sprite2:'bug:yellowjacket',team:[['yellowjacket',22],['yellowjacket',22],['yellowjacket',23]],bg:'meadow',music:'trainer',money:340,intro:'Say goodbye to your *scones*!',lose:'Needle! You said you were *the tough one!*'});
+    await s.battle({name:'SPIKE & NEEDLE',sprite:'bug:yellowjacket',sprite2:'bug:yellowjacket',team:[['yellowjacket',23,{nick:'SPIKE'}],['yellowjacket',23,{nick:'NEEDLE'}]],bg:'meadow',music:'trainer',money:340,intro:'Say goodbye to your *scones*!',lose:'Needle! You said you were *the tough one!*'});
     setFlag('c5_wasp1');await s.say('c5ne','I said I was the *tidy* one.',{name:'NEEDLE',pic:'bug:yellowjacket'});s.heal();await s.read('Jesse finds you a scone under a napkin. Your bugs have the *crumbs*.');await s.wait(20);s.shake(2,14);s.sfx('slam');}
   await s.say(P,flag('c5_paul')?'Back again. You\'ve got some *sting* in you, I\'ll say that.':['Who\'s upsetting my *girls?*','...Oh, it\'s a *person*. I\'ll be quick, then. I\'ve got a pie going cold.']);setFlag('c5_paul');
-  await s.battle({name:'BIG PAULINE',sprite:'bug:hornet',who:P,team:[['yellowjacket',21],['yellowjacket',22],['hornet',24]],bg:'meadow',music:'boss',boss:true,money:480,intro:'I was *head girl* at a school with no survivors.',lose:'Hah. *Good*. That\'s the best tea-time I\'ve had in years.',
+  await s.battle({name:'BIG PAULINE',sprite:'bug:hornet',who:P,team:[['velvetant',22],['yellowjacket',22],['hornet',24]],bg:'meadow',music:'boss',boss:true,money:480,intro:'I was *head girl* at a school with no survivors.',lose:'Hah. *Good*. That\'s the best tea-time I\'ve had in years.',
     events:[{when:'hp',index:2,below:.5,once:true,do:async ui=>{await ui.say(W,'You can do it, Pauline! *HUG THEM!*');await ui.wait(20);await ui.say(P,'...Hug?');}}]});
   await s.wait(20);s.face(P,W);await s.say(P,'Come here, Sting. Turn round.');await s.wait(40);await s.say(P,'...Is she *fluffy?*');s.face(W,'right');await s.say(W,'*No!*');await s.say('c5sp','She does keep hugging us, Pauline.',{name:'SPIKE',pic:'bug:yellowjacket'});await s.say(W,'Those were *choke holds!*');
   await s.wait(40);await s.say(P,'They were lovely. That\'s not the point.');await s.wait(20);
@@ -533,7 +533,7 @@ async function c5Van(s){
   if(J)s.face('jesse','player');s.face('player','jesse');await s.say('jesse','They\'re idiots.');await s.wait(60);s.face('jesse','down');
   await s.say('jesse',['That thing wasn\'t looking for *bees*.','It was looking at *him*.']);await s.wait(30);
   await s.read('You open the bag. A pillbug looks up at you, and then goes back to his potato peel.');await s.wait(20);await s.say('jesse','He\'s just a pillbug.');await s.wait(50);await s.say('jesse','...He\'s *just* a pillbug.');await s.wait(40);
-  s.sfx('buzz');await s.say('ch05_north','*That way*, please. Everybody.');s.mapMusic();s.quest('c5_hive');CH5.trail=null;s.refresh();s.bars(false);
+  s.sfx('buzz');await s.say('ch05_north','*That way*, please. Everybody.');s.mapMusic();const P=World.player;await s.all(...C5_KIDS.map(async([id],i)=>{await s.wait(i*7);await s.walk(id,[P.x,P.y],{speed:5,ghost:true});s.hide(id);}));CH5.trail=null;s.quest('c5_hive');s.refresh();s.bars(false);
 }
 async function c5Door(s){
   if(G.quest!=='c5_hive')return;s.bars(true);c5Beside();const J=World.ent('jesse');s.face('jesse','up');await s.wait(20);
@@ -1062,7 +1062,7 @@ async function c5Queen(s){const Q='queenbee',E='queen';
   await s.say(Q,['Some of my girls fly a long way out, to a flower that only grows where the sky once came *down*.','This is what they bring back. We call it *mad honey*. It opens a door that was never *locked*.']);
   const w=await s.choose(null,'',['"What\'s behind the door?"','"Will it taste nice?"'],{});await s.say(Q,w?'For about a second, dear.':'I couldn\'t say. Somebody *late*, I should think.');
   await s.say(Q,'After dark. Up on the barley hill, right in the *middle*. Off you go. It\'s nearly dark now.');
-  C5_KIDS.forEach(([id])=>s.despawn('q_'+id));setFlag('c5_bq');s.rest('beehouse',9,4,'left');s.quest('c5_night');s.refresh();s.bars(false);
+  await s.all(...C5_KIDS.map(async([id],i)=>{const k='q_'+id;await s.wait(i*8);await s.walk(k,[9,15],{speed:5,ghost:true});s.despawn(k);}));setFlag('c5_bq');s.rest('beehouse',9,4,'left');s.quest('c5_night');s.refresh();s.bars(false);
 }
 defMap('sanctum',{
   name:'THE SANCTUM',theme:'ch05_hive',music:()=>c5Past('c5_queen')?'hive':'memory',bg:'sanctum',light:'#ffd8a0',weather:'motes',nocompanion:false,start:[9,14],startDir:'up',gates:{door:[9,14]},

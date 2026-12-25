@@ -392,7 +392,7 @@ async function quick(s,k,id,sprite,lines){
   s.place('player',15,17,'right');s.hide('player',false);s.spawn({id,sprite,x:19,y:17,dir:'left'});await s.pan(17,18,1);k===3?tron({m:'hush'}):vs(sprite,['','ROUND ONE','ROUND TWO','','THE FINAL'][k]);await s.fadeIn(20);
   s.music([null,'trainer','champion',null,'champion'][k]);if(k!==3)s.sfx('crowd');await talk(s,lines);if(k!==3)s.sfx('bell');await s.wait(16);return true;
 }
-async function backstage(s){await s.fadeOut(16);const w=World.player;resetRing();w.z=0;w.vz=0;await s.warp('domelocker','ring',undefined,'down','none');World.banner=null;s.heal();s.bars(false);await s.fadeIn(16);s.mapMusic();}
+async function backstage(s){await s.fadeOut(16);const w=World.player;resetRing();w.z=0;w.vz=0;await s.warp('domelocker','ring',undefined,'down','none');World.banner=null;s.heal();s.bars(false);s.save();await s.fadeIn(16);s.mapMusic();}
 
 // ═══ SIGNING UP ══════════════════════════════════════════════
 const noRing=s=>s.say('d_dolores',tonight()||flag('gameDone')?'Fans only through there. Fighters go round the side. *Top left.*':'Nobody goes in till the bell. It\'s a *lovely* bell. You\'ll know it.');
@@ -736,7 +736,7 @@ async function final(s){
       {when:'faint',index:1,once:true,do:async ui=>{await ui.say(MO,'That one was a *stick insect*, Barry. They\'re not known for wrestling.');await ui.say(ER,'EL PALITO HAS OTHER *QUALITIES*. HE IS A GOOD *LISTENER*.');}},
       {when:'faint',index:2,once:true,do:async ui=>{ui.music(null);await ui.wait(24);await ui.say(BA,'Here he comes. Nine years. He\'s never bowed to *anybody*.');ui.shake(8,40);ui.music('champion');await ui.say(ER,'*CAMPEÓN! IT IS TIME!*');}},
       {when:'hp',index:3,below:.5,do:async ui=>{ui.music(null);await ui.wait(20);await ui.say(NA,'*HÉRCULES! STAND UP STRAIGHT!*',{name:'A VOICE, ROW A'});await ui.wait(30);await ui.say(ER,'...Yes, Mamá.');await ui.heal('foe',.18);ui.music('champion');await ui.msg('They both stand up *very* straight.');}}]});
-  setFlag('c8b_won');setFlag('beat_elrey');await theBow(s,true);
+  setFlag('c8b_won');setFlag('beat_elrey');s.save();await theBow(s,true);
 }
 /** After the last bell. Also where a reload picks it up again. */
 async function theBow(s,live){
@@ -1023,7 +1023,7 @@ defMap('domelocker',{
     {id:'d_mgmt',x:15,y:11,dir:'left',if:()=>flag('c8b_r2')&&!flag('c8b_r3'),talk:mgmtTalk},
     {id:'d_mgmt2',x:15,y:11,dir:'left',if:()=>flag('c8b_r3'),talk:keithTalk},
     {id:'d_unseen',x:20,y:13,dir:'left',if:'c8b_unseen',talk:unseenTalk},
-    {id:'elrey',x:19,y:6,dir:'left',if:()=>flag('c8b_won')&&G.quest!=='c8_dome',talk:elreyTalk},
+    {id:'elrey',x:19,y:6,dir:'left',if:()=>flag('c8b_won')&&G.quest!=='c8_dome'&&!afterTower(),talk:elreyTalk},
   ],
   triggers:[{x:3,y:10,w:3,h:3,if:()=>tonight()&&flag('c8b_name')&&!flag('c8b_corner'),run:corner}],
   exits:[{x:3,y:14,w:2,h:1,to:'bugdome',at:'fighters',dir:'down',fixed:true}],
@@ -1046,7 +1046,7 @@ defMap('domehall',{
     ['bench',8,11,{}],['bench',15,11,{}],['plant_pot',6,11,{}],['plant_pot',18,11,{}],['plant_pot',1,3,{}],['plant_pot',1,11,{}],['plant_pot',12,11,{}],
   ],
   npcs:[
-    {id:'d_norbert',x:6,y:9,dir:'down',if:()=>!flag('c8b_name')||afterTower(),talk:norbertHall},
+    {id:'d_norbert',x:6,y:9,dir:'down',if:()=>!flag('c8b_name'),talk:norbertHall},
     {id:'d_guard',sprite:'postman',name:'GUARD, ON A CHAIR',x:22,y:11,dir:'left',talk:guardTalk},
   ],
   triggers:[{x:2,y:8,w:3,h:3,if:()=>tonight()&&flag('c8b_met')&&!flag('c8b_tour'),run:hallTour}],
@@ -1072,7 +1072,7 @@ defMap('domearena',{
     {id:'d_norbert',x:14,y:22,dir:'up',talk:norbertRing},
     {id:'elrey',x:15,y:17,dir:'right',if:()=>flag('c8b_won')&&afterTower(),talk:elreyTalk},
   ],
-  onEnter(){if(!RING.show)resetRing();},update:tickRing,lights:ringLights,drawOver:ringOver,
+  onEnter(){if(!RING.show)resetRing();},onLoad(){resetRing();if(G.quest==='c8_dome')Script.run(s=>flag('c8b_won')?theBow(s):backstage(s));},update:tickRing,lights:ringLights,drawOver:ringOver,
   exits:[{x:16,y:27,w:3,h:1,to:'bugdome',at:'ring',dir:'down',fixed:true}],
 });
 
