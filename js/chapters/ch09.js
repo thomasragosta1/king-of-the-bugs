@@ -103,6 +103,34 @@ defObj('ch09_bed',{w:3,h:3,frames:2,fps:1,size:[60,78],art(p,o,s,f){const w=ramp
   if(o.tag){p.line(46,50,50,56,'#e0c890');p.rect(46,56,10,7,'#f8f0d8');p.rect(48,58,6,1,'#a05050');p.rect(48,60,4,1,'#a05050');}p.outline();
   if(o.who){const z=(x,yy,b)=>(b?['###','..#','.#.','#..','###']:['##','.#','##']).forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')p.set(x+i,yy+j,'#f8fcff');});z(30,24-f*2,false);z(35,16-f*2,true);}}});
 
+/** The penthouse view: the whole city, in the rain. C9.dark (0..1) puts it out, street by street. */
+const view9=lit=>C9.once('view'+lit,()=>pxCanvas(290,66,p=>{
+  const sky=lit?['#100e34','#1c1650','#33246c','#5c3488','#98489a','#d0609c']:['#0c0c14','#12121c','#191924','#21212e','#2a2a38','#33333f'];
+  for(let y=0;y<56;y++)for(let x=0;x<290;x++){const v=y/56*5.4+((x+y)%2?.26:0);p.set(x,y,sky[Math.min(5,v|0)]);}
+  const M=lit?['#fff4d8','#f0d8b0','#6c4c90']:['#484852','#3c3c46','#20202c'];p.ell(226,15,11,11,M[2]);p.ell(226,15,8.6,8.6,M[0]);p.ell(223,13,2,1.6,M[1]);p.ell(228,18,2.6,2,M[1]);p.ell(229,11,1.2,1,M[1]);
+  for(const[x,y,w]of[[40,14,26],[70,18,18],[120,9,22],[208,20,24],[250,12,20],[176,24,16]]){const c=lit?'#6c4c98':'#22222e';p.ell(x,y,w,1.6,c);p.ell(x+w*.3,y-2,w*.5,1.6,c);p.ell(x-w*.4,y+2,w*.5,1,lit?'#84589c':'#282834');}
+  if(lit)for(let i=0;i<40;i++)p.set((i*67)%290,(i*23)%26,i%4?'#a898d8':'#ffffff');
+  const W=lit?['#ffe080','#ff90c8','#80e8ff','#ffc060','#ffffff']:['#16161f'];
+  const row=(seed,c,edge,lo,hi,step,p0,ww)=>{for(let x=-4,i=0;x<290;i++){const w=step+Math.floor(hash2(i,seed)*8),h=lo+hash2(i,seed+1)*(hi-lo),y=57-h;p.rect(x,y,w-1,h,c);p.rect(x,y,w-1,1,edge);p.rect(x,y,1,h,edge);const r=hash2(i,seed+2);if(r<.25){p.rect(x+w/2-1,y-5,1,5,c);if(lit)p.set(x+w/2-1,y-6,'#ff6078');}else if(r<.45)p.rect(x+3,y-3,w-7,3,c);else if(r<.6)p.poly([[x+1,y],[x+w/2-1,y-6],[x+w-3,y]],c);
+    for(let b=2;b<h-3;b+=ww+2)for(let a=2;a<w-3;a+=ww+1)if(hash2(x+a,b,seed)<p0)p.rect(x+a,y+b,ww>2?2:1,ww>2?2:ww,W[Math.floor(hash2(a,b,x)*W.length*(hash2(i,seed+5)<.6?.3:1))]);x+=w;}};
+  row(3,lit?'#4a3480':'#1c1c28',lit?'#5c4494':'#22222e',20,44,11,.16,1);row(17,lit?'#2c2160':'#14141e',lit?'#40307c':'#1a1a26',12,36,15,.4,2);row(41,lit?'#171238':'#0c0c14',lit?'#2c2458':'#13131c',5,20,19,.34,3);
+  // signs, a big wheel, and one baker
+  if(lit){p.rect(34,30,4,16,'#ff50b0');for(let i=0;i<4;i++)p.rect(35,32+i*4,2,2,'#ffe0f4');p.rect(108,38,17,6,'#28c8e8');p.rect(109,39,15,4,'#0c3850');for(let i=0;i<4;i++)p.rect(111+i*3.4,40,2,2,'#a0f8ff');p.rect(262,28,5,14,'#ffb030');for(let i=0;i<3;i++)p.rect(263,30+i*4,3,2,'#fff4c0');}
+  const wc=lit?'#c878d8':'#22222c';for(let k=0;k<40;k++){const a=k/20*Math.PI;p.set(149+Math.cos(a)*13,38+Math.sin(a)*13,wc);if(k%5===0){p.line(149,38,149+Math.cos(a)*12,38+Math.sin(a)*12,lit?'#5c4488':'#1a1a24');p.rect(148+Math.cos(a)*13,37+Math.sin(a)*13,3,3,lit?['#ffe080','#80e8ff','#ff90c8'][(k/5)%3]:'#22222c');}}p.line(149,38,142,56,wc,1);p.line(149,38,156,56,wc,1);
+  p.rect(182,44,20,13,lit?'#5c3440':'#101018');p.poly([[180,44],[192,37],[204,44]],lit?'#8c4c50':'#14141e');p.rect(196,35,3,6,lit?'#8c4c50':'#14141e');p.rect(185,47,9,6,lit?'#fff0b0':'#0c0c12');p.rect(189,47,1,6,lit?'#b07040':'#101018');p.rect(196,48,4,9,lit?'#ffc870':'#0c0c12');
+  // the river
+  for(let y=56;y<62;y++)for(let x=0;x<290;x++)p.set(x,y,lit?(hash2(x>>2,y,3)<.3?'#4c3884':'#241c58'):'#12121a');if(lit)for(let i=0;i<70;i++){const x=(i*37)%290,c=['#ffe080','#ff70b8','#70d8ff','#ffb060'][i%4];p.rect(x,56+(i%3),1+(i%3),1,c);p.rect(x+1,59+(i%2),1,1,c);}
+  for(let k=0;k<5;k++)for(let y=0;y<60;y++){p.set(20+k*60-y*.4,y,'#ffffff1c');p.set(21+k*60-y*.4,y,'#ffffff1c');p.set(26+k*60-y*.4,y,'#ffffff12');}
+  const r=ramp('#48506c');p.rect(0,0,290,2,r[1]);p.rect(0,61,290,5,r[2]);p.rect(0,61,290,1,r[4]);p.rect(0,65,290,1,r[0]);for(let x=0;x<290;x+=48){p.rect(x,2,2,59,r[2]);p.rect(x,2,1,59,r[4]);}p.rect(288,2,2,59,r[1]);
+}));
+defObj('ch09_view',{w:18,h:2,size:[290,66],light:[],art(){},draw(g,x,y,t){const X0=Math.round(x-1),Y0=Math.round(y-66);g.drawImage(view9(true),X0,Y0);if(C9.dark>0){const d=view9(false);for(let k=0;k<29;k++)if(hash2(k,5)<C9.dark*1.02)g.drawImage(d,k*10,0,10,66,X0+k*10,Y0,10,66);}
+  g.save();g.beginPath();g.rect(X0,Y0+2,290,59);g.clip();for(let i=0;i<54;i++){const sp=1.5+hash2(i,4)*2,yy=(hash2(i,5)*70+t*sp)%70-6,xx=hash2(i,3)*300-yy*.18;g.fillStyle=i%3?'rgba(190,210,255,.35)':'rgba(230,240,255,.6)';g.fillRect(X0+xx,Y0+yy,1,3+hash2(i,6)*5);}
+  for(let i=0;i<26;i++){const dr=((t*(.05+hash2(i,8)*.12)+hash2(i,9)*70)%74);g.fillStyle='rgba(220,236,255,.7)';g.fillRect(X0+hash2(i,7)*288,Y0+dr,1,2);}g.restore();}});
+/** The coat she was wearing. There is grass on it. */
+defObj('ch09_coat',{w:1,h:1,size:[30,50],light:{x:8,y:-30,r:30,c:'#fff0c8',a:.8},art(p){const w=ramp('#6c4c5c'),c=ramp('#c89458');p.ell(15,47,11,2.4,C9SH);p.rect(6,43,18,4,w[1]);p.rect(6,43,18,1,w[4]);p.rect(14,6,2,38,w[2]);p.ball(15,5,3,3,w);
+  p.poly([[8,12],[22,12],[25,22],[26,40],[4,40],[5,22]],c[2]);p.poly([[8,12],[13,12],[11,40],[4,40],[5,22]],c[3]);p.poly([[20,13],[22,12],[25,22],[26,40],[21,40]],c[1]);p.poly([[10,11],[15,17],[20,11],[21,15],[15,23],[9,15]],c[4]);p.rect(15,20,1,20,c[0]);p.rect(5,27,20,3,c[0]);p.rect(14,27,3,3,'#e8c868');for(const y of[23,33])p.set(17,y,'#503028');p.rect(4,39,22,1,c[0]);
+  for(const[x,h]of[[8,4],[10,6],[12,3]])p.line(x,40,x-1,40-h,'#68b050');p.outline();}});
+
 /** The Duchess: a floor polisher, a cleaner, and somewhere to sit. */
 const duchess=(p,x,y,f)=>{const r=ramp('#d84c50'),c=ramp('#c8d0dc'),k=ramp('#38344c');p.ell(x+20,y+25,19,3,C9SH);p.ell(x+20,y+22,17,4,k[1]);p.ell(x+20,y+21,16,3,f?k[3]:k[2]);for(let i=0;i<8;i++)p.line(x+5+i*4+(f?1:0),y+23,x+4+i*4+(f?2:0),y+25,'#e8d8a0');
   p.ball(x+20,y+14,15,8,r);p.rect(x+6,y+15,28,2,'#f8e0a0');p.ell(x+20,y+8,10,3,c[2]);p.ell(x+20,y+7,9,2.4,c[4]);p.rect(x+29,y+11,4,3,'#fff8c0');p.rect(x+30,y+12,2,1,'#ffffff');};
@@ -148,6 +176,9 @@ const post9=(x,y,seed,text)=>['poster_quiet',x,y,{seed,text}];
 
 /** A lift that whispers. `first` is said once, in the dark, on the way. */
 const lift9=(to,at,mark,first,o={})=>Object.assign({to,at,dir:'down',run:async s=>{s.sfx('door');await s.fadeOut(14);await s.wait(16);if(!flag(mark)){s.music(null);await s.wait(20);await first(s);setFlag(mark);}s.sfx('ding');await s.wait(14);await s.warp(to,at,'down');}},o);
+
+/** The swarm spreads out behind you, for the big entrances. */
+function fan9(){const p=World.player,sw=(World.tail||[]).filter(f=>/^swarm/.test(f.id)),O=[];for(let j=1;j<5;j++)for(const i of[0,-1,1,-2,2,-3,3])O.push([i,j]);let n=0;for(const f of sw){while(n<O.length&&!(World.inside(p.x+O[n][0],p.y+O[n][1])&&World.ground(p.x+O[n][0],p.y+O[n][1])&&!World.block.has((p.x+O[n][0])+','+(p.y+O[n][1]))))n++;if(n>=O.length)return;f.fx=f.x;f.fy=f.y;f.px=f.x*TS;f.py=f.y*TS;f.x=p.x+O[n][0];f.y=p.y+O[n][1];n++;f.step=0;f.dur=26;f.moving=true;f.dir=f.x>p.x?'left':'right';}}
 
 // ═════════════ the way up ═════════════
 const JARS=[['cricket',9,3,'FIELD CRICKET. *Charge: singing after nine.*'],['orchid',9,17,'ORCHID MANTIS. *Charge: loitering in a flower.*'],['cicada',16,6,'CICADA. *Charge: do not open until 17 years.*'],['honeybee',25,6,'HONEYBEE. *Charge: humming. Repeat offender.*'],['watchbeetle',16,18,'DEATHWATCH BEETLE. *Charge: tapping. Nobody told it to stop, so it didn\'t.*'],['dragonfly',25,18,'GREEN DARNER. *Charge: too big for the jar. The jar has been told.*']];
@@ -607,7 +638,7 @@ async function lever9(s){
   await s.read('Nothing happens.');await s.wait(70);s.sfx('jar');await s.wait(40);s.sfx('jar');await s.wait(20);s.sfx('jar');await s.wait(10);
   setFlag('c9_lever');s.shake(5,90);s.flash('#fff8d0',40);
   for(let i=0;i<14;i++){s.sfx(i%3?'jar':'pop');for(const[x,y]of[[15,3],[19,3],[23,3],[26,3],[19,17],[22,17],[19,21],[22,21]])if((i+x)%3===0)s.burst([x,y],i%2?'spark':'note',9,{c:['#ffe060','#ff90c8','#80f0ff','#a0ff90'][(i+x)%4],v:2});if(i===2)s.music('hum');if(i===4)s.refresh();await s.wait(8);}
-  s.swarm(SWARM9);await s.wait(20);
+  s.swarm(SWARM9);fan9();await s.wait(50);
   await s.read(['Ten thousand, four hundred and eleven of them, all at *once*.','Most of them go for the lift. It holds the doors.','Some of them come and stand behind *you*.']);
   await s.pan(28,12,50);s.sfx('zap');s.shake(3,16);s.burst([29,12],'spark',20,{c:'#ff6070'});await s.wait(40);await s.read('And six moths fly into the fuse box, on *purpose*.');await s.camBack(40);s.bars(false);await s.quest('c9_bay');
 }
@@ -616,7 +647,7 @@ async function duo9(s){
   if(!flag('c9_dnmet')){
     s.music(null);await s.pan(32,9,40);
     await s.say('deet',['It\'s *goose*, Nella. You sink. I\'ve sunk.']);await s.say('nella',['Get *off* it, Deet. That\'s Ms. Winks\'s *bed*.']);await s.say('deet','She sent it *down*. Eight years ago. It\'s got a label on. *"Not required."*');await s.wait(50);await s.say('nella','...Who doesn\'t require a *bed?*');
-    await s.walk('player',[32,12]);s.face('player','up');await s.camBack(16);await s.emote('nella','!');await s.say('nella','Deet. How many *bugs* is that?');
+    await s.walk('player',[32,12]);s.face('player','up');fan9();await s.camBack(20);await s.emote('nella','!');await s.say('nella','Deet. How many *bugs* is that?');
     await s.say('deet','One. Two. Three...');await s.wait(50);await s.say('deet','...That\'s *stationery*, Nella. That\'s *all* the stationery.');setFlag('c9_dnmet');}
   else{await s.walk('player',[32,12]);s.face('player','up');}
   s.face('deet','down');s.face('nella','down');await s.say('nella','Right. Last one. We win this, we get *carpets*.');await s.say('deet','We\'ve never had carpets.');s.bars(false);
@@ -635,8 +666,7 @@ async function liftUp4(s){await s.read('You put both badges in. The lift doesn\'
 // ═════════════ floor 40 ═════════════
 /** The city behind the glass goes out, one window at a time. C9.dark 0..1 */
 function topOver(X,cx,cy,t){
-  if(C9.darkTo!==undefined&&C9.dark!==C9.darkTo)C9.dark+=Math.sign(C9.darkTo-C9.dark)*Math.min(.012,Math.abs(C9.darkTo-C9.dark));
-  if(C9.dark>0)for(const x0 of[1,7,13])for(let j=0;j<8;j++)for(let i=0;i<16;i++){if(hash2(i+x0*9,j,4)>C9.dark)continue;X.fillStyle='rgba(16,14,34,.9)';X.fillRect(x0*TS+i*6,12+j*6,6,6);}
+  if(C9.darkTo!==undefined&&C9.dark!==C9.darkTo)C9.dark+=Math.sign(C9.darkTo-C9.dark)*Math.min(C9.darkTo?.006:.01,Math.abs(C9.darkTo-C9.dark));
   draw9(X,cx,cy,t);
   if(flag('winksAsleep')&&flag('c9_tucked')&&t%260<150)drawBubble(X,4*TS+4,9*TS-10,'zzz',t);
 }
@@ -662,13 +692,13 @@ defMap('swattop',{
     '##########cc##########',
   ],/*END*/
   objects:[
-    ['penthouse_window',1,2,{text:'The whole city, being quiet at somebody.'}],['penthouse_window',7,2,{text:['The whole city. All its little lights.','There are pencil marks on the glass, in fives. She\'s been *counting* them.']}],['penthouse_window',13,2],
+    ['ch09_view',1,2,{text:['The whole city. All its little lights.','There are pencil marks on the glass, in fives. She\'s been *counting* them.']}],
     ['stairs_up',19,3,{door:{to:'swatroof',at:'stairs',dir:'down',dx:0,need:'c9_tucked',no:s=>flag('winksAsleep')?s.read('Not yet. Something *clicks* in the lift shaft.'):s.read('Rain on the roof door. That isn\'t what you came for.')}}],
     ['desk_winks',9,8,{text:()=>0,label:'Look',talk:s=>deskTalk(s)}],['ch09_kingbox',14,8,{if:'!c9_king',label:'Look',talk:s=>kingBox(s)}],['ch09_kingbox',14,8,{open:true,if:'c9_king',text:'It\'s padded, on the inside. There\'s a small round *dent*, and some crumbs.'}],
     ['ch09_fax',7,8,{if:()=>!flag('c9_fax'),text:['A fax machine. The last thing it said was: *"YOUR QUIET IS NEARLY READY. THANK YOU FOR HOLDING."*']}],['ch09_fax',7,8,{long:true,if:()=>flag('c9_fax')&&!flag('c9_ate')}],['ch09_fax',7,8,{if:'c9_ate',text:'It\'s off. It looks as if somebody *asked* it to be.'}],
     ['ch09_dent',3,9,{if:'!c9_tucked'}],['ch09_bed',3,9,{who:true,if:'c9_tucked',label:'Look',talk:s=>s.read(L4('Forty winks, at last. She\'s working through ten years of them.','She\'s snoring. It\'s very *elegant*.','Somebody\'s put the crayon *whale* where she\'ll see it.'))}],
     ['telescope',2,5,{text:'It\'s pointed at a baker\'s window. He gets up at four.'}],['coffee_mountain',16,10,{text:['Coffee cups. They\'ve been stacked by *year*.']}],['coffee_mountain',17,10],['coffee_mountain',17,11],['pill_bottle_pile',2,13,{text:['*WARM MILK, POWDERED. WHALE SOUNDS, VOL. 40. CHAMOMILE. PILLOW MIST.*','They\'re all empty. None of them has the "it worked!" box ticked.']}],['pill_bottle_pile',1,12],
-    ['sofa_corp',16,13,{color:'#7c4864',text:'One end has been slept *next to*.'}],['lamp_floor',19,13],['lamp_floor',1,7],['plant_corp',8,15],['plant_corp',13,15],['display_case',17,7,{text:['A glass case, with a coat in it. A *travelling* coat, ten years out of fashion.','There\'s a bit of grass stuck to the hem. It has its own little *spotlight*.']}],
+    ['sofa_corp',16,13,{color:'#7c4864',text:'One end has been slept *next to*.'}],['lamp_floor',19,13],['lamp_floor',1,7],['plant_corp',8,15],['plant_corp',13,15],['ch09_coat',17,7,{text:['A coat on a stand. A *travelling* coat, ten years out of fashion.','There\'s a bit of grass stuck to the hem. It has its own little *spotlight*.']}],
   ],
   npcs:[
     {id:'winks',x:12,y:5,dir:'up',noturn:true,if:()=>!flag('c9_beat'),talk:s=>winks9(s)},{id:'winks',x:10,y:10,dir:'left',noturn:true,if:()=>flag('c9_beat')&&!flag('winksAsleep'),talk:s=>quietNight(s)},
@@ -680,7 +710,7 @@ defMap('swattop',{
   ],
   exits:[Object.assign({x:10,y:16,w:2,h:1,fixed:true},lift9('swatlabs','up','c9_l40d',async s=>{await s.say('lift9','(Was she all right? ...Don\'t tell me.)');},{need:()=>!flag('winksAsleep')||flag('c9_done'),no:'Not the lift. It *dings*.'}))],
   drawOver:topOver,update(){update9();},onStep(x,y){if(flag('c9_tucked')&&World.player.run&&!Script.running&&!(C9.shh&&World.t-C9.shh<240)){C9.shh=World.t;Script.run(async s=>{s.sfx('step');await s.all(s.emote('murmur9','!'),s.emote('lull9','!'),s.emote('nella','!'),s.emote('deet','!'),s.emote('osbert9','!'));await s.say(null,'*(SHHHHH!)*');});}},
-  lights(glow,t){for(const[x,c]of[[4,'#ff80d0'],[10,'#80c0ff'],[16,'#b080ff']])if(C9.dark<.6)glow(x*TS,5*TS,86,c,.8);glow(10*TS,8*TS,56,'#ffe0a0',.9);glow(18*TS,8*TS,34,'#fff0d0',.8);glow(20*TS,4*TS,34,'#a0c0ff',.6);if(!flag('c9_king'))glow(14*TS+8,8*TS,40+Math.sin(t*.06)*6,'#a0ffe0',.8);if(flag('c9_tucked'))glow(4*TS+8,10*TS,66,'#ffd8b0',.8);},
+  lights(glow,t){for(let i=0;i<8;i++)glow(24+i*40,2*TS+4,58,'#ffffff',Math.max(.12,.85*(1-C9.dark)));for(const[x,c]of[[4,'#ff80d0'],[10,'#80c0ff'],[16,'#b080ff']])if(C9.dark<.6)glow(x*TS,6*TS,80,c,.7);glow(10*TS,8*TS,56,'#ffe0a0',.9);glow(18*TS,8*TS,34,'#fff0d0',.8);glow(20*TS,4*TS,34,'#a0c0ff',.6);if(!flag('c9_king'))glow(14*TS+8,8*TS,40+Math.sin(t*.06)*6,'#a0ffe0',.8);if(flag('c9_tucked'))glow(4*TS+8,10*TS,66,'#ffd8b0',.8);},
   onEnter:async s=>{
     C9.dark=0;C9.darkTo=0;if(flag('c9_beat')&&!flag('winksAsleep')){await quietNight(s);return;}if(flag('winksAsleep')&&!flag('c9_tucked')){await tuck9(s);return;}
     if(!flag('winksAsleep'))s.rest('swattop',10,14,'up');if(flag('c9_40'))return;s.bars(true);s.music(null);await s.wait(30);await s.walk('player','u1');await s.pan(4,10,70);await s.wait(50);await s.read('There\'s a patch of carpet that\'s cleaner than the rest. It\'s exactly the size of a *bed*.');await s.pan(11,6,60);s.music('winks');await s.wait(60);
@@ -721,8 +751,8 @@ async function quietNight(s){
   await s.say('winks',['Well. That\'s that.','You may as well sit down. There isn\'t a *chair*. I walk, mostly.']);await s.wait(60);
   s.sfx('phone');await s.wait(50);s.face('winks','up');setFlag('c9_fax');s.refresh();s.sfx('paper');await s.wait(40);s.sfx('paper');await s.wait(40);
   await s.read('The fax machine is printing. It goes on for quite a while.');await s.say('fax9',['*GOOD EVENING. YOUR QUIET IS READY.*','*IT WILL BE DELIVERED NOW. THANK YOU FOR HOLDING.*']);
-  await s.say('winks','I didn\'t say *tonight*. I wanted to...');await s.wait(20);s.sfx('powerdown');s.quiet(true);C9.darkTo=.55;await s.pan(10,5,60);await s.wait(110);
-  await s.read(['The city goes out. One window, and then a street, and then all the streets.','It isn\'t dark, exactly. It\'s more as if nobody had ever *bothered*.']);C9.darkTo=1;await s.wait(70);await s.camBack(40);
+  await s.say('winks','I didn\'t say *tonight*. I wanted to...');await s.wait(20);s.sfx('powerdown');s.quiet(true);C9.darkTo=1;await s.pan(10,5,60);await s.wait(110);
+  await s.read(['The city goes out. One window, and then a street, and then all the streets.','It isn\'t dark, exactly. It\'s more as if nobody had ever *bothered*.']);await s.wait(40);await s.camBack(40);
   await s.read(G.swarm&&G.swarm.length?'Behind you, fourteen bugs come down out of the air, one at a time. They sit on the carpet.':'Your bugs sit down on the carpet.');await s.wait(50);
   s.face('winks','player');await s.say('winks','         ');await s.wait(40);await s.read('She says something. Nothing comes *out*.');await s.wait(30);s.face('winks','up');await s.wait(16);s.face('winks','left');await s.wait(16);s.face('winks','down');await s.wait(30);await s.read('She says it again, *louder*. She puts her hand up to her own throat.');
   await s.say('fax9',['*PLEASE SEE CLAUSE 9.*','*"THE PURCHASER IS ALSO A NOISE."*']);await s.wait(110);
@@ -816,8 +846,8 @@ async function flyAway(s){
 }
 async function landing9(s){
   setFlag('c9_flown');s.swarm(null);setFlag('noTravel',false);await s.warp('mushicity',88,57,'up','none');World.quietTo=0;s.bars(true);s.music('memory');
-  for(const[id,sp,x,y,d]of[['felix9','felix',90,56,'left'],['eng9','eng_repair',92,57,'left'],['cmd9','cmd_post',86,56,'right'],['nav9','nav_taxi',85,58,'right'],['darn9','big:dragonfly',88,60,'left']])s.spawn({id,sprite:sp,x,y,dir:d,solid:false});
-  const fl=SWARM9.slice(0,8).map((id,i)=>{s.spawn({id:'sw'+i,bugSprite:id,x:84+i,y:59+(i%2)*2,dir:'up',solid:false});return'sw'+i;});
+  for(const[id,sp,x,y,d]of[['felix9','felix',89,56,'left'],['eng9','eng_repair',87,56,'right'],['cmd9','cmd_post',86,56,'right'],['nav9','nav_taxi',90,59,'left'],['darn9','big:dragonfly',84,58,'left']])s.spawn({id,sprite:sp,x,y,dir:d,solid:false});
+  const fl=SWARM9.slice(0,8).map((id,i)=>{s.spawn({id:'sw'+i,bugSprite:id,x:i<2?87+i*2:[84,88,90,92,89,83][i-2],y:i<2?58:[60,59,60,60,60,56][i-2],dir:'up',solid:false});return'sw'+i;});
   await s.fadeIn(40);await s.wait(40);await s.jump('felix9');await s.say('felix9',['You came by *DRAGONFLY!*','I\'ve got a *van*. I\'m going to go home and look at my van and feel *terrible*.']);
   await s.say('eng9','The door has gone cold. The timing was *acceptable*.');
   s.face('cmd9','player');s.sfx('paper');await s.say('cmd9',['*Crew, small, grey, one.* Returned. Sign here.','There\'s a box for *condition*. I have put *"hungry"*.']);await s.wait(30);
@@ -830,9 +860,12 @@ async function landing9(s){
   // the phone
   s.sfx('phone');await s.wait(50);await s.say('felix9','That\'s *my* phone. Nobody rings my phone.');await s.say('jesse','*Is he okay?*',{pic:'jesse'});const c=await s.choose('jesse','Tell me he\'s okay.',['He\'s in my sleeve','He ate a contract','She\'s asleep, Jesse'],{pic:'jesse'});
   await s.say('jesse',c===1?['He *what?* ...All of it?']:c===2?['The *boss?* ...Good. That\'s good. I don\'t know why that\'s good.','But is *he* okay? Did he eat?']:['...Okay. Okay. Did he *eat?*'],{pic:'jesse'});await s.read('You tell them he left the *corner*.');await s.wait(70);await s.say('jesse','...Course he did.',{pic:'jesse'});await s.wait(60);await s.read('It goes quiet on the line. It\'s the *ordinary* sort.');
-  await s.say('jesse','I\'ve got to turn this truck round. I\'ll see you at *home*, yeah?',{pic:'jesse'});s.sfx('click');await s.wait(20);
+  await s.say('jesse',['There\'s a bus. I don\'t know where it goes. I\'m getting *on* it.','I\'ll see you at *home*, yeah?'],{pic:'jesse'});s.sfx('click');await s.wait(20);
   await s.say('felix9',['You hang on to that core tonight. It *likes* you.','We\'ll have your ship up by *breakfast*. I\'ll do the wiring. He\'ll do the toast.']);await s.fadeOut(40);await s.wait(30);
-  for(const id of['felix9','eng9','cmd9','nav9'])s.despawn(id);s.heal();setFlag('c9_done');s.rest('mushicity',91,56,'down');s.place('player',91,56,'down');s.bars(false);if(QUESTS.c10)await s.quest('c10');else G.quest='c10';s.refresh();s.mapMusic();await s.fadeIn(40);
+  for(const id of['felix9','eng9','cmd9','nav9'])s.despawn(id);s.heal();
+  // home, by taxi
+  s.sfx('engine');await s.wait(50);await s.say('nav9',['I will drive you home. I know the *way*.']);await s.wait(50);await s.say('nav9','That is the third time we have passed that *lighthouse*.');await s.wait(40);await s.read('There is no *sea*.');await s.wait(40);
+  setFlag('c9_done');s.rest('mosswick',28,26,'down');if(QUESTS.c10)await s.quest('c10');else G.quest='c10';s.bars(false);await s.warp('mosswick',28,26,'down');
 }
 /** (ALARM.) */
 defObj('ch09_alarm',{w:1,h:1,frames:2,fps:2,size:[34,42],light:{x:8,y:-28,r:30,c:'#ff5068',a:.8},art(p,o,s,f){const m=ramp('#7c88a8');p.ell(17,40,8,2,C9SH);p.rect(16,18,3,22,m[2]);p.rect(16,18,1,22,m[4]);p.rect(2,17,30,12,'#f4f4f8');p.rect(2,17,30,1,'#fff');p.rect(2,28,30,1,'#a8b0c4');const c='#c83c50';for(let i=0;i<5;i++)p.rect(8+i*4,21,3,5,c);p.curve(6,20,4,23,6,27,c);p.curve(28,20,30,23,28,27,c);p.ball(17,11,6,6,ramp(f?'#ff5068':'#8c2c40'));p.rect(11,15,13,2,m[1]);if(f){p.line(6,8,2,6,'#ff90a0');p.line(28,8,32,6,'#ff90a0');p.line(17,2,17,0,'#ff90a0');}p.outline();}});

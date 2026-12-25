@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────────────────────
 Object.assign(CAST,{
   saf_steward:{name:'MR. BUNTING',sprite:'saf_steward',v:.95},saf_judge:{name:'JUDGE QUILL',sprite:'saf_judge',v:.85},saf_shop:{name:'WINNIE',sprite:'woman4',v:1.25},
-  saf_bee:{name:'THE BEE IN THE CUP',sprite:'bug:honeybee',v:1.7},saf_dora:{name:'DORA, 105',sprite:'old2',v:.8},saf_ollie:{name:'OLLIE, 5',sprite:'kid3',v:1.7},
+  saf_dora:{name:'DORA, 105',sprite:'old2',v:.8},saf_ollie:{name:'OLLIE, 5',sprite:'kid3',v:1.7},
   saf_lost:{name:'MR. LOWE',sprite:'camper',v:.9},saf_paint:{name:'PAINTER',sprite:'woman3',v:1.05},
 });
 defChar('saf_steward',{skin:'#8a5a3c',hair:'#3a2a24',hairStyle:'side',beard:'bigstache',hat:'straw',hatC:'#f4e2a0',hatC2:'#2f7a50',top:'vest',topC:'#2f7a50',innerC:'#fbf6ea',sleeveC:'#fbf6ea',bottomC:'#c8b088',shoes:'#5a3a28',build:'tall',eyeC:'#4a2c1c',age:1,extra:[['bowtie','#e8483c']],backdrop:['#8ac878','leaves'],pose:'ledger'});
@@ -71,8 +71,11 @@ const cupArt=(p,bare)=>{const b=bare?0:0;
 defObj('saf_cup',{w:1,h:1,size:[36,58],light:{y:-40,r:36,c:'#ffe8a0'},draw(g,x,y,t,o){
   const im=pic('cup'+(o.o.bare?1:0),36,58,p=>cupArt(p,o.o.bare)),up=o.o.bee&&cond(o.o.bee)?SafCup.up:0,wob=up>0&&up<1||SafCup.buzz>0?Math.sin(t*.9)*1:0,X0=x+8-18+wob,Y0=y-58+(o.o.lift||0);
   g.drawImage(im,X0,Y0);
-  if(SafCup.up>0&&o.o.bee&&cond(o.o.bee)){const b=BugArt.mini('honeybee','left',(t>>3)&1),h=Math.round(11*up);g.save();g.beginPath();g.rect(X0,Y0-20,36,31);g.clip();g.drawImage(b,X0+10,Y0+10-h);g.restore();}
+  if(SafCup.up>0&&o.o.bee&&cond(o.o.bee)){const b=BugArt.mini(KID(),'left',(t>>3)&1),h=Math.round(11*up);g.save();g.beginPath();g.rect(X0,Y0-20,36,31);g.clip();g.drawImage(b,X0+10,Y0+10-h);g.restore();}
 }});
+/** The bee in the cup is KEITH, one of the Queen's five (ch05.js draws the scarf) */
+if(!CAST.ch05_keith)CAST.ch05_keith={name:'KEITH',sprite:'bug:honeybee',v:1.1};
+const KID=()=>BUGART.ch05_keith?'ch05_keith':'honeybee';
 const SafCup={up:0,buzz:0};
 /** The entry book on its stand */
 defObj('saf_book',{w:1,h:1,size:[26,36],light:{y:-20,r:26,c:'#fff0c8'},art(p){
@@ -260,15 +263,15 @@ class Meeting{
 // spd frames per tile · see how far · skill 0–1 · want(b,d) how much they'd like it · keep which one stays in the jar · go favourite places
 const est=b=>points(b).total;
 const WHO={
-  pip:{spd:9,see:6,skill:.42,want:(b,d)=>60-d*6,keep:(n,o)=>est(n)>est(o)-14,go:['meadow','pond','meadow','wood','rocks'],
+  pip:{spd:9,see:6,skill:.34,want:(b,d)=>60-d*6,keep:(n,o)=>true,go:['meadow','pond','meadow','wood','rocks'],
     spot:['I SEE ONE!','OI! BUG!','THERE!'],got:['GOT IT! GOT IT!','IT LIKES ME!','LOOK! LOOK! LOOK!'],miss:['COME BACK!','SO FAST!','MY SHOE!'],lost:['AW! GOOD ONE!',"YOU'RE SO QUICK!"],mine:['HAHA! MINE!'],idle:['BUGS BUGS BUGS',"WHERE'S THE DUCK?"]},
-  margo:{spd:14,see:9,skill:.62,want:(b,d)=>SP[b.id][1]*7+b.sz*30-d*2-52,keep:(n,o)=>SP[n.id][1]+n.sz*15>SP[o.id][1]+o.sz*15,go:['wood','rocks','pond','wood','glass'],
+  margo:{spd:14,see:9,skill:.5,want:(b,d)=>SP[b.id][1]*7+b.sz*30-d*2-52,keep:(n,o)=>SP[n.id][1]+n.sz*15>SP[o.id][1]+o.sz*15,go:['wood','rocks','pond','wood','glass'],
     spot:['Now THAT is a bug.','Hello, big lad.','Shh. Nobody breathe.'],got:['HA! Look at the SIZE!','Come to Margo.'],miss:['Bah! Slippery!','It winked at me.'],lost:['Fair catch, kid!'],mine:['Too slow, kid!'],idle:['Something HUGE lives here.','Boots off? No. Boots on.']},
-  sal:{spd:11,see:7,skill:.46,cheat:true,want:(b,d)=>50+est(b)*.4-d*4+BO.nearYou(b)*30,keep:(n,o)=>est(n)>est(o),go:['you','camp','you','pond','you'],
+  sal:{spd:11,see:7,skill:.36,cheat:true,want:(b,d)=>50+est(b)*.2-d*4+BO.nearYou(b)*30,keep:(n,o)=>est(n)-points(n).theme>est(o)-points(o).theme,go:['you','camp','you','pond','you'],
     spot:['That one is *royal property*.','I saw it first. Yesterday.'],got:['The crown is pleased!','I arrested it.'],miss:['It has been banished.','I let it go. Out of mercy.'],lost:['Treason!','I shall write to myself about this.'],mine:['The King takes his tithe!','Ha! Thank you!'],idle:['Nothing to see. No glue here.','Kings do not sweat. This is dew.']},
   tomi:{spd:13,see:7,skill:.64,want:(b,d)=>(BO.theme.set.has(b.id)?70:12)+est(b)*.25-d*3,keep:(n,o)=>est(n)>est(o),go:['pond','wood','look','rocks','glass','meadow'],
     spot:['Page twelve!','Approach from *downwind*.','Bug sighted. 14:07.'],got:['Textbook!','That is a badge.'],miss:['That is not in the book.','I followed ALL the steps.'],lost:['A legal catch. I checked.'],mine:['Rule six! First to net!'],idle:['Checkpoint clear.','Forty-one badges. Forty-two soon.']},
-  pettibone:{spd:18,see:9,skill:.76,want:(b,d)=>(b.gold?90:[-60,BO.k()>.6?26:-14,70,120][SP[b.id][0]])-d*2,keep:(n,o)=>points(n).rare+points(n).gold>=points(o).rare+points(o).gold,go:['glass','look','rocks','wood'],
+  pettibone:{spd:19,see:9,skill:.6,want:(b,d)=>BO.ease?-99:(b.gold?90:[-60,BO.k()>.6?26:-14,70,120][SP[b.id][0]])-d*2,keep:(n,o)=>points(n).rare+points(n).gold>=points(o).rare+points(o).gold,go:['glass','look','rocks','wood'],
     spot:['Oh my. Oh my *word*.','Is that...? It *is*.'],got:['For the museum!','Exquisite. *Hello*.'],miss:['My spectacles!','I blinked. One always blinks.'],lost:['Oh, well *spotted*.'],mine:['Forgive me! Rarity first!'],idle:['Common. Common. Leaf.','I have a frame ready.']},
   jesse:{spd:11,see:8,skill:.74,want:(b,d)=>est(b)-d*2.4-6,keep:(n,o)=>est(n)>est(o),go:['pond','look','meadow','wood','glass'],kind:true,
     spot:['There you are.','Easy. Easy.'],got:['Hi.','Still got it.'],miss:['Yeah. I would too.','Fair enough.'],lost:['Knew you would.','Show-off.'],mine:['Too slow.'],idle:['You always did go for the pond.','Watch your feet.']},
@@ -301,8 +304,8 @@ const BO={
   nearYou(b){const e=this.bugs.find(e=>e.b===b),p=World.player;return e&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<8?1:0;},
   // ── getting ready ──
   begin(o){Object.assign(this,{on:true,dusk:false,t:0,nets:20,jar:null,bugs:[],riv:[],feed:[],conf:[],seq:0,rareT:900,mercy:false,yields:0,pairT:300,sock:0,caught:0,seen:0,warn:0,potato:null,whistle:0},o);this.total=Test.on&&Test.fast&&!this.bot?420:DUR;
-    this.ease=recs().lastWas&&this.cup==='sprout'?1:0;setFlag('saf_on',1);setFlag('noTravel',1);this.map();
-    const spots=[[26,38],[34,38],[24,39],[36,39],[25,41],[35,41]];rosterFor(this.cup,recs().n).forEach((id,i)=>{const w=WHO[id],[x,y]=spots[i],c=CAST[id];const e=this.add({id,name:c.name,sprite:c.sprite,noturn:true,talk:s=>rivalTalk(s,e)},{sprite:c.sprite,x,y,dir:'down',r:w,rid:id,jar:null,st:'think',wait:20+i*14,go:i,skill:clamp(w.skill+CUPS[this.cup].skill-this.ease*.16,.2,.95),shy:{},n:0});this.riv.push(e);});
+    this.ease=recs().lastWas?1:0;setFlag('saf_on',1);setFlag('noTravel',1);this.map();
+    const spots=[[26,38],[34,38],[24,39],[36,39],[25,41],[35,41]];const who=rosterFor(this.cup,recs().n);if(this.ease&&!who.includes('pettibone'))who[5]='pettibone';who.forEach((id,i)=>{const w=WHO[id],[x,y]=spots[i],c=CAST[id];const e=this.add({id,name:c.name,sprite:c.sprite,noturn:true,talk:s=>rivalTalk(s,e)},{sprite:c.sprite,x,y,dir:'down',r:w,rid:id,jar:null,st:'think',wait:20+i*14,go:i,skill:clamp(w.skill+CUPS[this.cup].skill-(this.ease?.16:recs().n?0:.08),.2,.95),shy:{},n:0});this.riv.push(e);});
     for(const h in HAB)for(let i=0;i<(h==='look'?2:h==='glass'?4:5);i++)this.spawn(h,{first:true});
     if(this.ease)this.spawn('meadow',{id:pick([...this.theme.set].filter(i=>SP[i]&&i!=='potato'&&SP[i][0]<2)),lucky:true});},
   /** Which tiles belong to which place, and a fast walkability grid */
@@ -544,7 +547,7 @@ Scenes.register('saf_page',{enter(a){this.a=a||{};this.step=0;Sfx('page');if(Tes
   update(){const t=this.t;if(t===70||t===150||t===230)Sfx('paper');if(t>300&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Sfx('page');Scenes.pop();}else if(t<300&&t>20&&(Input.held('a')||Input.held('b')))this.t+=1;},
   draw(){const t=this.t,k=ease.out(Math.min(1,t/26));UI.begin('saf_page');X.fillStyle='#2a1c18';X.fillRect(0,0,GW,GH);X.fillStyle='#3a2820';for(let y=0;y<GH;y+=36)X.fillRect(0,y,GW,2);X.save();X.translate(0,(1-k)*300);
     cutRect(14,20,452,382,'#5a2f28',8);cutRect(20,26,440,370,'#7a4038',6);cutRect(28,30,424,360,'#f0e2c0',5);cutRect(32,30,416,356,'#fbf0d4',4);X.fillStyle='#e8d6ac';X.fillRect(32,380,416,6);X.fillStyle='rgba(120,80,40,.08)';X.beginPath();X.ellipse(392,96,34,30,.3,0,7);X.fill();X.fillStyle='rgba(120,80,40,.12)';X.beginPath();X.arc(392,96,30,0,7);X.arc(392,96,27,0,7,true);X.fill();
-    T('THE GREAT BUG-OFF',240,62,22,'#6a4a30','center','bold');T('Entries for *tomorrow morning*, nine o\'clock'.replace(/\*/g,''),240,86,18,'#8a6a48','center');X.fillStyle='#c8a878';X.fillRect(56,96,368,2);
+    T('THE GREAT BUG-OFF',240,62,22,'#6a4a30','center','bold');T('Entries for *tomorrow morning*, ten o\'clock'.replace(/\*/g,''),240,86,18,'#8a6a48','center');X.fillStyle='#c8a878';X.fillRect(56,96,368,2);
     T('No.',58,118,16,'#a08058');T('NAME',100,118,16,'#a08058');T('BUG',228,118,16,'#a08058');for(let i=0;i<8;i++){X.fillStyle='#e0cc9c';X.fillRect(56,128+i*30,368,1);}
     T('29',60,148,18,'#7a6048');T('D. Plum',100,148,19,'#5a4a68');T('stag beetle (Gerald)',228,148,19,'#5a4a68');T('30',60,178,18,'#7a6048');T('A Duck',100,178,19,'#5a4a68');T('refuses to say',228,178,19,'#5a4a68');
     if(t>60){X.globalAlpha=Math.min(1,(t-60)/20);T('31',60,214,18,'#7a6048');kidHand(this.a.name||G.name,98,214,24,'#d04038',3);}
@@ -582,7 +585,7 @@ const sgn=(x,y,t)=>['signpost',x,y,{text:t}];
 const strew=(id,list,o={})=>list.map(([x,y],i)=>[id,x,y,Object.assign({seed:i},o)]);
 defMap('safaripark',{
   name:'THE PARK',theme:'saf_park',music:()=>BO.on?'regatta':BO.dusk?'party':'mosswick',bg:'meadow',weather:()=>BO.dusk||BO.on&&BO.k()>.72?'fireflies':'pollen clouds',light:()=>BO.light(),
-  start:[30,46],startDir:'up',gates:{start:[30,46],stage:[30,40]},nocompanion:true,nofollow:true,
+  start:[30,46],startDir:'up',gates:{start:[30,46],stage:[30,40]},get nocompanion(){return !!(BO.on||BO.dusk||BO.prep);},get nofollow(){return !!(BO.on||BO.dusk||BO.prep);},
   get fastTravel(){return flag('contest_done')?[30,43]:undefined;},
   open:HILL,rows:[
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -689,7 +692,7 @@ THEMES.saf_lodge=Object.assign({},THEMES.home,{floor:'#cf9a5c',floor2:'#e8d8b8',
 defObj('saf_doors',{w:2,h:1,solid:false,size:[44,46],light:{y:-20,r:60,c:'#fff4c8'},art(p){p.grect(2,2,40,44,WOOD);p.rect(5,5,34,41,'#a8e4f0');p.rect(5,24,34,14,'#8cd070');p.rect(5,38,34,8,'#e6c894');p.ell(12,22,6,5,'#5cb050');p.ell(31,21,7,6,'#5cb050');p.rect(30,26,2,4,'#8a5c38');p.rect(5,5,34,5,'#d4f4f8');for(const x of[20,22])p.rect(x,5,2,41,CREAM[3]);for(const y of[18,32])p.rect(5,y,34,1,CREAM[3]);p.rect(12,5,1,41,CREAM[2]);p.rect(31,5,1,41,CREAM[2]);p.rect(18,27,2,3,GOLD[3]);p.rect(24,27,2,3,GOLD[3]);p.rect(1,0,42,3,WOOD[4]);p.line(8,12,14,6,'#ffffff');p.outline();}});
 defObj('saf_cushion',{w:1,h:1,flat:true,solid:false,variants:4,size:[18,16],art(p,o,v){const r=ramp(['#e8685c','#58a8d0','#f0b840','#8a68c0'][v]);p.ell(9,10,8,5,r[1]);p.ball(9,8,7.6,5,r);p.ell(9,8,2,1.2,r[1]);p.outline();}});
 defMap('safarilodge',{
-  name:'BUG-OFF LODGE',theme:'saf_lodge',music:'shop',bg:'home',weather:'none',light:'day',start:[9,12],startDir:'up',gates:{door:[9,12],terrace:[9,3]},
+  name:'BUG-OFF LODGE',get nocompanion(){return !flag('contest_done');},theme:'saf_lodge',music:'shop',bg:'home',weather:'none',light:'day',start:[9,12],startDir:'up',gates:{door:[9,12],terrace:[9,3]},
   rows:[
     '####################',
     '####################',
@@ -779,8 +782,8 @@ async function kitShop(s){if(!flag('saf_shop1')){setFlag('saf_shop1');await s.sa
 async function cupTalk(s){
   if(flag('c5_bee_drama')){await s.read(['*THE GREAT BUG-OFF CUP.* Solid gold, or painted very seriously.','It is a bit sticky inside.']);return;}
   Sfx('buzz');await beeUp(s,1);const n=flag('saf_cup')||0;setFlag('saf_cup',n+1);
-  if(!flag('saf_signed'))await s.say('saf_bee',[['A *visitor*. Without a *number*.','I gave up a *hive* for this cup. I had a *window*.'],['Are you a competitor?','No. You are a *draught*. Shoo.'],['I am not sulking. I am *in residence*.']][n%3]);
-  else await s.say('saf_bee',['Is that a *number?* On your *chest?*','...Go and *lose* at something. Then we\'ll talk.']);
+  if(!flag('saf_signed'))await s.say('ch05_keith',[['A *visitor*. Without a *number*.','I gave up a *hive* for this cup. I had a *window*.'],['Are you a competitor?','No. You are a *draught*. Shoo.'],['I am not sulking. I am *in residence*.']][n%3]);
+  else await s.say('ch05_keith',['Is that a *number?* On your *chest?*','...Go and *lose* at something. Then we\'ll talk.']);
   await beeUp(s,0);}
 async function beeUp(s,v){const a=SafCup.up;if(fastT()){SafCup.up=v;return;}for(let i=1;i<=10;i++){SafCup.up=lerp(a,v,i/10);await s.wait(1);}}
 
@@ -791,11 +794,11 @@ async function steward(s){
     if(!flag('saf_met')){
       await s.say('saf_steward',['Welcome to *THE GREAT BUG-OFF!* Ages five to a hundred and five. Mind the step, there isn\'t one.']);
       Sfx('buzz');SafCup.buzz=40;await s.wait(30);SafCup.buzz=0;await s.say('saf_steward','...Ignore the cup.');
-      await s.choose('saf_steward','',["What's in the cup?","I'm looking for a bee"]);
-      await s.say('saf_steward',['A bee. She came on Tuesday, looked at the trophy, and *moved in*.','She has asked for the curtains to be changed.']);
-      await s.pan(6,7,30);Sfx('buzz');await beeUp(s,1);await s.wait(10);await s.say('saf_bee',['I shall come out for *a competitor*.','Somebody who has *tried*. In *public*.']);await s.wait(16);await s.say('saf_bee','...Is *that* a competitor?');
-      await s.say('saf_steward','Not yet, madam.');await s.say('saf_bee','Then it is a *draught*.');await beeUp(s,0);await s.camBack();
-      await s.say('saf_steward',['So if you want her, you\'ll have to *enter*. Taking part is plenty. Nobody has to *win*.','Sign the *entry book*, by the garden doors. It\'s an old one. The new one is at the printer\'s, being spelled right.']);
+      await s.choose('saf_steward','',["Is there a bee in that cup?","Is that Keith?"]);
+      await s.say('saf_steward',['So it\'s *Keith*. Keith came on Tuesday, looked at the trophy, and *moved in*.','There have been *remarks* about the curtains.']);
+      await s.pan(6,7,30);Sfx('buzz');await beeUp(s,1);await s.wait(10);await s.say('ch05_keith',['I shall come out for *a competitor*.','Somebody who has *tried*. In *public*.']);await s.wait(16);await s.say('ch05_keith','...Is *that* a competitor?');
+      await s.say('saf_steward','Not yet, Keith.');await s.say('ch05_keith','Then it is a *draught*.');await beeUp(s,0);await s.camBack();
+      await s.say('saf_steward',['So if you want Keith, you\'ll have to *enter*. Taking part is plenty. Nobody has to *win*.','Sign the *entry book*, by the garden doors. It\'s an old one. The new one is at the printer\'s, being spelled right.']);
       setFlag('saf_met');return;}
     if(!flag('saf_signed')){await s.say('saf_steward','The *entry book* is by the garden doors. Your friend is hogging the pen.');return;}
     return brief(s,true);}
@@ -840,7 +843,7 @@ async function bookTalk(s){
 
 // ── the park gate ──
 async function start(s,cup,th){
-  await s.fadeOut(14);s.sfx('door');BO.theme=th;await s.warp('safaripark',30,41,'up','none');BO.begin({theme:th,cup,G});const J=BO.add({id:'saf_judge',name:'JUDGE QUILL',sprite:'saf_judge',noturn:true,talk:s=>early(s)},{sprite:'saf_judge',x:30,y:37,dir:'down',solid:true});BO.crowd=[J];BO.grid[37*BO.W+30]=0;
+  await s.fadeOut(14);s.sfx('door');BO.theme=th;BO.prep=true;await s.warp('safaripark',30,41,'up','none');BO.begin({theme:th,cup,G});BO.prep=false;const J=BO.add({id:'saf_judge',name:'JUDGE QUILL',sprite:'saf_judge',noturn:true,talk:s=>early(s)},{sprite:'saf_judge',x:30,y:37,dir:'down',solid:true});BO.crowd=[J];BO.grid[37*BO.W+30]=0;
   s.mapMusic();for(const e of BO.riv){e.dir='up';}World.snapCam();await s.pan(30,39,1);await s.fadeIn(14);
   if(!flag('contest_done')){await s.say('saf_judge',['Competitors. Spectators. *Sal*.','I am Judge Quill. I have a pencil, a stool, and *no favourites*.']);await s.say('saf_judge',[`The theme is *${th.name}*. The horn goes at dusk.`]);}
   else await s.say('saf_judge',[`The *${CUPS[cup].name}*. Theme: *${th.name}*. Behave.`]);
@@ -851,7 +854,9 @@ async function stewardPark(s){if(BO.on){await s.say('saf_steward',[BO.theme.hint
 async function leavePark(s){if(BO.on){const k=await s.choose('saf_steward','Leaving early? I can blow the horn *now*, and the judge will look at your jar.',['Keep catching','Blow the horn'],{cancel:0});if(k===1){BO.t=BO.total;return;}await s.walk('you','u1').catch(()=>{});return;}await s.warp('safarilodge','terrace','down','fade');}
 async function parkEnter(s){if(BO.G!==G&&(BO.on||BO.dusk)){BO.wipe();}if(!BO.on&&!BO.dusk&&flag('contest_done')&&!flag('saf_stroll')){setFlag('saf_stroll');}}
 BO.wipe=function(){const f=[flag('saf_on'),flag('noTravel')];this.clear();for(const e of this.crowd||[])this.drop(e);this.crowd=[];this.dusk=false;setFlag('saf_on',f[0]);setFlag('noTravel',f[1]);World.refresh();};
-async function lodgeEnter(s){}
+async function lodgeEnter(s){
+  if(G.companion!=='jesse'||flag('saf_in')||flag('contest_done'))return;setFlag('saf_in');const J=World.ent('jesse');if(!J)return;const px=World.player.x;await s.place('jesse',px===9?10:9,12,'up');
+  await s.wait(30);await s.say('jesse',['...It smells exactly the *same*.']);await s.wait(20);await s.say('jesse',"You do the talking. I'll put our names down.");await s.walk('jesse',[11,5]).catch(()=>{});await s.place('jesse',11,4,'right');}
 function lodgeTick(w){if(SafCup.up>0&&!Script.running)SafCup.up=Math.max(0,SafCup.up-.08);if(!flag('c5_bee_drama')&&!Script.running){const p=w.player,d=Math.abs(p.x-6)+Math.abs(p.y-6);if(d<4&&w.t%240===10){SafCup.buzz=24;Sfx('buzz',{v:.5});}}if(SafCup.buzz>0)SafCup.buzz--;if(flag('saf_on')&&!BO.on&&!Script.running){setFlag('saf_on',0);setFlag('noTravel',0);}}
 /** The game was closed in the middle of a contest */
 async function wakeUp(s){await s.fadeOut(1);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(20);
@@ -869,7 +874,7 @@ const confetti=n=>{for(let i=0;i<n;i++)BO.conf.push({x:rnd(GW),y:-rnd(260),v:1.6
 /** What everybody has to show */
 function rows(){const R=BO.riv.map(e=>({who:e.rid,jar:e.jar,e}));
   const S=R.find(r=>r.who==='sal');if(S&&!S.jar&&BO.cup==='sprout'){S.jar=mkBug('potato',{sz:.4,cond:4});}
-  if(S&&S.jar&&S.jar.id!=='potato'&&!BO.theme.set.has(S.jar.id)&&BO.theme.id==='stripes'){S.paint=true;S.q='The stripes are coming off on my *hands*, Your Majesty.';}
+  if(S&&S.jar&&S.jar.id!=='potato'&&!BO.theme.set.has(S.jar.id)&&BO.cup==='sprout'){S.jar=Object.assign({},S.jar,{cond:1});S.paint=true;S.q={stripes:'The stripes are coming off on my *hands*, Your Majesty.',wings:'Those wings are *paper*. One says *crisps*.',hats:'That is a *bottle cap*. It is tied on.',wet:'You have poured a *drink* on it.',legs:'Two of these legs are *matchsticks*.',pretend:'It is wearing a little *moustache*.',glow:'This is *glitter*. It is on my hat now.'}[BO.theme.id];}
   const P=R.find(r=>r.who==='pettibone');if(P&&!P.jar)P.q='Mr. Pettibone. *Again*.';
   const me={who:'you',jar:BO.jar,e:World.player};const others=R.sort(()=>Math.random()-.5),j=others.findIndex(r=>r.who==='jesse');const last=j>=0?others.splice(j,1):[others.pop()];const all=[...others.slice(0,3),...others.slice(3,4),me,...others.slice(4),...last];
   all.forEach(r=>{r.pt=jarPoints(r.jar);});return all;}
@@ -912,6 +917,7 @@ async function judging(s){
   await s.fadeOut(20);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);if(first){setFlag('c5_bee_drama');setFlag('contest_done');}
   s.place('you',30,40,'down');await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(16);
   if(first)await s.say('saf_steward',['That\'s the park *open*, then. For you. For good. Come and go as you like.','There\'s a new theme every time. Next one is *'+nextTheme().name+'*.']);
+  if(first&&G.companion==='jesse'){await s.wait(14);await s.say('jesse',"Come on. Keith'll have told *everybody* by now.");}
   else await s.say('saf_steward',pl===1?['First! I had a *sandwich* on you.']:pl===7?['Seventh! The bugs liked you, though. They *said*.']:[`${ORDW[pl][0].toUpperCase()+ORDW[pl].slice(1)}! Same again some time?`]);
 }
 /** She comes out of the cup */
@@ -919,14 +925,14 @@ async function beeDrama(s,pl,all,order){
   const W=order[0],cup=World.objs.find(o=>o.type==='saf_cup');
   await s.say('saf_judge',`And now, the *CUP* itself, for ${W.who==='you'?G.name:CAST[W.who].name}. If somebody could just *lift* the...`);
   s.music(null);s.sfx('buzz');SafCup.buzz=80;await s.shake(2,30);await s.wait(30);await beeUp(s,1);await s.wait(20);
-  const e=BO.add({id:'saf_beef',name:'THE BEE IN THE CUP',light:{r:30}},{bugSprite:'honeybee',sprite:'pip',x:34,y:36,dir:'left',wait:1e9,zoff:20});BO.crowd.push(e);SafCup.up=0;World.burst(e.px+8,e.py-20,'star',18);await leap(s,e,30,38,14);e.dir='left';s.music('trainer');
-  await s.say('saf_bee',['*SILENCE.*','Which of you is a *competitor?*']);await s.wait(20);for(const r of BO.riv){r.vz=2;r.z=.1;}World.player.vz=2;World.player.z=.1;s.sfx('hop');await s.wait(24);await s.read('Seven people put their hands up.');await s.wait(14);
-  await s.say('saf_bee',['...That is *more* than I prepared for.']);await s.wait(20);await leap(s,e,28,38,12);await s.say('saf_bee',[`You. *Thirty-one*. You came ${ORDW[pl]}.`,{1:'You *won*. How *vulgar*. How *brave*.',7:'Out of *seven*. And you *stayed for the clapping*.'}[pl]||(all.find(r=>r.who==='you').jar?'And you ran about in front of *everybody*. With your *little net*.':'With an empty *jar*. In front of *everybody*.')]);
-  if(all.find(r=>r.who==='you').jar&&all.find(r=>r.who==='you').jar.id==='potato')await s.say('saf_bee','You entered a *potato*. I have never seen such *courage*.');
-  await s.wait(24);await s.say('saf_bee',['I left the hive because nobody was *watching*.','You did all that and hardly *anybody* was watching. And you were *smiling*.']);await s.wait(30);
-  await s.say('saf_bee',["Fine. I'll go *home*. Tell them I was *won*."]);await s.say('saf_judge',"You weren't the prize, dear.");await s.say('saf_bee','I was *adjacent* to the prize.');
+  const e=BO.add({id:'saf_beef',name:'KEITH',light:{r:30}},{bugSprite:KID(),sprite:'pip',x:34,y:36,dir:'left',wait:1e9,zoff:20});BO.crowd.push(e);SafCup.up=0;World.burst(e.px+8,e.py-20,'star',18);await leap(s,e,30,38,14);e.dir='left';s.music('trainer');
+  await s.say('ch05_keith',['*SILENCE.*','Which of you is a *competitor?*']);await s.wait(20);for(const r of BO.riv){r.vz=2;r.z=.1;}World.player.vz=2;World.player.z=.1;s.sfx('hop');await s.wait(24);await s.read('Seven people put their hands up.');await s.wait(14);
+  await s.say('ch05_keith',['...That is *more* than I prepared for.']);await s.wait(20);await leap(s,e,28,38,12);await s.say('ch05_keith',[`You. *Thirty-one*. You came ${ORDW[pl]}.`,{1:'You *won*. How *vulgar*. How *brave*.',7:'Out of *seven*. And you *stayed for the clapping*.'}[pl]||(all.find(r=>r.who==='you').jar?'And you ran about in front of *everybody*. With your *little net*.':'With an empty *jar*. In front of *everybody*.')]);
+  if(all.find(r=>r.who==='you').jar&&all.find(r=>r.who==='you').jar.id==='potato')await s.say('ch05_keith','You entered a *potato*. I have never seen such *courage*.');
+  await s.wait(24);await s.say('ch05_keith',['I left the hive because nobody was *watching*.','You did all that with hardly *anybody* watching. And you were *smiling*.']);await s.wait(30);
+  await s.say('ch05_keith',["Fine. I'll go *home*. Tell them I was *won*."]);await s.say('saf_judge',"You weren't the prize, dear.");await s.say('ch05_keith','I was *adjacent* to the prize.');
   s.sfx('buzz');if(!fastT())for(let i=0;i<70;i++){e.px-=1.2+i*.06;e.arc=12+Math.sin(i*.2)*6+i*1.1;e.dir='left';await s.wait(1);}e.hidden=true;await s.wait(10);
-  if(BO.riv.some(r=>r.rid==='sal'))await s.say('sal','Did the *cup* just leave?');s.sfx('fanfare');await s.read('*The dramatic one* is on her way back to the hive.');s.music('party');}
+  if(BO.riv.some(r=>r.rid==='sal'))await s.say('sal','Did the *cup* just leave?');s.sfx('fanfare');await s.read('*KEITH* is on the way back to the meadow. By the *scenic* route.');s.music('party');}
 /** The judge kept something */
 async function numbers(s,pl,order){
   await s.fadeOut(20);const J=World.ent('jesse');for(const e of BO.riv)if(e.rid!=='jesse')e.hidden=true;for(const c of BO.crowd)if(c.def.id!=='saf_judge')c.hidden=true;BO.conf=[];World.player.arc=0;World.player.zoff=0;s.place('you',30,40,'up');
