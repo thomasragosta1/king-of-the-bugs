@@ -13,7 +13,7 @@ const World={
     const m=MAPS[id];if(!m)throw new Error('No map '+id);if(this.map&&this.map!==m&&this.map.chunks.size>60)this.map.chunks.clear();
     this.map=m;m._ex=null;this.parts=[];this.path=null;this.prompt='';this.wildT=30;this.floats=[];
     if(x===undefined){[x,y]=m.start||[Math.floor(m.w/2),Math.floor(m.h/2)];}
-    this.player=this.mk({id:'player',kind:'player',sprite:'player',x,y,dir:dir||m.startDir||'down'});G.map=id;G.x=x;G.y=y;G.visited[id]=true;
+    this.player=this.mk({id:'player',kind:'player',sprite:G.sprite||'player',x,y,dir:dir||m.startDir||'down'});G.map=id;G.x=x;G.y=y;G.visited[id]=true;
     this.ents=[];this._placed={};this.refresh();this.spawnFollower();this.quietTo=this.quiet=(m.quiet&&cond(m.quiet))?1:0;
     this.cam.follow=true;this.cam.ox=this.cam.oy=0;this.snapCam();const n=typeof m.name==='function'?m.name():m.name;if(n&&n!==this._lastName)this.banner={text:n,t:0};this._lastName=n;
     const mu=typeof m.music==='function'?m.music():m.music;if(mu!==undefined)Music(this.quiet>.5?'quiet':mu);for(let i=0;i<(m.wild?6:0);i++)this.spawnWild(true);
@@ -24,13 +24,15 @@ const World={
     const m=this.map;if(!m)return;const keep=new Map(this.ents.filter(e=>e.def).map(e=>[e.def,e]));const rest=this.ents.filter(e=>!e.def);
     const out=[];for(const d of m.npcs){if(!cond(d.if))continue;const old=keep.get(d);if(old){out.push(old);continue;}const x=typeof d.x==='function'?d.x():d.x,y=typeof d.y==='function'?d.y():d.y;out.push(this.mk({id:d.id,kind:'npc',def:d,sprite:d.sprite||d.id,x,y,hx:x,hy:y,dir:d.dir||'down',solid:d.solid!==false,mv:d.move,wait:60+(hash2(x,y)*90|0)}));}
     this.ents=[...out,...rest];
-    this.objs=[];const add=(o,auto)=>{const[type,x,y,opt={}]=o;if(!cond(opt.if))return;const def=OBJ[type]||(typeof opt.art==='function'?opt:null);if(!def){if(!this._warned)this._warned={};if(!this._warned[type]){this._warned[type]=1;console.warn('unknown object',type,'on',m.id);}}this.objs.push({type,def:def||{w:1,h:1,missing:true},x,y,o:opt,w:opt.w||(def&&def.w)||1,h:opt.h||(def&&def.h)||1,seed:opt.seed===undefined?Math.floor(hash2(x,y,m.w)*1000):opt.seed});};
+    this.objs=[];const add=(o,auto)=>{const[type,x,y,opt={}]=o;if(!cond(opt.if))return;const def=OBJ[type]||(typeof opt.art==='function'?(opt._def||(opt._def=Object.assign({w:1,h:1},opt))):null);if(!def){if(!this._warned)this._warned={};if(!this._warned[type]){this._warned[type]=1;console.warn('unknown object',type,'on',m.id);}}this.objs.push({type,def:def||{w:1,h:1,missing:true},x,y,o:opt,w:opt.w||(def&&def.w)||1,h:opt.h||(def&&def.h)||1,seed:opt.seed===undefined?Math.floor(hash2(x,y,m.w)*1000):opt.seed});};
     m.auto.forEach(o=>add(o));m.objects.forEach(o=>add(o));
     this.block=new Map();for(const o of this.objs){const s=o.o.solid!==undefined?o.o.solid:o.def.solid;if(s===false)continue;for(let j=0;j<o.h;j++)for(let i=0;i<o.w;i++){if(Array.isArray(s)&&(s[j]===undefined||s[j][i]!=='#'))continue;this.block.set((o.x+i)+','+(o.y+j),o);}}
     for(const e of exitsOf(m))if(e.isDoor&&cond(e.if))this.block.delete(e.x+','+e.y);
   },
-  spawnFollower(){this.follower=null;const b=G.party.find(b=>b.hp>0);if(!b||!Opts.follower||this.map.nofollow)return;const p=this.player,d=DIRS[OPP[p.dir]];this.follower=this.mk({id:'follower',kind:'follower',bug:b.id,gold:b.gold,x:p.x,y:p.y,dir:p.dir,solid:false});void d;},
-  ent(id){return id==='player'||id==='you'?this.player:this.ents.find(e=>e.id===id);},
+  /** Who walks behind you: a companion (G.companion, a character id), your lead bug, then a swarm (G.swarm, species ids). */
+  spawnFollower(){this.tail=[];this.trail=[];this.follower=null;const m=this.map,p=this.player;if(!m||!p)return;const add=o=>this.tail.push(this.mk(Object.assign({kind:'follower',x:p.x,y:p.y,dir:p.dir,solid:false},o)));
+    if(G.companion&&!m.nocompanion)add({id:'companion',kind:'npc',sprite:G.companion});const b=G.party.find(b=>b.hp>0);if(b&&Opts.follower&&!m.nofollow)add({id:'follower',bug:b.id,gold:b.gold});if(G.swarm&&!m.nofollow)G.swarm.slice(0,14).forEach((id,i)=>add({id:'swarm'+i,bug:id}));this.follower=this.tail[0]||null;},
+  ent(id){return id==='player'||id==='you'?this.player:this.ents.find(e=>e.id===id)||(this.tail||[]).find(e=>e.id===id||(e.id==='companion'&&(id===G.companion||(CAST[id]&&CAST[id].sprite===G.companion))));},
   // ── collisions ──
   inside(x,y){return x>=0&&y>=0&&x<this.map.w&&y<this.map.h;},
   kind(x,y){return KN[Terrain.kindAt(this.map,x,y)];},
@@ -39,7 +41,7 @@ const World={
   free(x,y,who,dir){if(!this.ground(x,y))return false;if(this.kind(x,y)==='ledge'&&dir!=='down')return false;const e=this.entAt(x,y,who);return !e||(who&&who.kind==='player'&&e.kind==='bug');},
   /** Start a one-tile step. Returns false if blocked. */
   tryStep(e,dir,dur=WALK,force){e.dir=dir;const[dx,dy]=DIRS[dir];let nx=e.x+dx,ny=e.y+dy;if(e.kind==='player'&&this.kind(nx,ny)==='ledge'&&dir==='down'&&this.inside(nx,ny+1)&&this.ground(nx,ny+1)){e.jump=9;ny++;dur=16;Sfx('hop');}
-    else if(!force&&!this.free(nx,ny,e,dir))return false;e.fx=e.x;e.fy=e.y;e.x=nx;e.y=ny;e.step=0;e.dur=dur;e.moving=true;return true;},
+    else if(!force&&!this.free(nx,ny,e,dir))return false;if(this.map.bounce&&!e.jump){e.jump=this.map.bounce;dur=Math.round(dur*1.5);}e.fx=e.x;e.fy=e.y;e.x=nx;e.y=ny;e.step=0;e.dur=dur;e.moving=true;return true;},
   moveEnt(e){if(e.vz||e.z>0){e.z+=e.vz;e.vz-=.32;if(e.z<=0){e.z=0;e.vz=0;}}
     if(!e.moving)return false;e.step++;const k=Math.min(1,e.step/e.dur);e.px=lerp(e.fx,e.x,k)*TS;e.py=lerp(e.fy,e.y,k)*TS;e.anim+=1/e.dur*2;e.arc=e.jump?Math.sin(k*Math.PI)*e.jump:0;if(k>=1){e.moving=false;e.px=e.x*TS;e.py=e.y*TS;e.arc=0;e.jump=0;return true;}return false;},
   // ── main update ──
@@ -88,8 +90,8 @@ const World={
   exitAt(x,y){return exitsOf(this.map).find(e=>x>=e.x&&y>=e.y&&x<e.x+e.w&&y<e.y+e.h&&cond(e.if));},
   tryExit(x,y){const e=this.exitAt(x,y);if(e){this.useExit(e);return true;}return false;},
   useExit(e){const p=this.player;if(!cond(e.need)){if(this._gate===e&&this.t-this._gateT<40)return;this._gate=e;const back=OPP[p.dir];Script.run(async s=>{if(typeof e.no==='function')await e.no(s);else await s.say(e.who||null,e.no||"You can't go this way yet.");if(p.x===e.x&&p.y===e.y||this.exitAt(p.x,p.y)===e){const[dx,dy]=DIRS[back];if(this.free(p.x+dx,p.y+dy,p,back)){this.tryStep(p,back,WALK);await s.wait(WALK+2);}}this._gateT=this.t;});return;}
-    if(e.run){Script.run(s=>e.run(s));return;}let[tx,ty]=e.at||MAPS[e.to].start;if(e.w>1&&!e.fixed)tx+=p.x-e.x;if(e.h>1&&!e.fixed)ty+=p.y-e.y;Script.run(s=>s.warp(e.to,tx,ty,e.dir||p.dir,e.isDoor?'door':'fade'));},
-  arrived(p){G.x=p.x;G.y=p.y;G.stats.steps++;this.stepsSince++;if(this.map.onStep)this.map.onStep(p.x,p.y);
+    if(e.run){Script.run(s=>e.run(s));return;}let[tx,ty]=arrival(e.to,e.at);if(e.w>1&&!e.fixed)tx+=p.x-e.x;if(e.h>1&&!e.fixed)ty+=p.y-e.y;Script.run(s=>s.warp(e.to,tx,ty,e.dir||p.dir,e.isDoor?'door':'fade'));},
+  arrived(p){G.x=p.x;G.y=p.y;if(this.map.quietZone){const q=this.map.quietZone(p.x,p.y);if((q>.5)!==(this.quietTo>.5)){const mu=this.map.music;Music(q>.5?'quiet':typeof mu==='function'?mu():mu);}this.quietTo=q;}G.stats.steps++;this.stepsSince++;if(this.map.onStep)this.map.onStep(p.x,p.y);
     const k=this.kind(p.x,p.y);if(k==='tall'){Sfx('grass');for(let i=0;i<3;i++)this.parts.push({k:'leaf',x:p.px+4+rnd(8),y:p.py+12,vx:rnd(-.6,.6),vy:rnd(-1,-.4),t:0,life:22,c:THEMES[this.map.theme].tall});}else if(p.run&&(k==='path'||k==='sand'||k==='mud'))this.parts.push({k:'puff',x:p.px+8,y:p.py+14,t:0,life:14});else if(k==='shallow'){Sfx('splash',{v:.4});this.parts.push({k:'ring',x:p.px+8,y:p.py+13,t:0,life:20});}
     if(!Script.running){if(this.stepHooks())return;const e=this.exitAt(p.x,p.y);if(e){this.useExit(e);return;}for(const t of this.map.triggers){if(t.once&&G.flags[t.once])continue;const w=t.w||1,h=t.h||1;if(p.x<t.x||p.y<t.y||p.x>=t.x+w||p.y>=t.y+h||!cond(t.if))continue;this.path=null;Script.run(async s=>{await t.run(s);if(t.once)setFlag(t.once);});return;}
       const b=this.ents.find(e=>e.kind==='bug'&&e.x===p.x&&e.y===p.y);if(b){this.wildFight(b,false);return;}this.checkSight();}},
@@ -106,7 +108,9 @@ const World={
     const[ax,ay]=DIRS[dir],nx=e.x+ax,ny=e.y+ay;e.dir=dir;if(p.x===nx&&p.y===ny&&!p.moving){if(e.mood==='bold')this.wildFight(e,false);return;}if(!this.free(nx,ny,e,dir)||this.exitAt(nx,ny))return;if(terr!=='any'&&this.kind(nx,ny)!==terr)return;this.tryStep(e,dir,16);},
   netSwing(e){this.wildFight(e,true);},
   wildFight(e,first){this.path=null;e.life=999;Script.run(async s=>{if(first){this.player.swing=14;Sfx('swing');await s.wait(9);Sfx('gotcha');}else{Sfx('spot');}e.emote={k:first?'star':'!',t:30};await s.wait(12);const r=await s.wild(e.bug,e.lv,{gold:e.gold,first});if(r!=='retry')e.gone=true;});},
-  updFollower(){const f=this.follower,p=this.player;if(!f)return;if(p.moving&&p.step===1&&!p.jump){const dx=p.fx-f.x,dy=p.fy-f.y;if(dx||dy){f.fx=f.x;f.fy=f.y;f.x=p.fx;f.y=p.fy;f.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');f.step=0;f.dur=p.dur;f.moving=true;}}this.moveEnt(f);if(!f.moving&&!p.moving&&(f.x!==p.x||f.y!==p.y))f.dir=dirTo(f.x,f.y,p.x,p.y);if(Math.abs(f.x-p.x)+Math.abs(f.y-p.y)>3){f.x=p.x;f.y=p.y;f.px=p.px;f.py=p.py;}},
+  updFollower(){const p=this.player,tl=this.tail;if(!tl||!tl.length)return;
+    if(p.moving&&p.step===1){this.trail.unshift([p.fx,p.fy]);this.trail.length=Math.min(this.trail.length,tl.length+1);tl.forEach((f,i)=>{const q=this.trail[i];if(!q||(f.x===q[0]&&f.y===q[1]))return;f.px=f.x*TS;f.py=f.y*TS;f.fx=f.x;f.fy=f.y;f.dir=dirTo(f.x,f.y,q[0],q[1]);f.x=q[0];f.y=q[1];f.step=0;f.dur=p.dur;f.moving=true;f.run=p.run;if(p.jump)f.jump=p.jump;});}
+    for(const f of tl){this.moveEnt(f);if(!f.moving&&!p.moving&&(f.x!==p.x||f.y!==p.y)&&f===tl[0])f.dir=dirTo(f.x,f.y,p.x,p.y);}},
   // ── camera ──
   snapCam(){const p=this.player;this.cam.x=p.px+8-VW/2;this.cam.y=p.py+8-VH/2;this.clampCam();},
   clampCam(){const c=this.cam,W=this.map.w*TS,H=this.map.h*TS;c.x=W<=VW?(W-VW)/2:clamp(c.x,0,W-VW);c.y=H<=VH?(H-VH)/2:clamp(c.y,0,H-VH);},
@@ -125,7 +129,7 @@ const World={
     if(m.drawUnder)m.drawUnder(X,cx,cy,t);this.glints(cx,cy);
     // y-sorted: objects and people
     const list=[];for(const o of this.objs){const wpx=o.x*TS,wpy=(o.y+o.h)*TS;if(wpx>cx+VW+80||wpx+o.w*TS<cx-80||wpy<cy-20||wpy>cy+VH+170)continue;const flat=o.o.flat||o.def.flat;if(flat)this.drawObj(o);else list.push([o.o.z!==undefined?o.o.z*TS:wpy-(o.def.zoff||0),0,o]);}
-    for(const e of[...this.ents,this.player,this.follower]){if(!e||e.hidden)continue;if(e.px<cx-40||e.px>cx+VW+40||e.py<cy-40||e.py>cy+VH+50)continue;list.push([e.py+TS-(e.kind==='follower'?1.5:e.kind==='player'?.5:1)+(e.zoff||0),1,e]);}
+    for(const e of[...this.ents,this.player,...(this.tail||[])]){if(!e||e.hidden)continue;if(e.px<cx-40||e.px>cx+VW+40||e.py<cy-40||e.py>cy+VH+50)continue;list.push([e.py+TS-(e.kind==='follower'?1.5:e.kind==='player'?.5:1)+(e.zoff||0),1,e]);}
     list.sort((a,b)=>a[0]-b[0]);for(const[,k,v]of list)k?this.drawEnt(v):this.drawObj(v);
     for(const o of this.objs)if(o.def.over||o.o.over){const f=o.o.over||o.def.over;f(X,o.x*TS,o.y*TS,t,o);}
     this.drawParts();if(m.drawOver)m.drawOver(X,cx,cy,t);for(const e of[...this.ents,this.player])if(e.emote)this.drawEmote(e);this.drawPrompt();

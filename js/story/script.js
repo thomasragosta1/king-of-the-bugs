@@ -14,6 +14,7 @@ const Script={
 };
 /** The script API. Every method is awaitable. `who` is an NPC id, 'player', a CAST id, or null for the narrator. */
 const S={
+  G:()=>G,
   // ── talking ──
   say:(who,text,o)=>Dialog.say(who,text,o),
   /** Narration or a sign: no portrait */
@@ -35,7 +36,7 @@ const S={
   async jump(who,v=2.4){const e=World.ent(who);if(!e)return;e.vz=v;e.z=.01;Sfx('hop');await Script.wait(Math.ceil(v*2/.32)+2);},
   spawn(def){const e=World.mk(Object.assign({kind:'npc',def:Object.assign({id:def.id},def),sprite:def.sprite||def.id,hx:def.x,hy:def.y,temp:true},def));e.def=null;e.scripted=def;if(def.talk)e.def={id:def.id,talk:def.talk,name:def.name};World.ents.push(e);return e;},
   despawn(who){World.ents=World.ents.filter(e=>e.id!==who);},
-  place(who,x,y,dir){const e=World.ent(who);if(e){World.place(e,x,y);if(dir)e.dir=dir;}},
+  place(who,x,y,dir){const e=World.ent(who);if(!e)console.warn('place: no',who);if(e){World.place(e,x,y);if(dir)e.dir=dir;}},
   hide(who,v=true){const e=World.ent(who);if(e)e.hidden=v;},
   // ── camera and screen ──
   pan:(x,y,n=40)=>World.panTo(x,y,typeof Test!=='undefined'&&Test.fast?1:n),
@@ -51,7 +52,8 @@ const S={
   music:(n,o)=>Music(n,o),sfx:(n,o)=>Sfx(n,o),
   mapMusic(){const m=World.map;Music(typeof m.music==='function'?m.music():m.music);},
   // ── the world ──
-  async warp(map,x,y,dir,fx='fade'){const p=World.player,c=World.cam;if(fx!=='none'){if(fx==='door'){Sfx('door');Fx.irisAt((p.px+8-c.x)*2,(p.py+4-c.y)*2);await Fx.to(1,Test.fast?1:16,'#000','iris');}else await Fx.to(1,Test.fast?1:14,fx==='white'?'#fff':'#000');}
+  /** Go to a map. x can be a gate name: s.warp('mosswick','north') */
+  async warp(map,x,y,dir,fx='fade'){if(typeof x==='string'||x===undefined){[x,y]=arrival(map,x);}const p=World.player,c=World.cam;if(fx!=='none'){if(fx==='door'){Sfx('door');Fx.irisAt((p.px+8-c.x)*2,(p.py+4-c.y)*2);await Fx.to(1,Test.fast?1:16,'#000','iris');}else await Fx.to(1,Test.fast?1:14,fx==='white'?'#fff':'#000');}
     World.load(map,x,y,dir);const q=World.player;World.draw();if(MAPS[map].onEnter&&fx!=='silent'){S._enter=MAPS[map].onEnter;}if(fx!=='none'){Fx.irisAt((q.px+8-World.cam.x)*2,(q.py+4-World.cam.y)*2);await Fx.to(0,Test.fast?1:16,Fx.coverC,fx==='door'?'iris':'fade');}if(S._enter){const f=S._enter;S._enter=null;await f(S);}},
   refresh:()=>World.refresh(),
   quiet(on=true,instant){World.quietTo=on?1:0;if(instant)World.quiet=World.quietTo;if(on)Music('quiet');},
@@ -64,6 +66,14 @@ const S={
   flag:(k,v)=>setFlag(k,v),has:k=>!!G.flags[k],
   /** Move the main story on. Shows the new objective. */
   quest(id){if(!QUESTS[id]){console.warn('unknown quest',id);return;}if(G.quest===id)return;G.quest=id;Sfx('quest');const q=QUESTS[id],t=typeof q.text==='function'?q.text():q.text;UI.toast(t,{life:200,color:'#3a4a80'});World.refresh&&World.map&&World.refresh();},
+  /** Chapter card. s.chapter(2,'WEEDS') */
+  async chapter(n,title,act){setFlag('chapter',n);if(act)await Fx.title([act],{hold:110});await Fx.title(['CHAPTER '+['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN'][n],title],{hold:140});},
+  /** Someone walks behind you from now on (character id), or null to stop */
+  companion(id){if(id)G.companion=id;else delete G.companion;World.spawnFollower();},
+  /** Bugs that trail behind you (species ids), or null */
+  swarm(ids){if(ids)G.swarm=ids;else delete G.swarm;World.spawnFollower();},
+  /** Play as somebody else ('player_kid'), or null for yourself */
+  playAs(sprite){if(sprite)G.sprite=sprite;else delete G.sprite;if(World.player)World.player.sprite=sprite||'player';},
   // ── things ──
   /** Give an item with a fanfare. o:{quiet,text} */
   async give(id,n=1,o={}){addItem(id,n);if(o.quiet)return;Sfx(ITEMS[id].kind==='key'?'fanfare':'item');await Dialog.say(null,o.text||`You got ${n>1?n+'× ':''}*${ITEMS[id].name}*!`,{pic:'item:'+id});if(ITEMS[id].kind==='key'&&o.desc!==false)await Dialog.say(null,ITEMS[id].desc,{pic:'item:'+id});if(ITEMS[id].kind==='egg'){addItem(id,-n);for(let i=0;i<n;i++)G.hatching.push({item:id,species:ITEMS[id].species,steps:0,need:ITEMS[id].need});}},
