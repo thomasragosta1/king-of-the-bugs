@@ -150,8 +150,8 @@ function goUnder(){
 }
 /** And out of it again, exactly as it was, plus whatever you picked up down here. */
 function rise(){
-  const t=G.flags.c13_team;if(!t)return;const bag=G.bag||{},box=G.box||[],mine=G.party||[],own=G.gearOwned||{};for(const k of PACK)if(t[k]!==undefined)G[k]=t[k];if(t.swarm)G.swarm=t.swarm;
-  for(const k in bag)G.bag[k]=(G.bag[k]||0)+bag[k];for(const b of mine)(G.party.length<6?G.party:G.box).push(b);G.box.push(...box);G.gearOwned=Object.assign({},own,G.gearOwned);delete G.gearOwned.undefined;delete G.flags.c13_team;
+  const t=G.flags.c13_team;if(!t)return;const bag=G.bag||{},box=G.box||[],mine=G.party||[];for(const k of PACK)if(t[k]!==undefined)G[k]=t[k];if(t.swarm)G.swarm=t.swarm;
+  for(const k in bag)G.bag[k]=(G.bag[k]||0)+bag[k];for(const b of mine)(G.party.length<6?G.party:G.box).push(b);G.box.push(...box);delete G.flags.c13_team;
 }
 const team=()=>(G.flags.c13_team||{party:G.party}).party||[],kingBug=()=>[...team(),...((G.flags.c13_team||G).box||[])].find(b=>b&&b.key==='king'),kingId=()=>{const b=kingBug();return b&&BUGS[b.id]?b.id:'pillbug';};
 // The menu, while there is nothing to put in it
@@ -446,7 +446,7 @@ async function barrow(s){
 }
 // the way King goes, at the end
 const KP=[[44,20],[39,20],[31,20],[21,20],[14,17],[14,9],[21,6]],KR=[30,64,96,300,340,380,420];
-const POPS=[];for(const[x,y,k]of[[43,18,1],[45,22,1],[37,18,2],[39,22,2],[33,22,2],[30,18,2],[26,22,3],[24,22,3],[22,23,3],[19,23,3],[17,18,3],[23,19,3],[12,22,3],[10,22,3],[6,22,3],[20,14,3],[34,18,3],[33,14,3],[37,16,3],[46,22,3],[52,14,3],[12,18,3],[12,15,4],[15,14,4],[12,10,5],[16,10,5],[18,9,5],[20,9,5],[19,8,5],[25,8,5]])POPS.push([x,y,k]);
+const POPS=[];for(const[x,y,k]of[[46,24,1],[45,22,1],[37,18,2],[39,22,2],[33,22,2],[30,18,2],[26,22,3],[24,22,3],[22,23,3],[19,23,3],[17,18,3],[23,19,3],[12,22,3],[10,22,3],[6,22,3],[20,14,3],[34,18,3],[33,14,3],[37,16,3],[46,22,3],[52,14,3],[12,18,3],[12,15,4],[15,14,4],[12,9,5],[19,10,5],[20,9,5],[19,8,5],[25,8,5],[21,27,3],[30,29,3],[31,26,3],[22,32,3],[28,32,3],[25,33,3],[44,25,2],[49,24,2],[9,31,3],[12,27,3]])POPS.push([x,y,k]);
 // identical answers for the bits of village nobody needs to go into
 const shut=t=>({text:t});
 const wrapN=()=>G.flags.c13_wrap||0,SIGNS=[['WELCOME TO','MOSSWICK'],['WELCOME BACK','TO MOSSWICK'],['STILL','MOSSWICK'],['MOSSWICK ALL','THE WAY ROUND'],['PLEASE','STOP']];
@@ -478,10 +478,11 @@ defMap('quietvillage',{
     ['school',32,8,{roof:'#8890a0',...shut('SCHOOL. *"Quiet please"* has been painted out. There wasn\'t any need for it.')}],
     ['ch13_easel',32,12,{id:'u_easel',if:()=>!flag('c13_u_easel')&&!ck(),label:'Look',talk:easelTalk}],['ch13_easel',32,12,{k:1,if:()=>!!flag('c13_u_easel')||ck(),text:()=>ck()?'Your drawing. It has a frame round it now, and a gold star, and a *name*.':'Your drawing. Somebody has added *two more legs* and got the number right.'}],
     // where the statue was
-    ['ch13_board',30,17,{s:['A STATUE OF','NOBODY IN','PARTICULAR'],if:()=>!ck(),text:'*A STATUE OF NOBODY IN PARTICULAR.* You look round for the statue. You look back at the sign.'}],['statue_kid',30,16,{if:ck,text:['It\'s you. Asleep, with a net.','There\'s a new bit, on your shoulder. It\'s very small. It\'s wearing a *hat*.']}],
+    ['ch13_board',30,17,{s:['STATUE OF','NOBODY'],if:()=>!ck(),text:'*STATUE OF NOBODY.* You look round for the statue. You look back at the sign.'}],['statue_kid',30,16,{if:ck,text:['It\'s you. Asleep, with a net.','There\'s a new bit, on your shoulder. It\'s very small. It\'s wearing a *hat*.']}],
     // your street
     ['house',45,16,{roof:'#909098',bloom:'#6a9a60',door:{to:'quiethouse',at:'door',dir:'up',need:()=>ticks()>=3&&!ck(),no:s=>s.read(ck()?'The front of a house. There isn\'t a *back*.':['It\'s your house. It isn\'t time for it yet.','The plan has you down for '+(ticks()<2?'saying hello to somebody.':'a nice drink.')])}}],
     ['ch13_sign',53,14,{s:['NOTHING','HERE'],id:'lot',if:()=>!ck(),label:'Look',talk:lotTalk}],['mailbox',53,14,{if:ck,text:'JESSE. It wasn\'t here this morning. It\'s stuffed *full*.'}],
+    ['ch13_dan',55,17,{k:0,warm:16,if:()=>!!flag('c13_planted'),text:()=>ck()?'It told its friends.':'It\'s holding on. It\'s *good* at that.'}],...[[54,16],[56,16],[54,18],[56,18],[55,18],[53,17],[57,17],[53,16]].map(([x,y],i)=>['ch13_dan',x,y,{k:i%4===3?1:0,solid:false,if:()=>ck()&&!!flag('c13_planted')}]),['pickup',56,17,{item:{id:'growjelly',n:2,flag:'c13_p3'},if:()=>ck()&&!!flag('c13_planted')&&!flag('c13_p3')}],
     ['ch13_shed',47,7,{open:0,if:()=>!flag('c13_eve')||ck(),door:{to:'quietaway',at:'door',dir:'up',need:()=>false,no:shutterTalk}}],['ch13_shed',47,7,{open:1,if:eve,text:'The shutter has stopped a few inches off the ground. There\'s lamplight under it. It *smells of flowers*.'}],
     ['ch13_barrow',52,12,{if:()=>!ck(),text:'It has a neat label on the handle. *BARROW.* It squeaks. It\'s the only thing in the village that does.'}],
     ...[['nib1',48,20,'c13_n1'],['nib2',51,17,'c13_n2'],['nib3',50,13,'c13_n3']].map(([id,x,y,f],i)=>['ch13_nib',x,y,{id,warm:9,if:()=>R('c13_sound')&&day(),talk:s=>nib(s,f,i)}]),
@@ -490,7 +491,7 @@ defMap('quietvillage',{
     ['bin',31,23,{id:'u_bin',if:()=>!flag('c13_u_bin'),label:'Look',talk:binTalk}],['ch13_binx',31,23,{if:'c13_u_bin',text:'It\'s on its side. It looks *surprised*.'}],
     ['ch13_puddle',38,22,{id:'u_puddle',talk:puddleTalk}],['lamp',17,24,{}],['lamp',35,23,{}],['lamp',17,34,{}],['lamp',35,36,{}],['ch13_bench',29,23,{text:'It faces a hedge.'}],
     // south
-    ['windmill',3,24,{text:'It goes round once a minute. It looks as if it\'s waiting to be told to stop.'}],['cottage_thatch',8,25,{bloom:'#6a9a60',...shut('AGNES. You could eat off the step. There\'s a sign asking you *not* to.')}],['well',13,26,{id:'u_well',label:'Look',talk:wellTalk}],
+    ['windmill',3,26,{text:'It goes round once a minute. It looks as if it\'s waiting to be told to stop.'}],['cottage_thatch',8,25,{bloom:'#6a9a60',...shut('AGNES. You could eat off the step. There\'s a sign asking you *not* to.')}],['well',13,26,{id:'u_well',label:'Look',talk:wellTalk}],
     ['ch13_sign',14,31,{s:['CAR PARK'],text:['*CAR PARK.* Twenty-four spaces. It\'s very popular.','Nobody has ever had to *leave*, is why.']}],['ch13_barrow',7,34,{text:'Bay eleven. A wheelbarrow, parked. It\'s *between* the lines.'}],
     ['bus_stop',51,24,{text:'*BUSES: NO.*'}],['gazebo',54,31,{text:'A place to look at the pond. There\'s a sign to say the pond is *over there*.'}],
     ['ch13_sign',47,38,{s:['POND'],text:['*POND.* No ducks. No frogs. Nothing on top, and nothing underneath.','You can see every inch of the bottom. It\'s been *hoovered*.']}],
@@ -612,7 +613,9 @@ async function agnTalk(s){
 }
 async function danTalk(s){
   if(Q('c13_untidy'))return danBlow(s);
-  await s.read('A dandelion, in a crack in the path. It\'s *yellow*. It isn\'t asking.');
+  await s.read('A dandelion, in a crack in the path. It\'s *yellow*. It isn\'t asking.');if(!flag('c13_agn'))return;
+  const c=await s.choose(null,'Agnes looks at it. She looks at *you*. She looks away, on purpose.',['Leave it there.','Dig it up, very gently.'],{cancel:0});if(!c)return;
+  setFlag('c13_dan');s.sfx('grass');s.refresh();await s.wait(30);await s.read('You\'ve got it, roots and *everything*. It goes in your top pocket, looking out.');await s.say('ch13_agn',['Where are you going to put it?','Somewhere there\'s *nothing*, I should think.']);
 }
 async function danBlow(s){
   s.bars(true);await s.say('ch13_agn','It\'s gone *white* now. I think it\'s nearly finished.');const c=await s.choose(null,'It\'s gone to seed. There must be two hundred on there.',['Pick it, and blow.','Leave it.'],{cancel:1});if(c){s.bars(false);return;}
@@ -639,6 +642,11 @@ async function catTalk(s){
   await s.read(Q('c13_sound')||Q('c13_untidy')?'The cat is staring at the *shutter*. Its tail is going like a metronome.':'The cat looks at you as if you\'re the first *real* thing to walk past in a while.');
 }
 async function lotTalk(s){
+  if(flag('c13_dan')&&!flag('c13_planted')){
+    s.bars(true);await s.read('*NOTHING HERE.*');await s.wait(40);const c=await s.choose(null,'You\'ve still got the dandelion.',['Plant it.','Keep it a bit longer.'],{cancel:1});if(c){s.bars(false);return;}
+    await s.walk('player',[54,17],{speed:16});s.face('player','right');s.sfx('grass');await s.wait(40);setFlag('c13_planted');s.refresh();s.burst([55,17],'spark',8,{c:'#f8d048'});await s.wait(50);await s.read('There. Now there\'s *something* here.');await s.wait(40);s.sfx('blip',{r:2});await s.emote('cat13','heart',50);s.bars(false);return;
+  }
+  if(flag('c13_planted'))return s.read('The sign says *NOTHING HERE*. The dandelion hasn\'t *read* it.');
   await s.read(['A square of lawn, next door to yours. The grass is a slightly different *grey*.','The sign says *NOTHING HERE*.']);if(flag('c13_lot'))return;setFlag('c13_lot');await s.wait(30);await s.emote('player','...',60);await s.read('There\'s a whole *house* that isn\'t here.');
 }
 async function wellTalk(s){
@@ -760,8 +768,8 @@ async function canTalk(s){
   const J=t=>j(t,{name:'JESSE'});await J('They\'ve got you in a *chair*. You\'re asleep. You\'re *smiling*. I don\'t like it.');await J('Doc\'s shouting at somebody with a clipboard. He\'s really bad at it. He keeps saying *sorry*.');
   const c=await s.choose('ch13_tin','',['I can hear you!','It\'s nice here. It\'s horrible.','Is King there?'],{name:'JESSE',pic:null});await s.wait(40);await J(['Dunno if you can hear me. I\'m going to keep going. I\'m *good* at that.','Dunno if you can hear me. I\'m going to keep going. I did ten years of it *last* time.','I can\'t... You\'ve gone all crackly.'][c]);
   await s.wait(30);await J('King went in after you. He just walked at the wall. He kept on walking at it till there was a *hole*.');await J('He\'s the size of a *grape*, {name}.');await s.wait(50);
-  await J('So whatever they give you, don\'t sign it. Don\'t *initial* anyth-');s.sfx('click');await s.wait(90);await s.read('The string goes slack.');await s.wait(50);await s.choose(null,'',['...I initialled it *four times*.'.replace(/\*/g,'')]);await s.wait(30);
-  setFlag('c13_tin');G.bag.c13=undefined;delete G.bag.c13;s.sfx('type');await s.wait(40);s.sfx('type');await s.wait(40);s.sfx('tick');await s.read('Behind you, a long way off, somebody is *typing*.');s.mapMusic();s.bars(false);
+  await J('So whatever they give you, don\'t sign it. Don\'t *initial* anyth-');s.sfx('click');await s.wait(90);await s.read('The string goes slack.');await s.wait(50);await s.choose(null,'',['...I initialled it four times.']);await s.wait(30);
+  setFlag('c13_tin');s.sfx('type');await s.wait(40);s.sfx('type');await s.wait(40);s.sfx('tick');await s.read('Behind you, a long way off, somebody is *typing*.');s.mapMusic();s.bars(false);
 }
 async function holeTalk(s){
   await s.read(['A hole in the skirting board. It\'s been *chewed*. It\'s exactly as wide as a grape.','There\'s light on the other side. It\'s a colour you\'d forgotten to *miss*.']);
@@ -855,6 +863,7 @@ async function awake(s,id){
 /** The wall the bench has been looking at. */
 async function wallTalk(s){
   if(!ck())return s.read(flag('c13_wt')?'The wall. It\'s the only thing in Mosswick that *wants* you to look at it. No. The other thing.':(setFlag('c13_wt'),['A wall, where the view was. It has been cleaned so often there\'s a *shine* on it.','You knock. It sounds as if it\'s got a great deal *behind* it.']));
+  if(flag('c13_done'))return s.read('There\'s the *view*.');
   if(kk()<6)return s.read('It\'s only a wall. King hasn\'t got here yet.');
   const at=G.flags.c13_w||0;s.bars(true);await s.walk('player',[22,6],{speed:14});s.face('player','up');const K0='c13king';
   if(at<1){s.place(K0,21,7,'up');await s.wait(30);await s.read('King looks at the wall. He backs up a bit.');await s.walk(K0,'d1',{speed:26,ghost:true});await s.wait(20);s.sfx('roll');await s.walk(K0,'u2',{speed:5,ghost:true});s.sfx('slam');s.shake(3,14);G.flags.c13_w=1;s.refresh();await s.wait(40);await s.emote(K0,'star',40);await s.wait(20);}
