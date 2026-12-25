@@ -953,7 +953,7 @@ async function nameTag(s){
   await close11(s,'ch11_tag');await s.wait(16);await s.say('jkid',['Your K\'s *backwards*.']);await s.choose('jkid','',["It's looking at the others",'No it isn\'t']);await s.say('jkid',["...It's a *good* K."]);await s.wait(16);
   await s.say('jkid',['King of *what*, though?']);const c=await s.choose(null,'',['Of the bugs','Of the jar']);await s.say('jkid',c?['*KING OF THE JAR.*','...Bit small. *King of the BUGS.*']:['*KING OF THE BUGS.*','...*Yeah.*']);
   await s.wait(20);s.face('jkid','up');await s.wait(40);s.face('player','up');await close11(s,'ch11_star');s.face('jkid','left');s.face('player','right');await s.say('jkid',['Somebody\'s up *late*.']);
-  s.despawn('jkid');s.bars(false);s.quest('c11_prac');World.refresh();}
+  s.despawn('jkid');s.bars(false);CH11.nums=0;s.quest('c11_prac');World.refresh();}
 async function practice(s){
   if(!CH11.nums){CH11.nums=1;await s.say('jkid',["I got our *numbers*. You're thirty-one. I'm thirty-*two*.","Don't lose it. They won't give you *another*."]);await s.wait(16);}
   await s.say('jkid',["Contest's at *ten*. We've never done a battle. Not a *real* one."]);if(!await s.yes('jkid',"I'll be SIR SPOTS. You be King. Rules are: nobody gets *hurt* and we both *win*.",'Ready!','Hang on'))return;

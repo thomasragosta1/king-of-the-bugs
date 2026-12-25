@@ -22,7 +22,8 @@
  *    sect()             name of the part being played   again()  back to its start after a lost go
  *    lost:{title,who,lines}  what somebody has to say when a go is lost
  *  Fainting once carries on from just before. Fainting twice loses the go: try again from this part
- *  (slower, more hearts), or stop. Nobody touching anything for a while pauses the game.
+ *  (slower, more hearts), or stop. Nobody touching anything for a while pauses the game. The score card
+ *  offers another go; the win you already have stays won (encore).
  *  and calls  this.hurt() gain() link() burst() pop() say() banner() win(). */
 const Arcade=(()=>{
   const PW=GW/2,PH=GH/2,lo=makeCanvas(PW,PH),g=lo.getContext('2d'),memo=new Map();
@@ -176,7 +177,7 @@ const Arcade=(()=>{
       rows.forEach(([l,v],i)=>{T(l,104,y+130+i*26,20,'#5a5e74');T(v,376,y+130+i*26,20,INK,'right','bold');});
       const by=y+126+rows.length*26;X.fillStyle='#d8d0b8';X.fillRect(100,by-10,280,2);T('Score',104,by+16,24,INK,'left','bold');T(this.shown,376,by+16,26,ACCENT,'right','bold');
       const rec=this.record&&this.shown>=this.score;const top=Math.max(this.best,this.record?0:this.score);if(rec||top)T(rec?'New best!':'Best '+top,GW/2,by+16,20,rec&&this.t%30<18?'#2a9a50':'#8a8e98','center');
-      X.globalAlpha=1;UI.btn('done',92,y+h-62,150,46,'Continue',{color:'#f8e08a'});UI.btn('more',250,y+h-62,138,46,'Play again');},
+      X.globalAlpha=1;UI.btn('done',102,y+h-62,140,46,'Continue',{color:'#f8e08a'});UI.btn('more',252,y+h-62,132,46,'Play again');},
   };
   return{PW,PH,art,glyphs,fullMoon,cap,register(name,def){Scenes.register(name,Object.defineProperties(Object.create(Shell),Object.getOwnPropertyDescriptors(def)));}};
 })();

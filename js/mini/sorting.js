@@ -199,7 +199,7 @@
 
     /** Your parcel. No clock, no complaints: it simply waits until you let it through. */
     finale(){const F=this.fin;F.n++;
-      if(F.st==='dark'){if(F.n===1){this.say='';Sfx('powerdown');}if(F.n===90){this.say='...';hum();}if(F.n===130){F.st='come';F.n=0;this.say='TO: EARTH. (Or URTH. It is hard to read.) One spore. Humming.';}return;}
+      if(F.st==='dark'){if(F.n===1){this.say='';Sfx('powerdown');}if(F.n===90){this.say='...';hum();}if(F.n===130){F.st='come';F.n=0;this.say='TO: EARTH. (Or URTH. It is hard to read.) Humming.';}return;}
       if(F.st==='come'){if(F.n===110){F.st='wait';F.n=0;Sfx('light');this.flash.down=60;}return;}
       if(F.st==='wait'){if(F.n%300===200)hum();if(F.nudge&&--F.nudge.t<=0)F.nudge=null;let d=this.wanted();if(Input.pressed('a'))d='down';
         if(!d||F.nudge)return;if(d!=='down'){F.nudge={d,t:30};Sfx('hop',{v:.4});this.pops.push({w:'It does not want to go there.',x:240,y:176,c:'#c8fff0',t:0});return;}

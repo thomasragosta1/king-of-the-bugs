@@ -6,7 +6,8 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
 ## The secret (what is actually going on)
 
 1. **419 million years ago** an interstellar courier crew delivered a parcel to the wrong address. The parcel was a **Spore**.
-   It was meant for a planet called *Urth*. It was left on the doorstep of *Earth*.
+   It was meant for a planet called *Urth*. It was left on the doorstep of *Earth*. (The old box says *TO: URTH. ONE SPORE.* with *EA* put over the *U* in biro.
+   The King only signs for it. His name is not on the box.)
 2. The Spore grew into **MOTHER**, one gigantic, gentle fungus under the whole world. Every mushroom is one of her fingertips.
    (Real fact: giant fungi called *Prototaxites* towered 8 metres over the land back then.)
    She made a deal with the first bugs: carry my spores, and I will carry your voices. That shared voice is **THE HUM**.
@@ -19,7 +20,9 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
    was your pet **pillbug, whose name was KING**. He wore a bottlecap as a crown. Jesse yelled "ALL HAIL KING, KING OF THE
    BUGS!" DOC heard it, panicked with joy, and hit the pickup beam. You jumped in to save King. The beam broke. Mother
    wrapped you in mycelium to keep you alive: a **cocoon**. Jesse could reach King but could not reach you.
-5. **DOC** was stranded. Out of guilt he put on a white coat and very dark glasses, called himself **DR. MARSHALL**, and opened an
+   Both are true for the next ten years: "the outside of you" lay in a bed upstairs, and Mother had "the rest" in the cocoon.
+   (Your numbers for the next morning's contest were 31, you, and 32, Jesse. Your first red shoe came off on Mosswick green on the way out.)
+5. **DOC** was stranded. Out of guilt he put on a white coat and very dark glasses (a present from Joad, the first person he met), called himself **DR. MARSHALL**, and opened an
    **Entomology Department** around your cocoon. He is a bug doctor treating a human as a pupa. It was exactly the right
    treatment. The "coma" was a metamorphosis: for ten years you dreamed inside the Hum.
 6. DOC fell in love with Earth (coffee, crossword puzzles, rain). If the parcel is ever signed for, the job is over and he goes home. So
@@ -33,7 +36,8 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
    She got none: she has heard the Hum, at full volume, ever since. She signed the Auditor's contract because it promised silence.
    She is not evil. She is so, so tired.
 10. The King must sign. To be King, a bug must be endorsed by the **eight Courts of bugs**. Those are your **eight CRESTS**. You think you
-    are collecting badges. You are collecting votes.
+    are collecting badges. You are collecting votes. (In the game they are *doorbells* first: each one brings its witness up to
+    the hearing. The Ant Queen starts to say "v..." in chapter 10 and gets to finish the word in chapter 14.)
 11. The Auditor's final objection: *"SPECIMEN IS A PILLBUG. PILLBUGS ARE CRUSTACEANS. SPECIMEN IS NOT A BUG."* The Courts vote.
     "He's one of us." Long live the King.
 

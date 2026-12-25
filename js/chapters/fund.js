@@ -185,7 +185,7 @@ const on=id=>()=>up(id);
 const O=[
   ['fund_jar',22,24,{if:()=>has('fund_on')||ready(),talk:s=>jarTalk(s)}],
   ...POSTS.map(([x,y,n])=>['fund_lantern',x,y,{n,if:on('lanterns'),talk:s=>tapLantern(s,n)}]),
-  ['fund_string',12,11,{len:4,n:1,if:on('lanterns')}],['fund_string',26,17,{len:4,n:4,if:on('lanterns')}],
+  ['fund_string',12,11,{len:4,n:1,if:on('lanterns')}],['fund_string',12,15,{len:4,n:3,if:on('lanterns')}],['fund_string',26,17,{len:4,n:4,if:on('lanterns')}],
   ['fund_cart',32,32,{if:on('ice'),talk:s=>iceTalk(s)}],
   ['fund_swings',30,37,{if:on('play'),talk:s=>swingTalk(s)}],['fund_slide',28,36,{if:on('play'),talk:s=>slideTalk(s)}],['fund_snail',34,38,{if:on('play'),talk:s=>snailTalk(s)}],
   ['fund_hotel',25,34,{if:on('hotel'),talk:s=>hotelTalk(s)}],
@@ -256,12 +256,12 @@ async function firework(s){
 async function meet(s,here){
   const p=World.player;
   if(!here){
-    const C=World.companionEnt&&World.companionEnt();s.hide('c1_plum');World._jarOut=true;const x=clamp(p.x+6,16,27),y=20;
-    s.spawn({id:'fund_jarman',sprite:'fund_jarman',x,y:p.y>=19?p.y:20,dir:'left',solid:false});
-    s.face('player','right');s.emote('player','?',40);await s.walk('fund_jarman',[p.x+1,p.y>=19?p.y:20],{speed:12,ghost:true});
+    s.hide('c1_plum');const x=p.x+7;
+    s.spawn({id:'fund_jarman',sprite:'fund_jarman',x,y:p.y,dir:'left',solid:false});
+    s.face('player','right');s.emote('player','?',40);await s.walk('fund_jarman','l6',{speed:13,ghost:true});
     s.sfx('glass');s.shake(1,8);await s.jump('player',1.4);
-    await s.say('fund_jarman','Good morning! Which way am I *facing?*');
-    const e=s.ent('fund_jarman');if(e){e.sprite='man5';e.dir='left';}F.jarAt=e?[e.x,e.y]:null;s.sfx('thud');await s.wait(24);
+    await s.say('fund_jarman','Good morning! Which way am I *facing?*',{pic:null,name:'A JAR WITH LEGS'});
+    const e=s.ent('fund_jarman');if(e){e.sprite='man5';e.dir='left';}s.sfx('thud');await s.wait(24);
   }
   setFlag('fund_on');s.refresh();
   await s.say('c1_plum',['The *Village Fund!* It\'s for all the things we never bought.','We thought the till might *wake* you.']);
@@ -274,7 +274,7 @@ async function meet(s,here){
 // ═════════════ THE RIBBON ═════════════
 // at: where you stand. plum, a, b: Plum and the two trumpets. rib: [x,y,len]. Every one of these goes wrong differently.
 const OPEN={
-  lanterns:{at:[14,20,'up'],plum:[13,19],a:[16,20],b:[17,21],rib:[13,17,3],pan:[15,17],sky:'dusk',async run(s){
+  lanterns:{at:[14,20,'up'],plum:[13,19],a:[16,20],b:[17,21],rib:[13,17,3],pan:[15,15],sky:'dusk',async run(s){
     await s.say('fund_plum','Lamps on *four*, please.');for(let i=0;i<4;i++){s.sfx('tick');await s.jump('fund_plum',1.5);await s.wait(8);}
     await s.wait(70);await s.emote('fund_plum','...',50);await s.say('fund_a',"Did anybody bring *matches?*");await s.wait(40);F.sky='night';s.sfx('powerdown');await s.wait(50);
     // five lights come out of the woods
@@ -287,19 +287,19 @@ const OPEN={
     await s.jump('fund_lad',2);await s.wait(30);await s.read(['He mimes a ribbon. He mimes some scissors. He *cuts* it.','It\'s very good.']);await s.wait(20);await s.emote('fund_plum','?',44);
     await s.say('fund_plum',"...Is it open? I can't *tell*.");cut(s);s.sfx('bell');await s.wait(30);
     s.face('fund_lad','right');await s.read('The lad hands you a cone. There is nothing in it.');await s.wait(50);s.sfx('bite');await s.wait(40);await s.emote('player','!',34);await s.read('It\'s *strawberry*.');s.heal();}},
-  play:{at:[29,38,'up'],plum:[27,38],a:[25,36],b:[25,37],rib:[30,38,3],pan:[30,36],async run(s){
+  play:{at:[29,38,'up'],plum:[27,37],a:[25,36],b:[25,37],rib:[29,37,3],pan:[30,36],async run(s){
     await s.say('fund_plum',"I now declare this... how long have you *been* on that?");await s.say('fund_small','SINCE IT WAS A *HOLE!*');
     await s.say('fund_plum','I shall test the slide. For *safety*.');s.hide('fund_plum');s.sfx('step');await s.wait(16);s.sfx('step');await s.wait(16);s.place('fund_plum',29,36,'left');const e=s.ent('fund_plum');if(e){e.z=26;e.zoff=40;}s.hide('fund_plum',false);await s.wait(40);
     s.sfx('whoosh');if(e){for(let i=0;i<14;i++){e.px-=.9;e.z=Math.max(9,e.z-1.3);await s.wait(1);}}s.sfx('thud');s.shake(2,10);await s.wait(60);
-    await s.say('fund_plum','I appear to be *load-bearing*.');s.jump('fund_smaller',3);await s.wait(20);s.sfx('pop');if(e){e.z=0;e.zoff=0;World.place(e,27,38);}s.sfx('bounce');cut(s);await s.jump('fund_plum',4);
+    await s.say('fund_plum','I appear to be *load-bearing*.');s.jump('fund_smaller',3);await s.wait(20);s.sfx('pop');if(e){e.z=0;e.zoff=0;World.place(e,27,37);}s.sfx('bounce');cut(s);await s.jump('fund_plum',4);
     await s.say('fund_smaller','AGAIN! DO THE *MAN* AGAIN!');}},
   hotel:{at:[25,36,'up'],plum:[27,36],a:[28,35],b:[29,35],rib:[24,36,3],pan:[26,33],async run(s){
     await s.say('fund_plum','Twelve rooms, a *lobby*, and a pine cone. Before I cut the ribbon, has anybody seen the ribbon?');
-    F.rib=null;s.spawn({id:'fund_bee',bugSprite:'leafcutter',x:27,y:34,dir:'left',solid:false});s.sfx('buzz');await s.wait(16);await s.walk('fund_bee',[25,34],{speed:10,ghost:true});s.despawn('fund_bee');s.sfx('door');await s.wait(30);
+    F.rib=null;s.refresh();s.spawn({id:'fund_bee',bugSprite:'leafcutter',x:27,y:34,dir:'left',solid:false});s.sfx('buzz');await s.wait(16);await s.walk('fund_bee',[25,34],{speed:10,ghost:true});s.despawn('fund_bee');s.sfx('door');await s.wait(30);
     await s.read('A *leafcutter* has taken it. She\'s doing up Room 4.');await s.wait(16);s.sfx('ding');setFlag('fund_full');await s.wait(30);await s.read('A tiny sign turns over in the window. *NO VACANCIES.*');
     await s.emote('fund_plum','!',40);await s.say('fund_plum','It\'s *full?* I hadn\'t finished my *speech!*');}},
-  duck:{at:[54,34,'left'],plum:[55,33],a:[54,36],b:[55,36],rib:[53,35,2],pan:[52,34],async run(s){
-    F.noCap=true;await s.say('fund_plum','I name this duck... *Duck*.');s.sfx('glass');s.shake(2,8);cut(s);await s.wait(30);
+  duck:{at:[54,34,'left'],plum:[55,33],a:[55,37],b:[56,36],rib:[53,35,2],pan:[52,34],async run(s){
+    await s.say('fund_plum','I name this duck... *Duck*.');s.sfx('glass');s.shake(2,8);cut(s);await s.wait(30);
     // it goes without you
     const N=70;s.sfx('splash');for(let i=0;i<N&&!Test.fast;i++){F.drift=-ease.inOut(i/N)*54;await s.wait(1);}F.drift=-54;await s.wait(30);await s.say('fund_plum','It\'s *leaving*.');await s.wait(20);
     s.sfx('honk',{r:1.6});await s.read(['Something small and white gets out of the reeds and has a *word* with it.','It turns round. It comes back.']);F.noCap=false;for(let i=0;i<N&&!Test.fast;i++){F.drift=-54+ease.inOut(i/N)*54;await s.wait(1);}F.drift=0;
@@ -319,7 +319,7 @@ const OPEN={
     await s.say('fund_plum','There\'s a handle. I\'ll give it some *turns*. One. Two. Three. *Four*.');
     for(let i=0;i<4;i++){s.sfx('squeak');for(let k=0;k<12;k++){F.spin=Math.PI+(i+k/12)*Math.PI/2;await s.wait(1);}await s.wait(10);}F.spin=Math.PI;await s.wait(50);await s.emote('fund_plum','?',40);
     await s.say('fund_b','Try *two*.');s.sfx('squeak');for(let k=0;k<=24;k++){F.spin=Math.PI+k/24*Math.PI;await s.wait(1);}F.spin=0;s.sfx('star');s.burst([31,7],'spark',14,{c:'#f8d458'});await s.wait(40);}},
-  wheel:{at:[52,9,'up'],plum:[51,9],a:[55,8],b:[56,9],rib:[51,8,3],pan:[53,6],async run(s){
+  wheel:{at:[52,9,'up'],plum:[51,9],a:[56,9],b:[57,10],rib:[51,8,3],pan:[53,6],async run(s){
     F.show='wheel';F.noEngine=true;F.empty=true;F.turn=.2;s.refresh();
     await s.say('fund_plum','The *last* thing on the List. It was the first thing, until we saw the price.');cut(s);s.sfx('fanfare');await s.wait(90);await s.wait(60);
     await s.say('fund_plum','...The engine was *extra*.');await s.wait(50);s.sfx('roll');s.spawn({id:'fund_dung',bugSprite:'scarab',x:57,y:9,dir:'left',solid:false});await s.walk('fund_dung',[56,8],{speed:22,ghost:true});await s.wait(16);
@@ -333,7 +333,7 @@ function cut(s){F.cut=.01;s.sfx('slash');s.burst([OPEN[F.now]&&OPEN[F.now].rib?O
 async function opening(s,id){
   const p=BY[id],o=OPEN[id];if(!p||!o){delete G.flags.fund_open;return;}
   const song=Audio2.song()&&Audio2.song().name,T=['c1_plum','c1_tuba','c1_horn'];
-  await s.fadeOut(18);s.music(null);s.despawn('fund_jarman');Object.assign(F,{now:id,show:null,cut:0,sky:o.sky||null,rib:o.rib?id:null,cosy:0,spin:0,drift:0});
+  await s.fadeOut(18);s.music(null);s.despawn('fund_jarman');Object.assign(F,{now:id,show:null,cut:0,sky:o.sky||null,rib:o.rib?id:null,cosy:0,spin:0,drift:0,noCap:id==='duck'});
   // anyone standing where we need to stand gets a minute off
   const need=[o.at,o.plum,o.a,o.b].map(q=>q[0]+','+q[1]),off=[];s.refresh();
   for(const e of World.ents)if(!e.hidden&&(T.includes(e.id)||need.includes(e.x+','+e.y))){e.hidden=true;off.push(e.id);}
@@ -355,7 +355,7 @@ const HAVE={lanterns:'lanterns',ice:'ice cream',play:'a playground',hotel:'a bug
 extendMap('mosswick',{
   objects:LIST.filter(p=>OPEN[p.id].rib).map(p=>['fund_ribbon',OPEN[p.id].rib[0],OPEN[p.id].rib[1],{len:OPEN[p.id].rib[2],if:()=>F.rib===p.id}]),
   npcs:[{id:'fund_lad',x:31,y:33,dir:'right',if:()=>up('ice')&&F.now!=='ice',talk:s=>iceTalk(s)},{id:'fund_smaller',x:33,y:36,dir:'left',if:()=>up('play')&&F.now!=='play',move:null,talk:s=>kidTalk(s)}],
-  triggers:[{x:13,y:18,w:3,h:2,if:()=>!has('fund_on')&&questReached('c5_west')&&!busy(),run:s=>meet(s)},{x:16,y:20,w:1,h:3,if:()=>!has('fund_on')&&questReached('c5_west')&&!busy(),run:s=>meet(s)}],
+  triggers:[{x:13,y:20,w:3,h:1,if:()=>!has('fund_on')&&questReached('c5_west')&&!busy(),run:s=>meet(s)},{x:16,y:20,w:1,h:3,if:()=>!has('fund_on')&&questReached('c5_west')&&!busy(),run:s=>meet(s)}],
   enter:{if:()=>!!G.flags.fund_open&&paid(G.flags.fund_open),run:s=>opening(s,G.flags.fund_open)},
 });
 /** The story is using the village today. Plum waits on the green instead of walking up to you. */
@@ -546,16 +546,16 @@ Scenes.register('fund_ride',{
     if(!day)for(let i=0;i<40;i++){X.fillStyle='#fff';X.globalAlpha=(n?.8:.35)*(.5+.5*Math.sin(this.t*.05+i));X.fillRect((i*137)%GW,(i*53)%170,2,2);}X.globalAlpha=1;
     if(!day){cutRect(388,38,44,44,'#fff8d8',14);cutRect(396,46,8,8,'#e8dcb0',3);cutRect(412,60,10,10,'#e8dcb0',3);if(has('gameDone')){X.fillStyle='#d8505c';X.fillRect(410,26,10,7);X.fillStyle='#48405c';X.fillRect(409,26,2,14);}}
     for(let i=0;i<4;i++)cutRect(((i*160+this.t*.15)%620)-100,70+i*26+k*20,92,12,n?'#5058904c':'#ffffff66',6);
-    X.imageSmoothingEnabled=false;const H0=190+(1-k)*230;
+    X.imageSmoothingEnabled=false;const H0=190+(1-k)*24,D=1-k;
     // the far country, then the near woods, then the roofs
     X.fillStyle=n?'#3c4478':'#9c90c0';for(let i=0;i<8;i++){X.beginPath();X.ellipse(i*70,H0+66,64,34+(i*7)%16,0,0,7);X.fill();}
     this.places.forEach((i,j)=>{const s=SEEN[i],lit=this.st==='look'&&Math.floor(this.lt/54)===j,up=lit?Math.sin(clamp(this.lt%54/54,0,1)*Math.PI)*7:0;X.drawImage(land(i),s[2]-52*1,H0-52-up+(i%2)*8,96,112);});
     X.fillStyle=n?'#24386c':'#5c9478';X.fillRect(0,H0+56,GW,GH);const tr=(y,c1,c2,r,o)=>{for(let x=-20+o;x<GW+30;x+=r*1.25){X.fillStyle=c1;X.beginPath();X.ellipse(x,y+(x*7%9),r,r*.8,0,0,7);X.fill();X.fillStyle=c2;X.beginPath();X.ellipse(x-r*.2,y-r*.25+(x*7%9),r*.6,r*.42,0,0,7);X.fill();}};
-    tr(H0+66+(1-k)*30,n?'#1c3058':'#3c7c58',n?'#28406c':'#54986c',22,0);tr(H0+92+(1-k)*70,n?'#182850':'#2f6c48',n?'#243c68':'#48905c',28,11);
-    const vy=H0+118+(1-k)*120,roof=(x,y,w,c,wl)=>{X.fillStyle=n?'#e0b870':wl;X.fillRect(x+6,y,w-12,22);X.fillStyle=c;X.beginPath();X.moveTo(x,y+3);X.lineTo(x+10,y-17);X.lineTo(x+w-10,y-17);X.lineTo(x+w,y+3);X.fill();X.fillStyle='rgba(255,255,255,.22)';X.fillRect(x+11,y-17,w-22,3);X.fillStyle=n?'#fff0a0':'#5c80b8';X.fillRect(x+14,y+7,7,8);X.fillRect(x+w-22,y+7,7,8);};
+    tr(H0+66-D*150,n?'#1c3058':'#3c7c58',n?'#28406c':'#54986c',22,0);X.fillStyle=n?'#182850':'#2f6c48';X.fillRect(0,H0+92-D*190,GW,GH);tr(H0+92-D*190,n?'#182850':'#2f6c48',n?'#243c68':'#48905c',28,11);
+    const vy=H0+118-D*150,roof=(x,y,w,c,wl)=>{X.fillStyle=n?'#e0b870':wl;X.fillRect(x+6,y,w-12,22);X.fillStyle=c;X.beginPath();X.moveTo(x,y+3);X.lineTo(x+10,y-17);X.lineTo(x+w-10,y-17);X.lineTo(x+w,y+3);X.fill();X.fillStyle='rgba(255,255,255,.22)';X.fillRect(x+11,y-17,w-22,3);X.fillStyle=n?'#fff0a0':'#5c80b8';X.fillRect(x+14,y+7,7,8);X.fillRect(x+w-22,y+7,7,8);};
     roof(26,vy,60,'#2c8c80','#fff4dc');roof(92,vy+10,58,'#d8587c','#fff4dc');roof(196,vy-6,76,'#5870a8','#d4785c');roof(326,vy+8,70,'#c84848','#fff4dc');roof(404,vy,56,'#4878c8','#fff4dc');
     X.fillStyle='#fffdf0';X.beginPath();X.arc(234,vy-22,9,0,7);X.fill();X.fillStyle='#5870a8';X.fillRect(224,vy-50,20,6);X.fillStyle='#38243c';X.fillRect(233,vy-28,2,7);
-    tr(vy+44+(1-k)*60,n?'#142448':'#28603c',n?'#20345c':'#3c8450',34,4);
+    {const y=vy+44-D*170;X.fillStyle=n?'#142448':'#28603c';X.fillRect(0,y,GW,GH);for(let q=y+(y<200?120:999);q>=y;q-=60)tr(q,n?'#142448':'#28603c',n?'#20345c':'#3c8450',34,q%2?4:20);}
     // your seat, from behind
     const sw=Math.sin(this.t*.03)*3*(this.st==='talk'||this.st==='sit'?.4:1);X.save();X.translate(GW/2+sw,GH+6);X.fillStyle='#48506c';X.fillRect(-122,-190,6,190);X.fillRect(116,-190,6,190);X.scale(4.4,4.4);const two=!!this.who;Chars.draw(X,G.sprite||'player',two?-10:0,-3,'up',0,{t:this.t});if(two)Chars.draw(X,this.who==='c1_plum'?'man5':this.who,10,-3,'up',0,{t:this.t});X.restore();
     X.fillStyle='#7c3040';X.fillRect(sw|0,GH-54,GW,60);X.fillStyle='#e85868';X.fillRect(sw|0,GH-54,GW,40);X.fillStyle='#f88c94';X.fillRect(sw|0,GH-54,GW,5);X.fillStyle='#f8d458';for(let x=16;x<GW;x+=44){X.beginPath();X.arc(x+sw,GH-38,4,0,7);X.fill();}
