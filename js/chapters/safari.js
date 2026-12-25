@@ -1,7 +1,10 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
-// safari.js · THE GREAT BUG-OFF
-// One park, one afternoon, one jar each. The lodge (safarilodge), the park (safaripark) and the contest:
+// safari.js · THE SAFARI and THE GREAT BUG-OFF
+// One park, two ways to spend an afternoon in it, and a lodge (safarilodge) to come home to.
+// THE SAFARI: a ticket, some steps, some nets, and everything you catch is yours. Once a visit the bell rings and
+// everybody in the park is in a short contest (BELLS). THE GREAT BUG-OFF: one jar each, a theme and a judge.
+//   BO.saf    the visit going on now (steps, nets, got, bell). Never resumed: close the game and you wake in the lodge with your bugs
 //   BO        the running contest (never saved: close the game and you wake up in the lodge with nothing lost)
 //   CONTEST   {text,map,at} what the guide says while the first contest is still to be done (used by ch05)
 //   scenes    saf_net (the encounter) · saf_keep (which bug stays in the jar) · saf_judge (points) · saf_wall (records) · saf_page (the old entry book)
@@ -11,10 +14,12 @@
 Object.assign(CAST,{
   saf_steward:{name:'MR. BUNTING',sprite:'saf_steward',v:.95},saf_judge:{name:'JUDGE QUILL',sprite:'saf_judge',v:.85},saf_shop:{name:'WINNIE',sprite:'woman4',v:1.25},
   saf_dora:{name:'DORA, 105',sprite:'old2',v:.8},saf_ollie:{name:'OLLIE, 5',sprite:'kid3',v:1.7},
-  saf_lost:{name:'MR. LOWE',sprite:'camper',v:.9},saf_paint:{name:'PAINTER',sprite:'woman3',v:1.05},
+  saf_lost:{name:'MR. LOWE',sprite:'camper',v:.9},saf_loud:{name:'LOUDSPEAKER',sprite:'item:saf_loud',v:.75},saf_paint:{name:'PAINTER',sprite:'woman3',v:1.05},
 });
 defChar('saf_steward',{skin:'#8a5a3c',hair:'#3a2a24',hairStyle:'side',beard:'bigstache',hat:'straw',hatC:'#f4e2a0',hatC2:'#2f7a50',top:'vest',topC:'#2f7a50',innerC:'#fbf6ea',sleeveC:'#fbf6ea',bottomC:'#c8b088',shoes:'#5a3a28',build:'tall',eyeC:'#4a2c1c',age:1,extra:[['bowtie','#e8483c']],backdrop:['#8ac878','leaves'],pose:'ledger'});
 defChar('saf_judge',{skin:'#f2d0b8',hair:'#e8e4ec',hairStyle:'bun',glasses:'small',glassesC:'#c89838',top:'suit',topC:'#7a3a5c',tieC:'#f0c850',bottom:'skirt',bottomC:'#7a3a5c',shoes:'#3a2430',build:'old',age:2,eyes:'sharp',eyeC:'#5a6a88',backdrop:['#d8a8b8','frame'],pose:'ledger'});
+
+defItemArt('saf_loud',p=>{p.rect(0,0,24,24,'#9cd0ec');p.rect(0,17,24,7,'#7cc060');p.rect(11,12,3,12,'#7a8490');p.poly([[13,5],[13,13],[2,18],[1,1]],'#dfe4e8');p.line(12,6,3,3,'#ffffff');p.line(1,1,2,18,'#fbfdff',2);p.ell(2,9.5,1.6,7.6,'#5c6672');p.ball(14.5,9,3.6,4.4,ramp('#5a8a68'));for(const[r,c]of[[4,'#fff6c0'],[7,'#f8d048']]){p.line(20,9-r*.5,22,9-r,c);p.line(20,9+r*.5,22,9+r,c);}p.line(20,9,23,9,'#fff6c0');});
 
 (()=>{
 const L=id=>typeof id==='string'?ramp(id):id;
@@ -205,6 +210,34 @@ defObj('saf_card',{w:1,h:1,solid:false,size:[14,10],art(p){p.poly([[1,3],[11,1],
 /** Tall things you can walk behind turn to gauze while you do: [object, first tile, size of the hidden patch] */
 const seeThrough=(id,dx,dy,w,h)=>{OBJ[id].draw=(g,x,y,t,o)=>{const im=objArt(OBJ[id],o,t);g.save();g.globalAlpha=fade(id,inBox(o.x+dx,o.y+dy,w,h),.38);g.drawImage(im,Math.round(x+(o.w*TS-im.width)/2),Math.round(y-im.height));g.restore();};};
 seeThrough('saf_stage',0,-5,11,5);seeThrough('saf_willow',-1,-5,5,5);
+// ═════════════ SAFARI PROPS ═════════════
+/** The ticket office. Striped roof, one window, one duck */
+defObj('saf_hut',{w:3,h:1,size:[58,62],light:{y:-24,r:40,c:'#fff0b8'},draw(g,x,y,t,o){put(g,pic('hut'+((t>>5)%5===0?1:0),58,62,p=>{const f=(t>>5)%5===0?1:0;
+    // walls and counter
+    p.grect(7,22,44,38,CREAM);for(let i=0;i<7;i++)p.rect(9+i*6,24,1,34,CREAM[1]);p.rect(7,56,44,4,WOOD[1]);p.rect(7,56,44,1,WOOD[3]);
+    p.rect(14,28,30,19,WOOD[1]);p.rect(16,30,26,16,'#3a4a5c');p.rect(16,30,26,4,'#2a3648');p.rect(11,46,36,4,WOOD[3]);p.rect(11,46,36,1,WOOD[4]);p.rect(11,50,36,1,WOOD[0]);
+    p.stamp(duckPx(f),19,29);p.rect(16,45,26,1,'#3a4a5c');p.rect(11,46,36,2,WOOD[3]);p.rect(11,46,36,1,WOOD[4]);
+    p.rect(38,41,4,5,GOLD[3]);p.rect(39,40,2,1,GOLD[2]);p.rect(14,42,6,4,'#fff');p.rect(15,43,4,1,'#c8d0d8');
+    // striped awning
+    for(let i=0;i<9;i++){const c=i&1?CREAM:RED,x0=3+i*5.8;p.poly([[x0+(i-4)*-.9+4,8],[x0+5.8+(i-3)*-.9+3.4,8],[x0+5.8,24],[x0,24]],c[2]);p.ell(x0+2.9,24,2.9,2.6,c[i&1?3:1]);}p.rect(3,22,52,1,RED[0]);p.rect(6,8,46,1,'#fff6e0');
+    // sign
+    p.grect(12,1,34,10,GREEN);p.rect(12,1,34,1,GREEN[4]);letters(p,'TICKETS',29,4,'#fff8e0');p.outline();}),x+24-29,y-62);}});
+/** A turnstile: three arms and a slot */
+defObj('saf_turn',{w:1,h:1,size:[20,28],draw(g,x,y,t){const k=BO.turn>0?(BO.turn--,(BO.turn>>1)&3):0;put(g,pic('turn'+k,24,30,p=>{p.grect(5,10,9,18,GREEN);p.rect(5,10,9,2,GREEN[4]);p.rect(4,26,11,3,GREEN[0]);p.grect(4,6,11,5,GOLD);p.rect(4,6,11,1,GOLD[4]);p.rect(8,14,3,1,'#1c2030');p.ball(9.5,19,2.4,2.4,IRON);for(let i=0;i<3;i++){const a=i*2.094+k*.5+.3;p.limb([[9.5,19],[9.5+Math.cos(a)*9,19+Math.sin(a)*7]],1,.8,IRON);}p.ell(9.5,19,1.6,1.6,IRON[1]);p.outline();}),x-2,y-30);}});
+/** The park bell: a proper brass one, under its own little roof */
+defObj('saf_bell',{w:2,h:1,size:[38,56],light:{y:-26,r:26,c:'#ffe8a8'},draw(g,x,y,t){const r=BO.ring>0?BO.ring:0,a=r?Math.sin(r*.34)*Math.min(.62,r/110):0;put(g,pic('bellpost',40,56,p=>{for(const q of[5,31]){p.grect(q,14,4,40,WOOD,{horiz:1});p.rect(q-1,51,6,4,WOOD[1]);}p.poly([[0,15],[20,2],[40,15]],RED[2]);p.poly([[0,15],[20,2],[20,6],[6,15]],RED[3]);p.line(0,15,40,15,RED[0]);p.rect(18,0,4,4,GOLD[3]);p.rect(5,16,30,3,WOOD[3]);p.rect(5,18,30,1,WOOD[0]);p.outline();}),x-4,y-56);
+    g.save();g.translate(Math.round(x+16),y-37);g.rotate(a);put(g,pic('bellb',24,26,p=>{p.rect(11,0,2,3,WOOD[1]);p.gpoly([[8,3],[16,3],[18,9],[19,15],[22,19],[2,19],[5,15],[6,9]],GOLD,{from:[2,0],to:[22,0]});p.rect(9,4,2,12,GOLD[4]);p.rect(2,18,20,2,GOLD[1]);p.rect(3,17,18,1,GOLD[4]);p.ball(12,22,2,2,ramp('#8a5a20'));p.outline();}),-12,-1);g.restore();
+    if(r>20)for(const s of[-1,1])for(let i=0;i<2;i++){g.strokeStyle=(r>>2)&1?'#fff4b8':'#f8d048';g.lineWidth=1.5;g.beginPath();g.arc(x+16,y-26,16+i*5+(r%8)*.5,s>0?-.5:Math.PI-.5,s>0?.5:Math.PI+.5);g.stroke();}}});
+/** Two tin horns on a pole. Mr. Bunting lives in the other end */
+defObj('saf_speaker',{w:1,h:1,size:[30,50],draw(g,x,y,t){const on=BO.loud>0;put(g,pic('spk',32,50,p=>{p.grect(14,14,3,34,ramp('#8a94a0'),{horiz:1});p.rect(12,46,7,3,'#5a6470');for(const d of[0,1]){const m=d?v=>31-v:v=>v;p.poly([[m(14),9],[m(14),14],[m(4),19],[m(3),4]],ramp('#d8dce0')[2]);p.line(m(13),10,m(5),6,'#fbfdff');p.line(m(3),4,m(4),19,'#f4f6f8',2);p.ell(m(3),11.5,1.6,7,'#6a7480');}p.ball(15.5,11,3.4,4,ramp('#5a8a68'));p.rect(14,5,3,3,'#5a6470');p.outline();}),x-8,y-50+(on&&(t>>2)&1?-1:0));
+    if(on)for(const s of[-1,1])for(let i=0;i<3;i++){const k=(t*.35+i*4)%12;g.globalAlpha=1-k/12;g.strokeStyle='#fffbe0';g.lineWidth=1.5;g.beginPath();g.arc(x+8+s*12,y-38,3+k,s>0?-.7:Math.PI-.7,s>0?.7:Math.PI+.7);g.stroke();}g.globalAlpha=1;}});
+/** What is in season: a blackboard on legs, chalked fresh for every visit */
+const chalked=(id,c='#f4f8e8')=>{const im=BugArt.mini(id,'left',0,{}),q=makeCanvas(im.width,im.height),g=q.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,q.width,q.height),d=D.data,h=parseInt(c.slice(1),16);for(let i=0;i<d.length;i+=4){if(d[i+3]<40)continue;const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,k=l<.22?1:.34+l*.5;d[i]=(h>>16)*k+30*(1-k);d[i+1]=((h>>8)&255)*k+56*(1-k);d[i+2]=(h&255)*k+48*(1-k);}g.putImageData(D,0,0);return q;};
+defObj('saf_season',{w:1,h:1,size:[32,38],light:{y:-18,r:24,c:'#fff0c0'},draw(g,x,y,t){const Q=season(),id=Q.id;put(g,pic('season'+id,32,38,p=>{p.gpoly([[5,37],[2,37],[7,4],[10,4]],WOOD);p.gpoly([[27,37],[30,37],[25,4],[22,4]],WOOD);p.grect(3,2,26,30,WOOD);p.rect(5,4,22,26,'#2f4a40');p.rect(5,4,22,1,'#243a32');letters(p,'TODAY',16,6,'#f8e8a0');p.line(8,28,24,28,'#8ab0a0');p.rect(8,31,5,1,'#fff');p.outline();},c=>{c.imageSmoothingEnabled=false;c.drawImage(chalked(id),8,12,16,16);}),x-8,y-38);}});
+/** The Spotter's Card, framed: one dot of colour for every kind you have stamped */
+defObj('saf_spotter',{w:1,h:1,solid:false,size:[18,28],light:{y:-16,r:24,c:'#fff4d0'},draw(g,x,y,t){const S=stamps().st,n=CARD.filter(id=>S[id]).length;put(g,pic('spotter'+n,18,28,p=>{p.grect(1,1,16,24,GOLD);p.rect(3,3,12,20,'#fff8e4');CARD.forEach((id,i)=>{p.rect(3+(i%6)*2,5+Math.floor(i/6)*2,2,2,S[id]?HCOL[CARDH[id]]:(i+Math.floor(i/6))&1?'#d8ccb0':'#eadfc4');});p.rect(3,3,12,2,RED[2]);p.ell(9,24,2.4,2.4,RED[2]);p.ell(8.6,23.6,1,1,RED[4]);p.rect(7,26,1,2,RED[1]);p.rect(10,26,1,2,RED[1]);p.outline();}),x-1,y-30);}});
+/** The hot spot: a ring of flags on the grass */
+defObj('saf_ring',{w:1,h:1,flat:true,solid:false,size:[8,8],draw(g,x,y,t,o){const R=(o.o.r+.5)*TS,cx=x+8,cy=y-8;g.save();g.globalAlpha=.20+Math.sin(t*.08)*.06;g.fillStyle='#fff06a';g.beginPath();g.ellipse(cx,cy,R,R,0,0,7);g.fill();g.globalAlpha=.9;const n=24;for(let i=0;i<n;i++){const a=i/n*TAU+t*.006;g.fillStyle=i&1?'#ffffff':'#f05a4a';g.fillRect(Math.round(cx+Math.cos(a)*R)-2,Math.round(cy+Math.sin(a)*R)-2,4,4);}g.restore();}});
 // ═════════════ SPECIES IN THE PARK ═════════════
 // id:[rarity 0–3, how big the kind is 0–15, cm, nerves 0–1, how it moves]
 const SP={
@@ -323,7 +356,7 @@ const BO={
   on:false,dusk:false,theme:TH[0],cup:'sprout',t:0,total:DUR,nets:20,jar:null,bugs:[],riv:[],feed:[],bot:null,conf:[],
   k(){return this.on?clamp(this.t/this.total,0,1):this.dusk?1:0;},
   light(){if(this.dusk)return'#e8a89c';if(!this.on)return'day';const k=this.k(),S=['#ffffff','#fffaf0','#fff0d4','#ffd8a8','#f0b098'];const u=clamp((k-.25)/.75,0,1)*3.99,i=Math.floor(u);return mixHex(S[i],S[i+1],u-i);},
-  level(){const c=CUPS[this.cup],p=partyLevel();return clamp(Math.round(p-1+rnd(-1.4,1.4)),c.lvl[0],this.cup==='sprout'?c.lvl[1]:Math.max(c.lvl[1],p));},
+  level(){const c=CUPS[this.cup],p=partyLevel();if(this.saf)return clamp(Math.round(p-2+rnd(-1.6,1)),c.lvl[0]-2,Math.max(c.lvl[1],p-1));return clamp(Math.round(p-1+rnd(-1.4,1.4)),c.lvl[0],this.cup==='sprout'?c.lvl[1]:Math.max(c.lvl[1],p));},
   nearYou(b){const e=this.bugs.find(e=>e.b===b),p=World.player;return e&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<8?1:0;},
   // ── getting ready ──
   begin(o){Object.assign(this,{on:true,dusk:false,t:0,nets:20,jar:null,bugs:[],riv:[],feed:[],conf:[],seq:0,rareT:900,mercy:false,yields:0,pairT:300,sock:0,caught:0,seen:0,warn:0,potato:null,whistle:0},o);this.total=Test.on&&Test.fast&&!this.bot?420:DUR;
@@ -363,18 +396,20 @@ const BO={
   add(def,o){MAPS.safaripark.npcs.push(def);const e=World.mk(Object.assign({id:def.id,kind:'npc',def,hx:o.x,hy:o.y,solid:false,wait:0},o));World.ents.push(e);return e;},
   drop(e){if(!e||e.gone)return;e.gone=true;const n=MAPS.safaripark.npcs,i=n.indexOf(e.def);if(i>=0)n.splice(i,1);this.bugs=this.bugs.filter(b=>b!==e);},
   /** Everything the contest put on the map goes away again */
-  clear(){for(const e of[...this.bugs,...this.riv])this.drop(e);this.bugs=[];this.riv=[];this.on=false;setFlag('saf_on',0);setFlag('noTravel',0);},
+  clear(){for(const e of[...this.bugs,...this.riv])this.drop(e);this.bugs=[];this.riv=[];this.on=false;if(this.saf){this.saf=null;this.near=null;World.objs=World.objs.filter(o=>o.type!=='saf_ring');}setFlag('saf_on',0);setFlag('noTravel',0);},
   // ── bugs ──
-  spawn(h,o={}){const c=CUPS[this.cup].k,list=HAB[h].list.filter(l=>!l[2]||l[2].includes(c==='s'?'s-':c==='sk'?'s':'k')).map(l=>[l[0],l[1]*(SP[l[0]][0]>1&&this.k()<.1?.5:1)]);const id=o.id||wpick(list),p=World.player;let T=o.at?[o.at]:this.tiles[h];if(o.near){const N=T.filter(([x,y])=>{const d=Math.abs(x-p.x)+Math.abs(y-p.y);return d>=5&&d<=12;});if(N.length)T=N;}if(!T.length)return null;if(o.at)h=this.habAt(o.at)||h;let x,y;
+  spawn(h,o={}){const c=CUPS[this.cup].k,list=this.lists(h,c);const id=o.id||wpick(list),p=World.player;let T=o.at?[o.at]:this.tiles[h];if(o.near){const N=T.filter(([x,y])=>{const d=Math.abs(x-p.x)+Math.abs(y-p.y);return d>=5&&d<=12;});if(N.length)T=N;}if(!T.length)return null;if(o.at)h=this.habAt(o.at)||h;let x,y;
     for(let i=0;i<30;i++){[x,y]=pick(T);const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(o.at||((o.near?d>=5&&d<=(i<20?12:22):d>=4)&&!this.bugs.some(b=>Math.abs(b.x-x)+Math.abs(b.y-y)<2)))break;}
-    const gold=o.gold!==undefined?o.gold:chance((hasPerk('golden')?2:1)*(o.rare?.12:.02)),b=mkBug(id,{gold});if(o.lucky){b.sz=.8;b.cond=5;}
-    const w=SP[id],hide=!o.rare&&!o.lucky&&World.kind(x,y)==='tall'&&chance(.6);const e=this.add({id:'sb'+(++this.seq),name:nameOf(b),label:'Net',noturn:true,talk:s=>meet(s,e)},{bugSprite:id,sprite:'pip',gold,b,hab:h,x,y,dir:pick(['left','right']),hidden:hide,hide,wait:rint(10,70),life:o.rare?rint(1300,1900):o.first?99999:rint(3600,7200),rare:!!o.rare,lucky:!!o.lucky});this.bugs.push(e);if(!hide)markSeenOnce(id);
+    const gold=o.gold!==undefined?o.gold:chance((hasPerk('golden')?2:1)*(this.saf?1/90:o.rare?.12:.02)),b=mkBug(id,{gold});if(o.lucky){b.sz=.8;b.cond=5;}
+    const w=SP[id],hide=!o.rare&&!o.lucky&&!o.bell&&World.kind(x,y)==='tall'&&chance(.6);const e=this.add({id:'sb'+(++this.seq),name:nameOf(b),label:'Net',noturn:true,talk:s=>meet(s,e)},{bugSprite:id,sprite:'pip',gold,b,hab:h,x,y,dir:pick(['left','right']),hidden:hide,hide,wait:rint(10,70),life:o.rare?rint(1300,1900):o.first?99999:rint(3600,7200),rare:!!o.rare,lucky:!!o.lucky});this.bugs.push(e);if(!hide)markSeenOnce(id);
     if(!o.first)World.burst(x*16+8,y*16+8,o.rare||gold?'star':'leaf',o.rare?10:5,o.rare||gold?{c:'#ffe860'}:{c:'#8cd06c'});return e;},
   bugTick(e){if(e.fall&&!(e.z>0)){e.fall=0;World.burst(e.px+8,e.py+8,'star',7);Sfx('hop',{v:.4});}const w=SP[e.b.id],p=World.player;if(e.held)return;if(--e.life<=0){World.burst(e.px+8,e.py+8,'leaf',6);this.drop(e);return;}
     if((e.rare||e.gold)&&this.t%10===0)World.parts.push({k:'spark',x:e.px+rnd(16),y:e.py+rnd(14)-2,t:0,life:22,c:e.gold?'#ffe860':'#ffffff'});
     const dx=p.x-e.x,dy=p.y-e.y,d=Math.abs(dx)+Math.abs(dy);
     if(e.hide){if(this.t%26===(e.x*7+e.y)%26){World.parts.push({k:'leaf',x:e.px+4+rnd(8),y:e.py+6,vx:rnd(-.5,.5),vy:-.7,t:0,life:20,c:'#2c8444'});e.shake=10;}if(d<=1){e.hide=false;e.hidden=false;e.emote={k:'!',t:30};e.wait=50;markSeenOnce(e.b.id);Sfx('rustle');World.burst(e.px+8,e.py+10,'leaf',7,{c:'#2c8444'});}return;}
-    if(e.moving||--e.wait>0)return;
+    if(e.moving)return;if(e.prize&&!e.held&&this.t%4===0){// the golden one: two good hops, then it has to get its breath back
+      if(e.puff>0){e.puff-=4;if(e.puff<=0)e.dodge=2;}else{const who=[p,...this.riv].find(q=>Math.abs(q.x-e.x)+Math.abs(q.y-e.y)<=2);if(who&&e.dodge-->0){e.emote={k:'!',t:24};Sfx('hop',{v:.5});this.hop(e,who,3);}else if(who){e.puff=300;e.emote={k:'sweat',t:120};e.wait=300;}}if(e.moving)return;}
+    if(--e.wait>0)return;
     if(e.lucky&&d>1){const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');World.tryStep(e,dir,14,true);e.wait=6;return;}
     // nervous ones hop away once if you come running
     if(!e.shied&&p.run&&p.moving&&d<=3&&chance(w[3]*.9)){e.shied=true;e.emote={k:'sweat',t:30};this.hop(e,p,rint(2,3));return;}
@@ -392,40 +427,42 @@ const BO={
   rivTick(e){const r=e.r;if(e.bub&&--e.bub.t<=0)e.bub=null;if(e.moving)return;if(e.wait>0){e.wait--;return;}
     switch(e.st){
       case'think':{// look around for something worth it
-        let best=null,bv=4;for(const b of this.bugs){if(b.held||b.hide||b.lucky||e.shy[b.id]||b.b.id==='potato'&&!this.wantsPotato(e))continue;const d=Math.abs(b.x-e.x)+Math.abs(b.y-e.y);if(d>r.see)continue;const v=r.want(b.b,d)+rnd(-4,4);if(v>bv){bv=v;best=b;}}
+        let best=null,bv=4;for(const b of this.bugs){if(b.held||b.hide||b.lucky||e.shy[b.id]||b.b.id==='potato'&&!this.wantsPotato(e))continue;const d=Math.abs(b.x-e.x)+Math.abs(b.y-e.y);if(d>this.sight(e))continue;const v=this.wants(e,b,d)+rnd(-4,4);if(v>bv){bv=v;best=b;}}
         if(best&&this.chase(e,best)){if(chance(.5)){this.line(e,'spot');if(e.rid==='pip')for(const b of this.bugs)if(b!==best&&!b.held&&!b.hide&&Math.abs(b.x-e.x)+Math.abs(b.y-e.y)<4)this.hop(b,e,2);}else e.emote={k:'!',t:30};e.wait=12;return;}
         if(!e.path||!e.path.length)this.roam(e);e.st='walk';return;}
       case'walk':case'chase':{
         if(e.st==='chase'){const b=e.tgt;if(!b||b.gone||(b.held&&b.held!==e)||b.hide){if(b&&b.gone&&b.by==='you')this.line(e,'lost');e.tgt=null;e.path=null;e.st='think';e.wait=24;return;}
           const d=Math.abs(b.x-e.x)+Math.abs(b.y-e.y);
-          if(r.kind&&this.cup==='sprout'&&this.yields<2&&Math.abs(b.x-World.player.x)+Math.abs(b.y-World.player.y)<=3&&d<=4){this.yields++;e.shy[b.id]=1;this.bub(e,this.yields===1?'Go on. Yours.':"I didn't see it.");e.dir=dirTo(e.x,e.y,World.player.x,World.player.y);e.tgt=null;e.path=null;e.st='think';e.wait=100;return;}
+          if(r.kind&&this.cup==='sprout'&&!this.bell&&this.yields<2&&Math.abs(b.x-World.player.x)+Math.abs(b.y-World.player.y)<=3&&d<=4){this.yields++;e.shy[b.id]=1;this.bub(e,this.yields===1?'Go on. Yours.':"I didn't see it.");e.dir=dirTo(e.x,e.y,World.player.x,World.player.y);e.tgt=null;e.path=null;e.st='think';e.wait=100;return;}
           if(d<=1){e.dir=d?dirTo(e.x,e.y,b.x,b.y):e.dir;b.held=e;e.st='work';e.m=new Meeting(b.b,{calm:58-SP[b.b.id][3]*36+rnd(-8,8)});e.wait=70;e.emote={k:'...',t:60};return;}
           if(++e.age>420||(!e.path||!e.path.length)&&!this.chase(e,b,true)){e.shy[b.id]=1;e.tgt=null;e.path=null;e.st='think';return;}}
-        else if(this.t-(e.lk||0)>40){e.lk=this.t;const near=this.bugs.some(b=>!b.held&&!b.hide&&!b.lucky&&!e.shy[b.id]&&(b.b.id!=='potato'||this.wantsPotato(e))&&Math.abs(b.x-e.x)+Math.abs(b.y-e.y)<=r.see&&r.want(b.b,Math.abs(b.x-e.x)+Math.abs(b.y-e.y))>10);if(near){e.st='think';return;}}
-        if(!e.path||!e.path.length){e.path=null;e.st='think';e.wait=rint(20,70);if(chance(.3))this.line(e,'idle');return;}
+        else if(this.t-(e.lk||0)>40){e.lk=this.t;const near=this.bugs.some(b=>!b.held&&!b.hide&&!b.lucky&&!e.shy[b.id]&&(b.b.id!=='potato'||this.wantsPotato(e))&&Math.abs(b.x-e.x)+Math.abs(b.y-e.y)<=this.sight(e)&&this.wants(e,b,Math.abs(b.x-e.x)+Math.abs(b.y-e.y))>10);if(near){e.st='think';return;}}
+        if(!e.path||!e.path.length){e.path=null;e.st='think';e.wait=this.saf&&!this.bell?rint(50,260):rint(20,70);if(chance(.3))this.line(e,'idle');return;}
         const n=e.path[0],nx=n%this.W,ny=n/this.W|0,dir=dirTo(e.x,e.y,nx,ny);if(World.player.x===nx&&World.player.y===ny&&(e.bk=(e.bk||0)+1)<3){e.dir=dir;e.wait=14;return;}e.bk=0;e.path.shift();e.run=r.spd<11||e.st==='chase';World.tryStep(e,dir,e.st==='chase'?Math.max(8,r.spd-2):r.spd,true);return;}
       case'work':{const b=e.tgt,m=e.m;if(!b||b.gone){e.st='think';e.tgt=null;return;}
-        if(e.act==='net'){e.act=null;const q=chance(e.skill)?(chance(e.skill*.5)?2:1):0,res=m.net(q);if(res==='ok'){this.rivCatch(e,b);return;}this.line(e,'miss');e.emote={k:'sweat',t:50};if(res==='fled'){World.burst(b.px+8,b.py+8,'leaf',8);this.drop(b);e.st='think';e.tgt=null;e.wait=60;}else{e.wait=50;}return;}
+        if(e.act==='net'){e.act=null;const q=chance(e.skill)?(chance(e.skill*.5)?2:1):0,res=m.net(q);if(res==='ok'){this.rivCatch(e,b);return;}this.line(e,'miss');e.emote={k:'sweat',t:50};if(res==='fled'){World.burst(b.px+8,b.py+8,'leaf',8);this.lose(b);e.st='think';e.tgt=null;e.wait=this.saf&&!this.bell?rint(120,300):60;}else{e.wait=50;}return;}
         // the same choices you have
         const o=m.odds();let res='ok';if(o<.28+e.skill*.5&&m.turn<1+e.skill*4){if(m.calm<30+e.skill*45&&m.drops>0&&e.skill>.3){res=m.nectar();World.parts.push({k:'note',x:b.px+8,y:b.py,vy:-.4,g:0,t:0,life:26,c:'#f8a8d0'});e.wait=46;}else if(m.near<2){res=m.creep();e.wait=40;if(res==='spook')b.emote={k:'!',t:30};}else{e.act='net';}}else e.act='net';
         if(e.act==='net'){e.dir=dirTo(e.x,e.y,b.x,b.y);e.swing=14;Sfx('swing',{v:.4});e.wait=15;}
-        if(res==='fled'){this.line(e,'miss');World.burst(b.px+8,b.py+8,'leaf',8);this.drop(b);e.st='think';e.tgt=null;e.act=null;e.wait=70;}return;}
+        if(res==='fled'){this.line(e,'miss');World.burst(b.px+8,b.py+8,'leaf',8);this.lose(b);e.st='think';e.tgt=null;e.act=null;e.wait=70;}return;}
     }},
   chase(e,b,again){const p=this.path(e.x,e.y,(x,y)=>Math.abs(x-b.x)+Math.abs(y-b.y)<=1);if(!p&&!(Math.abs(e.x-b.x)+Math.abs(e.y-b.y)<=1))return false;e.path=p||[];e.tgt=b;e.st='chase';if(!again)e.age=0;return true;},
   wantsPotato(e){return e.rid==='sal'&&this.pines&&this.k()>.5&&!!this.potato&&!this.potato.gone;},
   roam(e){const r=e.r;if(this.wantsPotato(e)){const q=this.potato;e.path=this.path(e.x,e.y,(x,y)=>Math.abs(x-q.x)+Math.abs(y-q.y)<=1)||null;if(e.path){this.bub(e,'...I miss it.',90);return;}}let g=r.go[e.go++%r.go.length];if(g==='camp'||g==='you'&&!this.reach[World.player.y*this.W+World.player.x])g='meadow';const T=g==='you'?null:this.tiles[g];const[tx,ty]=T?pick(T):[World.player.x+rint(-3,3),World.player.y+rint(-3,3)];e.path=this.path(e.x,e.y,(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)<=1)||null;},
-  rivCatch(e,b){e.n++;if(e.rid==='margo'&&this.cup==='sprout'){b.b.cond=Math.max(1,b.b.cond-2);b.b.hug=1;}if(e.rid==='pettibone')e.admire=500;const kept=!e.jar||e.r.keep(b.b,e.jar),was=e.jar;if(kept)e.jar=b.b;Sfx('net',{v:.4});World.burst(b.px+8,b.py+6,'star',10);if(this.want===b&&BO.nearYou(b.b)){this.line(e,'mine');}else this.line(e,'got');e.vz=2.4;e.z=.1;b.by=e.rid;this.drop(b);e.tgt=null;e.st='think';e.wait=e.admire||100;e.admire=0;
+  rivCatch(e,b){e.n++;if(this.saf){e.last=b.b;e.mine.push(b.b.id);this.tally(e.rid,b);Sfx('net',{v:.4});World.burst(b.px+8,b.py+6,'star',10);this.line(e,this.want===b&&BO.nearYou(b.b)?'mine':'got');e.vz=2.4;e.z=.1;b.by=e.rid;this.drop(b);e.tgt=null;e.st='think';e.wait=this.bell?90:rint(260,680);
+      if(!this.bell&&(b.b.gold||b.rare||chance(.3)))this.news(`${sName(e.rid)} has ${an((b.b.gold?'GOLDEN ':'')+nameOf(b.b))}`,e.rid);return;}if(e.rid==='margo'&&this.cup==='sprout'){b.b.cond=Math.max(1,b.b.cond-2);b.b.hug=1;}if(e.rid==='pettibone')e.admire=500;const kept=!e.jar||e.r.keep(b.b,e.jar),was=e.jar;if(kept)e.jar=b.b;Sfx('net',{v:.4});World.burst(b.px+8,b.py+6,'star',10);if(this.want===b&&BO.nearYou(b.b)){this.line(e,'mine');}else this.line(e,'got');e.vz=2.4;e.z=.1;b.by=e.rid;this.drop(b);e.tgt=null;e.st='think';e.wait=e.admire||100;e.admire=0;
     if(kept||b.gold||chance(.2))this.news(`${CAST[e.rid].name.split(' ').pop()} ${kept?was?'swapped for':'has':'let go of'} ${an((b.gold?'GOLDEN ':'')+nameOf(b.b))}`,e.rid);},
   // ── one frame ──
   tick(w){duckTick(w);for(const e of this.riv)if(this.dusk&&e.bub&&--e.bub.t<=0)e.bub=null;
-    if(!this.on){if(flag('saf_on')&&!this.dusk&&!Script.running&&w.map.id==='safaripark')Script.run(wakeUp);return;}
+    if(this.ring>0)this.ring--;if(this.loud>0)this.loud--;
+    if(!this.on&&!this.saf){if(flag('saf_on')&&!this.dusk&&!Script.running&&w.map.id==='safaripark')Script.run(wakeUp);return;}
     for(const f of this.feed)f.t++;this.feed=this.feed.filter(f=>f.t<260);if(Script.running||w.lock>0)return;
-    if(this.t+1>=this.total){this.t=this.total;Script.run(judging);return;}this.step(w,false);},
+    if(this.saf){if(this.safTick(w))return;}else if(this.t+1>=this.total){this.t=this.total;Script.run(judging);return;}this.step(w,false);},
   /** Time goes by while you are busy with a bug: everybody else keeps walking, looking and netting */
-  pass(n){const w=World;for(;n>0&&this.on&&this.t<this.total-1;n--){w.t++;duckTick(w);for(const e of[...this.bugs,...this.riv]){if(w.moveEnt(e)){if(e.onArrive)e.onArrive();}if(e.emote&&--e.emote.t<=0)e.emote=null;}for(const f of this.feed)f.t++;this.feed=this.feed.filter(f=>f.t<260);this.step(w,true);}},
+  pass(n){const w=World;for(;n>0&&(this.on&&this.t<this.total-1||this.bell&&this.bell.t<this.bell.total);n--){w.t++;duckTick(w);for(const e of[...this.bugs,...this.riv]){if(w.moveEnt(e)){if(e.onArrive)e.onArrive();}if(e.emote&&--e.emote.t<=0)e.emote=null;}for(const f of this.feed)f.t++;this.feed=this.feed.filter(f=>f.t<260);this.step(w,true);}},
   /** What a jar does to a bug */
   age(b,me){if(!b||!moodOf(b))return;b.age=(b.age||0)+1;if(b.age%MOODT)return;const c=clamp(b.cond+moodOf(b),1,5);if(c===b.cond)return;b.cond=c;if(me)this.news(c>3&&moodOf(b)>0?`${nameOf(b)} had a wash. Shinier!`:moodOf(b)>0?`${nameOf(b)} is settling in. Shinier!`:`${nameOf(b)} is fretting. Less shiny.`);},
-  step(w,busy){this.t++;const p=w.player,left=this.total-this.t;this.age(this.jar,true);for(const e of this.riv)this.age(e.jar);
+  step(w,busy){this.t++;const p=w.player,left=this.total-this.t;this.age(this.jar,true);for(const e of this.riv)this.age(e.jar);if(this.saf)this.safStep(w,busy);
     if(!this.golden&&left<=60*50&&this.total>999){this.golden=true;this.warn=1;Sfx('bell');this.rareT=60;this.big={s:'GOLDEN HOUR',sub:'The rare ones come out at dusk.'};}
     if(!this.scr&&this.k()>.4&&this.total>999&&!busy&&this.t%12===0){const all=this.open(p,6);if(all.length>=42||this.k()>.58)this.scramble(w,all.length<20?this.open(p,10):all);}if(this.warn===1&&left<=30*60&&this.total>999){this.warn=2;Sfx('horn',{v:.5});this.news('THIRTY SECONDS!');}
     for(const e of[...this.bugs])this.bugTick(e);for(const e of this.riv)this.rivTick(e);
@@ -436,7 +473,7 @@ const BO={
     if(--this.pairT<=0){this.pairT=60;for(const[a,b,x,y]of PAIRS){const A=this.riv.find(e=>e.rid===a),B=this.riv.find(e=>e.rid===b);if(!A||!B||A.bub||B.bub||A.st==='work'||B.st==='work'||this['p'+a+b]===this.t)continue;if(Math.abs(A.x-B.x)+Math.abs(A.y-B.y)<=2){this.bub(A,x,110);A.dir=dirTo(A.x,A.y,B.x,B.y);A.wait=B.wait=70;B.dir=OPP[A.dir];setTimeoutF(()=>this.bub(B,y,110),45);this.pairT=900;break;}}}
     if(busy)return;
     if(p.run&&p.moving&&!this.whistle){const T=this.riv.find(e=>e.rid==='tomi');if(T&&Math.abs(T.x-p.x)+Math.abs(T.y-p.y)<=3){this.whistle=1;Sfx('whistle');this.bub(T,'NO RUNNING! Section four!',120);T.dir=dirTo(T.x,T.y,p.x,p.y);T.wait=50;}}
-    if(this.cup==='sprout'&&!this.potato&&this.t>1500){const S=this.riv.find(e=>e.rid==='sal');if(S&&!S.moving&&S.st!=='work'&&World.kind(S.x,S.y)!=='pave'&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)>5&&this.reach[S.y*this.W+S.x]){const e=this.spawn('meadow',{id:'potato',at:[S.x,S.y],gold:false});if(e){e.life=99999;e.hide=false;e.hidden=true;e.b.sz=.6;e.wait=1e9;this.potato=e;S.wait=40;this.bub(S,'Nobody saw that.',90);}}}
+    if(this.on&&this.cup==='sprout'&&!this.potato&&this.t>1500){const S=this.riv.find(e=>e.rid==='sal');if(S&&!S.moving&&S.st!=='work'&&World.kind(S.x,S.y)!=='pave'&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)>5&&this.reach[S.y*this.W+S.x]){const e=this.spawn('meadow',{id:'potato',at:[S.x,S.y],gold:false});if(e){e.life=99999;e.hide=false;e.hidden=true;e.b.sz=.6;e.wait=1e9;this.potato=e;S.wait=40;this.bub(S,'Nobody saw that.',90);}}}
     if(this.t>400&&p.moving)for(const e of this.riv)if(!e.bub&&!e.bump&&Math.abs(e.px-p.px)<7&&Math.abs(e.py-p.py)<7){e.bump=1;this.bub(e,{pip:'OOF! HI!',margo:'Mind the boots!',sal:'You TOUCHED a king!',tomi:'Collision. Noting it down.',pettibone:'Oh! Excuse *me*.',jesse:'Subtle.'}[e.rid]||'Oop!',70);}
     // did you walk into one?
     let hit=null;for(const e of this.bugs){if(e.skip>this.t)continue;const dx=Math.abs(e.px-p.px),dy=Math.abs(e.py-p.py),wet=!this.reach[e.y*this.W+e.x];if(e.hide?(dx<5&&dy<5):wet?dx+dy<20&&(dx<6||dy<6):dx<11&&dy<11){hit=e;break;}}
@@ -454,13 +491,134 @@ const bugPic=(b,f=0)=>b.id==='potato'?bigPotato():BugArt.get(b.id,{frame:f,gold:
 const bugMini=(b,f=0)=>b.id==='potato'?potatoPic():BugArt.mini(b.id,'left',f,{gold:b.gold});
 
 // ── the duck of 1961 ──
-const duckPic=f=>pic('duck'+f,22,20,p=>{const w=ramp('#fbf4e4'),y=ramp('#f0a030');p.ball(12,12,7.6,5,w);p.poly([[17,8],[21,6],[19,12]],w[3]);p.ball(6,6+(f?1:0),3.6,3.6,w);p.rect(0,6+(f?1:0),4,2,y[3]);p.rect(1,8+(f?1:0),3,1,y[1]);p.set(5,5+(f?1:0),'#1c1420');p.curve(9,11,14,15,18,11,w[1]);p.rect(9,8,3,1,'#d8a838');p.ell(9,10,1.6,1.6,'#f0c030');p.outline();});
+const duckPaint=(p,f)=>{const w=ramp('#fbf4e4'),y=ramp('#f0a030');p.ball(12,12,7.6,5,w);p.poly([[17,8],[21,6],[19,12]],w[3]);p.ball(6,6+(f?1:0),3.6,3.6,w);p.rect(0,6+(f?1:0),4,2,y[3]);p.rect(1,8+(f?1:0),3,1,y[1]);p.set(5,5+(f?1:0),'#1c1420');p.curve(9,11,14,15,18,11,w[1]);p.rect(9,8,3,1,'#d8a838');p.ell(9,10,1.6,1.6,'#f0c030');p.outline();},duckPic=f=>pic('duck'+f,22,20,p=>duckPaint(p,f)),duckPx=f=>{const p=new Px(22,20);duckPaint(p,f);return p;};
 function drawDuck(g,x,y,dir,t){const im=duckPic((t>>4)&1),b=Math.sin(t*.07)*.8;g.save();if(dir==='right'){g.translate(Math.round(x)*2,0);g.scale(-1,1);}put(g,im,x-11,y-17+b);g.restore();g.globalAlpha=.5;g.fillStyle='#e8fbff';g.fillRect(Math.round(x-9),Math.round(y+1+b),18,1);g.globalAlpha=1;}
 function duckTick(w){for(let i=later.length-1;i>=0;i--)if(later[i][0]<=w.t){const f=later[i][1];later.splice(i,1);f();}
   const d=w.ent('saf_duck');if(!d||d.def.id!=='saf_duck')return;d.hidden=true;d.mv=null;if(d.moving||Script.running||--d.wait>0)return;const c=DIRN.filter(k=>w.kind(d.x+DIRS[k][0],d.y+DIRS[k][1])==='water'&&!w.objs.some(o=>o.x===d.x+DIRS[k][0]&&o.y===d.y+DIRS[k][1]&&o.type!=='lilypad'&&o.type!=='lilyflower'));if(!c.length)return;
   // the duck eats what it likes
   if(BO.on&&BO.t>1200&&!BO.duckAte){const e=BO.bugs.find(e=>!e.held&&!e.rare&&!e.lucky&&e.hab==='pond'&&Math.abs(e.x-d.x)+Math.abs(e.y-d.y)<=1);if(e){BO.duckAte=1;BO.news(`THE DUCK has ${an(nameOf(e.b))}. Had.`);Sfx('eat');World.burst(e.px+8,e.py+8,'drop',8,{c:'#c8f0ff'});e.by='duck';BO.drop(e);d.emote={k:'heart',t:60};d.wait=90;return;}}
   const k=pick(c);if(k==='left'||k==='right')d.dir=k;const od=d.dir;w.tryStep(d,k,34,true);d.dir=od;d.wait=rint(20,110);}
+// ═════════════ THE SAFARI: a ticket, some steps, some nets, and everything you catch is yours ═════════════
+//   BO.saf    the visit going on now, or null. Runs on the same park, the same bugs and the same people as the contest.
+//   BO.bell   the contest inside a visit, while it runs
+//   G.flags.saf_sp  what the park remembers about you: stamps, visits, bells
+/** Everything that lives here, in the order of the Spotter's Card, and the ticket that shows it to you */
+const TIER={mantis:1,elephant:1,trapdoor:1,bombardier:1,rhino:1,weevil:1,isopod:2,bullet:2,beanmoth:2,cometfly:2};
+const CARDH={},CARD=[],HCOL={meadow:'#f0b830',pond:'#4aa0d8',wood:'#58a050',rocks:'#d8884a',glass:'#d878b0',look:'#8a78d0'};
+for(const h in HAB)for(const[id]of HAB[h].list)if(!CARDH[id]&&h!=='look'){CARDH[id]=h;CARD.push(id);}
+for(const[id,h,after]of[['hercules','wood','trapdoor'],['jewel','rocks','bullet'],['cometfly','look','beanmoth']]){CARDH[id]=h;CARD.splice(CARD.indexOf(after)+1,0,id);}
+const DAYPAGE=CARD.filter(id=>!TIER[id]);
+const TICK={sprout:{name:'DAY TICKET',price:600,steps:300,nets:12,tier:0,if:()=>true,say:'Three hundred steps and *twelve nets*.'},
+  silver:{name:'SILVER TICKET',price:1000,steps:320,nets:12,tier:1,if:()=>!!flag('c9_done'),say:'The *back gate*, that one. Six kinds in there that don\'t get up for a day ticket.'},
+  kings:{name:"KING'S TICKET",price:1600,steps:340,nets:13,tier:2,if:()=>!!flag('gameDone'),say:'You get the *good* gate. It squeaks, but it squeaks *politely*.'}};
+const bestTicket=()=>['kings','silver','sprout'].find(k=>TICK[k].if());
+const stamps=()=>{const s=flag('saf_sp');return s&&s.st?s:{st:{},n:0,dry:0,bells:0,won:0,lost:0,last:'',by:{}};};
+const plural=n=>/FLY$/.test(n)?n.slice(0,-1)+'IES':/(S|CH)$/.test(n)?n+'ES':n+'S';
+const WHERE={wood:'in the old wood',pond:'on the pond',meadow:'in the flower meadow',rocks:'on the hot rocks',glass:'in the glasshouse',look:'up at the lookout'};
+// what can be in season (every ticket has these): a different place each time
+const SEAS=['stag','dragonfly','hawkmoth','scarab','orchid','firefly','raft','crabspider','atlas','velvetant','diver','luna','monarch','scorpion','treehopper','waterbug','cicada','hornet','antlionfly','whirligig','stickbug','glowworm'];
+/** Today's swarm. Read from what is saved, so the board, the man and the park always agree. Kinds you still lack come first */
+function season(){const S=stamps(),r=S.n%SEAS.length,L=[...SEAS.slice(r),...SEAS.slice(0,r)],id=L.find(i=>!S.st[i])||L[0],h=CARDH[id];return{id,h,name:plural(BUGS[id].name)};}
+const rot=(a,n)=>a.length?[...a.slice(n%a.length),...a.slice(0,n%a.length)]:a;
+/** The two odd ones out for this visit: kinds this ticket is for that you still lack, then other kinds you lack, then anybody */
+function rarities(cup){const S=stamps(),t=TICK[cup].tier,tr=id=>TIER[id]||0,all=CARD.filter(id=>tr(id)<=t&&(SP[id][0]>=2||TIER[id])&&id!==season().id),need=all.filter(id=>!S.st[id]);
+  return[...rot(need.filter(id=>tr(id)===t),S.n),...rot(need.filter(id=>tr(id)!==t),S.n),...rot(all.filter(id=>S.st[id]),S.n*2)].slice(0,2);}
+/** The five contests the bell can call. val: what a score says on the strip */
+const BELLS={
+  three:{name:'FIRST TO THREE',line:'Net *three bugs*. Any three. First one there wins.',short:'Any three bugs. Be first!',secs:75,val:v=>v+' of 3'},
+  big:{name:'THE BIG ONE',line:'Longest *single bug* wins. In centimetres. No stretching.',short:'Longest single bug wins',secs:70,val:v=>v?(v>=10?Math.round(v):v.toFixed(1))+' cm':'-'},
+  sorts:{name:'ALL SORTS',line:'Most *different kinds* wins. Two the same count as *one*.',short:'Most different kinds wins',secs:75,val:v=>v+(v===1?' kind':' kinds')},
+  spot:{name:'HOT SPOT',line:'One point a bug. In the *ring*, it is *two*.',short:'In the ring, bugs count double',secs:70,val:v=>v+(v===1?' pt':' pts')},
+  gold:{name:'THE GOLDEN ONE',line:'One *golden* bug is loose. Whoever nets it *keeps* it.',short:'Net the golden bug!',secs:80,val:v=>v>=100?'GOLD!':v?v+' bug'+(v>1?'s':''):'-'},
+};
+/** What each place wins. None of it can be sold for more than the ticket cost */
+const PRIZE={sprout:[['parknet',3],['parknet',2],['parknet',1],['berry',1]],silver:[['parknet',4],['parknet',3],['parknet',2],['honey',1]],kings:[['growjelly',1],['parknet',4],['parknet',2],['honey',1]]};
+ITEMS.parknet={name:'PARK NET',kind:'net',rate:3,desc:'The good sort, with the long handle. Says PROPERTY OF THE PARK, so no shop will touch it.'};
+/** On the way up the Spotter's Card */
+const REWARDS=[
+  {n:8,what:'3 PARK NETS',say:'*Eight* stamps! Here. Off the good hook.',give:s=>s.give('parknet',3)},
+  {n:18,what:'GROW JELLY',say:'*Eighteen*. This is the jelly the buffet doesn\'t know about.',give:s=>s.give('growjelly',1)},
+  {n:30,what:"SPOTTER'S HAT",say:'*Thirty* kinds! That gets you the *hat*. It is mostly leaves. A thrush tried to move in.',give:s=>s.gear('hat','saf_spotter',true)},
+  {n:DAYPAGE.length,page:DAYPAGE,what:'2 ROYAL JELLIES',say:'That is *everything* a day ticket can show you. I\'ve had to sit down on my *moustache*.',give:s=>s.give('jelly',2)},
+  {n:CARD.length,what:'THE DUCK HAT',say:['Full. *Full*. Every kind in the park.','Only one other person ever filled the card. It was the *duck*. It would like you to have this.'],give:s=>s.gear('hat','saf_duck',true)},
+];
+const rewardsDue=()=>{const S=stamps().st,n=CARD.filter(id=>S[id]).length;return REWARDS.filter((r,i)=>!flag('saf_rw'+i)&&(r.page?r.page.every(id=>S[id]):n>=r.n));};
+const NOTH={id:'safari',name:'',short:'',set:new Set(),hint:'',tip:''};
+const cmN=b=>SP[b.id][2]*(.75+b.sz*.5);
+// ── the people who are here for the day ──
+Object.assign(WHO,{
+  saf_lost:{spd:20,see:5,skill:.3,want:(b,d)=>46-d*5,keep:()=>true,go:['wood','pond','rocks','look','glass','meadow'],spot:['Is that the gift shop?','Excuse me. Do you live here?'],got:['Oh! It was in my *hat*.','It seems to know the way.'],miss:['It said *left*.','I was only asking.'],lost:['You know your way about!'],mine:['I was aiming for the *exit*.'],idle:['I have seen that tree before.','Nine days. Lovely weather for it.']},
+  saf_dora:{spd:26,see:10,skill:.86,want:(b,d)=>40+SP[b.id][0]*12-d*4,keep:()=>true,go:['meadow','pond','glass','meadow'],spot:['Hello, dear. Hold *still*.'],got:['Hundred and five. Still got it.','Into the *handbag*.'],miss:['Cheeky.'],lost:['Lovely wrist, dear.'],mine:['Age before beauty!'],idle:['I knew this pond when it was a *puddle*.','Ollie! Not in your *mouth!*']},
+  saf_ollie:{spd:9,see:5,skill:.42,want:(b,d)=>58-d*6,keep:()=>true,go:['meadow','you','pond','meadow'],spot:['THAT ONE\'S MINE!','DORA! LOOK!'],got:['I GOT IT! I\'M FIVE!','It\'s called STEVE.'],miss:['STEVE! COME BACK!'],lost:['I saw it SECOND!'],mine:['TOO SLOW, GRANDAD!'],idle:['Are we nearly at the bugs?','I\'ve got a SANDWICH.']},
+});
+Object.assign(VISIT,{saf_lost:{say:'Is this the *gift shop?*',calm:18,msg:'The bug gives him *directions*. It relaxes.'},saf_dora:{say:'Tickle its chin, dear.',calm:26,msg:'It *has* a chin. Who knew. *Dora* knew.'},saf_ollie:{say:'DOES IT BITE?!',calm:-14,msg:'It had not *thought* of biting. Now it has.'}});
+const CROWDS={sprout:[['pip','margo','saf_lost','saf_ollie'],['sal','tomi','saf_dora','saf_ollie'],['pettibone','pip','saf_lost','tomi'],['margo','sal','saf_dora','pip'],['tomi','pettibone','saf_ollie','margo'],['sal','saf_lost','pip','pettibone']],
+  silver:[['barb','clyde','saf_lost','tomi'],['iris','zara','pip','saf_dora'],['nora','margo','saf_ollie','sal'],['clyde','pettibone','iris','saf_lost']],
+  kings:[['jesse','winks','pip','saf_lost'],['elrey','fern','saf_dora','sal'],['doc','felix','jesse','saf_ollie'],['zara','barb','margo','winks']]};
+const crowdFor=(cup,n)=>{const L=CROWDS[cup][n%CROWDS[cup].length].slice();if(cup==='sprout'&&flag('gameDone'))L[n%4]='jesse';return L;};
+
+/** The contest inside a visit, while it is running */
+Object.defineProperty(BO,'bell',{get(){const B=this.saf&&this.saf.bell;return B&&B.live&&!B.over?B:null;}});
+Object.assign(BO,{
+  saf:null,ring:0,loud:0,turn:0,
+  freeNets(){return !!(this.saf&&(this.bell||this.saf.qual));},
+  useNet(){if(!this.freeNets())this.nets--;},
+  /** A new visit. Call before the map loads, then openPark() on the map */
+  newVisit(cup,o={}){const T=TICK[cup],S=stamps();this.theme=NOTH;this.cup=cup;this.saf=Object.assign({cup,qual:false,steps:T.steps,steps0:T.steps,nets0:T.nets,got:[],bell:null,belled:false,n:S.n,season:season(),rares:rarities(cup),who:crowdFor(cup,S.n),at:rnd(.52,.65),lone:0},o);if(this.saf.qual){this.saf.who=['jesse','pip','margo','sal'];this.saf.rares=[];}return this.saf;},
+  openPark(){const V=this.saf;Object.assign(this,{on:false,dusk:false,t:0,total:1e9,nets:V.qual?12:V.nets0,jar:null,bugs:[],riv:[],feed:[],conf:[],seq:0,rareT:1e9,mercy:true,yields:0,pairT:300,sock:0,caught:0,seen:0,warn:0,potato:null,whistle:0,scr:true,golden:true,visits:0,since:9,tip:V.qual?1:0,ease:0,pines:false,crowd:[]});
+    this.map();const spots=[[27,43],[34,42],[25,41],[35,45],[31,40],[29,41]];V.who.forEach((id,i)=>{const w=WHO[id],[x,y]=spots[i],c=CAST[id];const e=this.add({id,name:c.name,sprite:c.sprite,noturn:true,talk:s=>visitorTalk(s,e)},{sprite:c.sprite,x,y,dir:'up',r:w,rid:id,jar:null,st:'think',wait:20+i*24,go:i,skill:clamp(w.skill+CUPS[this.cup].skill-.1,.16,.9),shy:{},n:0,mine:[]});this.riv.push(e);});
+    for(const h in HAB)for(let i=0;i<(h==='look'?1:h==='glass'?3:4);i++)this.spawn(h,{first:true});
+    if(!V.qual)for(let i=0;i<4;i++)this.spawn(V.season.h,{id:V.season.id,first:true});
+    else for(const id of['ladybug','bee'])this.spawn('meadow',{id,first:true,at:this.open(World.player,9).filter(([x,y])=>Math.abs(x-30)>3).sort(()=>Math.random()-.5)[0]});},
+  /** How likely a kind is to turn up. The longer you go without a new stamp, the more the missing ones show themselves */
+  luck(id,w){const V=this.saf;if(!V)return w;const S=stamps();if(V.qual)return SP[id][0]>1?0:w;let k=S.st[id]?.8:1.6+Math.min(6,S.dry)*1.1;if(id===V.season.id)k*=4;return w*k;},
+  lists(h,c){const V=this.saf;return V?HAB[h].list.filter(l=>(TIER[l[0]]||0)<=TICK[V.cup].tier).map(l=>[l[0],this.luck(l[0],l[1])]):HAB[h].list.filter(l=>!l[2]||l[2].includes(c==='s'?'s-':c==='sk'?'s':'k')).map(l=>[l[0],l[1]*(SP[l[0]][0]>1&&this.k()<.1?.5:1)]);},
+  /** What somebody wants just now: on a stroll, whatever they like; when the bell has rung, whatever wins */
+  wants(e,b,d){if(!this.saf)return e.r.want(b.b,d);const B=this.bell;if(!B)return b.rare&&e.rid!=='pettibone'||e.mine.length>3+e.n%3&&b.rare?-99:Math.min(60,e.r.want(b.b,d)*.6+18)-d*2;
+    const id=b.b.id,q=B.sc[e.rid];if(b.prize)return 220-d;switch(B.kind){case'big':{const c=SP[id][2];return c>q.v*1.05?24+Math.min(60,(c-q.v)*5)-d*3:-99;}case'sorts':return q.sp.has(id)?-99:64-d*5;case'spot':return this.inRing(b.x,b.y)?92-d*3:34-d*6;case'gold':return 12-d*4;default:return 66-d*6;}},
+  sight(e){return this.bell?(this.bell.kind==='gold'?70:e.r.see+3):e.r.see;},
+  inRing(x,y){const B=this.saf&&this.saf.bell;return!!(B&&B.spot&&Math.hypot(x-B.spot[0],y-B.spot[1])<=B.r+.3);},
+  /** Somebody lost it. The golden one only runs further off */
+  lose(b){if(!b.prize||!this.bell){this.drop(b);return;}b.held=null;b.dodge=2;b.puff=0;const T=[],p=World.player;for(let y=3;y<this.H-4;y++)for(let x=3;x<this.W-3;x++)if(this.reach[y*this.W+x]&&World.kind(x,y)!=='pave'){const d=Math.abs(x-b.x)+Math.abs(y-b.y),q=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=6&&d<=12&&q<=14)T.push([x,y]);}if(!T.length)return;const[x,y]=pick(T);World.burst(b.px+8,b.py+8,'star',12,{c:'#ffe860'});Object.assign(b,{x,y,px:x*16,py:y*16,fx:x,fy:y,hx:x,hy:y,moving:false,wait:70,skip:0,onArrive:null});b.hab='meadow';World.burst(x*16+8,y*16+8,'star',12,{c:'#ffe860'});this.news('The *golden one* is off again!','saf_loud');},
+  // ── the bell ──
+  /** Line everything up: people just out of sight, bugs just in it */
+  setBell(kind){const V=this.saf,p=World.player,K=BELLS[kind],W=this.W,B=V.bell={kind,t:0,total:(fastT()&&!this.bot?4:V.qual?55:K.secs)*60,sc:{},live:false,over:false,spot:null,r:3,gold:null};
+    for(const id of['you',...this.riv.map(e=>e.rid)])B.sc[id]={who:id,v:0,at:1e9,sp:new Set(),bugs:[]};
+    const S=stamps(),ease=V.qual?-.16:(S.lost||0)>=1?-.14:(S.streak||0)>=2?.08:0;
+    const near=(a,b,o={})=>{const T=[];for(let y=Math.max(3,p.y-b);y<=Math.min(this.H-5,p.y+b);y++)for(let x=Math.max(3,p.x-b);x<=Math.min(W-4,p.x+b);x++){const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=a&&d<=b&&this.reach[y*W+x]&&(!o.off||Math.abs(x-p.x)>8||Math.abs(y-p.y)>7)&&(!o.on||Math.abs(x-p.x)<=7&&Math.abs(y-p.y)<=6))T.push([x,y]);}return T;};this.near=near;
+    const T=near(8,13,{off:true});this.riv.forEach((e,i)=>{if(e.tgt){e.tgt.held=e.tgt.held===e?null:e.tgt.held;}e.tgt=null;e.path=null;e.act=null;e.st='think';e.shy={};e.wait=rint(14,60);e.skill=clamp(e.r.skill+CUPS[this.cup].skill+BELLSKILL[kind]+ease,.14,.92);const vis=Math.abs(e.x-p.x)<=8&&Math.abs(e.y-p.y)<=7;if(!vis&&T.length){const[x,y]=T.splice(Math.floor(Math.random()*T.length),1)[0];Object.assign(e,{x,y,px:x*16,py:y*16,fx:x,fy:y,moving:false,dir:dirTo(x,y,p.x,p.y)});}});
+    if(kind==='spot'){let best=null,bv=-1;for(const[x,y]of near(6,11)){let n=0;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)if(Math.hypot(a,b)<=3.3&&this.reach[(y+b)*W+x+a]&&this.habAt([x+a,y+b])!=='glass')n++;n+=rnd(4);if(n>bv){bv=n;best=[x,y];}}B.spot=best||[p.x,p.y];const o={type:'saf_ring',def:OBJ.saf_ring,x:B.spot[0],y:B.spot[1],w:1,h:1,o:{r:B.r,flat:true},seed:1};B.obj=o;World.objs.push(o);}
+    for(let i=0;i<9;i++)this.bellBug(true);
+    if(kind==='gold'){const L=near(7,10),at=L.length?pick(L):[p.x,p.y-5],id=!V.season||SP[V.season.id][4]==='swim'?'monarch':V.season.id,e=this.spawn('meadow',{id,at,gold:true,rare:true});if(e){e.life=1e9;e.prize=1;e.dodge=2;e.hide=e.hidden=false;B.gold=e;e.b.sz=.9;e.b.cond=5;}}
+    return B;},
+  /** The right sort of bug, close enough to run for */
+  bellBug(first){const V=this.saf,B=V.bell;if(!B||!this.near)return;const tier=TICK[V.cup].tier,p=World.player;let T=this.near(first?3:4,first?9:8,{on:true});if(B.spot&&chance(.6))T=[...Array(49)].map((_,i)=>[B.spot[0]-3+i%7,B.spot[1]-3+Math.floor(i/7)]).filter(([x,y])=>this.inRing(x,y)&&this.reach[y*this.W+x]&&Math.abs(x-p.x)+Math.abs(y-p.y)>2);T=T.filter(([x,y])=>!this.bugs.some(b=>Math.abs(b.x-x)+Math.abs(b.y-y)<2));if(!T.length)return;
+    const w={big:id=>{const c=SP[id][2];return c<3?1.5:c<8?5:c<20?3.4:1.2;},sorts:id=>this.bugs.some(b=>b.b.id===id)?.2:[5,4,2,.3][SP[id][0]],gold:id=>[4,1,0,0][SP[id][0]]}[B.kind]||(id=>[5,2,.3,0][SP[id][0]]);
+    const L=CARD.filter(id=>(TIER[id]||0)<=tier&&SP[id][4]!=='swim'&&(!V.qual||!SP[id][0])).map(id=>[id,w(id)*(stamps().st[id]?1:1.5)]);this.spawn('meadow',{id:wpick(L),at:pick(T),bell:true});},
+  /** A catch while the bell is on */
+  tally(who,b){const B=this.bell,q=B&&B.sc[who];if(!q)return;const v0=q.v;q.bugs.push(b.b);switch(B.kind){case'big':q.v=Math.max(q.v,cmN(b.b));break;case'sorts':q.sp.add(b.b.id);q.v=q.sp.size;break;case'spot':q.v+=this.inRing(b.x,b.y)?2:1;break;case'gold':if(b.prize){q.v=100;}else q.v++;break;default:q.v++;}
+    if(q.v>v0){q.at=B.t;q.pop=40;}if(B.kind==='three'&&q.v>=3||b.prize){B.over=true;B.by=who;Sfx('whistle');this.big={s:'STOP!',sub:who==='you'?'You did it!':`${sName(who)} did it!`};}
+    else if(B.kind==='three'&&q.v===2&&who!=='you')this.news(`${sName(who)} needs *one more!*`,who);},
+  standings(){const B=this.saf.bell,L=Object.values(B.sc);L.sort((a,b)=>b.v-a.v||a.at-b.at||(b.who==='you')-(a.who==='you'));L.forEach((r,i)=>{r.place=i+1;});return L;},
+  // ── one frame of a visit ──
+  /** Is it time for something? True if a scene took over */
+  safTick(w){const V=this.saf,B=V.bell,p=w.player;if(B){if(B.over||B.t>=B.total){Script.run(bellEnd);return true;}return false;}
+    if(p.moving||this.big&&this.big.t<50)return false;const quick=fastT()&&!this.bot;
+    if(V.qual){if(V.got.length>=2){Script.run(V.belled?goHome:ringBell);return true;}return false;}
+    const out=V.steps<=0||this.nets<=0||quick&&V.belled&&this.t>420;
+    if(!V.belled&&(out||quick&&this.t>120||this.t>60*15&&(V.steps<=V.steps0*V.at||this.nets<=V.nets0*.58))){Script.run(ringBell);return true;}
+    if(out){Script.run(goHome);return true;}return false;},
+  safStep(w,busy){const V=this.saf,B=this.bell,p=w.player;
+    if(B){B.t++;for(const k in B.sc)if(B.sc[k].pop>0)B.sc[k].pop--;if(B.t%24===0&&this.bugs.filter(b=>!b.held&&!b.hide&&Math.abs(b.x-p.x)<=8&&Math.abs(b.y-p.y)<=7).length<(B.kind==='gold'?4:8))this.bellBug();if(B.t===B.total-10*60&&B.total>999){Sfx('horn',{v:.5});this.news('Ten seconds!','saf_loud');}return;}
+    // the odd ones out turn up once each, and stay a while
+    const used=1-V.steps/V.steps0;if(!V.qual&&V.rares.length&&!busy&&(V.rares.length>1?used>=.12:V.belled&&used>=.5)&&this.t>300){const id=V.rares.shift(),h=homeOf(id),e=this.spawn(h,{id,rare:true});if(e){e.life=60*75;Sfx('chime');this.news(`Something *odd* ${WHERE[h]}`,'saf_loud');}}
+    // on the first visit, one comes to find you
+    if(V.qual&&!busy&&!V.belled&&++V.lone>60*22&&!this.bugs.some(b=>b.lucky)){V.lone=0;const T=this.near?this.near(5,8):this.open(p,8);if(T.length){this.spawn('meadow',{at:pick(T),id:'ladybug',lucky:true});this.news('Something is following you');}}},
+  /** Every step on the grass comes off the ticket. Not while the bell is on: running is free */
+  stepped(){const V=this.saf;if(!V||V.qual||this.bell||Script.running)return;V.steps=Math.max(0,V.steps-1);if(V.steps===50||V.steps===20){Sfx('ding');this.news(`*${V.steps}* steps left`,'saf_loud');this.loud=120;}},
+});
+const BELLSKILL={three:-.16,big:-.06,sorts:-.1,spot:-.12,gold:-.1};
+const sName=id=>id==='you'?'You':CAST[id].name.replace(/,.*/,'').split(' ').pop().replace(/^(LOWE)$/,'MR. LOWE');
 // ═════════════ SCENE: A MEETING ═════════════
 const PINK='#f8b8d8',INKY='#1c2030';
 const stars=(x,y,n,m,c='#f0b830')=>{for(let i=0;i<m;i++){X.fillStyle=i<n?'#1c2030':'#a8a498';X.fillRect(x+i*15,y,12,12);X.fillStyle=i<n?c:'#d8d2c0';X.fillRect(x+2+i*15,y+2,8,8);if(i<n){X.fillStyle='#fff8d0';X.fillRect(x+2+i*15,y+2,8,2);}}};
@@ -474,11 +632,11 @@ const NETSAY={fled:{fly:"It's gone. *Up*, mostly.",crawl:'It walked off. *Quickl
   there:'Any closer and you would be *wearing* it.',none:'The nectar bottle is *empty*.'};
 const openers={fly:['It hovers. It is thinking about *leaving*.','It lands. It takes off. It lands.'],crawl:["It hasn't seen you. *Probably*.",'It is busy with a leaf.'],hop:['Its legs are *folded*. That means something.','It looks ready to be *elsewhere*.'],swim:['It dents the water. It feels you *coming*.','Rings on the water. Six feet, or eight.'],sit:['It does not move. It has *stripes*.','It smells faintly of wet paint. And *chips*.']};
 Scenes.register('saf_net',{
-  enter(a){this.a=a;const b=a.b;this.m=a.m||new Meeting(b,{calm:a.calm,ran:a.ran});if(a.tame)this.m.tame=true;this.bd=a.hab==='night'?'forest':(HAB[a.hab]||HAB.meadow).bd;this.phase='in';this.pt=0;this.msg=a.first||pick(openers[SP[b.id][4]]);this.zoom=1;this.shake=0;this.fx=[];this.shown=this.m.calm;this.help=a.help||null;UI.setFocus(a.practice?'nectar':'net','saf_net');Sfx('spot');
+  enter(a){this.a=a;const b=a.b;this.m=a.m||new Meeting(b,{calm:a.calm,ran:a.ran});if(a.tame)this.m.tame=true;this.bd=a.hab==='night'?'forest':(HAB[a.hab]||HAB.meadow).bd;this.phase='in';this.pt=0;this.msg=a.first||pick(openers[SP[b.id][4]]);this.zoom=1;this.shake=0;this.fx=[];this.shown=this.m.calm;this.help=a.help||null;UI.setFocus(a.practice||a.help?'nectar':'net','saf_net');Sfx('spot');
     if(Test.on&&Test.fast||BO.bot)this.auto=true;},
   go(p){this.phase=p;this.pt=0;},
   /** Every move takes a few seconds of the afternoon, and the others don't wait */
-  spend(k){if(this.a.practice||!BO.on||Test.on&&Test.fast&&!BO.bot)return;if(this.auto)BO.pass(COST[k]*60);else this.debt=(this.debt||0)+COST[k]*60;},
+  spend(k){if(this.a.practice||!BO.on&&!BO.bell||Test.on&&Test.fast&&!BO.bot)return;if(this.auto)BO.pass(COST[k]*60);else this.debt=(this.debt||0)+COST[k]*60;},
   out(){return !this.a.practice&&BO.on&&BO.total>999&&BO.t>=BO.total-1;},
   /** Something happened: show it, then carry on or end */
   after(res,txt,then){this.msg=txt;this.res=res;this.then=then;this.go('react');},
@@ -486,18 +644,18 @@ Scenes.register('saf_net',{
     if(k==='leave'){Sfx('back');this.end('left');return;}
     if(k==='nectar'){const r=m.nectar();if(r==='none'){Sfx('deny');this.msg=NETSAY.none;return;}Sfx('drop');this.spend(k);this.fx.push({k:'drop',t:0});this.after(r,r==='fled'?NETSAY.fled[mv]:pick(NETSAY.nectar));return;}
     if(k==='creep'){const r=m.creep();if(r==='there'){Sfx('deny');this.msg=NETSAY.there;return;}Sfx('grass');this.spend(k);if(r==='spook'){this.shake=24;Sfx('rustle');}this.after(r,r==='fled'?NETSAY.fled[mv]:r==='spook'?pick(NETSAY.spook):NETSAY.creep[m.near===2?2:rint(0,1)]);return;}
-    if(k==='net'){if(this.a.practice!==1&&BO.nets<=0){Sfx('deny');this.msg='No nets left. *LEAVE* it be.';return;}this.msg='Press when the ring meets the bug!';this.go('aim');Input.edge={};}},
-  swing(){const d=Math.abs(this.ringR()-56),q=d<11?2:d<28?1:0;if(this.a.practice!==1)BO.nets--;this.spend('net');this.q=q;this.r=this.m.net(q);Sfx('swing');if(q===2)Sfx('timing_perfect');else if(q===1)Sfx('timing_good');this.go('swing');},
+    if(k==='net'){if(this.a.practice!==1&&BO.nets<=0&&!BO.freeNets()){Sfx('deny');this.msg='No nets left. *LEAVE* it be.';return;}this.msg='Press when the ring meets the bug!';this.go('aim');Input.edge={};}},
+  swing(){const d=Math.abs(this.ringR()-56),q=d<11?2:d<28?1:0;if(this.a.practice!==1)BO.useNet();this.spend('net');this.q=q;this.r=this.m.net(q);Sfx('swing');if(q===2)Sfx('timing_perfect');else if(q===1)Sfx('timing_good');this.go('swing');},
   ringR(){const k=(this.pt%96)/96;return lerp(150,18,k);},
   visit(){const v=VISIT[this.v],m=this.m;m.calm=clamp(m.calm+v.calm,8,100);if(v.near)m.near=Math.min(2,m.near+1);if(v.shake){this.shake=26;Sfx('thud');}},
   end(r){this.result=r;if(this.debt>0){BO.pass(this.debt);this.debt=0;}Scenes.pop({r,b:this.a.b});},
   /** Back to the four buttons, unless somebody drops in or the horn has gone */
   again(){const m=this.m,a=this.a;if(this.out()){if(this.last||BO.nets<=0){this.end('left');return;}this.last=1;Sfx('horn');this.msg='The *horn!* One last swing!';this.go('aim');return;}
-    if(!a.practice&&BO.on&&!this.v&&(this.res==='ok'||this.res==='spook')&&!m.tame){const g=BO.guest(a.hab);if(g){this.v=g;this.va=VISIT[g];Sfx(g==='duck'?'honk':'rustle');this.go('guest');return;}}
-    this.go('choose');const f=UI.focus.saf_net;if(a.practice)UI.setFocus(m.drops===3&&m.calm<70?'nectar':m.near<1?'creep':'net','saf_net');else if(f==='nectar'&&(!m.drops||m.calm>88)||f==='creep'&&m.near>1)UI.setFocus('net','saf_net');},
+    if(!a.practice&&(BO.on||BO.saf&&!BO.bell&&!BO.saf.qual)&&!this.v&&(this.res==='ok'||this.res==='spook')&&!m.tame){const g=BO.guest(a.hab);if(g){this.v=g;this.va=VISIT[g];Sfx(g==='duck'?'honk':'rustle');this.go('guest');return;}}
+    this.go('choose');const f=UI.focus.saf_net;if(a.practice||a.help)UI.setFocus(m.drops===3&&m.calm<70?'nectar':m.near<1?'creep':'net','saf_net');else if(f==='nectar'&&(!m.drops||m.calm>88)||f==='creep'&&m.near>1)UI.setFocus('net','saf_net');},
   update(){this.pt++;if(this.debt>0&&!this.auto){const n=Math.min(this.debt,5);this.debt-=n;BO.pass(n);}const m=this.m,a=this.a;this.shown+=(m.calm-this.shown)*.12;this.zoom+=([1,1.28,1.6][m.near]-this.zoom)*.12;if(this.shake>0)this.shake--;this.fx=this.fx.filter(f=>++f.t<50);
     if(this.auto){// somebody who presses the obvious button, for the story bot
-      const p=BO.bot||{};let g=0;while(!m.over&&g++<12){const c=p.choose?p.choose(m,a):m.odds()<.5&&m.drops?'nectar':m.near<1?'creep':'net';if(c==='leave'){this.end('left');return;}if(c==='nectar')m.nectar();else if(c==='creep')m.creep();else{if(!a.practice)BO.nets--;m.net(p.time?p.time():1);if(BO.nets<=0)break;}this.spend(c);if(this.out())break;
+      const p=BO.bot||{};let g=0;while(!m.over&&g++<12){const c=p.choose?p.choose(m,a):m.odds()<.5&&m.drops?'nectar':m.near<1?'creep':'net';if(c==='leave'){this.end('left');return;}if(c==='nectar')m.nectar();else if(c==='creep')m.creep();else{if(!a.practice)BO.useNet();m.net(p.time?p.time():1);if(BO.nets<=0&&!BO.freeNets())break;}this.spend(c);if(this.out())break;
       if(BO.bot&&!m.over&&!this.v&&c!=='net'&&(this.v=BO.guest(a.hab)))this.visit();}this.end(m.over||'left');return;}
     if(this.phase==='in'&&this.pt>22)this.go('choose');
     else if(this.phase==='react'&&this.pt>(this.res==='fled'?80:46)){if(m.over)this.end(m.over);else this.again();}
@@ -506,6 +664,9 @@ Scenes.register('saf_net',{
     else if(this.phase==='swing'){if(this.pt===12){Sfx('net');Fx.shake(3,8);}
       if(this.r==='ok'){if(this.pt===34||this.pt===56)Sfx('wobble');if(this.pt===78){Sfx('caught');Fx.flash('#fff8d8',10);for(let i=0;i<16;i++)this.fx.push({k:'star',t:0,a:i*.39,v:2+rnd(3)});this.msg=`Got it! ${nameOf(a.b)}, *${cmOf(a.b)}*.`;}if(this.pt>118&&(this.pt>200||Input.pressed('a')||Input.tap)){Input.tap=null;this.end('caught');}}
       else if(this.pt>30)this.after(this.r,this.r==='fled'?NETSAY.fled[SP[a.b.id][4]]:pick(NETSAY.miss));}},
+  /** Top right on a visit: how long it is, whether you have one, and what the bell makes of it */
+  yours(b){const V=BO.saf,B=V.bell,have=(G.caught[b.id]||0),st=stamps().st[b.id];UI.panel(318,8,154,B?92:66,'box');T('Lv '+b.lv,332,30,18,'#5a6078');T(cmOf(b),458,30,18,INKY,'right','bold');cutRect(332,38,126,20,st?'#d0c8b8':'#d8483c',3);T(st?`you have ${have}`:CARDH[b.id]?'NEW STAMP!':'NEW!',395,53,15,st?'#6a6458':'#fff','center','bold');
+    if(B){const q=B.sc.you,e=this.a.e,[g,tx]=B.kind==='big'?[cmN(b)>q.v,q.v?`best: ${BELLS.big.val(q.v)}`:'first one!']:B.kind==='sorts'?[!q.sp.has(b.id),q.sp.has(b.id)?'got that kind':'new kind!']:B.kind==='spot'?[e&&BO.inRing(e.x,e.y),e&&BO.inRing(e.x,e.y)?'counts DOUBLE':'counts once']:B.kind==='gold'?[e&&e.prize,e&&e.prize?'THE ONE!':'not that one']:[true,`${q.v} of 3 so far`];cutRect(332,64,126,22,B.over?'#8a8478':g?'#48a860':'#b89868',3);T(B.over?'bell is over':tx,395,80,15,'#fff','center','bold');}},
   draw(){const m=this.m,b=this.a.b,t=this.t,s=SP[b.id];X.fillStyle='#1a2030';X.fillRect(0,0,GW,GH);
     const z=this.zoom,sx=this.shake?Math.sin(t*2)*4:0;X.save();X.beginPath();X.rect(0,0,480,304);X.clip();X.translate(240+sx,200);X.scale(1+(z-1)*.35,1+(z-1)*.35);X.translate(-240,-200);Backdrop.draw(X,this.bd,t);X.restore();
     X.save();X.beginPath();X.rect(0,0,480,304);X.clip();
@@ -533,14 +694,16 @@ Scenes.register('saf_net',{
       if(duck)X.drawImage(duckPic((p>>4)&1),gx,gy-80,88,80);else X.drawImage(Chars.battler(CAST[this.v].sprite),gx,gy-150,128,160);
       if(p>12&&p<(run?96:140)){const tx=g.say.replace(/\*/g,''),w=textW(tx,19,'bold')+22,bx=clamp(gx+(duck?20:64)-w/2,6,GW-w-6),by=gy-(duck?104:172);cutRect(bx,by,w,30,INKY,4);cutRect(bx+2,by+2,w-4,26,'#fffaf0',3);X.fillStyle=INKY;X.fillRect(clamp(gx+(duck?20:60),bx+8,bx+w-16),by+30,8,4);T(tx,bx+w/2,by+21,19,INKY,'center','bold');}}
     // the afternoon goes on without you
-    if(BO.on&&!this.a.practice){const left=Math.max(0,Math.ceil((BO.total-BO.t)/60)),low=left<=30;UI.panel(244,8,70,54,'dark');H(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),279,30,14,low&&(t>>3)&1||this.debt>0?'#f8b050':'#fff','center');X.drawImage(ItemArt.get('bugnet'),252,34,22,22);T('×'+BO.nets,277,52,18,BO.nets<=3?'#f8a060':'#fff');
-      const f=BO.feed[BO.feed.length-1];if(f&&f.t<230){const tx=f.txt.replace(/\*/g,'');X.globalAlpha=clamp(Math.min(f.t/10,(230-f.t)/20),0,1);cutRect(8,272,textW(tx,17)+(f.c?40:20),25,'rgba(20,24,40,.85)',4);if(f.c){X.save();X.beginPath();X.rect(11,273,22,22);X.clip();X.drawImage(Chars.portrait(CAST[f.c].sprite,{}),14,4,50,50,11,273,22,22);X.restore();}T(tx,f.c?38:18,290,17,'#fff');X.globalAlpha=1;}}
+    const bell=BO.saf&&BO.saf.bell,clk=BO.on||bell;
+    if((BO.on||BO.saf)&&!this.a.practice){const left=Math.max(0,Math.ceil((bell?bell.total-bell.t:BO.total-BO.t)/60)),low=left<=30;if(!clk){if(!BO.saf.qual){UI.panel(244,8,70,36,'dark');X.drawImage(ItemArt.get('bugnet'),252,15,22,22);T('×'+BO.nets,277,33,18,BO.nets<=3?'#f8a060':'#fff');}}else{UI.panel(244,8,70,54,'dark');H(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),279,30,14,low&&(t>>3)&1||this.debt>0?'#f8b050':'#fff','center');X.drawImage(ItemArt.get('bugnet'),252,34,22,22);T(bell?'free':'×'+BO.nets,277,52,18,!bell&&BO.nets<=3?'#f8a060':'#fff');}
+      const f=BO.feed[BO.feed.length-1];if(f&&f.t<230){const tx=f.txt.replace(/\*/g,'');X.globalAlpha=clamp(Math.min(f.t/10,(230-f.t)/20),0,1);cutRect(8,272,textW(tx,17)+(f.c?40:20),25,'rgba(20,24,40,.85)',4);if(f.c){X.save();face(f.c,11,273,22);X.restore();}T(tx,f.c?38:18,290,17,'#fff');X.globalAlpha=1;}}
     // who it is
     UI.panel(8,8,232,92,'box');const nm=nameOf(b);T((b.gold?'GOLDEN ':'')+nm,22,32,textW((b.gold?'GOLDEN ':'')+nm,20,'bold')>204?17:20,b.gold?'#b87808':INKY,'left','bold');
     T('CALM',22,55,18,'#5a6078');UI.bar(70,44,154,11,this.shown/100,calm<34?'#e8503c':calm<62?'#f0b828':'#58c858');T('WINGS & LEGS',22,80,16,'#5a6078');stars(140,69,b.cond,5,'#58b8e8');
+    if(BO.saf&&!this.a.practice){this.yours(b);}else{
     // what it is worth today
     UI.panel(318,8,154,this.a.practice?40:92,'box');T(this.a.practice?'just practice':'worth about',332,this.a.practice?33:30,17,'#5a6078');const ab=about(b);if(!this.a.practice)H(String(ab),458,33,15,ab>=(BO.jar?about(BO.jar):0)?'#2f8a48':'#a87838','right');
-    if(!this.a.practice){const on=BO.theme.set.has(b.id);X.fillStyle=on?'#58c070':'#c8c0b0';cutRect(332,38,126,20,on?'#48a860':'#d0c8b8',3);T((on?'YES: ':'NOT ')+BO.theme.short,395,53,15,on?'#fff':'#7a7468','center','bold');if(BO.jar){X.drawImage(bugMini(BO.jar),332,64,24,24);T('in jar: '+about(BO.jar),458,82,16,'#5a6078','right');}else T('jar: empty',458,82,16,'#5a6078','right');}
+    if(!this.a.practice){const on=BO.theme.set.has(b.id);X.fillStyle=on?'#58c070':'#c8c0b0';cutRect(332,38,126,20,on?'#48a860':'#d0c8b8',3);T((on?'YES: ':'NOT ')+BO.theme.short,395,53,15,on?'#fff':'#7a7468','center','bold');if(BO.jar){X.drawImage(bugMini(BO.jar),332,64,24,24);T('in jar: '+about(BO.jar),458,82,16,'#5a6078','right');}else T('jar: empty',458,82,16,'#5a6078','right');}}
     // what you can do
     X.fillStyle='#20263a';X.fillRect(0,300,GW,GH-300);X.fillStyle='#f8d048';X.fillRect(0,300,GW,3);
     const txt=this.help&&this.phase==='choose'?this.help(m):this.msg;cutRect(10,310,460,42,'#fffaf0',4);Dialog.rich(wrap(txt,438,20).slice(0,1),22,337,999,t);
@@ -596,6 +759,72 @@ Scenes.register('saf_judge',{modal:false,
     cutRect(12,372,456,48,'#161a28',5);cutRect(14,374,452,44,'#fffaf0',4);X.drawImage(Chars.portrait('saf_judge',{talk:s>150&&s<190&&(s>>2)&1}),6,2,64,58,18,376,44,40);if(s<150)T(s<34?`${this.i+1} of ${this.rows.length}. Hush, please.`:'Judge Quill counts under her breath...',74,402,19,INKY);else{const L=wrap(r.q,300,20);Dialog.rich(L.slice(0,2),74,L.length>1?392:402,999,t);}
     if(s>158&&(t>>4)&1)UI.hint(400,403,'a','Next','#5a6078');}});
 
+// ═════════════ SAFARI SCENES ═════════════
+/** A little face in a box: people, or the loudspeaker */
+function face(id,x,y,s){X.save();X.beginPath();X.rect(x,y,s,s);X.clip();const sp=id==='you'?'player':CAST[id].sprite;if(sp.startsWith('item:'))X.drawImage(ItemArt.get(sp.slice(5)),x,y,s,s);else X.drawImage(Chars.portrait(sp,{}),14,4,50,50,x,y,s,s);X.restore();}
+const bootPic=()=>pic('boot',22,22,p=>{const b=ramp('#a86a38');p.gpoly([[6,2],[13,2],[13,11],[19,14],[20,18],[5,18]],b);p.rect(4,18,17,3,'#4a2c1c');p.rect(6,2,7,3,b[4]);for(let i=0;i<3;i++)p.rect(10,7+i*3,4,1,'#f4e8c8');p.outline();});
+const stampPic=(c,n='')=>pic('stamp'+c,24,24,p=>{p.ring(12,12,10,10,c,2);p.ring(12,12,7,7,c,1);p.ball(12,13,3.4,4,ramp(c));p.line(12,9,9,5,c);p.line(12,9,15,5,c);for(const d of[-1,1])for(const y of[11,13,16])p.line(12+d*3,y,12+d*5,y+(y-13)*.5,c);});
+const tip=(x,y,c)=>{X.fillStyle=c;X.beginPath();X.moveTo(x,y);X.lineTo(x-9,y-9);X.lineTo(x+9,y-9);X.fill();};
+const TICKN=['DAY TICKET','SILVER TICKET',"KING'S TICKET"];
+
+// the winner, on the spot
+Scenes.register('saf_rank',{
+  enter(a){this.a=a;Sfx('open');if(fastT()||BO.bot)Scenes.pop();},
+  update(){const t=this.t,n=this.a.rows.length;for(let i=0;i<n;i++)if(t===18+i*16)Sfx(i===n-1?'fanfare':'pop');if(t===18+n*16&&this.a.me.place===1)confetti(60);if(t>30+n*16&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Sfx('select');BO.conf=[];Scenes.pop();}else if(t<18+n*16&&(Input.pressed('a')||Input.tap)){Input.tap=null;this.t=18+n*16-1;}},
+  draw(){const{rows,kind,me,prize}=this.a,t=this.t,K=BELLS[kind],n=rows.length;UI.begin('saf_rank');UI.backdrop('#a8483c','#9c4036');UI.header(K.name,'THE BELL');
+    rows.forEach((r,i)=>{const at=18+(n-1-i)*16,k=ease.back(clamp((t-at)/12,0,1));if(t<at)return;const y=50+i*50,x=14+(1-k)*300,you=r.who==='you';cutRect(x,y,452,46,'#161a28',5);cutRect(x+2,y+2,448,42,you?'#ffe9a0':i?'#fffaf0':'#fff2c0',4);
+      cutRect(x+8,y+7,34,32,['#f0b830','#c4ccd8','#d08a50'][i]||'#b8b0a0',4);H(String(i+1),x+25,y+30,16,INKY,'center');cutRect(x+50,y+5,36,36,'#48587c',3);face(r.who,x+51,y+6,34);T(you?G.name:CAST[r.who].name.replace(/,.*/,''),x+94,y+30,20,INKY,'left','bold');
+      r.bugs.slice(-4).forEach((b,j)=>{X.drawImage(bugMini(b,(t>>4)&1),x+214+j*30,y+8,30,30);});H(K.val(r.v),x+440,y+31,K.val(r.v).length>7?13:16,i?'#5a6078':'#c8372c','right');});
+    if(t>18+n*16){const y=50+n*50+6;cutRect(14,y,452,60,'#161a28',5);cutRect(16,y+2,448,56,'#e4f4d8',4);T(me.place===1?'You win!':`You came *${ORDW[me.place]}*.`.replace(/\*/g,''),96,y+26,20,'#2f7a50','left','bold');X.drawImage(ItemArt.get(prize[0]),34,y+8,44,44);T(`${prize[1]>1?prize[1]+' × ':''}${ITEMS[prize[0]].name}`,96,y+49,19,INKY);if(this.a.gold)T('...and the bug is GOLD.',452,y+49,17,'#b87808','right','bold');
+      if((t>>5)&1)UI.hint(400,420,'a','','#fff');}
+    for(const c of BO.conf){c.y+=c.v;c.x+=Math.sin(c.y*.03+c.s)*1.2;X.fillStyle=c.c;X.fillRect(c.x,c.y,8*Math.abs(Math.sin(c.y*.06+c.s))+2,6);}
+  }});
+
+// home again: everything that came with you
+Scenes.register('saf_sum',{
+  enter(a){this.a=a;Sfx('paper');const L=a.got;this.best=[...L].sort((x,y)=>this.val(y)-this.val(x))[0];this.list=[...L];if(fastT()||BO.bot)Scenes.pop();},
+  val:b=>(b.gold?200:0)+SP[b.id][0]*30+(b.fresh?20:0)+SP[b.id][1]+b.sz*4,
+  update(){const t=this.t,n=Math.min(24,this.list.length);if(t>20&&t<20+n*6&&t%6===0)Sfx('pop',{v:.5});if(t===30+n*6&&this.a.fresh)Sfx('stamp');if(t>44+n*6&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Sfx('select');Scenes.pop();}else if(t>16&&t<40+n*6&&(Input.pressed('a')||Input.tap)){Input.tap=null;this.t=40+n*6;}},
+  draw(){const a=this.a,t=this.t,L=this.list,n=L.length;UI.begin('saf_sum');UI.backdrop('#3f7a58','#387050');UI.header('HOME WITH YOU',TICK[a.cup].name);
+    // best find
+    cutRect(12,48,168,238,'#161a28',6);cutRect(14,50,164,234,'#fffaf0',5);cutRect(14,50,164,26,'#f8d878',5);T('BEST FIND',96,69,18,INKY,'center','bold');X.fillStyle='#d4ecc4';X.fillRect(24,84,144,120);X.fillStyle='#b8dca4';X.fillRect(24,174,144,30);
+    if(this.best){const b=this.best,im=bugPic(b,(t>>4)&1),k=1.5+b.sz*.4;X.imageSmoothingEnabled=false;X.drawImage(im,96-32*k,196-60*k,64*k,64*k);if(b.gold&&t%40<20)for(const[x,y]of[[40,100],[150,120],[60,170]]){X.fillStyle='#ffe860';X.fillRect(x,y-5,3,12);X.fillRect(x-5,y,12,3);}const nm=nameOf(b);T(nm,96,226,textW(nm,19,'bold')>150?15:19,b.gold?'#b87808':INKY,'center','bold');T(`Lv ${b.lv}   ${cmOf(b)}`,96,250,18,'#5a6078','center');T(RARN[SP[b.id][0]],96,273,16,['#7a8a80','#3f8ac0','#9a58c0','#d08a10'][SP[b.id][0]],'center','bold');}else{T('Fresh air.',96,150,20,'#5a7a60','center','bold');}
+    // everybody else
+    cutRect(188,48,280,238,'#161a28',6);cutRect(190,50,276,234,'#fffaf0',5);if(!n){wrap('No bugs. They have voted it their *favourite* visit so far.'.replace(/\*/g,''),230,20).forEach((l,i)=>T(l,328,140+i*26,20,'#5a6078','center'));}
+    const W=n>20?45:54,C=n>20?6:5,HH=n>20?45:56;L.slice(0,C*(n>20?5:4)).forEach((b,i)=>{const at=20+i*6;if(t<at)return;const k=ease.back(clamp((t-at)/10,0,1)),x=194+(i%C)*W+W/2,y=54+Math.floor(i/C)*HH+HH/2;X.save();X.translate(x,y);X.scale(k,k);cutRect(-W/2+2,-HH/2+2,W-4,HH-4,b.gold?'#ffe9a0':b.fresh?'#ffe0d4':'#ece6d4',4);X.drawImage(bugMini(b,(t>>4)&1),-16,-20,32,32);T('Lv '+b.lv,0,HH/2-6,14,'#5a6078','center');X.restore();if(b.fresh){cutRect(x-W/2+1,y-HH/2,34,15,'#d8483c',3);T('NEW',x-W/2+18,y-HH/2+12,13,'#fff','center','bold');}});
+    // the three numbers
+    const box=(x,l,v,c)=>{cutRect(x,294,148,58,'#161a28',5);cutRect(x+2,296,144,54,'#fffaf0',4);T(l,x+74,314,16,'#5a6078','center');H(v,x+74,343,17,c,'center');};box(12,n===1?'bug':'bugs',String(n),'#2f7a58');box(166,a.fresh===1?'new stamp':'new stamps',String(a.fresh),'#c8372c');box(320,'the bell',a.place?ORD(a.place):'-','#c88a10');
+    const m=a.team&&a.hotel?`${a.team} in your team, ${a.hotel} in the BUG HOTEL`:a.hotel?'All in the BUG HOTEL':a.team?'All in your team':'';if(m)T(m,240,376,18,'#e8f4e0','center');T(`Spotter's Card: ${a.stamps} of ${CARD.length}`,240,400,18,'#f8e8a0','center');if(t>44+n*6&&(t>>5)&1)UI.hint(400,422,'a','','#fff');}});
+
+// the Spotter's Card
+Scenes.register('saf_spot',{
+  enter(){const S=stamps().st;UI.setFocus('c'+Math.max(0,CARD.findIndex(id=>!S[id])),'saf_spot');Sfx('paper');this.at=Math.max(0,CARD.findIndex(id=>!S[id]));if(fastT())Scenes.pop();},
+  update(){if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
+  draw(){const S=stamps(),t=this.t,n=CARD.filter(id=>S.st[id]).length;UI.begin('saf_spot');UI.backdrop('#b85a48','#ac5040');UI.header("SPOTTER'S CARD",`${n} of ${CARD.length}`);
+    // the next thing it gets you
+    const nx=REWARDS.find((r,i)=>!(r.page?r.page.every(id=>S.st[id]):n>=r.n));cutRect(10,46,460,30,'#161a28',4);cutRect(12,48,456,26,'#fff4d0',3);if(nx){const c=nx.page?nx.page.filter(id=>S.st[id]).length:n;UI.bar(20,57,130,10,c/nx.n,'#58b868');T(nx.page?`Every DAY kind, ${c} of ${nx.n}: ${nx.what}`:`${c} of ${nx.n}: ${nx.what}`,160,68,18,INKY);}else T('Full. The duck has been told.',240,68,19,'#2f7a50','center','bold');
+    CARD.forEach((id,i)=>{const x=10+(i%9)*51.2,y=82+Math.floor(i/9)*46,on=UI.isFocus('c'+i),have=S.st[id];if(on)this.at=i;cutRect(x,y,49,44,on?'#fff':'#161a28',4);cutRect(x+2,y+2,45,40,have?mixHex(HCOL[CARDH[id]],'#fffaf0',.62):mixHex(HCOL[CARDH[id]],'#6a5a50',.72),3);
+      const im=BugArt.mini(id,'left',have&&on?(t>>4)&1:0,{});if(have){X.drawImage(im,x+7,y+4,36,36);X.save();X.globalAlpha=.85;X.drawImage(stampPic('#d0402c'),x+28,y+22,20,20);X.restore();}else X.drawImage(shade(id),x+9,y+6,32,32);
+      if(TIER[id]&&!have){X.fillStyle=TIER[id]>1?'#f0b830':'#d8e0ec';X.fillRect(x+39,y+5,6,6);}if(UI.hit('c'+i,x,y,49,44,{sfx:'tick'}))this.at=i;});
+    const id=CARD[this.at],have=S.st[id],y=362;cutRect(10,y,460,40,'#161a28',4);cutRect(12,y+2,456,36,'#fffaf0',3);T(have?BUGS[id].name:'???',22,y+26,20,have?INKY:'#8a8078','left','bold');T((have?'':'Look '+WHERE[CARDH[id]]+'. ')+(have?`${WHERE[CARDH[id]]}`:TIER[id]?TICKN[TIER[id]]+'.':''),460,y+26,17,'#5a6078','right');
+    UI.footer([['b','Back']]);}});
+/** The outline of something you haven't met yet */
+const shades=new Map();function shade(id){let c=shades.get(id);if(!c){const im=BugArt.mini(id,'left',0,{});c=makeCanvas(im.width,im.height);const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#4a3a34';g.fillRect(0,0,c.width,c.height);shades.set(id,c);}return c;}
+
+/** An arrow at the edge of the screen, or over the thing itself when you can see it */
+function pointTo(x,y,cx,cy,t,c='#f8d048'){const b=Math.sin(t*.12)*3,dx=x*16+8-cx,dy=y*16+8-cy,far=dx<14||dy<44||dx>VW-14||dy>VH-36;if(far){const a=Math.atan2(dy-VH/2,dx-VW/2),X0=clamp(240+Math.cos(a)*200,40,440),Y0=clamp(216+Math.sin(a)*150,120,340);X.save();X.translate(X0+Math.cos(a)*b,Y0+Math.sin(a)*b);X.rotate(a);X.fillStyle=INKY;X.beginPath();X.moveTo(20,0);X.lineTo(-13,-17);X.lineTo(-13,17);X.fill();X.fillStyle=c;X.beginPath();X.moveTo(15,0);X.lineTo(-10,-12);X.lineTo(-10,12);X.fill();X.restore();}
+  else{const Y0=dy*2-34+b;X.fillStyle=INKY;X.beginPath();X.moveTo(dx*2,Y0+15);X.lineTo(dx*2-15,Y0-10);X.lineTo(dx*2+15,Y0-10);X.fill();X.fillStyle=c;X.beginPath();X.moveTo(dx*2,Y0+10);X.lineTo(dx*2-10,Y0-7);X.lineTo(dx*2+10,Y0-7);X.fill();}}
+/** Over the park on a visit: three numbers. When the bell is on: a clock, the rule, and everybody's score */
+function safHud(cx,cy,t){const V=BO.saf,B=V.bell&&V.bell.live?V.bell:null;
+  if(!B){const w=V.qual?176:250;UI.panel(8,8,w,34,'dark');let x=16;if(!V.qual){X.drawImage(bootPic(),x,13,24,24);T(String(V.steps),x+30,32,20,V.steps<=50?'#f8a060':'#fff');x+=84;X.drawImage(ItemArt.get('bugnet'),x,13,24,24);T('×'+BO.nets,x+27,32,20,BO.nets<=3?'#f8a060':'#fff');x+=74;}
+    X.drawImage(jarPic(),x,11,22,27);T(V.qual?`bugs: ${Math.min(2,V.got.length)} of 2`:String(V.got.length),x+30,32,20,'#f8e8a0');
+    if(V.qual&&BO.tip&&!Script.running){const q=CONTEST.at();TO('WALK INTO A BUG!',240,370+Math.sin(t*.12)*3,24,'#f8d048','center','head');pointTo(q[0],q[1],cx,cy,t);}}
+  else{const K=BELLS[B.kind],left=Math.max(0,Math.ceil((B.total-B.t)/60)),low=left<=10;UI.panel(8,8,424,34,'dark');H(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),46,31,16,low&&(t>>3)&1?'#f86858':'#fff','center');cutRect(86,13,340,24,'#c8483c',3);T(K.short,256,32,18,'#fff','center','bold');
+    if(!B.over&&!Script.running&&!Dialog.active){if(B.spot&&!BO.inRing(World.player.x,World.player.y))pointTo(B.spot[0],B.spot[1]-2,cx,cy,t);if(B.gold&&!B.gold.gone&&B.gold.held!=='you')pointTo(B.gold.x,B.gold.y,cx,cy,t,'#ffe860');}
+    // everybody, all the time
+    if(!Dialog.active){const L=BO.standings(),n=L.length,W=Math.floor(464/n);['you',...BO.riv.map(e=>e.rid)].forEach((id,i)=>{const q=B.sc[id],x=8+i*W,you=id==='you',y=GH-40-(q.pop>0?Math.sin(q.pop/40*Math.PI)*8:0),lead=L[0]===q&&q.v>0,e=you?null:BO.riv.find(r=>r.rid===id);cutRect(x,y,W-4,36,lead?'#f8d048':'#141828',4);cutRect(x+2,y+2,W-8,32,you?'#3c5a88':'rgba(36,42,62,.96)',3);cutRect(x+4,y+4,28,28,e&&e.st==='work'?'#f8a060':'#48587c',3);face(id,x+5,y+5,26);
+      const mid=x+33+(W-38)/2;if(B.kind==='three'){for(let k=0;k<3;k++){X.fillStyle='#0c101c';X.fillRect(mid-20+k*14,y+12,12,12);X.fillStyle=k<q.v?'#f8d048':'#50587a';X.fillRect(mid-18+k*14,y+14,8,8);}}else{const v=K.val(q.v);T(v,mid,y+25,v.length>6?16:18,lead?'#f8e080':'#fff','center','bold');}});}}
+}
 // ═════════════ SCENE: RECORDS ═════════════
 Scenes.register('saf_wall',{enter(){Sfx('open');if(Test.on&&Test.fast)Scenes.pop();},update(){if(Input.pressed('b')||Input.pressed('a')||Input.tap){Input.tap=null;Sfx('back');Scenes.pop();}},
   draw(){UI.begin('saf_wall');UI.backdrop('#2f5a44','#2a523e');const r=recs();UI.header('THE RECORD BOARD','THE GREAT BUG-OFF');const box=(x,l,v,c)=>{cutRect(x,48,108,60,'#161a28',5);cutRect(x+2,50,104,56,'#fffaf0',4);T(l,x+54,68,16,'#5a6078','center');H(String(v),x+54,98,20,c,'center');};
@@ -621,13 +850,14 @@ Scenes.register('saf_page',{enter(a){this.a=a||{};this.step=0;Sfx('paper');if(Te
 
 // ═════════════ OVER THE PARK: clock, jar, news, what people shout ═════════════
 const _hud=World.hud;
-World.hud=function(cx,cy){if(!this.map||this.map.id!=='safaripark'||!(BO.on||BO.dusk))return _hud.call(this,cx,cy);
+World.hud=function(cx,cy){if(!this.map||this.map.id!=='safaripark'||!(BO.on||BO.dusk||BO.saf))return _hud.call(this,cx,cy);
   // what people are saying
   for(const e of BO.riv){if(!e.bub||e.gone)continue;const x=(e.px+8-cx)*2,y=(e.py-22-cy)*2;if(x<-60||x>GW+60||y<40||y>GH+30)continue;const a=Math.min(1,e.bub.t/10),w=textW(e.bub.txt,17,'bold')+18,bx=clamp(x-w/2,4,GW-w-4);X.globalAlpha=a;cutRect(bx,y-22,w,25,INKY,4);cutRect(bx+2,y-20,w-4,21,'#fffaf0',3);X.fillStyle=INKY;X.fillRect(x-4,y+3,8,4);X.fillStyle='#fffaf0';X.fillRect(x-2,y+1,4,4);T(e.bub.txt,bx+w/2,y-4,17,INKY,'center','bold');X.globalAlpha=1;}
   for(const c of BO.conf){c.y+=c.v;c.x+=Math.sin(c.y*.03+c.s)*1.2;X.fillStyle=c.c;const q=Math.abs(Math.sin(c.y*.06+c.s));X.fillRect(c.x,c.y,8*q+2,6);if(c.y>GH+10)c.y=c.stop?9999:-20;}
   if(BO.big){const b=BO.big;if(b.t0===undefined)b.t0=UI.t;b.t=UI.t-b.t0;const L=b.s.length>5,E=L?116:40,k=ease.back(Math.min(1,b.t/12)),o=clamp((E-b.t)/10,0,1);if(b.t>=E)BO.big=null;else{X.save();X.globalAlpha=o;X.translate(GW/2,GH/2-(L?112:30));X.scale(k,k);if(L){X.rotate(-.04);}TO(b.s,0,20,L?Math.min(44,Math.floor(430/b.s.length)):72,'#f8d048','center','head');if(b.sub){const w=textW(b.sub,22,'bold')+24;cutRect(-w/2,34,w,32,'rgba(20,24,40,.88)',4);T(b.sub,0,56,22,'#fff','center','bold');}X.restore();}}
-  if(BO.on&&!Dialog.active)for(const e of BO.riv){// whose bug is that? the face of whoever is running for it
+  if((BO.on||BO.saf)&&!Dialog.active)for(const e of BO.riv){// whose bug is that? the face of whoever is running for it
     const b=e.tgt;if(!b||b.gone||b.hide||b.held==='you'||e.bub||e.st!=='chase'&&e.st!=='work')continue;const x=(b.px+8-cx)*2,y=(b.py-10-cy)*2-(e.st==='work'?18:0)+Math.sin(this.t*.15)*3;if(x<20||x>GW-20||y<100||y>GH-40)continue;cutRect(x-15,y-30,30,30,INKY,4);cutRect(x-13,y-28,26,26,e.st==='work'?'#f8a060':'#fffaf0',3);X.save();X.beginPath();X.rect(x-12,y-27,24,24);X.clip();X.drawImage(Chars.portrait(CAST[e.rid].sprite,{}),14,4,50,50,x-12,y-27,24,24);X.restore();X.fillStyle=INKY;X.fillRect(x-4,y,8,3);X.fillRect(x-2,y+3,4,3);}
+  if(BO.saf){if(Dialog.active&&!Scenes.has('saf_net')||Scenes.top.name!=='world')return;if(this.banner)this.banner=null;safHud(cx,cy,this.t);feed(46);menuBtn();return;}
   if(!BO.on||Dialog.active&&!Scenes.has('saf_net'))return;
   // everybody's jar, along the bottom
   if(!Dialog.active){const n=BO.riv.length,W=62,x0=Math.round((GW-n*W+4)/2);BO.riv.forEach((e,i)=>{const x=x0+i*W,b=e.jar,q=b&&b!==e.sj;if(q){e.sj=b;e.jt=60;}if(e.jt>0)e.jt--;const up=e.jt>0?Math.sin(e.jt/60*Math.PI)*7:0,y=GH-34-up;cutRect(x,y,58,30,e.jt>0&&(this.t>>2)&1?'#f8d048':'rgba(20,24,40,.8)',4);cutRect(x+2,y+2,26,26,e.st==='work'?'#f8a060':'#48587c',3);X.save();X.beginPath();X.rect(x+3,y+3,24,24);X.clip();X.drawImage(Chars.portrait(CAST[e.rid].sprite,{}),14,4,50,50,x+3,y+3,24,24);X.restore();if(b)X.drawImage(bugMini(b,(this.t>>4)&1),x+30,y+2,26,26);else T('?',x+43,y+21,18,'#8c98b8','center','bold');});}
@@ -639,9 +869,11 @@ World.hud=function(cx,cy){if(!this.map||this.map.id!=='safaripark'||!(BO.on||BO.
   cutRect(212,13,214,24,BO.theme.id==='glow'?'#8a6ac0':'#48a860',3);T('TODAY: '+BO.theme.short,319,32,18,'#fff','center','bold');
   // the jar
   UI.panel(8,46,96,38,'dark');X.fillStyle='rgba(200,240,248,.25)';cutRect(14,50,30,30,'#4a5a78',3);if(BO.jar){X.drawImage(bugMini(BO.jar,(this.t>>4)&1),14,50,30,30);T('~'+about(BO.jar),70,72,20,'#f8d878','center','bold');if(moodOf(BO.jar))arrowUD(94,59,moodOf(BO.jar),this.t);}else T('empty',72,71,17,'#a8b0c8','center');
-  BO.feed.forEach((f,i)=>{const s=f.t<10?f.t/10:f.t>240?(260-f.t)/20:1,tx=f.txt,y=46+i*26;X.globalAlpha=clamp(s,0,1);const w=Math.min(362,textW(tx.replace(/\*/g,''),17)+(f.c?40:20));cutRect(110,y,w,24,'rgba(20,24,40,.82)',4);if(f.c){X.save();X.beginPath();X.rect(113,y+1,22,22);X.clip();X.drawImage(Chars.portrait(CAST[f.c].sprite,{}),14,4,50,50,113,y+1,22,22);X.restore();}T(tx.replace(/\*/g,''),f.c?140:120,y+17,17,'#fff');X.globalAlpha=1;});
-  if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
+  feed(46,110);menuBtn();
 };
+/** The last two things that happened */
+function feed(y0,x0=8){BO.feed.forEach((f,i)=>{const s=f.t<10?f.t/10:f.t>240?(260-f.t)/20:1,tx=f.txt,y=y0+i*26;X.globalAlpha=clamp(s,0,1);const w=Math.min(472-x0,textW(tx.replace(/\*/g,''),17)+(f.c?40:20));cutRect(x0,y,w,24,'rgba(20,24,40,.82)',4);if(f.c)face(f.c,x0+3,y+1,22);T(tx.replace(/\*/g,''),x0+(f.c?30:10),y+17,17,'#fff');X.globalAlpha=1;});}
+function menuBtn(){if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}}
 const LOBBY=[['jesse',11,4,'right'],['pip',8,9,'up'],['margo',4,4,'left'],['sal',7,6,'left'],['tomi',13,2,'up'],['pettibone',5,3,'up']];
 const inLobby=id=>!flag('contest_done')?true:id!=='jesse'&&!flag('c5_done');
 // ═════════════ THE PARK ═════════════
@@ -655,8 +887,8 @@ for(const id of['tree','pine','bigtree','fruittree','bush','rock','boulder','ree
 const sgn=(x,y,t)=>['signpost',x,y,{text:t}];
 const strew=(id,list,o={})=>list.map(([x,y],i)=>[id,x,y,Object.assign({seed:i},o)]);
 defMap('safaripark',{
-  name:'THE PARK',theme:'saf_park',music:()=>BO.on?'regatta':BO.dusk?'party':'mosswick',bg:'meadow',weather:()=>BO.dusk||BO.on&&BO.k()>.72?'fireflies':'pollen clouds',light:()=>BO.light(),lantern:1,
-  start:[30,46],startDir:'up',gates:{start:[30,46],stage:[30,40]},get nocompanion(){return !!(BO.on||BO.dusk||BO.prep);},get nofollow(){return !!(BO.on||BO.dusk||BO.prep);},
+  name:'THE PARK',theme:'saf_park',music:()=>BO.on||BO.saf&&BO.saf.bell?'regatta':BO.dusk?'party':'mosswick',bg:'meadow',weather:()=>BO.dusk||BO.on&&BO.k()>.72?'fireflies':'pollen clouds',light:()=>BO.light(),lantern:1,
+  start:[30,46],startDir:'up',gates:{start:[30,46],stage:[30,40]},get nocompanion(){return !!(BO.on||BO.dusk||BO.saf||BO.prep);},get nofollow(){return !!(BO.on||BO.dusk||BO.saf||BO.prep);},get nohatch(){return !!BO.saf;},onStep:()=>BO.stepped(),
   get fastTravel(){return flag('contest_done')?[30,43]:undefined;},
   open:HILL,rows:[
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -715,7 +947,8 @@ defMap('safaripark',{
     // the stage and the square in front of it
     ['saf_deck',25,35],['saf_stage',25,34],['saf_podium',29,35,{solid:false}],['saf_cup',34,36,{bare:true,lift:-2,if:()=>BO.dusk,solid:true}],
     ...strew('bench',[[23,40],[26,40],[33,40],[36,40],[23,42],[26,42],[33,42],[36,42]]),['lantern_post',22,38],['lantern_post',38,38],['lantern_post',24,46],['lantern_post',36,46],
-    ['flowerbed',22,44],['flowerbed',37,44],['planter',25,44],['planter',34,44],['umbrella_table',26,46],['umbrella_table',33,46],
+    ['flowerbed',22,44],['flowerbed',37,44],['planter',34,44],['saf_hut',25,46,{label:'Tickets',talk:s=>hutTalk(s)}],['umbrella_table',33,46],['saf_turn',28,47],['saf_turn',32,47],['saf_bell',32,44,{label:'Look',text:()=>BO.bell?'It is still *humming*.':['*THE PARK BELL.* When it rings, everybody in the park is in a contest.','There is a rope. There is a sign on the rope. It says *NO, SAL*.']}],
+    ...[[16,33],[40,19],[27,14],[38,12],[40,27],[43,39],[24,15]].slice(0,6).map(([x,y])=>['saf_speaker',x,y,{text:'A loudspeaker on a pole. If you listen closely, Mr. Bunting is *eating a biscuit*.'}]),
     ['noticeboard',37,45,{text:['*PARK RULES.* 1. One jar. 2. One bug. 3. Walk near the shy ones. 4. Do not feed the duck.','*4b.* Do not feed the duck *your bug*.']}],
     // the pond
     ['saf_easel',31,5,{text:'The pond, in oils. The duck has been painted out, and has come back.'}],['saf_willow',28,22],['bench',31,21,{text:'A bench facing the water. *FOR OTTILIE, WHO ONLY EVER CAME TO SIT.*'}],
@@ -748,11 +981,11 @@ defMap('safaripark',{
   npcs:[
     {id:'saf_duck',sprite:'kid1',name:'THE DUCK',x:33,y:20,dir:'left',move:'wander',range:2,if:()=>!BO.dusk,talk:s=>duck(s)},
     {id:'saf_paint',x:32,y:5,dir:'left',noturn:true,if:()=>!BO.dusk,talk:s=>painter(s)},
-    {id:'saf_lost',x:3,y:26,dir:'right',if:()=>!BO.dusk,talk:async s=>{await s.say('saf_lost',flag('saf_lost1')?['The gift shop is *behind* me now, I think.','I like it in here, honestly. The bees know me.']:["Is this the way to the *gift shop?*","I've been asking since Tuesday."]);setFlag('saf_lost1');}},
+    {id:'saf_lost',x:3,y:26,dir:'right',if:()=>!BO.dusk&&!(BO.saf&&BO.saf.who.includes('saf_lost')),talk:async s=>{await s.say('saf_lost',flag('saf_lost1')?['The gift shop is *behind* me now, I think.','I like it in here, honestly. The bees know me.']:["Is this the way to the *gift shop?*","I've been asking since Tuesday."]);setFlag('saf_lost1');}},
     {id:'saf_steward2',sprite:'saf_steward',name:'MR. BUNTING',x:28,y:39,dir:'down',if:()=>!BO.dusk,talk:s=>stewardPark(s)},
   ],
   exits:[{x:29,y:48,w:3,h:1,dir:'down',to:'safarilodge',at:'terrace',run:s=>leavePark(s)}],
-  wild:{n:5,if:()=>!BO.on&&!BO.dusk&&flag('contest_done'),get list(){const a=clamp(partyLevel()-2,22,46);return[['bee',10],['monarch',6],['cricket',10],['ladybug',8],['crabspider',5],['hawkmoth',3],['stag',3],['orchid',1]].map(([i,w])=>[i,a,a+2,w]);}},
+  wild:{n:5,if:()=>!BO.on&&!BO.dusk&&!BO.saf&&!BO.prep&&flag('contest_done'),get list(){const a=clamp(partyLevel()-2,22,46);return[['bee',10],['monarch',6],['cricket',10],['ladybug',8],['crabspider',5],['hawkmoth',3],['stag',3],['orchid',1]].map(([i,w])=>[i,a,a+2,w]);}},
   onEnter:s=>parkEnter(s),update:w=>BO.tick(w),
   drawOver:(g,cx,cy,t)=>{for(let i=0;i<9;i++)flutter(g,50*16+8,25*16,t,i,54);BO.drawWorld(g,cx,cy,t);},
   lights:(glow,t)=>{if(BO.dusk||BO.on&&BO.k()>.6){glow(88+7*16,11*16,34,'#ffb060',.7);glow(50*16+8,25*16,90,'#c8fff0',.8);}},
@@ -782,7 +1015,7 @@ defMap('safarilodge',{
   ],
   legend:{},
   objects:[
-    ['saf_doors',9,1,{}],['window',3,1,{sun:true}],['window',14,1,{sun:true}],['door_mat',9,12],['door_mat',9,2],['fireplace',1,2],['clock_wall',7,1],
+    ['saf_doors',9,1,{}],['window',3,1,{sun:true}],['saf_spotter',14,1,{label:'Read',talk:s=>cardTalk(s)}],['saf_season',7,3,{label:'Read',talk:s=>seasonTalk(s)}],['door_mat',9,12],['door_mat',9,2],['fireplace',1,2],['clock_wall',7,1],
     ['saf_win',4,1,{odd:'pigeon',c:'#d0d8c0',text:'*1974.* "A VERY LARGE MOTH." It is a pigeon.'}],['saf_win',5,1,{b:'orchid',c:'#c8e0c8',text:['*1987.* An ORCHID MANTIS. It turned out to be an orchid.','They let it stand.']}],['saf_win',6,1,{b:'stag',c:'#d8c8a0',text:'*1998.* D. PLUM, with a STAG BEETLE. She is smiling. It is not.'}],['saf_win',8,1,{odd:'duck',c:'#a8d8e8',text:['*1961.* A DUCK.','There was an inquiry. The duck was asked to leave. The duck kept the medal.']}],
     ['saf_win',11,1,{odd:'empty',c:'#c8c0b8',text:['*TEN YEARS AGO.* An empty frame.','A little card says: *NOT HELD.* Somebody has dusted it.']}],['saf_win',12,1,{odd:'jar',c:'#e8d0b8',text:['*2009.* "NOTHING, IN A JAR." By Mr. Pettibone.',"It got *four points*, for being very well kept."]}],
     ['saf_win',13,1,{b:'firefly',c:'#384870',text:()=>recs().wins?['The newest frame. A photo of *you*, mid-blink.']:"*LAST YEAR.* SCOUT TOMI, with a FIREFLY. He has signed it. He has signed the wall as well."}],
@@ -810,16 +1043,17 @@ const nextTheme=()=>TH[recs().n%TH.length];
 
 /** You reached a bug */
 async function meet(s,e){
-  if(!BO.on||e.gone)return;const p=World.player;p.dir=dirTo(p.x,p.y,e.x,e.y)||p.dir;const rival=e.held;
+  const V=BO.saf;if(!BO.on&&!V||e.gone)return;const p=World.player;p.dir=dirTo(p.x,p.y,e.x,e.y)||p.dir;const rival=e.held;
   if(e.hide){e.hide=false;e.hidden=false;Sfx('rustle');World.burst(e.px+8,e.py+10,'leaf',8,{c:'#2c8444'});markSeenOnce(e.b.id);await s.wait(14);}
-  if(BO.nets<=0){e.skip=BO.t+200;BO.news('Out of nets! Enjoy the view.');return;}
+  if(BO.nets<=0&&!BO.freeNets()){e.skip=BO.t+200;BO.news('Out of nets! Enjoy the view.');return;}
   if(rival){rival.tgt=null;rival.act=null;rival.st='think';rival.wait=120;}e.held='you';BO.tip=0;
   if(rival)BO.bub(rival,{sal:'I was ARRESTING that!',pip:'HEY! ...HI!',tomi:'Queue-jumping!',margo:'Oi! Cheeky.',pettibone:'I say!',jesse:'Rude.'}[rival.rid]||'Hey!',120);
   e.emote={k:'!',t:20};await s.wait(10);BO.met=(BO.met||0)+1;
-  const r=await s.scene('saf_net',{b:e.b,hab:e.hab,ran:p.run,calm:e.lucky?94:undefined,first:e.b.id==='potato'?undefined:e.lucky?'It has been following you. It *likes* you.':!flag('contest_done')&&BO.met===1?'*NECTAR* calms it. *CREEP* gets you closer.':undefined});
+  const learn=V&&V.qual&&V.got.length===0&&!BO.bell,r=await s.scene('saf_net',{e,b:e.b,hab:e.hab,ran:p.run,help:learn?m=>m.drops===3&&m.calm<70?'*NECTAR* first. A calm bug stays put.':m.near<1?'Now *CREEP*. Closer is easier.':'Good. *NET!* Press when the ring meets the bug.':undefined,practice:0,calm:e.lucky?94:V&&V.qual?62+rnd(8):undefined,first:e.prize?'It is out of *breath*. So are you.':e.b.id==='potato'?undefined:e.lucky?'It has been following you. It *likes* you.':!flag('contest_done')&&BO.met===1?'*NECTAR* calms it. *CREEP* gets you closer.':undefined});
   e.held=null;if(r.r==='left'){e.skip=BO.t+170;e.wait=50;return;}
-  e.by=r.r==='caught'?'you':'';BO.drop(e);if(rival&&r.r!=='caught')BO.bub(rival,'Now look.',90);
+  e.by=r.r==='caught'?'you':'';if(V){if(r.r==='caught'){BO.tally('you',e);BO.drop(e);}else BO.lose(e);}else BO.drop(e);if(rival&&r.r!=='caught')BO.bub(rival,'Now look.',90);
   if(r.r!=='caught'){World.burst(e.px+8,e.py+8,'leaf',6);if(BO.nets===0)BO.news('That was the last net.');return;}
+  if(V)return keepIt(s,r.b);
   BO.caught++;await jarIt(s,r.b);
 }
 async function jarIt(s,b){
@@ -832,6 +1066,110 @@ const TALKR={pip:["CAN'T TALK! BUGS!","I've got a STRATEGY! It's RUNNING!"],marg
 async function rivalTalk(s,e){const p=World.player;e.dir=OPP[p.dir];e.wait=40;const L=TALKR[e.rid]||WHO[e.rid].idle;e.tk=(e.tk||0)+1;await s.say(e.rid,L[(e.tk-1)%L.length]);
   if(e.rid==='jesse'&&!e.tip&&BO.on){e.tip=1;const b=[...BO.bugs].filter(b=>!b.held&&!b.hide).sort((a,b)=>est(b.b)-est(a.b))[0];if(b){b.hx=b.x;b.life=Math.max(b.life,2400);BO.news(`Jesse nods at ${NAMES[b.hab]}`,'jesse');}}}
 
+// ═════════════ ON SAFARI ═════════════
+/** It is yours. One line, no fuss */
+async function keepIt(s,b){const V=BO.saf,g=newBug(b.id,b.lv,{gold:!!b.gold}),where=gainBug(g),S=stamps(),fresh=CARDH[b.id]&&!S.st[b.id],go=Object.assign({},flag('saf_go'));go.got=(go.got||0)+1;setFlag('saf_go',go);
+  if(V.qual)setFlag('saf_qn',(flag('saf_qn')||0)+1);V.got.push(Object.assign({},b,{fresh:!!fresh,where}));BO.caught++;
+  const nm=(b.gold?'GOLDEN ':'')+nameOf(b);BO.news(where==='party'?`${nm} joins your *team*`:`${nm} checks in at the *BUG HOTEL*`);
+  if(fresh){S.st[b.id]=1;setFlag('saf_sp',S);const n=CARD.filter(id=>S.st[id]).length;BO.news(`New stamp! *${n}* of ${CARD.length}`);Sfx('stamp');}
+  if(b.gold)BO.big={s:'GOLDEN!',sub:'It is yours to keep.'};
+  if(V.qual&&!BO.bell){const J=BO.riv.find(e=>e.rid==='jesse');if(J)BO.bub(J,V.got.length===1?'One.':'Show-off.',110);}}
+/** People have things to do */
+const TALKV={pip:["I CAUGHT ONE! Then I caught ANOTHER ONE! Then I fell in the POND!","If you stand very still they come to you. I've never TRIED it."],margo:['No clock, no judge, no *Sal* shouting. This is the life, kid.','I let the small ones go. They\'ve got *growing* to do.'],sal:['I am on *holiday*. Kings get four a year. I have had eleven.','These are not wild. They are *visiting* me.'],
+  tomi:['Safari badge needs *ten* bugs, a sketch, and a signature. Can you sign? Not like *that*.','I walk on the *outside* of my feet. Page thirty.'],pettibone:['I came for one *particular* moth. It came too. It left first.','Do you ever just look at one and forget the *net?* ...No? No. Me neither.'],jesse:['I\'m not racing you.','...I\'m a *bit* racing you.'],
+  saf_lost:['I bought a ticket so that they\'d have to *look* for me.','A bug got in my hat. It seems to know where we\'re *going*.'],saf_dora:['I\'ve had more nets than *hips*, dear. And I\'ve had four hips.','Ollie does the running. I do the *catching*.'],saf_ollie:['I\'ve got THREE. They\'re all called STEVE.','Dora says if you eat one it doesn\'t COUNT.'],
+  barb:['Clyde\'s got the flask. If you see Clyde, tell him he\'s *lost*.','I caught a water beetle with my *hat*, sugar. It\'s his hat now.'],clyde:['Mm.','Bug on your shoulder. ...Gone now.'],iris:['(whisper. they can hear us thinking)','(the slug and I are taking turns)'],nora:['August stayed with the hives. He says *hello*. He\'ll say it again *later*.','You can tell a lot from how a bug *leaves*.'],zara:['You walk like a *parade*. Heel first.','Nothing here has tried to eat me. I find that *rude*.'],
+  winks:['I used to have a van for this.','Ask it *first*. That\'s what I do now. Most of them say yes.'],elrey:['HÉRCULES CAUGHT A BUTTERFLY. HÉRCULES *APOLOGISED*.','THE LADYBUG WON. *TWO FALLS*.'],fern:['Hold it by the *middle*. Same as everybody.','No bites? No stings? I\'ve brought *plasters*. I always bring plasters.'],doc:['I have a ticket, a stamp *and* a receipt. This is the best day of my life.','It would not sign for itself. I *respect* that.'],felix:['Six legs. THREE at a time. I could watch it all DAY!','I lost my net. I have been using *enthusiasm*.']};
+async function visitorTalk(s,e){const p=World.player;e.dir=OPP[p.dir];e.wait=Math.max(e.wait,40);const L=TALKV[e.rid]||WHO[e.rid].idle;e.tk=(e.tk||0)+1;
+  if(e.last&&e.tk===3){await s.say(e.rid,`I've got ${an(nameOf(e.last),1)}. *${cmOf(e.last)}*. Do *not* ask to hold it.`);return;}
+  await s.say(e.rid,L[(e.tk-1)%L.length]);}
+const loud=(s,t)=>{BO.loud=240;return s.say('saf_loud',t);};
+
+// ── the bell ──
+function nextBell(){const S=stamps(),K=Object.keys(BELLS).filter(k=>k!==S.last),m=Math.min(...K.map(k=>S.by[k]||0));return pick(K.filter(k=>(S.by[k]||0)<=m));}
+async function ringBell(s){const V=BO.saf,first=!flag('saf_b1'),kind=V.kind||(V.qual?'three':nextBell()),K=BELLS[kind];V.belled=true;setFlag('saf_b1');const go=Object.assign({},flag('saf_go'));go.belled=1;setFlag('saf_go',go);World.path=null;
+  BO.ring=150;BO.loud=300;s.sfx('bell');BO.big={s:'DING! DING!'};for(const e of BO.riv){e.emote={k:'!',t:50};e.bub=null;}if(!fastT()){await s.wait(34);s.sfx('bell');await s.wait(44);}BO.big=null;
+  if(first)await loud(s,[V.qual?'That\'s *two!* You\'re in. And that noise is the *bell*.':'That noise is the *bell*.','When it rings, everybody in the park is in a *contest*. Yes, *you*. It is on the back of the ticket.']);
+  await loud(s,`*${K.name}!* ${K.line}`);
+  BO.setBell(kind);if(!fastT())for(const n of['3','2','1']){s.sfx('count');BO.big={s:n};await s.wait(34);}
+  V.bell.live=true;BO.tip=0;BO.big={s:'GO!'};s.sfx('horn');s.mapMusic();}
+const WINSAY={pip:'I WON! I WON! I HAVEN\'T EVEN STOPPED RUNNING!',margo:'HA! Good clean fun.',sal:'The crown *provides*.',tomi:'As *planned*. In March.',pettibone:'Goodness. Was that *me?*',jesse:'You\'ll get the next one.',saf_lost:'Did I? Does it come with a *map?*',saf_dora:'Hundred and *five*, thank you.',saf_ollie:'I BEAT EVERYBODY! I\'M FIVE!',clyde:'Mm!',iris:'(yay)',elrey:'HÉRCULES *BOWS*.'};
+async function bellEnd(s){const V=BO.saf,B=V&&V.bell;if(!B)return;const fast=fastT();if(!B.over){B.over=true;s.sfx('horn');BO.big={s:'TIME!'};}
+  const L=BO.standings(),me=L.find(r=>r.who==='you'),prize=PRIZE[V.cup][Math.min(3,me.place-1)],S=stamps();
+  // written down before anybody is told, so closing the game here can neither lose the prize nor pay it twice
+  S.bells++;if(me.place===1){S.won++;S.streak=(S.streak||0)+1;}else S.streak=0;S.lost=me.place===L.length?(S.lost||0)+1:0;S.last=B.kind;S.by=Object.assign({},S.by,{[B.kind]:(S.by[B.kind]||0)+1});setFlag('saf_sp',S);setFlag('saf_bl',{id:prize[0],n:prize[1]});if(currentSlot!==null&&!Test.on)Save.write();
+  if(!fast)await s.wait(56);if(B.gold&&!B.gold.gone){World.burst(B.gold.px+8,B.gold.py+8,'star',14,{c:'#ffe860'});BO.drop(B.gold);}World.objs=World.objs.filter(o=>o!==B.obj);V.place=me.place;V.of=L.length;V.kindWas=B.kind;
+  addItem(prize[0],prize[1]);setFlag('saf_bl',0);await s.scene('saf_rank',{rows:L,kind:B.kind,me,prize,gold:B.by==='you'&&B.kind==='gold'});
+  V.bell=null;for(const e of BO.riv){if(e.tgt&&e.tgt.held===e)e.tgt.held=null;e.tgt=null;e.path=null;e.act=null;e.st='think';e.wait=rint(60,220);e.skill=clamp(e.r.skill+CUPS[V.cup].skill-.1,.16,.9);}
+  s.mapMusic();const w=L[0];if(w.who!=='you'){const e=BO.riv.find(e=>e.rid===w.who);BO.news((WINSAY[w.who]||'Well! Look at that.').replace(/\*/g,''),w.who);if(e){e.vz=2.4;e.z=.1;}}
+  if(!V.qual&&V.steps>0&&BO.nets>0)BO.news(`Back to it: *${V.steps}* steps, *${BO.nets}* nets`,'saf_loud');}
+
+// ── in, and out again ──
+async function goSafari(s,cup,o={}){
+  await s.fadeOut(14);s.sfx('door');BO.G=G;BO.prep=true;BO.newVisit(cup,o);setFlag('saf_on','safari');setFlag('saf_go',{cup,qual:!!o.qual,got:0});setFlag('noTravel',1);
+  await s.warp('safaripark',30,45,'up','none');BO.openPark();BO.prep=false;BO.turn=40;World.snapCam();await s.fadeIn(14);s.sfx('ding');
+  const Q=BO.saf.season;BO.big=o.qual?{s:'SAFARI!',sub:'Two bugs. Any two.'}:{s:'SAFARI!',sub:`Today: ${Q.name} ${WHERE[Q.h]}`};BO.loud=150;const e=BO.riv[0];if(e)BO.line(e,'idle');}
+const BYE={steps:['*Ding-dong.* Your ticket is out of *steps*. Kindly stop walking. We will come and *get* you.','*Ding-dong.* That was your last *step*. It was a good one. Everybody *saw*.'],nets:['*Ding-dong.* That was the last *net*. Please do not use your *hat*.','*Ding-dong.* Out of *nets*. The bugs would like to thank you for *coming*.'],gate:['*Ding-dong.* One leaving, *early*. Something nice on, I expect.']};
+async function goHome(s,why){const V=BO.saf;if(!V)return;why=typeof why==='string'?why:V.steps<=0?'steps':'nets';const S=stamps(),fresh=V.got.filter(b=>b.fresh).length;
+  if(!V.qual){S.n++;S.dry=fresh?0:(S.dry||0)+1;S.total=(S.total||0)+V.got.length;setFlag('saf_sp',S);}else setFlag('saf_qual');setFlag('saf_on',0);setFlag('saf_go',0);setFlag('noTravel',0);
+  s.sfx('ding');await loud(s,V.qual?`*Ding-dong.* Number *thirty-one* to the lodge, please. You are now a *competitor*.`:pick(BYE[why]));
+  await s.fadeOut(16);BO.wipe();BO.big=null;
+  if(!V.qual){const q=s.scene('saf_sum',{got:V.got,cup:V.cup,fresh,place:V.place,team:V.got.filter(b=>b.where==='party').length,hotel:V.got.filter(b=>b.where!=='party').length,stamps:CARD.filter(id=>S.st[id]).length});await s.fadeIn(12);await q;await s.fadeOut(12);}
+  await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(16);
+  if(V.qual)return qualified(s,V);
+  if(await rewards(s))return;
+  await s.say('saf_steward',V.got.length?pick([`*${V.got.length}* of them! Wipe their feet, would you.`,V.got.some(b=>b.gold)?'Is that one *gold?* I need to sit down. I *am* sitting down.':'Lovely. Come again. It\'ll be *different* bugs by then. Same duck.',`Tomorrow it's *${season().name}*. I say tomorrow. It's whenever you *like*.`]):'Not one? The bugs are *thrilled*. They never win anything.');}
+/** Anything the Spotter's Card owes you */
+async function rewards(s){const L=rewardsDue();for(const r of L){setFlag('saf_rw'+REWARDS.indexOf(r));await s.say('saf_steward',r.say);await r.give(s);}return L.length>0;}
+/** The game was closed on safari. The bugs you had are yours. The ticket was good for one go */
+async function wakeSafari(s){const go=flag('saf_go')||{},bl=flag('saf_bl'),cup=TICK[go.cup]?go.cup:'sprout';await s.fadeOut(1);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);setFlag('saf_go',0);if(bl){addItem(bl.id,bl.n);setFlag('saf_bl',0);}
+  await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(20);
+  if(go.qual){const n=flag('saf_qn')||0;await s.say('saf_steward',['There you are! You nodded off in the *deckchair*. We put a hat on you.',n>=2?'You had *two bugs* on your lap. That\'s you qualified.':n?'One bug so far. It kept your *place*.':'Nothing lost. The bugs were very *quiet* about it.']);
+    if(n>=2){setFlag('saf_qual');return brief(s,true);}const k=await s.choose('saf_steward','Back out for the rest?',['Yes, back out','In a minute'],{cancel:1});if(k===0)await qualify(s);return;}
+  if(go.got||go.belled){const S=stamps();S.n++;setFlag('saf_sp',S);await s.say('saf_steward',['There you are! You nodded off in the *deckchair*. We put a hat on you.',go.got?`${go.got===1?'Your bug is':`Your *${go.got}* bugs are`} safe with *you*. The ticket\'s used up, though. It *snored*.`:'The ticket\'s used up, though. It *snored*.']);await rewards(s);}
+  else{const t=Object.assign({},flag('saf_tk'));t[cup]=(t[cup]||0)+1;setFlag('saf_tk',t);await s.say('saf_steward',['There you are! You nodded off in the *deckchair*.','You hadn\'t caught anything, so I haven\'t *torn* the ticket. It\'s still good.']);}
+  const k=await s.choose('saf_steward','Out again?',[askTicket(),'In a minute'],{cancel:1});if(k===0)await buySafari(s);}
+const freeFor=c=>((flag('saf_tk')||{})[c]||0)>0;
+const openTickets=()=>['kings','silver','sprout'].filter(k=>TICK[k].if());
+const askTicket=()=>{const L=openTickets();return L.some(freeFor)?'Safari (free ticket)':L.length>1?'Safari':`Safari (${TICK.sprout.price} coins)`;};
+/** Any ticket, from wherever Mr. Bunting is standing */
+async function buySafari(s){const L=openTickets();let cup=L[0];
+  if(L.length>1){const k=await s.choose('saf_steward',`Today: *${season().name}* ${WHERE[season().h]}. Which ticket?`,[...L.map(c=>`${TICK[c].name.replace(' TICKET','')}: ${freeFor(c)?'free':TICK[c].price}`),'Not now'],{cancel:L.length});if(k>=L.length)return false;cup=L[k];}
+  const free=freeFor(cup),T=TICK[cup];if(!free&&G.money<T.price){await s.say('saf_steward',[`It's *${T.price} coins*, and you have ${G.money}. I can\'t. The *duck* does the accounts.`]);return false;}
+  if(free){const t=Object.assign({},flag('saf_tk'));t[cup]--;setFlag('saf_tk',t);}else{G.money-=T.price;Sfx('coin');UI.toast(`-${T.price} coins`);}
+  if(!flag('saf_i1')){setFlag('saf_i1');await s.say('saf_steward',['*Three hundred steps* and *twelve nets*. No clock. Everything you catch is *yours*.','If the *bell* goes, it\'s a contest. And there\'s a *card* on the wall, for the stamps.']);}
+  else if(cup!=='sprout'&&!flag('saf_i'+cup)){setFlag('saf_i'+cup);await s.say('saf_steward',T.say);}
+  else await s.say('saf_steward',pick(['Off you go. If you get lost, ask Mr. Lowe. Then do the *opposite*.','One ticket. Don\'t *fold* it. It sulks.','Mind the duck. The duck has asked me to say *mind the duck*.']));
+  await goSafari(s,cup);return true;}
+
+// ── chapter 5: two bugs before you may compete ──
+async function qualify(s){const n=flag('saf_qn')||0;if(n>=2){setFlag('saf_qual');return brief(s,true);}
+  if(!flag('saf_q1')){setFlag('saf_q1');await s.say('saf_steward',['To *compete*, first you *qualify*. Two bugs off the *safari*. Any two.','A safari ticket is *six hundred coins*.']);await s.wait(24);await s.say('saf_steward',['...I\'ve put you down as a *trifle*. That\'s *buffet* money.','What you catch is *yours*. We don\'t want it back in the *buffet*.']);}
+  else await s.say('saf_steward',n?'One down, *one* to go. Out you pop.':'Two bugs. *Any* two. The trifle\'s still paying.');
+  await goSafari(s,'sprout',{qual:true});for(let i=0;i<n;i++)BO.saf.got.push({id:'ladybug',old:1,sz:.5,cond:5,lv:20});}
+async function qualified(s,V){await s.say('saf_steward',V.place===1?'*Qualified!* And you won the *bell*. Keith is pretending he didn\'t see.':'*Qualified!* '+(V.place?`And *${ORDW[V.place]}* in the bell. `:'')+'I\'ll fetch your jar.');return brief(s,true);}
+
+// ── the board and the card ──
+async function seasonTalk(s){const Q=season(),R=rarities(bestTicket());await s.read([`*TODAY IN THE PARK:* ${Q.name}, ${WHERE[Q.h]}.`,R[0]?`Under it, in smaller chalk: *"Saw something ODD ${WHERE[CARDH[R[0]]]}. Had no pencil."*`:'Under it, in smaller chalk: *"Duck: present."*']);}
+async function cardTalk(s){if(!flag('saf_c1')){setFlag('saf_c1');await s.read(['*THE SPOTTER\'S CARD.* Every kind of bug in the park.','Catch one on *safari* and it gets a *stamp*. There are *prizes*. Somebody has written "ARE THERE?" and somebody else has written "YES".']);}await s.scene('saf_spot');await rewards(s);}
+async function hutTalk(s){if(BO.saf||BO.on)return stewardPark(s);if(!flag('saf_h1')){setFlag('saf_h1');s.sfx('honk');await s.read(['There is a duck in the ticket office. It is looking at the *till*.']);await s.say('saf_steward',['Here! I\'m here. I *ran*.','It doesn\'t work here. We\'ve *told* it.']);}return stewardPark(s);}
+
+// ═════════════ THINGS TO WEAR ═════════════
+Object.assign(GEAR.hat,{saf_spotter:{name:"SPOTTER'S HAT",perk:'catch',perkText:'Easier catches. They think you are a hedge'},saf_duck:{name:'THE DUCK HAT',perk:'golden',perkText:'More golden bugs. It has connections'}});
+Object.assign(Chars.looks.hat,{saf_spotter:{hat:'bucket',hatC:'#6f9a4c',hatC2:'#8a5a34'},saf_duck:{}});
+{const W=Scenes.defs.wardrobe;if(W&&W.HINTS)Object.assign(W.HINTS,{saf_spotter:'For people with thirty stamps.',saf_duck:'For a full Spotter\'s Card.'});}
+{// A duck on your head, or half a hedge. Drawn over the finished person, in every size they come in
+  const on=g=>{const h=((g||(typeof G!=='undefined'&&G.gear)||{}).hat);return h==='saf_duck'||h==='saf_spotter'?h:null;};
+  const LF=['#3f7f3c','#58a048','#86c860'];
+  const small=(h,dir)=>pic('hat'+h+dir,20,18,p=>{if(h==='saf_duck'){const w=ramp('#fbf4e4'),y=ramp('#f0a030');if(dir==='down'||dir==='up'){p.ball(10,12,5.6,3.8,w);p.ball(10,6,3,3,w);if(dir==='down'){p.rect(8,7,4,2,y[3]);p.rect(8,8,4,1,y[1]);p.set(8,5,'#1c1420');p.set(11,5,'#1c1420');p.rect(9,10,2,1,'#d8a838');p.set(9,11,'#f0c030');}else{p.poly([[8,14],[12,14],[10,17]],w[1]);}}
+      else{p.ball(11,12,5.6,3.6,w);p.poly([[14,10],[18,7],[17,13]],w[3]);p.ball(6,6,3,3,w);p.rect(1,6,3,2,y[3]);p.rect(1,7,3,1,y[1]);p.set(5,5,'#1c1420');p.curve(9,11,12,14,15,11,w[1]);p.rect(7,9,3,1,'#d8a838');}}
+    else{for(const[x,y,c]of[[4,12,1],[7,9,2],[10,8,1],[13,9,2],[16,12,0],[10,12,0],[6,12,2],[14,13,1]]){p.ell(x,y,2.2,1.4,LF[c]);p.set(x,y-1,LF[2]);}p.line(12,8,15,3,LF[0]);p.ell(15,3,1.8,1.4,LF[2]);p.ell(5,7,1.6,1.4,LF[1]);if(dir!=='up'){p.ball(9,11,1.7,1.5,ramp('#e0402f'));p.set(9,11,'#1c1420');}}
+    p.outline();});
+  const f=Chars.draw;Chars.draw=function(g,id,x,y,dir='down',fr=0,o={}){f.call(Chars,g,id,x,y,dir,fr,o);const h=id==='player'&&on(o.gear);if(!h)return;const im=small(h,dir==='right'?'left':dir),b=fr?1:0,px=Math.round(x)-10,py=Math.round(y)-(h==='saf_duck'?37:36)+b;if(dir==='right'){g.save();g.translate(Math.round(x)*2,0);g.scale(-1,1);g.drawImage(im,px,py);g.restore();}else g.drawImage(im,px,py);};
+  const big=new Map(),over=(k,im,h,x,y,s,dir)=>{let c=big.get(k);if(c&&c.of===im)return c.im;const q=makeCanvas(im.width,im.height),g=q.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0);if(h==='saf_duck'){if(dir==='up')g.drawImage(small(h,'up'),x-2*s,y-2*s,20*s,18*s);else g.drawImage(duckPic(0),x-3*s,y-3*s,22*s,20*s);}else g.drawImage(small(h,dir||'down'),x-2*s,y-1*s,20*s,18*s);if(big.size>60)big.clear();big.set(k,{of:im,im:q});return q;};
+  for(const[k,x,y,s,d]of[['portrait',19,-6,2.2],['battler',19,-3,1.5],['battlerBack',14,-4,1.8,'up'],['preview',14,-2,1.5]]){const f=Chars[k];if(!f)continue;Chars[k]=function(...a){const im=f.apply(Chars,a),h=k==='preview'?on(a[0]):(a[0]===undefined||a[0]==='player')&&on(a[1]&&a[1].gear);if(!h||!im)return im;const o=a[1]||{};return over(k+h+(k==='preview'?'':(o.mood||'')+(o.talk?'t':'')+(o.blink?'b':'')),im,h,x,y,s,d);};}
+}
+
 // ── the lodge before, after, and between ──
 const CHAT={
   pip:[["I'VE BEEN HERE SINCE SIX!","IN THE MORNING!"],["I'm going to catch the FIRST thing I see! And then the SECOND thing!"],['WAS THAT THE BEST DAY OR WHAT?!']],
@@ -840,7 +1178,7 @@ const CHAT={
   tomi:[['LAST YEAR\'S WINNER. That\'s me. That\'s my photo.','And that\'s my signature. And that. And the wall.'],['I have a laminated map, a spare laminated map, and a *laminator*.'],['There is no badge for second. I have written to them.']],
   pettibone:[['In 2009 I entered *nothing at all*. I could not find a thing rare enough.','*Four points*. People still bring it up.'],['The duck\'s frame is crooked. I have straightened it nine times today. I think it *moves*.'],['I shall need a bigger wing. For the museum, I mean. Not the moth.']],
   jesse:[['...'],["They haven't changed the carpet."],['...']]};
-async function lobby(s,id){if(id==='jesse'){if(!flag('saf_signed'))return flag('saf_met')?bookTalk(s):s.say('jesse',['In a minute.','...Go and talk to the man with the moustache.']);return s.say('jesse',flag('saf_j1')?'Stripes. Come on, *thirty-one*.':(setFlag('saf_j1'),["Bunting's got the rules. Listen to the bit about the *jar*.",'I never did.']));}
+async function lobby(s,id){if(id==='jesse'){if(!flag('saf_signed'))return flag('saf_met')?bookTalk(s):s.say('jesse',['In a minute.','...Go and talk to the man with the moustache.']);return s.say('jesse',!flag('saf_qual')?'Two bugs. *Any* two. I\'ll race you. ...I won\'t. I might.':flag('saf_j1')?'Stripes. Come on, *thirty-one*.':(setFlag('saf_j1'),["Bunting's got the rules. Listen to the bit about the *jar*.",'I never did.']));}
   const C=CHAT[id];if(flag('contest_done'))return s.say(id,C[2]);const k='saf_t_'+id,n=flag(k)||0;setFlag(k,n+1);await s.say(id,C[n%2]);}
 async function dora(s){const n=flag('saf_dora')||0;setFlag('saf_dora',n+1);
   if(flag('contest_done')&&n%2)return s.say('saf_dora',['I clapped for you. I clap for everybody. But I clapped *left-handed* for you.','That one\'s the good one.']);
@@ -874,13 +1212,17 @@ async function steward(s){
       setFlag('saf_met');return;}
     if(!flag('saf_signed')){await s.say('saf_steward','The *entry book* is by the garden doors. Your friend is hogging the pen.');return;}
     return brief(s,true);}
-  const c=['Enter a contest','How does it work?','Practise',"Just looking"];const k=await s.choose('saf_steward',`Next up: *${nextTheme().name}*. Shall I put you down?`,c,{cancel:3});
-  if(k===0)return pickCup(s);if(k===1){await rules(s,nextTheme());return;}if(k===2){await practice(s);return;}
+  if(!flag('saf_tk')&&!stamps().n){setFlag('saf_tk',{sprout:1});await s.say('saf_steward',['The *safari\'s* open to you too now. Any day. *You keep what you catch*.','First ticket\'s *free*. The buffet had some left over.']);}
+  if(await rewards(s))return;
+  const Q=season(),k=await s.choose('saf_steward',`Today in the park: *${Q.name}*, ${WHERE[Q.h]}.`,[askTicket(),'The Great Bug-Off','How does it work?','Just looking'],{cancel:3});
+  if(k===0){await buySafari(s);return;}if(k===1)return pickCup(s);
+  if(k===2){const q=await s.choose('saf_steward','Which bit?',['The safari','The Bug-Off','Practise with Colin','Never mind'],{cancel:3});if(q===0)await s.say('saf_steward',['A ticket buys *steps* and *nets*. Walk into a bug, net it, *keep* it. When one runs out, you come home.','Once a visit the *bell* rings: a quick contest, with *prizes*. New kinds get a stamp on the *card* by the record board.']);else if(q===1)await rules(s,nextTheme());else if(q===2)await practice(s);return;}
   await s.say('saf_steward','The garden doors are open all day. The duck has the evenings.');}
-async function rules(s,th){await s.say('saf_steward',['One park. *Twenty nets*. One jar, and only *one bug* fits.','Slow bugs get *cosy* in a jar, and shine up. Quick ones *fret*. So pick your moment.']);
+async function rules(s,th){await s.say('saf_steward',['The *Bug-Off* is a different animal. *Twenty nets*, one jar, and only *one bug* fits.','Slow bugs get *cosy* in a jar, and shine up. Quick ones *fret*. So pick your moment.']);
   await s.say('saf_steward',['The judge wants *size*, *rarity* and *shine*. Scared bugs lose shine. So do *I*.']);
   await s.say('saf_steward',[`And the theme! Today: *${th.name}*. ${th.tip}`]);}
 async function brief(s,first){const th=first?TH[0]:nextTheme();
+  if(first&&!flag('saf_qual'))return qualify(s);
   if(!flag('saf_rules')){await rules(s,th);setFlag('saf_rules');}else await s.say('saf_steward',`The theme is *${th.name}*. One jar, twenty nets, home by *dusk*.`);
   for(;;){const k=await s.choose('saf_steward','Ready?',["I'm ready!",'Let me practise first','Not yet'],{cancel:2});if(k===2){await s.say('saf_steward','No rush. The sun waits for *you*. It\'s in the budget.');return;}if(k===1){await practice(s);continue;}break;}
   await s.say('saf_steward',['Your team can wait here with me. There\'s a *buffet*.']);
@@ -888,7 +1230,7 @@ async function brief(s,first){const th=first?TH[0]:nextTheme();
   await start(s,'sprout',th);}
 async function pickCup(s){const list=[['sprout','SPROUT CUP','The friendly one.']];if(flag('c9_done'))list.push(['silver','SILVER CUP','']);if(flag('gameDone'))list.push(['kings',"KING'S CUP",'']);let k=0;if(list.length>1){k=await s.choose('saf_steward','Which cup?',[...list.map(l=>l[1]),'Not now'],{cancel:list.length});if(k>=list.length)return;}
   const c=list[k][0];if(c==='silver'&&!flag('saf_s1')){setFlag('saf_s1');await s.say('saf_steward',['The *SILVER CUP*. Bigger bugs, quieter shoes. These people have *thermos flasks*.']);}if(c==='kings'&&!flag('saf_k1')){setFlag('saf_k1');await s.say('saf_steward',["The *KING'S CUP*. We only put it on when there's a *king*.",'Things turn up for it that I can\'t explain. One of them needed a *stamp*.']);}
-  await s.say('saf_steward',`Theme: *${nextTheme().name}*. ${nextTheme().tip}`);await start(s,c,nextTheme());}
+  await s.say('saf_steward',`Theme: *${nextTheme().name}*. ${nextTheme().tip}`);const g=await s.choose('saf_steward','One jar, twenty nets, home by *dusk*.',["Let's go",'Not today'],{cancel:1});if(g===0)await start(s,c,nextTheme());}
 async function practice(s){await s.say('saf_steward',['This is *Colin*. He is a ladybug and he has done this *four hundred times*.']);
   const m=new Meeting({id:'ladybug',lv:22,gold:false,sz:.6,cond:5},{calm:46});m.tame=true;
   await s.scene('saf_net',{b:m.b,m,hab:'meadow',practice:1,first:'Colin looks at his watch.',help:m=>m.drops===3&&m.calm<70?'*NECTAR* first. A calm bug stays put.':m.near<1?'Now *CREEP*. Closer is easier.':'Good. *NET!* Press when the ring meets the bug.'});
@@ -897,6 +1239,7 @@ async function practice(s){await s.say('saf_steward',['This is *Colin*. He is a 
 async function toPark(s){
   if(!flag('contest_done')){if(!flag('saf_met')){await s.say('saf_steward','Competitors only, past those doors! Come and have a word.');return stepBack(s);}if(!flag('saf_signed')){await s.say('saf_steward','Sign the *book* first! It\'s right next to you.');return stepBack(s);}
     await s.walk('you',[13,10]).catch(()=>{});s.face('you','up');return brief(s,true);}
+  const k=await s.choose('saf_steward','Safari, or just a *stroll?*',[askTicket(),'Just a stroll','Stay in here'],{cancel:2});if(k===2)return stepBack(s);if(k===0){if(!await buySafari(s))await stepBack(s);return;}
   await s.warp('safaripark','start','up','fade');}
 async function stepBack(s){const p=World.player;if(World.free(p.x,p.y+1,p,'down')){await s.walk('you','d1');}}
 
@@ -913,7 +1256,7 @@ async function bookTalk(s){
   const k=await s.choose('jesse','',['Tomorrow morning...','Same one. We share.','...']);await s.wait(20);
   await s.say('jesse',['It rained, anyway.','Somebody had to hold the *jar*.','...Yeah.'][k]);await s.wait(40);
   s.face('jesse','up');await s.wait(16);s.sfx('paper');await s.say('jesse',["Right. New page. You're *thirty-one*."]);await s.wait(24);await s.say('jesse','...What? It\'s the next number.');s.face('jesse','down');s.mapMusic();
-  await s.say('jesse',['Theme\'s *stripes*. Bunting has the rules.','Don\'t go easy on me.']);setFlag('saf_signed');World.refresh();}
+  await s.say('jesse',['You have to *qualify*. Two bugs. Bunting does the tickets.','Don\'t go easy on me.']);setFlag('saf_signed');World.refresh();}
 
 // ── the park gate ──
 async function start(s,cup,th){
@@ -926,16 +1269,19 @@ async function start(s,cup,th){
 /** Going home early: the others carry on without you until dusk */
 async function callHorn(s){if(BO.total>999&&!fastT()){await s.fadeOut(16);while(BO.on&&BO.t<BO.total-2){BO.pass(200);await s.wait(1);}}BO.t=BO.total;}
 async function early(s){if(!BO.on)return;const k=await s.choose('saf_judge',BO.jar?`${an(nameOf(BO.jar),1).replace(/^a/,'A')}. Is that your final bug?`:'Your jar is empty. Is that a *statement?*',['Not yet','Blow the horn now'],{cancel:0});if(k===1)await callHorn(s);}
-async function stewardPark(s){if(BO.on){await s.say('saf_steward',[BO.theme.hint],{name:'MR. BUNTING'});return;}const k=await s.choose('saf_steward','Lovely day for it. Shall I ring the bell for a contest?',['Yes please','Just walking'],{cancel:1});if(k===0)await pickCup(s);else await s.say('saf_steward','Mind the duck.');}
-async function leavePark(s){if(BO.on){const k=await s.choose('saf_steward','Leaving early? I can blow the horn *now*, and the judge will look at your jar.',['Keep catching','Blow the horn'],{cancel:0});if(k===1){await callHorn(s);return;}await s.walk('you','u1').catch(()=>{});return;}await s.warp('safarilodge','terrace','down','fade');}
-async function parkEnter(s){if(BO.G!==G&&(BO.on||BO.dusk)){BO.wipe();}if(!BO.on&&!BO.dusk&&flag('contest_done')&&!flag('saf_stroll')){setFlag('saf_stroll');}}
+async function stewardPark(s){const V=BO.saf;if(V){const B=V.bell;await s.say('saf_steward',B?BELLS[B.kind].line:V.qual?'Two bugs. *Any* two. Walk *into* one. They don\'t mind. Well. They *do*.':[`*${V.season.name}* today, ${WHERE[V.season.h]}. You have *${V.steps}* steps and *${BO.nets}* nets.`]);return;}
+  if(BO.on){await s.say('saf_steward',[BO.theme.hint],{name:'MR. BUNTING'});return;}const k=await s.choose('saf_steward',`Lovely day for it. *${season().name}*, ${WHERE[season().h]}.`,[askTicket(),'The Great Bug-Off','Just walking'],{cancel:2});if(k===0)await buySafari(s);else if(k===1)await pickCup(s);else await s.say('saf_steward','Mind the duck.');}
+async function leavePark(s){const V=BO.saf;if(V){if(V.qual||V.bell){await s.say('saf_steward',V.bell?'Not with the *bell* going! Half the park is behind you.':'*Two* bugs first! They\'re all *that* way.');await s.walk('you','u1').catch(()=>{});return;}
+    const k=await s.choose('saf_steward',`Off already? You have *${V.steps}* steps and *${BO.nets}* nets left.`,['Keep looking','Go home'],{cancel:0});if(k===1){await goHome(s,'gate');return;}await s.walk('you','u1').catch(()=>{});return;}
+  if(BO.on){const k=await s.choose('saf_steward','Leaving early? I can blow the horn *now*, and the judge will look at your jar.',['Keep catching','Blow the horn'],{cancel:0});if(k===1){await callHorn(s);return;}await s.walk('you','u1').catch(()=>{});return;}await s.warp('safarilodge','terrace','down','fade');}
+async function parkEnter(s){if(BO.G!==G&&(BO.on||BO.dusk||BO.saf)){BO.wipe();}if(!BO.on&&!BO.dusk&&!BO.saf&&flag('contest_done')&&!flag('saf_stroll')){setFlag('saf_stroll');}}
 BO.wipe=function(){const f=[flag('saf_on'),flag('noTravel')];this.clear();for(const e of this.crowd||[])this.drop(e);this.crowd=[];this.dusk=false;setFlag('saf_on',f[0]);setFlag('noTravel',f[1]);World.refresh();};
 async function lodgeEnter(s){
   if(G.companion!=='jesse'||flag('saf_in')||flag('contest_done'))return;setFlag('saf_in');const J=World.ent('jesse');if(!J)return;const px=World.player.x;await s.place('jesse',px===9?10:9,12,'up');
   await s.wait(30);await s.say('jesse',['...It smells exactly the *same*.']);await s.wait(20);await s.say('jesse',"You do the talking. I'll put our names down.");await s.walk('jesse',[11,5]).catch(()=>{});await s.place('jesse',11,4,'right');}
-function lodgeTick(w){if(SafCup.up>0&&!Script.running)SafCup.up=Math.max(0,SafCup.up-.08);if(!flag('c5_bee_drama')&&!Script.running){const p=w.player,d=Math.abs(p.x-6)+Math.abs(p.y-6);if(d<4&&w.t%240===10){SafCup.buzz=24;Sfx('buzz',{v:.5});}}if(SafCup.buzz>0)SafCup.buzz--;if(flag('saf_on')&&!BO.on&&!Script.running){setFlag('saf_on',0);setFlag('noTravel',0);}}
+function lodgeTick(w){if(SafCup.up>0&&!Script.running)SafCup.up=Math.max(0,SafCup.up-.08);if(!flag('c5_bee_drama')&&!Script.running){const p=w.player,d=Math.abs(p.x-6)+Math.abs(p.y-6);if(d<4&&w.t%240===10){SafCup.buzz=24;Sfx('buzz',{v:.5});}}if(SafCup.buzz>0)SafCup.buzz--;if(flag('saf_on')&&!BO.on&&!Script.running){if(BO.saf)BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);}}
 /** The game was closed in the middle of a contest */
-async function wakeUp(s){const cup=CUPS[flag('saf_on')]?flag('saf_on'):'sprout',res=flag('saf_fin');await s.fadeOut(1);BO.wipe();
+async function wakeUp(s){if(flag('saf_on')==='safari')return wakeSafari(s);const cup=CUPS[flag('saf_on')]?flag('saf_on'):'sprout',res=flag('saf_fin');await s.fadeOut(1);BO.wipe();
   if(res){BO.theme=TH.find(t=>t.id===res.th)||TH[0];BO.cup=res.cup;await onStage(s,res.who);await s.say('saf_judge','Now. Where was I? *Yes.*');await afterwards(s,res);return;}setFlag('saf_on',0);setFlag('noTravel',0);await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(20);
   await s.say('saf_steward',['There you are! You nodded off in the *deckchair*. We put a hat on you.','Nothing lost. Your team ate *most* of the buffet.']);
   const k=await s.choose('saf_steward','Shall we start again from the top?',['Yes, start again','In a minute'],{cancel:1});if(k===0)await start(s,cup,flag('contest_done')?nextTheme():TH[0]);}
@@ -1004,7 +1350,7 @@ async function afterwards(s,res){const{pl,cup,jar,firstWin}=res,first=!flag('con
   if(first)await numbers(s,pl,order);
   await s.fadeOut(20);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);if(first){setFlag('c5_bee_drama');setFlag('contest_done');}setFlag('saf_fin',0);for(let i=1;i<7;i++)setFlag('saf_z'+i,0);
   s.place('you',30,40,'down');await s.warp('safarilodge',12,10,'up','none');World.refresh();await s.fadeIn(16);
-  if(first)await s.say('saf_steward',['That\'s the park *open*, then. For you. For good. Come and go as you like.','There\'s a new theme every time. Next one is *'+nextTheme().name+'*.']);
+  if(first){setFlag('saf_tk',{sprout:1});await s.say('saf_steward',['The *safari\'s* open to you now, any day, for good. Here: a *free ticket*. The buffet had one left over.','And there\'s a new *Bug-Off* theme every time. Next one is *'+nextTheme().name+'*.']);}
   if(first&&G.companion==='jesse'){await s.wait(14);await s.say('jesse',"Come on. Keith'll have told *everybody* by now.");}
   else await s.say('saf_steward',pl===1?['First! I had a *sandwich* on you.']:pl===7?['Seventh! The bugs liked you, though. They *said*.']:[`${ORDW[pl][0].toUpperCase()+ORDW[pl].slice(1)}! Same again some time?`]);
 }
@@ -1039,16 +1385,16 @@ async function duck(s){const n=flag('saf_dk')||0;setFlag('saf_dk',n+1);s.sfx('ho
   if(BO.on&&BO.jar&&!BO.duckLook){BO.duckLook=1;await s.say('saf_duck',['...'],{name:'THE DUCK, 1961',pic:null});await s.read(['The duck looks into your jar for a long time.','It reaches in and *straightens* one of its legs.']);if(BO.jar.cond<5){BO.jar.cond++;BO.news(nameOf(BO.jar)+': condition up!');}await s.read('The duck knows what judges *like*.');return;}
   await s.say('saf_duck',['Quack.'],{name:'THE DUCK, 1961',pic:null});if(n===0)await s.read('It is wearing a tiny gold medal. It has been *polished*.');}
 const VIEWS=['You see the lodge. Somebody has left a *buffet* unattended. It is being attended.','You see *Hivemeadow*. Half of it is very still.','You see a duck. The duck has a smaller telescope.','You see Mr. Lowe. He is asking a *tree* for directions.'];
-async function telescope(s){if(BO.on){if(BO.scope&&BO.t-BO.scope<2400){await s.read('The lens has *steamed up*. Somebody was breathing on it. (You.)');return;}
+async function telescope(s){if(BO.on||BO.saf){if(BO.scope&&BO.t-BO.scope<2400){await s.read('The lens has *steamed up*. Somebody was breathing on it. (You.)');return;}
     const b=[...BO.bugs].filter(e=>!e.hide&&e.b.id!=='potato'&&!e.lucky).sort((a,c)=>est(c.b)-est(a.b))[0];if(!b)return;BO.scope=BO.t;const x=b.x,y=b.y;b.wait=200;b.life=Math.max(b.life,1500);await s.pan(x,y,40);b.emote={k:'star',t:70};await s.wait(50);await s.read(`The best thing out there: ${an((b.b.gold?'GOLDEN ':'')+nameOf(b.b),1)}, in *${NAMES[b.hab]}*.`);await s.camBack();return;}
   const n=flag('saf_tel')||0;setFlag('saf_tel',n+1);await s.read(flag('gameDone')&&n%5===4?['You see the *Moon*. A small light goes on. Somebody up there is *waving*.']:VIEWS[n%VIEWS.length]);}
 ITEMS.saf_number=ITEMS.saf_number||{name:'NUMBER 31',kind:'key',desc:'A square of card on a loop of string. Ten years old. Yours.'};
 
 // ═════════════ FOR CHAPTER 5: the way through the first contest ═════════════
 window.CONTEST={
-  text:()=>BO.on?`Net a bug with *stripes*`.replace(/\*/g,''):!flag('saf_met')?'Ask about the bee in the cup':!flag('saf_signed')?'Sign the entry book':'Enter THE GREAT BUG-OFF',
-  map:()=>BO.on||BO.dusk?'safaripark':'safarilodge',
-  at:()=>{if(BO.on){const p=World.player;let b=null,d=1e9;for(const e of BO.bugs){if(e.skip>BO.t||e.b.id==='potato')continue;const q=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)-(BO.theme.set.has(e.b.id)?5:0);if(q<d){d=q;b=e;}}return b?[b.x,b.y]:[30,43];}return !flag('saf_met')?'saf_steward':!flag('saf_signed')?'saf_book':'saf_steward';}};
+  text:()=>BO.on?`Net a bug with *stripes*`.replace(/\*/g,''):BO.saf?BO.saf.bell?'Net three bugs before anybody else':`Net any two bugs (${Math.min(2,BO.saf.got.length)}/2)`:!flag('saf_met')?'Ask about the bee in the cup':!flag('saf_signed')?'Sign the entry book':!flag('saf_qual')?'Qualify: ask for a safari ticket':'Enter THE GREAT BUG-OFF',
+  map:()=>BO.on||BO.dusk||BO.saf?'safaripark':'safarilodge',
+  at:()=>{if(BO.on||BO.saf){const p=World.player;let b=null,d=1e9;for(const e of BO.bugs){if(e.skip>BO.t||e.b.id==='potato')continue;const q=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)-(BO.theme.set.has(e.b.id)?5:0)+(BO.saf&&!BO.reach[e.y*BO.W+e.x]?9:0);if(q<d){d=q;b=e;}}return b?[b.x,b.y]:[30,43];}return !flag('saf_met')?'saf_steward':!flag('saf_signed')?'saf_book':'saf_steward';}};
 // ═════════════ WORD GETS ROUND ═════════════
 if(MAPS.mosswick)extendMap('mosswick',{objects:[['saf_poster',28,18,{text:()=>flag('contest_done')?['*THE GREAT BUG-OFF.* Next to the honey meadow. Ages 5 to 105.','Somebody has added, in pencil: *"Under new management (duck)."*']:['*THE GREAT BUG-OFF.*','Next to the honey meadow. Ages *5* to *105*.']}]]});
 Object.assign(CAST,{saf_plum:{name:'D. PLUM',sprite:'old1',v:.85},saf_nets:{name:'MAN WITH A NET',sprite:'camper',v:1.1}});
@@ -1058,5 +1404,5 @@ if(MAPS.lilyport)extendMap('lilyport',{npcs:[{id:'saf_plum',x:28,y:54,dir:'down'
 if(MAPS.sporeham)extendMap('sporeham',{npcs:[{id:'saf_nets',x:42,y:37,dir:'left',talk:async s=>{const n=flag('saf_nm')||0;setFlag('saf_nm',n+1);const e=World.ent('saf_nets');if(e)e.swing=14;s.sfx('swing');await s.wait(16);
   await s.say('saf_nets',flag('contest_done')?["You've *done* it? The actual BUG-OFF? And they let you keep your *hat?*"]:[["I'm in training. For *THE GREAT BUG-OFF*. By the honey meadow.",'So far I have caught my own hat. *Four times*.'],['The secret is in the *wrist*. Mine isn\'t. We\'re still looking.'],['Five times.']][Math.min(n,2)]);}}]});
 if(typeof PLACES!=='undefined')PLACES.safaripark={at:[58,94],r:0,text:'One park, one jar, one very proud duck.'};
-if(Test.on)window.SAF={moodOf,BO,SafCup,WHO,SP,TH,HAB,Meeting,points,est,catchOdds,rows,rank,recs,Script_start:start,MAPS};
+if(Test.on)window.SAF={BELLS,CARD,DAYPAGE,TIER,TICK,PRIZE,REWARDS,SEAS,stamps,season,rarities,goSafari,goHome,buySafari,rewardsDue,cmN,moodOf,BO,SafCup,WHO,SP,TH,HAB,Meeting,points,est,catchOdds,rows,rank,recs,Script_start:start,MAPS};
 })();

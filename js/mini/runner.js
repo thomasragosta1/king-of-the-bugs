@@ -90,11 +90,12 @@ const Arcade=(()=>{
     _busy(){const e=Input.edge,n=DIRN.some(d=>e[d])||e.a||this.ptr.down;if(n)this.acts++;const h=Input.hover,mv=h&&(h.x!==this._bx||h.y!==this._by);if(h){this._bx=h.x;this._by=h.y;}if(mv&&this.clk%20===0)this.acts++;return n||mv||this.ptr.held||Input.held('a')||DIRN.some(d=>Input.held(d));},
     /** One finger or the mouse, in picture coordinates. down = first frame, held, up = released this frame.
      *  aim = where to steer: a held pointer, or a mouse that is moving about, until a direction key is used. */
-    _pointer(){const p=this.ptr,h=Input.hold,was=p.held,tap=!h&&!was&&Input.tap,at=h||tap,hop=h&&was&&Math.hypot(h.x-p.x*2,h.y-p.y*2)>110;p.down=!!((h&&!was)||tap||hop); // hop: a second finger came down somewhere else
-     p.up=!!((was&&!h)||tap);
+    _pointer(){const p=this.ptr,h=Input.hold,was=p.held,tap=!h&&!was&&Input.tap,at=h||tap,hop=h&&was&&!h.back&&Math.hypot(h.x-p.x*2,h.y-p.y*2)>110;p.down=!!((h&&!was)||tap||hop); // hop: a second finger came down somewhere else
+      const lift=h&&h.back&&p.two;if(hop)p.two=true;else if(!h||lift)p.two=false; // lift: it let go again, and the first one is still there (h.back)
+      p.up=!!((was&&!h)||tap||lift);
       if(at){p.x=at.x/2;p.y=at.y/2;if(p.down){p.x0=p.x;p.y0=p.y;p.n=0;}}
       if(p.down&&at.x>PAUSE[0]-4&&at.y<PAUSE[3]+8)p.down=p.up=false;
-      p.held=!!h;p.n++;
+      p.held=!!h;p.n++;if(h&&h.back&&!lift)p.n=Math.max(p.n,60);
       if(h)this.aim={x:p.x,y:p.y};else if(Input.mode==='touch'||DIRN.some(d=>Input.held(d)))this.aim=null;
       else if(Input.hover&&this._hx!==undefined&&Math.hypot(Input.hover.x-this._hx,Input.hover.y-this._hy)>1)this.aim={x:Input.hover.x/2,y:Input.hover.y/2};
       if(Input.hover){this._hx=Input.hover.x;this._hy=Input.hover.y;}},
@@ -167,11 +168,11 @@ const Arcade=(()=>{
       const x0=94,w=292,by=y+150,k=v*ease.out((n-20)/50);cutRect(x0-3,by-6,w+6,12,'#12141f',3);X.fillStyle='#4a5070';X.fillRect(x0,by-3,w,6);X.fillStyle='#f8d048';X.fillRect(x0,by-3,Math.round(w*k),6);cutRect(x0+Math.round(w*k)-6,by-8,12,16,'#12141f',3);cutRect(x0+Math.round(w*k)-4,by-6,8,12,'#fff',2);
       T(this.acts<4?'From the top, then.':'You got to '+this.sect()+'.',GW/2,y+184,20,INK,'center');T('Next go: slower, with more hearts.',GW/2,y+210,20,'#2a8a4a','center');
       X.globalAlpha=1;if(n<=30)return;UI.btn('again',66,y+250,190,48,'Try again',{color:'#a8e0a0',size:24});UI.btn('stop',268,y+250,146,48,this._enough()?'Good enough':'Stop',{color:'#f0d8a8'});},
-    _tally(){const a=ease.back(this.mt/24),rows=this.stats(),h=214+rows.length*26,y=(GH-h)/2+(1-a)*60;X.globalAlpha=clamp(this.mt/10,0,1);UI.panel(76,y,328,h,'box');H(this.won,GW/2,y+36,14,INK,'center');
+    _tally(){const goal=this.score<this.good?this.good:this.score<this.max?this.max:0,rows=this.stats().concat(this.stars>2?[]:[goal&&!(this.overs&&this.stars===2)?['Next star at',goal]:['Third star','in one go']]),a=ease.back(this.mt/24),h=214+rows.length*26,y=(GH-h)/2+(1-a)*60;X.globalAlpha=clamp(this.mt/10,0,1);UI.panel(76,y,328,h,'box');H(this.won,GW/2,y+36,14,INK,'center');
       for(let i=0;i<3;i++){const on=i<this.stars&&this.mt>24+i*16,k=on?ease.back((this.mt-24-i*16)/14):1,w=50*k,hh=48*k;if(this.mt===25+i*16&&on)Sfx('star',{r:1+i*.15});X.drawImage(star(on?1:0),GW/2-74+i*74-w/2+0,y+78-hh/2-(i===1?6:0),w,hh);}
       rows.forEach(([l,v],i)=>{T(l,104,y+130+i*26,20,'#5a5e74');T(v,376,y+130+i*26,20,INK,'right','bold');});
       const by=y+126+rows.length*26;X.fillStyle='#d8d0b8';X.fillRect(100,by-10,280,2);T('Score',104,by+16,24,INK,'left','bold');T(this.shown,376,by+16,26,ACCENT,'right','bold');
-      const rec=this.record&&this.shown>=this.score;T(rec?'New best!':'Best '+Math.max(this.best,this.record?0:this.score),GW/2,by+16,20,rec&&this.t%30<18?'#2a9a50':'#8a8e98','center');
+      const rec=this.record&&this.shown>=this.score;const top=Math.max(this.best,this.record?0:this.score);if(rec||top)T(rec?'New best!':'Best '+top,GW/2,by+16,20,rec&&this.t%30<18?'#2a9a50':'#8a8e98','center');
       X.globalAlpha=1;UI.btn('done',150,y+h-62,180,46,'Continue',{color:'#f8e08a'});},
   };
   return{PW,PH,art,glyphs,fullMoon,cap,register(name,def){Scenes.register(name,Object.defineProperties(Object.create(Shell),Object.getOwnPropertyDescriptors(def)));}};

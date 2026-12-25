@@ -166,6 +166,9 @@ const Customs=(()=>{
           if(age<14){X.globalAlpha=1-age/14;X.strokeStyle=SYMS[v].col;X.lineWidth=2;X.strokeRect(mx-14-age,my-14-age,28+age*2,28+age*2);X.globalAlpha=1;}drawSym(v,mx+wig,my-wave,age<4?4:age<8?3:2);}
         else if(i!==sel||!this.playing){X.fillStyle='#c4c8b4';for(let k=0;k<3;k++)X.fillRect(mx-7+k*6,my-1,2,2);}
         UI.hit('c'+i,cx,cy,s,s,{nofocus:this.mode!=='play'});}
+      // thumbs are wider than boxes: an empty box also listens a little way into the filled boxes around it
+      if(this.playing&&Input.mode==='touch')for(let i=0;i<n*n;i++)if(p.g[i]<0){const[cx,cy]=this.cellAt(i),c=i%n,q=Math.floor(i/n),e=(ok,j)=>ok&&p.g[j]<0?-3:9,l=e(c>0,i-1),u=e(q>0,i-n);
+        UI.hit('c'+i,cx-l,cy-u,s+l+e(c<n-1,i+1),s+u+e(q<n-1,i+n),{nofocus:true});}
       X.fillStyle=INKY;for(let i=p.box[0];i<n;i+=p.box[0])X.fillRect(gx+i*s-2,gy,4,n*s);for(let i=p.box[1];i<n;i+=p.box[1])X.fillRect(gx,gy+i*s-2,n*s,4);
       if(this.playing)this.drawCursor();
       if(this.mode==='done'&&this.mt>18)this.drawSeal(x+w/2,y+h/2+14,this.mt-18);

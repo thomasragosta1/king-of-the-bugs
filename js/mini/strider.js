@@ -10,7 +10,6 @@
 // ─────────────────────────────────────────────────────────────
 (()=>{
   const {view:V,W,H:HH,ring,disc}=MiniFrame;
-  let away=false;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true;}); // looked away: the race waits on the pause page
   const CYCLE=44;                              // frames between ripples = half a bar of the tune (164 BPM)
   const COL=24,BLOCK=12*COL,SHORE=80,TOP=102,BOTTOM=196,LANE=(BOTTOM-TOP)/4;
 
@@ -170,13 +169,15 @@
       this.f=-3*CYCLE-20;this.clock=this.clock||0;this.obs=buildCourse(this.easy);this.first=0;this.parts=new MiniFrame.Parts(500);this.pops=[];this.say=null;this.over=null;this.cam=-70;this.shown=0;
       const mk=(id,mount,y,v,x)=>({id,mount,x,y,z:0,vz:0,v:0,vy:0,ty:y,base:v,st:0,hurt:0,safe:0,trick:0,off:Math.floor(hash2(y)*CYCLE),talk:0});
       this.p=mk('player','mine',154,2.1,-4);this.sal=mk('sal','royal',130,3,18);this.riders=[mk('tomi','boatman',106,2.9,40),this.sal,this.p,mk('barb','bug',180,3,-26)];   // staggered, like a proper starting grid
-      this.done=[];this.score=0;this.combo=0;this.best=0;this.perfects=0;this.strokes=0;this.dew=0;this.bumps=0;this.used=-9;this.waste=0;this.wasteAt=-99;this.knots=0;this.tricks=0;this.act=0;this.lead=0;this.steerTo=null;
+      this.done=[];this.score=0;this.combo=0;this.best=0;this.perfects=0;this.strokes=0;this.dew=0;this.bumps=0;this.used=-9;this.waste=0;this.wasteAt=-99;this.knots=0;this.tricks=0;this.count=0;this.act=0;this.lead=0;this.steerTo=null;
       this.dewAll=this.obs.filter(o=>o.k==='d'||o.k==='D').length;this.max=this.dewAll*50+78*50+3000;
     },
-    rest(){away=false;this.clock++;this.parts.tick();},
+    rest(){this.clock++;this.parts.tick();},
 
     // ── one frame ──
-    tick(){if(away){away=false;const s=Scenes.top;if(s&&s.go===this&&s.st==='play'){s.to('pause');return;}}
+    /** Back from a pause: the lake holds its breath for two ripples, so you can find the beat again. */
+    resume(){if(!this.over&&this.f>0)this.count=CYCLE*2;},
+    tick(){if(this.count>0){this.clock++;if((this.f-this.count)%CYCLE===0)band((this.f-this.count)/CYCLE,false);this.count--;if(!Input.hold)this.finger=false;return;}
       const f=++this.f,p=this.p;this.clock++;this.parts.tick();for(const q of this.pops)q.t++;this.pops=this.pops.filter(q=>q.t<36);if(this.say&&--this.say.n<=0)this.say=null;
       if(f%CYCLE===0&&!this.over)band(f/CYCLE,p.x>LENGTH*.75);
       if(f===0){Sfx('go');Sfx('crowd');this.pop('RIBBIT!',GW/2,170,'#ffe070',1);if(this.rocket){p.v=4.2;this.pop('ROCKET START!',GW/2,205,'#90f0ff',1);}for(const r of this.riders)this.spray(r,10);}
@@ -265,7 +266,7 @@
     ending(){const o=this.over;o.n++;if(o.win&&o.n>70&&o.n%34===0&&!this.p.z){this.p.vz=1.7;this.p.trick=28;}if(o.win&&o.n%3===0)this.parts.add(this.cam+rnd(W),-4,{vx:rnd(-.5,.5),vy:rnd(.8,1.8),life:120,k:'bit',c:pick(['#f05878','#4aa8f4','#58d070','#f8d048','#ffffff'])});
       if(o.win&&o.n%26===1){const c=pick([['#ffe070','#fff8d0'],['#ff80b0','#ffd0e8'],['#80e0ff','#e0f8ff']]);this.parts.burst(this.cam+rnd(30,W-30),rnd(24,66),30,2,{c,g:.025,drag:.96,life:46,k:'spark'});}
       if(o.n===20)this.talk(this.p.end===1?this.sal:this.done[0],o.win?'I demand a recount!':this.done[0].id==='barb'?'Sandwiches for everyone!':this.done[0].id==='tomi'?'By the book. Every page.':'KING!',170);
-      if(o.n<170)return;const row=this.perfects>=34,dewy=this.dew>=this.dewAll*.64,neat=this.bumps<=3,stars=o.win?Math.min(this.easy?2:3,1+(row?1:0)+(dewy&&neat?1:0)):0,sec=this.f/60; // rowing earns the second star, steering the third
+      if(o.n<170)return;const row=this.perfects>=34,dewy=this.dew>=this.dewAll*.5,neat=this.bumps<=4,stars=o.win?Math.min(this.easy?2:3,1+(row?1:0)+(dewy&&neat?1:0)):0,sec=this.f/60; // rowing earns the second star, steering the third
       this.finish({win:o.win,score:this.score,max:this.max,stars,title:o.win?'YOU WIN THE REGATTA!':'SO CLOSE',
         quote:o.win?['','"By royal decree, that was very annoying."','"I had a motorboat. A MOTORBOAT."','"Perhaps... you should be king. No! Forget I said that."'][stars]:'"Second is just first with more friends," says Barb.',
         lines:[['Finished',NTH[o.place]+' in '+sec.toFixed(1)+' s'],['Perfect strokes',this.perfects],['Dewdrops',this.dew+' / '+this.dewAll],...(o.win&&stars<3?[['One more star',!row?'more perfect strokes':!dewy?'more dewdrops':!neat?'fewer bumps':'win at full speed']]:[])]});},
@@ -313,7 +314,7 @@
       if(M.art){const im=M.art(fr,this.clock);g.save();g.translate(x,y-z);if(flip)g.scale(-1,1);g.drawImage(im,-Math.round(im.width/2),-28);g.restore();Chars.draw(g,r.id,x-(me?2:0),y-z+seat,dir,r.st>12?1:0,{});}
       else{const step=(this.clock>>3)%4;g.save();g.beginPath();g.rect(x-20,y-60,40,62);g.clip();Chars.draw(g,r.id,x,y+seat,'right',step,{});g.restore();ring(g,x,y+2,9+step%2*2,3,'#e8ffff');}},
     /** The beat: a ripple grows from the strider and touches the bright ring exactly when it is time to row. */
-    paintRipple(g,x,y){const n=((this.f%CYCLE)+CYCLE)%CYCLE,u=n/CYCLE,hot=n<5||n>CYCLE-6;for(const q of[0,1])ring(g,x,y+q,38+q*.5,14.5,hot?'#fff080':'#ffd048',hot?1:.8);if(hot)ring(g,x,y,40,15.5,'#ffffff');
+    paintRipple(g,x,y){const n=(((this.f-this.count)%CYCLE)+CYCLE)%CYCLE,u=n/CYCLE,hot=n<5||n>CYCLE-6;for(const q of[0,1])ring(g,x,y+q,38+q*.5,14.5,hot?'#fff080':'#ffd048',hot?1:.8);if(hot)ring(g,x,y,40,15.5,'#ffffff');
       ring(g,x,y,38*u,14.5*u,'#ffffff');if(u>.12)ring(g,x,y,38*u-1,14.5*u-.6,'#e0fffa');},
 
     hud(){const f=this.f,p=this.p,n=this.place();
@@ -323,6 +324,7 @@
       for(const r of[...this.riders].sort((a,b)=>(a===p)-(b===p))){const q=r===p?8:6,x=at(r);cutRect(x-q,22-q,q*2,q*2,'#12141f',3);cutRect(x-q+2,22-q+2,q*2-4,q*2-4,dotCol[r.id],2);}
       TO(this.score,428,32,24,'#fff','right','bold');
       if(this.combo>2)TO(this.combo+' in a row',14,64,20,'#fff0a0','left','bold');
+      if(this.count>0){const k=Math.ceil(this.count/CYCLE),u=1-(this.count%CYCLE||CYCLE)/CYCLE;TO(k,GW/2,150,Math.round(40+20*(1-ease.out(u*2))),'#fff','center','head');}
       if(f<0){const k=Math.ceil(-f/CYCLE);if(k<=3){const u=1-((-f)%CYCLE||CYCLE)/CYCLE;TO(k,GW/2,150,Math.round(40+20*(1-ease.out(u*2))),'#fff','center','head');}if(f>-CYCLE*2.2&&f<-20)TO('Row when the frog says so!',GW/2,404,20,'#fff4c0','center');}
       // the first few strokes, and the first jump, are spelled out next to the ring
       if(!this.over&&!p.hurt&&f>-CYCLE*.6){const x=Math.round((p.x-this.cam)*2),n=((f%CYCLE)+CYCLE)%CYCLE,hot=n<7||n>CYCLE-7,touch=Input.mode==='touch';

@@ -397,7 +397,7 @@ const MiniFrame=(()=>{
     get late(){return(this.easy?15:13)+this.lag*.5;},
     near(f,ok){let b=null;for(let i=this.next;i<this.notes.length;i++){const n=this.notes[i],late=f-n.f;if(-late>this.early)break;if(!n.st&&!n.auto&&late<=this.late&&ok(n.lane)&&(!b||Math.abs(late-this.lag)<Math.abs(f-b.f-this.lag)))b=n;}return b;},
     strike(l,f){this.press[l]=8;this.strum=6;const n=this.near(f,q=>q===l);
-      if(!n){if(this.part&&this.part[2]&&this.near(f,()=>true)){this.crowd=Math.max(this.crowd-.6,0);Sfx('click');}return;}
+      if(!n){if(this.part&&this.part[2]&&this.near(f,()=>true)){this.crowd=Math.max(this.crowd-(this.easy?.4:.9),0);Sfx('click');}return;}
       const raw=f-n.f,off=raw-this.lag,perfect=Math.min(Math.abs(raw),Math.abs(off))<=(this.easy?6:4),word=perfect?'PERFECT':raw<-6?'EARLY':off>6?'LATE':'GOOD';n.st=1;n.ring=n.len;this.lag=clamp(this.lag+off*.14,-1,8);
       this.combo++;this.best=Math.max(this.best,this.combo);this.hits++;if(perfect)this.perfects++;
       this.score+=(perfect?100:60)*this.mult*(this.starT?2:1);this.crowd=Math.min(100,this.crowd+(perfect?2:1.4)*(this.starT?1.6:1));
@@ -411,7 +411,7 @@ const MiniFrame=(()=>{
       while(this.next<this.notes.length&&this.notes[this.next].f+this.notes[this.next].len<f-40)this.next++;
       for(let i=this.next;i<this.notes.length;i++){const n=this.notes[i];if(n.f>f)break;
         if(n.auto){if(n.f===f)this.sing=8;continue;}
-        if(!n.st&&f-n.f>this.late){n.st=2;if(!this.starT)this.combo=0;this.crowd=Math.max(f<CAN_FAIL?14:0,this.crowd-(this.starT?0:this.easy?1.4:2.3));this.pop('MISS',n.lane);}
+        if(!n.st&&f-n.f>this.late){n.st=2;if(!this.starT)this.combo=0;this.crowd=Math.max(f<CAN_FAIL?14:0,this.crowd-(this.starT?0:this.easy?1.4:3.4));this.pop('MISS',n.lane);}
         else if(n.ring&&f<n.f+n.len){if(this.down(n.lane)){this.glow[n.lane]=6;if(f%6===0){this.score+=10*this.mult*(this.starT?2:1);this.star=Math.min(1,this.star+(this.starT?0:.003));this.parts.burst(laneX(n.lane,HITY),HITY-3,2,1.6,{c:['#fff',COL[n.lane]],vy:-1.2,g:.08,life:20,k:'spark'});}}else{n.ring=0;}}}},
     unleash(){if(this.star<1||this.starT)return;this.star=0;this.starT=BAR*3;Sfx('powerup');Fx.flash('#b0fff0',18);for(const s of[-1,1])for(let y=110;y<HH;y+=5)this.parts.add(120+s*half(y),y,{vx:s*rnd(.3,1.4),vy:-rnd(.5,1.8),life:40,k:'spark',c:pick(['#40e0d0','#ffffff','#a0fff0'])});},
 

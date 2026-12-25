@@ -221,10 +221,16 @@ const SKY=new Set(Object.keys(MAPS).filter(k=>/^high/.test(k))),SPACE=new Set(['
 const VIA={k:'',t:-999,v:[null,null]};
 function via(map,at){const here=World.map&&World.map.id;if(!map||!here)return[null,null];const k=here+'>'+map+JSON.stringify(typeof at==='function'?0:at);if(VIA.k===k&&World.t>=VIA.t&&World.t-VIA.t<90)return VIA.v;
   const go=(m,a)=>here===m||routeMaps(here,m)?[m,a]:null,small=SMALL.has(here),r=(()=>{
+    if(map==='highunder'&&here!==map)return go('highroom','kidbed')||go('dept',[2,5])||['highroom','kidbed'];
     if(DEEP.has(map)&&!DEEP.has(here)){if(small)return go('formica',[51,13]);return go('mosswick','iris11');}
     if(small&&!SMALL.has(map))return go('undergrass',(MAPS.undergrass||{}).start);
-    const d=go(map,at);if(d)return d;if(SMALL.has(map))return go('mosswick','iris11');if(SKY.has(map))return go('dept',[2,5]);if(SPACE.has(map))return go('ch12_bridge','nav');return null;})()||[null,null];
-  VIA.k=k;VIA.t=World.t;VIA.v=r;return r;}
+    const d=go(map,at);if(d)return d;if(SMALL.has(map))return go('mosswick','iris11');if(SKY.has(map))return go('dept',[2,5]);if(SPACE.has(map))return go('ch12_bridge','nav')||['ch12_bridge','nav'];return null;})()||[map,at]; // nowhere to walk to: the line at the top says to use the map
+  VIA.k=k;VIA.t=World.t;VIA.v=r;VIA.open=here===r[0]||!!routeMaps(here,r[0]);return r;}
+/** Never point at a door that will not open: no road there means no arrow, and the line at the top says to use the map. */
+const guideWas=World.guideTarget;
+World.guideTarget=function(){const g=guideWas.call(this);return g&&g.exit&&G.quest==='post'&&PO()&&!VIA.open?null:g;};
+/** The map opens with a finger already on the right town. */
+{const T=Scenes.defs.travel;if(T){const en=T.enter;T.enter=function(a){en.call(this,a);const q=G.quest==='post'&&PO()&&QUESTS.post.map();if(!q||q===World.map.id||VIA.open)return;const f=nearFly(q);if(this.stops&&this.stops.includes(f)){this.sel=f;UI.setFocus('pin_'+f,'travel');}};}}
 /** One line for the list: how to get to a map from here. */
 function howTo(map){const here=World.map&&World.map.id;if(!map)return'';const n=mapName(map);if(here===map)return'You are here.';
   if(DEEP.has(map))return n+': nibble at the ant hole, then down the Deep Stair.';if(SMALL.has(map))return n+': nibble a mushroom with Iris at the ant hole.';if(SKY.has(map))return n+": nap on the cloud in Marshall's Dept.";if(SPACE.has(map))return n+': ask NAV, on the ship in the pond.';
@@ -237,7 +243,7 @@ const JOBS=[],JOB={};
 function job(id,d){d.id=id;JOBS.push(d);JOB[id]=d;}
 const TABS=['THE LATE','FAVOURS','ANY TIME'];
 const track=()=>{const j=JOB[G.flags.po_track];return j&&!j.done()?j:null;};
-const cur=()=>{const j=track(),c=j?j.step():null;if(c&&typeof c.at==='function')c.at=c.at();return c;};
+const cur=()=>{if(!PO())return{t:'See what is on the green',m:'mosswick',at:[SACK[0],SACK[1]+2],d:''};const j=track(),c=j?j.step():null;if(c&&typeof c.at==='function')c.at=c.at();return c;};
 defQuest('post',{text:()=>{const c=cur();return c?c.t:'Do as you please, Your Majesty';},map:()=>{const c=cur();return c&&c.m?via(c.m,c.at)[0]:null;},at:()=>{const c=cur();return c&&c.m?via(c.m,c.at)[1]:null;}});
 /** Point the arrow at something, and say so. */
 function follow(s,id){if(JOB[id]&&!JOB[id].done()){set('po_track',id);VIA.k='';if(s)s.toast(JOB[id].step().t,{life:170,color:'#3a4a80'});}}
@@ -269,7 +275,7 @@ Scenes.push=function(n,a){return pushScene(n==='questlog'&&PO()?'po_list':n,a);}
 // A new day comes when you sleep in your own exhibit, or after a good long walk.
 const DAY=()=>num('po_day'),DAYSTEPS=1400;
 function newDay(){set('po_day',DAY()+1);set('po_st',G.stats.steps);set('po_gd',null);set('po_jd',null);set('po_nb',null);}
-const nextTick={map:'',n:0,idle:0};
+const nextTick={map:'',n:0,idle:0,wait:0};
 const worldUpdate=World.update;
 World.update=function(...a){const r=worldUpdate.apply(this,a);after(this);return r;};
 /** Lying down: World.player.flat = true. It is cleared as soon as nothing is going on. */
@@ -279,7 +285,7 @@ World.drawEnt=function(e){if(!e.flat)return drawEntWas.call(this,e);X.save();X.t
 function after(W){if(!G||!W.map)return;if(!G.flags.gameDone){if(DEX.length>100)dexPages();return;}
   const free=!Script.running&&!Dialog.active&&Scenes.is('world')&&W.player&&!W.player.moving&&Fx.cover<=0;nextTick.idle=free?nextTick.idle+1:0;
   if((++nextTick.n&31)===0)dexPages();
-  if(!PO()){if(nextTick.idle>50&&W.map.id==='mosswick')Script.run(begin);return;}
+  if(!PO()){if(!G.quest)G.quest='post';if(W.map.id==='mosswick'&&free&&(nextTick.idle>50||++nextTick.wait>500))Script.run(begin);return;}
   if(!G.quest)G.quest='post';if(W.player&&W.player.flat&&!Script.running)W.player.flat=false;
   if(!free)return;
   if(G.stats.steps-num('po_st')>DAYSTEPS){newDay();W.refresh();UI.toast('A new day. The noticeboard will have changed.',{life:190,color:'#8a5a28'});}
@@ -316,7 +322,7 @@ async function begin(s){
 // ── The royal post: it never runs out ──
 const LETTERS=[['"Dear King. There is something in my *jam*."','"P.S. It has a little *towel*."'],['"Dear King. My husband says you are a *crustacean*. I say you are a *king*."','"Please settle this. We are not *speaking*."'],['"Dear King. I am a stick. I am *actually* a stick."','"People keep *asking*."'],['"Dear Sir. Your subscription to *DAMP MONTHLY* is about to run out."'],['It is a drawing, in crayon. It\'s King, holding hands with a *house*.','Every hand is in. There are *fourteen*. They ran out of paper, and did the rest on a *leaf*.'],['"Dear King. Thank you for saving the world."','"Could you do it a bit *quieter* next time? Yours, a *dormouse*."'],['"Dear King. *YOU HAVE WON A CRUISE!*"','It\'s from a wasp. It\'s *always* a wasp.'],['"Dear King. I was the leaf on the line."','"I am so *sorry*."'],['"Dear King. What do you *eat?*"','"Asking for a *compost heap*."'],['"Dear King. This is a chain letter. Send it to ten bugs or have ten years of *bad luck*."','You have *done* that. You put it at the bottom.'],['"Dear King. We were here *first*. Yours, some *sharks*."','It\'s soaking wet. It took a while to get here.'],['"Dear King. Is it true you have *seven pairs* of legs and no *trousers?*"','"My daughter knits."'],['"Dear King. I have been a caterpillar for ages. Is it *nice* after?"','It has been folded up very small, and a bit chewed.'],['"Dear King. I am a flea. I have written this *very big*."','You turn it over. You hold it up to the light. It says *HI*.']];
 const STAMPS=[['Somewhere, somebody is going to be *very* pleased.','*YES.* He gives it two. One for luck.','He does it so hard that the letter underneath is a yes, too.'],['*NO.* He does it kindly. He pats it, afterwards.','*NO.* He looks at it for a bit. He draws a little *flower* next to it.','He has to stand on it with both... with *seven* feet.'],['*DAMP.* It isn\'t an answer. He\'s very proud of it.','*DAMP.* From King, that\'s about the nicest thing you can get.','*DAMP.* They\'ll *frame* that.']];
-async function sackTalk(s){const n=num('po_ltr');set('po_ltr',n+1);s.sfx('paper');await s.read(n?LETTERS[n%LETTERS.length]:['You put your arm in the sack up to the shoulder. You pull out a letter.',...LETTERS[0]]);if(!kingBug())return s.read('You put it on top. Somebody ought to *answer* these.');const c=await s.choose(null,'King is on the edge of the sack. He\'s got the stamp.',['YES','NO','DAMP']);s.sfx('stamp');await s.wait(16);await s.read(STAMPS[c][n%3]);
+async function sackTalk(s){if(!PO())return begin(s);const n=num('po_ltr');set('po_ltr',n+1);s.sfx('paper');await s.read(n?LETTERS[n%LETTERS.length]:['You put your arm in the sack up to the shoulder. You pull out a letter.',...LETTERS[0]]);if(!kingBug())return s.read('You put it on top. Somebody ought to *answer* these.');const c=await s.choose(null,'King is on the edge of the sack. He\'s got the stamp.',['YES','NO','DAMP']);s.sfx('stamp');await s.wait(16);await s.read(STAMPS[c][n%3]);
   if(num('po_ltr')>=LETTERS.length&&!has('po_ibean')){await s.wait(30);s.shake(2,12);s.sfx('step');await s.wait(30);await s.read(['That\'s the last one. The sack *jumps*.','There\'s a bean at the bottom. It has a stamp on. It\'s addressed to *YOUR MOUTH*, and somebody has written *RETURN TO SENDER, IT TICKLES*.']);await s.bug('igbean',LV(-6,28),{text:'An *I.G. BEAN* joined you! It has been *posted* six times. It *loves* it.'});set('po_ibean');s.save();return;}
   if(num('po_sd')!==DAY()){set('po_sd',DAY());await s.wait(10);await s.read('There\'s something taped to the back.');await s.give(...[['sugarwater',2],['silknet',2],['picnic',1],['shinyrock',1],['honeynet',2]][DAY()%5]);}}
 add('mosswick',{objects:[['po_sack',...SACK,{if:()=>!!(G&&G.flags.gameDone),label:'Open one',talk:sackTalk}]]});
