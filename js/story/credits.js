@@ -158,7 +158,7 @@
       if(this.act){this.act++;this.perform(this.act);return;}
       const seen=this.f>KING_IN&&this.kx>14;if(this.f>KING_IN)this.wander();
       const tapKing=Input.tap&&seen&&Input.tap.y>300,press=Input.pressed('a')||tapKing;
-      if((seen&&press)||this.f>KING_ACTS){this.act=1;this.note=null;Sfx('curl');Music(null);}
+      if((seen&&press)||this.f>KING_ACTS){this.act=1;this.note=null;Sfx('roll');Music(null);}
       else if(press||Input.tap||Input.pressed('b')||Input.pressed('start')){if(!this.note||this.note.t>30){this.note={s:POLITE[this.notes++%POLITE.length],t:0};Sfx('tick',{v:.4});}}
     },
     /** He strolls, stops, looks at you, strolls on. Turns round at the far side so he is never gone for long. */
@@ -174,7 +174,7 @@
       if(f<SHATTER)return[240,112];
       return[240,lerp(112,356,ease.in(k(SHATTER,SHATTER+26)))-Math.abs(Math.sin(k(SHATTER+26,SHATTER+44)*Math.PI))*24];},
     perform(f){const h=HIT.indexOf(f);
-      if(h>=0){const[x,y]=this.path(f);this.jolt[[2,0,1][h]]=1;Fx.shake(4+h*3,16+h*6);Sfx('slam',{r:1.2-h*.15});Sfx('crack');this.crackAt(x+[-12,12,0][h],y+[0,0,26][h],h);for(let i=0;i<14+h*10;i++)this.sparks.push(spark(x,y,1.5+h));}
+      if(h>=0){const[x,y]=this.path(f);this.jolt[[2,0,1][h]]=1;Fx.shake(4+h*3,16+h*6);Sfx('slam',{r:1.2-h*.15});Sfx('glass',{r:.6,v:.6});this.crackAt(x+[-12,12,0][h],y+[0,0,26][h],h);for(let i=0;i<14+h*10;i++)this.sparks.push(spark(x,y,1.5+h));}
       this.jolt=this.jolt.map(j=>j&&Math.min(40,j+1));
       if(f>HIT[0]&&f<SHATTER&&f%(f>HIT[2]?1:4)===0){const c=pick(this.cracks),q=pick(c.pts);if(f-c.t0>10)this.sparks.push(spark(q[0],q[1],.9));}
       for(const s of this.sparks){s.t++;s.x+=s.vx;s.y+=s.vy;s.vy-=.012;}this.sparks=this.sparks.filter(s=>s.t<s.n);

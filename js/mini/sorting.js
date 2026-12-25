@@ -124,9 +124,12 @@
   const board=lit=>once('board'+lit,()=>pxCanvas(42,42,p=>{p.grect(1,1,40,40,ramp(lit?'#4a4680':'#3a3a50'));p.rect(4,4,34,34,'#17152c');for(let i=0;i<11;i++){const c=!lit?'#4a4a60':(i+lit)&1?'#ffe890':'#c88838';p.rect(2+i*3.7,1,2,2,c);p.rect(2+i*3.7,39,2,2,c);if(i<10){p.rect(1,4+i*3.7,2,2,c);p.rect(39,4+i*3.7,2,2,c);}}p.outline();}));
   const complaint=used=>once('slip'+used,()=>pxCanvas(13,15,p=>{p.grect(1,1,10,12,used?['#e0d4c0','#f4ead8','#fbf4e8','#fbf4e8','#ffffff']:['#23213c','#23213c','#2c2a4a','#2c2a4a','#3a3860']);if(used){p.rect(3,3,6,1,'#a89880');p.line(3,5,8,11,'#e03838',2);p.line(8,5,3,11,'#e03838',2);}p.outline();}));
 
-  /** Light creeping over the floor and up the shelves, pixel by pixel in the order it grows: [x,y,birth 0…1,tone] */
-  const threads=()=>once('threads',()=>{const r=seeded(8),out=[];const walk=(x,y,a,t,n,w)=>{while(n-->0&&t<1){a+=(r()-.5)*.55;x+=Math.cos(a);y+=Math.sin(a)*(y>92?.6:1);if(x<0||x>=W||y<4||y>170)return;out.push([x|0,y|0,t,w]);t+=.0052;if(r()<.045&&w)walk(x,y,a+(r()<.5?-1:1)*(.5+r()*.6),t,30+r()*50,w-1);}};
-    for(let i=0;i<22;i++)walk(120+(r()-.5)*30,168,-Math.PI/2+(i/21-.5)*3,r()*.12,190,2);return out.sort((a,b)=>a[2]-b[2]);});
+  /** What the spore wakes up: places on the shelves and belts, [x,y] */
+  const WAKES=[[16,88],[40,60],[28,32],[62,88],[74,46],[88,18],[98,74],[112,90],[150,88],[158,60],[172,18],[186,88],[206,74],[222,88],[236,60],[8,118],[232,118],[52,16]];
+  /** Light finding its way there over the floor, in the order it grows: [x,y,birth 0…1,tone] */
+  const threads=()=>once('threads',()=>{const r=seeded(8),out=[];
+    const walk=(x,y,a,t,goal,n,w)=>{while(n-->0&&t<1){a+=(r()-.5)*.6;if(goal){const to=Math.atan2(goal[1]-y,goal[0]-x);a+=Math.atan2(Math.sin(to-a),Math.cos(to-a))*.09;if(Math.hypot(goal[0]-x,goal[1]-y)<4)return;}x+=Math.cos(a);y+=Math.sin(a);if(x<0||x>=W||y>172)return;out.push([x|0,y|0,t,w]);t+=.0048;if(goal&&r()<.022)walk(x,y,a+(r()<.5?-1:1)*(.6+r()*.5),t,null,8+r()*16,0);}};
+    WAKES.forEach((q,i)=>walk(120+(q[0]-120)*.12,170,Math.atan2(-60,q[0]-120),i%4*.02,q,260,i%3?1:2));return out.sort((a,b)=>a[2]-b[2]);});
 
   MiniFrame.define('sorting',{
     title:'THE SORTING FLOOR',sub:'Days since last incident: 0',easyNote:'Easy mode: more time, more patience, no rearranging.',
@@ -243,14 +246,15 @@
       if(F.nudge){const u=Math.sin((1-F.nudge.t/30)*Math.PI)*10,[dx,dy]=DIRS[F.nudge.d];x+=dx*u;y+=dy*u;}
       const go=F.st==='go'?F.n:0;if(go)y+=ease.in(go/130)*70;
       if(go){const th=threads(),n=smooth(go/140);if(!this.web){this.web=makeCanvas(W,HH);this.webN=0;}const w=this.web.getContext('2d');while(this.webN<th.length&&th[this.webN][2]<=n){const q=th[this.webN++];w.fillStyle=['#2a8a8a','#48c8b0','#d0fff0'][q[3]];w.fillRect(q[0],q[1],1,1);}
-        g.globalCompositeOperation='lighter';g.globalAlpha=.3+.1*Math.sin(c*.1);for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(this.web,a,b);g.globalAlpha=1;g.drawImage(this.web,0,0);g.globalCompositeOperation='source-over';}
+        g.globalCompositeOperation='lighter';g.globalAlpha=.3+.1*Math.sin(c*.1);for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])g.drawImage(this.web,a,b);g.globalAlpha=1;g.drawImage(this.web,0,0);
+        for(const[wx,wy]of WAKES){const k=smooth((go-20-Math.hypot(wx-120,wy-170)*.62)/24);if(k)for(const[q,o]of[[11,.1],[7,.14],[3,.3]]){g.globalAlpha=k*o*(.8+.2*Math.sin(c*.09+wx));disc(g,wx,wy,q,q,'#70f0d8');}}g.globalAlpha=1;g.globalCompositeOperation='source-over';}
       const b=.5+.5*Math.sin(c*.06);g.globalCompositeOperation='lighter';for(const[r,a]of[[52,.05],[36,.07],[22,.1]]){g.globalAlpha=a*(.7+b*.5);disc(g,x,y-12,r+b*4,r+b*4,'#58e8d0');}g.globalAlpha=1;g.globalCompositeOperation='source-over';
       if(c%50===0)this.parts.add(x,y-12,{k:'ring',s:44,flat:1,c:'#90f0d8',life:50});if(c%14===0)this.parts.add(x+rnd(-12,12),y-20,{vy:-rnd(.3,.7),life:50,k:'spark',c:'#a0fff0'});
       if(F.st!=='come'){const[sx,sy]=SIGN.down;g.globalCompositeOperation='lighter';g.globalAlpha=.12+.06*b;disc(g,sx+21,sy+21,36,30,'#58e8d0');g.globalAlpha=1;g.globalCompositeOperation='source-over';put(board(1+(c>>4&1)),sx,sy);const s=once('letter',()=>pxCanvas(26,20,p=>{p.grect(1,1,23,17,ramp('#c8fff0'));p.line(1,1,12,10,'#2a8a8a');p.line(23,1,12,10,'#2a8a8a');p.outline();}));put(s,sx+8,sy+10);}
       put(spore(Math.round(b*2)),x-22,y-43);},
 
     /** Destinations under the stamps; these stay readable behind the menus too */
-    signText(){if(this.fin){if(this.fin.st==='wait'||this.fin.st==='go')TO('DEAD LETTERS',SIGN.down[0]*2+92,SIGN.down[1]*2+44,20,'#b0fff0','left','bold');return;}
+    signText(){if(this.fin){if(this.fin.st==='wait'||this.fin.st==='go')TO('DEAD LETTERS',SIGN.down[0]*2+42,SIGN.down[1]*2-6,20,'#b0fff0','center','bold');return;}
       for(const d of DIRN){const[x,y]=SIGN[d],k=this.at[d];if(this.moved&&k&&(d===this.moved.a||d===this.moved.b))continue;T(k?STAMPS[k][1]:'closed',x*2+42,y*2+(k?74:48),18,k?'#fff4c8':'#8a8aa8','center','bold');}},
     hud(){this.signText();const F=this.fin;
       UI.panel(8,6,180,36,'glass');T('COMPLAINTS',18,30,18,'#f8f6e8','left','bold');const gap=this.life>5?9:15;for(let i=0;i<this.life;i++)X.drawImage(complaint(i<this.bad?1:0),108+i*gap,10,26,30);

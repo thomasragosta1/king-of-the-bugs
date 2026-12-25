@@ -270,9 +270,11 @@
       const back=(s.flip?-1:1)*(heavy?20:11);s.x=back;s.sx=.86;s.sy=1.1;this.tw(s,{x:0,sx:1,sy:1},14,ease.back);await this.w(info.n>1?10:15);
     },
     /** After the blow: say what mattered about it. */
-    async landed({t,out,n}){
+    async landed({t,mv,out,n}){
       if(fast())return;const w=[];if(out.crit)w.push('Critical hit!');if(out.mult>1)w.push("It's super effective!");if(out.mult<1)w.push(`${this.F.label(t)} barely noticed.`);if(n>1)w.push(`Hit ${n} times!`);
       if(w.length)await this.say(w.join(' '),16+w.length*6);else await this.w(8);
+      // The first time each match-up comes up, the game says why. After that you know.
+      const why=out.mult>1&&TYPES[mv.t].why[t.type],k='why_'+mv.t+'_'+t.type;if(why&&!flag(k)){setFlag(k);await this.say(why,46);}
       while(this.fx.some(f=>f.def&&f.def.burst))await this.w(2);
     },
     async miss(u,t,text){const s=this.sprite(t);Sfx('whoosh');this.pop('MISS',t,'#d8dce8',28,-20);const d=s.flip?-34:34;await this.tw(s,{x:d},6);await this.tw(s,{x:0},12);await this.say(text,14);},

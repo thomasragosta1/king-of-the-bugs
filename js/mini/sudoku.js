@@ -99,7 +99,7 @@ const Customs=(()=>{
     toStamps(){if(this.p.g[this.sel]>=0){Sfx('deny');this.say([['eng','That box is done. Leave it. *Leave* it.']]);return;}this.setMode('pick');UI.setFocus('s'+this.lastStamp,SCOPE);Sfx('select');},
     stamp(v){const p=this.p,i=this.sel;if(p.g[i]>=0){Sfx('deny');this.say([['cmd','Choose an *empty* box first. Then a stamp.']]);return;}
       this.lastStamp=v;this.setMode('play');this.select(i);const no=Customs.objection(p,i,v);if(!no){this.place(i,v);return;}
-      this.flash={i,v,cells:no.cells,t:0};Sfx('wrong');this.say([['eng',no.text+GRUMBLES[this.wrong++%GRUMBLES.length]]]);},
+      this.flash={i,v,cells:no.cells,t:0};Sfx('deny');this.say([['eng',no.text+GRUMBLES[this.wrong++%GRUMBLES.length]]]);},
     place(i,v){const p=this.p;p.g[i]=v;this.born[i]=this.t;this.filled++;this.idle=0;Sfx('stamp');Input.buzz(18);
       if(this.filled===p.blanks){this.setMode('done');this.hop=70;this.score+=Math.max(20,100-this.wrong*4-this.pageHints*6);this.say(p.d.done);}
       else if(p.d.at[this.filled])this.say(p.d.at[this.filled]);},
@@ -107,7 +107,7 @@ const Customs=(()=>{
       const p=this.p,i=p.g[this.sel]<0?this.sel:Customs.tightest(p,p.g)[0],v=p.sol[i];this.pageHints++;this.hintAt=this.t+HINT_WAIT;this.select(i);
       this.say([['nav',HINTS[this.hintsUsed++%HINTS.length].replace('#',SYMS[v].name)]]);const said=this.cap;this.place(i,v);
       if(this.cap!==said){this.queue.unshift([this.cap.who,this.cap.lines.join(' ')]);this.cap=said;}}, // NAV first, then whatever the stamp set off
-    async pause(){Sfx('pause');const c=await Dialog.choose(null,'The form will wait. It has waited *419 million years*.',['Keep going','How does it work?','Stop for now'],{cancel:0});
+    async pause(){Sfx('open');const c=await Dialog.choose(null,'The form will wait. It has waited *419 million years*.',['Keep going','How does it work?','Stop for now'],{cancel:0});
       if(c===1){this.setMode('howto');UI.setFocus('go',SCOPE);}else if(c===2)Scenes.pop({win:false,score:this.score,max:300});},
 
     /** Button presses are taken from UI.fire here rather than in draw(), so none is lost when two updates share a frame. */
@@ -118,11 +118,11 @@ const Customs=(()=>{
       if(this.playing)this.updatePage(id,back,hintA||Input.held('a'));else this['update_'+this.mode](id==='go'||back,go);
     },
     update_howto(start){if(!start)return;Sfx('select');if(this.cap){this.setMode('play');this.select(this.sel);}else this.setMode('print');},
-    update_print(){if(this.mt===1){Sfx('printer');this.say(this.p.d.open);}if(this.mt>=44){this.setMode('play');this.select(this.sel);}},
+    update_print(){if(this.mt===1){Sfx('paper',{r:.7});this.say(this.p.d.open);}if(this.mt>=44){this.setMode('play');this.select(this.sel);}},
     update_done(_,go){const last=this.lastPage;if(this.mt===26){Sfx('slam');Fx.shake(last?10:5,last?40:16);if(last)this.queue.push(['eng','What happens now?'],['cmd','I don\'t know. Nobody has EVER—']);}
       if(last&&this.mt>30&&this.mt%50===0)Sfx('alarm');
       if(this.mt>(last?480:170)||(go&&this.mt>(last?120:60))){if(last)Scenes.pop({win:true,score:this.score,max:300});else this.setMode('tear');}},
-    update_tear(){if(this.mt===1)Sfx('tear');if(this.mt>=30){this.load(this.k+1);this.setMode('print');}},
+    update_tear(){if(this.mt===1)Sfx('paper');if(this.mt>=30){this.load(this.k+1);this.setMode('print');}},
     updatePage(id,back,withA){const f=UI.focus[SCOPE],pick=this.mode==='pick';if(!pick&&f&&f[0]==='c')this.sel=+f.slice(1);
       if(back){if(pick){Sfx('back');this.setMode('play');this.select(this.sel);}else this.pause();return;}
       if(id==='hint')this.hint();

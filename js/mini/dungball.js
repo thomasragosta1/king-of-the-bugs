@@ -141,13 +141,13 @@ const Rolling=(()=>{
     animate(){const mv=this.mv;mv.t++;
       if(mv.push){const a=this.along(mv),i=Math.min(mv.path.length-2,Math.floor(a)),[x0,y0]=mv.path[i],[x1,y1]=mv.path[i+1],sk=this.skin[mv.ball],da=a-(mv.a||0);mv.a=a;
         sk.r=radius(mv.from.b[mv.ball][2]+a);if(da>0){sk.m=turn(sk.m,x1-x0,y1-y0,da*Q/sk.r);sk.im=ballArt(sk.m,sk.r);if(mv.t%4===0)this.puff(x0+(x1-x0)*(a-i),y0+(y1-y0)*(a-i)+.35,1);}
-        const drop=mv.n+(mv.path.length-2)*5;if(mv.fell&&mv.t===drop+8){const[x,y]=mv.path[mv.path.length-1];Sfx('thud');Fx.shake(3,8);this.puff(x,y,12);this.fallen.push([x,y,this.t]);this.cheer=50;}}
+        const drop=mv.n+(mv.path.length-2)*5;if(mv.fell&&mv.t===drop+8){const[x,y]=mv.path[mv.path.length-1];Sfx('drop');Fx.shake(3,8);this.puff(x,y,12);this.fallen.push([x,y,this.t]);this.cheer=50;}}
       if(mv.t<mv.n+this.settle(mv))return;
       this.mv=null;if(!mv.push)return;if(mv.fell)this.remark('fell');
       if(Rolling.won(this.L,this.s)){this.pass(this.moves<=ROOMS[this.k].par+3?3:this.moves<=ROOMS[this.k].par*1.8?2:1);return;}
       const was=this.stuck;this.stuck=!Rolling.solve(this.L,this.s);if(this.stuck&&!was)this.say(`Ah. That ball has *retired*. Use *${Input.label('b')}* to take it back.`);},
     puff(x,y,n){for(let i=0;i<n;i++)this.parts.push({x:(x+.5)*Q+rnd(-5,5),y:(y+.5)*Q+rnd(-3,3),vx:rnd(-.5,.5),vy:rnd(-.5,.1),t:0,n:rint(14,26),c:pick(DIRT)});},
-    undo(){if(this.mv)return;if(!this.past.length){Sfx('deny');return;}this.s=this.past.pop();this.moves--;this.queue=[];this.hint=null;this.stuck=false;Sfx('undo');
+    undo(){if(this.mv)return;if(!this.past.length){Sfx('deny');return;}this.s=this.past.pop();this.moves--;this.queue=[];this.hint=null;this.stuck=false;Sfx('back');
       this.s.b.forEach((b,i)=>{if(!b)return;const sk=this.skin[i];sk.r=radius(b[2]);sk.im=ballArt(sk.m,sk.r);});this.fallen=this.fallen.slice(0,this.s.full.length);
       if((this.said.back=(this.said.back||0)+1)%5===1)this.remark('undo');},
     pass(stars){this.stars+=stars;this.got=stars;this.setMode('pass');this.cheer=110;this.queue=[];this.hint=null;Sfx('fanfare');this.say(stars?REMARK.pass[this.k]:'Oh! In it went, while we weren\'t looking. *PASS.* We saw nothing.');
@@ -163,7 +163,7 @@ const Rolling=(()=>{
     // ── the examiner's desk ──
     async options(){Sfx('open');const o=['Keep rolling','Ask the crowd','Start this room again','Leave the exam'];if(this.lookingAway)o.splice(1,0,'Nudge it in (he isn\'t looking)');
       const c=o[await Dialog.choose(null,this.lookingAway?'The examiner is studying the ceiling. *Very* politely.':'The examiner lowers the pencil. "Yes?"',o,{cancel:0})];
-      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){this.reset();this.remark('again');Sfx('undo');}else if(c==='Leave the exam')Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});else this.nudge();},
+      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){this.reset();this.remark('again');Sfx('back');}else if(c==='Leave the exam')Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});else this.nudge();},
     nudge(){this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
     /** Eleven million ants point at the next ball to push, and which way */
     askCrowd(){const path=Rolling.solve(this.L,this.s);if(!path){this.stuck=true;this.say(`The crowd winces. *${Input.label('b')}* takes back a step. Take back a few.`);return;}

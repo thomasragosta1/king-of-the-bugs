@@ -96,7 +96,7 @@
     for(const[x,y,r]of[[38,38,17],[196,30,13],[92,62,20],[166,66,14],[222,62,18],[14,70,12],[140,28,6],[70,26,5]]){p.ell(x,y,r,r*.34,c[0]);p.ell(x,y+1,r-1.5,r*.34-1,c[3]);p.ell(x+1,y+2.4,r-3.5,r*.34-2,c[2]);}});
 
   Arcade.register('flight',{
-    title:'TO THE MOON',sub:'One careful owner. Several careless ones.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:3000,max:6500,
+    title:'TO THE MOON',sub:'One careful owner. Several careless ones.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:5000,max:11000,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(sky(0),0,(t>>1)%200,100,64,0,0,100,64);const x=50+Math.sin(t*.045)*24;for(let i=0;i<3;i++)g.drawImage(sticker(),Math.round(x-9),Math.round(28-((t*3+i*18)%54)));g.drawImage(ship(Math.round(Math.cos(t*.045))),Math.round(x-24),24);}},
       {name:'Collect stamps',keys:[],touch:'They charge the blue thing.',pic(g,t){g.drawImage(sky(1),0,40,100,64,0,0,100,64);const u=t%90;if(u<40)g.drawImage(parcel(1,1),35,16+Math.round(Math.sin(t*.2)*(u>25?2:0)));else for(let i=0;i<5;i++){const a=i*TAU/5-1.2,r=Math.min(24,(u-40)*2);g.drawImage(stamp(i),Math.round(44+Math.cos(a)*r*1.4),Math.round(24+Math.sin(a)*r*.8));}}},

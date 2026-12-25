@@ -288,7 +288,7 @@ const Arcade=(()=>{
   function demo(g,z){g.drawImage(sky(z),40,70,100,64,0,0,100,64);g.drawImage(turf(z),0,0,100,16,0,46,100,16);g.fillStyle=ramp(STRETCH[z].body)[2];g.fillRect(0,62,100,4);}
 
   Arcade.register('runner',{
-    title:'THE TRUFFLE DREAM',sub:'Run, dreamer. There is a tree at the end.',won:'HIGH, HIGH, HIGH',music:'dream',good:5200,max:8000,
+    title:'THE TRUFFLE DREAM',sub:'Run, dreamer. There is a tree at the end.',won:'HIGH, HIGH, HIGH',music:'dream',good:6000,max:12000,
     howto:[
       {name:'Jump',note:'Hold for higher.',keys:['a'],touch:'tap',pic(g,t){const u=(t%80)/42,h=u<1?Math.sin(u*Math.PI)*24:0;demo(g,0);g.drawImage(bed(),Math.round(92-(t%80)*1.7),26);g.drawImage(kid(h?u<.5?'up':'down':'run'+((t>>2)%6)),18,Math.round(18-h));}},
       {name:'Slide',note:'Also dives, in mid-air.',keys:['down'],touch:'swipe down, or hold low',pic(g,t){const x=Math.round(120-(t%100)*1.5);demo(g,1);g.drawImage(spoon(),x-17,-134);g.drawImage(kid(x<66&&x>8?'slide'+(t>>3&1):'run'+((t>>2)%6)),18,18);}},
@@ -305,8 +305,8 @@ const Arcade=(()=>{
     /** Carry on from a clear bit of ground just before the place where you fainted. */
     retry(){
       const c=this.climb;if(c){c.d=Math.max(0,c.d-60);c.hop=1;for(const o of c.rows)if((o.k==='x'||o.k==='s')&&o.d>c.d-40&&o.d<c.d+130)o.hit=true;return;}
-      const from=MAP.zones[this.zone].from,busy=()=>this.items.some(o=>(HIT[o.k]||o.k==='gap'||o.k==='spoon'||o.k==='flip')&&o.x>this.x-50&&o.x<this.x+130);
-      this.x-=120;while(this.x>from&&busy())this.x-=20;this.x=Math.max(from,this.x);this.stand();
+      const from=MAP.zones[this.zone].from,busy=()=>this.items.some(o=>(HIT[o.k]||o.k==='gap'||o.k==='spoon'||o.k==='flip')&&Math.abs(o.x-this.x-25)<(o.w||36)/2+45);
+      this.x-=90;for(let i=0;i<15&&busy();i++)this.x-=12;this.x=Math.max(from,this.x);this.stand();
       for(const o of this.items){o.bumped=false;if(o.k==='flip')o.done=o.x<this.x;}
       this.flip=this.flipTo=this.items.filter(o=>o.k==='flip'&&o.x<this.x).length%2;},
     progress(){return this.climb?.78+.22*this.climb.d/(CLIMB.length*ROW):.78*this.x/MAP.end;},

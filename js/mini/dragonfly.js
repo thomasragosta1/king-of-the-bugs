@@ -107,7 +107,7 @@
   function pline(c,x0,y0,x1,y1){const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))/2));for(let i=0;i<n;i++)c.fillRect(Math.round(lerp(x0,x1,i/n)),Math.round(lerp(y0,y1,i/n)),1,2);}
 
   Arcade.register('dragonfly',{
-    title:'THE GREEN DARNER',sub:'Hold on to her thorax.',won:'MOONLIGHT',music:'dragonfly',per:5,good:4500,max:8500,
+    title:'THE GREEN DARNER',sub:'Hold on to her thorax.',won:'MOONLIGHT',music:'dragonfly',per:5,good:4500,max:9000,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(skyline(0),120,100,100,64,0,0,100,64);const x=50+Math.sin(t*.05)*22,y=34+Math.sin(t*.1)*8;g.save();g.translate(x,y);g.rotate(Math.cos(t*.05)*.35);g.drawImage(darner((t>>1)%3),-37,-25);g.restore();}},
       {name:'Barrel roll',note:'Nothing can touch you.',keys:['a'],touch:'a quick tap',pic(g,t){g.drawImage(skyline(2),120,100,100,64,0,0,100,64);const u=(t%80)/80,n=26+u*40;g.save();g.translate(50,36);g.rotate(u>.45&&u<.85?(u-.45)/.4*TAU:0);g.drawImage(darner((t>>1)%3),-37,-25);g.restore();g.globalAlpha=u<.5?1:.4;g.drawImage(net(),50-n/2,34-n/2,n,n);g.globalAlpha=1;}},
