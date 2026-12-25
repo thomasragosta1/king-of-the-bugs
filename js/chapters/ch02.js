@@ -296,7 +296,7 @@ place('murkypond',{
     ['lantern_post',34,31,{}],['lantern_post',42,21,{}],['lantern_post',48,21,{}],
     // the east bank
     ['bench',50,22,{text:"The whole pond, from one seat. Somebody has carved *J* into it. Next to the *J* is a very small circle."}],['stump',52,19,{}],['fruittree',51,13,{fruit:'#d868a0'}],['log_mossy',50,30,{}],['mushroom_m',49,32,{}],['mushroom_s',53,31,{}],
-    ...[[3,37,'berry',3,'it_p1'],[22,3,'thornoil',1,'it_p2'],[52,14,'growjelly',1,'it_p3'],[40,18,'honey',2,'it_p4'],[38,5,'silknet',3,'it_p5'],[20,34,'scrap',1,'it_p6'],[50,33,'sugarwater',1,'it_p7']].map(([x,y,id,n,f])=>['pickup',x,y,{item:{id,n,flag:f},if:'!'+f}]),
+    ...[[3,37,'berry',3,'it_p1'],[22,3,'thornoil',1,'it_p2'],[52,14,'growjelly',1,'it_p3'],[40,18,'honey',2,'it_p4'],[38,5,'silknet',3,'it_p5'],[13,34,'scrap',1,'it_p6'],[50,33,'sugarwater',1,'it_p7']].map(([x,y,id,n,f])=>['pickup',x,y,{item:{id,n,flag:f},if:'!'+f}]),
   ],
   npcs:[
     {id:'clyde',x:()=>party()?36:raceDay()?-5:24,y:()=>party()?28:44,dir:()=>party()?'left':'up',talk:clydeTalk,if:()=>!raceDay()},

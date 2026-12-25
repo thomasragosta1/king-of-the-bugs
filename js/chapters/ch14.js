@@ -298,6 +298,7 @@ defMap('courtroom',{
     ...[['ch14_spider','crabspider',20,28],['ch14_milli','millipede',2,26],['ch14_slug','slug',23,32],['ch14_iso','isopod',5,32],['ch14_cricket','cricket',22,26],['p1','ladybug',1,26],['p2','stinkbug',20,26],['p3','silverfish',21,28],['p4','mantis',1,32],['p5','luna',4,32],['p6','jewel',22,32],['p7','bedbug',1,28],['p8','weevil',2,28],['p9','stickbug',22,30],['p10','springtail',23,30],['p11','velvetworm',4,26],['p12','termite',3,28],['p13','lacewing',21,26],['p14','bombardier',23,26],['p15','firefly',22,28]].map(([id,b,x,y],i)=>({id,sprite:'mini:'+b,x,y,dir:i%2?'left':'right',noturn:true,if:()=>boxN()>=(i<5?8:1+(i%7)),talk:async s=>{if(frozen())return dots(s);await s.say(CAST[id]?id:null,CAST[id]?{ch14_spider:'Eight. *Eight*. Nobody\'s ever asked me to turn them round and show the *back* ones.',ch14_milli:'I\'ve lost count. I *always* lose count. I got to two hundred and somebody waved.',ch14_slug:'None. I\'ve got *none*. I\'ve been a bug my whole life.',ch14_iso:'Don\'t look at me. *Don\'t* look at me. I\'m also a you-know-what.',ch14_cricket:'I\'m being as quiet as I can! It\'s just my *legs!*'}[id]:pick(['It shuffles up to make room for you.','It\'s come all the way from *Mosswick*. It\'s brought sandwiches.','It says it had the day off *anyway*.','It wants to know if this is the queue for the *toilet*.']));}})),
   ],
   triggers:[{x:12,y:14,w:1,h:1,if:()=>Q('c14')&&flag('c14_in'),run:opening14},{x:8,y:17,w:8,h:4,if:()=>Q('c14_sign'),run:objection14}],
+  onLoad(){Script.run(async s=>{if(flag('c14_won')&&!flag('c14_surv')&&(Q('c14_roll')||Q('c14_dot')))return s.warp('everywhere','start','down');if(flag('c14_tue'))return s.warp('mosswick',18,22,'up');return this.onEnter(s);});},   // Continue on the title screen
   async onEnter(s){C14.crate=null;H14.dark=0;H14.lit=null;H14.scroll=0;H14.st=null;H14.down=0;H14.tapes=null;H14.grown=null;H14.ring=null;growAll();
     if(!flag('c14_in'))await arrive14(s);else if(Q('c14_survey')&&!flag('c14_surv'))await delivered14(s);},
 });
@@ -392,7 +393,7 @@ async function force14(s,first){
   if(!first&&World.player.y>15)await s.walk('player',[12,14]).catch(()=>{});s.bars(true);s.face('player','up');await s.pan(12,8,30);s.shake(4,60);s.sfx('rumble');s.music('finalboss');H14.tapes=[tapeDraw];
   if(!flag('c14_fsaid')){setFlag('c14_fsaid');await s.wait(40);await s.read('Behind the bench, the *wrapping paper* starts to move.');await aud(s,['THIS OFFICE REGRETS THE INCONVENIENCE.','PLEASE HOLD STILL. IT WILL BE OVER BY *THURSDAY*.']);}else await aud(s,'THIS OFFICE STILL REGRETS IT.');s.heal();
   await fight(s,{name:'THE AUDITOR',sprite:'auditor',who:'auditor',team:[['stamptick',57,{nick:'THE STAMP'}],['cyberant',57,{nick:'THE CLERK'}],['cometfly',57,{nick:'THE VAN'}],['holebeetle',58,{nick:'THE HOLE PUNCH'}],['redtape',59,{nick:'THE RED TAPE'}]],bg:'hearing',music:'finalboss',boss:true,noRun:true,money:4190,intro:FR||'PLEASE HOLD STILL. THIS WILL BE OVER BY *THURSDAY*.',lose:'THAT IS NOT IN THE *MANUAL*.',
-    events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('elrey','EL REY WOULD LIKE A *TURN*.');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('auditor','THAT WAS A *RENTAL*.');}},{when:'faint',index:3,once:true,do:async ui=>{ui.shake(4,30);await ui.say('margo','^GO ON, {name}!^');await ui.heal('mine',.35);await ui.msg('Somebody in the third row threw a *sandwich*. It helped.');}},{when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.say('auditor','THIS OFFICE HAS NEVER HAD TO FILL IN THIS PART.');await ui.stage('foe',{atk:1});}}]});
+    events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('elrey','EL REY WOULD LIKE A *TURN*.');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('auditor','THAT WAS A *RENTAL*.');}},{when:'faint',index:3,once:true,do:async ui=>{ui.shake(4,30);await ui.say('margo','^GO ON, {name}!^');await ui.heal('mine',.35);await ui.msg('Somebody in the third row threw a sandwich. It helped.');}},{when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.say('auditor','THIS OFFICE HAS NEVER HAD TO FILL IN THIS PART.');await ui.stage('foe',{atk:1});}}]});
   H14.tapes=null;setFlag('c14_forced');s.quest('c14_quiet');await quiet14(s,true);
 }
 const tapeDraw=(g,t)=>{for(let i=0;i<9;i++){const y0=20+i*26,s=i%2?-1:1,u=(t*2.2+i*70)%420;g.fillStyle=['#a8242c','#d83c48','#f06068'][i%3];for(let x=0;x<u;x+=2){const px=s>0?x-10:410-x,yy=y0+Math.sin(x*.035+i)*14;g.fillRect(px,yy,2,4);}}};
@@ -406,9 +407,9 @@ async function quiet14(s,first){
   const k=kingBug(),top=Math.max(...G.party.map(b=>b.lv));while(k.lv<top)k.lv++;k.hp=statsOf(k).hp;
   let gone=false;const finale=async ui=>{if(gone)return;gone=true;await finale14(ui);};
   await fight(s,{name:'THE QUIET',sprite:null,team:[['nullmoth',63,{nick:'THE QUIET'}]],bg:'quiet',music:null,quiet:true,boss:true,snacks:0,noRun:true,money:0,intro:'...',lose:'...',
-    events:[{when:'start',do:async ui=>{if(flag('c14_king')){gone=true;return kingUp(ui,1);}gone=false;ui.music(null);ui.quiet(1);await ui.wait(50);await ui.msg('It doesn\'t say anything. It isn\'t *anybody*.');await ui.msg('Everything you shout at it comes out *small*.');await ui.stage('foe',{def:2});}},
+    events:[{when:'start',do:async ui=>{if(flag('c14_king')){gone=true;return kingUp(ui,1);}gone=false;ui.music(null);ui.quiet(1);await ui.wait(50);await ui.msg('It doesn\'t say anything. It isn\'t anybody.');await ui.msg('Everything you shout at it comes out small.');await ui.stage('foe',{def:2});}},
       {when:'turn',do:async ui=>{if(gone)return loudKing14(ui);if(ui.turn<2)return;const up=ui.fight.mine.filter(f=>f.hp>0&&!f.silent);if(up.length<=1)return finale(ui);await ui.silence();}},
-      {when:'faint',side:'mine',do:async ui=>{const F=ui.fight;if(F.hushed&&!F.loud){await ui.msg('King has to have a *sit down*.');F.over={lost:true};return;}if(!gone&&!ui.fight.mine.some(f=>f.hp>0&&!f.silent))await finale(ui);}},
+      {when:'faint',side:'mine',do:async ui=>{const F=ui.fight;if(F.hushed&&!F.loud){await ui.msg('King has to have a sit down.');F.over={lost:true};return;}if(!gone&&!ui.fight.mine.some(f=>f.hp>0&&!f.silent))await finale(ui);}},
       {when:'hp',below:.4,once:true,do:finale},{when:'hp',below:.39,once:true,do:hushKing14}]});
   setFlag('c14_won');await afterQuiet(s);
 }
@@ -424,19 +425,19 @@ async function finale14(ui){
 async function kingUp(ui,again){
   const F=ui.fight,b=kingBug();if(b.id!=='king'){b.id='king';b.nick='KING';b.hp=statsOf(b).hp;b.status=null;}for(const f of F.mine){if(f.bug===b)f.refresh();f.hp=f.max;f.bug.hp=f.max;f.out=false;}
   ui.flash('#fff8e0',50);ui.bg('heart');ui.quiet(0);ui.shake(5,40);ui.sfx('bloom');ui.music('finalking');await ui.unsilence();await ui.swap('mine',b);
-  if(!again){await ui.msg('PILLBUG isn\'t a *PILLBUG* any more.');ui.sfx('fanfare');for(let i=0;i<4;i++){ui.burst('mine',['#f8d048','#f06080','#70d0f8','#90e060'],26);await ui.wait(8);}await ui.msg('It\'s *KING*. It was *always* King.');}
-  await ui.stage('mine',{atk:1,def:1,spd:1});if(!again)await ui.stage('foe',{def:-2});ui.fight.d.hp=Math.max(ui.fight.d.hp,1);if(!again){await ui.msg('The Quiet has only been using *half* of it.');await ui.heal('foe',1);}await ui.say('ch14_all','^ALL HAIL KING!^');ui.hum(100);await ui.msg('*The HUM is FULL.* Everybody\'s waiting for you.');
+  if(!again){await ui.msg('PILLBUG isn\'t a PILLBUG any more.');ui.sfx('fanfare');for(let i=0;i<4;i++){ui.burst('mine',['#f8d048','#f06080','#70d0f8','#90e060'],26);await ui.wait(8);}await ui.msg('It\'s KING. It was always King.');}
+  await ui.stage('mine',{atk:1,def:1,spd:1});if(!again)await ui.stage('foe',{def:-2});ui.fight.d.hp=Math.max(ui.fight.d.hp,1);if(!again){await ui.msg('The Quiet has only been using half of it.');await ui.heal('foe',1);}await ui.say('ch14_all','^ALL HAIL KING!^');ui.hum(100);await ui.msg('The HUM is FULL. Everybody\'s waiting for you.');
 }
 /** Its last trick: it turns everybody down again, and King has to hold on until they come back, one voice at a time. */
 async function hushKing14(ui){
-  const F=ui.fight;if(kingBug().id!=='king')return;F.hushed=ui.turn;ui.hum(-100);ui.music(null);ui.quiet(1);ui.shake(2,30);await ui.wait(40);await ui.msg('The Quiet breathes *in*.');for(const f of F.mine)if(f.bug!==kingBug())f.silent=true;if(F.a.bug!==kingBug())await ui.swap('mine',kingBug());
-  await ui.wait(30);await ui.msg('The shouting stops. *All* of it. King looks round to see where everybody went.');await ui.stage('mine',{atk:-1,def:-1});await ui.heal('foe',.5);await ui.stage('foe',{atk:1});await ui.msg('He\'ll have to *hold on*.');
+  const F=ui.fight;if(kingBug().id!=='king')return;F.hushed=ui.turn;ui.hum(-100);ui.music(null);ui.quiet(1);ui.shake(2,30);await ui.wait(40);await ui.msg('The Quiet breathes in.');for(const f of F.mine)if(f.bug!==kingBug())f.silent=true;if(F.a.bug!==kingBug())await ui.swap('mine',kingBug());
+  await ui.wait(30);await ui.msg('The shouting stops. All of it. King looks round to see where everybody went.');await ui.stage('mine',{atk:-1,def:-1});await ui.heal('foe',.5);await ui.stage('foe',{atk:2});await ui.msg('He\'ll have to hold on.');
 }
 async function loudKing14(ui){
   const F=ui.fight,n=F.hushed===undefined||F.loud?0:ui.turn-F.hushed;if(!n)return;
-  if(n===1){await ui.wait(20);await ui.say('jesse','All hail King.');ui.hum(30);await ui.msg('It\'s only *one person*. It\'s quite a small voice.');}
-  else if(n===2){await ui.say('pip','^ALL HAIL KING!^');ui.hum(30);await ui.msg('That\'s *two*.');}
-  else if(n>=3){F.loud=true;await ui.say('ch14_slug','...All hail King.');await ui.wait(16);ui.quiet(0);ui.music('finalking');ui.shake(6,50);await ui.say('ch14_all','^ALL HAIL KING! ALL HAIL KING!^');await ui.unsilence();await ui.stage('mine',{atk:2});ui.hum(100);await ui.msg('*The HUM is FULL.* Now.');}
+  if(n===1){await ui.wait(20);await ui.say('jesse','All hail King.');ui.hum(30);await ui.msg('It\'s only one person. It\'s quite a small voice.');}
+  else if(n===2){await ui.say('pip','^ALL HAIL KING!^');ui.hum(30);await ui.msg('That\'s two.');}
+  else if(n>=3){F.loud=true;await ui.say('ch14_slug','...All hail King.');await ui.wait(16);ui.quiet(0);ui.music('finalking');ui.shake(6,50);await ui.say('ch14_all','^ALL HAIL KING! ALL HAIL KING!^');await ui.unsilence();await ui.stage('mine',{atk:2});ui.hum(100);await ui.msg('The HUM is FULL. Now.');}
 }
 
 // ══ EVERYONE YOU EVER MET ═════════════════════════════════════
@@ -538,6 +539,7 @@ defMap('everywhere',{
   triggers:[...ZN.map((z,i)=>({x:z.m[0]-(i===2?1:0),y:z.m[1],w:i===2?3:1,h:1,if:()=>!zOn(i)&&zN()===i,run:s=>zoneUp(s,i)})),
     {x:12,y:111,w:3,h:2,if:()=>Q('c14_dot')&&!H14.inky,run:async s=>{H14.inky=60;H14.trail=[];s.sfx('splash');s.burst('player','drop',18,{c:'#38387c',v:1.6});await s.wait(6);UI.toasts.length=0;s.toast('King is very inky');}},
     {x:9,y:115,w:8,h:1,if:()=>Q('c14_dot'),run:sign14}],
+  onLoad(){Script.run(s=>this.onEnter(s));},
   async onEnter(s){for(let i=0;i<9;i++)bloomR[i]=zOn(i)?999:0;H14.inky=0;H14.trail=null;s.playAs('ch14_king');s.companion(null);
     if(Q('c14_roll')&&!flag('c14_rollin')){setFlag('c14_rollin');s.bars(true);s.music(null);await s.wait(50);await s.jump('player',2);await s.wait(30);await s.read('There\'s nobody else here. There\'s just a lot of *paper*, going downhill.');s.bars(false);await s.read('*Roll.*');}},
 });
@@ -746,6 +748,7 @@ defMap('kinghill',{name:'THE HILL',theme:'meadow',music:null,light:'#c8b4e0',bg:
   drawOver(g,cx,cy,t){const n=H14.fly||0;for(let i=0;i<n;i++){const a=t*.011*(1+i%3*.3)+i*2.4,x=208+Math.cos(a)*(22+i*7)+Math.sin(t*.02+i)*8,y=200+Math.sin(a*1.3)*(14+i*3)-(i%4)*12,b=.5+.5*Math.sin(t*.06+i*1.7);g.globalAlpha=.16*b;g.fillStyle='#fff0a0';g.beginPath();g.arc(x,y,8,0,7);g.fill();g.globalAlpha=.3*b;g.beginPath();g.arc(x,y,4,0,7);g.fill();g.globalAlpha=.35+.65*b;g.fillStyle='#fffbd0';g.fillRect(Math.round(x)-1,Math.round(y)-1,2,2);g.globalAlpha=1;}},
   objects:[['stump',15,12,{text:'A good stump. It\'s the right height for *important* things.'}],['ch11_blanket',12,14,{}],['ch14_kettle',11,13,{}],['ch14_jar',13,12,{z:3,if:()=>!!H14.jar}],['tulip',8,15,{}],['tulip',19,15,{}],['flowerbed',5,17,{}],['dandelion',20,16,{}]].filter(o=>OBJ[o[0]]),
   triggers:[{x:9,y:13,w:9,h:4,if:()=>!flag('c14_hilldone'),run:hill14}],
+  onLoad(){Script.run(s=>this.onEnter(s));},
   async onEnter(s){if(flag('c14_hilldone')&&!flag('gameDone'))return ending14(s);if(!flag('c14_hilldone')){H14.lit=0;H14.fly=0;H14.wave=0;H14.jar=0;const p=World.player;s.spawn({id:'jh',sprite:'jesse',x:p.x,y:Math.min(20,p.y),dir:'up',solid:false,noturn:true});s.place('jh',14,19,'up');}},
   exits:[]});
 async function hill14(s){

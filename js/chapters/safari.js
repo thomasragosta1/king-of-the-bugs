@@ -923,9 +923,11 @@ async function start(s,cup,th){
   else await s.say('saf_judge',[`The *${CUPS[cup].name}*. Theme: *${th.name}*. Behave.`]);
   if(!fastT())for(const n of['3','2','1']){s.sfx('count');BO.big={t:0,s:n};for(const e of BO.riv)if(n==='1')e.dir='down';await s.wait(34);}
   BO.big={t:0,s:'GO!'};s.sfx('horn');await s.camBack(12);for(const e of BO.riv)e.wait=rint(2,26);const P=BO.riv.find(e=>e.rid==='pip');if(P)BO.bub(P,'AAAAAAA!',70);}
-async function early(s){if(!BO.on)return;const k=await s.choose('saf_judge',BO.jar?`${an(nameOf(BO.jar),1).replace(/^a/,'A')}. Is that your final bug?`:'Your jar is empty. Is that a *statement?*',['Not yet','Blow the horn now'],{cancel:0});if(k===1){BO.t=BO.total;}}
+/** Going home early: the others carry on without you until dusk */
+async function callHorn(s){if(BO.total>999&&!fastT()){await s.fadeOut(16);while(BO.on&&BO.t<BO.total-2){BO.pass(200);await s.wait(1);}}BO.t=BO.total;}
+async function early(s){if(!BO.on)return;const k=await s.choose('saf_judge',BO.jar?`${an(nameOf(BO.jar),1).replace(/^a/,'A')}. Is that your final bug?`:'Your jar is empty. Is that a *statement?*',['Not yet','Blow the horn now'],{cancel:0});if(k===1)await callHorn(s);}
 async function stewardPark(s){if(BO.on){await s.say('saf_steward',[BO.theme.hint],{name:'MR. BUNTING'});return;}const k=await s.choose('saf_steward','Lovely day for it. Shall I ring the bell for a contest?',['Yes please','Just walking'],{cancel:1});if(k===0)await pickCup(s);else await s.say('saf_steward','Mind the duck.');}
-async function leavePark(s){if(BO.on){const k=await s.choose('saf_steward','Leaving early? I can blow the horn *now*, and the judge will look at your jar.',['Keep catching','Blow the horn'],{cancel:0});if(k===1){BO.t=BO.total;return;}await s.walk('you','u1').catch(()=>{});return;}await s.warp('safarilodge','terrace','down','fade');}
+async function leavePark(s){if(BO.on){const k=await s.choose('saf_steward','Leaving early? I can blow the horn *now*, and the judge will look at your jar.',['Keep catching','Blow the horn'],{cancel:0});if(k===1){await callHorn(s);return;}await s.walk('you','u1').catch(()=>{});return;}await s.warp('safarilodge','terrace','down','fade');}
 async function parkEnter(s){if(BO.G!==G&&(BO.on||BO.dusk)){BO.wipe();}if(!BO.on&&!BO.dusk&&flag('contest_done')&&!flag('saf_stroll')){setFlag('saf_stroll');}}
 BO.wipe=function(){const f=[flag('saf_on'),flag('noTravel')];this.clear();for(const e of this.crowd||[])this.drop(e);this.crowd=[];this.dusk=false;setFlag('saf_on',f[0]);setFlag('noTravel',f[1]);World.refresh();};
 async function lodgeEnter(s){

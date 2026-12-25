@@ -66,9 +66,9 @@ defObj('ch01_shoe',{w:1,h:1,label:'Look',size:[22,16],art(p){const r=ramp('#d850
 defObj('ch01_ants',{w:1,h:1,label:'Look',frames:2,fps:2,size:[20,16],art(p,o,s,f){p.ball(10,11,8,4,ramp('#b88858'));p.ell(10,9,3,1.6,'#3a2418');const a='#3a2020',x=f?1:0;p.rect(14+x,5,2,2,a);p.rect(16+x,6,2,2,a);p.set(13+x,4,a);p.rect(12+x,7,2,2,'#f8f8f0');for(const[u,v]of[[2,12],[5,14],[16,14]])p.rect(u+x,v,2,1,a);}});
 /** One of Margo's trail signs. o.down: flat on its back. o.ants: leaving. */
 defObj('ch01_post',{w:1,h:1,label:'Read',frames:4,fps:9,size:[62,50],art(p,o,s,f){
-  if(o.down){const w=ramp('#c89050'),a=ramp('#f0d8a8'),b=ramp('#e8c078');p.ell(31,43,24,4,'#10285038');p.limb([[11,42],[47,37]],2.2,2,w);p.ball(49,36,2.6,2.4,'#e8b840');
-    p.poly([[27,38],[24,24],[28,18],[34,23],[37,36]],a[3]);p.line(27,38,24,24,a[1]);p.line(24,24,28,18,a[4]);p.line(28,25,32,24,a[0]);p.line(29,30,33,29,a[0]);p.poly([[35,37],[33,45],[38,49],[43,44],[45,35]],b[3]);p.line(38,49,43,44,b[1]);p.line(37,41,42,40,b[0]);
-    p.ell(9,43,4,2,'#7a5638');for(const x of[4,14,40,54])p.line(x,46,x-2,41,'#5a9c48');p.outline();return;}
+  if(o.down){const q=new Px(62,46);OBJ.signpost.art(q,{left:true,right:true},0,0);p.ell(33,41,24,5,'#10285030');   // the same post, a quarter turn, seen from above
+    for(let Y=18;Y<50;Y++)for(let y=0;y<41;y++){const c=q.d[y*62+Math.round(30+(Y-35)/.72)];if(c>>>24===255)p.d[Y*62+54-y]=c;}
+    p.ball(12,37,5,3.4,ramp('#8a6440'));for(const x of[7,10,14,18])p.line(x,40,x-1,35,'#5a9c48');return;}
   if(!o.ants){OBJ.signpost.art(p,{left:true,right:true},0,0);return;}
   p.at(0,f%2);OBJ.signpost.art(p,{left:true,right:true},0,0);p.at(0,0);
   for(let i=0;i<11;i++){const x=14+i*3.2,y=44+(i%3)*1.6,k=(i+f)%2;p.rect(x,y,2,2,'#4a2420');p.set(x+2,y,'#6c3830');p.set(x+(k?0:1),y+2,'#2a1410');}}});
@@ -803,7 +803,7 @@ defMap('mossywoods',{
     {id:'margo',x:36,y:19,dir:'down',if:()=>!questReached('c1_quiet'),talk:margoTalk},
     {id:'margo2',sprite:'margo',name:'HIKER MARGO',x:36,y:13,dir:'down',if:()=>questReached('c1_quiet'),talk:margoCrest},
     {id:'hugo',x:29,y:39,dir:'left',trainer:{sight:3,get team(){return c1_fit([['ladylarva',5],['cricket',4]],[['ladylarva',5],['cricket',3]],[['cricket',4],['ladylarva',4]]);},bg:'forest',money:60,before:['Halt! This path is guarded by *HUGO*!','I am seven and three quarters.'],won:'I would have won if I was eight.',reward:async s=>{await s.say('hugo','Your bugs can have my packed lunch. It\'s *jam*. I\'ve only licked one side.');s.heal();s.burst('player','heart',6);s.toast('Everyone feels better');},after:"There's a spot past here where the crickets just... stop. I don't go there. I'm brave, but I'm not *stupid*."}},
-    {id:'birdie',x:18,y:27,dir:'down',trainer:{sight:4,get team(){return c1_fit([['stinkbug',4],['bee',5]],[['stinkbug',5],['bee',4]],[['stinkbug',4],['bee',4]]);},bg:'forest',money:80,before:'Shh! I\'m listening for owls. Oh, it\'s a person. Do you *battle*, person?',won:'Hoo.',reward:async s=>{await s.say('birdie','Have some of my flask. It\'s hot acorn. It tastes *awful*, and it works.');s.heal();s.burst('player','heart',6);s.toast('Everyone feels better');},after:"Usually I can't sleep out here for the noise. Last night I couldn't sleep because there *wasn't* any."}},
+    {id:'birdie',x:18,y:27,dir:'down',trainer:{sight:4,get team(){return c1_fit([['stinkbug',4],['bee',5]],[['stinkbug',5],['bee',4]],[['stinkbug',3],['bee',5]]);},bg:'forest',money:80,before:'Shh! I\'m listening for owls. Oh, it\'s a person. Do you *battle*, person?',won:'Hoo.',reward:async s=>{await s.say('birdie','Have some of my flask. It\'s hot acorn. It tastes *awful*, and it works.');s.heal();s.burst('player','heart',6);s.toast('Everyone feels better');},after:"Usually I can't sleep out here for the noise. Last night I couldn't sleep because there *wasn't* any."}},
     {id:'tomi',x:35,y:24,dir:'right',trainer:{sight:4,get team(){return c1_fit([['ladylarva',5],['stag',6]],[['ladylarva',5],['stag',5]],[['ladylarva',5],['stag',4]]);},bg:'forest',money:120,before:['Scout Tomi. Badges: forty-one. Losses: zero.','I am required to inform you that this is about to be *very* organised.'],won:'Badges: forty-one. Losses: ...I\'ll need a new column.',after:["Margo's crest isn't like my badges. I've checked. It isn't in *any* handbook.","The oldest book in the Scout hut has a drawing of eight of them in a ring. With a little empty chair in the middle."]}},
     {id:'c1_mute',name:'CRICKET',bugSprite:'cricket',x:7,y:11,dir:'right',solid:false,talk:async s=>{if(!flag('woodsBack'))return s.read('It rubs its legs together, over and over. Nothing comes out.');for(const r of[1,1.2,1,1.5]){s.sfx('chirp',{r});await s.wait(12);}await s.emote('c1_mute','note');await s.read('He has ten days of it saved up.');}},
     {id:'c1_ref',name:'REFEREE',sprite:'kid4',x:47,y:36,dir:'down',talk:sumoTalk},
@@ -910,6 +910,7 @@ async function plantSign(s,id,line){
   if(G.quest==='c1_quiet')await quietBegins(s);
 }
 async function quietBegins(s){
+  if(G.box.some(b=>b.id==='monarch')&&!G.party.some(b=>b.id==='monarch'))await s.read(['Your team is full, so the monarch has flown on ahead to the *BUG HOTEL*.','There\'s one in the Department, and one in Margo\'s cabin.']);
   await s.wait(20);s.music(null);await s.emote('player','...',60);
   await s.read(['Then, all at once, every bird stops.','Up in the north-west, a patch of the woods has gone the colour of ash.']);
 }

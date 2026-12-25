@@ -435,7 +435,7 @@ defMap('mushicity',{
     ['ch08_rail',0,63,{w:8}],['ch08_rail',10,63,{w:38}],['ch08_rail',53,63,{w:47}],...rep('bench_city',[[18,62],[29,62],[39,62],[61,62],[71,62],[81,62],[91,62]]),...rep('tree_city',[[21,62],[36,62],[58,62],[74,62],[88,62]],{blossom:true}),
     ['ch08_scope',54,67,{id:'scope0',label:'Look, 1 coin',usable:()=>true,talk:async s=>{s.sfx('coin');await s.read(['Click. The sea. A long way off, a very small *island* with a very large *light* on it.','Click. Your minute is up.']);}}],['bench',47,67,{text:'You sit and look at the water for a while. The city hums behind you. It\'s the *wrong* hum.'}],['crab_pot',46,68,{}],['lantern_post',48,65,{}],['lantern_post',52,65,{}],['rowboat_moored',44,65,{solid:false,flip:true}],['buoy',30,67,{}],['buoy',70,66,{}],['buoy',12,68,{}],['rowboat',20,66,{solid:false}],['rowboat',84,67,{solid:false}],
     ['food_cart',64,62,{sign:'YUM',text:'*DUMPLINGS.* "One very good place," Felix said. This is it. There\'s a queue of eleven, and a dog.'}],
-    ...rep('ch08_tannoy',[[17,55],[48,54],[73,55],[54,33],[40,20],[62,20],[83,36]],{text:()=>after()?'A loudspeaker. Somebody has planted *geraniums* in it.':['A loudspeaker. There\'s a little plate on the pole.','*"FOUR O\'CLOCK. EVERY DAY. ONE MINUTE OF NOTHING. - SWATCO."*']}),
+    ...rep('ch08_tannoy',[[17,55],[50,54],[73,55],[53,41],[40,20],[62,20],[83,36]],{text:()=>after()?'A loudspeaker. Somebody has planted *geraniums* in it.':['A loudspeaker. There\'s a little plate on the pole.','*"FOUR O\'CLOCK. EVERY DAY. ONE MINUTE OF NOTHING. - SWATCO."*']}),
     // things lying about
     ['pickup',55,67,{item:{id:'honeynet',n:2,flag:'c8_i1'},if:'!c8_i1'}],['pickup',61,31,{item:{id:'nectar',n:1,flag:'c8_i2'},if:'!c8_i2'}],['pickup',25,38,{item:{id:'coffee',n:2,flag:'c8_i3'},if:'!c8_i3'}],['pickup',98,50,{item:{id:'growjelly',n:1,flag:'c8_i4'},if:'!c8_i4'}],['pickup',8,65,{item:{money:350,flag:'c8_i7'},if:'!c8_i7'}],
   ],
@@ -476,6 +476,7 @@ defMap('mushicity',{
     {x:43,y:20,w:15,h:1,once:'c8_hushed',if:()=>G.quest==='c8_crew'||G.quest==='c8',run:async s=>{await s.wait(20);await s.read(['The traffic stops. No. It\'s still *there*. You just can\'t hear it.','The pavement here is very, very clean.']);}},
   ],
   wild:{n:6,list:[['cockroach',31,33,8],['housefly',31,33,9],['silverfish',31,33,7],['termite',31,33,6],['drainfly',32,34,4],['jewel',33,34,1]]},
+  onLoad(){if(G.quest==='c8'&&!flag('c8_in')||G.quest==='c8_chase'&&!flag('c8_vanGone'))Script.run(s=>MAPS.mushicity.onEnter(s));},
   onEnter:async s=>{if((G.quest==='c8'||(flag('c7_done')&&!questReached('c8')))&&!flag('c8_in'))await arrive(s);else if(G.quest==='c8_chase'&&!flag('c8_vanGone'))await vanGoes(s);},
 });
 
@@ -841,7 +842,7 @@ async function gusTalk(s){
   s.sfx('paper');await s.wait(20);
   await s.read(['The envelope is sealed with wax. Actual *wax*.','*"To the man on the roof. Four of my daughters lodge with you. They write home."*','*"The view is good, the honey is poor, and they miss the singing."*','*"Kindly resume. - Q."*']);
   await s.wait(30);await s.say('gus8',['The *Queen* wrote to me?']);await s.say('gus8',['I used to sing to \'em, see. Evenings. Then they went quiet, and I thought, well. It\'s rude to sing at a *funeral*.']);
-  const c=await s.choose('gus8','I\'m not very good.',['Neither is the cricket in 3B','She did say "kindly"','(hum the first bit)']);
+  const c=await s.choose('gus8','I\'m not very good.',[flag('c8_l1')?'Neither is the cricket in 3B':'It\'s only a box','She did say "kindly"','(hum the first bit)']);
   await s.wait(20);s.music(null);await s.emote('gus8','note');await s.read('Gus sings to a wooden box, on a roof, fifteen floors up. He *isn\'t* very good.');
   await s.wait(70);s.sfx('buzz');await s.wait(40);s.sfx('buzz');await s.hum(60);s.burst([15,5],'spark',12,{c:'#f8d048'});
   await s.read('From inside the box, somebody joins in.');s.mapMusic();await s.wait(20);
@@ -1037,6 +1038,8 @@ defMap('felixlab',{
     {id:'deet',x:14,y:8,dir:'left',if:()=>G.quest==='c8_lab'&&!flag('c8_robbed'),noturn:true},{id:'nella',x:15,y:9,dir:'left',if:()=>G.quest==='c8_lab'&&!flag('c8_robbed'),noturn:true},
   ],
   exits:[{x:11,y:15,w:2,h:1,to:'mushicity',at:'lab',dir:'down',fixed:true,need:()=>G.quest!=='c8',who:'felix',no:'Wait, wait! You haven\'t seen the best bit!'}],
+  // the game was closed in the middle of a scene: come in through the door again
+  onLoad(){const q=G.quest;if(q==='c8'||q==='c8_lab'&&!flag('c8_robbed')||q==='c8_crew'&&crew()===3){World.place(World.player,12,14);World.player.dir='up';Script.run(s=>MAPS.felixlab.onEnter(s));}},
   async onEnter(s){if(G.quest==='c8_lab'&&!flag('c8_robbed')){s.hide('deet');s.hide('nella');await theft(s);}else if(G.quest==='c8')await labIntro(s);else if(G.quest==='c8_crew'&&crew()===3)await crewMeets(s);},
 });
 async function crewChat(s,id){
