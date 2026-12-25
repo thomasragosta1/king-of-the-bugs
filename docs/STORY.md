@@ -119,9 +119,15 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 5. Battle Old Seventeen, laughing → **CLOUD CREST**. "Kid. You weren't asleep. You were *listening*."
 6. Lie down in the cloud bed. Wake up in the Dept. Marshall: "What a vivid dream." The Cloud Crest is in your hand. His coffee cup shakes.
 
-**Ch 5 · LONG LIVE THE QUEEN** (22–26) — maps: `hivemeadow`, `hive`, `sanctum`
+**Ch 5 · LONG LIVE THE QUEEN** (22–26) — maps: `hivemeadow`, `hive`, `sanctum`, `safarilodge`, `safaripark`
 1. Jesse walks you west: "You hear that?" "No." "Exactly." Half the meadow has gone Quiet.
 2. The Queen's five children are missing. Find all five honeybees: the one hiding in a tulip, the one in a spider's web (battle), the one who has joined a gang of wasps (battle), the one asleep in the Quiet, and the one who is honestly just being dramatic.
+   **THE GREAT BUG-OFF.** The dramatic one has moved into the trophy cup at the bug-catching park next to the meadow and will only
+   come out for "a competitor". So you compete: one park, one afternoon, one jar each, and six people you have met on the road
+   (Jesse, Pip, Margo, Sal, Tomi, Mr. Pettibone…) after the same bugs as you. Taking part is required, winning isn't.
+   In the lodge lies the entry book from ten years ago, open at the last page: two children's names, yours and Jesse's, entered for
+   *tomorrow morning*. Under "bug": "KING. small. round. grey." That is why you were in the Hollow that night: practising.
+   A pencil note from the judge: "Pillbug? *Technically* not eligible. Let them enter anyway." Jesse closes the book and changes the subject.
 3. SWATCO arrives: **DEET & NELLA**, with a van. First tag battle.
 4. The Queen → battle → **HONEY CREST**. She tells the old story: the parcel, the bargain, the Hum. "And there must be a King, little one. I am only a Queen."
 5. She gives you **MAD HONEY**. "It opens a door that was never locked." Eat it in the meadow at night.
@@ -199,4 +205,4 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 7. Credits: a parade of every bug you caught. Then, after the credits, ENG finds a second parcel. It's ticking. It's addressed to the sea.
 
 ### After the credits
-Free roam everywhere, the Bug Dome Championship (rematches with everyone at 60+), roaming golden bugs, one legendary per court, Bugdex completion party, minigame arcade.
+Free roam everywhere, the KING'S CUP at the bug-catching park, the Bug Dome Championship (rematches with everyone at 60+), roaming golden bugs, one legendary per court, Bugdex completion party, minigame arcade.

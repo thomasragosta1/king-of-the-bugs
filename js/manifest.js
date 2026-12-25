@@ -19,6 +19,7 @@ const FILES=[
   'chapters/ch02',
   'chapters/ch03',
   'chapters/ch04',
+  'chapters/safari',
   'chapters/ch05',
   'chapters/ch06',
   'chapters/ch07',

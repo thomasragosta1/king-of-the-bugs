@@ -6,6 +6,7 @@ module.exports={
   c2:{map:'mossywoods',at:'cabin',crests:1,flags:upto(2),party:[['firefly',10],['monarch',9],['stag',9],['ladylarva',8]],items:{bugnet:1,silknet:5,berry:5,slip:1}},
   c3:{map:'murkypond',at:'north',crests:2,flags:upto(3),party:[['firefly',14],['monarch',13],['stag',13],['strider',13]],items:{bugnet:1,silknet:6,berry:6,lakerake:1,lakeweed:1,slip:1}},
   c4:{map:'hollow',at:'clearing',crests:3,flags:Object.assign(upto(4),F('c3_in','c3_seen','c3_parted','c3_phoned')),party:[['firefly',19],['monarch',18],['pillbug',18,{key:'king'}],['stag',18],['strider',17]],items:{bugnet:1,silknet:6,berry:6,slip:1}},
+  safari:{map:'safarilodge',at:'door',crests:4,flags:Object.assign(upto(5),{c5_open:1}),party:[['firefly',23],['monarch',22],['pillbug',22,{key:'king'}],['stag',22],['strider',21]],items:{bugnet:1,honeynet:6,honey:6,slip:1}},
   c5:{map:'dept',at:'bed',crests:4,flags:upto(5),party:[['firefly',22],['monarch',21],['pillbug',21,{key:'king'}],['stag',21],['strider',20]],items:{bugnet:1,honeynet:6,honey:6,slip:1}},
   c6:{map:'ship',at:'start',crests:5,flags:upto(6),party:[['firefly',26],['monarch',25],['pillbug',25,{key:'king'}],['stag',25],['bee',24]],items:{bugnet:1,honeynet:6,honey:6,slip:1}},
   c7:{map:'wreckage',at:'start',crests:5,flags:upto(7),party:[['firefly',29],['monarch',28],['pillbug',28,{key:'king'}],['stag',28],['bee',27]],items:{bugnet:1,honeynet:6,honey:6,slip:1}},

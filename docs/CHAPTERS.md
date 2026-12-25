@@ -34,6 +34,7 @@ Story beats, tone and gags are in `STORY.md`; this file is how the pieces lock t
 | high, highstage… | ch04 | `start` | dream only; ends by waking in dept `bed` |
 | hivemeadow | ch05 | `east`, `hive` | east → mosswick `west` |
 | hive, sanctum… | ch05 | `door` | |
+| safarilodge, safaripark | safari.js | `door`; `start` | lodge door → hivemeadow `park` (ch05 places the lodge building and the gate `park` in hivemeadow) |
 | ship, shiphold | ch06 | `start` | |
 | wreckage | ch07 | `start`, `camp`, `truck` | → joadsrest `south`, antlionpit `top` |
 | joadsrest, antlionpit | ch07 | `south`; `top` | |
@@ -65,3 +66,6 @@ Fast travel ("the BEE LINE") is granted by the Queen in ch 5 (`flag('fastTravel'
 | 12 | ends in the dark | Marshall/DOC confession |
 | 13 | wakes from the false world | King cracks the credits |
 | 14 | `gameDone`, hat `crown`, robe `royal` | credits, then free roam from Mosswick at sunset |
+
+## The bug-catching contest (`js/chapters/safari.js`, loaded just before ch05)
+Provides the global `CONTEST={text(),map(),at()}`: what the guide should say and point at while the first contest is still to be done. Chapter 5's quest for the five missing honeybees uses it for the dramatic bee, which counts as found when `flag('c5_bee_drama')` is set (safari.js sets it at the end of the first contest, whatever place the player came). `flag('contest_done')` = has finished one contest. From then on the park stays open for good.
