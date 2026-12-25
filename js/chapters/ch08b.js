@@ -170,8 +170,8 @@ defObj('ch08b_vend',{w:3,h:2,size:[54,46],art(p){const r=ramp('#d83c48'),w=ramp(
   p.line(22,13,26,30,'#e8d8b0',2);p.line(36,12,38,29,'#e8d8b0',2);p.poly([[46,14],[53,22],[49,26]],r[1]);p.outline();p.set(20,10,'#ffe860');p.set(28,7,'#ffe860');p.set(36,9,'#ffe860');}});
 /** Foam fingers, masks for children, EL REY tea towels */
 defObj('ch08b_merch',{w:3,h:1,counter:true,size:[52,50],light:{y:-20,r:34,c:'#ffd890',a:.6},art(p){const w=ramp('#5c3c8c'),t=ramp('#e0a840');p.ell(26,47,24,3,'#1e14324d');p.rect(1,30,50,17,w[2]);p.rect(1,30,50,2,w[4]);p.rect(1,45,50,2,w[0]);px(p,'FANS',26,36,'#ffe080',.5);for(const x of[2,47])p.rect(x,6,3,26,t[2]);p.gpoly([[0,8],[52,8],[52,1],[0,1]],ramp('#d83c50'));px(p,'EL REY',26,2,'#fff0c0',.5);
-  const y=ramp('#f8c838');for(const x of[8,17]){p.rect(x,20,6,9,y[2]);p.rect(x+1,13,2,8,y[2]);p.rect(x,20,1,9,y[4]);p.rect(x+3,23,2,2,'#d84040');}
-  [['#3c6a3c','#f0c030',27],['#d83c48','#f4f0e8',35],['#5048b8','#48e0d0',43]].forEach(([a,b,x])=>{p.ball(x,24,3.6,4.4,ramp(a));p.rect(x-1,20,2,8,b);p.set(x-2,24,'#fff');p.set(x+1,24,'#fff');});p.rect(6,29,42,2,w[4]);p.outline();}});
+  const y=ramp('#f8c838');for(const x of[5,12]){p.rect(x,20,6,9,y[2]);p.rect(x+1,13,2,8,y[2]);p.rect(x,20,1,9,y[4]);p.rect(x+3,23,2,2,'#d84040');}
+  [['#d83c48','#f4f0e8',41,14],['#3c6a3c','#f0c030',37,24],['#5048b8','#48e0d0',44,24]].forEach(([a,b,x,v])=>{p.ball(x,v,3.6,4.4,ramp(a));p.rect(x-1,v-4,2,8,b);p.set(x-2,v,'#fff');p.set(x+1,v,'#fff');});p.rect(6,29,42,2,w[4]);p.outline();}});
 
 // ── things you would not expect to find in a sports hall ────
 /** Two sprites that aren't people: MINE[id]={ow(p,view 0 front 1 left 2 back,frame),portrait(p),battler(p)}, on a 48x56 sheet with the ground at G. */
@@ -314,7 +314,7 @@ defObj('ch08b_dance',{w:4,h:3,flat:true,solid:false,light:{x:32,y:-24,r:60,c:'#c
 /** A cabinet nobody's put a coin in */
 SCR.demo=(p,x,y,f)=>{p.rect(x,y,14,12,'#200c18');p.rect(x+3+f*2,y+2,3,3,'#f05060');p.rect(x+2,y+9,3,2,'#60e0f0');if(f%2)px(p,'COIN',x+7,y+6,'#ffe860',.5);};CABC.demo='#c84848';
 /** Small round table for two, side by side with whoever stands at it. o.k: date | write */
-defObj('ch08b_bistro',{w:1,h:1,counter:true,size:o=>o&&o.k==='write'?[38,34]:[24,32],light:{x:8,y:-16,r:24,c:'#ffd8a0',a:.5},art(p,o){const w=ramp('#a87048'),c=ramp('#f4ece0');if(o.k==='write'){p.ell(19,31,17,2.6,'#1e14324d');p.rect(5,16,3,14,w[1]);p.rect(30,16,3,14,w[1]);p.rect(1,13,36,5,w[2]);p.rect(1,13,36,2,w[4]);p.rect(4,6,8,8,c[3]);p.rect(3,8,8,6,c[4]);for(let i=0;i<3;i++)p.rect(4,9+i*2,5,1,'#a8a0b0');const k=ramp('#485068');p.rect(15,8,13,6,k[2]);p.rect(15,8,13,1,k[4]);p.rect(18,1,8,8,'#fffdf4');p.rect(19,3,5,1,'#585068');p.rect(19,5,3,1,'#585068');for(let i=0;i<4;i++)p.rect(17+i*3,11,2,1,'#e8e8f0');p.rect(31,9,4,5,'#f8f4ec');p.rect(35,10,1,2,'#f8f4ec');p.outline();return;}
+defObj('ch08b_bistro',{w:1,h:1,counter:true,size:o=>o&&o.k==='write'?[38,34]:[24,32],light:{x:8,y:-16,r:24,c:'#ffd8a0',a:.5},art(p,o){const w=ramp('#a87048'),c=ramp('#f4ece0');if(o.k==='write'){p.ell(19,31,17,2.6,'#1e14324d');p.rect(5,16,3,14,w[1]);p.rect(30,16,3,14,w[1]);p.rect(1,13,36,5,w[2]);p.rect(1,13,36,2,w[4]);p.rect(4,6,8,8,c[3]);p.rect(3,8,8,6,c[4]);for(let i=0;i<3;i++)p.rect(4,9+i*2,5,1,'#a8a0b0');const k=ramp('#485068');p.rect(22,8,13,6,k[2]);p.rect(22,8,13,1,k[4]);p.rect(27,1,8,8,'#fffdf4');p.rect(28,3,5,1,'#585068');p.rect(28,5,3,1,'#585068');for(let i=0;i<4;i++)p.rect(24+i*3,11,2,1,'#e8e8f0');p.rect(15,10,4,4,'#f8f4ec');p.rect(19,11,1,2,'#f8f4ec');p.outline();return;}
   p.ell(12,29,9,2.4,'#1e14324d');p.limb([[12,16],[12,28]],2,1.8,w[1]);p.ell(12,28,6,1.8,w[0]);p.ell(12,14,11,5.4,c[1]);p.ell(12,13,11,5,c[4]);p.poly([[1,14],[5,17],[6,22],[2,18]],c[2]);p.poly([[23,14],[19,17],[18,22],[22,18]],c[1]);p.rect(11,5,2,7,'#f8f0dc');p.rect(11,2,2,3,'#f8b030');p.set(11,2,'#fff0b0');p.rect(4,11,4,2,'#fff');p.rect(16,11,4,2,'#fff');p.ball(11.5,13,2.4,1.2,'#d8a848');p.outline();}});
 /** Spare capes */
 defObj('ch08b_rail',{w:2,h:1,size:[38,42],art(p){const m=ramp('#8890a8');p.ell(19,39,16,2.4,'#1e14324d');for(const x of[2,34]){p.rect(x,4,2,35,m[2]);p.rect(x-1,37,4,2,m[1]);}p.rect(1,3,36,2,m[3]);[['#d83c50',6],['#7c3c98',14],['#f0b030',21],['#3c9c70',28]].forEach(([c,x],i)=>{const r=ramp(c);p.gpoly([[x-1,7],[x+4,7],[x+6,30-(i%2)*4],[x-3,30-(i%2)*4]],r);p.rect(x+1,4,1,3,m[4]);p.rect(x-3,29-(i%2)*4,9,2,'#f8e8a0');});p.outline();}});
@@ -1085,11 +1085,11 @@ defMap('arcade',{
     ...cab('strider',2,4),...cab('runner',4,4),...cab('cicada',6,4),...cab('sudoku',8,4),...cab('crane',10,4),['ch08b_cab',13,4,{g:'demo',text:'The screen says *INSERT COIN*. Nobody has.'}],
     ...cab('dungball',5,8),...cab('dragonfly',7,8),...cab('flight',9,8),...cab('sorting',11,8),
     ['ch08b_prizes',18,4,{if:'!c8b_moose',label:'Talk',talk:moTalk}],['ch08b_prizes',18,4,{sold:true,if:'c8b_moose',label:'Talk',talk:moTalk}],['ch08b_tickets',23,4,{text:'The ticket counter. It counts them, burps, and *forgets*. Mo keeps the real number on her arm.'}],
-    ['ch08b_dance',17,8,{}],['vending',1,8,{color:'#5c60d0',text:'*FIZZ.* Just the one flavour. The flavour is *fizz*.'}],['vending',1,9,{color:'#e860a0'}],['plant_pot',1,12,{}],['plant_pot',23,12,{}],['ch08b_sleepbag',2,11,{text:'A sleeping bag. It says *DAY TWO* on a bit of tape.'}],['ch08b_hockey',7,10,{text:['Air hockey. Nobody\'s playing. The puck\'s still *going*.','It\'s *nil nil*. It\'s been nil nil for a week.']}],
+    ['ch08b_dance',17,8,{}],['vending',1,7,{color:'#5c60d0',text:'*FIZZ.* Just the one flavour. The flavour is *fizz*.'}],['vending',1,9,{color:'#e860a0'}],['plant_pot',1,12,{}],['plant_pot',23,12,{}],['ch08b_sleepbag',2,11,{text:'A sleeping bag. It says *DAY TWO* on a bit of tape.'}],['ch08b_hockey',7,10,{text:['Air hockey. Nobody\'s playing. The puck\'s still *going*.','It\'s *nil nil*. It\'s been nil nil for a week.']}],
   ],
   drawOver:mirrorBall,
   npcs:[
-    {id:'d_mo',x:20,y:3,dir:'down',noturn:true,talk:moTalk},
+    {id:'d_mo',x:22,y:4,dir:'down',noturn:true,talk:moTalk},
     {id:'d_zap',sprite:'kid1',name:'BOY ON LEVEL 900',x:13,y:5,dir:'up',noturn:true,talk:s=>arcTalk(s,1)},
     {id:'d_dancer',sprite:'old2',name:'MAN, 84',x:18,y:9,dir:'down',move:'look',talk:s=>arcTalk(s,2)},
     {id:'d_teen',sprite:'ch08b_teen',name:'GIRL WHO WANTS DOC',x:3,y:5,dir:'left',talk:s=>arcTalk(s,3)},{id:'d_teen2',sprite:'man4',name:'HER BROTHER',x:4,y:11,dir:'right',talk:s=>arcTalk(s,4)},
