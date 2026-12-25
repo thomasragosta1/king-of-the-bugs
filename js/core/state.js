@@ -21,7 +21,8 @@ function freshState(){return{
   gearOwned:{cap:1,none:1,red:1,jeans:1,backpack:1},
   rest:null,                  // {map,x,y,dir} where you wake up after a loss
   visited:{},                 // map id → true (fast travel)
-  repel:0,
+  repel:0,lure:0,             // steps left of citronella and sugar water
+  goldDex:{},                 // species id → true once you have had a golden one
   hatching:[],                // [{item,species,steps,need}]
   stats:{steps:0,battles:0,wins:0,catches:0,golden:0,perfect:0,time:0,swats:0,scores:{}},
   uid:1,

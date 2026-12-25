@@ -29,7 +29,7 @@ function TW_(lines,x,y,lh=22,size=20,col=INK,align='left',font='body'){lines.for
 function cutRect(x,y,w,h,c,n=2,ctx=X){ctx.fillStyle=c;x|=0;y|=0;w|=0;h|=0;for(let i=0;i<n;i++){const k=(n-i)*1;ctx.fillRect(x+k,y+i,w-2*k,1);ctx.fillRect(x+k,y+h-1-i,w-2*k,1);}ctx.fillRect(x,y+n,w,h-2*n);}
 
 const UI={
-  items:[],prev:[],focus:{},scope:'',fire:null,t:0,toasts:[],_lists:{},lastInput:0,
+  items:[],prev:[],focus:{},scope:'',live:'',under:false,fire:null,t:0,toasts:[],_lists:{},lastInput:0,
   // ── panels ──
   /** style: 'box' (cream dialog) · 'dark' · 'card' · 'glass' · 'plain' */
   panel(x,y,w,h,style='box',o={}){
@@ -45,11 +45,11 @@ const UI={
   hp(x,y,w,v,h=8){this.bar(x,y,w,h,v,v>.5?'#4cc850':v>.22?'#f0b828':'#e8483c');},
   // ── interaction ──
   /** Call first in a scene's draw() with a stable name. Focus is remembered per scope. */
-  begin(scope){if(this.scope!==scope){this.scope=scope;this.prev=[];this.fire=null;}this.items=[];},
+  begin(scope){this.scope=scope;if(this.under)return;if(this.live!==scope){this.live=scope;this.prev=[];this.fire=null;}this.items=[];},
   setFocus(id,scope=this.scope){this.focus[scope]=id;},
   isFocus(id){return this.focus[this.scope]===id;},
   /** Invisible hit area. Returns true on the frame it's activated (tap, or A while focused). */
-  hit(id,x,y,w,h,o={}){this.items.push({id,x,y,w,h,dis:!!o.disabled,nofocus:!!o.nofocus,col:o.col,row:o.row});if(this.focus[this.scope]===undefined&&!o.disabled&&!o.nofocus)this.focus[this.scope]=id;
+  hit(id,x,y,w,h,o={}){if(this.under)return false;this.items.push({id,x,y,w,h,dis:!!o.disabled,nofocus:!!o.nofocus,col:o.col,row:o.row});if(this.focus[this.scope]===undefined&&!o.disabled&&!o.nofocus)this.focus[this.scope]=id;
     if(this.fire===id){this.fire=null;if(o.disabled){Sfx('deny');return false;}Sfx(o.sfx||'select');Input.buzz();return true;}return false;},
   /** Standard button. o:{disabled,color,size,icon(fn),align,sub,nofocus} */
   btn(id,x,y,w,h,label,o={}){
@@ -74,7 +74,7 @@ const UI={
     L.ts=clamp(L.ts,0,max);L.s+= (L.ts-L.s)*.4;if(Math.abs(L.ts-L.s)<.5)L.s=L.ts;
     X.save();X.beginPath();X.rect(x-14,y-2,w+18,h+4);X.clip();
     for(let i=0;i<n;i++){const ry=Math.round(y+i*(rh+gap)-L.s);if(ry+rh<y-4||ry>y+h+4)continue;const f=this.focus[this.scope]===id+':'+i;row(i,x,ry,w,rh,f);
-      const vy=Math.max(ry,y),vh=Math.min(ry+rh,y+h)-vy;if(vh>4)this.items.push({id:id+':'+i,x,y:vy,w,h:vh,list:id,i,n});if(this.fire===id+':'+i){this.fire=null;L.i=i;L.free=0;out=i;Sfx('select');Input.buzz();}if(f&&L.i!==i){L.i=i;}}
+      const vy=Math.max(ry,y),vh=Math.min(ry+rh,y+h)-vy;if(vh>4&&!this.under)this.items.push({id:id+':'+i,x,y:vy,w,h:vh,list:id,i,n});if(this.fire===id+':'+i&&!this.under){this.fire=null;L.i=i;L.free=0;out=i;Sfx('select');Input.buzz();}if(f&&L.i!==i){L.i=i;}}
     X.restore();
     if(!n&&o.empty)T(o.empty,x+w/2,y+h/2,20,'#8a90a8','center');
     if(max>0){const bh=Math.max(18,h*h/total),by=y+(h-bh)*(L.s/max);X.fillStyle='rgba(20,24,40,.35)';X.fillRect(x+w+3,y,4,h);X.fillStyle='#f8c838';X.fillRect(x+w+3,by,4,bh);}
@@ -83,8 +83,9 @@ const UI={
   },
   sel(id){return(this._lists[id]||{i:0}).i;},
   select(id,i,scope=this.scope){(this._lists[id]||(this._lists[id]={s:0,v:0,ts:0,i:0})).i=i;this._lists[id].free=0;this.focus[scope]=id+':'+i;},
-  /** Runs before each scene update: moves focus, converts A/taps into activations. */
-  update(){this.t++;this.fire=null;const its=this.prev=this.items;
+  /** Runs before each scene update: moves focus, converts A/taps into activations. A press stays in `fire` until the
+   *  screen has been drawn (Main.draw clears it), so nothing is lost when a slow phone runs several updates per picture. */
+  update(){this.t++;const its=this.prev=this.items;if(Dialog.active)return;
     if(Input.tap){const p=Input.tap;for(let i=its.length-1;i>=0;i--){const b=its[i];if(p.x>=b.x-3&&p.x<=b.x+b.w+3&&p.y>=b.y-3&&p.y<=b.y+b.h+3){this.fire=b.id;if(!b.nofocus)this.focus[this.scope]=b.id;Input.tap=null;break;}}}
     const foc=its.filter(b=>!b.nofocus);if(!foc.length)return;let cur=foc.find(b=>b.id===this.focus[this.scope]);
     for(const d of DIRN)if(Input.repeat(d)){
@@ -94,7 +95,7 @@ const UI={
     if(cur&&Input.pressed('a')){this.fire=this.focus[this.scope];Input.eat('a');Input.eat('enter');}
   },
   _near(c,its,d){if(!c)return its[0];const[dx,dy]=DIRS[d],cx=c.x+c.w/2,cy=c.y+c.h/2;let b=null,bs=1e9;for(const i of its){if(i.id===c.id)continue;const ix=i.x+i.w/2,iy=i.y+i.h/2,al=(ix-cx)*dx+(iy-cy)*dy;if(al<=3)continue;
-      const gap=dx?Math.max(0,Math.max(c.y,i.y)-Math.min(c.y+c.h,i.y+i.h)):Math.max(0,Math.max(c.x,i.x)-Math.min(c.x+c.w,i.x+i.w)),per=dx?Math.abs(iy-cy):Math.abs(ix-cx);const s=al+gap*4+per*.35;if(s<bs){bs=s;b=i;}}
+      const gap=dx?Math.max(0,Math.max(c.y,i.y)-Math.min(c.y+c.h,i.y+i.h)):Math.max(0,Math.max(c.x,i.x)-Math.min(c.x+c.w,i.x+i.w)),per=dx?Math.abs(iy-cy):Math.abs(ix-cx);const over=dx?Math.min(c.y+c.h,i.y+i.h)-Math.max(c.y,i.y)>Math.min(c.h,i.h)*.5:Math.min(c.x+c.w,i.x+i.w)-Math.max(c.x,i.x)>Math.min(c.w,i.w)*.5;const s=al+gap*4+per*.35+(over?0:160);if(s<bs){bs=s;b=i;}}
     if(!b){for(const i of its){if(i.id===c.id)continue;const ix=i.x+i.w/2,iy=i.y+i.h/2,al=(ix-cx)*dx+(iy-cy)*dy,per=dx?Math.abs(iy-cy):Math.abs(ix-cx);const ov=dx?per<Math.max(c.h,i.h)*.6:per<Math.max(c.w,i.w)*.6;if(ov&&al<bs){bs=al;b=i;}}}
     return b;},
   // ── toasts ──
@@ -107,7 +108,7 @@ const UI={
   /** Title strip used by every menu screen */
   header(title,sub){const f=FRAMES[Opts.frame]||FRAMES[0];X.fillStyle='#161a28';X.fillRect(0,0,GW,40);X.fillStyle=f[0];X.fillRect(0,0,GW,36);X.fillStyle='rgba(255,255,255,.14)';X.fillRect(0,0,GW,6);H(title,14,26,14,'#fff');if(sub)T(sub,GW-14,25,20,'#fff','right');},
   /** Bottom strip with button hints: UI.footer([['a','Choose'],['b','Back']]) ; the B hint is tappable. */
-  footer(hints){X.fillStyle='rgba(16,18,30,.85)';X.fillRect(0,GH-26,GW,26);let x=12;for(const[b,l]of hints){const w=this.hint(x,GH-13,b,l);const id='_f_'+b;this.items.push({id,x,y:GH-28,w,h:28,nofocus:true});if(this.fire===id){this.fire=null;Input.edge[b]=true;}x+=w+16;}},
+  footer(hints){X.fillStyle='rgba(16,18,30,.85)';X.fillRect(0,GH-26,GW,26);let x=12;for(const[b,l]of hints){const w=this.hint(x,GH-13,b,l);const id='_f_'+b;if(this.under){x+=w+16;continue;}this.items.push({id,x,y:GH-28,w,h:28,nofocus:true});if(this.fire===id){this.fire=null;Input.edge[b]=true;}x+=w+16;}},
 };
 /** Safe sound call (audio module may still be loading) */
 function Sfx(n,o){if(typeof Audio2!=='undefined'&&Audio2.sfx)Audio2.sfx(n,o);}

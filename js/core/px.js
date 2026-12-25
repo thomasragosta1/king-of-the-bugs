@@ -64,7 +64,7 @@ class Px{
   curve(x0,y0,cx,cy,x1,y1,c,t=1){let px=x0,py=y0;for(let i=1;i<=14;i++){const u=i/14,v=1-u;const x=v*v*x0+2*v*u*cx+u*u*x1,y=v*v*y0+2*v*u*cy+u*u*y1;this.line(px,py,x,y,c,t);px=x;py=y;}return this;}
   ell(cx,cy,rx,ry,c){for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const dx=(x-cx)/(rx+.35),dy=(y-cy)/(ry+.35);if(dx*dx+dy*dy<=1)this.set(x,y,c);}return this;}
   ring(cx,cy,rx,ry,c,t=1){for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const a=Math.hypot((x-cx)/(rx+.35),(y-cy)/(ry+.35)),b=Math.hypot((x-cx)/Math.max(.1,rx-t+.35),(y-cy)/Math.max(.1,ry-t+.35));if(a<=1&&b>1)this.set(x,y,c);}return this;}
-  _inPoly(pts,x,y){let r=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r;}return r;}
+  _inPoly(pts,x,y){let r=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j],yi=a[1],yj=b[1];if((yi>y)===(yj>y))continue;const xi=a[0],xj=b[0];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r;}return r;}
   poly(pts,c){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++)for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++)if(this._inPoly(pts,x+.01,y+.01))this.set(x,y,c);return this;}
   // ── shaded primitives (r = colour ramp dark→light, or a single hex that becomes a ramp) ──
   _tone(r,v,x,y,dither){const n=r.length;let t=clamp(v,0,.9999)*n;if(dither){const f=t-Math.floor(t);t=Math.floor(t)+(f>BAYER[((y&3)<<2)|(x&3)]*dither+(1-dither)*.5?1:0);if(!dither)t=Math.floor(t);}else t=Math.floor(t);return r[clamp(t|0,0,n-1)];}
@@ -101,7 +101,7 @@ class Px{
       if(x>0&&s[i-1]>>>24)n=s[i-1];else if(x<w-1&&s[i+1]>>>24)n=s[i+1];else if(y>0&&s[i-w]>>>24)n=s[i-w];else if(y<h-1&&s[i+w]>>>24)n=s[i+w];
       if(!n||(n>>>24)<200)continue;if(c==='auto'){const k=o.k||.32;const r=(n&255)*k,g=((n>>8)&255)*k,b=Math.min(255,((n>>16)&255)*k+10);this.d[i]=((255<<24)|((b|0)<<16)|((g|0)<<8)|(r|0))>>>0;}else this.d[i]=c32(c);}return this;}
   /** Per-pixel edit of opaque pixels: fn(x,y,[r,g,b]) → '#hex' | undefined */
-  each(fn){for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const v=this.d[y*this.w+x];if(!(v>>>24))continue;const r=fn(x,y,[v&255,(v>>8)&255,(v>>16)&255]);if(r!==undefined)this.d[y*this.w+x]=r===null?0:c32(r);}return this;}
+  each(fn){for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const v=this.d[y*this.w+x];if(!(v>>>24))continue;const r=fn(x,y,[v&255,(v>>8)&255,(v>>16)&255]);if(r!==undefined)this.d[y*this.w+x]=r===null?0:((c32(r)&0xffffff)|(v&0xff000000))>>>0;}return this;}
   /** Paint a sprite written as text. rows:['..a','.ab'] pal:{a:'#..'}  '.' and ' ' = transparent */
   sprite(x,y,rows,pal){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=r[i];if(c!=='.'&&c!==' '&&pal[c])this.set(x+i,y+j,pal[c]);}});return this;}
   /** Stamp another Px (o.flip mirrors it) */

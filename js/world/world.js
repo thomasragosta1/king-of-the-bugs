@@ -128,7 +128,7 @@ const World={
     if(!made)for(let j=Math.max(0,ay-1);j<=Math.min(mxy,by+1)&&!made;j++)for(let i=Math.max(0,ax-1);i<=Math.min(mxx,bx+1);i++)if(!Terrain.has(m,i,j)){Terrain.chunk(m,i,j);made=1;break;}
     if(m.drawUnder)m.drawUnder(X,cx,cy,t);this.glints(cx,cy);
     // y-sorted: objects and people
-    const list=[];for(const o of this.objs){const wpx=o.x*TS,wpy=(o.y+o.h)*TS;if(wpx>cx+VW+80||wpx+o.w*TS<cx-80||wpy<cy-20||wpy>cy+VH+170)continue;const flat=o.o.flat||o.def.flat;if(flat)this.drawObj(o);else list.push([o.o.z!==undefined?o.o.z*TS:wpy-(o.def.zoff||0),0,o]);}
+    const list=[];for(const o of this.objs){const wpx=o.x*TS,wpy=(o.y+o.h)*TS;if(wpx>cx+VW+80||wpx+o.w*TS<cx-80||wpy<cy-20||wpy>cy+VH+280)continue;const flat=o.o.flat||o.def.flat;if(flat)this.drawObj(o);else list.push([o.o.z!==undefined?o.o.z*TS:wpy-(o.def.zoff||0),0,o]);}
     for(const e of[...this.ents,this.player,...(this.tail||[])]){if(!e||e.hidden)continue;if(e.px<cx-40||e.px>cx+VW+40||e.py<cy-40||e.py>cy+VH+50)continue;list.push([e.py+TS-(e.kind==='follower'?1.5:e.kind==='player'?.5:1)+(e.zoff||0),1,e]);}
     list.sort((a,b)=>a[0]-b[0]);for(const[,k,v]of list)k?this.drawEnt(v):this.drawObj(v);
     for(const o of this.objs)if(o.def.over||o.o.over){const f=o.o.over||o.def.over;f(X,o.x*TS,o.y*TS,t,o);}
