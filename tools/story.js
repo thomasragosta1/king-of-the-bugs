@@ -18,6 +18,7 @@ const setup=([o])=>{const std=(n,r)=>{if(!Scenes.defs[n]){console.warn('stand-in
  window.__fights=[];const push=Scenes.push;Scenes.push=function(n,a){const r=push.call(this,n,a);if(n==='battle')r.then(x=>{const L=a.foes||a.team||a.foe||a.wild||[],who=a.name||(Array.isArray(L)?L:[L]).map(f=>f&&(f.id||f[0]||f)).join('+')||'wild';__fights.push(`${who} ${x&&x.win?'won':x&&x.lose?'LOST':JSON.stringify(x)} (team ${G.party.map(b=>b.lv).join(' ')})`);});return r;};};
 const O={until:A.until===true?undefined:A.until,play:!!A.play,reload:!!A.reload};
 const begin=async([st,o])=>{if(typeof st.at==='string'){if(/,/.test(st.at))[st.x,st.y]=st.at.split(',').map(Number);else[st.x,st.y]=arrival(st.map,st.at);}
+ const k=st.flags.kingBug;if(typeof k==='string')st.flags.kingBug=newBug(k.split(':')[0],+k.split(':')[1],{key:'king'});
  await Test.start(st);};
 // one leg of the journey: all of it, or up to the next change worth saving
 const leg=async o=>{const mark=()=>G.quest+'|'+Object.keys(G.flags).length+'|'+G.party.length,m0=mark();if(o.asked)Test.asked=o.asked;const r=await Test.story({until:o.until,winAll:!o.play,max:20000,asked:o.asked,stop:o.reload?()=>mark()!==m0:null});
@@ -28,6 +29,6 @@ const t0=Date.now();let last='',n=0;while(!done&&Date.now()-t0<(+A.seconds||600)
 const r=result||await p.evaluate(()=>({ok:false,why:'timed out or crashed',at:Test.where()}));delete r.asked;if(O.reload)console.log('saved and reopened '+saves+' times');console.log(JSON.stringify(r,null,1));
 // Does the chapter leave a player where the next one starts? Only fights on the main road count here, so a little under is fine.
 if(A.play&&!O.reload)console.log('FIGHTS '+(await p.evaluate(()=>__fights)).join(' · '));
-const BAND={c1:9,c2:14,c3:19,c4:22,c5:26,c6:29,c7:33,c8:38,c9:42,c10:46,c11:49,c12:53,c13:53,c14:56},goal=BAND[A.from];if(goal&&A.play&&r.ok){const e=await p.evaluate(()=>({team:G.party.map(b=>b.lv),money:G.money,fights:G.stats.battles,won:G.stats.wins,lost:G.stats.losses||0}));const top=Math.max(...e.team),gap=top-goal;
+const BAND={c1:9,c2:14,c3:19,c4:22,c5:26,c6:29,c7:33,c8:36,c8_dome:37,c9:42,c10:46,c11:49,c12:53,c13:53,c14:56},goal=BAND[A.from];if(goal&&A.play&&r.ok){const e=await p.evaluate(()=>({team:G.party.map(b=>b.lv),money:G.money,fights:G.stats.battles,won:G.stats.wins,lost:G.stats.losses||0}));const top=Math.max(...e.team),gap=top-goal;
 console.log(`PACING ${A.from}: started ${(pre.party||[]).map(x=>x[1]).join(' ')||'new'}, ended ${e.team.join(' ')} (goal ${goal}), ${e.fights} fights, ${e.won} won, ${e.money} coins. ${gap<-2?'TOO FEW LEVELS: add or raise required fights, or give Grow Jelly':gap>3?'TOO MANY LEVELS: lower or cut some fights':'ok'}`);}
 await b.close();process.exit(r.ok&&!errs?0:1);})();
