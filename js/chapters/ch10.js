@@ -848,7 +848,7 @@ defMap('undergrass',{
     ['mushroom_giant',14,34,{label:'Look',talk:s=>growBack(s)}],
     ['ch10_army',70,3,{if:armyOut}],
     ...[[4,4],[20,4],[24,3],[28,4],[32,3],[36,4],[39,3],[64,3],[68,2],[73,3],[3,10],[19,9],[25,9],[38,18],[41,18],[31,19],[27,17],[3,16],[74,26],[73,35],[4,46],[8,51],[3,53],[71,40]].map(([x,y])=>['ch10_blades',x,y,{}]),
-    ['pickup',70,31,{item:{id:'honey',n:2,flag:'it_ug1'},if:'!it_ug1'}],['pickup',6,46,{item:{id:'jelly',n:1,flag:'it_ug2'},if:'!it_ug2'}],['pickup',35,12,{item:{id:'silknet',n:2,flag:'it_ug3'},if:'!it_ug3'}],['pickup',72,50,{item:{id:'nectar',n:1,flag:'it_ug4'},if:'!it_ug4'}],['pickup',73,8,{item:{id:'shinyrock',n:1,flag:'it_ug5'},if:'!it_ug5'}],['pickup',40,46,{item:{money:350,flag:'it_ug6'},if:'!it_ug6'}],
+    ['pickup',70,31,{item:{id:'honey',n:2,flag:'it_ug1'},if:'!it_ug1'}],['pickup',6,46,{item:{id:'jelly',n:1,flag:'it_ug2'},if:'!it_ug2'}],['pickup',35,12,{item:{id:'silknet',n:2,flag:'it_ug3'},if:'!it_ug3'}],['pickup',72,50,{item:{id:'nectar',n:1,flag:'it_ug4'},if:'!it_ug4'}],['pickup',74,13,{item:{id:'shinyrock',n:1,flag:'it_ug5'},if:'!it_ug5'}],['pickup',40,46,{item:{money:350,flag:'it_ug6'},if:'!it_ug6'}],
   ],
   npcs:[
     {id:'tuesday',sprite:'c10:ladybug:bonnet',x:33,y:28,dir:'right',move:'look',talk:s=>s.say('tuesday',L(['Everyone\'s talking about the *new giant*. It came down in the pond, love. With a kettle.','You\'ll want the Number 9. She\'s lovely. She\'s *all* legs.'],['Eleven days, that army\'s been going past. I do wave.','They never wave back. They\'ve got their hands full of *each other*.'],['They\'re saying you ate with the *Queen!* Was it crumbs?','It\'s always crumbs, isn\'t it. Even at the top.'],['I saw your face go by in the sky last week. Big as a barn.','I said to them all, "That\'s *my friend*, that is. That\'s the left nostril."']))},
@@ -953,6 +953,7 @@ async function busTalk(s){
   await s.say('millicent',['Left. *Eighty-one.*','I took it off to scratch Eighty. I put it down for *one second*.']);
   await s.say('conductor','Rule one! *ALL FEET SHOD!* Rule two!');await s.wait(40);await s.say('conductor','*There is no rule two!*');
   await s.say('millicent',['There\'s a fellow down the way who collects shoes. He lives in one.','Big red one, south of the square. Tell him I\'m not *cross*.']);
+  await s.say('conductor','We apologise for the delay! *One boiled sweet per passenger!*');s.heal();s.sfx('heal');s.burst('player','heart',10);await s.read('It\'s bigger than your *head*. Your bugs take turns. Everybody feels better, and a bit *sticky*.');
   await s.camBack(24);s.bars(false);s.quest('c10_shoe');
 }
 async function bootBack(s){

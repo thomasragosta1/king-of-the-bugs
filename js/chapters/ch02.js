@@ -309,7 +309,7 @@ place('murkypond',{
     {id:'c2_enid',x:()=>guests()?38:52,y:()=>guests()?31:24,dir:()=>'left',talk:enidTalk},
     // the garden party: count them
     {id:'c2_pru3',sprite:'woman4',name:'HARBOURMASTER PRU',x:41,y:27,dir:'left',if:()=>guests(),talk:async s=>s.say('c2_pru3',"Forty started. Forty *finished*. One of them finished in a tree, but it still counts.")},
-    {id:'c2_bubs3',sprite:'kid4',name:'BUBS',x:34,y:30,dir:'up',if:()=>guests(),talk:async s=>s.say('c2_bubs3',"HE'S GOT A BATH! *OUTSIDE!* ON THE *FRONT!*")},
+    {id:'c2_bubs3',sprite:'kid4',name:'BUBS',x:37,y:30,dir:'left',if:()=>guests(),talk:async s=>s.say('c2_bubs3',"HE'S GOT A BATH! *OUTSIDE!* ON THE *FRONT!*")},
     {id:'c2_bo3',sprite:'musician',name:'ACCORDION BO',x:30,y:30,dir:'right',if:()=>guests(),talk:async s=>{s.sfx('song');await s.emote('c2_bo3','note');await s.say('c2_bo3',"He asked if I knew the royal anthem. There isn't one. I've played it *twice*.");}},
     {id:'c2_mei3',sprite:'woman2',name:'MEI',x:31,y:28,dir:'right',if:()=>guests(),talk:async s=>s.say('c2_mei3',"Little *crowns*. And here's me, cutting mine into *squares*, like an animal.")},
     {id:'c2_mo2',sprite:'kid3',name:'SPLASH KID MO',x:36,y:33,dir:'down',if:party,talk:async s=>s.say('c2_mo2',"I've been in the moat! There's a moat! There's a bath in the moat!")},
@@ -446,7 +446,7 @@ place('lilyport',{
     ['signpost',30,10,{solid:true,text:['*LILYPORT.* Population: 212. Ground: none.','Ferry home: end of this pier.']}],['noticeboard',23,31,{text:()=>null,talk:board}],['bench',30,31,{text:'The lamp goes round. Every eleven seconds, the whole town is gold.'}],
     ['umbrella_table',25,41,{v:0,text:'Two cups, two saucers, and a menu. The menu says *"soup"*. Twice.'}],['umbrella_table',25,45,{v:1,text:'Somebody has left half a crossword. *Seven down: "Not a whale (6)."*'}],['flowerpot',29,43,{}],['flowerpot',29,36,{}],['flowerpot',25,36,{}],['barrel',25,16,{}],['crate',29,18,{}],['flowerpot',25,19,{}],['flowerpot',29,19,{}],
     ['net_rack',21,18,{}],['net_rack',23,18,{}],['crate_stack',32,18,{}],['crab_pot',30,18,{}],['flowerpot',22,26,{}],['flowerpot',32,26,{}],['planter',23,26,{}],['planter',30,26,{}],['flowerpot',14,27,{}],['flowerpot',3,29,{solid:true}],['barrel',40,21,{}],['crate',40,37,{}],
-    ['rowboat_moored',37,29,{}],['rowboat_moored',10,30,{}],['rowboat_moored',30,14,{}],['rowboat_moored',42,40,{}],['rowboat_moored',22,54,{}],['rowboat_moored',49,56,{if:raceDay}],['rowboat_moored',41,55,{if:raceDay}],
+    ['rowboat_moored',37,29,{}],['rowboat_moored',10,30,{}],['rowboat_moored',30,14,{}],['rowboat_moored',42,40,{}],['rowboat_moored',22,54,{}],['rowboat_moored',41,55,{if:raceDay}],
     // forty boats, give or take twenty-two
     ...[[38,55,'woman5'],[35,57,'man1','kid1'],[39,59,'chef'],[31,55,'old2','man2'],[31,59,'camper'],[36,61,'kid3','woman1'],[27,57,'man4'],[24,59,'fisher'],[20,56,'woman2','man5'],[17,59,'old1'],[14,55,'scientist'],[11,58,'kid2','woman3'],[46,61,'man3'],[52,53,'musician'],[52,60,'woman1'],[51,49,'kid4','man1'],[38,46,'woman2'],[42,44,'man5']].map(([x,y,...who],i)=>['ch02_crew',x,y,{who,flip:i%3===1,c:['#4c88c0','#d8685c','#58a078','#e0a840','#9868b0'][i%5],flag:['#f0c040','#e05060','#58a0d8','#f8f0e0'][i%4],if:raceDay}]),
     ['banner_bunting',26,51,{solid:false,if:isMorning}],['banner_bunting',38,52,{solid:false,if:isMorning}],['lantern_string',24,36,{}],
@@ -474,7 +474,7 @@ place('lilyport',{
     {id:'c2_dog',name:'DOG',sprite:'dog',x:9,y:33,move:'look',talk:async s=>{s.sfx('blip',{r:.8});await s.read('The dog is guarding a peg.');}},
     // race day
     {id:'clyde',x:43,y:52,dir:'down',if:raceDay,talk:async s=>s.say('clyde',"Forty boats, friend. *Forty*. I counted 'em twice, because it's my job, and because I liked it.")},
-    {id:'c2_pru2',sprite:'woman4',name:'HARBOURMASTER PRU',x:49,y:53,dir:'left',if:raceDay,talk:async s=>s.say('c2_pru2','Racers through the arch, please! Spectators, lean *evenly*.')},
+    {id:'c2_pru2',sprite:'woman4',name:'HARBOURMASTER PRU',x:48,y:56,dir:'left',if:raceDay,talk:async s=>s.say('c2_pru2','Racers through the arch, please! Spectators, lean *evenly*.')},
     {id:'c2_cr1',sprite:'man1',name:'SPECTATOR',x:40,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_cr1',"My nan won this in '61. On a *duck*. They had to bring in a rule.")},
     {id:'c2_cr2',sprite:'kid2',name:'SPECTATOR',x:41,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_cr2',"Is the King coming? Is he REAL? Mum said he was a *lighthouse*.")},
     {id:'c2_cr3',sprite:'old2',name:'SPECTATOR',x:39,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_cr3','I came for the sandwiches. I will not pretend otherwise.')},
@@ -826,8 +826,8 @@ async function pullRope(s,n){
   }
   if(n===2){
     await tug(s,2);await s.read('A boot.');await tug(s,2);await s.read('The other boot.');await tug(s,2);await s.wait(20);await s.read(["No person. You check twice.",'Then the rope goes tight, and stays tight.']);
-    for(;;){const c=await s.choose(null,'Something down there is holding on to the lilies.',['Pull harder','Ask nicely','Let go a bit']);
-      if(c===0){await tug(s,3);s.shake(4,12);s.face('player','down');await s.read('You sit down very suddenly. The water bug does not.');continue;}
+    for(let falls=0;;){const c=await s.choose(null,['Something down there is holding on to the lilies.','It is still holding on.','It is *humming*.'][falls],falls<2?['Pull harder','Ask nicely','Let go a bit']:['Ask nicely','Let go a bit'])+(falls<2?0:1);
+      if(c===0){falls++;await tug(s,3);s.shake(4,12);s.sfx('thud');s.face('player','down');await s.wait(20);await s.read(falls<2?'You sit down very suddenly. The water bug does not.':'You sit down again. It has started to *enjoy* this.');continue;}
       await s.wait(50);if(c===1)await s.read(['"Please?"','...']);await s.wait(30);
       await s.read([c===1?'Nobody has ever said that to it before.':'It was only holding on because *you* were.','It comes up the rope hand over hand over hand over hand over hand over hand, and gets in the *bucket*.']);break;}
     setFlag(id);s.refresh();

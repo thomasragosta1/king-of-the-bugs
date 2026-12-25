@@ -448,7 +448,7 @@ defMap('mushicity',{
     {id:'bo',if:()=>flag('c8_bo')||!lateNight(),x:()=>flag('c8_bo')?47:46,y:()=>flag('c8_bo')?51:20,dir:'down',talk:s=>boTalk(s)},
     {id:'waiter8',sprite:'man1',name:'MAN AT THE CROSSING',x:49,y:27,dir:'up',talk:s=>s.say('waiter8',L4(['Don\'t mind me. I\'m waiting for the green man.','I\'ve been here since *Tuesday*. I packed a lunch. I\'ve had the lunch.'],'The rain\'s got into it. Now it\'s a *blue* man. Does that count?','It went *green!* In the night! ...I was asleep.','I crossed. It\'s the same on that side. I came *back*.'))},
     {id:'ck1',sprite:'kid3',name:'KID WITH A NET',x:46,y:41,dir:'right',talk:s=>s.say('ck1',sneezed()?'Was that *you?* Do it again! Do it at my *school!*':L4(['I\'ve had this net a whole *year*. I\'ve caught a hat.'],['Did you see the *mask?* I\'m going to have a mask.'],['I caught one! I looked at it for ages. Then I let it *go*. It was *busy*.']))},
-    {id:'cw1',sprite:'woman4',name:'COMMUTER',x:14,y:21,dir:'right',move:'wander',range:3,talk:s=>s.say('cw1',L4(['I don\'t sleep, so I may as well be *early*.','I\'m not due in till Thursday.'],'You\'re out late. *I\'m* out early. It\'s the same time.','I overslept! I missed a *meeting!* It was *wonderful!*'))},
+    {id:'cw1',sprite:'woman4',name:'COMMUTER',x:19,y:21,dir:'right',move:'wander',range:3,talk:s=>s.say('cw1',L4(['I don\'t sleep, so I may as well be *early*.','I\'m not due in till Thursday.'],'You\'re out late. *I\'m* out early. It\'s the same time.','I overslept! I missed a *meeting!* It was *wonderful!*'))},
     {id:'cb1',sprite:'business',name:'EXECUTIVE',x:39,y:21,dir:'left',move:'wander',range:3,talk:s=>s.say('cb1',L4(['Buy SWATCO. Everybody needs to sleep. Nobody *can*. It\'s the perfect product.'],['SWATCO\'s up nine points. I should feel something.'],['It\'s all gone. Every penny. I had a *nap*. I\'m going to grow *beans*.']))},
     {id:'cw2',sprite:'woman2',name:'WINDOW SHOPPER',x:69,y:21,dir:'up',talk:s=>s.say('cw2',L4(['There\'s a man on the roof of this shop who used to *sing*. Fifteen floors, and you could hear him in Gloves.'],'It\'s gone very still up there.','He\'s singing again! It\'s *awful!* I\'ve brought my mum!'))},
     {id:'co1',sprite:'old2',name:'MR FINCH',x:18,y:46,dir:'right',talk:s=>s.say('co1',L4(['Before the towers, you know what this was? A field. And you couldn\'t hear yourself *think* for the grasshoppers.','I hated it. I\'d give you my *house* for it now.'],['My grandson says the vans are out tonight. They never have their lights on.'],['There was one on my pillow this morning. I said "good morning". I felt a right *fool*. I said it again.']))},
@@ -719,7 +719,8 @@ async function staticScene(s){
   await s.say('static',['It\'s only a toaster!','*Mostly.* Three days, and every slice has had *writing* on.']);
   await s.read('She holds one up. It says *YOU WILL LOSE*, with butter on it.');
   await s.say('static','I thought it was being *rude*. Now you\'ve turned up. Come on, then. Let\'s see if it\'s any good.');
-  s.bars(false);
+  await s.say('static','Eat that first, though. Nobody plays the *EARWIGS* on an empty stomach.');
+  s.sfx('eat');s.heal();await s.read('Your bugs share out *YOU WILL LOSE*, crusts and all. They feel *much* better.');s.bars(false);
   await s.battle({name:'STATIC',sprite:'punk',who:'static',team:[['jumper',33],['centipede',33],['radiocockroach',35]].filter(t=>BUGS[t[0]]),bg:'neon',music:'boss',money:900,boss:true,intro:'EARWIGS! Make some *noise!*',lose:'It *said*. It\'s been saying it all *morning*.',
     events:[{when:'hp',index:1,below:.5,once:true,do:async ui=>{ui.sfx('ding');await ui.say('fuzz','Static! New toast! It just says *"STILL"*!');}}]});
   setFlag('c8_gotToaster');s.refresh();s.sfx('item');await s.read('You got the *BLUE TOASTER*! It is warm. It is not plugged in.');
@@ -749,6 +750,8 @@ async function postTalk(s){
   if(letters()<3){await s.say('postcmd',`${['None','One','Two'][letters()]} of three. I am not *worried*. I have alphabetised my pens.`);return;}
   s.bars(true);await s.read('You put three signatures on the counter. Colin lines up the edges.');
   await s.say('postcmd',['Delivered.','*Delivered.*']);await s.wait(40);await s.say('postcmd','...*Delivered.*');
+  await s.say('postcmd','Ta.');await s.read('He slides something under the glass. It\'s a *biscuit*. It is small, and it is warm.');
+  s.sfx('eat');s.heal();await s.read('Your bugs have it down to crumbs before you can say *ta* back.');
   s.sfx('click');await s.read('He turns the little sign round. *THIS WINDOW IS CLOSED.* He pats it.');
   await s.emote('proudfoot','!');await s.walk('proudfoot',[11,7],{speed:8});s.face('proudfoot','player');s.face('player','right');
   await s.say('proudfoot',['And where does *Colin* think he\'s going? It\'s ten to *five!*','Forty-one years I\'ve run this office. Nobody has *ever* cleared the back room. We found a *door* behind it!']);
@@ -932,7 +935,7 @@ async function theft(s){
   setFlag('c8_robbed');setFlag('c8_core',0);takeKing();
   await s.all(s.walk('nella',[13,13],{speed:10}),(async()=>{await s.wait(14);await s.walk('deet',[12,13],{speed:10});})());s.hide('deet');s.hide('nella');s.sfx('door');await s.wait(30);s.sfx('engine');await s.wait(80);
   s.sfx('powerdown');setFlag('c8_box',0);s.refresh();s.quiet(false);await s.wait(60);
-  const team=G.party.map(b=>bugName(b));await s.read(['The box runs down. The rain comes back.',team.length?`Your bugs shake themselves and look around. ${team.length>1?team.slice(0,-1).join(', ')+' and '+team[team.length-1]:team[0]}.`:'You look around.']);
+  healParty();const team=G.party.map(b=>bugName(b));await s.read(['The box runs down. The rain comes back.',team.length?`Your bugs shake themselves and look around. ${team.length>1?team.slice(0,-1).join(', ')+' and '+team[team.length-1]:team[0]}.`:'You look around.']);
   await s.wait(50);await s.read('One short.');await s.wait(50);
   await s.say('felix',['The *tower*. That\'s where the vans go. And they\'ve got my *door* on the roof, you can\'t miss them!','Run. I\'ll find the others. *Run!*']);
   await s.walk('felix',[12,14],{speed:5,ghost:true});s.sfx('door');s.hide('felix');await s.wait(20);
@@ -982,7 +985,7 @@ async function mysteryBox(s){
   if(!await s.yes(null,'A machine with no label, just a slot, and the words *"ARE YOU SURE?"* It costs *500 coins*.','I\'m sure','No')){return;}
   if(G.money<500){s.sfx('deny');await s.read('You are sure, but you aren\'t *rich*.');return;}
   G.money-=500;s.sfx('coin');await s.wait(30);s.sfx('lever');await s.wait(40);s.shake(3,40);s.sfx('rumble');await s.wait(50);await s.read(['It rattles. It clunks. A light comes on that you don\'t think is *supposed* to.','A capsule rolls out, and something inside it knocks.']);
-  setFlag('c8_gold');const r=await s.wild('jumper',34,{gold:true,noRun:true,bg:'neon'});if(r!=='caught')await s.read('It was gold. It was definitely *gold*. The machine says *"NO REFUNDS"*.');
+  const r=await s.wild('jumper',34,{gold:true,noRun:true,bg:'neon'});setFlag('c8_gold');if(r!=='caught')await s.read('It was gold. It was definitely *gold*. The machine says *"NO REFUNDS"*.');
 }
 async function boTalk(s){
   if(flag('c8_bo')){await s.say('bo',L4('Listen to *that!* I can hear my own *mistakes!*','Strings are damp. I\'ll play anyway. It keeps the street *company*.','I\'ve got *backing singers* now. Six legs each.'));if(!lateNight())s.sfx('win');return;}
