@@ -25,8 +25,8 @@ const Input={
   eat(b){const v=!!this.edge[b];delete this.edge[b];return v;},
   held(b){return !!this.down[b];},
   repeat(b){if(this.edge[b])return true;const r=this.rep[b]||0;return !!this.down[b]&&r>16&&r%5===0;},
-  /** Direction the player wants right now (newest held key wins) */
-  dir(){return this.order.length?this.order[this.order.length-1]:null;},
+  /** Direction the player wants right now: the newest held key, or one tapped so quickly it is already up again */
+  dir(){return this.order.length?this.order[this.order.length-1]:DIRN.find(d=>this.edge[d])||null;},
   running(){const h=this.down.run||this.down.b||this.touchRun;return Opts.run==='always'?!h||this.touchRun:!!h;},
   /** Called once per fixed update, after the scene has read input. */
   endFrame(){this.edge={};this.tap=null;this.wheel=0;if(this.drag&&this.drag.done)this.drag=null;for(const b in this.down)this.rep[b]=(this.rep[b]||0)+1;},

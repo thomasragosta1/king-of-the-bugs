@@ -47,7 +47,7 @@ const World={
   // ── main update ──
   update(){
     this.t++;const p=this.player;if(!p)return;const free=!Script.running&&this.lock<=0;if(this.lock>0)this.lock--;
-    if(free&&!p.moving)this.control();else if(!free)this.path=null;
+    if(!free){this.path=null;this.later={};}else if(p.moving)this.remember();else this.control();
     if(this.moveEnt(p))this.arrived(p);this.updFollower();
     for(const e of this.ents){if(this.moveEnt(e)){if(e.onArrive)e.onArrive();}else if(!e.moving&&free)this.think(e);if(e.emote&&--e.emote.t<=0)e.emote=null;}
     if(p.emote&&--p.emote.t<=0)p.emote=null;this.ents=this.ents.filter(e=>!e.gone);
@@ -56,24 +56,39 @@ const World={
     this.prompt=free&&!p.moving||free?this.findPrompt():'';if(this.map.update)this.map.update(this);
     if(free&&this.t%3600===0)Save.auto();
   },
+  /** Buttons and taps that arrive in the middle of a step are kept until the step ends, so nothing is ever ignored. */
+  later:{},
+  remember(){const l=this.later,at=this.t;if(Input.pressed('a'))l.a=at;if(Input.pressed('start')||Input.pressed('esc'))l.start=at;
+    if(Input.tap&&!this.hudTap(Input.tap)&&Input.tap)l.tap=Object.assign({at},this.tileAt(Input.tap));for(const d of DIRN)if(Input.pressed(d))l.dir={d,at};},
+  tileAt(pt){return{x:Math.floor((pt.x/2+this.cam.x)/TS),y:Math.floor((pt.y/2+this.cam.y)/TS)};},
   control(){
-    const p=this.player;if(Input.pressed('start')||Input.pressed('esc')){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower();});return;}
-    if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')){this.path=null;if(this.interact())return;}
-    let d=Input.dir();if(d){this.path=null;this._idle=0;}
-    if(!d&&Input.tap){this.tapTo(Input.tap);Input.tap=null;}else if(!d&&Input.hold&&Input.drag&&this.t%8===0)this.tapTo(Input.hold,true);
-    if(!d&&this.path){if(!this.path.length){const pd=this.pathDo;this.path=null;this.pathDo=null;if(pd)pd();return;}d=this.path.shift();if(!this.tryStep(p,d,this.speed(true))){this.path=null;}return;}
-    if(!d){p.push=0;this._idle++;return;}
-    if(this.tryStep(p,d,this.speed())){p.push=0;return;}
+    const p=this.player,l=this.later,recent=at=>at!==undefined&&this.t-at<16;this.later={};
+    if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower();});return;}
+    if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact())return;}
+    let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(d){this.path=null;this._idle=0;}
+    if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
+    else if(!d&&Input.hold&&Input.drag&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
+    if(!d&&this.path){if(!this.path.length){const pd=this.pathDo;this.path=null;this.pathDo=null;if(pd)pd();return;}
+      d=this.path.shift();if(this.tryStep(p,d,this.speed(true)))return;
+      this.path=null;if(this.tryExit(p.x+DIRS[d][0],p.y+DIRS[d][1]))return;if(this.goal&&this.tries++<3)this.tapTo(this.goal,true,true);return;}   // somebody stepped in the way: go round
+    if(!d){p.push=0;p.streak=0;this._idle++;return;}
+    if(this.tryStep(p,d,this.speed())){p.push=0;p.streak=(p.streak||0)+1;return;}
+    p.streak=0;
     // blocked: slide round single-tile corners so doors and gaps are easy to hit
     p.push=(p.push||0)+1;const[dx,dy]=DIRS[d],tx=p.x+dx,ty=p.y+dy;if(this.targetAt(tx,ty)||this.exitAt(tx,ty)){if(p.push===1)this.tryExit(tx,ty);return;}
     if(p.push===1&&this.t-(this._bump||-99)>18){this._bump=this.t;Sfx('bump');}
     if(p.push>5){const sides=dx?['up','down']:['left','right'],ok=sides.filter(s=>{const[sx,sy]=DIRS[s];return this.free(p.x+sx,p.y+sy,p,s)&&this.free(p.x+sx+dx,p.y+sy+dy,p,d);});if(ok.length){const s=ok.length===2?ok[(p.lastSide===ok[1])?1:0]:ok[0];p.lastSide=s;this.tryStep(p,s,this.speed());p.dir=d;p.push=2;}}
   },
-  speed(auto){const r=auto?(this.path&&this.path.length>3)||Input.running():Input.running();this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
+  /** Frames per tile. Tapping somewhere far away runs there; with 'auto' you break into a run after three steps. */
+  speed(auto){const r=Input.running()||(auto?this.path&&this.path.length>3:Opts.run==='auto'&&this.player.streak>=3);this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
   /** Tap-to-walk: go to a tile, or walk up to a thing and use it. */
-  tapTo(pt,cont){const wx=Math.floor((pt.x/2+this.cam.x)/TS),wy=Math.floor((pt.y/2+this.cam.y)/TS),p=this.player;if(wx===p.x&&wy===p.y){if(!cont)this.interact();return;}
+  tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont)this.interact();return;}
+    const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
     let tgt=cont?null:this.targetAt(wx,wy)||this.targetAt(wx,wy+1);if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
-    const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!cont)this.parts.push({k:'ping',x:wx*TS+8,y:wy*TS+8,t:0,life:18});}},
+    const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
+  ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
+  /** The way in, when you tap anywhere on a building that has one */
+  doorAt(x,y){for(const o of this.objs){if(!o.o.door||x<o.x||x>=o.x+o.w||y>=o.y+o.h||y<o.y+o.h-Math.floor(objArt(o.def,o,0).height/TS))continue;const e=exitsOf(this.map).find(e=>e.isDoor&&e.x>=o.x&&e.x<o.x+o.w&&e.y===o.y+o.h-1&&cond(e.if));if(e)return e;}return null;},
   findPath(sx,sy,goal,near){const q=[[sx,sy]],from=new Map([[sx+','+sy,null]]);let best=null,bd=1e9;while(q.length){const[x,y]=q.shift();if(goal(x,y)&&!(x===sx&&y===sy&&near)){best=[x,y];bd=-1;break;}if(near){const d=Math.abs(x-near[0])+Math.abs(y-near[1]);if(d<bd){bd=d;best=[x,y];}}
       for(const dir of DIRN){const[dx,dy]=DIRS[dir],nx=x+dx,ny=y+dy,k=nx+','+ny;if(from.has(k)||Math.abs(nx-sx)>40||Math.abs(ny-sy)>40)continue;const ex=this.exitAt(nx,ny);if(ex&&!goal(nx,ny))continue;if(!this.free(nx,ny,this.player,dir)&&!(ex&&goal(nx,ny)))continue;from.set(k,[x,y,dir]);q.push([nx,ny]);}}
     if(!best||(near&&bd>3))return null;const out=[];let k=best[0]+','+best[1];while(from.get(k)){const[x,y,d]=from.get(k);out.unshift(d);k=x+','+y;}return out;},

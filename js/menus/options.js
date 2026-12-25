@@ -12,7 +12,7 @@ const ROWS=[
   volume('sfx','Sounds','Chirps, thumps and the noise of coins.'),
   {k:'textSpeed',label:'Text speed',help:'How fast people talk.',vals:[0,1,2],names:['Calm','Normal','Zippy']},
   {k:'frame',label:'Frame colour',help:'The border around every text box.',vals:FRAMES.map((_,i)=>i),names:['Dusk','Ladybug','Moss','Truffle','Honey','Midnight']},
-  {k:'run',label:'Running',help:()=>Opts.run==='hold'?`Hold ${Input.label('run')} to run.`:`Always run. Hold ${Input.label('run')} to walk.`,vals:['hold','always'],names:['Hold','Always']},
+  {k:'run',label:'Running',help:()=>({auto:`Starts by itself after a few steps, or hold ${Input.label('run')}.`,hold:`Hold ${Input.label('run')} to run.`,always:`Always run. Hold ${Input.label('run')} to walk.`})[Opts.run],vals:['auto','hold','always'],names:['Auto','Hold','Always']},
   onOff('timing','Timing hits','Press at the right moment to hit harder. Off: every hit counts as Good.'),
   onOff('arrows','Guide arrow','A yellow arrow shows where the story goes next.'),
   onOff('follower','Bug follows you','Your first bug walks behind you.'),

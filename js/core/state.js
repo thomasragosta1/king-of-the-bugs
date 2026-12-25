@@ -4,7 +4,7 @@
 // Everything that must survive a reload lives in G and is plain JSON.
 // ─────────────────────────────────────────────────────────────
 const SAVE_KEY='kotb3_slot_',OPT_KEY='kotb3_opts',LEGACY_KEY='kotb_v1_slot_',SAVE_V=3,SLOTS=3;
-const Opts={music:.7,sfx:.8,textSpeed:1,run:'hold',frame:0,shake:true,flash:true,timing:true,lefty:false,arrows:true,follower:true,haptics:true};
+const Opts={music:.7,sfx:.8,textSpeed:1,run:'auto',frame:0,shake:true,flash:true,timing:true,lefty:false,arrows:true,follower:true,haptics:true};
 try{Object.assign(Opts,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'));}catch(e){}
 function saveOpts(){try{localStorage.setItem(OPT_KEY,JSON.stringify(Opts));}catch(e){}}
 
