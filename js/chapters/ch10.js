@@ -1357,7 +1357,7 @@ async function shoeTalk(s){
 // ═════════════ THE GNOME ═════════════
 inn('gnomehall','THE GNOME','ch10_stone',{music:()=>has('c10_descant')&&!OVER()?'small':'dream',light:'dusk',bg:'ant',
   objects:[['ch10_rose',8,2,{}],['ch10_organ',14,4,{text:'Drinking straws, in order of *size*. The big one\'s only used at funerals.'}],['ch10_match',4,4,{}],['ch10_match',12,4,{}],['ch10_match',3,8,{}],['ch10_match',17,8,{}],['ch10_match',3,14,{}],['ch10_match',17,14,{}],['ch10_match',3,20,{}],['ch10_match',17,20,{}],
-    ...[10,12,14,16].flatMap(y=>[['ch10_pew',5,y,{}],['ch10_pew',13,y,{}]]),['table',14,19,{text:'*JUMBLE.* A tooth. A lens. Half a raffle ticket. *Another* tooth.'}],['ch10_scrumpled',14,21,{text:'A sweet wrapper. *20p or nearest offer.*'}],['donation_box',12,20,{text:'*FOR THE ROOF.* It\'s a hat. The roof is a *hat*.'}],['ch10_thimble',6,19,{text:'The font. Somebody\'s been *bathing* in it.'}],['pickup',5,21,{item:{id:'honey',n:2,flag:'it_gh1'},if:'!it_gh1'}]],
+    ...[10,12,14,16].flatMap(y=>[['ch10_pew',5,y,{}],['ch10_pew',13,y,{}]]),['table',14,19,{text:'*JUMBLE.* A tooth. A lens. Half a raffle ticket. *Another* tooth.'}],['ch10_scrumpled',14,21,{text:'A sweet wrapper. *One crumb, or nearest offer.*'}],['donation_box',12,20,{text:'*FOR THE ROOF.* It\'s a hat. The roof is a *hat*.'}],['ch10_thimble',6,19,{text:'The font. Somebody\'s been *bathing* in it.'}],['pickup',5,21,{item:{id:'honey',n:2,flag:'it_gh1'},if:'!it_gh1'}]],
   npcs:[{id:'verger',sprite:'c10:pillbug:bowler',x:10,y:8,dir:'down',noturn:true,talk:s=>gnomeTalk(s)},{id:'organist',sprite:'c10:millipede:flower',x:16,y:6,dir:'up',noturn:true,talk:s=>s.say('organist',L('I do the *pedals*. All of the pedals.','I only know *one tune*. It\'s all right. It\'s a good one.','I\'ve had to learn the *other half*.','We do weddings now. *Nobody* leaves the gap in any more.'))},
     ...[5,6,7,8,9].map((x,i)=>({id:'ch'+i,sprite:'c10:pillbug',name:'CHORISTER',x,y:5,dir:i<3?'right':'down',noturn:true,talk:s=>choirTalk(s,i)})),...[5,6,7,8].map((x,i)=>({id:'ch'+(i+5),sprite:'c10:pillbug',name:'CHORISTER',x:x,y:6,dir:'right',noturn:true,talk:s=>choirTalk(s,i+5)}))],
   exits:[{x:10,y:23,to:'undergrass',at:'gnome',dir:'down'}]});
@@ -1384,5 +1384,128 @@ async function gnomeTalk(s){
   s.flag('c10_descant',true);s.flag('c10_boot',true);await s.say('verger','No charge for the boot.');s.sfx('item');await s.read('You got *LEFT EIGHTY-ONE*! It\'s red. It would fit on the end of a pencil.');
   s.quest('c10_boot');s.bars(false);s.mapMusic();s.save();
 }
+
+// ═════════════ THE ARMY THAT WAS FOLLOWING ITSELF ═════════════
+// Real: army ants that lose the scent will follow the ant in front, in a circle, for days.
+const MILL={cx:25.5,cy:20.5,rx:14.6,ry:11.6,n:62};
+const millAt=a=>[(MILL.cx+Math.cos(a)*MILL.rx)*16,(MILL.cy+Math.sin(a)*MILL.ry)*16];
+function drawMill(X,cx,cy,t){
+  if(!armyOut())return;const M=C10.march,p=World.player;C10.mt=(C10.mt||0)+(C10.halt?0:clamp(t-(C10.lt===undefined?t:C10.lt),0,4));C10.lt=t;const w=C10.mt*.0022;
+  for(let lane=0;lane<2;lane++)for(let i=0;i<MILL.n;i++){const a=i/MILL.n*6.2832+w+(lane?.05:0),k=lane?.93:1.04,x=(MILL.cx+Math.cos(a)*MILL.rx*k)*16-8,y=(MILL.cy+Math.sin(a)*MILL.ry*k)*16-8;if(x<cx-20||x>cx+VW+4||y<cy-20||y>cy+VH+4)continue;if(!M&&p&&Math.abs(x-p.px)<15&&Math.abs(y-p.py)<13)continue;if(M&&lane===0&&Math.abs(((a-M.a+9.42478)%6.2832)-3.14159)<.1)continue;
+    const right=Math.sin(a)<0,f=C10.halt?0:Math.floor(t*.22+i)%2;X.fillStyle='rgba(20,16,10,.25)';X.fillRect(x+3,y+13,10,2);X.drawImage(BugArt.mini(i%17===5?'bullet':'armyant',right?'right':'left',f),Math.round(x),Math.round(y));if(i===9&&lane===0){X.fillStyle='#f8dcc0';X.fillRect(Math.round(x)+7,Math.round(y)+11,3,2);}}
+  if(M){M.a=M.a0+(w-M.w0);const[x,y]=millAt(M.a);p.px=x-8;p.py=y-8;p.dir=Math.sin(M.a)<0?'right':'left';p.anim=C10.halt?0:t*.08;p.moving=false;const g=World.ent('general');if(g){const[u,v]=millAt(M.a-.075);g.px=u-8;g.py=v-8;g.dir=p.dir;g.moving=!C10.halt;g.anim=t*.12;}}
+}
+defMap('armycamp',{
+  name:'ARMY CAMP',theme:'ch10_camp',music:()=>armyOut()?'armyants':'small',bg:'grass',start:[2,20],startDir:'right',gates:{gate:[2,20]},legend:{'G':{t:'grass',obj:'grassblade_giant'}},rows:C10ROWS.armycamp,
+  drawUnder:drawMill,
+  objects:[['ch10_anttent',18,15,{id:'t1',if:armyOut,talk:s=>s.read(['*Knock knock.*','"We\'re a *tent*," says the tent. "He told us to be a tent. That was *eleven days* ago."'])}],['ch10_anttent',29,15,{id:'t2',if:armyOut,talk:s=>s.read('The tent is asleep. Parts of the tent are *talking* in its sleep.')}],['ch10_antchair',23,22,{id:'c1',if:armyOut,talk:s=>s.read(['You sit down.','*"Ow,"* says the chair.'])}],['ch10_antchair',28,22,{id:'c2',if:armyOut,talk:s=>s.read('"This one\'s *taken*," says the chair. "By me. I\'m the chair."')}],['ch10_antflag',26,17,{if:armyOut}],['ch10_antwall',5,16,{if:armyOut}],['ch10_antwall',8,16,{if:armyOut}],
+    ['ch10_blades',41,30,{}],['ch10_blades',4,28,{}],['ch10_blades',38,5,{}],['ch10_clover',36,33,{}],['ch10_clover',5,11,{}],['ch10_daisy',33,24,{}],['pebble_giant',20,25,{label:'Look',text:()=>null,talk:s=>s.read(['A rock. There\'s a dent in it at about *saluting height*.'])}],
+    ['pickup',30,12,{item:{id:'honey',n:2,flag:'it_ac1'},if:'!it_ac1'}],['pickup',40,34,{item:{id:'nectar',n:1,flag:'it_ac2'},if:'!it_ac2'}],['pickup',18,29,{item:{money:500,flag:'it_ac3'},if:'!it_ac3'}]],
+  npcs:[
+    {id:'plaster',sprite:'c10:armyant:plaster',x:8,y:18,dir:'right',noturn:true,talk:s=>plasterTalk(s)},
+    {id:'general',sprite:'c10:armyant:helmet',x:10,y:16,dir:'right',noturn:true,if:()=>false},
+    {id:'cook10',sprite:'c10:armyant:bonnet',name:'ARMY COOK',x:26,y:20,dir:'down',noturn:true,if:armyOut,talk:s=>cookTalk(s)},
+    {id:'cadet',sprite:'c10:armyant',name:'SOLDIER, DIZZY',x:12,y:24,dir:'up',noturn:true,if:armyOut,talk:s=>s.say('cadet','I got out to do my *lace*. I haven\'t got laces. I just wanted to go in a *straight line* for a minute.')},
+  ],
+  exits:[{x:0,y:19,w:1,h:3,to:'undergrass',at:'army',fixed:true,dir:'left'}],
+  triggers:[{x:9,y:19,w:4,h:3,if:()=>Q('c10_ring'),run:s=>millScene(s)}],
+  wild:{n:3,terrain:'tall',list:[['armyant',43,45,8],['bullet',44,45,2],['stickbug',42,44,5],['backswim',43,45,5]]},
+  onEnter:async s=>{C10.march=null;C10.halt=false;if(!has('c10_camp')){s.flag('c10_camp',true);await s.pan(14,14,60);await s.pan(26,10,110);await s.pan(38,20,110);await s.wait(20);await s.pan(26,30,110);await s.camBack(80);await s.read('Twenty thousand ants, all marching. You look for the front.');await s.wait(40);await s.read('You look for the *back*.');}},
+});
+async function plasterTalk(s){
+  if(!R('c10_army')){return;}
+  if(Q('c10_army')){
+    s.bars(true);await s.say('plaster',['Shh. I\'m not here. I\'m *in the parade*.','I got a stone in my foot. I sat down. Nobody has *noticed*.']);
+    await s.choose('plaster','It\'s lovely, sitting down.',['Who\'s in charge?','Where are they all going?']);
+    await s.say('plaster',['The General. He\'s at the *front*.','I\'ve been watching for him. I\'ve seen the front go past *nine times* today.']);await s.wait(40);await s.emote('plaster','...',50);
+    await s.say('plaster','...That\'s not right, is it.');await s.say('plaster','You could get in and *ask* him. Just step in. Mind, it\'s easier than getting *out*.');s.bars(false);s.quest('c10_ring');return;}
+  if(Q('c10_ring')){await s.say('plaster','Go on. Just walk into it. It *takes* you.');return;}
+  await s.say('plaster',L('','','Mrs. Dot has knitted me a *second plaster*. I haven\'t got a second knee that\'s hurt. I\'m *looking after* it.','I run tours of the circle. It\'s a short tour. It\'s the *same* tour.'));
+}
+async function cookTalk(s){
+  if(has('beat_cook')){await s.say('cook10','I\'ve been stirring this the *same way* they\'re walking. I\'ve started going *backwards*, to even it out.');return;}
+  await s.say('cook10',['Dinner\'s at six! It\'s been at six for *eleven days!* Nobody\'s STOPPED for it!','I\'ve got twenty thousand dinners and *nobody to shout at*.']);if(!await s.yes('cook10','Stand there a minute.','(stand there)','(don\'t)'))return;
+  await s.battle({name:'ARMY COOK',sprite:'bug:armyant',who:'cook10',team:[['armyant',44],['bombardier',44],['armyant',44]],bg:'grass',money:900,intro:'EAT YOUR *GREENS!*',lose:'You\'ve got a very healthy *appetite*.'});s.flag('beat_cook',true);await s.give('picnic',2);await s.give('honey',2);
+}
+async function millScene(s){
+  const p=World.player;World.path=null;s.rest('undergrass',75,16,'left');s.bars(true);s.sfx('swarm');s.emote('player','!',30);await s.wait(20);
+  s.spawn({id:'general',sprite:'c10:armyant:helmet',x:10,y:20,dir:'right'});const a0=3.05;C10.march={a:a0,a0,w0:(C10.mt||0)*.0022};World.cam.follow=true;
+  await s.wait(50);await s.read('It takes you.');await s.wait(50);
+  await s.say('general','Keep up, keep up! *FORWARD!*');await s.wait(30);
+  let c=await s.choose('general','New, are you? Splendid. *Pick your feet up.*',['Where are we going?','Are you the General?']);
+  await s.say('general',c?'I am General *Onward*. My father was General Onward. We\'ve *never* had a General *Back a Bit*.':'*Forward.* Have you not been told? It\'s the *whole plan*.');await s.wait(40);
+  await s.choose('general','Eyes front!',['Who are you following?']);await s.say('general',['The fellow in front. Good man. *Steady.*','He\'s following the fellow in front of *him*. It\'s an army. It isn\'t *complicated*.']);await s.wait(30);
+  const g=()=>World.ent('general');await s.read('You follow the line with your eyes.');
+  for(const[x,y]of[[27,9],[39,19],[27,31]])await s.pan(x,y,Test.fast?1:120);await s.wait(20);await s.pan(Math.round(p.px/16),Math.round(p.py/16),90);World.cam.follow=true;await s.wait(20);
+  await s.read('It comes all the way round. It ends just behind the General. It *starts* just in front of him.');await s.wait(60);
+  await s.say('general','Eleven days. We must be *nearly there*.');await s.wait(70);await s.say('general','That *rock*. I\'ve saluted that rock.');await s.wait(50);await s.say('general','I have saluted that rock *four hundred times*.');await s.wait(40);
+  s.music(null);C10.halt=true;s.shake(3,12);for(let i=0;i<9;i++){s.sfx('bump',{r:1-i*.05,v:1-i*.1});await s.wait(Math.max(4,13-i));}
+  await s.wait(70);await s.read('It takes a while for twenty thousand ants to stop. Then it\'s so quiet you can hear the *chairs* breathing.');await s.wait(40);
+  await s.say('general',['We ran, you know. That\'s the truth of it. It came up behind us in the night. The *grey*.','I shouted "FOLLOW ME!" And I looked round to see if they were. And when I looked back...']);await s.wait(50);
+  await s.say('general','...there was somebody *in front* of me.');await s.wait(40);await s.say('general','I can\'t tell you how *nice* it was.');await s.wait(80);
+  c=await s.choose('general','Somebody has to go in front. I don\'t believe I remember *how*.',['Follow me','I don\'t know the way either']);
+  await s.say('general',c?'No. Well. *Nor did I.* I used to just walk as if I did.':'*There.* It\'s as easy as that, is it? I\'d forgotten.');
+  await s.say('general','ARMY! There is a *PERSON*! We are going to go *BEHIND* the person!');s.sfx('swarm');s.shake(3,30);await s.fadeOut(24);
+  C10.march=null;C10.halt=false;s.despawn('general');s.flag('c10_led',true);s.swarm(Array(14).fill('armyant'));s.place('player',7,20,'left');World.refresh();s.quest('c10_lead');await s.wait(20);await s.fadeIn(24);s.bars(false);s.mapMusic();
+  await s.say('plaster','They\'re all in a *LINE!* A line with an *END!*');await s.read('Twenty thousand ants are standing behind you, looking at the back of your head.');s.save();
+}
+
+// ═════════════ THE COURT OF WE ═════════════
+{const base=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o={}){if(id!=='c10queen')return base.call(Chars,g,id,x,y,dir,fr,o);const t=o.t||0,im=BugArt.get('antqueen',{frame:Math.floor(t/40)%2});g.fillStyle='rgba(60,10,24,.35)';g.beginPath();g.ellipse(x,y-47,24,5,0,0,7);g.fill();g.drawImage(im,Math.round(x-im.width/2),Math.round(y-47-im.height+4+Math.sin(t*.03)));};}
+const courtFull=()=>has('c10_led');
+inn('antcourt','THE COURT OF WE','ch10_court',{music:'formica',light:'dusk',
+  objects:[['queen_dais',10,3,{}],['ant_lamp',2,7,{}],['ant_lamp',24,7,{}],['ant_lamp',2,14,{}],['ant_lamp',24,14,{}],['ant_lamp',8,20,{}],['ant_lamp',18,20,{}],['banner_crest',4,1,{crest:'colony',text:'The *COLONY CREST*. Eleven million dots. If you stand back, it\'s one *ant*.'}],['banner_crest',21,1,{crest:'colony'}],['larva_cradle',3,3,{}],['larva_cradle',5,3,{}],['larva_cradle',21,3,{}],['larva_cradle',23,3,{}],['pickup',24,22,{item:{id:'jelly',n:2,flag:'it_co1'},if:'!it_co1'}]],
+  npcs:[
+    {id:'antqueen',sprite:'c10queen',x:13,y:7,dir:'down',noturn:true,talk:s=>queenTalk(s)},
+    ...[[9,8],[9,11],[9,14],[17,8],[17,11],[17,14]].map(([x,y],i)=>({id:'cg'+i,sprite:'c10:weaver:helmet',name:'COURT GUARD',x,y,dir:x<13?'right':'left',noturn:true,talk:s=>s.say('cg'+i,has('c10_crest')?'We voted for you. My *arm* still hurts.':'Eyes front. She can see you from *any* of us.')})),
+    ...[[5,11],[6,13],[4,13],[5,15],[6,17],[4,17],[20,12],[21,14],[22,12],[20,16],[22,16],[21,18]].map(([x,y],i)=>({id:'cm'+i,sprite:'c10:leafcutter:'+['leaf','bowler','cap','flower','top','visor','hard','bonnet','crumb','leaf','wig','bowler'][i],name:'A BIT OF WE',x,y,dir:x<13?'right':'left',noturn:true,talk:s=>s.say('cm'+i,[L('We are We. I\'m the bit on the *left*.','We are We. I\'m the bit on the *left*.','We\'re having a *cake*. All of us. It\'s a *small* cake.','We saw it on the *news*. We ARE the news.'),L('Don\'t say "*you*" to her. Say "*you lot*".','Don\'t say "*you*" to her. Say "*you lot*".','There was a *NAY!* I was standing *right there!*','I said "I" yesterday. Just to try it. It\'s *pointy*.')][i%2])})),
+    ...[[11,17],[12,17],[14,17],[15,17],[11,18],[12,18],[14,18],[15,18],[11,19],[12,19],[14,19],[15,19]].map(([x,y],i)=>({id:'ar'+i,sprite:'c10:armyant'+(i===3?':plaster':i%5===0?':helmet':''),name:'SOLDIER',x,y,dir:'up',noturn:true,if:()=>has('c10_crest'),talk:s=>s.say('ar'+i,['I\'m *allowed to sit down*. I\'m just enjoying knowing it.','They gave me a *biscuit*. It was a very small biscuit. I\'ve still got it.','I work in the *Office* now. I\'m the one who opens the *post*.'][i%3])})),
+  ],
+  exits:[{x:13,y:25,to:'formica',at:'palace',dir:'down'}],
+  onEnter:async s=>{if(Q('c10_lead')&&!has('c10_sawcourt')){s.flag('c10_sawcourt',true);await s.pan(13,5,80);await s.wait(60);await s.camBack(50);}},
+});
+async function queenTalk(s){
+  if(!Q('c10_lead')){await s.say('antqueen',!has('c10_crest')?'We are *busy*. All of us.':L('','',['Down, little giant. The Stair, by the palace gate. She is *waiting*, and she has been ever so patient.','We can feel your friend from here. He is *humming*. Does he know he hums?'],['The King of the Bugs. We had him in our *queue*. He had a *number*.','He was very nice about it.']));return;}
+  await s.walk('player',[13,9],{speed:10});s.face('player','up');s.bars(true);s.music(null);
+  await s.wait(40);await s.say('antqueen','We see you.');await s.wait(60);
+  if(!has('c10_joined')){
+    await s.say('antqueen',['We have seen you since the *bridge*. We *were* the bridge.','You held us up. It is generally the other way about.']);await s.say('antqueen','And you have brought... *guests*.');
+    s.spawn({id:'gen2',sprite:'c10:armyant:helmet',x:14,y:22,dir:'up'});for(let i=0;i<8;i++)s.spawn({id:'aa'+i,sprite:'c10:armyant'+(i===5?':plaster':''),x:11+(i%4)+(i%4>1?1:0),y:17+(i>>2),dir:'up'});s.swarm(null);
+    await s.walk('gen2','u13',{speed:9});await s.say('general',['Your Manyness. We were going to *attack* you. I\'d like to say sorry for that.','We\'d like to *stop*. If you\'ve got anywhere for stopping.']);
+    await s.say('antqueen','How many?');await s.say('general','Twenty thousand.');await s.say('plaster','And *me*, sir.');await s.say('general','Twenty thousand *and him*.');
+    await s.wait(80);for(let i=0;i<6;i++)s.face('cg'+i,i%2?'up':'down');
+    await s.say('antqueen','We are eleven million.');await s.wait(50);await s.say('antqueen','We can be eleven million and *twenty thousand*.');await s.wait(30);await s.say('plaster','And *me*.');await s.say('antqueen','...And *you*, dear.');
+    s.sfx('crowd');await s.say('antqueen','Somebody put the kettle on. *All* of somebody.');s.flag('c10_joined',true);s.save();await s.wait(30);
+  }
+  await s.say('antqueen',['And you want to go *down*. To Her.','That door has eight locks on it. We are the *eighth*. So we shall put it to the *vote*.']);
+  await s.say('antqueen',['The motion is that the giant be *trusted*. Somebody has to speak against it. It is only fair.','Nobody else wants to. So it will have to be *us*.']);
+  s.bars(false);
+  const nm=['','GARY','MOONLIGHT','NUMBER NINE'][G.flags.c10_antname||0]||'SOMEBODY SMALL';
+  await s.battle({name:'HER MANYNESS',sprite:'bug:antqueen',who:'antqueen',team:[['leafcutter',44],['weaver',45],['bullet',45],['antqueen',47]],bg:'ant',music:'boss',boss:true,money:2600,intro:'We shall be with you in a moment. *All of us.*',lose:'The motion is *carried*.',
+    events:[{when:'hp',index:3,below:.55,once:true,do:async ui=>{ui.sfx('bell');await ui.say('antqueen','ORDER! All in *favour* of the giant?');ui.shake&&ui.shake(4,30);ui.sfx('crowd');await ui.say('cm0','^AYE!^',{name:'ELEVEN MILLION ANTS'});await ui.say('antqueen','And *against?*');await ui.say('noname','...nay.',{name:'A VERY SMALL VOICE'});await ui.say('antqueen','...*Who said that?*');}}]});
+  s.flag('c10_crest',true);G.quest='c10_deep';World.refresh();s.bars(true);s.sfx('applause');await s.wait(30);
+  await s.say('antqueen','Carried! Eleven million to *one*.');await s.wait(40);await s.say('antqueen','We would like to meet the *one*.');
+  s.spawn({id:'nay',sprite:'c10:leafcutter:crumb',x:7,y:12,dir:'right'});await s.walk('nay','r4 u1',{speed:16});s.face('nay','up');await s.wait(30);
+  await s.say('noname',G.flags.c10_antname?[`It was me. I\'m *${nm[0]+nm.slice(1).toLowerCase()}*.`,'I\'m not against the giant. I like the giant. I just wanted to see if you *could*.']:['It was me. I haven\'t got a name. I\'m only *new* at this.','I like the giant. I just wanted to see if you *could*.'],{name:nm});
+  await s.wait(90);await s.say('antqueen','Fifty million years. Nobody has *ever* said it.');await s.wait(40);await s.say('antqueen','...It\'s *lovely*. Say it again.');await s.say('noname','Nay!',{name:nm});await s.wait(20);await s.say('antqueen','Oh, that\'s *very* good. Have it framed.');
+  await s.crest('colony');
+  await s.wait(30);await s.say('antqueen','One more thing. Your friend. The one in the *bag*.');await s.wait(50);
+  await s.say('antqueen','Technically, he is a *crustacean*.');await s.wait(60);
+  const c=await s.choose('antqueen','',['I know','Is that a problem?','He prefers "round"']);if(c===2)await s.say('antqueen','He *is* round.');
+  await s.say('antqueen',['We noticed at the gate. We notice *everything*.','We let him in anyway.']);await s.wait(30);await s.say('antqueen','We let *everyone* in.');await s.wait(50);await s.say('antqueen','That is the secret of *We*.');await s.wait(60);
+  s.music(null);await s.hum(90);await Scenes.push('ch10_eight',{});
+  await s.say('antqueen',['Do you hear them? All eight. They have never been in one *room*.','You thought they were *prizes*. They are not prizes, little giant. Has nobody told you? They are *v*...']);
+  s.shake(7,80);s.sfx('rumble');await s.wait(90);for(let i=0;i<6;i++)await s.emote('cg'+i,'!',2);await s.wait(40);
+  await s.read('Dust comes down. Every light in Formica goes *out*. Then, a bit at a time, they come back.');
+  await s.say('antqueen',['She is so *tired*. Go down. Go *now*. The Stair knows you.','And when you see Her, tell Her We said *thank you for the floor*.']);
+  for(let i=0;i<8;i++)s.despawn('aa'+i);s.despawn('gen2');s.despawn('nay');World.refresh();s.heal();s.rest('formica',29,16,'down');s.bars(false);s.mapMusic();Sfx('quest');UI.toast('Take the Deep Stair, by the palace',{life:200,color:'#3a4a80'});s.save();
+}
+/** Eight crests, one tune. */
+Scenes.register('ch10_eight',{modal:true,enter(){this.f=0;this.ids=Object.keys(CRESTS).slice(0,8);},
+  update(){const f=++this.f;if(f%24===0&&f<200)Sfx('chime',{r:Math.pow(2,[0,4,7,9,7,5,4,0][Math.floor(f/24)-1]/12)});if(f>300||(Test.fast&&f>4)||(f>120&&Input.pressed('a')))Scenes.pop();},
+  draw(){const f=this.f,k=clamp(f/40,0,1)*clamp((300-f)/40,0,1);X.save();X.globalAlpha=k*.8;X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=k;X.imageSmoothingEnabled=false;
+    this.ids.forEach((id,i)=>{const a=i/8*6.283+f*.006-1.57,R=96+Math.sin(f*.03)*5,x=240+Math.cos(a)*R,y=200+Math.sin(a)*R*.86,on=f>24*(i+1),s=on?2+Math.max(0,1-(f-24*(i+1))/20)*.9:1.6;if(on){const g=X.createRadialGradient(x,y,2,x,y,46);g.addColorStop(0,'rgba(255,240,170,.55)');g.addColorStop(1,'rgba(255,240,170,0)');X.fillStyle=g;X.fillRect(x-46,y-46,92,92);}X.globalAlpha=k*(on?1:.35);X.drawImage(CrestArt.get(id),x-16*s,y-16*s,32*s,32*s);X.globalAlpha=k;});
+    if(f>210){const q=clamp((f-210)/50,0,1);X.strokeStyle='rgba(140,255,230,'+(.7*(1-q))+')';X.lineWidth=5;X.beginPath();X.arc(240,200,20+q*230,0,7);X.stroke();}
+    const im=BugArt.mini('pillbug','left',Math.floor(f/20)%2);X.drawImage(im,240-24,200-24+Math.sin(f*.08)*2,48,48);X.restore();}});
 
 }

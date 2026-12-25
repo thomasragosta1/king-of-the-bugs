@@ -524,12 +524,11 @@ Scenes.register('saf_judge',{modal:false,
     cutRect(28,64,82,82,'#262a3c',4);X.drawImage(Chars.portrait(you?'player':c.sprite,{mood:s>160?(r.pt.total>60?'happy':''):'',talk:0}),31,67,76,76);T(you?G.name:c.name.replace(/^(HIKER|BUG KID|SCOUT|POND KING|MYCOLOGIST|BEEKEEPER|BOATMAN|DUNE SCOUT|DR\.) /,''),120,86,20,INKY,'left','bold');
     const b=r.jar;if(b){const n=(b.gold?'GOLDEN ':'')+nameOf(b);T(n,120,108,textW(n,18)>160?15:18,'#5a6078');T(cmOf(b)+'  Lv '+b.lv,120,130,17,'#8a8478');const im=bugPic(b,(t>>4)&1),k=1.3+b.sz*.3;X.drawImage(jarPic(),32,150,100,116);X.drawImage(im,82-32*k*.9,260-58*k*.9,64*k*.9,64*k*.9);}else{T('nothing',120,108,18,'#5a6078');X.drawImage(jarPic(),32,150,100,116);}
     this.parts.forEach(([l,v,m,col],i)=>{const k=clamp((s-34-i*28)/24,0,1),n=Math.round(v*k),y=166+i*25;T(l,142,y+10,15,'#5a6078','left','bold');UI.bar(142,y+13,100,7,n/m,col);T(k>0?String(n):'',276,y+18,19,INKY,'right','bold');});
-    const tot=Math.round(this.parts.reduce((q,[,v],i)=>q+v*clamp((s-34-i*28)/24,0,1),0))+(b?0:s>140?3:0);H(String(tot),244,300,34,'#c8372c','center');T('points',244,318,16,'#8a8478','center');
-    if(s>150)Dialog.rich(wrap(r.q,176,18).slice(0,3),30,292,999,t);
+    const tot=Math.round(this.parts.reduce((q,[,v],i)=>q+v*clamp((s-34-i*28)/24,0,1),0))+(b?0:s>140?3:0);cutRect(30,280,244,66,'#f4e8cc',4);T('TOTAL',46,320,20,'#8a7a5c','left','bold');H(String(tot),196,326,34,'#c8372c','center');T('points',262,336,16,'#8a7a5c','right');
     // the table
     cutRect(302,48,166,318,'#161a28',6);cutRect(304,50,162,314,'#2f5a44',5);T('SO FAR',385,72,18,'#f8d878','center','bold');for(const q of this.board){const y=82+q.y*40,me=q.who==='you';cutRect(310,y,150,36,me?'#f8d878':'#fffaf0',3);X.save();X.beginPath();X.rect(313,y+2,32,32);X.clip();X.drawImage(Chars.portrait(me?'player':CAST[q.who].sprite,{}),18,8,44,44,313,y+2,32,32);X.restore();T(me?'YOU':CAST[q.who].name.split(' ').pop().slice(0,9),350,y+24,16,INKY,'left','bold');H(String(q.pt.total),454,y+25,14,'#c8372c','right');}
-    cutRect(12,372,456,48,'#161a28',5);cutRect(14,374,452,44,'#fffaf0',4);X.drawImage(Chars.portrait('saf_judge',{talk:s>150&&s<190&&(s>>2)&1}),6,2,64,58,18,376,44,40);T(s<34?`${this.i+1} of ${this.rows.length}. Hush, please.`:s<150?'Judge Quill counts under her breath...':['One down.','Next jar!','Mm-hm. Next!','Written down. In pen.','Next, please.','Nearly there.','And that is everybody.'][Math.min(6,this.i===this.rows.length-1?6:this.i)],74,402,19,INKY);
-    if(s>158&&(t>>4)&1)UI.hint(400,396,'a','Next','#5a6078');}});
+    cutRect(12,372,456,48,'#161a28',5);cutRect(14,374,452,44,'#fffaf0',4);X.drawImage(Chars.portrait('saf_judge',{talk:s>150&&s<190&&(s>>2)&1}),6,2,64,58,18,376,44,40);if(s<150)T(s<34?`${this.i+1} of ${this.rows.length}. Hush, please.`:'Judge Quill counts under her breath...',74,402,19,INKY);else{const L=wrap(r.q,300,20);Dialog.rich(L.slice(0,2),74,L.length>1?392:402,999,t);}
+    if(s>158&&(t>>4)&1)UI.hint(400,403,'a','Next','#5a6078');}});
 
 // ═════════════ SCENE: RECORDS ═════════════
 Scenes.register('saf_wall',{enter(){Sfx('open');if(Test.on&&Test.fast)Scenes.pop();},update(){if(Input.pressed('b')||Input.pressed('a')||Input.tap){Input.tap=null;Sfx('back');Scenes.pop();}},
@@ -878,7 +877,7 @@ function rank(all){const o=[...all].sort((a,b)=>b.pt.total-a.pt.total||(b.who===
 async function judging(s){
   BO.t=BO.total;s.sfx('horn');if(!fastT()){BO.big={t:0,s:'TIME!'};await s.wait(60);}
   await s.fadeOut(20);const all=rows(),order=rank(all),me=all.find(r=>r.who==='you'),first=!flag('contest_done');
-  BO.dusk=true;BO.on=false;for(const b of[...BO.bugs])BO.drop(b);BO.feed=[];
+  BO.dusk=true;BO.on=false;BO.big=null;for(const b of[...BO.bugs])BO.drop(b);BO.feed=[];
   const spots=[25,26,27,32,33,34];BO.riv.forEach((e,i)=>{Object.assign(e,{x:spots[i],y:37,px:spots[i]*16,py:37*16,fx:spots[i],fy:37,moving:false,dir:'down',st:'stage',wait:1e9,path:null,bub:null,z:0,vz:0,arc:0});});
   const p=World.player;p.moving=false;World.path=null;await s.place('you',28,37,'down');p.px=28*16;p.py=37*16;p.fx=28;p.fy=37;
   const seat=(def,x,y,o={})=>{const e=BO.add(def,Object.assign({x,y,dir:'up',wait:1e9},o));BO.crowd.push(e);return e;};

@@ -110,7 +110,7 @@ defObj('ch09_duchess',{w:2,h:1,frames:2,fps:10,size:[44,46],light:{x:30,y:-12,r:
 { // headphones on anybody, dancing, and one very smooth ride
   const base=Chars.draw,ride=f=>C9.once('ride'+f,()=>pxCanvas(48,34,p=>{duchess(p,4,4,f);p.outline();})),band=C9.once('band',()=>pxCanvas(20,14,p=>{p.curve(3,9,10,-3,17,9,'#282040',2);p.curve(3,8,10,-3,17,8,'#5c5088',1);for(const x of[2,16]){p.ell(x+1,10,2,3,'#f860a0');p.ell(x+1,9,1,1.4,'#ffc0e0');}p.outline();}));
   Chars.draw=function(g,id,x,y,dir='down',fr=0,o={}){const m=typeof id==='string'&&/^ch09:(\w+?)(?:-(\w+))?$/.exec(id);if(!m)return base.call(Chars,g,id,x,y,dir,fr,o);const t=o.t||0,e=o.ent||{};
-    if(m[1]==='ride'){const s=dir==='left'?-1:1,j=(t>>2)&1;base.call(Chars,g,'ch09_osbert',x-s*11,y-7+j,dir==='left'?'left':'right',0,{t});g.drawImage(ride((t>>2)&1),Math.round(x-24),Math.round(y-27));base.call(Chars,g,'player',x+s*3,y-12+j,dir,0,Object.assign({},o,{t}));e.tall=14;return;}
+    if(m[1]==='ride'){const s=dir==='left'?-1:1,j=(t>>2)&1;base.call(Chars,g,'ch09_osbert',x-s*12,y-10+j,dir==='left'?'left':'right',0,{t});g.drawImage(ride((t>>2)&1),Math.round(x-24),Math.round(y-27));base.call(Chars,g,'player',x+s*3,y-12+j,dir,0,Object.assign({},o,{t}));e.tall=14;return;}
     let d=dir,yy=y;if(e.def&&e.def.dance&&!C9.freeze){const b=Math.floor((t+(e.hx||0)*(flag('c9_phones')?0:9))/20),k=((t+(e.hx||0)*(flag('c9_phones')?0:9))%20)/20;d=['left','down','right','down'][(b+(e.hx||0))%4];yy=y-Math.abs(Math.sin(k*Math.PI))*3;}
     base.call(Chars,g,m[2],x,yy,d,0,o);const h=C9.headTop&&C9.headTop[m[2]]||23;g.drawImage(band,Math.round(x-10),Math.round((yy-h)*2)/2);};
 }
@@ -447,15 +447,16 @@ async function osbert(s){
 }
 /** Forty kilometres an hour, indoors. */
 async function ride9(s){
-  const run=(p,o)=>s.walk('player',p,Object.assign({speed:5,ghost:true},o)),tail=on=>{for(const f of World.tail||[])f.hidden=!on;};
+  const run=(p,o)=>s.walk('player',p,Object.assign({speed:6,ghost:true},o)),tail=on=>{for(const f of World.tail||[])f.hidden=!on;};
   await s.fadeOut(8);s.hide('osbert9');tail(false);World.objs=World.objs.filter(o=>o.type!=='ch09_duchess');s.place('player',8,10,'right');s.playAs('ch09:ride');await s.fadeIn(8);
-  s.sfx('bell');await s.wait(30);s.music('dragonfly');s.sfx('engine');s.shake(2,20);await s.wait(16);
-  let i=0;const old=World.map.onStep;const paper=(x,y)=>{s.burst([x,y],'puff',5,{c:'#fffdf0',v:1.8});};
+  s.bars(false);s.sfx('bell');await s.wait(30);s.music('dragonfly');s.sfx('engine');s.shake(2,20);await s.wait(16);
+  let i=0;const old=World.map.onStep;const paper=(x,y)=>{s.burst([x,y],'leaf',7,{c:'#fffdf0',v:2.2});};
   World.map.onStep=(x,y)=>{i++;if(i%2)Sfx('squeak',{v:.7});if(i%3===0)paper(x-1,y);for(const o of sleepers9()){const n=Math.hypot(o.x-x,o.y-y)<3;if(n&&!o.hurt)Sfx('spring');o.hurt=n;}for(const o of World.objs)if(o.type==='ch09_desk')o.hurt=Math.hypot(o.x+.5-x,o.y-y)<2.6;};
   try{
-    await run('r11');s.toast('Weeeeeee',{life:70});s.sfx('bell');await run('r2 u4');await run('r2 d1');s.sfx('bell');await run('r3 d3 r3');paper(28,11);await run('l5 d2');s.sfx('bell');await run('d3 l1 d3 r4');s.shake(3,10);await run('d1 l4');s.sfx('skid');s.sfx('bump');s.shake(4,14);s.burst('player','puff',12,{c:'#fffdf0'});
+    await run('r10');s.toast('Weeeeeee',{life:80});s.sfx('bell');await run('r2 u2');s.sfx('skid');await run('r10');s.sfx('bell');paper(28,9);await run('d3 l4');s.sfx('skid');await run('d5');paper(24,14);await run('l4 d3');s.sfx('bell');await run('r1');
+    s.sfx('skid');s.sfx('bump');s.shake(4,14);s.burst('player','leaf',26,{c:'#fffdf0',v:2.6});
   }finally{World.map.onStep=old;for(const o of World.objs)o.hurt=false;s.playAs(null);}
-  s.music(null);await s.wait(30);setFlag('c9_ride');s.refresh();s.place('player',23,19,'right');tail(true);World.spawnFollower();await s.wait(40);
+  s.bars(true);s.music(null);await s.wait(30);setFlag('c9_ride');s.refresh();s.place('player',23,19,'down');tail(true);World.spawnFollower();await s.wait(40);
   await s.read('A thousand sheets of paper settle, one by one. Somebody mumbles *"in triplicate"*, and rolls over.');
   await s.say('osbert9',['*There!* Smooth as a bishop!','And I had the wax down the whole way! Them boards\'ll not squeak till *Thursday!*']);s.mapMusic();door9(23,19,'up');s.toast(QUESTS.c9_office.text(),{life:180,color:'#3a4a80'});
 }

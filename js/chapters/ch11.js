@@ -681,11 +681,11 @@ async function lieDown(s){
 // Everything they said to each other. Kept short on purpose.
 async function jesseNear(s,dx,dy){const p=World.player,x=p.x+dx,y=p.y+dy;await s.walk('jesse',[x,y],{speed:14}).catch(()=>{});const j=World.ent('jesse');if(j&&(j.x!==x||j.y!==y))s.place('jesse',x,y,'right');s.face('jesse','player');s.face('player','jesse');}
 async function apology(s){
-  s.bars(true);s.spawn({id:'jesse',sprite:'jesse',x:18,y:28,dir:'up'});s.face('player','down');await s.wait(40);await s.pan(18,22,50);await s.wait(20);
+  UI.toasts=[];s.bars(true);s.spawn({id:'jesse',sprite:'jesse',x:18,y:28,dir:'up'});s.face('player','down');await s.wait(40);await s.pan(18,22,50);await s.wait(20);
   await s.read('Somebody is standing at the edge of the light, holding their hat in both hands.');await s.wait(30);await s.walk('jesse','u5',{speed:22});await s.wait(40);
   await s.say('jesse','Hi. It\'s me.');await s.wait(20);const c=await s.choose(null,'',['Hi. It\'s me.',"You're late. It's gone four."]);await s.wait(20);
   if(c===0){await s.say('jesse','...That\'s *my* line.');}else{await s.say('jesse',['There was a *queue*. It was all ants.']);}
-  setFlag('c11_apol0');await s.camBack(30);await jesseNear(s,-2,1);s.face('jesse','player');s.face('player','jesse');await s.wait(30);
+  setFlag('c11_apol0');await s.camBack(30);await jesseNear(s,-2,0);s.face('jesse','player');s.face('player','jesse');await s.wait(30);
   await s.say('jesse',['Iris had the other half of the mushroom. I came down after you.']);await s.say('jesse',['I walked past all of those. The little lights. I didn\'t know anyone was *keeping* them.']);await s.wait(50);
   await s.say('jesse','It was me that shouted.');await s.wait(40);
   const d=await s.choose(null,'',['I said "louder"','It was a really good shout']);
@@ -757,7 +757,7 @@ defMap('heart',{
     ...COURT11.map(([id,c,t],i)=>['ch11_court',...ORB11[i],{c,i,text:t}]),
     ['ch11_tape',30,12,{id:'tape',if:()=>flag('c11_tapeon')&&!flag('c11_tapeoff'),talk:tapeFight}],['root_pillar',30,12,{if:()=>!(flag('c11_tapeon')&&!flag('c11_tapeoff'))}],
     ['roots_arch',1,13,{if:'!c11_neverr',z:14}],['ch11_knot',2,16,{if:'!c11_blessed',text:'Roots, wound up tight. There\'s a *draught* behind them. It smells of rain and old coins.'}],
-    ['glow_cap',4,18,{c:'pink'}],['glow_cap',32,17,{c:'pink'}],['spore_lamp',15,24,{c:'pink'}],['spore_lamp',21,25,{c:'pink'}],['glow_cap',10,16,{c:'gold'}],['glow_cap',25,17,{c:'mint'}],['mushroom_giant',9,8,{}],['mushroom_giant',26,8,{}],
+    ['glow_cap',4,18,{c:'pink'}],['glow_cap',32,17,{c:'pink'}],['spore_lamp',15,24,{c:'pink'}],['spore_lamp',21,25,{c:'pink'}],['glow_cap',10,16,{c:'gold'}],['glow_cap',22,16,{c:'mint'}],['mushroom_giant',9,8,{}],['mushroom_giant',26,8,{}],
   ],
   triggers:[{x:14,y:15,w:9,h:4,once:'c11_metT',if:()=>G.quest==='c11_mother'&&!flag('c11_met'),run:meetMother},{x:16,y:13,w:5,h:3,if:()=>G.quest==='c11_bless',run:blessing11}],
   async onEnter(s){CH11.floats=[];if(G.quest==='c11_jesse'){s.playAs(null);if(!flag('c11_apol'))await apology(s);else if(!flag('c11_king'))await scrap(s);else await theTape(s);}
@@ -783,6 +783,7 @@ function nightTick(){CH11.tick();const p=World.player,t=World.t;
   if(CH11.caught>0&&--CH11.caught===0)Sfx('gotcha');
   if(!Script.running&&G.quest==='c11_night')for(let i=0;i<8;i++){if(!flyThere(i))continue;const[x,y]=flyPos(i,t);if(Math.hypot(p.px+8-x,p.py+4-y)<21||(CH11.testing()&&Math.abs(p.x-FLIES[i][0])+Math.abs(p.y-FLIES[i][1])<2)){setFlag('c11_f'+i);p.swing=14;Sfx('swing');CH11.caught=8;const n=flyN();World.burst(x,y,'spark',16,{c:'#fff080',v:1.2});CH11.note((n-1)%5,.5);const j=World.ent('companion')||p;CH11.say(clamp(p.px+8,110,46*16-110),p.py-22,FLYSAY[n-1].replace(/\*/g,''),{w:220,life:170});if(n===8)Script.run(wardenComes);break;}}
   const w=World.ent('wmargo');if(w&&!Script.running&&G.quest==='c11_warden'&&!w.moving&&t%4===0&&w.y>24)World.tryStep(w,'up',30,true);
+  if(CH11.lift>0){CH11.lift=Math.min(1,CH11.lift+.006);p.z=10+CH11.lift*16+Math.sin(t*.05)*3;p.vz=0;if(t%5===0)World.burst(p.px+rnd(16),p.py-p.z,'spark',1,{c:'#ffffff',v:.4,g:-.05});}
   if(CH11.beam>0&&CH11.beamTo)CH11.beam=Math.min(1,CH11.beam+.02);}
 async function wardenComes(s){
   await s.wait(30);s.music(null);s.sfx('rustle');await s.wait(20);s.spawn({id:'wmargo',sprite:'margo',x:22,y:36,dir:'up',solid:false,name:'WARDEN MARGO'});await s.say('wmargo','*Who\'s there?*');await s.emote('player','!',26);
@@ -805,7 +806,7 @@ async function nameTag(s){
 async function practice(s){
   await s.say('jkid',["Contest's at *ten*. We've never done a battle. Not a *real* one."]);if(!await s.yes('jkid',"I'll be SIR SPOTS. You be King. Rules are: nobody gets *hurt* and we both *win*.",'Ready!','Hang on'))return;
   const keep=G.party,st=JSON.stringify(G.stats);let r='win';const k=newBug('pillbug',6,{nick:'KING',moves:['Bite','Curl Up','Roll Out']}),b=newBug('ladybug',5,{nick:'SIR SPOTS',moves:['Bite','Stink Cloud']});
-  try{G.party=[k];CH11.swapped=keep;r=await s.battle({name:'JESSE, AGED NINE',sprite:'jesse_kid',who:'jkid',team:[['ladybug',4,{nick:'SIR SPOTS',moves:['Bite']}]],bg:'night',music:'wild' in (window.SONGS||{})?'wild':'battle',money:0,noItems:true,noRun:true,canLose:true,intro:'En *guard!* ...That\'s what you say.',lose:'We both won!',
+  try{G.party=[k];CH11.swapped=keep;r=await s.battle({name:'JESSE, AGED NINE',sprite:'jesse_kid',who:'jkid',team:[['ladybug',4,{nick:'SIR SPOTS',moves:['Bite']}]],bg:'night',music:'wild',money:0,noItems:true,noRun:true,canLose:true,intro:'En *guard!* ...That\'s what you say.',lose:'We both won!',
     events:[{when:'start',once:true,do:async ui=>{await ui.say(null,'This is the first battle either of you has *ever* had.');}},{when:'turn',turn:2,once:true,do:async ui=>{await ui.say('jkid','Is he meant to do that? He\'s gone *round*.');}}]});}finally{G.party=keep;CH11.swapped=null;}
   await s.say('jkid',r==='win'?['You won! *And* I won. That\'s the rules.']:['I won! *And* you won. That\'s the rules.']);await s.say('jkid',['He\'s going to be *amazing* tomorrow.']);await s.wait(20);
   await s.say('jkid',["A king's got to have a *crown*, though. It'll be on the *form*."]);await s.say('jkid',["There's always shiny stuff in the mud. You look. I'll *mind* him."]);s.quest('c11_cap');}
@@ -830,15 +831,15 @@ async function coronation(s){
   s.sfx('powerup');for(let i=0;i<30;i++){if(o)o.o.lift=i;await s.wait(2);}await s.emote('player','!',30);await s.say('jkid',["It's got *him*. It's got ^KING^—"]);
   s.quest('c11_light');s.bars(false);}
 async function theLight(s){
-  s.bars(true);s.music(null);await s.walk('player',[23,12],{run:true});s.face('player','up');s.sfx('hop');await s.jump('player',3.4);s.flash('#ffffff',40);s.sfx('glass');s.shake(6,40);setFlag('c11_jarset',0);setFlag('c11_broke');World.refresh();
+  s.bars(true);s.music(null);await s.walk('player',[23,12],{run:true});s.face('player','up');s.sfx('hop');await s.jump('player',3.4);CH11.lift=.01;s.flash('#ffffff',40);s.sfx('glass');s.shake(6,40);setFlag('c11_jarset',0);setFlag('c11_broke');World.refresh();
   await s.wait(30);await s.read(['The jar cracks right down the middle.','You\'ve *got* him.']);await s.wait(20);
-  for(let i=0;i<8;i++){s.burst([23,12],'spark',10,{c:'#ffffff',v:2,g:-.08});await s.wait(4);}World.player.z=0;
-  await s.walk('jkid',[23,14],{run:true});s.face('jkid','up');await s.say('jkid',["I've got your *hand!* I've got you! I've *got* you!"]);await s.wait(16);
+  for(let i=0;i<8;i++){s.burst([23,12],'spark',10,{c:'#ffffff',v:2,g:-.08});await s.wait(4);}
+  await s.walk('jkid',[23,13],{run:true});s.face('jkid','up');await s.say('jkid',["I've got your *hand!* I've got you! I've *got* you!"]);await s.wait(16);
   await s.read(['You\'re going *up*. They aren\'t heavy enough to stop it.','King is in your other hand. He\'s rolled up.']);await s.wait(16);
   const c=await s.choose(null,'',['Take him.','Look after him.']);await s.wait(24);s.sfx('pop');s.burst('jkid','spark',14,{c:'#fff0a0'});
-  await s.say('jkid',["I've got him. Okay. I've got him. Now *you*."]);await s.wait(10);await s.say('jkid',['Now *you!*']);await s.wait(30);s.sfx('rip' in {}?'rip':'paper');await s.read('Something tears. It\'s only the label.');await s.wait(40);
+  await s.say('jkid',["I've got him. Okay. I've got him. Now *you*."]);await s.wait(10);await s.say('jkid',['Now *you!*']);await s.wait(30);s.sfx('paper');await s.read('Something tears. It\'s only the label.');await s.wait(40);
   s.shake(3,60);s.flash('#ffffff',50);CH11.beam=1;await s.wait(30);s.sfx('hum');for(const[x,y]of[[22,13],[24,13],[22,11],[24,11]]){s.burst([x,y],'spark',14,{c:'#a0fff0'});await s.wait(8);}
-  await s.read(['Then something soft takes hold of your ankle.','It doesn\'t *pull*. It just doesn\'t let go.']);await s.fadeOut(110,'#ffe4ee');CH11.beam=0;CH11.beamTo=0;await s.wait(50);
+  await s.read(['Then something soft takes hold of your ankle.','It doesn\'t *pull*. It just doesn\'t let go.']);await s.fadeOut(110,'#ffe4ee');CH11.beam=0;CH11.beamTo=0;CH11.lift=0;World.player.z=0;await s.wait(50);
   await s.say('mother','hello, small one.',{pic:null});await s.wait(40);await s.say('mother',["shh. it's only light."],{pic:null});await s.wait(30);await s.say('mother',['go to sleep. i\'ll mind you.'],{pic:null});await s.wait(70);
   setFlag('c11_past');s.playAs(null);s.companion(null);s.bars(false);s.quest('c11_jesse');s.rest('heart',18,24,'up');await s.warp('heart','bed','down','white');}
 async function visitJar(s){await s.say('jkid',pick([['He\'s going to *win*. I just think he is.'],['When we\'re *old*, like twenty, shall we still do this?'],["I'm not even *tired*. Are you tired? I'm not tired."]]),{});
@@ -848,9 +849,9 @@ defMap('hollow_past',{
   get lantern(){return flag('c11_visit')||flag('c11_jarset')?60:30+flyN()*9;},gates:{start:[23,43]},legend:{M:{t:'grass',obj:'ch03_tree'}},rows:R11.hollow_past,update:nightTick,
   drawOver(g,cx,cy,t){
     if(G.quest==='c11_night'||flag('c11_visit'))for(let i=0;i<8;i++){if(!flyThere(i)&&!flag('c11_visit'))continue;const[x,y]=flyPos(i,t),b=.5+.5*Math.sin(t*.09+i*2);g.globalAlpha=.25+b*.35;g.fillStyle='#fff070';g.beginPath();g.arc(x,y,7,0,7);g.fill();g.globalAlpha=.5+b*.5;g.fillStyle='#fffcb0';g.beginPath();g.arc(x,y+1,2.6,0,7);g.fill();g.globalAlpha=1;g.fillStyle='#ffffff';g.fillRect(Math.round(x*2)/2-1,Math.round(y*2)/2,3,2);g.fillStyle='#4c3040';g.fillRect(Math.round(x*2)/2-1,Math.round(y*2)/2-2,2,2);g.fillStyle='rgba(230,240,255,.7)';if((t>>1)&1){g.fillRect(Math.round(x)-3,Math.round(y)-3,2,1);g.fillRect(Math.round(x)+1,Math.round(y)-3,2,1);}else{g.fillRect(Math.round(x)-3,Math.round(y)-1,2,1);g.fillRect(Math.round(x)+1,Math.round(y)-1,2,1);}}
-    if(CH11.beam>0){const k=CH11.beam,x=JARC[0]*16+8,y=JARC[1]*16+12,w=26*k+Math.sin(t*.3)*1.5;const l=g.createLinearGradient(x-w*1.5,0,x+w*1.5,0);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.28,'rgba(230,240,255,'+.5*k+')');l.addColorStop(.5,'rgba(255,255,255,'+.95*k+')');l.addColorStop(.72,'rgba(230,240,255,'+.5*k+')');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(x-w*1.5,cy-4,w*3,y-cy+4);g.fillStyle='rgba(255,255,255,'+.7*k+')';g.beginPath();g.ellipse(x,y,w*1.5,w*.6,0,0,7);g.fill();for(let i=0;i<22;i++){const u=((t*.012+hash2(i,2))%1);g.globalAlpha=k*(1-u);g.fillStyle='#fff';g.fillRect(Math.round(x+(hash2(i,3)-.5)*w*2),Math.round(y-u*170),1,3);}g.globalAlpha=1;}
+    if(CH11.beam>0){const k=CH11.beam,x=JARC[0]*16+8,y=JARC[1]*16+12,w=26*k+Math.sin(t*.3)*1.5;const l=g.createLinearGradient(x-w*1.5,0,x+w*1.5,0);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.28,'rgba(230,240,255,'+.5*k+')');l.addColorStop(.5,'rgba(255,255,255,'+(CH11.lift>0?.55:.9)*k+')');l.addColorStop(.72,'rgba(230,240,255,'+.5*k+')');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(x-w*1.5,cy-4,w*3,y-cy+4);g.fillStyle='rgba(255,255,255,'+(CH11.lift>0?.35:.6)*k+')';g.beginPath();g.ellipse(x,y,w*1.5,w*.6,0,0,7);g.fill();for(let i=0;i<22;i++){const u=((t*.012+hash2(i,2))%1);g.globalAlpha=k*(1-u);g.fillStyle='#fff';g.fillRect(Math.round(x+(hash2(i,3)-.5)*w*2),Math.round(y-u*170),1,3);}g.globalAlpha=1;}
     CH11.drawFloats();},
-  lights(glow,t){CH11.floatLight(glow);if(G.quest==='c11_night'||flag('c11_visit'))for(let i=0;i<8;i++)if(flyThere(i)||flag('c11_visit')){const[x,y]=flyPos(i,t);glow(x,y,34+Math.sin(t*.09+i*2)*8,'#f8f070',.95);}const w=World.ent('wmargo');if(w)glow(w.px+8,w.py+2,84,'#ffe0a0',1);if(CH11.beam>0){glow(JARC[0]*16+8,JARC[1]*16,260*CH11.beam,'#ffffff',1);glow(JARC[0]*16+8,JARC[1]*16-60,200*CH11.beam,'#ffffff',1);}glow(23*16,9*16,110,'#7068c0',.5);},
+  lights(glow,t){CH11.floatLight(glow);if(G.quest==='c11_night'||flag('c11_visit'))for(let i=0;i<8;i++)if(flyThere(i)||flag('c11_visit')){const[x,y]=flyPos(i,t);glow(x,y,34+Math.sin(t*.09+i*2)*8,'#f8f070',.95);}const w=World.ent('wmargo');if(w)glow(w.px+8,w.py+2,84,'#ffe0a0',1);if(CH11.beam>0){for(let i=0;i<5;i++)glow(JARC[0]*16+8,JARC[1]*16-i*44,(i?74:120)*CH11.beam,'#ffffff',1);}glow(23*16,9*16,110,'#7068c0',.5);for(const e of World.ents)if(String(e.id).startsWith('cb_'))glow(e.px+8,e.py+4,34+Math.sin(t*.05+e.px)*3,'#fff0b0',1);},
   objects:[
     ['stump',23,11,{if:'!c11_jarset',text:'A good stump. It\'s the right height for *important* things.'}],['ch11_jar',23,11,{id:'pjar',if:'c11_jarset',talk:async s=>{if(flag('c11_visit')){await visitJar(s);return;}if(G.quest==='c11_hail')await coronation(s);else await s.read(['He\'s asleep again. There are eight fireflies sitting round him, like a *campfire*.']);}}],['fairyring',22,10,{}],
     ['ch11_bikes',18,41,{text:['Your bike and Jesse\'s bike. Jesse\'s has a *bell*.','Yours has a place where a bell was. Jesse\'s has *two* bells.']}],['ch11_notice',26,41,{text:['*"KEEP OUT AFTER DARK. Signed, the Warden. (I mean it.)"*','Stapled on: *"BUG-CATCHING CONTEST. TOMORROW, 10 A.M. ALL WELCOME."*']}],
@@ -863,7 +864,7 @@ defMap('hollow_past',{
   npcs:[{id:'jkid',sprite:'jesse_kid',x:24,y:12,dir:'left',if:()=>flag('c11_visit')||['c11_prac','c11_cap','c11_hail'].includes(G.quest)||(G.quest==='c11_light'),noturn:false,talk:async s=>{if(flag('c11_visit')){await visitJar(s);return;}if(G.quest==='c11_prac'){await practice(s);return;}await s.say('jkid',G.quest==='c11_cap'?pick([["Shiny stuff. By the *stream*. I'm *minding* him."],['He just did a *yawn*. I think. Something opened.']]):G.quest==='c11_hail'?'Put it *on* him! Put it on him!':'^GET HIM!^');}}],
   triggers:[{x:20,y:44,w:7,h:2,if:()=>true,run:async s=>{await s.say('jkid',pick(["We only just *got* here!","You can't go home. You've got the *jar*."]));await s.walk('player','u2');}},
     {x:26,y:16,w:6,h:7,if:()=>G.quest==='c11_warden',run:wardenHide},{x:19,y:9,w:9,h:6,if:()=>G.quest==='c11_tag',run:nameTag},{x:20,y:9,w:7,h:6,if:()=>G.quest==='c11_light',run:theLight}],
-  async onEnter(s){CH11.floats=[];CH11.caught=0;if(G.quest!=='c11_light'){CH11.beam=0;CH11.beamTo=0;}if(CH11.swapped){G.party=CH11.swapped;CH11.swapped=null;}
+  async onEnter(s){CH11.floats=[];CH11.caught=0;CH11.lift=0;if(G.quest!=='c11_light'){CH11.beam=0;CH11.beamTo=0;}if(CH11.swapped){G.party=CH11.swapped;CH11.swapped=null;}
     if(flag('c11_visit')){await nightIntro(s);return;}if(G.quest==='c11_night'&&!flag('c11_nightin'))await nightIntro(s);else if(G.quest==='c11_light'){CH11.beam=.5;CH11.beamTo=1;}},
 });
 defObj('ch11_blanket',{w:2,h:1,flat:true,solid:false,size:[36,24],label:'Look',art(p){for(let y=0;y<18;y++)for(let x=0;x<32;x++)p.set(2+x+(y>>3),3+y,((x>>2)+(y>>2))&1?'#d85048':'#f8f0e0');p.outline();p.ball(12,10,4,3,ramp('#e8c890'));p.ball(17,12,4,3,ramp('#e8c890'));p.line(9,10,15,10,'#c03850');p.line(14,12,20,12,'#c03850');p.limb([[24,8],[28,10],[26,14]],1.4,1,ramp('#c8a068'));}});
