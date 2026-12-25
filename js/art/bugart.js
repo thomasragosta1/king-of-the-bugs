@@ -14,9 +14,10 @@ const BugArt={
   /** 16×16 overworld sprite. dir left/right mirror; up/down keep the last side. */
   mini(id,dir='left',frame=0,o={}){const flip=dir==='right'||dir==='up',k='M'+id+(frame?1:0)+(flip?'f':'')+(o.gold?'g':'')+(o.sil||'');let c=this._c.get(k);if(c)return c;const p=new Px(16,16),d=BUGART[id];try{if(d&&d.mini)d.mini(p,frame?1:0,dir);else this._stubMini(p,id,frame);}catch(e){console.error('bug mini',id,e);this._stubMini(p,id,frame);}
     p.at(0,0).unclip();c=this._finish(p,id,Object.assign({flip},o));this._c.set(k,c);return c;},
-  _finish(p,id,o){if(o.gold)p.each((x,y,c)=>this.golden(c));if(o.sil)p.each(()=>o.sil);let c=p.canvas();if(o.flip){const q=makeCanvas(p.w,p.h),g=q.getContext('2d');g.translate(p.w,0);g.scale(-1,1);g.drawImage(c,0,0);c=q;}return c;},
-  /** Shiny recolour: keeps shading, swings mid-tones to gold and cool tones to teal */
-  golden([r,g,b]){const[h,s,l]=rgb2hsl(r,g,b);if(l<.13||l>.95)return undefined;const cool=h>150&&h<290;return hslHex(cool?168:44+(l-.5)*14,cool?.75:.92,clamp(l*1.08+.04,0,.94));},
+  _finish(p,id,o){if(o.gold)this._gild(p);if(o.sil)p.each(()=>o.sil);let c=p.canvas();if(o.flip){const q=makeCanvas(p.w,p.h),g=q.getContext('2d');g.translate(p.w,0);g.scale(-1,1);g.drawImage(c,0,0);c=q;}return c;},
+  /** Golden bugs: whatever colour a bug mostly is turns to gold; the rest swings to teal if it was cool. */
+  _gild(p){let cool=0,all=0;p.each((x,y,[r,g,b])=>{const[h,s,l]=rgb2hsl(r,g,b);if(l<.13||l>.95)return undefined;all++;if(h>150&&h<290)cool++;return undefined;});const blue=cool>all*.45;p.each((x,y,c)=>this.golden(c,blue));},
+  golden([r,g,b],blue){const[h,s,l]=rgb2hsl(r,g,b);if(l<.13||l>.95)return undefined;const cool=!blue&&h>150&&h<290;return hslHex(cool?168:44+(l-.5)*14,cool?.75:.92,clamp(l*1.08+.04,0,.94));},
   _stub(p,id){const c=TYPES[BUGS[id]?BUGS[id].type:'BEETLE'].col;for(const x of[22,34,44])p.limb([[x,40],[x-6,48],[x-8,57]],1.6,1,'#403028');p.ball(38,36,18,13,c,{dither:.5});p.ball(18,38,9,8,mixHex(c,'#000000',.2));p.ell(14,37,2,2,'#fff');p.set(13,37,'#000');p.outline();},
   _stubMini(p,id,f){const c=TYPES[BUGS[id]?BUGS[id].type:'BEETLE'].col;p.ball(9,9,5,4,c);p.ball(4,10,2.5,2.5,mixHex(c,'#000000',.2));p.set(3,10,'#fff');for(const x of[5,8,11])p.line(x,12,x-1+(f?1:0),14,'#302018');p.outline();},
 };

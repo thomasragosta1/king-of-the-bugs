@@ -47,4 +47,6 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{const b=Input.KEYS[e.code];if(b)Input.release(b);});
 window.addEventListener('blur',()=>Input.releaseAll());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)Input.releaseAll();});
+// Putting the phone away or closing the tab saves the game
+document.addEventListener('visibilitychange',()=>{if(document.hidden){Input.releaseAll();if(World.map)Save.auto();}});
+window.addEventListener('pagehide',()=>{if(World.map)Save.auto();});

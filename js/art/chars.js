@@ -10,7 +10,7 @@
 // Public:  Chars.draw(g,id,x,y,dir,frame,{run,swing,gear})   feet centre at x,y
 //          Chars.portrait(id,{mood,talk,blink,gear})         76×76
 //          Chars.battler(id,{gear})  Chars.battlerBack(id,{gear})  64×80 / 64×64
-//          Chars.preview(gear)                               48×72
+//          Chars.preview(gear)                               60×74
 // 'player' wears G.gear. See playerSpec() for how gear becomes a look.
 // ─────────────────────────────────────────────────────────────
 const CHARS={};
@@ -1451,8 +1451,8 @@ function battlerCanvas(id,o={}){const p=new Px(64,80),cu=CUSTOM[id];
   figure(p,S,S.hairStyle==='mohawk'&&!S.hat?{body:Object.assign({},B,{chin:B.chin+5,sh:B.sh+5,hip:B.hip+2,al:.92})}:{});return p.canvas();}
 /** A little shorter than in battle, so the tallest hat still fits */
 const WARDROBE_BODY={chin:37,sh:40,hip:58,sw:11,ww:9,hw:9,leg:3.6,arm:2.8,hs:.45,al:.95};
-/** 48×72 wardrobe figure in any outfit */
-function previewCanvas(gear){const p=new Px(48,72),S=Object.assign({id:'player'},playerLook(gear),{pose:'preview'});figure(p,S,{cx:23,foot:70,body:WARDROBE_BODY});return p.canvas();}
+/** 60×74 wardrobe figure in any outfit, with room for nets and antennae */
+function previewCanvas(gear){const p=new Px(60,74),S=Object.assign({id:'player'},playerLook(gear),{pose:'preview'});figure(p,S,{cx:29,foot:72,body:WARDROBE_BODY});return p.canvas();}
 const playerLook=g=>specOf('player',g);
 
 // ═════════════ NOT EXACTLY PEOPLE ═════════════

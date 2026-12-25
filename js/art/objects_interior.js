@@ -609,4 +609,34 @@ fit('phone_switchboard',{w:2,h:1,size:[38,52],frames:6,fps:4,light:{x:16,y:-30,r
   const ring=f<2?(f?1:-1):0;for(const x of[10,27]){p.rect(x-1,4,3,5,'#f4ead8');p.ball(x+ring,4,6,3.6,m);for(const d of[-3,1,3])p.rect(x+d+ring,3+(d===1?-1:0),1,1,'#fff4e8');}
   p.rect(5,33,9,2,'#fff4d8');for(let i=0;i<3;i++)p.rect(6+i*3,33,1,1,'#a08868');p.path([[31,34],[27,33],[22,34]],GOLD[2],2);p.ell(20,34,2.4,1.8,GOLD[3]);p.ell(20,34,1.2,.8,'#3c2c40');}});
 
+// ══ 14. STAIRS ════════════════════════════════════════════════
+/** Turned newel post with a ball on top. (cx,y) = foot. */
+function newel(p,cx,y,h,r){p.rect(cx-2,y-h+4,4,h-4,r[2]);p.rect(cx-2,y-h+4,1,h-4,r[4]);p.rect(cx+1,y-h+4,1,h-4,r[1]);p.rect(cx-2,y-h+7,4,1,r[1]);p.rect(cx-2,y-3,4,1,r[1]);p.ball(cx-.5,y-h+1.5,2.6,2.6,r);p.set(cx-1.5,y-h+.5,r[4]);}
+const stairCol=o=>R(o.color||{lab:'#b8c8d4',tower:'#a8b0c4',ship:'#7c8cb0',depot:'#a07848'}[theme()]||'#c08048');
+/** Way up (2×2). Stand it on the first two floor rows so its arch opens in the back wall. The bottom row is open:
+ *  put the exit there ({x,y:y+1,w:2,h:1,dir:'up'}). runner:'#hex' carpet, false for bare wood. */
+fit('stairs_up',{w:2,h:2,solid:['##','..'],zoff:32,size:[38,59],light:{x:16,y:-46,r:34,c:'#ffd890',a:.8},paint(p,o){const w=stairCol(o),k=o.runner===false?null:R(o.runner||{lab:'#58a8b8',tower:'#48587c'}[theme()]||'#c84c48');
+  // the arch and the landing upstairs, with a lamp on
+  p.rect(4,3,30,30,w[2]);p.rect(6,1,26,3,w[2]);p.rect(6,1,26,1,w[4]);p.rect(4,3,1,28,w[4]);p.rect(33,4,1,28,w[1]);
+  p.rect(8,4,22,26,'#7c4c50');p.rect(7,6,24,24,'#7c4c50');p.rect(7,9,24,20,'#b87850');p.rect(7,12,24,18,'#f0b868');p.rect(9,14,20,14,'#ffdc90');p.rect(8,4,22,2,'#54344c');p.rect(7,6,1,24,'#54344c');
+  // seven steps, each a lit tread over a shaded riser
+  for(let i=6;i>=0;i--){const y=57-i*6.4|0,a=6+Math.round(i*.35),b=32-Math.round(i*.35),W=b-a,l=i>4?.35:0,c=(q)=>mix(w[q],'#fff0b8',l);
+    p.rect(a,y-6,W,3,c(3));p.rect(a,y-6,W,1,c(4));p.rect(a,y-3,W,4,c(1));p.rect(a,y-3,W,1,mix(w[0],w[1],.4));p.rect(a,y-6,1,7,c(2));
+    if(k){const x=a+5,V=W-10,q=j=>mix(k[j],'#ffe0a0',l*.7);p.rect(x,y-6,V,3,q(3));p.rect(x,y-6,V,1,q(4));p.rect(x,y-3,V,4,q(1));p.rect(x,y-3,V,1,mix(k[0],k[1],.4));p.rect(x+1,y-6,1,7,'#f0d080');p.rect(x+V-2,y-6,1,7,mix('#f0d080',k[1],.4));}}
+  // banisters
+  for(const x of[3,32]){p.rect(x,14,3,32,w[2]);p.rect(x,14,1,32,w[4]);p.rect(x+2,14,1,32,w[0]);for(let y=20;y<44;y+=5)p.rect(x,y,3,1,w[1]);newel(p,x+2,58,19,w);newel(p,x+2,30,14,w);}},
+  shine(p){for(let j=0;j<16;j++)p.rect(9-(j>>2),14+j*2,20+(j>>1),1,'#fff0b01c');}});
+/** Way down (2×2): a railed stairwell. Bottom row open, exit there. runner as above. */
+fit('stairs_down',{w:2,h:2,solid:['##','..'],zoff:32,size:[38,52],light:{x:16,y:-22,r:22,c:'#ffc070',a:.5},paint(p,o){const w=stairCol(o),k=o.runner===false?null:R(o.runner||{lab:'#58a8b8',tower:'#48587c'}[theme()]||'#c84c48');
+  p.rect(2,19,34,32,w[2]);p.rect(2,19,34,1,w[4]);p.rect(2,19,1,32,w[4]);p.rect(35,20,1,31,w[1]);p.rect(2,50,34,1,w[1]);
+  p.rect(5,21,28,28,'#2a1a38');p.rect(5,21,28,9,'#4a2c44');p.rect(8,24,22,6,'#8a5040');p.rect(11,26,16,4,'#d89048');p.rect(14,27,10,3,'#ffd080');
+  for(let i=6;i>=0;i--){const y=49-Math.round(i*3.5-i*i*.09),a=5+i,b=33-i,W=b-a,d=[0,.1,.24,.38,.5,.6,.66][i],c=q=>mix(w[q],'#2a1638',d);
+    p.rect(a,y-4,W,4,c(3));p.rect(a,y-4,W,1,c(4));p.rect(a,y-1,W,1,c(0));p.rect(a,y-4,1,4,c(1));p.rect(b-1,y-4,1,4,c(2));
+    if(k){const q=j=>mix(k[j],'#2a1638',d),x=a+5,V=Math.max(4,W-10);p.rect(x,y-4,V,3,q(3));p.rect(x,y-4,V,1,q(4));p.rect(x,y-1,V,1,q(0));p.set(x+1,y-3,mix('#f0d080','#2a1638',d));p.set(x+V-2,y-3,mix('#f0d080','#2a1638',d));}}
+  p.rect(5,21,1,28,'#3a2440');
+  // railings
+  for(const x of[5,11,17,23,29]){p.rect(x+2,9,2,12,w[2]);p.rect(x+2,9,1,12,w[4]);}
+  p.rect(4,7,30,3,w[2]);p.rect(4,7,30,1,w[4]);p.rect(4,9,30,1,w[1]);p.rect(4,19,30,2,w[2]);p.rect(4,19,30,1,w[4]);
+  for(const x of[2,33]){p.rect(x,8,3,28,w[2]);p.rect(x,8,1,28,w[4]);p.rect(x+2,8,1,28,w[0]);newel(p,x+2,22,18,w);newel(p,x+2,51,19,w);}}});
+
 })();
