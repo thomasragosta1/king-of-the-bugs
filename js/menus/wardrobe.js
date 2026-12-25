@@ -12,14 +12,14 @@ Scenes.register('wardrobe',{
     bee:'All the rage near the Hive.',poncho:'The desert gets cold at night.',courier:'Goes with the cap. Very far away.',royal:'For whoever ends up in charge.',pajama:'You wore these for ten years.',net:'Behind glass, in a museum.',rake:'Somebody in Lilyport has one.',guitar:'Belongs to a band. High, high up.'},
   enter(){this.at={};for(const[s]of this.ROWS)this.at[s]=G.gear[s];this.puff=0;this.walk=0;UI.setFocus('r0','wardrobe');},
   owned:id=>!!G.gearOwned[id],
-  flip(r,d){const s=this.ROWS[r][0],ids=Object.keys(GEAR[s]),id=this.at[s]=ids[(ids.indexOf(this.at[s])+d+ids.length)%ids.length];UI.setFocus('r'+r,'wardrobe');if(this.owned(id)){if(G.gear[s]!==id)this.puff=14;G.gear[s]=id;Sfx('cloth');}else Sfx('tick');},
-  shuffle(){for(const[s]of this.ROWS){const own=Object.keys(GEAR[s]).filter(this.owned);G.gear[s]=this.at[s]=pick(own);}this.puff=14;Sfx('cloth');},
+  flip(r,d){const s=this.ROWS[r][0],ids=Object.keys(GEAR[s]),id=this.at[s]=ids[(ids.indexOf(this.at[s])+d+ids.length)%ids.length];UI.setFocus('r'+r,'wardrobe');if(this.owned(id)){if(G.gear[s]!==id)this.puff=14;G.gear[s]=id;Sfx('whoosh');}else Sfx('tick');},
+  shuffle(){for(const[s]of this.ROWS){const own=Object.keys(GEAR[s]).filter(this.owned);G.gear[s]=this.at[s]=pick(own);}this.puff=14;Sfx('whoosh');},
   update(){this.walk++;if(this.puff)this.puff--;if(Input.pressed('b')||Input.pressed('start')){Sfx('back');Scenes.pop();return;}
     const r=/^r\d$/.test(UI.focus.wardrobe)?+UI.focus.wardrobe[1]:-1;if(r<0)return;const d=Input.repeat('right')||Input.repeat('r')?1:Input.repeat('left')||Input.repeat('l')?-1:0;if(d)this.flip(r,d);},
   /** The mirror, and a small you wandering past underneath it */
   mirror(x,y,w,h){cutRect(x-4,y-4,w+8,h+8,'#3b2414',7);cutRect(x-2,y-2,w+4,h+4,'#a8683a',6);cutRect(x,y+1,w,h,'#d8945a',5);cutRect(x+6,y+6,w-12,h-96,'#3b2414',5);cutRect(x+8,y+8,w-16,h-100,'#c8dcec',4);
     X.save();X.beginPath();X.rect(x+8,y+8,w-16,h-100);X.clip();X.fillStyle='#dcecf6';for(const q of[0,34])for(let i=0;i<h;i+=2)X.fillRect(x+w-20-q-i,y+i,q?6:16,2);X.fillStyle='#a8bccc';X.fillRect(x,y+h-116,w,30);
-    const cx=x+w/2,foot=y+h-96;Page.oval(cx,foot-4,44,7,'#8ca4b8');X.drawImage(Chars.preview(G.gear),cx-72,foot-216-(this.puff?Math.round(Math.sin(this.puff/14*Math.PI)*6):0),144,216);
+    const cx=x+w/2,foot=y+h-96,me=Chars.preview(G.gear),k=Math.min(3,Math.floor((h-104)/me.height*2)/2);Page.oval(cx,foot-4,44,7,'#8ca4b8');X.drawImage(me,cx-me.width*k/2,foot-me.height*k-(this.puff?Math.round(Math.sin(this.puff/14*Math.PI)*6):0),me.width*k,me.height*k);
     if(this.puff)for(let i=0;i<10;i++){const a=i*.63+.3,q=(14-this.puff)*6+20;X.globalAlpha=this.puff/14;Page.oval(cx+Math.cos(a)*q,foot-110+Math.sin(a)*q*1.3,6,6,'#ffffff');}X.restore();
     // strolls to one side, looks back over its shoulder, strolls home again
     const t=this.walk%360,left=t<150,right=t>=180&&t<330,px=left?lerp(40,-40,t/150):right?lerp(-40,40,(t-180)/150):t<180?-40:40,dir=left?'left':right?'right':t<180?'down':'up';

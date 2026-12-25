@@ -46,7 +46,7 @@ Scenes.register('dex',{
 
 Scenes.register('dexentry',{
   enter(a){this.list=a.list||[a.id];this.i=a.i||0;this.hop=0;this.slide=0;this.gold=goldDex();},
-  go(d){const n=this.list.length;if(n<2)return;this.i=(this.i+d+n)%n;this.slide=d*14;this.hop=0;Sfx('page');},
+  go(d){const n=this.list.length;if(n<2)return;this.i=(this.i+d+n)%n;this.slide=d*14;this.hop=0;Sfx('paper');},
   update(){if(this.hop)this.hop--;if(this.slide)this.slide-=Math.sign(this.slide);if(Input.pressed('b')){Sfx('back');Scenes.pop(this.i);return;}
     const d=Page.swipe()||(Input.repeat('right')||Input.repeat('r')||Input.repeat('down')?1:Input.repeat('left')||Input.repeat('l')||Input.repeat('up')?-1:0);if(d)this.go(d);},
   draw(){const id=this.list[this.i],n=this.list.length,seen=!!G.seen[id];UI.backdrop('#7a3c3c','#703434');UI.header('BUGDEX',DexInfo.no(id));

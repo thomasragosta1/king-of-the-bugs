@@ -60,8 +60,12 @@ function wing(p,root,tip,a,b,c,o={}){const dx=tip[0]-root[0],dy=tip[1]-root[1],l
     for(const t of o.cross||[])p.line(...at(t,a),...at(t+.05,-b),c.vein);
     const e=[at(0,0),at(k*.45,a*.62),at(k,a),at(k+(1-k)*.66,a*.78),at(1,a*.1)];p.path(e,c.edge||c.vein);});
   return{m,at};}
-/** Text mini: body rows plus two sets of leg/wing rows laid over it, then outlined. */
-function mini16(p,f,rows,a,b,pal,o={}){p.sprite(0,(o.bob&&f)?1:0,rows,pal);p.behind=!o.over;p.sprite(0,0,f?b:a,pal);p.behind=false;p.outline('auto',{k:.3});}
+/** Mini body: rows of text painted from row y down, then outlined. Call it once per mini. */
+function body(p,y,rows,pal,wings){if(wings)p.sprite(0,wings[0],wings[1],pal);p.sprite(0,y,rows,pal);p.outline('auto',{k:.3});}
+/** Mini legs, feelers, tails: single crisp pixels tucked behind the finished body, so they never clog up. */
+function wire(p,c,...paths){p.behind=true;for(const q of paths)p.path(q,c);p.behind=false;}
+/** Walking legs under a mini: one per x, alternating steps with the frame. */
+const steps=(p,f,c,xs,y,len=2)=>wire(p,c,...xs.map((x,i)=>[[x,y],[x+((i+f)%2?1:-1),y+len]]));
 // Shared deep tones for black chitin: a plain ramp of near-black turns to grey plastic.
 const JET=['#0d0b15','#191725','#2a283c','#474a66','#8d98b8'];
 
@@ -86,9 +90,10 @@ defBug('velvetant',{
     p.limb([[9,31+f],[4,25+f],[2,30+f*2],[3,36+f*2]],1,.5,BLK);p.limb([[13,30+f],[10,21+f],[5,18+f*2],[2,20+f*2]],1,.5,BLK);
     for(const[a,b,c,d]of[[[23,43],[15,47],[17,55],[12,58]],[[28,44],[27,51],[29,56],[25,58]],[[33,42],[43,46],[45,55],[50,58]]])leg(p,[a,b,c,d],2,BLK,{dip:f,edge:'#0a0610'});
     p.outline();},
-  mini(p,f){mini16(p,f,['','...........kr...','...kk....rrkkr..','.k..k...rrkkrr..','..k.krrrrkkkrr..','...rrrrrrkkrrr..','..krrrrrrkrrr...','..kwkrrrrrrr....','..kkkkrrkk......'],['','','','','','','','','','.....k.k.k......','....k..k..k.....'],['','','','','','','','','','.....k.k.k......','.....k..k.k.....'],{r:'#e04a26',k:'#2a2234',w:'#fff'});},
+  mini(p,f){body(p,2,['..........rkk...','........hhrkkr..','.......hhrkkrrk.','.......hrkkrrrk.','...rr.hhrkkrrk..','..rkkhrrrkrrrk..','.kwkkrrrrrrrk...','.kekkrrdrrr.....','..kkk.dd........'],{r:'#e04a26',h:'#ff9850',d:'#96201c',k:'#2a2234',w:'#fff',e:'#a8385a'});
+    steps(p,f,'#1c1622',[4,7,9],11);wire(p,'#8a3c20',[[13,2],[12,0],[9,0]]);wire(p,'#1c1622',[[3,6],[2,4],[1,4+f]]);},
   latin:'Dasymutilla occidentalis',size:'15–25 mm',
-  fact:'Not an ant but a wasp that forgot its wings. The sting earned it the nickname "cow killer". No cow has ever actually been killed.'});
+  fact:'Not an ant but a wasp, and only the males have wings. The sting is nicknamed "cow killer", though no cow is known to have died of it.'});
 
 // Darkling beetle: the famous headstand, business end to the sky.
 defBug('darkbeetle',{
@@ -107,9 +112,10 @@ defBug('darkbeetle',{
     for(const q of[[[11,44],[8,39],[4,37],[1,39]],[[9,47],[5,45],[2,47],[1,51]]]){p.path(q.map(a=>[a[0],a[1]+f]),L[2]);for(const a of q.slice(1))p.ell(a[0],a[1]+f,.6,.6,L[3]);}
     leg(p,[[20,45],[17,51],[20,56],[15,58]],2,L,{dip:f,edge:'#07060c'});leg(p,[[28,43],[35,47],[35,55],[40,58]],2,L,{dip:f,edge:'#07060c'});leg(p,[[35,38],[46,42],[47,54],[53,58]],2.1,L,{dip:f,edge:'#07060c',shin:1.2});
     p.outline('auto',{k:.45});},
-  mini(p,f){mini16(p,f,['','...........dd...','.........dldd...','........dldd....','.......dldd.....','......dldd......','.....ddddd......','....ddddd.......','...ddddd........','..kddkd.........','..wkkd..........','..kkk...........'],['','','','','','','','','.......k........','........kk......','.....k....k.....','.....k....k.....','....k......k....'],['','','','','','','','','.......k........','.......k.k......','......k...k.....','.....k....k.....','.....k.....k....'],{d:'#34344e',l:'#9aa8cc',k:'#1c1a28',w:'#fff'});},
+  mini(p,f){body(p,1,['...........kk...','..........khkk..','.........khkkk..','........khkkkd..','.......khkkkd...','.......kkkkd....','.....kkdkkd.....','....khkkdd......','....kkkkd.......','..wkkkkd........','..ekkkd.........','...kk...........'],{k:'#353148',h:'#a8a4c4',d:'#201c2e',w:'#fff',e:'#8a78d0'});
+    wire(p,'#201c2e',[[9,8],[11,9],[11+f,13]],[[8,10],[8-f,14]],[[5,12],[4+f,14]],[[1,10],[0,12-f]]);},
   latin:'Eleodes obscura',size:'20–35 mm',
-  fact:'When threatened it stands on its head and aims a foul spray from the other end. Grasshopper mice jam that end into the sand and eat it from the front.'});
+  fact:'When threatened it stands on its head and sprays a stink from the other end. Grasshopper mice plant that end in the sand and eat it from the front.'});
 
 // Desert ant: all stilts and hurry, gaster cocked straight up.
 defBug('desertant',{
@@ -127,15 +133,14 @@ defBug('desertant',{
     p.path([[8,28+f],[7,15+f],[1,20+f*3]],D[1]);p.path([[12,26+f],[13,13+f],[5,9+f*2]],D[1]);p.set(7,15+f,R[3]);p.set(13,13+f,R[3]);
     leg(p,[[25,37],[20,22],[17,44],[13,58]],1.5,R,{dip:f,shin:.8,edge:'#2c0c14'});leg(p,[[29,38],[36,24],[38,44],[37,58]],1.5,R,{dip:f,shin:.8,edge:'#2c0c14'});leg(p,[[33,37],[48,31],[48,46],[53,58]],1.5,R,{dip:f,shin:.8,edge:'#2c0c14'});
     p.outline();},
-  mini(p,f){mini16(p,f,['...........kkk..','..........kgkk..','...o......kkkk..','..o.......kkkk..','..o.oo....kkk...','...oooo...rk....','..oowoorrrr.....','..ooooorrr......','...ooo..........'],['','','','.......r.r......','......r...r..r..','......r...r.r.r.','.....r....rr..r.','.....r...r....r.','.....r....r...r.','....r.....r....r','....r.....r....r','...r......r....r'],['','','','.......r.r......','......r...r..r..','......r...r.r.r.','......r...rr..r.','......r..r....r.','......r..r....r.','.....r...r...r..','.....r...r...r..','.....r..r....r..'],{o:'#e07030',r:'#a83c20',k:'#2c2230',g:'#a898a8',w:'#200c14'});},
+  mini(p,f){body(p,1,['...........kk...','..........khkk..','..........khkk..','..........kkkd..','..........kkkd..','..hhh......kd...','.hoooo.....r....','.owooorhorrr....','.oeoodrrrrr.....','..ooo...........'],{o:'#e07030',h:'#ffc27c',d:'#a83c20',r:'#c04c24',k:'#3c3044',g:'#a898a8',w:'#fff',e:'#200c14'});
+    wire(p,'#7c2a18',[[6,9],[5,6],[4-f,14]],[[8,9],[8,11],[7+f,14]],[[9,9],[12,8],[12-f,14]],[[10,9],[14,7],[14+f,14]],[[3,6],[3,3],[1,3+f]]);},
   latin:'Cataglyphis bicolor',size:'5–12 mm',
-  fact:'Desert ants find home by counting their steps. Scientists put a close cousin on stilts, and it marched right past its own front door.'});
+  fact:'Desert ants find home by counting their steps. When scientists put a close cousin on stilts, it marched right past its own front door.'});
 
 // Antlion larva: a sack of bristles behind a bear trap, bursting out of its pit.
 defBug('antlion',{
   draw(p,f){const B=['#34262e','#5c463a','#8a6c4e','#b4946a','#e4cc98'],S=['#a8784a','#cc9c60','#e8c484','#f8e0a8'],J=['#2c1014','#5a2018','#94401e','#d07830','#f8c070'];
-    // pit rim behind
-    p.ell(41,52,22,6,S[1]);
     p.at(0,-f);
     const bd=form(p,[[31,38],[33,27],[41,20],[51,20],[59,28],[61,40],[56,52],[43,54],[33,49]],B,{dither:.5});
     on(p,bd,()=>{for(const a of[37,44,51,57])p.curve(a-1,17,a+(a-37)*.3+3,36,a-1,56,B[1]);
@@ -154,14 +159,16 @@ defBug('antlion',{
     p.path([[16,33],[13,30],[11,30]],B[1]);
     p.at(0,0);
     // loose sand it has half dug itself out of
-    const sd=form(p,[[7,60],[17,57],[27,58],[35,54],[46,54],[55,50],[63,53],[63,60],[44,62],[20,62]],S,{edge:'#6a4430',round:5,k:.7});
+    const sd=form(p,[[7,60],[17,57],[27,58],[35,54],[46,54],[54,50],[61,53],[61,59],[44,62],[20,62]],S,{edge:'#6a4430',round:5,k:.7});
     on(p,sd,()=>{for(const[x,y]of[[16,60],[25,60],[36,57],[45,59],[53,55],[58,58],[33,60]])p.line(x,y,x+2,y,S[0]);for(const[x,y]of[[40,56],[56,53],[21,59]])p.set(x,y,'#fff4cc');});
     for(const q of[[[33,45],[27,46],[25,52],[20,57]],[[39,47],[37,50],[35,54],[30,58]]]){leg(p,q,1.7,B,{edge:'#241820',shin:1.1});p.line(q[3][0],q[3][1],q[3][0]-2,q[3][1]+1,'#241820');p.line(q[3][0],q[3][1],q[3][0]-2,q[3][1]-1,'#241820');}
     for(const[x,y]of f?[[24,20],[29,12],[20,10]]:[[26,24],[29,17],[8,53]])p.rect(x,y,2,2,S[2]);
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','..jj....b.b.b...','.j..j..bbbbbb...','.j...jbbdbbdbb..','j....bbbbdbbdb..','j...bwbbbbdbbb..','.j.jbbbdbbdbbb..','..jj.bbbbbbbb...','...ssbssbbsssss.','..ssssssssssss..'],[],[],{j:'#a04420',b:'#b89868',d:'#7a5c44',w:'#1a101c',s:'#e8c484'},{bob:1});},
+  mini(p,f){body(p,3+f,['..jj............','.j..j...bbbbb...','.j..j..bhbdbbb..','....bbbhbbbdbbb.','...bhbbhbdbbbbd.','...bwbbbbbbdbbd.','.j.bebbdbbbbbd..','.j..jbddbdbbdd..','..jjj..dddddd...'],{j:'#b04c20',b:'#a88860',h:'#e4cc98',d:'#6c543c',w:'#fff',e:'#1a101c'});
+    wire(p,'#5c463a',[[9,5+f],[8,2+f]],[[11,4+f],[11,1+f]],[[13,5+f],[14,2+f]]);
+    p.sprite(0,13,['.sssssssssssss..','sssstsssstsssss.','..ssssssssssss..'],{s:'#e8c484',t:'#cc9c60'});p.set(f?6:7,f?2:4,'#e8c484');},
   latin:'Myrmeleon formicarius',size:'10–17 mm',
-  fact:'It digs a pit, waits at the bottom and throws sand at whatever slips in. It has no working back exit, so it saves up all its poo until it is a grown-up.'});
+  fact:'It digs a pit and throws sand at whatever slips in. It has no back exit, so it saves up all its poo until it is a grown-up.'});
 
 // Antlion lacewing: long lace wings, clubbed antennae, flies like a dropped receipt.
 defBug('antlionfly',{
@@ -183,9 +190,10 @@ defBug('antlionfly',{
     p.poly([[9,33],[13,35],[10,37]],B[3]);
     for(const q of[[[13,25],[12,18],[7,13+f]],[[11,26],[7,21],[2,19+f]]]){p.path(q,B[0]);p.ell(q[2][0],q[2][1],1.3,1.1,B[1]);}
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','','','.kk..k..........','...kbb..........','..bebbb.........','..bbbbbb........','....kk.bbd......','.........dbb....','...........dbd..'],['','......ww..ww....','.......ww.wwv...','.......wwvwwww..','........wwwwvw..','.......wwwvww...','.......wwww.....'],['','','','','','','.......wwwvwww..','.......wwwwvwww.','.......wvwwwwv..','........wwvww...'],{b:'#a08a68',d:'#4a3c3c',k:'#3a3034',e:'#1a141c',w:'#e4f0ec',v:'#7a6a5c'},{over:1});},
+  mini(p,f){body(p,7,['..kk............','.kwbb...........','.kebhbbb........','..kk..bbbb......','........dbbb....','..........dbb...'],{b:'#a08a68',h:'#e6d4a8',d:'#5c4840',k:'#3a3034',w:'#fff',e:'#70b8b0',a:'#dcece8',v:'#8a9ca4'},f?[5,['......aaa.......','......aavaaaaa..','.......aaaavaaa.','.......avaaaaaa.','.........aaavaa.']]:[1,['......aa....aa..','......ava.aavaa.','......aaaaaavaa.','.......avaaaaa..','.......aaaaaa...','.......aaavaaaa.','........aaaavaa.']]);
+    wire(p,'#54443e',[[3,6],[2,4],[0,4]],[[4,11],[3,13]],[[6,11],[6,13]]);},
   latin:'Myrmeleon formicarius',size:'65–85 mm wingspan',
-  fact:'Up to three years as a pit monster, then about a month as a delicate night flier. It flutters so badly that people feel sorry for it.'});
+  fact:'Up to three years as a pit monster, then about a month as a night flier. It flutters as if nobody ever explained flying to it.'});
 
 /** Pincer: a swollen hand and two curved fingers. a = pointing angle, s = size, gap = how far it opens. */
 function claw(p,x,y,a,s,r,edge,gap=1){const c=Math.cos(a)*s,n=Math.sin(a)*s,at=(u,v)=>[x+u*c-v*n,y+u*n+v*c];
@@ -215,9 +223,10 @@ defBug('scorpion',{
     for(const[h,k,a,t]of[[[21,45],[19,45],[15,52],[13,58]],[[27,46],[29,44],[26,53],[24,59]],[[35,45],[40,43],[39,53],[38,59]],[[42,44],[52,41],[52,52],[52,59]]]){leg(p,[h,k,a,t],1.6,Y,{dip:f,edge:ed,shin:1});p.set(k[0]+1,k[1]-2,Y[1]);}
     tube(p,[[19,45+f],[11,51+f],[7,45+f]],2.4,2,Y,ed);claw(p,8,37+f,-1.75,1.05,Y,ed,f+.6);
     p.outline();},
-  mini(p,f){mini16(p,f,['......yyyyy.....','.....yy..oyy....','.....r.....yy...','............y...','.yy.........yy..','.y..y.......yy..','yy.yy......yy...','yyyy..kkkkkyy...','.yy..kkkkkkkk...','.oy.kwkkkkkkk...','..yykkkkkkkk....','....ykkkkkk.....'],['','','','','','','','','','','','','...o..y..y..y...','...o..o..o..o...'],['','','','','','','','','','','','','....y..y..y..y..','....o..o..o..o..'],{y:'#f0b840',o:'#c07828',k:'#3c3440',w:'#fff',r:'#a03018'});},
+  mini(p,f){body(p,1,['.......yhyy.....','......yy..yyy...','......r.....hy..','.yy..r.......yy.','.y.y.........yy.','.yhy........yy..','.yyy...khkkkoy..','..yo.khkkhkko...','...okwkkkkkk....','....kekkkkk.....'],{y:'#f0b840',h:'#ffe898',o:'#c07828',k:'#453e4c',w:'#fff',e:'#1a1420',r:'#a03018'});
+    steps(p,f,'#a86820',[5,7,9,11],11);},
   latin:'Hadrurus arizonensis',size:'10–14 cm',
-  fact:'Every scorpion glows bright blue-green under ultraviolet light. Nobody knows why. The scorpion has declined to comment.'});
+  fact:'Scorpions glow bright blue-green under ultraviolet light, and nobody is sure why. The scorpions have declined to comment.'});
 
 // Dung beetle doing its orientation dance on top of the ball, one arm to the stars.
 defBug('scarab',{
@@ -243,9 +252,10 @@ defBug('scarab',{
     leg(p,[[22,27],[15,31],[17,39],[20,42]],2,K,{dip:f,edge:ed,shin:1.5});for(const y of[33,36])p.line(14,y,12,y+1,K[2]);
     leg(p,[[33,28],[31,34],[36,39],[33,43]],1.9,K,{dip:f,edge:ed,shin:1.2});leg(p,[[44,27],[50,31],[47,38],[50,43]],2,K,{dip:f,edge:ed,shin:1.3});
     p.outline('auto',{k:.42});},
-  mini(p,f){mini16(p,f,['','......kkkk......','....kkkhkkk.....','..okkkhkkkkk....','.okwkkkkkkkk....','..kkkkkkkkkk....','..o.kddddddk....','....dddsdddd....','...ddddddsddd...','...dsdddddddd...','...ddddsdddsd...','...dddddddddd...','....dddsdddd....','.....dddddd.....'],['.k..............','..k.............'],['k...............','.kk.............'],{k:'#2c2c40',h:'#8c9cc4',w:'#fff',o:'#e88838',d:'#9c7048',s:'#d8b878'});},
-  latin:'Scarabaeus satyrus',size:'25–35 mm',
-  fact:'It climbs on its ball of dung and dances in a circle to look at the sky. On clear nights it steers home by the Milky Way.'});
+  mini(p,f){body(p,1,['......kkkk......','....kkkhhkk.....','..kkhkkkkkkk....','..wkkkkkkkkkk...','..ekkdkkkkkkd...','...kkddddddkd...','....bbbbbbbb....','...bhhbbsbbbb...','...hhbsbbbbbd...','...hbbbbbsbbd...','...bsbbbbbbdd...','....bbbsbbdd....','.....bbddd......'],{k:'#33334a',h:'#a4b4dc',w:'#fff',e:'#6878b8',d:'#1c1a28',b:'#9c7048',s:'#e0c080'});
+    p.clip();p.path([[5,7],[4,9]],'#1c1a28');p.path([[10,7],[11,9]],'#1c1a28');p.unclip();wire(p,'#24222f',[[3,3],[1,1+f]],[[2,6],[1,7]]);p.set(0,8,'#e88838');},
+  latin:'Scarabaeus satyrus',size:'about 30 mm',
+  fact:'It climbs onto its ball of dung and dances in a circle to study the sky. On clear nights it steers by the Milky Way.'});
 
 // Camel spider: all jaws, hair and forward momentum.
 defBug('camelspider',{
@@ -271,7 +281,8 @@ defBug('camelspider',{
     lim([[27,43],[20,51],[11,54],[4,50-f*2]],2.2,T,ed);lim([[31,43],[30,52],[24,56],[19,58]],1.1,T,ed);
     lim([[35,43],[40,49],[37,55],[34,59]],1.6,T,ed);lim([[38,42],[49,45],[48,53],[47,59]],1.7,T,ed);lim([[41,40],[56,42],[58,51],[60,59]],1.7,T,ed);
     p.outline();},
-  mini(p,f){mini16(p,f,['','','.y..............','..y....y....y...','...y..y.y..y.y..','....yy...yy...y.','.rryyyy.ggggg...','rr.ywyyygggggg..','.rryyyyyggsggg..','rr.yyyyyggsgg...','.rryyyyyyggg....'],['','','','','','','','','','','','..y..y..y..y....','.y...y..y...y...','y....y...y...y..'],['','','','','','','','','','','','.y..y....y..y...','.y..y....y...y..','.y...y..y....y..'],{y:'#dca450',r:'#b04c20',g:'#b89c80',s:'#846c5c',w:'#1a1018'});},
+  mini(p,f){body(p,5,['......hyy.......','..rr.hhyyy.ggg..','.r..hhwyyyghggg.','..rryyeyyygsgsg.','.rr.yyyyydgsgsg.','..rryyddd..sgs..','.r..............'],{y:'#dca450',h:'#ffe0a0',d:'#a87030',r:'#b04c20',g:'#c4a884',s:'#907060',w:'#fff',e:'#1a1018'});
+    steps(p,f,'#94602e',[5,8,10,12],11,3);wire(p,'#94602e',[[6,5],[4,2+f],[2,2+f]],[[8,5],[9,2-f],[8,1]],[[12,6],[13,3],[15,5]]);},
   latin:'Galeodes arabs',size:'up to 15 cm across the legs',
   fact:'Neither a camel nor a spider. If one seems to chase you across the desert, it is only trying to stay in your shadow.'});
 
@@ -292,9 +303,10 @@ defBug('jewel',{
     p.outline();
     // twinkles
     const st=(x,y,n)=>{p.line(x-n,y,x+n,y,'#fff');p.line(x,y-n,x,y+n,'#fff');};if(f){st(42,21,1);st(20,18,2);}else{st(35,21,2);st(49,37,1);}},
-  mini(p,f){mini16(p,f,['','','......gg........','....ggggr.......','...ghggrgr......','..gwggrgggr.....','..gghrggrggr....','...rggrgggrgr...','....rggrgggrgg..','.....rgggrgggg..','......rgggrgg...','.......gggggg...'],['','','','','.........d......','..........d.....','...........d....','','..d.............','..dd.d..........','....d...d.......','....d...d.......'],['','','','.........d......','.........d......','...........d....','...........d....','','.d..............','..d..d..........','.....d..d.......','...d.....d......'],{g:'#20b45c',h:'#e0ff90',r:'#e8503c',w:'#1a1020',d:'#106858'});},
+  mini(p,f){body(p,4,['......hggg......','...ggrrrrrgg....','..ghgghhhggrg...','.wgghgghhhggrg..','.egggggggghggrg.','..ggrrrrrggggg..','....dgggrrrrg...','.......ddddd....'],{g:'#20b45c',h:'#d8ff90',r:'#e8503c',d:'#0c6c5c',w:'#fff',e:'#1a1020'});
+    steps(p,f,'#0a4c48',[4,7,10],11);wire(p,'#0a4c48',[[3,5],[2,3],[1,3+f]]);p.set(f?9:6,f?7:5,'#fff');},
   latin:'Chrysochroa fulgidissima',size:'30–41 mm',
-  fact:'The green is not paint but paper-thin layers that bend light, so it hardly ever fades. A Japanese shrine was decorated with its wing cases 1,300 years ago.'});
+  fact:'Its green is not paint but layers too thin to see, so it hardly fades. A Japanese shrine was decorated with its wing cases 1,300 years ago.'});
 
 // ── CITY ─────────────────────────────────────────────────────
 
@@ -318,9 +330,10 @@ defBug('cockroach',{
     p.at(0,0);
     leg(p,[[21,38],[13,45],[13,53],[8,57]],1.9,L,{dip:f,edge:ed,spines:[.3,.6,.85],sx:3});leg(p,[[29,42],[25,52],[31,56],[27,59]],2,L,{dip:f,edge:ed,spines:[.3,.6],sx:2});leg(p,[[37,46],[48,46],[45,56],[50,59]],2.3,L,{dip:f,edge:ed,spines:[.25,.5,.75],sx:3});
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','','','...yyy..........','..yrryrrr.......','.wryryrrrhr.....','.rryyyrrrrhr....','..rrrrrrrrrrr...','.....rrrrrrrrr..','.........rrrr...'],['.....d..........','.ddd..d.........','d...d...........','d....d..........','d....d..........','..d..d..........','...dd...........','','','','','','.d..d..d........','..d..d..d.d.....'],['..ddd...........','.....d..........','d....d..........','.d...d..........','.d...d..........','..d..d..........','...dd...........','','','','','','..d..d...d......','.d..d...d.d.....'],{r:'#a83c20',y:'#f0c880',h:'#f0a060',w:'#1a0c10',d:'#5c2018'});},
+  mini(p,f){body(p,5,['....yyy.........','..ryrrry........','.wrrdrdryhrr....','.errrrrrrrhrrr..','..rryyyrrrrrhrr.','....drrrrrrrrrr.','.......ddddddd..'],{r:'#b04420',y:'#f4d08c',h:'#f8a868',d:'#702418',w:'#fff',e:'#1a0c10'});
+    steps(p,f,'#5c2018',[4,7,11],11);wire(p,'#6c2418',[[3,6],[3,2+f],[7,1+f]],[[1,6],[0,2-f]]);},
   latin:'Periplaneta americana',size:'35–50 mm',
-  fact:'A cockroach can live for weeks without its head, because it breathes through holes in its sides. In the end it only dies of thirst.'});
+  fact:'It can live for weeks without its head, because it breathes through holes in its sides. What usually gets it in the end is thirst.'});
 
 // Silverfish: a comma of liquid metal with three streamers.
 defBug('silverfish',{
@@ -340,9 +353,10 @@ defBug('silverfish',{
     eye(p,10.5,43.5+f*.5,3,3.4,'#6878c8');p.set(5.5,45.5+f*.5,'#140f1e');p.set(5.5,44.5+f*.5,'#140f1e');for(const[x,y]of[[5,54],[8,57]])p.limb([[10,52],[x,y-f]],.8,.3,L);
     for(const[x,y]of[[18,53],[26,50],[34,45]])tube(p,[[x,y],[x+1+f,y+4],[x-3+f,y+8]],1.2,.5,L,ed);
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','..........sss...','........sdss....','......sdshs.....','....ssdshsd.....','...ssdshsd......','.sssdshsd.......','.wsshssd........','.sssssd.........','..sss...........'],['....t......t....','..t..t.....t..t.','.t....t....t.t..','.t.........tt...','..t..........ttt','..t.............','','','..........t.....','.........t......','........t.......','.......t........','.....tt.........'],['..t.........t...','..t..t......t.t.','..t...t....t.t..','..t........tt.t.','..t..........t..','..t.............','','...........t....','.........t......','.........t......','.......t........','......t.........','.....t..........'],{s:'#a8b8d0',h:'#ffffff',d:'#6878a0',w:'#1c2038',t:'#8898b0'});},
+  mini(p,f){body(p,3,['...........sss..','.........shsd...','........shsd....','......shssd.....','.....shsdsd.....','...shsdssd......','..shssdsdd......','.wsssdsd........','.essssd.........','..ssdd..........'],{s:'#a4b4d0',h:'#ffffff',d:'#6878a0',w:'#fff',e:'#1c2038'});
+    wire(p,'#6878a0',[[13,2],[12+f,0]],[[14,3],[15,1]],[[13,4],[15,5+f]],[[2,9],[0+f,5]],[[4,8],[3+f,5]],[[4,12],[4-f,14]],[[6,11],[7-f,13]],[[9,8],[10-f,11]]);},
   latin:'Lepisma saccharina',size:'12–25 mm',
-  fact:'Silverfish courtship is a dance in three acts that can last half an hour. Afterwards they go back to eating the glue out of your books.'});
+  fact:'Silverfish courtship is a dance in three acts that takes about half an hour. Then they go back to eating the glue out of your books.'});
 
 // House fly: washing its hands before touching everything you own.
 defBug('housefly',{
@@ -352,7 +366,7 @@ defBug('housefly',{
     // abdomen: honey and grey checks
     const ab=form(p,[[34,34],[42,31],[51,35],[57,44],[57,51],[50,53],[40,48],[34,42]],B,{dither:.5,k:1.1});
     on(p,ab,()=>{for(const[a,b,c]of[[[43,29],[46,40],[37,49]],[[50,32],[53,42],[45,53]],[[56,38],[57,47],[52,54]]])p.curve(...a,...b,...c,G[0],2);p.curve(37,34,48,38,56,50,G[1],2);});
-    fur(p,47,43,12,9,8,3,{rot:.6,a0:.05,a1:.5,wind:[.3,.5]});
+    fur(p,47,43,12,9,5,2,{rot:.6,a0:.02,a1:.3,wind:[.3,.5]});
     // thorax with its four stripes
     const th=orb(p,30,31,10.5,10.5,G,{edge:ed,dither:.4,k:1.1});
     on(p,th,()=>{for(const[a,b,c]of[[[24,20],[31,22],[41,30]],[[21,22],[29,26],[40,35]],[[19,26],[27,31],[37,39]]])p.curve(...a,...b,...c,G[0],2);});
@@ -369,7 +383,8 @@ defBug('housefly',{
     tube(p,[[23,39],[18,47],[10,49-q],[3,46-q]],1.6,.6,L,ed);tube(p,[[25,41],[17,52],[9,47+q],[4,50+q]],1.7,.6,L,ed);p.set(18,46,L[3]);p.set(17,51,L[3]);
     leg(p,[[31,41],[29,49],[34,54],[30,58]],1.7,L,{edge:ed});leg(p,[[36,40],[46,48],[45,55],[50,58]],1.7,L,{edge:ed});
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','.....ggg........','.rr.gdgdg.......','rwrrdgdgdgy.....','rrrrgdgdgyyy....','rrrggggggydyy...','.rrgggggg.ydyy..','.k......g...yy..'],['.......www......','......wwwvw.....','......wvwww.....','.......wwwwww...','........wvwwww..','.........wwwvw..','','','','','..k..k..k..k....','.k..k...k...k...','..k.k..k.....k..'],['','','','.......wwww.....','........wwvwww..','.........wwwvww.','..........wwwwww','...........wwvw.','','','k...k...k..k....','.kk..k...k..k...','.....k..k....k..'],{r:'#cc3a34',w:'#d0e0e8',v:'#8098b0',g:'#8c909c',d:'#383a48',y:'#c0a868',k:'#24202c'});p.set(1,6,'#fff');},
+  mini(p,f){body(p,5,['..rr.gggg.......','.rhrrgdgdgg.....','.rrrrdgdgdgyy...','.rrrrggggggydy..','..sssdddd.yyydy.','...s........yy..'],{r:'#cc3a34',h:'#ffc8a8',s:'#d8d8d0',a:'#d0e4ec',v:'#8ca4bc',g:'#8c909c',d:'#3c3e4c',y:'#c0a868'},f?[2,['.........aaaa...','........aavaaa..','........aaaavaa.','.........avaaaa.','..........aaava.']]:[0,['........aaa.....','.......aavaa....','.......avaaa....','........avaa....','.........aaaaa..','.........avaaaa.','..........aavaa.']]);
+    steps(p,f,'#24202c',[6,8,11],11);wire(p,'#24202c',[[5,10],[2,11+f],[1,11-f]]);},
   latin:'Musca domestica',size:'6–8 mm',
   fact:'A house fly tastes with its feet. It has to walk all over your lunch to find out whether it likes it.'});
 
@@ -399,9 +414,10 @@ defBug('jumper',{
     lim([[34,42],[40,52],[36,56],[32,59]],2.4,ed);lim([[37,42],[49,48],[48,55],[45,59]],2.4,ed);lim([[38,40],[55,46],[56,54],[56,59]],2.4,ed);
     lim([[32,40],[38,28-u*.5],[37,15-u],[33,6-u]],3.4,ed);
     p.outline('auto',{k:.42});},
-  mini(p,f){mini16(p,f,['','','','','','...kkkkk........','..kkkkkkkkkk....','..eekeekkkwkk...','..eekeekkwwkkk..','..ookkkkkkkkkk..','...gkgkkk.kkk...'],['','k......k........','k......k........','.k.....k........','.k.....k........','','','','..............k.','..............k.','','..k..k..k..k..k.','.k..k...k...k..k'],['k.....k.........','k.....k.........','.k.....k........','.k.....k........','.k.....k........','','','','..............k.','..............k.','','..k..k..k..k..k.','..k...k..k...k.k'],{k:'#302e40',e:'#0c0a14',w:'#f4f0e8',o:'#c89058',g:'#30c890'});p.set(2,7,'#fff');p.set(5,7,'#fff');},
+  mini(p,f){body(p,5,['..khhkkkk.......','.kkokkokkk.kkk..','.wekwwekwkkkwwk.','.eekweekkkkkwwk.','.ooooooodkkkkkd.','..gg.gg.dd.ddd..'],{k:'#403e52',h:'#80829a',d:'#24222f',e:'#0c0a14',w:'#ffffff',o:'#c89058',g:'#30c890'});
+    steps(p,f,'#24222f',[9,11,13],11);wire(p,'#24222f',[[1,6],[0,3+f],[1,1+f]],[[2,6],[1,3+f],[2,1+f]],[[9,6],[10,3+f],[9,1+f]],[[10,6],[11,3+f],[10,1+f]]);},
   latin:'Phidippus audax',size:'8–19 mm',
-  fact:'It has no big jumping muscles. It leaps by suddenly raising the blood pressure in its back legs, and always clips on a safety line first.'});
+  fact:'It has no big jumping muscles: it leaps by suddenly raising the blood pressure in its legs. It clips on a silk safety line first.'});
 
 // Dampwood termite soldier: a soft cream body wearing somebody else's enormous head.
 defBug('termite',{
@@ -429,9 +445,10 @@ defBug('termite',{
     p.at(0,0);
     for(const q of[[[29,42],[21,47],[22,54],[17,58]],[[34,43],[33,50],[37,55],[33,59]],[[39,43],[49,46],[49,54],[54,58]]])leg(p,q,2,L,{dip:f,edge:ed});
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','.....hhh........','k...hhghhcc.....','k..khhhhhccccc..','.kkkwhhhhccdcdc.','k.kkhhhhhccdcdc.','kk..hhhhccccdcc.','.k...hhh..cccc..'],['','','.b..b...........','..b..b..........','..b...b.........','','','','','','','.....b...b..b...','....b....b...b..'],['','..b..b..........','..b..b..........','..b..b..........','...b..b.........','','','','','','','.....b...b..b...','.....b..b...b...'],{h:'#c46428',g:'#ffc070',k:'#2c1418',c:'#f8e4bc',d:'#c89c70',w:'#140810',b:'#a87040'});},
+  mini(p,f){body(p,4,['.....hhh........','.j..hhoooo......','.j.hhoooood.cc..','..joooooooochcc.','...jowooodcdchdc','.j.joeooodcdccd.','.jj..ooodd.dddd.'],{o:'#d07030',h:'#ffc070',k:'#2c1418',j:'#4c1c1c',c:'#f8e4bc',d:'#c89464',w:'#fff',e:'#140810'});
+    steps(p,f,'#a06c3c',[6,9,12],11);wire(p,'#a06c3c',[[6,4],[5,1],[2,0+f]],[[7,4],[8,1],[10,1-f]]);},
   latin:'Zootermopsis angusticollis',size:'15–20 mm',
-  fact:'Termites are not related to ants. They are cockroaches that gave up partying and went into construction.'});
+  fact:'Termites are not ants, not even close. They are cockroaches that gave up partying and went into construction.'});
 
 // Clothes moth: gold dust and guilt, a strand of your jumper still in its feet.
 defBug('clothesmoth',{
@@ -453,9 +470,10 @@ defBug('clothesmoth',{
     eye(p,11,30,3.1,3.5,'#a06030');p.limb([[8,34],[5,36],[3,34]],1,.6,H);
     p.curve(11,24,8,14,1,11+f*2,H[0]);p.curve(14,23,14,12,7,6+f*2,H[0]);
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','','','..hh............','.hhhg...........','.whhggg.........','.hhhggggg.......','..h.gggggg......','.......ggg......'],['a...a.www.......','.a.a.wwwww......','.a.a.wwdww......','..a..wwww.......','.....www.vvv....','.....ww.vvvvv...','.......vvvv.....','','','','','..rr............','....r.r.........','.....r..........'],['','','.a..a...........','.a..a...........','..a.a...........','','.....wwwwww.....','......wwdwwww...','.......wwwwwww..','........wwwww...','','...r............','....r..r........','.....rr.........'],{h:'#e88438',g:'#e8c468',w:'#f0d078',v:'#c89c54',d:'#a8742c',k:'#1a1010',a:'#8c4c20',r:'#e04058'},{over:1});p.set(1,8+(0),'#1c1014');},
+  mini(p,f){body(p,7,['..hhh...........','.hhhhgg.........','.hwhgggg........','.hehggggg.......','..h...ddgggg....','.........ddg....'],{h:'#e88438',g:'#f0d078',y:'#dcb054',v:'#a8742c',d:'#b07c34',w:'#fff',e:'#1c1014'},f?[5,['.......yyyyy....','......yyyvyyy...','.......yyyyyyy..','.........yyyyy..']]:[1,['..........yyy...','........yyyyy...','.......yyvyyy...','......yyyyyy....','......yyyyy.....','.......yyy......']]);
+    wire(p,'#8c4c20',[[3,7],[2,4],[0,3+f]],[[4,7],[5,4],[4,2+f]]);wire(p,'#e03050',[[4,11],[4,13],[7,14-f],[9,13]]);},
   latin:'Tineola bisselliella',size:'9–16 mm wingspan',
-  fact:'The moth never touched your jumper. Adults have no working mouth at all. It was the children.'});
+  fact:'Do not blame the moth, which has no working mouth and never eats at all. It was the children who ate your jumper.'});
 
 // Bed bug: flat, rusty, up past everyone's bedtime.
 defBug('bedbug',{
@@ -476,9 +494,10 @@ defBug('bedbug',{
     p.at(0,0);
     leg(p,[[19,46],[13,51],[14,56],[9,59]],1.8,L,{dip:f,edge:ed});leg(p,[[28,49],[25,55],[30,58],[26,61]],1.8,L,{dip:f,edge:ed});leg(p,[[40,50],[50,54],[48,58],[53,61]],1.8,L,{dip:f,edge:ed});
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','.......rrrr.....','.....rrhrhrrr...','...rrrrdrdrdrr..','.rrhrrrdrdrdrr..','wrrrrrrdrdrdrr..','rrrrrrrdrdrdrr..','...rrrrrdrdrr...','......rrrrr.....'],['','','','....l...l.......','.l...l...l..l...','..l.............','','','','','','','....l..l...l....','...l..l.....l...'],['','','','...l...l........','l....l...l.l....','.ll.............','','','','','','','.....l.l..l.....','....l...l..l....'],{r:'#bc4830',h:'#ffb888',d:'#6c1c20',w:'#1a0810',l:'#8c4028'});},
+  mini(p,f){body(p,4,['.......hhhhh....','....rrhhdhdhrr..','..rhhrdrdrdrdrr.','.rwrrrdrdrdrdrr.','.rerrrdrdrdrdrd.','..rrrrdrdrdrdrd.','....rrrdrdrddd..','......ddddd.....'],{r:'#c04c30',h:'#f49468',d:'#7c2020',w:'#fff',e:'#1a0810'});
+    steps(p,f,'#6c2c1c',[4,8,11],12);wire(p,'#6c2c1c',[[3,5],[2,3+f],[0,4]],[[6,5],[6,3]],[[11,4],[12,2]]);},
   latin:'Cimex lectularius',size:'4–7 mm',
-  fact:'It finds you in the dark by your warmth and the breath you let out. If it is cool enough, it can wait more than a year for you to come back.'});
+  fact:'It finds you in the dark by your warmth and your breath. In a cool room it can wait more than a year for you to come back.'});
 
 // Drain fly: a tiny flying heart made of dust.
 defBug('drainfly',{
@@ -500,9 +519,11 @@ defBug('drainfly',{
     // feathery antennae: beads with whorls of hair
     for(const q of[[[12,27],[9,18],[11,10],[17,5+f]],[[7,29],[2,22],[1,14],[4,8+f]]])for(let i=1;i<q.length;i++)for(const t of[.2,.7]){const x=lerp(q[i-1][0],q[i][0],t),y=lerp(q[i-1][1],q[i][1],t);p.line(x-2,y-1,x+2,y-1,B[3]);p.ell(x,y,1,1,B[2]);}
     p.outline();},
-  mini(p,f){mini16(p,f,['','','','','','','...bb...........','.bbbbb..........','.wbbbbbb........','.bbbbbbb........','..bb............'],['','.......ggg......','.....gghggg.....','.a..gghglghg....','.a.ggghlghgg....','a..gghglgg......','a..gghgg........','....ggg.........','................','....ggg.........','...ggghgg.......','....gghglgg.....','..k.ggghlghg....','.k...gghglgg....','.......gggg.....'],['','','................','.a....gggg......','.a..gghglghg....','a..ggghlghgg....','a..gghgg........','....ggg.........','................','....ggg.........','...ggghgg.......','....gghglghg....','..k..gghlghg....','..k...ggggg.....'],{g:'#8c8494',h:'#605a6c',l:'#f0e8e0',b:'#c8bcc0',w:'#181420',a:'#6c6478',k:'#484054'});},
+  mini(p,f){const pal={g:'#7c7896',l:'#dcdce0',d:'#443e58',b:'#c8bcc0',h:'#fffaf0',w:'#fff',e:'#181420'};
+    p.sprite(0,1+f,['......gggg......','....gglllgg.....','...gglddlggg....','...glddlgggl....','...gddgggg......'],pal);p.sprite(0,9-f,['...bdddggg......','...gddlgggg.....','...ggddlgggl....','....gglddggg....','......gggg......'],pal);
+    body(p,6,['..bbhhbg........','.wbhhbbbg.......','.ebbbbbg........','..bb............'],pal);wire(p,'#6c6478',[[3,5],[1,3+f],[2,1+f]],[[1,6],[0,4+f]],[[3,11],[1,12-f]]);},
   latin:'Clogmia albipunctata',size:'3–5 mm',
-  fact:'Its fur coat sheds water so well that it is almost impossible to wash down the plughole. It just floats there, dry and looking at you.'});
+  fact:'Its fur sheds water so well that it is almost impossible to wash down the plughole. It just floats there, dry, looking at you.'});
 
 // Japanese rhinoceros beetle: lacquered chestnut, and a horn like a small tree.
 defBug('rhino',{
@@ -524,7 +545,8 @@ defBug('rhino',{
     p.at(0,0);
     for(const[h,k,a,t]of[[[24,43],[15,49],[17,55],[11,59]],[[33,44],[31,52],[38,56],[34,59]],[[43,46],[54,49],[50,56],[56,59]]]){leg(p,[h,k,a,t],2.5,K,{dip:f,edge:ed,shin:1.7,spines:[.4,.8],sx:-3});p.line(t[0],t[1],t[0]-2,t[1]-2,K[1]);}
     p.outline('auto',{k:.4});},
-  mini(p,f){mini16(p,f,['','','.r.r..r.........','..rr.rr..rrr....','...rrr.rrrhrr...','....r..rrrrhrr..','....rrrrrdrrrr..','....rrhrrrdrrrr.','...rrwrrrrddrrr.','...rrrrrrrrdrr..','....rrrr.rrrrr..'],['','','','','','','','','','','','....k..k....k...','...k...k...k....'],['','','','','','','','','','','','....k..k...k....','...k..k.....k...'],{r:'#9c3c24',h:'#ffb878',d:'#4a161c',w:'#1a0a10',k:'#3c1418'});p.set(4,8,'#fff');},
+  mini(p,f){body(p,1,['.r.r..r.r.......','..r....r........','..r...rrrr......','..rr.rhhrrrrr...','...rrhhrrdrhrr..','...rrhrrrdrrhrr.','...wrrrrddrrrrr.','..rerrrddrrrrrd.','..rrrddd.rrrrdd.','...d......dddd..'],{r:'#a84424',h:'#ffb878',d:'#5c1c20',w:'#fff',e:'#1a0a10'});
+    steps(p,f,'#3c1418',[4,8,11],10,3);steps(p,f,'#3c1418',[5,7,12],10,3);},
   latin:'Trypoxylus dichotomus',size:'40–80 mm',
   fact:'Males settle arguments over tree sap by flipping each other off the branch. In Japan they are such popular pets that vending machines have sold them.'});
 
@@ -533,7 +555,8 @@ defBug('centipede',{
   draw(p,f){const B=['#5c4434','#94744c','#ccac70','#f0d8a0','#fffbe0'],P='#584064',ed='#30202c',N=15;
     const at=t=>[lerp(17,53,t),39-t*13+Math.sin(t*5.2)*2.5+f*.6],r=t=>lerp(6.4,3.4,t);
     for(let i=11;i>=0;i--){const[x,y]=at(i/11);orb(p,x,y,3.6,r(i/11),B,{edge:'#8c6844',rot:-.3,k:1.1});}
-    p.clip();for(const[o,c]of[[-.55,P],[.05,P],[.65,P]])for(let i=0;i<40;i++){const[x,y]=at(i/39),k=r(i/39);p.set(x+o*k*.3,y+o*k,c);if(o>0&&o<.5)p.set(x,y+1,c);}for(let i=1;i<11;i++){const[x,y]=at(i/11);p.set(x-1,y-r(i/11)*.75,B[4]);p.set(x+1,y-r(i/11)*.3,B[4]);p.set(x+2,y+r(i/11)*.35,B[4]);}p.unclip();
+    p.clip();for(let i=1;i<11;i++){const[x,y]=at(i/11),k=r(i/11);p.line(x+.5,y-k,x+2,y+k,B[1]);p.set(x-1,y-k*.8,B[4]);}
+    for(const o of[-.6,.05,.7])for(let i=0;i<40;i++){const[x,y]=at(i/39),k=r(i/39);p.set(x+o*k*.3,y+o*k,P);if(o===.05)p.set(x+1,y+1,P);}p.unclip();
     const hd=orb(p,13,40+f,6,5.8,B,{edge:ed,k:1.1});on(p,hd,()=>{p.line(13,35+f,17,37+f,P);p.line(14,45+f,18,42+f,P);});
     p.limb([[9,44+f],[6,47+f],[8,50+f]],1.3,.4,B);p.limb([[12,45+f],[11,49+f],[13,51+f]],1.3,.4,B);
     eye(p,10.5,38.5+f,3,3.3,'#7c9848');p.set(6,40+f,'#140f1e');p.set(6,39+f,'#140f1e');
@@ -544,14 +567,16 @@ defBug('centipede',{
       // far side: up and out
       const fx=lerp(12,58,t)+w,fy=Math.max(4,y-19-t*3);p.path([[x,y-r(t)+1],[lerp(x,fx,.45),y-r(t)-6],[fx,fy]],mixHex(DK,'#8c6858',.3));p.line(lerp(x,fx,.45),y-r(t)-6,lerp(x,fx,.6),lerp(y-r(t)-6,fy,.3),'#c89860');
       // near side: thigh out, then a long whip down to the ground
-      const nx=lerp(4,59,t)-w,ny=lerp(58,53,t*t)-(i%2),kx=lerp(x,nx,.55),ky=y+r(t)+5+t*2;p.path([[x,y+r(t)-1],[kx,ky]],TN,2);p.path([[kx,ky],[nx,ny]],DK);p.line(lerp(kx,nx,.35),lerp(ky,ny,.35),lerp(kx,nx,.55),lerp(ky,ny,.55),TN);}
+      const nx=lerp(4,59,t)-w,ny=lerp(58,53,t*t)-(i%2),kx=lerp(x,nx,.55),ky=y+r(t)+5+t*2;p.path([[x,y+r(t)-1],[kx,ky]],i%2?TN:'#8c5434');p.path([[kx,ky],[nx,ny]],DK);p.line(lerp(kx,nx,.35),lerp(ky,ny,.35),lerp(kx,nx,.55),lerp(ky,ny,.55),TN);}
     // last pair: fake antennae. Real antennae: also very long
     p.curve(53,27,61,22,62,3+f*2,DK);p.curve(54,29,63,33,62,48-f*2,DK);
     p.curve(12,35+f,8,10,24,3+f*2,DK);p.curve(8,37+f,-2,20,6,6+f*2,DK);
     p.behind=false;},
-  mini(p,f){mini16(p,f,['','','','','','...........bbb..','.......bbbbpp...','...bbbbppppbbb..','.wbbppbbbbb.....','.bbbbbb.........','..b.............'],[],[],{b:'#f0d8a0',p:'#6c4c70',w:'#1a1018'});p.behind=true;for(let i=0;i<7;i++){const x=3+i*1.8,y=9-i*.5,s=(i+f)%2?1:-1;p.line(x,y,x-1+i*.3+s,y-5,'#4c3040');p.line(x,y,x-1+i*.3-s,y+5,'#4c3040');}p.behind=false;},
+  mini(p,f){body(p,5,['..........bbbb..','......bbbbpppb..','..bbbbpppbbbb...','.wbbppbbbb......','.ebbbbb.........','..bb............'],{b:'#f0d8a0',p:'#6c4c70',w:'#fff',e:'#1a1018'});
+    for(let i=0;i<7;i++){const x=3+i*1.8,y=9-i*.5,s=(i+f)%2?1:-1;wire(p,'#5c3444',[[x,y],[x+1,y-3],[x+1+s,y-6]],[[x,y],[x,y+3],[x-s,y+6]]);}
+    wire(p,'#5c3444',[[2,7],[1,3],[3,1+f]]);},
   latin:'Scutigera coleoptrata',size:'25–35 mm, legs not included',
-  fact:'Its last pair of legs looks exactly like its antennae, so attackers cannot tell which end is the front. It eats bed bugs, silverfish and cockroaches, free of charge.'});
+  fact:'Its last pair of legs looks just like its antennae, so it is hard to tell which end is the front. It eats bed bugs and cockroaches, free of charge.'});
 
 // ── THE ANT NATION ───────────────────────────────────────────
 
@@ -576,10 +601,11 @@ defBug('leafcutter',{
     p.at(0,0);
     for(const q of[[[24,46],[17,48],[16,54],[12,59]],[[28,46],[30,40],[34,52],[32,59]],[[33,45],[44,40],[48,51],[53,59]]])leg(p,q,1.7,R,{dip:f,edge:ed,shin:.9});
     // the bodyguard
-    p.outline();const g=new Px(64,64);g.sprite(33+s,3+f,['o.......','.oo..oo.','owoooooo','.oo.o.oo','..o.o.o.'],{o:'#e07038',w:'#1c0a10'});g.outline();p.stamp(g,0,0);},
-  mini(p,f){mini16(p,f,['...gggg.........','..gghggggg......','..ghggggggg.....','..gggghggg......','...gggg.........','...gg...........','.rrgr....rrr....','.rrrrr..rrrrr...','rrwrrrrrrhrrr...','.rrrr.rr.rrr....'],['','','','','','','','','','','....r..r..r.....','...r...r...r....','...r...r...r....'],['','','','','','','','','','','....r..r..r.....','....r.r...r.....','...r..r....r....'],{g:'#3cb048',h:'#c0f078',r:'#c04c28',w:'#1c0a10'});},
+    p.outline();const g=new Px(64,64);g.sprite(40+s,2,['r........','.oo...oo.','woo.oooOo','.oooooooo','..r.r.r..'],{o:'#e07038',O:'#ffb070',r:'#8c2c1c',w:'#fff'});g.outline();p.stamp(g,0,0);},
+  mini(p,f){body(p,1,['...ggggg........','..gghghggg......','..ghghgggggg....','..gghgggvv......','...ggvv.........','...g............','..hhrr....rrr...','.hrrrrrr.rhrrr..','.rwrrdrrrrrrrd..','..errd.dd.rdd...'],{g:'#30a040',h:'#d0f470',v:'#187048',r:'#c85028',d:'#8c2c1c',w:'#fff',e:'#1c0a10'});p.set(2,7,'#ec8444');p.set(3,7,'#ec8444');
+    steps(p,f,'#5c1c18',[5,7,10],11);},
   latin:'Atta cephalotes',size:'2–14 mm',
-  fact:'It does not eat the leaves. It feeds them to a fungus and eats that. Ants have been farming for some 50 million years; people started about 12,000 years ago.'});
+  fact:'Those leaves are not lunch, they are compost for a fungus farm. Ants were farming about 50 million years before we thought of it.'});
 
 // Army ant soldier: an ivory head built around a pair of ice tongs.
 defBug('armyant',{
@@ -602,9 +628,10 @@ defBug('armyant',{
     // near side, front leg reaching
     leg(p,[[33,38],[25,46],[16,45-o],[10,50-o]],1.8,D,{edge:ed,shin:1});leg(p,[[37,40],[36,50],[31,54],[28,59]],1.8,D,{dip:f,edge:ed,shin:1});leg(p,[[41,41],[49,46],[46,54],[50,59]],1.8,D,{dip:f,edge:ed,shin:1});
     p.outline();},
-  mini(p,f){mini16(p,f,['','.jj.............','j...j...........','j..iiii.........','.jiihiii........','..iiwiii........','.jiiiiirr.......','j..iii.rrr......','j.......rr.rrr..','.jj......rrrrrr.','...........rrrr.','............rr..'],['','','','','','','','','.......d..d.....','......d..d.d....','.....d...d..d...','.....d..d....d..','....d...d....d..'],['','','','','','','','','.......d..d.....','......d..d.d....','......d..d..d...','.....d...d..d...','.....d..d....d..'],{j:'#d88830',i:'#f8d888',h:'#fffce8',w:'#1a0a10',r:'#7c3428',d:'#3e181c'});},
+  mini(p,f){body(p,2,['.jj..iii........','.j.jihhhi.......','...ihhiii.......','...iiwiii.......','..jiieiio.......','.j.jiiiorr......','.j...oorrrr.....','..jj...rrr.rrr..','..........rhrrr.','..........rrrrd.','...........ddd..'],{j:'#d88830',i:'#f8d888',h:'#fffce8',o:'#c07c34',w:'#fff',e:'#1a0a10',r:'#843a2c',d:'#3e181c'});p.set(11,10,'#c87050');
+    wire(p,'#3e181c',[[8,9],[6,10],[5-f,13]],[[9,9],[8+f,14]],[[10,10],[10-f,14]],[[14,12],[14+f,14]],[[7,2],[8,0+f]],[[5,3],[4,1],[3,0+f]]);},
   latin:'Eciton burchellii',size:'3–12 mm',
-  fact:'Army ants never build a house. Every night hundreds of thousands of them hold on to each other and become one, queen and babies in the middle.'});
+  fact:'Army ants never build a house. Every night hundreds of thousands hold on to each other and become one, with the queen in the middle.'});
 
 // Bullet ant: black iron and rust, tail tucked under, sting to the front.
 defBug('bullet',{
@@ -627,9 +654,10 @@ defBug('bullet',{
     p.at(0,0);
     for(const q of[[[23,32],[19,44],[21,53],[15,59]],[[29,33],[37,37],[35,50],[30,59]],[[35,30],[51,28],[52,46],[55,59]]])leg(p,q,2.4,B,{dip:f,edge:ed,shin:1.4});
     p.outline('auto',{k:.42});},
-  mini(p,f){mini16(p,f,['','.k..k...........','..k..k..........','..bbb.bb........','.bbbbbbbbbbb....','bbwbbbbbbbbbb...','bbbbb.bbb.bbhb..','.bbb......bbbb..','.b.......bbhbb..','........bbbbb...','.....obbbbb.....'],['','','','','','','','.....b..b...b...','....b...b....b..','....b....b...b..','....b....b....b.','...b....b.....b.','...b....b.....b.'],['','','','','','','','.....b..b...b...','....b....b...b..','...b.....b....b.','...b.....b....b.','...b....b.....b.','..b.....b....b..'],{b:'#5a221e',h:'#d8885c',k:'#321218',w:'#ff7040',o:'#ffa850'});},
+  mini(p,f){body(p,2,['..hbb...........','.bhbbb.hhb......','.bwbbbbhbbbb....','.bebbbbbbbbbb...','.bbbbd.dbbbhbb..','..bb......bbhb..','..........bbbb..','.........bbhbd..','.....obbbbbdd...','.......dddd.....'],{b:'#6c2c22',h:'#c07c54',d:'#2a1016',w:'#fff',e:'#ff6038',o:'#ffa850'});
+    wire(p,'#2a1016',[[5,6],[4,9],[4-f,14]],[[7,6],[7,10],[6+f,14]],[[10,4],[13,2],[14,8],[14-f,14]],[[3,2],[2,0+f]],[[5,2],[5,0+f]]);},
   latin:'Paraponera clavata',size:'18–30 mm',
-  fact:'The scientist who ranks insect stings gave it top marks: "like walking over flaming charcoal with a three-inch nail embedded in your heel".'});
+  fact:'The scientist who ranked insect stings gave it top marks: "like walking over flaming charcoal with a three-inch nail embedded in your heel".'});
 
 // Weaver ant: standing up to work, using a baby as a glue gun.
 defBug('weaver',{
@@ -651,12 +679,13 @@ defBug('weaver',{
     for(let i=6;i>=0;i--)orb(p,5+i*2.6,y+6-Math.sin(i*.55)*4.5,3,3.6-Math.abs(i-3)*.22,W,{edge:'#a08070',k:.9});
     p.set(3,y+5,'#2c1c1c');p.set(3,y+4,'#2c1c1c');p.line(4,y+8,5,y+8,'#e08080');
     // hands round the baby, feet planted
-    leg(p,[[26,31],[24,42],[16,42-s],[13,36-s]],1.6,O,{edge:ed,shin:1});
+    leg(p,[[26,31],[24,42],[19,44-s],[17,40-s]],1.6,O,{edge:ed,shin:1});
     leg(p,[[31,38],[24,46],[27,53],[21,59]],1.6,O,{dip:f,edge:ed,shin:.9});leg(p,[[36,42],[37,50],[44,54],[39,59]],1.7,O,{dip:f,edge:ed,shin:.9});
     p.outline();},
-  mini(p,f){mini16(p,f,['.o..............','..o.oo..........','..oooo..........','.oohooo.........','.owoooo.........','..ooooo.........','o.ooooo.........','.ll..ooo........','lllll.ooo.......','.llllo.ooovv....','.......oovvvv...','........vvhvv...','.........vvv....'],['','','','','','','','','','','.....o...o......','.....o....o.....','....o.....o.....','....o......o....'],['','','','','','','','','','','.....o...o......','....o.....o.....','....o......o....','...o.......o....'],{o:'#f09030',h:'#fff0b8',w:'#200c10',l:'#fdf4e0',v:'#58b04c'});},
+  mini(p,f){body(p,1,['...hho..........','..hhooo.........','..hooooo........','..owoooo........','..oeoood........','...oood.........','.ll.ooo.........','.lll.ooo........','..ll..ooo.......','.......oogg.....','.......dghgg....','........gggg....','........vggv....'],{o:'#f09030',h:'#ffe0a0',d:'#c05c18',w:'#fff',e:'#200c10',l:'#fdf4e0',g:'#78c848',v:'#2c7444'});p.set(9,11,'#e0ffa0');
+    wire(p,'#a04c18',[[6,9],[5,11],[5-f,14]],[[8,8],[11,7],[13,10],[13+f,14]],[[7,10],[6+f,14]],[[3,1],[1,1+f]],[[6,1],[8,0+f]]);wire(p,'#f4f4f4',[[1,10],[2,12],[1,14]]);},
   latin:'Oecophylla smaragdina',size:'5–10 mm',
-  fact:'Weaver ants glue leaves together into a house. The glue is silk, and it comes out of a baby that somebody holds and gently squeezes.'});
+  fact:'Weaver ants glue leaves together into houses. The glue is silk, squeezed gently out of a baby that somebody holds.'});
 
 // Ant queen: eleven million daughters, one posture.
 defBug('antqueen',{
@@ -682,9 +711,10 @@ defBug('antqueen',{
     p.at(0,0);
     for(const q of[[[19,39],[13,48],[17,54],[11,59]],[[25,40],[31,48],[33,54],[29,59]],[[30,39],[44,49],[42,55],[47,59]]])leg(p,q,2.1,Q,{dip:f,edge:ed,shin:1.2});
     p.outline();},
-  mini(p,f){mini16(p,f,['...o.o..........','..o.o....qqq....','..o.o...qqhqq...','.qqq.qq.qqmqqm..','qqqqqhqqqqmqqm..','qwqqqqqqqqmqqm..','qqqqqqqqqqmqqm..','.qqq.qq.qqmqqm..','.q......qqmqq...','.........qqq....'],['','','','','','','','','....q.q..q......','...q..q..q......','...q..q...q.....','..q..q....q.....'],['','','','','','','','','....q.q..q......','...q..q...q.....','..q...q...q.....','..q..q.....q....'],{q:'#983228',h:'#ffc080',m:'#f8dc9c',w:'#1c0612',o:'#5c1a28'});},
+  mini(p,f){body(p,3,['..........qqq...','..hq.....qhqqq..','.qhqq.hqqqmqqmq.','.qwqqhqqqqmqqmq.','.qeqqqqqdqmqqmq.','.qqqqqqqdqmqqmd.','..qqd.dd.qmqqmd.','.........dqqqd..','..........ddd...'],{q:'#9c3038',h:'#f8a870',d:'#54162c',m:'#f8dc9c',w:'#fff',e:'#1c0612'});
+    steps(p,f,'#54162c',[4,6,8],10,3);wire(p,'#54162c',[[3,4],[3,2],[5,1+f]],[[2,4],[1,2],[2,0+f]]);wire(p,'#c0d0d0',[[8,5],[8,3],[9,3]]);},
   latin:'Atta sexdens',size:'20–25 mm',
-  fact:'She flies for a single day, snaps off her own wings and never goes out again. One leafcutter queen can have more than a hundred million daughters.'});
+  fact:'She flies for one day, snaps off her own wings and never goes out again. One leafcutter queen can have over a hundred million daughters.'});
 
 // Aphid: a lime-green droplet on stilts, already a grandmother.
 defBug('aphid',{
@@ -695,7 +725,7 @@ defBug('aphid',{
     for(const q of[[[46,24],[50,16],[54,9]],[[53,29],[59,23],[63,17]]]){p.limb(q,1.8,1.1,L);p.ell(q[2][0],q[2][1],1.4,.9,'#2c6440');}
     p.limb([[56,40],[62,43]],2,.8,L);
     // pear-shaped body
-    const bd=form(p,[[15,36],[20,28],[30,23],[42,20],[53,24],[59,34],[56,44],[45,50],[30,49],[19,44]],G,{dither:.5,k:1.1});
+    const bd=form(p,[[15,36],[20,28],[30,23],[42,20],[53,24],[59,34],[56,44],[45,50],[30,49],[19,44]],G,{dither:.5,k:1.6});
     on(p,bd,()=>{for(const[x,b]of[[26,3],[33,4],[40,5],[47,6]])p.curve(x-2,18,x+b,35,x-4,52,G[1]);p.curve(28,43,42,47,54,40,'#78c85c',3);for(const[x,y]of[[36,25],[44,24]])p.rect(x,y,3,1,'#ffffff');});
     const hd=orb(p,14,38,7.5,8,G,{edge:ed,k:1.1});on(p,hd,()=>p.ell(17,44,2,1.2,'#f0a878'));
     // tucked straw
@@ -709,8 +739,9 @@ defBug('aphid',{
     if(f){p.ell(62,48,1.2,1.6,'#ffd050');p.set(62,47,'#fff');}else{p.ell(62,45,1,1.1,'#ffd050');p.set(62,45,'#fff');}
     p.outline();
     // newborn, trotting along underneath
-    const b=new Px(64,64);b.ball(58,56,3.4,2.8,G);b.ell(54,57,1.8,1.8,G[2]);b.set(53,56,'#5c0c20');b.line(54,54,57,51,'#4c8c44');for(const x of[55,58,60])b.line(x,58,x-(f?1:0),61,L[0]);b.outline();p.stamp(b,0,0);},
-  mini(p,f){mini16(p,f,['','.......a........','..aaa.a.a...c...','.a...a..a..c.c..','.a......ggg.c...','..a..ggghggg....','...ggghhgggggg..','..gggggggdgggg..','.gwgggggggdggg..','.ggggggggggggg..','..gg.gggggggg...','..k....gggg.....'],['','','','','','','','','','','','....k.k...k.....','...k..k...k.....','...k.k.....k....'],['','','','','','','','','','','','....k.k...k.....','....k..k..k.....','...k...k...k....'],{g:'#a4dc54',h:'#f4ffc0',d:'#5cb048',w:'#7c1428',a:'#3c7c3c',c:'#3c7c3c',k:'#2c6440'});},
+    const b=new Px(64,64);b.sprite(52,53,['..a..ggg..','...gghhgg.','.ggghhgggd','eggggggggd','.gg.ggggd.','..'+(f?'k.k..k..':'.k.k..k.')],{g:G[2],h:G[4],d:G[1],e:'#8c1430',a:L[0],k:L[0]});b.outline();p.stamp(b,0,0);},
+  mini(p,f){body(p,4,['.......gggg.....','.....gghhhggg...','..ggghhhgggggg..','.ggghgggggggdg..','.gwgggggggdddg..','.geggggdddddd...','..gg.ggggdd.....'],{g:'#a4dc54',h:'#f0ffb8',d:'#5cb048',w:'#fff',e:'#a01c38'});
+    steps(p,f,'#2c6440',[4,7,10],11);wire(p,'#2c6440',[[3,6],[2,3],[5,1+f],[8,1+f]],[[12,5],[13,2]],[[14,6],[15,4]]);},
   latin:'Acyrthosiphon pisum',size:'2–4 mm',
-  fact:'In summer, aphids are born already pregnant. A mother can be carrying her daughters and her granddaughters at the same time, like a very small set of nesting dolls.'});
+  fact:'In summer aphids are born already pregnant. A mother can be carrying her daughters and her granddaughters at the same time.'});
 })();

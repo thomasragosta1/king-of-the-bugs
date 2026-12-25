@@ -12,7 +12,7 @@
 //   Audio2.song()                        {name,bpm,beats,bars,loopStart,loopBeats} of the current song, or null
 //   Audio2.mix('lead',0,.2)              fade one track of the current song (rhythm game, story moments)
 //   Audio2.render(name,seconds,{solo})   → Promise<AudioBuffer>, faster than real time. 'sfx:coin' works too.
-//   Audio2.measure(name)                 → Promise<{lufs,peak,seconds,tracks:{name:lufs}}> for balancing a mix
+//   Audio2.measure(name,seconds?)        → Promise<{lufs,peak,seconds,tracks:{name:lufs}}> for balancing a mix
 //   Audio2.notes(name)                   the compiled notes and chords, for checking a tune on paper
 //
 // In ?test nothing is played or loaded unless Audio2.allowInTest() is called; render() always works.
@@ -74,8 +74,9 @@ const lift=(pc,at)=>at+((pc-at)%12+12)%12;             // lowest pitch ≥ at wi
 /** Semitones above the chord's root for "degree" n: 1 3 5 7 are the chord's, 2 4 6 come from the key. */
 function degree(ch,key,n){const oct=Math.floor((n-1)/7)*12,iv=ch.iv,fromKey=c=>{const i=c.find(i=>key.pcs.includes((ch.root+i)%12));return i===undefined?c[0]:i;};
   return oct+[0,iv[4]?iv[4]-12:fromKey([2,1]),iv[1],fromKey([5,6]),iv[2],fromKey([9,8]),iv[3]||fromKey([10,11])][(n-1)%7];}
-/** A chord's notes stacked close above `at`: neighbouring chords move smoothly without any extra work. */
-const voicing=(ch,at)=>[...new Set(ch.iv.filter(i=>i!==null).map(i=>lift((ch.root+i)%12,at)))].sort((a,b)=>a-b);
+/** A chord's notes stacked close above `at`: neighbouring chords move smoothly without any extra work.
+ *  The root of a maj7 or 7b9 stays with the bass, or it would grind against the note next door. */
+const voicing=(ch,at)=>[...new Set(ch.iv.filter((i,n)=>i!==null&&(n||(ch.iv[3]!==11&&ch.iv[4]!==13))).map(i=>lift((ch.root+i)%12,at)))].sort((a,b)=>a-b);
 
 // ═════════════ reading parts ═════════════
 /** Split at bar lines and unfold % and *3. */
@@ -100,7 +101,7 @@ function readPart(src,step,barLen,where){
     const len=(t-t0)/barLen;if(Math.abs(len-Math.round(len))>1e-4||len<.5)throw new Error(`${where}, bar ${bi+1}: ${+(t-t0).toFixed(3)} beats instead of ${barLen} in "${bar}"`);});
   return{ev:out,len:t};}
 /** {k:'x...x...',h:'x.'} → hits. Every line repeats on its own. */
-function readDrums(lanes,total,where){const step=4/(lanes.g||16),out=[];for(const k in lanes){if(k==='g')continue;if(!DRUMS[k])throw new Error(`${where}: no drum "${k}"`);const s=bars(lanes[k]).join('').replace(/\s/g,'');for(let i=0;i*step<total-1e-6;i++){const c=s[i%s.length];if('xXo'.includes(c))out.push({t:i*step,d:step,drum:k,v:c==='X'?1.25:c==='o'?.45:1});}}return out;}
+function readDrums(lanes,total,barLen,where){const step=4/(lanes.g||16),out=[];for(const k in lanes){if(k==='g')continue;if(!DRUMS[k])throw new Error(`${where}: no drum "${k}"`);const s=bars(lanes[k]).join('').replace(/\s/g,'');if(s.length*step>barLen&&s.length*step%barLen)throw new Error(`${where}.${k}: ${s.length} characters don't fill whole bars`);for(let i=0;i*step<total-1e-6;i++){const c=s[i%s.length];if('xXo'.includes(c))out.push({t:i*step,d:step,drum:k,v:c==='X'?1.25:c==='o'?.45:1});}}return out;}
 
 /** Song text → flat, sorted list of notes with times in beats. Done once, when the song is first needed. */
 function compile(name){
@@ -113,11 +114,14 @@ function compile(name){
     const chordAt=t=>{for(let i=ch.length-1;i>=0;i--)if(ch[i].t<=t+1e-6)return ch[i];throw new Error(`${at}: this part follows the chords, but there are none`);};
     const ev=[];
     for(const tr in s.tracks){const T=s.tracks[tr],part=d[tr]!==undefined?d[tr]:T.pat;if(!part)continue;const where=`${at}.${tr}`,inst=d.inst&&d.inst[tr],vol=d.vol&&d.vol[tr]!==undefined?d.vol[tr]:1;
-      if(T.kit){for(const e of readDrums(part,total,where))ev.push(Object.assign(e,{tr,v:e.v*vol}));continue;}
+      if(T.kit){for(const e of readDrums(part,total,bar,where))ev.push(Object.assign(e,{tr,v:e.v*vol}));continue;}
       const p=readPart(part,4/(T.step||8),bar,where),low=pitch(T.at||'C4');let prev=null;
-      for(let off=0;off<total-1e-6;off+=p.len)for(const e of p.ev){const t=e.t+off;if(t>=total-1e-6)break;let n=e.n;
-        if(!n){const c=chordAt(t);if(e.bass)n=[lift(c.bass,low)];else if(e.deg)n=[lift(c.root,low)+degree(c,key,e.deg)-e.down];else{const v=voicing(c,low);n=e.voice?[v[(e.voice-1)%v.length]+12*Math.floor((e.voice-1)/v.length)]:v;}}
-        const m=e.mark;ev.push({t,d:e.d*(m.includes("'")?.45:1),tr,n,inst,v:e.v*vol*(m.includes('!')?1.3:m.includes('?')?.55:1),from:e.how==='~'&&prev!==null?prev:e.how==='/'?n[0]-1:undefined,fall:m.includes('\\')});prev=n[n.length-1];}}
+      const add=(e,t,d)=>{let n=e.n;
+        if(!n){const c=chordAt(t);
+          if(e.bass)n=[lift(c.bass,low)];else if(e.deg)n=[lift(c.root,low)+degree(c,key,e.deg)-e.down];else{const v=voicing(c,low);n=e.voice?[v[(e.voice-1)%v.length]+12*Math.floor((e.voice-1)/v.length)]:v;}
+          if(e.bass||e.voice===0){const next=ch.find(q=>q.t>t+1e-6&&q.t<t+d-.2);if(next){add(e,next.t,t+d-next.t);d=next.t-t;}}}       // a held chord moves on when the harmony does
+        const m=e.mark;ev.push({t,d:d*(m.includes("'")?.45:1),tr,n,inst,v:e.v*vol*(m.includes('!')?1.3:m.includes('?')?.55:1),from:e.how==='~'&&prev!==null?prev:e.how==='/'?n[0]-1:undefined,fall:m.includes('\\')});prev=n[n.length-1];};
+      for(let off=0;off<total-1e-6;off+=p.len)for(const e of p.ev)if(e.t+off<total-1e-6)add(e,e.t+off,Math.min(e.d,total-e.t-off));}
     return secs[id]={len:total,ev,ch};};
   const ev=[],marks=[],chords=[];let t0=0;
   for(const f of s.form){const[,id,up]=/^(\w+)([+-]\d+)?$/.exec(f),sec=section(id),shift=+up||0;marks.push(t0);
@@ -328,8 +332,8 @@ function makeRig(ctx){
   r.wave=k=>{if(!r.waves[k]){const h=WAVES[k],rms=Math.sqrt(h.reduce((s,a)=>s+a*a,0)/2),im=new Float32Array(h.length+1);h.forEach((a,i)=>{im[i+1]=a*.25/rms;});r.waves[k]=ctx.createPeriodicWave(new Float32Array(im.length),im,{disableNormalization:true});}return r.waves[k];};
   r.buffer=(k,make)=>{if(!r.buffers[k]){const s=make(ctx.sampleRate),b=ctx.createBuffer(1,s.length,ctx.sampleRate);b.getChannelData(0).set(s);r.buffers[k]=b;}return r.buffers[k];};
   /** A small bright hall made of fading noise, one for the music bus and one for jingles. */
-  r.verb=bus=>{if(!r.verbs.has(bus)){const sr=ctx.sampleRate,L=Math.floor(sr*1.9),b=ctx.createBuffer(2,L,sr);
-    for(let c=0;c<2;c++){const d=b.getChannelData(c),rand=seeded(c+5);let lp=0;for(let i=0;i<L;i++){const t=i/sr;lp+=(rand()*2-1-lp)*(.55*Math.exp(-t*1.6)+.06);d[i]=lp*Math.exp(-t*3.4)*Math.min(1,t/.012);}}
+  r.verb=bus=>{if(!r.verbs.has(bus)){const sr=ctx.sampleRate,L=Math.floor(sr*1.4),b=ctx.createBuffer(2,L,sr);
+    for(let c=0;c<2;c++){const d=b.getChannelData(c),rand=seeded(c+5);let lp=0;for(let i=0;i<L;i++){const t=i/sr;lp+=(rand()*2-1-lp)*(.55*Math.exp(-t*1.6)+.06);d[i]=lp*Math.exp(-t*3.4)*Math.min(1,t/.012,(1.4-t)*5);}}
     const v=ctx.createConvolver();v.buffer=b;v.connect(bus);r.verbs.set(bus,v);}return r.verbs.get(bus);};
   return r;}
 
@@ -452,7 +456,10 @@ if(!inTest){
 // ═════════════ listening without speakers ═════════════
 async function render(name,seconds,o={}){const fx=name.startsWith('sfx:')&&SFX[name.slice(4)],song=fx?fx.song:name;if(!fx&&!SONGS[name])throw new Error('nothing called '+name);
   const sec=seconds||(song?secondsOf(song)+2:sfxSamples(fx,44100).length/44100),r=makeRig(new OfflineAudioContext(2,Math.ceil(sec*44100),44100));
-  if(song)new Player(r,song,{at:0,solo:o.solo,from:o.from,bus:fx?'sfx':'duck'}).schedule(sec);else{const s=r.ctx.createBufferSource();s.buffer=sfxBuffer(r,name.slice(4));s.connect(r.G(fx.v,r.sfx));s.start();}
+  if(song){const p=new Player(r,song,{at:0,solo:o.solo,from:o.from,bus:fx?'sfx':'duck'}),ctx=r.ctx;p.schedule(ctx.suspend?1.5:sec);
+    // Work in slices like the live player does: thousands of waiting notes would make it crawl. (Firefox can't pause, so it gets them all.)
+    if(ctx.suspend)for(let t=1;t<sec;t++)ctx.suspend(t).then(()=>{p.schedule(t+1.5);return ctx.resume();});}
+  else{const s=r.ctx.createBufferSource();s.buffer=sfxBuffer(r,name.slice(4));s.connect(r.G(fx.v,r.sfx));s.start();}
   return r.ctx.startRendering();}
 /** Loudness the way broadcasters count it (ITU-R BS.1770, gated), close enough to balance songs against each other. */
 function lufs(buf){const biquad=(x,b,a)=>{const y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=b[0]*x[i]+b[1]*x1+b[2]*x2-a[0]*y1-a[1]*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v;}return y;};
@@ -460,7 +467,7 @@ function lufs(buf){const biquad=(x,b,a)=>{const y=new Float32Array(x.length);let
   for(let i=0;i+W<=buf.length;i+=W>>1){let e=0;for(const y of ch)for(let j=i;j<i+W;j++)e+=y[j]*y[j];blocks.push(e/W);}
   const db=e=>-.691+10*Math.log10(e+1e-12),mean=a=>a.reduce((s,e)=>s+e,0)/a.length,loud=blocks.filter(e=>db(e)>-70);if(!loud.length)return -99;const gate=db(mean(loud))-10;return db(mean(loud.filter(e=>db(e)>gate)));}
 const peakOf=b=>{let p=0;for(let c=0;c<b.numberOfChannels;c++)for(const y of b.getChannelData(c))p=Math.max(p,Math.abs(y));return p;};
-async function measure(name){const all=await render(name),out={lufs:+lufs(all).toFixed(1),peak:+peakOf(all).toFixed(2),seconds:+all.duration.toFixed(1)};if(SONGS[name]){out.tracks={};for(const k in SONGS[name].tracks)out.tracks[k]=+lufs(await render(name,0,{solo:k})).toFixed(1);}return out;}
+async function measure(name,seconds){const all=await render(name,seconds),out={lufs:+lufs(all).toFixed(1),peak:+peakOf(all).toFixed(2),seconds:+all.duration.toFixed(1)};if(SONGS[name]){out.tracks={};for(const k in SONGS[name].tracks)out.tracks[k]=+lufs(await render(name,seconds,{solo:k})).toFixed(1);}return out;}
 
 return{music,sfx,volumes,beat,render,measure,
   notes:name=>compile(name),songs:()=>Object.keys(SONGS),sounds:()=>Object.keys(SFX),

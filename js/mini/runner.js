@@ -17,6 +17,7 @@
  *    paint(g)           the 240×216 picture  hud()     extras in 480×432 units
  *    per                combo links per multiplier step
  *    progress()         0..1                 stats()   [[label,value],..] for the score card
+ *    capBox:[x,width]  where the caption sits, if not the full width
  *    warm()             optional list of functions that pre-build art, one per frame
  *  and calls  this.hurt() gain() link() burst() pop() say() banner() win(). */
 const Arcade=(()=>{
@@ -27,12 +28,13 @@ const Arcade=(()=>{
   const star=on=>art('star'+on,25,24,p=>{const pts=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?5.2:11.6;pts.push([12.5+Math.cos(a)*r,12.8+Math.sin(a)*r]);}p.gpoly(pts,on?'#f8c028':'#4a5070',{});if(on)p.sprite(8,8,['ww','w.'],{w:'#fffbe0'});p.outline(on?'#6a3a08':'#23283a');});
   /** Rows of the 8×8 heading font as booleans, so letters can be rebuilt out of clouds or neon. */
   function glyphs(str){const c=makeCanvas(str.length*8,8),q=c.getContext('2d',{willReadFrequently:true});q.font='8px "Press Start 2P"';q.textBaseline='alphabetic';q.fillStyle='#fff';q.fillText(str,0,8);const d=q.getImageData(0,0,c.width,8).data,out=[];for(let y=0;y<8;y++){out.push([]);for(let x=0;x<c.width;x++)out[y].push(d[(y*c.width+x)*4+3]>127);}return out;}
+  const fullMoon=()=>art('fullmoon',126,126,p=>{p.ball(62.5,62.5,61,61,'#e8ecd8',{dither:.7,amb:.35});p.clip();for(const[x,y,r]of[[40,44,13],[74,34,8],[84,72,15],[46,86,10],[66,60,6],[24,68,6],[92,46,5],[70,100,7]]){p.ell(x,y,r,r*.9,'#cdd4c8');p.ell(x+1,y+1,r-1.5,r*.9-1.5,'#d8dece');}p.unclip();});
   /** Key cap for any button; directions get an arrow so no key names are ever written out. Returns its width. */
   function cap(x,y,b){if(!DIRS[b])return UI.hint(x,y,b,'');cutRect(x,y-10,20,20,'#12141f',3);cutRect(x+1,y-9,18,17,'#f8f6e8',3);const[dx,dy]=DIRS[b];X.fillStyle=INK;X.beginPath();X.moveTo(x+10+dx*5,y-1+dy*5);X.lineTo(x+10-dx*3-dy*5,y-1-dy*3-dx*5);X.lineTo(x+10-dx*3+dy*5,y-1-dy*3+dx*5);X.fill();return 24;}
 
   const PAUSE=[434,4,42,40];
   const Shell={
-    per:12,
+    per:12,capBox:[30,420],
     // ── life of a run ──
     enter(a){
       Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:a.easy?1:0,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,
@@ -44,7 +46,7 @@ const Arcade=(()=>{
     /** 1 at first, then a little slower after each time the hearts ran out. */
     get slow(){return[1,.87,.77][Math.min(2,this.fails)];},
     heal(){this.maxH=this.fails?5:3;this.hearts=this.maxH;},
-    pause(on){if(on&&this.mode!=='play'&&this.mode!=='howto')return;if(on===this.paused)return;this.paused=on;Sfx(on?'pause':'back');if(on)UI.setFocus('resume',this.name);else{this.ready=this.mode==='play'?50:0;UI.setFocus('go',this.name);}},
+    pause(on){if(on&&this.mode!=='play'&&this.mode!=='howto')return;if(on===this.paused)return;this.paused=on;Sfx(on?'open':'close');if(on)UI.setFocus('resume',this.name);else{this.ready=this.mode==='play'?50:0;UI.setFocus('go',this.name);}},
     win(){if(this.mode==='play'){this.mode='outro';this.mt=0;this.inv=0;}},
     finish(win){Scenes.pop({win,score:win?Math.max(1,this.score):this.score,max:this.max});},
 
@@ -58,7 +60,8 @@ const Arcade=(()=>{
       if(this.ready>0){if(--this.ready%16===1)Sfx('tick');return;}
       this.clk++;this.mt++;this._decor();
       if(this.mode==='play'){if(this.inv>0)this.inv--;this.step();}
-      else if(this.mode==='outro'){if(this.outro(this.mt)){this.mode='tally';this.mt=0;this.stars=1+(this.score>=this.good)+(this.score>=this.max);this.record=this.score>this.best;UI.setFocus('done',this.name);Sfx('fanfare');}}
+      else if(this.mode==='outro'){let over=this.outro(this.mt);if(this.mt>40&&(Input.held('a')||this.ptr.held))for(let i=0;i<2&&!over;i++)over=this.outro(++this.mt); // hold to hurry the ending along
+        if(over){this.mode='tally';this.mt=0;this.stars=1+(this.score>=this.good)+(this.score>=this.max);this.record=this.score>this.best;UI.setFocus('done',this.name);Sfx('fanfare');}}
       else if(this.mode==='swoon'){ // out of hearts: the iris closes, we go back a little, everything is kinder
         if(this.mt===34){this.fails++;this.heal();this.parts=[];this.retry();this.inv=90;}
         if(this.mt>70){this.mode='play';this.banner('ONCE MORE, GENTLY','More hearts. Slower world.');}}
@@ -68,7 +71,7 @@ const Arcade=(()=>{
     /** Buttons are answered here rather than where they are drawn, so a slow frame can never swallow a press. */
     _buttons(){const f=UI.fire,on=id=>f===id&&(UI.fire=null,Sfx('select'),Input.buzz(),true);
       if(this.paused){if(on('resume'))this.pause(false);else if(on('quit'))this.finish(false);}
-      else if(this.mode==='howto'){if(on('go')){this.mode='play';this.mt=0;Sfx('start');this.start();}else if(on('pause'))this.pause(true);}
+      else if(this.mode==='howto'){if(on('go')){this.mode='play';this.mt=0;Sfx('go');this.start();}else if(on('pause'))this.pause(true);}
       else if(this.mode==='play'){if(on('pause'))this.pause(true);}
       else if(this.mode==='tally'&&this.mt>30&&on('done')){if(this.shown<this.score)this.shown=this.score;else this.finish(true);}},
     /** One finger or the mouse, in picture coordinates. down = first frame, held, up = released this frame.
@@ -87,7 +90,7 @@ const Arcade=(()=>{
     /** Lose a heart. Returns false while still blinking from the last one. */
     hurt(x,y,word='OUCH!'){if(this.inv>0||this.mode!=='play')return false;this.hearts--;this.chain=0;this.inv=this.fails?120:90;Sfx('hit');Fx.shake(6,16);this.pop(x,y-14,word,'#ff8a90');this.burst(x,y,14,{c:['#fff','#ffd048','#ff6070']});if(this.hearts<=0){this.mode='swoon';this.mt=0;this.sx=x;this.sy=y;Sfx('faint');}return true;},
     /** Another link in the combo. Every few links (`per`) raise the multiplier, up to ×5. */
-    link(){this.chain++;this.topChain=Math.max(this.topChain,this.chain);if(this.chain%this.per===0&&this.chain<=this.per*4){Sfx('combo',{r:1+this.mult*.1});this.comboT=20;}},
+    link(){this.chain++;this.topChain=Math.max(this.topChain,this.chain);if(this.chain%this.per===0&&this.chain<=this.per*4){Sfx('powerup',{r:1+this.mult*.1});this.comboT=20;}},
     get mult(){return Math.min(5,1+Math.floor(this.chain/this.per));},
     /** Score n × the multiplier, with a floating number when x is given. */
     gain(n,x,y,c='#fff8c0',word=''){const v=n*this.mult;this.score+=v;if(x!==undefined)this.pop(x,y,word||'+'+v,c);return v;},
@@ -116,15 +119,15 @@ const Arcade=(()=>{
         else{const s=Math.max(1,Math.round(q.s*Math.min(1,k*2)));g.fillRect(Math.round(q.x),Math.round(q.y),s,s);}}},
     _iris(v){const R=Math.hypot(PW,PH)*clamp(v,0,1);g.fillStyle='#0c0a18';g.beginPath();g.rect(0,0,PW,PH);g.moveTo(this.sx+R,this.sy);g.arc(this.sx,this.sy,R,0,Math.PI*2,true);g.fill('evenodd');},
     _hud(){
+      TO(this.score,426,27,24,'#fff','right','bold');if(this.mode==='outro')return; // nothing else in front of the endings
       for(let i=0;i<this.maxH;i++){const b=this.hearts===1&&i===0&&this.clk%30<8?2:0;X.drawImage(heart(i<this.hearts?1:0),10+i*24-b/2,8-b/2,22+b,20+b);}
       if(this.progress){const v=clamp(this.progress(),0,1),x=178,w=126;cutRect(x-3,15,w+6,8,'#12141f',2);X.fillStyle='#4a5070';X.fillRect(x,17,w,4);X.fillStyle='#f8d048';X.fillRect(x,17,Math.round(w*v),4);cutRect(x+Math.round(w*v)-5,13,10,12,'#12141f',3);cutRect(x+Math.round(w*v)-3,15,6,8,'#fff',2);}
-      TO(this.score,426,27,24,'#fff','right','bold');
       if(this.chain>=this.per){if(this.comboT>0)this.comboT--;const s=16+(this.comboT||0)/2|0,c=['#fff','#fff','#90f0a0','#70d8ff','#ffb0f0','#ffd048'][this.mult];TO('×'+this.mult,12,56,s,c,'left','head');X.fillStyle='#12141f';X.fillRect(12,62,40,5);X.fillStyle=c;X.fillRect(13,63,Math.round(38*(this.mult>=5?1:this.chain%this.per/this.per)),3);}
       const[x,y,w,h]=PAUSE;UI.panel(x+4,y+2,34,32,'glass');X.fillStyle='#f8f6e8';X.fillRect(x+14,y+10,5,16);X.fillRect(x+23,y+10,5,16);
       if(this.mode==='play'&&!this.paused)UI.hit('pause',x,y,w,h,{nofocus:true});
     },
     _banner(){const b=this.ban;if(!b)return;const a=ease.out(b.l/18)*(1-ease.in((b.l-108)/22)),y=92;X.globalAlpha=.72*a;X.fillStyle='#14122a';X.fillRect(0,y-26,GW,b.sub?62:42);X.globalAlpha=a;X.fillStyle='#f8d048';X.fillRect(0,y-26,GW*a,2);X.fillRect(GW-GW*a,y+(b.sub?34:14),GW*a,2);const dx=(1-ease.out(b.l/22))*120;TO(b.text,GW/2-dx,y+3,16,'#fff','center','head');if(b.sub)T(b.sub,GW/2+dx,y+26,20,'#f8e8b0','center');X.globalAlpha=1;},
-    _caption(){const c=this.line;if(!c)return;const a=Math.min(ease.out(c.l/12),clamp((c.n-c.l)/12,0,1)),lines=wrap(c.text,336,20),h=54,x=30,w=420,y=c.y+(1-a)*20;X.globalAlpha=a*.94;UI.panel(x,y,w,h,'dark');X.globalAlpha=a;
+    _caption(){const c=this.line;if(!c)return;const a=Math.min(ease.out(c.l/12),clamp((c.n-c.l)/12,0,1)),[x,w]=this.capBox,lines=wrap(c.text,w-84,20),h=54,y=c.y+(1-a)*20;X.globalAlpha=a*.94;UI.panel(x,y,w,h,'dark');X.globalAlpha=a;
       cutRect(x+8,y+7,48,40,'#b8d0e8',3);const im=typeof c.who==='string'?Chars.portrait(c.who,{talk:c.l<60&&Math.floor(c.l/5)%2}):null;if(typeof c.who!=='string')X.drawImage(c.who,x+8,y+7,48,40);else if(im)X.drawImage(im,14,8,48,40,x+8,y+7,48,40);else{X.save();X.beginPath();X.rect(x+8,y+7,48,40);X.clip();X.translate(x+32,y+52);X.scale(2,2);Chars.draw(X,c.who,0,0,'down',0,{t:0});X.restore();}
       lines.slice(0,2).forEach((l,i)=>T(l,x+68,y+(lines.length>1?24:33)+i*20,20,'#f8f6e8'));X.globalAlpha=1;},
     _howto(){
@@ -147,7 +150,7 @@ const Arcade=(()=>{
       const rec=this.record&&this.shown>=this.score;T(rec?'New best!':'Best '+Math.max(this.best,this.record?0:this.score),GW/2,by+16,20,rec&&this.t%30<18?'#2a9a50':'#8a8e98','center');
       X.globalAlpha=1;UI.btn('done',150,y+h-62,180,46,'Continue',{color:'#f8e08a'});},
   };
-  return{PW,PH,g,art,glyphs,cap,register(name,def){Scenes.register(name,Object.defineProperties(Object.create(Shell),Object.getOwnPropertyDescriptors(def)));}};
+  return{PW,PH,art,glyphs,fullMoon,cap,register(name,def){Scenes.register(name,Object.defineProperties(Object.create(Shell),Object.getOwnPropertyDescriptors(def)));}};
 })();
 
 // ─────────────────────────────────────────────────────────────
@@ -334,7 +337,7 @@ const Arcade=(()=>{
         const gr=this.vh>0?(this.bounced||this.holdA?UP:CUT):this.diving?.75:DOWN;this.h+=this.vh*k;this.vh-=gr*k;
         if(this.h<=0){if(ground&&this.h>-9){this.h=0;this.vh=0;this.air=false;this.coyote=6;this.bounced=false;this.burstAt(0,4,{c:[s.turf],v:1});if(duck)this.slide=24;}
           else if(this.h<-60){this.fell();}}}
-      if(!this.air){if(duck)this.slide=Math.max(this.slide,10);if(this.slide>0){if(this.slide===10&&!this.sliding)Sfx('slide');if(!(this.slide<2&&this.underSpoon()))this.slide--;if(this.clk%4===0)this.burstAt(1,1,{c:['#fff'],v:1,vx:-1});}}
+      if(!this.air){if(duck)this.slide=Math.max(this.slide,10);if(this.slide>0){if(this.slide===10&&!this.sliding)Sfx('dash');if(!(this.slide<2&&this.underSpoon()))this.slide--;if(this.clk%4===0)this.burstAt(1,1,{c:['#fff'],v:1,vx:-1});}}
       this.sliding=this.slide>0;
       this.collide(k);
     },
@@ -354,20 +357,20 @@ const Arcade=(()=>{
             if(o.k==='o'){this.got++;this.link();this.gain(10);Sfx('coin',{r:1+Math.min(24,this.chain)*.035});this.burst(PX+dx,y,5,{c:[STRETCH[o.i].glow,'#fff'],v:1.4,life:18,k:'spark'});}
             else this.spell(o.ch,PX+dx,y);}
           continue;}
-        if(o.k==='pig'){if(!o.done&&dx<=0){o.done=true;this.pigT=0;this.say('pig',PIG[o.n],230);Sfx('oink');}continue;}
-        if(o.k==='flip'){if(!o.done&&dx<=0){o.done=true;this.flipTo=1-this.flipTo;this.stand();Sfx('boing');Sfx('warp');Fx.flash('#fff',10);this.burst(PX,this.yAt(10),24,{c:['#fff','#ff70d4','#f8d83c'],v:3});}continue;}
+        if(o.k==='pig'){if(!o.done&&dx<=0){o.done=true;this.pigT=0;this.say('pig',PIG[o.n],230);Sfx('honk',{r:.7});}continue;}
+        if(o.k==='flip'){if(!o.done&&dx<=0){o.done=true;this.flipTo=1-this.flipTo;this.stand();Sfx('bounce');Sfx('warp');Fx.flash('#fff',10);this.burst(PX,this.yAt(10),24,{c:['#fff','#ff70d4','#f8d83c'],v:3});}continue;}
         if(this.bubble>0||o.k==='gap')continue;
         if(o.k==='spoon'){if(dist<12&&this.h+body>o.h&&this.hurt(PX+8,this.yAt(20),'CLONK!')){this.slide=20;}continue;}
         const[w,top]=HIT[o.k];if(dist>w+4||o.bumped)continue;
         if(o.k==='cap'&&!this.air&&dx>9){this.h=top*clamp((w+4-dx)/12,0,1);continue;} // trot up the side of the cap, then off it goes
         if(o.k==='cap'||(this.vh<=0&&this.air&&this.h>top-8-Math.abs(this.vh))){if(this.h<=top+1){ // landed on it
               const big=o.k==='cap';this.h=top;this.vh=big?BOUNCE:o.k==='bed'?4.1:3.9;this.air=true;this.bounced=true;this.slide=0;this.diving=false;o.sq=1;const y=this.yAt(top);
-              Sfx(big||o.k==='bed'?'boing':'snooze',{r:big?1:1.2});this.burst(PX,y,10,{c:['#fff',STRETCH[this.zone].cap],v:2});
+              Sfx(big||o.k==='bed'?'bounce':'bell',{r:big?1:1.2});this.burst(PX,y,10,{c:['#fff',STRETCH[this.zone].cap],v:2});
               if(o.k==='clock'){o.hit=true;o.flat=true;this.snoozed++;this.link();this.gain(50,PX+10,y-14,'#ffe060','SNOOZE!');}else if(!big){this.link();this.gain(20,PX+8,y-14,'#c0e8ff','BOING');}}}
         else if(this.h<top-3&&dist<w&&this.hurt(PX+6,this.yAt(14),o.k==='clock'?'RRRING!':'BONK!')){this.vh=2.6;this.air=true;this.bounced=true;this.h=Math.max(this.h,1);o.bumped=true;}
       }
     },
-    spell(ch,x,y){this.letters[ch]=true;this.link();const n=Object.keys(this.letters).length;Sfx('letter',{r:1+n*.12});this.burst(x,y,18,{c:['#ffd048','#fff','#ff90d0'],v:2.6,k:'spark'});if(n===5){this.score+=1000;this.pop(x,y,'D R E A M !','#ffd048',28);Sfx('fanfare');}else this.gain(150,x,y,'#ffe890');},
+    spell(ch,x,y){this.letters[ch]=true;this.link();const n=Object.keys(this.letters).length;Sfx('star',{r:1+n*.12});this.burst(x,y,18,{c:['#ffd048','#fff','#ff90d0'],v:2.6,k:'spark'});if(n===5){this.score+=1000;this.pop(x,y,'D R E A M !','#ffd048',28);Sfx('fanfare');}else this.gain(150,x,y,'#ffe890');},
 
     // ── climbing ──
     startClimb(){const rows=[];CLIMB.forEach((r,n)=>{for(const side of[0,1])if(r[side]!=='.')rows.push({k:r[side],side:side?1:-1,d:160+n*ROW,hit:this.climb&&r[side]==='M'&&this.letters.M});});
@@ -378,7 +381,7 @@ const Arcade=(()=>{
       const c=this.climb,k=this.slow,p=this.ptr;this.bloom++;const end=CLIMB.length*ROW,v=lerp(1.9,2.9,smooth(c.d/end));c.d+=v*k*(this.inv>70?.5:1);
       let to=0;if(Input.pressed('left'))to=-1;else if(Input.pressed('right'))to=1;else if(Input.pressed('a')||Input.pressed('up'))to=-c.side;else if(p.down)to=p.x<PW/2?-1:1;
       if(to&&to!==c.side&&c.hop>=1){c.side=to;c.hop=0;Sfx('hop');this.burst(PW/2-to*42,CY,5,{v:1});}if(c.hop<1)c.hop=Math.min(1,c.hop+.1);
-      const n=Math.floor(clamp((c.d/end-.12)/.27,-1,2.99));if(n>=c.words){c.words++;Sfx('high',{r:1+n*.2});Fx.shake(2,14);}
+      const n=Math.floor(clamp((c.d/end-.12)/.27,-1,2.99));if(n>=c.words){c.words++;Sfx('grow',{r:1+n*.2});Fx.shake(2,14);}
       for(const o of c.rows){if(o.hit)continue;const y=CY-(o.d-c.d)-6;if(y<CY-30||y>CY+24)continue;const x=PW/2+o.side*42;if(Math.abs(x-this.cx)>26)continue;
         if(o.k==='o'){if(Math.abs(y-CY)<20){o.hit=true;this.got++;this.link();this.gain(10);Sfx('coin',{r:1+Math.min(24,this.chain)*.035});this.burst(x,y,5,{c:['#fff','#ffe890'],v:1.4,life:18,k:'spark'});}}
         else if(o.k==='M'){o.hit=true;this.spell('M',x,y);}

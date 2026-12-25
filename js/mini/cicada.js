@@ -15,7 +15,7 @@
  *   how                  up to 3 rows {pic(g,t),name,note,keys:[..],touch}; pic paints a 50×32 pixel box
  *   reset(args)          fresh state on `this`; this.easy is already set
  *   tick()               one 1/60 s of play. Call this.finish({win,score,max,stars,title,lines,quote}) when over
- *   paint()              draw everything except pause and results (also runs behind the how-to page)
+ *   paint(hud)           draw everything except pause and results; hud is false behind the how-to page and the results
  *   rest()               optional: animation while a menu covers the game
  *  B or the corner button pauses. After a loss the next go is played with this.easy = true. */
 const MiniFrame=(()=>{
@@ -45,6 +45,11 @@ const MiniFrame=(()=>{
   function show(dy=0){X.drawImage(canvas,0,dy,GW,GH);}
 
   const starArt=[0,1].map(on=>pxCanvas(25,24,p=>{const pts=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?5.2:11.6;pts.push([12.5+Math.cos(a)*r,12.8+Math.sin(a)*r]);}p.gpoly(pts,on?'#f8c028':'#4a5070');if(on)p.sprite(8,8,['ww','w.'],{w:'#fffbe0'});p.outline(on?'#6a3a08':'#23283a');}));
+  /** A scrap of music as a sound effect: Sfx(tune('id',{bpm,key,beats,vol,tracks,A})) (song format: audio.js). Games that need
+   *  music locked to their frame counter chop it into bars and start one every so many frames. */
+  const tuned=new Set();
+  function tune(id,def){if(!tuned.has(id)){tuned.add(id);defJingle(id,Object.assign({form:['A']},def));}return id;}
+
   /** Key cap: directions get an arrow, anything else the device's own label. Returns its width. */
   function cap(x,y,b){if(!DIRS[b])return UI.hint(x,y,b,'');cutRect(x,y-10,20,20,'#12141f',3);cutRect(x+1,y-9,18,17,'#f8f6e8',3);const[dx,dy]=DIRS[b];X.fillStyle=INK;for(let i=0;i<5;i++){const w=2*i+2;if(dx)X.fillRect(x+10+dx*(4-i*1.8)-1,y-1-w/2,2,w);else X.fillRect(x+10-w/2,y-2+dy*(4-i*1.8),w,2);}return 24;}
   /** One line of controls: caps, then words */
@@ -68,7 +73,7 @@ const MiniFrame=(()=>{
         if(this.st!=='pause'&&this.go.rest)this.go.rest();
         if(!back)return;Sfx('back');
         if(this.st==='pause')this.to('play');else if(this.st==='how')this.quit();else if(this.n>40)this.quit();},
-      draw(){this.go.paint();
+      draw(){this.go.paint(this.st==='play'||this.st==='pause');
         if(this.st==='play'){UI.panel(438,6,34,32,'glass');X.fillStyle='#f8f6e8';X.fillRect(448,14,5,16);X.fillRect(457,14,5,16);if(UI.hit('pause',434,0,46,44,{nofocus:true,sfx:'open'}))this.to('pause');return;}
         X.fillStyle='rgba(12,10,28,.58)';X.fillRect(0,0,GW,GH);this[this.st+'Page']();},
       howPage(){const rows=game.how,rh=78,top=70;H(game.title,GW/2,34,16,'#12101f','center');H(game.title,GW/2,32,16,'#fff','center');T(this.best?'Best '+this.best:game.sub,GW/2,56,20,'#f8e8b0','center');
@@ -95,7 +100,7 @@ const MiniFrame=(()=>{
         if(r.win?a:b)this.quit(out==='Good enough'?{win:true,skipped:true}:{});else if(a||b)this.fresh('play');},
     });
   }
-  return{define,view,canvas,show,Parts,ring,disc,cap,W,H:Hh};
+  return{define,view,canvas,show,Parts,ring,disc,cap,tune,W,H:Hh};
 })();
 
 (()=>{
@@ -140,8 +145,7 @@ const MiniFrame=(()=>{
 
   // ── sound ── The band is chopped into one-beat jingles started by the frame counter, so the music, the notes
   // and the lights share one clock, and pausing the game pauses the song. Your own notes are jingles too.
-  const BPM=3600/BEAT,made=new Set();
-  const jingle=(id,vol,beats,tracks,part)=>{if(!made.has(id)){made.add(id);defJingle(id,{bpm:BPM,key:'Em',beats,vol,tracks,A:Object.assign({bars:1},part),form:['A']});}return id;};
+  const jingle=(id,vol,beats,tracks,part)=>MiniFrame.tune(id,{bpm:3600/BEAT,key:'Em',beats,vol,tracks,A:Object.assign({bars:1},part)});
   const KIT={ // sixteenths of one bar per drum, see DRUMS in audio.js
     intro:{k:'x.......x.......',i:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},verse:{k:'x.......x.x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},
     chorus:{k:'x...x...x...x...',S:'....x.......x...',H:'..x...x...x...x.',j:'x.x.x.x.x.x.x.x.'},solo:{k:'x..x..x.x..x..x.',S:'....x.......x..o',r:'x.x.x.x.x.x.x.x.'}};
@@ -392,7 +396,7 @@ const MiniFrame=(()=>{
     unleash(){if(this.star<1||this.starT)return;this.star=0;this.starT=BAR*3;Sfx('powerup');Fx.flash('#b0fff0',18);for(const s of[-1,1])for(let y=110;y<HH;y+=5)this.parts.add(120+s*half(y),y,{vx:s*rnd(.3,1.4),vy:-rnd(.5,1.8),life:40,k:'spark',c:pick(['#40e0d0','#ffffff','#a0fff0'])});},
 
     // ── painting ──
-    paint(){const f=this.f,g=V,hum=this.part&&this.part[0]==='hum'&&!this.over?f-this.part[1]*BAR:-1;
+    paint(hud){const f=this.f,g=V,hum=this.part&&this.part[0]==='hum'&&!this.over?f-this.part[1]*BAR:-1;
       g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
       // how far the camera has fallen (0 stage … 1 roots) during THE HUM
       const fall=hum<0?0:smooth((hum-14)/70)-smooth((hum-3*BAR+20)/50);
@@ -400,7 +404,7 @@ const MiniFrame=(()=>{
       if(fall>.01){g.save();g.translate(0,Math.round((1-fall)*HH));this.paintRoots(g,hum);g.restore();}
       if(hum<0||hum>3*BAR+20)this.paintRoad(g,f,hum<0?1:smooth((hum-3*BAR-20)/40));
       this.parts.draw(g);MiniFrame.show();
-      if(hum<0)this.hud(f);else if(hum>150&&hum<3*BAR-30){X.globalAlpha=smooth((hum-150)/40)*(1-smooth((hum-3*BAR+70)/36));const s='hello, up there.';let x=GW/2-textW(s,28)/2;for(let i=0;i<s.length;i++){TO(s[i],x,74+Math.sin(hum*.07+i*.5)*3,28,'#c8fff0');x+=textW(s[i],28);}X.globalAlpha=1;}},
+      if(hum<0){if(hud)this.hud(f);}else if(hum>150&&hum<3*BAR-30){X.globalAlpha=smooth((hum-150)/40)*(1-smooth((hum-3*BAR+70)/36));const s='hello, up there.';let x=GW/2-textW(s,28)/2;for(let i=0;i<s.length;i++){TO(s[i],x,74+Math.sin(hum*.07+i*.5)*3,28,'#c8fff0');x+=textW(s[i],28);}X.globalAlpha=1;}},
 
     paintStage(g,f,hum){const c=this.clock,beat=f<0||this.over?c/BEAT%1:f/BEAT%1,quiet=hum>=0||(this.over&&!this.over.win),jump=quiet?0:1,hop=k=>-Math.round(Math.abs(Math.sin(Math.PI*beat))*k*jump),m=this.mood;
       const big=this.part&&(this.part[0]==='chorus'||this.part[0]==='finale'||this.part[0]==='end');

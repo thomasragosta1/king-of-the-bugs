@@ -46,7 +46,7 @@ const Rules={
       if(f.heal)s=Math.max(s,hurt>.5?hurt*f.heal*1.5/(1+u.heals*2):0);
       if(f.status&&!t.status&&!(f.status==='sleep'&&t.awake))s=Math.max(s,(f.status==='sleep'?.5:.42)*mv.acc/100*healthy);
       if(f.stage){const who=f.side==='self'?u:t,room=Object.keys(f.stage).some(k=>Math.abs(who.stage[k])<2);if(room&&hurt<.45)s=Math.max(s,.36*healthy*(f.stage.atk?1:.75));}
-      if(f.shield)s=Math.max(s,u.shield?0:.18);
+      if(f.shield)s=u.hid?0:Math.max(s,u.shield?0:.18);
     }
     return s;
   },
@@ -60,7 +60,7 @@ const Rules={
 
   /** XP for one bug from beating a foe. Catches up bugs that are behind, slows down bugs that are ahead. */
   xp(foe,bug,o={}){
-    const b=BUGS[foe.id].base,yieldOf=(.95+(b.hp+b.atk+b.def+b.spd)/300)*(1+foe.lv*.005);
+    const b=BUGS[foe.id].base,yieldOf=(.95+(b.hp+b.atk+b.def+b.spd)/300)*(1+foe.lv*.0075);
     return Math.max(1,Math.round(foe.lv*yieldOf*clamp(1+(foe.lv-bug.lv)*.2,.25,3)*(o.trainer?1.6:1)*(o.fought?1:.6)*(hasPerk('xp')?1.2:1)));
   },
 
@@ -88,7 +88,7 @@ class Fighter{
   constructor(bug,side,index,o={}){
     this.bug=bug;this.side=side;this.index=index;this.scale=o.scale||1;this.o=o;
     this.stage={atk:0,def:0,spd:0};this.status=null;this.left=0;this.awake=0;this.heals=0;
-    this.shield=this.rest=this.silent=this.out=this.fought=false;this.charge=null;this.refresh();
+    this.shield=this.hid=this.rest=this.silent=this.out=this.fought=this.known=false;this.charge=null;this.refresh();
   }
   /** Re-read stats after a level up. */
   refresh(){this.base=statsOf(this.bug);this.max=Math.max(1,Math.floor(this.base.hp*this.scale));}
@@ -99,7 +99,7 @@ class Fighter{
   get usable(){return this.hp>0&&!this.silent;}
   stat(k){let v=this.base[k]*Rules.STAGES[this.stage[k]+3];if(k==='spd')v*=this.status==='sticky'?.25:this.status==='stun'?.5:1;return Math.max(1,v);}
   /** Leaving the field shakes off everything that was about position. */
-  leave(){this.stage={atk:0,def:0,spd:0};this.charge=null;this.rest=this.shield=false;if(this.status==='dizzy'||this.status==='sticky')this.status=null;}
+  leave(){this.stage={atk:0,def:0,spd:0};this.charge=null;this.rest=this.shield=this.hid=false;if(this.status==='dizzy'||this.status==='sticky')this.status=null;}
 }
 
 class Fight{
@@ -114,7 +114,9 @@ class Fight{
     this.ally=o.ally?new Fighter(newBug(o.ally.bug[0],o.ally.bug[1],o.ally.bug[2]||{}),'ally',0):null;
     this.learned=[];this.evos=new Map();this.moulted=[];
   }
-  label(f){return f.side==='foe'?(this.trainer?'Foe ':'Wild ')+f.name:f.name;}
+  label(f){return f.side==='foe'?(this.trainer?'Foe ':'Wild ')+f.name:f.side==='ally'?`${this.o.ally.name}'s ${f.name}`:f.name;}
+  /** Note a foe down in the dex. `known` = you had met this species before, so its type is no secret. */
+  meet(f){f.known=!!G.seen[f.id];markSeen(f.id);}
   other(f){return f===this.d?this.a:this.d;}
   get canRun(){return !this.trainer&&!this.o.noRun&&this.a.status!=='sticky';}
   get canSwitch(){return this.a.status!=='sticky';}
@@ -125,7 +127,7 @@ class Fight{
 
   // ── the loop ──
   async run(view){
-    this.v=view;G.stats.battles++;markSeen(this.d.id);
+    this.v=view;G.stats.battles++;this.meet(this.d);
     await view.intro(this);
     await this.fire('start');await this.settle();
     while(!this.over)await this.round();
@@ -187,6 +189,8 @@ class Fight{
     if(u.status==='dizzy'&&chance(.3)){u.charge=null;await this.v.idle(u,'dizzy',`${me} is so dizzy it walked into itself!`);const o=Rules.damage(u,u,{t:null,p:40,fxt:{}});return this.hurt(u,o.dmg,{self:true});}
     if(mv.fxt.charge&&!u.charge){u.charge=mv;await this.v.charge(u,mv,`${me} is winding up ${mv.name}…`);return this.shift(u,{def:1});}
     u.charge=null;if(mv.fxt.recharge)u.rest=true;
+    // Hiding only works if you come out in between, or nobody could ever lose.
+    if(mv.fxt.shield&&u.hid){u.hid=false;return this.v.say(`${me} can't hide twice in a row!`);}u.hid=!!mv.fxt.shield;
     return mv.p?this.strike(u,t,mv):this.effect(u,t,mv);
   }
   /** A damaging move: animate, take the timing grade, then land it or miss. */
@@ -205,6 +209,7 @@ class Fight{
     for(;i<n&&t.hp>0;i++){
       last=Rules.damage(u,t,mv,k*venomproof);const dealt=await this.hurt(t,last.dmg,{u,mv,out:last,i,n,grade:o.grade,burst:o.burst});total+=dealt;
     }
+    if(t.side==='foe')t.known=true;
     if(!o.burst){
       if(mine)this.addHum(({good:5,perfect:9}[o.grade]||0)+(last.mult>1?4:0)+(last.crit?3:0));
       else if(t.side==='mine')this.addHum(14*total/t.max+(guard?3:0));
@@ -225,7 +230,7 @@ class Fight{
     const f=mv.fxt,atFoe=(f.status||f.side==='foe');await this.v.effect({u,t:atFoe?t:u,mv});
     if(atFoe&&t.shield){t.shield=false;return this.v.blocked(u,t,`${this.label(t)} was protected!`);}
     if(atFoe&&!chance(mv.acc/100))return this.v.miss(u,t,`${this.label(t)} dodged it!`);
-    if(f.heal){if(u.hp>=u.max&&!f.shield)await this.v.say(`${this.label(u)} is already full.`);else await this.heal(u,f.heal/(1<<Math.min(3,u.heals)));if(!f.shield)u.heals++;}
+    if(f.heal){if(u.hp>=u.max&&!f.shield)await this.v.say(`${this.label(u)} is already full.`);else await this.heal(u,f.heal/(1<<Math.min(3,u.heals)));u.heals++;}
     if(f.shield){u.shield=true;await this.v.shield(u,`${this.label(u)} is ready for anything!`);}
     await this.side(u,t,mv,true);
   }
@@ -279,7 +284,7 @@ class Fight{
   async switchTo(f,why='switch'){
     const old=this.a;if(old===f)return;await this.v.recall(old,f,why);old.leave();this.a=f;f.fought=true;await this.v.send(f,why);
   }
-  async sendFoe(f){this.d.leave();this.d=f;markSeen(f.id);await this.v.send(f,'next');}
+  async sendFoe(f){this.d.leave();this.d=f;this.meet(f);await this.v.send(f,'next');}
   /** Bring the field up to date: fainted bugs leave, the next ones arrive, silenced bugs step back. */
   async settle(){
     for(;;){
@@ -348,7 +353,7 @@ class Fight{
       async swap(s,id,lv,o={}){
         const list=s==='mine'?F.mine:F.foes,old=at(s),known=typeof id==='object'&&list.find(f=>f.bug===id);
         const f=known||new Fighter(typeof id==='object'?id:newBug(id,lv||old.lv,o),s==='mine'?'mine':'foe',old.index,{look:o});if(!known){f.hp=f.max;list[old.index]=f;}
-        f.silent=false;f.out=false;if(f.hp<=0)f.hp=f.max;f.fought=true;await F.v.recall(old,f,'swap');old.leave();if(s==='mine')F.a=f;else{F.d=f;markSeen(f.id);}await F.v.send(f,'swap');return f;},
+        f.silent=false;f.out=false;if(f.hp<=0)f.hp=f.max;f.fought=true;await F.v.recall(old,f,'swap');old.leave();if(s==='mine')F.a=f;else{F.d=f;F.meet(f);}await F.v.send(f,'swap');return f;},
     };
     // defineProperties rather than assign, so the live getters survive.
     return this._api=Object.defineProperties(api,Object.getOwnPropertyDescriptors(this.v.api?this.v.api(this):{}));

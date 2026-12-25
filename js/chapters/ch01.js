@@ -401,7 +401,7 @@ defMap('mossywoods',{
     {x:9,y:11,w:4,h:2,if:()=>G.quest==='c1_quiet'&&!flag('woodsBack'),run:quietFight},
     {x:9,y:16,w:4,h:1,if:()=>!questReached('c1_quiet'),run:async s=>{await s.read('Up ahead it goes grey. It isn\'t dark, just grey. Your bug won\'t take another step.');await s.walk('player','d2');}},
   ],
-  wild:{n:7,if:()=>flag('firstCatch'),list:[['stag',4,7,5],['bee',4,7,8],['stinkbug',4,6,9],['worm',3,6,9],['cricket',3,6,9],['ladylarva',4,6,10],['ladybug',7,9,3,()=>hasCrest('moss')],['ambush',5,7,2],['firefly',5,7,2],['silkworm',4,6,2,()=>flag('hatched_monarch')]]},
+  wild:{n:7,if:()=>flag('firstCatch'),list:[['stag',4,7,5],['bee',4,7,8],['stinkbug',4,6,9],['worm',3,6,9],['cricket',3,6,9],['ladylarva',4,6,10],['ladybug',9,10,3,()=>hasCrest('moss')],['ambush',5,7,2],['firefly',5,7,2],['silkworm',4,6,2,()=>flag('hatched_monarch')]]},
 });
 
 async function firstCatch(s){

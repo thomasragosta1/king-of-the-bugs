@@ -46,16 +46,18 @@ const MenuKit=(()=>{
         const time=this.clock(s.time),tw=textW(time,20);T(time,x+w-14,by+27,20,'#6a6e80','right');
         const f=this.fit(s.name,w-120-tw,28,'bold');T(s.name,ix,by+29,f,INK,'left','bold');
         T(this.place(s.map),ix,by+49,18,'#5a6078');if(o.label){const lw=textW(o.label,18,'bold');cutRect(x+w-lw-26,by+35,lw+14,20,s.done?'#c89018':'#4a5a80',3);T(o.label,x+w-19,by+51,18,'#fff','right','bold');}
-        s.party.slice(0,6).forEach((b,i)=>X.drawImage(BugArt.mini(b.id,'left',on?((UI.t>>4)+i)%2:0,{gold:b.gold}),ix+i*(w<420?29:32)-2,by+h-38,32,32));
+        s.party.slice(0,6).forEach((b,i)=>X.drawImage(BugArt.mini(b.id,'left',on?((UI.t>>4)+i)%2:0,{gold:b.gold}),ix+i*Math.min(32,(w-264)/(s.party.length-1||1)|0)-2,by+h-38,32,32));
         if(!s.party.length)T('No bugs yet',ix,by+h-14,18,'#8a887c');this.pips(x+w-142,by+h-24,s.crests);
       }else{T(o.empty||'Empty',x+w/2,by+h/2+8,24,'#6a6858','center');if(o.label)T(o.label,x+16,by+28,20,'#7a7868','left','bold');}
       if(on)UI.cursor(x-2,by+h/2);
       return UI.hit(id,x,y,w,h,o);},
     /** Flat-bottomed pixel cloud. tones: [top, upper, body, low, base] */
     cloud(w,h,seed,tones){
-      const p=new Px(w,h),r=seeded(seed),m=new Uint8Array(w*h),n=Math.round(w/11);
-      for(let i=0;i<n;i++){const u=(i+.5)/n,R=h*(.32+.5*Math.sin(u*Math.PI))*(.8+r()*.3),cx=R+(w-2*R)*u,cy=h-2-R*.55;for(let y=0;y<h-1;y++)for(let x=0;x<w;x++)if((x-cx)**2+((y-cy)*1.12)**2<R*R)m[y*w+x]=1;}
-      for(let x=0;x<w;x++){let d=-1;for(let y=0;y<h;y++){if(!m[y*w+x]){d=-1;continue;}d++;const low=h-2-y;p.set(x,y,low<2?tones[4]:low<4+((x>>1)&1)?tones[3]:d<2?tones[0]:d<5||(d<7&&(x+y)&1)?tones[1]:tones[2]);}}
+      const p=new Px(w,h),r=seeded(seed),m=new Uint8Array(w*h),n=Math.max(3,Math.round(w/h*2)),flat=h-2;
+      // a row of round puffs sitting on a flat base: small, big, middling… A puff stands 1.7R tall, so R stays under h/1.7
+      for(let i=0;i<n;i++){const u=(i+.5)/n,big=Math.sin(u*Math.PI),R=(h-3)/1.7*(.3+.7*big)*(i%2?.72+r()*.1:.92+r()*.08),cx=R+(w-1-2*R)*u,cy=flat-R*.7;
+        for(let y=0;y<flat;y++)for(let x=0;x<w;x++)if((x-cx)**2+(y-cy)**2<R*R)m[y*w+x]=1;}
+      for(let x=0;x<w;x++){let d=-1;for(let y=0;y<h;y++){if(!m[y*w+x]){d=-1;continue;}d++;const low=flat-y;p.set(x,y,low<2?tones[4]:low<4+((x>>1)&1)?tones[3]:d<2?tones[0]:d<5||(d<7&&(x+y)&1)?tones[1]:tones[2]);}}
       return p.canvas();},
     /** Freeze whatever is on screen as the background of the scene that is opening. Call it first thing in draw();
      *  give the scene `get modal(){return !this.shot;}` so the scene below is painted once more for the photograph. */
@@ -91,9 +93,9 @@ Scenes.register('saved',{
 
 // ═════════ SCENE: MENU ═════════
 const TILES=[
-  ['party','BUGS','#f4c8a8',()=>G.party.length+' of '+PARTY_MAX],['hotel','HOTEL','#e4c8ec',()=>G.box.length+(G.box.length===1?' guest':' guests')],['bag','BAG','#f4dc98',()=>money(G.money)],
-  ['dex','BUGDEX','#f4b0a8',()=>Object.keys(G.caught).length+' of '+DEX.length],['wardrobe','WARDROBE','#a8d8f4',()=>(GEAR.hat[G.gear.hat]||{}).perk?'Lucky hat!':'Get changed'],['travel','MAP','#b8e4a0',()=>flag('noTravel')?'No flights':flag('fastTravel')?'Bee Line open':'Where am I?'],
-  ['questlog','QUEST','#f8e4b4',()=>'Chapter '+chapterNow()],['save','SAVE','#b4d0f8',()=>currentSlot===null?'Pick a slot':'Slot '+(currentSlot+1)],['options','OPTIONS','#d4d8e4',()=>'Make it yours'],
+  ['party','BUGS','#f4c8a8',()=>G.party.length+' of '+PARTY_MAX],['hotel','HOTEL','#e4c8ec',()=>G.box.length+(G.box.length===1?' guest':' guests')],['bag','BAG','#f4dc98',()=>{const n=Object.values(G.bag).reduce((a,b)=>a+b,0);return n+(n===1?' thing':' things');}],
+  ['dex','BUGDEX','#f4b0a8',()=>Object.keys(G.caught).length+' of '+DEX.length],['wardrobe','WARDROBE','#a8d8f4',()=>(GEAR.hat[G.gear.hat]||{}).perk?'Lucky hat!':'Get changed'],['travel','MAP','#b8e4a0',()=>flag('noTravel')?'No flights':flag('fastTravel')?'Bee Line':'Where am I?'],
+  ['questlog','QUEST','#f8e4b4',()=>'Chapter '+chapterNow()],['save','SAVE','#b4d0f8',()=>currentSlot===null?'Pick a slot':'Slot '+(currentSlot+1)],['options','OPTIONS','#d4d8e4',()=>'Your way'],
 ];
 const money=n=>n.toLocaleString('en-US')+' coins';
 const objective=()=>{const q=QUESTS[G.quest];return q?(typeof q.text==='function'?q.text():q.text):G.flags.gameDone?'Go wherever you like. You have earned it.':'See what happens next.';};
@@ -116,7 +118,7 @@ Scenes.register('menu',{
     UI.backdrop();const info=money(G.money)+'   '+MenuKit.clock(G.stats.time);let name=MenuKit.place(G.map);const room=GW-40-textW(info,20),sz=name.length*14>room?12:14;while(name.length*sz>room)name=name.slice(0,-2)+'…';
     UI.header('',info);H(name,14,26,sz,'#fff');
     // objective
-    const on=UI.isFocus('goal'),lines=wrap(objective(),382,22).slice(0,2);cutRect(12,49,456,52,'#161a28',5);cutRect(12,46,456,52,on?'#f8c838':'#12141f',5);cutRect(14,48,452,48,'#34466c',4);cutRect(20,54,36,36,'#f8d048',5);X.fillStyle='#7a4a08';X.fillRect(35,60,6,15);X.fillRect(35,79,6,6);
+    const on=UI.isFocus('goal'),lines=wrap(objective(),382,22);if(lines.length>2)lines.splice(1,9,lines[1].replace(/ ?\S*$/,'…'));cutRect(12,49,456,52,'#161a28',5);cutRect(12,46,456,52,on?'#f8c838':'#12141f',5);cutRect(14,48,452,48,'#34466c',4);cutRect(20,54,36,36,'#f8d048',5);X.fillStyle='#7a4a08';X.fillRect(35,60,6,15);X.fillRect(35,79,6,6);
     lines.forEach((l,i)=>T(l,68,(lines.length>1?68:79)+i*21,22,'#fff'));if(UI.hit('goal',12,46,456,52))this.choose('questlog');
     TILES.forEach(([id,label,color,sub],i)=>{const x=12+(i%3)*154,y=108+(i/3|0)*76,f=UI.isFocus(id),dy=f?-1+Math.round(Math.sin(UI.t*.12)):0;
       cutRect(x,y+4,148,67,'#161a28',5);cutRect(x,y+dy,148,68,f?'#f8c838':'#2b3044',5);cutRect(x+2,y+2+dy,144,64,color,4);X.fillStyle='rgba(255,255,255,.35)';X.fillRect(x+6,y+4+dy,136,3);
@@ -128,6 +130,163 @@ Scenes.register('menu',{
     cutRect(12,340,304,58,'#12141f',5);cutRect(14,342,300,54,'#23283a',4);Object.keys(CRESTS).forEach((c,i)=>{const x=20+i*36.5|0;cutRect(x,352,34,34,'#161a28',5);if(hasCrest(c))X.drawImage(CrestArt.get(c),x+1,353);else cutRect(x+12,364,10,10,'#343b54',3);});
     if(UI.btn('quit',326,346,142,46,'Quit to title',{size:20,color:'#d8d4c8'}))this.choose('quit');
     UI.footer([['a','Choose'],['b','Back to the game']]);
+  },
+});
+
+// ═════════ SCENE: QUESTLOG ═════════
+// The story so far, one page a chapter. A page appears once its chapter is over (flag cN_done).
+const STORY=[
+  {title:'THE MIX-UP',crest:'moss',bugs:['firefly','monarch','stag'],text:"You slept for ten years and woke up in the Entomology Department, of all places. They gave you somebody else's bug. Your house is a museum about your nap. Then the Quiet came to Mossy Woods, and you sent it packing."},
+  {title:'WEEDS',crest:'ripple',bugs:['strider','waterbug','whirligig'],text:'A man in a paper crown had chained up the boardwalk. You raced water striders for his royal permission, found another card that says SORRY WE MISSED YOU, and learned that being king is mostly lonely.'},
+  {title:'SOMETHING IN THE MUSHROOMS',crest:'spore',bugs:['slug','pillbug','fungus'],text:'A village inside mushrooms, where everybody dreams of the same circle of light. A pig with excellent manners dug up a truffle. Jesse handed you a pillbug and would not say why.'},
+  {title:'HIGH, HIGH, HIGH',crest:'cloud',bugs:['tentcat','cicada','elephant'],text:'You ate the truffle and climbed to a country in the treetops, where you played a show with Old Seventeen, the best napper in the world. For one second, in the last chorus, you heard everything hum.'},
+  {title:'LONG LIVE THE QUEEN',crest:'honey',bugs:['honeybee','hornet','honeybee'],text:'Five bees were missing and you found them all, even the dramatic one. The Queen told you an old story about a parcel and a bargain. You ate Mad Honey. Something with very large eyes came down to say hello.'},
+  {title:'SORRY WE MISSED YOU',bugs:['radiocockroach','cyberant','fruitfly'],text:'They were not gods. They were couriers, 419 million years late, and they need a signature from whoever is in charge of Earth. You filled in the form. The ship was so surprised that it fell out of the sky.'},
+  {title:'DUST',crest:'dune',bugs:['scorpion','antlion','velvetant'],text:'A camel mended your arm. You dug a spaceship out of the sand, piece by piece, argued with an Old Antlion about the last one, and drove into the sunset with a very happy scientist.'},
+  {title:'MUSHI CITY',crest:'neon',bugs:['cockroach','rhino','jumper'],text:'A great big city without one butterfly in it. You found the crew hiding in plain sight, beat El Rey in the Bug Dome, and came back to a missing door. They took the core. They took the pillbug, too.'},
+  {title:'FORTY WINKS',bugs:['bedbug','dragonfly','centipede'],text:'You tiptoed up SWATCO Tower and opened every jar on the way. At the top was a woman who had not slept for ten years. A very small friend hummed her to sleep, and you flew home on a dragonfly.'},
+  {title:'SMALL',crest:'colony',bugs:['leafcutter','scarab','armyant'],text:'One nibble of mushroom and the village green was a jungle. You passed an exam in dung, held a bridge against an army, and the Ant Queen gave you the last of the eight crests.'},
+  {title:'THE HEART',bugs:['glowworm','pillbug','velvetworm'],text:'You went down to the heart of everything, and she knew you at once. You saw that night again, all of it. Jesse came to say sorry. And the pillbug has a name. His name is King.'},
+  {title:'DELIVERY DAY',bugs:['cometfly','tardigrade','stamptick'],text:'You touched the blue thing. You flew to the Moon, took a ticket, and found your parcel among everything that was ever lost. The doctor took off his glasses. Then the lights went out.'},
+  {title:'WAKE UP',bugs:['quietmite','pillbug','nullmoth'],text:'Everything was tidy and nobody hummed. They asked you, very kindly, to stay. Something small went walking along the bottom of the credits, and would not hear of it.'},
+  {title:'KING OF THE BUGS',bugs:['bee','king','monarch'],text:'The Courts of all the bugs stood up, one by one, for a crustacean in a bottlecap. The parcel was signed for. The whole world came back in colour. Long live the King.'},
+];
+const chapterNow=()=>clamp(flag('chapter')||1,1,STORY.length);
+const isDone=n=>!!(flag('c'+n+'_done')||flag('gameDone'));
+/** One friendly line about where to go for the current objective */
+function whereTo(){const q=QUESTS[G.quest];if(!q)return '';if(q.hint)return typeof q.hint==='function'?q.hint():q.hint;
+  const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';const arrow=Opts.arrows?' Follow the yellow arrow.':'';if(map===G.map)return "It's right here."+arrow;
+  const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`:`That's in ${there}.`+arrow;}
+Scenes.register('questlog',{
+  enter(){const now=chapterNow();this.page=null;this.rows=[];for(let n=now;n>=1;n--)this.rows.push(n);UI._lists.story=null;delete UI._lists.story;UI.setFocus('story:0','questlog');},
+  /** Chapters that can be opened, oldest first */
+  get told(){return this.rows.filter(isDone).reverse();},
+  update(){const L=this.told;
+    if(this.page!==null){const i=L.indexOf(this.page);if(Input.pressed('b')||Input.pressed('a')){Sfx('close');Input.eat('a');this.page=null;}else for(const[d,b]of[[-1,'left'],[1,'right']])if(Input.repeat(b)&&L[i+d])this.turn(L[i+d]);return;}
+    if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
+  turn(n){this.page=n;this.pt=this.t;Sfx('paper');},
+  draw(){
+    if(this.page!==null)return this.drawPage(this.page);
+    UI.backdrop('#5a4630','#523f2b');UI.header('QUEST');
+    let sz=28,ls;while((ls=wrap(objective(),400,sz)).length>2&&sz>20)sz--;const low=(ls.length-1)*28;UI.panel(12,48,456,120+low,'box');T('Right now',34,82,20,'#c8372c','left','bold');ls.forEach((l,i)=>T(l,34,110+i*28,sz,INK));
+    wrap(whereTo(),410,20).slice(0,2).forEach((l,i)=>T(l,34,136+low+i*20,20,'#5a6078'));
+    T('The story so far',16,194+low,22,'#f8e8c8','left','bold');
+    const i=UI.list('story',18,204+low,432,194-low,this.rows.length,(i,x,y,w,h,f)=>{const n=this.rows[i],s=STORY[n-1],d=isDone(n);cutRect(x,y,w,h,f?'#f8c838':'#2b2018',4);cutRect(x+2,y+2,w-4,h-4,d?'#f4e4bc':'#d8c8a0',3);
+      cutRect(x+8,y+7,30,h-14,d?'#b8583c':'#8a7a5c',3);T(n,x+23,y+29,22,'#fff','center','bold');T(s.title,x+48,y+29,MenuKit.fit(s.title,w-190,24),INK);if(d&&s.crest)X.drawImage(CrestArt.get(s.crest),x+w-120,y+5);T(d?'Read':'Now',x+w-14,y+28,20,d?'#8a5a28':'#c8372c','right','bold');if(f)UI.cursor(x-1,y+h/2);},{rowH:42,gap:5});
+    if(i>=0){if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast("You're still in the middle of that one.");}
+    UI.footer([['a','Read'],['b','Back']]);},
+  drawPage(n){const s=STORY[n-1],L=this.told,i=L.indexOf(n),k=ease.out((this.t-this.pt)/12),off=Math.round((1-k)*24);
+    UI.backdrop('#5a4630','#523f2b');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#6a3a24',7);cutRect(24,20,432,374,'#e0c890',5);cutRect(28,20,424,370,'#f8ecc8',5);
+    X.globalAlpha=k;H('CHAPTER '+n,GW/2,54,12,'#a8623c','center');H(s.title,GW/2,80,textW(s.title,16,'head')>390?12:16,'#4a2c20','center');
+    // the picture: three bugs on a little stage
+    cutRect(56,94,368,104,'#4a2c20',4);cutRect(59,97,362,98,['#a8dcf0','#f8d0a0','#c8b8f0','#f8c8dc'][n%4],3);cutRect(59,160,362,35,['#88c868','#d8a860','#8a78b8','#b0d078'][n%4],3);
+    s.bugs.forEach((b,j)=>{const x=GW/2-32+(j-1)*112,y=112+(j===1?14:6);X.globalAlpha=k*.25;X.fillStyle='#202040';X.beginPath();X.ellipse(x+32,y+61,24,5,0,0,7);X.fill();X.globalAlpha=k;X.drawImage(BugArt.get(b,{frame:((this.t>>4)+j)&1,flip:j===0}),x,y+2);});
+    if(s.crest)X.drawImage(CrestArt.get(s.crest),GW/2-16,184);
+    TW_(wrap(s.text,376,22),52,238+off,25,22,'#3c2a20');X.globalAlpha=1;
+    if(L[i-1]&&UI.btn('prev',34,352,92,40,'Earlier',{nofocus:true}))this.turn(L[i-1]);if(L[i+1]&&UI.btn('next',354,352,92,40,'Later',{nofocus:true}))this.turn(L[i+1]);
+    UI.footer([['b','Close the book']]);},
+});
+
+// ═════════ SCENE: TRAVEL ═════════
+// Region map, 240×164 picture pixels at 2×. at = pin, r = how much cloud hides it until you have been there.
+const PLACES={
+  mosswick:{at:[88,88],r:0,text:'Home. There is a museum about you.'},mossywoods:{at:[86,56],r:15,text:'Trees, and Margo laughing somewhere.'},
+  murkypond:{at:[124,66],r:14,text:'Weeds. Ripples. A king, he says.'},lilyport:{at:[128,98],r:14,text:'A town on stilts. Mind the gaps.'},
+  hollow:{at:[134,38],r:14,text:'Where they found you.'},sporeham:{at:[108,28],r:13,text:'Everybody lives in a mushroom.'},
+  high:{at:[42,22],r:0,sky:true,text:'Up past the top of the last tree.'},hivemeadow:{at:[44,78],r:20,text:'Flowers, and somebody humming.'},hive:{at:[24,62],r:0,text:"The Queen's front door."},
+  wreckage:{at:[176,100],r:17,text:'Sand, and quite a lot of spaceship.'},joadsrest:{at:[198,122],r:16,text:'Lanterns, soup, one excellent camel.'},antlionpit:{at:[166,126],r:13,text:'Do not lean over.'},
+  mushicity:{at:[206,62],r:20,text:'Eight million people and a neon beetle.'},swatlobby:{at:[222,44],r:0,text:'A quieter tomorrow. Shh.'},
+  undergrass:{at:[66,108],r:0,text:'The village green, from ankle height.'},formica:{at:[84,124],r:15,text:'Population: eleven million. One of them says hi.'},underroot:{at:[112,130],r:14,text:'Down, and down, and glowing.'},
+  moon:{at:[208,16],r:0,sky:true,text:'It is quiet up here. The good kind.'},ship:{at:[160,16],r:0,sky:true,text:'Do not touch the blue thing.'},
+};
+const been=id=>!!G.visited[id];
+let chart=null;                     // the painted map (kept; the clouds and sky places are drawn on top)
+function paintMap(){
+  const W=240,H=164,p=new Px(W,H),r=seeded(14);
+  // land: overlapping blobs with a wobbly coast; each pixel takes the ground of the nearest region
+  const BLOBS=[[84,86,54,40],[44,76,34,28],[120,50,42,32],[126,98,38,34],[176,108,48,32],[204,64,30,30],[92,120,38,24],[160,74,40,26]];
+  const GROUNDS=[[88,88,'grass'],[86,56,'wood'],[124,66,'wood'],[128,98,'grass'],[134,38,'spore'],[108,28,'spore'],[44,78,'flower'],[24,62,'flower'],[176,100,'sand'],[198,122,'sand'],[166,126,'sand'],[206,62,'city'],[84,124,'grass'],[156,62,'grass']];
+  const TONE={grass:['#a4dc70','#80c858'],wood:['#6cb860','#52a052'],spore:['#a88cc8','#8c70b4'],flower:['#d0e074','#b0cc5c'],sand:['#f4d890','#e4c078'],city:['#c0c8d8','#a4aec4']};
+  const height=(x,y)=>{let b=-9;for(const[cx,cy,rx,ry]of BLOBS)b=Math.max(b,1-Math.hypot((x-cx)/rx,(y-cy)/ry));return b*20+(vnoise(x/9,y/9,3)-.5)*7+(vnoise(x/4,y/4,8)-.5)*2.5;};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const h=height(x,y);
+    if(h<0){const up=height(x,y-3);p.set(x,y,up>=0?(height(x,y-2)>=0?'#8a6248':'#a87c58'):h>-2.4?'#a8ecf4':h>-5||(h>-6.5&&(x+y)&1)?'#64c0ec':'#46a0dc');continue;}
+    let best=1e9,g='grass';for(const[cx,cy,k]of GROUNDS){const d=Math.hypot(x-cx,y-cy)+(vnoise(x/7,y/7,21)-.5)*16;if(d<best){best=d;g=k;}}
+    p.set(x,y,h<1.6?'#fbeab4':TONE[g][vnoise(x/11,y/8,5)>.5?0:1]);}
+  for(let i=0;i<34;i++){const x=r()*W|0,y=r()*H|0;if(height(x,y)<-9&&height(x+8,y)<-9){p.line(x,y,x+3,y,'#8cd4f4');p.line(x+4,y+1,x+6,y+1,'#8cd4f4');}}
+  // ponds and roads
+  p.ell(124,72,11,6,'#3c8cc8');p.ell(124,72,10,5,'#5cb4e4');p.ell(136,110,15,7,'#3c8cc8');p.ell(136,110,14,6,'#5cb4e4');p.line(118,71,122,71,'#b8e8fc');p.line(130,110,136,110,'#b8e8fc');
+  const road=(...q)=>p.path(q,'#f4e4b8',2);road([44,82],[66,86],[88,90],[92,74],[88,60],[104,58],[114,62]);road([124,64],[128,48],[132,42],[120,32],[110,30]);road([126,80],[126,96]);road([176,102],[192,100],[204,84],[206,70]);road([178,104],[196,120]);
+  // things standing on it, back to front
+  const q=new Px(W,H),list=[],put=(y,fn)=>list.push([y,fn]);
+  const trunk=(x,y,s,c)=>put(y,()=>{q.rect(x,y-2,1,3,'#6a4630');q.ball(x,y-s*1.2,s,s*1.1,c);});
+  const house=(x,y,c)=>put(y,()=>{q.rect(x-4,y-5,9,6,'#f8ecd0');q.rect(x+3,y-5,2,6,'#d8c4a0');q.gpoly([[x-6,y-5],[x,y-11],[x+7,y-5]],c);q.rect(x-1,y-2,2,3,'#7a4a30');q.set(x+2,y-3,'#58a0d8');});
+  const cap=(x,y,s,c)=>put(y,()=>{q.limb([[x,y],[x,y-s]],s*.28,s*.2,'#f0e4d4');q.ball(x,y-s*1.15,s*.85,s*.55,c);q.rect(x-s*.9,y-s*.95,s*1.8,1,mixHex(c,'#201838',.4));q.set(x-s*.3,y-s*1.4,'#fff');q.set(x+s*.35,y-s*1.25,'#fff');q.set(x,y-s*1.2,'#fff');});
+  for(const[x,y]of[[66,50],[74,46],[80,52],[94,46],[100,52],[70,58],[78,64],[98,64],[106,48],[64,64],[110,72],[140,62],[138,76],[108,78],[152,84],[148,58],[160,64],[168,76],[156,72],[104,104],[100,112],[150,100]])trunk(x,y,3.6+r()*1.6,r()>.4?'#3c9450':'#58ac50');
+  for(const[x,y]of[[116,40],[124,30],[142,34],[146,44],[126,46],[96,34],[140,26]])cap(x,y,5+r()*4,pick2(r,['#d85c78','#8a5cc0','#4a90b8']));
+  cap(104,32,10,'#c84c60');cap(113,34,8,'#e09040');
+  house(82,88,'#d85040');house(95,90,'#4878c8');house(88,98,'#e0a040');house(76,97,'#58a858');house(122,98,'#48a8a0');house(134,100,'#d87850');for(const x of[118,125,131,138])q.line(x,99,x,103,'#6a4a34');
+  for(let i=0;i<34;i++){const x=22+r()*46,y=62+r()*34;if(height(x,y)>3)flowerDot(q,x|0,y|0,['#f87090','#fff','#f8a838','#b088f0'][i%4]);}
+  put(66,()=>{q.limb([[24,68],[24,52]],2.4,1.6,'#8a5c38');q.ball(24,48,11,8,'#5cac50');q.ball(27,57,4,5,'#f0b030');q.line(24,56,30,56,'#c07818');q.line(24,59,30,59,'#c07818');q.set(27,60,'#5a3010');});
+  // the ship, nose down in the sand
+  put(102,()=>{q.ball(178,98,9,4,'#a8b4c8',{rot:-.4});q.ball(181,94,4,3.4,'#70e0d0');q.limb([[168,88],[164,82],[168,77]],1.6,3,'#8890a0');q.ell(174,103,8,1.4,'#c89c58');});
+  put(124,()=>{for(const[x,c]of[[190,'#c85048'],[202,'#4a80b8'],[197,'#e0a040']]){q.gpoly([[x-6,124],[x,115],[x+6,124]],c);q.rect(x-1,120,2,4,'#4a3028');}q.limb([[210,124],[209,113]],1.2,1,'#a8783c');for(const s of[-1,1]){q.curve(209,113,209+s*3,109,209+s*6,113,'#48a048',2);}q.ell(198,128,7,2,'#58b8e0');});
+  put(128,()=>{q.ell(166,125,9,5,'#c8985c');q.ell(166,126,6,3,'#9a6c3c');q.ell(166,127,3,1.4,'#4a2c20');});for(const[x,y]of[[186,88],[158,112],[184,134]])put(y,()=>{q.limb([[x,y],[x,y-7]],1.4,1.2,'#58a058');q.limb([[x,y-3],[x+3,y-4],[x+3,y-6]],1,.8,'#58a058');});
+  // the city
+  for(const[x,y,w,h,c]of[[194,58,7,20,'#5868a0'],[203,56,8,30,'#6a5aa8'],[213,58,7,22,'#4a78a8'],[222,58,9,38,'#3c4260'],[198,68,8,15,'#7a88b8'],[209,70,9,19,'#8a6ab0'],[219,70,7,13,'#5a80b0']])put(y,()=>{q.rect(x-(w>>1),y-h,w,h,c);q.rect(x-(w>>1),y-h,2,h,mixHex(c,'#ffffff',.3));q.rect(x+(w>>1)-1,y-h,1,h,mixHex(c,'#101030',.4));for(let j=3;j<h-2;j+=3)for(let i=3;i<w-1;i+=2)if(hash2(x+i,j,4)>.35)q.set(x-(w>>1)+i,y-h+j,hash2(x+i,j,9)>.7?'#ff80c0':'#ffe890');});
+  // an ant hill and a hole that glows
+  put(126,()=>{q.ball(84,124,8,5,'#b88050');q.ball(84,120,4,3,'#c89060');q.ell(84,119,1.4,1,'#3a2018');for(let i=0;i<7;i++)q.set(70+i*3,128+(i&1),'#3a2018');});
+  put(134,()=>{q.ell(112,131,7,3.4,'#4a3860');q.ell(112,132,5,2.2,'#50e0c8');q.ell(112,132,2.6,1,'#e0fff4');cap2(q,104,132);cap2(q,121,133);});
+  put(112,()=>{for(let i=0;i<9;i++)q.line(59+i*2,112,58+i*2+(i%3),104-(i%4),'#3c9450');});
+  list.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());q.outline('auto',{k:.4});p.stamp(q,0,0);
+  const sky=new Px(60,40);sky.limb([[30,40],[29,26]],2,2.4,'#8a5c38');sky.ball(30,22,20,7,'#fff4fa',{amb:.25});sky.ball(18,20,9,6,'#ffe4f0');sky.ball(42,20,9,6,'#ffe4f0');sky.ball(30,12,10,8,'#78c868');sky.ball(24,15,6,5,'#8cd878');sky.ball(37,15,6,5,'#8cd878');sky.set(26,10,'#f87090');sky.set(33,8,'#f8d048');sky.outline('auto',{k:.45});
+  const moon=new Px(30,30);moon.ball(15,15,12,12,'#f0ecd0');for(const[x,y,a]of[[10,10,3],[19,14,2.4],[13,20,2]])moon.ell(x,y,a,a*.8,'#cfc8a8');moon.rect(17,20,6,3,'#5880c0');moon.rect(18,19,4,1,'#f8d048');moon.outline('auto',{k:.4});
+  const tone=['#ffffff','#f4f8ff','#e0e8f8','#c4d0ea','#a8b6da'];
+  return{land:p.canvas(),high:sky.canvas(),moon:moon.canvas(),clouds:[[46,20,2],[36,16,5],[54,22,9]].map(([w,h,s])=>MenuKit.cloud(w,h,s,tone))};
+}
+const pick2=(r,a)=>a[Math.floor(r()*a.length)];
+const flowerDot=(p,x,y,c)=>{p.set(x,y,c);p.set(x-1,y,c);p.set(x+1,y,c);p.set(x,y-1,c);p.set(x,y+1,c);p.set(x,y,'#fff4a0');};
+const cap2=(p,x,y)=>{p.rect(x,y-3,1,4,'#e8dcf0');p.ball(x,y-4,3,2,'#58b8d0');};
+
+/** Which place on the chart a map belongs to: itself, or the nearest one through its doors */
+function nearestPlace(id){if(PLACES[id])return id;let best=null,n=99;for(const p in PLACES){if(!MAPS[p])continue;const r=routeMaps(id,p,true);if(r&&r.length<n){n=r.length;best=p;}}return best;}
+Scenes.register('travel',{
+  enter(){chart=chart||paintMap();this.here=nearestPlace(G.map);this.fly=null;
+    this.stops=Object.keys(PLACES).filter(id=>MAPS[id]&&MAPS[id].fastTravel&&been(id));
+    this.why=flag('noTravel')?'No Bee Line from here. Finish this first.':flag('fastTravel')?'':'It is a lovely map. For now, you walk.';
+    this.sel=this.stops.includes(this.here)?this.here:this.stops[0]||null;if(this.sel)UI.setFocus('pin_'+this.sel,'travel');},
+  update(){
+    if(this.fly){if(++this.fly.t>=64)this.land();return;}
+    if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
+  go(id){if(this.why){Sfx('deny');UI.toast(this.why);return;}if(id===this.here&&G.map===id){Sfx('deny');UI.toast("You're already here.");return;}
+    Sfx('roll');const a=PLACES[this.here]?PLACES[this.here].at:[120,164];this.fly={id,t:0,a,b:PLACES[id].at};},
+  /** Close every menu and arrive */
+  land(){const id=this.fly.id,[x,y]=arrival(id,MAPS[id].fastTravel);while(Scenes.top&&!Scenes.is('world'))Scenes.pop();Script.run(s=>s.warp(id,x,y,'down','fade'));},
+  draw(){
+    const t=this.t,oy=40;X.fillStyle='#46a0dc';X.fillRect(0,0,GW,GH);X.save();X.translate(0,oy);X.scale(2,2);X.drawImage(chart.land,0,0);
+    // high places float over the sea and only exist once you've been
+    if(been('high')){X.globalAlpha=.2;X.fillStyle='#104060';X.beginPath();X.ellipse(44,54,18,4,0,0,7);X.fill();X.globalAlpha=1;X.drawImage(chart.high,12,Math.round(2+Math.sin(t*.03)*1.5));}
+    if(been('moon'))X.drawImage(chart.moon,193,Math.round(3+Math.sin(t*.02)));
+    if(been('swatlobby')&&(t>>5)&1){X.fillStyle='#ff5060';X.fillRect(221,18,2,2);}
+    // clouds hide what you haven't seen
+    for(const id in PLACES){const p=PLACES[id];if(!p.r||been(id))continue;for(let i=0;i<3;i++){const im=chart.clouds[(i+p.at[0])%3],a=i*2.1+p.at[1],x=p.at[0]+Math.cos(a)*p.r*.7+Math.sin(t*.008+i+p.at[0])*2,y=p.at[1]-3+Math.sin(a)*p.r*.55;X.drawImage(im,Math.round((x-im.width/2)*2)/2,Math.round(y-im.height/2));}}
+    X.restore();
+    UI.header(flag('fastTravel')?'THE BEE LINE':'MAP');
+    // pins
+    const P=(id)=>[PLACES[id].at[0]*2,PLACES[id].at[1]*2+oy];
+    for(const id of this.stops){const[x,y]=P(id),on=this.sel===id,b=on?Math.round(Math.abs(Math.sin(t*.1))*-6):0;X.globalAlpha=.3;X.fillStyle='#102040';X.beginPath();X.ellipse(x,y+1,on?9:7,3,0,0,7);X.fill();X.globalAlpha=1;
+      const c=this.why?'#a8a8b8':on?'#f8c838':'#e8483c',k=on?1.25:1;X.fillStyle='#1c2030';X.beginPath();X.arc(x,y-20*k+b,11*k,0,7);X.moveTo(x-8*k,y-14*k+b);X.lineTo(x,y+b);X.lineTo(x+8*k,y-14*k+b);X.fill();X.fillStyle=c;X.beginPath();X.arc(x,y-20*k+b,8.5*k,0,7);X.moveTo(x-6*k,y-14*k+b);X.lineTo(x,y-4+b);X.lineTo(x+6*k,y-14*k+b);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(x,y-20*k+b,3.6*k,0,7);X.fill();
+      if(!this.fly&&UI.hit('pin_'+id,x-24,y-38,48,46,{sfx:'tick'})){if(this.sel===id)this.go(id);else this.sel=id;}}
+    const f=String(UI.focus.travel||'');if(!this.fly&&f.startsWith('pin_')&&this.stops.includes(f.slice(4)))this.sel=f.slice(4);
+    // you
+    if(this.here&&!this.fly){const[x,y]=P(this.here);X.save();X.translate(x+(this.stops.includes(this.here)?26:0),y+8);X.scale(2,2);Chars.draw(X,G.sprite||'player',0,0,'down',0);X.restore();}
+    if(this.fly){const{a,b,t:n}=this.fly,k=ease.inOut(clamp((n-4)/54,0,1)),x=lerp(a[0],b[0],k)*2,y=lerp(a[1],b[1],k)*2+oy-Math.sin(k*Math.PI)*70;for(let i=1;i<9;i++){const q=ease.inOut(clamp((n-4-i*2.4)/54,0,1));if(q>=k)continue;X.fillStyle='#fff8d0';X.globalAlpha=1-i/10;X.fillRect(Math.round(lerp(a[0],b[0],q)*2)-2,Math.round(lerp(a[1],b[1],q)*2+oy-Math.sin(q*Math.PI)*70)-2,4,4);}X.globalAlpha=1;
+      X.save();X.translate(Math.round(x),Math.round(y));X.scale(2,2);Chars.draw(X,G.sprite||'player',0,2,b[0]>=a[0]?'right':'left',0);X.drawImage(BugArt.mini('honeybee',b[0]>=a[0]?'right':'left',(n>>2)&1),-12,-32+(n>>1)%2,24,24);X.restore();}
+    // caption
+    const id=this.sel,here=this.here;UI.panel(8,330,464,70,'box');
+    if(id){const nm=MenuKit.place(id);T(nm,28,359,26,INK,'left','bold');const can=!this.why&&!(id===here&&G.map===id);T(this.why||PLACES[id].text,28,382,MenuKit.fit(this.why||PLACES[id].text,can?320:420,20),'#5a6078');
+      if(can&&!this.fly&&UI.btn('go',362,341,96,46,'Fly!',{color:'#f8d868',size:24,nofocus:true}))this.go(id);}
+    else{T(here?'You are near '+MenuKit.place(here)+'.':'Nobody is quite sure where you are.',28,359,22,INK);T(this.why||'Visit a town and it will show up here.',28,382,20,'#5a6078');}
+    UI.footer(this.why||!id?[['b','Back']]:[['a','Fly there'],['b','Back']]);
   },
 });
 })();

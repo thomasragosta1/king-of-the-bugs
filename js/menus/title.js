@@ -57,12 +57,15 @@ function drawWord(p,word,x,y,sc,wobble,deep){
 /** The bottlecap, worn upside down so the crimps make the points of a crown. The right side is bent.
  *  (x,y) is its top left; it is 36 px wide. Drawn column by column so it can tilt without breaking up. */
 function drawCap(p,x,y,ink='#1e1c56'){
-  const q=new Px(p.w,p.h),TIP=[8,5,2,0,0,2,6],COL=['#7c0e30','#ff9a80','#ff7a64','#f24a40','#dc2834','#c01c34','#9c0f30'],RIM=['#b87848','#ffe08a','#fff6c8','#fff6c8','#fff0b0','#ffd870','#dc9c4c'];
+  const q=new Px(p.w,p.h),TIP=[6,4,1,0,1,4,6],R=['#7c0e30','#a81838','#d42836','#f04440','#ff7060','#ffa890'],LIT=[-1,0,1,1,0,-1,-1];
   for(let i=0;i<36;i++){
-    const k=(i-17.5)/18.5,round=Math.sqrt(1-k*k),bent=i>28?(i-28)*.7:0,tilt=-(i-17)*.2,ph=i%7,base=y+4+round*2+bent+tilt,top=Math.round(base+TIP[ph]),foot=Math.round(y+17+round*3+tilt+bent*.2);
-    if(TIP[ph]>4&&i>1&&i<34)for(let j=Math.round(base+3);j<top;j++)q.set(x+i,j,'#5c2030');              // the dark inside, seen between the points
-    for(let j=top;j<foot;j++)q.set(x+i,j,j<top+2?RIM[ph]:j===foot-1?'#7c0e30':j===foot-2?'#ffb09a':COL[ph]);
+    const k=(i-17.5)/18.5,round=Math.sqrt(1-k*k),bent=i>28?(i-28)*.7:0,tilt=-(i-17)*.2,ph=i%7,base=y+3+round*2+bent+tilt,top=Math.round(base+TIP[ph]),foot=Math.round(y+17+round*3+tilt+bent*.2);
+    const lit=3.7-Math.abs(k+.35)*1.8;                       // a round cap, lit from the upper left
+    if(TIP[ph]>3&&i>1&&i<34)for(let j=Math.round(base+2);j<top;j++)q.set(x+i,j,'#5c2030');              // the dark inside, seen between the points
+    for(let j=top;j<foot;j++){const flute=j<base+11?LIT[ph]:0;q.set(x+i,j,j<top+2?(ph<5?'#fff4c0':'#d8a058'):j>=foot-2?R[j===foot-1?0:1]:R[clamp(Math.round(lit+flute),0,5)]);}
   }
+  // a cream star stamped on the band
+  q.sprite(x+14,y+12,['...#...','..###..','#######','.#####.','.##.##.'],{'#':'#fff4c0'});
   q.outline(ink);q.outline(ink);p.stamp(q,0,0);
 }
 const SMALL={O:['.####.','######','##..##','##..##','##..##','######','.####.'],F:['######','######','##....','#####.','##....','##....','##....'],T:['######','######','..##..','..##..','..##..','..##..','..##..'],H:['##..##','##..##','##..##','######','##..##','##..##','##..##'],E:['######','######','##....','#####.','##....','######','######']};
@@ -103,14 +106,8 @@ function makeSky(){
   return p.canvas();
 }
 
-/** A flat-bottomed dawn cloud: cream on top, rose below, violet underneath */
-function makeCloud(w,h,seed){
-  const p=new Px(w,h),r=seeded(seed),m=new Uint8Array(w*h),n=Math.round(w/11);
-  for(let i=0;i<n;i++){const u=(i+.5)/n,R=h*(.32+.5*Math.sin(u*Math.PI))*(.8+r()*.3),cx=R+(w-2*R)*u,cy=h-2-R*.55;for(let y=0;y<h-1;y++)for(let x=0;x<w;x++)if((x-cx)**2+((y-cy)*1.12)**2<R*R)m[y*w+x]=1;}
-  for(let x=0;x<w;x++){let d=-1;for(let y=0;y<h;y++){if(!m[y*w+x]){d=-1;continue;}d++;const low=(h-2-y);
-    p.set(x,y,low<2?'#8a68a8':low<4+((x>>1)&1)?'#b87ca8':d<2?'#fff4dc':d<5?'#ffdcc0':(d<7&&(x+y)&1)?'#ffdcc0':'#f8b8ac');}}
-  return p.canvas();
-}
+/** Dawn clouds: cream on top, rose below, violet underneath */
+const dawnCloud=(w,h,seed)=>MenuKit.cloud(w,h,seed,['#fff4dc','#ffdcc0','#f8b8ac','#b87ca8','#8a68a8']);
 
 /** Fill everything under y(x). tones: [rim, light, body, deep] */
 function hill(p,yOf,tones,o={}){
@@ -180,7 +177,7 @@ function makeBlades(){const p=new Px(NEAR_W,34),r=seeded(3);
 /** Painted on first use, then kept: about 30 small canvases. */
 let ART=null;
 function art(){if(ART)return ART;const g=makeGiants();
-  return ART={logo:makeLogo(),sky:makeSky(),clouds:[makeCloud(74,24,3),makeCloud(50,17,8),makeCloud(34,12,5),makeCloud(94,28,12)],mountains:makeMountains(),forest:makeForest(),giants:g.body,glow:g.glow,mid:makeMidHill(),near:makeNearHill(),ground:makeGround(),blades:makeBlades(),shine:makeCanvas(LOGO_W,LOGO_H)};}
+  return ART={logo:makeLogo(),sky:makeSky(),clouds:[dawnCloud(74,24,3),dawnCloud(50,17,8),dawnCloud(34,12,5),dawnCloud(94,28,12)],mountains:makeMountains(),forest:makeForest(),giants:g.body,glow:g.glow,mid:makeMidHill(),near:makeNearHill(),ground:makeGround(),blades:makeBlades(),shine:makeCanvas(LOGO_W,LOGO_H)};}
 
 /** Tile a strip horizontally. off = how far it has scrolled to the right. */
 function strip(im,off,y){const w=im.width;for(let x=((off%w)+w)%w-w;x<VIEW_W;x+=w)X.drawImage(im,Math.round(x*2)/2,y);}
@@ -242,7 +239,7 @@ function beginStory(slot){
 }
 /** Load a slot and step into the world. Saves that never got past the opening (or came from the old game) begin at the beginning. */
 async function playSlot(n){
-  if(loading)return;loading=true;Sfx('start');Fx.irisAt(GW/2,GH/2);await Fx.to(1,26,'#000','iris');loading=false;
+  if(loading)return;loading=true;Sfx('powerup');Fx.irisAt(GW/2,GH/2);await Fx.to(1,26,'#000','iris');loading=false;
   if(!Save.load(n)){UI.toast('That save could not be read.');Fx.to(0,16,'#000','iris');return;}
   if(!G.quest&&!G.flags.gameDone){Fx.cover=0;await Scenes.push('prologue');beginStory(n);return;}
   if(!MAPS[G.map])Object.assign(G,G.rest&&MAPS[G.rest.map]?G.rest:{map:'dept',x:undefined,y:undefined});
@@ -274,7 +271,7 @@ Scenes.register('title',{
     clock++;Parade.update();
     if(this.menu){this.mt++;return;}
     if(this.t>10&&(this.anyKey||Input.tap||Object.keys(Input.edge).length)){
-      awake=this.menu=true;Input.capture=null;Input.edge={};Input.tap=null;Music('title');Sfx('start');Fx.flash('#fff4d0',12);
+      awake=this.menu=true;Input.capture=null;Input.edge={};Input.tap=null;Music('title');Sfx('powerup');Fx.flash('#fff4d0',12);
       if(this.back.length)Scenes.push('welcome',{saves:this.back});
     }},
   /** Run a menu choice; the title stays put and deaf until it comes back */
@@ -312,11 +309,11 @@ Scenes.register('slots',{
     if(this.mode==='load'){if(s)playSlot(n);else Sfx('deny');return;}
     if(s&&!await Scenes.push('confirm',{title:this.mode==='new'?'START OVER HERE?':'SAVE OVER THIS?',text:`*${s.name}*'s adventure in slot ${n+1} will be gone for good.`,yes:'Replace it',no:'Keep it',danger:true}))return;
     Scenes.pop(n);},
-  async erase(n){const s=this.info[n];if(await Scenes.push('confirm',{title:'ERASE THIS SAVE?',text:`*${s.name}* and ${s.caught} kinds of bug will be gone for good.`,yes:'Erase it',no:'Keep it',danger:true})){Save.erase(n);Sfx('erase');this.read();UI.setFocus('slot'+n,'slots');if(!Save.any())Scenes.pop(null);}},
+  async erase(n){const s=this.info[n];if(await Scenes.push('confirm',{title:'ERASE THIS SAVE?',text:`*${s.name}* and ${s.caught} kinds of bug will be gone for good.`,yes:'Erase it',no:'Keep it',danger:true})){Save.erase(n);Sfx('paper');this.read();UI.setFocus('slot'+n,'slots');if(!Save.any())Scenes.pop(null);}},
   draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?'}[this.mode]);
     const del=this.mode==='load',w=del?392:448;
     this.info.forEach((s,n)=>{const y=54+n*114;
-      if(MenuKit.saveCard('slot'+n,16,y,w,100,s,{label:'SLOT '+(n+1),empty:this.mode==='load'?'Nothing here yet':'Empty. Start here!',disabled:this.mode==='load'&&!s}))this.pick(n);
+      if(MenuKit.saveCard('slot'+n,16,y,w,100,s,{label:'SLOT '+(n+1),empty:{load:'Nothing here yet',new:'Empty. Start here!',save:'Empty. Save here!'}[this.mode],disabled:this.mode==='load'&&!s}))this.pick(n);
       if(del&&s&&UI.btn('del'+n,418,y+24,48,52,'',{color:'#f0a8a0',icon:()=>MenuKit.icon('bin',430,y+38)}))this.erase(n);});
     UI.footer([['a',this.mode==='load'?'Play':'Choose'],['b','Back']]);},
 });
@@ -327,17 +324,17 @@ Scenes.register('slots',{
 // as buttons after an arrow key has been used.
 const KEYROWS=['ABCDEFGHI','JKLMNOPQR',"STUVWXYZ-"];
 Scenes.register('naming',{
-  enter(a){this.max=a.max||10;this.value=(a.value||'').slice(0,this.max);this.bug=a.bug;this.title=a.title||(a.bug?'NICKNAME':'WHO ARE YOU?');this.suggest=a.suggest||['ROBIN','WREN','JUNE','MOTH'];this.small=false;this.typing=true;this.shake=0;
+  enter(a){this.max=a.max||10;this.value=(a.value||'').slice(0,this.max);this.bug=a.bug;this.title=a.title||(a.bug?'NICKNAME':'WHO ARE YOU?');this.suggest=a.suggest||(a.bug?['Crumb','Duke','Pudding','Zip']:['ROBIN','WREN','JUNE','MOTH']);this.small=false;this.typing=true;this.shake=0;
     UI.focus.naming=undefined;UI.setFocus('kA','naming');Input.capture=e=>this.key(e);},
   leave(){Input.capture=null;},
   /** Real keyboard. Returns true when the key was used up here. */
   key(e){const c=e.code;if(/^Arrow/.test(c)){this.typing=false;return false;}
     if(c==='Escape'){this.quit=true;return true;}if(c==='Backspace'){this.del();return true;}if(c==='Enter'){if(!this.typing)return false;this.ok();return true;}
     if(!this.typing&&(c==='KeyZ'||c==='KeyX'||c==='Space'))return false;
-    if(e.key.length===1&&/[\p{L}\p{N} .'-]/u.test(e.key)){this.typing=true;this.add(e.key);return true;}return c==='Tab';},
+    if(e.key.length===1&&/[\p{L}\p{N} .'-]/u.test(e.key)){this.typing=true;UI.setFocus('ok','naming');this.add(e.key);return true;}return c==='Tab';},
   add(ch){if(this.value.length>=this.max||(ch===' '&&!this.value)){this.shake=12;Sfx('deny');return;}this.value+=this.small?ch.toLowerCase():ch.toUpperCase();Sfx('type');},
   del(){if(this.value){this.value=this.value.slice(0,-1);Sfx('back');}},
-  ok(){const v=this.value.trim()||(this.bug?'':this.suggest[0]);Sfx('confirm');this.done=v;},
+  ok(){const v=this.value.trim()||(this.bug?'':this.suggest[0]);Sfx('select');this.done=v;},
   update(){if(this.shake)this.shake--;
     if(this.done!==undefined){Scenes.pop(this.done);return;}
     if(this.quit||(Input.pressed('b')&&!this.value)){Sfx('back');Scenes.pop(null);return;}
@@ -345,13 +342,14 @@ Scenes.register('naming',{
   draw(){
     if(this.bug)UI.backdrop();else dusk(.62);UI.header(this.title,this.value.length+' / '+this.max);this.bug?this.tag():this.band();
     const n=this.suggest.length,sw=(446-(n-1)*8)/n;this.suggest.forEach((s,i)=>{if(UI.btn('s'+i,17+i*(sw+8),152,sw,34,s,{color:'#dff0d0',size:20}))this.value=s.slice(0,this.max);});
-    KEYROWS.forEach((row,j)=>[...row].forEach((ch,i)=>{const c=this.small?ch.toLowerCase():ch;if(UI.btn('k'+ch,17+i*50,196+j*44,46,40,c,{size:26,sfx:'none'}))this.add(ch);}));
+    KEYROWS.forEach((row,j)=>[...row].forEach((ch,i)=>{const c=this.small?ch.toLowerCase():ch;if(UI.btn('k'+ch,17+i*50,196+j*44,46,40,c,{size:26,sfx:' '}))this.add(ch);}));
     const y=332;if(UI.btn('case',17,y,76,42,this.small?'ABC':'abc',{color:'#d8dcf0',size:22}))this.small=!this.small;
-    if(UI.btn('space',101,y,96,42,'Space',{color:'#d8dcf0',size:22,sfx:'none'}))this.add(' ');
-    if(UI.btn('del',205,y,104,42,'Delete',{color:'#f0c0b0',size:22,sfx:'none'}))this.del();
-    if(UI.btn('ok',317,y,146,42,'Done',{color:'#a8e0a0',size:26,sfx:'none'}))this.ok();
-    if(Input.mode==='keys')TO(this.typing?'Just type, or use the arrows.':'Type a letter any time.',GW-14,398,18,'#e8e4ff','right');
-    UI.footer([['a','Choose'],['b',this.value?'Delete':'Back'],['start','Done']]);
+    if(UI.btn('space',101,y,96,42,'Space',{color:'#d8dcf0',size:22,sfx:' '}))this.add(' ');
+    if(UI.btn('del',205,y,104,42,'Delete',{color:'#f0c0b0',size:22,sfx:' '}))this.del();
+    if(UI.btn('ok',317,y,146,42,'Done',{color:'#a8e0a0',size:26,sfx:' '}))this.ok();
+    // while the real keyboard is in use the button letters are just letters, so no button hints then
+    if(this.typing&&Input.mode==='keys'){UI.footer([]);T('Just type, then press Enter. The arrow keys work too.',12,GH-7,20,'#f8f6e8');}
+    else UI.footer([['a','Choose'],['b',this.value?'Delete':'Back'],['start','Done']]);
   },
   /** The name in boxes, one per letter. A grey suggestion shows while it is empty. */
   letters(x,y,cell,size){const v=this.value||(this.bug?'':this.suggest[0]),ghost=!this.value,dx=this.shake?Math.round(Math.sin(this.shake*2)*4):0;
@@ -407,11 +405,12 @@ const VIGNETTE={
   /** Ten years through one window */
   window(t,line,lt){const S=Math.floor(t/46)%4,im=pic('win'+S,()=>seasonWindow(S)),q=(t%46)/46;X.drawImage(im,0,0);
     if(S===3||S===2||S===0)for(let i=0;i<20;i++){const x=66+((hash2(i,91)*108+t*(S===3?.1:.3)+Math.sin(t*.05+i)*4)%108),y=20+((hash2(i,92)*74+t*(S===3?.5:.35))%74);X.fillStyle=['#ffc0dc','','#f09030','#ffffff'][S];X.fillRect(x|0,y|0,S===3&&i%3===0?2:1,1);}
+    // each season arrives out of a blink of dark
+    X.fillStyle='#0a0c24';X.globalAlpha=q<.12?(.12-q)*5:0;X.fillRect(62,16,116,82);X.globalAlpha=1;
     X.drawImage(pic('room',()=>room()),0,0);
     // breathing, and the machine that counts it
     const b=Math.round(Math.sin(t*.04));X.fillStyle='#5a6ca0';X.fillRect(64,122-b,96,1);X.fillStyle='#58f0a0';for(let i=0;i<26;i++){const k=(i+t*.5)%26;X.fillRect(206+i,Math.round(74-(k>10&&k<12?7:k>12&&k<14?-3:0)),1,1);}
-    if(line>5){const vis=pic('visitor',()=>{const p=new Px(26,62);p.limb([[13,28],[13,60]],7,8,'#2c4668');p.limb([[8,30],[7,44],[14,50]],2.6,2.2,'#2c4668');p.ball(13,15,7,8,'#5a4a60');p.ball(12,11,8,7,'#33283e');p.ball(7,16,3,6,'#33283e');p.outline('#0c1028');return p.canvas();}),k=smooth(lt/50);X.globalAlpha=k;X.drawImage(vis,Math.round(24+k*14),62);X.globalAlpha=1;}
-    X.fillStyle='#0a0c24';X.globalAlpha=q<.12?(.12-q)*5:0;X.fillRect(64,18,112,78);X.globalAlpha=1;},
+    if(line>5){const vis=pic('visitor',()=>{const p=new Px(26,62);p.limb([[13,28],[13,60]],7,8,'#2c4668');p.limb([[8,30],[7,44],[14,50]],2.6,2.2,'#2c4668');p.ball(13,15,7,8,'#5a4a60');p.ball(12,11,8,7,'#33283e');p.ball(7,16,3,6,'#33283e');p.outline('#0c1028');return p.canvas();}),k=smooth(lt/50);X.globalAlpha=k;X.drawImage(vis,Math.round(24+k*14),62);X.globalAlpha=1;}},
 };
 /** A ten-year-old, about 24 px tall, walking right */
 function kid(p,x,y,f,coat,pants,cap){const s=f?2:-1;p.limb([[x-1,y-8],[x-2-s*.6,y]],1.7,1.4,pants);p.limb([[x+1,y-8],[x+2+s*.6,y]],1.7,1.4,pants);p.ball(x,y-11,4.2,5,coat);p.limb([[x+2,y-13],[x+7,y-12]],1.4,1.2,coat);p.ball(x,y-20,5,4.8,'#d8a68c');
@@ -456,7 +455,7 @@ Scenes.register('prologue',{
   next(){if(this.i===PROLOGUE.length-1){Scenes.pop();return;}const same=PROLOGUE[this.i+1][0]===PROLOGUE[this.i][0];if(same){this.i++;this.lt=0;}else this.fade=1;},
   update(){this.lt++;this.pt++;
     if(this.fade){if(++this.fade>24){this.fade=0;this.i++;this.lt=this.pt=0;}return;}
-    if(this.i===4&&this.lt===16)Sfx('hum');
+    if(this.i===4&&this.lt===16)Sfx('light');
     const go=Input.pressed('a')||Input.tap;if(Input.pressed('b')||Input.pressed('start')){Sfx('back');if(this.i<PROLOGUE.length-1){this.i=PROLOGUE.length-2;this.fade=1;}else Scenes.pop();return;}
     if(go){Input.tap=null;if(this.shown()<this.len){this.lt=9999;return;}Sfx('next');this.next();}},
   draw(){
@@ -474,7 +473,7 @@ Scenes.register('welcome',{
   update(){Parade.update();if(Input.pressed('b'))Scenes.pop();},
   draw(){dusk(.35);Parade.draw();Meadow.front(clock);const k=ease.back(this.t/24),y=Math.round(28-(1-k)*300),s=this.saves[0];
     UI.panel(30,y,420,300,'box');H('WELCOME BACK,',GW/2,y+42,16,INK,'center');H(s.name+'!',GW/2,y+70,20,'#c8372c','center');
-    TW_(wrap('It has been a while. The story is all new, and so are the people. But your bugs never forgot you.',370,22),GW/2,y+102,25,22,INK,'center');
+    TW_(wrap('It has been a while. The story is all new, but your bugs never forgot you.',370,24),GW/2,y+110,28,24,INK,'center');
     const team=s.party;team.forEach((b,i)=>{const x=GW/2-team.length*29+i*58;cutRect(x+3,y+172,52,52,'#cfe6b8',4);X.drawImage(BugArt.mini(b.id,'left',(this.t>>4)+i&1,{gold:b.gold}),x+13,y+182-(((this.t>>3)+i)%8===0?3:0),32,32);T('Lv '+b.lv,x+29,y+242,18,'#5a6078','center');});
     if(this.saves.length>1)T('…and '+this.saves.slice(1).map(o=>o.name).join(' and ')+(this.saves.length>2?' are':' is')+' here too.',GW/2,y+266,18,'#5a6078','center');
     if(UI.btn('ok',GW/2-90,y+280,180,46,"Let's go!",{color:'#a8e0a0',size:24}))Scenes.pop();},

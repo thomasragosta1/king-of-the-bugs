@@ -4,15 +4,18 @@
 // Every species is a real animal except the COSMIC ones.
 // Art lives in js/art/bugs*.js, moves and learnsets in js/data/moves.js.
 // ─────────────────────────────────────────────────────────────
-/** strong[attacker] lists what it beats (×1.5). Attacking into your own weakness deals ×0.7. */
+/** The chart. Every type beats two others, loses to two and is even with one, and each win has a reason a child can repeat.
+ *  The three starters make a loop: AQUATIC > FLYING > BEETLE > AQUATIC. Strong attacks do ×1.5, attacks into your own weakness ×0.7.
+ *  tools/logic.js checks all of this. */
 const TYPES={
-  BEETLE:{col:'#b0703a',strong:['MOLD','VENOM'],  blurb:'armour, horns and stubbornness'},
-  FLYING:{col:'#6f94e0',strong:['BEETLE','COSMIC'],blurb:'wings, wind and light'},
-  AQUATIC:{col:'#2f86c8',strong:['FLYING','VENOM'],blurb:'anything that lives on or under water'},
-  MOLD:{col:'#8c5aa8',strong:['AQUATIC','COSMIC'],blurb:'soil, spores, silk and slime'},
-  VENOM:{col:'#b8485a',strong:['FLYING','MOLD'],  blurb:'stings, fangs and bad moods'},
-  COSMIC:{col:'#3aa894',strong:['BEETLE','AQUATIC'],blurb:'not from around here'},
+  BEETLE:{col:'#b0703a',blurb:'armour, jaws and stubbornness',why:{AQUATIC:'Waterproof. Splash it all you like.',MOLD:'Beetles eat mushrooms for breakfast.'}},
+  FLYING:{col:'#6f94e0',blurb:'wings, wind and light',why:{BEETLE:"Armour can't hit what it can't reach.",COSMIC:"There's no wind in space. They hate wind."}},
+  AQUATIC:{col:'#2f86c8',blurb:'anything that lives on or under water',why:{FLYING:"Wet wings don't work.",VENOM:'Venom washes right off.'}},
+  MOLD:{col:'#8c5aa8',blurb:'soil, silk, slime and pretending to be a plant',why:{AQUATIC:'Mold loves the damp.',COSMIC:'Nobody from space is ready for Earth germs.'}},
+  VENOM:{col:'#b8485a',blurb:'stings, fangs and bad moods',why:{FLYING:'Thin wings, sharp stings.',MOLD:'Poison kills mold. Ask any bathroom.'}},
+  COSMIC:{col:'#3aa894',blurb:'not from around here',why:{BEETLE:"Armour doesn't stop a laser.",VENOM:"You can't poison something with no blood."}},
 };
+for(const t in TYPES){TYPES[t].strong=Object.keys(TYPES[t].why);TYPES[t].weak=Object.keys(TYPES).filter(a=>t in TYPES[a].why);}
 function typeMult(atk,def){if(!atk||!TYPES[atk]||!TYPES[def])return 1;if(TYPES[atk].strong.includes(def))return 1.5;if(TYPES[def].strong.includes(atk))return .7;return 1;}
 
 // id:[name,type,hp,atk,def,spd,{evo:[level,id], home, rare}]
@@ -25,9 +28,9 @@ const _D={
   stinkbug:['STINK BUG','BEETLE',65,60,70,50,{home:'Mossy Woods'}],
   worm:['EARTHWORM','MOLD',90,55,55,35,{home:'Mossy Woods'}],
   cricket:['FIELD CRICKET','FLYING',50,55,50,80,{home:'Mossy Woods'}],
-  ladylarva:['LADYBUG LARVA','BEETLE',45,50,45,50,{home:'Mossy Woods',evo:[14,'ladybug']}],
+  ladylarva:['LADYBUG LARVA','BEETLE',45,50,45,50,{home:'Mossy Woods',evo:[9,'ladybug']}],
   ladybug:['LADYBUG','BEETLE',65,70,75,75,{home:'Mossy Woods'}],
-  cocoon:['CHRYSALIS','MOLD',50,20,95,5,{home:'Fruit trees',evo:[12,'monarch']}],
+  cocoon:['CHRYSALIS','MOLD',50,20,95,5,{home:'Fruit trees',evo:[7,'monarch']}],
   monarch:['MONARCH','FLYING',65,85,60,100,{home:'Grows from a chrysalis'}],
   silkworm:['SILKWORM','MOLD',45,35,45,30,{home:'Mulberry trees',evo:[12,'silkcocoon']}],
   silkcocoon:['SILK COCOON','MOLD',50,20,100,5,{home:'Grows from a silkworm',evo:[17,'silkmoth']}],
@@ -52,7 +55,7 @@ const _D={
   millipede:['MILLIPEDE','MOLD',75,60,90,30,{home:'Mushroom Hollow'}],
   grub:['BEETLE GRUB','BEETLE',65,40,60,20,{home:'Mushroom Hollow',evo:[30,'hercules']}],
   hercules:['HERCULES BEETLE','BEETLE',95,110,95,45,{home:'Grows from a grub'}],
-  glowworm:['GLOWWORM','MOLD',50,60,50,40,{home:'The Underroot'}],
+  glowworm:['GLOWWORM','MOLD',75,85,65,45,{home:'The Underroot'}],
   cicada:['CICADA','FLYING',65,75,65,75,{home:'High, High, High'}],
   tentcat:['TENT CATERPILLAR','MOLD',70,60,75,30,{home:'High, High, High'}],
   elephant:['ELEPHANT BEETLE','BEETLE',95,95,90,30,{home:'High, High, High'}],
@@ -77,13 +80,13 @@ const _D={
   camelspider:['CAMEL SPIDER','VENOM',70,95,55,105,{home:'Antlion Pit'}],
   jewel:['JEWEL BEETLE','BEETLE',60,70,90,70,{home:"Joad's Rest",rare:1}],
   cockroach:['COCKROACH','BEETLE',85,60,70,95,{home:'Mushi City'}],
-  silverfish:['SILVERFISH','MOLD',50,50,55,110,{home:'Mushi City'}],
+  silverfish:['SILVERFISH','MOLD',60,65,60,115,{home:'Mushi City'}],
   housefly:['HOUSE FLY','FLYING',50,55,45,110,{home:'Mushi City'}],
   jumper:['JUMPING SPIDER','VENOM',55,85,50,105,{home:'Neon Row'}],
   termite:['TERMITE','MOLD',60,65,65,45,{home:'Mushi City'}],
-  clothesmoth:['CLOTHES MOTH','FLYING',45,50,50,70,{home:'Neon Row'}],
+  clothesmoth:['CLOTHES MOTH','FLYING',55,60,55,80,{home:'Neon Row'}],
   bedbug:['BED BUG','VENOM',50,65,55,50,{home:'SWATCO Tower'}],
-  drainfly:['DRAIN FLY','AQUATIC',45,55,50,75,{home:'Mushi City'}],
+  drainfly:['DRAIN FLY','AQUATIC',60,70,60,85,{home:'Mushi City'}],
   rhino:['RHINOCEROS BEETLE','BEETLE',90,100,90,45,{home:'The Bug Dome',rare:1}],
   centipede:['HOUSE CENTIPEDE','VENOM',60,80,55,120,{home:'SWATCO Tower'}],
   leafcutter:['LEAFCUTTER ANT','MOLD',55,75,60,65,{home:'Formica'}],
@@ -91,9 +94,9 @@ const _D={
   bullet:['BULLET ANT','VENOM',75,115,75,60,{home:'The Undergrass',rare:1}],
   weaver:['WEAVER ANT','BEETLE',60,75,60,80,{home:'The Undergrass'}],
   antqueen:['ANT QUEEN','BEETLE',110,85,90,40,{home:'Formica',rare:2}],
-  aphid:['APHID','MOLD',50,35,45,40,{home:'The Undergrass'}],
+  aphid:['APHID','MOLD',75,50,65,45,{home:'The Undergrass'}],
   lacewing:['GREEN LACEWING','FLYING',50,70,50,90,{home:'The Undergrass'}],
-  springtail:['SPRINGTAIL','MOLD',35,50,40,125,{home:'Fungus Farm'}],
+  springtail:['SPRINGTAIL','MOLD',50,70,50,130,{home:'Fungus Farm'}],
   stickbug:['WALKING STICK','MOLD',70,50,75,30,{home:'The Undergrass'}],
   mantis:['PRAYING MANTIS','BEETLE',70,115,65,90,{home:'The Undergrass',rare:1}],
   weevil:['GIRAFFE WEEVIL','BEETLE',60,80,70,60,{home:'The Undergrass'}],
@@ -123,16 +126,23 @@ DEX.forEach((id,i)=>{const[name,type,hp,atk,def,spd,o]=_D[id];BUGS[id]=Object.as
 
 const MAX_LV=100,PARTY_MAX=6;
 const xpNext=lv=>Math.round(6+lv*lv*.62+lv*4);                 // XP from lv to lv+1
-const instar=b=>(b.lv>=20?1:0)+(b.lv>=40?1:0);                 // moults: every bug grows a little at 20 and 40
+const instar=b=>(b.lv>=20?1:0)+(b.lv>=40?1:0);                 // moults: every bug grows at 20 and 40 (your first bug grows most, so it never has to be left behind)
 /** Real stats for an instance (or {id,lv}). Kin gives a small friendship bonus. */
-function statsOf(b){const s=BUGS[b.id].base,L=b.lv,m=1+instar(b)*.05+(b.gold?.05:0),iv=b.iv||{};const f=k=>Math.floor((s[k]+(iv[k]||0))*2*L/100*m);
+function statsOf(b){const s=BUGS[b.id].base,L=b.lv,m=1+instar(b)*(BUGS[b.id].starter?.12:.05)+(b.gold?.05:0),iv=b.iv||{};const f=k=>Math.floor((s[k]+(iv[k]||0))*2*L/100*m);
   return{hp:f('hp')+L+10,atk:f('atk')+5,def:f('def')+5,spd:f('spd')+5};}
 /** Make a bug instance (plain JSON, safe to save). o:{gold,nick,moves,hp,met} */
 function newBug(id,lv,o={}){if(!BUGS[id]){console.warn('unknown bug',id);id='stag';}const iv={};for(const k of['hp','atk','def','spd'])iv[k]=rint(0,12);
   const b={uid:G.uid++,id,lv:clamp(lv|0,1,MAX_LV),xp:0,nick:o.nick||null,gold:!!o.gold,iv,moves:(o.moves||movesAt(id,lv)).slice(0,4),met:o.met||'',kin:o.kin||0,status:null};b.hp=o.hp===undefined?statsOf(b).hp:o.hp;if(o.key)b.key=o.key;return b;}
 const bugName=b=>b.nick||BUGS[b.id].name;
-/** Moves a species knows at a level: the last four it would have learned. */
-function movesAt(id,lv){const l=(typeof LEARN!=='undefined'&&LEARN[id])||[[1,'Bite']];const got=l.filter(e=>e[0]<=lv).map(e=>e[1]);return[...new Set(got.length?got:[l[0][1]])].slice(-4);}
+/** What a move is worth on average, for deciding which ones a bug would never forget. */
+const moveWorth=(n,type)=>{const m=MOVES[n],f=m.fxt;return m.p*m.acc/100*(f.multi?(f.multi[0]+f.multi[1])/2:1)*(f.charge||f.recharge?.55:1)*(m.t===type?1.15:1);};
+/** Moves a species knows at a level: the last four it would have learned, except that nobody forgets their best attack. */
+function movesAt(id,lv){
+  const l=(typeof LEARN!=='undefined'&&LEARN[id])||[[1,'Bite']],type=BUGS[id].type,all=[...new Set((l.some(e=>e[0]<=lv)?l.filter(e=>e[0]<=lv):[l[0]]).map(e=>e[1]))],kit=all.slice(-4);
+  const best=all.slice().sort((a,b)=>moveWorth(b,type)-moveWorth(a,type))[0];
+  if(best&&!kit.includes(best)){const weakest=kit.filter(n=>MOVES[n].p).sort((a,b)=>moveWorth(a,type)-moveWorth(b,type))[0]||kit[0];kit[kit.indexOf(weakest)]=best;}
+  return kit;
+}
 /** Add to party (or the box if full). Marks the dex. Returns 'party' | 'box'. */
 function gainBug(b){markSeen(b.id);G.caught[b.id]=(G.caught[b.id]||0)+1;if(b.gold)G.stats.golden++;if(G.party.length<PARTY_MAX){G.party.push(b);return'party';}G.box.push(b);return'box';}
 const markSeen=id=>{G.seen[id]=(G.seen[id]||0)+1;};

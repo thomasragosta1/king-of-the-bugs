@@ -2,8 +2,8 @@
 // ─────────────────────────────────────────────────────────────
 // bag.js — your team and your things.
 //   Page      the naturalist's-notebook look shared by bag, dex, wardrobe, shop and hotel
-//   ItemUse   what an item does to a bug: the one place that knows (battle uses it too)
-//   scenes    'party' 'summary' 'learnmove' 'bag'
+//   ItemUse   what an item does outside battle (battle/rules.js has its own turn-based version)
+//   scenes    'party' 'summary' 'bag'
 // ─────────────────────────────────────────────────────────────
 const Page={
   PEN:'#5f566c',SHEET:'#f8f1dc',LINE:'#e3dabd',RED:'#c8372c',GREEN:'#2c7a3c',GOLD:'#e0a018',
@@ -32,12 +32,15 @@ const Page={
   coins:n=>`${Math.round(n).toLocaleString('en-GB')} coins`,
 
   // ── small pixel drawings (the fonts have no symbols) ──
-  GLYPH:{star:['...#...','...#...','#######','.#####.','..###..','.##.##.','.#...#.'],tick:['......##','.....##.','#...##..','##.##...','.###....','..#.....'],heart:['.##.##.','#######','#######','.#####.','..###..','...#...'],arrow:['....#..','....##.','#######','....##.','....#..'],lock:['..###..','.#...#.','.#...#.','#######','###.###','###.###','#######'],coin:['.###.','##.##','#.#.#','##.##','.###.']},
+  GLYPH:{star:['...#...','...#...','#######','.#####.','..###..','.##.##.','.#...#.'],tick:['......##','.....##.','#...##..','##.##...','.###....','..#.....'],heart:['.##.##.','#######','#######','.#####.','..###..','...#...'],pencil:['.....##.','....#.##','...#..#.','..#..#..','.#..#...','##.#....','###.....'],arrow:['....#..','....##.','#######','....##.','....#..'],lock:['..###..','.#...#.','.#...#.','#######','###.###','###.###','#######']},
   /** Draw a glyph with its top-left at x,y; k units per pixel */
   glyph(id,x,y,c,k=2){X.fillStyle=c;this.GLYPH[id].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')X.fillRect(x+i*k,y+j*k,k,k);});},
+  /** The golden bug's star. Nothing else uses a star. */
+  star(x,y){for(const[i,j]of[[-2,0],[2,0],[0,-2],[0,2]])this.glyph('star',x+i,y+j,'#5a3408');this.glyph('star',x,y,'#ffd83c');},
+  coin(cx,cy){cutRect(cx-7,cy-7,14,14,'#7a4a10',4);cutRect(cx-6,cy-6,12,12,'#f0b428',4);X.fillStyle='#fff0a0';X.fillRect(cx-3,cy-5,5,2);X.fillStyle='#b87818';X.fillRect(cx-1,cy-2,2,6);},
   /** Page-turn button for taps; with a d-pad you press the direction instead. */
   arrow(id,x,y,dir,o={}){const w=o.w||34,h=o.h||44,cy=y+h/2,s=6;cutRect(x,y+3,w,h,'#161a28',5);cutRect(x,y,w,h,'#2b3044',5);cutRect(x+2,y+2,w-4,h-4,o.color||'#f8c838',4);X.fillStyle='rgba(255,255,255,.4)';X.fillRect(x+6,y+3,w-12,3);
-    X.fillStyle=INK;for(let i=0;i<=s;i++)X.fillRect(dir==='left'?x+w/2-s+i*2-1:x+w/2+s-i*2-1,cy-i-1,2,i*2+2);return UI.hit(id,x,y,w,h,{nofocus:true,sfx:'page'});},
+    X.fillStyle=INK;for(let i=0;i<=s;i++)X.fillRect(dir==='left'?x+w/2-s+i*2-1:x+w/2+s-i*2-1,cy-i-1,2,i*2+2);return UI.hit(id,x,y,w,h,{nofocus:true,sfx:'paper'});},
 
   // ── bugs and things ──
   /** Animated sprite standing on `foot`. b:{id,gold,uid,hp}. o:{sil,flip,hop,still}. Fainted bugs lie on their backs. */
@@ -54,9 +57,8 @@ const Page={
   homeOf(id){const h=this.HOMES.find(r=>r[0].test(BUGS[id].home));if(h)return h[1];const from=DEX.find(o=>BUGS[o].evo&&BUGS[o].evo[1]===id);return from?this.homeOf(from):'meadow';},
   /** A window onto where the species lives, with `foot` as ground level in the middle. */
   view(id,x,y,w,h,foot){X.save();X.beginPath();X.rect(x,y,w,h);X.clip();
-    if(typeof Backdrop!=='undefined'){X.translate(Math.round(x+w/2-352),foot-176);Backdrop.draw(X,this.homeOf(id),UI.t);}
-    else{const c=TYPES[BUGS[id].type].col;X.fillStyle=mixHex(c,'#ffffff',.62);X.fillRect(x,y,w,h);X.fillStyle=mixHex(c,'#ffffff',.4);X.fillRect(x,foot-14,w,h);}
-    X.restore();},
+    // centred on the wild bug's patch of ground, but never past the edge of the painting
+    X.translate(clamp(Math.round(x+w/2-352),x+w-480,x),clamp(foot-176,y+h-300,y));Backdrop.draw(X,this.homeOf(id),UI.t);X.restore();},
   /** One move as a ticket: type, name, five power pips, accuracy. */
   move(m,x,y,w,h,on){const d=MOVES[m]||{t:'BEETLE',p:0,acc:100},c=TYPES[d.t].col,q=y+Math.round(h/2)+6;
     cutRect(x,y,w,h,on?'#2b3044':'#a99f88',3);cutRect(x+1,y+1,w-2,h-2,on?'#fff3b8':'#fffaea',3);cutRect(x+1,y+1,66,h-2,mixHex(c,'#101020',.14),3);T(d.t,x+34,q,18,'#fff','center');
@@ -90,7 +92,7 @@ const Page={
     if(Input.repeat('l'))d=-1;else if(Input.repeat('r'))d=1;else if(this.swipe(g.x,g.y,g.cols*(g.cw+(g.gap||0)),g.rows*(g.ch+(g.gap||0))))d=this.swipe();
     if(d)this.flip(s,g,d,to);},
   /** Turn d pages, keeping the cursor on a real cell (slot k if there is one there) */
-  flip(s,g,d,k=-1){const per=g.cols*g.rows,pages=this.pages(g);s.page=(s.page+d+pages)%pages;if(pages>1)Sfx('page');if(k>=0)UI.setFocus(g.id+clamp(k,0,g.blanks?per-1:Math.max(0,Math.min(per,g.n-s.page*per)-1)),s.name);},
+  flip(s,g,d,k=-1){const per=g.cols*g.rows,pages=this.pages(g);s.page=(s.page+d+pages)%pages;if(pages>1)Sfx('paper');if(k>=0)UI.setFocus(g.id+clamp(k,0,g.blanks?per-1:Math.max(0,Math.min(per,g.n-s.page*per)-1)),s.name);},
   /** A finished sideways swipe that began in this box: 1 = towards the next page, -1 = back, 0 = none */
   swipe(x=0,y=0,w=GW,h=GH){const q=Input.drag;if(!q||!q.done||q.x0<x||q.x0>x+w||q.y0<y||q.y0>y+h)return 0;const dx=q.x-q.x0;return Math.abs(dx)>50&&Math.abs(dx)>Math.abs(q.y-q.y0)?(dx<0?1:-1):0;},
 };
@@ -100,15 +102,15 @@ const Page={
 //   why(id,bug)      '' if it would do something, else a short reason to show
 //   can(id,bug)      true/false
 //   preview(id,bug)  the hp the bug would have
-//   apply(id,bug)    does it and uses one up → {ok,msg,healed,boost,net,learn:[],evo}
-//   settle(bug,r)    then, outside battle: asks about new moves, plays the evolution
+//   apply(id,bug)    does it and uses one up → {ok,msg,healed,learn:[],evo}
+//   settle(bug,r)    then: asks about new moves, plays the evolution
 // ─────────────────────────────────────────────────────────────
 const ItemUse={
   power(id){const n=ITEMS[id].heal||0;return id==='berry'&&hasPerk('berry')?Math.round(n*1.5):n;},
   preview(id,b){const it=ITEMS[id];return it.heal&&(b.hp>0||it.revive||it.party)?Math.min(statsOf(b).hp,b.hp+this.power(id)):b.hp;},
-  why(id,b){const it=ITEMS[id];if(!it||!hasItem(id))return'You have none left.';const fight=Scenes.has('battle');
-    if(it.kind==='net')return fight?'':'Swing it at a wild bug in battle.';
-    if(it.kind==='boost'&&!fight)return'Save it for a battle.';
+  why(id,b){const it=ITEMS[id];if(!it||!hasItem(id))return'You have none left.';
+    if(it.kind==='net')return'Swing it at a wild bug in battle.';
+    if(it.kind==='boost')return'Save it for a battle.';
     if(it.sell)return`Shops pay ${it.sell} coins for this.`;
     if(it.repel)return G.repel>0?`Still working: ${G.repel} steps left.`:'';
     if(it.lure)return G.lure>0?`Still working: ${G.lure} steps left.`:'';
@@ -120,7 +122,6 @@ const ItemUse={
     if(it.level)return b.lv>=MAX_LV?'Already as big as bugs get.':b.hp<=0?'Too worn out to grow.':'';
     if(it.revive)return b.hp<=0?'':'Wide awake already.';
     if(b.hp<=0)return`Fainted. Only ${ITEMS.jelly.name} helps.`;
-    if(it.boost)return'';
     if(it.cure||it.heal>=9999)return b.status||!full?'':'Feeling fine already.';
     return full?'Already at full health.':'';},
   can(id,b){return !this.why(id,b);},
@@ -131,14 +132,14 @@ const ItemUse={
     else if(it.party){healParty();r.msg='A feast! Everybody is fully rested.';}
     else if(it.teach)r.learn=[it.teach];
     else if(it.level){const x=giveXP(b,xpNext(b.lv)-b.xp);r.learn=x.learned;r.evo=x.evo;r.msg=`${n} grew to level ${b.lv}!`;}
-    else if(it.boost){r.boost=it.boost;r.msg={spd:`${n} is vibrating.`,atk:`${n} looks sharper.`,def:`${n} is very, very shiny.`}[it.boost];}
-    else if(it.kind==='net'){r.net=it.rate;r.msg=`You swing the ${it.name}!`;}
     else{const was=b.hp,ill=b.status;b.hp=this.preview(id,b);if(it.cure||it.heal>=9999)b.status=null;r.healed=b.hp-was;r.msg=was<=0?`${n} is back on its feet!`:ill&&!b.status?`${n} feels much better.`:`${n} got back ${r.healed} HP.`;}
     return r;},
-  /** Teach a move, asking which to forget if there are already four. Resolves true if it was learned. */
-  async learn(b,m){if(b.moves.includes(m))return true;if(b.moves.length>=4){const i=await Scenes.push('learnmove',{bug:b,move:m});if(i===undefined)return false;b.moves[i]=m;}else b.moves.push(m);Sfx('fanfare');UI.toast(`${bugName(b)} learned ${m.toUpperCase()}!`);return true;},
+  /** Teach a move. With four already, 'learnmove' (battle/scene.js) asks which to forget and announces it. Resolves true if it was learned. */
+  async learn(b,m){if(b.moves.includes(m))return true;
+    if(b.moves.length>=4){const i=await Scenes.push('learnmove',{bug:b,move:m});if(!(i>=0))return false;b.moves[i]=m;return true;}
+    b.moves.push(m);Sfx('fanfare');UI.toast(`${bugName(b)} learned ${m}!`);return true;},
   async settle(b,r){for(const m of r.learn)if(await this.learn(b,m)&&m===ITEMS.digscroll.teach)setFlag('taughtDig');
-    if(r.evo){const from=b.id;await Scenes.push('evolve',{bug:b,to:r.evo});if(b.id===from)Rules.evolve(b,r.evo);for(const m of Rules.evoMoves(b,from))await this.learn(b,m);}},
+    if(r.evo){const from=b.id;await Scenes.push('evolve',{bug:b,into:r.evo});if(b.id===from)Rules.evolve(b,r.evo);for(const m of Rules.evoMoves(b,from))await this.learn(b,m);}},
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -161,11 +162,11 @@ Scenes.register('party',{
     if(this.pick){if(this.pick(b))Scenes.pop(i);return;}
     if(h<0){this.held=i;Sfx('pop');return;}
     this.held=-1;if(h===i){UI.setFocus('c'+await Scenes.push('summary',{i}),'party');return;}
-    [G.party[h],G.party[i]]=[G.party[i],G.party[h]];Sfx('swap');},
+    [G.party[h],G.party[i]]=[G.party[i],G.party[h]];Sfx('drop');},
   async useOn(b){const it=ITEMS[this.item],r=ItemUse.apply(this.item,b);if(!r.ok)return;this.working=true;
-    if(!it.teach){for(const p of it.party?G.party:[b])this.hop[p.uid]=24;Sfx(it.level?'levelup':'heal');UI.toast(r.msg);await Script.wait(44);}
+    if(!it.teach){for(const p of it.party?G.party:[b])this.hop[p.uid]=24;Sfx(it.level?'grow':'heal');UI.toast(r.msg);await Script.wait(44);}
     await ItemUse.settle(b,r);this.working=false;
-    if(!G.party.some(p=>ItemUse.can(this.item,p))){this.working=true;await Script.wait(24);Scenes.pop();}},
+    if(!G.party.some(p=>ItemUse.can(this.item,p))){this.working=true;await Script.wait(24);if(Scenes.top===this)Scenes.pop();}},
   card(b,i){const[tx,ty]=this.slot(i),held=this.held===i,on=UI.isFocus('c'+i),ok=this.ok(b),out=b.hp<=0,w=232,h=108;
     // cards glide to their slot, so every swap explains itself
     const p=this.pos[b.uid]||(this.pos[b.uid]={x:tx,y:ty});p.x=lerp(p.x,tx,.3);p.y=lerp(p.y,ty,.3);if(Math.hypot(p.x-tx,p.y-ty)<.6){p.x=tx;p.y=ty;}
@@ -173,15 +174,14 @@ Scenes.register('party',{
     X.globalAlpha=.35;cutRect(x+2,y+(held?9:4),w,h,'#0c0e18',5);X.globalAlpha=1;
     cutRect(x,y,w,h,'#2a2030',5);if(on||held)cutRect(x+1,y+1,w-2,h-2,held?'#ffffff':'#f8c838',5);cutRect(x+4,y+4,w-8,h-8,out?'#d9d3c6':Page.SHEET,3);
     cutRect(x+4,y+4,96,h-8,mixHex(c,'#ffffff',.6),3);X.fillStyle=mixHex(c,'#ffffff',.42);X.fillRect(x+4,y+84,96,20);
-    Page.bug(b,x+52,y+96,1.5,{hop:Math.abs(Math.sin((this.hop[b.uid]||0)*.26))*12+(on&&!out?Math.max(0,Math.sin(UI.t*.13))*3:0)});if(!i)Page.glyph('star',x+8,y+8,'#c87808');
-    Page.fit(bugName(b),tx2,y+24,bw,20);Page.type(BUGS[b.id].type,tx2,y+32);T('Lv '+b.lv,x+w-8,y+47,20,INK,'right');
-    if(ok&&this.item&&ITEMS[this.item].level)T(`Lv ${b.lv+1}?`,x+w-8,y+72,22,Page.GREEN,'right','bold');else Page.status(b,tx2,y+55);
-    const hp=this.hp[b.uid]===undefined?b.hp:this.hp[b.uid],to=this.item&&ok?ItemUse.preview(this.item,b):b.hp;UI.hp(tx2+2,y+80,bw-4,hp/s.hp,7);
-    if(to>b.hp&&!this.working){const a=Math.round((bw-4)*b.hp/s.hp),lw=textW(String(b.hp),20);X.globalAlpha=.55+Math.sin(UI.t*.12)*.35;X.fillStyle='#9cf088';X.fillRect(tx2+2+a,y+80,Math.round((bw-4)*to/s.hp)-a,7);X.globalAlpha=1;
-      T(b.hp,tx2,y+102,20,Page.PEN);Page.glyph('arrow',tx2+lw+4,y+90,Page.GREEN);T(to,tx2+lw+22,y+102,20,Page.GREEN);T('/'+s.hp,tx2+bw,y+102,20,Page.PEN,'right');}
-    else T(`${Math.round(hp)} / ${s.hp}`,tx2+bw,y+102,20,out?Page.RED:INK,'right');
-    if(!ok){X.globalAlpha=.55;cutRect(x+4,y+4,w-8,h-8,'#8c8894',3);X.globalAlpha=1;}
-    if(on||held)UI.cursor(x+1,y+54);},
+    Page.bug(b,x+52,y+96,1.5,{hop:Math.abs(Math.sin((this.hop[b.uid]||0)*.26))*12+(on&&!out?Math.max(0,Math.sin(UI.t*.13))*3:0)});if(b.gold)Page.star(x+80,y+10);if(!i){cutRect(x+4,y+4,34,20,'#2a2030',3);T('1st',x+21,y+20,18,'#ffe89c','center');}
+    Page.fit(bugName(b),tx2,y+24,bw,20);Page.type(BUGS[b.id].type,tx2,y+30);T('Lv '+b.lv,x+w-8,y+45,20,INK,'right');
+    if(ok&&this.item&&ITEMS[this.item].level)T(`Lv ${b.lv+1}?`,x+w-8,y+69,22,Page.GREEN,'right','bold');else Page.status(b,tx2,y+52);
+    const hp=this.hp[b.uid]===undefined?b.hp:this.hp[b.uid],to=this.item&&ok?ItemUse.preview(this.item,b):b.hp;UI.hp(tx2+2,y+76,bw-4,hp/s.hp,7);
+    if(to>b.hp&&!this.working){const a=Math.round((bw-4)*b.hp/s.hp),lw=textW(String(b.hp),20);X.globalAlpha=.55+Math.sin(UI.t*.12)*.35;X.fillStyle='#9cf088';X.fillRect(tx2+2+a,y+76,Math.round((bw-4)*to/s.hp)-a,7);X.globalAlpha=1;
+      T(b.hp,tx2,y+99,20,Page.PEN);Page.glyph('arrow',tx2+lw+4,y+87,Page.GREEN);T(to,tx2+lw+22,y+99,20,Page.GREEN);T('/'+s.hp,tx2+bw,y+99,20,Page.PEN,'right');}
+    else T(`${Math.round(hp)} / ${s.hp}`,tx2+bw,y+99,20,out?Page.RED:INK,'right');
+    if(!ok){X.globalAlpha=.55;cutRect(x+4,y+4,w-8,h-8,'#8c8894',3);X.globalAlpha=1;}},
   draw(){const n=G.party.length,at=/^c\d$/.test(UI.focus.party)?G.party[+UI.focus.party[1]]:null;let act=-1;
     UI.backdrop('#3c5a48','#365240');UI.header(this.title,this.item?(ITEMS[this.item].teach?'':`×${G.bag[this.item]||0} left`):`${n} of ${PARTY_MAX}`);
     for(let i=n;i<PARTY_MAX;i++){const[x,y]=this.slot(i);X.globalAlpha=.25;cutRect(x,y,232,108,'#10201a',5);X.globalAlpha=1;if(i===n)T('room for one more',x+116,y+60,20,'#a8c8b0','center');}
@@ -190,7 +190,7 @@ Scenes.register('party',{
     G.party.forEach((b,i)=>{const[x,y]=this.slot(i);if(UI.hit('c'+i,x,y,232,108,{sfx:this.ok(b)?'select':'deny'})&&!this.working&&this.ok(b))act=i;});
     if(this.held>=0){const i=this.held,b=G.party[i],go=(id,x,w,l,o)=>UI.btn(id,x,386,w,40,l,o),drop=()=>{this.held=-1;UI.setFocus('c'+i,'party');};
       if(go('see',12,106,'Look'))this.choose(i);
-      if(go('first',128,108,'To front',{disabled:!i})){G.party.unshift(G.party.splice(i,1)[0]);drop();UI.setFocus('c0','party');Sfx('swap');}
+      if(go('first',128,108,'To front',{disabled:!i})){G.party.unshift(G.party.splice(i,1)[0]);drop();UI.setFocus('c0','party');Sfx('drop');}
       if(go('use',246,108,'Use item')){drop();Scenes.push('bag',{bug:b});}
       if(go('put',364,104,'Put back'))drop();
     }else{
@@ -208,8 +208,9 @@ Scenes.register('party',{
 Scenes.register('summary',{
   FRIEND:['just met','warming up to you','likes your hat','would share a leaf','rides in your pocket','kin'],
   enter(a){this.list=a.list||G.party;this.i=clamp(a.i||0,0,this.list.length-1);this.back=false;this.flip=0;this.slide=0;UI.setFocus('m0','summary');},
-  go(d){const n=this.list.length;if(n<2)return;this.i=(this.i+d+n)%n;this.slide=d*14;Sfx('page');UI.setFocus('m0','summary');},
-  turn(){this.flip=16;Sfx('page');},
+  go(d){const n=this.list.length;if(n<2)return;this.i=(this.i+d+n)%n;this.slide=d*14;Sfx('paper');UI.setFocus('m0','summary');},
+  turn(){this.flip=16;Sfx('paper');},
+  async rename(b){if(b.key&&b.nick==='KING'){Sfx('deny');UI.toast('He already knows his name.');return;}const v=await Scenes.push('naming',{bug:b,value:b.nick||'',max:12});if(v!==null)b.nick=v&&v!==BUGS[b.id].name?v:null;},
   update(){if(this.slide)this.slide-=Math.sign(this.slide);if(this.flip&&--this.flip===8)this.back=!this.back;
     if(Input.pressed('b')){Sfx('back');Scenes.pop(this.i);return;}
     const d=Page.swipe()||(Input.repeat('right')||Input.repeat('r')?1:Input.repeat('left')||Input.repeat('l')?-1:0);if(d)this.go(d);},
@@ -217,15 +218,15 @@ Scenes.register('summary',{
     X.save();X.translate(GW/2+this.slide*Math.abs(this.slide),0);X.scale(this.flip?Math.max(.03,Math.abs(this.flip-8)/8):1,1);X.translate(-GW/2,0);
     Page.sheet(8,46,464,354);if(this.back)this.notes(b);else this.front(b);X.restore();
     if(this.back){if(UI.hit('m0',40,56,400,336,{sfx:'tick'}))this.turn();}
-    else b.moves.forEach((m,i)=>{if(UI.hit('m'+i,18,238+i*33,444,32,{sfx:'tick'})&&Page.again(this,'m'+i))this.turn();});
+    else{if(UI.hit('nick',420,54,44,44))this.rename(b);b.moves.forEach((m,i)=>{if(UI.hit('m'+i,18,238+i*33,444,32,{sfx:'tick'})&&Page.again(this,'m'+i))this.turn();});}
     if(n>1){if(Page.arrow('prev',2,118,'left'))this.go(-1);if(Page.arrow('next',GW-36,118,'right'))this.go(1);}
-    UI.footer([['a','Turn over'],['b','Back']]);Page.end(this);},
-  front(b){const s=statsOf(b),sp=BUGS[b.id],x=232,f=+String(UI.focus.summary)[1]||0;
+    UI.footer([['a',UI.isFocus('nick')?'Give a nickname':'Turn over'],['b','Back']]);Page.end(this);},
+  front(b){const s=statsOf(b),sp=BUGS[b.id],x=232,f=/^m\d$/.test(UI.focus.summary)?+UI.focus.summary[1]:0;
     cutRect(44,56,176,174,'#3b3040',3);cutRect(46,58,172,170,'#fff',2);Page.view(b.id,50,62,164,162,200);Page.bug(b,132,202,2.5);Page.tape(112,50,40);
-    Page.fit(bugName(b),x,78,b.gold?180:202,24,INK,'left','bold');if(b.gold)Page.glyph('star',x+188,62,Page.GOLD);
+    Page.fit(bugName(b),x,78,182,24,INK,'left','bold');const pen=UI.isFocus('nick');cutRect(424,60,30,28,pen?'#2b3044':'#c8bc9c',4);cutRect(425,61,28,26,pen?'#f8c838':'#fffaea',4);Page.glyph('pencil',431,67,INK);if(b.gold)Page.star(56,68);
     const w=Page.type(sp.type,x,86);T('Lv '+b.lv,x+w+10,102,22,INK,'left','bold');if(!Page.status(b,x,110)&&b.nick)T(sp.name.toLowerCase(),x,124,20,Page.PEN);
     // each bar is measured against the strongest bug alive at this level, so a full bar always means "wow"
-    const best=k=>Math.max(...DEX.filter(id=>id!=='king').map(id=>BUGS[id].base[k]))*2*b.lv/100+5,row=(l,y,v,c,t)=>{T(l,x,y+8,20,Page.PEN);UI.bar(x+38,y-3,92,9,v,c);T(t,x+204,y+8,20,INK,'right');},hp=b.hp/s.hp,top=b.lv>=MAX_LV,need=xpNext(b.lv);
+    const best=k=>Math.max(...DEX.filter(id=>id!=='king').map(id=>BUGS[id].base[k]))*2*b.lv/100+5,row=(l,y,v,c,t)=>{T(l,x,y+8,20,Page.PEN);UI.bar(x+38,y-3,82,9,v,c);T(t,x+204,y+8,20,INK,'right');},hp=b.hp/s.hp,top=b.lv>=MAX_LV,need=xpNext(b.lv);
     row('HP',142,hp,hp>.5?'#4cc850':hp>.22?'#f0b828':'#e8483c',`${b.hp}/${s.hp}`);row('ATK',161,s.atk/best('atk'),'#e8705a',s.atk);row('DEF',180,s.def/best('def'),'#e0a838',s.def);row('SPD',199,s.spd/best('spd'),'#58a0e8',s.spd);row('XP',218,top?1:b.xp/need,'#70c8f0',top?'max':`${need-b.xp} to go`);
     b.moves.forEach((m,i)=>Page.move(m,18,238+i*33,444,32,f===i));Page.fit((MOVES[b.moves[f]]||{}).desc||'',24,388,432,20,INK);},
   notes(b){const sp=BUGS[b.id],a=BUGART[b.id]||{},st=instar(b);
@@ -242,20 +243,6 @@ Scenes.register('summary',{
 });
 
 // ─────────────────────────────────────────────────────────────
-// 'learnmove' {bug,move} — four moves known already: which one goes? Pops 0–3, or undefined to keep them all.
-// ─────────────────────────────────────────────────────────────
-Scenes.register('learnmove',{
-  enter(a){this.bug=a.bug;this.move=a.move;UI.setFocus('k0','learnmove');},
-  update(){if(Page.busy(this)||!Input.pressed('b'))return;Page.ask(this,`Give up on ${this.move.toUpperCase()}?`,['Give up','Keep it']).then(i=>{if(i===0)Scenes.pop();});},
-  draw(){const b=this.bug,f=this._ask?-1:+String(UI.focus.learnmove)[1];let act=-1;UI.backdrop('#68502c','#5e4826');UI.header('A NEW MOVE');Page.sheet(8,46,464,354);
-    cutRect(18,56,92,82,mixHex(TYPES[BUGS[b.id].type].col,'#ffffff',.7),4);Page.bug(b,64,130,1.25);Page.fit(bugName(b),124,80,320,24,INK,'left','bold');T('wants to learn something new,',124,104,20);T('but only has room for four moves.',124,126,20);
-    Page.move(this.move,18,146,444,38,true);Page.fit((MOVES[this.move]||{}).desc||'',24,205,432,20,Page.PEN);
-    T('Which one should it forget?',24,236,20,Page.RED);b.moves.forEach((m,i)=>{Page.move(m,18,244+i*38,444,36,f===i);if(UI.hit('k'+i,18,244+i*38,444,36))act=i;});if(f>=0)UI.cursor(15,262+f*38);
-    UI.footer([['a','Forget it'],['b','Keep them all']]);
-    if(act>=0)Page.ask(this,`Forget ${b.moves[act].toUpperCase()} and learn ${this.move.toUpperCase()}?`,['Yes','No']).then(i=>{if(i===0)Scenes.pop(act);});Page.end(this);},
-});
-
-// ─────────────────────────────────────────────────────────────
 // 'bag' {bug} — five pockets. Left/right (or l/r, a swipe, or a tap) changes pocket.
 // With `bug` set, things are used straight on that bug.
 // ─────────────────────────────────────────────────────────────
@@ -268,7 +255,7 @@ Scenes.register('bag',{
     if(k==='stuff')return[...G.hatching.map(h=>({id:h.item,hatch:h})),...has(i=>i.kind==='field'||i.kind==='egg')];
     return has(i=>k==='net'?net(i)||i.kind===k:i.kind===k&&!net(i)).sort((a,b)=>net(b)-net(a));},
   update(){if(this.fizz)this.fizz--;if(Page.busy(this)||this.working)return;if(Input.pressed('b')){Sfx('back');Scenes.pop();return;}
-    const d=Page.swipe()||(Input.repeat('right')||Input.repeat('r')?1:Input.repeat('left')||Input.repeat('l')?-1:0);if(d){this.open(this.tab+d);Sfx('page');}},
+    const d=Page.swipe()||(Input.repeat('right')||Input.repeat('r')?1:Input.repeat('left')||Input.repeat('l')?-1:0);if(d){this.open(this.tab+d);Sfx('paper');}},
   /** '' when Use would do something here and now */
   why(e){return e.hatch?'Keep walking and it will hatch.':e.id==='bugnet'?'Free, and it never runs out.':ItemUse.why(e.id,this.bug);},
   async use(e){const it=ITEMS[e.id],here=it.repel||it.lure;if(this.why(e)){Sfx('deny');return;}
@@ -277,7 +264,7 @@ Scenes.register('bag',{
     this.working=true;await Script.wait(30);await ItemUse.settle(this.bug,r);this.working=false;},
   draw(){const[k,,tint,none]=this.TABS[this.tab],list=this.things(k),sel=clamp(UI.sel(this.lid),0,Math.max(0,list.length-1));let go=null;
     UI.backdrop('#7a4a34','#70422e');UI.header(this.bug?'FOR '+bugName(this.bug):'YOUR BAG',Page.coins(G.money));
-    this.TABS.forEach(([,l,c],i)=>{const on=i===this.tab,x=10+i*92,y=on?46:51;cutRect(x,y,90,42,'#3b3040',4);cutRect(x+2,y+2,86,42,on?Page.SHEET:mixHex(c,'#3b3040',.3),3);if(on){X.fillStyle=c;X.fillRect(x+5,y+3,80,5);}T(l,x+45,y+(on?28:24),20,on?INK:'#fff','center',on?'bold':'body');if(UI.hit('tab'+i,x,44,90,38,{nofocus:true,sfx:'page'}))go=i;});
+    this.TABS.forEach(([,l,c],i)=>{const on=i===this.tab,x=10+i*92,y=on?46:51;cutRect(x,y,90,42,'#3b3040',4);cutRect(x+2,y+2,86,42,on?Page.SHEET:mixHex(c,'#3b3040',.3),3);if(on){X.fillStyle=c;X.fillRect(x+5,y+3,80,5);}T(l,x+45,y+(on?28:24),20,on?INK:'#fff','center',on?'bold':'body');if(UI.hit('tab'+i,x,44,90,38,{nofocus:true,sfx:'paper'}))go=i;});
     Page.sheet(8,82,464,318);X.fillStyle=Page.SHEET;X.fillRect(12+this.tab*92,80,86,6);       // the open pocket joins the page below
     if(list.length){X.fillStyle=Page.LINE;X.fillRect(280,94,1,294);}else{Page.bug({id:'pillbug'},240,230,2);wrap(none,300,22).forEach((l,i)=>T(l,240,274+i*26,22,Page.PEN,'center'));}
     const hit=UI.list(this.lid,26,92,240,300,list.length,(i,x,y,w,h,on)=>{const e=list[i],it=ITEMS[e.id],m=y+h/2;cutRect(x,y,w,h,on?'#2b3044':'#d8ccaa',4);cutRect(x+1,y+1,w-2,h-2,on?mixHex(tint,'#fff8d8',.6):'#fffaea',4);

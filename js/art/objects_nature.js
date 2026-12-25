@@ -156,7 +156,7 @@ const TREE_FORMS={
   /** A root pillar in the nest, wrapped in rootlets. */
   root(p,v,L,B){
     p.limb([[16,1],[17-v,14],[13+v,28],[15,42]],6,5,B);for(const l of[[[12,32],[7,39],[2,43]],[[18,34],[23,40],[28,43]],[[18,8],[23,4],[27,1]],[[13,7],[8,3],[4,1]]])p.limb(l,2.8,1.2,B);
-    p.clip();for(const y of[6,13,20,27,34])p.curve(8,y,15,y+4,23,y-1,B[1]);p.line(12,6,11,28,B[4]);p.unclip();p.limb([[20,16],[24,20],[23,26]],1,.6,L);p.limb([[9,20],[6,24],[7,29]],1,.6,L);p.ell(23,27,1,1,L[4]);p.ell(7,30,1,1,L[4]);
+    p.clip();for(const y of[6,13,20,27,34])p.curve(8,y,15,y+4,23,y-1,B[1]);p.line(12,6,11,28,B[4]);p.unclip();p.limb([[21,14],[25,16],[27,21],[26,25]],.9,.6,L);p.limb([[10,10],[6,12],[4,17]],.9,.6,L);p.limb([[11,24],[7,27],[6,31]],.9,.6,L);
   },
   /** Coral of light: Mother's threads standing up into the air. */
   mycelium(p,v,L,B){
@@ -504,7 +504,7 @@ defObj('tumbleweed',TUMBLE);
 defObj('bones',{w:1,h:1,variants:3,size:[30,24],art(p,o,v){
   const r=['#8a7868','#c0b098','#e8dcc4','#f8f2e2','#ffffff'];
   if(v===0){p.limb([[9,8],[3,6],[2,1]],1.6,.7,r);p.limb([[20,8],[26,6],[27,1]],1.6,.7,r);p.poly([[8,5],[21,5],[21,11],[18,14],[17,20],[12,20],[11,14],[8,11]],r[3]);p.poly([[17,6],[21,6],[21,11],[18,14],[17,20],[15,20],[16,13]],r[1]);p.ell(11,10,1.6,1.8,'#4a3a40');p.ell(18,10,1.4,1.8,'#4a3a40');p.rect(13,17,1,2,'#6a5850');p.rect(15,17,1,2,'#6a5850');p.rect(9,5,7,1,r[4]);}
-  if(v===1){p.limb([[3,18],[14,16],[26,18]],1.8,1.4,r);for(let i=0;i<4;i++){const x=6+i*5;p.curve(x,17,x-3+i,4,x+4,7+(i&1),r[3],2);p.curve(x+1,17,x-2+i,6,x+5,8+(i&1),r[1]);}}
+  if(v===1){for(let i=0;i<4;i++){const x=7+i*5.4,y=[8,5.5,5.5,8][i];p.curve(x,y,x-5+i*.6,13,x+1,19,r[3],2);p.curve(x+1,y+1,x-3.6+i*.6,13,x+2,19,r[1]);}p.limb([[2,12],[7,7],[15,4],[24,7],[28,13]],2,1.2,r);p.clip();for(let x=5;x<27;x+=3)p.line(x,3,x,8,r[1]);p.unclip();}
   if(v===2){p.limb([[6,16],[23,9]],1.8,1.8,r);for(const[x,y]of[[4,14],[6,18],[22,6],[25,10]])p.ball(x,y,2.2,2.2,r);p.ball(18,16,4,3.4,r);p.rect(16,18,5,2,r[2]);p.rect(15,16,2,2,'#4a3a40');p.rect(19,16,2,2,'#4a3a40');p.set(17,19,r[0]);p.set(19,19,r[0]);}
   done(p,15,v===1?18:19,11,2);}});
 defObj('dune_grass',{w:1,h:1,solid:false,variants:3,frames:4,fps:2,size:[22,22],art(p,o,v,f){
@@ -556,8 +556,8 @@ defObj('cobweb',{w:1,h:1,solid:false,zoff:-16,size:[20,20],art(p,o){
 /** Falls from a cliff. w,h in tiles (default 3×2). */
 defObj('waterfall',themed({w:3,h:2,frames:4,fps:8,size:o=>[(o.w||3)*TS+12,(o.h||2)*TS+16],art(p,o,s,f){
   const W=p.w,H=p.h,r=ramp(THEMES[theme()].water),x0=8,x1=W-8,hot='#ffffff';
-  for(let x=x0;x<x1;x++){const e=Math.min(x-x0,x1-1-x),off=Math.floor(hash2(x>>1,1,4)*16),k=hash2(x>>1,2,9),top=5+(e<3?3-e:0);
-    for(let y=top;y<H-7;y++){const q=(((y-f*4+off)%16)+16)%16;let c=q<5?r[3]:q<7?r[4]:r[2];if(k>.72)c=q<6?hot:r[4];else if(k<.22)c=q<4?r[2]:r[1];if(e<2)c=q<5?r[2]:r[1];if(y<top+2)c=r[4];else if(y<top+5&&k<.6)c=r[3];p.set(x,y,c);}}
+  for(let x=x0;x<x1;x++){const e=Math.min(x-x0,x1-1-x),off=Math.floor(hash2(x>>1,1,4)*32),n=5+Math.floor(hash2(x>>1,3,2)*9),k=hash2(x>>1,2,9),top=5+(e<3?3-e:0);
+    for(let y=top;y<H-7;y++){const q=(((y-f*8+off)%32)+32)%32;let c=q<n?r[3]:q<n+2?r[4]:r[2];if(k>.78)c=q<n+4?hot:r[4];else if(k<.24)c=q<n?r[2]:r[1];if(e<2)c=q<n?r[2]:r[1];if(y<top+2)c=r[4];else if(y<top+5&&k<.6)c=r[3];p.set(x,y,c);}}
   const S=stone();for(const[x,y,w,h,k]of[[1,2,9,11,0],[W-10,3,9,10,1],[0,H-17,10,13,1],[W-10,H-16,10,12,0]])chisel(p,x,y,w,h,S,k);
   p.outline();
   for(let i=0;i<Math.round(W/5);i++){const x=6+i*(W-12)/Math.round(W/5)+2,b=(i+f)%3;p.ell(x,H-6-b*.7,3.6-b*.5,2.6,'#ffffff');p.ell(x+1,H-4.5,3,1.4,r[4]);}
@@ -704,7 +704,7 @@ defObj('lost_shoe',{w:6,h:4,label:'Look',size:[112,92],art(p){
   p.at();done(p,56,86,52,4);}});
 /** Seen from down here he is a cathedral. */
 defObj('garden_gnome',{w:5,h:3,label:'Look',size:[96,146],art(p){
-  const R=ramp('#d84438'),B=ramp('#3e74c4'),S=ramp('#f0b48c'),W=ramp('#e4e0ea'),K=ramp('#6a4630'),G=leaves('#5cae44'),T=ramp('#a49c94');p.at(4,3);
+  const R=ramp('#d84438'),B=ramp('#3e74c4'),S=['#8c4a48','#cc7c62','#f0b48c','#f8d0ac','#ffe8d0'],W=ramp('#e4e0ea'),K=ramp('#6a4630'),G=leaves('#5cae44'),T=ramp('#a49c94');p.at(4,3);
   // plinth
   p.poly([[4,134],[10,128],[78,128],[84,134],[85,141],[3,141]],T[2]);p.poly([[4,134],[10,128],[78,128],[84,134]],T[3]);p.rect(60,135,25,6,T[1]);
   // legs and boots
@@ -714,13 +714,13 @@ defObj('garden_gnome',{w:5,h:3,label:'Look',size:[96,146],art(p){
   p.ball(44,92,31,24,B);p.clip();p.line(44,98,44,116,B[0]);p.rect(12,104,64,7,'#4a3024');p.rect(12,104,64,1,'#7a5438');p.unclip();
   p.rect(37,102,15,11,'#f0c040');p.rect(37,102,15,1,'#fff0a0');p.rect(37,112,15,1,'#a87418');p.rect(41,105,7,5,'#4a3024');p.rect(51,102,1,11,'#c08c20');
   p.limb([[20,80],[10,94],[20,104]],8,6.5,B);p.limb([[68,80],[79,94],[70,104]],8,6.5,[B[0],B[1],B[1],B[2],B[3]]);
-  p.ball(24,104,6.5,6,S);p.ball(66,104,6.5,6,S);for(const x of[21,25,64,68])p.line(x,104,x+1,108,S[1]);p.rect(13,98,9,3,W[3]);p.rect(68,98,9,3,W[2]);
+  p.ball(24,104,6.5,6,S);p.ball(66,104,6.5,6,S);for(const x of[21,25,64,68])p.line(x,104,x+1,108,S[1]);
   // face
   p.ball(44,64,23,16,S);p.ell(29,69,4.5,3,'#f08878');p.ell(59,69,4.5,3,'#e07868');
   // beard, a frozen waterfall
   tube(p,[[21,66],[22,80],[27,89],[33,96],[38,99]],[[67,66],[66,80],[61,89],[55,96],[50,99]],[W[1],W[2],W[3],W[4]],[.12,.5,.78,.94]);for(const[x,y,q]of[[27,87,4],[34,94,4.5],[44,97,5.5],[53,94,4.5],[61,87,4]])p.ball(x,y,q,q,[W[1],W[2],W[3],W[4]]);
   for(const[a,b,d,e]of[[28,76,31,92],[36,78,39,97],[44,80,44,100],[52,78,49,97],[60,76,57,91]])p.curve(a,b,(a+d)/2-2,(b+e)/2,d,e,W[1]);for(const[a,b,d,e]of[[32,78,34,92],[40,80,41,97],[25,74,27,85]])p.line(a,b,d,e,'#ffffff');
-  p.ball(33,75,12,5.5,W,{rot:.32});p.ball(55,75,12,5.5,W,{rot:-.32});p.ball(44,68,7,6,ramp('#ee9478'),{spec:true});
+  p.ball(33,75,12,5.5,W,{rot:.32});p.ball(55,75,12,5.5,W,{rot:-.32});p.ball(44,68,7,6,['#9c4448','#cc6458','#ee9070','#f8b090','#ffd4b8'],{spec:true});
   // eyes in the shade of the brim
   for(const x of[33,55]){p.ell(x,62.5,3,3,'#ffffff');p.ell(x+.5,63,2,2.2,'#2a3a60');p.set(x,62,'#ffffff');p.path([[x-4,58],[x,57],[x+4,58]],W[4],2);}
   // the hat: nave, spire and a bend at the top
@@ -730,7 +730,7 @@ defObj('garden_gnome',{w:5,h:3,label:'Look',size:[96,146],art(p){
   // weather: chips, cracks, moss, ivy
   p.poly([[60,40],[66,44],[64,49],[58,46]],W[3]);p.line(60,41,65,44,'#ffffff');p.path([[52,84],[56,89],[54,94],[59,98]],B[0]);p.path([[34,30],[31,35],[33,39]],R[0]);
   for(const[x,y,w]of[[13,82,10],[12,113,14],[54,115,12],[24,129,14],[56,129,22],[66,79,9],[24,55,13]])moss(p,x,y,w,G);
-  for(let i=0;i<16;i++){const y=136-i*4,x=9+Math.sin(i*.8)*4+i*.35;p.rect(x,y,2,4,G[0]);p.ell(x+(i&1?4:-3),y,2.4,2,i&1?G[2]:G[3]);p.set(x+(i&1?4:-3),y+2,G[1]);}
+  for(let i=0;i<16;i++){const y=136-i*4,x=9+Math.sin(i*.8)*4+i*.35;const d=i&1?1:-1;p.rect(x,y,2,4,G[0]);p.poly([[x+(d>0?1:0),y+1],[x+d*2,y-2],[x+d*5,y-2],[x+d*7,y+2],[x+d*4,y+4],[x+d*2,y+3]],i&1?G[2]:G[3]);p.line(x+d*2,y+1,x+d*5,y+1,G[1]);}
   toadstool(p,78,140,5,'#e0503c',true);toadstool(p,70,140,3.5,'#e0503c');giantBlade(p,1,141,-2,128,3,116,2,GRASS);giantBlade(p,87,141,91,130,86,120,2,GRASS);
   p.at();done(p,48,141,46,4);}});
 /** A bead of morning. */

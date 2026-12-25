@@ -148,7 +148,7 @@ const MOVES={},LEARN={};
   /** learn('stag','1 Bite|4 Headbutt|…') */
   const learn=(id,s)=>{LEARN[id]=s.split('|').map(e=>{const i=e.indexOf(' ');return[+e.slice(0,i),e.slice(i+1)];});};
   // Mossy Woods
-  learn('ambush','1 Bite|3 Ambush|7 Venom Spit|12 Jaw Lock|18 Snip Snap|24 Shell Slam|30 Raptor Strike|40 Titan Press');
+  learn('ambush','1 Bite|3 Ambush|7 Headbutt|12 Jaw Lock|15 Venom Spit|18 Snip Snap|24 Shell Slam|30 Raptor Strike|40 Titan Press');
   learn('firefly','1 Gust|3 Flicker|7 Blood Sip|12 Lullaby|18 Buzz Saw|24 Moonbeam|30 In Sync|40 Hurricane');
   learn('strider','1 Splash|3 Surface Skate|7 Numbing Jab|12 Ripple|17 Rowing Kick|23 Gone Fishing|30 Tidal Slam|40 Deep Pressure');
   learn('stag','1 Bite|4 Headbutt|9 Jaw Lock|14 Wing Case|18 Horn Toss|25 Shell Slam|31 Dig|38 Champion Throw|46 Titan Press');
@@ -159,7 +159,7 @@ const MOVES={},LEARN={};
   learn('ladylarva','1 Bite|5 Stink Cloud|10 Headbutt|16 Jaw Lock|22 Curl Up');
   learn('ladybug','1 Bite|5 Stink Cloud|10 Headbutt|14 Wing Buffet|19 Wing Case|26 Shell Slam|34 Swarm Call|41 Stampede');
   learn('cocoon','1 Spore Puff|4 Cocoon|8 Silk Shot|11 Headbutt|16 Root Drain|20 Compost');
-  learn('monarch','1 Spore Puff|4 Cocoon|8 Silk Shot|11 Headbutt|12 Gust|12 Scale Dust|18 Toxin|24 Long Migration|32 Dive Bomb|41 Hurricane');
+  learn('monarch','1 Spore Puff|4 Cocoon|6 Silk Shot|7 Gust|12 Scale Dust|18 Toxin|24 Long Migration|32 Dive Bomb|41 Hurricane');
   learn('silkworm','1 Spore Puff|3 Silk Shot|6 Headbutt|9 Compost|14 Cocoon|19 Root Drain');
   learn('silkcocoon','1 Spore Puff|3 Silk Shot|6 Headbutt|9 Compost|12 Cocoon|18 Root Drain');
   learn('silkmoth','1 Spore Puff|3 Silk Shot|6 Headbutt|9 Compost|12 Cocoon|17 Gust|17 Scale Dust|23 Lullaby|29 Moonbeam|36 Glue Cannon|44 Hurricane');
@@ -233,8 +233,8 @@ const MOVES={},LEARN={};
   learn('lacewing','1 Gust|4 Bite|9 Swift Dart|15 Blood Sip|21 Buzz Saw|28 Moonbeam|36 Dive Bomb|44 Hurricane');
   learn('springtail','1 Spore Puff|3 Furcula Flip|9 Compost|16 Sleepy Spores|22 Root Drain|30 Meteor Flick|38 Zombie Spores');
   learn('stickbug','1 Spore Puff|4 Blend In|9 Stink Cloud|15 Leaf Cutter|24 Root Drain|32 Flower Trap|43 Landslide');
-  learn('mantis','1 Bite|4 Ambush|10 Snip Snap|17 Blend In|24 Leaf Cutter|31 Raptor Strike|42 Lose Your Head');
-  learn('weevil','1 Bite|4 Headbutt|9 Snip Snap|16 Leaf Cutter|23 Horn Toss|30 Ground Pound|38 Champion Throw|46 Titan Press');
+  learn('mantis','1 Bite|4 Ambush|14 Snip Snap|17 Blend In|24 Leaf Cutter|31 Raptor Strike|42 Lose Your Head');
+  learn('weevil','1 Bite|4 Headbutt|14 Snip Snap|16 Leaf Cutter|23 Horn Toss|30 Ground Pound|38 Champion Throw|46 Titan Press');
   learn('bombardier','1 Stink Cloud|5 Bite|10 Venom Spit|16 Wing Case|22 Cyanide Curl|31 Boiling Spray|40 Toxin');
   // The Underroot
   learn('watchbeetle','1 Bite|4 Headbutt|9 Curl Up|15 Knock Knock|21 Lullaby|27 Shell Slam|34 Loud Hour|42 Stampede');
@@ -245,7 +245,7 @@ const MOVES={},LEARN={};
   learn('tardigrade','1 Splash|5 Tun Mode|11 Ripple|18 Pebble Armour|25 Zero Gravity|32 Undertow|40 Meteor Flick|46 Deep Pressure');
   // Not from around here
   learn('radiocockroach','1 Static|5 Bite|11 Radio Hiss|18 Tractor Beam|24 Overclock|31 Comet Tail|39 Death Ray (Mild)|48 Black Hole');
-  learn('cyberant','1 Static|5 Sting|11 Overclock|18 Tractor Beam|25 Meteor Flick|32 Pincer Snap|39 Death Ray (Mild)|47 Black Hole');
+  learn('cyberant','1 Static|5 Sting|11 Overclock|15 Tractor Beam|25 Meteor Flick|32 Pincer Snap|39 Death Ray (Mild)|47 Black Hole');
   learn('fruitfly','1 Static|4 Swift Dart|11 Zero Gravity|18 Radio Hiss|25 Buzz Saw|32 Comet Tail|41 Death Ray (Mild)');
   learn('igbean','1 Static|5 Bean Hop|12 Curl Up|20 Zero Gravity|26 Half-Life');
   learn('beanmoth','1 Static|5 Bean Hop|12 Scale Dust|20 Zero Gravity|26 Half-Life|34 Comet Tail|41 Death Ray (Mild)|49 Black Hole');
