@@ -1,8 +1,9 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
 // objects_weird.js — everything that isn't normal: the cloud country, the
-// great Hive, the desert camp and its crashed ship, the ship itself, the ant
-// city, the underworld, the Moon, the Universal Depot and the courtroom.
+// desert camp and its crashed ship, and the ship itself. The Hive and the ant
+// city are in objects_hive_ant.js; the underworld, the Moon, the Universal
+// Depot and the courtroom in objects_cosmos.js.
 //
 // Register with thing(id,{paint,live,…}):
 //   paint(p,o,seed)     the still picture, painted once and remembered
@@ -686,4 +687,6 @@ thing('conveyor',{w:1,h:1,flat:true,solid:false,size:[16,16],frames:4,fps:8,pain
       if(b<2||b>13)c=b===0||b===15?B[0]:b===1?HULL[3]:HULL[1];else if(b===2)c=B[0];else if(q===0)c=B[0];else if(q===1)c=B[2];
       const ch=((a-s*f*2+s*Math.floor(k))%16+16)%16;if(k<4&&ch>=6&&ch<9)c=ch===7?'#f8d058':'#d89828';at(a,b,c);}
     if(!v&&f%4<2){p.set(4,1,HULL[4]);}}});
+/** The painting tools above, for objects_hive_ant.js and objects_cosmos.js. */
+window.WEIRD_KIT={TAU,mix,artKey,thing,shade,done,halo,dim,hex,twinkle,heap,lumps,drum,box,plate,drips,port,tin,smoke,tint,scorch,cloth,TINY,BOLD,txtW,txt,scrawl,badge,SHADOW,WOOD,DARKWOOD,IRON,BRASS,STONE,PAPER_R,CLOUD,HONEY,WAX,HULL,NAVY,GOLD,MINT,PASTEL,SAND,CLAY,ADOBE};
 })();

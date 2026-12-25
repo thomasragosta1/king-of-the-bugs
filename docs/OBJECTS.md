@@ -142,6 +142,38 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `desk_winks` | 4×2 | gives light · animated |
 | `pill_bottle_pile` | 1×1 |  |
 | `coffee_mountain` | 1×1 | animated |
+| `cloud_puff` | 1×1 | 3 variants · options: v |
+| `cloud_big` | 3×2 | 2 variants · options: v |
+| `cloud_bed` | 4×2 | gives light · options: v |
+| `rainbow_arch` | 8×2 | solid ["##....##","##....##"] · gives light · animated · options: v |
+| `sky_tree` | 3×2 | 3 variants · options: v |
+| `sky_house` | 5×3 | door 2 · gives light · animated · 3 variants · options: v |
+| `amp` | 1×1 | animated · options: v |
+| `drumkit` | 2×1 | options: v |
+| `mic` | 1×1 | options: v |
+| `star_lantern` | 1×1 | gives light · animated · options: v |
+| `leaf_roll` | 2×1 | animated · options: v |
+| `balloon` | 1×1 | animated · 4 variants · options: v |
+| `stage_cicada` | 9×4 | solid ["#########","##.....##","##.....##","####.####"] · gives light · animated · options: v |
+| `wreck_hull` | 8×5 | door 3 · gives light · animated · options: v |
+| `wreck_fin` | 2×1 | options: v |
+| `wreck_engine` | 3×2 | gives light · animated · options: v |
+| `scrap_pile` | 1×1 | 4 variants · options: v |
+| `dig_spot` | 1×1 | walk-through · flat on the ground · animated · options: v |
+| `dug_hole` | 1×1 | walk-through · flat on the ground · options: v |
+| `tent_nomad` | 5×3 | door 2 · gives light · animated · options: v |
+| `tent_big` | 7×4 | door 3 · gives light · animated · options: v |
+| `rug_market` | 2×1 | flat on the ground · 3 variants · options: v |
+| `well_desert` | 2×2 | options: v |
+| `camel_trough` | 2×1 | options: v |
+| `lantern_string` | 6×1 | solid ["#....#"] · gives light · animated · options: v |
+| `firepit_big` | 2×2 | gives light · animated · options: v |
+| `pottery` | 1×1 | 3 variants · options: v |
+| `spice_stall` | 3×1 | gives light · options: v |
+| `antlion_pit` | 7×5 | solid [".......","..###..",".#####.","..###..","......."] · flat on the ground · animated · options: v |
+| `sand_skull` | 3×2 | options: v |
+| `road_sign_desert` | 1×1 | options: v |
+| `telescope_field` | 1×1 | gives light · options: v |
 | `ship_exterior` | 9×6 | door 4 · gives light · animated · options: v |
 | `console` | 3×1 | gives light · animated · options: v |
 | `console_big` | 5×2 | gives light · animated · options: v |
@@ -176,6 +208,48 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `filing_cabinet` | 1×1 | 2 variants |
 | `counter` | 1×1 | options: end, _cq |
 | `cash_register` | 1×1 |  |
+| `tv` | 1×1 | gives light · animated |
+| `plant_pot` | 1×1 | 4 variants |
+| `rug_round` | 4×3 | walk-through · flat on the ground |
+| `door_mat` | 2×1 | walk-through · flat on the ground |
+| `lamp_floor` | 1×1 | gives light |
+| `fireplace` | 2×1 | gives light · animated |
+| `window` | 2×1 | walk-through · options: sun, night |
+| `window_white` | 2×1 | walk-through |
+| `curtain` | 2×1 | walk-through |
+| `painting` | 1×1 | walk-through · 4 variants |
+| `poster_bug` | 1×1 | walk-through · 3 variants |
+| `clock_wall` | 1×1 | walk-through · animated |
+| `kitchen_counter` | 2×1 | 3 variants |
+| `sink` | 1×1 | animated |
+| `stove` | 1×1 | gives light · animated |
+| `fridge` | 1×1 |  |
+| `microscope` | 1×1 |  |
+| `coffee_cup` | 1×1 | walk-through · animated |
+| `jar_cracked` | 1×1 | walk-through |
+| `desk_doctor` | 3×1 | gives light · animated |
+| `tray_bugs` | 2×1 | animated |
+| `xray_lightbox` | 2×1 | walk-through · gives light |
+| `medical_curtain` | 1×2 |  |
+| `iv_stand` | 1×1 | animated |
+| `wheelchair` | 1×1 |  |
+| `machine_heal` | 2×2 | gives light · animated |
+| `bug_hotel` | 2×2 | gives light · animated |
+| `terrarium` | 2×1 | gives light |
+| `aquarium` | 3×1 | gives light · animated |
+| `incubator` | 2×2 | gives light · animated |
+| `globe` | 1×1 |  |
+| `telescope` | 1×1 |  |
+| `computer` | 1×1 | gives light · animated |
+| `blackboard` | 3×1 | walk-through · 4 variants |
+| `tesla_coil` | 2×2 | gives light · animated |
+| `workbench` | 3×1 | 3 variants |
+| `rocket_model` | 1×1 |  |
+| `scrap_shelf` | 2×1 | 2 variants |
+| `cauldron` | 2×1 | gives light · animated |
+| `distiller` | 2×1 | gives light · animated |
+| `mushroom_rack` | 2×1 | gives light · 3 variants |
+| `phone_switchboard` | 2×1 | gives light · animated |
 
 ## Objects: nature
 | id | size | details |
@@ -261,7 +335,7 @@ pig · camel · auditor · mother · cat · dog · pigeon · frog · player · p
 meadow · forest · pond · spore · sky · honey · desert · city · neon · micro · ant · root · moon · ship · lab · home · depot · tower
 
 ## Scenes
-world · credits · battle · learnmove · evolve · crest · title · slots · naming · prologue · welcome · confirm · saved · menu · questlog · travel · party · summary · bag · dex · dexentry · wardrobe · shop · hotel · options · runner · cicada · strider · sudoku · dungball · dragonfly · flight · starter
+world · credits · battle · learnmove · evolve · crest · title · slots · naming · prologue · welcome · confirm · saved · menu · questlog · travel · party · summary · bag · dex · dexentry · wardrobe · shop · hotel · options · runner · cicada · strider · sudoku · dungball · dragonfly · flight · sorting · starter
 
 ## Songs
 
