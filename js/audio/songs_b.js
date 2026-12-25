@@ -262,7 +262,7 @@ defSong('ending',{bpm:72,key:'G',vol:1.05,echo:{t:1,fb:.35,lp:2400},
 
 // Stomp, stomp, clap. Lucha trumpets, an arena organ, a guitar with its shirt off. In the chorus the horns at the back
 // play the Hum (F C D A G), and so, by the third verse, does the crowd. El Rey Hércules believes it is about him.
-defSong('dome',{bpm:144,key:'D harmonic',cut:true,vol:.78,echo:{t:.5,fb:.25,lp:2600},
+defSong('dome',{bpm:144,key:'D harmonic',cut:true,vol:.74,echo:{t:.5,fb:.25,lp:2600},
   tracks:{
     trumpet:{inst:'brass',vol:.36,pan:-.1,echo:.14,verb:.22},
     trumpet2:{inst:'brass',vol:.22,pan:.28,verb:.2},
@@ -301,7 +301,7 @@ defSong('winks',{bpm:168,key:'Cm',beats:3,cut:true,vol:.84,echo:{t:1.5,fb:.35,lp
     lead:{inst:'saw',vol:.3,echo:.2,verb:.2},
     strings:{inst:'strings',vol:.28,pan:.18,verb:.3},
     itch:{inst:'pulse12',vol:.15,pan:.42,echo:.2,verb:.1},
-    voice:{inst:'hum',vol:.34,pan:.1,glide:.15,verb:.55,echo:.2},
+    voice:{inst:'hum',vol:.28,pan:.1,glide:.15,verb:.55,echo:.2},
     oom:{inst:'pizz',vol:.26,pan:-.35,at:'G3',verb:.15,pat:'. . x - x -'},
     pad:{inst:'choir',vol:.16,at:'G3',verb:.4,pat:'x:6'},
     bass:{inst:'bass',vol:.42,at:'E2',pat:'b - b . 5 .'},
@@ -324,3 +324,278 @@ defSong('winks',{bpm:168,key:'Cm',beats:3,cut:true,vol:.84,echo:{t:1.5,fb:.35,lp
     box:'.:6 *4 | . . G5:2 Eb5:2 | C5:4 . . | .:6 | .:6 | .:6 | . . F5:2 D5:2 | C5:4 . . | .:6 | Eb5:4 . . | C5:4 . . | .:6 | .:6',lead:'.:6 *14 | B4:2 D5:2 F5:2 | B5 G5 F5 D5 F5 G5',
     drums:{w:'x...........|............',W:'............|x...........',l:'............*12|x...........|x...........|x...x...x...|x.x.x.xxxxxx',S:'............*14|........x...|x.x.x.xxxxxx',y:'............*13|x...........|............|............'}},
   form:['I','A','B','C'],loop:1});
+
+// ═════════════ the small world ═════════════
+
+// FORMICA. Eleven million residents, all of them in step. A march for very small feet. Section B is the trio, where
+// marches always go somewhere sunnier: Bb major, and the tune the trombones have been saving is the Hum. Section C is
+// a round. One ant, then two, then four, then all of them, each a bar behind the next.
+defSong('formica',{bpm:116,key:'F',vol:1.12,echo:{t:.5,fb:.18,lp:3000},
+  tracks:{
+    pizz:{inst:'pizz',vol:.56,pan:-.1,verb:.16,echo:.1},
+    fife:{inst:'whistle',vol:.22,pan:.25,verb:.22,echo:.1},
+    horn:{inst:'brass',vol:.21,pan:-.2,verb:.3},
+    mar:{inst:'marimba',vol:.34,pan:.38,verb:.16},
+    reed:{inst:'reed',vol:.2,pan:.05,verb:.18},
+    oom:{inst:'pizz',vol:.26,pan:.3,at:'E3',verb:.12,pat:". x' . x' . x' . x'"},
+    bass:{inst:'tri',vol:.4,at:'E2',pat:"b' . 5,' . b' . 5,' ."},
+    drums:{kit:1,vol:.34,pat:{s:'o.oxo.o.o.oxo.oo',k:'x.......x.......',a:'x.x.x.x.x.x.x.x.',i:'..o...o...o...o.'}},
+  },
+  A:{bars:8,ch:'F | C/E | Dm | A7 | Bb | F/A | G7 | C7',
+    pizz:"F5' F5' C5' F5' A5 - G5 F5 | E5' E5' C5' E5' G5 - F5 E5 | D5' D5' A4' D5' F5 - E5 D5 | C#5 - E5 - A5:4 | Bb5' Bb5' F5' Bb5' D6 - C6 Bb5 | A5 - F5 - C5 - F5 - | D5 F5 B5 A5 G5 F5 E5 D5 | C5' . C5' D5 E5' F5' G5' ."},
+  A2:{like:'A',ch:'F | C/E | Dm | A7 | Bb | F/A | G7 C7 | F',
+    pizz:"F5' F5' C5' F5' A5 - G5 F5 | E5' E5' C5' E5' G5 - F5 E5 | D5' D5' A4' D5' F5 - E5 D5 | C#5 - E5 - A5:4 | Bb5' Bb5' F5' Bb5' D6 - C6 Bb5 | A5 - F5 - C5 - F5 - | D5 F5 B5 A5 G5 E5 C5 E5 | F5' . F5' F5' F5' . . .",
+    mar:"A4 C5 F5 C5 A4 C5 F5 C5 | G4 C5 E5 C5 G4 C5 E5 C5 | F4 A4 D5 A4 F4 A4 D5 A4 | E4 A4 C#5 A4 E4 A4 C#5 A4 | F4 Bb4 D5 Bb4 F4 Bb4 D5 Bb4 | F4 A4 C5 A4 F4 A4 C5 A4 | F4 B4 D5 B4 E4 Bb4 C5 Bb4 | A4' . A4' A4' A4' . . .",
+    fife:'.:4 . . C6 A5 | G5:6 . . | .:4 . . A5 F5 | E5:4 . . (C#6 D6 E6):2 | D6:4 F6:4 | C6:4 A5:4 | B5 - D6 - C6 - Bb5 - | A5\' . A5\' A5\' F6\' . . .',
+    drums:{s:'o.oxo.o.o.oxo.oo|%|%|%|%|%|%|x...x.x.x...oooo',k:'x.......x.......',a:'x.x.x.x.x.x.x.x.',i:'..o...o...o...o.',j:'....x.......x...'}},
+  B:{bars:8,ch:'Bb | F/A | Gm | Dm | Cm7 | F7 | Eb Edim7 | Bb/F F7',vol:{pizz:.7},
+    horn:'Bb3:8 | F4:8 | G4:8 | D4:8 | C4:8 | -:4 . F4 G4 A4 | Bb4:4 Bb4:4 | D5:4 C5:4',
+    reed:'D5:3 C5 D5 - F5 - | C5:3 A4 F4:4 | Bb4:3 A4 Bb4 - D5 - | A4:3 F4 D4:4 | Eb4:3 F4 G4 - Bb4 - | A4 - C5 - Eb5:4 | G5:3 F5 G5 - Bb5 - | F5:4 Eb5:4',
+    pizz:". . D5' F5' Bb5' . F5' . | . . C5' F5' A5' . F5' . | . . D5' G5' Bb5' . G5' . | . . D5' F5' A5' . F5' . | . . Eb5' G5' Bb5' . G5' . | . . C5' Eb5' A5' . F5' . | . . Eb5' G5' . . G5' Bb5' | . . D5' F5' . . Eb5' A5'",
+    drums:{k:'x.......x.......',b:'....x.......x...',s:'..............oo',a:'x.o.x.o.x.o.x.o.',C:'x...............|................*7'}},
+  C:{bars:8,ch:'F C7',oom:'',bass:'.:8 *3 | b - . . b - . . *5',vol:{pizz:.9,mar:1.1,fife:1.1},
+    pizz:"F4 A4 C5 A4 E4 G4 C5 G4 | A4:2 C5:2 G4:2 Bb4:2 | F5:3 F5 E5 D5 C5 Bb4 | C5' . F5' . E5' . C5' . | F4 A4 C5 A4 E4 G4 C5 G4 | A4:2 C5:2 G4:2 Bb4:2 | F5:3 F5 E5 D5 C5 Bb4 | C5' . F5' . E5' . C5' .",
+    mar:".:8 | F4 A4 C5 A4 E4 G4 C5 G4 | A4:2 C5:2 G4:2 Bb4:2 | F5:3 F5 E5 D5 C5 Bb4 | C5' . F5' . E5' . C5' . | F4 A4 C5 A4 E4 G4 C5 G4 | A4:2 C5:2 G4:2 Bb4:2 | F5:3 F5 E5 D5 C5 Bb4",
+    reed:".:8 | .:8 | F4 A4 C5 A4 E4 G4 C5 G4 | A4:2 C5:2 G4:2 Bb4:2 | F5:3 F5 E5 D5 C5 Bb4 | C5' . F5' . E5' . C5' . | F4 A4 C5 A4 E4 G4 C5 G4 | A4:2 C5:2 G4:2 Bb4:2",
+    fife:".:8 | .:8 | .:8 | F5 A5 C6 A5 E5 G5 C6 G5 | A5:2 C6:2 G5:2 Bb5:2 | F6:3 F6 E6 D6 C6 Bb5 | C6' . F6' . E6' . C6' . | F5 A5 C6 A5 E5 G5 C6 G5",
+    drums:{a:'x...x...x...x...|x.x.x.x.x.x.x.x.*7',i:'................|..o...o...o...o.*7',s:'................*3|o...o...o...o.oo|o.oxo.o.o.oxo.oo|%|%|x.x.x.x.xxxxxxxx',k:'................*4|x.......x.......*4'}},
+  form:['A','A2','B','C','A2']});
+
+// ═════════════ off the planet ═════════════
+
+// The Moon. Every phrase jumps the best part of an octave and then takes its time coming down. In section B the Hum
+// (C G A E D) drifts past, two slow bars to a note, and there's nobody up here to hear it except the tardigrades.
+defSong('moon',{bpm:96,key:'C',beats:3,vol:.86,echo:{t:1.5,fb:.55,lp:2600},
+  tracks:{
+    lead:{inst:'soft',vol:.4,pan:-.08,glide:.16,chorus:.5,echo:.35,verb:.4},
+    voice:{inst:'hum',vol:.3,pan:.12,glide:.3,verb:.6,echo:.25},
+    star:{inst:'bell',vol:.17,pan:.45,verb:.55,echo:.45},
+    harp:{inst:'harp',vol:.2,pan:-.4,at:'A3',verb:.35,echo:.25,pat:'x1 . x3 . x4 .'},
+    hop:{inst:'marimba',vol:.24,pan:.3,at:'E4',verb:.3,echo:.2,pat:". . 5' . 8' ."},
+    pad:{inst:'pad',vol:.14,at:'E3',verb:.5,chorus:.4,pat:'x:6'},
+    bass:{inst:'sub',vol:.4,at:'E2',pat:'b:4 . .'},
+    drums:{kit:1,vol:.2,verb:.35,echo:.2,pat:{l:'x...........',a:'....o...o...'}},
+  },
+  A:{bars:16,ch:'Fmaj7 | % | G/F | % | Em7 | % | Am7 | % | Dm7 | % | Bbmaj7 | % | Cmaj7 | % | G7sus4 | %',
+    lead:'C5:2 ~A5:4 | -:2 G5:2 E5:2 | D5:2 ~B5:4 | -:2 A5:2 G5:2 | B4:2 ~G5:4 | -:2 F5:2 D5:2 | E5:6 | -:4 . . | F5:2 ~C6:4 | -:2 A5:2 F5:2 | D5:2 ~A5:4 | -:2 F5:2 D5:2 | E5:2 ~B5:4 | -:2 G5:2 E5:2 | C5:2 D5:2 F5:2 | G5:4 . .',
+    star:'.:6 *7 | . . E6 . B6 . | .:6 *7 | . . D6 . G6 .'},
+  B:{bars:16,ch:'C | % | G/B | % | Am7 | % | Em7 | % | Dm7 | % | Fmaj7 | Fm6 | Em7 | Am7 | Dm7 | G7sus4',lead:'.:6 *10 | A5:4 C6:2 | Ab5:4 D5:2 | G5:4 B4:2 | C5:4 E5:2 | F5:4 A5:2 | G5:4 . .',harp:'x1 x2 x3 x4 x5 x4',hop:'',
+    voice:'C4:6 | -:6 | ~G4:6 | -:6 | ~A4:6 | -:6 | ~E4:6 | -:6 | ~D4:6 | -:6 | -:4 . . | .:6 *5',
+    star:'. . G5 . C6 . | .:6 | . . D6 . G6 . | .:6 | . . C6 . E6 . | .:6 | . . B5 . E6 . | .:6 | . . A5 . D6 . | .:6 *7'},
+  A2:{like:'A',ch:'Fmaj7 | % | G/F | % | Em7 | % | Am7 | % | Dm7 | % | Bbmaj7 | % | C | % | Cmaj7 | %',star:'.:6 *14 | . . G5 . B5 . | . . E6 . B6 .',
+    lead:'C5:2 ~A5:4 | -:2 G5:2 E5:2 | D5:2 ~B5:4 | -:2 A5:2 G5:2 | B4:2 ~G5:4 | -:2 F5:2 D5:2 | E5:6 | -:4 . . | F5:2 ~C6:4 | -:2 A5:2 F5:2 | D5:2 ~A5:4 | -:2 F5:2 D5:2 | E5:6 | -:6 | .:6 | .:6',
+    voice:'A4:6 | -:6 | B4:6 | -:6 | G4:6 | -:6 | C5:6 | -:4 . . | A4:6 | -:6 | F4:6 | -:6 | G4:6 | -:6 | -:4 . . | .:6'},
+  form:['A','B','A2']});
+
+// THE UNIVERSAL DEPOT, INTERSTELLAR. Now serving: 7. A bossa nova that has been on its lunch break since the Devonian,
+// with rubber stamps where the drum fills should be. In section B the strings hum the Hum (Eb Bb C G F) behind the
+// glass, and nobody at any of the windows looks up. Section C: closed for lunch.
+defSong('depot',{bpm:118,key:'Eb',vol:1.05,echo:{t:.75,fb:.24,lp:2600},
+  tracks:{
+    lead:{inst:'reed',vol:.27,pan:-.1,echo:.16,verb:.2},
+    flute:{inst:'flute',vol:.34,pan:.12,echo:.16,verb:.22},
+    strings:{inst:'strings',vol:.22,pan:.25,verb:.35},
+    chime:{inst:'bell',vol:.22,pan:.45,verb:.4},
+    guitar:{inst:'harp',vol:.24,pan:-.36,at:'F3',verb:.1,pat:"x' . x' x' . x' . x'"},
+    organ:{inst:'organ',vol:.1,pan:.34,at:'F3',verb:.12,pat:'x:3 x:5'},
+    bass:{inst:'tri',vol:.4,at:'E2',pat:'b:3 5 5:3 b'},
+    drums:{kit:1,vol:.32,pat:{k:'x..x....x..x....',i:'x..x..x...x..x..',a:'x.oox.oox.oox.oo'}},
+  },
+  A:{bars:8,ch:'Ebmaj7 | Edim7 | Fm7 | Bb7 | Gm7 | C7 | Fm7 Bb7 | Eb6',
+    lead:'. G5 Bb5 G5 - D5 - E5 | - G5 Bb5 G5 - E5 - G5 | . Ab5 C6 Ab5 - Eb5 - G5 | F5:4 D5 Bb4 . . | . F5 Bb5 F5 - D5 - E5 | - G5 Bb5 G5 - E5 - . | Ab5 G5 F5 Eb5 D5 F5 Ab5 G5 | - Eb5 - C5 Bb4 - . .',
+    chime:'.:8 *3 | . . . . D6 Bb5 - . | .:8 *4',
+    drums:{k:'x..x....x..x....|%|%|%|%|%|%|x...............',i:'x..x..x...x..x..|%|%|%|%|%|%|x..x..x.........',a:'x.oox.oox.oox.oo',S:'................*7|............x...',K:'................*7|............x...'}},
+  A2:{like:'A',ch:'Ebmaj7 | Edim7 | Fm7 | Bb7 | Gm7 | C7 | Fm7 Bb7 | Eb6',inst:{lead:'flute'},vol:{lead:1.3},
+    strings:'Bb4:8 | Bb4:8 | C5:8 | D5:4 Ab4:4 | D5:8 | E5:4 Bb4:4 | C5:4 D5:4 | C5:4 Bb4:4'},
+  B:{bars:8,ch:'Eb | Bb/D | Cm7 | Gm7 | Fm7 | Abm6 | Gm7 C7 | Fm7 Bb7',lead:'',organ:'',
+    strings:'Eb5:8 | Bb5:8 | C6:8 | G5:8 | F5:8 | -:4 .:4 | .:8 | .:8',
+    flute:". Bb4 Eb5 G5 - F5 Eb5 - | D5:3 F5 Bb4:4 | . C5 Eb5 G5 - Bb5 G5 - | F5:3 D5 Bb4:4 | . Ab4 C5 Eb5 - G5 F5 - | Eb5:3 Cb5 Ab4 - Cb5 - | D5 - F5 - E5 - G5 - | Ab5 - F5 - D5 - Bb4 -"},
+  C:{bars:8,ch:'Abmaj7 | Abmaj7 | Gm7 | Gm7 | Fm7 | Fm7 | Bb7sus4 | Bb7',lead:'',guitar:". . x' . . . . .",organ:'',bass:'b . . . . . 5 .',
+    chime:'.:4 . . Eb6 C6 | .:8 | .:4 . . D6 Bb5 | .:8 | .:4 . . C6 Ab5 | .:8 | . . Bb5 D6 F6 - . . | .:8',
+    flute:'.:8 | . . . C5 Eb5 C5 G5 - | .:8 | . . . Bb4 D5 Bb4 F5 - | .:8 | . . . Ab4 C5 Ab4 Eb5 - | .:8 | D5 F5 Ab5 F5 D5 - Bb4 -',
+    drums:{i:'x.xx.x.xx.x.xx..|x.x.xx.x..x.....',w:'................|............x...',K:'................*7|x...............',S:'................*7|x...............'}},
+  form:['A','A2','B','A2','C']});
+
+// ═════════════ the credits ═════════════
+
+// Everybody takes a bow. S the sky bursts open; then a walk back through the whole trip, eight bars each: home, the
+// woods, Lilyport, the gig, the desert, the Moon. Z is the Hum with its sixth note, and it comes when King reaches his
+// mark: after 103 seconds, or after 150 for somebody who has caught every bug there is (the bees and the city fill the
+// gap). The Dome and the ants are for people who leave the room and come back.
+defSong('credits',{bpm:126,key:'G',vol:.76,echo:{t:.75,fb:.28,lp:3000},
+  tracks:{
+    lead:{inst:'lead',vol:.34,pan:-.06,chorus:.25,echo:.2,verb:.16},
+    alto:{inst:'pulse50',vol:.16,pan:.34,echo:.15,verb:.14},
+    brass:{inst:'brass',vol:.2,pan:-.25,at:'A3',verb:.25},
+    voice:{inst:'hum',vol:.38,pan:.08,glide:.12,verb:.5,echo:.15},
+    box:{inst:'box',vol:.32,pan:.36,verb:.4,echo:.2},
+    arp:{inst:'pluck',vol:.14,pan:-.4,at:'E4',step:16,echo:.12,pat:'x1 . x3 x2 . x4 x3 . x1 . x3 x2 . x4 x5 x4'},
+    pad:{inst:'strings',vol:.11,at:'D4',verb:.25,pat:'x:8'},
+    bass:{inst:'tri',vol:.4,at:'E2',pat:'b:3 b 5 . 8 5'},
+    drums:{kit:1,vol:.4,pat:{k:'x.....x.x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',a:'x.o.x.o.x.o.x.o.'}},
+  },
+  S:{bars:4,ch:'G | C D | G | D7sus4 D7',arp:'',bass:'b:8 | b:4 b:4 | b:3 b 5 . 8 5 | b b b b b b b b',brass:'x:8 | x:4 x:4 | x:8 | x:4 x:4',alto:'',
+    lead:'@16 G4 D5 E5 B4 A4 G4 D5 E5 B4 A4 G5 D6 E6 B5 A5 . | @8 G5:3 E5 A5 - F#5 - | @16 G5 D6 E6 B5 A5 G5 D6 E6 B5 A5 G5 D5 E5 B4 A4 . | @8 G4 A4 C5 D5 F#5 G5 A5 C6',
+    drums:{C:'X...............|x.......x.......|x...............|................',K:'X...............|x.......x.......|x.....x...x.....|x...x...x...x...',s:'................|................|....x.......x...|x...x...x.x.xxxx',j:'x.x.x.x.x.x.x.x.',y:'................*3|x...............'}},
+  H:{bars:8,ch:'G | D/F# | Em7 | Bm7 | C | G/B | Am7 D7 | G',
+    lead:'G4 - B4 - D5 - E5 D5 | D5:3 B4 A4:4 | G4 - B4 - E5 - F#5 G5 | F#5:3 E5 D5:4 | E5 - G5 - E5 - D5 C5 | D5:3 C5 B4 - G4 - | A4 B4 C5 E5 D5 - F#4 A4 | G4:6 . .',
+    alto:'D4 - G4 - B4 - C5 B4 | A4:3 G4 F#4:4 | E4 - G4 - B4 - D5 E5 | D5:3 C5 B4:4 | C5 - E5 - C5 - B4 G4 | B4:3 A4 G4 - D4 - | E4 G4 A4 C5 A4 - D4 F#4 | . D4 G4 B4 D5 - . .',box:'G5:8 | D6:8 | E6:8 | B5:8 | A5:8 | .:8 *3',
+    drums:{C:'x...............|................*7',k:'x.....x.x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',j:'....x.......x...'}},
+  W:{bars:8,ch:'Em7 | A | Em7 | A | C | G/B | Am7 B7 | Em7',inst:{lead:'flute',arp:'marimba'},vol:{lead:1.15,arp:1.9},arp:'1 . 5 . 8 . 5 8 . 5 . 8 10 . 8 .',
+    lead:'E5:3 B4 E5 F#5 G5 - | F#5 - E5 C#5:3 A4 - | B4:3 G4 B4 D5 E5 - | C#5:6 A4 B4 | C5 - E5 G5:3 E5 - | D5 - G5 B5:3 A5 G5 | A5 G5 E5 C5 B4 - D#5 F#5 | E5:6 . .',
+    alto:'G4:3 E4 G4 A4 B4 - | A4 - C#5 A4:3 E4 - | G4:3 E4 G4 B4 G4 - | A4:6 E4 G4 | E4 - G4 C5:3 G4 - | B4 - D5 G5:3 D5 - | C5 - A4 - F#4 - A4 - | . B4 D5 E5 G5 - . .',
+    drums:{k:'x.....x...x.....',i:'....x.......x..o',a:'x.oox.oox.oox.oo',g:'..........o...x.',G:'......o.........'}},
+  L:{bars:8,ch:'F | D7 | G7 | C7 | F | D7 | G7 C7 | F D7',inst:{lead:'whistle',alto:'reed'},vol:{alto:1.2},arp:'',bass:'b:3 . 5,:3 .',brass:". . x' . . . x' .",
+    lead:'C5:3 A4 C5 - D5 - | C5:3 A4 F#4:4 | B4:3 G4 B4 - D5 - | Bb4:3 G4 E4:4 | F4 G4 A4 C5:2 A4 C5 D5 | /F#5:3 D5 C5 - A4 - | B4 D5 G5 F5 E5 - D5 Bb4 | A4:4 . . . .',
+    alto:'.:8 | .:4 . A4 C5 D5 | .:8 | .:4 . G4 Bb4 C5 | .:8 | .:8 | .:8 | . C5 A4 F4 F#4 A4 C5 D5',
+    drums:{k:'x.......x.......',w:'....x.......x..o',a:'..x...x...x...x.',b:'x...............'}},
+  G:{bars:8,ch:'G | D | Em | Bm | G | D | C | D',inst:{lead:'saw',bass:'bass'},vol:{lead:1.05},brass:'x:8',bass:'b b b b b b 8 b',arp:'',alto:'B4 . B4 . G4 . G4 . | F#4 - - . D4 . F#4 . | G4 . G4 F#4 E4 - - . | F#4 . F#4 . B4 - - . | B4 . B4 . G4 . G4 . | F#4 - - . D4 . F#4 . | E4 . E4 G4 C5 . G4 . | A4 . A4 . F#4 . F#4 .',
+    lead:'G4 . D5 . E5 . B4 . | A4 - - . G4 . A4 . | B4 . B4 A4 G4 - - . | A4 . B4 . D5 - - . | G4 . D5 . E5 . B4 . | A4 - - . B4 . A4 . | G4 . A4 B4 E5 . D5 . | D5 . C5 . B4 . A4 .',
+    drums:{k:'x...x...x...x...',S:'....x.......x...',H:'..x...x...x...x.',j:'x.x.x.x.x.x.x.x.',C:'x...............|................*3'}},
+  X:{bars:8,ch:'F | G | Em7 | Am | F | G | Am | A7',inst:{lead:'whistle',arp:'guitar'},vol:{arp:1.4,lead:1.1},arp:'x1:2 x1 x2 x3:2 x2 x3 x1:2 x1 x2 x3:2 x4 x3',
+    lead:'A5:5 G5 F5 E5 | D5:4 ~G5:4 | B5:5 A5 G5 E5 | C5:4 ~E5:4 | F5:5 G5 A5 F5 | G5:4 ~D5:4 | ~A5:8 | -:4 .:4',alto:'C5:8 | B4:8 | G4:8 | E4:4 C5:4 | A4:4 C5:4 | B4:8 | C5:4 A4:4 | . C#5 E5 G5 A5 G5 E5 C#5',
+    drums:{k:'x.....x...x.....',w:'x..xx.x.x..xx.x.',s:'....o.......o...',a:'x.o.x.o.x.o.x.o.',C:'x...............|................*7'}},
+  C:{bars:8,ch:'Gmaj7 | A/G | F#m7 | Bm7 | Em7 | A7 | D | D7',inst:{bass:'bass'},bass:'b . b 8 . b 5 8',brass:". . . x' . x' . .",
+    lead:'F#5:3 D5:3 B4 D5 | E5:3 C#5:3 A4 C#5 | A5:3 G5 F#5 - E5 C#5 | D5:5 . F#5 A5 | B5:3 G5:3 E5 G5 | A5:3 C#6:3 E6 C#6 | D6:6 . . | .:8',
+    alto:'D5:3 B4:3 G4 B4 | C#5:3 A4:3 E4 A4 | E5:3 E5 C#5 - A4 - | B4:5 . D5 F#5 | G5:3 E5:3 B4 E5 | E5:3 A5:3 G5 A5 | F#5 D5 A4 D5 F#5 A5 F#5 D5 | C5 A4 F#4 A4 C5 D5 F#5 A5',
+    drums:{k:'x.....x...x.....',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx',j:'....x.......x...',C:'x...............|................*7'}},
+  O:{bars:8,ch:'Fmaj7 | G/F | Em7 | Am7 | Dm7 | Bbmaj7 | Cmaj7 | D7sus4 D7',inst:{lead:'soft',arp:'harp'},vol:{lead:1.1,arp:1.4},alto:'',bass:'b:8',arp:'x1:2 x2:2 x3:2 x4:2 x5:2 x4:2 x3:2 x2:2',
+    lead:'C5 - ~A5:6 | D5 - ~B5:6 | B4 - ~G5:6 | E5:8 | F5 - ~C6:6 | D5 - ~A5:6 | E5 - ~B5:6 | A5:4 F#5:4',box:'.:4 . . E6 G6 | .:8 | .:4 . . D6 E6 | . . C6 E6 G6 - . . | .:4 . . F6 A6 | .:8 | .:4 . . G6 B6 | . . D6 F#6 A6 C7 D7 -',
+    drums:{l:'x...............|%|%|%|%|%|%|................',a:'....o.......o...|%|%|%|%|%|%|x.x.x.x.x.x.x.x.',s:'................*7|x...x...x.x.xxxx',K:'................*7|x...x...x...x...',y:'................*6|x...............|................'}},
+  Z:{bars:8,ch:'G | D/F# | Em7 | Bm7 | Am7 | D7sus4 D7 | G | G',brass:'x:8 *5 | x:4 x:4 | x:8 | x:4 .:4',inst:{alto:'choir'},vol:{alto:1.7,voice:1.1},bass:'b b 8 b b b 8 5',
+    voice:'G4:8 | D5:8 | E5:8 | B4:8 | A4:8 | -:8 | G4:8 | -:4 .:4',alto:'[G4 B4]:8 | [D4 A4]:8 | [E4 G4]:8 | [D4 F#4]:8 | [C4 E4]:8 | [D4 G4]:4 [C4 F#4]:4 | [G4 B4 D5]:8 | -:4 .:4',
+    lead:'.:4 . B5 A5 G5 | .:4 . A5 F#5 D5 | .:4 . G5 B5 E6 | D6:4 . F#5 B5 D6 | C6:3 B5 A5 - E5 - | G5:4 F#5 - A5 - | G5:6 D5 G5 | B5 - A5 - G5:4',box:'.:8 *6 | G6:4 D6 G6 B6 D7 | G7:4 .:4',
+    drums:{C:'x...............|................*5|x...............|................',k:'x...x...x...x...|%|%|%|%|x.x.x.x.xxxxxxxx|x...x..xx...x...|%',s:'....x.......x...|%|%|%|%|x...x...x.x.xxxx|....x.......x...|%',H:'..x...x...x...x.',j:'x.x.x.x.x.x.x.x.'}},
+  V:{bars:8,ch:'Bb | Bb/D | Eb/Bb | F/A | Gm | D7/F# | Eb F | Bb',inst:{lead:'brass',alto:'brass'},vol:{alto:1.2},arp:'5 6 5 6 5 4 3 4 5 6 5 6 8 6 5 4',bass:'b . 5 . b 5 8 5',
+    lead:"Bb4:3 D5 F5 - D5 F5 | Bb5:4 A5 G5 F5 D5 | G5:3 F5 Eb5 - G5 - | F5:4 C5 - F5 - | D5:3 G5 Bb5 - A5 G5 | F#5:3 A5 D5:4 | Eb5 G5 Bb5 - C6 A5 F5 A5 | Bb5:3 (Bb5' Bb5') Bb5 - . .",
+    alto:"F4:3 Bb4 D5 - Bb4 D5 | F5:4 F5 D5 Bb4 F4 | Eb5:3 Bb4 G4 - Eb5 - | C5:4 A4 - C5 - | Bb4:3 D5 G5 - D5 Bb4 | A4:3 F#4 A4:4 | G4 Bb4 Eb5 - F5 C5 A4 C5 | D5:3 (D5' D5') D5 - . .",
+    drums:{k:'x.......x.......',s:'o..ox.oo..o.x.oo',h:'x.x.x.x.x.x.x.x.',z:'x...............'}},
+  D:{bars:8,ch:'Dm | Dm | Gm | A7 | Dm | Bb | Gm A7 | Dm C7',inst:{lead:'brass',alto:'brass',bass:'bass'},vol:{alto:1.2},arp:'',bass:'b . b b . b 5 .',brass:". x' . . x' . x' .",
+    lead:"A5:3 G5 F5 E5 F5 D5 | A4:6 . . | Bb5:3 A5 G5 F5 G5 D5 | C#5:4 . A4 C#5 E5 | A5:3 G5 F5 E5 F5 D5 | Bb5:4 D6:4 | Bb5 - G5 - A5 G5 E5 C#5 | D5' . D5' D5' E5 - . .",
+    alto:"F5:3 E5 D5 C#5 D5 A4 | F4:6 . . | G5:3 F5 D5 C5 D5 Bb4 | A4:4 . E4 A4 C#5 | F5:3 E5 D5 C#5 D5 A4 | F5:4 Bb5:4 | G5 - D5 - E5 E5 C#5 A4 | A4' . A4' A4' Bb4 - . .",
+    drums:{K:'x...x.......x...',S:'........x.......',c:'........x.......',h:'x.x.x.x.x.x.x.x.',C:'x...............|................*7'}},
+  F:{bars:8,ch:'F | C/E | Dm | A7 | Bb | F/A | G7 C7 | F D7',inst:{lead:'pizz',alto:'whistle',arp:'marimba'},vol:{lead:1.9,arp:1.7,alto:1.4},arp:'x1:2 x2:2 x3:2 x2:2 x1:2 x2:2 x3:2 x2:2',bass:"b' . 5,' . b' . 5,' .",
+    lead:"F5' F5' C5' F5' A5 - G5 F5 | E5' E5' C5' E5' G5 - F5 E5 | D5' D5' A4' D5' F5 - E5 D5 | C#5 - E5 - A5:4 | Bb5' Bb5' F5' Bb5' D6 - C6 Bb5 | A5 - F5 - C5 - F5 - | D5 F5 B5 A5 G5 E5 C5 E5 | F5' . F5' F5' F#5' . A5' .",
+    alto:'.:4 . . C6 A5 | G5:6 . . | .:4 . . A5 F5 | E5:4 . . (C#6 D6 E6):2 | D6:4 F6:4 | C6:4 A5:4 | B5 - D6 - C6 - Bb5 - | A5:4 C6:4',
+    drums:{s:'o.oxo.o.o.oxo.oo|%|%|%|%|%|%|x...x.x.x.x.xxxx',k:'x.......x.......',a:'x.x.x.x.x.x.x.x.',i:'..o...o...o...o.'}},
+  form:['S','H','W','L','G','X','O','Z','V','C','Z','D','F'],loop:1});
+
+// ═════════════ more places ═════════════
+
+// Joad's Rest after dark: lanterns, hand drums, somebody frying something. The tune sits on D and keeps glancing at the
+// note next door. In section B the accordion remembers a slower song, and the bass and the hummer share the Hum (G D Eb Bb A).
+defSong('oasis',{bpm:102,key:'G harmonic',vol:1,echo:{t:.75,fb:.3,lp:2300},
+  tracks:{
+    ney:{inst:'flute',vol:.4,pan:-.1,glide:.06,echo:.22,verb:.28},
+    oud:{inst:'guitar',vol:.3,pan:.28,echo:.12,verb:.18},
+    reed:{inst:'reed',vol:.22,pan:-.05,verb:.22},
+    voice:{inst:'hum',vol:.24,pan:.1,verb:.5},
+    strum:{inst:'harp',vol:.18,pan:-.4,at:'F#3',step:16,verb:.15,pat:"x1 . x2 x3 . x2 x3 . x1 . x2 x3 . x4 x3 x2"},
+    bass:{inst:'tri',vol:.4,at:'D2',pat:'b . . b 5 . b .'},
+    drums:{kit:1,vol:.36,verb:.08,pat:{G:'x.......x...x...',g:'..x...x....x..xo',j:'....o.......o...',a:'x.oox.oox.oox.oo'}},
+  },
+  A:{bars:8,ch:'D | D | Eb | D | D | Cm | Eb | D7',
+    ney:'A4:3 Bb4 A4 G4 F#4 - | G4 F#4 Eb4 F#4 D4:4 | Bb4:3 C5 Bb4 A4 G4 - | A4 G4 F#4 G4 A4:4 | D5:3 Eb5 D5 C5 Bb4 A4 | C5 Bb4 A4 Bb4 G4:4 | G4 A4 Bb4 C5 Bb4 - G4 - | F#4:3 G4 A4 - C5 -',
+    oud:". . D4' . D4 Eb4 F#4 D4 | .:8 | . . Eb4' . Eb4 G4 Bb4 G4 | .:8 | . . D4' . D4 F#4 A4 F#4 | .:8 | . . Eb4' . G4 Bb4 Eb5 Bb4 | .:8"},
+  A2:{like:'A',ch:'D | D | Eb | D | D | Cm | Eb D7 | Gm',
+    ney:'A4:3 Bb4 A4 G4 F#4 - | G4 F#4 Eb4 F#4 D4:4 | Bb4:3 C5 Bb4 A4 G4 - | A4 G4 F#4 G4 A4:4 | D5:3 Eb5 D5 C5 Bb4 A4 | C5 Bb4 A4 Bb4 G4:4 | G4 Bb4 Eb5 G5 F#5 - D5 C5 | Bb4 A4 G4:6',
+    reed:'F#4:3 G4 F#4 Eb4 D4 - | .:8 | G4:3 A4 G4 F#4 Eb4 - | .:8 | A4:3 C5 A4 A4 F#4 - | .:8 | Eb4 G4 Bb4 Eb5 D5 - A4 A4 | G4 F#4 G4:6'},
+  B:{bars:8,ch:'Gm | D/F# | Eb | Bb | Am7b5 | D7 | Gm Cm | D7',ney:'',strum:'x1:2 x2 x3:2 x2 x3:2 x1:2 x2 x3:2 x4 x3 x2',
+    reed:'Bb4:3 A4 G4 - D5 - | C5:3 Bb4 A4:4 | G4 - Bb4 - Eb5:3 D5 | D5:3 C5 Bb4 - F4 - | Eb5:3 D5 C5 - A4 - | F#4 - A4 - C5 - Eb5 - | D5:3 Bb4 C5 - Eb5 - | D5:3 C5 A4 - F#4 -',
+    voice:'G4:8 | D4:8 | Eb4:8 | Bb3:8 | A3:8 | -:6 . . | .:8 | .:8',oud:'.:4 . G4 Bb4 D5 | .:4 . F#4 A4 D5 | .:8 | .:4 . F4 Bb4 D5 | .:8 | .:8 | .:8 | .:8',
+    drums:{G:'x.....x.x.......',g:'..x.x.....x.x..o',a:'x.o.x.o.x.o.x.o.',b:'....x.......x...'}},
+  form:['A','A2','B','A2']});
+
+// Neon Row, two in the morning. Everything is pink and turquoise and slightly wet. A machine bass, a lead with a lot of
+// hairspray; in section C the signs go out one by one until only a choir of them is left, buzzing the Hum (F# C# D A G#).
+defSong('neon',{bpm:106,key:'F#m',vol:.8,echo:{t:.75,fb:.4,lp:3000},
+  tracks:{
+    lead:{inst:'saw',vol:.3,pan:-.05,chorus:.4,echo:.3,verb:.2,glide:.05},
+    choir:{inst:'choir',vol:.26,pan:.1,chorus:.5,verb:.5},
+    stab:{inst:'pulse50',vol:.14,pan:.3,at:'C#4',chorus:.4,verb:.2,pat:". . x . . x . ."},
+    arp:{inst:'pluck',vol:.18,pan:-.36,at:'A4',step:16,echo:.3,pat:'x1 x2 x3 x2 x4 x3 x2 x3 x1 x2 x3 x2 x5 x3 x2 x3'},
+    pad:{inst:'pad',vol:.12,at:'E3',verb:.35,chorus:.5,pat:'x:8'},
+    bass:{inst:'bass',vol:.44,at:'D1',step:16,pat:'b . b b 8 . b b b . b b 8 . 8 b'},
+    drums:{kit:1,vol:.4,pat:{K:'x.......x.......',S:'....x.......x...',h:'x.xxx.xxx.xxx.xx',H:'..............x.'}},
+  },
+  A:{bars:8,ch:'F#m7 | Dmaj7 | A | E/G# | F#m7 | Dmaj7 | Bm7 | C#7sus4 C#7',
+    lead:'C#5:3 E5 F#5:3 E5 | F#5 E5 C#5 A4:5 | C#5:3 E5 A5:3 G#5 | G#5 F#5 E5 B4:5 | C#5:3 E5 F#5:3 A5 | C#6:3 A5 F#5:4 | D5 - F#5 A5:3 F#5 - | F#5:4 E#5:4'},
+  B:{bars:8,ch:'Dmaj7 | E | C#m7 | F#m7 | Dmaj7 | E | A | C#7',vol:{arp:1.3},
+    lead:'A5:3 F#5 D5 - F#5 A5 | B5:4 G#5:4 | G#5:3 E5 C#5 - E5 G#5 | A5:4 F#5:4 | F#5:3 A5 D6 - C#6 A5 | B5:3 G#5 E5 - G#5 B5 | C#6:6 B5 A5 | G#5 - E#5 - C#5 - G#4 -',
+    drums:{K:'x...x...x...x...',S:'....x.......x...',H:'..x...x...x...x.',a:'x.xxx.xxx.xxx.xx',C:'x...............|................*7'}},
+  C:{bars:8,ch:'F#m7 | C#m7 | Dmaj7 | A | G#m7b5 | C#7 | F#m7 | C#7',lead:'',bass:'b:16',stab:'',
+    choir:'F#4:8 | C#5:8 | D5:8 | A4:8 | G#4:8 | -:4 .:4 | .:8 | .:8',
+    drums:{K:'x...............',i:'....x..x....x...',h:'..x...x...x...x.'}},
+  form:['A','A','B','C','B']});
+
+// Dr. Felix Okafor's workshop. Something is whirring, something is ticking, something has just worked for the first time.
+// Swinging marimbas, a melody that keeps having ideas. The gadget on the shelf beeps the Hum (A E F# C# B); he hasn't noticed.
+defSong('lab',{bpm:134,key:'A',swing:.1,vol:1.08,echo:{t:.5,fb:.22,lp:3200},
+  tracks:{
+    lead:{inst:'marimba',vol:.5,pan:-.1,echo:.12,verb:.16},
+    flute:{inst:'flute',vol:.34,pan:.18,echo:.15,verb:.2},
+    beep:{inst:'pulse12',vol:.11,pan:.5,echo:.4,verb:.2},
+    pluck:{inst:'pluck',vol:.2,pan:-.38,at:'C#4',pat:"x1 x3 x2 x4 x1 x3 x2 x4"},
+    chords:{inst:'pulse50',vol:.1,pan:.34,at:'E3',pat:". x' . x' . x' . x'"},
+    bass:{inst:'pizz',vol:.62,at:'E2',pat:'b . 5 . b 3 5 .'},
+    drums:{kit:1,vol:.34,pat:{k:'x.......x.......',i:'..x...x...x..xx.',w:'x..x......x.....',s:'....o.......o...',h:'x...x...x...x...'}},
+  },
+  A:{bars:8,ch:'A | C#m/G# | F#m7 | D | A/C# | F#7 | Bm7 | E7',
+    lead:"A4 C#5 E5 A5' . E5 A5 . | G#5 - E5 C#5:3 . . | F#4 A4 C#5 F#5' . C#5 F#5 . | A5 - F#5 D5:3 . . | A4 C#5 E5 A5' . E5 C#6 . | A#5 - F#5 E5:3 C#5 E5 | D5 F#5 A5 B5' . A5 F#5 D5 | G#5 - B5 - E5 F#5 G#5 B5",
+    beep:"A5' E6' F#6' C#6' B5' . . . | .:8 *3 | A5' E6' F#6' C#6' B5' . . . | .:8 *3"},
+  A2:{like:'A',ch:'A | C#m/G# | F#m7 | D | A/C# | F#7 | Bm7 E7 | A',
+    lead:"A4 C#5 E5 A5' . E5 A5 . | G#5 - E5 C#5:3 . . | F#4 A4 C#5 F#5' . C#5 F#5 . | A5 - F#5 D5:3 . . | A4 C#5 E5 A5' . E5 C#6 . | A#5 - F#5 E5:3 C#5 E5 | D5 F#5 A5 D6 B5 G#5 E5 G#5 | A5' . A5' C#6' E6' . . .",
+    flute:'.:8 | .:4 . E5 G#5 B5 | .:8 | .:4 . D5 F#5 A5 | .:8 | .:4 . F#5 A#5 C#6 | B5:4 G#5:4 | A5:4 . . . .'},
+  B:{bars:8,ch:'D | E/D | C#m7 | F#m7 | Bm7 | E7 | A | A7',vol:{pluck:1.4},beep:'',
+    flute:'F#5:3 A5 D6 - C#6 A5 | B5:3 G#5 E5:4 | E5:3 G#5 B5 - A5 G#5 | A5:3 F#5 C#5:4 | D5:3 F#5 B5 - A5 F#5 | G#5:3 A5 B5 - D6 - | C#6:3 B5 A5 - E5 - | G5:3 A5 C#6:4',
+    lead:".:4 . . F#5' A5' | .:4 . . E5' G#5' | .:4 . . G#5' B5' | .:4 . . F#5' A5' | .:4 . . D5' F#5' | .:4 . . E5' B5' | .:4 . C#5 E5 A5 | .:4 G5 E5 C#5 A4",
+    drums:{k:'x.....x.x.......',s:'....x.......x..o',h:'x.x.x.x.x.x.x.x.',j:'....x.......x...'}},
+  form:['A','A2','B','A2']});
+
+// SWATCO: A QUIETER TOMORROW. Clean, pleasant, room temperature. The company jingle (three notes and a tick) every other bar,
+// exactly on time. The Hum is in here too, right down in the air conditioning, turned as low as it will go. Not off, though.
+defSong('swatco',{bpm:88,key:'E',vol:1.45,echo:{t:1,fb:.4,lp:3200},
+  tracks:{
+    logo:{inst:'glass',vol:.32,pan:.12,echo:.3,verb:.45},
+    keys:{inst:'soft',vol:.22,pan:-.2,at:'D#4',verb:.3,pat:"x' . . . x' . . ."},
+    tone:{inst:'sub',vol:.13,pan:.4,verb:.35,echo:.3,pat:". . B5' . . . B5' ."},
+    air:{inst:'choir',vol:.17,verb:.6},
+    pad:{inst:'pad',vol:.14,at:'D#3',verb:.45,pat:'x:8'},
+    bass:{inst:'sub',vol:.42,at:'E2',pat:'b:3 . . . b .'},
+    drums:{kit:1,vol:.26,pat:{i:'x.......x.......',h:'....o.......o...',k:'x...............'}},
+  },
+  A:{bars:8,ch:'Emaj7 | Emaj7 | Amaj7 | Amaj7 | C#m7 | C#m7 | F#m7 | B7sus4',
+    logo:'G#5 - B5 - D#5:4 | .:8 | G#5 - B5 - E5:4 | .:8 | G#5 - B5 - E5:4 | .:8 | A5 - C#6 - E5:4 | .:8'},
+  B:{bars:8,ch:'E | B/D# | C#m7 | G#m7 | F#m7 | F#m7 | Cmaj7 | B7sus4',logo:'.:8 *5 | .:4 E5 - C#5 - | B4 - E5 - G5:4 | F#5:6 . .',
+    air:'E3:8 | B3:8 | C#4:8 | G#3:8 | F#3:8 | -:6 . . | .:8 | .:8',tone:". . B5' . . . B5' . | % | % | % | . . A5' . . . A5' . | % | . . G5' . . . G5' . | . . F#5' . . . F#5' ."},
+  C:{bars:8,ch:'Amaj7 | Am6 | G#m7 | C#m7 | Amaj7 | Am6 | Emaj7 | Emaj7',
+    logo:'E5:3 C#5 G#5:4 | F#5:3 E5 C5:4 | D#5:3 B4 F#5:4 | E5:6 . . | E5:3 C#5 G#5:4 | A5:3 F#5 C5:4 | B4 - D#5 - G#5:4 | -:4 .:4',drums:{i:'x...x...x...x...',h:'..o...o...o...o.',k:'x.........x.....'}},
+  form:['A','B','C']});
+
+// Walking on squeaky floors past sleeping guards. Everybody hold your breath on the rests. The bass is tiptoeing
+// down the Hum (G D Eb Bb A). In section B a guard rolls over.
+defSong('sneaking',{bpm:108,key:'G harmonic',swing:.08,vol:1.75,echo:{t:.5,fb:.25,lp:2400},
+  tracks:{
+    pizz:{inst:'pizz',vol:.55,pan:-.12,verb:.2,echo:.12},
+    clar:{inst:'soft',vol:.2,pan:.22,verb:.25},
+    mar:{inst:'marimba',vol:.3,pan:.4,verb:.2,echo:.2},
+    creak:{inst:'whistle',vol:.09,pan:-.5,glide:.25,verb:.4},
+    snore:{inst:'bass',vol:.16,pan:.45,lp:500,verb:.2},
+    bass:{inst:'pizz',vol:.66,at:'F#2',verb:.08},
+    drums:{kit:1,vol:.24,pat:{w:'x...............',i:'....o.......o...',a:'..o...o...o...o.'}},
+  },
+  A:{bars:8,ch:'Gm | D/F# | Eb | Bb | Am7b5 | D7 | Gm | D7',
+    bass:"G2' . . . G2' . . . | D3' . . . D3' . . . | Eb3' . . . Eb3' . . . | Bb2' . . . Bb2' . . . | A2' . . . A2' . . . | D3' . C3' . A2' . F#2' . | G2' . . . D3' . . . | D2' . . . . . . .",
+    pizz:"G4' . Bb4' . D5' . Bb4' . | F#4' . A4' . D5 C5 A4' . | G4' . Bb4' . Eb5' . Bb4' . | F4' . Bb4' . D5 C5 Bb4' . | C5' . . Eb5' . . C5' . | F#4' . A4' . C5' . Eb5' . | D5' . . . Bb4' . G4' . | .:8",
+    clar:'.:8 *6 | .:8 | . . F#4 G4 A4 - . .',creak:'.:8 *7 | . . . . . ~D6 ~F6 .'},
+  A2:{like:'A',ch:'Gm | D/F# | Eb | Bb | Am7b5 | D7 | Eb D7 | Gm',
+    bass:"G2' . . . G2' . . . | D3' . . . D3' . . . | Eb3' . . . Eb3' . . . | Bb2' . . . Bb2' . . . | A2' . . . A2' . . . | D3' . C3' . A2' . F#2' . | Eb3' . . . D3' . D2' . | G2' . . . G2' . . .",
+    pizz:"G4' . Bb4' . D5' . Bb4' . | F#4' . A4' . D5 C5 A4' . | G4' . Bb4' . Eb5' . Bb4' . | F4' . Bb4' . D5 C5 Bb4' . | C5' . . Eb5' . . C5' . | F#4' . A4' . C5' . Eb5' . | G5' . Eb5' . F#5' . C5' . | Bb4' . G4' . G4' . . .",
+    clar:'.:4 . . G4 A4 | Bb4:3 A4 F#4:4 | .:4 . . G4 Bb4 | D5:3 C5 Bb4:4 | A4 - C5 - Eb5 - D5 C5 | A4 - . . . . . . | Bb4 - G4 - A4 - F#4 - | G4 - . . . . . .',creak:'',
+    mar:".:8 *5 | . . F#5' . A5' . C6' . | .:8 | . . D5' . G5' . . ."},
+  B:{bars:8,ch:'Cm | Cm | Gm | Gm | Eb | Eb | D7 | D7',clar:'',creak:'.:8 *7 | . . ~A5 ~C6 . . . .',
+    snore:'C2:4 .:4 | .:8 | G1:4 .:4 | .:8 | Eb2:4 .:4 | .:8 | D2:4 .:4 | .:8',bass:". . . . . . . . | C3' . . . Eb3' . . . | . . . . . . . . | G2' . . . Bb2' . . . | . . . . . . . . | Eb3' . . . G2' . . . | . . . . . . . . | .:8",
+    pizz:".:8 | Eb5' . C5' . G4' . C5' . | .:8 | D5' . Bb4' . G4' . Bb4' . | .:8 | G5' . Eb5' . Bb4' . Eb5' . | .:8 | F#5' . . . . . . .",
+    mar:".:4 . . G5' C6' | .:8 | .:4 . . D5' G5' | .:8 | .:4 . . Bb5' Eb6' | .:8 | .:4 . . . F#5' | .:8",
+    drums:{w:'................|x...............|................|x...............|................|x...............|................|................',i:'................|....o.......o...|................|....o.......o...|................|....o.......o...|................|................'}},
+  form:['A','A2','B','A2']});

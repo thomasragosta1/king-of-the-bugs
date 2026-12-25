@@ -52,7 +52,8 @@
 //   1 3 5 7 8 10 chord tones, 2 4 6 scale steps between, 5, = an octave down.   b  the bass note (after the / if any)
 //   x            the whole chord, voiced close above the track's `at`.          x1 x2 x3 x4  its notes from the bottom up
 //   The track's `at` is the lowest pitch its roots may have. Parts shorter than the section repeat.
-// Drums: one character per sixteenth, x hit, X accent, o soft, . rest. {g:12} makes them triplets. Letters: see DRUMS.
+// Drums: one character per sixteenth, x hit, X accent, o soft, . rest. A number, {g:12}, makes them triplets
+// (g:'..x.' is a conga like any other letter). Letters: see DRUMS.
 // ─────────────────────────────────────────────────────────────
 const Audio2=(function(){
 const inTest=/[?&]test/.test(location.search);
@@ -101,7 +102,7 @@ function readPart(src,step,barLen,where){
     const len=(t-t0)/barLen;if(Math.abs(len-Math.round(len))>1e-4||len<.5)throw new Error(`${where}, bar ${bi+1}: ${+(t-t0).toFixed(3)} beats instead of ${barLen} in "${bar}"`);});
   return{ev:out,len:t};}
 /** {k:'x...x...',h:'x.'} → hits. Every line repeats on its own. */
-function readDrums(lanes,total,barLen,where){const step=4/(lanes.g||16),out=[];for(const k in lanes){if(k==='g')continue;if(!DRUMS[k])throw new Error(`${where}: no drum "${k}"`);const s=bars(lanes[k]).join('').replace(/\s/g,'');if(s.length*step>barLen&&s.length*step%barLen)throw new Error(`${where}.${k}: ${s.length} characters don't fill whole bars`);for(let i=0;i*step<total-1e-6;i++){const c=s[i%s.length];if('xXo'.includes(c))out.push({t:i*step,d:step,drum:k,v:c==='X'?1.25:c==='o'?.45:1});}}return out;}
+function readDrums(lanes,total,barLen,where){const grid=typeof lanes.g==='number'?lanes.g:0,step=4/(grid||16),out=[];for(const k in lanes){if(k==='g'&&grid)continue;if(!DRUMS[k])throw new Error(`${where}: no drum "${k}"`);const s=bars(lanes[k]).join('').replace(/\s/g,'');if(s.length*step>barLen&&s.length*step%barLen)throw new Error(`${where}.${k}: ${s.length} characters don't fill whole bars`);for(let i=0;i*step<total-1e-6;i++){const c=s[i%s.length];if('xXo'.includes(c))out.push({t:i*step,d:step,drum:k,v:c==='X'?1.25:c==='o'?.45:1});}}return out;}
 
 /** Song text → flat, sorted list of notes with times in beats. Done once, when the song is first needed. */
 function compile(name){
