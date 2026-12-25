@@ -272,7 +272,8 @@ defObj('ch10_arena',{w:11,h:5,doorX:5,size:[190,130],frames:2,fps:2,art(p,o,s,f)
  defObj('ch10_anttent',{w:4,h:2,label:'Knock',draw(X,x,y,t,o){const f=Math.floor((t+o.seed*7)/22)%3;const c=memo['t'+f]||(memo['t'+f]=pxCanvas(76,66,p=>{for(let r=0;r<10;r++){const w=4+r*3.3,n=Math.max(1,Math.round(w*2/7));for(let i=0;i<n;i++)one(p,38-w+(i+.5)*w*2/n,8+r*5.6,1,(i+r+f)%3===0?1:0);}p.poly([[38,28],[48,63],[28,63]],'#1c1020');p.poly([[38,34],[44,63],[32,63]],'#4c2c3c');p.outline();c10Shade(p,38,63,34,3);}));X.drawImage(c,x-6,Math.round(y-65));}});
  defObj('ch10_antchair',{w:1,h:1,label:'Sit',draw(X,x,y,t,o){const f=Math.floor((t+o.seed*7)/26)%2;const c=memo['c'+f]||(memo['c'+f]=pxCanvas(24,30,p=>{for(const[a,b]of[[8,8],[16,8],[8,13],[16,13],[7,19],[13,19],[18,19],[6,25],[18,25]])one(p,a,b,.9,f);p.outline();}));X.drawImage(c,x-4,Math.round(y-29));}});
  defObj('ch10_antflag',{w:1,h:1,draw(X,x,y,t,o){const f=Math.floor(t/14)%2;const c=memo['f'+f]||(memo['f'+f]=pxCanvas(40,72,p=>{for(let i=0;i<9;i++)one(p,10,66-i*7,.8,(i+f)%2);p.poly([[13,6],[34,8+f*2],[29,14],[34,21-f],[13,20]],'#d84848');p.poly([[13,6],[34,8+f*2],[13,10]],'#f08070');p.poly([[18,10],[24,13],[18,16]],'#fff4e0');p.outline();}));X.drawImage(c,x-4,Math.round(y-71));}});
- defObj('ch10_antwall',{w:3,h:1,draw(X,x,y,t,o){const f=Math.floor((t+o.seed)/24)%2;const c=memo['w'+f]||(memo['w'+f]=pxCanvas(56,28,p=>{for(let r=0;r<3;r++)for(let i=0;i<6;i++)one(p,6+i*9+(r&1)*4,7+r*7,1,(i+r+f)%3===0?1:0);p.outline();}));X.drawImage(c,x-4,Math.round(y-27));}});}
+ defObj('ch10_antwall',{w:3,h:1,draw(X,x,y,t,o){const f=Math.floor((t+o.seed)/24)%2;const c=memo['w'+f]||(memo['w'+f]=pxCanvas(56,28,p=>{for(let r=0;r<3;r++)for(let i=0;i<6;i++)one(p,6+i*9+(r&1)*4,7+r*7,1,(i+r+f)%3===0?1:0);p.outline();}));X.drawImage(c,x-4,Math.round(y-27));}});
+  defObj('ch10_anttable',{w:4,h:1,label:'Look',draw(X,x,y,t,o){const f=Math.floor((t+o.seed*7)/28)%2;const c=memo['b'+f]||(memo['b'+f]=pxCanvas(76,40,p=>{for(const a of[8,68])for(let r=0;r<2;r++)one(p,a,34-r*6,.9,(r+f)%2);for(let i=0;i<9;i++)one(p,6+i*8,22,1,(i+f)%3===0?1:0);for(const[a,c]of[[12,'#c84848'],[28,'#4878c0'],[46,'#58a058'],[62,'#d8a838']]){p.ell(a,16,6,3.4,ramp(c)[1]);p.ell(a,14.6,6,2.6,ramp(c)[3]);p.ell(a,14.6,4.4,1.7,'#a8642c');p.set(a-1,14,'#f0c078');}p.outline();}));X.drawImage(c,x-6,Math.round(y-39));}});}
 
 // ── inside the gnome, and inside the shoe ──
 defObj('ch10_organ',{w:5,h:2,label:'Listen',frames:2,fps:2,size:[90,96],light:{x:40,y:-30,r:40,c:'#ffe0a0'},art(p,o,s,f){const K=ramp('#8a5438'),Sx=[['#8c2434','#d84858','#ffffff'],['#2c4c94','#5080d8','#ffffff'],['#8a7420','#e0c040','#ffffff'],['#2c7c4c','#50b878','#ffffff']];
@@ -869,9 +870,9 @@ defMap('undergrass',{
     {x:66,y:15,w:2,h:3,once:'c10_sawarmy',if:()=>armyOut()&&!R('c10_army'),run:async s=>{await s.pan(71,14,40);await s.wait(40);await s.read(['An army is crossing the road. It has *been* crossing the road.','Nobody at the front of it seems to be finishing.']);await s.camBack(30);}},
   ],
   wild:{n:7,terrain:'tall',list:[['aphid',39,41,9],['springtail',39,41,6],['lacewing',40,42,8],['stickbug',40,42,6],['weaver',40,42,6],['weevil',40,42,5],['bombardier',41,43,5],['bullet',42,43,2,()=>R('c10_gate')],['mantis',42,43,1,()=>has('c10_mantis')]]},
-  drawOver:leafOver,
+  drawOver:lawnOver,
   onEnter:async s=>{
-    if(!has('c10_small')&&!OVER()&&!R('c11')){G.quest=R('c10')&&!questPast('c10_hole')?G.quest:'c10';await s.warp('mosswick','green','down','fade');return;}
+    C10.boot=null;if(!has('c10_small')&&!OVER()&&!R('c11')){G.quest=R('c10')&&!questPast('c10_hole')?G.quest:'c10';await s.warp('mosswick','green','down','fade');return;}
     if(!has('c10_lawn'))await lawnArrive(s);
   },
 });
@@ -880,11 +881,37 @@ defMap('undergrass',{
 defObj('ch10_army',{w:3,h:15,solid:Array.from({length:15},(_,j)=>j>9?'###':'###'),draw(X,x,y,t){const top=y-240;for(let r=0;r<3;r++)for(let i=0;i<15;i++){const k=(i*17+t*.55+r*6)%255,py=top+k-6,px=x+1+r*15+Math.sin((k+r*40)*.05)*3;if(py<top-2)continue;const f=Math.floor((t*.25+i+r))%2,im=BugArt.mini('armyant','left',f);X.fillStyle='rgba(20,16,30,.25)';X.fillRect(px+3,py+13,10,2);X.drawImage(im,Math.round(px),Math.round(py));if(r===1&&i===4){X.fillStyle='#f8d8b8';X.fillRect(px+7,py+11,3,2);}}}});
 /** While you're carrying the leaf, it's bigger than you are. */
 const c10Leaf=pxCanvas(46,30,p=>{const r=['#2f6a2c','#48923a','#6cb850','#9cd870','#d0f4a4'];p.gpoly([[2,18],[8,8],[20,3],[34,4],[43,12],[44,16],[34,24],[20,26],[8,24]],r,{from:[4,4],to:[42,28]});p.line(2,18,42,14,r[0]);for(let i=0;i<5;i++){p.line(9+i*7,17-i*.7,14+i*6.6,7+i*.6,r[1]);p.line(9+i*7,17-i*.7,15+i*6,24-i*.6,r[1]);}for(const[x,y]of[[13,20],[33,8]]){p.ell(x,y,2.4,1.8,null);}p.outline();});
-function leafOver(X){const p=World.player;if(!p||!has('c10_leaf')||p.hidden)return;const b=p.moving?Math.abs(Math.sin(World.t*.3))*1.5:0;X.drawImage(c10Leaf,Math.round(p.px-15),Math.round(p.py-31-b));}
+function leafOver(X){const p=World.player;if(p&&C10.stamp&&!p.hidden&&p.dir!=='up'){const x=Math.round(p.px)+(p.dir==='left'?3:p.dir==='right'?8:5),y=Math.round(p.py-p.z)-5;X.fillStyle='#3c2030';X.fillRect(x-1,y-1,7,7);X.fillStyle='#fffaf0';X.fillRect(x,y,5,5);X.fillStyle='#d83c48';X.fillRect(x+1,y+1,3,3);X.fillStyle='#ffd8a0';X.fillRect(x+2,y+1,1,1);}
+  if(!p||!has('c10_leaf')||p.hidden)return;const b=p.moving?Math.abs(Math.sin(World.t*.3))*1.5:0;X.drawImage(c10Leaf,Math.round(p.px-15),Math.round(p.py-31-b));}
+/** Pip's left welly, life size. It is about eight tiles long and it goes off the top of the screen. */
+const c10Welly=()=>C10.welly||(C10.welly=pxCanvas(132,214,p=>{const Y=['#a8641c','#d89820','#f4c430','#fce064','#fff6b4'],K=['#241c2c','#3c3040','#5c4c5c','#84707c'],G=C10G;
+  c10Tube(p,[[56,0],[56,70],[52,118],[48,140]],[[112,0],[112,70],[116,130],[118,186]],Y,[.06,.44,.76,.92]);
+  c10Tube(p,[[50,122],[30,132],[14,146],[7,162],[8,186]],[[90,122],[100,140],[118,160],[118,186]],Y,[.08,.5,.86,.95]);
+  p.curve(50,122,70,142,104,144,Y[1]);p.curve(54,128,74,147,106,149,Y[1]);p.curve(56,112,80,128,112,122,Y[1]);
+  for(const[x,y,a,b]of[[24,154,9,4],[20,164,4,8],[64,40,3,26],[64,92,2,12]]){p.ell(x,y,a,b,Y[4]);p.ell(x-1,y-1,a*.5,b*.6,'#ffffff');}
+  p.rect(54,0,60,9,'#c83c38');p.rect(54,0,60,2,'#f07860');p.rect(54,9,60,1,'#8c2430');p.rect(54,96,64,5,'#c83c38');p.rect(53,95,64,1,'#f07860');p.rect(53,101,64,1,'#8c2430');
+  // a sticker: somebody likes ladybirds
+  p.ell(88,66,15,15,'#fffdf0');p.ell(88,67,11,11,'#d83c38');p.ell(88,57,6,4,'#28202c');p.line(88,57,88,78,'#28202c');for(const[x,y]of[[82,64],[94,64],[81,71],[95,71]])p.ell(x,y,2.2,2.2,'#28202c');p.ell(84,62,2,1.4,'#f8a090');
+  // the bottom of the world
+  p.rect(5,183,116,13,K[1]);p.rect(5,183,116,2,K[3]);p.rect(6,185,114,2,K[2]);for(let i=0;i<13;i++){p.rect(8+i*9,195,6,6,K[0]);p.rect(8+i*9,195,6,1,K[2]);}p.rect(66,196,14,5,null);
+  for(let i=0;i<26;i++){const x=8+hash2(i,3)*108,y=172+hash2(i,5)*16;p.ell(x,y,1+hash2(i,7)*2.4,1+hash2(i,8)*1.4,i%3?'#7c5434':'#9c7048');}
+  c10Moss(p,10,180,40);c10Moss(p,84,181,30);for(const[x,y,a,b]of[[34,196,20,212],[60,190,70,176],[100,194,112,206]])c10Blade(p,x,y,a,b,2.4,G,3);p.outline();}));
+/** Things that come down out of the sky on the lawn, over everybody's head */
+function lawnOver(X,cx,cy,t){leafOver(X);const b=C10.boot;if(!b)return;const im=c10Welly(),gx=b.x,gy=b.y;
+  X.fillStyle='rgba(12,20,30,'+(.42*b.k)+')';X.beginPath();X.ellipse(gx,gy-3,40+44*b.k,8+9*b.k,0,0,7);X.fill();if(b.up<260)X.drawImage(im,Math.round(gx-66),Math.round(gy-206-b.up));}
+/** Up and down in frames of the game, so it looks the same on every machine */
+async function bootMove(s,to,n){const b=C10.boot,a=b.up;for(let i=1;i<=(Test.fast?1:n);i++){const k=i/(Test.fast?1:n);b.up=lerp(a,to,to<a?k*k:smooth(k));b.k=clamp(1-b.up/300,.12,1);await s.wait(1);}}
 async function lawnArrive(s){
-  s.flag('c10_lawn',true);s.music(null);await s.wait(50);await s.emote('player','!',40);
-  await s.pan(10,8,150);s.mapMusic();await s.wait(70);await s.title(['MOSSWICK','from four millimetres'],{hold:130});
-  await s.pan(29,24,120);await s.wait(20);await s.camBack(60);
+  s.flag('c10_lawn',true);s.music(null);s.bars(true);await s.wait(50);await s.emote('player','!',40);
+  await s.pan(11,8,170);s.mapMusic();await s.wait(40);await s.title(['MOSSWICK','from four millimetres'],{hold:140,bg:'rgba(10,26,18,.5)'});
+  await s.camBack(70);await s.wait(30);
+  // the neighbours
+  C10.boot={x:17*16+4,y:35*16+2,up:300,k:0};s.sfx('rumble');s.shake(2,60);for(let i=1;i<=30;i++){C10.boot.k=i/30*.5;await s.wait(1);}await s.emote('player','?',24);
+  await bootMove(s,0,16);s.sfx('explode');s.sfx('thud');s.shake(10,34);s.burst([14,33],'dust',22,{c:'#b88a5c',v:1.8});s.burst([20,33],'dust',18,{c:'#d8b080',v:1.8});s.burst([17,33],'leaf',16,{c:'#8cd45c',v:2});
+  for(const id of['player','smallkid']){const e=World.ent(id);if(e){e.vz=3.4;e.z=.01;}}s.face('player','right');await s.wait(70);
+  await s.say('pip','^I\'M BEING REALLY CAREFUL!^');await s.wait(30);await bootMove(s,6,14);await bootMove(s,0,8);s.sfx('squeak');s.shake(3,10);await s.wait(20);
+  await s.say('pip','^I\'M ON *TIPTOE!*^');await s.wait(16);s.sfx('whoosh');await bootMove(s,300,46);C10.boot=null;s.shake(2,20);await s.wait(50);s.sfx('thud',{v:.5});s.shake(3,14);await s.wait(50);s.sfx('thud',{v:.25});await s.wait(40);
+  s.face('player','left');s.face('smallkid','right');await s.say('smallkid',['*Seven.*','Tuesday\'s was a *nine*. We lost a hedge.'],{pic:'bug:ladybug',name:'LADYBIRD GRUB'});s.bars(false);
   await s.read(['It\'s the *same lawn*. It just goes on for longer.','There\'s an ant hole somewhere up north-east. Yesterday it was *six steps* from here.']);s.save();
 }
 async function growBack(s){
@@ -982,7 +1009,7 @@ async function termites(s){
   if(has('beat_termites')){await s.say('tourist10',L('We\'ve been to *seven* skirting boards this year. None of them had a gnome.','He wants to see the siege. I said we\'d see it from the *café*.','We\'re moving here! He\'s already eaten the *spare room*.','We went all the way round your *shed*. Delicious.'));return;}
   await s.say('tourist10','EXCUSE me. Are you a *local?* My husband would like to fight a local.');await s.say('tourist11','It\'s in the *brochure*, dear.');
   if(!await s.yes('tourist10','It would really make his holiday.','Go on then','Not just now'))return;
-  await s.battle({name:'MRS. TERMITE',sprite:'bug:termite',name2:'MR. TERMITE',sprite2:'bug:termite',who:'tourist10',team:[['termite',41],['termite',42],['weevil',42]],bg:'grass',money:700,intro:'Hold the camera, Gerald.',lose:'Gerald! He *did* it! We *lost!*'});
+  await s.battle({name:'MRS. TERMITE',sprite:'bug:termite',name2:'MR. TERMITE',sprite2:'bug:termite',who:'tourist10',team:[['termite',41],['termite',42],['weevil',42]],bg:'grass',money:700,intro:'Hold the camera, Gerald.',lose:'Gerald! They *did* it! We *lost!*'});
   s.flag('beat_termites',true);await s.say('tourist11','Best day of my *life*.');await s.give('picnic',1);
 }
 async function sunnyTalk(s){
@@ -1038,7 +1065,7 @@ defMap('formica',{
     ['ch10_office',6,32,{door:{to:'antoffice',at:'door',dir:'up'}}],['ch10_bar',15,38,{door:{to:'aphidbar',at:'door',dir:'up'}}],
     ['ch10_crumb',27,33,{talk:s=>crumbTalk(s)}],['ch10_arena',44,29,{text:['*THE ROLLING SCHOOL.* Today\'s pass rate: *one*.','Yesterday\'s: also one. It was the *same* one. He just likes it.']}],['ch10_bridge',27,43,{}],['ant_arch',27,57,{sub:'POP 11000003',if:()=>!has('c10_joined')}],['ant_arch',27,57,{sub:'POP 11020003',if:()=>has('c10_joined')}],
     ['ant_tower',0,16,{}],['ant_tower',4,10,{}],['ant_tower',12,8,{}],['ant_tower',38,8,{}],['ant_tower',43,7,{}],['ant_tower',56,14,{}],['ant_tower',1,34,{}],['ant_tower',56,31,{}],['ant_tower',50,22,{}],['ant_tower',55,24,{}],['ant_tower',18,55,{}],['ant_tower',34,56,{}],['ant_tower',12,59,{}],['ant_tower',45,59,{}],
-    ['ant_house',11,17,{text:'*NURSERY.* There\'s a height chart on the door. It stops at *six millimetres*.'}],...[[15,17],[17,17],[19,17],[15,19],[17,19],[19,19]].map(([x,y],i)=>['larva_cradle',x,y,{id:'cot'+i,text:i===3&&!has('c10_larva2')?'*An empty cot.* The blanket\'s been kicked off with both ends.':'A larva. It\'s fast asleep. It looks like a *very* serious jelly bean.'}]),
+    ['ch10_straw',19,12,{id:'post11',talk:s=>strawTalk(s,'palace')}],['ant_house',11,17,{text:'*NURSERY.* There\'s a height chart on the door. It stops at *six millimetres*.'}],...[[15,17],[17,17],[19,17],[15,19],[17,19],[19,19]].map(([x,y],i)=>['larva_cradle',x,y,{id:'cot'+i,text:i===3&&!has('c10_larva2')?'*An empty cot.* The blanket\'s been kicked off with both ends.':'A larva. It\'s fast asleep. It looks like a *very* serious jelly bean.'}]),
     ['ant_sign',26,21,{text:['*HIGHWAY ONE.* Keep left. Keep *going*.','WEST: The Fungus Farm. EAST: Dung Street.','Stopping is an offence. So is *wondering*.']}],['ant_sign',12,37,{text:'*LEAFCUTTER OFFICE.* Forms in. Forms out. *Forms about forms:* back door.'}],['ant_sign',44,36,{text:'*DUNG STREET.* Give way to spheres.'}],['ant_sign',47,17,{text:['*THE DEEP STAIR.* Not a lift.','Under it, somebody has written: *hello*. Nobody has ever found out who.']}],
     ['ant_traffic_post',27,21,{}],['ant_traffic_post',33,26,{}],
     ...[[28,58],[29,58],[31,58],[32,58]].map(([x,y])=>['queue_rope',x,y,{if:()=>!passed()}]),
@@ -1054,7 +1081,7 @@ defMap('formica',{
     {id:'census',sprite:'c10:leafcutter:visor',x:24,y:60,dir:'down',noturn:true,talk:s=>censusTalk(s)},
     ...[[30,60],[30,61]].map(([x,y],i)=>({id:'queue'+(i+1),sprite:'c10:leafcutter:'+['leaf','bowler'][i],x:x+2+i,y:y+1,dir:'left',noturn:true,if:()=>!siege(),talk:s=>s.say('queue'+(i+1),[L(['I\'ve been in this queue since I was an *egg*.','They\'re very good about it. They bring you a birthday card.'],'We\'re *not* in the queue any more. We\'re in the *siege* queue.','They let twenty thousand in at once. I\'d have been *next*.','I got to the front! They said "Next!" and I *panicked* and joined the back.'),L('Is this the queue for leaves? It\'s the queue for *something*.','She told me to hold her place. I don\'t know who she *is*.','I\'m still in the queue. I met my *wife* in this queue.','It\'s a good queue. You could raise a family in it. *We have.*')][i])})),
     {id:'bridgeant',sprite:'c10:leafcutter',name:'PART OF THE BRIDGE',x:28,y:42,dir:'right',noturn:true,if:()=>!siege(),talk:s=>s.say('bridgeant',L(['I\'m not standing here. I\'m *being the bridge*. This is the end bit.','Would you mind stepping a bit *lighter*? That\'s Kevin.'],['We all had a chat. We\'ve decided to go on being a bridge.','It was *close*, though.'],['We had *twenty thousand* over us before tea. Kevin\'s lying down.','He\'s always lying down. That\'s the *job*.'],'They offered us a holiday. We went and were a bridge at the *seaside*.'))},
-    {id:'guide10',sprite:'c10:leafcutter:cap',x:32,y:39,dir:'left',noturn:true,if:()=>!siege(),talk:s=>s.say('guide10',L(['And *this* is the Great Crumb! It fell ten years ago, on the longest night, from the pocket of a *running giant*.','It fed the city for a year. Then somebody put a *rope* round it.'],['The Great Crumb has survived rain, moles and Gary. It will survive *this*.'],['And here, on my left, is a *person*. Please don\'t lick the person.'],['And there\'s the *actual giant*. Wave! Keep hold of the *rope*, children.']))},
+    {id:'guide10',sprite:'c10:leafcutter:cap',x:32,y:39,dir:'left',noturn:true,if:()=>!siege(),talk:s=>s.say('guide10',L(['And *this* is the Great Crumb! It fell ten years ago, on the *shortest* night, from the pocket of a *running giant*.','It fed the city for a year. Then somebody put a *rope* round it.'],['The Great Crumb has survived rain, moles and Gary. It will survive *this*.'],['And here, on my left, is a *person*. Please don\'t lick the person.'],['And there\'s the *actual giant*. Wave! Keep hold of the *rope*, children.']))},
     {id:'noname',sprite:'c10:leafcutter:crumb',name:'SMALL ANT',x:24,y:37,dir:'right',talk:s=>nameTalk(s)},
     {id:'trader',sprite:'c10:leafcutter:top',x:36,y:39,dir:'up',noturn:true,if:()=>!siege(),talk:async s=>{await s.say('trader',L('Crumbs! Get your crumbs! *Sourdough!* Six months old, *mature!*','','Twenty thousand new customers. I\'ve bought a *hat*.','I\'ve got your crisps in. The *ridged* ones. We use them as roofs.'));await s.shop(['honey','jelly','berry','silknet','honeynet','thornoil','waxcoat','coffee'].filter(i=>ITEMS[i]),{title:'CRUMBS & CO.',keeper:'leafcutter'});}},
     {id:'poet',sprite:'c10:weaver:cap',x:33,y:21,dir:'down',noturn:true,if:()=>!siege(),talk:s=>wardenTalk(s)},
@@ -1070,7 +1097,7 @@ defMap('formica',{
   exits:[{x:27,y:67,w:7,h:1,to:'undergrass',at:'hill',fixed:true,dir:'down',need:()=>!siege(),no:'The army\'s out there. *All* of it.'},
     {x:0,y:22,w:1,h:4,to:'fungusfarm',at:'door',fixed:true,dir:'left',need:()=>R('c10_carry')&&!siege(),who:'poet',no:s=>s.say('poet',siege()?'*ROAD CLOSED!* There\'s a war on!':'*No empty arms on Highway One!* You want a *leaf* from the Office first!')}],
   triggers:[
-    {x:28,y:41,w:5,h:2,once:'c10_sawcity',if:()=>passed()&&!siege(),run:async s=>{await s.pan(29,34,60);await s.wait(20);await s.pan(29,16,110);await s.wait(60);await s.title(['FORMICA','pop. eleven million'],{hold:120});await s.camBack(60);s.rest('formica',30,41,'up');}},
+    {x:28,y:41,w:5,h:2,once:'c10_sawcity',if:()=>passed()&&!siege(),run:async s=>{await s.pan(29,34,60);await s.wait(20);await s.pan(29,16,110);await s.wait(60);await s.title(['FORMICA','pop. eleven million'],{hold:130,bg:'rgba(20,8,24,.5)'});await s.camBack(60);s.rest('formica',30,41,'up');}},
     {x:27,y:49,w:7,h:2,once:'c10_onbridge',if:()=>passed(),run:async s=>{await s.read('The bridge says *"evening"*.');await s.wait(20);await s.read('All of it.');}},
   ],
   onStep(x,y){if(Script.running||siege())return;const p=World.player,go=(d,to)=>{const n=Math.abs(to-x);if(n<3)return;World.path=null;Script.run(async s=>{if(!has('c10_lane')){s.flag('c10_lane',true);s.sfx('whistle');}s.sfx('swarm');await s.walk('player',d+n,{speed:3,run:true});});};if((y===22||y===23)&&p.dir==='left'&&x>6&&x<27)go('l',2);else if((y===24||y===25)&&p.dir==='right'&&x>1&&x<24)go('r',27);},
@@ -1088,7 +1115,7 @@ async function gateScene(s){
   const c=await s.choose('sergeant','Anything to *declare?*',['Honey','A mushroom','Six enormous bugs']);
   await s.say('sergeant',[['*Honey.* On a *Wednesday*.'],['A mushroom. From *outside*. Do you know what we DO here?'],['Regulation nine. Everything that bites must be *tested*.']][c]);
   await s.say('sergeant','I shall have to test it. *On me.*');s.bars(false);
-  await s.battle({name:'GATE SERGEANT',sprite:'bug:weaver',who:'sergeant',team:[['leafcutter',43],['weaver',42],['weaver',43]],bg:'ant',money:800,intro:'Hold *still* please, sir or madam.',lose:'...Passed.'});
+  await s.battle({name:'GATE SERGEANT',sprite:'bug:weaver',who:'sergeant',team:[['leafcutter',42],['weaver',41],['weaver',43]],bg:'ant',money:800,intro:'Hold *still* please, sir or madam.',lose:'...Passed.'});
   s.flag('c10_pass',true);s.quest('c10_work');World.refresh();s.sfx('stamp');
   await s.say('sergeant',['That\'s all in order.','Everybody in Formica *works*. Report to the *Leafcutter Office*. Over the bridge, the building with the drawers.']);
   await s.say('census','Mind the bridge. It\'s got a *bad back*. Quite a few, in fact.');s.save();
@@ -1222,6 +1249,121 @@ async function deepScene(s){
   s.save();
 }
 
+// ═════════════ THE POST ═════════════
+// A very long curly drinking straw, from the farm to the palace. It is for parcels.
+/** One end of it: straw, brass hopper, a flag for when there's something in. */
+defObj('ch10_straw',{w:2,h:1,label:'Look',frames:2,fps:1.5,size:[58,96],light:{x:16,y:-10,r:30,c:'#ffd890'},art(p,o,s,f){const C=['#8c2434','#c83c48','#e86068'],W=['#b8a8b0','#ece4e4','#ffffff'],B=ramp('#d8a438');
+  p.ell(29,13,18,11,'#4c2c1c');p.ell(29,13,16,9,'#241018');for(let i=0;i<13;i++){const a=i/13*6.283;p.ball(29+Math.cos(a)*18,13+Math.sin(a)*10,3.6,3,ramp('#a8744c'));}
+  for(let y=12;y<82;y++)for(let x=18;x<41;x++){const u=(x-18)/22,k=((x*.9+y+Math.sin(u*3.1)*5)/9|0)%2?C:W;p.set(x,y,u<.08?k[0]:u<.3?k[2]:u<.72?k[1]:k[0]);if(y<15)p.set(x,y,'#241018');}p.rect(23,18,2,62,'#ffffff90');
+  c10Tube(p,[[16,76],[8,92]],[[42,76],[50,92]],B);p.rect(14,73,31,5,B[3]);p.rect(14,73,31,1,B[4]);p.rect(14,77,31,1,B[1]);p.rect(6,90,47,4,B[2]);p.rect(6,90,47,1,B[4]);
+  p.ell(29,84,7,7,'#2c1420');p.rect(22,84,15,8,'#2c1420');p.ell(29,87,4,3,'#7c4028');p.rect(23,60,13,9,'#fff8e4');p.line(23,60,29,65,'#c8b898');p.line(35,60,29,65,'#c8b898');p.ell(29,65,2,2,'#d83c48');
+  p.rect(43,58-(f?3:0),2,18+(f?3:0),B[1]);p.poly([[45,58-(f?3:0)],[54,61-(f?3:0)],[45,65-(f?3:0)]],'#e04858');p.outline();}});
+{
+  const P=[];let x=0,y=0;const add=(nx,ny)=>{const d=Math.hypot(nx-x,ny-y),n=Math.max(1,Math.round(d/3));for(let i=1;i<=n;i++)P.push([x+(nx-x)*i/n,y+(ny-y)*i/n]);x=nx;y=ny;};
+  const arc=(cx,cy,q,a0,a1)=>{const n=Math.ceil(Math.abs(a1-a0)*q/3);for(let i=1;i<=n;i++){const a=a0+(a1-a0)*i/n;add(cx+Math.cos(a)*q,cy+Math.sin(a)*q);}},wig=(len,amp)=>{const a=x,b=y,n=Math.round(len/3);for(let i=1;i<=n;i++)add(a+i*3,b+Math.sin(i/n*6.2832)*amp);},loop=q=>{const a=x,b=y,n=Math.round(q*2.1);for(let i=1;i<=n;i++){const v=i/n*6.2832;add(a+Math.sin(v)*q+i/n*18,b-q+Math.cos(v)*q);}};
+  add(0,-150);arc(40,-150,40,Math.PI,Math.PI*1.5);wig(420,15);const L1=[x+9,y-46];loop(46);wig(420,-16);loop(42);loop(42);wig(500,15);const xe=x,ye=y;arc(x,y+40,40,-Math.PI/2,0);add(xe+40,ye+230);
+  // what is behind the wallpaper of an anthill: [x, above(-1)/below(1)/middle of the loop(0), w, h, furniture, ants, what they say]
+  const A=(sp,x,y,dir,how)=>({sp:'c10:'+sp,x,y,dir:dir||'left',how});
+  const ROOMS=[
+    [128,-1,104,58,[['filing_cabinet',6],['desk',26],['desk',62]],[A('leafcutter:visor',36,46,'right','zzz'),A('leafcutter:visor',84,46,'left','zzz')],'NIGHT SHIFT'],
+    [238,1,100,58,[['ch10_match',4],['ch10_match',82]],[A('leafcutter:top',32,50,'right','band'),A('weaver:cap',50,50,'left','band'),A('scarab:bowler',70,50,'left','band')],''],
+    [350,-1,96,60,[],[A('leafcutter:cap',48,52,'right','lift')],'...FORTY-NINE...'],
+    [L1[0],0,64,64,[],[A('leafcutter:bonnet',33,40,'left','bath')],'DO YOU MIND!'],
+    [598,1,104,62,[],[A('leafcutter',20,24,'right','zzz'),A('leafcutter',52,24,'right','zzz'),A('leafcutter',84,24,'right','zzz'),A('leafcutter',20,54,'right','zzz'),A('leafcutter',84,54,'right','zzz')],'',1],
+    [716,-1,104,60,[['stove_wood',6],['shelf_jars',62]],[A('leafcutter:hard',46,52,'left','hop')],'SOUP IS CRUMB'],
+    [830,1,72,58,[['ch10_thimble',26]],[A('leafcutter:bowler',36,34,'left','read')],'OCCUPIED!'],
+    [1118,1,184,66,[],[A('weaver:helmet',130,58,'left','push'),A('weaver:helmet',148,58,'left','push')],'NOT TODAY, BRIAN',2],
+    [1262,-1,100,58,[],[A('leafcutter:bonnet',82,50,'left','hop')],'ONE AT A TIME!',3],
+    [1392,1,100,58,[['chair',42]],[],'',4],
+  ].map(q=>({x:q[0],y:q[1]?-190+q[1]*(15+q[3]/2+15):L1[1],w:q[2],h:q[3],round:!q[1],put:q[4],ants:q[5],say:q[6],sp:q[7]||0}));
+  const art=r=>{if(r.im)return r.im;const g=r.sp===4,c=pxCanvas(r.w,r.h,p=>{const W=g?['#48484e','#5c5c64','#74747c','#8a8a92']:['#6a3e28','#8a5638','#a86e48','#c48c5c'],e=r.round?2:3.6;for(let j=0;j<r.h;j++)for(let i=0;i<r.w;i++){const o=r.sp===2?34:0,k=Math.pow(Math.abs((i+.5-o)/(r.w-o)*2-1),e)+Math.pow(Math.abs((j+.5)/r.h*2-1),e);if(k>1)continue;const fl=j>r.h-11;p.set(i,j,k>.9?'#2c1610':fl?(j===r.h-10?W[3]:W[2]):j<14?W[0]:W[1]);if(!fl&&hash2(i,j,r.w)>.985)p.set(i,j,W[2]);}
+      if(r.sp===1)for(const y of[28,58])for(const x of[8,40,72]){p.rect(x,y-6,26,7,'#7c4c2c');p.rect(x,y-6,26,1,'#c08850');p.rect(x+1,y-10,24,4,['#4878c0','#c85068','#58a058'][(x+y)%3]);p.rect(x+1,y-10,5,4,'#f4ece0');}
+      if(r.sp===2){const M=['#5c3438','#7c4c48','#a06c60','#c49080'],N=['#c85870','#e88090','#f8b0b8','#ffdce0'];p.ell(44,34,44,33,'#2c1610');p.ball(44,35,42,31,M,{dither:.4});for(let i=0;i<70;i++){const a=(hash2(i,3)*2-1)*36,b=(hash2(i,4)*2-1)*25;if(a*a/1300+b*b/620<1)p.line(44+a,35+b,47+a,37+b,M[i%2]);}p.ball(92,40,15,12,N,{spec:true});p.ell(98,38,2.4,3,'#8c3048');p.ell(97,46,2,2.4,'#8c3048');for(const y of[30,36,48,54])p.line(88,y,109,y+(y<42?-5:5),'#e8d8d0');p.ball(64,22,3,3,['#201018','#201018','#383040','#ffffff']);for(const v of[0,6])p.ball(78+v,58,5,4,N);p.rect(108,30,5,28,'#c89058');p.rect(108,30,1,28,'#ecc088');p.rect(112,30,1,28,'#8c5c34');}
+      if(r.sp===3){p.poly([[10,14],[16,12],[62,46],[58,50]],'#c8a064');p.line(12,13,62,46,'#f0d090');p.rect(12,14,3,36,'#8c6438');p.rect(8,40,12,2,'#8c6438');}});
+    const q=c.getContext('2d');for(const[id,x]of r.put){const o=OBJ[id];if(!o||!(o.art))continue;const im=objArt(o,{o:{},seed:1},0);q.drawImage(im,x,r.h-7-im.height);}
+    if(g){const u=q.getImageData(0,0,r.w,r.h);for(let i=0;i<u.data.length;i+=4){const v=(u.data[i]+u.data[i+1]+u.data[i+2])/3;u.data[i]=u.data[i+1]=v;u.data[i+2]=v+8;}q.putImageData(u,0,0);}return r.im=c;};
+  const BURIED=[['ch10_button',300,-252,.5],['ch10_key',640,-262,-.4],['bones',960,-130,.3],['ch10_coin',1010,-262,.2],['acorn',500,-128,-.5],['ch10_marble',1300,-268,0]],ROOTS=[[40,-404,30,5],[60,-30,-26,3],[430,0,34,4],[660,0,-30,5],[800,0,26,3],[1000,0,-40,6],[1220,0,30,4],[1440,0,-22,5]].map(q=>[q[0],q[1],q[2],q[3]]);
+  let lo=null,tc=null,soil=null;
+  Scenes.register('ch10_post',{
+    enter(a){this.f=0;this.d=0;this.cx=-100;this.cy=-174;this.a=a||{};Sfx('whoosh');this.next=0;},
+    update(){this.f++;const i=clamp(this.d/3|0,0,P.length-2),dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],lp=i>18&&dx<1.2&&this.d<P.length*3-620;this.sp=lerp(this.sp||2,this.d>P.length*3-240?8:lp||dy<-1?5.8:3.7,.12);this.d+=this.sp;const q=P[clamp(this.d/3|0,0,P.length-1)];this.cx=lerp(this.cx,q[0]-VW*.42,.2);this.cy=lerp(this.cy,q[1]-(190+q[1])*.35-VH/2,.16);
+      if(this.f>this.next&&lp){Sfx('swing');this.next=this.f+40;}if(this.f===150)Sfx('snore');if(this.f===92)Sfx('song');
+      if(this.d>=P.length*3-6||(Test.fast&&this.f>4)||(this.f>70&&this.a.again&&Input.pressed('a'))){Fx.cover=1;Fx.coverC='#fff8e8';Fx.mode='fade';Scenes.pop();}},
+    draw(){if(!lo){lo=makeCanvas(VW,VH);tc=makeCanvas(VW,VH);soil=pxCanvas(128,128,p=>{p.rect(0,0,128,128,'#744630');for(let j=0;j<128;j++)for(let i=0;i<128;i++){const v=vnoise(i/16,j/11,8)*Math.min(1,Math.min(i,127-i,j,127-j)/10)+.5*(1-Math.min(1,Math.min(i,127-i,j,127-j)/10));if(v>.62)p.set(i,j,'#82523a');else if(v<.36)p.set(i,j,'#663a28');}for(let i=0;i<170;i++)p.rect(hash2(i,1)*124,hash2(i,2)*124,1+(i%3),1+(i%2),i%3?'#5a3222':'#946246');for(let i=0;i<7;i++)p.ball(12+hash2(i,5)*104,12+hash2(i,6)*104,2+hash2(i,7)*4,2+hash2(i,8)*3,ramp('#94786a'));});}
+      const t=this.f,g=lo.getContext('2d'),b=tc.getContext('2d'),i=clamp(this.d/3|0,0,P.length-2),[x,y]=P[i],hx=P[i+1][0]-x,hy=P[i+1][1]-y;g.imageSmoothingEnabled=false;
+      const cx=Math.round(this.cx),cy=Math.round(this.cy);
+      for(let a=0;a<3;a++)for(let q=0;q<3;q++)g.drawImage(soil,Math.floor(cx/128)*128+a*128-cx,Math.floor(cy/128)*128+q*128-cy);
+      // everybody else's windows, and things nobody has dug up yet
+      for(let u=Math.floor(cx/30)-1;u<cx/30+9;u++)for(let v=Math.floor(cy/26)-1;v<cy/26+9;v++){const h=hash2(u,v,77);if(h>.3)continue;const wx=Math.round(u*30+h*50-cx),wy=Math.round(v*26+hash2(v,u)*12-cy),on=((t>>6)+Math.floor(h*300))%13;g.fillStyle='#3a1e14';g.fillRect(wx,wy,8,9);g.fillStyle=on?'#ffcc68':'#6c4028';g.fillRect(wx+1,wy+1,6,7);if(on){g.fillStyle='#fff0b8';g.fillRect(wx+1,wy+1,6,1);if(h<.12){g.fillStyle='#7c2c1c';g.fillRect(wx+2+((t>>4)+u&1),wy+4,3,4);}}}
+      for(const[id,a,q,z]of BURIED){const o=OBJ[id];if(!o||!o.art)continue;const im=objArt(o,{o:{},seed:1},0),ax=a-cx,ay=q-cy;if(ax<-90||ax>VW+90)continue;g.save();g.translate(Math.round(ax),Math.round(ay));g.rotate(z);g.globalAlpha=.75;g.drawImage(im,-im.width/2,-im.height/2);g.restore();}
+      for(const[a,q,z,w]of ROOTS){g.strokeStyle='#4c2a1c';g.lineWidth=w+2;g.beginPath();g.moveTo(a-cx,-420-cy);g.quadraticCurveTo(a-cx+z,-330-cy,a-cx+z*.4,-262-cy+w*3);g.stroke();g.strokeStyle='#a87c5c';g.lineWidth=w;g.stroke();}
+      const say=[];for(const r of ROOMS){const rx=Math.round(r.x-r.w/2-cx),ry=Math.round(r.y-r.h/2-cy);if(rx>VW||rx+r.w<0)continue;g.drawImage(art(r),rx,ry);
+        for(const[k,e]of r.ants.entries()){let ex=rx+e.x,ey=ry+e.y,ent={moving:false,anim:t*.12,bob:k*20};const q=t+k*17;
+          if(e.how==='band'){ey-=Math.abs(Math.sin(q*.16))*3;}if(e.how==='hop')ey-=Math.abs(Math.sin(q*.14))*5;if(e.how==='push'){ex+=Math.sin(t*.4+k)*1;ent.moving=true;}
+          if(e.how==='bath'){g.fillStyle='#c83c48';g.fillRect(ex-15,ey-3,30,13);g.fillStyle='#f4e8e8';g.fillRect(ex-15,ey-5,30,3);g.fillStyle='#b8e4f4';g.fillRect(ex-13,ey-6,26,3);}
+          Chars.draw(g,e.sp,ex,ey-(e.how==='bath'?3:0),e.how==='bath'?(x-cx<ex?'left':'right'):e.dir,0,{t:q,ent});
+          if(e.how==='bath'){g.fillStyle='#e8f8ff';for(let n=0;n<6;n++){g.beginPath();g.arc(ex-12+n*5,ey-6+Math.sin(q*.1+n)*1.2,2.6,0,7);g.fill();}g.fillStyle='#c83c48';g.fillRect(ex-15,ey-1,30,9);g.fillStyle='#e86068';g.fillRect(ex-15,ey-1,30,2);}
+          if(e.how==='read'){g.fillStyle='#8c8478';g.fillRect(ex-15,ey-11,11,12);g.fillStyle='#fffaf0';g.fillRect(ex-14,ey-10,9,10);g.fillStyle='#6c6c80';for(const u of[0,2,5,7])g.fillRect(ex-13,ey-9+u,7,1);}
+          if(e.how==='lift'){const up=Math.abs(Math.sin(t*.07))*9;g.fillStyle='#e0b878';g.fillRect(ex-22,ey-12-up,44,2);for(const u of[-22,22]){g.fillStyle='#4c8c38';g.beginPath();g.arc(ex+u,ey-11-up,8,0,7);g.fill();g.fillStyle='#8ccc60';g.beginPath();g.arc(ex+u-2,ey-13-up,5,0,7);g.fill();}}
+          if(e.how==='zzz'&&(q>>4)%5>1){g.fillStyle='#fff';const u=(q*.4)%16;T('z',ex+3+u*.4,ey-14-u,16,'#ffffff','left','body',g);}
+          if(e.how==='band'&&(q>>3)%4===0){g.fillStyle=['#ffe080','#a0f0d0','#f8a0c0'][k];const u=q%8;g.fillRect(ex-1,ey-26-u,1,5);g.fillRect(ex-3,ey-22-u,3,2);}}
+        if(r.sp===3)for(let k=0;k<4;k++){const u=((t*.9+k*24)%96)/96,a=u*u;g.save();g.translate(rx+15+a*58,ry+8+Math.min(1,a*1.15)*36-(a>.87?Math.sin((a-.87)*24)*5:0));g.rotate(a*12);g.fillStyle='#c8b8a8';g.beginPath();g.ellipse(0,0,6,4,0,0,7);g.fill();g.fillStyle='#fff8ec';g.beginPath();g.ellipse(-.6,-.8,5,3.2,0,0,7);g.fill();g.fillStyle='#3c2820';g.fillRect(2,-1,1,1);g.restore();}
+        if(r.say){const mid=rx+r.w/2;if(mid>34&&mid<VW-10)say.push([r.say,mid,r.y>-190?ry+r.h+3:ry-13,r]);}}
+      // the straw itself, stripes and all
+      b.clearRect(0,0,VW,VH);const j0=Math.max(0,i-215),j1=Math.min(P.length-1,i+190);b.lineJoin='round';const run=(a,z,w,c)=>{b.strokeStyle=c;b.lineWidth=w;b.beginPath();for(let k=a;k<=z;k++){const q=P[k];k===a?b.moveTo(q[0]-cx,q[1]-cy):b.lineTo(q[0]-cx,q[1]-cy);}b.stroke();};
+      for(let k=j0-(j0%5);k<j1;k+=5){const e=Math.min(j1,k+5),o=(k/5)%2;run(k,Math.min(j1,k+6),30,'#3c1420');run(k,e,26,o?'#d84450':'#e8d4d0');run(k,e,19,o?'#f07c80':'#fff6f0');}
+      g.globalAlpha=.88;g.drawImage(tc,0,0);g.globalAlpha=1;
+      // what else is in the post today
+      const at=(n)=>P[clamp(n|0,0,P.length-1)],thing=(n,fn)=>{if(n<1||n>P.length-2)return;const q=at(n);g.save();g.translate(Math.round(q[0]-cx),Math.round(q[1]-cy));fn(g);g.restore();};
+      for(let k=0;k<4;k++)thing(i-16-k*9-Math.sin(t*.1+k)*2,g=>{g.rotate(t*.13+k*2);g.fillStyle='#6c5c50';g.fillRect(-6,-4,12,8);g.fillStyle=k===1?'#f8d0d8':'#fffaf0';g.fillRect(-5,-3,10,6);g.fillStyle='#d84858';g.fillRect(-1,-1,2,2);});
+      const lead=(G.party||[]).find(q=>q.hp>0);if(lead)thing(i-8,g=>{g.rotate(-t*.17);g.drawImage(BugArt.mini(lead.id,'left',0,{gold:lead.gold}),-8,-8);});
+      // somebody coming the other way
+      const n=P.length*.36-(t-150)*1.1;if(t>90)thing(n,g=>{g.save();g.scale(1,1);Chars.draw(g,'c10:leafcutter:cap',0,8,'left',0,{t,ent:{moving:true,anim:t*.2}});g.restore();g.fillStyle='#c89058';g.fillRect(-4,-13,10,8);g.fillStyle='#8c5c34';g.fillRect(0,-13,2,8);});
+      thing(i,g=>{g.rotate(Math.atan2(hy,hx)+Math.PI/2+Math.sin(t*.09)*.5+(this.sp>4.6?t*.16:0));Chars.draw(g,'player',0,10,['down','right','up','left'][(t>>4)%4],1,{t});});
+      g.globalAlpha=.16;g.drawImage(tc,0,0);g.globalAlpha=.6;g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();for(let k=j0;k<j1;k++){const q=P[k],u=P[k+1],l=Math.hypot(u[0]-q[0],u[1]-q[1])||1,ax=q[0]-cx+(u[1]-q[1])/l*7,ay=q[1]-cy-(u[0]-q[0])/l*7;k===j0?g.moveTo(ax,ay):g.lineTo(ax,ay);}g.stroke();g.globalAlpha=1;
+      X.save();X.imageSmoothingEnabled=false;X.drawImage(lo,0,0,GW,GH);X.restore();
+      const cry=(s,px,py)=>{const w=textW(s,18)+16,q=clamp(px*2-w/2,6,GW-w-6);cutRect(q-2,py*2-2,w+4,26,'#1c1420',3);cutRect(q,py*2,w,22,'#fffdf0',3);T(s,q+w/2,py*2+17,18,'#2c2030','center');};
+      for(const[s,px,py]of say)cry(s,px,clamp(py,4,VH-16));if(t>90){const q=at(n);if(q&&n>1&&Math.abs(n-i)<26)cry('MORNING.',q[0]-cx,clamp(q[1]-cy-32,4,VH-16));}},
+  });
+}
+/** Being posted. You come out by the palace, or by the farm, slightly dizzy. */
+async function goPost(s,to,again){
+  const p=World.player,m=to==='formica'?[20,13]:[28,8];s.bars(true);s.sfx('open');s.face('player','up');await s.wait(16);s.sfx('jar');s.emote('player','!',20);
+  for(let i=0;i<14&&!Test.fast;i++){p.z=i*i*.32;p.vz=0;p.dir=['down','right','up','left'][i>>1&3];await s.wait(1);}s.hide('player');for(const f of World.tail||[])f.hidden=true;p.z=0;p.vz=0;s.sfx('whoosh');await s.wait(24);
+  await s.fadeOut(8);const ride=Scenes.push('ch10_post',{again});await s.fadeIn(8);await ride;
+  await s.warp(to,m[0],m[1],'down','none');World.banner=null;s.hide('player');for(const f of World.tail||[])f.hidden=true;s.bars(true);await s.fadeIn(14);await s.wait(16);
+}
+/** Out of the straw, over everybody's heads, and down. */
+async function popOut(s,x,y){
+  const p=World.player,x0=p.x*16,y0=p.y*16-14,n=Test.fast?1:44;s.hide('player',false);s.sfx('pop');s.burst('player','star',12);for(const f of World.tail||[])f.hidden=true;
+  for(let i=1;i<=n;i++){const k=i/n;p.px=lerp(x0,x*16,k);p.py=lerp(y0,y*16,k);p.z=Math.sin(k*Math.PI)*46;p.vz=0;p.dir=['down','right','up','left'][(i>>2)&3];await s.wait(1);}
+  p.z=0;p.vz=0;s.place('player',x,y,'down');World.spawnFollower();s.sfx('thud');s.shake(5,18);s.burst('player','dust',14,{c:'#d8b080'});await s.wait(40);
+}
+async function strawTalk(s,here){
+  const text='It\'s a *drinking straw*, and it goes into the wall. There\'s a notice: *THE POST. PARCELS ONLY. ELBOWS IN.*';
+  if(siege()){await s.read('*THE POST IS SUSPENDED.* Somebody\'s still in it. He says he\'s *fine*.');return;}
+  if(!has('c10_posted')){await s.read(text);return;}
+  if(G.swarm){await s.read('You look at the straw. You look at the *twenty thousand ants* behind you. No.');return;}
+  if(!await s.yes(null,here==='farm'?'*THE POST.* To the palace?':'*THE POST.* To the farm?','Post yourself','Not today'))return;
+  const f=here==='farm';await goPost(s,f?'formica':'fungusfarm',true);await popOut(s,f?22:28,f?15:11);s.bars(false);
+}
+/** The first time, somebody else puts the stamp on. */
+async function postScene(s){
+  await s.say('farmer10','Take that to the palace. If anyone knows the way down to *Her*, it\'s Her Manyness.');
+  await s.say('farmer10','It\'s a fair old walk, mind. *Or...*');await s.wait(40);
+  const c=await s.choose('farmer10','Have you ever been *posted?*',['I do the posting','Is it safe?']);
+  await s.say('farmer10',c?'It\'s *quick*.':'Then this\'ll be ever so *educational*.');
+  await s.fadeOut(16);s.place('player',28,8,'down');s.place('farmer10',27,8,'right');s.place('farmhand',29,8,'left');World.spawnFollower();World.cam.follow=true;World.snapCam();await s.fadeIn(16);await s.wait(30);
+  await s.say('farmer10','Hold *still*.');s.sfx('stamp');C10.stamp=true;s.shake(2,8);await s.emote('player','...',30);await s.read('She sticks a *stamp* on your forehead.');
+  await s.say('farmhand',['*FRAGILE?*']);await s.wait(50);await s.say('farmer10','...*Ish.*');s.sfx('stamp');
+  await s.say('farmhand','I\'ve put *THIS WAY UP*. Which way is up?');await s.say('farmer10','It\'ll *know* when it gets there. *Elbows in!*');
+  await goPost(s,'formica');s.flag('c10_posted',true);s.save();await popOut(s,29,16);
+  s.rest('formica',30,41,'up');s.face('palaceguard','down');await s.emote('guard2','!',30);await s.say('guard2','*Parcel.*');await s.say('palaceguard','What does it say on it?');
+  await s.say('guard2','It says *THIS WAY UP*.');await s.wait(30);await s.say('palaceguard','Is it?');await s.wait(60);await s.say('guard2','...*No.*');
+  for(const d of['left','up','right','down','left','up']){s.face('player',d);s.sfx('step');await s.wait(9);}C10.stamp=false;await s.read('They turn you the *right way up*. It\'s nice of them.');s.face('player','up');
+  await palaceTalk(s);s.save();
+}
+
 // ═════════════ THE FUNGUS FARM ═════════════
 const alive=()=>has('c10_farmed');
 defObj('ch10_bed',{w:4,h:3,frames:2,fps:1,size:[72,60],art(p,o,s,f){const W=o.grey?['#7c7c88','#9a9aa4','#b4b4bc','#ccccd2','#e0e0e4']:['#b8a4b8','#d8c8d4','#efe4e8','#fbf6f4','#ffffff'],K=['#5c3c28','#7c5638','#a0744c','#c89a68'];
@@ -1230,15 +1372,48 @@ defObj('ch10_bed',{w:4,h:3,frames:2,fps:1,size:[72,60],art(p,o,s,f){const W=o.gr
   if(!o.grey)for(let i=0;i<9;i++){const x=12+hash2(i,8)*48,y=20+hash2(i,9)*14-(f&&i%3===0?1:0);p.limb([[x,y+5],[x,y]],1,1,W);p.ball(x,y-1,3,2.4,[['#c84868','#e87890','#f8a8b8'],['#d89030','#f0b850','#fce090'],['#4c9c8c','#74c8b4','#b0ecd8']][i%3]);}
   else for(let i=0;i<5;i++){const x=14+hash2(i,8)*44,y=24+hash2(i,9)*10;p.limb([[x,y+4],[x+2,y],[x+5,y+2]],1,1,W);}
   p.outline();c10Shade(p,36,56,32,3);}});
+/** Army dinner: a thimble over a match. It has been simmering for eleven days. */
+defObj('ch10_stew',{w:2,h:1,label:'Sniff',frames:3,fps:4,size:[44,48],light:{x:16,y:-10,r:46,c:'#ffb050',flicker:true},art(p,o,s,f){const m=ramp('#a8b4c8'),b=['#6c4024','#a06838','#d09858'];
+  for(const[a,q]of[[-9,1],[9,-1],[-3,1],[4,-1]])p.limb([[22+a,44],[22+a*.2,37]],1.6,1.4,b);const w=[0,2,-2][f];p.poly([[14,42],[17+w*.4,30],[22+w,25-f],[27+w*.4,31],[30,42]],'#f07028');p.poly([[17,42],[20,34],[22+w*.6,30],[25,35],[27,42]],'#fcd050');
+  c10Tube(p,[[11,14],[13,33]],[[33,14],[31,33]],m);for(let y=18;y<31;y+=3)for(let x=14;x<31;x+=3)p.set(x+(y&1),y,m[1]);p.rect(12,31,20,2,m[1]);p.ell(22,14,12,4.4,m[4]);p.ell(22,14,10,3.2,'#8c5428');p.ell(20+w*.5,13.4,3,1.2,'#d8a058');p.ell(27,14.6,2,1,'#e8c078');
+  for(const x of[4,40]){p.rect(x-1,16,2,27,b[1]);p.rect(x-1,16,1,27,b[2]);}p.rect(3,17,38,2,b[2]);p.rect(3,18,38,1,b[0]);p.line(27,14,35,3,b[2],1.4);
+  for(let i=0;i<3;i++)p.ell(17+i*5+[0,1,-1][(f+i)%3],8-i*2-((f*2+i*3)%5),2.6-i*.4,1.8,'#fff8ec70');p.outline();c10Shade(p,22,45,17,2.4);}});
+/** Somebody up there has got one cold hand. */
+defObj('ch10_mitten',{w:7,h:3,label:'Look',size:[124,74],art(p){const R=['#7c2030','#b83444','#dc5458','#f08478'],B=['#8c7c6c','#c8b8a4','#ece0cc','#fffaf0'];
+  p.gpoly([[34,20],[70,8],[98,12],[114,28],[116,46],[102,62],[70,68],[34,62]],R,{from:[50,6],to:[84,72],dither:.5});p.ball(98,38,22,24,R,{dither:.4});p.limb([[58,22],[70,8],[84,3]],10,8,R);
+  for(let y=6;y<68;y+=4)for(let x=36+(y%8?0:3);x<114;x+=6)if(p.get(x,y)>>>24){p.line(x,y,x+2,y+2,R[1]);p.line(x+2,y+2,x+4,y,R[1]);}
+  for(const[x,y]of[[62,38],[84,38]]){for(let i=-6;i<=6;i++){p.set(x+i,y,B[3]);p.set(x,y+i,B[3]);if(Math.abs(i)<5){p.set(x+i,y+i,B[2]);p.set(x+i,y-i,B[2]);}}}
+  p.gpoly([[8,16],[36,18],[38,64],[8,66]],B,{from:[12,14],to:[34,70],dither:.4});for(let y=20;y<64;y+=5)p.line(9,y,36,y+1,B[1]);for(let y=18;y<62;y+=7){p.ell(6,y,3.4,3.2,B[2]);}p.ell(16,42,9,22,'#3c1c2c');p.ell(18,42,7,18,'#241020');
+  p.rect(21,24,13,8,'#fffdf4');p.rect(23,26,2,4,'#3c4c8c');p.rect(27,26,1,4,'#3c4c8c');p.rect(30,26,2,4,'#3c4c8c');c10Moss(p,62,64,34);c10Moss(p,10,64,20);p.outline();c10Shade(p,64,69,54,4);}});
+/** The oldest garden in the city. It is as big as a house and it is slightly warm. */
+defObj('ch10_oldone',{w:9,h:4,label:'Lean on it',frames:2,fps:1,size:[168,152],light:[{x:72,y:-34,r:60,c:'#ffd0a0'},{x:36,y:-78,r:30,c:'#ffd890'},{x:106,y:-84,r:32,c:'#ffb8c8'},{x:72,y:-118,r:34,c:'#fff0d8'}],art(p,o,s,f){const W=['#8c7494','#bca6be','#dccede','#f4ecf2','#ffffff'],D=ramp('#8a5c3c'),C=[['#a83c58','#e07088','#fcb0bc'],['#b87420','#f0b048','#fce4a0'],['#3c8478','#6cc4ac','#c0f0dc']];
+  p.gpoly([[6,128],[162,128],[156,148],[12,148]],D,{from:[84,120],to:[84,152]});p.rect(6,127,156,3,D[3]);for(let i=0;i<13;i++)p.rect(14+i*11,132,1,14,D[1]);
+  const L=[];for(let i=0;i<150;i++){const v=hash2(i,11),y=16+v*112,k=Math.sqrt(1-Math.pow(1-v,2))*70+4,x=84+(hash2(i,12)*2-1)*k;L.push([x,y,7+hash2(i,13)*8]);}L.sort((a,b)=>a[1]-b[1]);
+  p.ell(84,84,68,52,W[1]);for(const[x,y,q]of L)p.ball(x,y,q,q*.84,W,{dither:.35});
+  // caves, with somebody in
+  for(const[x,y,a,b]of[[84,112,17,15],[46,70,9,8],[118,64,10,9],[84,36,8,7],[138,104,7,6],[30,106,7,6]]){p.ell(x,y+1,a+2,b+2,W[1]);p.ell(x,y,a,b,'#5c2c30');p.ell(x,y+2,a-2,b-2,'#a8583c');p.ell(x,y+b*.45,a*.62,b*.5,'#f0a858');p.ell(x,y+b*.6,a*.4,b*.3,'#ffe0a0');}
+  // ladders made of splinters
+  for(const[x,y,b]of[[60,78,112],[106,72,102],[70,42,66]]){p.rect(x,y,2,b-y,D[3]);p.rect(x+8,y,2,b-y,D[2]);for(let q=y+3;q<b;q+=5)p.rect(x+1,q,8,1,D[4]||D[3]);}
+  // what it grows for them, in bunches
+  for(let i=0;i<22;i++){const a=hash2(i,21)*Math.PI,x=84-Math.cos(a)*(60+hash2(i,22)*9),y=122-Math.sin(a)*(98+hash2(i,23)*8),c=C[i%3],u=f&&i%3===0?1:0;for(const[e,g]of[[-4,1],[3,2],[0,-3]]){p.line(x+e*.5,y+6,x+e,y+g-u,W[1]);p.ball(x+e,y+g-u,3.1,2.8,c);}}
+  for(const[x,y]of[[20,92],[148,88],[66,22],[104,28]])for(let i=0;i<5;i++)p.ball(x+(i%3)*5-5,y+(i>>1)*4-(f?1:0),3,2.7,C[(x+i)%3|0]);
+  // a counter, because it's an anthill
+  p.rect(62,128,44,11,'#fff6e0');p.rect(62,128,44,1,'#ffffff');p.rect(62,138,44,1,'#b89c78');for(let i=0;i<8;i++)p.rect(66+i*5,132,3,4,i?'#8c3040':'#8c3040');p.outline();c10Shade(p,84,148,74,4);}});
+/** It's to keep the flies off. It has not kept the flies off. */
+defObj('ch10_scarefly',{w:2,h:1,label:'Look',frames:2,fps:1.6,size:[52,66],art(p,o,s,f){const b=['#7c5030','#b88450','#e8c088'],R=ramp('#4c78b8');p.rect(24,22,4,42,b[1]);p.rect(24,22,1,42,b[2]);p.rect(6,29,40,4,b[1]);p.rect(6,29,40,1,b[2]);p.ball(4,31,3.4,3.4,ramp('#c83c30'));
+  p.gpoly([[13,28],[39,28],[36,52],[32,49],[28,54],[23,49],[19,53],[15,50]],R,{from:[14,26],to:[38,56]});for(const[x,y]of[[20,36],[31,42],[24,45]])p.rect(x,y,3,3,R[4]||R[3]);p.ball(26,18,9,8.4,['#c89468','#e8c090','#fce0b8']);p.rect(21,16,3,3,'#2c2030');p.rect(29,16,3,3,'#2c2030');p.curve(21,22,26,25,31,21,'#8c3c3c');
+  p.ell(26,11,12,3,'#7c5430');p.ball(26,7,8,5,ramp('#8a5c34'));p.rect(25,0,2,4,'#6c4424');
+  for(const[x,y,d]of[[42,24-f,1],[9,22+f,-1],[36,3+f*2,1]]){p.ell(x,y,3,2.4,'#30303c');p.set(x+d*2,y-1,'#d84848');p.ell(x-d*1,y-3-(f?0:1),2.4,1.6,'#d8f0f8c0');}p.outline();c10Shade(p,26,63,9,2);}});
 defMap('fungusfarm',{
   name:'FUNGUS FARM',theme:'ch10_city',music:'formica',bg:'ant',light:'#a094ac',start:[37,17],startDir:'left',gates:{door:[37,17]},rows:C10ROWS.fungusfarm,
   quietZone:(x,y)=>x<(alive()?7:16)?1:0,drawUnder:rockLights,drawOver:leafOver,
   objects:[
-    ...[5,10,20,24].flatMap((y,j)=>[[5,0],[10,0],[18,1],[22,1]].map(([x],i)=>['ch10_bed',x,y,{grey:x<7||undefined,if:()=>x<7||x>16||alive()}])),
+    ...[5,10,20,24].flatMap(y=>[5,10,18,22].filter(x=>x<17||y>16).map(x=>['ch10_bed',x,y,{grey:x<7||undefined,if:()=>x<7||x>16||alive()}])),
+    ['ch10_oldone',17,9,{id:'oldone',talk:s=>oldOne(s)}],['ch10_scarefly',31,28,{text:['A *scare-fly*. It\'s a match in a doll\'s jumper.','The flies aren\'t scared of it. They bring it *lunch*.']}],
     ...[5,10,20,24].map(y=>['ch10_bed',10,y,{grey:true,if:()=>!alive()}]),
-    ['ch10_bed',30,21,{}],['ch10_bed',30,25,{}],['ant_house',30,8,{text:'*FARMER MULCH.* The door knocker is a mushroom. It says *"Ow"*.'}],['leaf_pile',29,13,{}],['leaf_pile',30,13,{}],['leaf_pile',31,14,{}],
+    ['ch10_bed',30,21,{}],['ant_house',30,8,{text:'*FARMER MULCH.* The door knocker is a mushroom. It says *"Ow"*.'}],['leaf_pile',29,13,{}],['leaf_pile',30,13,{}],['leaf_pile',31,14,{}],
     ['ant_lamp',25,15,{}],['ant_lamp',30,19,{}],['ant_lamp',17,15,{}],['ant_lamp',33,14,{}],['ant_lamp',25,28,{}],['ant_sign',34,14,{text:['*FUNGUS FARM.* Fifty million years old. Please don\'t *poke* it.','Days since last accident: *nine*. (It was four. Then somebody made it nine to be nice.)']}],
-    ['glowshroom',28,6,{}],['glowshroom',36,24,{}],['ch10_antchair',3,20,{if:()=>false}],
+    ['ch10_straw',27,7,{id:'post10',talk:s=>strawTalk(s,'farm')}],['glowshroom',30,6,{}],['glowshroom',36,24,{}],['ch10_antchair',3,20,{if:()=>false}],
     ['pickup',28,29,{item:{id:'honey',n:2,flag:'it_ff1'},if:'!it_ff1'}],['pickup',4,14,{item:{id:'nectar',n:1,flag:'it_ff2'},if:()=>alive()&&!has('it_ff2')}],
   ],
   npcs:[
@@ -1253,6 +1428,11 @@ defMap('fungusfarm',{
   wild:{n:4,terrain:'any',list:[['springtail',41,43,9],['termite',41,43,6],['aphid',41,43,4]],if:()=>R('c10_palace')},
   onEnter:async s=>{if(!has('c10_sawfarm')){s.flag('c10_sawfarm',true);await s.pan(24,16,60);await s.wait(30);await s.pan(8,16,120);await s.wait(70);await s.camBack(70);}},
 });
+async function oldOne(s){
+  await s.read(['*THE OLD ONE.* Every garden in Formica is a cutting off this one.','It was planted fifty million years ago, by somebody who\'d kept a bit of the last one in her *cheek*.']);
+  if(Q('c10_farm')||Q('c10_carry')){await s.read('It\'s warm. If you put your ear on it you can hear it *not saying anything*.');return;}
+  await s.hum(60);await s.read('You lean on it. It leans *back*.');
+}
 async function farmerTalk(s){
   if(Q('c10_carry')){
     s.bars(true);await s.say('farmer10',['Is that the four o\'clock leaf? It\'s *ten past*.','...You carried it with your *arms?* Put it on the heap, you daft thing.']);
@@ -1286,8 +1466,7 @@ async function greyScene(s){
   await s.walk('farmer10',[11,17],{speed:7});s.face('farmer10','player');s.face('player','farmer10');await s.say('farmer10',['It\'s *eating!* Look at it! It\'s got *crumbs* on it!']);
   await s.wait(20);await s.pan(3,17,50);await s.wait(50);await s.camBack(30);await s.say('farmer10',['...Not the far end.','This isn\'t a lot of little mushrooms, you know. It\'s *one thing*. This is a bit of *Her*. She goes all the way down.','And she\'s *tired*. You could fix the edges all week.']);
   await s.say('farmer10','Here. Your timesheet. I\'ve put you down for *overtime*.');s.sfx('stamp');await s.read('You got a signed *timesheet*. Under "work done" it says: *all of it*.');
-  await s.say('farmer10','Take that to the palace. If anyone knows the way down to *Her*, it\'s Her Manyness.');
-  s.place('farmer10',27,17,'right');s.rest('formica',30,41,'up');s.save();
+  await postScene(s);
 }
 
 // ═════════════ THE LEAFCUTTER OFFICE ═════════════
@@ -1366,7 +1545,7 @@ async function shoeTalk(s){
   s.bars(true);s.music(null);await s.say('tenpenny','*Don\'t touch the walls.*');await s.wait(20);await s.jump('tenpenny');
   await s.say('tenpenny',['They all come for the *shoe*. "Ooh, Mr. Tenpenny, isn\'t it *big*." "Ooh, isn\'t it *going spare*."','It is NOT going spare. I\'m *minding* it!']);
   await s.choose('tenpenny','I\'ve got *eight eyes* and I\'ve seen your *sort* with every one of them!',['I just want a boot','I like your shoe']);await s.say('tenpenny','THAT\'S WHAT THE *EARWIG* SAID!');s.bars(false);
-  await s.battle({name:'MR. TENPENNY',sprite:'bug:jumper',who:'tenpenny',team:[['jumper',42],['trapdoor',43],['crabspider',43],['jumper',44]],bg:'grass',money:850,intro:'Mind the LACES!',lose:'...You wiped your feet. I *noticed* that.'});
+  await s.battle({name:'MR. TENPENNY',sprite:'bug:jumper',who:'tenpenny',team:[['jumper',42],['trapdoor',42],['crabspider',42],['jumper',43]],bg:'grass',money:850,intro:'Mind the LACES!',lose:'...You wiped your feet. I *noticed* that.'});
   s.flag('c10_tenpenny',true);s.quest('c10_gnome');s.mapMusic();s.bars(true);
   await s.say('tenpenny',['Oh. A *boot*. Red? Small? Smells of millipede?','I gave it to the *gnome*. For the jumble sale. It wasn\'t a *mystery*, that one.']);
   const c=await s.choose('tenpenny','Anything else?',['Who are you minding it for?','Why just one shoe?']);
@@ -1420,7 +1599,7 @@ function drawMill(X,cx,cy,t){
 defMap('armycamp',{
   name:'ARMY CAMP',theme:'ch10_camp',music:()=>armyOut()?'armyants':'small',bg:'grass',start:[2,20],startDir:'right',gates:{gate:[2,20]},legend:{'G':{t:'grass',obj:'grassblade_giant'}},rows:C10ROWS.armycamp,
   drawUnder:drawMill,
-  objects:[['ch10_anttent',18,15,{id:'t1',if:armyOut,talk:s=>s.read(['*Knock knock.*','"We\'re a *tent*," says the tent. "He told us to be a tent. That was *eleven days* ago."'])}],['ch10_anttent',29,15,{id:'t2',if:armyOut,talk:s=>s.read('The tent is asleep. Parts of the tent are *talking* in its sleep.')}],['ch10_antchair',23,22,{id:'c1',if:armyOut,talk:s=>s.read(['You sit down.','*"Ow,"* says the chair.'])}],['ch10_antchair',28,22,{id:'c2',if:armyOut,talk:s=>s.read('"This one\'s *taken*," says the chair. "By me. I\'m the chair."')}],['ch10_antflag',26,17,{if:armyOut}],['ch10_antwall',5,16,{if:armyOut}],['ch10_antwall',8,16,{if:armyOut}],
+  objects:[['ch10_anttent',18,15,{id:'t1',if:armyOut,talk:s=>s.read(['*Knock knock.*','"We\'re a *tent*," says the tent. "He told us to be a tent. That was *eleven days* ago."'])}],['ch10_anttent',29,15,{id:'t2',if:armyOut,talk:s=>s.read('The tent is asleep. Parts of the tent are *talking* in its sleep.')}],['ch10_antchair',23,22,{id:'c1',if:armyOut,talk:s=>s.read(['You sit down.','*"Ow,"* says the chair.'])}],['ch10_antchair',28,22,{id:'c2',if:armyOut,talk:s=>s.read('"This one\'s *taken*," says the chair. "By me. I\'m the chair."')}],['ch10_antflag',26,17,{if:armyOut}],['ch10_stew',24,19,{id:'stew10',if:armyOut,text:['*DAY ELEVEN STEW.* There\'s a crust on it, and somebody has carved their *name* in the crust.','It says *COOK*.']}],['ch10_anttable',24,24,{id:'tb1',if:armyOut,talk:s=>s.read(['Four bowls, for twenty thousand people.','"We\'re *full*," says the table.'])}],['ch10_mitten',33,4,{text:['A *mitten*. There are forty bunks in it, and a sign: *THUMB: OFFICERS ONLY*.','There\'s a name tape in the cuff. It says *PIP*.']}],['ch10_match',21,18,{if:armyOut}],['ch10_match',31,18,{if:armyOut}],['ch10_antwall',5,16,{if:armyOut}],['ch10_antwall',8,16,{if:armyOut}],
     ['ch10_blades',41,30,{}],['ch10_blades',4,28,{}],['ch10_blades',38,5,{}],['ch10_clover',36,33,{}],['ch10_clover',5,11,{}],['ch10_daisy',33,24,{}],['pebble_giant',20,25,{label:'Look',text:()=>null,talk:s=>s.read(['A rock. There\'s a dent in it at about *saluting height*.'])}],
     ['pickup',30,12,{item:{id:'honey',n:2,flag:'it_ac1'},if:'!it_ac1'}],['pickup',35,31,{item:{id:'nectar',n:1,flag:'it_ac2'},if:'!it_ac2'}],['pickup',18,29,{item:{money:500,flag:'it_ac3'},if:'!it_ac3'}]],
   npcs:[

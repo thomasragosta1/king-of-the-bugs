@@ -15,7 +15,7 @@ Object.assign(CAST,{
   murmur:{name:'INSPECTOR MURMUR',sprite:'guard',v:.6},marge:{name:'MARGE, DISPATCH',sprite:'woman4',v:1.1},denise:{name:'BIG DENISE',sprite:'woman5',v:.8},
   proudfoot:{name:'MR PROUDFOOT',sprite:'ch08_proudfoot',v:.8},crisp:{name:'MR CRISP, LANDLORD',sprite:'ch08_crisp',v:.65},tully:{name:'MISS TULLY, 3B',sprite:'old1',v:1.1},oller:{name:'MR OLLER, KEEPER',sprite:'old2',v:.7},
   gus8:{name:'GUS, ROOF',sprite:'fisher',v:.8},static:{name:'STATIC',sprite:'punk',v:1},fuzz:{name:'FUZZ',sprite:'ch08_fuzz',v:1.3},geoff:{name:'GEOFF',sprite:'man3',v:.9},
-  navradio:{name:'CAR NINE, SOMEWHERE',v:.9},
+  navradio:{name:'CAR NINE, SOMEWHERE',v:.9},tannoy:{name:'THE LOUDSPEAKER',v:.75},blessyou:{name:'A WINDOW, HIGH UP',v:1.15},
   bo:{name:'BO',sprite:'musician',v:1},perkins:{name:'LIFT ATTENDANT',sprite:'guard',v:.8},
 });
 
@@ -24,6 +24,10 @@ defChar('ch08_rivet',Object.assign({},CHARS.punk,{skin:'#e8b880',hair:'#50a8f0',
 defChar('ch08_proudfoot',Object.assign({},CHARS.old2,{hat:'visor',hatC:'#48b070',hatC2:'#2a6a48',top:'vest',topC:'#a83c50',innerC:'#f0ece0',sleeveC:'#f0ece0',bottomC:'#4a4458',backdrop:['#c8a878','letters']}));
 defChar('ch08_shopgirl',Object.assign({},CHARS.woman2,{top:'vest',topC:'#b83858',innerC:'#f8f0e8',sleeveC:'#f8f0e8',bottomC:'#4a3448'}));
 defChar('ch08_crisp',Object.assign({},CHARS.man1,{hat:'brim',hatC:'#6a4c50',hatC2:'#3a2830',top:'coat',topC:'#b8986c',topC2:'#7c5c44',innerC:'#e8e0d0',bottomC:'#5a4a4c',beard:'stache',backdrop:['#b8986c','plain']}));
+defChar('ch08_teen',Object.assign({},CHARS.man1,{skin:'#8a5434',hair:'#2a2028',hairStyle:'flat',top:'hoodie',topC:'#e88848',bottomC:'#3a4a68',beard:undefined}));
+defChar('ch08_mac',Object.assign({},CHARS.woman3,{skin:'#f4c49c',hat:'none',hair:'#d8a850',hairStyle:'bob',topC:'#d85a6c',bottomC:'#38405c'}));
+defChar('ch08_suit',Object.assign({},CHARS.business,{skin:'#6e4228',hair:'#2a2028',topC:'#8a5a78',bottomC:'#6a4460',tieC:'#58c0b0',glasses:undefined}));
+defChar('ch08_porter',Object.assign({},CHARS.man2,{skin:'#f4c49c',hair:'#8a8a98',top:'vest',topC:'#3a7a88',innerC:'#f0ece0',sleeveC:'#f0ece0',bottomC:'#38405c'}));
 // ── rooms with their own colours ────────────────────────────
 const tint=(id,from,o)=>{THEMES[id]=Object.assign({},THEMES[from],o);delete THEMES[id]._r;};
 tint('ch08_lab','lab',{floor:'#dccdb0',floor2:'#94c4c4',rug:'#d87848',wall:['#f0d898','#a87444'],wallstyle:'office'});
@@ -78,6 +82,14 @@ defObj('ch08_toastshop',{w:5,h:3,doorX:2,size:[92,132],frames:4,fps:3,light:[{x:
   p.rect(36,86,20,40,w[0]);p.rect(38,88,16,38,'#d89040');p.rect(38,88,16,1,'#f8c880');p.rect(41,92,10,14,'#ffe8a0');p.rect(41,92,4,6,'#ffffff');p.set(51,110,'#fff0b0');p.rect(35,125,22,3,'#8078a0');
   for(const x of[9,61]){p.rect(x,88,23,23,w[0]);p.rect(x+1,89,21,21,'#ffd070');p.rect(x+1,103,21,7,'#8a4a50');toasterArt(p,x+3,97,8,6,ramp(x<20?'#e85858':'#58b888'),x<20);toasterArt(p,x+13,97,7,6,ramp(x<20?'#c8d0d8':'#f0c040'),x>20);p.rect(x+1,89,21,1,'#fff4c8');p.rect(x-1,111,25,3,w[4]);}
   p.outline();}});
+/** A SWATCO loudspeaker, one on every corner. Nobody has heard one in ages. That's the point of them. */
+defObj('ch08_tannoy',{w:1,h:1,frames:2,fps:1,size:[36,58],light:{y:-46,r:16,c:'#ff5a5a',a:.5},art(p,o,s,f){const m=ramp('#7c88a4'),h=ramp('#dfe4ee'),i=ramp('#3a4460');p.ell(18,55,8,2.4,'#1e14324d');p.rect(16,18,4,37,m[2]);p.rect(16,18,1,37,m[4]);p.rect(19,18,1,37,m[0]);p.rect(13,51,10,4,m[1]);p.rect(13,51,10,1,m[3]);
+  for(const d of[-1,1]){const a=x=>18+d*x;p.gpoly([[a(2),15],[a(8),12],[a(16),6],[a(16),25],[a(8),19],[a(2),17]],h);p.ell(a(15),15.5,2.4,9.4,h[4]);p.ell(a(15.4),15.5,1.7,7.6,i[1]);p.ell(a(15),15.5,.8,2.4,h[2]);}
+  p.rect(14,10,8,12,h[2]);p.rect(14,10,8,1,h[4]);p.rect(14,21,8,1,h[0]);p.rect(16,12,4,1,i[2]);p.rect(18,13,1,1,i[2]);p.rect(17,14,1,1,i[2]);p.rect(16,15,4,1,i[2]);p.outline();p.rect(17,18,2,2,f?'#ff5a5a':'#7a3040');}});
+/** Somebody's umbrella, held over somebody */
+defObj('ch08_brolly',{w:1,h:1,solid:false,zoff:.75,size:[30,42],art(p,o){const c=ramp(o.c),c2=ramp(o.c2||o.c);p.rect(20,12,1,17,'#e8e4f0');p.rect(19,28,2,2,'#8a5038');
+  for(let x=0;x<27;x++){const u=(x-13)/13.2,y=2+u*u*10.5,k=Math.floor((x+1)/7)%2?c2:c;for(let j=Math.round(y);j<=13-(Math.abs((x+1)%7-3)>2?0:1);j++)p.set(x+1,j,k[u<-.35?4:u>.45?1:j<5?4:3]);}
+  p.rect(14,0,1,3,'#e8e4f0');p.outline();}});
 /** Anti-gravity core on its stand. o.empty after the robbery. */
 defObj('ch08_core',{w:1,h:1,frames:4,fps:4,size:[30,46],get light(){return{y:-26,r:46,c:'#80ffe8',a:.7};},art(p,o,s,f){const m=ramp('#8890b0');p.ell(15,43,11,3,'#1e14324d');p.gpoly([[6,42],[9,28],[21,28],[24,42]],m);p.rect(8,26,14,3,m[4]);p.rect(6,41,18,2,m[1]);for(let i=0;i<3;i++)p.rect(11+i*3,34,2,2,o.empty?'#584860':['#60f0c0','#f8d048','#f07088'][(i+f)%3]);
   if(o.empty){p.ell(15,26,6,1.6,'#d8c8b0');p.ell(15,26,3.6,.9,m[4]);p.outline();return;}
@@ -191,16 +203,81 @@ function carsReset(){CARS.length=0;const C=['#e05858','#58a0e0','#58b878','#f0b8
 function traffic(world){
   if(Test.fast||G.quest==='c8_chase'){return;}
   if(!CARS.length)carsReset();
-  const busy=typeof Script!=='undefined'&&Script.running,ents=[world.player,...world.ents.filter(e=>e.solid!==false)];
+  const busy=typeof Script!=='undefined'&&Script.running&&!LIVE,ents=[world.player,...world.ents.filter(e=>e.solid!==false)];
   for(const c of CARS){
     for(const k of c.b||[])if(world.block.get(k)===c.ob)world.block.delete(k);c.b=[];
     const s=Math.sign(c.v),front=s<0?c.x:c.x+3;let go=!busy;
     for(const e of ents){if(e.y<c.y||e.y>c.y+1)continue;const d=s<0?front-(e.x+1):e.x-front;if(d>-3.2&&d<1.7)go=false;}
+    if(PARKED&&PARKED.y===c.y&&s>0&&PARKED.x-front>-7&&PARKED.x-front<1.2)go=false;
     for(const o of CARS)if(o!==c&&o.y===c.y){const d=(o.x-c.x)*s;if(d>0&&d<4.4)go=false;}
-    if(go){c.x+=c.v;c.stop=0;}else if(!busy&&++c.stop===70){c.stop=-500;if(Math.abs(c.x-world.player.x)<9)Sfx('honk',{vol:.5});}
+    if(go){c.x+=c.v;c.stop=0;}else if(!busy&&++c.stop===70){c.stop=-500;if(Math.abs(c.x-world.player.x)<9)Sfx('honk',{v:.4});}
     if(c.x<-7)c.x=106;if(c.x>106)c.x=-7;
     c.ob.x=c.x;if(!world.objs.includes(c.ob))world.objs.push(c.ob);
     if(!busy)for(let i=Math.floor(c.x);i<=Math.ceil(c.x+2);i++)for(let j=0;j<2;j++){const k=i+','+(c.y+j);if(!world.block.has(k)&&!(world.player.x===i&&world.player.y===c.y+j)){world.block.set(k,c.ob);c.b.push(k);}}
+  }
+}
+/** The crowd. None of them are in the story. They come on at one side of the screen and go off at the other, and the city would be a model village without them. */
+let LIVE=false,HOLD=false,HERE=null,cardN=0,PARKED=null;
+const WALKERS=[],BROLLY=[['#e05868','#f8e8d0'],['#50a8e0'],['#f0c040','#f8f0e0'],['#58b888','#e8f8d8'],['#a878d8']];
+// a pavement: h = it runs left to right, r = the rows (or columns) you may walk on, a..b = where it ends, n = most people at once.
+// Two of them stop short of the tower. Nobody walks past the tower if they can help it.
+const LANES=[{h:1,r:[20,21],a:1,b:42,n:3,near:1},{h:1,r:[20,21],a:58,b:98,n:3,near:1},{h:1,r:[20,21],a:1,b:98,n:4,free:1},{h:1,r:[26,27],a:1,b:98,n:4},{h:1,r:[55,56],a:1,b:98,n:5},{h:1,r:[61,62],a:1,b:98,n:3},{h:0,r:[48,49,50,51,52],a:28,b:46,n:4},{h:1,r:[34,35],a:57,b:98,n:2},{h:0,r:[11,12,13],a:29,b:53,n:1}];
+const DAYFOLK=[['business','MAN WITH A BRIEFCASE',['I\'m late. I\'ve been late since *March*. I\'m getting quite good at it.']],['ch08_mac','WOMAN IN A HURRY',['Keep *moving*, love. If you slow down you notice how tired you are.']],['ch08_teen','STUDENT',['I slept for *nine minutes* on the tram! Best nine minutes of my life!']],
+  ['woman1','LADY WITH SHOPPING',['I\'ve bought four new pillows. It isn\'t the *pillows*.']],['man1','SOMEBODY\'S DAD',['Have you seen a pram? It\'s got my *coffee* in it.','...And my *son*.']],['ch08_porter','NIGHT PORTER',['Good night! ...Good *morning!* ...I\'ll just say *hello*.']],
+  ['kid2','GIRL ON HER WAY HOME',['Miss read us a story and *she* cried, because the caterpillar was in it.']],['man4','MAN WITH A POT PLANT',['It\'s never had a greenfly. Not *one*. I keep saying "good boy".']],['woman5','WOMAN ON THE PHONE',['No, I\'m by the *other* bank. ...The other *other* bank.']],
+  ['ch08_suit','ESTATE AGENT',['It\'s a lovely little flat. It\'s got a bed. It\'s got a *door*. You can\'t open both.']],['old2','OLD MAN WITH A JAR',['It\'s for a *ladybird*. I like to have it with me. Just in case.']],['man5','COURIER',()=>flag('c8_nav')?['Has anyone seen the front wall of the taxi office? I\'ve got a *letterbox* for it.']:['A yellow cab just overtook me. On the *canal*.']],
+  ['kid1','BOY ON HIS WAY HOME',['I\'m not walking on the cracks. I\'ve come from *school* like this. It\'s Tuesday\'s school.']],['man3','A POSTMAN',()=>flag('c8_cmd')?['Colin\'s *gone?* Who\'s going to do my round? ...*Me?*']:['The new lad did my whole round. I was still looking for my *hat*.']]];
+const NIGHTFOLK=[['ch08_mac','WOMAN WITH AN UMBRELLA',['Can\'t stop, love. I\'m wet to the *vest*.']],['ch08_porter','MAN WITH AN UMBRELLA',['It\'s raining, and I can\'t *hear* it. I could a minute ago.']],['business','MAN WITH A WET BRIEFCASE',['A van went by with its lights off. It nearly had my *toes*.']],['ch08_teen','LAD IN A PAPER MASK',['*CHAMPION!* Mum! Mum, it\'s the *CHAMPION!* ...She\'s not with me.']],['woman1','NIGHT NURSE',['I\'m going to work. Or I\'m coming *home* from work. It\'s one of those.']]];
+const DAWNFOLK=[['business','MAN WITH A BRIEFCASE',['I slept through my alarm, my other alarm, and my *wife*.']],['woman1','LADY WITH SHOPPING',['I\'ve taken three of the pillows *back*.']],['man4','MAN WITH A POT PLANT',['It\'s got *greenfly!* Look! Dozens! Who\'s a *lucky* boy?']],['ch08_mac','WOMAN IN A HURRY',['I\'m not in a hurry. It turns out I just *walk* like this.']],
+  ['ch08_teen','STUDENT',['There was a moth in the library. We all stopped reading to watch it read.']],['man1','SOMEBODY\'S DAD',['He slept! Eight hours! I stood there the *whole time*, checking.']],['old2','OLD MAN WITH A JAR',['She came. She had a look round the jar, and she *left*. I couldn\'t be happier.']],['kid2','GIRL WALKING A BEETLE',['He\'s called *Sir*. He goes where he likes. I just hold the string.']],['ch08_suit','ESTATE AGENT',['"Characterful. Period features. *Forty thousand ants*." Sold it in an hour!']],
+  ['kid1','BOY WITH A SCAB',()=>flag('gameDone')?['Is *he* with you? The *King?* ...Can I see his feet? *All* of them?']:['A bee landed on me and I didn\'t *move*. I was so brave. Ask *anyone*.']]];
+const PETS=['ladybug','pillbug','cricket','stag','larva','monarch','aphid'];
+const inView=(w,x,y,m=0)=>x>=w.cam.x/TS-m-1&&x<=w.cam.x/TS+VW/TS+m&&y>=w.cam.y/TS-m-1&&y<=w.cam.y/TS+VH/TS+m;
+const laneOf=(e,x,y)=>e.lane.h?{at:x,row:y}:{at:y,row:x};
+/** Somewhere a new person could come on: just off the screen (edge), or anywhere on it */
+function crowdSpots(w,edge){
+  const cx=w.cam.x/TS,cy=w.cam.y/TS,W=VW/TS,H=VH/TS,out=[];
+  for(const L of LANES){if(L.near&&after()||L.free&&!after())continue;
+    const c0=L.h?cx:cy,len=L.h?W:H,r0=L.h?cy:cx,rl=L.h?H:W,at=edge?[Math.floor(c0)-1,Math.ceil(c0+len)+1]:Array.from({length:Math.floor(len)},(_,i)=>Math.ceil(c0)+i);
+    const here=WALKERS.filter(e=>e.lane===L).length;if(here>=Math.ceil(L.n*(lateNight()?.6:1)))continue;
+    for(const r of L.r){if(r<r0-.6||r>r0+rl+.4)continue;for(const a of at){if(a<=L.a||a>=L.b)continue;const x=L.h?a:r,y=L.h?r:a;if(!w.free(x,y)||WALKERS.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<3))continue;
+      const fwd=edge?a<c0:chance(.5);out.push({L,x,y,go:L.h?(fwd?'right':'left'):(fwd?'down':'up')});}}}
+  return out;
+}
+function addWalker(w,q){
+  const list=lateNight()?NIGHTFOLK:after()?DAWNFOLK:DAYFOLK;let c=null;for(let i=0;i<list.length&&!c;i++){const t=list[(cardN+i)%list.length];if(!WALKERS.some(e=>e.card===t)){c=t;cardN+=i+1;}}if(!c)return;
+  const id='walker'+(++crowdId),e=w.mk({id,kind:'npc',sprite:c[0],name:c[1],x:q.x,y:q.y,dir:q.go,go:q.go,lane:q.L,card:c,solid:false,sp:rint(15,23),rest:0,stuck:0});
+  e.quietDef={id,name:c[1]};e.talkDef={id,name:c[1],talk:s=>s.say(id,typeof c[2]==='function'?c[2]():c[2])};e.def=e.quietDef;
+  if(lateNight()){const b=BROLLY[crowdId%5];e.brolly={type:'ch08_brolly',def:OBJ.ch08_brolly,x:q.x,y:q.y,o:{c:b[0],c2:b[1]},w:1,h:1,seed:0};}
+  if(after()&&(c[1]==='GIRL WALKING A BEETLE'||crowdId%3===0)){const back=DIRS[OPP[q.go]];e.pet=w.mk({id:id+'b',kind:'npc',sprite:'pillbug',bugSprite:c[1]==='GIRL WALKING A BEETLE'?'stag':PETS[crowdId%PETS.length],x:q.x+back[0],y:q.y+back[1],dir:q.go,solid:false});}
+  WALKERS.push(e);
+}
+let crowdId=0;
+/** Put n people round a place the camera is about to look at */
+function crowdAt(x,y,n){const w=World,c=w.cam;w.cam={x:x*TS-VW/2,y:y*TS-VH/2};for(let i=0;i<n;i++){const q=crowdSpots(w);if(q.length)addWalker(w,pick(q));}w.cam=c;}
+function crowd(w){
+  if(Test.fast)return;
+  const p=w.player,run=typeof Script!=='undefined'&&Script.running,busy=run&&!LIVE;
+  if(HERE!==p){HERE=p;WALKERS.length=0;HOLD=false;for(let i=0;i<14;i++){const q=crowdSpots(w).filter(q=>Math.abs(q.x-p.x)+Math.abs(q.y-p.y)>2);if(q.length)addWalker(w,pick(q));}}
+  if(!run)HOLD=LIVE=false;
+  if(!busy&&!LIVE){for(let i=WALKERS.length-1;i>=0;i--)if(!inView(w,WALKERS[i].x,WALKERS[i].y,3)){const e=WALKERS[i];WALKERS.splice(i,1);w.ents=w.ents.filter(k=>k!==e&&k!==e.pet);}
+    if(w.t%16===0){const q=crowdSpots(w,true);if(q.length)addWalker(w,pick(q));}}
+  for(const e of WALKERS){
+    if(!w.ents.includes(e))w.ents.push(e);if(e.pet&&!w.ents.includes(e.pet))w.ents.push(e.pet);
+    if(e.brolly){e.brolly.x=e.px/TS;e.brolly.y=e.py/TS-(e.z||0)/TS;if(!w.objs.includes(e.brolly))w.objs.push(e.brolly);}
+    if(HOLD){if(!e.moving&&!e.held){e.held=true;e.moving=true;e.fx=e.x;e.fy=e.y;e.step=0;e.dur=1e9;e.anim=.5;}continue;}
+    if(e.held){e.held=false;e.moving=false;}
+    if(busy||e.moving)continue;
+    const[fx,fy]=DIRS[p.dir],met=!run&&p.x+fx===e.x&&p.y+fy===e.y;e.def=met?e.talkDef:e.quietDef;
+    if(met&&!p.moving){if(e.rest<=0)e.rest=1;e.met=(e.met||0)+1;if(e.met<150)continue;}else e.met=0;
+    if(e.rest>0){if(--e.rest===0)e.dir=e.go;continue;}
+    const[dx,dy]=DIRS[e.go],L=e.lane,taken=(x,y)=>!w.free(x,y)||(p.x===x&&p.y===y)||WALKERS.some(o=>o!==e&&o.x===x&&o.y===y),n=laneOf(e,e.x+dx,e.y+dy),fromX=e.x,fromY=e.y;
+    let went=false;
+    if(n.at<=L.a||n.at>=L.b){e.go=OPP[e.go];e.dir=e.go;e.rest=20;continue;}
+    if(!taken(e.x+dx,e.y+dy))went=w.tryStep(e,e.go,e.sp);
+    else for(const d of L.h?['up','down']:['left','right']){const x=e.x+DIRS[d][0],y=e.y+DIRS[d][1];if(L.r.includes(laneOf(e,x,y).row)&&!taken(x,y)&&!taken(x+dx,y+dy)){went=w.tryStep(e,d,e.sp);break;}}
+    if(went){e.stuck=0;if(e.pet)w.tryStep(e.pet,dirTo(e.pet.x,e.pet.y,fromX,fromY),e.sp,true);if(chance(.012)){e.rest=rint(50,130);e.dir=pick(DIRN);if(chance(.5)&&inView(w,e.x,e.y))e.emote={k:after()?pick(['note','heart']):lateNight()?'sweat':pick(['...','...','?']),t:50};}}
+    else if(++e.stuck>5){e.stuck=0;e.go=OPP[e.go];}else{e.dir=e.go;e.rest=rint(8,20);}
   }
 }
 /** The phone box in the plaza rings until you answer it, and you can hear it from the next street. */
@@ -208,7 +285,7 @@ let ringT=0;
 function ringing(w){
   const o=w.objs.find(o=>o.o.id==='phone');if(!o)return;
   if(G.quest!=='c8_crew'||crew()<2||flag('c8_call1')||Script.running){o.hurt=0;return;}
-  ringT=(ringT+1)%150;const d=Math.hypot(w.player.x-o.x,w.player.y-o.y);if((ringT===1||ringT===26)&&d<26)Sfx('phone',{vol:Math.max(.12,.8-d/32)});o.hurt=ringT<20||(ringT>26&&ringT<46)?1:0;
+  ringT=(ringT+1)%150;const d=Math.hypot(w.player.x-o.x,w.player.y-o.y);if((ringT===1||ringT===26)&&d<26)Sfx('phone',{v:Math.max(.12,.8-d/32)});o.hurt=ringT<20||(ringT>26&&ringT<46)?1:0;
 }
 const closed=(...t)=>({text:t});
 const rep=(id,pts,o={})=>pts.map((p,i)=>[id,p[0],p[1],Object.assign({},typeof o==='function'?o(i):o,p[2]||{})]);
@@ -290,7 +367,7 @@ defMap('mushicity',{
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
   ],
   quietZone:(x,y)=>after()?0:x>43&&x<58&&y<21?.6:0,
-  update(w){traffic(w);ringing(w);},
+  update(w){traffic(w);crowd(w);ringing(w);},
   objects:[
     // the skyline behind the first row
     ...[[1,0],[8,2],[15,1],[22,3],[29,0],[36,2],[59,1],[66,3],[73,0],[80,2],[87,1],[94,3]].map(([x,s])=>['tower_a',x,6,{seed:s}]),
@@ -328,7 +405,7 @@ defMap('mushicity',{
     // cafe terrace
     ['cafe',30,31,{door:{to:'cafe',at:'door'}}],['noodle_bar',37,31,{...closed('*RAMEN.* The queue has its own queue.')}],
     ['umbrella_table',29,36,{}],['umbrella_table',35,36,{seed:1}],['umbrella_table',40,36,{seed:2}],['street_lamp_city',34,38,{}],['street_lamp_city',43,38,{}],['planter_city',32,38,{}],['planter_city',38,38,{}],
-    ['ch08_rail',29,39,{w:16}],['rowboat',37,41,{solid:false,text:'It\'s called *UNSINKABLE III*.'}],['rowboat',72,41,{solid:false}],['rowboat',90,42,{solid:false}],
+    ['ch08_rail',29,39,{w:16}],['ch08_rail',29,54,{w:4}],['rowboat',37,41,{solid:false,text:'It\'s called *UNSINKABLE III*.'}],['rowboat',72,41,{solid:false}],['rowboat',90,42,{solid:false}],
     // plaza
     ['train_station',34,48,{...closed('*MUSHI CITY CENTRAL.* All trains are delayed by leaves. It has been the same leaf since March.')}],
     ['statue_beetle',49,48,{text:['A bronze beetle, twelve feet tall. *"THE KING OF BUGS."*','Under it, smaller: *"Kindly donated by KING COLA."*']}],
@@ -343,17 +420,18 @@ defMap('mushicity',{
     ['bridge_city',28,46,{}],
     // park
     ['greenhouse',62,31,{text:['*MUSHI CITY BUTTERFLY HOUSE.* Four hundred species.','The glass is very clean. There is nothing on the other side of it.']}],['ch08_notes',67,34,{flat:true,text:['Letters, and paper flowers, and a jam jar of nettles.','*"In case you are hungry on the way back."*']}],['bandstand',76,33,{...closed('Nobody has played here since the *By-law on Tubas*.')}],
-    ...rep('bench',[[69,33],[80,36],[86,33]]),...rep('lamp',[[60,36],[74,33],[84,33],[93,36]]),['flowerbed',60,32,{}],['birdbath',73,37,{text:'Nine pigeons and a queue.'}],['ch08_rail',57,39,{w:42}],
+    ...rep('bench',[[69,33],[80,36],[86,33]]),...rep('lamp',[[60,36],[74,33],[88,33],[93,36]]),['flowerbed',60,32,{}],['birdbath',73,37,{text:'Nine pigeons and a queue.'}],['ch08_rail',57,39,{w:42}],
     ['lilypad',81,31,{}],['lilypad',84,30,{}],['reeds',79,32,{}],
     // roads
     ['road_line',0,23.5,{w:48,h:1}],['road_line',52,23.5,{w:48,h:1}],['crosswalk',49,22,{w:3,h:4}],
     ['road_line',0,58.5,{w:48,h:1}],['road_line',52,58.5,{w:48,h:1}],['crosswalk',49,57,{w:3,h:4}],['traffic_light',48,27,{}],['traffic_light',52,56,{}],
-    ...rep('street_lamp_city',[[8,21],[16,21],[29,21],[36,21],[60,21],[66,21],[77,21],[85,21],[94,21],[5,27],[20,27],[36,27],[63,27],[79,27],[95,27],[4,61],[14,61],[24,61],[34,61],[44,61],[56,61],[66,61],[76,61],[86,61],[96,61],[12,55],[30,55],[76,55],[85,55]]),
+    ...rep('street_lamp_city',[[8,21],[16,21],[29,21],[36,21],[60,21],[66,21],[77,21],[85,21],[94,21],[5,27],[20,27],[36,27],[63,27],[79,27],[95,27],[4,61],[14,61],[24,61],[34,61],[44,61],[56,61],[66,61],[76,61],[86,61],[96,61],[12,55],[76,55],[85,55]]),
     ...rep('hydrant',[[24,21],[90,21]]),...rep('bin',[[22,21],[74,21],[31,27],[70,61]]),['mailbox',8,20,{}],
     // promenade, pier and sea
     ['ch08_rail',0,63,{w:8}],['ch08_rail',10,63,{w:38}],['ch08_rail',53,63,{w:47}],...rep('bench_city',[[18,62],[29,62],[39,62],[61,62],[71,62],[81,62],[91,62]]),...rep('tree_city',[[21,62],[36,62],[58,62],[74,62],[88,62]],{blossom:true}),
     ['ch08_scope',54,67,{id:'scope0',label:'Look, 1 coin',usable:()=>true,talk:async s=>{s.sfx('coin');await s.read(['Click. The sea. A long way off, a very small *island* with a very large *light* on it.','Click. Your minute is up.']);}}],['bench',47,67,{text:'You sit and look at the water for a while. The city hums behind you. It\'s the *wrong* hum.'}],['crab_pot',46,68,{}],['lantern_post',48,65,{}],['lantern_post',52,65,{}],['rowboat_moored',44,65,{solid:false,flip:true}],['buoy',30,67,{}],['buoy',70,66,{}],['buoy',12,68,{}],['rowboat',20,66,{solid:false}],['rowboat',84,67,{solid:false}],
     ['food_cart',64,62,{sign:'YUM',text:'*DUMPLINGS.* "One very good place," Felix said. This is it. There\'s a queue of eleven, and a dog.'}],
+    ...rep('ch08_tannoy',[[17,55],[48,54],[73,55],[54,33],[40,20],[62,20],[83,36]],{text:()=>after()?'A loudspeaker. Somebody has planted *geraniums* in it.':['A loudspeaker. There\'s a little plate on the pole.','*"FOUR O\'CLOCK. EVERY DAY. ONE MINUTE OF NOTHING. - SWATCO."*']}),
     // things lying about
     ['pickup',55,67,{item:{id:'honeynet',n:2,flag:'c8_i1'},if:'!c8_i1'}],['pickup',61,31,{item:{id:'nectar',n:1,flag:'c8_i2'},if:'!c8_i2'}],['pickup',25,38,{item:{id:'coffee',n:2,flag:'c8_i3'},if:'!c8_i3'}],['pickup',98,50,{item:{id:'growjelly',n:1,flag:'c8_i4'},if:'!c8_i4'}],['pickup',8,65,{item:{money:350,flag:'c8_i7'},if:'!c8_i7'}],
   ],
@@ -371,7 +449,7 @@ defMap('mushicity',{
     {id:'cw2',sprite:'woman2',name:'WINDOW SHOPPER',x:69,y:21,dir:'up',talk:s=>s.say('cw2',L4(['There\'s a man on the roof of this shop who used to *sing*. Fifteen floors, and you could hear him in Gloves.'],'It\'s gone very still up there.','He\'s singing again! It\'s *awful!* I\'ve brought my mum!'))},
     {id:'co1',sprite:'old2',name:'MR FINCH',x:18,y:46,dir:'right',talk:s=>s.say('co1',L4(['Before the towers, you know what this was? A field. And you couldn\'t hear yourself *think* for the grasshoppers.','I hated it. I\'d give you my *house* for it now.'],['My grandson says the vans are out tonight. They never have their lights on.'],['There was one on my pillow this morning. I said "good morning". I felt a right *fool*. I said it again.']))},
     {id:'co2',sprite:'woman1',name:'BAKER JOSÉPHINE',x:17,y:38,dir:'down',talk:s=>s.say('co2',L4(['It won\'t *rise*. Same flour, same oven, forty years. The yeast just sits there.','Yeast is alive, you know. People *forget*. I think it\'s sulking.'],'I\'ve left a loaf out for whoever\'s up. It\'s flat, but it\'s *warm*.',['Three feet *tall!* I had to take the shelf out! Then I had to take the *oven* out!'],'I named a loaf after you. It\'s round, and it\'s mostly *crust*.'))},
-    {id:'co3',sprite:'kid4',name:'LITTLE GIRL',x:23,y:45,dir:'left',talk:s=>s.say('co3',L4(['Mum says when she was little there were things that went *cri-cri-cri*.','She does it for me at bedtime. She\'s not very good.'],'Mum forgot to do the cri-cri tonight. She said she couldn\'t remember how it *went*.',['There\'s a real one! It\'s behind the *bath!* It does it *all night!*']))},
+    {id:'co3',sprite:'kid4',name:'LITTLE GIRL',x:21,y:46,dir:'left',talk:s=>s.say('co3',L4(['Mum says when she was little there were things that went *cri-cri-cri*.','She does it for me at bedtime. She\'s not very good.'],'Mum forgot to do the cri-cri tonight. She said she couldn\'t remember how it *went*.',['There\'s a real one! It\'s behind the *bath!* It does it *all night!*']))},
     
     {id:'cc1',sprite:'chef',name:'NOODLE CHEF',x:39,y:35,dir:'down',talk:s=>s.say('cc1',L4('No drain flies in the kitchen for a *year*. The inspector cried. I didn\'t like it. What do they know that I don\'t?','Kitchen\'s closed. The *steam* went quiet. I didn\'t know steam could.','Four drain flies! In the sink! I gave them a *bowl!*'))},
     {id:'geoff',x:43,y:51,dir:'right',if:()=>flag('c8_call1'),talk:s=>s.say('geoff',L4(['Are you Jesse\'s friend? *Geoff.* I only picked it up to ask the time.','Wedding\'s on Sunday. There was some trouble with a *taxi*, but we\'ve kept the duck.'],'I\'ve been stood by that phone all evening. It rang and rang, up by the tower.',['Jesse came to the wedding! They danced with the *duck!*']))},
@@ -380,7 +458,7 @@ defMap('mushicity',{
     {id:'cj1',sprite:'man3',name:'JOGGER',x:88,y:35,dir:'left',trainer:{sight:4,team:[['housefly',33],['cockroach',33],['jewel',34]],bg:'city',money:520,before:'Can\'t stop! Can\'t stop! ...Can\'t *start*, actually. *Battle?*',won:'Oh, thank goodness. A *sit down*.',after:'Eleven laps. The ducks have started giving me *numbers*.'}},
     {id:'cg1',sprite:'woman3',name:'TEACHER, CLASS 2B',x:63,y:36,dir:'left',talk:s=>s.say('cg1',flag('c8_l2')?L4(['Someone *read* it to them? Properly? Out loud?','I\'ll have to go and tell 2B. I\'ll have to go and *sit down*.'],'2B are making a banner. It says *"SHH, BUT IN A NICE WAY"*.','They\'re back! We\'re doing a *project!* It\'s mostly glitter!'):['We come every Friday. We bring crayons.','They keep asking when. I keep saying *"when it\'s warmer"*. It\'s been warm since April.'])},
     {id:'cf1',sprite:'fisher',name:'PIER FISHERMAN',x:50,y:66,dir:'down',talk:s=>s.say('cf1',L4(['Nothing\'s biting. There\'s nothing for *them* to bite, see. No flies.','It goes all the way *down*, this.'],'The fish have gone to the bottom and turned their backs. I\'ve never seen a fish *sulk*.','They\'re *jumping!* I don\'t even have my rod! I only came to *watch!*'))},
-    {id:'cm1',sprite:'man5',name:'DUMPLING QUEUE, FRONT',x:65,y:61,dir:'left',talk:s=>s.say('cm1','You can\'t hurry a dumpling. We tried, in *spring*. We don\'t talk about it.')},{id:'cm2',sprite:'old2',name:'DUMPLING QUEUE, MIDDLE',x:67,y:61,dir:'left',talk:s=>s.say('cm2','I don\'t even *like* dumplings. I like *queues*.')},{id:'cd1',sprite:'dog',name:'DOG',x:68,y:62,dir:'left',talk:s=>s.read('The dog is next. The dog has *exact change*.')},
+    {id:'cm1',sprite:'man5',name:'DUMPLING QUEUE, FRONT',x:67,y:62,dir:'left',talk:s=>s.say('cm1','You can\'t hurry a dumpling. We tried, in *spring*. We don\'t talk about it.')},{id:'cm2',sprite:'old2',name:'DUMPLING QUEUE, MIDDLE',x:68,y:62,dir:'left',talk:s=>s.say('cm2','I don\'t even *like* dumplings. I like *queues*.')},{id:'cd1',sprite:'dog',name:'DOG',x:69,y:62,dir:'left',talk:s=>s.read('The dog is next. The dog has *exact change*.')},
     {id:'ck2',sprite:'kid1',name:'BOY IN A PAPER MASK',x:72,y:56,dir:'up',talk:s=>s.say('ck2',L4(['EL REY fights TONIGHT! He once pinned a *vending machine!*'],['*Champion!* Can you sign my arm? The other arm. *Both* arms.'],['I\'m going to be a wrestler. My name\'s going to be *THE WOODLOUSE*. They roll up. *Nobody can pin a ball!*']))},
   ],
   exits:[
@@ -388,6 +466,7 @@ defMap('mushicity',{
     {x:99,y:20,w:1,h:8,need:()=>false,no:'*RING ROAD.* Denise lost a fare on it once. They\'re still going *round*.'},{x:99,y:55,w:1,h:9,need:()=>false,no:'*TO THE BEACH, 40 MILES.* Somebody in a taxi has added *"WE\'RE HERE"* in the dust.'},
   ],
   triggers:[
+    {x:48,y:20,w:3,h:44,if:()=>G.quest==='c8'&&!flag('c8_hush4'),run:fourOClock},
     {x:45,y:39,w:11,h:1,once:'c8_avenue',if:()=>G.quest==='c8_chase',run:avenueSight},
     {x:43,y:20,w:15,h:2,if:()=>G.quest==='c8_chase',run:atTheTower},
     {x:43,y:20,w:15,h:1,once:'c8_hushed',if:()=>G.quest==='c8_crew'||G.quest==='c8',run:async s=>{await s.wait(20);await s.read(['The traffic stops. No. It\'s still *there*. You just can\'t hear it.','The pavement here is very, very clean.']);}},
@@ -396,14 +475,49 @@ defMap('mushicity',{
   onEnter:async s=>{if((G.quest==='c8'||(flag('c7_done')&&!questReached('c8')))&&!flag('c8_in'))await arrive(s);else if(G.quest==='c8_chase'&&!flag('c8_vanGone'))await vanGoes(s);},
 });
 
+/** THE FOUR O'CLOCK HUSH. One minute a day the whole city stops, by order. One petal, one nose, nine million witnesses.
+ *  Works wherever you happen to be standing. Pays off with Murmur at the lab, with Miss Tully in 3B, and in tomorrow's paper. */
+async function fourOClock(s){
+  const p=World.player,near=()=>World.ents.filter(e=>e.kind==='npc'&&inView(World,e.x,e.y)&&!e.id.endsWith('b')),dirs=new Map(near().map(e=>[e,e.dir]));
+  const look=f=>{for(const e of near()){const d=typeof f==='string'?f:dirTo(e.x,e.y,p.x,p.y);e.dir=d;}};
+  s.bars(true);await s.wait(16);s.sfx('chime');await s.wait(34);
+  const t=World.objs.filter(o=>o.type==='ch08_tannoy').sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(t&&Math.hypot(t.x-p.x,t.y-p.y)<12)await s.pan(t.x,t.y+1,24);
+  await s.say('tannoy',['Good afternoon, Mushi City. It is *four o\'clock*.','Stop what you are doing, and enjoy *one minute of nothing*. With love, from SWATCO.']);
+  HOLD=true;s.sfx('powerdown');s.quiet(true);await s.wait(50);await s.camBack(24);await s.wait(20);
+  await s.read(['Everything stops. The cars. The pigeons. A man, with one foot in the air.','Nobody seems to *mind*. They do this every day.']);await s.wait(50);
+  // here it comes
+  const q={k:'leaf',x:p.px+60,y:p.py-60,vx:0,vy:0,g:0,t:0,life:9999,c:'#ff9cc4',s:2},drift=async(x,y,n)=>{const a=q.x,b=q.y;for(let i=1;i<=n;i++){const k=i/n;q.x=lerp(a,x,k)+Math.sin(k*9)*9*(1-k);q.y=lerp(b,y,k);q.t=0;await s.wait(1);}};
+  World.parts.push(q);p.dir='down';await drift(p.px+8,p.py-1,Test.fast?1:110);await s.wait(20);await s.emote('player','...',40);
+  await s.read('One pink petal. It has the whole city to land on, and it has picked your *nose*.');
+  const c=await s.choose(null,'It *tickles*.',['Hold your breath','Think about snow','Wiggle it']);
+  await s.read([['You hold your breath. Now you\'ve got a tickle *and* no air.'],['You think about snow. Snow is also *tickly*.'],['You wiggle it. Now it\'s *awake*.']][Math.max(0,c)]);
+  await s.read(['Ah.','*Aah.*','*AAAH...*']);await s.wait(80);
+  await s.read('...It\'s gone.');await s.wait(60);
+  q.life=0;s.sfx('explode');s.sfx('thunder');s.flash('#ffd8e8',12);s.shake(9,46);World.quiet=0;s.burst('player','leaf',40,{v:3.4,c:'#ff9cc4',life:70});
+  HOLD=false;for(const e of WALKERS){e.held=false;e.moving=false;}
+  for(const e of near()){if(e.sprite==='pigeon'){s.burst(e.id,'puff',5);e.vz=3.4;e.z=.01;}else{e.vz=2.1;e.z=.01;e.emote={k:'!',t:60};}}look();
+  await s.wait(40);await s.read('*AH-CHOOO!*');await s.wait(50);
+  await s.read('It goes down the street. It goes round the corner. You can hear it get on a *tram*.');
+  World.quietTo=1;look();await s.wait(80);await s.read('Nine million people look at you.');await s.wait(70);
+  await s.say('blessyou','*Bless you!*');look('up');for(const e of near())if(e.sprite!=='pigeon')e.emote={k:'!',t:40};s.sfx('emote');p.dir='up';await s.wait(80);
+  await s.say('blessyou','...Sorry.');s.sfx('close');await s.wait(50);
+  await s.say('tannoy',['That was *fifty-one seconds*.','Thank you for your quiet. SWATCO. *We heard that.*']);
+  s.quiet(false);s.sfx('chime');s.mapMusic();s.sfx('honk');for(const[e,d]of dirs)if(!e.go)e.dir=d;await s.wait(20);
+  const fan=near().filter(e=>e.go&&Math.hypot(e.x-p.x,e.y-p.y)<8).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  if(fan){s.face(fan.id,'player');s.face('player',fan.id);await s.emote(fan.id,'heart',30);await s.say(fan.id,'That was *lovely*. ...I don\'t suppose you\'ve got another one?',{name:fan.name,pic:fan.sprite});}
+  else await s.read('Somebody across the road is clapping. They stop when the others look.');
+  setFlag('c8_hush4');s.bars(false);
+}
+
 // ── 1 · arrival ─────────────────────────────────────────────
 async function arrive(s){
-  setFlag('c8_in');setFlag('noTravel',0);const T={type:'truck_felix',def:OBJ.truck_felix,x:9,y:57,o:{dir:'right'},w:4,h:2,seed:0};World.objs.push(T);
+  setFlag('c8_in');setFlag('noTravel',0);const T={type:'truck_felix',def:OBJ.truck_felix,x:11,y:57,o:{dir:'right'},w:4,h:2,seed:0};World.objs.push(T);
   await s.fadeOut(0);s.bars(true);s.music(null);s.sfx('engine');await s.wait(40);
   await s.chapter(8,'MUSHI CITY','ACT THREE - THE CITY');s.mapMusic();
   s.spawn({id:'felix',x:9,y:55,dir:'right'});s.face('player','right');
   await s.fadeIn(40);await s.wait(20);
-  await s.pan(50,50,150);await s.wait(30);await s.pan(50,34,90);await s.pan(50,14,130);await s.wait(70);await s.camBack(60);
+  if(!Test.fast){PARKED=T;carsReset();for(let i=CARS.length-1;i>=0;i--)if(CARS[i].y===57&&CARS[i].x<22)CARS.splice(i,1);LIVE=true;for(const[x,y,n]of[[50,54,6],[50,38,5],[50,24,2]])crowdAt(x,y,n);}
+  await s.pan(50,50,170);await s.wait(50);await s.pan(50,34,110);await s.pan(50,14,140);await s.wait(70);await s.camBack(60);LIVE=false;
   await s.say('felix',['*Nine million people!* Eleven bridges! One very good dumpling place!','I grew up on this street. No. *That* street. No.']);
   await s.jump('felix');await s.say('felix','My lab is right at the far end. Yellow door, telescope, a rocket on the roof. Do *not* lean on the rocket.');
   s.face('felix','down');s.music(null);await s.wait(50);
@@ -411,15 +525,15 @@ async function arrive(s){
   await s.say('felix',['When I was small you couldn\'t hear the *trams* for the crickets.','I\'ll take the wreck round and get the kettle on. Keep going east. You can\'t miss it.']);
   s.mapMusic();s.despawn('felix');s.sfx('door');await s.wait(14);s.sfx('engine');s.sfx('honk');
   for(let i=0;i<70;i++){T.x+=.04+i*.006;await s.wait(1);}
-  World.objs=World.objs.filter(o=>o!==T);s.bars(false);s.rest('mushicity',8,56,'right');
+  PARKED=null;World.objs=World.objs.filter(o=>o!==T);s.bars(false);s.rest('mushicity',8,56,'right');
 }
 async function murmurScene(s){
   if(flag('beat_murmur')){await s.say('murmur','(...)');return;}
   s.bars(true);if(World.player.y!==56||World.player.x!==91)await s.walk('player',[91,56]);s.place('murmur',93,56,'left');s.face('player','right');
   await s.say('murmur','(Good afternoon.)');await s.wait(20);
-  await s.say('murmur',['(Inspector Murmur. SWATCO, Noise and Nuisance.)','(I am going to have to ask you to turn that *down*.)']);
-  const c=await s.choose('murmur','(Your bug. It is *glowing*. Loudly.)',['Glowing isn\'t loud','(sorry)','WHAT?']);
-  await s.say('murmur',c===2?'(Oh, you *monster*.)':c===1?'(Thank you. See how nice that was? Now the *bug*.)':'(It is from where *I\'m* standing.)');
+  await s.say('murmur',['(Inspector Murmur. SWATCO, Noise and Nuisance.)','(At one minute past four today, there was a *sneeze*.)']);
+  const c=await s.choose('murmur','(Witnesses describe it as "wet". Was it *you?*)',['It was a petal','(sorry)','WHAT?']);
+  await s.say('murmur',c===2?'(Oh, you *monster*.)':c===1?'(Thank you. See how nice that was? Now do it with your *bugs*.)':'(I will be speaking to the *petal*.)');
   s.bars(false);
   await s.battle({name:'INSPECTOR MURMUR',sprite:'guard',who:'murmur',team:[['silverfish',32],['clothesmoth',33],['housefly',33],['silverfish',34]],bg:'city',money:640,intro:'(Shhh.)',lose:'(...ow.)',
     events:[{when:'faint',once:true,do:async ui=>{await ui.say('murmur','(That was a *very* loud faint.)');}}]});
@@ -601,7 +715,7 @@ async function staticScene(s){
   await s.read('She holds one up. It says *YOU WILL LOSE*, with butter on it.');
   await s.say('static','I thought it was being *rude*. Now you\'ve turned up. Come on, then. Let\'s see if it\'s any good.');
   s.bars(false);
-  await s.battle({name:'STATIC',sprite:'punk',who:'static',team:[['jumper',34],['centipede',34],['cockroach',34],['radiocockroach',35]].filter(t=>BUGS[t[0]]),bg:'neon',music:'boss',money:900,boss:true,intro:'EARWIGS! Make some *noise!*',lose:'It *said*. It\'s been saying it all *morning*.',
+  await s.battle({name:'STATIC',sprite:'punk',who:'static',team:[['jumper',33],['cockroach',33],['centipede',33],['radiocockroach',34]].filter(t=>BUGS[t[0]]),bg:'neon',music:'boss',money:900,boss:true,intro:'EARWIGS! Make some *noise!*',lose:'It *said*. It\'s been saying it all *morning*.',
     events:[{when:'hp',index:1,below:.5,once:true,do:async ui=>{ui.sfx('ding');await ui.say('fuzz','Static! New toast! It just says *"STILL"*!');}}]});
   setFlag('c8_gotToaster');s.refresh();s.sfx('item');await s.read('You got the *BLUE TOASTER*! It is warm. It is not plugged in.');
   await s.say('fuzz',['Wait, there\'s one more in it. *Ding.*','...It says *"NICE JACKET"*. Aw.']);
@@ -632,7 +746,7 @@ async function postTalk(s){
   await s.say('postcmd',['Delivered.','*Delivered.*']);await s.wait(40);await s.say('postcmd','...*Delivered.*');
   s.sfx('click');await s.read('He turns the little sign round. *THIS WINDOW IS CLOSED.* He pats it.');
   await s.emote('proudfoot','!');await s.walk('proudfoot',[11,7],{speed:8});s.face('proudfoot','player');s.face('player','right');
-  await s.say('proudfoot',['And where does *Colin* think he\'s going? It\'s ten to four!','Forty-one years I\'ve run this office. Nobody has *ever* cleared the back room. We found a *door* behind it!']);
+  await s.say('proudfoot',['And where does *Colin* think he\'s going? It\'s ten to *five!*','Forty-one years I\'ve run this office. Nobody has *ever* cleared the back room. We found a *door* behind it!']);
   await s.say('proudfoot','I\'ll fight you for him. I\'ve got a form for it and everything.');s.bars(false);
   await s.battle({name:'MR PROUDFOOT',sprite:'ch08_proudfoot',who:'proudfoot',team:[['silverfish',35],['termite',34],['housefly',35],['clothesmoth',35]].filter(t=>BUGS[t[0]]),bg:'city',money:980,intro:'Please take a number and wait to be *defeated!*',lose:'Second class. I\'ve been beaten *second class*.'});
   s.bars(true);await s.say('proudfoot',['Oh, let him go. I\'d go. I had a *boat*, once.','You\'ll come back for the Christmas rush, though, Colin? ...Colin?']);
@@ -679,6 +793,7 @@ async function crispScene(s){
     await s.say('crisp','Rent\'s still due *Friday*.');s.face('crisp','down');await s.walk('crisp',[x,9],{ghost:true,speed:14});s.sfx('door');for(const k of['crisp','cm1','cm2'])s.despawn(k);await s.wait(30);
   }
   s.face('tully','player');
+  if(flag('c8_hush4')){await s.say('tully',['...Hang on. I know that *nose*. You\'re the *sneeze!*','That was me, out of the window. "Bless you." It just came *out*. I\'ve been under the bed since.']);await s.wait(16);}
   await s.say('tully',['There. Signed. *With my real name.*','And you\'d better have Kevin. He\'s been under the fridge since the flood. He needs *travel*.']);
   await s.bug('cockroach',33,{nick:'KEVIN',text:'*KEVIN* the cockroach joined you! He has survived two evictions and a microwave.'});
   setFlag('c8_l1');s.bars(false);s.refresh();
@@ -715,7 +830,7 @@ async function gusTalk(s){
     await s.read('A pigeon has your letter.');await s.say('gus8',['That\'s *Keith*. He thinks he runs this roof.','...He does, a bit.']);
     await s.choose('pig8','*Coo.*',['That\'s registered post!','Coo.','(hold out your hand)'],{name:'KEITH'});
     s.face('pig8','player');await s.wait(40);await s.read(['Keith looks at your bugs. Keith gets out his lunchbox.','His *lunch* climbs out, and lines up.']);s.bars(false);
-    await s.battle({name:'KEITH',sprite:'pigeon',who:'pig8',team:[['termite',35],['housefly',35],['silverfish',36],['jewel',36]],bg:'city',money:12,intro:'*Coo.*',lose:'*...Coo.*'});
+    await s.battle({name:'KEITH',sprite:'pigeon',who:'pig8',team:[['termite',34],['housefly',35],['silverfish',35],['jewel',36]],bg:'city',money:12,intro:'*Coo.*',lose:'*...Coo.*'});
     setFlag('c8_pigeon');s.bars(true);await s.read(['Keith\'s lunch shakes your hand, all twenty-four feet of it, and leaves by the *stairs*.','Keith gives you the letter back. He has *signed* for it.']);
     await s.wait(20);s.face('gus8','player');await s.say('gus8',['He\'s never given *anything* back. He\'s got my other *shoe*.']);
   }else await s.say('gus8','Go on, then. Quick, before *Keith* sees.');
@@ -777,9 +892,9 @@ function takeKing(){for(const list of[G.party,G.box]){const i=list.findIndex(b=>
   if(!G.party.length&&G.box.length)G.party.push(G.box.shift());if(G.bag.gravcore)addItem('gravcore',-G.bag.gravcore);World.spawnFollower();}
 async function theft(s){
   if(flag('c8_robbed'))return;
-  s.rest('mushicity',91,56,'down');s.bars(true);s.music(null);await s.walk('player','u2');await s.wait(40);
+  setFlag('c8_core',0);s.refresh();s.rest('mushicity',91,56,'down');s.bars(true);s.music(null);await s.walk('player','u2');await s.wait(40);
   if(!flag('c8_theftSeen')){
-    await s.read(['The door is lying in the street. The lamp is still swinging.']);await s.pan(19,8,40);await s.wait(40);await s.read('The stand is empty.');await s.camBack(20);
+    await s.read(['There\'s a hole where the *door* was. The lamp is still swinging.']);await s.pan(19,8,40);await s.wait(40);await s.read('The stand is empty.');await s.camBack(20);
     await s.walk('player',[8,10]);s.face('player','left');
     await s.say('felix',['They had a *badge*. And a van. And a *plan*, I think, but they kept arguing about it.']);
     await s.say('felix',['They said "where\'s the core?" I said "what core?"','And it *hummed*. It was so pleased to be mentioned.']);
@@ -803,7 +918,7 @@ async function theft(s){
   await s.say('deet',['The detector. Nella, the *detector*. It isn\'t pointing at the core.']);await s.say('nella','That\'s a *woodlouse*, Deet.');
   await s.say('deet',['It\'s off the *dial*. Boss said anything that goes off the dial, we bring it. She was very *awake* about it.']);
   await s.walk('nella',[p.x+2,p.y],{speed:20});s.face('nella','roly');await s.wait(30);
-  const c=await s.choose(null,'You open your mouth.',['Leave him ALONE!','Take the core! Not him!','Please.']);
+  const c=await s.choose(null,'You open your mouth.',['Leave him ALONE!','You\'ve GOT the core!','Please.']);
   await s.wait(30);
   await s.read('Nothing comes out.');await s.wait(40);
   s.sfx('pop');s.burst('roly','dust',4,{c:'#888'});s.despawn('roly');
@@ -874,7 +989,7 @@ async function boTalk(s){
 }
 async function news(s){
   const k=L4(crew()>=2?1:0,2,3,4);
-  await s.read([['*THE DAILY MUSHI*','HOTTEST SPRING IN YEARS. NOBODY SURE WHY IT FEELS *WRONG*. - Also: SWATCO SHARES UP AGAIN.'],['*THE DAILY MUSHI*','TAXI MARRIES COUPLE, LEAVES THROUGH WALL. "Best day of our lives," say duck.'],['*THE DAILY MUSHI, NIGHT EXTRA*','NEW CHAMPION AT THE BUG DOME! Full story, and a cut-out mask, inside.'],['*THE DAILY MUSHI*','CITY OVERSLEEPS. Nine million people late for work, "don\'t mind at all".'],['*THE DAILY MUSHI*','IT IS OFFICIAL: *THE KING OF THE BUGS* IS ABOUT THIS BIG. (Actual size.)']][k]);
+  await s.read([flag('c8_hush4')&&crew()===0?['*THE DAILY MUSHI, LATE EDITION*','FOUR O\'CLOCK HUSH *RUINED*. Police want to speak to somebody "about this tall, with a *nose*".']:['*THE DAILY MUSHI*','HOTTEST SPRING IN YEARS. NOBODY SURE WHY IT FEELS *WRONG*. - Also: SWATCO SHARES UP AGAIN.'],['*THE DAILY MUSHI*','TAXI MARRIES COUPLE, LEAVES THROUGH WALL. "Best day of our lives," say duck.'],['*THE DAILY MUSHI, NIGHT EXTRA*','NEW CHAMPION AT THE BUG DOME! Full story, and a cut-out mask, inside.'],['*THE DAILY MUSHI*','CITY OVERSLEEPS. Nine million people late for work, "don\'t mind at all".'],['*THE DAILY MUSHI*','IT IS OFFICIAL: *THE KING OF THE BUGS* IS ABOUT THIS BIG. (Actual size.)']][k]);
 }
 
 // ── Felix's lab ─────────────────────────────────────────────
@@ -903,8 +1018,8 @@ defMap('felixlab',{
     ['window',1,1,{}],['scrap_shelf',3,2,{seed:1}],['blackboard',5,2,{id:'board',label:'Look',seed:1,talk:s=>pinboard(s),usable:()=>true}],
     ['wreck_hull',9,3,{text:()=>crew()===3?'She\'s nearly whole. Somebody has already hung a pine-tree air freshener in her.':'Your twelve pieces, back in one piece. It looks like a saucer that has been in a fight with a *drawer*.'}],
     ['ch08_poster',18,1,{text:'*BUG DOME! TONIGHT! EL REY HÉRCULES! KING OF ALL BUGS!* The horn is signed.'}],['clock_wall',17,1,{}],['scrap_shelf',19,2,{seed:2}],['tesla_coil',21,2,{text:'It crackles at you. It\'s only being friendly.'}],
-    ['ch08_core',20,7,{id:'core',if:()=>flag('c8_felix')||flag('c8_core'),empty:false,text:'The core turns in the air. It purrs when the pillbug is near. It\'s *definitely* purring.',...{}}],
-    ['ch08_core',20,7,{id:'core0',if:()=>!flag('c8_core'),empty:true,text:()=>flag('c8_robbed')?'A clean circle in the dust.':'A stand, polished and ready. A note says *"SOON!!!"*'}],
+    ['ch08_core',20,7,{id:'core',if:'c8_core',empty:false,text:'The core turns in the air. It purrs when the pillbug is near. It\'s *definitely* purring.'}],
+    ['ch08_core',20,7,{id:'core0',if:()=>!flag('c8_core'),empty:true,text:()=>flag('c8_robbed')||flag('c8_theftSeen')?'A clean circle in the dust.':'A stand, polished and ready. A note says *"SOON!!!"*'}],
     ['workbench',18,11,{text:'Spanners in order of size. One is labelled *"NO"*.'}],['computer',22,9,{text:'He has typed *"are toasters alive"* and got eleven thousand results.'}],['rocket_model',1,6,{text:'"DO NOT LEAN." There\'s a lean-shaped dent.'}],
     ['machine_heal',1,10,{label:'Rest',usable:()=>true,talk:async s=>{s.heal();s.rest('felixlab',3,12,'up');await s.read('The machine goes *ping*. So does the kettle. *All better!*');}}],['bug_hotel',4,11,{label:'Open',usable:()=>true,talk:s=>s.scene('hotel')}],
     ['telescope',22,12,{text:'It\'s pointing at a very small patch of nothing. There\'s a chair next to it, and nine mugs.'}],['table_round',6,7,{text:'Tea, biscuits, and a bolt in the sugar.'}],['stool',5,8,{}],['cable',14,12,{flat:true,solid:false}],
@@ -1015,7 +1130,7 @@ defMap('cocoonflat',{
   ],
   objects:[
     ['window',6,1,{text:()=>flag('c8_window')?'Open, with a cushion on the sill.':'Shut, and taped, and curtained, and shut again.'}],['curtain',6,1,{if:'!c8_window',solid:false}],
-    ...[[1,2,0],[3,2,1],[9,2,2],[11,2,0],[1,4,2],[11,4,1],[1,7,1]].map(([x,y,v])=>['ch08_shoes',x,y,{seed:v,text:pick(['*"SENSIBLE BROWN, SIZE 4."* It blinks.','*"WINTER BOOTS."* The winter boots are humming.','*"NOT BUGS."*'])}]),
+    ...[[1,2,0],[3,2,1],[9,2,2],[11,2,0],[1,4,2],[11,4,1],[1,8,1]].map(([x,y,v])=>['ch08_shoes',x,y,{seed:v,text:pick(['*"SENSIBLE BROWN, SIZE 4."* It blinks.','*"WINTER BOOTS."* The winter boots are humming.','*"NOT BUGS."*'])}]),
     ['bed',11,6,{}],['fridge',5,2,{text:'There\'s a tiny, worn-out doormat in front of the gap underneath.'}],['tv',1,6,{text:'It\'s turned up loud, to cover the noise. It\'s showing a programme about *moths*.'}],['rug_round',5,5,{flat:true,solid:false}],['plant_pot',12,9,{}],['door_mat',6,10,{flat:true,solid:false}],
   ],
   npcs:[{id:'tully',x:7,y:6,dir:'down',talk:tullyTalk}],
@@ -1047,7 +1162,7 @@ defMap('mushistore',{
   objects:[
     ['elevator',4,2,{door:{to:'mushistore2',at:'lift',dir:'down'}}],['stairs_up',18,2,{solid:true,text:'*STAIRS.* Closed for *cleaning*. It has been closed for cleaning since the lift was invented.'}],
     ['ch08_rack',8,5,{k:1,text:'*EAU DE POND.* Smells exactly like Lilyport. You\'d know it anywhere.'}],['ch08_rack',11,5,{k:1}],['ch08_rack',14,5,{k:1}],['ch08_rack',8,8,{k:3,text:'Umbrellas. *"Guaranteed against rain."* Not, it says, against *weather*.'}],['ch08_rack',14,8,{k:0}],
-    ['counter',17,8,{}],['cash_register',18,8,{label:'Shop',usable:()=>true,talk:storeShop}],['counter',19,8,{}],['shelf_shop',19,5,{}],['shelf_shop',17,5,{}],
+    ['counter',17,8,{}],['counter',18,8,{}],['cash_register',19,8,{label:'Shop',usable:()=>true,talk:storeShop}],['shelf_shop',19,5,{}],['shelf_shop',17,5,{}],
     ['ch08_dummy',2,5,{seed:0}],['ch08_dummy',2,8,{seed:1}],['ch08_dummy',4,8,{seed:2,text:'The dummy is wearing your jacket. The card says *"ADVENTURER, SLIGHTLY USED"*.'}],['plant_corp',1,13,{}],['plant_corp',20,13,{}],['ch08_rack',2,11,{k:2,text:'Hats. You try one on. The shop assistant looks at you, and then very politely at the *floor*.'}],['ch08_rack',17,11,{k:3}],['velvet_rope',7,11,{}],['velvet_rope',13,11,{}],['rug_round',9,10,{flat:true,solid:false}],['door_mat',10,15,{flat:true,solid:false}],
   ],
   npcs:[
@@ -1137,7 +1252,7 @@ defMap('cornershop',{
     '#___________#',
     '######cc#####',
   ],
-  objects:[['shelf_shop',1,2,{}],['shelf_shop',3,2,{}],['shelf_shop',9,2,{}],['cupboard',5,2,{}],['counter',8,4,{}],['cash_register',9,4,{}],['counter',10,4,{}],['barrel',1,5,{}],['crate',1,6,{}],['crate',1,8,{}],['shelf_shop',4,6,{text:'*EARPLUGS, TWO FOR ONE.* Next to them, handwritten: *"or just TALK to each other"*.'}],['shelf_shop',6,6,{}],['cat_bed',11,8,{}],['door_mat',6,10,{flat:true,solid:false}]],
+  objects:[['shelf_shop',1,2,{}],['shelf_shop',3,2,{}],['shelf_shop',9,2,{}],['cupboard',5,2,{}],['counter',8,4,{}],['counter',9,4,{}],['cash_register',10,4,{}],['barrel',1,5,{}],['crate',1,6,{}],['crate',1,8,{}],['shelf_shop',4,6,{text:'*EARPLUGS, TWO FOR ONE.* Next to them, handwritten: *"or just TALK to each other"*.'}],['shelf_shop',6,6,{}],['cat_bed',11,8,{}],['door_mat',6,10,{flat:true,solid:false}]],
   npcs:[{id:'corner',sprite:'shopkeep',name:'MRS BAPTISTE',x:9,y:3,dir:'down',noturn:true,talk:async s=>{await s.say('corner',L4('Four generations in this shop. We were here when that avenue was a *field*.','Buy something, love. It\'s a night for *candles*.','I sold out of earplugs last week. *Nobody wants them!*','That was *you* on the telly! You owe me for a turnip.'));await s.shop(['berry','honey','leafwrap','silknet','honeynet','sugarwater','picnic','coffee'],{title:'CORNER SHOP',keeper:'corner'});}},
     {id:'cat8',sprite:'cat',name:'CAT',x:11,y:7,dir:'left',talk:s=>s.read('The cat used to sit in the window and watch the moths. It still sits in the window.')}],
   exits:[{x:6,y:10,w:2,h:1,to:'mushicity',at:[4,46],dir:'down',fixed:true}],
@@ -1223,7 +1338,7 @@ defMap('neonrow',{
   npcs:[
     {id:'static',x:43,y:16,dir:'left',talk:staticScene},{id:'fuzz',x:43,y:18,dir:'left',talk:s=>s.say('fuzz',flag('c8_gotToaster')?'I kept the crusts. One says *"FUZZ: 7/10"*. I\'m having it framed.':'Talk to Static. I only do the *hair*.')},
     {id:'rivet',sprite:'ch08_rivet',name:'RIVET',x:35,y:15,dir:'down',trainer:{sight:4,team:[['housefly',33],['jumper',34],['drainfly',34]],bg:'neon',money:620,before:['This is *Earwig* territory. State your business, or your *favourite band*.'],won:'You didn\'t even *name* one. That\'s so *cool*.',after:'We used to rehearse down here. Then one night the amp just went *mm*. It\'s only gone *mm* since.'}},
-    {id:'n2',sprite:'old1',name:'BUN LADY',x:7,y:18,dir:'down',talk:s=>s.say('n2',L4(['Nobody goes home, down here. If you can\'t sleep, you may as well have a *bun*.','I sell eleven hundred a night. I\'d swap it for *one* yawn.'],'You look like you need two. *Sit*.','Sold *nine* last night. Nine! They were all in *bed!* Best night of my *life!*'))},
+    {id:'n2',sprite:'old1',name:'BUN LADY',x:9,y:20,dir:'down',talk:s=>s.say('n2',L4(['Nobody goes home, down here. If you can\'t sleep, you may as well have a *bun*.','I sell eleven hundred a night. I\'d swap it for *one* yawn.'],'You look like you need two. *Sit*.','Sold *nine* last night. Nine! They were all in *bed!* Best night of my *life!*'))},
     {id:'n3',sprite:'business',name:'MAN IN YESTERDAY\'S SUIT',x:11,y:18,dir:'left',talk:s=>s.say('n3',L4(['I came down for five minutes in *March*.','I used to sell the pills. "Hush Now, One a Night." They don\'t make you sleep. They just make you not *mind*.'],'It\'s very quiet up there tonight, isn\'t it? I made that. A bit of it.','I went up. There was a *sunrise*. They\'ve still got those!'))},
     {id:'n4',sprite:'woman3',name:'SILENT SINGER',x:31,y:15,dir:'down',talk:s=>s.say('n4',after()?'*LAAAAAAAAA!* ...I\'ve been saving that one.':['(Her mouth is moving. It\'s a big number. There\'s a *key change*.)','(You clap. She takes a bow.)'])},
     {id:'foreman',sprite:'scientist',name:'FOREMAN',x:10,y:28,dir:'left',talk:s=>s.say('foreman',flag('c8_slip')?'I\'ve told head office it\'s a *very* old advert.':['We were putting in the *Purple Line*. Then the drill went through into *that*.','I\'ve had a professor down. She looked at the one with the clipboard, and had to go and have a *lie-down*.'])},
