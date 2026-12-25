@@ -49,6 +49,7 @@ defMap('mosswick',{
   triggers:[ {x:9,y:3,w:3,h:1,once:'sawPond',if:()=>questReached('findPond'),run:async s=>{...}} ],
   wild:{n:5,terrain:'tall'|'water'|'any',list:[['stag',3,5,10],['ladybug',4,6,5,()=>flag('x')]]},     // [species,min,max,weight,condition]
   onEnter:async s=>{...},                      // every time you arrive
+  onLoad(){...},                               // after Continue on the title screen (onEnter does not run then): put back anything that only lives in memory
   quiet:()=>!flag('woodsQuietBeaten'),         // colour and music drained
   backdrop(X,cx,cy,t){...},                    // parallax behind ' ' void tiles, in world px, screen space
   drawUnder(X,cx,cy,t){}, drawOver(X,cx,cy,t){} // world space
@@ -120,4 +121,12 @@ Runs the JS inside the page and saves a 960×864 screenshot (use `-` for no pict
 - **`tools/mapkit.js`**: sketch rows with shapes (roads, blobs, borders, scatter), print paste-ready rows. Keep your sketch script in your scratch folder, not in the repo.
 - **`node tools/mapview.js out.png mapId 1`** draws a whole map and lists mistakes: blocked gates, people inside walls, unreachable exits, items and people. Look at the picture *every time you change a map*. Env `Q=questId` or a 5th argument of JS lets you see it in another story state.
 - **`node tools/story.js --from c5 --until c6 --seconds 80`** the story bot plays the main quest by following the guide arrow, using the presets in `tools/presets.js` for the state at the start of that chapter. If the bot can finish with the arrow alone, a ten-year-old can. `--play` makes it fight the battles for real. The bot tries a different answer each time the same question comes round. `--reload` saves, closes and reopens the game at every step forward: run it once per chapter, it finds anything a save forgets (state kept in a variable instead of a flag).
+- **`node tools/lint.js`** finds the clashes that happen when many chapters share one page (same function, map, quest, person or flag twice) and names that don't exist (sounds, songs, maps, gates, items, bugs). It must print 0 notes.
 - `node tools/snap.js out.png '<start json>' '<js>'` for anything else; `TOUCH=1` shows the on-screen controls.
+
+## Small print worth knowing
+- `text` on an object may be a string, an array or a function. `item` must be an object with its own `flag`; the same flag on two maps means picking one up removes the other.
+- An NPC whose `x`/`y` is a function is placed when it appears (map load or its `if` turning true). To move somebody who is already there, walk or `s.place` them.
+- `*red*`, `~wavy~` and `^shaky^` marks work in talk only; quest texts, toasts and choices show the plain words.
+- Film bars (`s.bars`) disappear by themselves when the outermost script ends, and never cover a battle, menu or minigame.
+- `noCatch:true` stops a wild bug from being netted.
