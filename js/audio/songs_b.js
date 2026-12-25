@@ -911,7 +911,7 @@ defSong('finalquiet',{bpm:56,key:'Em',vol:1.5,echo:{t:1.5,fb:.5,lp:1500},
 // THE TRUFFLE DREAM. A gallop, a harp going round and round, and dream logic: every time you go through a door the whole
 // song is in a different key and nobody mentions it. F, then A, then C sharp, and one more door brings you out where you
 // started. In section B the strings sing the Hum (F C D A G) over the hooves. Registered twice: the minigame calls it `dream`.
-{const dream={bpm:152,key:'F',vol:.9,echo:{t:.75,fb:.36,lp:3000},
+{const dream={bpm:152,key:'F',vol:.72,echo:{t:.75,fb:.36,lp:3000},
   tracks:{
     lead:{inst:'lead',vol:.3,pan:-.08,chorus:.4,echo:.28,verb:.25,glide:.04},
     strings:{inst:'strings',vol:.33,pan:.12,chorus:.4,verb:.4},
@@ -934,7 +934,7 @@ defSong('runner',dream);defSong('dream',dream);}
 
 // The LILYPORT REGATTA. A jig, because it is a pond and there are oars. Squeezebox, tin whistle, somebody hitting a bucket.
 // Section B is the last buoy: the foghorn on the Light has been leaning on the Hum (F C D A G) and everyone rows to it.
-defSong('regatta',{bpm:198,key:'F',beats:3,vol:.94,echo:{t:.75,fb:.2,lp:3000},
+defSong('regatta',{bpm:198,key:'F',beats:3,vol:.88,echo:{t:.75,fb:.2,lp:3000},
   tracks:{
     whistle:{inst:'whistle',vol:.27,pan:.18,echo:.14,verb:.18},
     box:{inst:'reed',vol:.3,pan:-.18,echo:.08,verb:.14},
@@ -989,7 +989,7 @@ defSong('cicada',{bpm:128.57,key:'Em',vol:.72,echo:{t:.5,fb:.22,lp:2800},
 
 // THE BUGDEX PARTY. Everyone came. A samba with too many people playing it, trumpets, whistles, and a conga line that goes
 // right round the village green. In section B the whole room sings the Hum (Bb F G D C), badly, with its arms round itself.
-defSong('party',{bpm:126,key:'Bb',vol:.82,echo:{t:.5,fb:.2,lp:3200},
+defSong('party',{bpm:126,key:'Bb',vol:.67,echo:{t:.5,fb:.2,lp:3200},
   tracks:{
     trumpet:{inst:'brass',vol:.34,pan:-.12,verb:.18,echo:.08},
     trumpet2:{inst:'brass',vol:.2,pan:.28,verb:.18},
@@ -1013,3 +1013,128 @@ defSong('party',{bpm:126,key:'Bb',vol:.82,echo:{t:.5,fb:.2,lp:3200},
     whistle:". . F6' . F6' F6' . . | . . F6' . F6' F6' F6' . | . . F6' . F6' F6' . . | . F6' . F6' . F6' F6' F6' | .:8 *4",crowd:".:4 [D4 F4 Ab4 D5]' . [D4 F4 Ab4 D5]' . | .:4 [D4 F4 Ab4 D5]' . [D4 F4 Ab4 D5]' . | .:4 [D4 F4 Ab4 D5]' . [D4 F4 Ab4 D5]' . | [D4 F4]' [D4 F4]' [F4 Ab4]' [F4 Ab4]' [Ab4 D5]' [Ab4 D5]' [D5 F5]' . | [G4 Bb4 Eb5]:8 | [Gb4 Bb4 C5]:8 | [F4 Bb4 D5]:8 | [Eb4 A4 C5]:6 . .",
     drums:{k:'x...x...x...x...',g:'x..x..xx..x.x.x.',G:'..x..x......x..x',a:'x.x.x.x.x.x.x.x.',i:'x..x..x...x..x..',S:'................*4|....x.......x...|%|%|x...x...x.x.xxxx'}},
   form:['A','A','B','C','A','B']});
+
+// The ARCADE on Neon Row. Three square waves, one triangle and some hiss, the way it was done before anybody could afford a
+// reverb. The tune is an attract mode: PLEASE put a coin in. Section B is the high-score table, and the initials at the top,
+// held for a bar each while the machine runs up and down them, spell the Hum: C G A E D.
+defSong('arcade',{bpm:150,key:'C',vol:.82,echo:{t:.75,fb:.22,lp:4000},
+  tracks:{
+    p1:{inst:'pulse25',vol:.32,pan:-.14,echo:.14},
+    p2:{inst:'pulse50',vol:.17,pan:.3},
+    blip:{inst:'pulse12',vol:.16,pan:-.35,at:'C5',step:16,pat:'x1 x2 x3 x4 x1 x2 x3 x4 x1 x2 x3 x4 x1 x2 x3 x4'},
+    bass:{inst:'tri',vol:.46,at:'C2',pat:"b b' 8 b' b b' 8 b'"},
+    drums:{kit:1,vol:.34,pat:{k:'x...x...x...x...',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx'}},
+  },
+  A:{bars:8,ch:'C | C | Ab | Bb | C | C | Ab | Bb G7',
+    p1:"C5' C5' G5 E5 C6 - G5 E5 | D5 E5 F5 D5 E5 - C5 - | C5' C5' Ab5 Eb5 C6 - Ab5 Eb5 | D5 F5 Bb5 F5 D6 - Bb5 - | C5' C5' G5 E5 C6 - G5 E5 | D5 E5 F5 D5 E5 - G5 - | Ab5 - C6 - Eb6 - C6 Ab5 | Bb5 - F5 - G5 B5 D6 G6",
+    p2:"G4' G4' E5 C5 G5 - E5 C5 | B4 C5 D5 B4 C5 - G4 - | Ab4' Ab4' Eb5 C5 Ab5 - Eb5 C5 | Bb4 D5 F5 D5 Bb5 - F5 - | G4' G4' E5 C5 G5 - E5 C5 | B4 C5 D5 B4 C5 - E5 - | C5 - Eb5 - Ab5 - Eb5 C5 | D5 - Bb4 - B4 D5 G5 B5",
+    drums:{k:'x...x...x...x...',s:'....x.......x...|%|%|%|%|%|%|x.x.x.x.xxxxxxxx',h:'x.xxx.xxx.xxx.xx'}},
+  B:{bars:8,ch:'C | G/B | Am | Em | Dm | G | F Fm | G7',blip:'',
+    p2:'C5:8 | G5:8 | A5:8 | E5:8 | D5:8 | -:4 .:4 | A4:4 Ab4:4 | B4:4 D5:4',
+    p1:"@16 . . E5 G5 C6 G5 E5 G5 C6 G5 E5 G5 C6 G5 E5 G5 | . . D5 G5 B5 G5 D5 G5 B5 G5 D5 G5 B5 G5 D5 G5 | . . E5 A5 C6 A5 E5 A5 C6 A5 E5 A5 C6 A5 E5 A5 | . . E5 G5 B5 G5 E5 G5 B5 G5 E5 G5 B5 G5 E5 G5 | . . F5 A5 D6 A5 F5 A5 D6 A5 F5 A5 D6 A5 F5 A5 | . . D5 G5 B5 G5 D5 G5 B5 D6 G6 D6 B5 G5 D5 B4 | C5 F5 A5 C6 F6 C6 A5 F5 C5 F5 Ab5 C6 F6 C6 Ab5 F5 | B4 D5 F5 G5 B5 D6 F6 G6 F6 D6 B5 G5 F5 D5 B4 G4",
+    drums:{k:'x..x..x.x..x..x.',s:'....x.......x...|%|%|%|%|%|%|x...x...x.x.xxxx',h:'x.x.x.x.x.x.x.x.',H:'..x...x...x...x.'}},
+  C:{bars:8,ch:'Am | F | C | G | Am | F | G | G',
+    p1:"A5' . E5' . A5 B5 C6 - | A5' . F5' . C5 F5 A5 - | G5' . E5' . G5 A5 B5 C6 | B5:3 A5 G5 - . . | A5' . E5' . A5 B5 C6 - | F6:3 E6 C6 - A5 - | G5 B5 D6 B5 G5 B5 D6 F6 | G6' . D6' . B5' . G5' .",
+    p2:"C5' . C5' . E5 G5 A5 - | F5' . C5' . A4 C5 F5 - | E5' . C5' . E5 F5 G5 E5 | D5:3 C5 B4 - . . | C5' . C5' . E5 G5 A5 - | A5:3 G5 F5 - C5 - | B4 D5 G5 D5 B4 D5 G5 B5 | B5' . G5' . D5' . B4' .",
+    drums:{k:'x...x...x...x...',s:'....x.......x..x|%|%|%|%|%|x.x.x.x.x.x.x.x.|x...x...x...x...',h:'x.xxx.xxx.xxx.xx'}},
+  form:['A','B','A','C']});
+
+// A gentle one for the menu, after the tape has stopped. A guitar on a porch, crickets, no hurry whatever. Take the first
+// note of every bar of the tune and you have the Hum: G, D, E, B, A.
+defSong('title2',{bpm:84,key:'G',vol:1.05,echo:{t:.75,fb:.3,lp:2400},
+  tracks:{
+    tune:{inst:'soft',vol:.4,pan:-.06,echo:.18,verb:.28},
+    fl:{inst:'flute',vol:.27,pan:.2,echo:.2,verb:.32},
+    guitar:{inst:'guitar',vol:.33,pan:-.28,at:'B3',verb:.18,pat:'x1 x3 x2 x4 x3 x2 x4 x3'},
+    bell:{inst:'box',vol:.14,pan:.42,verb:.45,echo:.3},
+    pad:{inst:'pad',vol:.1,at:'D3',verb:.4,pat:'x:8'},
+    bass:{inst:'tri',vol:.32,at:'G2',pat:'b:3 5 b:4'},
+    night:{kit:1,vol:.13,lp:6000,verb:.2,pat:{a:'o.....oo........'}},
+  },
+  A:{bars:8,ch:'G | D/F# | Em7 | Bm7 | Am7 | Am7/D D7 | Cmaj7 D | G',
+    tune:'G4:3 A4 B4 - D5 - | D5:3 C5 A4 - F#4 - | E5:3 D5 B4 - G4 - | B4:3 A4 F#4:4 | A4:3 C5 E5 - G5 - | F#5:3 E5 D5 - C5 - | B4 - E5 - D5:3 C5 | B4:6 . .',
+    bell:'.:8 | .:8 | .:4 . . G5 B5 | D6:4 . . . . | .:8 | .:8 | .:8 | . . D6 - G6 - . .'},
+  A2:{like:'A',ch:'G | D/F# | Em7 | Bm7 | Am7 | Am7/D D7 | Cmaj7 D | G',
+    tune:'G4:3 A4 B4 - D5 - | D5:3 C5 A4 - F#4 - | E5:3 D5 B4 - G4 - | B4:3 A4 F#4:4 | A4:3 C5 E5 - G5 - | F#5:3 E5 D5 - C5 - | B4 - E5 - D5 - F#5 - | G5:6 . .',
+    fl:'.:4 . . B5 A5 | A5:6 . . | .:4 . . D5 E5 | F#5:4 D5:4 | E5:8 | .:4 A5:4 | G5:4 A5:4 | B5:6 . .'},
+  B:{bars:8,ch:'Cmaj7 | G/B | Am7 | Em7 | Cmaj7 | Bm7 | Am7 | D7sus4 D7',tune:'',
+    fl:'E5:3 G5 B5 - A5 G5 | D5:6 B4 D5 | C5:3 E5 G5 - F#5 E5 | B4:6 . . | E5:3 G5 B5 - C6 B5 | A5:3 F#5 D5 - F#5 - | E5:3 G5 A5 - C6 - | A5:4 F#5:4',
+    bell:". . . . G5 E5 . . | .:8 | . . . . E5 C5 . . | .:4 . . G5 B5 | .:8 | .:8 | .:8 | .:8"},
+  form:['A','A2','B']});
+
+// PROLOGUE. The grass, very late. Hold your breath, and the whole dark hums: A E F C B, the Hum on a cold night, sung a
+// long way off in section B. The rest is one guitar and the crickets, waiting ten years.
+defSong('prologue',{bpm:66,key:'Am',vol:1.3,echo:{t:1.5,fb:.5,lp:1900},
+  tracks:{
+    guitar:{inst:'guitar',vol:.36,pan:-.15,at:'A3',verb:.35,echo:.2,pat:'x1 . x3 x4 . x3 x2 .'},
+    keys:{inst:'soft',vol:.32,pan:.12,verb:.4,echo:.25},
+    hum:{inst:'hum',vol:.24,pan:.05,glide:.16,verb:.65,echo:.25},
+    glass:{inst:'glass',vol:.13,pan:.4,verb:.55,echo:.4},
+    pad:{inst:'pad',vol:.13,at:'E3',verb:.5,pat:'x:8'},
+    bass:{inst:'sub',vol:.34,at:'E2',pat:'b:7 .'},
+    night:{kit:1,vol:.34,lp:7000,verb:.3,echo:.15,pat:{a:'oo..........oo..|................'}},
+  },
+  A:{bars:8,ch:'Am9 | Fmaj7 | C | G/B | Am9 | Fmaj7 | Dm7 | E7sus4 E7',bass:'.:8 *4 | b:7 . *4',
+    keys:'.:8 | .:4 E5 - C5 - | G5:6 . . | D5:6 . . | .:4 B4 C5 E5 - | A5:4 G5 - E5 - | F5:6 D5 - | B4:4 G#4:4'},
+  B:{bars:8,ch:'Am | E/G# | F | C | Bm7b5 | E7 | Am7 | E7sus4 E7',keys:'.:8 *5 | .:4 . . D5 B4 | C5:6 E5 - | A4:4 G#4:4',
+    hum:'A3:8 | ~E4:8 | ~F4:8 | ~C4:8 | ~B3:8 | -:6 . . | .:8 | .:8',glass:'.:4 . . E6 - | .:8 | .:4 . . C6 - | .:8 | .:4 . . A5 - | .:8 | .:4 B5:4 | .:8'},
+  form:['A','B']});
+
+// The dung beetles' game. Push it up the hill. Every phrase climbs one step at a time, puffing, and then rolls all the way
+// back down; it's not sad about it. In section B the ball itself gets a solo: the tuba, rolling along the Hum (Bb F G D C).
+defSong('dungball',{bpm:104,key:'Bb',swing:.1,vol:1.2,echo:{t:.5,fb:.18,lp:2600},
+  tracks:{
+    reed:{inst:'reed',vol:.31,pan:-.12,verb:.15,echo:.08},
+    pizz:{inst:'pizz',vol:.46,pan:.25,verb:.16},
+    whistle:{inst:'whistle',vol:.17,pan:.4,verb:.25,echo:.15},
+    tuba:{inst:'brass',vol:.33,pan:0,verb:.15},
+    chop:{inst:'harp',vol:.24,pan:-.35,at:'F3',verb:.1,pat:". x' . x' . x' . x'"},
+    bass:{inst:'pizz',vol:.66,at:'F2',pat:"b' . 5' . b' . 5' ."},
+    drums:{kit:1,vol:.3,pat:{k:'x.......x.......',w:'....x.......x..o',a:'x.x.x.x.x.x.x.x.'}},
+  },
+  A:{bars:8,ch:'Bb | Eb | F7 | Bb | Gm | C7 | F7 | Bb',
+    reed:"Bb3' . D4' . F4' . Bb4' . | (C5 Bb4 A4):2 G4 F4 Eb4 - . . | A3' . C4' . Eb4' . F4' . | (G4 F4 Eb4):2 D4 C4 Bb3 - . . | G4' . Bb4' . D5' . F5' . | (G5 F5 E5):2 D5 C5 Bb4 - G4 - | F4' . A4' . C5' . Eb5' . | D5 F5 D5 Bb4' . F4' Bb4' .",
+    whistle:'.:8 | .:4 . . . Bb5 | .:8 | .:4 . . . F6 | .:8 | .:8 | .:8 | .:8'},
+  A2:{like:'A',ch:'Bb | Eb | F7 | Bb | Gm | C7 | F7 | Bb',
+    reed:"Bb3' . D4' . F4' . Bb4' . | (C5 Bb4 A4):2 G4 F4 Eb4 - . . | A3' . C4' . Eb4' . F4' . | (G4 F4 Eb4):2 D4 C4 Bb3 - . . | G4' . Bb4' . D5' . F5' . | (G5 F5 E5):2 D5 C5 Bb4 - G4 - | F4' . A4' . C5' . Eb5' . | D5 F5 D5 Bb4' . F4' Bb4' .",
+    pizz:"D5' . F5' . D5' . F5' . | G5' . Eb5' . Bb4' . . . | C5' . Eb5' . C5' . A4' . | Bb4' . F4' . D4' . . . | Bb4' . D5' . G5' . Bb5' . | Bb5' . G5' . E5' . C5' . | A5' . F5' . Eb5' . C5' . | Bb4' . D5' F5' . D5' Bb4' ."},
+  B:{bars:8,ch:'Bb | F/A | Gm | Dm | Cm7 | F7 | Eb Edim7 | Bb/F F7',reed:'',bass:"b' . . . b' . . .",
+    tuba:'Bb2:6 A2 Bb2 | F3:4 C3:4 | G3:6 F3 G3 | D3:4 A2:4 | C3:4 Eb3:4 | F3:4 A2:4 | Eb3:3 G3 E3:3 G3 | F3:4 F2:4',
+    pizz:". . F5' D5' . . Bb4' D5' | . . C5' A4' . . F4' A4' | . . D5' Bb4' . . G4' Bb4' | . . F5' D5' . . A4' D5' | . . G5' Eb5' . . C5' Eb5' | . . A5' F5' . . C5' Eb5' | . . Bb5' G5' . . Bb5' G5' | . . F5' D5' . . Eb5' A4'",
+    whistle:'.:4 D6:3 C6 | Bb5:4 A5:4 | .:4 D6:3 C6 | A5:6 . . | .:4 Eb6:3 D6 | C6:4 A5:4 | Bb5:4 Db6:4 | D6:4 C6:4'},
+  form:['A','A2','B','A2']});
+
+// SUDOKU, fiendish. Thinking music: brushes, vibes, a double bass going round and round the problem. The theme is a puzzle too.
+// It has nine notes (C Eb G Bb, A F, D Ab B) and uses each one exactly once. The bass has solved it: it walks the Hum in B.
+defSong('sudoku',{bpm:92,key:'C harmonic',swing:.14,vol:1.45,echo:{t:.75,fb:.28,lp:2200},
+  tracks:{
+    vibes:{inst:'bell',vol:.34,pan:-.15,verb:.3,echo:.18},
+    clar:{inst:'soft',vol:.31,pan:.18,verb:.28,echo:.12},
+    comp:{inst:'guitar',vol:.24,pan:.36,at:'Eb3',verb:.15,pat:". . x' . . x' . ."},
+    pad:{inst:'pad',vol:.1,at:'Eb3',verb:.4,pat:'x:8'},
+    bass:{inst:'pizz',vol:.74,at:'E2',pat:"b - 3 - 5 - 3 -"},
+    drums:{kit:1,vol:.27,verb:.1,pat:{a:'x...x..ox...x..o',i:'....x.......x...',k:'o...............'}},
+  },
+  A:{bars:8,ch:'Cm7 | F7 | Dm7b5 | G7 | Cm7 | F7 | Dm7b5 G7 | Cm6',
+    vibes:'C5 - Eb5 G5 - Bb5 - . | A5 - - F5 - - . . | D5:3 Ab5:5 | B4:6 . . | C5 - Eb5 G5 - Bb5 - . | A5 - - F5 - - . . | D5 - Ab5 - B4 - D5 - | C5:6 . .',
+    clar:'.:8 | . . . . . . C5 Eb5 | .:8 | . . . . G4 Ab4 B4 D5 | Eb5:4 . . . . | . . . . . . C5 Eb5 | .:8 | . . G4 Eb4 C4 - . .'},
+  B:{bars:8,ch:'Cm | G/B | Ab | Eb | Dm7b5 | G7 | Ab7 | G7sus4 G7',vibes:'',
+    bass:'C3:4 G2 - C3 - | G2:4 D3 - G2 - | Ab2:4 Eb3 - Ab2 - | Eb3:4 Bb2 - Eb3 - | D3:4 Ab2 - D3 - | G2 - B2 - D3 - F3 - | Ab2 - C3 - Eb3 - Gb3 - | G2 - D3 - G2 - B2 -',
+    clar:'G4:3 C5 Eb5 - D5 C5 | D5:3 B4 G4:4 | Eb5:3 C5 Ab4 - C5 Eb5 | G5:4 Eb5 - . . | F5:3 D5 Ab4 - D5 F5 | Eb5 D5 B4:6 | C5:3 Eb5 Gb5 - Eb5 - | D5:4 B4:4',
+    comp:"x' . . x' . . x' ."},
+  form:['A','A','B']});
+
+// Everyone in Sporeham, asleep in a ring, breathing. This one is only a bed: it's in C and it leaves the middle empty, so the
+// real Hum (the sound `hum`, s.hum()) can be sung over the top of it. The bass knows the way: C G A E D.
+defSong('hum',{bpm:60,key:'C',vol:1.05,echo:{t:1.5,fb:.5,lp:2000},
+  tracks:{
+    choir:{inst:'choir',vol:.2,pan:.05,at:'E3',verb:.6,pat:'x:8'},
+    pad:{inst:'pad',vol:.14,at:'E4',verb:.5,chorus:.4,pat:'x:8'},
+    harp:{inst:'harp',vol:.2,pan:-.3,at:'C4',verb:.4,echo:.3,pat:'x1 . x2 . x3 . x4 .'},
+    glass:{inst:'glass',vol:.12,pan:.4,verb:.6,echo:.4},
+    bass:{inst:'sub',vol:.32,at:'E2',pat:'b:8'},
+    breath:{kit:1,vol:.05,lp:1200,verb:.4,pat:{y:'x...............|................'}},
+  },
+  A:{bars:16,ch:'C | G/B | Am7 | Em7 | Dm7 | Dm7 | Fmaj7 | G7sus4 | C | G/B | Am7 | Em7 | Dm7 | Dm7 | Fm6 | C',bass:'C2:8 | G2:8 | A2:8 | E2:8 | D2:8 | -:8 | F2:8 | G2:8 | C2:8 | G2:8 | A2:8 | E2:8 | D2:8 | -:8 | F2:8 | C2:8',
+    glass:'.:8 *7 | . . . . G5 - C6 - | .:8 *7 | . . . . G5:4'},
+  form:['A']});

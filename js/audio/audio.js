@@ -320,7 +320,20 @@ Object.assign(SFX,{
   wind:snd(.3,{w:'noise',bp:[380,760],a:.6,h:.3,d:.8,trem:[1.3,.5]}),fire:snd(.34,{w:'noise',lp:[900,1500],a:.1,h:.3,d:.4,trem:[13,.6]},{w:'noise',bp:3400,at:.2,d:.02},{w:'noise',bp:2700,at:.41,d:.02}),
   crowd:snd(.42,...[0,.05,.11].map((at,i)=>({w:'noise',bp:[700+i*350,1100+i*420],at,a:.25,h:.5,d:.9,trem:[6+i*2.3,.35]})),...[330,392,494,587].map((f,i)=>({w:'saw',f:[f,f*1.25],at:.1+i*.05,a:.2,h:.35,d:.6,vib:[5+i,.6],lp:1400,v:.16}))),
   applause:snd(.36,...[0,1,2,3].map(i=>({w:'noise',bp:1500+i*420,at:i*.02,a:.12,h:.5,d:.7,trem:[11+i*3.7,.95],v:.7}))),
+  // ── knocks, bangs and small talk ──
+  knock:snd(.5,...[0,.15,.3].flatMap(at=>[{w:'sine',f:[330,190],at,d:.06},{w:'noise',bp:1100,at,d:.035,v:.7}])),
+  thud:snd(.6,{w:'sine',f:[115,42],d:.2},{w:'noise',lp:[900,120],d:.12,v:.7}),
+  clang:snd(.44,{w:'sine',f:523,d:.7},{w:'sine',f:523*1.51,d:.5,v:.7},{w:'sine',f:523*2.76,d:.35,v:.6},{w:'sine',f:523*4.1,d:.18,v:.5},{w:'noise',bp:3600,d:.03}),
+  crash:snd(.66,{w:'noise',lp:[8000,300],d:.4},{w:'sine',f:[130,38],d:.25,v:.8},...[.13,.21,.34,.46,.55].map((at,i)=>({w:'p12',f:[1900-i*230,900-i*90],at,d:.06,v:.4-i*.05})),...[.17,.3,.41].map(at=>({w:'noise',bp:[2600,1100],at,d:.09,v:.5}))),
+  fall:snd(.36,{w:'sine',f:[2300,330],a:.04,h:.1,d:.55,vib:[7,.4]},{w:'noise',bp:[2400,500],a:.2,d:.4,v:.15}),
+  whistle:snd(.4,{w:'sine',f:[2050,2350],a:.02,h:.3,d:.12,vib:[34,.9]},{w:'noise',bp:2300,a:.02,h:.3,d:.1,v:.3}),
+  chomp:snd(.5,{w:'noise',bp:[2800,1100],d:.06,bits:4},{w:'sine',f:[260,90],d:.09,v:.8},{w:'noise',bp:[1700,700],at:.15,d:.06,bits:4,v:.6}),
+  chatter:snd(.3,...[0,.07,.13,.24,.3,.41,.47,.53,.66,.72].map((at,i)=>({w:'p25',f:[[310,420,260,500,350,450,290,390,540,330][i],[360,380,300,430,410,380,330,350,460,250][i]],at,h:.02,d:.045,lp:2200,v:.6+(i%3)*.2}))),
+  chime:snd(.36,{w:'sine',n:'G5 D6 E6 B6',st:.09,d:.7},{w:'sine',n:'G6 D7 E7 B7',st:.09,d:.25,v:.2}),
+  get:snd(.4,{w:'p25',n:'E5 A5 C#6',st:.06,d:.18},{w:'tri',n:'A4 . E5',st:.06,d:.22,v:.7}),
+  quiet:ducked(1.4,snd(.5,{w:'noise',lp:[5000,90],a:.5,h:.05,d:.6},{w:'sine',f:[420,40],a:.4,d:.8,v:.5})), // all the sound in the room, going down a plughole
 });
+SFX.spotted=SFX.spot;
 
 // ═════════════ the rig: buses and shared sounds of one AudioContext ═════════════
 const LOUD={music:.95,sfx:.8},gainOf=v=>Math.pow(clamp(v,0,1),1.6);   // sliders feel even when loudness follows a curve
