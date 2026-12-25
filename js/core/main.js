@@ -37,9 +37,10 @@ const Ambient={el:document.getElementById('amb'),g:null,n:0,update(){if(!this.el
 // ── pointer on the canvas ──
 (function(){
   const pos=e=>{const r=SCREEN.getBoundingClientRect();return{x:(e.clientX-r.left)*GW/r.width,y:(e.clientY-r.top)*GH/r.height};};let d=null;
-  SCREEN.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'){Input.mode='touch';}else Input.mode='keys';const p=pos(e);d={x0:p.x,y0:p.y,x:p.x,y:p.y,id:e.pointerId,moved:false,at:performance.now()};Input.hold=p;try{SCREEN.setPointerCapture(e.pointerId);}catch(_){}});
-  SCREEN.addEventListener('pointermove',e=>{const p=pos(e);if(e.pointerType!=='touch')Input.hover=p;if(d&&d.id===e.pointerId){d.x=p.x;d.y=p.y;Input.hold=p;if(!d.moved&&Math.hypot(p.x-d.x0,p.y-d.y0)>9){d.moved=true;Input.drag=d;}}});
-  const up=e=>{if(!d||d.id!==e.pointerId)return;if(!d.moved&&e.type==='pointerup')Input.tap={x:d.x0,y:d.y0};if(Input.drag===d)d.done=true;d=null;Input.hold=null;};
+  const fingers=[]; // every finger that is down, newest last
+  SCREEN.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'){Input.mode='touch';}else Input.mode='keys';const p=pos(e);d={x0:p.x,y0:p.y,x:p.x,y:p.y,id:e.pointerId,moved:false,at:performance.now()};const k=fingers.findIndex(q=>q.id===e.pointerId);if(k>=0)fingers.splice(k,1);fingers.push(d);Input.hold=p;try{SCREEN.setPointerCapture(e.pointerId);}catch(_){}});
+  SCREEN.addEventListener('pointermove',e=>{const p=pos(e);if(e.pointerType!=='touch')Input.hover=p;const q=fingers.find(q=>q.id===e.pointerId);if(q){q.x=p.x;q.y=p.y;if(q===d)Input.hold={x:p.x,y:p.y,back:q.back};if(!q.moved&&Math.hypot(p.x-q.x0,p.y-q.y0)>9){q.moved=true;if(q===d)Input.drag=q;}}});
+  const up=e=>{const i=fingers.findIndex(q=>q.id===e.pointerId);if(i<0)return;const q=fingers.splice(i,1)[0];if(!q.moved&&e.type==='pointerup')Input.tap={x:q.x0,y:q.y0};if(Input.drag===q)q.done=true;d=fingers[fingers.length-1]||null;if(d)d.back=true;Input.hold=d?{x:d.x,y:d.y,back:true}:null;};
   SCREEN.addEventListener('pointerup',up);SCREEN.addEventListener('pointercancel',up);SCREEN.addEventListener('pointerleave',()=>{Input.hover=null;});
   SCREEN.addEventListener('wheel',e=>{e.preventDefault();Input.wheel+=clamp(e.deltaY,-80,80);},{passive:false});SCREEN.addEventListener('contextmenu',e=>e.preventDefault());
 })();

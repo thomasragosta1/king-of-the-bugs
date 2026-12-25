@@ -84,7 +84,7 @@ const S={
   async money(n){G.money=Math.max(0,G.money+n);Sfx('coin');if(n>0)await Dialog.say(null,`You got *${n} coins*!`);},
   async gear(slot,id,wear){G.gearOwned[id]=1;if(wear)G.gear[slot]=id;Sfx('fanfare');const g=GEAR[slot][id];await Dialog.say(null,[`You got the *${g.name}*!`,g.perkText?`Wear it for: *${g.perkText}*. Change clothes in the menu.`:wear?'You put it on.':'Change clothes in the menu.']);},
   /** Give a bug (new or pre-made). Returns the instance. */
-  async bug(id,lv,o={}){const b=newBug(id,lv,o),w=gainBug(b);Sfx('caught');await Dialog.say(null,o.text||`*${bugName(b)}* joined you!`,{pic:'bug:'+id});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');if(!World.follower)World.spawnFollower();return b;},
+  async bug(id,lv,o={}){const b=newBug(id,lv,o),w=gainBug(b);Sfx('caught');await Dialog.say(null,o.text||`*${bugName(b)}* joined you!`,{pic:'bug:'+id+(o.gold?':gold':'')});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');if(!World.follower)World.spawnFollower();return b;},
   async hatch(h){const b=newBug(h.species,Math.max(5,partyLevel()-1),{met:World.map.name});Sfx('spot');await Scenes.push('evolve',{hatch:true,from:h.item,bug:b});const w=gainBug(b);S.flag('hatched_'+h.species);await Dialog.say(null,`*${bugName(b)}* crawled out and looked right at you!`,{pic:'bug:'+h.species});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');World.refresh();},
   heal(){healParty();Sfx('heal');},
   /** Award a crest with the full ceremony. */
@@ -101,7 +101,7 @@ const S={
   async tryAgain(){Fx.cover=0;const i=await Dialog.choose(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.'],['Try again','Come back later'],{});healParty();return i===0;},
   async goRest(){healParty();const r=G.rest||{map:'dept',x:MAPS.dept?MAPS.dept.start[0]:1,y:MAPS.dept?MAPS.dept.start[1]:1};Fx.cover=0;World.quietTo=0;await S.warp(r.map,r.x,r.y,r.dir||'down','fade');await Dialog.say(null,'You hurried back to somewhere safe. Everyone is rested.');},
   /** Minigame. Returns its result object, e.g. {win:true,score:120}. o.must repeats until won (with a skip after 2 tries). */
-  async mini(name,o={}){let tries=0;for(;;){const r=await Scenes.push(name,o)||{win:false,score:0};const k=name+(o.level||'');if((r.score||0)>(G.stats.scores[k]||0))G.stats.scores[k]=r.score;if(r.win||!o.must)return r;tries++;const c=await Dialog.choose(null,tries>1?'So close! Try again, or call that good enough?':'So close!',tries>1?['Try again','Good enough']:['Try again','Take a breath'],{});if(c===1&&tries>1)return Object.assign(r,{win:true,skipped:true});}},
+  async mini(name,o={}){let tries=0;for(;;){const p=Scenes.push(name,o);if(Fx.cover>0)Fx.to(0,Test.fast?1:14,Fx.coverC,Fx.mode);const r=await p||{win:false,score:0};const k=name+(o.level||'');if((r.score||0)>(G.stats.scores[k]||0))G.stats.scores[k]=r.score;if(r.win||!o.must)return r;tries++;const c=await Dialog.choose(null,tries>1?'So close! Try again, or call that good enough?':'So close!',tries>1?['Try again','Good enough']:['Try again','Take a breath'],{});if(c===1&&tries>1)return Object.assign(r,{win:true,skipped:true});}},
   shop:(stock,o={})=>Scenes.push('shop',Object.assign({stock},o)),
   scene:(name,args)=>Scenes.push(name,args),
   save:()=>Save.write(),

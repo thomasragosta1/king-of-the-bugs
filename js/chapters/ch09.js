@@ -345,10 +345,10 @@ defMap('swatlobby',{
     {id:'recep9',x:11,y:19,dir:'down',noturn:true,talk:async s=>{if(!flag('c9_recep')){await s.say('recep9',['Zzz... SWATCO, a quieter tomorrow, how may I... zzz... *direct* your...','...she\'s in a meeting. She\'s *always* in a... zzz.']);setFlag('c9_recep');}else await s.say('recep9','...please hold... *zzz*.');}},
   ],
   exits:[{x:11,y:26,w:2,h:1,to:'mushicity',at:'tower',dir:'down',fixed:true}],
-  update:update9,onStep:step9,drawOver(X,cx,cy,t){draw9(X,cx,cy,t);if(t%200<130)drawBubble(X,11*TS+8,19*TS-20,'zzz',t);},
+  update:update9,onStep:step9,drawOver(X,cx,cy,t){draw9(X,cx,cy,t);if(t%200<130&&!flag('gameDone'))drawBubble(X,11*TS+8,19*TS-20,'zzz',t);},
   lights(glow){glow(12*TS,23*TS,70,'#b0c4f0',.6);glow(9*TS+8,2*TS,40,'#e0f0ff',.8);},
   onEnter:async s=>{
-    setFlag('noTravel');s.rest('swatlobby',11,24,'up');if(flag('c9_in'))return;
+    if(!flag('gameDone'))setFlag('noTravel');s.rest('swatlobby',11,24,'up');if(flag('c9_in'))return;
     s.bars(true);s.music(null);await s.walk('player','u1');await s.read('The doors shut behind you. They *whisper* it.');
     await s.pan(11,15,70);await s.wait(30);await s.pan(20,14,40);await s.wait(20);
     s.sfx('tick');s.burst([20,15],'spark',3,{c:'#f8d050'});await s.wait(40);await s.read('Somewhere, a pencil rolls off a clipboard.');C9.who=World.objs.find(o=>o.type==='sleeping_guard_chair'&&o.x===20);C9.bang=null;C9.v=.8;await s.wait(80);C9.v=0;

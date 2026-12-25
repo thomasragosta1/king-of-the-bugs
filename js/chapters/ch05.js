@@ -681,7 +681,7 @@ defMap('hivemeadow',{
     ['cropcircle',9,5,{}],['bench',19,12,{text:['You can see *everything* from here.','The Hive, the mill, the lodge, the road home. The hospital roof, with the hole in it.']}],['telescope_field',18,12,{id:'scope',label:'Look',talk:s=>c5Scope(s)}],['haystack',21,10,{}],['haystack',4,14,{}],['scarecrow',18,6,{}],
     ...[35,41].map(x=>['ch05_note',x,10,{if:()=>c5Night()&&!flag('c5_note')&&(+flag('c5_jx')||35)===x}]),
     // things left lying about
-    ['pickup',61,11,{item:{id:'honey',n:1,flag:'it_hm1'},if:'!it_hm1'}],['pickup',46,51,{item:{id:'growjelly',n:1,flag:'it_hm2'},if:'!it_hm2'}],['pickup',3,46,{item:{id:'shinyrock',n:1,flag:'it_hm3'},if:'!it_hm3'}],['pickup',29,4,{item:{id:'nectar',n:1,flag:'it_hm4'},if:'!it_hm4'}],['pickup',38,49,{item:{id:'silknet',n:2,flag:'it_hm5'},if:'!it_hm5'}],['pickup',4,5,{item:{id:'sugarwater',n:1,flag:'it_hm6'},if:'!it_hm6'}],
+    ['pickup',60,10,{item:{id:'honey',n:1,flag:'it_hm1'},if:'!it_hm1'}],['pickup',46,51,{item:{id:'growjelly',n:1,flag:'it_hm2'},if:'!it_hm2'}],['pickup',3,46,{item:{id:'shinyrock',n:1,flag:'it_hm3'},if:'!it_hm3'}],['pickup',29,4,{item:{id:'nectar',n:1,flag:'it_hm4'},if:'!it_hm4'}],['pickup',38,49,{item:{id:'silknet',n:2,flag:'it_hm5'},if:'!it_hm5'}],['pickup',4,5,{item:{id:'sugarwater',n:1,flag:'it_hm6'},if:'!it_hm6'}],
     // whatever flattened the barley dropped a few things
     ['ch05_bit',8,12,{k:0,if:()=>flag('c5_rye')&&!flag('c5_bit0'),id:'bit0',label:'Pick up',talk:s=>c5Bit(s,0)}],['ch05_bit',17,8,{k:1,if:()=>flag('c5_rye')&&!flag('c5_bit1'),id:'bit1',label:'Pick up',talk:s=>c5Bit(s,1)}],['ch05_bit',7,4,{k:2,if:()=>flag('c5_rye')&&!flag('c5_bit2'),id:'bit2',label:'Pick up',talk:s=>c5Bit(s,2)}],
   ],
