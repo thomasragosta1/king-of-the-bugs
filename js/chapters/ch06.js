@@ -325,7 +325,7 @@ defMap('ship',{name:'THE SHIP',theme:'ship',weather:'none',start:[16,14],startDi
   objects:[
     ['door_ship',16,2,{door:{to:'shipbridge',at:'start',dir:'up',need:()=>after('c6_bridge')}}],
     ['door_ship',5,7,{door:{to:'shipquarters',at:'start',dir:'up',need:()=>after('c6_desk'),who:'eng',no:"Crew only. That's where we keep the *crew*."}}],
-    ['door_ship',24,7,{locked:true,if:()=>!after('c6_hold')}],
+    ['door_ship',24,7,{locked:true,if:()=>!after('c6_hold'),text:'*STAFF ONLY.* And underneath, smaller: *NAV, THIS IS NOT THE BRIDGE.*'}],
     ['door_ship',24,7,{if:()=>after('c6_hold'),door:{to:'shiphold',at:'start',dir:'down'}}],
     ['teleporter',15,13,{}],
     ['ch06_lamp',10,10,{}],['ch06_lamp',22,10,{}],['ch06_lamp',10,18,{}],['ch06_lamp',22,18,{}],
@@ -439,10 +439,10 @@ defMap('shipquarters',{name:'CREW QUARTERS',theme:'ch06_bunks',weather:'none',li
     // DOC
     ['bed',20,3,{text:"Neatly made. There's ten years of dust on it, and one small dent, where a cat sleeps."}],['shelf_books',21,3,{text:['*HUMANS: A BEGINNER\'S GUIDE.* Underlined in pencil: "They have two arms. They are *very* attached to them."',"A bookmark at chapter nine: *RAIN, AND WHY THEY DON'T MIND*."]}],['ch06_docdesk',23,3,{id:'ch06_desk',label:'Look',talk:docDesk}],['coffee_cup',25,5,{text:'The bottom has gone *hard*.'}],
     // the galley
-    ['kitchen_counter',2,8,{text:'Breakfast: grey. Lunch: grey. Supper: *surprise* (grey).'}],['kitchen_counter',4,8,{seed:1,text:'A list of whose turn it is to wash up. It has *DOC* on it every tenth line. Nobody has crossed him out.'}],['table_round',11,10,{text:'Four place mats. One of them is a placemat *for* a place mat, so it stays clean.'}],['stool',10,11,{}],['stool',13,10,{}],['stool',11,12,{}],['stool',12,12,{}],
+    ['kitchen_counter',2,8,{text:'Breakfast: grey. Lunch: grey. Supper: *surprise* (grey).'}],['kitchen_counter',4,8,{seed:1,text:'A list of whose turn it is to wash up. It has *DOC* on it every tenth line. Nobody has crossed him out.'}],['table_round',11,10,{text:['Four place mats. Three spoons.',"At the fourth place there's a *fork*. It's bent at the end, as if somebody had been making *holes* in something.",'It has a little tag on it. *COLLECTED IN ERROR. TEN YEARS AGO.*']}],['stool',10,10,{}],['stool',10,11,{}],['stool',13,10,{}],['stool',13,11,{}],
     ['stool',20,11,{}],['stool',22,11,{}],['sofa_corp',1,11,{text:'There are three dents in it, and one very smooth bit.'}],['ch06_lamp',9,14,{}],['ch06_lamp',17,14,{}],['tv',21,9,{text:['It gets one channel: a camera pointed at Earth\'s front door.','Three hundred thousand episodes. NAV has *theories*.']}],
     ['bug_hotel',23,9,{label:'Bug Hotel',talk:s=>s.scene('hotel')}],['vending',7,8,{label:'Buy',talk:vending}],
-    ['ch06_slab',5,14,{id:'ch06_slab',label:'Read',talk:slab}],['plant_corp',25,14,{}],['plant_corp',1,12,{}],
+    ['ch06_slab',5,14,{id:'ch06_slab',label:'Read',talk:slab}],['plant_corp',25,14,{}],['plant_corp',3,11,{}],
     ['pickup',25,2,{item:{id:'coffee',n:2,flag:'ch06_pk3'},if:'!ch06_pk3'}],['pickup',1,2,{item:{id:'jelly',n:1,flag:'ch06_pk4'},if:'!ch06_pk4'}],
   ],
   npcs:[{id:'cmd',sprite:'alien_cmd',x:3,y:5,dir:'up',if:()=>step('c6_cmd','c6_pencil','c6_note'),talk:cmdBunk}],
@@ -498,7 +498,7 @@ defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm
   objects:[
     ['door_ship',4,0,{door:{to:'ship',at:'hold',dir:'down'}}],
     ['ch06_sign',2,3,{t:'LAST|TUESDAY'}],
-    ['ch06_rack',7,3,{v:0,text:'Shelf 1. *THINGS PEOPLE ORDERED AND THEN MOVED HOUSE.*'}],['ch06_rack',10,3,{v:1,text:'Shelf 2. *SOCKS (LEFT).*'}],['ch06_rack',13,3,{v:2,text:'Shelf 3. A crate marked *BIRTHDAY CARDS, ROMAN*. It ticks.'}],['ch06_rack',16,3,{v:3,text:"Shelf 4. One bicycle, wrapped so well that it still looks *exactly* like a bicycle."}],['ch06_rack',19,3,{v:4}],['ch06_rack',22,3,{v:1}],
+    ['ch06_rack',7,3,{v:0,text:'Shelf 1. *THINGS PEOPLE ORDERED AND THEN MOVED HOUSE.*'}],['ch06_rack',10,3,{v:1,text:'Shelf 2. *SOCKS (LEFT).*'}],['ch06_rack',13,3,{v:2,text:'Shelf 3. A crate marked *BIRTHDAY CARDS, ROMAN*. It ticks.'}],['ch06_rack',16,3,{v:3,text:"Shelf 4. One bicycle, wrapped so well that it still looks *exactly* like a bicycle."}],['ch06_rack',19,3,{v:4,label:'Look',talk:shakeIt}],['ch06_rack',22,3,{v:1,text:'Shelf 6. *ONE NEEDLE. ONE HAYSTACK.* In two separate boxes. Somebody has really thought about it.'}],
     ['ch06_sign',6,8,{t:'ICE AGE',c:'#a8e0ff'}],
     ['ch06_rack',9,9,{v:3,text:'Shelf 9. *MAMMOTH (1). KEEP FROZEN.* The label is wet. The box is empty.'}],['ch06_rack',12,9,{v:4,text:'Shelf 10. Four thousand identical hand axes. All returned. *"NOT AS PICTURED."*'}],['ch06_rack',15,9,{v:0,text:'Shelf 11. A cheese. It has outlived three kinds of elephant.'}],
     ['ch06_sign',18,9,{t:'JURASSIC',c:'#a0f088'}],['ch06_rack',20,9,{v:2,text:"Shelf 14. A pen, two metres long. *'FOR MR. REX. SHOULD HELP.'*"}],['ch06_rack',23,9,{v:3,text:'Shelf 15. An egg box. It holds one egg. It *really* holds it.'}],
@@ -528,7 +528,7 @@ defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm
   npcs:[
     {id:'ch06_orin',sprite:'camper',x:9,y:5,dir:'left',if:HOLD_PEOPLE,trainer:{name:'ORIN, WHO KNEW IT',sight:6,bg:'ship',money:420,team:[['firefly',27],['radiocockroach',27]],before:['I KNEW IT! I said so! Nobody believed me!',"And you're wearing the *hat*. You're one of *THEM*. BATTLE ME, SPACEMAN!"],won:'I lost to a *spaceman*. This is the best day of my life.',after:["They offered to take me home. I said, *home?* I've got a *shelf* here.",'What? You\'re from Mosswick? ...Oh. Well. You did it in a very spacey way.']}},
     {id:'ch06_brisk',sprite:'business',x:12,y:12,dir:'left',if:HOLD_PEOPLE,talk:briskAfter,trainer:{name:'MR. BRISK, ON HOLD',sight:9,bg:'ship',money:520,get before(){return flag('ch06_line')?["They *answered*. Eleven years, and they *answered*.","I've got nothing to wait *for* now. Do you know what that does to a man? *Bugs out.*"]:this.before1;},team:[['silverfish',27],['housefly',26],['cyberant',27]],before1:["Shh. I'm on *hold*.",'Eleven years. They said I was *next*.','...You made me lose my place in the music. Right. Bugs out.'],get won(){return flag('ch06_line')?'Well. That passed the time.':'Fine. *Fine.* From the top, then. Dum, dum, de dum.';}}},
-    {id:'ch06_noll',sprite:'fisher',x:17,y:18,dir:'right',if:HOLD_PEOPLE,talk:nollAfter,trainer:{name:'ANGLER NOLL',sight:5,bg:'ship',money:480,team:[['divingbeetle',27],['dragonfly',28],['fishspider',28]],before:["Fourteen years I've fished off this pier.",'Not one bite. Then *you* come stomping along it.'],won:"Well, that's a bite of a sort."}},
+    {id:'ch06_noll',sprite:'fisher',x:17,y:18,dir:'right',if:HOLD_PEOPLE,talk:nollAfter,trainer:{name:'ANGLER NOLL',sight:5,bg:'ship',money:480,team:[['diver',27],['dragonfly',28],['waterbug',28]],before:["Fourteen years I've fished off this pier.",'Not one bite. Then *you* come stomping along it.'],won:"Well, that's a bite of a sort."}},
     {id:'ch06_dot',sprite:'old1',x:33,y:5,dir:'down',if:HOLD_PEOPLE,talk:dot},
     {id:'ch06_cat',sprite:'cat',x:31,y:7,dir:'left',move:'wander',range:2,if:HOLD_PEOPLE,talk:cat},
     {id:'ch06_dj',sprite:null,bugSprite:'radiocockroach',x:34,y:15,dir:'left',if:()=>step('c6_hold','c6_fuse')&&!flag('ch06_roach'),talk:s=>fuse(s)},
@@ -761,6 +761,16 @@ async function holdDoor(s){
   await s.wait(20);Sfx('open');await s.say('ch06_ship','*WELCOME ABOARD, YOUR MAJESTY.*',{pic:null});
   setFlag('ch06_door');await s.wait(20);await s.emote('player','?');s.face('player','up');await s.wait(24);s.face('player','down');
   await s.say('eng',["Ignore the door. It's broken.",'It said that to a *sandwich* once.'],{pic:null});
+}
+/** Everybody shakes the parcel. */
+async function shakeIt(s){
+  const n=flag('ch06_shook')||0;if(n>=3){await s.read(['Shelf 5. One empty box.','It *sighs* when you pick it up.']);return;}
+  if(await s.choose(null,['Shelf 5. *DO NOT SHAKE.*','Shake it again?','It has gone very quiet in there.'][n],['Shake it','Leave it'],{cancel:1}))return;
+  for(let i=0;i<4;i++){Sfx('tick');World.player.vz=.9;await s.wait(9);}await s.wait(34);
+  if(n===0)await s.read('Somebody inside says *"Do you mind."*');
+  if(n===1){Sfx('thud');s.shake(6,34);for(let i=0;i<4;i++){World.player.vz=1.1;await s.wait(10);}await s.wait(24);await s.read('It shook you *back*.');}
+  if(n===2){Sfx('open');await s.wait(20);await s.read(['The lid opens a crack. A very small hand holds out some *coins*.','*"For the postman,"* it says. *"Finally."*']);await s.wait(20);await s.read("You look round for a postman. You're the one in the *hat*.");await s.money(419);}
+  setFlag('ch06_shook',n+1);
 }
 let riding=false;
 const BELTS=[{y:11,x0:9,x1:20,d:'right',to:19},{y:32,x0:19,x1:36,d:'left',to:19}];

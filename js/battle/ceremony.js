@@ -66,7 +66,7 @@
 
   Scenes.register('evolve',Object.assign({},ceremony,{
     enter(o){
-      this.begin(CARD+26);this.bug=o.bug;this.hatch=!!o.hatch;this.item=o.from;this.done=false;
+      this.begin(CARD+26);this.bug=o.bug;this.hatch=!!o.hatch;this.item=o.from;this.lit=null;this.done=false;
       this.from=o.bug.id;this.into=o.hatch?o.bug.id:o.into||o.to;                   // (the bag says `to`)
       this.fresh=!G.caught[this.into];this.was=bugName(o.bug);
       this.pal=ramp(TYPES[BUGS[this.into].type].col);
@@ -80,6 +80,8 @@
     settle(){if(this.done)return;this.done=true;if(!this.hatch)Rules.evolve(this.bug,this.into);},
     tick(t){
       const sp=this.sp,P=this.pal;
+      // paint every picture the show needs while the curtain is still opening, one per frame
+      if(t>1&&t<18&&t%2===0){const[id,o]=[[this.from,{}],[this.into,{sil:P[1]}],[this.into,{}],[this.from,{sil:P[1]}]][(t-2)>>2],n=(t>>1)&1;BugArt.get(id,Object.assign({gold:this.bug.gold,frame:n},o));if(id===this.into&&!o.sil)BugArt.get(id,{gold:this.bug.gold,frame:n,sil:'#ffffff'});}
       if(t===SONG)Sfx('evolve');
       if(this.hatch){if([40,92,144,170].includes(t)){this.jolt=14;Sfx('wobble');}}
       else if(t>=SILK[0]&&t<SILK[1]&&t%18===0)Sfx('web');
@@ -145,7 +147,7 @@
     egg(g,t,pulse){
       const j=this.jolt||0,hop=j?Math.sin(j/14*Math.PI)*7:0,im=ItemArt.get(this.item),s=3,tilt=j?Math.round(Math.sin(j*.9)*3):0;
       g.save();g.translate(CX+tilt,CY+46-hop);g.transform(1,0,-tilt*.05,1,0,0);
-      if(pulse>.28){const c=makeCanvas(24,24),q=c.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.75;q.fillStyle=this.pal[4];q.fillRect(0,0,24,24);g.drawImage(c,-12*s,-23*s,24*s,24*s);}
+      if(pulse>.28){let c=this.lit;if(!c){c=this.lit=makeCanvas(24,24);const q=c.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.75;q.fillStyle=this.pal[4];q.fillRect(0,0,24,24);}g.drawImage(c,-12*s,-23*s,24*s,24*s);}
       else g.drawImage(im,-12*s,-23*s,24*s,24*s);
       g.restore();
     },

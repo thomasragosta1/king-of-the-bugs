@@ -32,6 +32,9 @@ defObj('ch02_weeds',{w:2,h:2,size:[46,42],frames:2,fps:1.4,art(p,o,s,f){const g=
   if(v===3){p.poly([[18,3],[29,1],[31,9],[20,12]],'#fff8e8');p.line(20,5,27,4,'#e85040',1);p.line(21,7,28,6,'#8890a8',1);p.line(18,3,29,1,'#ffffff');p.set(28,2,'#ffffff');p.set(20,10,'#a8d8f0');}
   p.outline();for(const[x,y]of[[10,25],[25,17],[35,24]])p.set(x+(f?1:0),y,'#e8fff0');}});
 
+/** Invisible. Tells tools/mapview.js that a heap of weeds is a way through, once you have the rake. */
+defObj('ch02_way',{w:1,h:1,flat:true,solid:false,draw(){}});
+
 /** The royal chain: across a two-tile boardwalk that runs left to right. */
 defObj('ch02_chain',{w:1,h:2,size:[26,56],art(p){const w=ramp('#8a5a38'),m=ramp('#a8b0c0');
   for(const y of[12,50]){p.limb([[13,y+3],[13,y-9]],3,2.6,w);p.ball(13,y-10,3.2,2.6,ramp('#f0c040'),{spec:true});p.rect(10,y-4,6,1,w[0]);}
@@ -287,6 +290,7 @@ place('murkypond',{
     ['cropcircle',29,7,{flat:true,solid:false}],
     ['ch02_chain',11,22,{id:'c2_chain',if:'!c2_gate',label:'Look',talk:async s=>s.read(World.player.x>11?'From this side you can see it is only a coat hook.':['*CLOSED BY ORDER OF THE KING.*','Underneath, in smaller writing: *"please"*.'])}],
     ['ch02_weeds',7,14,rakeable('c2_rk1',0)],['ch02_weeds',11,6,rakeable('c2_rk2',1)],['ch02_weeds',18,9,rakeable('c2_rk3',2)],['ch02_weeds',23,11,rakeable('c2_rk4',3)],
+    ...[[7,16,7,13],[10,7,13,7],[18,8,18,11],[22,11,25,11]].map(([x,y,...hop],i)=>['ch02_way',x,y,{hop,if:'!c2_rk'+(i+1)}]),
     // the west shore
     ['sign',4,20,{text:['*MURKY POND*','Depth: some. Swimming: at your own risk. Murk: seasonal.']}],['signpost',6,24,{text:['*NORTH* Mushroom Hollow','*SOUTH* Ferry to Lilyport','*EAST* The Palace. (Somebody has added "of what?")']}],
     ['bench',9,26,{text:"You sit. The palace is out there in the mist, all by itself, with its one light on."}],['log_mossy',2,17,{}],['stump',6,31,{}],['bigtree',2,35,{}],['rock',10,28,{}],
@@ -315,14 +319,14 @@ place('murkypond',{
     {id:'c2_mo',x:9,y:28,dir:'left',if:()=>!raceDay()&&!party(),trainer:{sight:3,team:[['backswim',8],['boatman',8]],bg:'pond',money:90,before:["I can hold my breath for *ONE MINUTE*.","Well. I can hold it till I count to sixty. I count really fast."],won:'I was holding my breath that whole time. That is why.',reward:async s=>{await s.say('c2_mo','You can have my sandwich. I dropped it in the pond. It\'s *better* now.');s.sfx('eat');s.heal();await s.read('Your bugs eat all of it. *All better!*');},after:'Water bugs hate BEETLES. You can splash a beetle all day long, and it just stands there getting *cleaner*.'}},
     {id:'c2_june',x:19,y:37,dir:'down',if:()=>!raceDay()&&!party(),trainer:{sight:2,team:[['whirligig',8],['caddis',8]],bg:'pond',money:110,before:['Nine years I have fished this pond. Do you know what I have caught?','*Weed.*'],won:'There goes my best one. And my other one.',after:"It used to be busy here. Boats, picnics. Then the weeds came up, and then that *chain* went up. Nobody asked which one was first."}},
     {id:'c2_wyn',x:9,y:13,dir:'left',if:()=>questReached('c2_rake'),trainer:{sight:3,team:[['worm',11],['raft',11],['strider',12]],bg:'pond',money:140,before:["It wasn't me. Before you ask.",'Everybody asks. "Wyn, did you make that circle?" I *cut* reeds. I do not *fold* them.'],won:'I bet whoever did that circle never gets asked to battle.',reward:async s=>{await s.say('c2_wyn',"Here. Reed tea. It tastes of *reed*, but bugs go mad for it.");s.heal();s.sfx('bubble');await s.read('Your bugs drink the whole flask. *All better!*');},after:["I measured it. Same distance across, whichever way you go. To the *millimetre*.","And there's no footprints. I'd be proud of that, if I'd done it. I didn't do it."]}},
-    {id:'c2_dennis',x:()=>party()?40:37,y:()=>party()?28:25,dir:'left',if:()=>questReached('c2_circle'),trainer:{sight:2,if:()=>questReached('c2_king'),team:[['ladybug',12],['whirligig',12]],bg:'pond',money:120,before:['HALT! Who goes there?','...Sorry. Nobody has ever gone there before. Hang on, there is a card.','It just says "HALT, who goes there" again.'],won:'You may pass. I get paid in biscuits, so.',after:"I'm nine. I've been Captain of the Royal Guard since I was *six*. I've never had to guard it from anybody."}},
+    {id:'c2_dennis',x:()=>party()?40:37,y:()=>party()?30:25,dir:'left',if:()=>questReached('c2_circle'),trainer:{sight:2,if:()=>questReached('c2_king'),team:[['ladybug',12],['whirligig',12]],bg:'pond',money:120,before:['HALT! Who goes there?','...Sorry. Nobody has ever gone there before. Hang on, there is a card.','It just says "HALT, who goes there" again.'],won:'You may pass. I get paid in biscuits, so.',after:"I'm nine. I've been Captain of the Royal Guard since I was *six*. I've never had to guard it from anybody."}},
     {id:'c2_dot',x:49,y:17,dir:'left',if:()=>questReached('c2_king'),trainer:{sight:2,team:[['larva',12],['diver',13]],bg:'pond',money:150,before:["I'm looking for the plug. There has to be a *plug*.",'Nobody has this much water *on purpose*.'],won:"All right. *You* look for the plug.",after:"I found something down there. Under the reeds. It was round, and it was *warm*. It wasn't the plug."}},
     {id:'c2_enid',x:()=>guests()?38:52,y:()=>guests()?31:24,dir:()=>'left',talk:enidTalk},
-    // the garden party: count them
+    // the garden party: count them. (Nobody on y 28 beside the hedges, x 31 to 33 and 38 to 42: that is the only way to the front door.)
     {id:'c2_pru3',sprite:'woman4',name:'HARBOURMASTER PRU',x:41,y:27,dir:'left',if:()=>guests(),talk:async s=>s.say('c2_pru3',"Forty started. Forty *finished*. One of them finished in a tree, but it still counts.")},
     {id:'c2_bubs3',sprite:'kid4',name:'BUBS',x:37,y:30,dir:'left',if:()=>guests(),talk:async s=>s.say('c2_bubs3',"HE'S GOT A BATH! *OUTSIDE!* ON THE *FRONT!*")},
     {id:'c2_bo3',sprite:'musician',name:'ACCORDION BO',x:30,y:30,dir:'right',if:()=>guests(),talk:async s=>{s.sfx('song');await s.emote('c2_bo3','note');await s.say('c2_bo3',"He asked if I knew the royal anthem. There isn't one. I've played it *twice*.");}},
-    {id:'c2_mei3',sprite:'woman2',name:'MEI',x:31,y:28,dir:'right',if:()=>guests(),talk:async s=>s.say('c2_mei3',"Little *crowns*. And here's me, cutting mine into *squares*, like an animal.")},
+    {id:'c2_mei3',sprite:'woman2',name:'MEI',x:32,y:30,dir:'up',if:()=>guests(),talk:async s=>s.say('c2_mei3',"Little *crowns*. And here's me, cutting mine into *squares*, like an animal.")},
     {id:'c2_mo2',sprite:'kid3',name:'SPLASH KID MO',x:36,y:33,dir:'down',if:party,talk:async s=>s.say('c2_mo2',"I've been in the moat! There's a moat! There's a bath in the moat!")},
     {id:'c2_june2',sprite:'fisher',name:'ANGLER JUNE',x:29,y:27,dir:'left',if:party,talk:async s=>s.say('c2_june2',"No weed! I've caught two actual fish. I put them back. I didn't know what to say to them.")},
     {id:'tomi',x:39,y:27,dir:'down',if:party,talk:async s=>s.say('tomi',flag('gameDone')?"They're putting you in the handbook. *Page one*. I had to move the bit about knots.":after()?["Badges: forty-one. Boat races: one. I've had to start a *folder*.","I looked up your crest. *The Court of Still Water.* It's older than the handbook. It's older than *paper*."]:['The King left his own party. There is no rule for that. I have checked twice.'])},
@@ -862,7 +866,7 @@ async function tomiTalk(s){
   await s.read('You hand over an envelope. Tomi checks the back of it for a serial number.');
   await s.say('tomi',["A *ROYAL REGATTA?* That isn't in the handbook. That's *above* the handbook.",'I can\'t accept it unless the messenger is *certified*. I\'m going to have to certify you. *Right now.*']);
   if(await frogOut(s)){s.face('tomi','c2_frog');await s.say('tomi','And the *frog* will need a form 12...');await s.wait(20);await s.say('c2_frog','Ribbit.');await s.wait(50);await s.emote('tomi','sweat',40);await s.say('tomi',"The frog *outranks* me.");s.face('tomi','player');frogIn(s);}
-  await s.battle({name:'SCOUT TOMI',sprite:'tomi',who:'tomi',team:[['ladybug',11],[flag('starter')==='strider'?'cricket':'stag',11],['boatman',12]],bg:'pond',money:220,lose:"You're certified. I am... *re-reading* my certificate."});
+  await s.battle({name:'SCOUT TOMI',sprite:'tomi',who:'tomi',team:[['ladybug',10],[flag('starter')==='strider'?'cricket':'stag',11],['boatman',12]],bg:'pond',money:220,lose:"You're certified. I am... *re-reading* my certificate."});
   await s.say('tomi',['Accepted. I shall race. By the book. The *whole* book.','Is there a badge? It doesn\'t matter if there isn\'t. *Is there a badge?*']);
   s.heal();s.sfx('heal');await s.read('Tomi has a badge in *First Aid*. Your bugs are all bandaged, including the ones that were fine. *All better!*');
   setFlag('c2_inv_tomi');await invited(s);
@@ -1070,11 +1074,13 @@ async function salTalk(s){
   if(q==='c2_king')return decree(s);
   if(q==='c2_sal')return kingFight(s);
   if(flag('c2_duckMet')&&!flag('c2_duckTold'))return duckNews(s);
-  if(flag('gameDone'))return s.say('sal',["So it was the *roly-poly*. The whole time. In your *pocket*.","I'm not cross. I've checked. I went and looked at the pond, and I'm not cross at all."]);
+  const roly=()=>s.say('sal',["So it was the *roly-poly*. The whole time. In your *pocket*.","I'm not cross. I've checked. I went and looked at the pond, and I'm not cross at all."]);
+  if(flag('gameDone')&&!flag('c2_roly')){await roly();setFlag('c2_roly');return;}
   if(after()&&flag('c2_rematch')!==flag('chapter')&&flag('chapter')>2){
     if(await s.yes('sal',"I've been *practising*. The Chancellor held the stopwatch. Fancy another go?",'EN GARDE!','Just visiting')){const l=clamp(partyLevel(),16,60);
       await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['diver',l-2],['raft',l-1],['whirligig',l-1],['waterbug',l]],bg:'pond',music:'champion',money:300+l*10,boss:true,lose:"Splendid. *Splendid*. Same time next chapter? I don't know why I said it like that."});setFlag('c2_rematch',flag('chapter'));return s.say('sal',"I nearly had you, in the bit where I didn't lose anybody. That was a good bit.");}
     return s.say('sal',"*Visiting!* Even better. I'll get the coaster.");}
+  if(flag('gameDone'))return roly();
   if(after())return s.say('sal',pick(["Eleven on Sunday, fourteen last Sunday. I've bought a second *coaster*.",'I kept the chain. It\'s a coat hook now. People have *coats!*',"If that chap with the clipboard comes back, I'm going to offer him a sandwich."]));
   if(chancellor()){await frogOut(s);s.face('c2_frog','sal');await s.say('sal','Is the messenger behaving?');await s.say('c2_frog','Ribbit.');await s.say('sal','*Good*. I was talking to him about *you*.');frogIn(s);return;}
   await s.say('sal',q==='c2_inn'?"They said *yes?* All of them? ...What do people *eat?*":"Did you give them out? Did they laugh? They can laugh. It's in the budget.");
