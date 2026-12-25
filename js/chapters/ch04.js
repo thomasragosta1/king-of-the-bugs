@@ -211,7 +211,8 @@ defQuest('c4_rollo',{text:()=>ch4Knocked()?`Knock on another leaf (${ch4Knocked(
 defQuest('c4_luna',{text:'See LUNA, outside the blue house',map:'high',at:'lunam'});
 defQuest('c4_window',{text:'Go in. Look out of the window',map:'highroom',at:'silkwindow'});
 defQuest('c4_bed',{text:'Look under your bed',map:'highroom',at:'kidbed'});
-defQuest('c4_under',{text:()=>flag('c4_boo')?'Get the triangle out of the grey':'Something is moving under here',map:'highunder',at:()=>flag('c4_boo')?'triangle':'monster'});
+const c4Below=()=>!!World.map&&World.map.id==='highunder';
+defQuest('c4_under',{text:()=>!c4Below()?'Crawl back under the bed':flag('c4_boo')?'Get the triangle out of the grey':'Something is moving under here',map:()=>c4Below()?'highunder':'highroom',at:()=>!c4Below()?'kidbed':flag('c4_boo')?'triangle':'monster'});
 defQuest('c4_ting',{text:'Take LUNA her triangle',map:'high',at:'lunam'});
 defQuest('c4_boys',{text:'Screaming, by the fountain',map:'high',at:'noon'});
 defQuest('c4_king',{text:'Ask the King for the stage',map:'high',at:'kingthorn'});
@@ -220,7 +221,7 @@ defQuest('c4_gig',{text:'Get up on that stage',map:'highstage',at:'seventeen'});
 defQuest('c4_last',{text:'One more, with OLD SEVENTEEN',map:'highstage',at:'seventeen'});
 defQuest('c4_sleep',{text:'Lie down in the cloud',map:'highstage',at:'cloudbed'});
 
-const c4On=(a,b)=>()=>questReached(a)&&!(b&&questReached(b)),c4Home=()=>!questReached('c4_seat')||flag('c4_done');
+const c4At=q=>flag('c4_done')||questReached(q),c4On=(a,b)=>()=>c4At(a)&&!(b&&c4At(b)),c4Home=()=>!questReached('c4_seat')||flag('c4_done');
 /** Bugs up here are big. One tile to stand on, one either side that you can also talk to. */
 const C4N=[],C4O=[];
 function ch4Big(id,bug,x,y,o){C4N.push(Object.assign({id,sprite:'big:'+bug,x,y,noturn:true},o));for(const d of[-1,1])C4O.push(['ch04_body',x+d,y,{w:1,h:1,if:o.if,label:'Talk',talk:s=>{const e=World.ent(id);return(e&&e.def&&e.def.talk||o.talk)(s,e);}}]);}
@@ -565,13 +566,13 @@ defMap('high',{name:'HIGH, HIGH, HIGH',theme:'ch04_sky',music:'high',bg:'sky',we
   ],
   objects:[...C4O,
     // the way in
-    ['ch04_thorns',30,49,{id:'thorngate',if:'!c4_thorns',label:'Look',talk:thornsTalk}],['sky_tree',22,48,{v:1}],['sky_tree',38,47,{v:0}],['sky_tree',41,51,{v:1}],['sky_tree',17,49,{v:0}],
+    ['ch04_thorns',30,49,{id:'thorngate',if:()=>!flag('c4_thorns')&&!flag('c4_done'),label:'Look',talk:thornsTalk}],['sky_tree',22,48,{v:1}],['sky_tree',38,47,{v:0}],['sky_tree',41,51,{v:1}],['sky_tree',17,49,{v:0}],
     ['signpost',34,56,{text:()=>flag('c4_done')?'*THE SLIDE.* All the way down. Mind your elbows.':'*THE SLIDE.* Closed until you\'ve *finished* up here.'}],['signpost',28,54,{text:['*THE TOP OF THE TREE.*','(Not of everything. Keep going.)']}],
     ['ch04_star',44,51,{if:'!c4_star1',label:'Look',talk:s=>starTake(s,1)}],['pickup',19,53,{item:{id:'honey',n:1,flag:'it_c4a'},if:'!it_c4a'}],
     // town
     ['rainbow_arch',28,40,{}],['ch04_fountain',30,27,{label:'Look',text:['The water falls *up*. It sits about in a cloud for a bit, then comes down as rain.','A sign: *"HAS BEEN DOING THIS SINCE THURSDAY."*']}],
     ['sky_house',17,23,{v:0,label:'Knock',text:()=>['*THE NAP.* Beds by the hour.',flag('c4_king')?'Under it: *"SLEEP ALL YOU LIKE. SORRY. BY ORDER OF THE KING."*':'Under it, bigger: *"NO SLEEPING. BY ORDER OF THE KING."* It has a moustache drawn on it.']}],['cloud_bed',23,25,{label:'Lie down',talk:nanTalk}],
-    ['sky_house',43,23,{v:1,door:{to:'highroom',at:'door',dir:'up',need:()=>questPast('c4_luna'),no:async s=>{await s.read('It\'s locked. There\'s a *star* on the door, in crayon.');}}}],
+    ['sky_house',43,23,{v:1,door:{to:'highroom',at:'door',dir:'up',need:()=>flag('c4_done')||questPast('c4_luna'),no:async s=>{await s.read('It\'s locked. There\'s a *star* on the door, in crayon.');}}}],
     ['mailbox',42,26,{text:()=>questPast('c4_luna')?['*Your* mailbox. It\'s full. Ten years of post, and every single one says *"Get well soon."*','They\'re all in the same handwriting.']:'A mailbox. The name\'s rubbed off.'}],
     ['ch04_poster',26,23,{text:()=>['*THE SEVENTEEN. TONIGHT. EVERYBODY WELCOME.*',flag('c4_king')?'Under it: *"YES, ALL RIGHT. EVERYBODY. BY ORDER OF THE KING."*':'Under it: *"NO THEY AREN\'T. BY ORDER OF THE KING."*']}],['noticeboard',37,24,{text:()=>[flag('c4_king')?'*"SIT. STAND. DO WHAT YOU WANT. BY ORDER OF THE KING."*':'*"NO SITTING."* And next to it, *"NO STANDING. BY ORDER OF THE KING."*','*"LOST: one brother. Caterpillar. May now be a moth. Likes lamps."*']}],
     ['market_stall',22,33,{v:1,label:'Shop',talk:holesTalk}],['bench',35,37,{text:'*"THIS IS A BENCH. BY ORDER OF THE KING."* He was running out by then.'}],['star_lantern',21,37,{id:'lantern'}],['star_lantern',29,24,{}],['star_lantern',34,24,{}],
@@ -601,7 +602,7 @@ defMap('high',{name:'HIGH, HIGH, HIGH',theme:'ch04_sky',music:'high',bg:'sky',we
       await s.say('ch04_me',['They *know* you. Why do they know you?','I\'ve never been here in my life. I\'m *from a hedge*.']);}},
   ],
   wild:{n:5,terrain:'tall',list:[['treehopper',16,18,3],['luna',16,18,2,()=>World.player.y<40],['tentcat',16,18,3,()=>World.player.x>46||World.player.y>44],['crabspider',17,19,5,()=>World.player.x>46],['backswim',16,18,5,()=>World.player.x<16],['cicada',17,18,2,()=>World.player.y>44],['atlas',17,18,1],['elephant',18,19,1,()=>World.player.y>44]]},
-  onEnter:async s=>{if(!flag('c4_in')||!questPast('c4'))await ch4Arrive(s);},
+  onEnter:async s=>{if(!flag('c4_done')&&(!flag('c4_in')||G.quest==='c4'))await ch4Arrive(s);},
 });
 
 async function ch4Arrive(s){
@@ -651,11 +652,11 @@ async function windowTalk(s){
   s.mapMusic();if(G.quest==='c4_window'){s.quest('c4_bed');await s.wait(10);s.sfx('dig');await s.read('Behind you, something under the bed goes *scritch*.');}
 }
 async function bedTalk(s){
-  if(!questReached('c4_window')){await s.read('Your bed.');return;}
+  if(!c4At('c4_window')){await s.read('Your bed.');return;}
   if(G.quest==='c4_window'){await s.read('It\'s dark under there. There\'s a *light* at the window, though. You ought to look at that first.');return;}
-  if(!questPast('c4_bed')){await s.read(['You kneel down and look.','It goes back *much* further than it should.']);if(!await s.yes(null,'Crawl in?','Crawl in','Not yet'))return;s.quest('c4_under');}
+  if(G.quest==='c4_bed'){await s.read(['You kneel down and look.','It goes back *much* further than it should.']);if(!await s.yes(null,'Crawl in?','Crawl in','Not yet'))return;}
   else if(!await s.yes(null,flag('c4_tri')?'Say hello to the Monster?':'Crawl back under?','Crawl under','Not now'))return;
-  s.sfx('dig');await s.warp('highunder','start',undefined,'down');
+  s.sfx('dig');await s.warp('highunder','start',undefined,'down');if(G.quest==='c4_bed')s.quest('c4_under');
 }
 /** What you'd have seen, if you'd opened your eyes. Ten years of four o'clocks, through silk. */
 Scenes.register('ch04_window',{

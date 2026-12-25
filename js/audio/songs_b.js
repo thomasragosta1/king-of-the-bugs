@@ -895,7 +895,7 @@ defSong('hearing',{bpm:66,key:'E phrygian',vol:1.02,echo:{t:1,fb:.3,lp:1800},
 // small, a long way down, that has only managed one note so far. Listen: every fourth bar there's another. (E B C G F#.)
 defSong('finalquiet',{bpm:56,key:'Em',vol:1.5,echo:{t:1.5,fb:.5,lp:1500},
   tracks:{
-    heart:{kit:1,vol:.5,lp:900,pat:{l:'x..o............'}},
+    heart:{kit:1,vol:.4,lp:900,pat:{l:'x..o....x..o....'}},
     drone:{inst:'drone',vol:.13,verb:.4},
     wind:{kit:1,vol:.07,lp:1300,verb:.4},
     spark:{inst:'glass',vol:.12,pan:.15,verb:.6,echo:.4},
