@@ -181,7 +181,7 @@ defObj('fund_ribbon',{w:3,h:1,solid:false,zoff:-2,label:null,size:o=>[(o.len||3)
 
 // ═════════════ WHERE IT ALL GOES ═════════════
 // Hum order from the west end of the village to the bridge: 1 5 6 3 2.
-const POSTS=[[10,23,0],[16,15,1],[31,30,2],[34,23,3],[38,23,4]],TUNE=[1,1.5,1.682,1.26,1.122];
+const POSTS=[[10,23,0],[16,15,1],[30,30,2],[34,23,3],[38,23,4]],TUNE=[1,1.5,1.682,1.26,1.122];
 const on=id=>()=>up(id);
 const O=[
   ['fund_jar',22,24,{if:()=>has('fund_on')||ready(),talk:s=>jarTalk(s)}],
@@ -560,11 +560,14 @@ Scenes.register('fund_ride',{
     X.fillStyle=n?'#3c4478':'#9c90c0';for(let i=0;i<8;i++){X.beginPath();X.ellipse(i*70,H0+66,64,34+(i*7)%16,0,0,7);X.fill();}
     this.places.forEach((i,j)=>{const s=SEEN[i],lit=this.st==='look'&&Math.floor(this.lt/54)===j,up=lit?Math.sin(clamp(this.lt%54/54,0,1)*Math.PI)*7:0;X.drawImage(land(i),s[2]-52*1,H0-52-up+(i%2)*8,96,112);});
     // the woods and the village are the real ones, seen from the front
-    const wood=(y,z,tint,a,dx,rows,fill)=>{X.fillStyle=fill;X.fillRect(0,y,GW,GH);for(let r=0;r<rows;r++)for(let i=-1;i*24*z<GW+40;i++){const q=(i*7+r*5+9)%6,im=tinted(OBJ.tree,{},q*167,n?'#141c50':tint,n?.62:a);X.drawImage(im,Math.round(i*24*z+dx+(r%2)*12*z+(q%3)*3-20),Math.round(y+r*17*z-im.height*z*.55+(q%2)*4*z),im.width*z,im.height*z);}};
+    // each belt of trees is drawn once and kept; after that it only slides
+    const wood=(y,z,tint,a,dx,rows,fill)=>{X.fillStyle=fill;X.fillRect(0,Math.round(y),GW,GH);const k='wood'+[z,tint,a,dx,rows,n],up=50*z;let c=kept.get(k);
+      if(!c){c=makeCanvas(GW,up+rows*17*z+50*z);const g=c.getContext('2d');g.imageSmoothingEnabled=false;for(let r=0;r<rows;r++)for(let i=-1;i*24*z<GW+40;i++){const q=(i*7+r*5+9)%6,im=tinted(OBJ.tree,{},q*167,n?'#141c50':tint,n?.62:a);g.drawImage(im,Math.round(i*24*z+dx+(r%2)*12*z+(q%3)*3-20),Math.round(up+r*17*z-im.height*z*.55+(q%2)*4*z),im.width*z,im.height*z);}kept.set(k,c);}
+      X.drawImage(c,0,Math.round(y)-up);};
     wood(H0+72-D*130,1,'#a0a8d8',.46,0,2,n?'#1c2c58':'#5c9088');wood(H0+104-D*170,1,'#7898b8',.18,9,4,n?'#182850':'#387850');
     const vy=H0+176-D*190;X.fillStyle=n?'#1c3458':'#7cc468';X.fillRect(0,vy-22,GW,GH);X.fillStyle=n?'#4c4c70':'#dcb880';X.fillRect(0,vy-4,GW,14);
     VILLAGE.forEach(([t,x,y,o])=>{if(!OBJ[t])return;const im=tinted(OBJ[t],n?Object.assign({lit:true},o):o||{},n?4:3,'#141c50',n?.34:0);X.drawImage(im,x,vy+y-im.height);});
-    if(paid('wheel')){}wood(vy+44-D*170,2,'#000000',0,0,D>.3?7:3,n?'#142448':'#2c6c40');
+    wood(vy+44-D*170,2,'#000000',0,0,7,n?'#142448':'#2c6c40');
     // your seat, from behind
     const sw=Math.sin(this.t*.03)*3*(this.st==='talk'||this.st==='sit'?.4:1);X.save();X.translate(GW/2+sw,GH+6);X.fillStyle='#48506c';X.fillRect(-122,-190,6,190);X.fillRect(116,-190,6,190);X.scale(4.4,4.4);const two=!!this.who;Chars.draw(X,G.sprite||'player',two?-10:0,-3,'up',0,{t:this.t});if(two)Chars.draw(X,this.who==='c1_plum'?'man5':this.who,10,-3,'up',0,{t:this.t});X.restore();
     X.fillStyle='#7c3040';X.fillRect(sw|0,GH-54,GW,60);X.fillStyle='#e85868';X.fillRect(sw|0,GH-54,GW,40);X.fillStyle='#f88c94';X.fillRect(sw|0,GH-54,GW,5);X.fillStyle='#f8d458';for(let x=16;x<GW;x+=44){X.beginPath();X.arc(x+sw,GH-38,4,0,7);X.fill();}

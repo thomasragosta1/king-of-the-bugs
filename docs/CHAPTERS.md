@@ -69,3 +69,20 @@ Fast travel ("the BEE LINE") is granted by the Queen in ch 5 (`flag('fastTravel'
 
 ## The bug-catching contest (`js/chapters/safari.js`, loaded just before ch05)
 Provides the global `CONTEST={text(),map(),at()}`: what the guide should say and point at while the first contest is still to be done. Chapter 5's quest for the five missing honeybees uses it for the dramatic bee, which counts as found when `flag('c5_bee_drama')` is set (safari.js sets it at the end of the first contest, whatever place the player came). `flag('contest_done')` = has finished one contest. From then on the park stays open for good.
+
+### The safari (same file)
+The park has two uses that share one engine (`BO`: bugs that walk about, visitors who catch them, the encounter scene `saf_net`):
+- **THE GREAT BUG-OFF** (`BO.on`): the judged contest. One jar, six rivals, a clock, a judge.
+- **A safari visit** (`BO.saf`): steps and park nets instead of a clock, and everything you net goes through `gainBug`. Three tickets in `TICK`: DAY (600 coins, 250 steps, 6 nets, from the first Bug-Off on), SILVER (1000, 270, 7, after `c9_done`), KING'S (1600, 290, 7, after `gameDone`). `TIER` says which kinds need a dearer ticket.
+
+**The bell** (`BELLS`) rings once a visit, somewhere between a third and half way. Five contests: FIRST TO THREE, THE BIG ONE, ALL SORTS, HOT SPOT, THE GOLDEN ONE. During it steps and nets are free, everybody plays by the same `Meeting` odds, and a zero never wins. `PRIZE` has a small prize for each place.
+
+**The Spotter's Card** (`CARD`, 54 kinds, scene `saf_spot`) is stamped by catches on safari only. `REWARDS` at 8, 18 and 30 stamps, at every day-ticket kind, and at a full card. The longer you go without a new stamp, the likelier the next one: `luck()`, `lacking()`, `BO.shy()`.
+
+**Qualifying** in chapter 5 is a safari visit with `qual:true`: free, two bugs, nets that never run out, then FIRST TO THREE. `CONTEST` covers it, so ch05.js knows nothing about it.
+
+**Flags:** `saf_on` = `'safari'` during a visit (a cup name during a Bug-Off) · `saf_go` what the visit was · `saf_qn` bugs brought in for qualifying · `saf_qual` qualified · `saf_sp` the card and the visit count · `saf_tk` free tickets · `saf_bl` a bell prize not handed over yet · `saf_rw0`… rewards given.
+
+**Saves:** a visit is never resumed. A save made in the middle of one wakes in the lodge (`wakeSafari`) with the team and every bug that was in that save, the same ticket back if nothing had been caught and the bell had not gone, and an offer to go again.
+
+If you put something in the park that is met by walking up to it, check `BO.saf`: nobody fights on safari. The golden bug of the day (post.js) is netted there instead of battled, see `goldenGuest`.

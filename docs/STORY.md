@@ -132,6 +132,12 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
    In the lodge lies the entry book from ten years ago, open at the last page: two children's names, yours and Jesse's, entered for
    *tomorrow morning*. Under "bug": "KING. small. round. grey." That is why you were in the Hollow that night: practising.
    A pencil note from the judge: "Pillbug? *Technically* not eligible. Let them enter anyway." Jesse closes the book and changes the subject.
+   **THE SAFARI** is how you qualify. Mr. Bunting puts your ticket down as "a trifle" on the buffet money, and you, Jesse and
+   some of the others walk the park for two bugs of any kind, which are yours to keep. You cannot fail it. Then a bell goes, the
+   loudspeaker shouts FIRST TO THREE, and that is the second half. Any place will do. After that: your jar, and the Bug-Off.
+   From then on the safari is open for good, and the first ticket is free. Every visit has steps and nets instead of a clock,
+   visitors who really catch things, one short surprise contest when the bell goes, and a Spotter's Card in the lodge with 54 kinds
+   on it. The prize for a full card is the duck, as a hat. Only one other person ever filled it. It was the duck.
 3. SWATCO arrives: **DEET & NELLA**, with a van. First tag battle.
 4. The Queen → battle → **HONEY CREST**. She tells the old story: the parcel, the bargain, the Hum. "And there must be a King, little one. I am only a Queen."
 5. She gives you **MAD HONEY**. "It opens a door that was never locked." Eat it in the meadow at night.
