@@ -6,7 +6,8 @@ Everything is a global. Open `index.html` and it runs. `?test` boots into a scri
 - **Screen:** 480×432 units (`GW`,`GH`), drawn on the global context `X`. The real canvas is 1–4× that, already scaled, so always draw in units and keep positions on whole units.
 - **World:** 1 world pixel = 2 units. Tiles are 16 world px (`TS`). The view is 240×216 world px (`VW`,`VH`), about 15×13 tiles.
 - **Time:** `update()` runs exactly 60×/s. Count frames, never use `Date`/`setTimeout` in game logic.
-- **State:** `G` (see `core/state.js`) is plain JSON and is what gets saved. `Opts` are device options.
+- **State:** `G` (see `core/state.js`) is plain JSON and is what gets saved. `Opts` are device options. `Save.write()` refuses when the slot holds a newer save (another tab went on); only the player may force it, from the menu. `Save.code(slot)`/`Save.decode(text)` turn a whole save into text and back (title → Load): Safari on iPhones clears a site's saves after a week without a visit.
+- **New version:** raise `VERSION` in `js/manifest.js`, or browsers keep playing the old files.
 
 ## Drawing text and UI (`core/ui.js`)
 `T(str,x,y,size,color,align,font)` · fonts `'body'` (Jersey 10), `'bold'` (Jersey 15), `'head'` (Press Start 2P, via `H()`).
@@ -29,6 +30,7 @@ Scenes.register('demo',{
 const result = await Scenes.push('demo',{...});
 ```
 Button hit areas must be at least 40 units tall (32 for dense lists). `UI.hit(id,x,y,w,h)` is an invisible button for custom art.
+A screen that is nothing but buttons belongs in `UI.NEAR`: a tap that lands just beside a button then still counts for it. Leave a screen out if it reads `Input.tap` itself.
 Everything must be usable with **only** the d-pad + A/B **and** with only taps.
 
 ## Input (`core/input.js`)
@@ -76,7 +78,7 @@ Text markup: `*key words*` red, `~dreamy~` wavy, `^shaking^`, `{name}`. Box hold
 
 `who` can be a CAST id (`story/dialog.js`), or an NPC on the map with `name:` and `sprite:`.
 
-**Losing never breaks a script.** `s.battle` only returns after a win (it offers a retry; "come back later" aborts the script). So set flags *after* the battle, and make every scripted event re-triggerable until its flag is set.
+**Losing never breaks a script.** `s.battle` only returns after a win (it offers a retry; "come back later" aborts the script, and the help from `tries` is still there next time). So set flags *after* the battle, and make every scripted event re-triggerable until its flag is set.
 
 ## Quests, gates and the guide arrow
 ```js
@@ -115,7 +117,7 @@ Runs the JS inside the page and saves a 960×864 screenshot (use `-` for no pict
 ## Additions (read these too)
 - **Gates**: `gates:{north:[x,y]}` in `defMap`. Exits, doors and `s.warp` accept a gate name as the destination: `{x,y,w,h,to:'mossywoods',at:'south'}`, `s.warp('mosswick','green','down')`.
 - **`extendMap('mosswick',{npcs,objects,exits,triggers,gates,enter:{if,once,run}})`** lets a later chapter add people, props, exits and arrival scenes to an earlier map without touching its file. `enter` hooks run in order after the map's own `onEnter`; `once:'flagName'` runs it one time only.
-- **`s.chapter(n,'TITLE','ACT TWO - …')`** chapter card. **`s.companion('jesse')`** somebody walks behind you (null to stop). **`s.swarm(['bee','stag',…])`** up to 14 bugs trail behind you. **`s.playAs('player_kid')`** play as another sprite (null to stop). These survive map changes and saving.
+- **`s.chapter(n,'TITLE','ACT TWO - …')`** chapter card, with its own colour and bug (`CHAPTERS` in story/script.js). `s.title([],{hold,draw:t=>…})` drops any picture of your own over the screen like a curtain. **`s.crest(id)`** stops the music for its ceremony, brings it back afterwards, and heals everybody. **`s.companion('jesse')`** somebody walks behind you (null to stop). **`s.swarm(['bee','stag',…])`** up to 14 bugs trail behind you. **`s.playAs('player_kid')`** play as another sprite (null to stop). These survive map changes and saving.
 - Small options worth knowing: an object with `hop:[x,y]` throws you to that tile (mapview then counts it as reachable). `lantern:0` on a map switches off the glow round the player, a number sets its radius. A theme can borrow another theme's tree with `THEMES.mine.tree='meadow'`. `Chars.looks={hat,jacket,pants,tool}` holds the drawn wardrobe. A trainer without a name uses the one in CAST. `MoveFx.warm(fx,opts)` prepares a battle effect before it is needed.
 - Map fields: `bounce:14` makes every step a slow floaty hop (Moon). `nofollow` / `nocompanion` hide followers. `quietZone:(x,y)=>0..1` greys out part of a map and swaps the music. `nohatch` stops eggs hatching there. `update(){}` runs every frame while the map is active (keep it cheap; use it to notice something and then `Script.run`).
 - **Pickups on the ground**: `['pickup',x,y,{item:{id:'berry',n:2,flag:'it_x'},if:'!it_x'}]` (or `item:{money:200,flag}` / `item:{gear:['hat','x'],flag}`).

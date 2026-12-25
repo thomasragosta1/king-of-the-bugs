@@ -156,7 +156,12 @@ defMap('dept',{
   ],
   exits:[{x:9,y:12,w:2,h:1,to:'mosswick',at:'dept',dir:'down',fixed:true,need:'gotStarter',who:'fern',no:async s=>s.say('fern',c1_old()?"Not in your pyjamas, and not while there's still a *mix-up* on the tray. We have standards. We have two.":"Not in your pyjamas, and not without a bug. We have *standards*. We have two.")}],
   async onEnter(s){if(!flag('woke'))await wakeUp(s);},
+  /** The morning you wake up: you're still in the middle of the silk, with your eyes shut */
+  drawOver(g){const b=C1BED;if(!b.on)return;const y=74-b.up;g.save();g.beginPath();g.rect(40,34,34,34);g.clip();Chars.draw(g,'player',56,y,'down',0,{});
+    if(b.on<2){g.fillStyle='#f6c8a0';g.fillRect(52,y-13,3,3);g.fillRect(58,y-13,3,3);g.fillStyle='#7a4a40';g.fillRect(52,y-11,3,1);g.fillRect(58,y-11,3,1);}g.restore();
+    g.fillStyle='#ece4f4';for(const[a,q,w]of[[47,65,18],[48,67,17],[49,69,15]])g.fillRect(a,q,w,1);g.fillStyle='#ffffff';g.fillRect(46,66,20,1);g.fillRect(48,68,16,1);g.fillStyle='#b8a4cc';g.fillRect(50,70,13,1);},
 });
+const C1BED={on:0,up:0};
 
 async function wakeUp(s){
   setFlag('woke');G.gear={hat:'none',jacket:'red',pants:'pajama',tool:'backpack'};s.rest('dept',10,10,'up');
@@ -165,8 +170,13 @@ async function wakeUp(s){
   await s.say('marshall','*Patient*, Nurse Fern. We say "patient".',{pic:null});
   await s.say('fern','You say "pupa". You say it every day.',{pic:null});
   await s.chapter(1,'THE MIX-UP','ACT ONE - THE MIX-UP');
-  s.face('marshall','left');s.place('marshall',6,5,'left');
-  await s.fadeIn(50);await s.wait(30);await s.emote('marshall','!');
+  s.face('marshall','left');s.place('marshall',7,5,'left');s.place('fern',7,3,'left');
+  // in bed, two slow blinks, up on your elbows, and out
+  const me=World.player;me.hidden=true;C1BED.on=1;C1BED.up=0;World.place(me,4,5);me.dir='right';World.snapCam();
+  await s.fadeIn(70);await s.wait(60);C1BED.on=2;for(const n of[14,26]){await s.fadeOut(6);await s.fadeIn(10);await s.wait(n);}
+  s.sfx('rustle');for(let i=0;i<8;i++){C1BED.up=i/2;await s.wait(2);}await s.wait(26);
+  C1BED.on=0;me.hidden=false;me.dir='down';s.sfx('hop');World.burst(56,60,'puff',5,{v:.8});World.burst(56,60,'spark',8,{c:'#ffffff'});
+  for(let i=1;i<=18;i++){const k=i/18;me.px=lerp(48,64,k);me.py=lerp(54,80,k);me.arc=Math.sin(k*Math.PI)*14;await s.wait(1);}me.arc=0;World.place(me,4,5);s.sfx('step');s.burst('player','dust',5);await s.wait(16);me.dir='right';await s.wait(14);await s.emote('marshall','!');
   await s.say('marshall',['Good morning! Do not be alarmed. How many fingers do you have?']);
   await s.say('fern','How many are you *holding up*, Doctor.');
   await s.say('marshall','Yes. That one also.');
@@ -177,7 +187,7 @@ async function wakeUp(s){
   await s.say('fern','Ten years.');
   await s.wait(40);
   await s.say('marshall','Ten years! Yes. Perfectly normal. For a cicada.');
-  await s.walk('marshall','r5');s.face('marshall','down');
+  await Promise.all([s.walk('marshall','r4'),s.walk('fern',[15,7])]);s.face('marshall','down');s.face('fern','left');
   await s.say('marshall',['When they carried you out of *Mushroom Hollow* you were holding a bug. Rather tightly.','We kept it with your belongings. Naturally, we kept it alive. This is a very good department.']);
   const old=c1_old();if(old){
     await s.say('fern',old>1?`And the other *${old}*, Doctor.`:'And the other one, Doctor.');
@@ -233,7 +243,7 @@ async function restHere(s){
 async function chooseStarter(s){
   const id=await s.scene('starter');if(!id)return;
   const b=newBug(id,5,{met:'The mix-up'});setFlag('starter',id);setFlag('gotStarter');gainBug(b);markSeen('firefly');markSeen('ambush');markSeen('strider');
-  s.sfx('fanfare');await s.say(null,`You picked the *${BUGS[id].name}*!`,{pic:'bug:'+id});
+  await s.say(null,`You picked the *${BUGS[id].name}*!`,{pic:'bug:'+id});
   await s.say('marshall','Yes. That one. I remember it well. It was exactly that shape.');
   await s.emote('marshall','sweat',30);
   const c=await s.choose('marshall',c1_old()?"You're quite certain? You don't remember any... *smaller* bug?":"You're quite certain? You don't remember any... *other* bug?",["I don't remember anything","There was something small..."]);
@@ -249,8 +259,9 @@ async function chooseStarter(s){
 }
 Scenes.register('starter',{
   ids:['ambush','firefly','strider'],line:['Hides in flowers. Hits like a truck. Holds grudges.','Glows when happy. Glows when cross. Fast.','Walks on water, and wants you to notice.'],
-  enter(){this.i=0;this.sure=false;UI.toasts=[];UI.setFocus('s0','starter');},
-  update(){if(Input.pressed('b')){if(this.sure){this.sure=false;UI.setFocus('s'+this.i,'starter');}}if(Test.fast&&this.t>5)Scenes.pop(Test.starter||'firefly');},
+  enter(){this.i=0;this.sure=false;this.got=0;UI.toasts=[];UI.setFocus('s0','starter');},
+  update(){if(this.got){const n=this.t-this.got;if(n===16||n===40)Sfx('hop');if(n===64)Sfx('ding');if(n>112)Scenes.pop(this.ids[this.i]);return;}
+    if(Input.pressed('b')){if(this.sure){this.sure=false;UI.setFocus('s'+this.i,'starter');}}if(Test.fast&&this.t>5)Scenes.pop(Test.starter||'firefly');},
   draw(){
     UI.backdrop('#3c5a78','#365270');H('WHICH ONE WAS YOURS?',GW/2,40,14,'#fff','center');
     this.ids.forEach((id,i)=>{const x=16+i*152,y=64,on=this.i===i,b=BUGS[id];if(UI.isFocus('s'+i)&&!this.sure)this.i=i;
@@ -260,8 +271,16 @@ Scenes.register('starter',{
       X.globalAlpha=.35;X.fillStyle='#fff';X.fillRect(x+20,y+20,6,70);X.fillRect(x+30,y+20,3,40);X.globalAlpha=1;
       T(b.name,x+72,y+158,textW(b.name,24)>128?20:24,INK,'center');cutRect(x+32,y+170,80,24,TYPES[b.type].col,3);T(b.type,x+72,y+188,18,'#fff','center');
       if(!this.sure&&UI.hit('s'+i,x,y,144,214)){this.i=i;this.sure=true;UI.setFocus('yes','starter');}});
-    const id=this.ids[this.i];UI.panel(16,292,GW-32,108,'box');TW_(wrap(this.sure?`The *${BUGS[id].name}* is looking at you. Is this the one?`.replace(/\*/g,''):this.line[this.i],410,22),36,326,26,22);
-    if(this.sure){if(UI.btn('yes',190,346,130,42,"That's the one",{color:'#b8e8a0'})){Scenes.pop(id);return;}if(UI.btn('no',330,346,110,42,'Hmm, no')){this.sure=false;UI.setFocus('s'+this.i,'starter');}}
+    const id=this.ids[this.i];
+    if(this.got){// this one: up close, two hops, and its name
+      const n=this.t-this.got,b=BUGS[id],u=ease.out(clamp(n/14,0,1)),c=TYPES[b.type].col,x0=88+this.i*152,cx=lerp(x0,GW/2,u),cy=lerp(136,196,u),k=lerp(1.75,3.75,u);X.fillStyle=`rgba(16,22,40,${.78*u})`;X.fillRect(0,0,GW,GH);
+      X.save();X.translate(cx,cy);X.globalAlpha=.5*u;for(let i=0;i<12;i++){const a=i/12*Math.PI*2+n*.008;X.fillStyle=i&1?c:'#fff8d8';X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(a-.13)*330,Math.sin(a-.13)*330);X.lineTo(Math.cos(a+.13)*330,Math.sin(a+.13)*330);X.fill();}X.globalAlpha=1;
+      for(let i=0;i<34;i++){const a=hash2(i,3)*6.28,v=2+hash2(i,7)*5,q=n-4,r=60+v*q*(1-q/190),s=2+hash2(i,9)*4;if(q<0||q>60)continue;X.globalAlpha=1-q/60;X.fillStyle=i%3?c:'#ffffff';X.fillRect(Math.round(Math.cos(a)*r-s/2),Math.round(Math.sin(a)*r-s/2+q*q*.012),s,s);}X.globalAlpha=1;
+      const hop=n>16&&n<64?Math.abs(Math.sin((n-16)/24*Math.PI))*44:0;X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(0,98,70-hop*.6,12-hop*.12,0,0,7);X.fill();X.drawImage(BugArt.get(id,{frame:Math.floor(n/9)%2}),-32*k,-34*k-hop,64*k,64*k);X.restore();
+      if(n>30){const q=ease.back(clamp((n-30)/14,0,1));H(b.name,GW/2,352,Math.round(30*q),'#fff','center');cutRect(GW/2-46,366,92,26,c,3);T(b.type,GW/2,386,20,'#fff','center');}
+      return;}
+    UI.panel(16,292,GW-32,108,'box');TW_(wrap(this.sure?`The *${BUGS[id].name}* is looking at you. Is this the one?`.replace(/\*/g,''):this.line[this.i],410,22),36,326,26,22);
+    if(this.sure){if(UI.btn('yes',190,346,130,42,"That's the one",{color:'#b8e8a0'})){this.got=this.t;Fx.flash('#ffffff',14);Sfx('fanfare');return;}if(UI.btn('no',330,346,110,42,'Hmm, no')){this.sure=false;UI.setFocus('s'+this.i,'starter');}}
     UI.footer(this.sure?[['a','Choose'],['b','Back']]:[['a','Look closer']]);
   }});
 // ── Mosswick Village ────────────────────────────────────────
@@ -591,7 +610,9 @@ defMap('museum',{
     {id:'c1_visitor2',name:'SMALL VISITOR',sprite:'kid2',x:11,y:3,dir:'left',talk:s=>s.say('c1_visitor2',flag('museumDone')?'The spoon is still better.':'I\'ve seen spoons before. This one\'s *better*.')},
   ],
   exits:[{x:8,y:11,w:2,h:1,to:'mosswick',at:'museum',dir:'down',fixed:true}],
+  drawOver(g,cx,cy,t){const im=C1UP.im,p=World.player;if(!im)return;const u=ease.back(clamp((t-C1UP.t0)/14,0,1)),z=24*u,x=p.px+8,y=p.py-14-u*6,q=g.createRadialGradient(x,y,2,x,y,24);q.addColorStop(0,'rgba(255,240,180,.8)');q.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=q;g.fillRect(x-24,y-24,48,48);g.drawImage(im,Math.round((x-z/2)*2)/2,Math.round((y-z/2)*2)/2,z,z);},
 });
+const C1UP={im:null,t0:0};
 /** One end of the tin-can telephone. */
 defObj('ch01_can',{w:1,h:1,label:'Pick up',size:[20,30],art(p){const t=ramp('#c8ccd8'),w=ramp('#a8703c');p.rect(8,16,3,13,w[2]);p.rect(3,14,14,3,w[3]);p.grect(6,5,8,9,t,{horiz:true});p.rect(6,5,8,1,t[4]);p.rect(6,9,8,2,'#d8483c');p.curve(10,5,12,0,19,1,'#e8dcc0');p.rect(5,28,9,2,w[1]);p.outline();}});
 async function giftShop(s){await s.read(['Mugs. Pencils. A tea towel of your sleeping face.','You feel something you will never have a word for.']);}
@@ -617,8 +638,12 @@ async function pettiboneTalk(s){
     await s.battle({name:'CURATOR PETTIBONE',sprite:'pettibone',who:'pettibone',team:c1_fit([['clothesmoth',4],['clothesmoth',3]],[['clothesmoth',2],['clothesmoth',2]],[['clothesmoth',4],['clothesmoth',4]]),bg:'lab',money:80,lose:'My word. That was a *professional* swing.'});
     await s.say('pettibone',['You\'re you. You\'re actually you. Ten years I\'ve been doing your voice.','(clears throat, in your voice) "Five more minutes." ...It\'s not even close, is it.']);
     await s.walk('pettibone','r1 u0');s.sfx('glass');await s.say('pettibone','You had better have this back.');
-    G.gear.tool='net';G.gearOwned.net=1;await s.give('bugnet');setFlag('hasNet');
-    G.gear.hat='cap';s.sfx('item');await s.read('He takes the *red cap* off the dummy, too. It still fits.');
+    const dummy=cap=>{const b=World.objs.find(o=>o.o.id==='ex_bed');if(b){b.o=Object.assign({},b.o,{cap});b._ok=null;}};   // it keeps your cap till he takes it off
+    // both of them held up where you can see them, clear of the text
+    {const p=World.player;const c=World.cam,y0=c.y;c.follow=false;for(let i=1;i<=26;i++){c.y=y0+48*ease.inOut(i/26);await s.wait(1);}s.face('player','down');setFlag('hasNet');World.refresh();dummy(true);C1UP.im=ItemArt.get('bugnet');C1UP.t0=World.t;s.sfx('item');s.burst('player','star',12);await s.wait(46);}
+    G.gear.tool='net';G.gearOwned.net=1;await s.give('bugnet');C1UP.im=null;await s.wait(20);
+    G.gear.hat='cap';dummy(false);s.flash('#ffffff',10);s.sfx('item');s.burst('player','spark',16,{v:1.6,c:'#f06050'});await s.jump('player',3);await s.wait(36);await s.read('He takes the *red cap* off the dummy, too. It still fits.');
+    s.camBack(26);
     await s.say('pettibone',['The nets in the shop are all right. That one *knows* things.','If you want bugs, Mossy Woods is north. Though they say it\'s gone a bit... quiet in there.']);
     setFlag('museumDone');s.heal();s.rest('mosswick',48,19,'down');s.quest('c1_north');return;
   }

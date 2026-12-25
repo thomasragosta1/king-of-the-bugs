@@ -885,14 +885,16 @@ defMap('quietaway',{
 });
 async function canTalk(s){
   if(flag('c13_tin'))return s.read('A tin can on a string. The string goes up into the dark. It\'s still *warm*.');
-  s.bars(true);await s.read('A tin can, on a string. The string goes up through the ceiling. It\'s *twitching*.');await s.read('You hold it to your ear.');s.music(null);await s.wait(70);
-  const j=(t,o)=>s.say('ch13_tin',t,Object.assign({pic:null},o));
+  // every time Jesse says something the string jumps, and a bit of colour comes back round the can
+  const can=World.objs.find(o=>o.o.id==='can'),line=async()=>{if(!can)return;can.o=Object.assign({},can.o,{warm:Math.min(76,(can.o.warm||14)+7),up:10});World.burst((can.x+.5)*TS,(can.y-1.4)*TS,'note',2,{v:.5,g:-.02,life:44,c:'#ffe8a0'});for(let i=0;i<12;i++){can.x=can.x0+(i%4<2?.09:-.09)*(1-i/12);await s.wait(1);}can.x=can.x0;};if(can)can.x0=can.x;
+  s.bars(true);await s.read('A tin can, on a string. The string goes up through the ceiling. It\'s *twitching*.');await s.read('You hold it to your ear.');s.music(null);await s.wait(30);s.pan(37,18,240);await s.wait(40);
+  const j=async(t,o)=>{for(const p of Array.isArray(t)?t:[t]){line();await s.say('ch13_tin',p,Object.assign({pic:null},o));}};
   await j('...ello? *Hello?* Is this... How do you *tell* if...');await s.wait(40);await j('{name}. It\'s me. I\'ve got hold of the other end.',{name:'JESSE'});await s.wait(50);await s.emote('player','!',40);
   const J=t=>j(t,{name:'JESSE'});await J('They\'ve got you in a *chair*. You\'re asleep. You\'re *smiling*. I don\'t like it.');await J('Doc\'s shouting at somebody with a clipboard. He\'s really bad at it. He keeps saying *sorry*.');
   const c=await s.choose('ch13_tin','',['I can hear you!','It\'s nice here. It\'s horrible.','Is King there?'],{name:'JESSE',pic:null});await s.wait(40);await J(['Dunno if you can hear me. I\'m going to keep going. I\'m *good* at that.','Dunno if you can hear me. I\'m going to keep going. I did ten years of it *last* time.','I can\'t... You\'ve gone all crackly.'][c]);
   await s.wait(30);await J('King went in after you. He just walked at the wall. He kept on walking at it till there was a *hole*.');await J('He\'s the size of a *grape*, {name}.');await s.wait(50);
-  await J('So whatever they give you, don\'t sign it. Don\'t *initial* anyth-');s.sfx('click');await s.wait(90);await s.read('The string goes slack.');await s.wait(50);await s.choose(null,'',['...I initialled it four times.']);await s.wait(30);
-  setFlag('c13_tin');s.sfx('type');await s.wait(40);s.sfx('type');await s.wait(40);s.sfx('tick');await s.read('Behind you, a long way off, somebody is *typing*.');s.mapMusic();s.bars(false);
+  await J('So whatever they give you, don\'t sign it. Don\'t *initial* anyth-');s.sfx('click');if(can)for(let i=0;i<30;i++){can.o.warm*=.9;await s.wait(1);}if(can)can.o.warm=0;await s.wait(60);await s.read('The string goes slack.');await s.wait(50);await s.choose(null,'',['...I initialled it four times.']);await s.wait(30);
+  setFlag('c13_tin');s.sfx('type');await s.wait(40);s.sfx('type');await s.wait(40);s.sfx('tick');await s.read('Behind you, a long way off, somebody is *typing*.');await s.camBack(30);s.mapMusic();s.bars(false);
 }
 async function holeTalk(s){
   await s.read(['A hole in the skirting board. It\'s been *chewed*. It\'s exactly as wide as a grape.','There\'s light on the other side. It\'s a colour you\'d forgotten to *miss*.']);
@@ -989,6 +991,17 @@ async function awake(s,id){
     a_pip:flag('c13_nedgift')?['LOOK! It\'s on my JUMPER! It\'s got TOO MANY LEGS!','It\'s the RIGHT AMOUNT of too many!']:['GO AFTER HIM! He\'s getting AWAY! He\'s got a HAT!','THIS IS THE BEST DAY! It\'s the only day! *IT\'S STILL THE BEST ONE!*'],a_agn:'Two hundred! I *counted!* I\'m going to let them get *everywhere!*',a_wen:'Nine more, I should think. I can feel them *queueing*. Glorious.',a_plum:'It goes *UP!* The tune! It went UP! I *KNEW* it!',a_horn:'You *BLOW* in it! That\'s what the hole\'s for!',a_baker:'It\'s the *MIDGES!* It was the midges the WHOLE TIME! Bless their tiny *knees!*',a_dot:'It\'s all *different!* I\'ve got no idea what ANY of it is! I\'ve put the prices UP!'}[id];
   const e=s.ent(id);if(e)s.jump(id,2);await s.say(id,L);
 }
+/** DOC's arm, in at the top of the hole. Whoever wears the sprite is the hand. */
+const A13={grip:0};
+{const draw=Chars.draw,SX=367,SY=18,disc=(g,x,y,r,c)=>{g.fillStyle=c;for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r+r*.6-j*j));g.fillRect(Math.round(x)-w,Math.round(y)+j,w*2+1,1);}};
+  Chars.draw=function(g,id,x,y,dir='down',fr=0,o={}){if(id!=='ch13_arm')return draw.call(Chars,g,id,x,y,dir,fr,o);
+    const L=Math.hypot(x-SX,y-SY)||1,ux=(x-SX)/L,uy=(y-SY)/L,n=Math.ceil(L/1.5),P=[];for(let i=0;i<=n;i++){const k=i/n*(1-7/Math.max(L,14)),b=Math.sin(k*Math.PI)*L*.09;P.push([SX+(x-SX)*k+b,SY+(y-SY)*k]);}
+    g.save();g.beginPath();g.moveTo(286,28);g.lineTo(361,26);g.lineTo(380,36);g.lineTo(424,130);g.lineTo(286,130);g.closePath();g.clip();
+    for(const[X1,Y1]of P)disc(g,X1,Y1,6,'#3a3c58');disc(g,x,y,5,'#3a3c44');
+    const F=A13.grip?[[-5,3],[-2,5],[2,5],[5,3]]:[[-6,4],[-2,7],[2,7],[6,3]];for(const[a,b]of F){g.fillStyle='#3a3c44';g.fillRect(Math.round(x)+a-2,Math.round(y)+b-4,4,6);}
+    disc(g,x,y,4,'#ccd2b4');for(const[a,b]of F){g.fillStyle='#ccd2b4';g.fillRect(Math.round(x)+a-1,Math.round(y)+b-4,2,5);}g.fillStyle='#a4ac90';g.fillRect(Math.round(x)-2,Math.round(y)+2,5,1);g.fillStyle='#e4e8d0';g.fillRect(Math.round(x)-2,Math.round(y)-2,3,1);
+    for(const[X1,Y1]of P)disc(g,X1,Y1,5,'#c4cbdc');for(const[X1,Y1]of P)disc(g,X1-1,Y1,4,'#f2f4f8');const[ex,ey]=P[P.length-1];disc(g,ex,ey,5,'#2c3f80');disc(g,ex-ux*2,ey-uy*2,5,'#f2f4f8');g.restore();};
+}
 /** The wall the bench has been looking at. */
 async function wallTalk(s){
   if(!ck())return s.read(flag('c13_wt')?'The wall. It\'s the only thing in Mosswick that *wants* you to look at it. No. The other thing.':(setFlag('c13_wt'),['A wall, where the view was. It has been cleaned so often there\'s a *shine* on it.','You knock. It sounds as if it\'s got a great deal *behind* it.']));
@@ -1004,9 +1017,12 @@ async function wallTalk(s){
   const T0=team().filter(b=>b&&b.key!=='king').slice(0,5),spots=[[19,7],[20,7],[23,7],[24,7],[24,6]];for(let i=0;i<T0.length;i++){const b=T0[i];s.sfx('pop');s.spawn({id:'c13_t'+i,sprite:null,bugSprite:BUGS[b.id]?b.id:'beetle',x:21,y:6,dir:'down',solid:false});await s.walk('c13_t'+i,[spots[i][0],spots[i][1]],{speed:9,ghost:true});await s.jump('c13_t'+i,2.2);s.burst('c13_t'+i,'spark',6,{c:'#ffe890'});await s.wait(8);}
   await s.wait(20);if(T0.length){await s.read(T0.map(b=>'*'+bugName(b)+'*').join('. ')+'.');await s.read('You count them. You count them *again*.');}
   rise();s.sfx('heal');for(let i=0;i<T0.length;i++)s.emote('c13_t'+i,'heart',50);await s.emote(K0,'heart',60);await s.read('Your bag is heavy. Your hat\'s back on. It\'s got a small *bite* out of it.');await s.wait(40);
-  await s.say('ch13_doc','{name}! There\'s a *hole* in this! Is that you? Give me your hand!',{pic:null});await s.wait(30);await s.read('An arm comes through, up to the elbow. It feels about. It gets hold of King, very *gently*, and then it gets hold of you.');
-  const h=await s.choose('ch13_doc','Is this a hand? I\'m never *sure*.',['That\'s my foot.','That\'s a hand.','That\'s King.'],{pic:null});await s.say('ch13_doc',['It\'ll *do*.','Good! Good. Hold on to it.','Then hold on to *him*.'][h],{pic:null});await s.wait(30);s.sfx('whoosh');s.jump('player',5);
-  await s.fadeOut(50,'#ffffff');s.music(null);await s.wait(60);for(let i=0;i<T0.length;i++)s.despawn('c13_t'+i);await s.say('ch13_doc','You\'ve been *smiling*. For an hour. It was awful.',{pic:null});await s.wait(20);await s.say('ch13_tin','Did you sign anything?',{pic:null,name:'JESSE'});await s.choose(null,'',['No.','King dealt with it.','...Define sign.']);await s.wait(20);await s.say('ch13_tin',['Right. I\'m going back to the *queue*.','I left the *kettle* holding our place.'],{pic:null,name:'JESSE'});await s.wait(20);await s.say('ch13_doc','On your feet. They\'re calling *us*.',{pic:null});await s.wait(20);
+  await s.say('ch13_doc','{name}! There\'s a *hole* in this! Is that you? Give me your hand!',{pic:null});await s.wait(30);
+  const K=s.ent(K0),me=World.player,arm=s.spawn({id:'c13_arm',sprite:'ch13_arm',x:22,y:6,dir:'down',solid:false}),hand=s.ent('c13_arm')||arm;A13.grip=0;hand.zoff=60;const at13=(x,y)=>{hand.px=x-8;hand.py=y-15;},go13=async(x,y,n,f)=>{const a=hand.px+8,b=hand.py+15;for(let i=1;i<=n;i++){const k=ease.inOut(i/n);at13(lerp(a,x,k),lerp(b,y,k));if(f)f(k);await s.wait(1);}},pat=async(x,y)=>{for(let i=0;i<2;i++){await go13(x,y,5);s.sfx('tick');World.burst(x,y+2,'dust',4);await go13(x,y-6,7);}};
+  at13(367,24);s.sfx('whoosh');World.burst(367,34,'spark',10,{v:1.6,c:'#e8eaee'});await go13(330,94,30);await pat(326,108);await go13(360,82,16);await pat(360,88);
+  await s.read('An arm comes through, up to the elbow. It feels about.');await go13(344,96,18);A13.grip=1;s.sfx('pop');await s.wait(14);await go13(344,84,24,k=>{K.arc=k*12;});await s.read('It gets hold of King, very *gently*.');await go13(357,92,18,k=>{K.px=336+k*13;K.arc=12-k*8;});s.sfx('pop');await s.jump('player',1.4);await s.read('And then it gets hold of you.');
+  const h=await s.choose('ch13_doc','Is this a hand? I\'m never *sure*.',['That\'s my foot.','That\'s a hand.','That\'s King.'],{pic:null});await s.say('ch13_doc',['It\'ll *do*.','Good! Good. Hold on to it.','Then hold on to *him*.'][h],{pic:null});await s.wait(30);s.sfx('whoosh');s.shake(2,10);s.burst('player','spark',14,{v:2,c:'#fff8e0'});
+  await Promise.all([go13(367,22,34,k=>{me.arc=K.arc=k*70;}),s.fadeOut(50,'#ffffff')]);me.arc=K.arc=0;K.px=K.x*TS;s.despawn('c13_arm');s.music(null);await s.wait(60);for(let i=0;i<T0.length;i++)s.despawn('c13_t'+i);await s.say('ch13_doc','You\'ve been *smiling*. For an hour. It was awful.',{pic:null});await s.wait(20);await s.say('ch13_tin','Did you sign anything?',{pic:null,name:'JESSE'});await s.choose(null,'',['No.','King dealt with it.','...Define sign.']);await s.wait(20);await s.say('ch13_tin',['Right. I\'m going back to the *queue*.','I left the *kettle* holding our place.'],{pic:null,name:'JESSE'});await s.wait(20);await s.say('ch13_doc','On your feet. They\'re calling *us*.',{pic:null});await s.wait(20);
   s.bars(false);setFlag('c13_done');if(QUESTS.c14)s.quest('c14');else G.quest='c14';
   if(MAPS.courtroom){const[x,y]=arrival('courtroom','start');s.rest('courtroom',x,y,'up');await s.warp('courtroom','start','up','white');}
   else{s.rest('quietvillage',22,6,'down');await s.fadeIn(30);await s.read('*(To be continued.)*');}

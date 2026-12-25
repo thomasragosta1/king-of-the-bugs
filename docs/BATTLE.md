@@ -18,7 +18,8 @@ Goal: Pokémon's rhythm, half the waiting. A wild fight takes 10–25 seconds, a
 - Catching: `chance = base(rarity) * (1.35 - hp%) * net * status(1.5) * perk`, three wobbles, a gold star at the end. Ordinary nets are free and unlimited. Show the odds in words (Tricky / Fair / Good / Certain). Can't catch trainers' bugs.
 - Switching costs a turn, except right after a foe goes down (free offer). Fleeing works unless sticky or `noRun`.
 - `first:true` (player swung the net first in the field): foe starts with −15% HP and loses its first move.
-- `tries` (how many times you've lost this one): foes get −10% HP each, up to −30%, no announcement.
+- `tries` (how many times you've lost this one, kept in the flag `lost_…` until you win): foes get −10% HP each, up to −30%, no announcement.
+- `vanish:true` (The Quiet, once): when the foe is beaten it simply isn't there any more. No tumble, no XP, no fanfare, no "You beat…"; the colour comes back and the battle closes.
 - Golden bugs: sparkle, recoloured, +5% stats, always friendly odds.
 - `kind:'trainer'|'wild'`. `team:[[id,lv,{moves,gold,nick}]]`. Result popped: `{win,lost,caught,ran,bug}`.
 - `ally:{name,sprite,bug:[id,lv]}` attacks once each round, can't be hurt. `sprite2/name2` = second trainer drawn beside the first.

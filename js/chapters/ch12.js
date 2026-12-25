@@ -60,7 +60,18 @@ const Q=id=>G.quest===id,R=id=>questReached(id),P=id=>questPast(id),step=(a,b)=>
 const OAK=['#4c2c28','#6c4030','#94603c','#b88050','#e0b478'],GREEN=['#123c38','#1c5c50','#2c7c68','#48a084','#88d0a8'],INK='#4a3a48',RED=['#5c1828','#8c2838','#c04048','#e87868','#ffc0a8'];
 const launch=()=>step('c12','c12_blue'),over=()=>flag('gameDone');
 /** A letter, read by itself in the dark. */
-const card=(text)=>Dialog.say(null,text,{style:'card'});
+/** Jesse's letters are paper: an envelope first, then what was in it. */
+const card=(text,o={})=>{const p=Dialog.say(null,text,{style:o.env?'envelope':'letter',auto:text?0:70}),a=Dialog.active;if(a){a.above=o.above||[];a.ring=o.ring;}return p;};
+{const draw=Dialog.draw;Dialog.draw=function(){const a=this.active;if(!a||(a.style!=='letter'&&a.style!=='envelope'))return draw.call(this);
+  const u=ease.out(clamp(a.t/20,0,1)),env=a.style==='envelope',w=GW-16,h=env?232:206,x=8,up=a.above||[],pg=a.pages[a.i]||[''],y=Math.round(lerp(GH,env?92:110,a.i||up.length?1:u));X.fillStyle='rgba(8,8,16,'+(.62*(env?u:1))+')';X.fillRect(0,0,GW,GH);
+  X.fillStyle='rgba(8,6,20,.4)';X.fillRect(x+6,y+8,w,h);X.fillStyle=env?'#d8bc88':'#d8ccb0';X.fillRect(x,y,w,h);X.fillStyle=env?'#f0dcb0':'#fdf8ea';X.fillRect(x+2,y+2,w-4,h-6);
+  if(env){X.strokeStyle='#dcc290';X.lineWidth=2;X.beginPath();X.moveTo(x+4,y+4);X.lineTo(x+w/2,y+100);X.lineTo(x+w-4,y+4);X.stroke();
+    const sx=x+w-86,sy=y+18;X.fillStyle='#fffaf0';X.fillRect(sx,sy,64,72);for(let i=0;i<8;i++){X.fillStyle='#f0dcb0';X.fillRect(sx+2+i*8,sy-2,4,4);X.fillRect(sx+2+i*8,sy+70,4,4);}X.fillStyle='#8cc8a8';X.fillRect(sx+6,sy+6,52,60);const im=BugArt.get('pillbug',{frame:0});X.drawImage(im,sx+4,sy+8,56,56);
+    X.strokeStyle='rgba(90,70,120,.55)';X.lineWidth=3;for(const r of[22,28]){X.beginPath();X.arc(sx-4,sy+52,r,0,7);X.stroke();}for(let i=0;i<3;i++){X.beginPath();X.moveTo(sx-86,sy+42+i*10);X.lineTo(sx-34,sy+42+i*10);X.stroke();}
+    this.rich(pg,x+18,y+h-54,Math.floor(a.n),a.t);}
+  else{X.fillStyle='#c8dcec';for(let i=0;i<6;i++)X.fillRect(x+10,y+46+i*26,w-20,1);X.fillStyle='#f0b8b0';X.fillRect(x+13,y+2,1,h-6);X.fillStyle='rgba(120,90,60,.10)';X.fillRect(x+2,y+(h>>1),w-4,2);X.fillRect(x+(w>>1),y+2,2,h-6);if(a.ring){X.strokeStyle='rgba(140,84,40,.34)';X.lineWidth=5;X.beginPath();X.arc(x+w-92,y+142,42,.3,6.1);X.stroke();X.strokeStyle='rgba(140,84,40,.2)';X.lineWidth=2;X.beginPath();X.arc(x+w-91,y+143,37,0,7);X.stroke();}
+    if(up.length)this.rich(up,x+18,y+40,1e4,a.t);this.rich(pg,x+18,y+40+up.length*26,Math.floor(a.n),a.t);}
+  if(a.n>=this.len(a)&&!a.auto){const b=Math.sin(a.t*.16)*2,X0=x+w-26,Y0=y+h-22+b;X.fillStyle='#e8483c';X.beginPath();X.moveTo(X0-7,Y0);X.lineTo(X0+7,Y0);X.lineTo(X0,Y0+9);X.fill();}};}
 const J=()=>G.companion==='jesse';
 // ── art for this chapter ────────────────────────────────────
 const env=(p,x,y,w,h,c='#fff4dc',l='#b89c88',s='#d84c48')=>{p.rect(x,y,w,h,l);p.rect(x,y,w-1,h-1,c);p.line(x,y,x+(w>>1),y+(h*.55|0),l);p.line(x+w-1,y,x+(w>>1),y+(h*.55|0),l);if(s)p.rect(x+w-4,y+1,2,2,s);};
@@ -454,6 +465,23 @@ async function review(s){const r=reviewed();if(!r)return s.read(['An empty frame
 const ferry=async s=>{const i=await s.choose('nav','Where to? I know *all* the ways. I just don\'t know which one this is.',['The Moon','Mosswick','Nowhere']);if(i===0)await s.warp('moon','start','down','white');else if(i===1)await s.warp('mosswick','ch12_ramp','down','fade');};
 MAPS.mosswick.gates.ch12_ramp=[45,34];
 let shy=0;
+/** ONE! And this is what it looked like from the bank. */
+async function liftOff(s){
+  World.load('mosswick',37,34,'right');World.banner=null;World.player.hidden=true;for(const e of World.tail||[])e.hidden=true;
+  for(const id of['cmd','nav','eng'])s.hide(id);
+  const fans=[['ch12_pip',38,33],['d_sal',37,33],['d_barb',37,35],['d_clyde',38,35],['d_tour',36,34],['d_marge',36,33],['d_tomi',36,32]].filter(([id])=>s.ent(id));for(const[id,x,y]of fans)s.place(id,x,y,'right');
+  const ship=World.objs.find(o=>o.o.id==='ch12_ship');await World.panTo(43,29,1);if(!ship)return;const x0=ship.x,y0=ship.y;ship.o=Object.assign({},ship.o,{z:90});
+  const blast=(n,v)=>{for(const x of[41,43.5,47,49.5]){World.burst(x*TS,34.4*TS,'splash',n,{v:v,c:pick(['#ffffff','#c8ecff','#8cc8f4'])});World.burst(x*TS,34.4*TS,'puff',1,{v:v*.7,g:-.01,life:44});}};
+  s.sfx('engine');await s.fadeIn(12);
+  for(let i=0;i<66;i++){ship.x=x0+(i%4<2?.06:-.06)*(1+i/40);if(i%5===0)blast(3,1+i/50);if(i%22===0)s.shake(2+(i/22|0),24);await s.wait(1);}
+  Music('flight');s.sfx('explode');s.shake(6,70);s.flash('#fff8e0',14);for(const[id]of fans.slice(1))s.jump(id,rnd(2,3.2));
+  s.walk('ch12_pip',[46,34],{speed:7,ghost:true});
+  // slowly at first, then the camera goes up after it, with the village dropping away underneath
+  let h=0,c=0;const cam=World.cam,cy=cam.y;for(let i=0;i<172;i++){h=i<80?8*Math.pow(i/80,2.2):h+.22+Math.max(0,i-138)*.03;if(i>56)c=Math.min(cy/TS,c+(Math.max(0,h-1)-c)*.1);ship.x=x0+(i%4<2?.05:-.05)*(1-Math.min(1,i/90));ship.y=y0-h;cam.y=cy-c*TS;
+    if(i<70&&i%4===0)blast(4,2.2);if(i%4===0)World.burst((x0+4.5)*TS+rnd(-26,26),(ship.y+4.6)*TS,'puff',2,{v:.8,vy:2.6,life:50});if(i%34===20)for(const[id]of fans.slice(1))s.jump(id,rnd(1.6,2.8));
+    if(i===150)s.fadeOut(20,'#fff');await s.wait(1);if(Test.fast&&i>6)break;}
+  await s.fadeOut(12,'#fff');
+}
 async function touchBlue(s){
   if(P('c12_blue'))return s.say('eng','You can touch it *now*. Everybody touches it now. It was more special before.');
   if(!Q('c12_blue'))return s.say('eng','*Don\'t.*');
@@ -468,7 +496,7 @@ async function touchBlue(s){
   await s.say('cmd','If nobody has ever *started* it. How have we been flying the ship?');await s.wait(60);s.face('nav','up');await s.say('nav','...*Downhill.*');await s.wait(80);
   await s.say('cmd','For four hundred and nineteen *million*...');await s.say('nav','It\'s a really *long* hill.');await s.wait(50);
   s.sfx('engine');s.shake(2,40);await s.wait(20);await s.say('ch12_pip2','TEN! NINE! EIGHT! SIX!',{pic:'pip',name:'OUTSIDE'});await s.say('ch12_all','*SEVEN, PIP!*',{pic:null,name:'OUTSIDE'});await s.say('ch12_pip2',"I'm SAVING it!",{pic:'pip',name:'OUTSIDE'});
-  await s.say('ch12_all',['FIVE! FOUR! THREE!','TWO!','^ONE!^'],{pic:null,name:'OUTSIDE'});s.shake(5,60);s.sfx('rumble');await s.fadeOut(40,'#fff');
+  await s.say('ch12_all',['FIVE! FOUR! THREE!','TWO!','^ONE!^'],{pic:null,name:'OUTSIDE'});s.shake(5,60);s.sfx('rumble');await s.fadeOut(24,'#fff');await liftOff(s);
   await s.mini('flight',{must:true});
   s.quest('c12_moon');await s.warp('moon','start','down','white');
 }
@@ -1150,7 +1178,7 @@ thing('ch12_filer',{w:4,h:2,size:[92,72],frames:8,fps:5,light:{x:14,y:-26,r:44,c
     p.rect(cx-5,cy-5,11,10,'#a87848');p.rect(cx-5,cy-5,11,1,'#e0b070');p.rect(cx-1,cy-5,2,10,'#f0e0b8');p.rect(cx-5,cy,11,1,'#f0e0b8');if(f&1){p.set(cx-8,cy-8,'#f0d8ff');p.set(cx+9,cy-7,'#f0d8ff');p.set(cx+10,cy+6,'#f0d8ff');}
     p.outline('auto',{k:.42});p.stamp(_bug('holebeetle',f>>2),28,6);p.behind=true;p.ell(46,65,42,4,'#1008204a');p.behind=false;}});
 async function letter(s,i){
-  const[,head,body]=LET[i];s.sfx('paper');await card(head);for(const t of body)if(t)await card(t);else await s.wait(50);setFlag('c12_j'+(i+1));World.refresh();
+  const[,head,body]=LET[i];s.sfx('paper');await card(head,{env:1});s.sfx('paper');const above=[];for(const t of body){await card(t,{above:above.slice(),ring:i===7});above.push(...wrap(t.replace(/\{name\}/g,G.name||'you'),432,22));}setFlag('c12_j'+(i+1));World.refresh();
   if(i===7)await s.emote('player','...',50);
   if(i<9){s.sfx('paper');return;}
   s.bars(true);await s.wait(40);await s.read('You put all ten of them back in the rubber band.');await s.wait(30);s.sfx('rumble');s.shake(3,40);await s.emote('player','!',30);

@@ -42,6 +42,7 @@ body.touch #ctrl{display:block;position:relative;flex:1;width:100%;z-index:1;min
 body.touch.land{justify-content:center;padding:0 0 var(--low,0px)}
 body.touch.land #ctrl{position:fixed;inset:0;pointer-events:none}
 body.touch.land #pad{pointer-events:auto;top:auto;bottom:18px;transform:none;left:max(8px,env(safe-area-inset-left));width:min(17vw,150px)}
+body.touch.land #pad::before{inset:-28px -8px -28px -28px}body.touch.land.lefty #pad::before{inset:-28px -28px -28px -8px} /* not over the picture */
 body.touch.land #ab{top:auto;bottom:18px;transform:none;right:max(8px,env(safe-area-inset-right));width:min(17vw,150px);aspect-ratio:1}
 body.touch.land #ab .a,body.touch.land #ab .b{width:52%}
 body.touch.land #mid{left:auto;right:max(12px,env(safe-area-inset-right));top:14px;width:110px}
