@@ -134,7 +134,7 @@ const MoveFx=(()=>{
     /** n particles thrown outward from a point */
     spray(n,x,y,v,o={}){for(let i=0;i<n;i++){const a=o.a===undefined?rnd(TAU):o.a+rnd(-(o.sp||.6),o.sp||.6),k=v*rnd(.35,1);this.emit(Object.assign({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,life:rint(12,26),s:rint(1,3)},o,{a:o.rot?rnd(TAU):a,t:o.t||0}));}}
     update(){
-      if(this.done)return;this.t++;
+      if(this.done)return;this.t++;if(this.cues&&this.cues[this.t])Sfx(this.cues[this.t]);
       if(this.def.step)this.def.step(this,this.t);
       for(const p of this.parts){if(++p.t<=0)continue;p.x+=p.vx;p.y+=p.vy;p.vx*=p.drag;p.vy=p.vy*p.drag+p.g;if(p.va)p.a=(p.a||0)+p.va;if(p.floor&&p.y>p.floor){p.y=p.floor;p.vy*=-.4;p.vx*=.6;}}
       this.parts=this.parts.filter(p=>p.t<p.life);
@@ -441,33 +441,83 @@ const MoveFx=(()=>{
     },
     over(g,f,t){gather(g,f,t);blow(g,f,t,120,['#083840','#18a088','#58e8c0','#ffe890','#fff'],1.1);const s=seg(t,134,142);if(s>0&&blink(t,158))upright(g,f,120,()=>S.draw(g,'delivered',0,58,{a:-.2,s:lerp(3,1.5,ease.in(s))}));}};
 
+  /** A bug remade in light: its own shading, in five golds, facing right */
+  const lit=new Map();
+  function lightBug(id){let c=lit.get(id);if(c)return c;const b=BugArt.get(id,{flip:true});c=makeCanvas(b.width,b.height);const g=c.getContext('2d');g.drawImage(b,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data;
+    for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const l=(d[i]*.3+d[i+1]*.55+d[i+2]*.15)/255,k=hexRGB(l<.16?'#7c3414':l<.32?'#c87420':l<.5?'#f0a830':l<.72?'#ffdc70':'#fffbe0');d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2];}g.putImageData(im,0,0);lit.set(id,c);return c;}
   FX.burst_king={hit:138,len:184,burst:true,
-    init(f){let ids=DEX.filter(id=>G.seen[id]&&id!=='king'&&id!=='pillbug');if(!ids.length)ids=G.party.map(b=>b.id);const n=Math.max(27,ids.length);f.row=[[],[],[]];
+    init(f){let ids=DEX.filter(id=>G.seen[id]&&id!=='king'&&id!=='pillbug');if(!ids.length)ids=G.party.map(b=>b.id);const n=Math.max(24,ids.length);f.row=[[],[],[]];
       // Three ranks. However many species you know, the whole procession passes in the same time.
-      for(let i=0;i<n;i++)f.row[i%3].push({id:ids[i%ids.length],b:rnd(6),c:['#ffe48c','#f8c04c','#fff4c8'][(i/3|0)%3]});f.q=f.row.flat();f.f=Array.from({length:40},()=>[rnd(W),rnd(HT),rnd(.2,.9)]);},
+      for(let i=0;i<n;i++)f.row[i%3].push({id:ids[i%ids.length],b:rnd(6)});f.q=f.row.flat();f.f=Array.from({length:40},()=>[rnd(W),rnd(HT),rnd(.2,.9)]);},
     /** King's place on the ground, and how far he has rolled */
     kx(f,t){return t<112?lerp(f.ax+34,132,ease.inOut(seg(t,12,108))):lerp(132,f.tx,ease.in(seg(t,126,138)));},
     ky(f,t){return lerp(134,f.gy-4,ease.in(seg(t,126,138)))-(t>=110&&t<126?Math.abs(Math.sin((t-110)*.2))*10:0);},
     step(f,t){// draw the silhouettes ahead of time, a few per frame, so the parade never stutters
-      for(let i=0;i<3&&f.q.length;i++){const b=f.q.shift();BugArt.get(b.id,{sil:b.c,flip:true});}
+      for(let i=0;i<4&&f.q.length;i++)lightBug(f.q.shift().id);
       if(t>10&&t<110&&t%3===0)f.emit({x:this.kx(f,t)-6,y:140,vx:-1,vy:rnd(-1,-.2),life:18,s:2,c:bright(GOLD)});if(t>30&&t<120)f.emit({x:rnd(W),y:rnd(30,130),vy:-.5,life:30,s:2,layer:-1,c:bright(GOLD)});if(t===40)Fx.shake(3,70);
       if(t>104&&t<128){const a=rnd(TAU),d=rnd(40,120);for(let i=0;i<3;i++)f.emit({x:132+Math.cos(a+i)*d,y:70+Math.sin(a+i)*d*.6,vx:-Math.cos(a+i)*d/14,vy:(-Math.sin(a+i)*d*.6+0)/14,life:14,s:3,c:[GOLD[2],GOLD[3],'#fff']});}
       if(t>=126&&t<138)f.emit({x:this.kx(f,t),y:this.ky(f,t),k:'puff',s:7,life:12,c:bright(GOLD)});
       if(t===138){Fx.shake(16,40);f.spray(70,f.tx,f.ty,9,{k:'streak',s:3,life:34,c:bright(GOLD)});}if(t>140&&t<172)for(let i=0;i<2;i++)f.emit({x:rnd(W),y:-4,vy:rnd(.8,2.2),vx:rnd(-.4,.4),life:60,s:rint(2,3),c:[pick(['#ffe878','#f890b0','#90e8c0','#98c8f8','#fff'])]});},
-    back(g,f,t){const k=stage(f,t,2);g.globalAlpha*=k;const lit=seg(t,24,96);bands(g,[[0,'#0c0818'],[22,'#160e2a'],[46,'#241640'],[66,'#38204c']],86);g.globalAlpha=k*lit;bands(g,[[0,'#241034'],[18,'#4c1c40'],[38,'#8c3c3c'],[56,'#d07838'],[70,'#f8b850']],86);g.globalAlpha=k;Ras.rect(g,0,86,W,64,'#1c1024');Ras.rect(g,0,86,W,2,lit>.5?'#ffe8a0':'#6c4060');
+    back(g,f,t){const k=stage(f,t,2);g.globalAlpha*=k;const lit=seg(t,24,96);bands(g,[[0,'#0c0818'],[22,'#160e2a'],[46,'#241640'],[66,'#38204c']],86);g.globalAlpha=k*lit;bands(g,[[0,'#180c2c'],[18,'#2c1240'],[38,'#4c1c4c'],[56,'#7c3050'],[72,'#b85448']],86);g.globalAlpha=k;Ras.rect(g,0,86,W,64,'#1c1024');Ras.rect(g,0,86,W,2,lit>.5?'#ffe8a0':'#6c4060');
       // rays of light rising behind the parade
       for(let i=0;i<9;i++){const a=-Math.PI*(i+.5+Math.sin(t*.02)*.4)/9;Ras.poly(g,[[120,90],[120+Math.cos(a-.06)*190,90+Math.sin(a-.06)*190],[120+Math.cos(a+.06)*190,90+Math.sin(a+.06)*190]],Ras.pat('#ffe890',4*lit));}
-      const span=[[16,.5,70],[23,1,92],[30,1,112]];const u=seg(t,22,112);f.row.forEach((R,r)=>{const[sp,s,y]=span[r],len=R.length*sp;R.forEach((b,i)=>{const x=lerp(-20,W+len+40,u)-i*sp-(r*7);if(x<-34||x>W+34)return;sil(g,b.id,b.c,x,y,s,(t+b.b*5>>3)&1,Math.abs(Math.sin(t*.2+b.b))*3*s);});});
+      const u=seg(t,16,116);f.row.forEach((R,r)=>{const[sp,s,y]=[[22,.5,66],[25,.5,84],[40,1,118]][r],len=R.length*sp;R.forEach((b,i)=>{const x=lerp(-30,W+len+40,u)-i*sp-r*9;if(x<-34||x>W+34)return;g.drawImage(lightBug(b.id),Math.round(x-32*s),Math.round(y-58*s-Math.abs(Math.sin(t*.26+b.b))*5*s),64*s,64*s);});});
       Ras.rect(g,0,132,W,18,'#120a1a');Ras.rect(g,0,131,W,1,'#ffe890');for(const[x,y,v]of f.f)if(lit>v)Ras.rect(g,(x+t*v)%W,(y-t*v*.5+HT)%HT,1,1,'#fff4c0');},
     /** King himself: walking, then a ball. Small, gold-rimmed, and the brightest thing on the screen. */
-    king(g,f,t){if(t>=139)return;const x=this.kx(f,t),y=this.ky(f,t),ball=t>=108,spin=ball?(t-108)*(t<126?.35:.9):0;Ras.glow(g,x,y,18+16*seg(t,80,126)+Math.sin(t*.2)*2,'#ffe890',.9);
-      if(ball){S.draw(g,'kingball',x,y,{a:spin,s:1.5});}else{const c=BugArt.mini('pillbug','right',(t>>3)&1);g.drawImage(c,Math.round(x-12),Math.round(y-12),24,24);S.draw(g,'crown',x+5,y-9,{s:.32});}},
+    king(g,f,t){if(t>=139)return;const x=this.kx(f,t),y=this.ky(f,t);Ras.glow(g,x,y,18+16*seg(t,80,126)+Math.sin(t*.2)*2,'#ffe890',.9);
+      if(t<34){const c=BugArt.mini('pillbug','right',(t>>3)&1);g.drawImage(c,Math.round(x-12),Math.round(y-12),24,24);S.draw(g,'crown',x+5,y-9,{s:.375});}
+      else{S.draw(g,'kingball',x,y,{a:x*.12+(t<112?0:(t-112)*(t<126?.4:.9)),s:1.5});if(t<126)S.draw(g,'crown',x,y-17+Math.sin(t*.2)*1.5,{s:.375});}},
     draw(g,f,t){this.king(g,f,t);const k=seg(t,104,116)*(1-seg(t,126,132));if(k>0)S.draw(g,'crown',132,66+Math.sin(t*.15)*2,{s:2*ease.back(k)});},
     over(g,f,t){if(t<20)Ras.glow(g,f.ax+34,134,24*seg(t,0,14),'#ffe890');const k=t-138;if(k<0)return;const q=1-seg(t,166,184);for(let i=0;i<14;i++){const a=i/14*TAU+k*.012,L=260*ease.out(k/12);Ras.poly(g,[[f.tx,f.ty],[f.tx+Math.cos(a-.09)*L,f.ty+Math.sin(a-.09)*L],[f.tx+Math.cos(a+.09)*L,f.ty+Math.sin(a+.09)*L]],Ras.pat(i&1?'#ffe070':'#fff4c0',9*q));}
       blow(g,f,t,138,GOLD,1.3);if(k>6&&blink(t,172))S.draw(g,'crown',f.tx,f.ty-6-ease.out(k/40)*10,{s:2.4*ease.back((k-6)/14)});}};
 
-  return{FX,PAL,GOLD,Run,scene,whiteout,dim,seg,bright,DUST,LEAFY,ACID,
-    /** Start an effect. Unknown names fall back to a plain slam of the right colour so nothing ever breaks. */
-    play(fx,o={}){if(!FX[fx])console.warn('unknown move effect',fx);return new Run(FX[fx]||FX.dash,o);},
+  // ── impact, numbers ──
+  // Both return the same kind of object as play(): call update() and draw(X) until done.
+  /** Hit star where a blow lands. mult > 1 burns, mult < 1 is a sad puff of dust, crit doubles everything. */
+  function impact(x,y,o={}){
+    const weak=o.mult!==undefined&&o.mult<1,strong=o.mult>1,P=weak?['#4c4c5c','#80808c','#b4b4bc','#d8d8dc','#f4f4f4']:strong?FIRE:GOLD,r=(weak?15:strong?31:24)*(o.crit?1.35:1);
+    const f=new Run({hit:0,len:o.crit?30:weak?18:24,draw(g,f,t){
+      if(weak){Ras.ring(g,f.tx,f.ty,4+t*1.3,3+t,2,P[3]);return;}
+      if(o.crit){const k=seg(t,0,16);for(const a of[.6,-.5]){const L=(26+60*ease.out(k));Ras.blade(g,f.tx-Math.cos(a)*L,f.ty-Math.sin(a)*L,f.tx+Math.cos(a)*L,f.ty+Math.sin(a)*L,0,13*(1-k),P[1]);Ras.blade(g,f.tx-Math.cos(a)*L*.9,f.ty-Math.sin(a)*L*.9,f.tx+Math.cos(a)*L*.9,f.ty+Math.sin(a)*L*.9,0,7*(1-k),'#fff');}}
+      const u=seg(t,1,18);if(u>0&&u<1)Ras.ring(g,f.tx,f.ty,r*(.6+u*1.1),r*(.6+u),5*(1-u)+1,P[3]);pow(g,f.tx,f.ty,r,P,seg(t,0,o.crit?20:15),.2);}},{from:{x,y},to:{x,y}});
+    if(weak)for(let i=0;i<5;i++)f.emit({x:f.tx+rnd(-6,6),y:f.ty+rnd(-6,6),vx:rnd(-1.2,1.2),vy:rnd(-1.2,0),k:'puff',s:rnd(3,5),life:14,c:[P[4],P[3],P[2]]});
+    else{f.spray(o.crit?22:12,f.tx,f.ty,o.crit?5.5:4,{k:'streak',c:bright(P)});if(strong)f.spray(8,f.tx,f.ty,3,{g:.16,s:3,life:24,c:bright(P)});}
+    return f;}
+  /** Damage number (or a word: "MISS", "PERFECT!"). x,y is where it pops up from; it always stays on screen. o.size defaults to 30. */
+  function num(x,y,text,color='#ffffff',o={}){const size=o.size||30,chars=[...String(text)],ws=chars.map(c=>textW(c,size,'bold')),w=ws.reduce((a,b)=>a+b,0),x0=clamp(x-w/2,6,GW-w-6),y0=Math.max(size+6,y);
+    return{t:0,hit:0,len:52,done:false,update(){if(++this.t>=this.len)this.done=true;},
+      draw(X){const t=this.t;X.save();X.globalAlpha=1-seg(t,44,52);let cx=x0;chars.forEach((c,i)=>{const u=t-i*2;if(u>0){const h=u<9?Math.sin(u/9*Math.PI)*26:u<15?Math.sin((u-9)/6*Math.PI)*7:0;TO(c,Math.round(cx),Math.round(y0-h-Math.max(0,t-40)*.8),size,u<4?'#fff':color,'left','bold','#1a1428',2);}cx+=ws[i];});X.restore();}};}
+
+  // ── battle-start transitions ──
+  // transition(kind,t,n): t 0…n covers whatever is on the screen; t n…2n uncovers what is there now (the battle).
+  // At t = n the screen is one solid colour, so that's the moment to swap scenes.
+  const COVER={
+    /** honeycomb closing in on the player */
+    wild(g,k){const R=17,w=R*1.5,h=R*1.74;for(let i=-1;i<11;i++)for(let j=-1;j<9;j++){const x=i*w+8,y=j*h+(i&1?h/2:0),d=Math.hypot(x-120,y-108)/165,z=clamp((k*1.75-(1-d))/.42,0,1)*(R+1.4);if(z<1)continue;const hex=r=>[0,1,2,3,4,5].map(a=>[x+Math.cos(a*Math.PI/3)*r,y+Math.sin(a*Math.PI/3)*r]);if(z<R)Ras.poly(g,hex(z+2),'#f8c838');Ras.poly(g,hex(z),'#141a28');}},
+    /** stripes thrown across from both corners */
+    trainer(g,k){const n=8,h=27;for(let i=0;i<n;i++){const u=ease.out(clamp(k*1.5-i*.06,0,1)),L=300*u,l=i&1,y=i*h;for(const[o,c]of[[14,'#f8f6e8'],[8,'#d8483c'],[0,'#141a28']]){const e=L-14+o;if(e<=0)continue;const s=10;Ras.poly(g,l?[[240-e,y],[250,y],[250,y+h],[240-e-s,y+h]]:[[-10,y],[e+s,y],[e,y+h],[-10,y+h]],c);}}},
+    /** two enormous jaws */
+    boss(g,k){const u=ease.in(k),e=lerp(-46,122,u);dim(g,.6*Math.min(1,k*2.5),'#58081c');for(const s of[-1,1]){const pts=(o)=>{const p=[[-60,-2]];for(let y=-2;y<=220;y+=2){const q=((y+(s>0?18:0))%36+36)%36/36,tooth=Math.max(0,1-Math.abs(q-.5)*3.4)*20,bow=Math.pow((y-108)/108,2)*30*(1-u);p.push([e+tooth+bow+o,y]);}p.push([-60,220]);return s>0?p.map(a=>[240-a[0],a[1]]):p;};Ras.poly(g,pts(5),'#f8a040');Ras.poly(g,pts(2.5),'#d82838');Ras.poly(g,pts(0),'#0c0610');}if(k>.985)Ras.rect(g,0,0,240,216,'#0c0610');},
+    /** the colour goes, then the picture is papered over */
+    quiet(g,k){g.save();g.globalCompositeOperation='saturation';g.globalAlpha=clamp(k*2.4,0,1);g.fillStyle='#808080';g.fillRect(0,0,240,216);g.restore();const u=ease.inOut(clamp((k-.3)/.7,0,1))*116;if(u<=0)return;const edge=(x,s)=>{const a=vnoise(x*.09,s*7,5)*13+vnoise(x*.35,s*7,6)*5;return u*1.12-10+a;};for(const s of[0,1])for(const[o,c]of[[6,'#8c8c90'],[4,'#f4f4f0'],[0,'#cfcfcc']])for(let x=0;x<240;x+=2){const h=edge(x,s)+o;if(h>0)Ras.rect(g,x,s?216-h:0,2,h,c);}},
+  };
+  const SOLID={wild:'#141a28',trainer:'#141a28',boss:'#0c0610',quiet:'#cfcfcc'};
+  function transition(kind,t,n){const fn=COVER[kind]||COVER.wild,k=t<=n?clamp(t/n,0,1):1-clamp((t-n)/n,0,1);X.save();X.scale(2,2);X.imageSmoothingEnabled=false;
+    if(k>=1)Ras.rect(X,0,0,240,216,SOLID[kind]||SOLID.wild);
+    else if(t<=n&&kind!=='quiet'){const intro=.3;if(k<intro){const p=(k/intro*2)%1;dim(X,(p<.5?.55:0)*(Opts.flash?1:.4),kind==='boss'?'#400818':'#fff8e0');}else fn(X,(k-intro)/(1-intro));}
+    else fn(X,k);X.restore();}
+
+  // What each burst sounds like, frame by frame (names from audio.js)
+  const CUES={
+    burst_BEETLE:{1:'hum',18:'rumble',50:'quake',92:'roar',116:'explode'},burst_FLYING:{1:'hum',16:'wind',60:'gust',70:'thunder',96:'thunder',114:'explode'},
+    burst_AQUATIC:{1:'hum',20:'rumble',54:'whoosh',84:'wind',104:'splash',108:'explode'},burst_MOLD:{1:'hum',24:'pop',36:'pop',46:'pop',58:'pop',70:'pop',80:'quake',112:'spores',114:'explode'},
+    burst_VENOM:{1:'hum',14:'star',34:'star',54:'bell',82:'swarm',106:'whoosh',114:'explode'},burst_COSMIC:{1:'hum',20:'warp',46:'beam',62:'ding',106:'whoosh',120:'explode',142:'stamp'},
+    burst_king:{2:'hum',34:'roll',50:'crowd',104:'bell',126:'whoosh',138:'explode',150:'fanfare'},
+  };
+
+  return{
+    /** Start an effect. Unknown names fall back to a dash of the right colour so nothing ever breaks. */
+    play(fx,o={}){if(!FX[fx])console.warn('unknown move effect',fx);const r=new Run(FX[fx]||FX.dash,o);r.cues=CUES[fx];return r;},
+    impact,num,transition,SOLID,ids:Object.keys(FX),
   };
 })();

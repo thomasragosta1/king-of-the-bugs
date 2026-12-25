@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>King of the Bugs map editor</title>
+<script>if(!/[?&]test/.test(location.search))location.search='?test';</script>
+<base href="../">
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#1c2030;color:#eef;display:grid;grid-template-columns:250px 1fr;height:100vh;overflow:hidden}
+#side{padding:10px;overflow:auto;background:#262c42}#view{overflow:auto;position:relative}#ed{image-rendering:pixelated;display:block;cursor:crosshair}
+h3{margin:12px 0 5px;font-size:12px;letter-spacing:.06em;color:#9fb0e0;text-transform:uppercase}select,input,button,textarea{font:inherit;width:100%;box-sizing:border-box;margin:2px 0;padding:5px;border-radius:5px;border:1px solid #48507a;background:#1c2030;color:#eef}
+button{cursor:pointer}button.on{background:#f8c838;color:#222}.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.pal button{padding:3px;font-size:10px;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}.pal canvas{image-rendering:pixelated;width:32px;height:32px}
+#info{position:fixed;right:14px;bottom:12px;background:#000a;padding:5px 9px;border-radius:5px;pointer-events:none}.row{display:flex;gap:4px}#hid{display:none}
+</style></head><body>
+<div id="hid"><canvas id="amb"></canvas><div id="game-wrap"><canvas id="c" width="480" height="432"></canvas><div id="boot"></div></div><div id="ctrl"><div id="pad"><b id="nub"></b></div><div id="mid"><button data-btn="start"></button></div><div id="ab"><button data-btn="b"></button><button data-btn="a"><span id="alabel"></span></button></div></div></div>
+<div id="side">
+  <h3>Map</h3><select id="map"></select><div class="row"><button id="undo">Undo</button><button id="play">Play it</button></div>
+  <h3>Tool</h3><div class="row"><button id="tTile" class="on">Paint</button><button id="tObj">Place</button><button id="tMove">Move</button></div>
+  <h3>Ground</h3><div class="pal" id="tiles"></div><label>Brush <input id="brush" type="range" min="1" max="6" value="1"></label>
+  <h3>Objects</h3><input id="find" placeholder="find: house, lamp…"><select id="objs" size="10"></select><canvas id="prev" width="220" height="150"></canvas>
+  <h3>Take your changes</h3><button id="copy">Copy rows and changes</button><textarea id="out" rows="6" readonly placeholder="Paint something, then press Copy. Paste the rows into the map in js/chapters/."></textarea>
+</div>
+<div id="view"><canvas id="ed"></canvas></div><div id="info"></div>
+<script src="js/manifest.js"></script>
+<script>
+// Paint ground, place, move or delete (right-click / Delete) objects on any map, then copy the result into js/chapters/chNN.js.
+addEventListener('load',async()=>{
+  const $=i=>document.getElementById(i),Z=2,L=LEGEND;await Test.boot();await Test.start({map:Object.keys(MAPS)[0]});
+  let m,rows,tool='tile',ch='.',undo=[],log=[],drag=null,down=false,hover=null;const ed=$('ed'),g=ed.getContext('2d');
+  for(const id in MAPS)$('map').add(new Option(`${id} — ${MAPS[id].name||''}`,id));
+  const chars=()=>Object.assign({},L,m.legend||{});
+  function load(id){m=MAPS[id];rows=m.rows.map(r=>[...r.padEnd(m.w,' ')]);undo=[];log=[];ed.width=m.w*TS*Z;ed.height=m.h*TS*Z;palette();draw();}
+  function palette(){const p=$('tiles');p.innerHTML='';const C=chars();for(const k in C){const b=document.createElement('button'),c=document.createElement('canvas');c.width=c.height=16;const t={id:'_',theme:m.theme,rows:Array(3).fill(k.repeat(3)),legend:m.legend};Terrain.build(t);const q=c.getContext('2d');q.drawImage(Terrain.chunk(t,0,0).c,-16,-16);if(C[k].obj&&OBJ[C[k].obj]&&!OBJ[C[k].obj].draw){const im=objArt(OBJ[C[k].obj],{o:{},seed:0,w:1,h:1},0);q.drawImage(im,8-im.width/4,16-im.height/2,im.width/2,im.height/2);}b.append(c,`${k===' '?'space':k} ${C[k].obj||C[k].t}`);b.onclick=()=>{ch=k;setTool('tile');for(const x of p.children)x.className='';b.className='on';};if(k===ch)b.className='on';p.append(b);}}
+  function setTool(t){tool=t;$('tTile').className=t==='tile'?'on':'';$('tObj').className=t==='obj'?'on':'';$('tMove').className=t==='move'?'on':'';}
+  $('tTile').onclick=()=>setTool('tile');$('tObj').onclick=()=>setTool('obj');$('tMove').onclick=()=>setTool('move');
+  const mk=o=>{const d=OBJ[o[0]]||{missing:true,w:1,h:1};return{type:o[0],def:d,o:o[3]||{},x:o[1],y:o[2],w:d.w||1,h:d.h||1,seed:hash2(o[1],o[2],3)*997|0};};
+  function drawO(o,al=1){g.globalAlpha=al;const x=o.x*TS,y=(o.y+o.h)*TS;if(o.def.missing){g.fillStyle='#f0f';g.fillRect(x,o.y*TS,TS,TS);}else if(o.def.draw)o.def.draw(g,x,y,0,o);else{const im=objArt(o.def,o,0);g.drawImage(im,Math.round(x+(o.w*TS-im.width)/2+(o.def.ox||0)),Math.round(y-im.height+(o.def.oy||0)));}g.globalAlpha=1;}
+  function draw(){g.setTransform(Z,0,0,Z,0,0);g.imageSmoothingEnabled=false;g.fillStyle='#12121c';g.fillRect(0,0,m.w*TS,m.h*TS);World.map=m;const P=Terrain.CT*TS;for(let j=0;j*Terrain.CT<m.h;j++)for(let i=0;i*Terrain.CT<m.w;i++)g.drawImage(Terrain.chunk(m,i,j).c,i*P,j*P);
+    const list=[...m.auto.map(mk),...m.objects.map(mk)].sort((a,b)=>((a.o.flat||a.def.flat)?-1:a.y+a.h)-((b.o.flat||b.def.flat)?-1:b.y+b.h));list.forEach(o=>drawO(o,cond(o.o.if)?1:.45));
+    for(const n of m.npcs){const x=typeof n.x==='function'?n.x():n.x,y=typeof n.y==='function'?n.y():n.y;Chars.draw(g,n.sprite||n.id,x*TS+8,y*TS+15,n.dir||'down',0,{t:0});}
+    g.lineWidth=1;const box=(x,y,w,h,c)=>{g.strokeStyle=c;g.strokeRect(x*TS+.5,y*TS+.5,w*TS-1,h*TS-1);};exitsOf(m).forEach(e=>box(e.x,e.y,e.w,e.h,'#f33'));m.triggers.forEach(t=>box(t.x,t.y,t.w||1,t.h||1,'#fe3'));
+    if(hover){const o=tool==='obj'&&OBJ[$('objs').value];if(o)drawO(mk([$('objs').value,hover[0],hover[1],{}]),.6);const b=tool==='tile'?+$('brush').value:1;box(hover[0],hover[1],o?o.w||1:b,o?o.h||1:b,'#fff');}}
+  const snap=()=>{undo.push({rows:rows.map(r=>r.slice()),objects:m.objects.slice(),log:log.slice()});if(undo.length>80)undo.shift();};
+  const rebuild=()=>{m.rows=rows.map(r=>r.join(''));Terrain.build(m);m._ex=null;draw();};
+  const at=e=>{const r=ed.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/TS/Z),Math.floor((e.clientY-r.top)/TS/Z)];};
+  const hit=(x,y)=>{for(let i=m.objects.length-1;i>=0;i--){const o=mk(m.objects[i]);if(x>=o.x&&y>=o.y&&x<o.x+o.w&&y<o.y+o.h)return i;}return-1;};
+  function paint(x,y){const b=+$('brush').value;let c=false;for(let j=0;j<b;j++)for(let i=0;i<b;i++)if(rows[y+j]&&rows[y+j][x+i]!==undefined&&rows[y+j][x+i]!==ch){rows[y+j][x+i]=ch;c=true;}if(c)rebuild();}
+  ed.oncontextmenu=e=>{e.preventDefault();const[x,y]=at(e),i=hit(x,y);if(i>=0){snap();const o=m.objects[i];log.push(`remove ['${o[0]}',${o[1]},${o[2]}…]`);m.objects.splice(i,1);rebuild();}};
+  ed.onpointerdown=e=>{if(e.button)return;const[x,y]=at(e);down=true;ed.setPointerCapture(e.pointerId);if(tool==='tile'){snap();paint(x,y);}else if(tool==='obj'&&$('objs').value){snap();m.objects.push([$('objs').value,x,y,{}]);log.push(`add ['${$('objs').value}',${x},${y},{}],`);rebuild();}else if(tool==='move'){const i=hit(x,y);if(i>=0){snap();const o=m.objects[i];drag={i,dx:x-o[1],dy:y-o[2],from:[o[1],o[2]]};}}};
+  ed.onpointermove=e=>{const[x,y]=at(e);hover=[x,y];$('info').textContent=`${x}, ${y}   "${rows[y]?rows[y][x]||'':''}"`;if(down&&tool==='tile')paint(x,y);else if(drag){const o=m.objects[drag.i].slice();o[1]=x-drag.dx;o[2]=y-drag.dy;m.objects[drag.i]=o;m._ex=null;draw();}else draw();};
+  addEventListener('pointerup',()=>{down=false;if(drag){const o=m.objects[drag.i];if(o[1]!==drag.from[0]||o[2]!==drag.from[1])log.push(`move ['${o[0]}',${drag.from}…] to ${o[1]},${o[2]}`);drag=null;}});
+  $('undo').onclick=()=>{const u=undo.pop();if(!u)return;rows=u.rows;m.objects=u.objects;log=u.log;rebuild();};
+  const list=()=>{const q=$('find').value.toLowerCase(),s=$('objs');s.innerHTML='';Object.keys(OBJ).filter(k=>k.includes(q)).forEach(k=>s.add(new Option(`${k}  ${OBJ[k].w||1}×${OBJ[k].h||1}`,k)));};
+  $('find').oninput=list;$('objs').onchange=()=>{setTool('obj');const p=$('prev').getContext('2d'),d=OBJ[$('objs').value];p.imageSmoothingEnabled=false;p.fillStyle='#86cc5e';p.fillRect(0,0,220,150);if(!d.draw){const im=objArt(d,mk([d.id,0,0,{}]),0),k=Math.min(3,210/im.width,140/im.height);p.drawImage(im,110-im.width*k/2,145-im.height*k,im.width*k,im.height*k);}};
+  $('copy').onclick=()=>{const t='rows:[\n'+rows.map(r=>`    '${r.join('').replace(/\\/g,'\\\\').replace(/'/g,"\\'")}',`).join('\n')+'\n  ],\n'+(log.length?'\n// objects:\n'+log.join('\n')+'\n':'');$('out').value=t;$('out').select();navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});};
+  $('play').onclick=()=>{localStorage.setItem('kotb3_edit',JSON.stringify({map:m.id,rows:rows.map(r=>r.join('')),objects:log.filter(l=>l.startsWith('add')).map(l=>l.match(/\['(.+?)',(-?\d+),(-?\d+)/)).map(a=>[a[1],+a[2],+a[3]])}));open('index.html?edit','_blank');};
+  $('map').onchange=()=>load($('map').value);list();const want=(location.hash||'').slice(1);if(MAPS[want])$('map').value=want;load($('map').value);window.edReady=true;
+});
+</script></body></html>

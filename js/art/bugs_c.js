@@ -29,7 +29,7 @@ function form(p,pts,r,o={}){if(typeof r==='string')r=ramp(r);const q=o.sharp?pts
   const[lx,ly]=o.light||[-.5,-.7],lz=Math.sqrt(Math.max(.05,1-lx*lx-ly*ly));
   for(const i of L){const x=i%w,y=i/w|0;if(p.clipTo&&!p.clipTo[i])continue;if(p.behind&&p.d[i]>>>24){m[i]=0;continue;}
     let nx=-(H[i+1]-H[i-1])/2,ny=-((H[i+w]||0)-(H[i-w]||0))/2,k=1/Math.hypot(nx,ny,.75);
-    let v=((nx*lx+ny*ly)*k+.75*k*lz)*.5+.5;v=Math.pow(clamp((v-.18)/.8,0,1),o.k||1.25)*(1-(o.amb||0))+(o.amb||0);p.d[i]=c32(p._tone(r,v*.98,x,y,o.dither||0));}
+    let v=((nx*lx+ny*ly)*k+.75*k*lz)*.5+.5;v=Math.pow(clamp((v-.18)/.8,0,1),(o.k||1.25)*1.3)*(1-(o.amb||0))+(o.amb||0);p.d[i]=c32(p._tone(r,v*.98,x,y,o.dither||0));}
   return m;}
 /** Shaded ellipse part. Same options as form(). */
 const orb=(p,cx,cy,rx,ry,r,o={})=>form(p,oval(cx,cy,rx,ry,o.rot||0),r,Object.assign({sharp:true},o));
@@ -81,7 +81,7 @@ defBug('velvetant',{
     const hd=orb(p,14,37,8,8,BLK,{edge:'#0a0610'});on(p,hd,()=>{p.ell(16,30,8,4,RED[2]);p.ell(14,29,4,2,RED[4]);p.ell(20,33,3,3,RED[1]);});
     fur(p,14,37,8,8,12,2.5,{a0:.55,a1:1.05,wind:[.6,-.3]});
     form(p,[[7,41],[13,43],[12,47],[7,49],[5,45]],BLK,{edge:'#0a0610',k:1});
-    eye(p,10.5,36.5,2.6,3,'#a8385a');
+    p.curve(9,31,13,30,16,31,BLK[4]);eye(p,11,36.5,3,3.3,'#c84868');
     p.at(0,0);
     p.limb([[9,31+f],[4,25+f],[2,30+f*2],[3,36+f*2]],1,.5,BLK);p.limb([[13,30+f],[10,21+f],[5,18+f*2],[2,20+f*2]],1,.5,BLK);
     for(const[a,b,c,d]of[[[23,43],[15,47],[17,55],[12,58]],[[28,44],[27,51],[29,56],[25,58]],[[33,42],[43,46],[45,55],[50,58]]])leg(p,[a,b,c,d],2,BLK,{dip:f,edge:'#0a0610'});
@@ -92,7 +92,7 @@ defBug('velvetant',{
 
 // Darkling beetle: the famous headstand, business end to the sky.
 defBug('darkbeetle',{
-  draw(p,f){const E=['#0b0912','#181522','#292637','#433f58','#74728e'],L=JET;
+  draw(p,f){const E=['#13101e','#201c2e','#302c42','#484460','#787694'],L=JET;
     leg(p,[[22,44],[15,41],[8,50],[4,56]],1.5,L,{dip:f});leg(p,[[30,40],[26,49],[30,55],[27,58]],1.5,L,{dip:f});leg(p,[[36,36],[50,38],[53,50],[58,56]],1.7,L,{dip:f});
     p.at(f*.5,-f);
     // elytra: one long tear-drop pointing at the sky
@@ -153,10 +153,10 @@ defBug('antlion',{
     eye(p,20.5,36,2.8,3,'#c88848');p.ell(14.8,38,.6,1,'#140f1e');
     p.path([[16,33],[13,30],[11,30]],B[1]);
     p.at(0,0);
-    leg(p,[[31,46],[26,47],[23,52],[19,55]],1.5,B,{edge:'#241820',shin:.9});leg(p,[[38,48],[34,48],[32,53],[28,57]],1.5,B,{edge:'#241820',shin:.9});
-    // sand piled over its rear, and a flick of grit
-    form(p,[[20,58],[29,56],[38,55],[48,52],[58,49],[63,53],[57,59],[40,61],[26,61]],S,{edge:'#6a4430',round:4,k:1});
-    p.clip();for(const[x,y]of[[28,59],[37,58],[46,56],[53,57],[59,53]])p.line(x,y,x+2,y,S[0]);p.unclip();
+    // loose sand it has half dug itself out of
+    const sd=form(p,[[7,60],[17,57],[27,58],[35,54],[46,54],[55,50],[63,53],[63,60],[44,62],[20,62]],S,{edge:'#6a4430',round:5,k:.7});
+    on(p,sd,()=>{for(const[x,y]of[[16,60],[25,60],[36,57],[45,59],[53,55],[58,58],[33,60]])p.line(x,y,x+2,y,S[0]);for(const[x,y]of[[40,56],[56,53],[21,59]])p.set(x,y,'#fff4cc');});
+    for(const q of[[[33,45],[27,46],[25,52],[20,57]],[[39,47],[37,50],[35,54],[30,58]]]){leg(p,q,1.7,B,{edge:'#241820',shin:1.1});p.line(q[3][0],q[3][1],q[3][0]-2,q[3][1]+1,'#241820');p.line(q[3][0],q[3][1],q[3][0]-2,q[3][1]-1,'#241820');}
     for(const[x,y]of f?[[24,20],[29,12],[20,10]]:[[26,24],[29,17],[8,53]])p.rect(x,y,2,2,S[2]);
     p.outline();},
   mini(p,f){mini16(p,f,['','','','..jj....b.b.b...','.j..j..bbbbbb...','.j...jbbdbbdbb..','j....bbbbdbbdb..','j...bwbbbbdbbb..','.j.jbbbdbbdbbb..','..jj.bbbbbbbb...','...ssbssbbsssss.','..ssssssssssss..'],[],[],{j:'#a04420',b:'#b89868',d:'#7a5c44',w:'#1a101c',s:'#e8c484'},{bob:1});},
@@ -251,7 +251,7 @@ defBug('scarab',{
 defBug('camelspider',{
   draw(p,f){const T=['#5c3420','#94602e','#c89048','#ecc070','#fff0b8'],F=T.map(c=>mixHex(c,'#4a2a2c',.4)),J=['#2c0e12','#5c1a14','#983418','#d86c2c','#ffc070'],G=['#5c4a40','#8a7060','#b49878','#d8c098','#f4e4bc'],ed='#381a14';
     // long limbs with a few stiff hairs on the outside of each joint
-    const lim=(q,w,r,e,side=1)=>{q=q.map((a,i)=>[a[0],a[1]+(i<2?f:0)]);for(let i=1;i<q.length;i++)for(const t of[.3,.75]){const[ax,ay]=q[i-1],[bx,by]=q[i],l=Math.hypot(bx-ax,by-ay)||1,x=lerp(ax,bx,t),y=lerp(ay,by,t);p.line(x,y,x+(by-ay)/l*3.6*side,y-(bx-ax)/l*3.6*side,r[1]);}tube(p,q,w,.6,r,e);};
+    const lim=(q,w,r,e,side=1)=>{q=q.map((a,i)=>[a[0],a[1]+(i<2?f:0)]);for(let i=1;i<q.length-1;i++)for(const t of[.3,.75]){const[ax,ay]=q[i-1],[bx,by]=q[i],l=Math.hypot(bx-ax,by-ay)||1,x=lerp(ax,bx,t),y=lerp(ay,by,t);p.line(x,y,x+(by-ay)/l*3.6*side,y-(bx-ax)/l*3.6*side,r[1]);}tube(p,q,w,.6,r,e);};
     lim([[27,30],[25,17],[17,9-f*2],[8,8-f*2]],2.2,F,0);lim([[33,32],[38,16],[36,6],[31,1+f]],1.1,F);
     lim([[38,32],[48,18],[54,27],[58,37]],1.5,F);lim([[41,34],[55,24],[60,34],[62,44]],1.5,F);
     p.at(0,f);
@@ -328,7 +328,7 @@ defBug('silverfish',{
     // tail streamers
     const w=f?2:0;for(const q of[[[52,17],[57,9],[53,2+w]],[[54,17],[60,11],[63,2+w]],[[55,19],[60,19],[63,25-w]]])p.limb(q,.7,.1,[S[2]]);
     // far legs, just the tips showing
-    for(const[x,y]of[[15,33],[24,28],[32,25]])p.limb([[x,y+4],[x-2-f,y-3],[x-6-f,y-5]],.9,.3,L.map(c=>mixHex(c,'#343c5c',.4)));
+    for(const[x,y]of[[15,33],[24,28],[32,25]])p.limb([[x+1,y+4],[x-1-f,y-1],[x-4-f,y-2]],.8,.3,L.map(c=>mixHex(c,'#343c5c',.4)));
     // body rings, tail first, each lapping over the one behind it
     const N=11,at=t=>[lerp(18,54,t)+Math.sin(t*3.1)*4,43.5-t*26+Math.sin(t*6.3)*4+(t<.4?f*.5:0)],rad=t=>t<.12?lerp(10.5,13,t/.12):lerp(13,2,Math.pow((t-.12)/.88,.72)),L2=[];
     for(let i=N;i>=0;i--){const t=i/N,[x,y]=at(t),[a,b]=at(t+.05);L2.push([x,y,Math.max(2.4,rad(t)*.55+1),rad(t),Math.atan2(b-y,a-x)]);}
@@ -375,7 +375,7 @@ defBug('housefly',{
 
 // Bold jumping spider: hands up, headlights on.
 defBug('jumper',{
-  draw(p,f){const K=['#100e18','#201e2c','#363446','#58586e','#9698ac'],W='#f4f0e8',C=['#0c4c4c','#10907c','#3cd8a0','#c8ffd8'],ed='#08070e',u=f*2;
+  draw(p,f){const K=['#100e18','#201e2c','#343244','#504f66','#80829a'],W='#f4f0e8',C=['#0c4c4c','#10907c','#3cd8a0','#c8ffd8'],ed='#08070e',u=f*2;
     const lim=(q,w,e)=>{tube(p,q,w,w*.45,K,e);const n=q.length;for(let i=1;i<n;i++){const x=lerp(q[i-1][0],q[i][0],.55),y=lerp(q[i-1][1],q[i][1],.55);p.ell(x,y,1.1,.8,i%2?'#c8c4cc':K[4]);}};
     // far side
     lim([[12,38],[4,30-u],[4,20-u],[8,12-u]],3);lim([[36,38],[46,24],[54,30],[58,40]],1.9);lim([[38,42],[52,34],[59,44],[61,53]],2);lim([[20,46],[12,50],[8,54],[4,57]],1.9);
@@ -384,7 +384,7 @@ defBug('jumper',{
     const ab=orb(p,47,38,12,11.5,K,{k:1.5,dither:.5});on(p,ab,()=>{form(p,[[44,31],[50,30],[53,35],[48,38],[43,36]],[W],{});p.ell(43,43,2,1.4,W);p.ell(53,42,2.2,1.4,W);p.curve(37,32,42,27,49,27,W,2);});
     fur(p,47,38,12,11.5,18,2.6,{a0:.62,a1:1.25,wind:[.6,.1]});
     // head: a fuzzy box full of eyes
-    const hd=form(p,[[4,34],[7,23],[16,18],[28,18],[37,24],[39,36],[34,46],[22,48],[10,46]],K,{edge:ed,k:2,dither:.5});
+    const hd=form(p,[[4,34],[7,23],[16,18],[28,18],[37,24],[39,36],[34,46],[22,48],[10,46]],K,{edge:ed,k:2.1,dither:.5});
     fur(p,22,33,17,15,14,2.6,{a0:.55,a1:.95,wind:[.5,-.2]});
     on(p,hd,()=>{p.curve(6,41,14,44,30,41,'#c89058',2);p.curve(5,43,14,46,30,43,W);});
     // jade fangs
@@ -482,20 +482,19 @@ defBug('bedbug',{
 
 // Drain fly: a tiny flying heart made of dust.
 defBug('drainfly',{
-  draw(p,f){const G=['#3a3a50','#5e6480','#8890a8','#b8c0cc','#eceee8'],B=['#4c4658','#7a7084','#aca2ac','#dcd4d4','#fffaf0'],ed='#1e1c30',u=f*2.5;
+  draw(p,f){const G=['#343048','#544e6c','#7c7896','#a8a6ba','#dcdce0'],B=['#4c4658','#7a7084','#aca2ac','#dcd4d4','#fffaf0'],ed='#1e1c30',u=f*2.5;
     // two furry leaves that meet over the back: a heart lying on its side
-    const heart=(side,edge)=>{const Y=y=>33+(y-33)*side,q=[[15,30],[19,17],[28,8],[40,4+u*.4],[52,6+u],[62,13+u*1.6],[56,22+u],[46,28],[34,33]].map(a=>[a[0],Y(a[1])]);
+    const heart=(side,edge)=>{const Y=y=>33+(y-33)*side,q=[[15,30],[19,17],[28,8],[40,4+u*.4],[52,6+u],[62,13+u*1.6],[56,22+u],[46,28],[34,33]].map(a=>[15+(a[0]-15)*.95,Y(33-(33-a[1])*.93)]);
       // soft fringe with a white dot at every vein end
-      const e=spline(q,5);e.forEach((a,i)=>{if(a[0]<27)return;const dx=a[0]-38,dy=a[1]-Y(18),d=Math.hypot(dx,dy),n=i%3?1.6:3;p.line(a[0]-dx/d*2,a[1]-dy/d*2,a[0]+dx/d*n,a[1]+dy/d*n,G[2]);});
+      const e=spline(q,12);e.forEach((a,i)=>{if(a[0]<25)return;const dx=a[0]-38,dy=a[1]-Y(18),d=Math.hypot(dx,dy),n=i%4<2?1.4:2.6;p.line(a[0]-dx/d*2,a[1]-dy/d*2,a[0]+dx/d*n,a[1]+dy/d*n,G[2]);});
       const m=form(p,q,G,{edge,dither:.6,k:1.3});
       on(p,m,()=>{for(const[r,c,w]of[[19,G[1],2.4],[31,G[0],3],[36,G[4],1.6]])for(let a=0;a<1.5;a+=.05)p.ell(17+Math.cos(a)*r*1.05,Y(33-Math.sin(a)*r*.86),w/2,w/2,c);
         for(const a of[.35,.62,.9,1.2])p.line(20+Math.cos(a)*8,Y(33-Math.sin(a)*7),17+Math.cos(a)*42,Y(33-Math.sin(a)*35),G[1]);});
-      e.forEach((a,i)=>{if(a[0]<30||i%4)return;p.rect(a[0]-1,a[1]-1,2,2,'#ffffff');});};
+      e.forEach((a,i)=>{if(a[0]<30||i%10)return;p.rect(a[0]-1,a[1]-1,2,2,'#ffffff');});};
     for(const q of[[[15,42],[8,46],[6,53]],[[20,45],[13,52],[13,59]],[[13,24],[7,20],[2,22]]])p.limb(q,1.1,.6,B);
     heart(1,null);heart(-1,ed);
     // woolly body down the middle
-    const bd=form(p,[[13,32],[17,25],[26,26],[35,30],[40,34],[34,38],[25,41],[16,41]],B,{edge:ed,dither:.5,k:1});on(p,bd,()=>{for(const x of[25,30,35])p.curve(x,24,x+3,33,x-1,42,B[1]);});
-    fur(p,20,33,8,8,10,2.4,{a0:.5,a1:1,wind:[.7,0]});
+    const bd=form(p,[[13,32],[17,25],[26,26],[35,30],[40,34],[34,38],[25,41],[16,41]],B,{edge:ed,dither:.5,k:1.4});on(p,bd,()=>{for(const x of[25,30,35])p.curve(x,24,x+3,33,x-1,42,B[1]);});
     orb(p,12,34,6.5,7,B,{edge:ed,k:1});
     eye(p,10,33,3.3,3.9,'#6c98d8');p.limb([[7,39],[5,43]],1,.5,B);
     // feathery antennae: beads with whorls of hair
@@ -513,11 +512,11 @@ defBug('rhino',{
     const el=form(p,[[27,24],[37,16],[49,19],[58,29],[61,41],[57,50],[45,50],[32,43]],R,{dither:.4,k:1.7});
     on(p,el,()=>{p.curve(32,20,52,29,60,48,R[0]);p.curve(33,19,53,28,61,46,R[3]);p.curve(30,40,42,47,56,46,R[1]);p.curve(39,19,48,21,54,30,'#ffe0b0');});
     // collar with its own small forked horn
-    tube(p,[[27,20],[24,12],[27,7]],2.6,1.2,R,ed);p.limb([[26,8],[23,4]],1,.3,R);p.limb([[27,8],[31,5]],1,.3,R);
+    tube(p,[[27,20],[24,12],[27,7]],2.6,1.2,R,ed);p.limb([[26,8],[23,3]],1,.1,R);p.limb([[27,8],[31,4]],1,.1,R);
     const pr=form(p,[[14,30],[18,20],[27,16],[36,20],[38,32],[34,43],[23,44],[15,39]],R,{edge:ed,k:1.6,dither:.4});on(p,pr,()=>p.curve(20,22,24,18,29,18,'#ffe0b0'));
     // the horn: one trunk, two branches, four points
     const hn=[[14,38],[8,31],[6,22],[9,13]];tube(p,hn,3.2,2,R,ed);
-    for(const q of[[[9,14],[5,9],[2,8]],[[5,9],[6,4]],[[9,14],[14,9],[18,9]],[[14,9],[13,4]]])p.limb(q,1.7,.5,R);
+    for(const q of[[[9,14],[5,9],[2,8]],[[5,9],[6,4]],[[9,14],[14,9],[18,9]],[[14,9],[13,4]]])p.limb(q,1.4,.2,R);
     p.line(7,30,5,23,'#ffd8a0');
     orb(p,16,40,6.5,6,R,{edge:ed,k:1.5});
     p.limb([[11,44],[7,46],[6,49]],1.4,.5,['#a85020','#e88c3c']);p.limb([[14,45],[12,49]],1.2,.6,['#a85020','#e88c3c']);
@@ -532,24 +531,23 @@ defBug('rhino',{
 // House centipede: thirty legs, zero patience.
 defBug('centipede',{
   draw(p,f){const B=['#5c4434','#94744c','#ccac70','#f0d8a0','#fffbe0'],P='#584064',ed='#30202c',N=15;
-    const at=t=>[lerp(17,53,t),39-t*13+Math.sin(t*5.2)*2.5+f*.6],r=t=>lerp(5.6,3,t);
+    const at=t=>[lerp(17,53,t),39-t*13+Math.sin(t*5.2)*2.5+f*.6],r=t=>lerp(6.4,3.4,t);
     for(let i=11;i>=0;i--){const[x,y]=at(i/11);orb(p,x,y,3.6,r(i/11),B,{edge:'#8c6844',rot:-.3,k:1.1});}
-    p.clip();for(const[o,c]of[[-.55,P],[.05,P],[.65,P]])for(let i=0;i<40;i++){const[x,y]=at(i/39),k=r(i/39);p.set(x+o*k*.3,y+o*k,c);if(o>0&&o<.5)p.set(x,y+1,c);}p.unclip();
+    p.clip();for(const[o,c]of[[-.55,P],[.05,P],[.65,P]])for(let i=0;i<40;i++){const[x,y]=at(i/39),k=r(i/39);p.set(x+o*k*.3,y+o*k,c);if(o>0&&o<.5)p.set(x,y+1,c);}for(let i=1;i<11;i++){const[x,y]=at(i/11);p.set(x-1,y-r(i/11)*.75,B[4]);p.set(x+1,y-r(i/11)*.3,B[4]);p.set(x+2,y+r(i/11)*.35,B[4]);}p.unclip();
     const hd=orb(p,13,40+f,6,5.8,B,{edge:ed,k:1.1});on(p,hd,()=>{p.line(13,35+f,17,37+f,P);p.line(14,45+f,18,42+f,P);});
     p.limb([[9,44+f],[6,47+f],[8,50+f]],1.3,.4,B);p.limb([[12,45+f],[11,49+f],[13,51+f]],1.3,.4,B);
     eye(p,10.5,38.5+f,3,3.3,'#7c9848');p.set(6,40+f,'#140f1e');p.set(6,39+f,'#140f1e');
     p.outline();
     // legs and feelers go in after the outline, thin and banded, or they would turn into a hedge
-    p.behind=true;
-    const band=(q,c0=0)=>{let n=c0;for(let i=1;i<q.length;i++){const l=Math.ceil(Math.max(Math.abs(q[i][0]-q[i-1][0]),Math.abs(q[i][1]-q[i-1][1])));for(let j=0;j<l;j++,n++)p.set(lerp(q[i-1][0],q[i][0],j/l),lerp(q[i-1][1],q[i][1],j/l),n%7<3?'#3c2438':n%7<5?'#8c5c40':'#fff0c0');}};
-    const bend=(x0,y0,cx,cy,x1,y1)=>Array.from({length:9},(_,i)=>{const u=i/8,v=1-u;return[v*v*x0+2*v*u*cx+u*u*x1,v*v*y0+2*v*u*cy+u*u*y1];});
-    for(let i=0;i<N;i++){const t=i/(N-1),[x,y]=at(t),w=Math.sin(i*1.9+f*2.4)*2.2,len=lerp(.8,1.15,t);
-      const nx=x+(t-.42)*16+w,fx=x+(t-.42)*34+w*1.6;
-      band(bend(x,y+r(t),nx+3,y+13*len,fx,Math.min(59,y+24*len-(i%2)*2)),i*3);
-      band(bend(x,y-r(t),nx+3,y-13*len,fx+4,Math.max(3,y-22*len+(i%2)*2)),i*3+2);}
+    p.behind=true;const DK='#4a2838',TN='#b47c40';
+    for(let i=N-1;i>=0;i--){const t=i/(N-1),[x,y]=at(t),w=Math.sin(i*.85+f*2.6)*1.8,last=i===N-1;
+      // far side: up and out
+      const fx=lerp(12,58,t)+w,fy=Math.max(4,y-19-t*3);p.path([[x,y-r(t)+1],[lerp(x,fx,.45),y-r(t)-6],[fx,fy]],mixHex(DK,'#8c6858',.3));p.line(lerp(x,fx,.45),y-r(t)-6,lerp(x,fx,.6),lerp(y-r(t)-6,fy,.3),'#c89860');
+      // near side: thigh out, then a long whip down to the ground
+      const nx=lerp(4,59,t)-w,ny=lerp(58,53,t*t)-(i%2),kx=lerp(x,nx,.55),ky=y+r(t)+5+t*2;p.path([[x,y+r(t)-1],[kx,ky]],TN,2);p.path([[kx,ky],[nx,ny]],DK);p.line(lerp(kx,nx,.35),lerp(ky,ny,.35),lerp(kx,nx,.55),lerp(ky,ny,.55),TN);}
     // last pair: fake antennae. Real antennae: also very long
-    band(bend(53,26,60,16,62,2+f*2));band(bend(54,28,62,30,63,46-f*2),3);
-    band(bend(11,35+f,4,14,18,2+f*2),1);band(bend(7,38+f,-3,24,3,8+f*2),2);
+    p.curve(53,27,61,22,62,3+f*2,DK);p.curve(54,29,63,33,62,48-f*2,DK);
+    p.curve(12,35+f,8,10,24,3+f*2,DK);p.curve(8,37+f,-2,20,6,6+f*2,DK);
     p.behind=false;},
   mini(p,f){mini16(p,f,['','','','','','...........bbb..','.......bbbbpp...','...bbbbppppbbb..','.wbbppbbbbb.....','.bbbbbb.........','..b.............'],[],[],{b:'#f0d8a0',p:'#6c4c70',w:'#1a1018'});p.behind=true;for(let i=0;i<7;i++){const x=3+i*1.8,y=9-i*.5,s=(i+f)%2?1:-1;p.line(x,y,x-1+i*.3+s,y-5,'#4c3040');p.line(x,y,x-1+i*.3-s,y+5,'#4c3040');}p.behind=false;},
   latin:'Scutigera coleoptrata',size:'25–35 mm, legs not included',
@@ -559,7 +557,7 @@ defBug('centipede',{
 
 // Leafcutter ant: a sail of green, a thorny back, and a tiny bodyguard riding on top.
 defBug('leafcutter',{
-  draw(p,f){const R=['#4c1418','#8c2c1c','#c45028','#ec8444','#ffcc90'],F=R.map(c=>mixHex(c,'#380c18',.4)),V=['#0c5038','#1c8440','#48b83c','#94e048','#e0ff90'],ed='#2c0a12',s=f*1.5;
+  draw(p,f){const R=['#4c1418','#8c2c1c','#c45028','#ec8444','#ffcc90'],F=R.map(c=>mixHex(c,'#380c18',.4)),V=['#0c4838','#187048','#30a040','#70cc3c','#c8f468'],ed='#2c0a12',s=f*1.5;
     for(const q of[[[25,42],[18,33],[10,44],[5,57]],[[29,42],[34,32],[36,46],[33,57]],[[33,42],[46,31],[55,44],[60,57]]])leg(p,q,1.3,F,{dip:f,shin:.7});
     // the leaf, cut in a neat arc
     const lf=form(p,[[10,36+f],[6+s,24],[9+s,10],[20+s,2],[35+s,3],[49+s,9],[52+s,16],[44+s,18],[38+s,24],[28+s,25],[20,31+f]],V,{dither:.5,round:9,k:1});
@@ -578,8 +576,7 @@ defBug('leafcutter',{
     p.at(0,0);
     for(const q of[[[24,46],[17,48],[16,54],[12,59]],[[28,46],[30,40],[34,52],[32,59]],[[33,45],[44,40],[48,51],[53,59]]])leg(p,q,1.7,R,{dip:f,edge:ed,shin:.9});
     // the bodyguard
-    p.sprite(34+s,3+f,['..o..','ooroo','.r.r.'],{o:'#d86030',r:'#5c1c18'});
-    p.outline();},
+    p.outline();const g=new Px(64,64);g.sprite(33+s,3+f,['o.......','.oo..oo.','owoooooo','.oo.o.oo','..o.o.o.'],{o:'#e07038',w:'#1c0a10'});g.outline();p.stamp(g,0,0);},
   mini(p,f){mini16(p,f,['...gggg.........','..gghggggg......','..ghggggggg.....','..gggghggg......','...gggg.........','...gg...........','.rrgr....rrr....','.rrrrr..rrrrr...','rrwrrrrrrhrrr...','.rrrr.rr.rrr....'],['','','','','','','','','','','....r..r..r.....','...r...r...r....','...r...r...r....'],['','','','','','','','','','','....r..r..r.....','....r.r...r.....','...r..r....r....'],{g:'#3cb048',h:'#c0f078',r:'#c04c28',w:'#1c0a10'});},
   latin:'Atta cephalotes',size:'2–14 mm',
   fact:'It does not eat the leaves. It feeds them to a fungus and eats that. Ants have been farming for some 50 million years; people started about 12,000 years ago.'});
@@ -611,7 +608,7 @@ defBug('armyant',{
 
 // Bullet ant: black iron and rust, tail tucked under, sting to the front.
 defBug('bullet',{
-  draw(p,f){const B=['#14080e','#321218','#5a221e','#924a30','#e8a878'],F=B.map(c=>mixHex(c,'#0c0610',.4)),ed='#0c0408',h='#d8964c';
+  draw(p,f){const B=['#12070c','#2a1016','#4c1c1c','#7c3a2a','#c07c54'],F=B.map(c=>mixHex(c,'#0c0610',.4)),ed='#0c0408',h='#d8964c';
     for(const q of[[[24,28],[12,38],[10,50],[4,57]],[[29,28],[29,12],[41,17],[47,28]],[[33,28],[48,14],[58,32],[62,50]]])leg(p,q,1.8,F,{dip:f,shin:1.1});
     p.at(0,f);
     // gaster curling down and forward to the sting
@@ -663,14 +660,14 @@ defBug('weaver',{
 
 // Ant queen: eleven million daughters, one posture.
 defBug('antqueen',{
-  draw(p,f){const Q=['#2c0c1c','#5c1a28','#983228','#d46838','#ffc080'],F=Q.map(c=>mixHex(c,'#200818',.35)),M='#f8dc9c',ed='#1c0612';
+  draw(p,f){const Q=['#280a1e','#54162c','#8c2834','#c85038','#f8a870'],F=Q.map(c=>mixHex(c,'#200818',.35)),M='#f8dc9c',ed='#1c0612';
     for(const q of[[[18,36],[9,40],[8,50],[3,56]],[[24,38],[24,48],[29,53],[26,57]],[[29,37],[40,46],[44,53],[48,57]]])leg(p,q,1.8,F,{dip:f});
     // court treasure: a few eggs
-    for(const[x,y]of[[59,56],[55,58],[51,57]])orb(p,x,y,3,2.2,['#b89c84','#e0ccb0','#fff4dc','#ffffff'],{rot:-.4,edge:'#806454'});
+    for(const[x,y]of[[61,53],[60,58],[54,58]])orb(p,x,y,3.4,2.3,['#b89c84','#e4d0b4','#fff4dc','#ffffff'],{rot:-.5,edge:'#6c4c44',k:.8});
     p.at(0,f);
     // the great gaster: dark plates sliding apart over cream skin
     const gs=form(p,[[33,30],[37,18],[46,12],[56,16],[62,27],[62,40],[55,50],[44,51],[36,43]],Q,{dither:.5,k:1.35});
-    on(p,gs,()=>{for(const[x,b]of[[42,5],[49,6],[56,6]]){p.curve(x-4,9,x+b+3,31,x-5,55,Q[0],3);p.curve(x-4,9,x+b+4,31,x-5,55,M,2);p.curve(x-3,30,x+b,40,x-4,54,'#d0a468',1);}p.curve(38,22,41,17,45,15,'#ffe8c0');});
+    on(p,gs,()=>{for(const[x,b]of[[41,5],[48,6],[55,7]]){p.curve(x-3,9,x+b+3,31,x-4,55,M,3);p.curve(x-4,9,x+b+2,31,x-5,55,Q[0]);p.curve(x-1,9,x+b+5,31,x-2,55,'#c08850');}p.curve(36,24,38,19,40,17,'#ffe8c0');});
     p.limb([[58,46],[62,49]],1.8,.6,Q);
     rings(p,[[34,34,3.2,4.4]],Q,ed);
     // deep chest, humped where the flight muscles were; torn wing stubs
@@ -691,8 +688,8 @@ defBug('antqueen',{
 
 // Aphid: a lime-green droplet on stilts, already a grandmother.
 defBug('aphid',{
-  draw(p,f){const G=['#2c7444','#5cb048','#a4dc54','#dcf890','#ffffe0'],L=['#3c7c3c','#78b848','#c0e470'],F=['#2c6440','#4c8c44','#84b858'],ed='#1c4c34';
-    for(const q of[[[22,42],[13,38],[9,47],[4,57]],[[27,44],[25,50],[30,54],[26,58]],[[36,44],[50,38],[56,47],[61,57]]])leg(p,q,1,F,{dip:f,shin:.6});
+  draw(p,f){const G=['#2c7444','#58ac48','#98d44c','#ccf070','#f4ffc0'],L=['#3c7c3c','#78b848','#c0e470'],F=['#2c6440','#4c8c44','#84b858'],ed='#1c4c34';
+    for(const q of[[[22,42],[13,38],[9,47],[4,57]],[[27,44],[25,50],[30,54],[26,58]],[[36,44],[48,40],[50,48],[49,57]]])leg(p,q,1,F,{dip:f,shin:.6});
     p.at(0,f);
     // cornicles
     for(const q of[[[46,24],[50,16],[54,9]],[[53,29],[59,23],[63,17]]]){p.limb(q,1.8,1.1,L);p.ell(q[2][0],q[2][1],1.4,.9,'#2c6440');}
@@ -707,12 +704,12 @@ defBug('aphid',{
     // antennae longer than the bug
     p.curve(12,30,8,2,42,8+f*2,'#4c8c44');p.curve(9,31,-3,14,14,5+f*2,'#4c8c44');
     p.at(0,0);
-    for(const q of[[[22,45],[16,46],[17,53],[12,59]],[[29,47],[34,52],[35,55],[32,59]],[[39,47],[48,47],[47,54],[51,59]]])leg(p,q,1.4,L,{dip:f,edge:ed,shin:.8});
+    for(const q of[[[22,45],[16,46],[17,53],[12,59]],[[29,47],[34,52],[35,55],[32,59]],[[37,47],[44,48],[42,55],[46,59]]])leg(p,q,1.4,L,{dip:f,edge:ed,shin:.8});
     // honeydew
-    if(f){p.ell(62,49,1.2,1.8,'#ffd870');p.set(62,48,'#fff');}else{p.ell(62,45,1,1.1,'#ffd870');p.set(62,45,'#fff');}
+    if(f){p.ell(62,48,1.2,1.6,'#ffd050');p.set(62,47,'#fff');}else{p.ell(62,45,1,1.1,'#ffd050');p.set(62,45,'#fff');}
     p.outline();
     // newborn, trotting along underneath
-    const b=new Px(64,64);b.ball(59,55,3.4,2.8,G);b.ell(55,56,1.8,1.8,G[2]);b.set(54,55,'#5c0c20');b.line(55,53,57,50,'#4c8c44');for(const x of[56,59,61])b.line(x,57,x-(f?1:0),60,L[0]);b.outline();p.stamp(b,0,0);},
+    const b=new Px(64,64);b.ball(58,56,3.4,2.8,G);b.ell(54,57,1.8,1.8,G[2]);b.set(53,56,'#5c0c20');b.line(54,54,57,51,'#4c8c44');for(const x of[55,58,60])b.line(x,58,x-(f?1:0),61,L[0]);b.outline();p.stamp(b,0,0);},
   mini(p,f){mini16(p,f,['','.......a........','..aaa.a.a...c...','.a...a..a..c.c..','.a......ggg.c...','..a..ggghggg....','...ggghhgggggg..','..gggggggdgggg..','.gwgggggggdggg..','.ggggggggggggg..','..gg.gggggggg...','..k....gggg.....'],['','','','','','','','','','','','....k.k...k.....','...k..k...k.....','...k.k.....k....'],['','','','','','','','','','','','....k.k...k.....','....k..k..k.....','...k...k...k....'],{g:'#a4dc54',h:'#f4ffc0',d:'#5cb048',w:'#7c1428',a:'#3c7c3c',c:'#3c7c3c',k:'#2c6440'});},
   latin:'Acyrthosiphon pisum',size:'2–4 mm',
   fact:'In summer, aphids are born already pregnant. A mother can be carrying her daughters and her granddaughters at the same time, like a very small set of nesting dolls.'});

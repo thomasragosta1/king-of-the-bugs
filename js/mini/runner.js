@@ -15,6 +15,7 @@
  *    setup()            fresh run            retry()   back to the last checkpoint
  *    step()             one frame of play    outro(n)  win cinematic, true when over
  *    paint(g)           the 240×216 picture  hud()     extras in 480×432 units
+ *    per                combo links per multiplier step
  *    progress()         0..1                 stats()   [[label,value],..] for the score card
  *    warm()             optional list of functions that pre-build art, one per frame
  *  and calls  this.hurt() gain() link() burst() pop() say() banner() win(). */
@@ -31,6 +32,7 @@ const Arcade=(()=>{
 
   const PAUSE=[434,4,42,40];
   const Shell={
+    per:12,
     // ── life of a run ──
     enter(a){
       Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:a.easy?1:0,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,
@@ -84,17 +86,17 @@ const Arcade=(()=>{
     // ── things games call ──
     /** Lose a heart. Returns false while still blinking from the last one. */
     hurt(x,y,word='OUCH!'){if(this.inv>0||this.mode!=='play')return false;this.hearts--;this.chain=0;this.inv=this.fails?120:90;Sfx('hit');Fx.shake(6,16);this.pop(x,y-14,word,'#ff8a90');this.burst(x,y,14,{c:['#fff','#ffd048','#ff6070']});if(this.hearts<=0){this.mode='swoon';this.mt=0;this.sx=x;this.sy=y;Sfx('faint');}return true;},
-    /** Another link in the combo. Every 12 links raise the multiplier, up to ×5. */
-    link(){this.chain++;this.topChain=Math.max(this.topChain,this.chain);if(this.chain%12===0&&this.chain<=48){Sfx('combo',{r:1+this.mult*.1});this.comboT=20;}},
-    get mult(){return Math.min(5,1+Math.floor(this.chain/12));},
+    /** Another link in the combo. Every few links (`per`) raise the multiplier, up to ×5. */
+    link(){this.chain++;this.topChain=Math.max(this.topChain,this.chain);if(this.chain%this.per===0&&this.chain<=this.per*4){Sfx('combo',{r:1+this.mult*.1});this.comboT=20;}},
+    get mult(){return Math.min(5,1+Math.floor(this.chain/this.per));},
     /** Score n × the multiplier, with a floating number when x is given. */
     gain(n,x,y,c='#fff8c0',word=''){const v=n*this.mult;this.score+=v;if(x!==undefined)this.pop(x,y,word||'+'+v,c);return v;},
     pop(x,y,text,c='#fff',size=20){this.pops.push({x,y,text,c,size,l:0});if(this.pops.length>10)this.pops.shift();},
     /** Pixel particles. o:{v,vx,vy,ang,fan,g,life,c:[..],s,k:'ring'|'spark'} */
     burst(x,y,n,o={}){for(let i=0;i<n;i++){const an=o.ang===undefined?rnd(6.283):o.ang+rnd(-(o.fan||0),o.fan||0),v=rnd(.3,1)*(o.v===undefined?2:o.v);this.parts.push({x,y,vx:Math.cos(an)*v+(o.vx||0),vy:Math.sin(an)*v+(o.vy||0),g:o.g===undefined?.05:o.g,l:0,n:(o.life||28)*rnd(.6,1.2),c:pick(o.c||['#fff']),s:o.s||2,k:o.k});}},
     banner(text,sub){this.ban={text,sub,l:0};},
-    /** Somebody shouts a line at the bottom of the screen while you keep playing. */
-    say(sprite,name,text,n=170,y=GH-66){this.line={sprite,name,text,n,y,l:0};Sfx('blip');},
+    /** Somebody shouts a line at the bottom of the screen while you keep playing. who = character id, or a 48×40 canvas. */
+    say(who,text,n=170,y=GH-66){this.line={who,text,n,y,l:0};Sfx('blip');},
 
     // ── drawing ──
     draw(){
@@ -112,18 +114,18 @@ const Arcade=(()=>{
     _parts(){for(const q of this.parts){const k=1-q.l/q.n;g.fillStyle=q.c;if(q.k==='ring'){g.globalAlpha=k;const r=q.s*(1.2-k);for(let i=0;i<16;i++)g.fillRect(Math.round(q.x+Math.cos(i*.3927)*r),Math.round(q.y+Math.sin(i*.3927)*r),1,1);g.globalAlpha=1;}
         else if(q.k==='spark'){const r=k>.5?2:1,x=Math.round(q.x),y=Math.round(q.y);g.fillRect(x-r,y,r*2+1,1);g.fillRect(x,y-r,1,r*2+1);}
         else{const s=Math.max(1,Math.round(q.s*Math.min(1,k*2)));g.fillRect(Math.round(q.x),Math.round(q.y),s,s);}}},
-    _iris(v){const R=Math.hypot(PW,PH)*clamp(v,0,1);g.fillStyle='#0c0a18';g.beginPath();g.rect(0,0,PW,PH);g.arc(this.sx||PW/2,this.sy||PH/2,R,0,7,true);g.fill('evenodd');},
+    _iris(v){const R=Math.hypot(PW,PH)*clamp(v,0,1);g.fillStyle='#0c0a18';g.beginPath();g.rect(0,0,PW,PH);g.moveTo(this.sx+R,this.sy);g.arc(this.sx,this.sy,R,0,Math.PI*2,true);g.fill('evenodd');},
     _hud(){
       for(let i=0;i<this.maxH;i++){const b=this.hearts===1&&i===0&&this.clk%30<8?2:0;X.drawImage(heart(i<this.hearts?1:0),10+i*24-b/2,8-b/2,22+b,20+b);}
       if(this.progress){const v=clamp(this.progress(),0,1),x=178,w=126;cutRect(x-3,15,w+6,8,'#12141f',2);X.fillStyle='#4a5070';X.fillRect(x,17,w,4);X.fillStyle='#f8d048';X.fillRect(x,17,Math.round(w*v),4);cutRect(x+Math.round(w*v)-5,13,10,12,'#12141f',3);cutRect(x+Math.round(w*v)-3,15,6,8,'#fff',2);}
       TO(this.score,426,27,24,'#fff','right','bold');
-      if(this.chain>=12){if(this.comboT>0)this.comboT--;const s=16+(this.comboT||0)/2|0,c=['#fff','#fff','#90f0a0','#70d8ff','#ffb0f0','#ffd048'][this.mult];TO('×'+this.mult,12,56,s,c,'left','head');X.fillStyle='#12141f';X.fillRect(12,62,40,5);X.fillStyle=c;X.fillRect(13,63,Math.round(38*(this.mult>=5?1:this.chain%12/12)),3);}
+      if(this.chain>=this.per){if(this.comboT>0)this.comboT--;const s=16+(this.comboT||0)/2|0,c=['#fff','#fff','#90f0a0','#70d8ff','#ffb0f0','#ffd048'][this.mult];TO('×'+this.mult,12,56,s,c,'left','head');X.fillStyle='#12141f';X.fillRect(12,62,40,5);X.fillStyle=c;X.fillRect(13,63,Math.round(38*(this.mult>=5?1:this.chain%this.per/this.per)),3);}
       const[x,y,w,h]=PAUSE;UI.panel(x+4,y+2,34,32,'glass');X.fillStyle='#f8f6e8';X.fillRect(x+14,y+10,5,16);X.fillRect(x+23,y+10,5,16);
       if(this.mode==='play'&&!this.paused)UI.hit('pause',x,y,w,h,{nofocus:true});
     },
     _banner(){const b=this.ban;if(!b)return;const a=ease.out(b.l/18)*(1-ease.in((b.l-108)/22)),y=92;X.globalAlpha=.72*a;X.fillStyle='#14122a';X.fillRect(0,y-26,GW,b.sub?62:42);X.globalAlpha=a;X.fillStyle='#f8d048';X.fillRect(0,y-26,GW*a,2);X.fillRect(GW-GW*a,y+(b.sub?34:14),GW*a,2);const dx=(1-ease.out(b.l/22))*120;TO(b.text,GW/2-dx,y+3,16,'#fff','center','head');if(b.sub)T(b.sub,GW/2+dx,y+26,20,'#f8e8b0','center');X.globalAlpha=1;},
     _caption(){const c=this.line;if(!c)return;const a=Math.min(ease.out(c.l/12),clamp((c.n-c.l)/12,0,1)),lines=wrap(c.text,336,20),h=54,x=30,w=420,y=c.y+(1-a)*20;X.globalAlpha=a*.94;UI.panel(x,y,w,h,'dark');X.globalAlpha=a;
-      cutRect(x+8,y+7,48,40,'#b8d0e8',3);const im=Chars.portrait(c.sprite,{talk:c.l<60&&Math.floor(c.l/5)%2});if(im)X.drawImage(im,14,8,48,40,x+8,y+7,48,40);else{X.save();X.beginPath();X.rect(x+8,y+7,48,40);X.clip();X.translate(x+32,y+52);X.scale(2,2);Chars.draw(X,c.sprite,0,0,'down',0,{t:0});X.restore();}
+      cutRect(x+8,y+7,48,40,'#b8d0e8',3);const im=typeof c.who==='string'?Chars.portrait(c.who,{talk:c.l<60&&Math.floor(c.l/5)%2}):null;if(typeof c.who!=='string')X.drawImage(c.who,x+8,y+7,48,40);else if(im)X.drawImage(im,14,8,48,40,x+8,y+7,48,40);else{X.save();X.beginPath();X.rect(x+8,y+7,48,40);X.clip();X.translate(x+32,y+52);X.scale(2,2);Chars.draw(X,c.who,0,0,'down',0,{t:0});X.restore();}
       lines.slice(0,2).forEach((l,i)=>T(l,x+68,y+(lines.length>1?24:33)+i*20,20,'#f8f6e8'));X.globalAlpha=1;},
     _howto(){
       X.globalAlpha=.45;X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=1;
@@ -159,11 +161,11 @@ const Arcade=(()=>{
   const JUMP=4.4,BOUNCE=5.5,UP=.22,CUT=.5,DOWN=.3; // take-off speeds and gravity: rising, button let go, falling
   const HIT={bed:[18,17],clock:[8,17],cap:[18,15]}; // half width, height of things you can land on
   const PIG=[
-    ['p','“Two roads diverged in a wood, and I… I ate both of them.”'],
-    ['p','“Shall I compare thee to a summer’s ham? Poor choice. Withdrawn.”'],
-    ['p','“Do not go gentle into that good soup.”'],
-    ['p','“Hope is the thing with trotters.”'],
-    ['p','Bravo! Mind the altitude, dear.'],
+    '“Two roads diverged in a wood, and I… I ate both of them.”',
+    '“Shall I compare thee to a summer’s ham? Poor choice. Withdrawn.”',
+    '“Do not go gentle into that good soup.”',
+    '“Hope is the thing with trotters.”',
+    'Bravo! Mind the altitude, dear.',
   ];
   // Each stretch: name, line under it, speed, colours, and its layout.
   // Layout words: _n move on n px · oN row of spores · b bed · c clock · s spoon · m bouncy cap · gN gap ·
@@ -277,7 +279,7 @@ const Arcade=(()=>{
   const MAP=layout(),SPORES=MAP.it.filter(o=>o.k==='o').length+CLIMB.join('').split('o').length-1;
 
   /** Draw a wrapping strip. up=true hangs it from the top edge instead. */
-  function strip(g,im,scroll,y,up){const w=im.width;let x=-(((scroll%w)+w)%w);for(;x<PW;x+=w){if(up){g.save();g.translate(0,im.height-y);g.scale(1,-1);g.drawImage(im,Math.round(x),0);g.restore();}else g.drawImage(im,Math.round(x),Math.round(y));}}
+  function strip(g,im,scroll,y,up){const w=im.width;let x=-(((scroll%w)+w)%w);for(;x<PW;x+=w){if(up){g.save();g.translate(0,im.height+y);g.scale(1,-1);g.drawImage(im,Math.round(x),0);g.restore();}else g.drawImage(im,Math.round(x),Math.round(y));}}
 
   /** Little stage behind the how-to pictures. */
   function demo(g,z){g.drawImage(sky(z),40,70,100,64,0,0,100,64);g.drawImage(turf(z),0,0,100,16,0,46,100,16);g.fillStyle=ramp(STRETCH[z].body)[2];g.fillRect(0,62,100,4);}
@@ -352,7 +354,7 @@ const Arcade=(()=>{
             if(o.k==='o'){this.got++;this.link();this.gain(10);Sfx('coin',{r:1+Math.min(24,this.chain)*.035});this.burst(PX+dx,y,5,{c:[STRETCH[o.i].glow,'#fff'],v:1.4,life:18,k:'spark'});}
             else this.spell(o.ch,PX+dx,y);}
           continue;}
-        if(o.k==='pig'){if(!o.done&&dx<=0){o.done=true;this.pigT=0;this.say('pig','TRUFFLE PIG',PIG[o.n][1],230);Sfx('oink');}continue;}
+        if(o.k==='pig'){if(!o.done&&dx<=0){o.done=true;this.pigT=0;this.say('pig',PIG[o.n],230);Sfx('oink');}continue;}
         if(o.k==='flip'){if(!o.done&&dx<=0){o.done=true;this.flipTo=1-this.flipTo;this.stand();Sfx('boing');Sfx('warp');Fx.flash('#fff',10);this.burst(PX,this.yAt(10),24,{c:['#fff','#ff70d4','#f8d83c'],v:3});}continue;}
         if(this.bubble>0||o.k==='gap')continue;
         if(o.k==='spoon'){if(dist<12&&this.h+body>o.h&&this.hurt(PX+8,this.yAt(20),'CLONK!')){this.slide=20;}continue;}
@@ -387,7 +389,7 @@ const Arcade=(()=>{
     outro(n){
       const c=this.climb;if(n<70){c.d+=3+n*.16;if(n%3===0)this.burst(rnd(PW),-4,2,{ang:Math.PI/2,fan:.1,v:7+n*.05,g:0,life:40,s:2});if(n===1){Sfx('whoosh');if(Object.keys(this.letters).length===5)this.pop(PW/2,90,'EVERY LETTER!','#ffd048',24);}if(n===62)Fx.flash('#fff',26);return false;}
       if(n===74){Sfx('bloom');this.gain(this.hearts*20,PW/2,60,'#fff','HEARTS +'+this.hearts*20*this.mult);}
-      if(n===120)this.say('pig','TRUFFLE PIG',PIG[4][1],200);
+      if(n===120)this.say('pig',PIG[4],200);
       if(n<230&&n%16===0)this.burst(rnd(20,PW-20),rnd(10,80),8,{c:['#ffd048','#ff80b0','#80e0ff','#a0f090','#fff'],v:2,k:'spark',g:.03,life:50});
       return n>290;
     },
@@ -405,7 +407,7 @@ const Arcade=(()=>{
       strip(g,sky(z),cam*.04,0);
       const sw=swirl(z);for(let y=0;y<PH;y+=3){const sy=((y+t*.35)%128+128)%128|0,dx=Math.round(Math.sin(y*.05+t*.035)*9+cam*.05)%128;for(let x=-(((dx%128)+128)%128);x<PW;x+=128)g.drawImage(sw,0,sy,128,Math.min(3,128-sy),x,y,128,Math.min(3,128-sy));}
       const m=moon(s.moon);g.save();g.translate(178,58+Math.sin(t*.02)*3);if(f>0)g.rotate(f*Math.PI);g.drawImage(m,-35,-38);g.restore();
-      for(const[im,par,h]of[[far(z),.22,118],[mid(z),.5,132]]){if(f<1)strip(g,im,cam*par,PH-h+f*160);if(f>0)strip(g,im,cam*par,-(1-f)*160-10+ (im.height-h),true);}
+      for(const[im,par,h]of[[far(z),.22,118],[mid(z),.5,132]]){if(f<1)strip(g,im,cam*par,PH-h+f*160);if(f>0)strip(g,im,cam*par,-(1-f)*160-im.height+h,true);}
       this.paintGround(g,z,cam);
       const vis=this.items.filter(o=>o.x>cam-60&&o.x<cam+PW+60);
       for(const o of vis)if(o.k!=='o')this.paintItem(g,o,z,cam,t);for(const o of vis)if(o.k==='o'&&!o.hit)this.paintItem(g,o,z,cam,t);

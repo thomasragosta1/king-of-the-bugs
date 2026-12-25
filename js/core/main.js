@@ -25,9 +25,11 @@ const Main={
     this.acc+=dt;let n=0;try{Input.pollPads();while(this.acc>=1000/60-.5&&n<4){this.step();this.acc-=1000/60;n++;}if(n===4)this.acc=0;if(n)this.draw();}
     catch(e){this.errs++;console.error(e);Input.endFrame();if(this.errs===1)UI.toast('Something went wrong. Your last save is safe.');}
     Ambient.update();Touch.sync();},
+  /** 'Play it' in tools/editor.html: try the map you are editing, without touching any save. */
+  playEdit(){let e=null;try{e=JSON.parse(localStorage.getItem('kotb3_edit'));}catch(_){}const m=e&&MAPS[e.map];if(!m){Scenes.push('title');return;}m.rows=e.rows;m.objects.push(...e.objects.map(o=>[...o,{}]));m._ex=null;Terrain.build(m);currentSlot=null;G=freshState();G.party.push(newBug('stag',30));Scenes.push('world',{map:e.map});},
   async boot(){Touch.init();this.resize();window.addEventListener('resize',()=>this.resize());
     try{await Promise.race([Promise.all(['20px "Jersey 10"','20px "Jersey 15"','8px "Press Start 2P"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
-    document.getElementById('boot')?.remove();if(typeof Test!=='undefined'&&Test.boot)await Test.boot();else Scenes.push('title');requestAnimationFrame(t=>this.loop(t));},
+    document.getElementById('boot')?.remove();if(Test.on)await Test.boot();else if(/[?&]edit/.test(location.search))this.playEdit();else Scenes.push('title');requestAnimationFrame(t=>this.loop(t));},
 };
 // ── soft glow around the screen that follows the game's colours ──
 const Ambient={el:document.getElementById('amb'),g:null,n:0,update(){if(!this.el||Touch.on||this.n++%12)return;if(!this.g){this.el.width=20;this.el.height=18;this.g=this.el.getContext('2d');}this.g.globalAlpha=.25;this.g.drawImage(SCREEN,0,0,20,18);}};

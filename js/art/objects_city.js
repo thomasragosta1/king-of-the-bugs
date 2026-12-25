@@ -71,7 +71,7 @@ function cyl(p,x,y,w,h,r){for(let i=0;i<w;i++){const u=(i+.5)/w,k=u<.12?2:u<.24?
 function wall(p,x,y,w,h,r,tex){
   p.rect(x,y,w,h,r[2]);
   if(tex==='brick'){const m=mixHex(r[2],r[1],.55),l=mixHex(r[2],r[3],.5);for(let j=3;j<h;j+=4){p.rect(x,y+j,w,1,m);for(let i=(j>>2&1)?3:7;i<w;i+=8)p.rect(x+i,y+j-3,1,3,m);}
-    for(let j=0;j<h;j+=4)for(let i=0;i<w;i+=8)if(i>4&&i<w-12&&hash2(i,j,x)<.07)p.rect(x+i+((j>>2&1)?0:4)-4,y+j,7,3,l);}
+    for(let j=0;j<h;j+=4)for(let i=0;i<w;i+=8)if(i>4&&i<w-12&&j<h-3&&hash2(i,j,x)<.07)p.rect(x+i+((j>>2&1)?0:4)-4,y+j,7,3,l);}
   if(tex==='panel')for(let i=16;i<w-4;i+=16){p.rect(x+i,y,1,h,r[1]);p.rect(x+i+1,y,1,h,r[3]);}
   if(tex==='board')for(let j=4;j<h;j+=5)p.rect(x,y+j,w,1,mixHex(r[2],r[1],.7));
   if(tex==='tile')for(let j=0;j<h;j+=6)for(let i=0;i<w;i+=6)if((i+j)%12===0)p.rect(x+i,y+j,Math.min(6,w-i),Math.min(6,h-j),mixHex(r[2],r[3],.35));
@@ -533,7 +533,7 @@ city('bug_dome',{w:11,h:6,doorX:5,size:[200,206],frames:4,fps:4,
     finish(p,L);
     // marquee
     p.rect(cx-52,140,104,25,'#2c1838');p.rect(cx-51,141,102,23,shell[1]);p.rect(cx-47,145,94,15,L?E('#40184c'):'#48204c');bulbs(p,cx-49,143,98,19,f,L);txt2(p,o.sign||'BUG DOME',cx,146,L?E(f%4===3?'#fff0a0':'#ffd040'):'#f8d048',BOLD,.5,'#a82c40');
-    for(let i=0;i<21;i++)p.rect(18+i*8,154,2,2,(i+f)%3?(L?E('#ffe890'):'#f8e8a0'):(L?E('#ff8858'):'#e87848'));}});
+    for(let i=0;i<21;i++)if(i<4||i>16)p.rect(18+i*8,154,2,2,(i+f)%3?(L?E('#ffe890'):'#f8e8a0'):(L?E('#ff8858'):'#e87848'));}});
 
 /** Chunky pixel creature, two poses. Drawn with 3px squares, so it reads as a screen character */
 const INVADER=[['..#.....#..','...#...#...','..#######..','.##.###.##.','###########','#.#######.#','#.#.....#.#','...##.##...'],['..#.....#..','#..#...#..#','#.#######.#','###.###.###','###########','.#########.','..#.....#..','.#.......#.']];
@@ -546,7 +546,7 @@ city('arcade_hall',{w:6,h:4,doorX:2,size:[108,170],frames:4,fps:4,
   light:[{x:48,y:4,r:56,c:'#ff90f0'},{x:20,y:-16,r:34,c:'#70e0ff'},{x:80,y:-16,r:36,c:'#ffd070'},{x:48,y:-58,r:54,c:'#ff70d0',a:.95},{x:48,y:-140,r:46,c:'#80ffc0',a:.95}],
   art(p,o,s,f,L){const r=W(o.color||'#6c54b0'),t=W(o.trim||'#f060a8'),b=168,ink='#221840';
     // the dancer on its stand
-    p.rect(34,38,3,14,'#5c5478');p.rect(71,38,3,14,'#5c5478');p.line(35,50,52,40,'#5c5478');p.line(72,50,55,40,'#5c5478');
+    p.rect(40,26,3,26,'#5c5478');p.rect(65,26,3,26,'#5c5478');p.line(42,50,65,36,'#5c5478');p.line(65,50,42,36,'#5c5478');
     invader(p,37,8+(f&1?0:2),3,f>>1,L?E('#60f8a0'):'#48c880');for(const u of[49,58])p.rect(u,17+(f&1?0:2),0,0,ink);
     mass(p,8,70,92,98,r,{d:22,rim:t,fl:W('#7c78a0')});acUnit(p,12,66,13);vent(p,90,64);
     // stepped neon stripes up the front
@@ -594,4 +594,85 @@ city('train_station',{w:9,h:4,doorX:4,size:[156,168],
     // iron and glass canopy
     p.poly([[44,137],[112,137],[106,129],[50,129]],L?'#7c8cc0':'#a8dcf0');for(let i=0;i<=8;i++)p.line(50+i*7,129,44+i*8.5,137,'#48607c');p.rect(43,136,70,3,'#48607c');p.rect(43,136,70,1,'#90a8c4');for(let i=0;i<70;i+=4)p.rect(44+i,139,2,1,'#48607c');shade(p,46,140,64,3);
     finish(p,L);board(p,46,124,64,11,o.sign||'MUSHI CITY',o.signColor||'#304878','#ffffff',L,BOLD);p.ell(41,129,5,5,'#ffffff');p.ell(41,129,4,4,L?E('#e84858'):'#d84050');p.rect(39,128,5,2,'#ffffff');}});
+
+// ══ 10. SWATCO ════════════════════════════════════════════════
+const COLD=['#38445c','#8c9cb8','#d0dce8','#ecf4f8','#ffffff'],INKC='#243048',RED='#e03454';
+/** The company mark: a fly, crossed out, in a perfect circle. Works from R=5 up to R=24. lit makes it shine. */
+function swatLogo(p,cx,cy,R,lit,o={}){const e=c=>lit?E(c):c,ink=e(o.ink||INKC),red=e(o.red||RED),t=Math.max(1,R*.15);
+  p.ell(cx,cy,R,R,red);p.ell(cx,cy,R-t,R-t,e(o.bg||'#f4fafc'));const k=R/19;
+  if(R>=9){for(const d of[-1,1]){p.poly([[cx+d*2*k,cy-3*k],[cx+d*11*k,cy+3*k],[cx+d*11*k,cy+9*k],[cx+d*6*k,cy+10*k],[cx+d*1*k,cy+1*k]],e('#a8c0d4'));p.line(cx+d*2*k,cy-2*k,cx+d*9*k,cy+8*k,e('#e0ecf4'));p.line(cx+d*3*k,cy-4*k,cx+d*9*k,cy-9*k,ink);p.line(cx+d*4*k,cy-2*k,cx+d*12*k,cy-3*k,ink);p.line(cx+d*3*k,cy+1*k,cx+d*4*k,cy+13*k,ink);}
+    p.ell(cx,cy+5*k,3.2*k,6*k,ink);p.ell(cx,cy-3*k,4*k,4*k,ink);p.ell(cx,cy-9*k,3.4*k,2.4*k,ink);p.ell(cx-3*k,cy-9*k,1.3*k,1.6*k,red);p.ell(cx+3*k,cy-9*k,1.3*k,1.6*k,red);}
+  else{p.rect(cx-1,cy-R*.5,2,R,ink);for(const d of[-1,1])p.line(cx+d,cy-1,cx+d*R*.55,cy+R*.35,e('#8098b0'));p.rect(cx-1.5,cy-R*.55,3,2,ink);}
+  const u=(R-t*.5)*.7071;p.line(cx-u,cy-u,cx+u,cy+u,red,Math.max(1,t*1.1));}
+/** Black glass with identical cold windows in perfect rows. Nobody here chooses their own lamp. */
+function coldGlass(p,x,y,w,h,L){const g=L===2?['#0c1428','#14203c','#1e3050']:L===1?['#3c3860','#6c5c88','#c890a0']:['#1c3450','#2c5474','#6ca4bc'];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)p.set(x+i,y+j,g[(i+j*.7)%50<7?2:(j%8<6)?1:0]);
+  for(let j=2;j<h-5;j+=8)for(let i=3;i<w-4;i+=6)p.rect(x+i,y+j,4,4,L?E(L===2?'#c8f4ff':'#e8f4f0'):'#7cb0c8');}
+
+/** swatco_tower: white fins, black glass, one eye. The searchlight sweeps the streets at dusk and night. */
+city('swatco_tower',{w:9,h:5,doorX:4,size:[168,252],frames:4,fps:2,
+  light:[{x:72,y:4,r:60,c:'#c8f0ff'},{x:16,y:-20,r:40,c:'#a0d8f0',a:.7},{x:128,y:-20,r:40,c:'#a0d8f0',a:.7},{x:72,y:-86,r:66,c:'#90c8e8',a:.7},{x:72,y:-160,r:52,c:'#d8f4ff',a:.95},{x:72,y:-232,r:26,c:'#ff6078',a:.8},
+    {get x(){return 72+Math.sin(World.t*.008)*150;},get y(){return 66+Math.sin(World.t*.013)*26;},r:44,c:'#d8f6ff',a:1}],
+  over(g,x,y,t){const L=cityLight(null);if(!L)return;const px=x+72+Math.sin(t*.008)*150,py=y+66+Math.sin(t*.013)*26,sx=x+72,sy=y-228;
+    g.save();g.globalCompositeOperation='lighter';for(const[w,a]of[[34,.09],[20,.1]]){g.globalAlpha=a*(L===1?.6:1);g.fillStyle='#c8f0ff';g.beginPath();g.moveTo(sx-2,sy);g.lineTo(px-w,py);g.lineTo(px+w,py);g.lineTo(sx+2,sy);g.fill();g.beginPath();g.ellipse(px,py,w,w*.42,0,0,7);g.fill();}g.restore();},
+  art(p,o,s,f,L){const b=250,cx=84,r=COLD;
+    // crown: twin blades and the lamp between them
+    for(const d of[-1,1]){const x=cx+d*20-(d<0?5:0);p.poly([[x,40],[x,d<0?14:8],[x+5,d<0?8:14],[x+5,40]],r[d<0?3:1]);p.rect(d<0?x:x+4,14,1,26,r[d<0?4:0]);}
+    p.rect(cx-9,30,18,10,r[1]);p.rect(cx-9,30,18,1,r[3]);p.ell(cx,24,7,6,INKC);p.ell(cx,24,5,4,L?E('#e8fcff'):'#90c8dc');p.rect(cx-1,2,2,16,r[1]);p.rect(cx-1,2,1,16,r[3]);
+    // three tapering sections
+    const sec=(x,y,w,h)=>{p.rect(x,y-7,w,8,r[2]);p.rect(x,y-7,w,1,r[4]);p.rect(x+3,y-4,w-6,5,r[1]);p.rect(x,y,w,h,r[2]);coldGlass(p,x+3,y+4,w-6,h-4,L);for(let i=0;i<=w;i+=12){p.rect(x+Math.min(i,w-2),y,2,h,r[i<w/2?3:2]);p.rect(x+Math.min(i,w-2),y,1,h,r[4]);}p.rect(x-1,y,w+2,3,r[3]);p.rect(x-1,y,w+2,1,r[4]);p.rect(x-1,y+2,w+2,1,r[1]);p.rect(x+w-1,y,2,h,r[1]);shade(p,x+2,y+3,w-4,2);};
+    sec(56,44,56,28);sec(46,68,76,66);sec(34,130,100,70);
+    // the spine: a white blade with a slit of light
+    p.poly([[cx-15,40],[cx+15,40],[cx+20,202],[cx-20,202]],r[3]);p.poly([[cx+6,40],[cx+15,40],[cx+20,202],[cx+8,202]],r[2]);p.line(cx-15,40,cx-20,202,r[4]);p.line(cx+15,40,cx+20,202,r[0]);
+    for(let y=58;y<200;y+=18)p.rect(cx-18,y,37,1,r[1]);p.rect(cx-2,116,5,82,INKC);p.rect(cx-1,117,3,80,L?E('#58f0e8'):'#58b8c0');if(L){const y=117+((f*20)%80);p.rect(cx-1,y,3,12,E('#e8ffff'));}
+    p.ell(cx,84,26,26,r[0]);p.ell(cx,84,25,25,r[2]);p.ell(cx-1,83,24,24,r[4]);swatLogo(p,cx,84,22,L>0);
+    // podium
+    p.rect(12,192,144,8,r[2]);p.rect(12,192,144,1,r[4]);p.rect(15,195,138,5,r[1]);p.poly([[cx-20,190],[cx+20,190],[cx+22,200],[cx-22,200]],r[3]);p.rect(12,200,144,50,r[3]);p.rect(152,200,4,50,r[1]);p.rect(12,200,2,50,r[4]);p.rect(11,200,146,2,r[4]);p.rect(11,202,146,1,r[1]);
+    for(const x of[18,114]){p.rect(x,216,36,26,INKC);coldGlass(p,x+1,217,34,24,L);for(let i=12;i<36;i+=12)p.rect(x+i,216,1,26,r[2]);}
+    p.rect(12,246,144,4,r[1]);p.rect(12,246,144,1,r[0]);p.rect(18,206,132,7,r[2]);
+    // name band and doors
+    p.rect(cx-41,203,82,19,INKC);p.rect(cx-41,203,82,1,'#60708c');p.rect(cx-24,222,48,28,r[1]);p.rect(cx-22,222,44,28,INKC);p.rect(cx-22,222,44,2,L?E('#58f0e8'):'#58b8c0');door(p,cx,b-1,L,{w:26,h:23,r:COLD});if(L){p.rect(cx-12,227,10,19,E('#d8f8ff'));p.rect(cx+2,227,10,19,E('#d8f8ff'));p.rect(cx-12,240,10,6,E('#98d8e8'));p.rect(cx+2,240,10,6,E('#98d8e8'));}
+    // clipped cubes of hedge: even the plants obey
+    for(const x of[26,56-8+4,108,130]){void x;}for(const x of[20,43,115,138]){crate(p,x,232,11,3,9,ramp('#3c7c64'));crate(p,x+1,243,9,1,5,r);}
+    finish(p,L,{k:.3});txt2(p,'SWATCO',cx,206,L?E('#ffffff'):'#ffffff');
+    p.rect(cx-1,1,2,2,(f&1)||!L?E('#ff4058'):'#803048');if(L){for(const d of[-1,1])p.rect(cx+d*20-(d<0?5:0)+(d<0?4:0),8,1,2,E(f&1?'#ff4058':'#ff98a8'));}}});
+
+/** Mirror the whole picture left to right (vehicles are drawn facing left) */
+function flip(p){for(let y=0;y<p.h;y++){const a=p.d.subarray(y*p.w,(y+1)*p.w);a.reverse();}}
+function wheel(p,x,y,R=5){p.ell(x,y,R,R,'#2c2840');p.ell(x,y,R-2,R-2,'#a8acc4');p.ell(x,y,R-3.4,R-3.4,'#5c5c78');p.set(x-1,y-2,'#f0f4ff');}
+const carGlass=L=>L===2?['#283060','#48548c','#8894c8']:['#4c88b8','#90ccec','#e0f8ff'];
+/** Head- and tail-lights at night, following o.dir */
+const beams=(w,y=-10)=>o=>{const d=o.dir==='right'?1:0;return[{x:d?w+14:-14,y:y+4,r:34,c:'#fff0c0'},{x:d?w-2:2,y,r:20,c:'#fff0c0'},{x:d?2:w-2,y,r:16,c:'#ff5060',a:.8}];};
+/** Small rounded car, facing left. r = paint */
+function car(p,r,L,b,o={}){const g=carGlass(L),x=o.x||1;p.at(x,b-31);
+  p.poly([[13,15],[18,4],[36,4],[44,15]],r[2]);p.rect(18,3,18,3,r[3]);p.rect(18,3,18,1,r[4]);                    // cabin, roof
+  p.poly([[15,14],[19,6],[26,6],[26,14]],g[1]);p.poly([[29,14],[29,6],[35,6],[41,14]],g[1]);p.line(19,7,16,13,g[2]);p.line(21,7,18,13,g[2]);p.rect(29,12,12,2,g[0]);p.rect(15,12,11,2,g[0]);p.ell(23,11,1.6,2,o.driver||'#5a4060');
+  p.poly([[1,17],[4,14],[46,14],[48,18],[48,27],[1,27]],r[2]);p.rect(4,14,42,2,r[4]);p.rect(2,16,45,1,r[3]);p.rect(1,23,47,4,r[1]);p.rect(1,22,47,1,r[3]);p.rect(27,15,1,10,r[1]);p.rect(29,18,3,1,r[4]);p.rect(0,24,49,2,'#c8ccdc');p.rect(0,26,49,2,'#4c4860');
+  p.rect(1,17,3,4,L?E('#fff4b0'):'#fff4c8');p.rect(46,17,3,4,L?E('#ff5058'):'#d83848');p.ell(11,26,6.4,6.4,r[0]);p.ell(38,26,6.4,6.4,r[0]);p.at(0,0);wheel(p,x+11,b-5);wheel(p,x+38,b-5);}
+const PAINT=['#e85858','#48a0d8','#f0b840','#68b878','#f0f0f0','#a878c8','#f08850','#486088'];
+/** car: color, dir:'left'|'right' */
+city('car',{w:3,h:2,size:[52,36],variants:8,glow:beams(48),art(p,o,s,f,L){car(p,ramp(o.color||PAINT[s%8]),L,34);if(o.dir==='right')flip(p);finish(p,L);}});
+/** taxi: chequered, with a roof light. NAV drives one of these, somewhere */
+city('taxi',{w:3,h:2,size:[52,42],glow:o=>beams(48)(o).concat({x:24,y:-34,r:20,c:'#fff0a0'}),art(p,o,s,f,L){const b=40;p.rect(17,3,21,8,'#403850');car(p,ramp(o.color||'#f8c030'),L,b,{driver:'#58b088'});
+  for(let i=0;i<46;i++)for(let j=0;j<4;j++)if((i>>1)+(j>>1)&1)p.set(3+i,b-13+j,'#38304c');else p.set(3+i,b-13+j,'#fff4e0');p.ell(12,b-5,6,6,ramp('#f8c030')[0]);p.ell(39,b-5,6,6,ramp('#f8c030')[0]);wheel(p,12,b-5);wheel(p,39,b-5);if(o.dir==='right')flip(p);finish(p,L);
+  const x=o.dir==='right'?14:17;p.rect(x+1,4,19,7,L?E('#fff0a8'):'#fff4d8');txt(p,'TAXI',x+10.5,5,'#a03850');}});
+/** swatco_van: spotless, with a bug detector on the roof */
+city('swatco_van',{w:3,h:2,size:[56,48],glow:beams(48),frames:4,fps:3,art(p,o,s,f,L){const b=46,r=COLD,g=carGlass(L);
+  p.poly([[3,28],[10,15],[52,15],[52,40],[1,40],[1,31]],r[3]);p.rect(11,14,41,3,r[4]);p.rect(49,17,3,23,r[1]);p.rect(1,36,51,5,r[2]);p.rect(1,33,51,2,RED);p.rect(1,35,51,1,'#902848');
+  p.poly([[5,27],[11,18],[18,18],[18,27]],g[1]);p.line(11,19,7,26,g[2]);p.line(13,19,9,26,g[2]);p.ell(14,24,1.8,2.4,'#5a4060');p.rect(12,20,5,2,'#e8eef4');p.rect(20,17,1,22,r[1]);p.rect(22,28,3,1,r[1]);
+  p.rect(0,38,53,3,'#8894ac');p.rect(0,41,53,1,'#4c4860');p.rect(1,29,3,4,L?E('#fff4b0'):'#fff4c8');p.rect(51,28,2,5,L?E('#ff5058'):'#d83848');p.ell(12,40,6.4,6.4,r[0]);p.ell(41,40,6.4,6.4,r[0]);wheel(p,12,41);wheel(p,41,41);
+  p.rect(28,9,12,5,'#5c6880');p.rect(28,9,12,1,'#a8b4c8');p.rect(33,5,2,4,'#5c6880');const w=[5,3,1,3][f];p.ell(34,4,w,3,r[2]);p.ell(34,4,Math.max(.5,w-1),2,INKC); // detector dish turns
+  if(o.dir==='right')flip(p);finish(p,L);swatLogo(p,o.dir==='right'?20:35,24,8);p.rect(o.dir==='right'?18:36,10,2,2,E(f&1?'#ff5060':'#802840'));}});
+
+/** The billboard text, with a sound wave that slowly flattens */
+function quietAd(p,x,y,w,h,f,n,L){const e=c=>L?E(c):c;p.rect(x,y,w,h,e('#f0f8fc'));for(let j=0;j<h;j++)p.rect(x+w-14-j*.5,y+j,8,1,e('#ffffff'));p.rect(x,y+h-12,w,12,e('#dcecf4'));
+  swatLogo(p,x+15,y+15,11,L>0);txt(p,'A QUIETER',x+w-3,y+5,e('#28344c'),BOLD,1);txt(p,'TOMORROW',x+w-3,y+15,e('#28344c'),BOLD,1);
+  const amp=[4,4,3.4,2.4,1.4,.6,0,0][f%8];for(let i=0;i<w-8;i++){const v=Math.sin(i*.55+f*2)*amp*Math.sin(i/(w-8)*Math.PI)*(.6+.4*Math.sin(i*.17));p.rect(x+4+i,y+h-6-v,1,1,e(amp?'#38a8b8':RED));}}
+/** billboard_swatco: "A QUIETER TOMORROW" on two posts, with floodlights */
+city('billboard_swatco',{w:4,h:1,size:[92,104],frames:8,fps:3,light:[{x:32,y:-76,r:50,c:'#e0f8ff',a:1},{x:4,y:-66,r:34,c:'#e0f8ff'},{x:60,y:-66,r:34,c:'#e0f8ff'}],art(p,o,s,f,L){billboardFrame(p,L,(x,y,w,h)=>quietAd(p,x,y,w,h,f,8,L),COLD);}});
+/** billboard_big: art: moth noodle star beetle hum soda honey */
+city('billboard_big',{w:4,h:1,size:[92,104],variants:7,frames:4,fps:4,light:[{x:32,y:-76,r:50,c:'#fff0d8',a:1},{x:4,y:-66,r:34},{x:60,y:-66,r:34}],art(p,o,s,f,L){billboardFrame(p,L,(x,y,w,h)=>poster(p,x-3,y-3,w+6,h+6,o.art||['moth','noodle','star','beetle','hum','soda','honey'][s%7],L,s,f),ramp('#8c84a4'));}});
+function billboardFrame(p,L,fn,r){for(const x of[18,68]){cyl(p,x,52,6,50,ramp('#7c7898'));p.rect(x-2,99,10,4,'#5c5474');p.rect(x-2,99,10,1,'#a8a0bc');}p.line(23,76,68,56,'#5c5474');p.line(68,76,23,56,'#5c5474');
+  shade(p,18,54,6,4);shade(p,68,54,6,4);box(p,2,4,88,50,r);p.rect(4,52,84,4,r[1]);for(let i=6;i<86;i+=6)p.rect(i,53,3,1,r[0]);fn(5,7,82,43);
+  finish(p,L);for(const x of[14,46,78]){p.rect(x,52,1,6,'#4c4864');p.rect(x-3,56,7,3,'#4c4864');p.rect(x-2,55,5,1,L?E('#fffbe0'):'#c8c4d8');}}
 })();

@@ -56,20 +56,20 @@ const MiniFrame=(()=>{
       enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');},
       leave(){if(World.map)S.mapMusic();},
       /** Start over, on the how-to page or straight into play */
-      fresh(st){const go=this.go=Object.create(game);go.easy=easyNow()||!!this.args.easy;go.finish=r=>this.finish(r);go.reset(this.args);this.to(st);if(st==='play'){Sfx('start');Music(game.music||null);}},
+      fresh(st){const go=this.go=Object.create(game);go.easy=easyNow()||!!this.args.easy;go.finish=r=>this.finish(r);go.reset(this.args);this.to(st);if(st==='play'){Sfx('go');Music(game.music||null);}},
       to(st){this.st=st;this.n=0;const f={how:'go',pause:'resume',done:'one'}[st];if(f)UI.setFocus(f,name);},
-      finish(r){this.r=r;this.record=r.win&&r.score>Math.max(this.best,this.top);this.top=Math.max(this.top,r.score);if(r.win)this.won=true;losses[name]=r.win?0:(losses[name]||0)+1;Sfx(r.win?'fanfare':'faint');this.to('done');},
+      finish(r){this.r=r;this.record=r.win&&r.score>Math.max(this.best,this.top);this.top=Math.max(this.top,r.score);if(r.win)this.won=true;losses[name]=r.win?0:(losses[name]||0)+1;Sfx(r.win?'win':'lose');this.to('done');},
       /** Leave with the best run of this visit (a win stays won, even if you stop halfway through an encore) */
       quit(o){Scenes.pop(Object.assign({win:!!this.won,score:this.top,max:this.r?this.r.max:1},o));},
       update(){this.n++;
         if(typeof Test!=='undefined'&&Test.fast){if(this.n>2)this.quit({win:true,score:1});return;}
         const back=Input.pressed('b')||Input.pressed('start');
-        if(this.st==='play'){if(back){Sfx('pause');this.to('pause');}else this.go.tick();return;}
+        if(this.st==='play'){if(back){Sfx('open');this.to('pause');}else this.go.tick();return;}
         if(this.st!=='pause'&&this.go.rest)this.go.rest();
         if(!back)return;Sfx('back');
         if(this.st==='pause')this.to('play');else if(this.st==='how')this.quit();else if(this.n>40)this.quit();},
       draw(){this.go.paint();
-        if(this.st==='play'){UI.panel(438,6,34,32,'glass');X.fillStyle='#f8f6e8';X.fillRect(448,14,5,16);X.fillRect(457,14,5,16);if(UI.hit('pause',434,0,46,44,{nofocus:true,sfx:'pause'}))this.to('pause');return;}
+        if(this.st==='play'){UI.panel(438,6,34,32,'glass');X.fillStyle='#f8f6e8';X.fillRect(448,14,5,16);X.fillRect(457,14,5,16);if(UI.hit('pause',434,0,46,44,{nofocus:true,sfx:'open'}))this.to('pause');return;}
         X.fillStyle='rgba(12,10,28,.58)';X.fillRect(0,0,GW,GH);this[this.st+'Page']();},
       howPage(){const rows=game.how,rh=78,top=70;H(game.title,GW/2,34,16,'#12101f','center');H(game.title,GW/2,32,16,'#fff','center');T(this.best?'Best '+this.best:game.sub,GW/2,56,20,'#f8e8b0','center');
         UI.panel(20,top,440,rows.length*rh+18,'box');
@@ -104,43 +104,65 @@ const MiniFrame=(()=>{
   const STEP=14,BEAT=28,BAR=112;            // an eighth note = 14 frames → 128.6 BPM
   const LANES=['left','down','up','right'],COL=['#f0587c','#4aa8f4','#58d070','#f8c038'];
 
-  // ── the song ── one bar per entry: eight eighth-notes, '.' rest, '-' keep ringing; digits are lanes
+  // ── the song ── E minor / G major. One entry per bar: eight eighth-notes ('.' rest, '-' keep ringing), then their lanes.
+  // The chorus is THE HUM (1 5 6 3 2, see audio.js) turned into a stadium singalong; its chords hum it too.
   const VERSE=[
     ['E4 . G4 . A4 . G4 .','0 . 1 . 2 . 1 .'],['B4 . A4 . G4 . E4 .','3 . 2 . 1 . 0 .'],
-    ['E4 . G4 . C5 . B4 .','0 . 1 . 3 . 2 .'],['A4 - - . F4# . A4 .','2 - - . 1 . 2 .'],
+    ['E4 . G4 . C5 . B4 .','0 . 1 . 3 . 2 .'],['A4 - - . F#4 . A4 .','2 - - . 1 . 2 .'],
     ['E4 . G4 G4 A4 . G4 .','0 . 1 1 2 . 1 .'],['B4 . A4 . G4 A4 B4 .','3 . 2 . 1 2 3 .'],
     ['C5 . B4 . A4 . G4 .','3 . 2 . 1 . 0 .'],['A4 . B4 . D5 - - .','1 . 2 . 3 - - .']];
   const CHORUS=[
-    ['G4 . B4 . D5 - - .','0 . 1 . 3 - - .'],['D5 . E5 . D5 . A4 .','2 . 3 . 2 . 0 .'],
-    ['B4 . B4 A4 G4 - - .','2 . 2 1 0 - - .'],['E4 . G4 . C5 . B4 .','0 . 1 . 3 . 2 .'],
-    ['G4 . B4 . D5 - - .','0 . 1 . 3 - - .'],['D5 . E5 . F5# . D5 .','1 . 2 . 3 . 1 .'],
-    ['E5 . E5 D5 C5 - - .','3 . 3 2 1 - - .'],['D5 . C5 . B4 . A4 .','3 . 2 . 1 . 0 .']];
+    ['G4 . D5 . E5 . B4 .','0 . 2 . 3 . 1 .'],['A4 - - . G4 . A4 .','0 - - . 1 . 2 .'],
+    ['B4 . B4 A4 G4 - - .','2 . 2 1 0 - - .'],['A4 . B4 . D5 - - .','1 . 2 . 3 - - .'],
+    ['G4 . D5 . E5 . B4 .','0 . 2 . 3 . 1 .'],['A4 - - . B4 . A4 .','0 - - . 2 . 1 .'],
+    ['G4 . A4 B4 E5 . D5 .','0 . 1 2 3 . 2 .'],['D5 . C5 . B4 . A4 .','3 . 2 . 1 . 0 .']];
   const SOLO=[
     ['E4 G4 A4 B4 D5 . B4 .','0 1 2 3 3 . 2 .'],['E5 D5 C5 . B4 C5 G4 .','3 2 1 . 1 2 0 .'],
-    ['D5 B4 G4 B4 D5 - - .','3 1 0 1 3 - - .'],['A4 B4 D5 E5 F5# . D5 .','0 1 2 3 3 . 1 .'],
+    ['D5 B4 G4 B4 D5 - - .','3 1 0 1 3 - - .'],['A4 B4 D5 E5 F#5 . D5 .','0 1 2 3 3 . 1 .'],
     ['E5 . D5 B4 A4 G4 E4 .','3 . 3 2 1 1 0 .'],['G4 A4 C5 . E5 . D5 .','0 1 2 . 3 . 2 .'],
-    ['A4 C5 E5 C5 A5 . G5 .','0 1 2 1 3 . 2 .'],['F5# E5 D5 C5 B4 - - -','3 2 1 0 2 - - -']];
-  const FINALE=[...CHORUS.slice(0,7),['D5 . E5 . F5# . A5 .','0 . 1 . 2 . 3 .'],['G5 - - - - - - -','2 - - - - - - -']];
-  const ROOTS={verse:'E E C D E E C D',chorus:'G D E C G D C D',solo:'E C G D E C A B',finale:'G D E C G D C D G'};
-  /** [name, first bar, chart, chord roots, what Old Seventeen shouts] */
-  const PARTS=[['intro',0,null,'E E E','EVENING, HIGH, HIGH, HIGH!'],['verse',3,VERSE,ROOTS.verse,'Nice and easy, kid.'],
-    ['chorus',11,CHORUS,ROOTS.chorus,'CHORUS! EVERYBODY JUMP!'],['solo',19,SOLO,ROOTS.solo,'Guitar solo! That\'s you!'],
-    ['hum',27,null,'',''],['finale',31,FINALE,ROOTS.finale,'ONE MORE! ALL OF IT!'],['end',40,null,'','']];
+    ['A4 C5 E5 C5 A5 . G5 .','0 1 2 1 3 . 2 .'],['F#5 E5 D#5 C5 B4 - - -','3 2 1 0 2 - - -']];
+  const FINALE=[...CHORUS.slice(0,7),['D5 . E5 . F#5 . A5 .','0 . 1 . 2 . 3 .'],['G5 - - - - - - -','2 - - - - - - -']];
+  const CH_VERSE='Em Em C D Em Em C D',CH_CHORUS='G D Em Bm G D C D',CH_SOLO='Em C G D Em C Am B7';
+  /** [name, first bar, chart, one chord per bar, what Old Seventeen shouts] */
+  const PARTS=[['intro',0,null,'Em Em Em','EVENING, HIGH, HIGH, HIGH!'],['verse',3,VERSE,CH_VERSE,'Nice and easy, kid.'],
+    ['chorus',11,CHORUS,CH_CHORUS,'CHORUS! EVERYBODY JUMP!'],['solo',19,SOLO,CH_SOLO,'Guitar solo! That\'s you!'],
+    ['hum',27,null,'',''],['finale',31,FINALE,CH_CHORUS+' G','ONE MORE! ALL OF IT!'],['end',40,null,'','']];
   const LAST=41*BAR+30,CAN_FAIL=LAST*.6;     // the crowd is never allowed to give up before 60%
   const partAt=f=>{let p=PARTS[0];for(const q of PARTS)if(f>=q[1]*BAR)p=q;return p;};
-  const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-  const midi=n=>SEMI[n[0]]+12*(+n[1]+1)+(n[2]==='#'?1:0);
 
-  /** Turn the charts into notes: {f,lane,m,len,auto}. Easy keeps the notes on the beat; the band plays the rest (auto). */
+  /** Turn the charts into notes: {f frame, lane, m pitch, len frames it rings (0 = short), auto}.
+   *  Easy keeps the notes on the beat; the band plays the others (auto). */
   function buildNotes(easy){const out=[];
     for(const[name,bar,chart]of PARTS)if(chart)chart.forEach(([ns,ls],b)=>{const n=ns.split(' '),l=ls.split(' ');
       n.forEach((v,i)=>{if(v==='.'||v==='-')return;let len=1;while(n[i+len]==='-')len++;
-        out.push({f:(bar+b)*BAR+i*STEP,lane:+l[i],m:midi(v),len:len>1?len*STEP-4:0,auto:easy&&(i%2===1||(name==='solo'&&i%4===2)),st:0,part:name});});});
+        out.push({f:(bar+b)*BAR+i*STEP,lane:+l[i],m:v,len:len>1?len*STEP-4:0,auto:easy&&(i%2===1||(name==='solo'&&i%4===2)),st:0});});});
     return out;}
 
-  // ── sound ── backing band, one eighth at a time
+  // ── sound ── The band is chopped into one-beat jingles started by the frame counter, so the music, the notes
+  // and the lights share one clock, and pausing the game pauses the song. Your own notes are jingles too.
+  const BPM=3600/BEAT,made=new Set();
+  const jingle=(id,vol,beats,tracks,part)=>{if(!made.has(id)){made.add(id);defJingle(id,{bpm:BPM,key:'Em',beats,vol,tracks,A:Object.assign({bars:1},part),form:['A']});}return id;};
+  const KIT={ // sixteenths of one bar per drum, see DRUMS in audio.js
+    intro:{k:'x.......x.......',i:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},verse:{k:'x.......x.x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},
+    chorus:{k:'x...x...x...x...',S:'....x.......x...',H:'..x...x...x...x.',j:'x.x.x.x.x.x.x.x.'},solo:{k:'x..x..x.x..x..x.',S:'....x.......x..o',r:'x.x.x.x.x.x.x.x.'}};
+  KIT.finale=KIT.chorus;
+  const FILL={t:'xx..............',m:'....xx..........',l:'........xx......',S:'............x.xx'};
+  const BASS={intro:'b b|b b|b b|b 5',verse:'b b|b b|b b|5 b',chorus:'b b|b 8|b b|5 8',solo:'b 8|b 8|b 8|5 8',finale:'b b|b 8|b b|5 8'};
   const Band={
-    lead(){},clunk(){},release(){},step(g){g.drum=12;},
+    /** One beat of the backing. b: beats since the part began */
+    beat(part,b){const[name,,,chords]=part,ch=chords.split(' ')[b>>2];if(!ch)return;const q=b&3,bars=chords.split(' ').length,last=(b>>2)===bars-1,big=name==='chorus'||name==='finale';
+      if(name==='intro'&&b<4){Sfx(jingle('gig sticks',.8,1,{d:{kit:1,vol:.7}},{d:{i:'x...'}}));return;}
+      if(name==='finale'&&last){if(!q)Sfx(jingle('gig end',1,4,{d:{kit:1,vol:.7},o:{inst:'organ',at:'D4',vol:.4,verb:.3},g:{inst:'saw',at:'G3',vol:.3,chorus:.4},b:{inst:'bass',at:'E1',vol:.6}},{ch:'G',d:{K:'X...............',C:'X...............',S:'X...........x.x.',t:'....x.x.........',l:'........x.x.....'},o:'x:8',g:'x:8',b:'b:8'}));return;}
+      const cut=d=>{const o={};for(const k in d){const s=d[k].slice(q*4,q*4+4);if(/[xXo]/.test(s))o[k]=s;}return o;};
+      const fill=last&&q>1&&name!=='intro',crash=!q&&(b>>2)%4===0&&name!=='intro'&&(name!=='verse'||!b);
+      const drums=fill?Object.assign(cut(FILL),{k:'x...'}):cut(KIT[name]);if(crash)drums.C='X...';
+      Sfx(jingle(['gig',name,ch,q,fill,crash].join(' '),1,1,{d:{kit:1,vol:.62},b:{inst:'bass',at:'E1',vol:.55},g:{inst:'pick',at:'E3',vol:big?.3:.22,chorus:.3}},
+        {ch,d:drums,b:BASS[name].split('|')[q],g:big||name==='solo'?(q&1?'. x':'x .'):q===3?'. x':'x x'}));
+      if(!q&&name!=='intro')Sfx(jingle('gig pad '+ch+big,1,4,{o:{inst:big?'organ':'pad',at:'D4',vol:big?.2:.16,verb:.25}},{ch,o:'x:8'}));},
+    /** A melody note. Perfect hits ring an octave higher as well. */
+    lead(m,frames,perfect,v=1){const n=Math.max(2,Math.round(frames/STEP));Sfx(jingle('gig lead '+m+' '+n+perfect,1,n/2,{l:{inst:'saw',vol:.62,verb:.22,chorus:.35},s:{inst:'box',vol:.3,verb:.3}},{l:`${m}:${n}`,s:perfect?`${m.slice(0,-1)}${+m.slice(-1)+1}:${n}`:''}),{v});},
+    /** Five notes, very slowly, and nothing else in the whole world */
+    hum(){Sfx(jingle('gig hum',1,8,{h:{inst:'hum',vol:.6,verb:.6},g:{inst:'glass',vol:.22,verb:.6},d:{inst:'drone',vol:.16}},{h:'. . G4:2 D5:2 E5:2 B4:2 A4:6',g:'. . G5:2 D6:2 E6:2 B5:2 A5:6',d:'[G2 D3]:16'}));},
   };
 
   // ── art ── all in 240×216 pixels, drawn once and kept
@@ -315,13 +337,14 @@ const MiniFrame=(()=>{
       for(const p of this.pops)p.t++;this.pops=this.pops.filter(p=>p.t<34);if(this.say&&--this.say.n<=0)this.say=null;
       if(this.over)return this.ending();
       const part=partAt(Math.max(0,f));if(part!==this.part)this.enterPart(part);
-      if(f>=0&&f%STEP===0)Band.step(this,f/STEP,part);
-      if(part[0]==='hum')this.humTick(f-part[1]*BAR);
+      if(f>=0&&f%BEAT===0)this.onBeat(f/BEAT-part[1]*4,part);
       this.readInput(f);this.runNotes(f);
       if(this.starT>0)this.starT--;else if(this.easy&&this.star>=1)this.unleash();
       if(f>LAST-BAR+20)this.fireworks();
       if(f>CAN_FAIL&&this.crowd<=0){this.over={win:false,n:0};this.shout("Seventeen years I waited. I can wait four more minutes.",200);Sfx('deny');}
       else if(f>=LAST)this.over={win:true,n:0};},
+    onBeat(b,part){Band.beat(part,b);const n=part[0];if(n==='hum'){if(b===4)Band.hum();else if(b>=12)Sfx('gig sticks',{v:.5+(b-12)*.15});}   // four clicks count the finale in
+      if(b&1)this.drum=12;else if(n!=='hum')this.drum=6;if((n==='chorus'||n==='finale')&&b%8===0)Sfx('crowd',{v:.5*this.crowd/100});},
     enterPart(p){this.part=p;const m={intro:0,verse:0,chorus:1,solo:2,hum:2,finale:3,end:3}[p[0]];if(m!==this.mood){this.was=this.mood;this.mood=m;this.moodT=0;}
       if(p[4])this.shout(p[4],110);
       if(p[0]==='chorus'||p[0]==='finale'){Fx.flash(p[0]==='finale'?'#fff8d0':'#ffd0f0',p[0]==='finale'?34:16);Fx.shake(5,16);for(let i=0;i<70;i++)this.confetti();}
@@ -329,7 +352,7 @@ const MiniFrame=(()=>{
     shout(t,n){this.say={t,n};this.sing=n>60?40:20;},
     confetti(){this.parts.add(rnd(W),rnd(-30,20),{vx:rnd(-.5,.5),vy:rnd(.5,1.5),g:.006,life:rint(90,170),k:'bit',c:pick(['#f05878','#4aa8f4','#58d070','#f8d048','#ffffff'])});},
     fireworks(){if(this.over&&!this.over.win)return;if(this.clock%16===0){const x=rnd(24,W-24),y=rnd(22,70),c=pick([['#ffe070','#fff8d0'],['#ff80b0','#ffd0e8'],['#80e0ff','#e0f8ff'],['#90f0a0','#e8ffe0']]);this.parts.burst(x,y,26,2,{c,g:.025,drag:.96,life:44,k:'spark'});}if(this.clock%3===0)this.confetti();},
-    ending(){const o=this.over;o.n++;if(o.win){if(o.n===1)Sfx('cheer');this.crowd=100;}
+    ending(){const o=this.over;o.n++;if(o.win){if(o.n===1){Sfx('crowd');Sfx('applause');}this.crowd=100;}
       if(o.n<(o.win?70:190))return;
       const acc=Math.round(this.hits/this.total*100),stars=o.win?acc>=90?3:acc>=70?2:1:0;
       this.finish({win:o.win,score:this.score,max:this.max,stars,title:o.win?['','THEY CLAPPED!','WHAT A SHOW!','LEGENDARY!'][stars]:'TOUGH CROWD',
@@ -350,7 +373,7 @@ const MiniFrame=(()=>{
     get win(){return this.easy?14:9;},
     near(f,ok){let b=null;for(let i=this.next;i<this.notes.length;i++){const n=this.notes[i],d=Math.abs(n.f-f);if(n.f-f>this.win)break;if(!n.st&&!n.auto&&d<=this.win&&ok(n.lane)&&(!b||d<Math.abs(b.f-f)))b=n;}return b;},
     strike(l,f){this.press[l]=8;this.strum=6;const n=this.near(f,q=>q===l);
-      if(!n){if(this.part&&this.part[2]&&this.near(f,()=>true)){this.crowd=Math.max(this.crowd-.6,0);Band.clunk();}return;}
+      if(!n){if(this.part&&this.part[2]&&this.near(f,()=>true)){this.crowd=Math.max(this.crowd-.6,0);Sfx('click');}return;}
       const perfect=Math.abs(n.f-f)<=(this.easy?6:4),word=perfect?'PERFECT':'GOOD';n.st=1;n.ring=n.len;
       this.combo++;this.best=Math.max(this.best,this.combo);this.hits++;if(perfect)this.perfects++;
       this.score+=(perfect?100:60)*this.mult*(this.starT?2:1);this.crowd=Math.min(100,this.crowd+(perfect?2:1.4)*(this.starT?1.6:1));
@@ -358,16 +381,15 @@ const MiniFrame=(()=>{
       Band.lead(n.m,n.len||STEP*1.6,perfect);this.sing=Math.max(this.sing,8);this.glow[l]=14;this.pop(word,l);
       const x=laneX(l,HITY),c=[COL[l],'#ffffff',COL[l]];this.parts.burst(x,HITY-3,perfect?16:8,perfect?2.6:1.8,{c,vy:-1.1,g:.09,life:24,k:'spark',flat:.7});this.parts.add(x,HITY-2,{k:'ring',s:perfect?30:20,flat:.5,c:perfect?'#ffffff':COL[l],life:16});
       if(perfect)this.parts.add(x+rnd(-8,8),HITY-10,{k:'note',vy:-.9,vx:rnd(-.3,.3),life:40,c:COL[l]});Input.buzz(perfect?10:5);
-      if(this.combo%25===0){this.pops.push({w:this.combo+' COMBO!',x:240,y:270,c:'#ffe070',t:0,big:1});Sfx('combo',{r:1+Math.min(1,this.combo/200)});for(let i=0;i<24;i++)this.confetti();}},
+      if(this.combo%25===0){this.pops.push({w:this.combo+' COMBO!',x:240,y:270,c:'#ffe070',t:0,big:1});Sfx('timing_perfect');for(let i=0;i<24;i++)this.confetti();}},
     pop(w,l){this.pops=this.pops.filter(p=>p.big||p.l!==l);this.pops.push({w,l,x:laneX(l,HITY)*2,y:300,c:EMO[w],t:0});},
     runNotes(f){
       while(this.next<this.notes.length&&this.notes[this.next].f+this.notes[this.next].len<f-40)this.next++;
       for(let i=this.next;i<this.notes.length;i++){const n=this.notes[i];if(n.f>f)break;
         if(n.auto){if(n.f===f){Band.lead(n.m,n.len||STEP*1.6,false,.45);this.sing=8;}continue;}
         if(!n.st&&f-n.f>this.win){n.st=2;if(!this.starT)this.combo=0;this.crowd=Math.max(f<CAN_FAIL?14:0,this.crowd-(this.starT?0:this.easy?1.4:2.3));this.pop('MISS',n.lane);}
-        else if(n.ring&&f<n.f+n.len){if(this.down(n.lane)){this.glow[n.lane]=6;if(f%6===0){this.score+=10*this.mult*(this.starT?2:1);this.star=Math.min(1,this.star+(this.starT?0:.003));this.parts.burst(laneX(n.lane,HITY),HITY-3,2,1.6,{c:['#fff',COL[n.lane]],vy:-1.2,g:.08,life:20,k:'spark'});}}else{n.ring=0;n.cut=f;Band.release();}}}},
-    unleash(){if(this.star<1||this.starT)return;this.star=0;this.starT=BAR*3;Sfx('hum');Fx.flash('#b0fff0',18);for(const s of[-1,1])for(let y=110;y<HH;y+=5)this.parts.add(120+s*half(y),y,{vx:s*rnd(.3,1.4),vy:-rnd(.5,1.8),life:40,k:'spark',c:pick(['#40e0d0','#ffffff','#a0fff0'])});},
-    humTick(n){if(n===1)Sfx('hum',{v:.35});if(n===130)Sfx('hum',{v:1});},
+        else if(n.ring&&f<n.f+n.len){if(this.down(n.lane)){this.glow[n.lane]=6;if(f%6===0){this.score+=10*this.mult*(this.starT?2:1);this.star=Math.min(1,this.star+(this.starT?0:.003));this.parts.burst(laneX(n.lane,HITY),HITY-3,2,1.6,{c:['#fff',COL[n.lane]],vy:-1.2,g:.08,life:20,k:'spark'});}}else{n.ring=0;}}}},
+    unleash(){if(this.star<1||this.starT)return;this.star=0;this.starT=BAR*3;Sfx('powerup');Fx.flash('#b0fff0',18);for(const s of[-1,1])for(let y=110;y<HH;y+=5)this.parts.add(120+s*half(y),y,{vx:s*rnd(.3,1.4),vy:-rnd(.5,1.8),life:40,k:'spark',c:pick(['#40e0d0','#ffffff','#a0fff0'])});},
 
     // ── painting ──
     paint(){const f=this.f,g=V,hum=this.part&&this.part[0]==='hum'&&!this.over?f-this.part[1]*BAR:-1;
