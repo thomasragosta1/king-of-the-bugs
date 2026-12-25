@@ -73,16 +73,26 @@ thing('ch06_slab',{w:2,h:1,size:[54,56],light:{x:16,y:-26,r:36,c:'#ffe0a0',a:.7}
   p.poly([[3,12],[9,5],[30,3],[45,6],[51,12],[50,22],[51,34],[44,41],[12,42],[4,36],[2,24]],S[1]);p.poly([[3,12],[9,5],[30,3],[45,6],[50,12],[48,22],[49,33],[42,39],[12,40],[5,34],[3,24]],S[3]);p.path([[4,24],[4,13],[10,6],[30,4],[44,7]],S[4]);for(let i=0;i<40;i++)p.set(6+hash2(i,1)*40,8+hash2(i,2)*30,S[i%2?2:4]);
   txt(p,'SORRY',27,9,S[0],BOLD);txt(p,'WE MISSED',27,20,S[0]);txt(p,'YOU',27,28,S[0]);p.rect(10,34,3,3,S[1]);p.line(10,34,13,37,S[0]);p.rect(15,35,20,1,S[1]);
   p.outline();shade(p,27,51,20,2.6);}});
-// Four mugs with rings under them, a pencil, and a crossword nobody has touched for ten years
+// Four mugs with rings under them, and a crossword nobody has touched for ten years
 thing('ch06_docdesk',{w:2,h:1,size:[38,40],paint(p){const W=ramp('#8c7c8c');box(p,2,14,34,9,13,W);p.rect(5,27,3,9,W[1]);p.rect(30,27,3,9,W[1]);p.rect(12,26,14,7,W[3]);p.rect(18,29,3,1,GOLD[2]);
-  p.poly([[11,16],[22,15],[23,21],[12,22]],'#f4ecd8');for(let j=0;j<4;j++)for(let i=0;i<8;i++)if((i*3+j*5)%4)p.set(13+i,17+j,(i+j)%3?'#403848':'#c8b8a8');p.line(24,20,28,17,'#e8b038');
+  p.poly([[11,16],[22,15],[23,21],[12,22]],'#f4ecd8');for(let j=0;j<4;j++)for(let i=0;i<8;i++)if((i*3+j*5)%4)p.set(13+i,17+j,(i+j)%3?'#403848':'#c8b8a8');
   for(const[x,y,c]of[[6,12,'#e8e0d0'],[27,11,'#88a8d8'],[32,14,'#d87868'],[6,17,'#90b890']]){p.rect(x-2,y,5,5,c);p.rect(x-2,y,1,5,'#ffffff');p.ell(x,y,2,1,'#5c3820');p.set(x+3,y+1,c);p.set(x+4,y+2,c);p.set(x+3,y+3,c);}
   p.ring(18,14,2,1,'#a07858',1);for(const[x,y]of[[3,15],[28,20],[34,22]])p.rect(x,y,3,1,'#d8d0d8');done(p,19,36,17,2.4);}});
+
+// She walks, she chews, she sits for her portrait.
+{const D=Chars.draw,PT=Chars.portrait;
+  Chars.draw=function(g,id,x,y,dir,fr,o={}){if(id!=='ch06_cow')return D.apply(this,arguments);const e=o.ent||{},t=o.t||0;if(dir==='left')e.flip=true;else if(dir==='right')e.flip=false;const im=cowArt(e.moving?1+Math.floor(e.anim)%2:0,!e.moving&&(t>>4)%5<3&&(t>>3)&1);x=Math.round(x);y=Math.round(y);g.save();if(e.flip){g.translate(x*2,0);g.scale(-1,1);}g.drawImage(im,x-17,y-22);g.restore();};
+  Chars.portrait=function(id,o={}){if(id!=='ch06_cow')return PT.apply(this,arguments);return art('cowface'+(o.talk?1:0)+(o.blink?1:0),76,76,p=>{const W=ramp('#f4f0e8'),K=ramp('#5a4a50'),N=ramp('#f0a8a0'),m=o.talk?4:0;
+    p.rect(0,0,76,76,'#88c8f0');for(let i=0;i<76;i++){const h=44+Math.sin(i*.09)*5;p.rect(i,h,1,76-h,'#78c060');if(i%4===0)p.rect(i,h-2,1,3,'#58a048');}for(let i=0;i<30;i++)p.set(hash2(i,1)*76,52+hash2(i,2)*24,'#a0e078');
+    p.ball(38,82,30,22,W);for(const s of[-1,1]){p.poly([[38+s*17,24],[38+s*37,22],[38+s*36,32],[38+s*22,34]],s<0?K[2]:W[2]);p.poly([[38+s*21,26],[38+s*33,25],[38+s*32,30],[38+s*23,31]],N[2]);p.line(38+s*10,15,38+s*15,7,'#e8d8b0',4);p.line(38+s*15,7,38+s*13,4,'#c8b088',3);}
+    p.ball(38,32,19,21,W);p.clip();p.ell(25,27,10,14,K[2]);p.ell(23,24,7,9,K[3]);p.unclip();p.ell(38,12,8,4,W[4]);
+    if(m){p.ell(38,60+m,13,7,'#7a3038');p.ell(38,63+m,8,3,'#e87888');}p.ball(38,53,18,11,N);for(const s of[-1,1]){p.ell(38+s*8,50,2.4,3,N[0]);p.ell(38+s*11.5,30,4.6,5,'#201820');if(o.blink){p.ell(38+s*11.5,30,4.6,5,s<0?K[2]:W[3]);p.line(38+s*7,32,38+s*16,32,'#201820',2);}else{p.rect(38+s*11.5-2,27,2,3,'#ffffff');p.line(38+s*6.5,26,38+s*17,25,s<0?K[1]:W[1],3);}for(let k=0;k<3;k++)p.line(38+s*(13+k*2),25,38+s*(15+k*2.4),21,'#201820');}
+    if(!m)p.curve(27,57,38,62,49,57,N[0],2);p.line(47,58+m,60,54+m,'#58a048',2);p.line(58,54+m,64,50+m,'#8cd068',2);});};}
 
 // ── voices ──────────────────────────────────────────────────
 Object.assign(CAST,{
   ch06_ship:{name:'THE SHIP',v:.5},ch06_dark1:{name:'A VOICE',v:.55},ch06_dark2:{name:'ANOTHER VOICE',v:1.3},ch06_dark3:{name:'A THIRD VOICE',v:1},
-  ch06_orin:{name:'ORIN, WHO KNEW IT',sprite:'camper',v:1.2},ch06_brisk:{name:'MR. BRISK, ON HOLD',sprite:'business',v:.95},ch06_noll:{name:'ANGLER NOLL',sprite:'fisher',v:.7},ch06_dot:{name:'DOT, ON A CRUISE',sprite:'old1',v:.9},ch06_cat:{name:'THE CAT',sprite:'cat',v:1.5},ch06_returns:{name:'RETURNS DEPT.',v:.35},
+  ch06_orin:{name:'ORIN, WHO KNEW IT',sprite:'camper',v:1.2},ch06_brisk:{name:'MR. BRISK, ON HOLD',sprite:'business',v:.95},ch06_noll:{name:'ANGLER NOLL',sprite:'fisher',v:.7},ch06_dot:{name:'DOT, ON A CRUISE',sprite:'old1',v:.9},ch06_cat:{name:'THE CAT',sprite:'cat',v:1.5},ch06_returns:{name:'RETURNS DEPT.',v:.35},ch06_cow:{name:'A COW',sprite:'ch06_cow',v:.4},
 });
 
 // ── the road through the chapter ────────────────────────────
@@ -94,6 +104,9 @@ defQuest('c6_hold',{text:'Help ENG down in the hold',map:'shiphold',at:'eng'});
 defQuest('c6_fuse',{text:'Find the fuse in the ONE FERN',map:'shiphold',at:'ch06_fuse'});
 defQuest('c6_beam',{text:'Take ENG the fuse',map:'shiphold',at:'eng'});
 defQuest('c6_cmd',{text:'Cheer up CMD in his bunk',map:'shipquarters',at:'cmd'});
+defQuest('c6_pencil',{text:"Borrow the pencil from DOC's desk",map:'shipquarters',at:'ch06_desk'});
+defQuest('c6_note',{text:'Write CMD a review',map:'shipquarters',at:'cmd'});
+defQuest('c6_shift',{text:'Fetch NAV from the front desk',map:'ship',at:'nav'});
 defQuest('c6_trio',{text:'Your interview, on the bridge',map:'shipbridge',at:'cmd'});
 defQuest('c6_form',{text:'Fill in the customs form',map:'shipbridge',at:'ch06_console'});
 defQuest('c6_home',{text:'Get the passengers off the ship!',map:'shiphold',at:'eng'});
@@ -113,7 +126,7 @@ const SW=200,SH=132;
 const slideBase=(p,t,n)=>{p.rect(0,0,SW,SH,'#f2f4fb');p.rect(0,0,SW,17,NAVY[2]);p.rect(0,17,SW,1,GOLD[2]);txt(p,t,8,5,'#ffffff',BOLD,0);badge(p,184,9,9,'#ffffff',NAVY[2],GOLD[2]);txt(p,'SLIDE '+n+' OF 214',SW-6,SH-8,'#a0a8c4',TINY,1);};
 const globe=(p,x,y,r,sea,land,s)=>{const q=Math.max(6,r/4.2),W=ramp(sea),L=ramp(land),D=ramp('#d8c080');
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=Math.hypot(i,j);if(d>r)continue;const sh=(i+j*.8)/r*.5+(d/r)**4*.45+(hash2(i&1,j&1)-.5)*.12,n=vnoise((i+q*9)/q,(j+q*7)/q,s)*.72+vnoise(i/q*2.6,j/q*2.6,s+3)*.28,k=sh<-.3?4:sh<.12?3:sh<.45?2:sh<.68?1:0;
-    let c=n>.6?(n>.71?D:L)[k]:n>.572?mix(W[k],L[Math.min(4,k+1)],.5):W[k];const cl=vnoise((i+j*.35)/(q*1.5),(j-i*.12)/(q*.42),s+5)*.75+vnoise(i/q*1.8,j/q*3,s+8)*.25;if(cl>.655)c=mix(c,['#6c84c0','#a8bce4','#dce8f8','#ffffff','#ffffff'][k],cl>.7?.95:.5);if(Math.abs(j)>r*.88&&d<r)c=['#88a0d0','#b8cce8','#e4eefa','#ffffff','#ffffff'][k];p.set(x+i,y+j,c);}};
+    let c=n>.6?(n>.71?D:L)[k]:n>.572?mix(W[k],L[Math.min(4,k+1)],.5):W[k];const cl=vnoise((i+j*.35)/(q*1.5),(j-i*.12)/(q*.42),s+5)*.75+vnoise(i/q*1.8,j/q*3,s+8)*.25;if(cl>.655)c=mix(c,['#6c84c0','#a8bce4','#dce8f8','#ffffff','#ffffff'][k],cl>.7?.95:.5);const ic=(vnoise(i/3+40,j/3+40,s+11)-.5)*.7;if(Math.hypot(i/(r*.5),(j+r*.99)/(r*.2))+ic<1||Math.hypot(i/(r*.42),(j-r*1.01)/(r*.15))+ic<1)c=['#88a0d0','#b8cce8','#e4eefa','#ffffff','#ffffff'][k];p.set(x+i,y+j,c);}};
 const bugMini=(p,x,y,c)=>{p.rect(x,y,3,2,c);p.set(x-1,y+2,c);p.set(x+1,y+2,c);p.set(x+3,y+2,c);};
 const SLIDES=[
   p=>{p.rect(0,0,SW,SH,NAVY[2]);for(let i=0;i<60;i++)p.set(hash2(i,1)*SW,hash2(i,2)*SH,i%4?'#5870b8':'#ffffff');badge(p,100,44,44,'#ffffff',NAVY[2],GOLD[2]);txt(p,'WE ARE SO SORRY',100,78,'#ffffff',BOLD,.5,2-1);p.rect(40,92,120,1,GOLD[2]);txt(p,'A PRESENTATION FOR',100,98,'#a8b8e8');txt(p,'EVERYONE ON EARTH',100,106,'#a8b8e8');},
@@ -137,9 +150,11 @@ const SLIDES=[
   p=>{p.rect(0,0,SW,SH,'#3c3e46');for(let y=0;y<SH;y+=2)p.rect(0,y,SW,1,'#383a42');p.ell(100,54,58,32,'#6c6e78');p.ell(100,54,54,28,'#d8d8dc');p.ell(100,54,24,24,'#70727c');p.ell(100,54,11,20,'#101014');p.ell(94,44,4,3,'#ffffff');p.poly([[36,54],[100,18],[164,54],[164,20],[100,6],[36,20]],'#3c3e46');p.rect(22,96,156,20,'#2c2e34');for(const y of[96,115])p.rect(22,y,156,1,'#c83838');for(const x of[22,177])p.rect(x,96,1,20,'#c83838');txt(p,'RETURN TO SENDER',100,102,'#e04848',BOLD);},
 ];
 Scenes.register('ch06_slides',{
-  enter(){this.n=0;this.was=-1;this.sw=0;},
+  enter(){this.n=0;this.was=-1;this.sw=0;this.down=0;this.want=null;},
   go(n){this.was=this.n;this.n=n;this.sw=18;Sfx('back');Sfx('type');},
-  update(){if(this.sw>0)this.sw--;},
+  /** Somebody in the front row has to press the button. Guess who. */
+  click(){return new Promise(res=>{this.want=res;this.since=0;});},
+  update(){if(this.sw>0)this.sw--;if(this.down>0)this.down--;if(!this.want||Dialog.active)return;if(++this.since>8&&(Test.fast||Input.pressed('a')||Input.tap)){Input.eat('a');Input.tap=null;this.down=14;Sfx('click');const r=this.want;this.want=null;r();}},
   draw(){const sl=n=>art('sl'+n,SW,SH,SLIDES[n]),x=40,y=14,w=SW*2,h=SH*2;
     X.fillStyle='#0c1026';X.fillRect(0,0,GW,GH);
     // the wall, the screen's frame, the light
@@ -153,7 +168,10 @@ Scenes.register('ch06_slides',{
     // dust in the projector's beam, and the backs of some heads
     X.globalAlpha=.07;X.fillStyle='#fff4c8';X.beginPath();X.moveTo(GW/2-6,GH);X.lineTo(x,y+h);X.lineTo(x+w,y+h);X.lineTo(GW/2+6,GH);X.fill();X.globalAlpha=1;
     for(let i=0;i<14;i++){const a=(this.t*.4+i*37)%180;X.fillStyle='rgba(255,248,220,'+(.35*Math.sin(a/180*Math.PI))+')';X.fillRect(120+hash2(i,3)*240,300-a,2,2);}
-    X.fillStyle='#060814';for(const[hx,hw]of[[78,46],[352,58]]){X.beginPath();X.ellipse(hx+20,318,hw*.62,40,0,0,TAU);X.fill();}X.fillRect(70,268,56,14);X.beginPath();X.ellipse(372,284,40,9,0,0,TAU);X.fill();X.beginPath();X.ellipse(225,320,26,34,0,0,TAU);X.fill();for(let i=0;i<5;i++){X.beginPath();X.moveTo(203+i*9,300);X.lineTo(200+i*11,278+(i%2)*4);X.lineTo(214+i*9,298);X.fill();}}
+    X.fillStyle='#060814';for(const[hx,hw]of[[78,46],[352,58]]){X.beginPath();X.ellipse(hx+20,318,hw*.62,40,0,0,TAU);X.fill();}X.fillRect(70,268,56,14);X.beginPath();X.ellipse(372,284,40,9,0,0,TAU);X.fill();X.beginPath();X.ellipse(225,320,26,34,0,0,TAU);X.fill();for(let i=0;i<5;i++){X.beginPath();X.moveTo(203+i*9,300);X.lineTo(200+i*11,278+(i%2)*4);X.lineTo(214+i*9,298);X.fill();}
+    if(this.want||this.down){ // the clicker, in your hand
+      const up=Math.min(1,(this.want?this.since:14)/8),y1=GH-92+(1-up)*120+(this.down?3:0),lit=this.want&&(this.t>>4)%2;cutRect(196,y1,88,120,'#0a0e22',8);cutRect(199,y1+3,82,114,'#4a5a88',7);cutRect(203,y1+3,74,5,'#7888b8',3);cutRect(212,y1+16,56,42,'#141a34',6);cutRect(215,y1+(this.down?22:17),50,36,this.down?'#a82c30':lit?'#ff6a58':'#d84840',5);if(!this.down)cutRect(219,y1+20,42,6,'#ffb0a0',3);H('NEXT',240,y1+78,8,'#c8d4f8','center');
+      if(this.want)UI.hint(296,GH-40,'a','Next slide');}}
 });
 
 // ── the certificate, and the satisfying thump ──
@@ -170,10 +188,10 @@ Scenes.register('ch06_cert',{modal:true,
 });
 
 // ── the tractor beam. Everything is a claw machine. ──
-const ROW=['gnome','p1','cow','mailbox','p2','flower','tent','p3','cow','hay'],WW=900,FLOOR=178;
+const ROW=['gnome','p1','cow','mailbox','p2','flower','tent','p3','cow','hay'],WW=900,FLOOR=184;
 const LINES={gnome:"It's smiling. Put it back.",cow:['Cow. *Again.*','Same cow. She does it on purpose.'],mailbox:"Careful. That's a *colleague*.",flower:"That's a sunflower. It was *using* that field.",tent:"There's a man in it. Still asleep. Down, down, down.",hay:"Hay. Is that a parcel? No. It's hay.",none:['Grass. We have grass. We have a whole *fern*.','You got some air. Well done.','Missed. It is a big field.'],
   p1:'One! Slightly dented. Like me.',p2:'Two! The ants had it. They were nearly *home*.',p3:"Three! Why is that one *bouncing?*"};
-const cowArt=()=>art('cow',34,24,p=>{const W=ramp('#f4f0e8');p.limb([[9,10],[24,10]],7,7,W);for(const x of[8,12,21,25])p.rect(x,16,2,7,W[1]);for(const x of[8,12,21,25])p.rect(x,21,2,2,'#4a3a34');p.ell(13,8,3.4,3,'#4a3c40');p.ell(22,12,3,2.4,'#4a3c40');p.ell(19,5,2,1.4,'#4a3c40');p.ball(29,8,4,3.6,W);p.rect(30,9,4,3,'#f0a8a0');p.set(29,7,'#201820');p.set(31,10,'#a05858');p.rect(26,4,2,2,'#4a3c40');p.rect(31,4,1,2,'#d8c8a0');p.line(3,8,1,16,W[1]);p.rect(15,17,5,2,'#f0a8a0');p.outline();});
+const cowArt=(f=0,chew=0,st=flag('ch06_cow'))=>art('cow'+f+chew+(st?1:0),34,24,p=>{const W=ramp('#f4f0e8');p.limb([[9,10],[24,10]],7,7,W);[8,12,21,25].forEach((x,i)=>{const d=f?((i&1)===(f&1)?1:-1):0,u=f&&d>0?1:0;p.rect(x+d,16,2,7-u,W[1]);p.rect(x+d,21-u,2,2,'#4a3a34');});p.ell(13,8,3.4,3,'#4a3c40');p.ell(22,12,3,2.4,'#4a3c40');p.ell(19,5,2,1.4,'#4a3c40');p.ball(29,8,4,3.6,W);p.rect(30,9,4,3,'#f0a8a0');p.set(29,7,'#201820');p.set(31,10,'#a05858');if(chew)p.rect(29,12,5,2,'#d88880');p.rect(26,4,2,2,'#4a3c40');p.rect(31,4,1,2,'#d8c8a0');p.line(3,8,1,16,W[1]);p.rect(15,17,5,2,'#f0a8a0');p.outline();if(st){p.ring(16,11,4.4,4,'#3880d0',1);p.rect(11,10,11,3,'#f4f0e8');p.rect(12,11,9,1,'#3880d0');}});
 const parcelArt=i=>art('pcl'+i,24,24,p=>{pack(p,3,4,17,6,12,['#c8935a','#88a8dc','#e8a0a8'][i],i);p.outline();});
 const hayArt=()=>art('hay',30,24,p=>{p.ball(15,15,13,9,ramp('#e0b848'));for(let i=0;i<40;i++)p.line(4+hash2(i,1)*22,8+hash2(i,2)*14,4+hash2(i,1)*22+3,8+hash2(i,2)*14-2,i%2?'#f8dc80':'#b08828');p.outline();});
 const fieldArt=()=>art('field',WW,60,p=>{for(let x=0;x<WW;x++){const h=6+Math.sin(x*.02)*3+Math.sin(x*.07)*1.5;for(let y=0;y<60;y++){if(y<h)continue;const d=y-h,n=hash2(x,y);p.set(x,y,d<1.5?'#6cb080':d<22?(n<.12?'#3c7c68':n>.93?'#5a9c78':'#48886c'):(n<.12?'#2c5c58':n>.94?'#487c68':'#386c60'));}if(x%9===0)for(let i=0;i<4;i++)p.set(x+i%2,h-i,'#6cb080');}
@@ -187,8 +205,8 @@ Scenes.register('ch06_crane',{
   say(k){let l=LINES[k];if(Array.isArray(l))l=l[(k==='cow'?this.cows++:this.none++)%l.length];this.line=l;this.lt=0;},
   update(){
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
-    this.lt++;this.mt++;let ax=0;if(Input.held('left'))ax--;if(Input.held('right'))ax++;const hold=Input.hold;if(hold&&!ax&&Input.drag){const d=hold.x/2+this.cam-this.x;if(Math.abs(d)>6)ax=Math.sign(d);}
-    const tap=Input.tap;if(this.mode==='fly'){this.v=clamp(this.v+ax*.16,-2.6,2.6);if(!ax)this.v*=.93;if(Input.pressed('a')||(tap&&tap.y>60&&tap.y<GH-30)){Input.tap=null;this.mode='down';this.mt=0;this.v*=.2;Sfx('hum');}}else this.v*=.85;
+    this.lt++;this.mt++;let ax=0;if(Input.held('left'))ax--;if(Input.held('right'))ax++;const hold=Input.hold,was=this.hf||0;this.hf=hold?was+1:0;if(hold&&!ax&&(Input.drag||this.hf>10)){const d=hold.x/2+this.cam-this.x;if(Math.abs(d)>6)ax=Math.sign(d);}
+    const tap=was>10?null:Input.tap;if(this.mode==='fly'){this.v=clamp(this.v+ax*.16,-2.6,2.6);if(!ax)this.v*=.93;if(Input.pressed('a')||(tap&&tap.y<GH-28)){Input.tap=null;this.mode='down';this.mt=0;this.v*=.2;Sfx('hum');}}else this.v*=.85;
     this.x=clamp(this.x+this.v,30,WW-30);if(this.x<=30||this.x>=WW-30)this.v=0;this.cam=lerp(this.cam,clamp(this.x-120+this.v*14,0,WW-240),.09);
     for(const o of this.things){if(o===this.held||o.gone)continue;if(o.k==='p2'){o.x+=.32*o.dir;if(Math.abs(o.x-o.hx)>34)o.dir*=-1;}if(o.k==='p3'){if(o.z<=0&&this.t%50===0){o.vz=2.5;o.dir=chance(.5)?1:-1;if(Math.abs(o.x-o.hx)>30)o.dir=Math.sign(o.hx-o.x);}if(o.vz||o.z>0){o.z+=o.vz;o.vz-=.13;o.x+=o.dir*.5;if(o.z<=0){o.z=0;o.vz=0;}}}}
     if(this.mode==='down'&&this.mt>=22){let best=null,bd=17;for(const o of this.things){const d=Math.abs(o.x-this.x);if(!o.gone&&d<bd){bd=d;best=o;}}this.pulls++;this.mode='up';this.mt=0;this.held=best;if(best){best.lift=0;Sfx('spot');}else{Sfx('grass');this.say('none');}}
@@ -198,22 +216,21 @@ Scenes.register('ch06_crane',{
   draw(){const c=this.cam;X.save();X.scale(2,2);
     const g=X.createLinearGradient(0,0,0,FLOOR);g.addColorStop(0,'#141c48');g.addColorStop(.6,'#344c90');g.addColorStop(1,'#7088b8');X.fillStyle=g;X.fillRect(0,0,240,216);
     for(let i=0;i<70;i++){const x=((hash2(i,1)*300-c*.06)%300+300)%300-20;X.fillStyle=(i+(this.t>>4))%9?'#c8d8ff':'#ffffff';X.globalAlpha=.4+hash2(i,3)*.6;X.fillRect(x|0,(hash2(i,2)*120)|0,1,1);}X.globalAlpha=1;
-    X.drawImage(art('moon2',44,44,p=>{p.ball(22,22,19,19,'#f0ecd0',{dither:.6,amb:.4});p.clip();for(const[x,y,r]of[[15,16,4],[27,13,3],[28,27,5],[17,29,3]])p.ell(x,y,r,r*.9,'#d8d4b4');p.unclip();}),Math.round(172-c*.05),24);
-    X.drawImage(hillArt(),Math.round(-c*.25),118);X.drawImage(fieldArt(),Math.round(-c),FLOOR-10);
-    const sx=Math.round(this.x-c),sy=34+Math.sin(this.t*.05)*2;
+    X.drawImage(art('moon2',44,44,p=>{p.ball(22,22,19,19,'#f0ecd0',{dither:.6,amb:.4});p.clip();for(const[x,y,r]of[[15,16,4],[27,13,3],[28,27,5],[17,29,3]])p.ell(x,y,r,r*.9,'#d8d4b4');p.unclip();}),Math.round(182-c*.05),42);
+    X.drawImage(hillArt(),Math.round(-c*.25),124);X.drawImage(fieldArt(),Math.round(-c),FLOOR-10);
+    const sx=Math.round(this.x-c),sy=38+Math.sin(this.t*.05)*2;
     // beam
     const on=this.mode==='down'?Math.min(1,this.mt/18):this.mode==='up'||(this.mode==='back'&&this.mt<60)?1:0;if(on){const yb=lerp(sy+38,FLOOR+4,on),f=.32+Math.sin(this.t*.5)*.06;for(let y=sy+36;y<yb;y++){const u=(y-sy-36)/(FLOOR-sy-32),w=8+u*14;X.fillStyle=`rgba(120,255,214,${f*(1-u*.35)+((y-(this.t*2))%14+14)%14/70})`;X.fillRect(Math.round(sx-w),y|0,Math.round(w*2),1);}X.fillStyle='rgba(180,255,230,.35)';X.beginPath();X.ellipse(sx,FLOOR+3,22,5,0,0,TAU);X.fill();}
-    else{X.fillStyle='rgba(160,255,224,.28)';for(let y=80;y<FLOOR;y+=7)X.fillRect(sx,y,1,3);X.beginPath();X.ellipse(sx,FLOOR+3,13,3,0,0,TAU);X.fill();}
+    else{X.fillStyle='rgba(160,255,224,.28)';for(let y=86;y<FLOOR;y+=7)X.fillRect(sx,y,1,3);X.beginPath();X.ellipse(sx,FLOOR+3,13,3,0,0,TAU);X.fill();}
     for(const o of this.things){if(o.gone)continue;const x=Math.round(o.x-c);if(x<-50||x>290)continue;const im=this.pic(o),y=Math.round(FLOOR+6-o.z),w=o===this.held?Math.sin(this.t*.2)*.12:0;X.fillStyle='rgba(16,24,56,.35)';X.beginPath();X.ellipse(x,FLOOR+5,im.width*.36,3,0,0,TAU);X.fill();X.save();X.translate(x,y);X.rotate(w);if(o.k==='p2'&&o!==this.held)for(let i=0;i<4;i++){X.fillStyle='#7a2c18';const ax=-9+i*6+(this.t>>3)%2;X.fillRect(ax,-1,3,2);X.fillRect(ax-1+((this.t>>2)+i)%2,1,1,1);X.fillRect(ax+2,1,1,1);}X.drawImage(im,Math.round(-im.width/2),-im.height+(o.k==='p2'?-1:1));X.restore();
       if(o.k[0]==='p'&&o!==this.held){const b=Math.round(Math.sin(this.t*.12)*2);X.fillStyle='#1c2030';X.fillRect(x-4,y-36+b,9,6);X.fillStyle='#f8d048';X.fillRect(x-3,y-35+b,7,2);X.fillRect(x-2,y-33+b,5,1);X.fillRect(x-1,y-32+b,3,1);X.fillRect(x,y-31+b,1,1);}}
     X.save();X.translate(sx,sy+20);X.rotate(this.v*.05);X.drawImage(craft(),-37,-24);X.restore();
     // which way to the nearest one you still need
-    const near=this.things.filter(o=>o.k[0]==='p'&&!o.gone).sort((a,b)=>Math.abs(a.x-this.x)-Math.abs(b.x-this.x))[0];if(near&&this.mode==='fly'){const x=near.x-c;if(x<4||x>236){const R=x>236,bx=(R?228:12)+Math.round(Math.sin(this.t*.15)*2)*(R?1:-1);X.fillStyle='#1c2030';X.fillRect(bx-7,96,14,15);X.fillStyle='#f8d048';for(let i=0;i<6;i++)X.fillRect(R?bx-3+i:bx+2-i,98+i,1,11-i*2);}}
+    const near=this.things.filter(o=>o.k[0]==='p'&&!o.gone).sort((a,b)=>Math.abs(a.x-this.x)-Math.abs(b.x-this.x))[0];if(near&&this.mode==='fly'){const x=near.x-c;if(x<4||x>236){const R=x>236,bx=(R?228:12)+Math.round(Math.sin(this.t*.15)*2)*(R?1:-1);X.fillStyle='#1c2030';X.fillRect(bx-7,112,14,15);X.fillStyle='#f8d048';for(let i=0;i<6;i++)X.fillRect(R?bx-3+i:bx+2-i,114+i,1,11-i*2);}}
     X.restore();
-    for(let i=0;i<3;i++){X.globalAlpha=i<this.got?1:.35;lo2(parcelArt(i),14+i*46,8,1.6);X.globalAlpha=1;}
     // ENG, over the radio
-    if(this.lt<230||this.mode==='won'){const L=wrap(this.line.replace(/\*/g,''),330,20);UI.panel(10,GH-96,GW-20,64);const f=Chars.portrait('alien_eng',{talk:this.lt<60&&(this.lt>>3)%2,mood:'angry'});X.save();X.beginPath();X.rect(16,GH-90,60,52);X.clip();X.drawImage(f,12,GH-94,68,68);X.restore();L.slice(0,2).forEach((l,i)=>T(l,88,GH-(L.length>1?68:58)+i*22,20));}
-    UI.footer([['left','Fly'],['right','Fly'],['a','Beam!']]);},
+    if(this.lt<230||this.mode==='won'){const L=wrap(this.line.replace(/\*/g,''),330,20);UI.panel(10,6,GW-20,64);const f=Chars.portrait('alien_eng',{talk:this.lt<60&&(this.lt>>3)%2,mood:'angry'});X.save();X.beginPath();X.rect(18,12,58,52);X.clip();X.drawImage(f,13,8,68,68);X.restore();L.slice(0,2).forEach((l,i)=>T(l,88,(L.length>1?34:45)+i*22,20));}
+    UI.footer([[Input.mode==='touch'?'hold':'< >','Fly'],['a','Beam!']]);T('PARCELS',GW-190,GH-8,18,'#c8d4f8');for(let i=0;i<3;i++){X.globalAlpha=i<this.got?1:.25;lo2(parcelArt(i),GW-104+i*32,GH-27,1);X.globalAlpha=1;}},
   pic(o){const k=o.k;if(k==='cow')return cowArt();if(k==='hay')return hayArt();if(k[0]==='p'&&k.length===2)return parcelArt(+k[1]-1);const T2={gnome:'garden_gnome',mailbox:'mailbox',flower:'sunflower',tent:'tent_nomad'}[k];const d=OBJ[T2];return o._o?objArt(d,o._o,0):(o._o={o:{},seed:0,w:d.w,h:d.h,def:d},objArt(d,o._o,0));},
 });
 
@@ -260,8 +277,8 @@ Scenes.register('ch06_fall',{
 // ═════════════ THE SKY OUTSIDE ═════════════
 const earth=r=>art('earth'+r,r*2+16,r*2+16,p=>{const c=r+8;p.ell(c,c,r+6,r+6,'#2050a030');p.ell(c,c,r+4,r+4,'#3878d048');p.ell(c,c,r+2,r+2,'#68b0f070');globe(p,c,c,r,'#3f88d8','#58a858',9);});
 const stars=(cx,cy,t)=>{X.fillStyle='#080c24';X.fillRect(0,0,VW,VH);for(let i=0;i<90;i++){const d=.04+hash2(i,8)*.12,x=((hash2(i,1)*300-cx*d-t*.02*d*8)%300+300)%300-30,y=((hash2(i,2)*260-cy*d)%260+260)%260-20,tw=(i+(t>>5))%11===0;X.fillStyle=tw?'#ffffff':i%5?'#8098d8':'#f8e0b0';X.globalAlpha=tw?1:.35+hash2(i,3)*.5;X.fillRect(x|0,y|0,i%13?1:2,i%13?1:2);}X.globalAlpha=1;};
-const alarm=()=>step('c6_home')?mixHex('#f09890','#a04858',.5+Math.sin(World.t*.09)*.5):'ship';
-const CH={beam:0,bean:null};
+const alarm=()=>step('c6_home')?mixHex('#ffc4b8','#c87888',.5+Math.sin(World.t*.09)*.5):'ship';
+const CH={beam:0,bean:null,sit:false};
 /** The edge of the deck: a lit lip where it faces us, a hull under it, a thin rail everywhere else. */
 function lip(id){const m=MAPS[id];if(!m._lip){m._lip=[];const K=(x,y)=>x<0||y<0||x>=m.w||y>=m.h?' ':m.rows[y][x];for(let y=0;y<=m.h;y++)for(let x=-1;x<=m.w;x++)if(K(x,y)===' '){const f=c=>c!==' ';if(f(K(x,y-1))&&K(x,y-1)!=='#')m._lip.push([x,y,0,f(K(x-1,y))||!f(K(x-1,y-1)),f(K(x+1,y))||!f(K(x+1,y-1))]);if(f(K(x+1,y)))m._lip.push([x,y,1]);if(f(K(x-1,y)))m._lip.push([x,y,2]);if(f(K(x,y+1)))m._lip.push([x,y,3]);}}
   const c=World.cam;for(const[x,y,k]of m._lip){const px=x*16,py=y*16;if(px<c.x-16||px>c.x+VW||py<c.y-16||py>c.y+VH)continue;const R=(a,b,w,h,q)=>{X.fillStyle=q;X.fillRect(px+a,py+b,w,h);};
@@ -325,10 +342,12 @@ defMap('ship',{name:'THE SHIP',theme:'ship',weather:'none',start:[16,14],startDi
   ],
   npcs:[
     {id:'cmd',sprite:'alien_cmd',x:16,y:10,dir:'down',light:{r:30,c:'#a0b8ff'},if:()=>!flag('ch06_in')},{id:'nav',sprite:'alien_nav',x:12,y:14,dir:'right',light:{r:30,c:'#a0b8ff'},if:()=>!flag('ch06_in')},{id:'eng',sprite:'alien_eng',x:20,y:14,dir:'left',light:{r:30,c:'#a0b8ff'},if:()=>!flag('ch06_in')},
-    {id:'nav',sprite:'alien_nav',x:11,y:5,dir:'down',if:()=>step('c6_desk'),talk:desk},
-    {id:'nav',sprite:'alien_nav',x:18,y:6,dir:'left',move:'look',if:()=>step('c6_cmd'),talk:async s=>{await s.say('nav',["I've been looking for the bridge since Tuesday.",'...']);await s.wait(30);s.face('nav','up');await s.emote('nav','!');await s.say('nav','Has that *always* been there?');s.face('nav','player');await s.say('nav','CMD went to his bunk. He does that. Left-hand door. No, the *other* left.');}},
+    {id:'nav',sprite:'alien_nav',x:11,y:5,dir:'down',if:()=>step('c6_desk','c6_shift'),talk:s=>step('c6_shift')?shift(s):desk(s)},
+    {id:'ch06_cow',sprite:'ch06_cow',x:16,y:20,dir:'left',noturn:true,if:()=>flag('ch06_cow')&&step('c6_trio','c6_form'),talk:cowTalk},
+    {id:'nav',sprite:'alien_nav',x:18,y:6,dir:'left',move:'look',if:()=>step('c6_cmd','c6_pencil','c6_note'),talk:async s=>{if(!step('c6_cmd')){await s.say('nav','DOC used to tell me where the bridge was.');await s.wait(30);await s.say('nav','He was ever so good at it.');return;}await s.say('nav',["I've been looking for the bridge since Tuesday.",'...']);await s.wait(30);s.face('nav','up');await s.emote('nav','!');await s.say('nav','Has that *always* been there?');s.face('nav','player');await s.say('nav','CMD went to his bunk. He does that. Left-hand door. No, the *other* left.');}},
   ],
   exits:[],
+  onLoad(){if(!flag('ch06_in'))Script.run(arrive);},
   async onEnter(s){if(!flag('ch06_in'))await arrive(s);},
   update(){if(step('c6_home')&&World.t%80===0)Fx.shake(2,14);},
 });
@@ -371,7 +390,7 @@ defMap('shipbridge',{name:'THE BRIDGE',theme:'ship',weather:'none',light:alarm,s
     {id:'cmd',sprite:'alien_cmd',x:9,y:9,dir:'down',if:()=>step('c6_bridge','c6_seat','c6_desk','c6_hold','c6_fuse','c6_beam'),talk:cmdIdle},
     {id:'nav',sprite:'alien_nav',x:5,y:9,dir:'down',if:()=>step('c6_bridge','c6_seat'),talk:s=>s.say('nav',"I've seen the slides. There's a *twist*.")},
     {id:'eng',sprite:'alien_eng',x:17,y:9,dir:'down',if:()=>step('c6_bridge','c6_seat','c6_desk'),talk:s=>s.say('eng',step('c6_desk')?["He *was* right here. Now he's at the desk. Don't think about it."]:["Sit. Don't lean on anything. Don't *look* at anything for too long."])},
-    {id:'cmd',sprite:'alien_cmd',x:11,y:8,dir:'down',if:()=>step('c6_trio','c6_form','c6_home'),talk:s=>step('c6_trio')?interview(s):cmdIdle(s)},
+    {id:'cmd',sprite:'alien_cmd',x:11,y:8,dir:'down',if:()=>step('c6_shift','c6_trio','c6_form','c6_home'),talk:s=>step('c6_trio')?interview(s):cmdIdle(s)},
     {id:'nav',sprite:'alien_nav',x:7,y:8,dir:'down',if:()=>step('c6_trio','c6_form','c6_home'),talk:s=>s.say('nav',step('c6_home')?"I'm *steering!* It isn't doing anything! But I'm doing it *very well!*":step('c6_trio')?"I'm not nervous. Are you nervous? I'm not. *I'm* not.":'If you get stuck on the form, ask me. I once got a whole row. It was the wrong row.')},
     {id:'eng',sprite:'alien_eng',x:15,y:8,dir:'down',if:()=>step('c6_trio','c6_form')||step('c6_home')&&!flag('ch06_run'),talk:s=>s.say('eng',step('c6_home')?'*HOLD!* Go! Down to the *hold!*':step('c6_trio')?"I've been waiting for this bit.":"Nobody's ever finished it. You won't either. Good luck.")},
   ],
@@ -380,7 +399,8 @@ defMap('shipbridge',{name:'THE BRIDGE',theme:'ship',weather:'none',light:alarm,s
   drawOver(g,cx,cy,t){ // ribs of the glass bubble, and a bean when there is one
     X.save();X.globalAlpha=.16;X.strokeStyle='#d8f4ff';X.lineWidth=2;for(const w of[186,126,58]){X.beginPath();X.ellipse(184,150,w,146,0,Math.PI,TAU);X.stroke();}X.globalAlpha=.1;X.lineWidth=6;X.beginPath();X.ellipse(184,150,172,134,0,Math.PI*1.12,Math.PI*1.34);X.stroke();X.restore();
     const b=CH.bean;if(b){X.fillStyle='rgba(10,14,40,.35)';X.beginPath();X.ellipse(b.x,b.y+1,5,2,0,0,TAU);X.fill();const im=ItemArt.get('igbean');X.save();X.translate(b.x,b.y-b.z);X.rotate(b.r||0);X.drawImage(im,-10,-18,20,20);X.restore();}},
-  update(){if(step('c6_home')&&World.t%64===0)Fx.shake(3,16);const b=CH.bean;if(b&&b.go){b.k+=1/b.n;const k=Math.min(1,b.k);b.x=lerp(b.x0,b.x1,k);b.y=lerp(b.y0,b.y1,k);b.z=lerp(b.z0,b.z1,k)+Math.sin(k*Math.PI)*b.h;b.r+=.35;if(k>=1){b.go=false;b.r=0;b.z=b.z1;}}},
+  onLoad(){CH.sit=false;CH.bean=null;if(step('c6_bridge'))Script.run(bridgeIn);},
+  update(){if(step('c6_home')&&World.t%64===0)Fx.shake(3,16);if(CH.sit){const p=World.player;p.z=Math.max(5,p.z-.9);p.vz=0;}const b=CH.bean;if(b&&b.go){b.k+=1/b.n;const k=Math.min(1,b.k);b.x=lerp(b.x0,b.x1,k);b.y=lerp(b.y0,b.y1,k);b.z=lerp(b.z0,b.z1,k)+Math.sin(k*Math.PI)*b.h;b.r+=.35;if(k>=1){b.go=false;b.r=0;b.z=b.z1;}}},
 });
 
 defMap('shipquarters',{name:'CREW QUARTERS',theme:'ch06_bunks',weather:'none',light:()=>step('c6_home')?alarm():'#b8a8d8',start:[13,15],startDir:'up',
@@ -420,13 +440,15 @@ defMap('shipquarters',{name:'CREW QUARTERS',theme:'ch06_bunks',weather:'none',li
     ['kitchen_counter',2,8,{text:'Breakfast: grey. Lunch: grey. Supper: *surprise* (grey).'}],['kitchen_counter',4,8,{seed:1,text:'A list of whose turn it is to wash up. It has *DOC* on it every tenth line. Nobody has crossed him out.'}],['table_round',11,10,{text:'Four place mats. One of them is a placemat *for* a place mat, so it stays clean.'}],['stool',10,11,{}],['stool',13,10,{}],['stool',11,12,{}],['stool',12,12,{}],
     ['stool',20,11,{}],['stool',22,11,{}],['sofa_corp',1,11,{text:'There are three dents in it, and one very smooth bit.'}],['ch06_lamp',9,14,{}],['ch06_lamp',17,14,{}],['tv',21,9,{text:['It gets one channel: a camera pointed at Earth\'s front door.','Three hundred thousand episodes. NAV has *theories*.']}],
     ['bug_hotel',23,9,{label:'Bug Hotel',talk:s=>s.scene('hotel')}],['vending',7,8,{label:'Buy',talk:vending}],
-    ['ch06_slab',2,14,{id:'ch06_slab',label:'Read',talk:slab}],['plant_corp',25,14,{}],['plant_corp',1,12,{}],
+    ['ch06_slab',5,14,{id:'ch06_slab',label:'Read',talk:slab}],['plant_corp',25,14,{}],['plant_corp',1,12,{}],
     ['pickup',25,2,{item:{id:'coffee',n:2,flag:'ch06_pk3'},if:'!ch06_pk3'}],['pickup',1,2,{item:{id:'jelly',n:1,flag:'ch06_pk4'},if:'!ch06_pk4'}],
   ],
-  npcs:[{id:'cmd',sprite:'alien_cmd',x:3,y:5,dir:'up',if:()=>step('c6_cmd'),talk:cmdBunk}],
+  npcs:[{id:'cmd',sprite:'alien_cmd',x:3,y:5,dir:'up',if:()=>step('c6_cmd','c6_pencil','c6_note'),talk:cmdBunk}],
   exits:[{x:12,y:17,w:3,h:1,to:'ship',at:'quarters',dir:'down',fixed:true}],
 });
 
+/** The beam idles once it has been mended. */
+const idle=()=>{CH.beam=flag('ch06_crane')?.35:0;};
 const HOLD_PEOPLE=()=>!step('c6_home'),LEAVING=id=>()=>step('c6_home')&&!flag('ch06_out_'+id);
 defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm,start:[4,2],startDir:'down',open:new Set(['4,1']),
   music:()=>step('c6_home')?'boss':'ship',
@@ -459,9 +481,9 @@ defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm
     '#."ee           ee"....gg,,gggggg~~~ggg#',
     '#."ee           ee"....g,,,,,,gggggg,gg#',
     '#.."ee         ee".....gg,,,,,,g,,,,,,g#',
-    '#.."eee       eee".....gg,,,,,,,,,,,,,,g',
-    '#..."eeee   eeee"......gg,,,,,,g,,,,,,,g',
-    '#...""eeeeeeeee"".......g,,,,gggg,,,,,gg',
+    '#.."eee       eee".....gg,,,,,,,,,,,,,g#',
+    '#..."eeee   eeee"......gg,,,,,,g,,,,,,g#',
+    '#...""eeeeeeeee"".......g,,,,gggg,,,,,g#',
     '#.....""eeeee"".........gg,,,gggg,,,,,g#',
     '#......."""""............gggggggggg,,gg#',
     '#................................ggggg.#',
@@ -496,14 +518,14 @@ defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm
     ...[[30,15,0],[36,16,1],[26,19,0],[33,23,1],[24,25,0],[36,25,1],[32,28,0],[27,23,1],[38,21,0],[25,28,1],[35,19,0]].map(([x,y,v])=>['ch06_horsetail',x,y,{v}]),
     ['mushroom_giant',35,21,{if:()=>false}],['mushroom_m',28,27,{}],['mushroom_s',31,17,{}],['log_mossy',27,14,{}],
     // the lounge of people who were never supposed to be here
-    ['ch06_sign',29,9,{t:'LOST|PROPERTY',c:'#f8b8d8',solid:false}],['ch06_deckchair',35,4,{v:0}],['ch06_deckchair',37,4,{v:1}],['ch06_umbrella',36,3,{}],['table_round',30,4,{text:['A jigsaw of a field. All the pieces are *field*.']}],['stool',29,5,{}],['stool',32,4,{}],['sofa_corp',28,2,{text:'A cushion embroidered with *HOME IS WHERE THEY PUT YOU BACK DOWN*.'}],['plant_pot',33,2,{}],['ch06_deckchair',34,7,{v:2}],['crate',38,8,{text:"Orin's *shelf*. A jar of moon dust, a spoon, and a framed photo of a light in the sky."}],
+    ['ch06_sign',29,9,{t:'LOST|PROPERTY',c:'#f8b8d8',solid:false}],['ch06_deckchair',35,4,{v:0}],['ch06_deckchair',37,4,{v:1}],['ch06_umbrella',36,3,{}],['table_round',30,4,{text:['A jigsaw of a field. All the pieces are *field*.']}],['stool',29,5,{}],['stool',32,4,{}],['sofa_corp',28,2,{text:'A cushion embroidered with *HOME IS WHERE THEY PUT YOU BACK DOWN*.'}],['plant_pot',33,2,{}],['ch06_deckchair',34,7,{v:2}],['crate',10,5,{text:"Orin's *shelf*. A jar of moon dust, a spoon, and a framed photo of a light in the sky."}],
     ['parcel',33,33,{v:3}],['parcel_stack',2,30,{seed:1}],['crate_stack',4,31,{}],
     ['ch06_suitcase',18,29,{if:()=>flag('ch06_dot')&&!flag('ch06_case'),label:'Pick up',talk:suitcase}],['crate',17,29,{}],['crate',19,29,{seed:1}],['parcel',18,28,{v:1}],
-    ['pickup',25,3,{item:{id:'growjelly',n:1,flag:'ch06_pk5'},if:'!ch06_pk5'}],['pickup',38,31,{item:{id:'shinyrock',n:1,flag:'ch06_pk6'},if:'!ch06_pk6'}],['pickup',1,33,{item:{id:'scrap',n:3,flag:'ch06_pk7'},if:'!ch06_pk7'}],['pickup',38,12,{item:{id:'jelly',n:1,flag:'ch06_pk8'},if:'!ch06_pk8'}],
+    ['pickup',25,3,{item:{id:'growjelly',n:1,flag:'ch06_pk5'},if:'!ch06_pk5'}],['pickup',38,31,{item:{id:'shinyrock',n:1,flag:'ch06_pk6'},if:'!ch06_pk6'}],['pickup',1,33,{item:{id:'scrap',n:3,flag:'ch06_pk7'},if:'!ch06_pk7'}],['pickup',38,13,{item:{id:'jelly',n:1,flag:'ch06_pk8'},if:'!ch06_pk8'}],
   ],
   npcs:[
     {id:'ch06_orin',sprite:'camper',x:9,y:5,dir:'left',if:HOLD_PEOPLE,trainer:{sight:6,bg:'ship',money:420,team:[['firefly',27],['radiocockroach',27]],before:['I KNEW IT! I said so! Nobody believed me!',"And you're wearing the *hat*. You're one of *THEM*. BATTLE ME, SPACEMAN!"],won:'I lost to a *spaceman*. This is the best day of my life.',after:["They offered to take me home. I said, *home?* I've got a *shelf* here.",'What? You\'re from Mosswick? ...Oh. Well. You did it in a very spacey way.']}},
-    {id:'ch06_brisk',sprite:'business',x:12,y:12,dir:'left',if:HOLD_PEOPLE,talk:briskAfter,trainer:{sight:9,bg:'ship',money:520,team:[['silverfish',27],['housefly',27],['cyberant',28]],before:["Shh. I'm on *hold*.",'Eleven years. They said I was *next*.','...You made me lose my place in the music. Right. Bugs out.'],won:'Fine. *Fine.* From the top, then. Dum, dum, de dum.'}},
+    {id:'ch06_brisk',sprite:'business',x:12,y:12,dir:'left',if:HOLD_PEOPLE,talk:briskAfter,trainer:{sight:9,bg:'ship',money:520,get before(){return flag('ch06_line')?["They *answered*. Eleven years, and they *answered*.","I've got nothing to wait *for* now. Do you know what that does to a man? *Bugs out.*"]:this.before1;},team:[['silverfish',27],['housefly',26],['cyberant',27]],before1:["Shh. I'm on *hold*.",'Eleven years. They said I was *next*.','...You made me lose my place in the music. Right. Bugs out.'],get won(){return flag('ch06_line')?'Well. That passed the time.':'Fine. *Fine.* From the top, then. Dum, dum, de dum.';}}},
     {id:'ch06_noll',sprite:'fisher',x:17,y:18,dir:'right',if:HOLD_PEOPLE,talk:nollAfter,trainer:{sight:5,bg:'ship',money:480,team:[['divingbeetle',27],['dragonfly',28],['fishspider',28]],before:["Fourteen years I've fished off this pier.",'Not one bite. Then *you* come stomping along it.'],won:"Well, that's a bite of a sort."}},
     {id:'ch06_dot',sprite:'old1',x:33,y:5,dir:'down',if:HOLD_PEOPLE,talk:dot},
     {id:'ch06_cat',sprite:'cat',x:31,y:7,dir:'left',move:'wander',range:2,if:HOLD_PEOPLE,talk:cat},
@@ -511,10 +533,11 @@ defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm
     {id:'nav',sprite:'alien_nav',x:26,y:16,dir:'down',move:'look',if:()=>step('c6_hold','c6_fuse','c6_beam'),talk:navLost},
     {id:'eng',sprite:'alien_eng',x:10,y:15,dir:'up',if:()=>after('c6_hold')&&!step('c6_trio','c6_form'),talk:engTalk},
     // on the way out
-    {id:'ch06_dot',sprite:'old1',x:7,y:13,dir:'down',if:LEAVING('dot'),talk:s=>s.say('ch06_dot','Is this the *disco?* It said there would be a disco.')},{id:'ch06_orin',sprite:'camper',x:12,y:13,dir:'down',if:LEAVING('orin'),talk:s=>s.say('ch06_orin',"I'm NOT going. I've got a SHELF.")},{id:'ch06_brisk',sprite:'business',x:13,y:16,dir:'left',if:LEAVING('brisk'),talk:s=>s.say('ch06_brisk',"Can it wait? I'm *next*.")},{id:'ch06_noll',sprite:'fisher',x:6,y:15,dir:'right',if:LEAVING('noll'),talk:s=>s.say('ch06_noll','Water looks choppy.')},{id:'ch06_cat',sprite:'cat',x:14,y:15,dir:'left',if:LEAVING('cat'),talk:s=>s.say('ch06_cat','...')},
+    {id:'ch06_dot',sprite:'old1',x:7,y:13,dir:'down',if:LEAVING('dot'),talk:s=>s.say('ch06_dot','Is this the *disco?* It said there would be a disco.')},{id:'ch06_orin',sprite:'camper',x:12,y:13,dir:'down',if:LEAVING('orin'),talk:s=>s.say('ch06_orin',"I'm NOT going. I've got a SHELF.")},{id:'ch06_brisk',sprite:'business',x:13,y:16,dir:'left',if:LEAVING('brisk'),talk:s=>s.say('ch06_brisk',"Can it wait? I'm *next*.")},{id:'ch06_noll',sprite:'fisher',x:6,y:15,dir:'right',if:LEAVING('noll'),talk:s=>s.say('ch06_noll','Water looks choppy.')},{id:'ch06_cow',sprite:'ch06_cow',x:3,y:16,dir:'right',noturn:true,if:LEAVING('cow'),talk:s=>s.say('ch06_cow','Moo.')},{id:'ch06_cat',sprite:'cat',x:14,y:15,dir:'left',if:LEAVING('cat'),talk:s=>s.say('ch06_cat','...')},
   ],
   wild:{n:6,terrain:'tall',if:HOLD_PEOPLE,list:[['radiocockroach',25,27,6],['cyberant',26,27,4],['fruitfly',25,27,6],['millipede',25,27,7],['dragonfly',26,27,5],['velvetworm',26,27,3]]},
-  async onEnter(s){if(!flag('ch06_door')&&after('c6_hold'))await holdDoor(s);},
+  onLoad:idle,
+  async onEnter(s){idle();if(!flag('ch06_door')&&after('c6_hold'))await holdDoor(s);},
   onStep(x,y){belt(x,y);},
   update(){for(const e of World.ents)if(e.def&&e.def.bugSprite)e.bugSprite=e.def.bugSprite;if(step('c6_home')&&World.t%64===0)Fx.shake(3,16);},
   drawOver(g,cx,cy,t){const b=CH.beam;if(b>.01){X.save();X.globalCompositeOperation='lighter';for(let y=170;y<420;y+=2){const u=(y-170)/250,w=78-u*6;X.fillStyle=`rgba(70,190,150,${b*(.12+.2*u+((y+t*3)%26<4?.14:0))})`;X.fillRect(168-w,y,w*2,2);}X.restore();}},
@@ -594,9 +617,9 @@ async function docChair(s){
 }
 async function slides(s){
   if(!step('c6_seat')){await s.read('A very good stool.');return;}
-  const p=World.player;await s.walk('player',[11,12]);s.face('player','up');await s.wait(10);
-  await s.say('cmd','Are we all sitting comfortably?');
-  await s.fadeOut(16);const done6=Scenes.push('ch06_slides',{}),sl=Scenes.top,go=async n=>{await s.wait(8);sl.go(n);await s.wait(24);};
+  await s.walk('player',[11,12]);s.face('player','up');await s.wait(10);Sfx('hop');s.place('player',11,11,'up');World.player.z=14;CH.sit=true;await s.wait(24);
+  await s.say('cmd','Are we all sitting comfortably?');await s.wait(16);await s.say('eng','You. You\'re nearest. You do the *button*.');
+  await s.fadeOut(16);UI.toasts.length=0;const done6=Scenes.push('ch06_slides',{}),sl=Scenes.top,go=async n=>{await sl.click();await s.wait(4);sl.go(n);await s.wait(24);};
   s.music('shop');await s.fadeIn(16);await s.wait(20);
   await s.say('cmd',['Good morning, *Earth!* I would like to begin with an apology.','...That was slide one. Next, please.']);
   await go(1);
@@ -617,12 +640,14 @@ async function slides(s){
   await go(5);
   await s.say('cmd','Now, a delivery needs a *signature*. Company rules. Only the one in charge can sign.');
   await s.say('nav',['The trilobites were lovely about it. Then they went extinct.','The T. rex kept dropping the pen.']);
+  const pen=await s.choose('cmd','While we\'re here. Can *you* hold a pen?',['Yes','Which end?','(drop it)']);
+  if(pen===0)await s.say('eng','Write that down. That\'s *new*.');if(pen===1)await s.say('nav',"That's what *I* said!");if(pen===2){Sfx('tick');await s.wait(40);await s.say('eng','It\'s the T. rex all over again.');}
   await go(6);
   await s.say('cmd',['So we left a note. "Sorry we missed you." We leave one *every time*.','In very large letters. In a field. So that nobody could miss it.']);
   await s.say('eng','They sold *T-shirts*.');
   await go(7);
   await s.wait(70);
-  await s.say('cmd','...What is this?');
+  await s.say('cmd','...What is this?');await s.say('eng','What did you *press?*');
   await s.say('nav',"That's not... that's from my *holiday*.");
   await s.say('eng',"That's *Mars*.");
   await s.say('nav',"It said it was the seaside.");
@@ -635,6 +660,7 @@ async function slides(s){
   s.music(null);await go(9);
   await s.wait(90);
   await s.say('nav','Ooh. I don\'t remember this one.');
+  await s.say('cmd','Next, please.');await sl.click();await s.wait(50);await s.say('cmd','*Next*, please.');await sl.click();await s.wait(16);if(!Test.fast){await sl.click();}await s.wait(50);
   await s.say('eng','Turn it off.');
   await s.say('cmd',["That one isn't for customers."]);
   Sfx('slam');await s.fadeOut(3);Scenes.pop();await done6;s.mapMusic();await s.wait(30);await s.fadeIn(30);
@@ -649,7 +675,7 @@ async function slides(s){
   await s.say('nav','A cow came up *once*.');
   await s.say('cmd',['Until the King turns up, somebody has to *speak for Earth*. It could be you!',"There's a certificate. Three stamps, one from each of us. Then a short *interview*."]);
   await s.say('eng','*I* do the interview.');
-  await Scenes.push('ch06_cert',{n:0});
+  await Scenes.push('ch06_cert',{n:0});CH.sit=false;Sfx('hop');s.place('player',11,12,'up');await s.wait(10);
   await s.say('cmd','Your first stamp is at Customer Service, down on the main deck. Ask for *NAV*.');
   await s.say('nav',"But I'm right *here*.");
   await s.say('cmd','NAV. You *are* Customer Service.');
@@ -660,6 +686,7 @@ async function slides(s){
 async function cmdIdle(s){
   if(step('c6_seat')){await s.say('cmd','The stool! Do try the stool.');return;}
   if(step('c6_home')){await s.say('cmd',["It's *delivering*. It's never *delivered* before. I don't know what it does NEXT!",'Get the passengers off! Go! *Hello! Goodbye!*']);return;}
+  if(step('c6_shift')){await s.say('cmd',["We can't start without *NAV*. He's on the desk downstairs.","Or *near* a desk. He's near *something*."]);return;}
   if(step('c6_form')){await s.say('cmd',["It's on the big screen. Nobody has ever got to the end of it.","I'm not saying that to worry you. *I'm* worried."]);return;}
   await s.say('cmd',pick(["You're doing *ever* so well. I think. Nobody has done it before.","I practise the doorstep bit every morning. *Hello! Parcel!* ...Too much?","Do you know what they say about the post? Nothing. They never say *anything*."]));
 }
@@ -676,7 +703,7 @@ async function desk(s){
   const d=await s.choose('nav','*QUESTION TWO.* How long have you been waiting?',['Ten minutes','Ten years','419 million years']);
   if(d===0)await s.say('nav','Ten *minutes!* Oh, I do like you.');
   if(d===2)await s.say('nav',"That's what everybody puts. That's what *moss* puts.");
-  if(d===1){await s.say('nav','Ten years. Huh. Ten years ago was when we...');await s.wait(50);await s.say('eng','*NAV.*',{pic:null});await s.wait(20);await s.say('nav','...was when we *nothing!* Nothing was when we.');}
+  {await s.say('nav',d===1?'Ten years. Huh. Ten years ago was when we...':'It says our last stop in your area was ten years ago. Huh. That was when we...');await s.wait(50);await s.say('eng','*NAV.*',{pic:null});await s.wait(20);await s.say('nav','...was when we *nothing!* Nothing was when we.');}
   const e=await s.choose('nav','*QUESTION THREE.* How would you rate your abduction?',['Five stars','Three stars','One star']);
   await s.say('nav',e===0?'*Five!* I steered it! I was aiming for a *barn!*':e===1?'Three. That\'s our best since the *ferns*.':"One star! We've never had a *star* before!");
   await s.wait(14);await s.say('nav',"Well, that's a complaint, and it's *yours*. You exist. Congratulations.");
@@ -706,17 +733,11 @@ async function blueThing(s){
 
 // ── the phone ──
 async function phone(s){
-  if(flag('beat_ch06_brisk')&&!flag('ch06_line')&&HOLD_PEOPLE()){
-    await s.read(['One light is blinking. *LINE 1. WAITING: 11 YEARS.*']);
-    const c=await s.choose(null,'Answer it?',['Hello, how can I help?','Leave him. He sounds happy.'],{cancel:1});if(c)return;
-    Sfx('select');await s.wait(20);await s.say('ch06_brisk','...',{pic:null});await s.wait(40);await s.say('ch06_brisk',['*Hello?* HELLO? Is this a *person?*','Oh! Oh, I had a whole speech. I had it *written down*.'],{pic:null});
-    await s.wait(40);await s.say('ch06_brisk','...I\'ve forgotten what I was ringing about.',{pic:null});await s.wait(20);await s.say('ch06_brisk',"Could you put the music back on?",{pic:null});
-    setFlag('ch06_line');await s.read('You put the music back on. He may want to *thank* you.');return;}
-  await s.read(['*THANK YOU FOR HOLDING.* Your call is important to us. You are number *one* in the queue.','It has been the same queue since the telephone was invented.']);
+  if(flag('ch06_line')){await s.read('*CALLS WAITING: 0.* It has got the nought on upside down. It has never had to do one before.');return;}
+  await s.read(['One light is blinking. *LINE 1. WAITING: 11 YEARS.*',step('c6_desk')?'NAV says somebody ought to get that.':'*TO BE ANSWERED BY THE DESK.* The desk has gone to look for the bridge.']);
 }
 async function briskAfter(s){
-  if(flag('ch06_line')&&!flag('ch06_brisk')){await s.say('ch06_brisk',['They *answered*. Eleven years, and somebody *answered*.',"Here. I was going to post this back to them. It doesn't fit me. It has the wrong number of *elbows*."]);setFlag('ch06_brisk');await s.gear('jacket','courier');return;}
-  await s.say('ch06_brisk',flag('ch06_brisk')?"I'm not on hold any more. I just like the *tune*.":["The desk is *upstairs?* I can't go upstairs. I'd lose my *place*.",'There is a switchboard up there. If somebody would only *pick it up*...']);
+  await s.say('ch06_brisk',flag('ch06_line')?"I'm not on hold any more. I just like the *tune*.":["The desk is *upstairs?* I can't go upstairs. I'd lose my *place*.",'If somebody up there would only *pick it up*...']);
 }
 
 // ── selling machine, sitting down, and other small pleasures ──
@@ -756,6 +777,8 @@ async function navLost(s){
 async function engTalk(s){
   if(step('c6_hold'))return hold1(s);if(step('c6_beam'))return beam(s);if(step('c6_home'))return passengers(s);
   if(step('c6_fuse')){await s.say('eng',['The fuse. The crate says *ONE FERN*. Past the fisherman, turn right at the *trees*.',"Take something *mouldy*, or something with *wings*. Space bugs hate germs, and they hate wind."]);return;}
+  if(step('c6_pencil','c6_note')){await s.say('eng',"You're going to *DOC's* desk? ...Mind the *mugs*.");return;}
+  if(step('c6_shift')){await s.say('eng',["The interview? I'll be there before you are.","I'm *always* there before you are."]);return;}
   await s.say('eng',['He goes to his bunk when a king falls through. Back up, then the left-hand door.','Say something *nice*. I tried it once. It came out as a list of faults.']);
 }
 async function hold1(s){
@@ -855,13 +878,20 @@ async function nollAfter(s){
 
 // ── quarters ──
 async function docDesk(s){
-  if(flag('ch06_drawer')){await s.read(['Four mugs, one crossword. *RAIN* fits perfectly.']);return;}
-  const c=await s.choose(null,["Four mugs, and a crossword nobody has touched for ten years.",'One clue left. Four letters: *"Falls out of the sky, for free."*'],['BIRD','RAIN','COWS']);
-  if(c===0){await s.read('You try *BIRD*. Somebody has already tried *BIRD*. They rubbed it out, and apologised in the margin.');return;}
-  if(c===2){await s.read("You try *COWS*. In the margin, in ENG's writing: *ONCE.*");return;}
-  Sfx('open');setFlag('ch06_drawer');await s.read(['You write in *RAIN*. A drawer pops open, as if it had been waiting for somebody to get it.','Inside is a list, in very neat writing: *THINGS I WOULD LIKE TO TRY.*']);
-  await s.read(['1. *Coffee*. (Four ticks.)  2. *Rain*. (No tick.)  3. A coat with *pockets*. (No tick.)','4. Talking to one of the small grey ones that roll up. *They seem so polite.*']);
-  await s.give('coffee',2);await s.give('growjelly',1);
+  const want=step('c6_pencil');
+  if(!flag('ch06_drawer')){
+    await s.read(['Four mugs, and a crossword nobody has touched for *ten years*.'].concat(want?["No pencil. The drawer is stuck."]:[]));
+    for(let n=0;;n++){const c=await s.choose(null,'One clue left. Four letters. *"Falls out of the sky, for free."*',['BIRD','COWS','RAIN'],{cancel:3});
+      if(c===0)await s.read('Somebody has already tried *BIRD*. They rubbed it out, and said sorry in the margin.');
+      else if(c===1)await s.read("*COWS*. Somebody has written that in very hard, and somebody else has written *ONCE.*");
+      else if(c===2)break;else return;}
+    await s.wait(16);Sfx('open');setFlag('ch06_drawer');await s.read(['You say *"rain"* out loud. The drawer pops open.','Inside is a list, in very neat writing. *THINGS I WOULD LIKE TO TRY.*']);
+    await s.read(['1. *Coffee.* Four ticks.','2. *Rain.* No tick.','3. A coat with *pockets*. No tick.','4. Talking to one of the small grey ones that roll up. *They seem so polite.*']);
+    await s.give('coffee',2);await s.give('growjelly',1);
+  }else if(!want){await s.read('Four mugs, one crossword, one drawer. *RAIN* fits perfectly.');return;}
+  if(!want)return;
+  await s.wait(16);Sfx('item');await s.read(['Under the list is the little *pencil*. There is already a label tied to it.','*GIVE BACK TO CMD. SAY SORRY.*']);
+  await s.quest('c6_note');
 }
 async function slab(s){
   await s.read(["A slab of stone on a nice stand. It's their *first ever* slip. There wasn't any paper yet.",'*SORRY WE MISSED YOU.* We called at: *HIGH TIDE*. You were: *A FISH, THINKING ABOUT IT*.']);
@@ -869,6 +899,8 @@ async function slab(s){
 }
 // stamp three: somebody finally leaves a review
 async function cmdBunk(s){
+  if(step('c6_pencil')){await s.say('cmd',["It's only a small pencil. It's got *teeth marks*. They're his."]);return;}
+  if(step('c6_note'))return review(s);
   await s.say('cmd',["I'm fine. I'm only checking the *wall*."]);await s.wait(20);
   Sfx('select');await s.say('ch06_ship',['*BEEP.* YOU HAVE *FOUR HUNDRED AND NINETEEN MILLION* MESSAGES.','MESSAGE ONE. *"Hi! Just checking on that parcel!"*','MESSAGE NINE MILLION. *"Hi. Just checking on that parcel."*'],{pic:null});
   s.music(null);await s.wait(24);await s.say('ch06_ship','LATEST MESSAGE. *TODAY.*',{pic:null});
@@ -876,19 +908,72 @@ async function cmdBunk(s){
   Sfx('deny');s.quiet(0);s.music(null);await s.wait(30);await s.emote('cmd','sweat',40);
   await s.say('cmd',["That's a *recording*. It's always a recording."]);await s.wait(20);s.mapMusic();
   s.face('cmd','player');await s.say('cmd',['Do you know what the job *is?* You knock. They open the door. You say *hello*.',"That's all of it. It's one hello. I've been practising since there were *fish*."]);
-  await s.say('cmd',["There's a page for reviews, look. Nobody has ever written on it. The little pencil is still *sharp*."]);
-  Sfx('paper');const c=await s.choose(null,'You take the little pencil. What do you write?',['"A lovely hello."','"Very good slides."','"Worth the wait."']);
+  await s.say('cmd',["There's a page for reviews, look. Nobody has ever written on it.",'We did have a little pencil. *DOC* borrowed it. For his crossword.']);
+  s.face('cmd','right');await s.pan(21,5,46);await s.wait(60);await s.camBack(36);
+  await s.say('cmd',"We don't really go over there.");
+  await s.quest('c6_pencil');
+}
+async function review(s){
+  s.face('cmd','player');await s.emote('cmd','!');await s.say('cmd',"You went *over* there.");await s.wait(30);
+  const w=await s.choose('cmd','Did you see his crossword? There was one clue left. We *all* had a go.',["It's RAIN","It's COWS"]);
+  if(w===0){await s.wait(30);await s.say('cmd','...*Rain*. He knew that one. He was *saving* it.');}else await s.say('cmd','Please never tell ENG.');
+  Sfx('paper');const R=['A lovely hello.','Very good slides.','Worth the wait.'],c=await s.choose(null,'You turn to the empty page. What do you write?',R.map(r=>'"'+r+'"'));setFlag('c6_review',R[c]);
   Sfx('type');await s.wait(40);s.face('cmd','down');await s.wait(60);await s.emote('cmd','...',50);
   await s.say('cmd',['"A lovely hello."','"Very good slides."','"Worth the..."'][c]);await s.wait(50);await s.emote('cmd','heart',50);
   await s.say('cmd',["I'm going to have this *framed*. And then I'm going to have the *frame* framed."]);
   await Scenes.push('ch06_cert',{n:3});setFlag('ch06_s3');s.burst('cmd','heart',8);
-  await s.say('cmd',["That's *three*. Nobody has ever got three. Oh! Oh, there's an *interview* now!","It's very short. It's only one question."]);
+  await s.say('cmd',["That's *three*. Nobody has ever got three. Oh! Oh, there's an *interview* now!","Could you fetch NAV up from the front desk? If he comes by himself he ends up in a *cupboard*."]);
   await s.walk('cmd',[5,6],{speed:8});await s.walk('cmd',[13,7],{speed:6});await s.walk('cmd','d5',{speed:6});s.hide('cmd');Sfx('door');
-  await s.quest('c6_trio');
+  await s.quest('c6_shift');
+}
+
+// ── two minutes behind the desk ──
+const off={pic:null};
+async function shift(s){
+  await s.say('nav',["The *interview!* Now? But I can't leave the *desk*. There might be a *customer*."]);
+  for(const[d,n]of[['left',40],['right',50],['down',30]]){s.face('nav',d);await s.wait(n);}
+  await s.say('nav','There has never *been* a customer.');await s.emote('nav','bulb');
+  await s.say('nav',["*You* mind it! You've got the *hat!* Two minutes. If anybody comes, do them a *form*."]);
+  s.bars(true);await s.walk('nav',[16,5],{speed:8});s.face('nav','up');await s.wait(24);await s.say('nav',"Oh! *There* it is.");await s.walk('nav','u1');Sfx('door');s.hide('nav');
+  await s.walk('player',[11,5],{speed:10});s.face('player','down');await s.wait(80);await s.emote('player','...',60);await s.wait(60);
+  // nobody has ever come up of their own accord
+  s.music(null);await s.pan(14,10,30);await s.wait(30);Sfx('beam');s.flash('#80ffd8',8);World.burst(264,230,'spark',26,{c:'#a0ffe0'});s.spawn({id:'ch06_cow',sprite:'ch06_cow',x:16,y:14,dir:'left',solid:false});
+  await s.wait(90);s.face('ch06_cow','right');await s.wait(46);s.face('ch06_cow','left');await s.wait(46);
+  await s.walk('ch06_cow','u6',{speed:17});await s.walk('ch06_cow','l5',{speed:17});await s.walk('ch06_cow','u1',{speed:17});await s.camBack(20);
+  await s.wait(30);Sfx('thud');await s.wait(46);Sfx('thud');await s.wait(30);await s.read('She is ringing the bell with her nose. It goes *tunk*.');
+  await s.say('ch06_cow','Moo.');await s.wait(20);
+  const a=await s.choose('eng','NAV? Was that the *bell?* Who is it?',["It's a customer","It's a cow"],off);
+  if(a===0){await s.say('cmd','A *CUSTOMER?* Do the form! *DO THE FORM!*',off);}else{await s.wait(30);await s.say('eng',["No. A cow came up *once*. It was *once*.",'...Do her a form. Get her *out*.'],off);}
+  Sfx('paper');const b=await s.choose(null,'*QUESTION ONE.* What seems to be the trouble?',['"Collected in error."','"The grass was greener."','"Moo."']);
+  await s.read(['She breathes on it. The form goes *soft*.','She looks at you for a long time. It *was*.','She nods. Nobody has ever got it down *properly* before.'][b]);
+  await s.read('*QUESTION TWO.* How many times has this happened to you?');await s.wait(20);
+  const w=World.ent('ch06_cow');for(let i=0;i<9;i++){if(w)w.vz=1;Sfx('click');await s.wait(i<6?15:i<8?30:44);}
+  await s.wait(20);await s.say('eng','*NINE?*',off);
+  await s.read('*QUESTION THREE.* How would you rate your...');await s.wait(16);for(let i=0;i<3;i++){Sfx('chomp');if(w)w.vz=.8;await s.wait(26);}await s.wait(20);
+  await s.read('She has eaten question three.');await s.say('nav',"That's a *FIVE!*",off);
+  await s.read('Now there is nothing left to *stamp*.');await s.wait(40);await s.emote('player','bulb');
+  Sfx('stamp');s.shake(5,12);setFlag('ch06_cow');await s.wait(80);await s.say('ch06_cow','...Moo.');
+  await s.give('leafwrap',3,{text:'She leaves a *tip*. It is mostly grass. You got 3 *LEAF WRAPS*!'});
+  const bye=(async()=>{await s.walk('ch06_cow','d1',{speed:16});await s.walk('ch06_cow','r5',{speed:16});await s.walk('ch06_cow','d12',{speed:16});})();await s.wait(100);
+  // line one
+  Sfx('phone');await s.emote('player','!');await s.wait(16);Sfx('phone');await s.walk('player',[13,5],{speed:10});s.face('player','up');await s.wait(20);
+  const c=await s.choose(null,'*LINE 1. WAITING: 11 YEARS.*',['"Customer Service, hello!"','"Moo."']);await s.wait(20);
+  await s.say('ch06_brisk','...',off);await s.wait(40);await s.say('ch06_brisk',[c?'*Hello?* HELLO? Is that... *is* that a person?':'*Hello?* HELLO? Is this a *person?*','Oh! Oh, I had a whole speech. I had it *written down*.'],off);
+  await s.wait(50);await s.say('ch06_brisk',"...I've forgotten what I was ringing about.",off);await s.wait(30);await s.say('ch06_brisk','Could you put the music back on?',off);
+  Sfx('select');s.music('shop');setFlag('ch06_line');await s.wait(80);Sfx('whoosh');await s.wait(24);Sfx('thud');s.shake(3,8);s.jump('player',1.4);await s.wait(20);
+  await s.read(['Something has come down the post tube and hit you on the *hat*.','It is a *jacket*. There is a note pinned to it: *THANK YOU FOR HOLDING. MR. B.*']);await s.gear('jacket','courier');
+  await s.read('It has the wrong number of *elbows*.');
+  await bye;s.despawn('ch06_cow');s.bars(false);await s.say('eng',["Interview. *Bridge*. We're all here.","...Is that the *hold* music?"],off);
+  s.mapMusic();await s.quest('c6_trio');World.refresh();
+}
+async function cowTalk(s){
+  const n=(flag('ch06_cows')||0)+1;setFlag('ch06_cows',n);
+  if(n===1)await s.read(['She is looking at one particular field.','She has got your stamp on. It rather *suits* her.']);else await s.say('ch06_cow',pick(['Moo.','...','Moo?']));
 }
 
 // ── the interview ──
 async function interview(s){
+  if(!flag('ch06_told')){setFlag('ch06_told');const c=await s.choose('nav','Well? Was there a *customer?*',['A cow','No']);if(c===0){await s.emote('nav','heart');await s.say('nav','She came *BACK!* Nobody ever comes *BACK!*');}else{await s.wait(20);await s.say('nav','No. There never is.');}}
   await s.say('cmd',['*Welcome to your interview.* I have to read you this bit.','"To speak for Earth, the applicant must first *beat up the crew*."']);
   await s.wait(16);await s.say('cmd',"I didn't write it.");await s.say('eng','*I* wrote it.');
   await s.say('nav',"Three against one doesn't seem fair. ...Do *you* want one of us?");
@@ -925,6 +1010,8 @@ async function consoleTalk(s){
   if(step('c6_home')){await s.read('*DELIVERY IN PROGRESS.* The *PLEASE STAND BACK* light is on. It looks brand new.');return;}
   if(!step('c6_form')){await s.read(pick([['The big screen. A little dot for the ship, a big dot for Earth, and a clock that says *LATE: 419M*.'],["A ship's wheel, from a much older sort of ship. NAV says it *helps*."]]));return;}
   await s.say('cmd',["Form *419-M*. It wants to know what's in the parcel.","I've done my *name*. That took a while. There's a box for it, but it's a very *small* box."]);
+  const late=[];if(!flag('ch06_dotdone'))late.push(flag('ch06_dot')?"The lady in the hold is still asking about a red *suitcase*, by the way.":"There's a lady in the hold who would love a *chat*, by the way.");if(!flag('ch06_comet'))late.push('And the fisherman says you can have a *go of his rod*.');
+  if(late.length&&!flag('ch06_sure')){setFlag('ch06_sure');await s.say('cmd',['When a form goes in, things sort of... *happen*. I read about it.',...late]);}
   const c=await s.choose('cmd','Shall I fetch you a pen?',['Give me the pen','In a moment'],{cancel:1});if(c)return;
   await s.mini('sudoku',{must:true});
   s.music(null);await s.wait(50);await s.say('ch06_ship','FORM ACCEPTED.',{pic:null});await s.wait(70);await s.say('ch06_ship','...*REALLY?*',{pic:null});
@@ -949,6 +1036,7 @@ async function passengers(s){
   await s.say('eng',['One at a time. Mind the edge.',"It's *all* edge."]);
   await s.pan(10,21,20);await setBeam(s,1,16);
   const go=async(id,lines,after2)=>{const f='ch06_out_'+id;if(flag(f))return;const w='ch06_'+id;s.jump(w);Sfx('hop');await s.wait(12);s.place(w,10,23,'down');await s.wait(16);await lines(w);Sfx('drop');s.jump(w);await s.wait(10);setFlag(f);World.refresh();if(after2)await after2();await s.wait(16);};
+  await go('cow',async()=>{await s.wait(20);await s.say('ch06_cow','Moo.');},async()=>{await s.say('eng',"See? *That's* how you do it.");});
   await go('dot',()=>s.say('ch06_dot',["Thank you, dear. I'll be giving it *five stars*.",'The food was *awful*.']));
   await go('brisk',async()=>{await s.say('ch06_brisk',["*Hello?* Yes! YES! I'm still here! I've got it! It was about my..."]);});
   await go('orin',async()=>{await s.say('ch06_orin',"No! I LIVE here! I've got a *SHELF!*");await s.say('eng',"You can keep the *jar*.");await s.say('ch06_orin','...NOBODY IS GOING TO *BELIEVE* ME!');});

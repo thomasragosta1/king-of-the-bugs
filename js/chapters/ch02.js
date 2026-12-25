@@ -493,7 +493,7 @@ place('lilyport',{
   drawUnder:reflections,drawOver(X,cx,cy,t){drawFerry(X,cx,cy,t);drawLick(X,t);},
 });
 place('barbs',{
-  name:"BARB & CLYDE'S",theme:'ch02_hut',music:'lilyport',start:[7,10],startDir:'up',gates:{door:[7,10]},onEnter:async()=>{Dinner.on=false;},
+  name:"BARB & CLYDE'S",theme:'ch02_hut',music:'lilyport',start:[7,10],startDir:'up',gates:{door:[7,10]},onEnter:async()=>{Dinner.on=false;},onLoad(){Dinner.on=false;World.refresh();},
   rows:[
     '###############',
     '###############',
@@ -508,7 +508,7 @@ place('barbs',{
     '#_____________#',
     '#######cc######',
   ],
-  objects:[['stove',1,2,{}],['kitchen_counter',2,2,{}],['sink',4,2,{}],['window',6,1,{}],['aquarium',9,2,{text:['Toe-biters, a whole family. The little ones wave.','A label: *"PLEASE DO NOT TAP. THEY TAP BACK."*']}],['bed_double',12,8,{label:'Rest',talk:async s=>{s.heal();s.rest('barbs',11,8,'left');await s.read("You borrow a corner of the quilt. Your bugs borrow the rest. *All better!*");}}],['painting',5,1,{v:2,text:['A framed photo. A young man in a boat is screaming. There is a water bug on his toe.','A young woman is laughing so hard that she is out of focus. *"THE DAY WE MET."*']}],
+  objects:[['ch02_dad',8,4,{if:()=>Dinner.on}],['stove',1,2,{}],['kitchen_counter',2,2,{}],['sink',4,2,{}],['window',6,1,{}],['aquarium',9,2,{text:['Toe-biters, a whole family. The little ones wave.','A label: *"PLEASE DO NOT TAP. THEY TAP BACK."*']}],['bed_double',12,8,{label:'Rest',talk:async s=>{s.heal();s.rest('barbs',11,8,'left');await s.read("You borrow a corner of the quilt. Your bugs borrow the rest. *All better!*");}}],['painting',5,1,{v:2,text:['A framed photo. A young man in a boat is screaming. There is a water bug on his toe.','A young woman is laughing so hard that she is out of focus. *"THE DAY WE MET."*']}],
     ['table_round',7,5,{v:1,id:'c2_table',text:()=>null,talk:async s=>s.read(flag('c2_dinnerDone')?'Three little plates, licked clean. One of them has been bitten.':'The table is laid for five. Three of the places have very small plates.')}],['chair',6,6,{if:()=>!Dinner.on}],['chair',9,6,{if:()=>!Dinner.on}],['shelf_jars',1,5,{text:'Jam, jam, pickled weed, jam, a jar of toenail. No label on the last one. It must be a story.'}],['plant_pot',1,10,{}],['lamp_floor',11,8,{}],['window',11,1,{if:()=>false}],['bookcase',12,2,{text:'"Boats." "More Boats." "Your Husband And You: A Handbook." That one has never been opened.'}],['rug_round',2,7,{flat:true}],['sofa_corp',2,8,{text:'Clyde\'s side has a dent. Barb\'s side has a dent. There is a third, very small dent.'}],['net_rack',4,10,{}],['ch02_bucket',11,5,{n:3,if:()=>questReached('c2_rake'),text:()=>null,talk:async s=>s.read(after()?'An empty bucket, polished.':'Three giant water bugs, full of pudding.')}],['door_mat',7,11,{flat:true,solid:false}]],
   npcs:[{id:'barb',x:7,y:4,dir:'down',if:()=>!raceDay()&&!party(),talk:barbTalk}],
   exits:[{x:7,y:11,w:2,h:1,to:'lilyport',at:[11,28],dir:'down',fixed:true}],
@@ -802,7 +802,7 @@ async function barbTalk(s){
 }
 async function dinner(s){
   s.bars(true);await s.say('barb',["Three! And look, one of them's got his *babies* on! Oh, his little tired *face*.","Sit down, sit down. Clyde's in at six. He's always in at six."]);
-  await s.fadeOut(16);Dinner.on=true;s.refresh();s.place('player',8,7,'up');s.spawn({id:'c2_g1',bugSprite:'waterbug',x:6,y:6,dir:'right'});s.spawn({id:'c2_g2',bugSprite:'waterbug',x:9,y:6,dir:'left'});s.spawn({id:'c2_g3',bugSprite:'waterbug',x:8,y:4,dir:'down'});s.place('barb',7,4,'down');await s.wait(20);await s.fadeIn(16);
+  await s.fadeOut(16);Dinner.on=true;s.refresh();s.place('player',8,7,'up');s.spawn({id:'c2_g1',bugSprite:'waterbug',x:6,y:6,dir:'right'});s.spawn({id:'c2_g2',bugSprite:'waterbug',x:9,y:6,dir:'left'});s.place('barb',7,4,'down');await s.wait(20);await s.fadeIn(16);
   s.sfx('door');s.spawn({id:'clyde',sprite:'clyde',x:7,y:10,dir:'up',talk:async s=>s.say('clyde','Best Tuesday I ever had.')});await s.walk('clyde','u3',{speed:14});s.face('player','left');
   await s.say('clyde',"Evening, love. What's the good tablecloth out for?");await s.wait(50);
   await s.emote('clyde','...',60);await s.emote('c2_g1','...',40);await s.emote('clyde','sweat',50);await s.wait(20);await s.emote('clyde','!',50);

@@ -30,7 +30,7 @@ const CH5=(()=>{
 const V=window.VILLAGE_KIT,K=window.WEIRD_KIT,TAU=Math.PI*2,mix=(a,b,t)=>mix32(a,b,t);
 const HON=['#7c3c10','#b8661c','#e8981c','#ffc040','#ffec9c'],WX=['#a87434','#d8a850','#f4d890','#fff0c4','#fffdf0'];
 
-THEMES.ch05_gold=Object.assign({},THEMES.meadow,{ground:['grass','#b4cc58'],tall:'#e2a432',path:'#ecd29c',cliff:['#b8c858','#b0804c'],pave:'#f0d6a0',water:'#4aa4e4',moss:'#98c050',flower:['#f8d048','#f89848','#fffbe8','#f07080'],scatter:1.3});delete THEMES.ch05_gold._r;
+THEMES.ch05_gold=Object.assign({},THEMES.meadow,{ground:['grass','#b4cc58'],tall:'#e8b848',path:'#ecd29c',cliff:['#b8c858','#b0804c'],pave:'#f0d6a0',water:'#4aa4e4',moss:'#98c050',flower:['#f8d048','#f89848','#fffbe8','#f07080'],scatter:1.3});delete THEMES.ch05_gold._r;
 THEMES.ch05_house=Object.assign({},THEMES.home,{floor:'#dca85c',floor2:'#f4dca0',rug:'#e0983c',wall:['#fff0c8','#c8944c']});delete THEMES.ch05_house._r;
 THEMES.ch05_jarin=Object.assign({},THEMES.home,{ground:['wood','#e8a838'],floor:'#e8b04c',floor2:'#f8d888',rug:'#e86860',wall:['#ffd468','#c07818']});delete THEMES.ch05_jarin._r;
 THEMES.ch05_hive=Object.assign({},THEMES.honey,{floor2:'#ffe08c',rug:'#a83c74',path:'#fbdc88'});delete THEMES.ch05_hive._r;
@@ -234,6 +234,32 @@ const c5Edge=y=>21.5+Math.sin(y*.7)*1.6+Math.sin(y*.31+2)*1.4;
 const c5Quiet=(x,y)=>flag('c5_bloom')||y<19?0:clamp((c5Edge(y)-x)/3,0,1);
 /** The colour that has gone out of the west half, as a mask you can lay over the picture. */
 CH5.mask=null;CH5.hole=0;
+/** The barley. It grows over the edges of its tiles, leans about in light and dark patches, and has poppies in it. */
+CH5.barley=null;
+CH5.drawBarley=(g,cx,cy)=>{
+  if(!CH5.barley){
+    const m=World.map,W=m.w,H=m.h,p=new Px(W*TS,H*TS),r=ramp(THEMES.ch05_gold.tall),K=(x,y)=>x<0||y<0||x>=W||y>=H?'T':m.rows[y][x],ring=(x,y)=>x>8&&x<16&&y>4&&y<12;
+    const tall=(x,y)=>K(x,y)===','||ring(x,y),near=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let n=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(tall(x+i,y+j))n=1;near.push(tall(x,y)?2:n&&'.*'.includes(K(x,y))?1:0);}
+    const M=new Uint8Array(p.w*p.h),at=(x,y)=>x>=0&&y>=0&&x<p.w&&y<p.h&&M[y*p.w+x];
+    for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){const k=near[ty*W+tx];if(!k)continue;for(let j=0;j<TS;j++)for(let i=0;i<TS;i++){const x=tx*TS+i,y=ty*TS+j;let q=k===2;
+      if(!q){let d=99;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(tall(tx+a,ty+b)){const X0=(tx+a)*TS,Y0=(ty+b)*TS;d=Math.min(d,Math.hypot(Math.max(X0-x,0,x-X0-15),Math.max(Y0-y,0,y-Y0-15)));}q=d<vnoise(x/13,y/13,21)*15-1.5;}
+      if(q)M[y*p.w+x]=1;}}
+    const dark=mix32(r[0],r[1],.7),mid=mix32(r[1],r[2],.75),low=mix32(r[1],r[2],.3);
+    for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)if(M[y*p.w+x]){const n=vnoise(x/30,y/20,8);p.d[y*p.w+x]=c32(!at(x,y+1)?r[0]:!at(x,y+2)||!at(x,y+3)?(x&1?dark:r[1]):n>.55?mid:hash2(x,y>>1,5)<.25?dark:low);}
+    for(let j=0;j<p.h/5;j++)for(let i=0;i<p.w/4;i++){const x=i*4+(j&1)*2+Math.floor(hash2(i,j,1)*3),y=j*5+Math.floor(hash2(i,j,2)*4);if(!at(x,y)||!at(x,y+4))continue;
+      const n=vnoise(x/30,y/20,8),lean=n>.5?1:-1,hi=n>.4?r[4]:r[3];p.rect(x,y+2,1,3,r[2]);p.set(x+1,y+3,dark);p.rect(x,y,1,3,r[3]);p.set(x+lean,y+1,r[3]);p.set(x+lean,y,r[2]);p.set(x+lean,y-1,hi);p.set(x+lean*2,y-2,n>.62?hi:r[3]);}
+    for(let j=0;j<p.h/9;j++)for(let i=0;i<p.w/9;i++){const x=i*9+Math.floor(hash2(i,j,11)*7),y=j*9+Math.floor(hash2(i,j,12)*7);if(!at(x,y)||!at(x,y+3)||hash2(i,j,13)>clamp(vnoise(x/60,y/60,31)*1.5-.75,.02,.5)||ring(x>>4,y>>4))continue;
+      const c=hash2(i,j,14)<.75?['#b82c38','#ec4a44','#ff8a70']:['#3c58b8','#6488ec','#a8c4ff'];p.rect(x-1,y,4,2,c[1]);p.rect(x,y-1,2,1,c[2]);p.rect(x,y+2,2,1,c[0]);p.set(x,y+1,'#3a2030');p.set(x-1,y,c[2]);}
+    CH5.barley=p.canvas();}
+  const x=Math.max(0,Math.floor(cx)),y=Math.max(0,Math.floor(cy)),w=Math.min(CH5.barley.width-x,VW+2),h=Math.min(CH5.barley.height-y,VH+2);if(w>0&&h>0)g.drawImage(CH5.barley,x,y,w,h,x,y,w,h);};
+{ // and the same barley in front of anybody's shins
+  const r=ramp(THEMES.ch05_gold.tall),p=new Px(16,8);for(let i=0;i<8;i++){const x=i*2+(i%3===1?1:0),h=[3,1,2,0,3,1,2,1][i],n=i&1?1:-1;p.rect(x,h,1,8-h,r[2]);p.rect(x,h,1,2,r[4]);p.set(x+n,h,r[3]);p.set(x+1,h+3,r[1]);p.set(x+1,h+4,r[1]);}
+  _tf.ch05_gold=p.canvas();}
+/** The trees out here are meadow trees. (A made-up colour theme gets city ones, in pots.) */
+CH5.asMeadow=(f,k='meadow')=>{const m=World.map;if(!m)return f();const t=m.theme;m.theme=k;try{return f();}finally{m.theme=t;}};
+defObj('ch05_tree',{w:1,h:1,variants:4,size:[32,44],art(p,o,v){CH5.asMeadow(()=>OBJ.tree.art(p,o,v));}});
+defObj('ch05_honeytree',{w:1,h:1,variants:4,size:[32,44],art(p,o,v){CH5.asMeadow(()=>OBJ.tree.art(p,o,v),'honey');}});
+defObj('ch05_oak',Object.assign({},OBJ.bigtree,{byTheme:undefined,_c:undefined,art(p,o,v){CH5.asMeadow(()=>OBJ.bigtree.art(p,o,v));}}));
 CH5.drawGrey=(g,cx,cy)=>{
   if(flag('c5_bloom')&&!CH5.hole)return;const W=26*16,H=56*16;if(cx>W)return;
   if(!CH5.mask){const c=makeCanvas(W/2,H/2),k=c.getContext('2d'),im=k.createImageData(W/2,H/2);for(let y=0;y<H/2;y++)for(let x=0;x<W/2;x++){const wy=y/8;let q=clamp((c5Edge(wy)+1.6-x/8)/3.2,0,1);if(wy<20)q*=clamp((wy-18.6)/1.2,0,1);const d=hash2(x>>1,y>>1,4)*.34-.17;q=clamp(q+(q>0&&q<1?d:0),0,1);const i=(y*(W/2)+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128;im.data[i+3]=Math.round(q*4)/4*255;}k.putImageData(im,0,0);CH5.mask=c;}
@@ -541,7 +567,7 @@ const C5_TULIPS=[];C5_ROWS.forEach(([y,c],r)=>{for(let x=47;x<=59;x++){if(x===53
 const c5Bq=()=>G.quest==='c5_bees';
 const c5Say=(id,f)=>async s=>{const t=f();await s.say(id,t);};
 defMap('hivemeadow',{
-  name:'HIVE MEADOW',theme:'ch05_gold',bg:'meadow',start:[60,31],startDir:'left',fastTravel:[41,34],
+  name:'HIVE MEADOW',legend:{'T':{t:'grass',obj:'ch05_tree'},'A':{t:'grass',obj:'ch05_honeytree'}},theme:'ch05_gold',bg:'meadow',start:[60,31],startDir:'left',fastTravel:[41,34],
   music:()=>c5Night()?'night':!flag('c5_arr')?null:c5Past('c5_dance')?'hive':'mosswick',
   weather:()=>c5Night()?'fireflies':'pollen clouds',light:()=>c5Night()?'night':'day',
   gates:{east:[61,31],hive:[38,9],park:[55,29],house:[32,23],jar:[45,23],barley:[14,14],west:[25,30]},
@@ -550,14 +576,14 @@ defMap('hivemeadow',{
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     'TTT.TT.....TT.TT..TTT....TT.TT..TT..T..T.T...TT*....^T.T**T.T*TT',
     'TT........,,,,,,*.........t^............*........^..^.........TT',
-    'TT......,,,,,,,,,..........^.....................^.*^.........TT',
+    'TT......,,,,,,,,,......A...^.....................^.*^.........TT',
     'TT....,,,.....*.,,,*......*^.............*...t...^..^........oTT',
     'TT..,,,,,.......,,,,.......^..*............*.....^..^.........TT',
-    'TT..,,,,,.......,,,,,o.....^....*................^..^.........TT',
+    'TT..,,,,,.......,,,,,o..A..^....*................^..^.........TT',
     'TT.,,,,,,.......,,,,,,.....^...---------------...^..^........TTT',
     'TTT,,,,,,.......,,,,,,.....^...---------------...^..^........TTT',
     'TT.,,,,,,*......,,,,,,.....^...---------------...^..^..*.....TTT',
-    'TTT,,,,,,.......,,,,,......^^^^^^^^^^===^^^^^^^^^^..^.........TT',
+    'TTT,,,,,,.......,,,,,..A...^^^^^^^^^^===^^^^^^^^^^..^.........TT',
     'TTT.,,,,,,,,==,,,..........^^^^^^^^^^===^^^^^^^^^^..^..,,.....TT',
     'TTT..,,,,,,,==,,,........*........***===**..........,,,,,,...TTT',
     'TTT...,,,,,,====================================....,,,,,,,..tTT',
@@ -582,11 +608,11 @@ defMap('hivemeadow',{
     'TTT.*..t==..........==........=---------------=...==............',
     'TTT.....==..........==..*.*....=-------------=....==.......*..TT',
     'TTT.....==..*......*==....o....=-------------=....==..........TT',
-    'TTT...*.==......o.*.==.........,,,--------~~~~~~~~bb~~~~~~~~~~~~',
-    'TT......==...**.....==*.......,,,,,=======~~~~~~~~bb~~~~~~~~~~~~',
+    'TTT...*.==......o.*.==...*........--------~~~~~~~~bb~~~~~~~~~~~~',
+    'TT......==...**.....==*........,,,,=======~~~~~~~~bb~~~~~~~~~~~~',
     'TT*.....==============.....*..,,,,,,.==.**~~.=================TT',
     'TT......==============.......,,,,,,,.==...~~.=================TT',
-    'TTT.*.................*.......,,,....==...~~.=..*............=TT',
+    'TTT.*.................*......,,,,....==...~~.=..*............=TT',
     'TT..........*..............*....*....==.*.~~.=.........*.....=TT',
     'TT........*....t.....................==...~~.=...............=TT',
     'TT...............,,,.*........=========...~~.=..*............=TT',
@@ -615,7 +641,7 @@ defMap('hivemeadow',{
     ['bench',31,36,{text:['A bench with bees carved on it. The bees are *also* on a bench.']}],
     ['hive_skep',26,23,{}],['hive_box',27,26,{color:'#f8f0dc'}],['hive_box',25,26,{color:'#88c8e0'}],['hive_box',23,26,{color:'#f8c060'}],['hive_box',24,24,{color:'#f0a0b0'}],
     ['noticeboard',47,27,{id:'board',label:'Read',talk:s=>c5Board(s)}],['mailbox',35,23,{id:'post',label:'Look',talk:s=>c5Post(s)}],
-    ['flowerbed',27,34,{color:'#f05068'}],['flowerbed',48,34,{color:'#f8c838'}],['tulip',29,33,{color:'#f088c0'}],
+    ['flowerbed',27,34,{color:'#f05068'}],['flowerbed',48,34,{color:'#f8c838'}],['tulip',29,33,{color:'#f088c0'}],['flowerbed',53,34,{color:'#f8f8f0'}],['flowerbed',59,34,{color:'#f05068'}],['bench',56,34,{text:()=>flag('c5_f_east')?['The canal, the tulips, and one very slow windmill.','None of the tulips wave. You check *twice*.']:['The canal, the tulips, and one very slow windmill.','One of the tulips *waves*. Then it remembers itself.']}],
     ['signpost',47,33,{text:['*NORTH*: the Hive. *EAST*: Mosswick. *SOUTH*: tulips.','*WEST* has been painted out. Somebody has put a little *flower* over it.']}],
     // the lodge and its gate
     ['ch05_lodge',52,25,{door:{to:'safarilodge',at:'door',dir:'up',if:()=>!!MAPS.safarilodge}}],['banner_bunting',59,28,{}],['lamp',51,29,{}],['lamp',59,29,{}],['ch05_cup',57,29,{id:'cup',if:()=>!c5Contest(),label:'Knock',talk:c5Cup}],
@@ -627,14 +653,14 @@ defMap('hivemeadow',{
     ...C5_HIDE.map((q,k)=>['tulip',q[0],q[1],{id:'tulip'+k,color:'#f05c88',if:()=>c5Bq()&&!flag('c5_f_east')&&(+flag('c5_tulip')||0)===k,label:'Look at',talk:s=>c5Tulip(s,k)}]),
     ['reeds',44,38,{}],['reeds',41,41,{}],['reeds',44,46,{}],['lilypad',43,40,{}],['lilypad',42,45,{}],['lilypad',56,36,{}],['lilypad',60,37,{}],
     // the picnic and the pond
-    ['ch05_picnic',31,44,{if:()=>!flag('c5_f_west')}],['ch05_picnic',31,44,{neat:1,if:'c5_f_west'}],['bigtree',26,40,{}],['umbrella_table',36,46,{}],['log',33,49,{}],['reeds',31,49,{}],['reeds',19,47,{}],['reeds',20,50,{}],['lilypad',24,46,{}],['lilypad',27,49,{}],
+    ['ch05_picnic',31,44,{if:()=>!flag('c5_f_west')}],['ch05_picnic',31,44,{neat:1,if:'c5_f_west'}],['ch05_oak',26,40,{}],['umbrella_table',36,46,{}],['log',33,49,{}],['reeds',31,49,{}],['reeds',19,47,{}],['reeds',20,50,{}],['lilypad',24,46,{}],['lilypad',27,49,{}],
     
     // the grey half, before and after
     ...C5_SUNS.map(q=>['ch05_droop',q[0],q[1],{if:()=>!flag(c5Gone)}]),...C5_SUNS.map(q=>['sunflower',q[0],q[1],{if:c5Gone}]),
     ['ch05_giant',9,27,{id:'giant',if:()=>!flag(c5Gone),label:'Look up',talk:c5Giant}],['ch05_giant',9,27,{id:'giant',up:1,if:c5Gone,label:'Look up',talk:c5Giant}],
     ['scarecrow',12,20,{text:'A scarecrow. There hasn\'t been a crow for a year. He\'s let himself *go* a bit.'}],['beehive_tree',4,30,{}],['boulder',2,39,{}],
     // the barley hill
-    ['cropcircle',9,5,{fill:'#e8c060'}],['bench',19,12,{text:['You can see *everything* from here.','The Hive, the mill, the lodge, the road home. The hospital roof, with the hole in it.']}],['telescope_field',18,12,{id:'scope',label:'Look',talk:s=>c5Scope(s)}],['haystack',21,10,{}],['haystack',4,14,{}],['scarecrow',18,6,{}],
+    ['cropcircle',9,5,{}],['bench',19,12,{text:['You can see *everything* from here.','The Hive, the mill, the lodge, the road home. The hospital roof, with the hole in it.']}],['telescope_field',18,12,{id:'scope',label:'Look',talk:s=>c5Scope(s)}],['haystack',21,10,{}],['haystack',4,14,{}],['scarecrow',18,6,{}],
     // things left lying about
     ['pickup',61,11,{item:{id:'honey',n:1,flag:'it_hm1'},if:'!it_hm1'}],['pickup',46,51,{item:{id:'growjelly',n:1,flag:'it_hm2'},if:'!it_hm2'}],['pickup',3,46,{item:{id:'shinyrock',n:1,flag:'it_hm3'},if:'!it_hm3'}],['pickup',29,4,{item:{id:'nectar',n:1,flag:'it_hm4'},if:'!it_hm4'}],['pickup',38,49,{item:{id:'silknet',n:2,flag:'it_hm5'},if:'!it_hm5'}],['pickup',4,5,{item:{id:'sugarwater',n:1,flag:'it_hm6'},if:'!it_hm6'}],
     // whatever flattened the barley dropped a few things
@@ -683,7 +709,7 @@ defMap('hivemeadow',{
   },
   update(w){if(G.quest==='c6'&&!Script.running&&!Dialog.active&&Scenes.top&&Scenes.top.name==='world'){Script.run(c5Up);return;}const d=w.ent('ch05_des');if(d){d.z=34;d.x=28;}const no=w.ent('c5north');if(no){no.z=66;no.zoff=10;if(w.t%260===0&&!Script.running)no.emote={k:'zzz',t:70};}const so=w.ent('c5south');if(so&&!Script.running)so.z=22+Math.sin(w.t*.05);
     if(G.quest==='c5_hive'){const p=w.player,T=CH5.trail||(CH5.trail=[]);const L=T[0];if(!L||Math.hypot(L[0]-p.px,L[1]-p.py)>3){T.unshift([p.px,p.py,p.dir]);T.length=Math.min(T.length,90);}}},
-  drawUnder(g,cx,cy,t){if(!c5Past('c5_dance')&&G.quest!=='c5_dance')c5Queue(g,t);else c5Traffic(g,t);},
+  drawUnder(g,cx,cy,t){CH5.drawBarley(g,cx,cy);if(!c5Past('c5_dance')&&G.quest!=='c5_dance')c5Queue(g,t);else c5Traffic(g,t);},
   drawOver(g,cx,cy,t){
     if(G.quest==='c5_hive'&&CH5.trail)C5_KIDS.forEach(([id],i)=>{const q=CH5.trail[Math.min(CH5.trail.length-1,10+i*7)];if(!q)return;const im=BugArt.mini(id,q[2]==='right'?'right':'left',(t>>3)&1);g.drawImage(im,Math.round(q[0]+Math.sin(t*.07+i*2)*5),Math.round(q[1]-22+Math.sin(t*.11+i)*3));});
     CH5.drawGrey(g,cx,cy);
