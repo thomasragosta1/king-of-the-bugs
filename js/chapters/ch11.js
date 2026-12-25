@@ -166,7 +166,7 @@ Scenes.register('ch11_tag',{
     if(!this.pick){if(this.nx){UI.setFocus(this.nx);this.nx='';}this.order.forEach((c,i)=>{if(UI.btn('t'+c,24+i*63,378,54,44,c,{size:28,row:0,col:i,disabled:!!this.tried[c]})){this.pick=c;this.k=1;Sfx('jar',{v:.7});}});}else if(this.pick==='K'&&this.k>50){g.save();g.globalAlpha=clamp((this.k-50)/30,0,1)*(.4+.2*Math.sin(t*.1));g.fillStyle='#fff0b0';g.beginPath();g.arc(240,184,120,0,7);g.globalCompositeOperation='overlay';g.fill();g.restore();}},
 });
 /** Cinema bars would sit on top of a close-up, so they step aside for it. */
-async function close11(s,q){const on=Fx.barsTo;s.bars(false);Fx.bars=0;const r=await(q.name?Scenes.push(q.name,q.arg):Scenes.push(q));if(on)s.bars(true);return r;}
+async function close11(s,q){const on=Fx.barsTo;s.bars(false);Fx.bars=0;UI.toasts=[];const r=await(q.name?Scenes.push(q.name,q.arg):Scenes.push(q));if(on)s.bars(true);return r;}
 /** A line with *key words*, for scenes that draw their own box. */
 function rich11(l,x,y,size=22){let on=rich11.on&&!/^\s*$/.test(l)&&false;for(const part of l.split(/(\*)/)){if(part==='*'){on=!on;continue;}if(!part)continue;T(part,x,y,size,on?'#c83838':INK);x+=textW(part,size);}}
 // Who wears it for whom.
@@ -821,7 +821,7 @@ async function lieDown(s){
   if(G.quest!=='c11_mother'){await s.read(flag('gameDone')?['Ten little lights on strings. She put one up every year.','There\'s an eleventh now. It\'s *facing the door*.']:['The cocoon. There\'s still a dent in it.','Ten little lights hang over it, on strings. She put one up every *year*.']);return;}
   if(!flag('c11_met')){s.face('player','up');await s.say('mother','small one. hello *first*.',{pic:'mother'});await meetMother(s);return;}
   if(!await s.yes(null,['It\'s torn down the front, from the inside. The blanket is still in it.','Lie down?'],'Lie down','Not yet'))return;
-  s.bars(true);await s.walk('player',[27,15],{speed:18});await s.wait(10);s.sfx('hop');CH11.inbed=1;s.face('player','down');s.burst('player','puff',4);await s.wait(20);await s.read('It fits. It smells of *rain*, and very faintly of plasters.');await s.wait(30);const r=World.ent('companion');if(r){s.sfx('hop',{r:1.3});r.hidden=true;}if(r)await s.read('Your pillbug climbs in after you and turns round three times, like a very small dog.');
+  s.bars(true);await s.walk('player',[27,15],{speed:18});await s.wait(10);s.sfx('hop');CH11.inbed=1;s.face('player','down');s.burst('player','puff',4);await s.wait(20);await s.read('It fits. It smells of *rain*, and very faintly of plasters.');await s.wait(30);const r=World.ent('companion');if(r){s.sfx('hop',{r:1.3});r.hidden=true;}if(r)await s.read('Your pillbug climbs in after you and turns round three times, like a very small dog.');s.heal();if(G.party.length>1)await s.read('Then everybody else gets in. It\'s like a *bus*. A very well *rested* bus.');
   await s.wait(20);await s.say('mother',"i'll start where you came in.",{pic:'mother'});await s.wait(20);s.music('memory');await s.fadeOut(80,'#ffe8f0');s.bars(false);CH11.inbed=0;World.player.z=0;await enterPast(s);
 }
 // Everything they said to each other. Kept short on purpose.
@@ -919,11 +919,10 @@ defMap('heart',{
 const JARC=[23,11],past11=()=>!flag('c11_past')||flag('c11_visit');
 const FLYSAY=["One! I can see my *hand*.",'Two! I can see *your* face. Put it back.',"Three. That's a *candle*.",'Four! That\'s half a torch.',"Five. He's woken up. He's *looking* at them.","Six. Don't *shake* it.","Seven! One more. Up the hill. *There!*",'Eight! *TORCH!*'];
 const COURTB=[['stag',17,8],['strider',29,8],['millipede',16,11],['luna',30,11],['honeybee',17,14],['scarab',29,14],['cockroach',19,16],['weaver',27,16]];
-async function enterPast(s){s.playAs('player_kid');s.companion('jesse_kid');if(!flag('c11_visit'))s.quest('c11_night');await s.warp('hollow_past','start','up','white');}
+async function enterPast(s){s.playAs('player_kid');s.companion('jesse_kid');const v=flag('c11_visit');if(!v){s.quest('c11_night');UI.toasts=[];}await s.warp('hollow_past','start','up',v||Fx.cover<1?'white':'none');}
 async function nightIntro(s){
   if(flag('c11_visit')){await s.say('jkid','You came *back!* ...I mean. You never *left*. It\'s complicated.');return;}
-  s.bars(true);await s.fadeOut(1,'#1c1838');UI.toasts=[];World.banner=null;s.place('player',23,39,'up');World.snapCam();await Fx.title(['TEN YEARS AGO'],{hold:80,sub:'about twenty to eleven'});await s.fadeIn(50);await s.wait(20);
-  const j=World.ent('companion');if(j){World.place(j,World.player.x+1,World.player.y);}s.face('player','companion');
+  s.bars(true);UI.toasts=[];if(Fx.cover>=1&&!(typeof Test!=='undefined'&&Test.fast))for(let i=1;i<=30;i++){Fx.coverC=mixHex('#ffe8f0','#1c1838',i/30);await s.wait(1);}await s.fadeOut(1,'#1c1838');UI.toasts=[];World.banner=null;s.place('player',23,39,'up');World.snapCam();{const j=World.ent('companion');if(j)World.place(j,24,39);}s.face('player','companion');s.face('companion','player');await Fx.title(['TEN YEARS AGO'],{hold:80,sub:'about twenty to eleven'});await s.fadeIn(50);await s.wait(20);
   await s.say('jkid',['Did anyone *see* us?']);await s.choose('jkid','',['A cow','A lady in a car. Yawning']).then(c=>s.say('jkid',c?['She\'ll be asleep by *eleven*, then. Right. *Torch.*']:['Did it look like it would *tell?* ...Right. *Torch.*']));await s.wait(30);await s.say('jkid','...');await s.choose('jkid','You\'ve got the torch.',["I thought YOU had it",'What torch?']);
   await s.wait(20);await s.say('jkid',['So *nobody\'s* got the torch.']);await s.wait(30);await s.say('jkid',['Plan B. *Fireflies*. Eight in a jar is *basically* a torch. My cousin said.']);
   await s.say('jkid',["Put them in with *him*. He won't mind. He likes company."]);await s.wait(10);await s.read('You\'ve got the jar. You did the air holes with a *fork*. Something small in it is asleep.');
@@ -1045,7 +1044,7 @@ async function gulp(s){
   await s.say('jesse',['That frog was *behind* us.']);await s.wait(36);
   const put=(e,x,y)=>{e.px=x;e.py=y;},mx=8*16+8,my=35*16-6;CH11.tongue={x:mx,y:my,k:0};s.sfx('whoosh');for(let i=1;i<=5;i++){CH11.tongue.k=i/5;await s.wait(1);}s.sfx('thud');s.shake(3,10);p.emote={k:'!',t:20};await s.wait(18);
   const x0=p.px,y0=p.py,a0=j?j.px:0,b0=j?j.py:0;for(let i=1;i<=9;i++){const u=ease.in(i/9);CH11.tongue.k=1-u;put(p,lerp(x0,mx-8,u),lerp(y0,my-10,u));if(j)put(j,lerp(a0,mx-8,u),lerp(b0,my-6,u));await s.wait(1);}
-  CH11.tongue=null;p.hidden=true;if(j)j.hidden=true;s.sfx('eat');await s.wait(44);s.sfx('drop');await s.wait(20);s.bars(false);Fx.bars=0;Scenes.push('ch11_gut');await s.wait(50);
+  CH11.tongue=null;p.hidden=true;if(j)j.hidden=true;s.sfx('eat');await s.wait(44);s.sfx('drop');await s.wait(20);s.bars(false);Fx.bars=0;UI.toasts=[];Scenes.push('ch11_gut');await s.wait(50);
   await s.read('It\'s dark. It\'s warm. The floor is *licking* you.');s.sfx('tick');CH11.gutK=1;await s.wait(34);await s.say('jesse',flag('c11_frog0')?['I *said* not to look edible.']:['...This is a *frog*. We\'re *in* the frog.']);await s.wait(14);
   await s.say('fly11',['Oh, *lovely*. A light. I\'ve been on page *one* since Tuesday.']);const c=await s.choose('fly11','',['How do we get out?','Is it a good paper?']);await s.say('fly11',c?['It\'s all about *frogs*. Bit one-sided.']:['Out? You\'d have to be too *big* for it.','...What\'s that *noise?*']);
   await s.wait(16);s.sfx('grow');CH11.gutK=2;s.shake(3,50);await s.wait(40);await s.read('*Pop.*');await s.say('jesse','Not *now!*');s.shake(5,40);s.sfx('rumble');await s.wait(30);await s.read('The frog goes a funny *colour*.');await s.wait(20);

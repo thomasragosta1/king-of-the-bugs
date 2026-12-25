@@ -284,7 +284,7 @@ function kneelDraw(X){
   if(!Knee.on)return;const e=Knee.on;Knee.k+=clamp(Knee.to-Knee.k,-.25,.25);if(Knee.to===0&&Knee.k<=0){e.hidden=false;Knee.on=null;return;}
   const W=56,H=56,d=Math.round(Knee.k);if(!Knee.c)Knee.c=makeCanvas(W,H);const g=Knee.c.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;Chars.draw(g,'camel',28,50,e.dir,0,{t:0});
   const x=Math.round(e.px+8-28),y=Math.round(e.py+15-50);X.fillStyle='rgba(20,16,50,.22)';X.beginPath();X.ellipse(e.px+8,e.py+14,13,3,0,0,7);X.fill();
-  X.drawImage(Knee.c,0,0,W,50-d,x,y+d,W,50-d);if(d>3){X.fillStyle='#8a5630';X.fillRect(x+18,y+48,9,3);X.fillRect(x+31,y+48,9,3);X.fillStyle='#5a3420';X.fillRect(x+18,y+50,9,1);X.fillRect(x+31,y+50,9,1);}
+  X.drawImage(Knee.c,0,0,W,50-d,x,y+d,W,50-d);if(d>3)for(const lx of[17,30]){for(const[c,a,b,w,h]of[['#3a1c18',0,1,12,3],['#3a1c18',1,0,10,5],['#b8481c',1,1,10,3],['#d87038',2,1,7,1],['#8a3014',1,3,8,1],['#4a2a24',9,1,2,3]]){X.fillStyle=c;X.fillRect(x+lx+a,y+46+b,w,h);}}
 }
 async function kneel(s,id){const e=World.ent(id);if(!e)return;Knee.on=e;Knee.k=0;Knee.to=8;e.hidden=true;await s.wait(40);}
 async function getUp(s){Knee.to=0;await s.wait(36);if(Test.fast&&Knee.on){Knee.on.hidden=false;Knee.on=null;}}
@@ -840,8 +840,8 @@ tent('abeltent',"HONEST ABEL'S",{back:[6,28],objects:[...lamps(3,9),['ch07_table
     ['ch07_parsnip',10,3,{label:'Look',talk:fake('Tooth of the *Terrible Lizard*. It is a parsnip.','It was a *vegetarian* lizard.')}],
     ['pottery',10,6,{v:2,label:'Look',talk:fake(['*CROWN OF THE KING OF THE BUGS.*',"It's a napkin ring. It is very small.","The pillbug tries it on. It nearly fits."],'Tiny king. Tiny crown. It all *adds up*.')}],
     ['ch07_cheese',9,8,{label:'Look',talk:fake('The *first wheel ever made*. It is a cheese.','And it still *rolls!*')}],
-    ['painting',5,1,{v:1,label:'Look',talk:fake('A very famous lady, smiling. She has Abel\'s *beard*.','They all had beards back then. It was *cold*.')}],['clock_wall',7,1,{label:'Look',talk:fake('A *Roman* wristwatch. It is on the wall because the strap was four feet long.','Big wrists, the Romans. All that *pointing*.')}],
-    ['globe',11,5,{label:'Look',talk:fake('The oldest globe in the world. It only has *this tent* on it.','And look how accurate. To the *inch*.')}],['trophy',1,5,{label:'Look',talk:fake('The *first trophy ever awarded*. It says "BEST TROPHY".','No other entries. Still counts.')}],
+    ['painting',5,1,{v:1,label:'Look',talk:fake('A portrait of a very grand beetle, by an *old master*. The paint is wet.','He was a slow worker. *Very* slow.')}],['clock_wall',7,1,{label:'Look',talk:fake('A *Roman* wristwatch. It is on the wall because the strap was four feet long.','Big wrists, the Romans. All that *pointing*.')}],
+    ['globe',11,5,{label:'Look',talk:fake('The *oldest globe in the world*. There is a pencil sharpener in the bottom.','The ancients thought of *everything*.')}],['trophy',1,5,{label:'Look',talk:fake('The *first trophy ever awarded*. It says "BEST TROPHY".','No other entries. Still counts.')}],
     ['crate_stack',11,8,{text:'*GENUINE ANTIQUES.* Open this end. Allow two hours to dry.'}],['display_case',2,8,{label:'Look',talk:fake('*THE FIRST MICROPHONE.* It is two thousand years older than the plug.','Nobody heard a *word* he said. Tragic career.')}],
     ['ch07_tablet',7,8,{id:'tablet',label:'Look',talk:tablet,if:'!c7_true'}]],
   npcs:[{id:'abel',x:6,y:3,dir:'down',talk:abelTalk}]});

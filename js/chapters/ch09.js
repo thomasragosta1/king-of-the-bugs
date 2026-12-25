@@ -678,6 +678,8 @@ defMap('swatlabs',{
     await s.read(['Jars. Jars up to the ceiling. Hundreds of bugs, looking out.','None of them is making a *sound*.']);await s.wait(50);await s.camBack(50);setFlag('c9_39');s.mapMusic();s.bars(false);if(G.quest!=='c9_jars')await s.quest('c9_jars');},
 });
 quiet9('swatlabs');
+// The jar walls are taller than you are: nobody can walk into the gap behind one and vanish.
+{const q=MAPS.swatlabs;q.xsolid=q.xsolid||new Set();for(const y of[14,15,18,19])for(let x=18;x<24;x++)q.xsolid.add(x+','+y);}
 const SAY9={
   cricket:['It comes out backwards. It looks at the guards. It looks at *you*.',async s=>{await s.wait(20);s.burst('player','note',10,{c:'#b0ff90'});s.sfx('chirp');await s.wait(30);s.sfx('chirp');await s.wait(30);for(const o of sleepers9())s.burst([o.x,o.y-1],'note',6,{c:'#b0ff90'});await s.read(['Then it sings. Low, and slow, and very, *very* boring.','Both guards slide down in their chairs. One of them starts to *dribble*.']);await s.emote('player','zzz',40);s.heal();await s.read('Your own team drops off too. A minute later they all wake up, feeling *wonderful*.');s.toast('Nobody on this floor will wake up now. Run if you like!',{life:240,color:'#3a6a50'});}],
   orchid:['She steps out as if somebody had *finally* got the door.',async s=>{await s.read('She picks one petal off the floor, puts it back on, and joins the queue.');}],
