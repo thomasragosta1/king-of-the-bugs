@@ -291,7 +291,7 @@ function woodPaint(g,x,y,t,o){
 const TREE_DEF=themed({w:1,h:1,variants:4,joins:true,size:()=>{const f=treeForm();return[f[1],f[2]];},
   art(p,o,v){const[L,B]=treeRamps(o.c),f=treeForm();
     if(p.w<f[1]&&CROWN[f[0]==='honey'?'round':f[0]]){ // somebody asked for the small 32×44 tree
-      trunk(p,16,28,41,3,B);boughs(p,CROWN.round[v].map(([s,x,y,q])=>[s,16+(x-19)*.72,y-1,q]),L);
+      trunk(p,16,28,41,3,B);boughs(p,CROWN.round[v].map(([s,x,y,q])=>[s,16+(x-19)*.66,35-(36-y)*.88,q]),L);
       if(f[0]==='honey')drips(p,[[8,28,4],[13,31,5],[22,30,4]]);
     }else TREE_FORMS[f[0]](p,v,L,B,{});
     rooted(p,p.w/2,Math.min(f[3],p.w/2-4));}});
@@ -300,6 +300,8 @@ Object.defineProperty(TREE_DEF,'draw',{get:()=>World.map?woodDraw:undefined,enum
 /** Mother's threads give a little light. */
 Object.defineProperty(TREE_DEF,'light',{get:()=>theme()==='root'?{y:-26,r:30,c:'#48b8a8',a:.7}:undefined,enumerable:true});
 defObj('tree',TREE_DEF);
+/** The same leaves for other artists: OBJ.tree.crown(p,[[size 'S'|'M'|'L',x,y,sun 0-3],…] lowest first,'#leaf'); OBJ.tree.crowns = ready-made ones, 38 wide. */
+OBJ.tree.crown=(p,list,hex)=>boughs(p,list,leaves(hex));OBJ.tree.crowns=CROWN;
 
 /** The landmark oak: huge roots, a knot hole, a rope swing (swing:false to leave it off). */
 defObj('bigtree',themed({w:3,h:2,size:[80,90],art(p,o){
@@ -442,16 +444,21 @@ defLinked('fence',{w:1,h:1,size:[16,24],tile(p,o,s,f,m){
 }});
 /** flower:'#hex' dots it with blooms. */
 defLinked('hedge',{w:1,h:1,variants:4,size:[16,25],tile(p,o,v,f,m){
-  const L=treeRamps()[0],x0=m&LEFT?0:1,x1=m&RIGHT?16:15,y0=m&UP?0:2,y1=m&DOWN?25:23,rnd=seeded(v+3);
-  p.rect(x0,y0,x1-x0,y1-y0,L[2]);
-  if(!(m&DOWN)){p.rect(x0,14,x1-x0,9,L[1]);for(let x=-1;x<16;x+=4)p.clip().ell(x+1.5,14,2,1.6,L[2]).unclip();p.clip();p.rect(x0,21,x1-x0,2,L[0]);for(const x of[2,7,12]){p.rect(x+(v&1),18,2,1,L[2]);p.set(x+2,20,L[2]);}p.unclip();}
-  if(!(m&UP)){p.rect(x0,y0,x1-x0,2,L[3]);for(let x=0;x<16;x+=4)p.clip().ell(x+1.5,y0+2,1.5,1,L[3]).unclip();}
-  p.clip();for(let i=0;i<4;i++){const x=1+(i&1)*8+rnd()*4,y=5+(i>>1)*5+rnd()*2;p.set(x,y,L[3]);p.set(x+1,y+1,L[1]);p.set(x+2,y,L[3]);p.set(x+1,y-1,L[4]);}
-  if(!(m&LEFT))p.rect(x0,3,1,18,L[3]);if(!(m&RIGHT))p.rect(x1-1,3,1,20,L[1]);p.unclip();
-  if(o.flower)for(let i=0;i<3;i++){const x=2+((i*5+v*3)%11),y=6+i*5,r=ramp(o.flower);p.rect(x,y,3,1,r[3]);p.rect(x+1,y-1,1,3,r[2]);p.set(x+1,y,'#fff4b0');}
-  // round off the free corners
-  for(const[a,b,cx,cy]of[[UP,LEFT,x0,y0],[UP,RIGHT,x1-1,y0],[DOWN,LEFT,x0,y1-1],[DOWN,RIGHT,x1-1,y1-1]])if(!(m&a)&&!(m&b)){const dx=cx<8?1:-1,dy=cy<12?1:-1;p.set(cx,cy,null);p.set(cx+dx,cy,null);p.set(cx,cy+dy,null);}
-  p.outline();if(!(m&DOWN)){p.behind=true;p.rect(x0,23,x1-x0,2,SHADOW);p.behind=false;}
+  const L=treeRamps(o.c)[0],l=m&LEFT,r=m&RIGHT,x0=l?0:1,x1=r?16:15,y0=m&UP?0:3,y1=m&DOWN?25:23;
+  p.rect(x0+(l?0:1),y0,x1-x0-(l?0:1)-(r?0:1),y1-y0,L[1]);
+  // clipped into rows of little cushions, 8px apart and staggered, so the pattern runs on from tile to tile
+  const front=m&DOWN?99:12;
+  for(let k=-1;k<7;k++)for(let x=(k&1)*4;x<=16;x+=8){
+    const y=k*4+1,cx=x,low=y>front;if(y<y0-1||y>y1-1||(!l&&cx<3)||(!r&&cx>13))continue;
+    const top=!(m&UP)&&y<y0+4,[a,b,c,d]=low?[L[0],L[1],L[1],L[2]]:top?[L[1],L[2],L[3],L[4]]:[L[1],L[2],L[2],L[3]],h=hash2(cx&15?cx:0,k&1,v&1?5:9);
+    p.ell(cx+.5,y+.8,4,3,a);p.ell(cx,y,3.4,2.4,b);p.ell(cx-.8,y-.7,2.2,1.4,c);
+    p.set(cx-2,y-1,d);p.set(cx-1,y-2,d);if(h<.5)p.set(cx+1,y,d);p.set(cx+2,y+1,a);
+  }
+  if(!(m&DOWN)){p.clip();p.rect(0,21,16,2,L[0]);for(const x of[1,5,9,13])p.set(x+(v&1),21,L[1]);p.unclip();}
+  if(!l)p.clip().rect(x0,y0,1,y1-y0,L[3]).unclip();
+  if(o.flower)for(const[x,y]of[[3,6],[11,4],[7,12],[13,14]].slice(v&1)){const q=ramp(o.flower);p.rect(x-1,y,3,1,q[3]);p.rect(x,y-1,1,3,q[2]);p.set(x,y,'#fff4b0');}
+  // whatever leaned over the edge of a side that carries on belongs to the neighbour
+  p.outline('auto',{k:.4});if(!(m&DOWN)){p.behind=true;p.rect(x0,23,x1-x0,2,SHADOW);p.behind=false;}
 }});
 
 // ── water's edge ─────────────────────────────────────────────
@@ -605,14 +612,18 @@ defObj('cactus_flower',{w:1,h:1,variants:2,size:[24,26],art(p,o,v){
   const r=ramp('#58a860'),c=ramp(o.c||(v?'#f8c840':'#f0609c'));p.ball(12,16,8.5,7.5,r);p.clip();for(const k of[-5,-2,1,4])p.curve(12+k*.5,8,12+k*1.7,16,12+k*.6,24,r[1]);p.unclip();spines(p,[[6,14],[9,19],[13,13],[16,18],[19,14],[11,22]]);
   p.poly([[12,10],[5,6],[7,3],[10,5],[11,1],[14,1],[14,5],[18,3],[20,6],[13,10]],c[2]);p.poly([[12,9],[8,5],[11,3],[13,3],[16,5]],c[3]);p.set(11,2,c[4]);p.rect(11,6,3,2,'#fff0a0');done(p,12,22,9,2.4);}});
 defObj('palm',{w:1,h:1,variants:2,size:[56,62],art(p,o,v){
-  const B=ramp('#b07c4c'),L=leaves('#58ac48'),d=v?-1:1,X0=27,x=q=>X0+q*d,hx=x(5),hy=19;
-  const frond=(dx,dy,k)=>{const ex=hx+dx,ey=hy+dy,mx=hx+dx*.5,my=hy+Math.min(dy*.2,-2)-4;const r=k?[L[3],L[2]]:[L[2],L[1]];
-    for(let i=0;i<=16;i++){const u=i/16,q=1-u,px=q*q*hx+2*q*u*mx+u*u*ex,py=q*q*hy+2*q*u*my+u*u*ey,n=Math.sin(Math.min(1,u*1.15)*Math.PI)*5+1.4;p.line(px,py,px+Math.sign(dx)*1.6,py+n,r[1]);if(i&1)p.line(px+1,py,px+1+Math.sign(dx),py+n*.72,r[0]);}
-    p.curve(hx,hy,mx,my,ex,ey,k?L[4]:L[3]);};
-  p.limb([[x(-3),58],[x(-3),45],[x(0),31],[hx,20]],3.6,2.2,B);p.clip();for(let y=24;y<58;y+=4)p.curve(x(-8),y,x(0),y+3,x(8),y,B[1]);p.unclip();
-  frond(-19,-6,0);frond(19,-6,0);frond(-22,6,1);frond(21,7,0);frond(-14,16,0);frond(14,17,0);frond(-5,-13,1);frond(9,-12,1);
-  for(const[a,b]of[[-3,4],[3,5],[0,7]])p.ball(hx+a,hy+b,2.6,2.6,'#8a5430',{spec:'#e8c090'});
-  done(p,x(-3),57,9,2.4);}});
+  const B=ramp('#b07c4c'),L=leaves('#4cac4c'),d=v?-1:1,x=q=>27+q*d,hx=x(4),hy=19;
+  // a frond is a feather on a bow: lit along the spine, a fringe hanging under it
+  const frond=(dx,rise,dy,w,k)=>{
+    const c=[[L[1],L[1],L[0]],[L[3],L[2],L[1]],[L[4],L[3],L[2]]][k],n=Math.abs(dx),s=Math.sign(dx),at=u=>hy-rise*4*u*(1-u)*.9+dy*u*u;
+    for(let i=0;i<=n;i++){const u=i/n,y=Math.round(at(u)),t=Math.sin(Math.min(1,u*1.05+.12)*Math.PI)**.7*w,cut=i%3===2?t*.5:t,X1=Math.round(hx+s*i);
+      for(let j=0;j<=cut;j++)p.set(X1,y+j,j<1?c[0]:j<cut*.55?c[1]:c[2]);if(i%3===1&&t>2)p.set(X1+s,y+Math.round(t)+1,c[2]);}};
+  p.limb([[x(-3),58],[x(-4),45],[x(-1),31],[hx,20]],3.6,2.2,B);p.clip();for(let y=25;y<58;y+=4){p.curve(x(-9),y,x(-1),y+3,x(8),y,B[1]);p.curve(x(-9),y+1,x(-1),y+4,x(8),y+1,B[3]);}p.unclip();
+  p.limb([[x(-3),56],[x(-7),59]],1.6,1.2,B);p.limb([[x(-3),56],[x(1),59]],1.6,1.2,B);
+  frond(-15*d,2,20,5,0);frond(16*d,2,19,5,0);frond(-24*d,10,3,6,1);frond(22*d,10,4,6,1);
+  frond(-19*d,5,14,6,1);frond(19*d,6,15,6,1);frond(-13*d,13,-7,6,2);frond(14*d,13,-6,6,2);
+  p.ell(hx,hy,3,2,L[2]);p.set(hx-1,hy-1,L[4]);for(const[a,b]of[[-4,4],[3,5],[-1,7]])p.ball(hx+a,hy+b,2.6,2.6,'#8a5430',{spec:'#e8c090'});
+  p.outline('auto',{k:.4});shade(p,x(-3),58,10,2.6);}});
 /** roll:n makes it blow back and forth over n tiles (in the world only). */
 const TUMBLE={w:1,h:1,solid:false,variants:1,frames:8,fps:8,size:[22,24],art(p,o,v,f){
   const r=ramp('#b08a4c'),a0=f/8*TAU,cx=11,cy=12,rnd=seeded(5);
@@ -628,9 +639,12 @@ defObj('bones',{w:1,h:1,variants:3,size:[30,24],art(p,o,v){
   if(v===1){for(let i=0;i<4;i++){const x=7+i*5.4,y=[8,5.5,5.5,8][i];p.curve(x,y,x-5+i*.6,13,x+1,19,r[3],2);p.curve(x+1,y+1,x-3.6+i*.6,13,x+2,19,r[1]);}p.limb([[2,12],[7,7],[15,4],[24,7],[28,13]],2,1.2,r);p.clip();for(let x=5;x<27;x+=3)p.line(x,3,x,8,r[1]);p.unclip();}
   if(v===2){p.limb([[6,16],[23,9]],1.8,1.8,r);for(const[x,y]of[[4,14],[6,18],[22,6],[25,10]])p.ball(x,y,2.2,2.2,r);p.ball(18,16,4,3.4,r);p.rect(16,18,5,2,r[2]);p.rect(15,16,2,2,'#4a3a40');p.rect(19,16,2,2,'#4a3a40');p.set(17,19,r[0]);p.set(19,19,r[0]);}
   done(p,15,v===1?18:19,11,2);}});
-defObj('dune_grass',{w:1,h:1,solid:false,variants:3,frames:4,fps:2,size:[22,22],art(p,o,v,f){
-  const r=leaves(o.c||'#b8b050'),w=SWAY[f];for(const[x,h,l,k]of[[[5,10,-3,0],[9,16,-1,1],[13,14,3,0],[11,9,1,1],[16,8,4,0]],[[7,13,-3,1],[11,17,1,0],[14,10,4,1]],[[4,8,-2,1],[8,12,-3,0],[12,15,2,1],[16,11,3,0]]][v])p.curve(x,20,x+l*.3,20-h*.6,x+l+w,20-h,r[k?3:2]).curve(x+1,20,x+1+l*.3,20-h*.6,x+l+w,21-h,r[1]);
-  done(p,11,19,7,1.6);}});
+defObj('dune_grass',{w:1,h:1,solid:false,variants:3,frames:4,fps:2,size:[26,24],art(p,o,v,f){
+  const r=leaves(o.c||'#b8b050'),w=SWAY[f];
+  // thin blades that lean out of one tuft and nod at the tip; two carry a seed head
+  const B=[[[-9,9,0],[8,10,0],[-6,14,1],[6,15,1],[-2,18,2],[2,13,2],[11,6,1]],[[-10,7,1],[9,9,0],[-7,12,0],[4,18,2],[-3,15,2],[8,13,1],[0,11,1]],[[-8,12,1],[10,8,0],[-11,6,0],[-1,17,2],[5,14,1],[-4,10,2],[8,11,2]]][v];
+  const D=mixHex(r[0],'#3a3020',.4);for(const[l,h,k]of B){const x=13+l*.22,tx=13+l*1.05+w*(h>11?1:0),ty=22-h,a=[r[1],r[2],r[3]][k];p.curve(x+1,22,x+l*.2+1,ty+1,tx+1,ty+1,D);p.curve(x,22,x+l*.2,ty,tx,ty,a);p.set(tx,ty,r[4]);if(h>14){const s=ramp('#e8cc84');p.rect(tx-1,ty-3,2,4,s[3]);p.set(tx,ty-1,s[1]);p.set(tx-1,ty-3,s[4]);}}
+  p.rect(10,21,7,1,r[0]);shade(p,13,21,8,1.6);}});
 
 // ── bees and webs ────────────────────────────────────────────
 /** A papery wild hive, hanging from (x,y). */
@@ -668,10 +682,15 @@ defObj('web',{w:1,h:1,solid:false,zoff:-24,size:o=>[o.s||32,o.s||32],art(p,o){
   for(let i=0;i<6;i++){const a=A(i*2%k),u=[.65,.43,.87][i%3];p.set(c+Math.cos(a)*L(i*2%k)*u,c+Math.sin(a)*L(i*2%k)*u,'#a8e8ff');}
 }});
 /** Corner web, top left; flip:true for the top right. */
-defObj('cobweb',{w:1,h:1,solid:false,zoff:-16,size:[20,20],art(p,o){
-  const X0=x=>o.flip?19-x:x,W='#ffffffd0',D='#eef4ffa0',E=[[19,0],[18,7],[14,14],[7,18],[0,19]];
-  for(const u of[.35,.6,.85])for(let i=0;i<4;i++){const[a,b]=E[i],[c,d]=E[i+1];p.curve(X0(a*u),b*u,X0((a+c)*u*.42),(b+d)*u*.42,X0(c*u),d*u,D);}
-  for(const[a,b]of E)p.line(X0(0),0,X0(a),b,W);p.set(X0(11),11,'#a8e8ff');}});
+defObj('cobweb',{w:1,h:1,solid:false,zoff:-16,size:[24,24],art(p,o){
+  const put=(x,y,c)=>p.set(o.flip?23-x:x,y,c),seg=(a,b,c,d,k)=>{const n=Math.max(Math.abs(c-a),Math.abs(d-b));for(let i=0;i<=n;i++)put(Math.round(a+(c-a)*i/n),Math.round(b+(d-b)*i/n),k);};
+  const A=[[23,0],[19,8],[14,14],[8,19],[0,23]],W='#ffffff',D='#c8d4ec';
+  // rings, each sagging back towards the corner, then the spokes over them
+  for(const u of[.36,.66,.96])for(let i=0;i<4;i++){const[a,b]=A[i],[c,d]=A[i+1],mx=Math.round((a+c)*.43*u),my=Math.round((b+d)*.43*u);seg(Math.round(a*u),Math.round(b*u),mx,my,D);seg(mx,my,Math.round(c*u),Math.round(d*u),D);}
+  for(const[a,b]of A)seg(0,0,a,b,W);
+  // a small tenant on a thread
+  seg(12,13,12,18,W);for(const[x,y]of[[11,19],[12,19],[13,19],[12,20],[11,20],[13,20]])put(x,y,'#3a2c48');put(10,18,'#3a2c48');put(14,18,'#3a2c48');put(10,21,'#3a2c48');put(14,21,'#3a2c48');put(12,19,'#f87070');
+}});
 
 // ── water, camp and caves ────────────────────────────────────
 /** Falls from a cliff. w,h in tiles (default 3×2). */
@@ -760,7 +779,13 @@ defObj('clover_giant',{w:1,h:1,variants:3,size:[48,82],art(p,o,v){
   p.limb([[24,78],[22,52],[25,24]],2.6,1.9,B);p.line(23,74,21,52,B[4]);
   if(v!==1){p.limb([[25,76],[34,58],[37,50]],1.6,1.1,B);cloverHead(p,37,49,6,L,3,-1.2);}
   if(v===1){p.limb([[23,76],[14,58],[12,48]],1.6,1.1,B);for(let i=0;i<14;i++){const a=i*2.4,q=Math.sqrt(i/14)*7;p.ball(12+Math.cos(a)*q,42+Math.sin(a)*q,2.2,2.6,i<6?'#f8eef4':'#f0b0cc');}}
-  cloverHead(p,25,21,12,L,v===2?4:3,v===2?0:-Math.PI/2);done(p,24,79,10,2.6);}});
+  if(v<2)cloverHead(p,25,21,12,L,3);
+  else{ // the lucky one: four hearts, each with daylight round it
+    for(const[a,lit]of[[.25,0],[.75,0],[1.25,1],[1.75,1]])leaflet(p,25+Math.cos(a*Math.PI)*2.4,22+Math.sin(a*Math.PI)*2.4,a*Math.PI,9.4,L,lit);
+    p.clip();for(const[a,b]of[[25,5],[25,39],[7,22],[43,22]])p.line(25,22,a,b,L[0]);p.unclip();p.ell(25,22,1.4,1.4,L[4]);
+    for(const[x,y]of[[38,5],[9,38]]){p.rect(x-1,y,3,1,'#fff8c0');p.rect(x,y-1,1,3,'#fff8c0');}
+  }
+  done(p,24,79,10,2.6);}});
 /** v0 seed clock (seeds drift off in the breeze), v1 yellow flower. */
 defObj('dandelion_giant',{w:1,h:1,variants:2,frames:4,fps:3,size:[58,118],art(p,o,v,f){
   const L=leaves('#4ca444'),S=ramp('#9cc46c');

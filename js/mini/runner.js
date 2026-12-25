@@ -19,6 +19,10 @@
  *    progress()         0..1                 stats()   [[label,value],..] for the score card
  *    capBox:[x,width]  where the caption sits, if not the full width
  *    warm()             optional list of functions that pre-build art, one per frame
+ *    sect()             name of the part being played   again()  back to its start after a lost go
+ *    lost:{title,who,lines}  what somebody has to say when a go is lost
+ *  Fainting once carries on from just before. Fainting twice loses the go: try again from this part
+ *  (slower, more hearts), or stop. Nobody touching anything for a while pauses the game.
  *  and calls  this.hurt() gain() link() burst() pop() say() banner() win(). */
 const Arcade=(()=>{
   const PW=GW/2,PH=GH/2,lo=makeCanvas(PW,PH),g=lo.getContext('2d'),memo=new Map();
@@ -32,23 +36,26 @@ const Arcade=(()=>{
   /** Key cap for any button; directions get an arrow so no key names are ever written out. Returns its width. */
   function cap(x,y,b){if(!DIRS[b])return UI.hint(x,y,b,'');cutRect(x,y-10,20,20,'#12141f',3);cutRect(x+1,y-9,18,17,'#f8f6e8',3);const[dx,dy]=DIRS[b];X.fillStyle=INK;X.beginPath();X.moveTo(x+10+dx*5,y-1+dy*5);X.lineTo(x+10-dx*3-dy*5,y-1-dy*3-dx*5);X.lineTo(x+10-dx*3+dy*5,y-1-dy*3+dx*5);X.fill();return 24;}
 
-  const PAUSE=[434,4,42,40];
+  const PAUSE=[434,4,42,40],AWAY=660,losses={}; // AWAY: frames without any input before the game asks if you are there
   const Shell={
     per:12,capBox:[30,420],
     // ── life of a run ──
     enter(a){
-      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:a.easy?1:0,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,
+      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:Math.min(2,(a.easy?1:0)+(losses[this.name]||0)),overs:0,acts:0,still:0,away:false,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,
         best:G.stats.scores[this.name+(a.level||'')]||0,ptr:{down:false,held:false,up:false,x:0,y:0,x0:0,y0:0,n:0},aim:null});
-      this.heal();this.setup();this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);
+      this.cap=this.fails+2;this.heal();this.setup();this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);
       this._hide=()=>{if(document.hidden)this.pause(true);};document.addEventListener('visibilitychange',this._hide);
     },
     leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
     /** 1 at first, then a little slower after each time the hearts ran out. */
     get slow(){return[1,.86,.76,.68][Math.min(3,this.fails)];},
     heal(){this.maxH=[3,5,6][Math.min(2,this.fails)];this.hearts=this.maxH;},
-    pause(on){if(on&&this.mode!=='play'&&this.mode!=='howto')return;if(on===this.paused)return;this.paused=on;Sfx(on?'open':'close');if(on)UI.setFocus('resume',this.name);else{this.ready=this.mode==='play'?50:0;UI.setFocus('go',this.name);}},
+    pause(on){if(on&&this.mode!=='play'&&this.mode!=='howto')return;if(on===this.paused)return;this.paused=on;this.still=0;if(!on)this.away=false;Sfx(on?'open':'close');if(on)UI.setFocus('resume',this.name);else{this.ready=this.mode==='play'?50:0;UI.setFocus('go',this.name);}},
     win(){if(this.mode==='play'){this.mode='outro';this.mt=0;this.inv=0;}},
-    finish(win){Scenes.pop({win,score:win?Math.max(1,this.score):this.score,max:this.max});},
+    finish(win,o){if(win)losses[this.name]=0;Scenes.pop(Object.assign({win,score:win?Math.max(1,this.score):this.score,max:this.max},o));},
+    /** Another go after a lost one: from the start of this part, or from the very beginning if nobody pressed anything. */
+    another(){const asleep=this.acts<4;this.cap=this.fails+2;this.acts=0;this.heal();this.parts=[];this.pops=[];this.line=null;this.ban=null;this.chain=0;if(asleep){this.score=0;this.setup();this.mode='play';this.mt=0;this.start();}
+      else{this.again();this.mode='play';this.mt=0;this.inv=90;this.ready=50;this.banner(this.sect(),'More hearts. Slower world.');}Sfx('go');},
 
     update(){
       if(typeof Test!=='undefined'&&Test.fast){if(this.t>2)Scenes.pop({win:true,score:1,max:this.max});return;}
@@ -57,13 +64,15 @@ const Arcade=(()=>{
       const back=Input.pressed('b')||Input.pressed('start');this._buttons();
       if(this.paused){if(back)this.pause(false);return;}
       if(back&&(this.mode==='play'||this.mode==='howto')){this.pause(true);return;}
+      if(back&&this.mode==='over'&&this.mt>30){this.finish(false);return;}
       if(this.ready>0){if(--this.ready%16===1)Sfx('tick');return;}
       this.clk++;this.mt++;this._decor();
-      if(this.mode==='play'){if(this.inv>0)this.inv--;this.step();}
+      if(this.mode==='play'){if(this._busy())this.still=0;else if(++this.still>AWAY){this.pause(true);this.away=true;return;}if(this.inv>0)this.inv--;this.step();}
       else if(this.mode==='outro'){let over=this.outro(this.mt);if(this.mt>40&&(Input.held('a')||this.ptr.held))for(let i=0;i<2&&!over;i++)over=this.outro(++this.mt); // hold to hurry the ending along
-        if(over){this.mode='tally';this.mt=0;this.stars=1+(this.score>=this.good)+(this.score>=this.max);this.record=this.score>this.best;UI.setFocus('done',this.name);Sfx('fanfare');}}
+        if(over){this.mode='tally';this.mt=0;this.stars=Math.min(this.overs?2:3,1+(this.score>=this.good)+(this.score>=this.max));this.record=this.score>this.best;UI.setFocus('done',this.name);Sfx('fanfare');}}
       else if(this.mode==='swoon'){ // out of hearts: the iris closes, we go back a little, everything is kinder
-        if(this.mt===34){this.fails++;this.heal();this.parts=[];this.retry();this.inv=90;}
+        if(this.mt===34){this.fails++;if(this.fails>=this.cap){this.mode='over';this.mt=0;this.overs++;losses[this.name]=(losses[this.name]||0)+1;this.quip=this.acts<4?null:this.lost.lines[(losses[this.name]-1)%this.lost.lines.length];this.line=null;UI.setFocus('again',this.name);Sfx('lose');return;}
+          this.heal();this.parts=[];this.retry();this.inv=90;}
         if(this.mt>70){this.mode='play';this.banner('ONCE MORE, GENTLY','More hearts. Slower world.');}}
       else if(this.mode==='tally'){if(this.mt<150&&this.mt%7===0)this.burst(rnd(PW),-4,3,{v:1.2,g:.03,life:160,c:['#f8d048','#f06080','#70d0f8','#90e060'],s:2});
         if(this.mt>20&&this.shown<this.score){const go=Input.pressed('a')||Input.tap;this.shown=go?this.score:Math.min(this.score,this.shown+Math.ceil(this.score/70));if(go){Input.eat('a');Input.tap=null;}else if(this.mt%4===0)Sfx('tick');}}
@@ -73,10 +82,16 @@ const Arcade=(()=>{
       if(this.paused){if(on('resume'))this.pause(false);else if(on('quit'))this.finish(false);}
       else if(this.mode==='howto'){if(on('go')){this.mode='play';this.mt=0;Sfx('go');this.start();}else if(on('pause'))this.pause(true);}
       else if(this.mode==='play'){if(on('pause'))this.pause(true);}
+      else if(this.mode==='over'&&this.mt>30){if(on('again'))this.another();else if(on('stop'))this.finish(this._enough(),this._enough()?{skipped:true}:{});}
       else if(this.mode==='tally'&&this.mt>30&&on('done')){if(this.shown<this.score)this.shown=this.score;else this.finish(true);}},
+    /** After two lost goes a story race may be waved through. */
+    _enough(){return !!this.a.must&&(losses[this.name]||0)>1;},
+    /** Is anybody there? Counts what they do, too. */
+    _busy(){const e=Input.edge,n=DIRN.some(d=>e[d])||e.a||this.ptr.down;if(n)this.acts++;const h=Input.hover,mv=h&&(h.x!==this._bx||h.y!==this._by);if(h){this._bx=h.x;this._by=h.y;}if(mv&&this.clk%20===0)this.acts++;return n||mv||this.ptr.held||Input.held('a')||DIRN.some(d=>Input.held(d));},
     /** One finger or the mouse, in picture coordinates. down = first frame, held, up = released this frame.
      *  aim = where to steer: a held pointer, or a mouse that is moving about, until a direction key is used. */
-    _pointer(){const p=this.ptr,h=Input.hold,was=p.held,tap=!h&&!was&&Input.tap,at=h||tap;p.down=!!((h&&!was)||tap);p.up=!!((was&&!h)||tap);
+    _pointer(){const p=this.ptr,h=Input.hold,was=p.held,tap=!h&&!was&&Input.tap,at=h||tap,hop=h&&was&&Math.hypot(h.x-p.x*2,h.y-p.y*2)>110;p.down=!!((h&&!was)||tap||hop); // hop: a second finger came down somewhere else
+     p.up=!!((was&&!h)||tap);
       if(at){p.x=at.x/2;p.y=at.y/2;if(p.down){p.x0=p.x;p.y0=p.y;p.n=0;}}
       if(p.down&&at.x>PAUSE[0]-4&&at.y<PAUSE[3]+8)p.down=p.up=false;
       p.held=!!h;p.n++;
@@ -105,9 +120,9 @@ const Arcade=(()=>{
     draw(){
       g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
       this.paint(g);this._parts();
-      if(this.mode==='swoon')this._iris(this.mt<34?1-this.mt/30:(this.mt-36)/30);
+      if(this.mode==='swoon')this._iris(this.mt<34?1-this.mt/30:(this.mt-36)/30);else if(this.mode==='over')this._iris(0);
       X.drawImage(lo,0,0,GW,GH);
-      if(this.mode==='howto')this._howto();
+      if(this.mode==='howto')this._howto();else if(this.mode==='over')this._over();
       else{for(const q of this.pops){const a=q.l<6?ease.back(q.l/6):1;X.globalAlpha=clamp((46-q.l)/12,0,1);TO(q.text,clamp(q.x*2,40,GW-40),clamp(q.y*2-ease.out(q.l/40)*26,60,GH-10),Math.round(q.size*a)||1,q.c,'center','bold');X.globalAlpha=1;}
         if(this.mode!=='tally'){if(this.hud)this.hud();this._hud();}
         this._banner();this._caption();if(this.mode==='tally')this._tally();}
@@ -137,12 +152,21 @@ const Arcade=(()=>{
       this.howto.forEach((r,i)=>{const y=top+12+i*rh;cutRect(34,y,104,68,'#262a3c',3);X.save();X.beginPath();X.rect(36,y+2,100,64);X.clip();X.translate(36,y+2);r.pic.call(this,X,this.t);X.restore();
         T(r.name,152,y+20,24,INK,'left','bold');if(r.note)T(r.note,152+textW(r.name,24,'bold')+10,y+20,18,'#6a6e80');
         let x=152;for(const k of r.keys)x+=cap(x,y+46,k);T((r.keys.length?'or ':'')+r.touch,x+(r.keys.length?4:0),y+52,20,'#3a5a90');});
+      if(this.fails)TO('This time: slower, with more hearts.',GW/2,GH-84,20,'#a8f0a0','center');
       UI.btn('go',150,GH-72,180,48,'Start',{color:'#a8e0a0',size:24});UI.hit('pause',8,GH-68,110,44,{nofocus:true});UI.hint(20,GH-46,'b','Back');
     },
-    _pause(){X.globalAlpha=.6;X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=1;UI.items=[];UI.panel(110,86,260,250,'box');H('PAUSED',GW/2,122,16,INK,'center');
+    _pause(){X.globalAlpha=.6;X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=1;UI.items=[];UI.panel(110,86,260,250,'box');H(this.away?'STILL THERE?':'PAUSED',GW/2,122,16,INK,'center');
       let y=142;for(const r of this.howto){let x=132;for(const k of r.keys.slice(0,4))x+=cap(x,y+8,k);T(r.name,Math.max(x+6,170),y+14,20,INK);y+=26;}
       UI.btn('resume',134,224,212,46,'Resume',{color:'#a8e0a0'});
       UI.btn('quit',134,278,212,42,'Stop playing',{color:'#f0b0a8'});},
+    /** A lost go. Somebody makes a remark, and the next go is kinder. */
+    _over(){const L=this.lost,n=this.mt,a=ease.back(n/24),y=70+(1-a)*50,v=clamp(this.progress(),0,1);for(let i=0;i<26;i++){X.fillStyle=i%4?'#3a3560':'#8a80c0';X.fillRect(hash2(i,1)*GW|0,(hash2(i,2)*GH+this.t*(.1+hash2(i,3)*.25))%GH|0,2,2);}
+      X.globalAlpha=clamp(n/10,0,1);UI.panel(66,y,348,236,'box');H(L.title,GW/2,y+38,14,INK,'center');
+      const q=this.quip||'It helps to press things.',ls=wrap(q,236,20);cutRect(88,y+58,68,60,'#b8d0e8',3);if(typeof L.who==='string'){const im=Chars.portrait(L.who,{talk:n>20&&n<90&&Math.floor(n/5)%2});if(im)X.drawImage(im,12,8,54,48,90,y+60,64,56);}else X.drawImage(L.who(),90,y+60,64,56);
+      ls.slice(0,3).forEach((l,i)=>T(l,168,y+(ls.length>2?72:82)+i*22,20,'#3a5a90'));
+      const x0=94,w=292,by=y+150,k=v*ease.out((n-20)/50);cutRect(x0-3,by-6,w+6,12,'#12141f',3);X.fillStyle='#4a5070';X.fillRect(x0,by-3,w,6);X.fillStyle='#f8d048';X.fillRect(x0,by-3,Math.round(w*k),6);cutRect(x0+Math.round(w*k)-6,by-8,12,16,'#12141f',3);cutRect(x0+Math.round(w*k)-4,by-6,8,12,'#fff',2);
+      T(this.acts<4?'From the top, then.':'You got to '+this.sect()+'.',GW/2,y+184,20,INK,'center');T('Next go: slower, with more hearts.',GW/2,y+210,20,'#2a8a4a','center');
+      X.globalAlpha=1;if(n<=30)return;UI.btn('again',66,y+250,190,48,'Try again',{color:'#a8e0a0',size:24});UI.btn('stop',268,y+250,146,48,this._enough()?'Good enough':'Stop',{color:'#f0d8a8'});},
     _tally(){const a=ease.back(this.mt/24),rows=this.stats(),h=214+rows.length*26,y=(GH-h)/2+(1-a)*60;X.globalAlpha=clamp(this.mt/10,0,1);UI.panel(76,y,328,h,'box');H(this.won,GW/2,y+36,14,INK,'center');
       for(let i=0;i<3;i++){const on=i<this.stars&&this.mt>24+i*16,k=on?ease.back((this.mt-24-i*16)/14):1,w=50*k,hh=48*k;if(this.mt===25+i*16&&on)Sfx('star',{r:1+i*.15});X.drawImage(star(on?1:0),GW/2-74+i*74-w/2+0,y+78-hh/2-(i===1?6:0),w,hh);}
       rows.forEach(([l,v],i)=>{T(l,104,y+130+i*26,20,'#5a5e74');T(v,376,y+130+i*26,20,INK,'right','bold');});
@@ -309,6 +333,9 @@ const Arcade=(()=>{
       this.x-=90;for(let i=0;i<15&&busy();i++)this.x-=12;this.x=Math.max(from,this.x);this.stand();
       for(const o of this.items){o.bumped=false;if(o.k==='flip')o.done=o.x<this.x;}
       this.flip=this.flipTo=this.items.filter(o=>o.k==='flip'&&o.x<this.x).length%2;},
+    lost:{title:'YOU WOKE UP',who:'pig',lines:['“To sleep, perchance to dream. Perchance to trip over a bed.”','“Once more unto the breach, dear friend. Mind the breach.”','“If at first you don’t succeed, have a biscuit.”']},
+    sect(){return this.climb?'THE ENDLESS TREE':STRETCH[this.zone].name;},
+    again(){if(this.climb){this.climb.d=0;this.retry();return;}this.x=MAP.zones[this.zone].from;this.stand();for(const o of this.items){o.bumped=false;if(o.k==='flip')o.done=o.x<this.x;}this.flip=this.flipTo=0;this.zoneT=0;},
     progress(){return this.climb?.78+.22*this.climb.d/(CLIMB.length*ROW):.78*this.x/MAP.end;},
     stats(){const n=Object.keys(this.letters).length;return[['Spores',this.got+' of '+SPORES],['Clocks snoozed',this.snoozed],['Letters','DREAM'.split('').map(c=>this.letters[c]?c:'·').join(' ')+(n===5?'  +1000':'')],['Best combo',this.topChain]];},
 

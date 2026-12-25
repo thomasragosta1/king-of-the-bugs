@@ -14,7 +14,7 @@ const World={
     this.map=m;m._ex=null;this.parts=[];this.path=null;this.prompt='';this.wildT=30;this.floats=[];
     if(x===undefined){[x,y]=m.start||[Math.floor(m.w/2),Math.floor(m.h/2)];}
     this.player=this.mk({id:'player',kind:'player',sprite:G.sprite||'player',x,y,dir:dir||m.startDir||'down'});G.map=id;G.x=x;G.y=y;G.visited[id]=true;
-    this.ents=[];this._placed={};this.refresh();this.spawnFollower();this.quietTo=this.quiet=(m.quiet&&cond(m.quiet))?1:0;
+    this.ents=[];this._placed={};this.refresh();this.spawnFollower();this.quietTo=this.quiet=(m.quiet&&cond(m.quiet))?1:m.quietZone?m.quietZone(x,y):0;
     this.cam.follow=true;this.cam.ox=this.cam.oy=0;this.snapCam();const n=typeof m.name==='function'?m.name():m.name;if(n&&n!==this._lastName)this.banner={text:n,t:0};this._lastName=n;
     const mu=typeof m.music==='function'?m.music():m.music;if(mu!==undefined)Music(this.quiet>.5?'quiet':mu);for(let i=0;i<(m.wild?6:0);i++)this.spawnWild(true);
   },
@@ -89,7 +89,7 @@ const World={
   /** Tap-to-walk: go to a tile, or walk up to a thing and use it. */
   tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont)this.interact();return;}
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
-    let tgt=cont?null:this.targetAt(wx,wy)||this.targetAt(wx,wy+1);if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
+    let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
     const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
   ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
   /** The way in, when you tap anywhere on a building that has one */
@@ -106,7 +106,7 @@ const World={
   interact(){const t=this.findTarget();if(!t)return false;const p=this.player;if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
     const o=t.obj,ob=o.o;if(ob.item&&typeof ob.item==='object'){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else{const w=typeof ob.text==='function'?ob.text():ob.text;if(w)Script.run(s=>s.read(w));}return true;},
   talkTo(e){const d=e.def;Script.run(async s=>{if(d.trainer&&!G.flags['beat_'+e.id]&&!d.talkFirst)await this.trainerFight(s,e);else if(typeof d.talk==='function')await d.talk(s,e);else if(d.trainer&&d.trainer.after)await s.say(e.id,d.trainer.after);else if(d.text||d.talk)await s.say(e.id,d.text||d.talk);});},
-  async trainerFight(s,e){const t=e.def.trainer;if(t.before)await s.say(e.id,t.before);await s.battle(Object.assign({name:e.def.name,sprite:e.sprite,who:e.id},t));setFlag('beat_'+e.id);if(t.won)await s.say(e.id,t.won);if(t.reward)await t.reward(s,e);},
+  async trainerFight(s,e){const t=e.def.trainer;if(t.before)await s.say(e.id,t.before);await s.battle(Object.assign({name:e.def.name||(CAST[e.id]&&CAST[e.id].name),sprite:e.sprite,who:e.id},t));setFlag('beat_'+e.id);if(t.won)await s.say(e.id,t.won);if(t.reward)await t.reward(s,e);},
   exitAt(x,y){return exitsOf(this.map).find(e=>x>=e.x&&y>=e.y&&x<e.x+e.w&&y<e.y+e.h&&cond(e.if));},
   tryExit(x,y){const e=this.exitAt(x,y);if(e){this.useExit(e);return true;}return false;},
   useExit(e){const p=this.player;if(!cond(e.need)){if(this._gate===e&&this.t-this._gateT<40)return;this._gate=e;const back=OPP[p.dir];Script.run(async s=>{if(typeof e.no==='function')await e.no(s);else await s.say(e.who||null,e.no||"You can't go this way yet.");if(p.x===e.x&&p.y===e.y||this.exitAt(p.x,p.y)===e){const[dx,dy]=DIRS[back];if(this.free(p.x+dx,p.y+dy,p,back)){this.tryStep(p,back,WALK);await s.wait(WALK+2);}}this._gateT=this.t;});return;}

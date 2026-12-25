@@ -1452,7 +1452,7 @@ async function handTalk(s){
   if(has('beat_hand')){await s.say('farmhand',L('It\'s *oak*. My favourite leaf. It came back to me in the bath.','I\'m not scared of them. I\'m scared of the *noise*.','*Oak!* I\'ve had it written on my *arm*.','I had a *sycamore* yesterday. I felt like I was cheating.'));return;}
   if(!alive()){await s.say('farmhand','You can have my springtails if you like. They won\'t hop. They just *look* at you.');return;}
   await s.say('farmhand','My springtails are *hopping!* All of them! They want to show you!');if(!await s.yes('farmhand','They REALLY want to show you.','Show me','Later'))return;
-  await s.battle({name:'FARMHAND',sprite:'bug:leafcutter',who:'farmhand',team:[['springtail',43],['springtail',43],['leafcutter',44]],bg:'fungus',money:760,intro:'HOP! HOP! HOP!',lose:'They *hopped!* Did you see them hop?'});
+  await s.battle({name:'FARMHAND',sprite:'bug:leafcutter',who:'farmhand',team:[['springtail',43],['springtail',43],['leafcutter',44]],bg:'ant',money:760,intro:'HOP! HOP! HOP!',lose:'They *hopped!* Did you see them hop?'});
   s.flag('beat_hand',true);await s.give('jelly',2);
 }
 async function greyScene(s){

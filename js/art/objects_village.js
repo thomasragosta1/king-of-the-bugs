@@ -1060,7 +1060,7 @@ prop('fountain',{w:3,h:3,variants:1,size:[58,68],frames:6,fps:8,paint(p,o){const
 /** Bronze of the town's most famous sleeper: a child curled round a bug net. */
 prop('statue_kid',{w:2,h:2,label:'Read',variants:1,size:[46,60],paint(p){const b=ramp('#b07c44'),g='#70b098',s=soft('#c8c0c8',.9),yb=57;
   // plinth
-  p.rect(3,yb-6,38,6,s[2]);p.rect(3,yb-6,38,1,s[4]);p.rect(38,yb-5,3,5,s[1]);p.rect(6,yb-20,32,14,s[2]);p.rect(6,yb-20,3,14,s[3]);p.rect(35,yb-20,3,14,s[1]);p.rect(4,yb-23,36,4,s[3]);p.rect(4,yb-23,36,1,s[4]);p.rect(4,yb-20,36,1,s[0]);p.rect(12,yb-17,20,8,'#7c5828');p.rect(13,yb-16,18,6,'#e8b848');label(p,22,yb-15,'ZZZ','#7c4c20');
+  p.rect(3,yb-6,38,6,s[2]);p.rect(3,yb-6,38,1,s[4]);p.rect(38,yb-5,3,5,s[1]);p.rect(6,yb-20,32,14,s[2]);p.rect(6,yb-20,3,14,s[3]);p.rect(35,yb-20,3,14,s[1]);p.rect(4,yb-23,36,4,s[3]);p.rect(4,yb-23,36,1,s[4]);p.rect(4,yb-20,36,1,s[0]);p.rect(12,yb-17,20,8,'#7c5828');p.rect(13,yb-16,18,6,'#e8b848');for(const[x,n]of[[14,5],[21,4],[27,3]]){const y=yb-11-n;p.rect(x,y,n,1,'#6c3c18');p.rect(x,y+n-1,n,1,'#6c3c18');for(let i=1;i<n-1;i++)p.set(x+n-1-i,y+i,'#6c3c18');}
   // net, planted upright behind
   const T=yb-23;p.line(36,T,38,14,b[1],1.8);p.ring(38.5,8,6,6.4,b[3],1.6);p.ring(39,8.4,6,6.4,b[1]);p.ring(38.3,7.8,6,6.2,b[3]);
   // lying on one side, knees drawn up, cheek on a folded arm
@@ -1075,10 +1075,18 @@ prop('statue_kid',{w:2,h:2,label:'Read',variants:1,size:[46,60],paint(p){const b
   p.outline();for(let y=3;y<14;y++)for(let x=33;x<45;x++)if(Math.hypot(x-38.4,(y-8)*.95)<4.4)p.set(x,y,(x+y)%3===0||(x-y+30)%3===0?b[3]+'b0':null);ground(p,24,yb-1,20,3.4);}});
 
 /** Terracotta pot. o.color = blossom */
-prop('flowerpot',{w:1,h:1,size:[20,24],paint(p,o,{v}){const c=ramp('#d07848');p.poly([[5,13],[15,13],[13,22],[7,22]],c[2]);p.rect(5,14,2,7,c[3]);p.rect(12,14,2,7,c[1]);p.rect(4,11,12,3,c[3]);p.rect(4,11,12,1,c[4]);p.rect(14,12,2,2,c[1]);shrub(p,10,7,6.5,5,o.color||BLOOMS[v]);p.set(9,3,o.color||BLOOMS[v]);p.outline();ground(p,11,21,6,1.8);}});
+prop('flowerpot',{w:1,h:1,size:[22,27],paint(p,o,{v}){const c=ramp('#d07848'),g=ramp('#3f9c48'),b=ramp(o.color||BLOOMS[v]);
+  p.poly([[6,16],[16,16],[14,25],[8,25]],c[2]);p.rect(6,17,2,7,c[3]);p.rect(13,17,2,7,c[1]);p.rect(5,14,12,3,c[3]);p.rect(5,14,12,1,c[4]);p.rect(15,15,2,2,c[1]);p.rect(6,17,10,1,c[0]);
+  // leaves over the rim, then five proper flowers
+  for(const[x,y,r]of[[6,12,3.2],[16,12,3.2],[11,11,4.4],[8,9,3],[14,9,3]]){p.ell(x+.6,y+.8,r,r*.8,g[1]);p.ell(x,y,r*.8,r*.6,g[2]);p.set(x-1,y-1,g[3]);}for(const[x,y]of[[4,14],[8,15],[17,14]]){p.rect(x,y,2,2,g[2]);p.set(x,y,g[3]);}
+  for(const[x,y]of[[15,5],[6,6],[17,10],[4,11],[11,9]]){p.rect(x-1,y-2,3,5,b[2]);p.rect(x-2,y-1,5,3,b[2]);p.set(x-1,y-1,b[4]);p.set(x,y-2,b[3]);p.set(x-2,y,b[3]);p.set(x+1,y+1,b[1]);p.set(x+2,y+1,b[1]);p.rect(x,y,1,1,'#ffe060');}
+  p.outline();ground(p,12,24,6,1.8);}});
 /** Long wooden planter. o.color = blossom */
-prop('planter',{w:2,h:1,size:[36,24],paint(p,o,{v}){const w=ramp('#b87c48'),g=ramp(LEAF),cs=o.color?[o.color,'#ffffff']:[BLOOMS[v],BLOOMS[(v+1)%6],'#f8f8f0'];for(let i=0;i<7;i++)p.ball(5+i*4.3,9+(i&1),4,4.4,g,{dither:.5});for(let i=0;i<9;i++){const x=4+i*3.5,y=5+((i*5)%4),c=ramp(cs[i%cs.length]);p.ell(x,y,1.5,1.4,c[2]);p.set(x-1,y-1,c[4]);p.set(x,y,'#fff0a0');}
-  p.rect(2,12,32,9,w[2]);p.rect(2,12,32,1,w[4]);p.rect(2,16,32,1,w[1]);p.rect(2,20,32,1,w[0]);for(const x of[2,31]){p.rect(x,11,3,11,w[3]);p.rect(x+2,11,1,11,w[1]);}p.outline();ground(p,19,20,16,2);}});
+prop('planter',{w:2,h:1,size:[38,27],paint(p,o,{v}){const w=ramp('#b87c48'),g=ramp('#3f9c48'),cs=o.color?[o.color,'#f8f4ff']:[BLOOMS[v],BLOOMS[(v+1)%6],'#f8f4ff'];
+  for(let i=0;i<8;i++){const x=5+i*4,y=12-(i&1)*2;p.ell(x+.6,y+1,3.6,4,g[1]);p.ell(x,y,2.8,2.8,g[2]);p.set(x-1,y-2,g[4]);p.set(x,y-2,g[3]);}
+  for(let i=0;i<8;i++){const x=4+i*4.2,y=[6,10,4,9,5,10,4,8][i],c=ramp(cs[i%cs.length]),X=Math.round(x);p.rect(X-1,y-2,3,5,c[2]);p.rect(X-2,y-1,5,3,c[2]);p.set(X-1,y-1,c[4]);p.set(X,y-2,c[3]);p.set(X-2,y,c[3]);p.set(X+1,y+1,c[1]);p.set(X+2,y+1,c[1]);p.set(X,y,'#ffe060');}
+  p.rect(2,15,33,9,w[2]);p.rect(2,15,33,1,w[4]);p.rect(2,19,33,1,w[1]);p.rect(2,20,33,1,w[3]);p.rect(2,23,33,1,w[0]);for(const x of[2,32]){p.rect(x,14,3,11,w[3]);p.rect(x+2,14,1,11,w[1]);p.rect(x,14,3,1,w[4]);}
+  for(const x of[9,17,25]){p.rect(x,14,3,3,g[2]);p.set(x,14,g[3]);p.set(x+1,17,g[2]);p.set(x+2,16,g[1]);}p.outline();ground(p,20,23,16,2);}});
 prop('barrel',{w:1,h:1,variants:1,size:[18,22],paint(p,o){cask(p,8.5,20,{w:6,h:16,col:o.color,fill:o.water?'#68b0e8':undefined});p.outline();ground(p,10,19,7,1.8);}});
 /** Slatted crate. o.fill: 'apples' | 'cabbage' | 'oranges' leaves the lid off */
 prop('crate',{w:1,h:1,variants:1,size:[20,22],paint(p,o){const w=ramp('#c8925a'),F={apples:'#e84858',cabbage:'#88c860',oranges:'#f8a030'}[o.fill];

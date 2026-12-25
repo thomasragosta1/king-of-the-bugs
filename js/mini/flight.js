@@ -112,6 +112,9 @@
     start(){this.wait=80;this.banner('LIFT-OFF','Next stop: the Moon.');Sfx('rumble');Fx.shake(5,50);},
     /** Back a couple of seconds, with a clear sky. */
     retry(){this.d=Math.max(ROUTE.from[this.phase],this.d-150);this.next=ROUTE.it.findIndex(o=>o.d>=this.d);this.things=[];this.shots=[];this.thuds=[];this.comets=[];this.sets={};this.warp=0;this.wall=null;this.x=PW/2;this.y=150;this.vx=this.vy=0;this.charge=Math.max(this.charge,FULL/2|0);},
+    lost:{title:'RETURN TO SENDER',who:'alien_eng',lines:['The ship is fine. Nobody ask about the other wing.','I have stuck it back together. With stamps, mostly.','Everybody crashes. Most of them put it back afterwards.']},
+    sect(){return PHASE[this.phase].name;},
+    again(){this.d=ROUTE.from[this.phase];this.retry();},
     progress(){return this.d/ROUTE.end;},
     stats(){return[['Parcels stamped PAID',this.paid],['Stamps collected',this.got],['Blue thing touched',this.touched===1?'once':this.touched+' times'],['Best combo',this.topChain]];},
 
@@ -119,7 +122,7 @@
     step(){
       if(this.wait>0){this.wait--;this.y+=(150-this.y)*.05;this.drift(2+this.wait*.09);return;}
       const s=this.slow*(this.warp>0?1.6:1);this.drift(this.warp>0?9:1.4*this.slow);this.steer();this.shoot();
-      if(this.warp>0&&(!this.wall||this.wall.t<0)){if(--this.warp===0){this.inv=Math.max(this.inv,50);Sfx('warp',{r:.6});}}
+      if(this.warp>0&&!(this.wall&&this.wall.t)){if(--this.warp===0){this.inv=Math.max(this.inv,50);Sfx('warp',{r:.6});}}
       if(!this.wall){this.d+=s;while(this.next<ROUTE.it.length&&ROUTE.it[this.next].d<=this.d)this.spawn(ROUTE.it[this.next++]);
         const p=ROUTE.from[this.phase+1];if(p!==undefined&&this.d>=p)this.enterPhase(this.phase+1);
         if(this.d>=ROUTE.end)this.backlog();}
@@ -202,7 +205,7 @@
 
     // ── the last bit ──
     /** Four hundred million years of undelivered post, all at once. */
-    backlog(){const rows=[];for(let r=0;r<6;r++)for(let i=0;i<8;i++)rows.push({x:14+i*30+(r%2?8:0)+rnd(-3,3),y:-r*25,s:(i*3+r*5)%7===0?2:1,n:(i+r*3)%4,a:rnd(-.12,.12)});rows.sort((a,b)=>a.y-b.y||a.s-b.s);this.wall={y:-34,t:0,n:0,rows};this.things.forEach(o=>o.vy+=1);this.thuds=[];this.comets=[];this.banner('THE BACKLOG','419 million years of it.');Sfx('quake');},
+    backlog(){const rows=[];for(let r=0;r<6;r++)for(let i=0;i<8;i++)rows.push({x:14+i*30+(r%2?8:0)+rnd(-3,3),y:-r*25,s:(i*3+r*5)%7===0?2:1,n:(i+r*3)%4,a:rnd(-.12,.12)});rows.sort((a,b)=>a.y-b.y||a.s-b.s);this.wall={y:-34,t:0,n:0,rows};this.warp=Math.min(this.warp,16);this.things.forEach(o=>o.vy+=1);this.thuds=[];this.comets=[];this.banner('THE BACKLOG','419 million years of it.');Sfx('quake');},
     finale(){const w=this.wall;w.n++;
       if(!w.t){w.y+=(62-w.y)*.022;if(w.n%26===0)Fx.shake(2,8);for(const s of this.shots)if(s.y<w.y+14){s.off=true;this.burst(s.x,s.y,2,{c:['#e84830','#fff'],v:1.4});}
         if(w.n===110)this.say('alien_eng','There is no way round. …Fine. FINE. Touch the blue thing.',9999);if(w.n>=110&&this.charge<FULL){this.charge=FULL;Sfx('powerup');}

@@ -17,6 +17,7 @@
  *   tick()               one 1/60 s of play. Call this.finish({win,score,max,stars,title,lines,quote}) when over
  *   paint(hud)           draw everything except pause and results; hud is false behind the how-to page and the results
  *   rest()               optional: animation while a menu covers the game
+ *   resume()             optional: called when play goes on after a pause (a count-in, for instance)
  *  B or the corner button pauses. After a loss the next go is played with this.easy = true. */
 const MiniFrame=(()=>{
   const W=240,Hh=216,losses={};
@@ -58,12 +59,14 @@ const MiniFrame=(()=>{
   function define(name,game){
     const easyNow=()=>!!losses[name];
     Scenes.register(name,{
-      enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');},
-      leave(){if(World.map)S.mapMusic();},
+      enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');
+        this._hide=()=>{if(document.hidden&&this.st==='play')this.to('pause');};document.addEventListener('visibilitychange',this._hide);},   // a phone call pauses the game
+      leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
       /** Start over, on the how-to page or straight into play */
       fresh(st){const go=this.go=Object.create(game);go.easy=easyNow()||!!this.args.easy;go.finish=r=>this.finish(r);go.reset(this.args);this.to(st);if(st==='play'){Sfx('go');Music(game.music||null);}},
       to(st){this.st=st;this.n=0;const f={how:'go',pause:'resume',done:'one'}[st];if(f)UI.setFocus(f,name);},
       finish(r){this.r=r;this.record=r.win&&r.score>Math.max(this.best,this.top);this.top=Math.max(this.top,r.score);if(r.win)this.won=true;losses[name]=r.win?0:(losses[name]||0)+1;Sfx(r.win?'win':'lose');this.to('done');},
+      resume(){this.to('play');if(this.go.resume)this.go.resume();},
       /** Leave with the best run of this visit (a win stays won, even if you stop halfway through an encore) */
       quit(o){Scenes.pop(Object.assign({win:!!this.won,score:this.top,max:this.r?this.r.max:1},o));},
       update(){this.n++;
@@ -72,7 +75,7 @@ const MiniFrame=(()=>{
         if(this.st==='play'){if(back){Sfx('open');this.to('pause');}else this.go.tick();return;}
         if(this.st!=='pause'&&this.go.rest)this.go.rest();
         if(!back)return;Sfx('back');
-        if(this.st==='pause')this.to('play');else if(this.st==='how')this.quit();else if(this.n>40)this.quit();},
+        if(this.st==='pause')this.resume();else if(this.st==='how')this.quit();else if(this.n>40)this.quit();},
       draw(){this.go.paint(this.st==='play'||this.st==='pause');
         if(this.st==='play'){UI.panel(438,6,34,32,'glass');X.fillStyle='#f8f6e8';X.fillRect(448,14,5,16);X.fillRect(457,14,5,16);if(UI.hit('pause',434,0,46,44,{nofocus:true,sfx:'open'}))this.to('pause');return;}
         X.fillStyle='rgba(12,10,28,.58)';X.fillRect(0,0,GW,GH);this[this.st+'Page']();},
@@ -85,7 +88,7 @@ const MiniFrame=(()=>{
         if(UI.hit('back',8,GH-64,110,40,{nofocus:true}))this.quit();else UI.hint(20,GH-44,'b','Back');},
       pausePage(){UI.panel(110,86,260,250,'box');H('PAUSED',GW/2,122,16,INK,'center');
         game.how.slice(0,3).forEach((r,i)=>{let x=132;for(const k of r.keys.slice(0,4))x+=cap(x,148+i*26,k);T(r.name,Math.max(x+6,170),154+i*26,20,INK);});
-        if(UI.btn('resume',134,224,212,46,'Resume',{color:'#a8e0a0'}))this.to('play');if(UI.btn('quit',134,278,212,42,'Stop playing',{color:'#f0b0a8'}))this.quit();},
+        if(UI.btn('resume',134,224,212,46,'Resume',{color:'#a8e0a0'}))this.resume();if(UI.btn('quit',134,278,212,42,'Stop playing',{color:'#f0b0a8'}))this.quit();},
       donePage(){const r=this.r,q=wrap(r.quote||'',300,20),h=168+r.lines.length*24+q.length*22,y=Math.max(8,(GH-h-62)/2),z=ease.back(this.n/24);
         X.globalAlpha=clamp(this.n/10,0,1);UI.panel(66,y+(1-z)*50,348,h,'box');X.globalAlpha=1;if(z<.9&&this.n<14)return;
         H(r.title,GW/2,y+38,14,INK,'center');
@@ -107,6 +110,10 @@ const MiniFrame=(()=>{
   const {view:V,W,H:HH}=MiniFrame;
   // ── time ── everything is counted in frames so sound, notes and lights can't drift apart
   const STEP=14,BEAT=28,BAR=112;            // an eighth note = 14 frames → 128.6 BPM
+  const LEAD=3;                             // speakers need a moment, so the band is asked to play this many frames early
+  /** Seconds a sound asked for LEAD frames early still has to wait. When a slow phone runs several updates in one go
+   *  they are all a little late, each by a different amount; taking that off here keeps the drums dead level. */
+  const wait=()=>clamp(LEAD/60-.01-(typeof Main!=='undefined'&&Main.acc>0?Math.max(0,Main.acc/1000-1/60):0),0,LEAD/60);
   const LANES=['left','down','up','right'],COL=['#f0587c','#4aa8f4','#58d070','#f8c038'];
 
   // ── the song ── E minor / G major. One entry per bar: eight eighth-notes ('.' rest, '-' keep ringing), then their lanes.
@@ -152,9 +159,11 @@ const MiniFrame=(()=>{
   KIT.finale=KIT.chorus;
   const FILL={t:'xx..............',m:'....xx..........',l:'........xx......',S:'............x.xx'};
   const BASS={intro:'b b|b b|b b|b 5',verse:'b b|b b|b b|5 b',chorus:'b b|b 8|b b|5 8',solo:'b 8|b 8|b 8|5 8',finale:'b b|b 8|b b|5 8'};
+  const CROWD={G:"[B4 D5]' . [B4 D5]' . [B4 E5]' . . .",D:'[F#4 A4]:3 . .:4',Em:"[G4 B4]' . [G4 B4]' . [E4 G4]' . . .",Bm:'[D4 F#4]:3 . .:4',C:"[G4 C5]' . [G4 C5]' . [G4 C5]' . . ."};
   const Band={
     /** One beat of the backing. b: beats since the part began */
-    beat(part,b){const[name,,,chords]=part,ch=chords.split(' ')[b>>2];if(!ch)return;const q=b&3,bars=chords.split(' ').length,last=(b>>2)===bars-1,big=name==='chorus'||name==='finale';
+    beat(part,b,joy=1){const Sfx=(n,o)=>window.Sfx(n,Object.assign({in:wait()},o)),[name,,,chords]=part,ch=chords.split(' ')[b>>2];if(name==='hum'){if(b===4)this.hum();else if(b>=12)Sfx('gig sticks',{v:.5+(b-12)*.15});}if(!ch)return;   // (four clicks count the finale in)
+      const q=b&3,bars=chords.split(' ').length,last=(b>>2)===bars-1,big=name==='chorus'||name==='finale';
       if(name==='intro'&&b<4){Sfx(jingle('gig sticks',.8,1,{d:{kit:1,vol:.7}},{d:{i:'x...'}}));return;}
       if(name==='finale'&&last){if(!q)Sfx(jingle('gig end',1,4,{d:{kit:1,vol:.7},o:{inst:'organ',at:'D4',vol:.4,verb:.3},g:{inst:'saw',at:'G3',vol:.3,chorus:.4},b:{inst:'bass',at:'E1',vol:.6}},{ch:'G',d:{K:'X...............',C:'X...............',S:'X...........x.x.',t:'....x.x.........',l:'........x.x.....'},o:'x:8',g:'x:8',b:'b:8'}));return;}
       const cut=d=>{const o={};for(const k in d){const s=d[k].slice(q*4,q*4+4);if(/[xXo]/.test(s))o[k]=s;}return o;};
@@ -162,9 +171,10 @@ const MiniFrame=(()=>{
       const drums=fill?Object.assign(cut(FILL),{k:'x...'}):cut(KIT[name]);if(crash)drums.C='X...';
       Sfx(jingle(['gig',name,ch,q,fill,crash].join(' '),.85,1,{d:{kit:1,vol:.62},b:{inst:'bass',at:'E1',vol:.55},g:{inst:'pick',at:'E3',vol:big?.3:.22,chorus:.3}},
         {ch,d:drums,b:BASS[name].split('|')[q],g:big||name==='solo'?(q&1?'. x':'x .'):q===3?'. x':'x x'}));
-      if(!q&&name!=='intro')Sfx(jingle('gig pad '+ch+big,1,4,{o:{inst:big?'organ':'pad',at:'D4',vol:big?.2:.16,verb:.25}},{ch,o:'x:8'}));},
+      if(!q&&name!=='intro')Sfx(jingle('gig pad '+ch+big,1,4,{o:{inst:big?'organ':'pad',at:'D4',vol:big?.2:.16,verb:.25}},{ch,o:'x:8'}));
+      if(!q&&big&&CROWD[ch])Sfx(jingle('gig crowd '+ch,1,4,{c:{inst:'choir',vol:.42,verb:.4}},{c:CROWD[ch]}),{v:.25+.75*joy});},      // they sing along, and louder the happier they are
     /** A melody note. Perfect hits ring an octave higher as well. */
-    lead(m,frames,perfect,v=1){const n=Math.max(2,Math.round(frames/STEP));Sfx(jingle('gig lead '+m+' '+n+perfect,1,n/2,{l:{inst:'saw',vol:.62,verb:.22,chorus:.35},s:{inst:'box',vol:.3,verb:.3}},{l:`${m}:${n}`,s:perfect?`${m.slice(0,-1)}${+m.slice(-1)+1}:${n}`:''}),{v});},
+    lead(m,frames,perfect,v=1,late=0){const n=Math.max(2,Math.round(frames/STEP));Sfx(jingle('gig lead '+m+' '+n+perfect,1,n/2,{l:{inst:'saw',vol:.62,verb:.22,chorus:.35},s:{inst:'box',vol:.3,verb:.3}},{l:`${m}:${n}`,s:perfect?`${m.slice(0,-1)}${+m.slice(-1)+1}:${n}`:''}),{v,in:late});},
     /** Five notes, very slowly, and nothing else in the whole world */
     hum(){Sfx(jingle('gig hum',1,8,{h:{inst:'hum',vol:.6,verb:.6},g:{inst:'glass',vol:.22,verb:.6},d:{inst:'drone',vol:.16}},{h:'. . G4:2 D5:2 E5:2 B4:2 A4:6',g:'. . G5:2 D6:2 E6:2 B5:2 A5:6',d:'[G2 D3]:16'}));},
   };
@@ -192,6 +202,7 @@ const MiniFrame=(()=>{
     else{p.limb([[21,30],[15,36],[24,33]],2.2,1.6,hide);p.limb([[39,30],[46,37],[52,31]],2.2,1.6,hide);}
     p.limb([[22,36],[16,43],[18,49]],1.6,1.2,dark);p.limb([[38,36],[44,43],[42,49]],1.6,1.2,dark);
     p.outline();}));
+  const starIcon=on=>once('si'+on,()=>pxCanvas(12,12,p=>{const pts=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?2.2:5;pts.push([5.5+Math.cos(a)*r,6+Math.sin(a)*r]);}p.poly(pts,on?'#60f0e0':'#ffd048');p.set(5,3,'#ffffff');p.outline('#12141f');}));
   const micStand=()=>once('mic',()=>pxCanvas(16,44,p=>{p.rect(7,8,2,32,'#9098b0');p.rect(7,8,1,32,'#d8dce8');p.rect(2,40,12,2,'#707890');p.ball(8,5,3.4,3.6,'#505868',{spec:true});p.outline();}));
 
   /** The drummer: an elephant beetle, very big, very shy. arm: 0 both up · 1 left down · 2 right down */
@@ -318,7 +329,7 @@ const MiniFrame=(()=>{
 
   // ── the game ──
   const PADY=372;                                       // touch pads start here (screen units)
-  const EMO={PERFECT:'#ffe070',GOOD:'#90f0a0',MISS:'#a8a8c0'};
+  const EMO={PERFECT:'#ffe070',GOOD:'#90f0a0',EARLY:'#80d8ff',LATE:'#ffb070',MISS:'#a8a8c0'};
   MiniFrame.define('cicada',{
     title:'THE GIG',sub:'The Seventeen. Live, for the first time in seventeen years.',easyNote:'Easy mode: fewer notes, more time, and a very kind crowd.',
     how:[
@@ -329,30 +340,34 @@ const MiniFrame=(()=>{
     reset(){
       this.f=-70;this.clock=this.clock||0;this.notes=buildNotes(this.easy);this.next=0;this.pops=[];this.parts=new MiniFrame.Parts();
       this.score=0;this.combo=0;this.best=0;this.crowd=55;this.star=0;this.starT=0;this.hits=0;this.perfects=0;this.total=this.notes.filter(n=>!n.auto).length;
-      this.mood=0;this.was=0;this.moodT=0;this.press=[0,0,0,0];this.glow=[0,0,0,0];this.finger=-1;this.drum=0;this.strum=0;this.sing=0;this.say=null;this.over=null;
+      this.mood=0;this.was=0;this.moodT=0;this.press=[0,0,0,0];this.glow=[0,0,0,0];this.finger=-1;this.drum=0;this.lag=0;this.count=0;this.strum=0;this.sing=0;this.say=null;this.over=null;
       this.max=this.notes.reduce((a,n,i)=>n.auto?a:a+100*Math.min(4,1+Math.floor(i/10)),0);
       const r=seeded(9);this.fans=[];for(const[y,s]of[[123,10],[137,13],[156,16],[181,19],[213,23]])for(const side of[-1,1])for(let x=120+side*(half(y-s)+s*.55);x>-s&&x<W+s;x+=side*s*1.5)this.fans.push({x:x+r()*3-1,y:y+r()*4,s,k:Math.floor(r()*6),o:r(),hop:r()});
     },
     rest(){this.clock++;this.parts.tick();if(this.over)this.fireworks();},
 
     // ── one frame ──
-    tick(){const f=++this.f;this.clock++;this.parts.tick();this.moodT++;
+    tick(){this.clock++;this.parts.tick();if(this.count>0)return this.countIn();const f=++this.f;this.moodT++;
       for(const k of['drum','strum','sing'])if(this[k])this[k]--;for(let i=0;i<4;i++){if(this.press[i])this.press[i]--;if(this.glow[i])this.glow[i]--;}
       for(const p of this.pops)p.t++;this.pops=this.pops.filter(p=>p.t<34);if(this.say&&--this.say.n<=0)this.say=null;
       if(this.over)return this.ending();
       const part=partAt(Math.max(0,f));if(part!==this.part)this.enterPart(part);
+      const s=f+LEAD;if(s>=0&&s%BEAT===0){const q=partAt(s);Band.beat(q,s/BEAT-q[1]*4,this.crowd/100);}
       if(f>=0&&f%BEAT===0)this.onBeat(f/BEAT-part[1]*4,part);
       this.readInput(f);this.runNotes(f);
       if(this.starT>0)this.starT--;else if(this.easy&&this.star>=1)this.unleash();
       if(f>LAST-BAR+20)this.fireworks();
       if(f>CAN_FAIL&&this.crowd<=0){this.over={win:false,n:0};this.shout("Seventeen years I waited. I can wait four more minutes.",200);Sfx('deny');}
       else if(f>=LAST)this.over={win:true,n:0};},
-    onBeat(b,part){Band.beat(part,b);const n=part[0];if(n==='hum'){if(b===4)Band.hum();else if(b>=12)Sfx('gig sticks',{v:.5+(b-12)*.15});}   // four clicks count the finale in
+    onBeat(b,part){const n=part[0];
       if(b&1)this.drum=12;else if(n!=='hum')this.drum=6;if((n==='chorus'||n==='finale')&&b%8===0)Sfx('crowd',{v:.5*this.crowd/100});},
+    /** After a pause the road rolls back three beats, and the sticks count you in again. */
+    resume(){const n=this.notes.find(n=>!n.st&&!n.auto&&n.f>=this.f-9);if(!this.over&&n&&n.f-this.f<BEAT*4)this.count=BEAT*3+(this.f+BEAT*99)%BEAT;},
+    countIn(){const v=this.f-this.count+1+LEAD;if((v+BEAT*99)%BEAT===0&&this.count>LEAD)Sfx('gig sticks',{in:wait()});this.count--;for(let i=0;i<4;i++)if(Input.pressed(LANES[i]))this.press[i]=8;},
     enterPart(p){this.part=p;const m={intro:0,verse:0,chorus:1,solo:2,hum:2,finale:3,end:3}[p[0]];if(m!==this.mood){this.was=this.mood;this.mood=m;this.moodT=0;}
       if(p[4])this.shout(p[4],110);
       if(p[0]==='chorus'||p[0]==='finale'){Fx.flash(p[0]==='finale'?'#fff8d0':'#ffd0f0',p[0]==='finale'?34:16);Fx.shake(5,16);for(let i=0;i<70;i++)this.confetti();}
-      if(p[0]==='finale')this.crowd=Math.max(this.crowd,45);},     // the Hum brings everybody back
+      if(p[0]==='finale'&&this.hits>this.total*.12)this.crowd=Math.max(this.crowd,45);},     // the Hum brings everybody back (if there ever was anybody)
     shout(t,n){this.say={t,n};this.sing=n>60?40:20;},
     confetti(){this.parts.add(rnd(W),rnd(-30,20),{vx:rnd(-.5,.5),vy:rnd(.5,1.5),g:.006,life:rint(90,170),k:'bit',c:pick(['#f05878','#4aa8f4','#58d070','#f8d048','#ffffff'])});},
     fireworks(){if(this.over&&!this.over.win)return;if(this.clock%16===0){const x=rnd(24,W-24),y=rnd(22,70),c=pick([['#ffe070','#fff8d0'],['#ff80b0','#ffd0e8'],['#80e0ff','#e0f8ff'],['#90f0a0','#e8ffe0']]);this.parts.burst(x,y,26,2,{c,g:.025,drag:.96,life:44,k:'spark'});}if(this.clock%3===0)this.confetti();},
@@ -374,11 +389,14 @@ const MiniFrame=(()=>{
       if(Input.pressed('a')){if(this.easy){const n=this.near(f,l=>l===1||l===2);struck.push(n?n.lane:1);}else this.unleash();}
       for(const l of struck)this.strike(l,f);},
     down(l){return Input.held(LANES[l])||this.finger===l||(this.easy&&(l===1||l===2)&&Input.held('a'));},
-    get win(){return this.easy?14:9;},
-    near(f,ok){let b=null;for(let i=this.next;i<this.notes.length;i++){const n=this.notes[i],d=Math.abs(n.f-f);if(n.f-f>this.win)break;if(!n.st&&!n.auto&&d<=this.win&&ok(n.lane)&&(!b||d<Math.abs(b.f-f)))b=n;}return b;},
+    /** How far off a hit may be, in frames: early and late. `lag` is how late this player usually is, because of a slow
+     *  screen, wireless headphones or simply waiting to see the note land. The judge learns it and allows for it. */
+    get early(){return this.easy?14:9;},
+    get late(){return(this.easy?15:13)+this.lag*.5;},
+    near(f,ok){let b=null;for(let i=this.next;i<this.notes.length;i++){const n=this.notes[i],late=f-n.f;if(-late>this.early)break;if(!n.st&&!n.auto&&late<=this.late&&ok(n.lane)&&(!b||Math.abs(late-this.lag)<Math.abs(f-b.f-this.lag)))b=n;}return b;},
     strike(l,f){this.press[l]=8;this.strum=6;const n=this.near(f,q=>q===l);
       if(!n){if(this.part&&this.part[2]&&this.near(f,()=>true)){this.crowd=Math.max(this.crowd-.6,0);Sfx('click');}return;}
-      const perfect=Math.abs(n.f-f)<=(this.easy?6:4),word=perfect?'PERFECT':'GOOD';n.st=1;n.ring=n.len;
+      const raw=f-n.f,off=raw-this.lag,perfect=Math.min(Math.abs(raw),Math.abs(off))<=(this.easy?6:4),word=perfect?'PERFECT':raw<-6?'EARLY':off>6?'LATE':'GOOD';n.st=1;n.ring=n.len;this.lag=clamp(this.lag+off*.14,-1,8);
       this.combo++;this.best=Math.max(this.best,this.combo);this.hits++;if(perfect)this.perfects++;
       this.score+=(perfect?100:60)*this.mult*(this.starT?2:1);this.crowd=Math.min(100,this.crowd+(perfect?2:1.4)*(this.starT?1.6:1));
       if(!this.starT&&this.star<1){this.star=Math.min(1,this.star+(perfect?.034:.022));if(this.star>=1&&!this.easy)Sfx('star');}
@@ -387,16 +405,16 @@ const MiniFrame=(()=>{
       if(perfect)this.parts.add(x+rnd(-8,8),HITY-10,{k:'note',vy:-.9,vx:rnd(-.3,.3),life:40,c:COL[l]});Input.buzz(perfect?10:5);
       if(this.combo%25===0){this.pops.push({w:this.combo+' COMBO!',x:240,y:270,c:'#ffe070',t:0,big:1});Sfx('timing_perfect');for(let i=0;i<24;i++)this.confetti();}},
     pop(w,l){this.pops=this.pops.filter(p=>p.big||p.l!==l);this.pops.push({w,l,x:laneX(l,HITY)*2,y:300,c:EMO[w],t:0});},
-    runNotes(f){
+    runNotes(f){if(this.easy)for(let i=this.next;i<this.notes.length&&this.notes[i].f<=f+LEAD;i++){const n=this.notes[i];if(n.auto&&n.f===f+LEAD)Band.lead(n.m,n.len||STEP*1.6,false,.45,wait());}   // the band plays the notes you were spared
       while(this.next<this.notes.length&&this.notes[this.next].f+this.notes[this.next].len<f-40)this.next++;
       for(let i=this.next;i<this.notes.length;i++){const n=this.notes[i];if(n.f>f)break;
-        if(n.auto){if(n.f===f){Band.lead(n.m,n.len||STEP*1.6,false,.45);this.sing=8;}continue;}
-        if(!n.st&&f-n.f>this.win){n.st=2;if(!this.starT)this.combo=0;this.crowd=Math.max(f<CAN_FAIL?14:0,this.crowd-(this.starT?0:this.easy?1.4:2.3));this.pop('MISS',n.lane);}
+        if(n.auto){if(n.f===f)this.sing=8;continue;}
+        if(!n.st&&f-n.f>this.late){n.st=2;if(!this.starT)this.combo=0;this.crowd=Math.max(f<CAN_FAIL?14:0,this.crowd-(this.starT?0:this.easy?1.4:2.3));this.pop('MISS',n.lane);}
         else if(n.ring&&f<n.f+n.len){if(this.down(n.lane)){this.glow[n.lane]=6;if(f%6===0){this.score+=10*this.mult*(this.starT?2:1);this.star=Math.min(1,this.star+(this.starT?0:.003));this.parts.burst(laneX(n.lane,HITY),HITY-3,2,1.6,{c:['#fff',COL[n.lane]],vy:-1.2,g:.08,life:20,k:'spark'});}}else{n.ring=0;}}}},
     unleash(){if(this.star<1||this.starT)return;this.star=0;this.starT=BAR*3;Sfx('powerup');Fx.flash('#b0fff0',18);for(const s of[-1,1])for(let y=110;y<HH;y+=5)this.parts.add(120+s*half(y),y,{vx:s*rnd(.3,1.4),vy:-rnd(.5,1.8),life:40,k:'spark',c:pick(['#40e0d0','#ffffff','#a0fff0'])});},
 
     // ── painting ──
-    paint(hud){const f=this.f,g=V,hum=this.part&&this.part[0]==='hum'&&!this.over?f-this.part[1]*BAR:-1;
+    paint(hud){const f=this.f-this.count,g=V,hum=this.part&&this.part[0]==='hum'&&!this.over?f-this.part[1]*BAR:-1;
       g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;
       // how far the camera has fallen (0 stage … 1 roots) during THE HUM
       const fall=hum<0?0:smooth((hum-14)/70)-smooth((hum-3*BAR+20)/50);
@@ -460,9 +478,10 @@ const MiniFrame=(()=>{
       // star power
       const full=this.star>=1,sx=12,sy=184;const pw=this.starT?this.starT/(BAR*3):this.star;
       if(full&&!this.easy){const z=Math.round(Math.sin(this.clock*.2)*2);cutRect(sx-6-z,sy-z,86+z*2,46+z*2,'#12141f',5);cutRect(sx-4-z,sy+2-z,82+z*2,42+z*2,this.clock%16<8?'#40e0d0':'#a0fff0',4);T('STAR!',sx+4,sy+30,22,INK,'left','bold');UI.hint(sx+52,sy+22,'a','');if(UI.hit('star',0,sy-10,104,66,{nofocus:true}))this.unleash();}
-      else{UI.panel(sx-6,sy+8,86,28,'glass');UI.bar(sx+2,sy+18,68,8,pw,this.starT?'#60f0e0':'#d8a8ff');}
+      else{UI.panel(sx-6,sy+4,110,32,'glass');X.drawImage(starIcon(this.starT?1:0),sx-3,sy+8,24,24);UI.bar(sx+26,sy+16,68,8,pw,this.starT?'#60f0e0':'#ffd048');}
       if(this.say){const w=Math.min(330,textW(this.say.t,20))+28,ls=wrap(this.say.t,w-20,20),h=14+ls.length*22,x=184-Math.min(150,w*.4),y=72-h+(this.sing&1);UI.panel(x,y,w,h,'card');X.fillStyle=INK;X.fillRect(188,y+h-2,14,4);X.fillRect(192,y+h+2,8,3);X.fillStyle=PAPER;X.fillRect(190,y+h-4,10,5);X.fillRect(193,y+h+1,5,2);TW_(ls,x+w/2,y+23,22,20,INK,'center');}
       for(const p of this.pops){const a=p.t<5?ease.back(p.t/5):1;X.globalAlpha=clamp((34-p.t)/10,0,1);TO(p.w,p.x,p.y-ease.out(p.t/34)*(p.big?14:26),Math.max(1,Math.round((p.big?16:20)*a)),p.c,'center',p.big?'head':'bold');X.globalAlpha=1;}
+      if(this.count)TO(Math.min(3,Math.ceil(this.count/BEAT)),GW/2,300,Math.round(40+(this.count%BEAT)*.5),'#ffe070','center','bold');
       if(f<0)TO(f<-30?'Ready?':'ROCK!',GW/2,300,f<-30?28:36,'#ffe070','center','bold');},
   });
 })();

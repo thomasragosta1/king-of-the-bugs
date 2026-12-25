@@ -124,6 +124,9 @@
     /** Back up to a clear piece of street just before the place where you fainted. */
     retry(){const from=COURSE.from[this.sec]-DP-140,hard=o=>o.k!=='ring'&&o.k!=='mos'&&o.k!=='cloud',busy=()=>this.items.some(o=>hard(o)&&o.z>this.z+DP-20&&o.z<this.z+DP+330);
       this.z-=260;while(this.z>from&&busy())this.z-=40;this.z=Math.max(from,this.z);this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(hard(o)&&o.z>this.z+DP)o.done=false;},
+    lost:{title:'CAUGHT',who:()=>drone2(),lines:['THANK YOU FOR FLYING QUIETLY. PLEASE STOP DOING IT.','YOUR SWARM HAS BEEN FILED UNDER S.','YOU HAVE THE RIGHT TO REMAIN SEATED.']},
+    sect(){return SECTION[this.sec].name;},
+    again(){this.z=(this.sec?COURSE.from[this.sec]:0)-DP-140;this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(o.z>this.z+DP)o.done=o.lit=false;},
     progress(){return(this.z-EDGE)/(COURSE.end-EDGE);},
     stats(){return[['Rings',this.ringsGot+' of '+RINGS],['Bugs in the swarm',this.topSwarm],['Mosquitoes eaten',this.snacks],['Best combo',this.topChain]];},
     join(){const i=this.swarm.length,a=i*2.4,r=26+(i%8)*4;this.swarm.push({n:i%FREED.length,dx:Math.cos(a)*r*1.35,dy:Math.abs(Math.sin(a))*r*.62+8,x:rnd(PW),y:PH+20,ph:rnd(9)});this.topSwarm=Math.max(this.topSwarm,this.swarm.length);},

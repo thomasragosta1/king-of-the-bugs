@@ -39,7 +39,7 @@ const hasCrest=id=>G.crests.includes(id);
 
 const Save={
   info(n){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));if(!d)return null;
-    return{name:d.name||'???',map:d.map,time:d.stats?d.stats.time:0,crests:(d.crests||[]).length,caught:Object.keys(d.caught||{}).length,quest:d.quest,at:d.savedAt,party:(d.party||[]).map(b=>({id:b.id,lv:b.lv,gold:b.gold})),imported:d.imported,gear:d.gear,done:!!(d.flags&&d.flags.gameDone)};}catch(e){return null;}},
+    return{name:d.name||'???',map:d.map,time:d.stats?d.stats.time:0,crests:(d.crests||[]).length,caught:Object.keys(d.caught||{}).length,quest:d.quest,at:d.savedAt,party:(Array.isArray(d.party)?d.party:[]).filter(b=>b&&b.id).map(b=>({id:b.id,lv:b.lv,gold:b.gold})),imported:d.imported,gear:d.gear,done:!!(d.flags&&d.flags.gameDone)};}catch(e){return null;}},
   any(){for(let i=0;i<SLOTS;i++)if(this.info(i))return true;return false;},
   /** Most recently written slot, or null */
   latest(){let b=null,bt=0;for(let i=0;i<SLOTS;i++){const s=this.info(i);if(s&&(s.at||0)>=bt){bt=s.at||0;b=i;}}return b;},
@@ -51,8 +51,8 @@ const Save={
   auto(){if(currentSlot===null||(typeof Script!=='undefined'&&Script.running)||(typeof Test!=='undefined'&&Test.on))return;this.write();},
   load(n){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));if(!d)return false;
       const f=freshState();G=Object.assign(f,d);G.stats=Object.assign(freshState().stats,d.stats||{});G.gear=Object.assign(freshState().gear,d.gear||{});G.v=SAVE_V;
-      const ok=b=>b&&BUGS[b.id];G.party=(G.party||[]).filter(ok);G.box=(G.box||[]).filter(ok);
-      [...G.party,...G.box].forEach(b=>{b.moves=(b.moves||[]).filter(m=>MOVES[m]);if(!b.moves.length)b.moves=movesAt(b.id,b.lv);const s=statsOf(b);b.hp=clamp(b.hp===undefined?s.hp:b.hp,0,s.hp);});
+      const ok=b=>b&&BUGS[b.id];G.party=(Array.isArray(G.party)?G.party:[]).filter(ok);G.box=(Array.isArray(G.box)?G.box:[]).filter(ok);
+      [...G.party,...G.box].forEach(b=>{b.lv=clamp(Math.floor(+b.lv)||1,1,MAX_LV);b.moves=(b.moves||[]).filter(m=>MOVES[m]);if(!b.moves.length)b.moves=movesAt(b.id,b.lv);const s=statsOf(b);b.hp=clamp(b.hp===undefined?s.hp:b.hp,0,s.hp);});
       currentSlot=n;return true;}
     catch(e){console.warn('load failed',e);return false;}},
   erase(n){localStorage.removeItem(SAVE_KEY+n);if(currentSlot===n)currentSlot=null;},
