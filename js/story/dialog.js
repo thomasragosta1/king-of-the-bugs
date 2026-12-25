@@ -18,7 +18,7 @@ const Dialog={
   /** Show pages from one speaker. Resolves when the last page is dismissed. */
   say(who,text,o={}){const e=typeof World!=='undefined'&&World.map&&typeof who==='string'?World.ent(who):null,c=CAST[who]||(e&&{name:(e.def&&e.def.name)||'',sprite:e.sprite,v:(e.def&&e.def.voice)||.9+hash2(who.length,who.charCodeAt(0))*.5})||{name:who||'',v:1};
     const nm=o.name!==undefined?o.name:who==='you'?G.name:c.name,pic=o.pic===undefined?(who?c.sprite:null):o.pic,w=pic?338:432,pages=[];
-    for(const t of Array.isArray(text)?text:[text]){const ls=wrap(String(t).replace(/\{name\}/g,G.name||'you'),w,22);for(let i=0;i<ls.length;i+=this.PER)pages.push(ls.slice(i,i+this.PER));}
+    for(const t of Array.isArray(text)?text:[text]){const ls=wrap(String(t).replace(/\{name\}/g,G.name||'you'),w,22);let open='';for(let i=0;i<ls.length;i+=this.PER){const pg=ls.slice(i,i+this.PER);if(open)pg[0]=open+pg[0];for(const ch of ls.slice(i,i+this.PER).join(''))if(ch==='*'||ch==='~'||ch==='^')open=open===ch?'':ch;pages.push(pg);}} // a *phrase* cut by the page turn stays coloured on the next page
     return new Promise(res=>{this.active={k:'say',who:nm,pic,mood:o.mood,pages,i:0,n:0,t:0,v:c.v||1,res,auto:o.auto,choices:o.choices||null,sel:o.sel||0,cancel:o.cancel,style:o.style,hold:0};});},
   choose(who,text,choices,o={}){return this.say(who,text||'',Object.assign({choices:choices.map(c=>typeof c==='string'?plain(c):c&&c.t?Object.assign({},c,{t:plain(c.t)}):c)},o));},
   len(a){return a.pages[a.i]?a.pages[a.i].join('').replace(/[*~^]/g,'').length:0;},

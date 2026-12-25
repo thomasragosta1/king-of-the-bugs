@@ -135,6 +135,8 @@
     if(v.tint){g.globalCompositeOperation='multiply';g.fillStyle=v.tint;g.fillRect(0,0,PW,PH);g.globalCompositeOperation='source-over';}}
   /** objArt wants a placed object; one per prop is enough */
   const placed=new Map(),propOf=(d,id,x)=>{const key=id+x;let o=placed.get(key);if(!o)placed.set(key,o={def:d,o:{},seed:x%97,w:d.w,h:d.h});return o;};
+  /** Everything view k needs painting, as a list of small jobs */
+  const viewJobs=k=>[()=>skyArt(k),()=>farArt(k),()=>groundArt(k),...VIEWS[k].props.filter(([id])=>OBJ[id]&&OBJ[id].art).map(([id,x])=>()=>onMap(VIEWS[k].theme,()=>objArt(OBJ[id],propOf(OBJ[id],id,x),0)))];
   const mainSky=makeCanvas(PW,PH),nextSky=makeCanvas(PW,PH),mg=mainSky.getContext('2d'),ng=nextSky.getContext('2d');
 
   /** King, curled up: striped plates round a dark middle. a = how far he has rolled, in radians. */
@@ -151,9 +153,10 @@
   const bez=(a,b,c,t)=>[0,1].map(i=>(1-t)*(1-t)*a[i]+2*(1-t)*t*b[i]+t*t*c[i]);
 
   const Fake={
-    enter(){Object.assign(this,{f:0,act:0,kx:-30,dir:1,note:null,notes:0,jolt:[0,0,0],cracks:[],sparks:[],shards:null});if(Fx.cover>0)Fx.to(0,40,Fx.coverC);Music('quiet');},
+    enter(){Object.assign(this,{f:0,act:0,kx:-30,dir:1,note:null,notes:0,jolt:[0,0,0],cracks:[],sparks:[],shards:null});this.jobs=viewJobs(0);for(let i=0;i<12;i++)this.jobs.push(()=>ballArt(i/12*Math.PI*2));this.jobs.push(()=>drawView(mg,0,.5,0));if(Fx.cover>0)Fx.to(0,40,Fx.coverC);Music('quiet');},
     update(){this.f++;
       if(Test.fast){if(this.f>3)this.finish();return;}
+      if(this.f>70&&this.f%6===0&&this.jobs.length)this.jobs.shift()(); // the world behind the page, one piece at a time, long before it is needed
       if(this.note&&++this.note.t>150)this.note=null;
       if(this.act){this.act++;this.perform(this.act);return;}
       const seen=this.f>KING_IN&&this.kx>14;if(this.f>KING_IN)this.wander();
@@ -202,7 +205,7 @@
       if(this.note){const t=this.note.t;X.globalAlpha=clamp(Math.min(t/14,(150-t)/20),0,1);T(this.note.s,GW/2,390,20,GREY.ink,'center');}X.globalAlpha=1;},
     drawCracks(){const f=this.act,quads=[];for(const c of this.cracks){const n=(c.pts.length-1)*clamp((f-c.t0)/16,0,1),L=[],R=[];if(n<=0)continue;for(let i=0;i<=Math.ceil(n);i++){const p=c.pts[i],q=c.pts[Math.max(0,i-1)],k=i>n?1-(i-n):1,x=lerp(q[0],p[0],k),y=lerp(q[1],p[1],k),o=c.pts[Math.min(c.pts.length-1,i+1)],a=Math.atan2(o[1]-q[1],o[0]-q[0]),w=c.w*(1-i/c.pts.length)*(f>HIT[2]?1+(f-HIT[2])/60:1)+.6;L.push([x+Math.sin(a)*w,y-Math.cos(a)*w]);R.unshift([x-Math.sin(a)*w,y+Math.cos(a)*w]);}quads.push([...L,...R]);}
       const trace=()=>{X.beginPath();for(const q of quads)q.forEach(([x,y],i)=>i?X.lineTo(x,y):X.moveTo(x,y));};
-      for(const[h,c]of[[0,'255,150,90'],[1,'90,200,255'],[2,'255,225,110']])if(f>HIT[h]){const[x,y]=[[340,146],[140,146],[240,138]][h],r=(60+h*70)*clamp((f-HIT[h])/20,0,1),g=X.createRadialGradient(x,y,0,x,y,r+1);g.addColorStop(0,`rgba(${c},.75)`);g.addColorStop(.5,`rgba(${c},.28)`);g.addColorStop(1,`rgba(${c},0)`);X.fillStyle=g;X.fillRect(0,0,GW,GH);}
+      for(const[h,c]of[[0,'255,150,90'],[1,'90,200,255'],[2,'255,225,110']])if(f>HIT[h]){const[x,y]=[[340,146],[140,146],[240,138]][h],r=(60+h*70)*clamp((f-HIT[h])/20,0,1);X.fillStyle=`rgb(${c})`;X.globalAlpha=.15;for(let q=5;q;q--)disc(x,y,r*q/5+Math.sin(f*.2+q)*2);X.globalAlpha=1;}
       X.lineWidth=3;X.strokeStyle='#ffffff';trace();X.stroke();X.save();trace();X.clip();X.drawImage(mainSky,0,0,GW,GH);X.restore();},
     drawSparks(){for(const s of this.sparks){X.globalAlpha=clamp((1-s.t/s.n)*2,0,1);X.fillStyle=s.c;X.fillRect(Math.round(s.x/2)*2,Math.round(s.y/2)*2,s.s,s.s);}X.globalAlpha=1;},
     drawKing(){if(this.f<KING_IN)return;const f=this.act,x=this.kx,back=f>SHATTER+44;X.save();X.scale(2,2);
@@ -211,13 +214,15 @@
       else{const[px,py]=this.path(f),r=f<20?0:(f-20)*.42,wob=f<20?Math.sin(f*1.4)*1.5:0,smear=f>24&&f<SHATTER&&f!==HIT[2];if(smear)for(let i=3;i>0;i--){const[qx,qy]=this.path(f-i*2);X.globalAlpha=.16*(4-i);X.drawImage(ballArt(r-i*.4),Math.round(qx/2-9),Math.round(qy/2-9));}X.globalAlpha=1;X.drawImage(ballArt(f>HIT[2]&&f<SHATTER?0:r),Math.round(px/2-9+wob),Math.round(py/2-9));}
       X.restore();},
     /** Cut a picture of the cracked page into pieces, one small canvas each */
-    breakUp(){this.drawCracks();const k=SCREEN.width/GW,pic=makeCanvas(SCREEN.width,SCREEN.height);pic.getContext('2d').drawImage(SCREEN,0,0);
+    breakUp(){this.drawCracks();const k=Math.min(2,SCREEN.width/GW),pic=makeCanvas(GW*k,GH*k);pic.getContext('2d').drawImage(SCREEN,0,0,GW*k,GH*k);
       const NX=7,NY=6,pt=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++)pt.push([i/NX*GW+(i%NX?rnd(-22,22):0),j/NY*GH+(j%NY?rnd(-22,22):0)]);this.shards=[];
       for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,q=[pt[a],pt[a+1],pt[a+NX+2],pt[a+NX+1]];for(const tri of(i+j)%2?[[q[0],q[1],q[2]],[q[0],q[2],q[3]]]:[[q[0],q[1],q[3]],[q[1],q[2],q[3]]]){
         const xs=tri.map(p=>p[0]),ys=tri.map(p=>p[1]),x0=Math.floor(Math.min(...xs)),y0=Math.floor(Math.min(...ys)),w=Math.ceil(Math.max(...xs))-x0,h=Math.ceil(Math.max(...ys))-y0,c=makeCanvas(w*k,h*k),g=c.getContext('2d');
         g.scale(k,k);g.translate(-x0,-y0);g.beginPath();tri.forEach(([x,y],n)=>n?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.save();g.clip();g.drawImage(pic,0,0,GW,GH);g.restore();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.stroke();
         const x=x0+w/2,y=y0+h/2,d=Math.hypot(x-240,y-138)||1,v=3.4*Math.max(.25,1-d/420);this.shards.push({im:c,w,h,x,y,vx:(x-240)/d*v+rnd(-.4,.4),vy:(y-138)/d*v-rnd(.4,2),a:0,va:rnd(-.05,.05),flip:0,vf:rnd(-.09,.09)});}}},
   };
+  /** A filled circle with 2-unit steps, like the rest of the picture */
+  const disc=(cx,cy,r)=>{for(let j=-Math.ceil(r/2)*2;j<=r;j+=2){const w=Math.round(Math.sqrt(Math.max(0,r*r-j*j))/2)*2;if(w>0)X.fillRect(Math.round(cx/2)*2-w,Math.round(cy/2)*2+j,w*2,2);}};
   const drawShard=s=>{if(s.y>GH+90)return;X.save();X.translate(s.x,s.y);X.rotate(s.a);X.scale(Math.cos(s.flip),1);X.drawImage(s.im,-s.w/2,-s.h/2,s.w,s.h);X.restore();};
   const spark=(x,y,v)=>{const a=rnd(0,7);return{x,y,vx:Math.cos(a)*rnd(.3,v),vy:Math.sin(a)*rnd(.3,v)-.3,t:0,n:rint(40,90),s:pick([2,4,4,6]),c:pick(['#ff6078','#ffc838','#58c8f8','#78e068','#c078f8','#ff90d0'])};};
 
@@ -237,7 +242,7 @@
       this.total=Math.ceil((king.x-KING_STOPS)/this.speed); // the frame King reaches his mark
       this.each=this.total/VIEWS.length;
       // Painting everything takes a few seconds, so the first place is done before we start and the rest behind the title
-      this.jobs=[];for(let k=0;k<VIEWS.length;k++){this.jobs.push(()=>skyArt(k),()=>farArt(k),()=>groundArt(k),...VIEWS[k].props.filter(([id])=>OBJ[id]&&OBJ[id].art).map(([id,x])=>()=>onMap(VIEWS[k].theme,()=>objArt(OBJ[id],propOf(OBJ[id],id,x),0))));if(k===0)this.paint(1e4);}
+      this.jobs=[];for(let k=0;k<VIEWS.length;k++){this.jobs.push(...viewJobs(k));if(k===0)this.paint(1e4);}
       this.bugJobs=line.flatMap(b=>[0,1].map(frame=>()=>BugArt.get(b.id,{frame,gold:b.gold,flip:false})));
       if(Fx.cover>0)Fx.to(0,50,Fx.coverC);Music('credits');},
     /** Do some of the painting that is still to come, for about ms milliseconds */

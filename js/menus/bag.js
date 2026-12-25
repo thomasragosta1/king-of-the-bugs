@@ -222,7 +222,7 @@ Scenes.register('summary',{
     if(n>1){if(Page.arrow('prev',2,118,'left'))this.go(-1);if(Page.arrow('next',GW-36,118,'right'))this.go(1);}
     UI.footer([['a',UI.isFocus('nick')?'Give a nickname':'Turn over'],['b','Back']]);Page.end(this);},
   front(b){const s=statsOf(b),sp=BUGS[b.id],x=232,f=/^m\d$/.test(UI.focus.summary)?+UI.focus.summary[1]:0;
-    cutRect(44,56,176,174,'#3b3040',3);cutRect(46,58,172,170,'#fff',2);Page.view(b.id,50,62,164,162,200);Page.bug(b,132,202,2.5);Page.tape(112,50,40);
+    cutRect(44,56,176,174,'#3b3040',3);cutRect(46,58,172,170,'#fff',2);Page.view(b.id,50,62,164,162,200);X.save();X.beginPath();X.rect(50,62,164,162);X.clip();Page.bug(b,132,202,2.5);X.restore();Page.tape(112,50,40);
     Page.fit(bugName(b),x,78,182,24,INK,'left','bold');const pen=UI.isFocus('nick');cutRect(424,60,30,28,pen?'#2b3044':'#c8bc9c',4);cutRect(425,61,28,26,pen?'#f8c838':'#fffaea',4);Page.glyph('pencil',431,67,INK);if(b.gold)Page.star(56,68);
     const w=Page.type(sp.type,x,86);T('Lv '+b.lv,x+w+10,102,22,INK,'left','bold');if(!Page.status(b,x,110)&&b.nick)T(sp.name.toLowerCase(),x,124,20,Page.PEN);
     // each bar is measured against the strongest bug alive at this level, so a full bar always means "wow"

@@ -46,8 +46,8 @@ const MenuKit=(()=>{
         const time=this.clock(s.time),tw=textW(time,20);T(time,x+w-14,by+27,20,'#6a6e80','right');
         const f=this.fit(s.name,w-120-tw,28,'bold');T(s.name,ix,by+29,f,INK,'left','bold');
         T(this.place(s.map),ix,by+49,18,'#5a6078');if(o.label){const lw=textW(o.label,18,'bold');cutRect(x+w-lw-26,by+35,lw+14,20,s.done?'#c89018':'#4a5a80',3);T(o.label,x+w-19,by+51,18,'#fff','right','bold');}
-        s.party.slice(0,6).forEach((b,i)=>X.drawImage(BugArt.mini(b.id,'left',on?((UI.t>>4)+i)%2:0,{gold:b.gold}),ix+i*Math.min(32,(w-264)/(s.party.length-1||1)|0)-2,by+h-38,32,32));
-        if(!s.party.length)T('No bugs yet',ix,by+h-14,18,'#8a887c');this.pips(x+w-142,by+h-24,s.crests);
+        const team=s.party.filter(b=>b&&BUGS[b.id]).slice(0,6);team.forEach((b,i)=>X.drawImage(BugArt.mini(b.id,'left',on?((UI.t>>4)+i)%2:0,{gold:b.gold}),ix+i*Math.min(32,(w-264)/(team.length-1||1)|0)-2,by+h-38,32,32));
+        if(!team.length)T('No bugs yet',ix,by+h-14,18,'#8a887c');this.pips(x+w-142,by+h-24,s.crests);
       }else{T(o.empty||'Empty',x+w/2,by+h/2+8,24,'#6a6858','center');if(o.label)T(o.label,x+16,by+28,20,'#7a7868','left','bold');}
       if(on)UI.cursor(x-2,by+h/2);
       return UI.hit(id,x,y,w,h,o);},
@@ -93,7 +93,7 @@ Scenes.register('saved',{
 
 // ═════════ SCENE: MENU ═════════
 const TILES=[
-  ['party','BUGS','#f4c8a8',()=>G.party.length+' of '+PARTY_MAX],['hotel','HOTEL','#e4c8ec',()=>G.box.length+(G.box.length===1?' guest':' guests')],['bag','BAG','#f4dc98',()=>{const n=Object.values(G.bag).reduce((a,b)=>a+b,0);return n+(n===1?' thing':' things');}],
+  ['party','BUGS','#f4c8a8',()=>G.party.length+' of '+PARTY_MAX],['hotel','HOTEL','#e4c8ec',()=>G.box.length+(G.box.length===1?' guest':' guests')],['bag','BAG','#f4dc98',()=>{const n=Object.values(G.bag).reduce((a,b)=>a+b,0);return n.toLocaleString('en')+(n===1?' thing':' things');}],
   ['dex','BUGDEX','#f4b0a8',()=>Object.keys(G.caught).length+' of '+DEX.length],['wardrobe','WARDROBE','#a8d8f4',()=>(GEAR.hat[G.gear.hat]||{}).perk?'Lucky hat!':'Get changed'],['travel','MAP','#b8e4a0',()=>flag('noTravel')?'No flights':flag('fastTravel')?'Bee Line':'Where am I?'],
   ['questlog','QUEST','#f8e4b4',()=>'Chapter '+chapterNow()],['save','SAVE','#b4d0f8',()=>currentSlot===null?'Pick a slot':'Slot '+(currentSlot+1)],['options','OPTIONS','#d4d8e4',()=>'Your way'],
 ];

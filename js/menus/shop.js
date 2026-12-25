@@ -88,7 +88,7 @@ Scenes.register('hotel',{
     const c=this.spot(h);l.splice(l.indexOf(b),1);addItem('berry');Sfx('hop');this.bye={b,t:0,x:c[0],y:c[1]};UI.toast(`${n} left you a ${ITEMS.berry.name}.`);},
   spot(h){return h.w==='t'?[45+(h.i%2)*74,140+(h.i>>1)*102]:[202+(h.i%4)*76,146+(Math.floor(h.i/4)%4)*75];},
   /** One bug in its place. Rooms are hollow logs, beds are leaves. */
-  tenant(b,x,y,w,h,on,held){const up=held?5+Math.round(Math.sin(UI.t*.14)*2):on?Math.max(0,Math.sin(UI.t*.13))*3:0;Page.bug(b,x+w/2,y+h-9,1,{hop:up});TO(b.lv,x+w-6,y+18,20,'#fff','right','body','#2a1c14',1);},
+  tenant(b,x,y,w,h,on,held){const up=held?5+Math.round(Math.sin(UI.t*.14)*2):on?Math.max(0,Math.sin(UI.t*.13))*3:0;Page.bug(b,x+w/2,y+h-9,1,{hop:up});TO(b.lv,x+w-6,y+18,20,'#fff','right','body','#2a1c14',1);if(b.gold)Page.star(x+6,y+4);},
   draw(){const held=this.held,g=this.g,n=G.box.length;let act=null;UI.backdrop('#503a5c','#483452');UI.header('BUG HOTEL',n===1?'1 guest':`${n} guests`);
     // your team, on leaves
     UI.panel(6,44,152,336,'plain',{bg:'#2c4a34'});T('YOUR TEAM',82,65,20,'#c8e8c0','center','bold');

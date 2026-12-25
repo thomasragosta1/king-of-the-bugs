@@ -145,7 +145,7 @@ async function digUp(s,o){
   const f=World.ent('follower'),b=digger();s.music(null);
   if(f){f.bug=b.id;await s.jump('follower',2);}
   for(let k=0;k<4;k++){s.sfx('dig');s.shake(2,6);s.burst([o.x,o.y],'dust',10,{c:pick(['#e8c078','#f8dca0','#c89050']),v:1.5});await s.wait(11-k);}
-  s.sfx('clang');s.burst([o.x,o.y],'spark',8);await s.wait(10);Show.x=o.x;Show.y=o.y;showBit(n===5?'parcel':BITS[n]);s.sfx('item');await s.wait(34);
+  s.sfx('clang');s.burst([o.x,o.y],'spark',8);await s.wait(10);Show.x=o.x;Show.y=o.y-(riding()&&near(o.x,o.y)===0?1.1:0);showBit(n===5?'parcel':BITS[n]);s.sfx('item');await s.wait(34);
   try{await PIECES[n](s,o);}finally{Show.id=null;}
   setFlag('c7_p'+i);World.refresh();s.mapMusic();Hunt.band=0;Hunt.heat=0;
   const m=found();if(m<4)s.toast(`${m} of 4 found`);
@@ -249,8 +249,8 @@ async function comeOver(s,id){const p=World.player,e=World.ent(id);if(!e)return;
 async function goHome(s,id){const e=World.ent(id);if(!e)return;const p=World.player;await s.wait(6);const dx=Math.sign(e.x-p.x),dy=Math.sign(e.y-p.y),d=dx>0?'r':dx<0?'l':dy>0?'d':'u';let n=0;while(n<7&&World.free(e.x+dx*(n+1),e.y+dy*(n+1),e))n++;if(n)await s.walk(id,d+n,{run:true});World.place(e,...HOME[id]);}
 
 // ── riding: Steinbeck has seen how fast you walk ──
-/** Only on this map, only while there are parts all over the desert. The player and the real camel are hidden; one object draws both of them. */
-const riding=()=>Q('c7_dig2')&&flag('c7_ride')&&World.map&&World.map.id==='wreckage';
+/** Only on this map, while there are parts all over the desert, and again on the way to the pit. The player and the real camel are hidden; one object draws both of them. */
+const riding=()=>(Q('c7_dig2')||Q('c7_pit')&&G.companion==='camel')&&flag('c7_ride')&&World.map&&World.map.id==='wreckage';
 defObj('ch07_rider',{w:1,h:1,size:[8,8],solid:false,art(){},draw(g){
   if(!riding())return;const p=World.player,t=World.t,x=p.px+8,y=p.py+15-(p.z||0)-(p.arc||0),d=p.dir,fr=p.moving?[1,0,2,0][Math.floor(p.anim*2)%4]:0,b=fr?-1:0;
   g.fillStyle='rgba(20,16,50,.24)';g.beginPath();g.ellipse(x,p.py+14,d==='left'||d==='right'?12:8,3.2,0,0,7);g.fill();
@@ -263,12 +263,20 @@ function rideUpdate(){
   if(on&&p.moving&&p.dur>5&&!p.jump){p.step=Math.round(p.step*5/p.dur);p.dur=5;p.run=true;}
 }
 /** He does not kneel. He picks you up by the collar. */
+/** You have a horn and a camel. Everybody within earshot has an opinion. */
+const Honk={busy:0,cool:0,n:0};
+function honkUpdate(){
+  if(Script.running||Dialog.active)Honk.busy=12;else if(Honk.busy)Honk.busy--;if(Honk.cool)Honk.cool--;
+  if(!riding()||Honk.busy||World.promptAt)return;World.prompt='Honk';if(!Input.pressed('a')||Honk.cool)return;
+  Honk.cool=26;Honk.n++;const p=World.player;Sfx('honk',{pitch:.92+(Honk.n%3)*.08});Fx.shake(2,8);p.vz=1.8;p.z=.01;World.burst(p.px+8,p.py-22,'note',3);
+  for(const e of World.ents){if(Math.hypot(e.x-p.x,e.y-p.y)>8)continue;if(e.kind==='bug'){e.mood='shy';e.vz=3;e.z=.01;}else if(!e.z){e.vz=2.4;e.z=.01;e.emote={k:{rax:'anger',zara:'!',felix:'heart'}[e.id]||'!',t:40};}}
+}
 async function mount(s){
   if(flag('c7_ride'))return;const p=World.player,c=World.ent('camel');s.face('player','right');
-  if(c){World.place(c,p.x+(World.free(p.x-1,p.y)?-1:1),p.y);s.face('camel','player');s.face('player','camel');}
+  if(c){const d=World.free(p.x-1,p.y,p)?-1:1;World.place(c,p.x+d*(World.free(p.x+d*2,p.y,p)?2:1),p.y);s.face('camel','player');s.face('player','camel');}
   await s.wait(20);await s.read('Steinbeck looks at the desert. He looks at your *legs*. He looks at the desert.');await s.emote('camel','...',50);
   s.sfx('chomp');s.shake(2,6);p.vz=5.4;p.z=.01;p.dir='down';await s.wait(26);setFlag('c7_ride');rideUpdate();p.z=0;p.vz=0;s.sfx('bounce');s.burst('player','dust',14,{c:'#f0d090',v:1.6});await s.wait(30);
-  await s.read('He puts you on his back, like *shopping*.');await s.emote('player','!',30);s.toast('You are riding STEINBECK. He is FAST.',{life:200});
+  await s.read('He puts you on his back, like *shopping*.');await s.emote('player','!',30);s.toast(`He is FAST. You still have the horn: ${Input.label('a')}`,{life:240});
 }
 // ── a camel, kneeling: the sprite sinks and its legs fold ──
 const Knee={on:null,k:0,to:0,c:null};
@@ -386,10 +394,10 @@ async function teachDig(s){
 }
 async function felixArrives(s){
   s.music(null);await s.wait(30);await s.say('felix','...eeeeeEEEEE',{pic:null,name:'???'});
-  const p=World.player;s.face('camel','down');await s.emote('player','?',30);
-  const e=s.spawn({id:'felix',sprite:'felix',x:p.x,y:p.y});World.ents=World.ents.filter(q=>q!==e);
-  let y=p.y;while(y<p.y+8&&World.ground(p.x,y+1))y++;World.ents.push(e);World.place(e,p.x,Math.max(y,p.y+1));
-  if(y>p.y+1){await s.walk('felix','u'+(y-p.y-1),{speed:5});}
+  const p=World.player,run=d=>{let n=0;while(n<8&&World.free(p.x+d*(n+1),p.y,p))n++;return n;},side=run(1)>=run(-1)?1:-1,far=Math.max(1,run(side));
+  const cm=World.ent('camel');if(cm){const k=World.free(p.x-side,p.y,p)?World.free(p.x-side*2,p.y,p)?2:1:0;World.place(cm,p.x-side*k,p.y-(k?0:1));s.face('camel',side>0?'right':'left');}
+  s.face('player',side>0?'right':'left');await s.emote('player','?',30);
+  s.spawn({id:'felix',sprite:'felix',x:p.x+side*far,y:p.y,dir:side>0?'left':'right'});if(far>1)await s.walk('felix',(side>0?'l':'r')+(far-1),{speed:5});
   s.sfx('squeak');s.shake(2,8);await s.jump('felix',3);s.face('player','felix');
   await s.say('felix',['*I SAW IT!*','I saw it! I saw it come *down!*']);
   await s.say('felix',["Eleven years I've pointed a telescope at the sky. *Eleven.* Do you know what I'd seen?",'A bin bag.']);
@@ -427,7 +435,7 @@ defMap('wreckage',{
   rows:/*rows:wreckage*/[
     '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^.===.^^^^^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^.===.^^^^^^^^^^^^^^^^^^^^^^^^^^',
-    '^^.^^^^^^^^^^^^^^^^^^^^^^^^^^..===^^^^^^^^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^..===^^^^^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^..===^^^^^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^..===.^^^^^^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^..===...^^^^^^^^..^^^^^^^^^^^^^',
@@ -476,7 +484,12 @@ defMap('wreckage',{
     'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr',
     '============================================================',
     '............................................................',
-    '............................................................',
+    '............ssssss.....................sssss................',
+    '^..........ssssssssss................sssssssss............^^',
+    '^^^^...........sssss....^^^^^...........sss....^^^^......^^^',
+    '^^^^^^^...............^^^^^^^^^^^...........^^^^^^^^^^..^^^^',
+    '^^^^^^^^^^^^......^^^^^^^^^^^^^^^^^^^...^^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
   ],/*end*/
   objects:[
     ['wreck_hull',30,18,{id:'hull',door:{to:'wreckcabin',at:'door',dir:'up',need:()=>R('c7_learn'),no:'The door is currently for sale.'},if:()=>!R('c7_truck')}],['ch07_dent',28,18,{if:()=>R('c7_truck')}],['wreck_engine',23,22,{if:()=>!R('c7_truck'),text:'One engine. It is ticking as it cools, like a kettle that has seen things.'}],['wreck_fin',19,21,{if:()=>!R('c7_truck')}],['wreck_fin',10,17,{if:()=>!R('c7_truck')}],
@@ -495,7 +508,7 @@ defMap('wreckage',{
     ...[[47,20],[49,17],[53,18],[55,21],[50,23],[53,22]].map(q=>['cactus',q[0],q[1],{}]),['cactus_flower',51,18,{text:'It is flowering at eleven in the morning, just because it can.'}],['boulder',55,16,{}],
     // the way to the pit is lined with bones. It is not subtle.
     ...[[40,32],[45,32],[50,31],[55,32],[42,36],[48,36],[53,36]].map((q,i)=>['bones',q[0],q[1],{seed:i}]),
-    ...[[6,31],[13,31],[29,37],[35,36],[44,42],[55,42],[28,12],[37,10],[40,15],[52,9],[20,16],[17,28],[26,30],[56,27]].map((q,i)=>['dune_grass',q[0],q[1],{seed:i}]),['tumbleweed',36,30,{}],['tumbleweed',43,21,{}],['boulder',27,6,{}],['boulder',34,10,{}],['rock',9,24,{}],['rock',46,41,{}],
+    ...[[6,31],[13,31],[29,37],[35,36],[44,42],[55,42],[28,12],[37,10],[40,15],[52,9],[20,16],[17,28],[26,30],[56,27]].map((q,i)=>['dune_grass',q[0],q[1],{seed:i}]),...[[4,51],[21,50],[33,52],[51,51]].map((q,i)=>['dune_grass',q[0],q[1],{seed:i}]),['cactus',9,52,{}],['cactus',36,51,{}],['bones',26,51,{seed:2}],['cactus',56,51,{seed:1}],['tumbleweed',14,51,{}],['rock',45,52,{}],['tumbleweed',36,30,{}],['tumbleweed',43,21,{}],['boulder',27,6,{}],['boulder',34,10,{}],['rock',9,24,{}],['rock',46,41,{}],
     ...SPOTS.map((q,i)=>['ch07_buried',q[0],q[1],{i,label:'Dig',usable:()=>wave().includes(i)&&near(q[0],q[1])<=1,talk:digUp}]),
     ...SPOTS.map((q,i)=>['dug_hole',q[0],q[1],{if:'c7_p'+i,solid:false,flat:true}]),
   ],
@@ -509,13 +522,16 @@ defMap('wreckage',{
   exits:[
     {x:29,y:0,w:5,h:1,to:'joadsrest',at:'south',dir:'up',fixed:true,need:()=>R('c7_rest'),no:s=>s.read(Q('c7_dig')||Q('c7_dig2')?'Steinbeck sits down in the gap. He is not leaving with half a spaceship still in the sand.':'It is a long way to anywhere. Better see to things here first.')},
     {x:59,y:31,w:1,h:5,to:'antlionpit',at:'top',dir:'right',fixed:true,need:()=>R('c7_pit'),no:s=>s.read(["A sign, hand-painted: *DO NOT.*","It doesn't say do not *what*."])},
+    {x:0,y:43,w:1,h:9,need:()=>false,no:s=>s.read(['You look down the road to *NOWHERE*.','The sign was being generous.'])},
+    {x:59,y:43,w:1,h:9,need:()=>false,no:s=>s.read(DONE()?'Two hundred and twelve miles to the city. Your legs would like a *word*.':['Two hundred and twelve miles to *Mushi City*.','You have one good arm and half a bottle of water.'])},
   ],
   triggers:[{x:27,y:27,w:12,h:2,if:()=>Q('c7_wreck'),run:raxZara}],
   wild:{n:5,terrain:'tall',list:wildList,if:()=>R('c7_learn')},
-  update(){rideUpdate();huntUpdate();},
+  update(){this.lantern=phase()==='night'?60:0;rideUpdate();huntUpdate();honkUpdate();},
   drawUnder(X,cx,cy){const y=47*TS+7;if(y<cy-4||y>cy+VH+4)return;for(let x=Math.floor(cx/40)*40;x<cx+VW;x+=40){X.fillStyle='#8c7a68';X.fillRect(x,y+1,20,3);X.fillStyle='#f4dc98';X.fillRect(x,y,20,3);}},
   drawOver(X,cx,cy,t){kneelDraw(X);huntDraw(X,cx,cy,t);drawShow(X);tailTalk(X);},
-  async onEnter(s){if(!flag('c7_woke'))await wake(s);s.rest('wreckage',14,43,'down');},
+  async onEnter(s){if(!flag('c7_woke'))await wake(s);s.rest('wreckage',14,43,'down');
+    if(Q('c7_pit')&&riding()&&!flag('c7_ride2')){setFlag('c7_ride2');await s.wait(16);await s.read('Steinbeck has already got you by the collar. You have stopped *arguing*.');}},
 });
 async function campRest(s){s.sfx('heal');s.heal();await s.read('You sit by the fire for a bit. Everybody feels better.');}
 async function felixTalk(s){
@@ -581,7 +597,7 @@ function lakeSky(X,cx,cy,t){
   X.globalAlpha=1;
 }
 defMap('joadsrest',{
-  drawUnder:lakeSky,
+  drawUnder:lakeSky,update(){this.lantern=phase()==='gold'?0:56;},
   name:"JOAD'S REST",theme:'oasis',music:()=>'desert',bg:'desert',weather:()=>phase()==='gold'?'motes':'stars',start:[27,47],startDir:'up',fastTravel:[27,45],
   light:()=>phase()==='gold'?'#ffd4a0':'#6a70c0',lantern:56,
   gates:{south:[27,47],tent:[18,13],tea:[12,21],abel:[6,28],oom:[12,28],shop:[6,21]},
@@ -1113,7 +1129,7 @@ defMap('antlionpit',{
     {id:'grand1',sprite:null,bugSprite:'antlion',x:34,y:24,dir:'down',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},{id:'grand2',sprite:null,bugSprite:'antlion',x:35,y:24,dir:'down',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},
     {id:'oldant',sprite:null,bugSprite:'antlion',x:22,y:24,dir:'down',if:()=>calm()&&!flag('gameDone')||Q('c7_bottom'),talk:oldAnt},
   ],
-  exits:[{x:19,y:0,w:7,h:1,to:'wreckage',at:'pit',dir:'left',fixed:true}],
+  lantern:0,exits:[{x:19,y:0,w:7,h:1,to:'wreckage',at:'pit',dir:'left',fixed:true}],
   triggers:[...CH.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h,if:()=>!calm(),run:slide})),{x:30,y:26,w:9,h:1,if:()=>!flag('c7_grand')&&Q('c7_bottom'),run:grandsons},{x:14,y:5,w:16,h:1,if:()=>Q('c7_pit'),run:pitTalk}],
   wild:{n:3,terrain:'tall',list:wildList},
   drawUnder:chuteDraw,
@@ -1121,8 +1137,7 @@ defMap('antlionpit',{
 });
 /** The deeper you go the darker it gets; and running sand, with streaks that show which way each slide will take you */
 function chuteDraw(X,cx,cy,t){
-  const DEEP={B:.13,C:.13,D:.26},x0=Math.floor(cx/TS),y0=Math.floor(cy/TS),still=calm();X.fillStyle='#5a2850';
-  for(let y=y0;y<=y0+14;y++)for(let x=x0;x<=x0+15;x++){if(!World.inside(x,y)||World.kind(x,y)==='cliff')continue;shelf(0,0);const a=DEEP[SHELF[x+','+y]];if(!a)continue;X.globalAlpha=a;X.fillRect(x*TS,y*TS,TS,TS);}X.globalAlpha=1;
+  const still=calm();X.fillStyle='#5a2850';X.globalAlpha=.042;for(let i=0;i<8;i++){X.beginPath();X.ellipse(22.5*TS,23*TS,(19-i*1.75)*TS,(17.5-i*1.6)*TS,0,0,7);X.fill();}X.globalAlpha=1;
   for(const c of CH){const x=c.x*TS,y=c.y*TS;if(x>cx+VW||x+c.w*TS<cx||y>cy+VH||y+c.h*TS<cy)continue;const side=c.d==='left',w=(side?c.h:c.w)*TS,h=(side?c.w:c.h)*TS,dir=flag('c7_up')?-1:1;
     X.save();if(side){X.translate(x+c.w*TS,y);X.rotate(Math.PI/2);}else X.translate(x,y);
     X.beginPath();X.rect(0,0,w,h);X.clip();X.fillStyle='#e2b068';X.fillRect(0,0,w,h);X.fillStyle='#f2d090';X.fillRect(4,0,w-8,h);X.fillStyle='#b87c40';X.fillRect(0,0,2,h);X.fillRect(w-2,0,2,h);
@@ -1246,7 +1261,7 @@ Scenes.register('ch07_drive',{
   enter(){this.signs=0;this.camel=0;this.night=0;this.city=0;this.k={n:0,c:0};this.sx=GW+40;this.cx=-120;this.honk=0;this.f=0;this.up=0;this.ut=UI.t;},
   update(){},
   /** One 60th of a second. Runs off the game clock, not off this scene's update, because the road keeps moving while people talk. */
-  tick(){this.f++;if(this.honk>0)this.honk--;this.k.n=lerp(this.k.n,this.night,.008);this.k.c=lerp(this.k.c,this.city,.012);if(this.signs)this.sx-=2.4;if(this.camel===1)this.cx=Math.min(330,this.cx+2.4);else if(this.camel){this.up=Math.min(1,this.up+1/70);this.cx+=this.up<1?.7:-.22;}},
+  tick(){this.f++;if(this.honk>0)this.honk--;this.k.n=lerp(this.k.n,this.night,.008);this.k.c=lerp(this.k.c,this.city,.012);if(this.signs)this.sx-=2.4;if(this.camel===1)this.cx=Math.min(450,this.cx+3);else if(this.camel){this.up=Math.min(1,this.up+1/70);this.cx+=this.up<1?-1.1:-.16;}},
   draw(){
     for(let i=clamp(UI.t-this.ut,0,300);i>0;i--)this.tick();this.ut=UI.t;const t=this.f;
     if(!Dialog.active&&(Input.pressed('a')||Input.tap)){Input.tap=null;if(this.honk<=0){Sfx('honk');this.honk=24;}}
@@ -1265,16 +1280,19 @@ Scenes.register('ch07_drive',{
     X.fillStyle=col('#c87848','#332a58');X.fillRect(0,262,GW,90);dune(1.3,284,8,70,col('#d88850','#3a3060'));dune(2.2,304,6,50,col('#e8a860','#463a6c'));
     X.fillStyle=col('#7a5868','#2c2848');X.fillRect(0,330,GW,54);X.fillStyle=col('#987080','#3c3660');X.fillRect(0,330,GW,4);X.fillStyle=col('#f8d890','#8078a8');for(let i=-1;i<7;i++)X.fillRect(i*90-(t*4)%90,356,44,4);X.fillStyle=col('#d89858','#3c3260');X.fillRect(0,384,GW,60);for(let i=0;i<14;i++){const x=GW-((t*5+i*97)%(GW+60));X.fillStyle=col('#f0b870','#544878');X.fillRect(x,394+(i*13)%34,14,3);}
     // the rhyme
-    if(this.signs){const L=[['THE CHIRP OF BUGS','KEEPS YOU AWAKE?'],['JUST SIGN RIGHT HERE',''],["FOR GOODNESS' SAKE.",''],['SWATCO','A QUIETER TOMORROW']];L.forEach((q,i)=>{const x=this.sx+i*380;if(x<-190||x>GW+10)return;X.fillStyle=col('#6a4030','#1c1834');X.fillRect(x+30,226,6,108);X.fillRect(x+130,226,6,108);X.fillStyle='#2c2430';X.fillRect(x-3,181,172,50);X.fillStyle=i===3?'#f4d020':'#f6ecd4';X.fillRect(x,184,166,44);if(q[1]){T(q[0],x+83,203,18,INK,'center','bold');T(q[1],x+83,221,16,INK,'center');}else T(q[0],x+83,212,18,INK,'center','bold');});}
-    // the truck
-    const im=this.im||(this.im=(()=>{const d=OBJ.truck_felix,s=typeof d.size==='function'?d.size({dir:'right'}):d.size,p=new Px(s[0],s[1]);d.art(p,{dir:'right'},0,0);return p.canvas();})());
-    const bx=130+Math.sin(t*.01)*10,by=370-im.height*2.4+(Math.floor(t/5)%2)*2-(this.honk>0?Math.abs(Math.sin(this.honk*.4))*8:0);X.imageSmoothingEnabled=false;
+    if(this.signs){const L=[['THE CHIRP OF BUGS','KEEPS YOU AWAKE?'],['JUST SIGN RIGHT HERE',''],["FOR GOODNESS' SAKE.",''],['SWATCO','A QUIETER TOMORROW']];L.forEach((q,i)=>{const x=this.sx+i*380;if(x<-190||x>GW+10)return;X.fillStyle=col('#6a4030','#1c1834');X.fillRect(x+30,96,6,238);X.fillRect(x+130,96,6,238);X.fillStyle='#2c2430';X.fillRect(x-3,51,172,50);X.fillStyle=i===3?'#f4d020':'#f6ecd4';X.fillRect(x,54,166,44);if(q[1]){T(q[0],x+83,73,18,INK,'center','bold');T(q[1],x+83,91,16,INK,'center');}else T(q[0],x+83,82,18,INK,'center','bold');});}
+    // the truck, and the whole ship behind it
+    const pic=(id,o,f)=>{const d=OBJ[id],z=typeof d.size==='function'?d.size(o):d.size,p=new Px(z[0],z[1]);d.art(p,o,0,f);return p.canvas();},im=this.im||(this.im=pic('truck_felix',{dir:'right'},0));
+    const sf=Math.floor(t/12)%8,ship=(this.ship||(this.ship=[]))[sf]||(this.ship[sf]=pic('ch07_load',{},sf)),K=1.5,W=im.width*K,H=im.height*K,jolt=this.honk>0?Math.abs(Math.sin(this.honk*.4))*7:0;
+    const bx=Math.round(306+Math.sin(t*.006)*22),by=370-H+(Math.floor(t/5)%2)*1.5-jolt,tx=bx-ship.width*K+14,ty=378-ship.height*K+(Math.floor(t/7+1)%2)*1.5-jolt*.6;X.imageSmoothingEnabled=false;
     // Steinbeck: past us on the near side, then small, on the last dune, going down on his knees
-    const camel=()=>{const u=this.up,k=3-u*1.4;X.save();X.translate(this.cx+40,398-u*96-(1-u)*Math.abs(Math.sin(t*.25))*10);X.scale(k,k);if(u<1)Chars.draw(X,'camel',0,0,'right',[1,0,2,0][(t>>2)%4],{t});else{this.kn=Math.min(7,(this.kn||0)+.12);X.globalAlpha=clamp(1-n*1.1,0,1);X.beginPath();X.rect(-30,-50,60,50);X.clip();Chars.draw(X,'camel',0,Math.round(this.kn),'left',0,{t});}X.restore();};if(this.camel&&this.up>=.5)camel();
-    X.fillStyle='rgba(20,10,40,.3)';X.fillRect(bx+10,366,im.width*2.4-20,8);X.drawImage(im,bx,by,im.width*2.4,im.height*2.4);
+    const camel=()=>{const u=this.up,k=2.4-u*1.2;X.save();X.translate(this.cx+40,404-u*134-(1-u)*Math.abs(Math.sin(t*.25))*10);X.scale(k,k);if(u<1)Chars.draw(X,'camel',0,0,'right',[1,0,2,0][(t>>2)%4],{t});else{this.kn=Math.min(7,(this.kn||0)+.12);X.globalAlpha=clamp(1-n*1.1,0,1);X.beginPath();X.rect(-30,-50,60,50);X.clip();Chars.draw(X,'camel',0,Math.round(this.kn),'left',0,{t});}X.restore();};if(this.camel&&this.up>=.5)camel();
+    X.fillStyle='rgba(20,10,40,.3)';X.fillRect(tx+20,366,bx+W-tx-30,8);X.drawImage(ship,tx,ty,ship.width*K,ship.height*K);X.drawImage(im,bx,by,W,H);
+    // dusk settles on them too
+    if(n>.05){const dark=(c,k)=>(this.dk||(this.dk={}))[k]||(this.dk[k]=(()=>{const q=makeCanvas(c.width,c.height),g=q.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#1c1850';g.fillRect(0,0,c.width,c.height);return q;})());X.globalAlpha=n*.5;X.drawImage(dark(ship,'s'+sf),tx,ty,ship.width*K,ship.height*K);X.globalAlpha=n*.3;X.drawImage(dark(im,'t'),bx,by,W,H);X.globalAlpha=1;}
     if(this.camel&&this.up<.5)camel();
-    if(n>.2){const g=X.createLinearGradient(bx+im.width*2.4,0,GW,0);g.addColorStop(0,`rgba(255,240,170,${.5*n})`);g.addColorStop(1,'rgba(255,240,170,0)');X.fillStyle=g;X.beginPath();X.moveTo(bx+im.width*2.4-8,by+im.height*1.5);X.lineTo(GW,318);X.lineTo(GW,392);X.fill();}
-    for(let i=0;i<5;i++){const a=(t*3+i*16)%80;X.globalAlpha=(1-a/80)*.5;X.fillStyle=col('#f8d8a0','#6a6090');X.beginPath();X.arc(bx+6-a,366-a*.12,5+a*.14,0,7);X.fill();}X.globalAlpha=1;
+    if(n>.2){const g=X.createLinearGradient(bx+W,0,GW,0);g.addColorStop(0,`rgba(255,240,170,${.5*n})`);g.addColorStop(1,'rgba(255,240,170,0)');X.fillStyle=g;X.beginPath();X.moveTo(bx+W-4,by+H*.62);X.lineTo(GW,336);X.lineTo(GW,384);X.lineTo(bx+W-4,by+H*.78);X.fill();}
+    for(let i=0;i<5;i++){const a=(t*3+i*16)%80;X.globalAlpha=(1-a/80)*.5;X.fillStyle=col('#f8d8a0','#6a6090');X.beginPath();X.arc(tx+40-a,366-a*.12,5+a*.14,0,7);X.fill();}X.globalAlpha=1;
   },
 });
 
@@ -1285,8 +1303,8 @@ for(const id of['wreckage','wreckcabin','joadsrest','teatent','abeltent','oomten
 async function driveOff(s){
   await s.say('felix',['All twelve! And the *core!* Can I hold it? I should not hold it. Can I?']);
   if(await s.yes('felix',"My workshop's in *Mushi City*. Two hundred and twelve miles. Ready to go?","Let's go",'Not quite yet'));else{await s.say('felix',"Take your time! I'll sit here and look at the *core*.");return;}
-  s.music(null);await s.fadeOut(20);const p=World.player;s.place('player',46,45,'left');s.spawn({id:'j3',sprite:'joad',name:'CAMEL MAN JOAD',x:43,y:45,dir:'right'});s.spawn({id:'r3',sprite:'rax',name:'WANDERER RAX',x:43,y:46,dir:'right'});s.spawn({id:'z3',sprite:'zara',name:'DUNE SCOUT ZARA',x:42,y:44,dir:'right'});s.hide('joad');
-  s.companion(null);s.spawn({id:'st3',sprite:'camel',name:'STEINBECK',x:44,y:45,dir:'right'});await s.fadeIn(20);s.music('night');
+  s.music(null);await s.fadeOut(20);const p=World.player;s.place('player',40,49,'left');s.spawn({id:'j3',sprite:'joad',name:'CAMEL MAN JOAD',x:38,y:49,dir:'right'});s.spawn({id:'r3',sprite:'rax',name:'WANDERER RAX',x:34,y:49,dir:'right'});s.spawn({id:'z3',sprite:'zara',name:'DUNE SCOUT ZARA',x:35,y:50,dir:'right'});s.hide('joad');s.place('felix',45,48,'left');
+  s.companion(null);s.spawn({id:'st3',sprite:'camel',name:'STEINBECK',x:42,y:50,dir:'left'});await s.fadeIn(20);s.music('night');
   if(!flag('c7_bye')){
     await s.say('rax',["I'm keeping the wet floor sign. It's *finders keepers*.","...All right. I'm *borrowing* it."]);
     await s.say('zara','Come back when it flies. I want to see his *face* when he realises he could have sold it.');

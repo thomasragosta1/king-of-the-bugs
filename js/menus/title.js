@@ -473,11 +473,18 @@ Scenes.register('prologue',{
 Scenes.register('welcome',{
   enter(a){this.saves=a.saves;Sfx('fanfare');},
   update(){Parade.update();if(Input.pressed('b'))Scenes.pop();},
-  draw(){dusk(.35);Parade.draw();Meadow.front(clock);const k=ease.back(this.t/24),y=Math.round(28-(1-k)*300),s=this.saves[0];
-    UI.panel(30,y,420,300,'box');H('WELCOME BACK,',GW/2,y+42,16,INK,'center');H(s.name+'!',GW/2,y+70,20,'#c8372c','center');
-    TW_(wrap('It has been a while. The story is all new, but your bugs never forgot you.',370,24),GW/2,y+110,28,24,INK,'center');
-    const team=s.party;team.forEach((b,i)=>{const x=GW/2-team.length*29+i*58;cutRect(x+3,y+172,52,52,'#cfe6b8',4);X.drawImage(BugArt.mini(b.id,'left',(this.t>>4)+i&1,{gold:b.gold}),x+13,y+182-(((this.t>>3)+i)%8===0?3:0),32,32);T('Lv '+b.lv,x+29,y+242,18,'#5a6078','center');});
-    if(this.saves.length>1)T('…and '+this.saves.slice(1).map(o=>o.name).join(' and ')+(this.saves.length>2?' are':' is')+' here too.',GW/2,y+266,18,'#5a6078','center');
+  draw(){dusk(.35);Parade.draw();Meadow.front(clock);const s=this.saves[0],team=s.party.filter(b=>b&&BUGS[b.id]).slice(0,6),k=ease.back(this.t/24),y=Math.round(28-(1-k)*300);
+    UI.panel(30,y,420,300,'box');H('WELCOME BACK,',GW/2,y+42,16,INK,'center');T(s.name+'!',GW/2,y+72,MenuKit.fit(s.name+'!',380,30,'bold'),'#c8372c','center','bold');
+    TW_(wrap(team.length?'It has been a while. The story is all new, but your bugs never forgot you.':'It has been a while. The story is all new, and somebody small can\'t wait to meet you.',370,24),GW/2,y+106,28,24,INK,'center');
+    if(team.length)team.forEach((b,i)=>{const x=GW/2-team.length*29+i*58;cutRect(x+3,y+172,52,52,mixHex(TYPES[BUGS[b.id].type].col,'#f8f4e0',.6),4);X.drawImage(BugArt.mini(b.id,'left',(this.t>>4)+i&1,{gold:b.gold}),x+13,y+182-(((this.t>>3)+i)%8===0?3:0),32,32);T('Lv '+b.lv,x+29,y+242,18,'#5a6078','center');});
+    else this.meet(54,y+148,372,98,s);
+    if(this.saves.length>1){const l='…and '+this.saves.slice(1).map(o=>o.name).join(' and ')+(this.saves.length>2?' are':' is')+' here too.';T(l,GW/2,y+266,MenuKit.fit(l,390,18),'#5a6078','center');}
     if(UI.btn('ok',GW/2-90,y+280,180,46,"Let's go!",{color:'#a8e0a0',size:24}))Scenes.pop();},
+  /** No bugs yet: you, a patch of grass, and a pillbug who has seen you and is coming over */
+  meet(x,y,w,h,s){const p=Math.min(1,this.t/150),gy=y+h-12;cutRect(x,y,w,h,'#2b3044',5);X.save();X.beginPath();X.rect(x+3,y+3,w-6,h-6);X.clip();X.fillStyle='#9cd4ec';X.fillRect(x,y,w,h);X.fillStyle='#c4e8f4';X.fillRect(x,y+h-46,w,20);X.fillStyle='#7cc060';X.fillRect(x,y+h-30,w,30);
+    for(let i=0;i<34;i++){const gx=x+6+i*11,q=hash2(i,5)*14|0;X.fillStyle=i%3?'#5ca44c':'#98d878';X.fillRect(gx,gy-10+q,2,4);X.fillRect(gx+2,gy-12+q,2,4);if(i%7===3){X.fillStyle=['#f8d860','#f8a0b8','#ffffff'][i%3];X.fillRect(gx-1,gy-16+q,4,4);}}
+    X.save();X.translate(x+110,gy);X.scale(2,2);Chars.draw(X,'player',0,0,'right',0,{gear:s.gear});X.restore();
+    const bx=x+w-20-p*150,im=BugArt.get('pillbug',{frame:p<1?(this.t>>3)&1:0});X.drawImage(im,Math.round(bx-32),gy-58-(p===1&&this.t%90<20?Math.round(Math.abs(Math.sin(this.t*.3))*6):0),64,64);
+    if(p===1){const ex=Math.round(bx),ey=gy-74;cutRect(ex-12,ey-10,24,22,'#2b3044',3);cutRect(ex-10,ey-8,20,18,'#fffaea',2);T('!',ex,ey+8,20,'#c8372c','center','bold');}X.restore();},
 });
 })();

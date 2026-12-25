@@ -8,8 +8,8 @@
 Scenes.register('wardrobe',{
   ROWS:[['hat','HAT','#e8705a'],['jacket','TOP','#e0a838'],['pants','LEGS','#58a0e8'],['tool','CARRY','#68b858']],
   /** Where to look for things that no shop sells */
-  HINTS:{papercrown:'A king is wearing it at the moment.',capcap:'Ask where the houses are mushrooms.',antennae:'Someone will swap it for a favour.',beeveil:'The beekeepers might have a spare.',luchador:'Win it at the Bug Dome.',swathelm:'Standard issue at SWATCO Tower.',antcap:'They hand these out in Formica.',alien:'Part of a uniform. Not a local one.',crown:'Small, round, bent on one side.',
-    bee:'All the rage near the Hive.',poncho:'The desert gets cold at night.',courier:'Goes with the cap. Very far away.',royal:'For whoever ends up in charge.',pajama:'You wore these for ten years.',net:'Behind glass, in a museum.',rake:'Somebody in Lilyport has one.',guitar:'Belongs to a band. High, high up.'},
+  HINTS:{papercrown:'A king is wearing it at the moment.',capcap:'Ask where the houses are mushrooms.',antennae:'Someone will swap it for a favour.',beeveil:'The beekeepers might have a spare.',luchador:'Win it at the Bug Dome.',swathelm:'Standard issue at SWATCO Tower.',antcap:'They hand these out in Formica.',alien:'Part of a uniform. Not a local one.',crown:'Small, round, bent on one side.',bedhead:'The doctor is keeping it for a collector.',
+    bee:'All the rage near the Hive.',poncho:'The desert gets cold at night.',courier:'Goes with the cap. Very far away.',ch05_brenda:'Sewn for somebody small, at the Hive.',royal:'For whoever ends up in charge.',pajama:'You wore these for ten years.',net:'Behind glass, in a museum.',rake:'Somebody in Lilyport has one.',guitar:'Belongs to a band. High, high up.'},
   enter(){this.at={};for(const[s]of this.ROWS)this.at[s]=G.gear[s];this.puff=0;this.walk=0;UI.setFocus('r0','wardrobe');},
   owned:id=>!!G.gearOwned[id],
   flip(r,d){const s=this.ROWS[r][0],ids=Object.keys(GEAR[s]),id=this.at[s]=ids[(ids.indexOf(this.at[s])+d+ids.length)%ids.length];UI.setFocus('r'+r,'wardrobe');if(this.owned(id)){if(G.gear[s]!==id)this.puff=14;G.gear[s]=id;Sfx('whoosh');}else Sfx('tick');},
