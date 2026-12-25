@@ -424,7 +424,7 @@ function drawDuck(g,x,y,dir,t){const im=duckPic((t>>4)&1),b=Math.sin(t*.07)*.8;g
 function duckTick(w){for(let i=later.length-1;i>=0;i--)if(later[i][0]<=w.t){const f=later[i][1];later.splice(i,1);f();}
   const d=w.ent('saf_duck');if(!d||d.def.id!=='saf_duck')return;d.hidden=true;d.mv=null;if(d.moving||Script.running||--d.wait>0)return;const c=DIRN.filter(k=>w.kind(d.x+DIRS[k][0],d.y+DIRS[k][1])==='water'&&!w.objs.some(o=>o.x===d.x+DIRS[k][0]&&o.y===d.y+DIRS[k][1]&&o.type!=='lilypad'&&o.type!=='lilyflower'));if(!c.length)return;
   // the duck eats what it likes
-  if(BO.on&&BO.t>1200&&!BO.duckAte){const e=BO.bugs.find(e=>!e.held&&!e.rare&&!e.lucky&&e.hab==='pond'&&Math.abs(e.x-d.x)+Math.abs(e.y-d.y)<=1);if(e){BO.duckAte=1;BO.news(`THE DUCK has ${an(nameOf(e.b))}. Had.`);Sfx('gulp');World.burst(e.px+8,e.py+8,'drop',8,{c:'#c8f0ff'});e.by='duck';BO.drop(e);d.emote={k:'heart',t:60};d.wait=90;return;}}
+  if(BO.on&&BO.t>1200&&!BO.duckAte){const e=BO.bugs.find(e=>!e.held&&!e.rare&&!e.lucky&&e.hab==='pond'&&Math.abs(e.x-d.x)+Math.abs(e.y-d.y)<=1);if(e){BO.duckAte=1;BO.news(`THE DUCK has ${an(nameOf(e.b))}. Had.`);Sfx('eat');World.burst(e.px+8,e.py+8,'drop',8,{c:'#c8f0ff'});e.by='duck';BO.drop(e);d.emote={k:'heart',t:60};d.wait=90;return;}}
   const k=pick(c);if(k==='left'||k==='right')d.dir=k;const od=d.dir;w.tryStep(d,k,34,true);d.dir=od;d.wait=rint(20,110);}
 // ═════════════ SCENE: A MEETING ═════════════
 const PINK='#f8b8d8',INKY='#1c2030';
@@ -525,7 +525,7 @@ const quip=(b,pt,who)=>{if(!b)return QUIPS.none[0];if(b.id==='potato')return QUI
 const jarPoints=b=>b?points(b):{size:0,rare:0,cond:0,theme:0,gold:0,total:3};
 Scenes.register('saf_judge',{modal:false,
   enter(a){this.rows=a.rows;this.i=-1;this.st=0;this.board=[];this.next();if(Test.on&&Test.fast||BO.bot)Scenes.pop();},
-  next(){this.i++;this.st=0;this.shown=0;const r=this.rows[this.i];if(!r){Scenes.pop();return;}r.pt=jarPoints(r.jar);r.q=r.q||quip(r.jar,r.pt,r.who);this.parts=[['SIZE',r.pt.size,30,'#f0a848'],['RARITY',r.pt.rare+r.pt.gold,30,'#a878d8'],['CONDITION',r.pt.cond,20,'#58b8e8'],['THEME',r.pt.theme,20,'#58c070']];Sfx('page');},
+  next(){this.i++;this.st=0;this.shown=0;const r=this.rows[this.i];if(!r){Scenes.pop();return;}r.pt=jarPoints(r.jar);r.q=r.q||quip(r.jar,r.pt,r.who);this.parts=[['SIZE',r.pt.size,30,'#f0a848'],['RARITY',r.pt.rare+r.pt.gold,30,'#a878d8'],['CONDITION',r.pt.cond,20,'#58b8e8'],['THEME',r.pt.theme,20,'#58c070']];Sfx('paper');},
   update(){const r=this.rows[this.i];if(!r)return;this.st++;const s=this.st,quick=Input.held('b')||Input.held('a')&&s>30;if(quick&&s<170)this.st+=2;
     if(s>34&&s<150&&s%5===0)Sfx('count');if(s>=152&&!r.done){r.done=1;this.board.push(r);this.board.sort((a,b)=>b.pt.total-a.pt.total);this.board.forEach((q,i)=>{if(q.y===undefined)q.y=i;});Sfx(r.who==='you'?'applause':'ding');}
     for(const[i,q]of this.board.entries())q.y+=(i-q.y)*.15;
@@ -551,8 +551,8 @@ Scenes.register('saf_wall',{enter(){Sfx('open');if(Test.on&&Test.fast)Scenes.pop
 // ═════════════ SCENE: THE LAST PAGE OF THE OLD BOOK ═════════════
 /** Children's handwriting: every letter a little off the line */
 function kidHand(s,x,y,sz,c,seed,flipS){let cx=x;[...s].forEach((ch,i)=>{const r=(hash2(i,seed)-.5)*.22,dy=(hash2(i,seed+1)-.5)*5,w=textW(ch,sz,'bold');X.save();X.translate(cx+w/2,y+dy);X.rotate(r);if(flipS&&ch==='S'&&i%2)X.scale(-1,1);T(ch,0,0,sz+Math.round((hash2(i,seed+2)-.5)*4),c,'center','bold');X.restore();cx+=w+1.5;});return cx;}
-Scenes.register('saf_page',{enter(a){this.a=a||{};this.step=0;Sfx('page');if(Test.on&&Test.fast)Scenes.pop();},
-  update(){const t=this.t;if(t===70||t===150||t===230)Sfx('paper');if(t>300&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Sfx('page');Scenes.pop();}else if(t<300&&t>20&&(Input.held('a')||Input.held('b')))this.t+=1;},
+Scenes.register('saf_page',{enter(a){this.a=a||{};this.step=0;Sfx('paper');if(Test.on&&Test.fast)Scenes.pop();},
+  update(){const t=this.t;if(t===70||t===150||t===230)Sfx('paper');if(t>300&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Sfx('paper');Scenes.pop();}else if(t<300&&t>20&&(Input.held('a')||Input.held('b')))this.t+=1;},
   draw(){const t=this.t,k=ease.out(Math.min(1,t/26));UI.begin('saf_page');X.fillStyle='#2a1c18';X.fillRect(0,0,GW,GH);X.fillStyle='#3a2820';for(let y=0;y<GH;y+=36)X.fillRect(0,y,GW,2);X.save();X.translate(0,(1-k)*300);
     cutRect(14,20,452,382,'#5a2f28',8);cutRect(20,26,440,370,'#7a4038',6);cutRect(28,30,424,360,'#f0e2c0',5);cutRect(32,30,416,356,'#fbf0d4',4);X.fillStyle='#e8d6ac';X.fillRect(32,380,416,6);X.fillStyle='rgba(120,80,40,.08)';X.beginPath();X.ellipse(392,96,34,30,.3,0,7);X.fill();X.fillStyle='rgba(120,80,40,.12)';X.beginPath();X.arc(392,96,30,0,7);X.arc(392,96,27,0,7,true);X.fill();
     T('THE GREAT BUG-OFF',240,62,22,'#6a4a30','center','bold');T('Entries for *tomorrow morning*, ten o\'clock'.replace(/\*/g,''),240,86,18,'#8a6a48','center');X.fillStyle='#c8a878';X.fillRect(56,96,368,2);
