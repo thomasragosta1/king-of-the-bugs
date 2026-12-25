@@ -96,4 +96,82 @@ thing('heart_mother',{w:13,h:9,size:[MUM.W,MUM.H],frames:6,fps:3,zoff:64,
   p.ell(cx,Y,107,84,'#ffb8dc1c');p.ell(cx,Y,114,91,'#ffb8dc12');p.behind=false;
   for(let i=0;i<16;i++){const u=(f/6+hash2(i,7))%1,x=cx+(hash2(i,1)-.5)*190+Math.sin(u*6+i)*3,y=196-u*84-hash2(i,3)*6;if(Math.abs(x-cx)<34&&y>98)continue;const c=['#fff8d8','#c8fff0','#ffd0e8'][i%3];p.set(x,y,c);if(u>.25&&u<.6){p.set(x+1,y,c+'90');p.set(x-1,y,c+'90');p.set(x,y-1,c+'90');p.set(x,y+1,c+'90');}}
 }});
+
+// ── the way down ──
+const LIGHTS={mint:GLOW,pink:['#7c2c70','#c858a8','#ff9cd4','#ffdcf0','#ffffff'],gold:['#a05020','#e89838','#ffd468','#fff2b8','#ffffff'],violet:['#4c2c98','#8c60e0','#c0a0ff','#e8dcff','#ffffff']},LK=['mint','pink','gold','violet'];
+const lightOf=(o,s=0)=>LIGHTS[o.c]?o.c:LK[s%4];
+/** Fade the top of a picture into the dark above it. */
+function fadeTop(p,h){for(let y=0;y<h;y++){const a=y<h*.3?0x38:y<h*.62?0x78:0xb8;for(let x=0;x<p.w;x++){const i=y*p.w+x,v=p.d[i];if(v>>>24)p.d[i]=((Math.min(v>>>24,a)<<24)|(v&0xffffff))>>>0;}}}
+/** Twisted root wood between y0 and y1. cen(y), hw(y): middle and half width */
+function rootWood(p,y0,y1,cen,hw,tw=.13,r=BARKR){for(let y=y0;y<y1;y++){const c=cen(y),h=hw(y);for(let x=Math.ceil(c-h);x<=c+h;x++){const u=(x-c)/(h+.3),g=Math.sin(Math.asin(clamp(u,-1,1))*4.2+y*tw);let k=u<-.82?2:u<-.28?3:u<.3?2:u<.72?1:0;if(g>.72)k++;else if(g<-.8)k--;p.set(x,y,r[clamp(k,0,4)]);}}}
+// A root of something enormous, on its way up into the dark. Threads of light climb it.
+thing('root_pillar',{w:2,h:2,variants:3,size:[56,126],frames:6,fps:5,light:{x:16,y:-40,r:48,c:'#58d0b8',a:.5},
+  paint(p,o,s){const m=s===1?-1:1,cen=y=>28+m*Math.sin(y*.04+s*1.7)*3.4,hw=y=>10+Math.pow(Math.max(0,(y-78)/36),2)*9+Math.pow(Math.max(0,(40-y)/40),2)*7;
+    for(const[a,r0]of[[[[24,104],[12,110],[3,118]],5],[[[33,104],[44,109],[53,117]],5]])p.limb(bend(a),r0,1.4,BARKR);
+    rootWood(p,0,114,cen,hw,m*.12);
+    for(const[a,r0]of[[[[22,102],[17,112],[13,121]],5.4],[[[34,102],[38,113],[44,121]],5.4],[[[28,104],[28,114],[26,122]],5]])p.limb(bend(a),r0,1.8,BARKR);
+    // a knot, a broken stub, moss on the lit side
+    p.ell(cen(58)+m*3,58,4,5.4,BARKR[1]);p.ell(cen(58)+m*3-.6,57.4,2.6,3.8,BARKR[0]);p.ring(cen(58)+m*3,58,5,6.4,BARKR[4],1);
+    if(s!==1)p.limb([[cen(34)+8,36],[cen(34)+16,30],[cen(34)+20,22]],3,1.2,BARKR);else p.limb([[cen(30)-8,32],[cen(30)-15,27],[cen(30)-18,18]],3,1.2,BARKR);
+    p.clip();for(let i=0;i<9;i++){const y=66+i*5,x=cen(y)-hw(y);p.ell(x+1,y,2.6-(i%3)*.5,1.8,i&1?'#2c8478':'#40a890');p.set(x+1,y-1,'#88e0c0');}p.unclip();
+    done(p,28,118,25,4.4,.5);fadeTop(p,34);
+    toad(p,s?45:10,112,3.4,LIGHTS[LK[s]],{h:4,lean:s?1:-1});toad(p,s?49:6,117,2.4,LIGHTS[LK[s]],{h:3});toad(p,cen(74)+(s?-9:10),78,3,LIGHTS.mint,{h:2,lean:s?-3:3});},
+  live(p,o,f,s){const m=s===1?-1:1,cen=y=>28+m*Math.sin(y*.04+s*1.7)*3.4,hw=y=>10+Math.pow(Math.max(0,(y-78)/36),2)*9+Math.pow(Math.max(0,(40-y)/40),2)*7;
+    for(let k=0;k<3;k++){const L=[];for(let y=112;y>8;y--){const a=(112-y)*.055+k*TAU/3;if(Math.cos(a)<-.05){L.push(null);continue;}L.push([cen(y)+m*Math.sin(a)*(hw(y)-1),y]);}
+      L.forEach((q,i)=>{if(!q)return;const d=((i-(f/6)*104-k*35)%104+104)%104,up=q[1]<20?'70':q[1]<30?'b0':'';const b=d<3?4:d<7?3:d<12?2:1;p.set(q[0],q[1],GLOW[b]+up);if(b>2&&!up)p.set(q[0]+1,q[1],GLOW[b-1]);});}}});
+
+// A vein of light in the floor. o.dir: the side it comes in by, then the side(s) it leaves by:
+//   'we' (default) 'ns' 'wn' 'es' … · three letters fork · one letter ends in rootlets.
+// The beads of light really travel from tile to tile. Straight runs and bends to the south or east work by
+// themselves; on a path that doubles back give each tile its place in the queue: at:0, at:1, at:2 …
+// o.c: mint pink gold violet · o.still: no beads · walk on it.
+const VEINS=new Map(),VP=80;
+function veinTile(dir,c,s,b){const k=dir+c+s+'|'+b;let im=VEINS.get(k);if(im)return im;
+  im=pxCanvas(24,24,p=>{p.at(4,4);const E={n:[7.5,-.5],s:[7.5,15.5],w:[-.5,7.5],e:[15.5,7.5]},r=LIGHTS[c],mid=[7.5+(s&1?1.6:-1.4),7.5+(s&2?1.4:-1.2)],a=E[dir[0]]||E.w,outs=dir.length>1?[...dir.slice(1)].map(q=>E[q]):[];
+    const leg=(P,Q)=>{const v=Math.abs(P[1]-7.5)>1,h=v?[P[0],lerp(P[1],7.5,.4)]:[lerp(P[0],7.5,.4),P[1]];return bend([P,h,Q],8);};
+    const A=leg(a,mid),B=outs.map(q=>leg(q,mid).reverse());if(!B.length)B.push(bend([mid,[mid[0]+(a[0]<4?4:a[0]>12?-4:2),mid[1]+(a[1]<4?4:a[1]>12?-4:2)]],4));
+    const hair=[[A,6,-1],[B[0],5,1]];const all=[A,...B];
+    for(const L of all)for(const[x,y]of L)for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(i*i+j*j<6&&!(p.get(Math.round(x)+i,Math.round(y)+j)>>>24))p.set(x+i,y+j,r[1]+'30');
+    for(const[L,i,d]of hair){const q=L[Math.min(i+(s>>1),L.length-1)];p.line(q[0],q[1],q[0]+d*3+(s&1),q[1]+3*d+(s&2),'#241a3c');p.line(q[0],q[1],q[0]+d*3+(s&1),q[1]+3*d+(s&2)-1,r[0]);}
+    for(const L of all)for(const[x,y]of L)p.rect(Math.round(x),Math.round(y),2,2,'#241a3c');
+    for(const L of all)for(const[x,y]of L){p.set(Math.round(x),Math.round(y),r[1]);}
+    for(const L of all)L.forEach(([x,y],i)=>{if(i%5===2)p.set(Math.round(x),Math.round(y),r[2]);});
+    p.ell(Math.round(mid[0]),Math.round(mid[1]),1,1,r[1]);p.set(Math.round(mid[0]),Math.round(mid[1]),r[2]);
+    if(b!==null){const T=[];for(const L of B){let u=0;const M=[...A,...L];M.forEach((q,i)=>{if(i)u+=Math.hypot(q[0]-M[i-1][0],q[1]-M[i-1][1]);T.push([q,u]);});const k2=16/u;for(let i=T.length-M.length;i<T.length;i++)T[i][1]*=k2;}
+      for(const[g,al]of[[3,'48'],[2,'90']])for(const[[x,y],u]of T)if(Math.abs(u-b)<2)for(let j=-g;j<=g;j++)for(let i=-g;i<=g;i++)if(i*i+j*j<=g*g){const v=p.get(Math.round(x)+i,Math.round(y)+j);if((v>>>24)<0x48+0x48*(3-g)||!(v>>>24)){p.set(Math.round(x)+i,Math.round(y)+j,null);p.set(x+i,y+j,r[2]+al);}}
+      for(const[[x,y],u]of T){const d=b-u;if(d>-1.5&&d<8){const t=d<2.5?4:d<5?3:2;p.set(Math.round(x),Math.round(y),r[t]);if(d<3.4){p.set(Math.round(x)+1,Math.round(y),r[t]);p.set(Math.round(x),Math.round(y)+1,r[3]);p.set(Math.round(x)+1,Math.round(y)+1,r[3]);}}}}});
+  VEINS.set(k,im);return im;}
+defObj('myc_vein',{w:1,h:1,flat:true,solid:false,size:[16,16],draw(g,x,y,t,o){const q=o.o||{},dir=q.dir||'we',back=dir.length>1?(dir[dir.length-1]==='w'||dir[dir.length-1]==='n'):(dir==='e'||dir==='s'),at=q.at!==undefined?q.at:back?-(o.x+o.y):o.x+o.y;
+    let b=null;if(!q.still){const u=(((t*.55-at*16)%VP)+VP)%VP,w=u>VP-4?u-VP:u;if(w<24)b=Math.round(w/2)*2;}
+    g.drawImage(veinTile(dir,LIGHTS[q.c]?q.c:'mint',(o.seed||0)&3,b),x-4,y-20);}});
+
+// Glowing toadstools in four shapes. o.c: mint pink gold violet (otherwise each shape has its own colour).
+const GC=[r=>[[13,30,7,13,0],[23,31,4.4,8,2],[6,32,3,4,-1]],r=>[[15,31,10,16,1],[6,32,2.6,4,-1]],r=>[[9,31,4.6,9,-2],[18,30,5.4,14,1],[25,32,3.4,6,1],[14,33,2.6,3,0]],r=>[[15,31,6,9,0],[24,32,3,4,1]]];
+thing('glow_cap',{w:1,h:1,variants:4,size:[32,38],frames:6,fps:4,light:{x:8,y:-16,r:38,c:'#90f0d8',a:.85},paint(p,o,s){const c=lightOf(o,s),r=LIGHTS[c],R=[r[0],r[1],r[2],mix(r[2],r[3],.5),r[3]];
+    if(s===3){// one that grew upside down: a cup of light
+      p.limb([[15,33],[14,24]],2.4,1.8,FLESH);p.poly([[4,10],[26,10],[22,20],[17,25],[13,25],[8,20]],r[1]);p.poly([[4,10],[14,10],[12,24],[8,20]],r[2]);p.line(6,12,9,19,r[3]);p.line(18,24,23,17,r[0]);p.ell(15,10,11,3.4,r[3]);p.ell(15,10.4,9,2.4,'#ffffff');p.ell(15,10.8,6,1.4,r[3]);toad(p,25,33,3,R,{h:4,lean:1});}
+    else for(const[x,y,q,h,l]of GC[s]().sort((a,b)=>a[1]-b[1]))toad(p,x,y,q,R,{h,lean:l,g:[r[1],r[2],r[3],'#ffffff'],spot:r[4]});
+    done(p,15,33,10,2.2,.4);halo(p,15,20,16,18,r[2],[['34',.62],['1c',.95]]);},
+  live(p,o,f,s){const r=LIGHTS[lightOf(o,s)];for(let i=0;i<4;i++){const u=((f/6+i*.27)%1),x=6+i*6+Math.sin(u*6+i)*2,y=s===3?9-u*8:30-u*26;p.set(x,y,u<.7?'#ffffff':r[3]);if(u>.2&&u<.55){p.behind=true;p.set(x-1,y,r[3]);p.set(x+1,y,r[3]);p.behind=false;}}}});
+OBJ.glow_cap.light={x:8,y:-16,r:38,c:'#b8f0e0',a:.8};
+
+// A puffball in a net of roots, hung on a curled shoot. It drips light instead of oil. o.c as above, gold unless told.
+thing('spore_lamp',{w:1,h:1,size:[34,62],frames:6,fps:4,light:{x:14,y:-34,r:60,c:'#ffe098',a:.95},paint(p,o){const S=['#1c3c4c','#2c6468','#489488','#78c4a8','#b8ecc8'];
+    p.limb(bend([[12,58],[9,44],[11,28],[16,14],[24,9],[28,14],[24,18],[21,15]]),2.6,.9,S);
+    for(const[x,y,d]of[[9,46,-1],[10,34,1],[14,20,-1]]){p.limb([[x,y],[x+d*5,y-4]],1.4,.6,S);p.ell(x+d*6,y-5,2.2,1.3,S[3]);p.set(x+d*6-1,y-6,S[4]);}
+    for(const[a,b]of[[4,60],[17,60],[21,58]])p.limb([[12,56],[a,b]],2,.9,S);done(p,12,59,10,2.4,.45);p.line(24,18,24,23,S[3]);},
+  live(p,o,f){const r=LIGHTS[LIGHTS[o.c]?o.c:'gold'],g=[0,1,2,2,1,0][f],X=24,Y=31;halo(p,X,Y,12+g,12+g,r[2],[['5c',.7],['30',1]]);
+    p.ell(X,Y,7,7.4,'#3c4860');p.ell(X,Y,6.2,6.6,r[1]);p.ell(X-.4,Y-.4,5.4,5.8,r[2]);p.ell(X-.6,Y-.6,4+g*.3,4.4+g*.3,r[3]);p.ell(X-1,Y-1,2+g*.4,2.4+g*.4,'#ffffff');
+    // the net
+    p.clip();p.curve(X-6,Y-3,X,Y+2,X+6,Y-3,'#48948899');p.curve(X-6,Y+3,X,Y+7,X+6,Y+3,'#48948899');p.curve(X-3,Y-7,X-5,Y,X-2,Y+7,'#48948899');p.curve(X+3,Y-7,X+5,Y,X+2,Y+7,'#48948899');p.unclip();p.rect(X-2,Y-9,5,2,'#78c4a8');p.rect(X-1,Y+7,2,2,'#489488');
+    for(let i=0;i<4;i++){const u=(f/6+i*.25)%1,x=X+Math.sin(u*5+i*2)*4,y=Y+10+u*19;p.set(x,y,u<.6?'#ffffff':r[3]);if(u<.5)p.set(x,y-1,r[2]);}}});
+
+// Echo stone: put your ear to it. o.bug: a bug id; its echo hangs over the stone in pale light.
+thing('echo_stone',{w:1,h:1,variants:2,size:[36,58],frames:6,fps:4,light:{x:8,y:-24,r:42,c:'#80e8e0',a:.8},paint(p,o,s){const R=['#2c2850','#443f70','#645e94','#8c88b8','#bcbcdc'];
+    const pts=s?[[6,54],[7,36],[11,27],[19,24],[27,28],[30,40],[30,54]]:[[6,54],[5,40],[8,30],[15,25],[24,26],[29,33],[30,54]];p.poly(pts,R[1]);p.clip();p.poly(pts.map(([x,y])=>[x*.86+1,y-1]),R[2]);p.poly(pts.map(([x,y])=>[x*.6+3,y*.92+1.4]),R[3]);p.line(8,32,12,27,R[4],2);p.line(12,27,18,25,R[4]);p.line(24,44,29,48,R[0]);p.line(8,50,12,46,R[1]);p.rect(5,51,26,4,R[1]);p.ell(8,53,4,2.6,'#2c8478');p.ell(7,52.4,3,1.6,'#50b898');p.ell(27,54,4,2.4,'#2c8478');p.unclip();
+    done(p,18,54,14,3,.45);},
+  live(p,o,f,s){const c=t=>GLOW[clamp(t,0,4)],X=18,Y=40;// the carved spiral lights up from the inside out
+    let n=0;for(let a=0;a<TAU*2.6;a+=.16){const R=1+a*.5,q=a/TAU*2.3,d=((q-f)%6+6)%6;p.set(X+Math.cos(a)*R,Y+Math.sin(a)*R*.92,c(d<1?4:d<2.2?3:d<3.6?2:1));}
+    const y=o.bug?14:20;for(let i=0;i<2;i++){const u=(f/6+i*.5)%1,R=5+u*12;p.behind=true;for(let a=Math.PI*1.12;a<Math.PI*1.88;a+=.03)p.set(X+Math.cos(a)*R,26-(1-u)*0+Math.sin(a)*R*(o.bug?.5:.9),GLOW[u<.5?3:2]+(u<.4?'d0':u<.75?'80':'40'));p.behind=false;}
+    if(o.bug&&BUGART[o.bug]&&BUGART[o.bug].mini){const q=new Px(16,16);try{BUGART[o.bug].mini(q,f>>1&1,'left');}catch(e){return;}const b=[0,-1,-1,0,1,1][f];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const v=q.d[j*16+i];if(!(v>>>24))continue;const l=((v&255)*.3+((v>>8)&255)*.59+((v>>16)&255)*.11)/255;p.set(X-8+i,4+b+j,(j+f)%4===3?GLOW[l<.5?0:1]+'b0':l<.2?'#187878c0':l<.42?'#38b8a8d0':l<.7?'#78ecd0e0':'#e8fff8');}}}});
 })();

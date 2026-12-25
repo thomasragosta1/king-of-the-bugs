@@ -654,10 +654,10 @@ fit('velvet_rope',{w:2,h:1,size:o=>o.h>1?[18,o.h*16+10]:[(o.w||2)*16+10,26],pain
 const itemPx=id=>{const q=new Px(24,24);if(id==='spoon'||!ITEMART[id]){q.line(6,19,14,10,STEEL[3],2);q.line(5,19,13,10,STEEL[4]);q.ball(16,7.5,4,3.6,STEEL,{rot:-.8});q.ell(16.4,7.6,2.2,1.8,STEEL[2]);q.rect(14,5,2,1,'#ffffff');q.outline();}else ITEMART[id](q);return q;};
 /** Glass case on a plinth (2×1). item:'bugnet' (or item_shown) shows that bag item on the cushion; without one it is The Spoon.
  *  gone:'flag' empties it once that flag is set. sign:'text' on the plate (up to 6 letters). color, cushion. */
-fit('display_case',{w:2,h:1,size:[36,52],frames:8,fps:4,key:()=>'',light:{x:16,y:-26,r:24,c:'#fff0c0',a:.7},paint(p,o){
+fit('display_case',{w:2,h:1,size:[36,50],frames:8,fps:4,key:()=>'',light:{x:16,y:-26,r:24,c:'#fff0c0',a:.7},paint(p,o){
   const id=o.item_shown||(typeof o.item==='object'?o.item&&o.item.id:o.item)||'spoon',f=o.gone||(id==='bugnet'?'hasNet':''),out=f&&typeof G!=='undefined'&&G&&G.flags&&G.flags[f],r=R(o.color||WALNUT),c=R(o.cushion||'#b03858');if(f)WATCH.add(f);
   // plinth
-  box(p,1,32,34,4,14,r);p.rect(4,39,28,7,r[1]);p.rect(5,40,27,6,r[3]);p.rect(5,40,26,5,r[2]);p.rect(10,40,16,5,GOLD[2]);p.rect(10,40,16,1,GOLD[4]);p.rect(10,44,16,1,GOLD[1]);
+  p.at(0,-2);box(p,1,32,34,4,14,r);p.rect(4,39,28,7,r[1]);p.rect(5,40,27,6,r[3]);p.rect(5,40,26,5,r[2]);p.rect(10,40,16,5,GOLD[2]);p.rect(10,40,16,1,GOLD[4]);p.rect(10,44,16,1,GOLD[1]);
   if(o.sign)words(p,o.sign,18,40,'#6a3c18',.5);else{p.rect(12,42,8,1,'#7a4a18');p.rect(21,42,3,1,'#7a4a18');}
   // back of the case, cushion, the thing itself
   p.rect(3,6,30,28,'#a8ccd8');p.rect(4,7,28,20,'#d4ecf2');p.rect(4,7,28,5,'#e8f8fc');
@@ -666,7 +666,7 @@ fit('display_case',{w:2,h:1,size:[36,52],frames:8,fps:4,key:()=>'',light:{x:16,y
   else{p.ell(18,29,7,1.6,c[1]);p.stamp(itemPx(id),6,6);}
   // brass edges
   p.rect(2,5,32,2,GOLD[2]);p.rect(2,5,32,1,GOLD[4]);p.rect(2,7,1,26,GOLD[3]);p.rect(33,7,1,26,GOLD[1]);p.rect(2,32,32,1,GOLD[1]);},
-  shine(p,o,s,f){p.rect(3,7,30,25,'#d8f8ff1c');glint(p,4,7,13,25,'#ffffff78',.1);glint(p,22,7,10,25,'#ffffff48',.1);const T=[[9,12],[26,18],[14,20],[24,10]][f>>1];if(!(f&1)){p.set(T[0],T[1],'#ffffff');p.set(T[0]-1,T[1],'#ffffffa0');p.set(T[0]+1,T[1],'#ffffffa0');p.set(T[0],T[1]-1,'#ffffffa0');p.set(T[0],T[1]+1,'#ffffffa0');}}});
+  shine(p,o,s,f){p.at(0,-2);p.rect(3,7,30,25,'#d8f8ff1c');glint(p,4,7,13,25,'#ffffff78',.1);glint(p,22,7,10,25,'#ffffff48',.1);const T=[[9,12],[26,18],[14,20],[24,10]][f>>1];if(!(f&1)){p.set(T[0],T[1],'#ffffff');p.set(T[0]-1,T[1],'#ffffffa0');p.set(T[0]+1,T[1],'#ffffffa0');p.set(T[0],T[1]-1,'#ffffffa0');p.set(T[0],T[1]+1,'#ffffffa0');}}});
 
 /** EXHIBIT A (3×2): a shop dummy of you, asleep, drooling into a bucket. It stops wearing your cap once you have the net back
  *  (flag hasNet); cap:true / cap:false decides by hand. */
@@ -681,19 +681,19 @@ fit('exhibit_bed',{w:3,h:2,size:[56,54],frames:6,fps:3,light:{x:20,y:-20,r:40,c:
   p.rect(7,20,41,14,'#f6f2ea');p.rect(7,30,41,4,'#d4cce0');p.rect(7,30,41,1,'#ffffff');
   pillow(p,7,17,15,11);
   // blanket over a body that breathes by clockwork
-  p.poly([[20,20],[26,15-up],[36,15-up],[44,18],[48,20],[48,37],[20,37]],c[2]);p.poly([[21,19],[26,15-up],[36,15-up],[44,18],[47,20],[21,22]],c[4]);p.poly([[21,22],[47,20],[47,27],[21,28]],c[3]);
-  for(let i=0;i<7;i++)for(let j=0;j<4;j++)if((i+j)&1)p.rect(21+i*4,20+j*4+(i<4?0:0),4,4,j<1?c[3]:j<2?c[2]:c[1]);
-  for(const[a,b]of[[25,21],[33,21],[41,21],[29,25],[37,25],[45,25],[25,29],[33,29],[41,29]])p.rect(a+1,b,2,2,'#f8e8a8');p.rect(20,36,28,2,c[1]);p.rect(20,19,2,18,'#ffffff');p.rect(21,19,1,18,'#d8d0e4');
-  // the dummy: plastic skin, painted-on lashes, a seam at the neck
-  const k=['#a86850','#d89878','#f4c49c','#ffdcb8','#fff0d8'];p.ball(14,19.6,6.6,6,k);p.rect(18,23,3,3,k[1]);p.rect(18,23,1,3,k[0]);
-  if(cap){p.ball(12.6,15.4,6.6,4.4,'#e03c30');p.rect(6,16,4,4,'#e03c30');p.rect(8,17,5,3,'#fbf6ec');p.rect(14,14,7,2,'#a82830');p.rect(14,13,6,1,'#f07868');p.rect(7,20,3,2,'#7a4424');}
-  else{p.ball(11.6,15.6,6.4,4.4,'#7a4424');p.poly([[7,17],[10,22],[7,24]],'#7a4424');p.line(14,13,18,16,'#7a4424',2);p.line(10,12,13,12,'#c08050');}
-  p.path([[12,20],[13,21],[15,21]],'#58301c');p.path([[17,20],[18,21],[19,20]],'#58301c');p.set(11,21,'#58301c');p.rect(11,23,2,1,'#f09080');p.ell(16,23.6,1.4,.9,'#a03848');
+  p.rect(20,23,4,8,'#e87060');for(const y of[24,27,30])p.rect(20,y,4,1,'#fbf4e4');
+  p.poly([[23,21],[28,15-up],[37,15-up],[44,18],[48,20],[48,37],[23,37]],c[2]);p.poly([[23,20],[28,15-up],[37,15-up],[44,18],[47,20],[23,22]],c[4]);p.poly([[23,22],[47,20],[47,27],[23,28]],c[3]);
+  for(let i=0;i<6;i++)for(let j=0;j<4;j++)if((i+j)&1)p.rect(24+i*4,20+j*4,4,4,j<1?c[3]:j<2?c[2]:c[1]);
+  for(const[a,b]of[[28,21],[36,21],[44,21],[32,25],[40,25],[28,29],[36,29],[44,29]])p.rect(a+1,b,2,2,'#f8e8a8');p.rect(22,36,26,2,c[1]);p.rect(22,20,3,17,'#ffffff');p.rect(24,20,1,17,'#d8d0e4');
+  // the dummy: plastic skin, painted-on lashes, mouth open
+  const k=['#a86850','#d89878','#f4c49c','#ffdcb8','#fff0d8'],S={s:k[3],d:k[1],h:'#7a4424',H:'#a86838',o:'#58301c',p:'#f8a898',m:'#a03848',r:'#e03c30',R:'#f47860',q:'#a82830',w:'#fbf6ec'};
+  const head=cap?['...rRRRrrr...','..rRRRrrrrrq.','.rRRwwwwrrrqq','.rRwwwwwwrrqq','qqrrwwwwrrrqq','.qqqqqqqqqqqq']:['..h..hhhh..h.','..hhHHhhhhhh.','.hHHHHhhhhhhh','.hHHhhhhhhhhh','hhhHhhhhhhhhh','.hhshhshhhshh'];
+  p.sprite(8,11,[...head,'.hsssssssssh.','.hsosossososh','.hssossssossh','..ppssssssppd','..sssmmmsssd.','...ssmmmssd..','....ddddddd..'],S);
   // a jointed arm hangs out of the covers, price tag still on
-  p.limb([[24,27],[22,33],[23,38]],1.8,1.5,k);p.rect(21,32,3,1,k[0]);p.ball(23,40,1.8,1.8,k);p.rect(25,37,5,4,'#fff8e0');p.line(24,37,25,38,'#c04848');p.rect(26,39,3,1,'#d04840');
+  p.limb([[25,28],[24,33],[25,38]],1.8,1.5,k);p.rect(23,33,3,1,k[0]);p.rect(24,30,3,1,'#fbf4e4');p.ball(25,40,1.8,1.8,k);p.rect(28,38,6,4,'#fff8e0');p.line(26,38,28,39,'#c04848');p.rect(29,40,4,1,'#d04840');
   // the bucket under the drool
   p.poly([[10,41],[19,41],[18,50],[11,50]],STEEL[2]);p.rect(10,41,2,5,STEEL[4]);p.rect(17,41,2,5,STEEL[1]);p.ell(14.5,41,4.4,1.4,STEEL[4]);p.ell(14.5,41,3.4,.9,'#88d4f4');},
-  shine(p,o,s,f){const b='#a8e4ff';p.path([[16,24],[16,26]],b);p.set(15,24,b);const L=[2,4,6,8,3,2][f];p.rect(15,26,1,L,b);p.set(15,26,'#ffffff');if(f<4)p.rect(14,26+L,3,2,b);else p.rect(14,[34,38][f-4],2,3,b);if(f===4)p.set(14,34,'#ffffff');if(f===0){p.set(11,39,'#c8f0ff');p.set(18,38,'#c8f0ff');}
+  shine(p,o,s,f){const b='#90dcff',L=[2,5,8,11,4,2][f];p.rect(12,22,2,2,b);p.rect(12,24,1,L,b);p.set(12,22,'#ffffff');if(f<4){p.rect(11,24+L,3,2,b);p.set(11,24+L,'#ffffff');}else{p.rect(11,f===4?37:40,2,3,b);p.set(11,f===4?37:40,'#ffffff');}if(f===5||f===0){p.set(9,38-f,'#c8f0ff');p.set(17,38,'#c8f0ff');}
     // cardboard Zs on strings, with a slow nod
     for(const[x,y,q,d]of[[22,8,5,0],[30,4,6,1],[40,1,7,2]]){const n=((f+d)%6)<3?0:1;p.rect(x+(q>>1),0,1,y+n,'#fff8e080');for(let j=0;j<q;j++)for(let i=0;i<q;i++){const on=j<1.5&&q>5?j<1||0:j===0||j===q-1||i===q-1-j;if(on||j===q-1||i===q-1-j){p.set(x+i+1,y+n+j+1,'#30244880');}}for(let j=0;j<q;j++)for(let i=0;i<q;i++)if(j===0||j===q-1||i===q-1-j||(q>5&&i===q-2-j&&i>=0))p.set(x+i,y+n+j,j===0?'#ffffff':'#ffe490');}}});
 
@@ -745,8 +745,6 @@ fit('donation_box',{w:1,h:1,size:[20,36],paint(p,o){const w=R(o.color||WALNUT);
   p.rect(3,11,14,13,'#cdeaf2');p.rect(3,11,14,3,'#e8f8fc');p.rect(3,11,1,13,'#ffffff');p.rect(16,12,1,12,'#98c0d0');
   for(const[x,y,c]of[[5,22,2],[9,22,3],[13,22,2],[7,20,3],[11,20,2],[15,21,3]]){p.ell(x,y,1.9,1.4,GOLD[c-1]);p.ell(x,y-.6,1.9,1.1,GOLD[c]);p.set(x-1,y-1,GOLD[4]);}p.rect(12,18,2,2,'#4888d0');critter(p,'moth',5,14);
   p.rect(2,9,16,3,w[3]);p.rect(2,9,16,1,w[4]);p.rect(2,11,16,1,w[0]);p.rect(7,9,6,1,'#241830');
-  p.rect(3,1,14,8,'#fff8e4');p.rect(3,1,14,1,'#ffffff');p.rect(3,8,14,1,'#d8c098');p.rect(9,8,2,2,w[2]);if(o.sign)words(p,o.sign,10,2,'#c84848',.5);else p.sprite(7,2,['.pp.pp','pPpppp','pppppp','.pppp.','..pp..'],{p:'#e85068',P:'#ffc0c8'});
-  p.ell(9,6,2,1,GOLD[2]);p.rect(8,4,3,3,null);if(o.sign)words(p,o.sign,10,2,'#c84848',.5);},
+  p.rect(2,0,16,9,'#fff8e4');p.rect(2,0,16,1,'#ffffff');p.rect(2,8,16,1,'#d8c098');if(o.sign)words(p,o.sign,10,2,'#c84848',.5);else p.sprite(6,2,['.PP.pp.','PPppppp','ppppppp','.ppppp.','..ppp..','...p...'],{p:'#e85068',P:'#ffb0bc'});},
   shine(p){p.line(5,13,5,19,'#ffffff');p.line(12,14,9,20,'#ffffff70');}});
-
 })();
