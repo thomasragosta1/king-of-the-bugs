@@ -1061,7 +1061,7 @@ defMap('formica',{
   backdrop:cityLights,drawUnder:traffic,drawOver:leafOver,
   objects:[
     ['ch10_palace',23,11,{door:{to:'antcourt',at:'door',dir:'up',need:()=>has('c10_led')||has('c10_crest'),who:'palaceguard',no:s=>palaceNo(s)}}],
-    ['ch10_deep',48,10,{id:'deep10',lit:7,if:()=>!has('c10_crest'),talk:s=>stairTalk(s)}],['ch10_deep',48,10,{id:'deep10',lit:8,if:()=>has('c10_crest')&&!has('c10_stair'),talk:s=>deepScene(s)}],['ch10_deep',48,10,{id:'deep10',open:true,if:()=>has('c10_stair'),talk:s=>deepScene(s)}],
+    ['ch10_deep',48,10,{id:'deep10',lit:7,if:()=>!has('c10_crest'),talk:s=>stairTalk(s)}],['ch10_deep',48,10,{id:'deep10',lit:8,if:()=>has('c10_crest')&&!has('c10_stair'),talk:s=>deepScene(s)}],['ch10_deep',48,10,{id:'deep10',open:true,if:()=>has('c10_stair'),door:{to:'underroot',at:'top',dir:'down',if:()=>DONE()&&/^c11/.test(G.quest||'')},talk:s=>deepScene(s)}],
     ['ch10_office',6,32,{door:{to:'antoffice',at:'door',dir:'up'}}],['ch10_bar',15,38,{door:{to:'aphidbar',at:'door',dir:'up'}}],
     ['ch10_crumb',27,33,{talk:s=>crumbTalk(s)}],['ch10_arena',44,29,{text:['*THE ROLLING SCHOOL.* Today\'s pass rate: *one*.','Yesterday\'s: also one. It was the *same* one. He just likes it.']}],['ch10_bridge',27,43,{}],['ant_arch',27,57,{sub:'POP 11000003',if:()=>!has('c10_joined')}],['ant_arch',27,57,{sub:'POP 11020003',if:()=>has('c10_joined')}],
     ['ant_tower',0,16,{}],['ant_tower',4,10,{}],['ant_tower',12,8,{}],['ant_tower',38,8,{}],['ant_tower',43,7,{}],['ant_tower',56,14,{}],['ant_tower',1,34,{}],['ant_tower',56,31,{}],['ant_tower',50,22,{}],['ant_tower',55,24,{}],['ant_tower',18,55,{}],['ant_tower',34,56,{}],['ant_tower',12,59,{}],['ant_tower',45,59,{}],
@@ -1443,7 +1443,7 @@ async function farmerTalk(s){
     await s.say('farmhand',['I went in to look. I came out and I couldn\'t remember my favourite *leaf*.','Here. Have a bit of the *good* end. For the walk.']);s.heal();s.sfx('heal');s.burst('player','heart',8);await s.wait(16);
     const c=await s.choose('farmer10','You\'re not from here. Maybe it won\'t *know* you.',['I\'ll have a look','What is it?']);
     await s.say('farmer10',c?'It\'s where something *isn\'t*. That\'s the best I\'ve got.':'Hold on to something you *like*. Think about it the whole way.');
-    s.bars(false);s.quest('c10_farm');s.save();return;}
+    s.bars(false);s.rest('fungusfarm',26,17,'left');s.quest('c10_farm');s.save();return;}
   if(Q('c10_farm')){await s.say('farmer10','Straight along the row, to the end. If you find you\'ve sat down, *get up*.');return;}
   await s.say('farmer10',!R('c10_carry')?'Mind the beds.':L(['Look at that. *Pink*. I\'d forgotten it did pink.','It\'s only the edge. The far end\'s still grey, and it goes *down*. Somebody ought to talk to whoever\'s *at the bottom*.'],['If they get over that bridge they\'ll eat the lot. *Fifty million years*, on toast.'],['Twenty thousand new mouths, and forty thousand new *hands*. No. Hang on. A hundred and twenty thousand new *hands*.'],['It\'s come back *all the way down*. It\'s so happy it\'s got *flowers*. It\'s a *fungus*. It doesn\'t DO flowers.']));
 }
@@ -1667,7 +1667,7 @@ inn('antcourt','THE COURT OF WE','ch10_court',{music:'formica',light:'#d8a4a8',d
     ...[[11,17],[12,17],[14,17],[15,17],[11,18],[12,18],[14,18],[15,18],[11,19],[12,19],[14,19],[15,19]].map(([x,y],i)=>({id:'ar'+i,sprite:'c10:armyant'+(i===3?':plaster':i%5===0?':helmet':''),name:'SOLDIER',x,y,dir:'up',noturn:true,if:()=>has('c10_crest'),talk:s=>s.say('ar'+i,['I\'m *allowed to sit down*. I\'m just enjoying knowing it.','They gave me a *biscuit*. It was a very small biscuit. I\'ve still got it.','I work in the *Office* now. I\'m the one who opens the *post*.'][i%3])})),
   ],
   exits:[{x:13,y:25,to:'formica',at:'palace',dir:'down'}],
-  onEnter:async s=>{if(Q('c10_lead')&&!has('c10_sawcourt')){s.flag('c10_sawcourt',true);await s.pan(13,5,80);await s.wait(60);await s.camBack(50);}},
+  onEnter:async s=>{if(Q('c10_lead')&&!has('c10_sawcourt')){s.flag('c10_sawcourt',true);s.rest('formica',29,16,'up');await s.pan(13,5,80);await s.wait(60);await s.camBack(50);}},
 });
 async function queenTalk(s){
   if(!Q('c10_lead')){await s.say('antqueen',!has('c10_crest')?'We are *busy*. All of us.':L('','',['Down, little giant. The Stair, by the palace gate. She is *waiting*, and she has been ever so patient.','We can feel your friend from here. He is *humming*. Does he know he hums?'],['The King of the Bugs. We had him in our *queue*. He had a *number*.','He was very nice about it.']));return;}

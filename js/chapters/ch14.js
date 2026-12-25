@@ -391,8 +391,8 @@ async function force14(s,first){
   eightOff(s);const FR=['IT SAYS *FRAGILE* ON YOUR LABEL. THIS OFFICE IS SORRY ABOUT THAT.','IT SAYS *NOT FRAGILE* ON YOUR LABEL. GOOD.','IT SAYS *"DEPENDS WHO\'S ASKING"* ON YOUR LABEL. THIS OFFICE IS ASKING.'][G.flags.c12_f2];
   if(!first&&World.player.y>15)await s.walk('player',[12,14]).catch(()=>{});s.bars(true);s.face('player','up');await s.pan(12,8,30);s.shake(4,60);s.sfx('rumble');s.music('finalboss');H14.tapes=[tapeDraw];
   if(!flag('c14_fsaid')){setFlag('c14_fsaid');await s.wait(40);await s.read('Behind the bench, the *wrapping paper* starts to move.');await aud(s,['THIS OFFICE REGRETS THE INCONVENIENCE.','PLEASE HOLD STILL. IT WILL BE OVER BY *THURSDAY*.']);}else await aud(s,'THIS OFFICE STILL REGRETS IT.');s.heal();
-  await fight(s,{name:'THE AUDITOR',sprite:'auditor',who:'auditor',team:[['stamptick',55,{nick:'THE STAMP'}],['cyberant',55,{nick:'THE CLERK'}],['cometfly',55,{nick:'THE VAN'}],['holebeetle',56,{nick:'THE HOLE PUNCH'}],['redtape',56,{nick:'THE RED TAPE'}]],bg:'hearing',music:'finalboss',boss:true,noRun:true,money:4190,intro:FR||'PLEASE HOLD STILL. THIS WILL BE OVER BY *THURSDAY*.',lose:'THAT IS NOT IN THE *MANUAL*.',
-    events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('elrey','EL REY WOULD LIKE A *TURN*.');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('auditor','THAT WAS A *RENTAL*.');}},{when:'faint',index:3,once:true,do:async ui=>{ui.shake(4,30);await ui.say('margo','^GO ON, {name}!^');await ui.heal('mine',.35);await ui.msg('Somebody in the third row threw a *sandwich*. It helped.');}},{when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.say('auditor','THIS OFFICE HAS NEVER HAD TO FILL IN THIS PART.');}}]});
+  await fight(s,{name:'THE AUDITOR',sprite:'auditor',who:'auditor',team:[['stamptick',57,{nick:'THE STAMP'}],['cyberant',57,{nick:'THE CLERK'}],['cometfly',57,{nick:'THE VAN'}],['holebeetle',58,{nick:'THE HOLE PUNCH'}],['redtape',59,{nick:'THE RED TAPE'}]],bg:'hearing',music:'finalboss',boss:true,noRun:true,money:4190,intro:FR||'PLEASE HOLD STILL. THIS WILL BE OVER BY *THURSDAY*.',lose:'THAT IS NOT IN THE *MANUAL*.',
+    events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('elrey','EL REY WOULD LIKE A *TURN*.');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('auditor','THAT WAS A *RENTAL*.');}},{when:'faint',index:3,once:true,do:async ui=>{ui.shake(4,30);await ui.say('margo','^GO ON, {name}!^');await ui.heal('mine',.35);await ui.msg('Somebody in the third row threw a *sandwich*. It helped.');}},{when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.say('auditor','THIS OFFICE HAS NEVER HAD TO FILL IN THIS PART.');await ui.stage('foe',{atk:1});}}]});
   H14.tapes=null;setFlag('c14_forced');s.quest('c14_quiet');await quiet14(s,true);
 }
 const tapeDraw=(g,t)=>{for(let i=0;i<9;i++){const y0=20+i*26,s=i%2?-1:1,u=(t*2.2+i*70)%420;g.fillStyle=['#a8242c','#d83c48','#f06068'][i%3];for(let x=0;x<u;x+=2){const px=s>0?x-10:410-x,yy=y0+Math.sin(x*.035+i)*14;g.fillRect(px,yy,2,4);}}};
@@ -405,11 +405,11 @@ async function quiet14(s,first){
   // everyone's level with each other for this one
   const k=kingBug(),top=Math.max(...G.party.map(b=>b.lv));while(k.lv<top)k.lv++;k.hp=statsOf(k).hp;
   let gone=false;const finale=async ui=>{if(gone)return;gone=true;await finale14(ui);};
-  await fight(s,{name:'THE QUIET',sprite:null,team:[['nullmoth',57,{nick:'THE QUIET'}]],bg:'quiet',music:null,quiet:true,boss:true,snacks:0,noRun:true,money:0,intro:'...',lose:'...',
-    events:[{when:'start',do:async ui=>{if(flag('c14_king')){gone=true;return kingUp(ui,1);}gone=false;ui.music(null);ui.quiet(1);await ui.wait(50);await ui.msg('It doesn\'t say anything. It isn\'t *anybody*.');}},
-      {when:'turn',do:async ui=>{if(gone||ui.turn<2)return;const up=ui.fight.mine.filter(f=>f.hp>0&&!f.silent);if(up.length<=1)return finale(ui);await ui.silence();}},
-      {when:'faint',side:'mine',do:async ui=>{if(!gone&&!ui.fight.mine.some(f=>f.hp>0&&!f.silent))await finale(ui);}},
-      {when:'hp',below:.4,once:true,do:finale}]});
+  await fight(s,{name:'THE QUIET',sprite:null,team:[['nullmoth',63,{nick:'THE QUIET'}]],bg:'quiet',music:null,quiet:true,boss:true,snacks:0,noRun:true,money:0,intro:'...',lose:'...',
+    events:[{when:'start',do:async ui=>{if(flag('c14_king')){gone=true;return kingUp(ui,1);}gone=false;ui.music(null);ui.quiet(1);await ui.wait(50);await ui.msg('It doesn\'t say anything. It isn\'t *anybody*.');await ui.msg('Everything you shout at it comes out *small*.');await ui.stage('foe',{def:2});}},
+      {when:'turn',do:async ui=>{if(gone)return loudKing14(ui);if(ui.turn<2)return;const up=ui.fight.mine.filter(f=>f.hp>0&&!f.silent);if(up.length<=1)return finale(ui);await ui.silence();}},
+      {when:'faint',side:'mine',do:async ui=>{const F=ui.fight;if(F.hushed&&!F.loud){await ui.msg('King has to have a *sit down*.');F.over={lost:true};return;}if(!gone&&!ui.fight.mine.some(f=>f.hp>0&&!f.silent))await finale(ui);}},
+      {when:'hp',below:.4,once:true,do:finale},{when:'hp',below:.39,once:true,do:hushKing14}]});
   setFlag('c14_won');await afterQuiet(s);
 }
 async function finale14(ui){
@@ -425,7 +425,18 @@ async function kingUp(ui,again){
   const F=ui.fight,b=kingBug();if(b.id!=='king'){b.id='king';b.nick='KING';b.hp=statsOf(b).hp;b.status=null;}for(const f of F.mine){if(f.bug===b)f.refresh();f.hp=f.max;f.bug.hp=f.max;f.out=false;}
   ui.flash('#fff8e0',50);ui.bg('heart');ui.quiet(0);ui.shake(5,40);ui.sfx('bloom');ui.music('finalking');await ui.unsilence();await ui.swap('mine',b);
   if(!again){await ui.msg('PILLBUG isn\'t a *PILLBUG* any more.');ui.sfx('fanfare');for(let i=0;i<4;i++){ui.burst('mine',['#f8d048','#f06080','#70d0f8','#90e060'],26);await ui.wait(8);}await ui.msg('It\'s *KING*. It was *always* King.');}
-  await ui.stage('mine',{atk:2,def:2,spd:1});await ui.stage('foe',{atk:-2});if(!again)await ui.heal('foe',.35);await ui.say('ch14_all','^ALL HAIL KING!^');ui.hum(100);await ui.msg('*The HUM is FULL.* Everybody\'s waiting for you.');
+  await ui.stage('mine',{atk:1,def:1,spd:1});if(!again)await ui.stage('foe',{def:-2});ui.fight.d.hp=Math.max(ui.fight.d.hp,1);if(!again){await ui.msg('The Quiet has only been using *half* of it.');await ui.heal('foe',1);}await ui.say('ch14_all','^ALL HAIL KING!^');ui.hum(100);await ui.msg('*The HUM is FULL.* Everybody\'s waiting for you.');
+}
+/** Its last trick: it turns everybody down again, and King has to hold on until they come back, one voice at a time. */
+async function hushKing14(ui){
+  const F=ui.fight;if(kingBug().id!=='king')return;F.hushed=ui.turn;ui.hum(-100);ui.music(null);ui.quiet(1);ui.shake(2,30);await ui.wait(40);await ui.msg('The Quiet breathes *in*.');for(const f of F.mine)if(f.bug!==kingBug())f.silent=true;if(F.a.bug!==kingBug())await ui.swap('mine',kingBug());
+  await ui.wait(30);await ui.msg('The shouting stops. *All* of it. King looks round to see where everybody went.');await ui.stage('mine',{atk:-1,def:-1});await ui.heal('foe',.5);await ui.stage('foe',{atk:1});await ui.msg('He\'ll have to *hold on*.');
+}
+async function loudKing14(ui){
+  const F=ui.fight,n=F.hushed===undefined||F.loud?0:ui.turn-F.hushed;if(!n)return;
+  if(n===1){await ui.wait(20);await ui.say('jesse','All hail King.');ui.hum(30);await ui.msg('It\'s only *one person*. It\'s quite a small voice.');}
+  else if(n===2){await ui.say('pip','^ALL HAIL KING!^');ui.hum(30);await ui.msg('That\'s *two*.');}
+  else if(n>=3){F.loud=true;await ui.say('ch14_slug','...All hail King.');await ui.wait(16);ui.quiet(0);ui.music('finalking');ui.shake(6,50);await ui.say('ch14_all','^ALL HAIL KING! ALL HAIL KING!^');await ui.unsilence();await ui.stage('mine',{atk:2});ui.hum(100);await ui.msg('*The HUM is FULL.* Now.');}
 }
 
 // ══ EVERYONE YOU EVER MET ═════════════════════════════════════

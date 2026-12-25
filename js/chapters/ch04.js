@@ -335,8 +335,8 @@ async function tinyTalk(s){
   await s.say('tiny',pick(['Will you be in your seat? You don\'t have to smile. It helps, though.','I\'ve been practising on the fountain. I\'ve apologised to the fountain.','Ba-dum. *Tss*. ...Too loud?']));
 }
 /** Big bugs hide you when you come at them from behind. Walk round to where people can see you. x0..x1 = the tiles it takes up. */
-async function c4Round(s,x0,x1,y,id){const p=World.player;if(p.y>=y||p.x<x0||p.x>x1)return;
-  const w=[[x0-1,y],[x1+1,y],...Array.from({length:x1-x0+1},(_,i)=>[x0+i,y+1])].map(([x,v])=>{if(!World.free(x,v,p,'down')||World.kind(x,v)==='tall')return null;const q=World.pathFor(p,x,v);return q&&q.length<10?[q.length,x,v]:null;}).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
+async function c4Round(s,x0,x1,y,id,front){const p=World.player;if(front?p.y>y:p.y>=y||p.x<x0||p.x>x1)return;
+  const w=[...(front?[]:[[x0-1,y],[x1+1,y]]),...Array.from({length:x1-x0+1},(_,i)=>[x0+i,y+1])].map(([x,v])=>{if(!World.free(x,v,p,'down')||World.kind(x,v)==='tall')return null;const q=World.pathFor(p,x,v);return q&&q.length<10?[q.length,x,v]:null;}).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
   if(!w)return;await s.walk('player',[w[1],w[2]],{speed:8});await s.wait(4);if(id)s.face('player',id);else p.dir=p.x<x0?'right':p.x>x1?'left':'up';}
 const c4Front=(s,id)=>{const e=World.ent(id);return e?c4Round(s,e.x-1,e.x+1,e.y,id):Promise.resolve();};
 /** Sixteen legs' worth of tiptoe, and gone. */
@@ -393,7 +393,7 @@ async function leafTalk(s,i){
   if(was===2){await s.read('A crust, and a note. *"I SAW THAT."*');return;}
   if(was===3){await s.say('crabby','I went with the *yellow*. Do you like the yellow? Don\'t answer.');return;}
   if(was===4){await s.read(flag('c4_rollo')?'An empty leaf. It still smells of bass player.':'"There\'s nobody in here."');if(!flag('c4_rollo'))await rolloTalk(s);return;}
-  await c4Round(s,C4_LEAF[i-1][0],C4_LEAF[i-1][0]+1,C4_LEAF[i-1][1]);s.sfx('knock');s.sfx('thud');await s.wait(24);const n=ch4Knocked();
+  await c4Round(s,C4_LEAF[i-1][0],C4_LEAF[i-1][0]+1,C4_LEAF[i-1][1],null,true);s.sfx('knock');s.sfx('thud');await s.wait(24);const n=ch4Knocked();
   if(n===0){await s.say('wed1','*Occupied!*');await s.say('wed2','We\'re on our *honeymoon!*');await s.choose(null,'It is one leaf.',['Congratulations','In a leaf?']);await s.say('wed1',['We had a look at a petal. Overpriced.','The bass player? He\'s further along. He *hums*. It\'s quite romantic, if you don\'t know him.']);setFlag('c4_l'+i,1);}
   else if(n===1){await s.wait(30);await s.read(['No answer. You look in the end.','It\'s a *sandwich*. It has its own room.','There\'s a note. *"ROLLO\'S. HANDS OFF."*']);await s.choose(null,'Nobody is looking.',['Take a bit','Take a polite bit']);await s.give('leafwrap',2);setFlag('c4_l'+i,2);}
   else if(n===2){await s.say('crabby','I\'m *CHANGING!*');const c=await s.choose(null,'It\'s a crab spider. They change colour. It takes about three days.',['Sorry!','Into what?']);await s.say('crabby',c?'Into someone who *hits people*!':'You\'re *still looking*!');
@@ -489,7 +489,7 @@ const C4_OVER={seventeen:['You\'re on the ceiling, kid.','I\'m not judging. I\'v
   dawn:'*Whoa!* Is that what happens when you get *OLD?*',noon:'I\'m going to do that! After *lunch!* No. We\'ve *had* lunch.',dusk:'Everybody ends up there in the end. ...Sorry. It\'s nearly *six*.',
   nan:'*Feet!* Off my clean sky!',holes:'You\'ll want your pockets sewn up. I can\'t *sew*. I can only do the other thing.',fan:'HOW are you DOING that? Can I do that? I\'m going to do that.',worry:'*DON\'T LET GO!*',critic:'*Gimmicky*. One star.',lampy:'Mind the stars. They\'re *under* you now.',
   doorman:'The bottom handle. We\'ve asked them to take it *off*.',atlasm:'Oh, for goodness\' sake. Now I\'m the wrong way *up*.',moorer:'The moon says hello. The moon says, are you *all right*.'};
-const c4Over=(id,old)=>async(s,e)=>{if(!CH4.over())return old(s,e);if(id==='lunam'){await s.read('Luna turns her card *upside down*, so that you can read it.');await s.say('lunam','"HELLO, DEAR."');return;}return C4_OVER[id]?s.say(id,C4_OVER[id]):old(s,e);};
+const c4Over=(id,old)=>async(s,e)=>{if(!CH4.over())return old(s,e);if(id==='lunam'){await s.read('Luna turns her card *upside down*, so that you can read it.');await s.say('lunam','"HELLO, DEAR."');return;}if(C4_OVER[id])await s.say(id,C4_OVER[id]);if(id==='nan'||!C4_OVER[id])return old(s,e);};
 
 // ══ HIGH ══════════════════════════════════════════════════════
 const c4Two=(a,b,c)=>flag('gameDone')&&c?c:flag('c4_done')?b:a;
@@ -657,7 +657,7 @@ defMap('high',{name:'HIGH, HIGH, HIGH',theme:'ch04_sky',music:'high',bg:'sky',we
     ...[[27,51,'#ff80b8'],[28,50,'#ffd048'],[18,52,'#ff80b8'],[36,49,'#ffd048'],[56,27,'#ffd048'],[57,28,'#60a8ff'],[53,34,'#ff80b8'],[62,27,'#ffd048']].map(([x,y,c])=>['tulip',x,y,{color:c,solid:false}]),
     ...C4_LEAF.map(([x,y],i)=>['ch04_leaf',x,y,{id:'leaf'+(i+1),label:'Knock',if:()=>!(CH4.gone===i+1||flag('c4_who')===i+1&&flag('c4_rollo')),talk:s=>leafTalk(s,i+1)}]),
     ...C4_LEAF.map(([x,y],i)=>['ch04_leaf',x,y,{open:true,if:()=>CH4.gone===i+1||flag('c4_who')===i+1&&flag('c4_rollo'),text:'An empty leaf. It still smells of bass player.'}]),
-    ['sky_tree',57,19+1,{v:1}],['sky_tree',61,28,{v:0}],['sky_tree',50,25,{v:1}],['ch04_star',60,34,{if:'!c4_star3',label:'Look',talk:s=>starTake(s,3)}],
+    ['sky_tree',57,19+1,{v:1}],['sky_tree',62,30,{v:0}],['sky_tree',50,25,{v:1}],['ch04_star',60,34,{if:'!c4_star3',label:'Look',talk:s=>starTake(s,3)}],
     ['tulip',58,26,{color:'#ff9cd0',label:'Look',talk:petalTalk,if:'!c4_petal'}],['signpost',50,28,{text:'*LEAVES.* Knock first. *Second* time, knock louder.'}],
     // upstairs
     ['ch04_stairs',38,7,{label:'Go up',talk:stairsTalk}],['ch04_upside',44,9,{v:2,label:'Knock',text:()=>flag('c4_flip')?'A perfectly ordinary house. You feel a bit silly.':'You can\'t reach the door. It\'s on the *roof*. The roof is on the ground.'}],

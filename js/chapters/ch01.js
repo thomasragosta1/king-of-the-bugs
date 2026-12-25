@@ -493,10 +493,10 @@ async function wellTalk(s){
   const n=G.flags.well||0;
   if(n>=3){await s.read(flag('gameDone')?'You shout *hello*. A great many very small voices shout it back.':['You shout into the well.','A moment later, very far down, something hums back.']);return;}
   const c=await s.choose(null,n?'The well. It\'s a long way down.':['A wishing well. A moment after you lean over it, very far down, something *hums*.','Drop in a coin?'],['Drop a coin','Leave it'],{cancel:1});if(c)return;
-  if(G.money<1){await s.read('You have no coins. You drop in a button and hope nobody checks.');}else G.money--;
+  const broke=G.money<1;if(broke)await s.read('You have no coins. You drop in a button and hope nobody checks.');else G.money--;
   setFlag('well',n+1);s.sfx('whoosh');await s.wait(80);s.sfx('drip');await s.wait(60);
-  if(n===0){s.sfx('coin');await s.read(['*Ting.* Your coin comes back up and lands by your foot.','It\'s been *polished*.']);G.money++;}
-  else if(n===1){s.sfx('coin');await s.read(['Your coin comes back up. So does another one, from 1962.','They have both been polished, and they are both wearing tiny *scarves*.']);G.money+=2;}
+  if(n===0){s.sfx('coin');await s.read(broke?['*Ting.* Your button comes back up, with a coin. The coin has a note on it.','*"You looked like you needed it."*']:['*Ting.* Your coin comes back up and lands by your foot.','It\'s been *polished*.']);G.money++;}
+  else if(n===1){s.sfx('coin');await s.read([broke?'Your button comes back up. So do two coins, from 1962.':'Your coin comes back up. So does another one, from 1962.','They have all been polished, and they are wearing tiny *scarves*.']);G.money+=2;}
   else{s.sfx('paper');await s.read(['This time it\'s a note, folded eleven times. The handwriting is about a millimetre high.','*"PLEASE STOP. It is a very nice roof and you are DENTING it. Yours, Everyone Down Here."*','There\'s some money with it. For the bus, it says.']);await s.money(60);}
 }
 async function antTalk(s){
@@ -536,6 +536,7 @@ async function cricketConcert(s){
   await s.wait(40);await s.emote('agnes','...',60);await s.say('agnes',"I still don't like them.");await s.wait(50);await s.emote('agnes','heart',50);
   s.mapMusic();setFlag('choirSang');await s.camBack(30);s.bars(false);
   await s.say('agnes','Take this. I was saving it for something special. I think this was it.');await s.give('growjelly');
+  if(!G.gearOwned.beanie){await s.say('agnes','And this. I knitted it for the big one, but he says it *itches*.');await s.gear('hat','beanie');}
 }
 
 // ── the bakery round ────────────────────────────────────────
@@ -601,12 +602,15 @@ async function pettiboneTalk(s){
   }
   if(G.quest==='c1_tour'){
     if(tourSeen()<3){await s.say('pettibone',"Three exhibits. No running. No lying down.");return;}
+    if(!flag('c1_duel')){
     const c=await s.choose('pettibone','Well then, "Sleeper". One thing in this museum is *wrong*. What is it?',['The bed','The spoon','The photograph']);
     if(c!==2){await s.say('pettibone',c===0?'The bed is accurate to the *crumb*. Look again.':'How DARE you. That spoon has been *authenticated*.');return;}
     await s.choose('pettibone','The photograph? I wrote that caption myself.',["It wasn't a crustacean",'He had a name'],{});
     await s.wait(30);await s.emote('player','...',50);
     await s.read('He had a name. It\'s right there. It\'s on the tip of your...','');
-    await s.say('pettibone',['Nobody has *ever* questioned the crustacean.','...Prove it. The real Sleeper was the best bug catcher in Mosswick. I have moths in here that nobody can shift. *En garde.*','Museum rules, though. Everyone gets a biscuit before a duel.']);s.heal();s.burst('player','heart',6);await s.wait(24);
+    await s.say('pettibone',['Nobody has *ever* questioned the crustacean.','...Prove it. The real Sleeper was the best bug catcher in Mosswick. I have moths in here that nobody can shift. *En garde.*','Museum rules, though. Everyone gets a biscuit before a duel.']);setFlag('c1_duel');
+    }else await s.say('pettibone',['Back for more? The moths have been doing *stretches*.','Biscuit first. *En garde.*']);
+    s.heal();s.burst('player','heart',6);await s.wait(24);
     await s.battle({name:'CURATOR PETTIBONE',sprite:'pettibone',who:'pettibone',team:c1_fit([['clothesmoth',4],['clothesmoth',3]],[['clothesmoth',2],['clothesmoth',2]],[['clothesmoth',4],['clothesmoth',4]]),bg:'lab',money:80,lose:'My word. That was a *professional* swing.'});
     await s.say('pettibone',['You\'re you. You\'re actually you. Ten years I\'ve been doing your voice.','(clears throat, in your voice) "Five more minutes." ...It\'s not even close, is it.']);
     await s.walk('pettibone','r1 u0');s.sfx('glass');await s.say('pettibone','You had better have this back.');
@@ -783,7 +787,7 @@ defMap('mossywoods',{
   objects:[
     ['log_cabin',33,8,{door:{to:'margocabin',at:'door',dir:'up',need:()=>hasCrest('moss')||questReached('c1_crest'),no:'A note on the door: *"Out being outdoors. - M."*'}}],
     ...[['ft1',23,8],['ft2',28,7],['ft3',29,10]].map(([id,x,y])=>['fruittree',x,y,{id,get fruit(){return flag(id)?'#6cba50':'#f0a030';},get cocoon(){return id==='ft3'&&!flag(id);},label:'Shake',usable:()=>questReached('c1_shake'),talk:(s,o)=>shakeTree(s,o,id)}]),
-    ...[['post1',39,29],['post2',25,29],['post3',15,37]].flatMap(([id,x,y])=>[['ch01_post',x,y,{id,down:true,label:'Look',if:()=>!flag(id)&&!(id==='post3'&&G.flags.antRun),talk:s=>fixSign(s,id)}],['ch01_post',x,y,{id,if:()=>flag(id),talk:s=>fixSign(s,id)}]]),
+    ...[['post1',40,25],['post2',25,29],['post3',15,37]].flatMap(([id,x,y])=>[['ch01_post',x,y,{id,down:true,label:'Look',if:()=>!flag(id)&&!(id==='post3'&&G.flags.antRun),talk:s=>fixSign(s,id)}],['ch01_post',x,y,{id,if:()=>flag(id),talk:s=>fixSign(s,id)}]]),
     ...[[1,10,38],[2,7,39]].map(([n,x,y])=>['ch01_post',x,y,{id:'post3',ants:true,label:'Catch',if:()=>!flag('post3')&&G.flags.antRun===n,talk:antSign}]),
     ['ch01_steps',35,17,{}],['waterfall',43,17,{}],
     ['sign',29,43,{text:['*MOSSY WOODS*','Stay on the path. Or don\'t. The path is mostly a suggestion.','- Warden M.']}],['sign',52,25,{text:'*EAST:* Murky Pond. "It\'s not that murky." - The Pond'}],['sign',16,32,{text:['*LEDGE.* Hop down, never up.','Warden\'s record: eleven in a row. Broke a toe on nine.']}],
@@ -928,8 +932,10 @@ async function quietFight(s){
 async function margoCrest(s){
   if(hasCrest('moss')){await s.say('margo',flag('gameDone')?['I shouted for him, you know. At that hearing. Loudest one there.','They asked me to stop. I did *not* stop.']:pick(['East gate\'s open! Mind the pond. It\'s *full* of water.','Eight courts, eight crests. My gran had stories. Can\'t remember a word of \'em. Nobody can. Funny, that.']));return;}
   if(G.quest!=='c1_crest'){await s.say('margo',["It's gone all wrong up in the north-west clearing. The *colour's* come off.","I've been a warden thirty years, and I don't know what to do about a colour."]);return;}
+  if(flag('c1_bout')){await s.say('margo',['BACK! Good! I\'ve been warming up on a *shrub*. The shrub lost.','Eat something. Then *GO!*']);}else{
   await s.say('margo',['I\'ve walked that clearing every day for thirty years. This morning I couldn\'t make my legs go in.','And you just *strolled* up and thumped it. Fresh out of bed!']);
-  await s.say('margo',"Right then. The *Moss Crest* isn't a badge. You don't earn it. The woods say yes to you, or they don't. Let's ask 'em. *LOUDLY!*");await s.say('margo','But eat something first. I\'m loud, I\'m not a *monster*.');s.heal();s.burst('player','heart',6);await s.wait(24);
+  await s.say('margo',"Right then. The *Moss Crest* isn't a badge. You don't earn it. The woods say yes to you, or they don't. Let's ask 'em. *LOUDLY!*");await s.say('margo','But eat something first. I\'m loud, I\'m not a *monster*.');setFlag('c1_bout');}
+  s.heal();s.burst('player','heart',6);await s.wait(24);
   await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',team:c1_fit([['worm',6],['ladybug',7],['stag',9]],[['worm',6],['ladybug',7],['stag',8]],[['worm',4],['ladybug',6],['stag',7]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *lovely!*',
     events:[{when:'hp',index:2,below:.5,once:true,do:async ui=>{await ui.say('margo','OH, NOW HE\'S CROSS! I love it when he\'s cross!');ui.shake(4,20);}}]});
   await s.crest('moss');
