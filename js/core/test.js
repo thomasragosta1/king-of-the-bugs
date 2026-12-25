@@ -16,16 +16,16 @@ const Test={
   async tap(x,y){Input.tap={x,y};await this.run(2);},
   async start(o={}){Scenes.stack=[];Script.running=0;Script.waits=[];Dialog.active=null;Fx.cover=0;Fx.card=null;Fx.tw=null;Fx.bars=Fx.barsTo=0;UI.toasts=[];if(!o.keep){G=freshState();G.name=o.name||'ROBIN';}
     for(const[id,lv,p]of o.party||[])G.party.push(newBug(id,lv,p));if(o.flags)Object.assign(G.flags,o.flags);if(o.items)for(const k in o.items)addItem(k,o.items[k]);if(o.quest)G.quest=o.quest;if(o.crests)G.crests=o.crests;World.nohud=!!o.nohud;Scenes.push('world',{map:o.map,x:o.x,y:o.y,dir:o.dir});if(!o.banner)World.banner=null;await this.run(o.frames||3);if(o.enter&&MAPS[o.map].onEnter){Script.run(MAPS[o.map].onEnter);}},
-  /** Which choice the bot picks: queue with Test.picks.push(index), else the first */
-  pick(a){return this.picks.length?Math.min(this.picks.shift(),a.choices.length-1):0;},
+  /** Which choice the bot picks: queue with Test.picks.push(index); otherwise the first, then the next one each time the same question comes round again. */
+  asked:{},pick(a){if(this.picks.length)return Math.min(this.picks.shift(),a.choices.length-1);const k=a.choices.map(c=>c.t||c).join('|')+(a.who||'');const n=this.asked[k]=(this.asked[k]||0)+1;return(n-1)%a.choices.length;},
   /** Let everything scripted finish. Throws after `max` frames so soft-locks are caught. */
   async settle(max=6000){let n=0;while((Script.running||Dialog.active||Scenes.top&&Scenes.top.name!=='world')&&n++<max)await this.run(1,false);if(n>=max)throw new Error('settle timeout: '+JSON.stringify(this.where()));Main.draw();},
   where(){return{map:World.map&&World.map.id,x:World.player&&World.player.x,y:World.player&&World.player.y,quest:G.quest,scene:Scenes.top&&Scenes.top.name,script:Script.running,dialog:Dialog.active&&{who:Dialog.active.who,text:(Dialog.active.pages[Dialog.active.i]||[]).join(' ')},lv:partyLevel(),crests:G.crests.length,errs:Main.errs};},
   /** The story bot. Follows the guide arrow, uses whatever it points at, auto-wins battles
    *  (winAll) or plays them, and auto-completes minigames. Returns a log of quests with frames taken. */
-  async story(o={}){this.fast=true;this.winAll=o.winAll!==false;let last=G.quest,stuck=0,frames=0;const out=[];const key=()=>[G.quest,World.map.id,World.player.x,World.player.y,Object.keys(G.flags).length,JSON.stringify(G.bag),G.party.length].join('|');let prev='';
+  async story(o={}){this.fast=true;this.winAll=o.winAll!==false;this.asked={};let last=G.quest,stuck=0,frames=0,idle=0,mark='';const out=[];const key=()=>[G.quest,World.map.id,World.player.x,World.player.y,Object.keys(G.flags).length,JSON.stringify(G.bag),G.party.length].join('|');let prev='';
     for(let i=0;i<(o.max||4000);i++){await this.settle(o.settle||20000);if(G.quest!==last){out.push({quest:G.quest,map:World.map.id,lv:partyLevel(),steps:G.stats.steps});last=G.quest;stuck=0;}if((o.until&&G.quest===o.until)||G.flags.gameDone||(o.stop&&o.stop()))return{ok:true,log:out};
-      const g=World.guideTarget();const k=key();if(k===prev)stuck++;else stuck=0;prev=k;if(stuck>(o.patience||25))return{ok:false,why:'stuck',at:this.where(),guide:g&&{x:g.x,y:g.y,exit:g.exit&&g.exit.to},log:out};
+      const g=World.guideTarget();const k=key();if(k===prev)stuck++;else stuck=0;prev=k;const mk=[G.quest,World.map.id,Object.keys(G.flags).length,JSON.stringify(G.bag),G.party.length,G.stats.steps>>9].join('|');if(mk===mark){if(++idle>(o.idle||160))return{ok:false,why:'no progress for '+idle+' tries',at:this.where(),guide:g&&{x:g.x,y:g.y,exit:g.exit&&g.exit.to},log:out};}else{mark=mk;idle=0;}if(stuck>(o.patience||25))return{ok:false,why:'stuck',at:this.where(),guide:g&&{x:g.x,y:g.y,exit:g.exit&&g.exit.to},log:out};
       const p=World.player;if(!g){await this.run(5,false);continue;}World.ents=World.ents.filter(e=>e.kind!=='bug');
       if(stuck>3){// wiggle: step somewhere random then try again
         const d=pick(DIRN);if(World.free(p.x+DIRS[d][0],p.y+DIRS[d][1],p,d)&&!World.exitAt(p.x+DIRS[d][0],p.y+DIRS[d][1])){World.tryStep(p,d,2);await this.run(4,false);continue;}}

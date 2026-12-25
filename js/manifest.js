@@ -23,12 +23,14 @@ const FILES=[
   'chapters/ch06',
   'chapters/ch07',
   'chapters/ch08',
+  'chapters/ch08b',
   'chapters/ch09',
   'chapters/ch10',
   'chapters/ch11',
   'chapters/ch12',
   'chapters/ch13',
   'chapters/ch14',
+  'chapters/post',
   'core/main',
 ];
 if(/[?&]testmap/.test(location.search))FILES.splice(-1,0,'chapters/zz_testmap');

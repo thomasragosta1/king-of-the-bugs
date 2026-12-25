@@ -109,3 +109,15 @@ node tools/snap.js out.png '{"map":"mosswick","x":5,"y":6,"party":[["stag",9]],"
 ```
 Runs the JS inside the page and saves a 960×864 screenshot (use `-` for no picture). Look at the picture every time. Useful: `Test.press('a')`, `Test.run(n)`, `Test.tap(x,y)`, `Test.settle()`, `Test.fast=true` (skips typing and waits), `Test.winAll=true`, `Test.story({until:'questId'})` which plays the main road like a person following the arrow and reports exactly where it gets stuck.
 `node tools/sheet.js out.png bugs stag,bee,…` · `chars pip,margo` · `objs house,tree` · `items` draws contact sheets of art.
+
+
+## Additions (read these too)
+- **Gates**: `gates:{north:[x,y]}` in `defMap`. Exits, doors and `s.warp` accept a gate name as the destination: `{x,y,w,h,to:'mossywoods',at:'south'}`, `s.warp('mosswick','green','down')`.
+- **`extendMap('mosswick',{npcs,objects,exits,triggers,gates,enter:{if,once,run}})`** lets a later chapter add people, props, exits and arrival scenes to an earlier map without touching its file. `enter` hooks run in order after the map's own `onEnter`; `once:'flagName'` runs it one time only.
+- **`s.chapter(n,'TITLE','ACT TWO - …')`** chapter card. **`s.companion('jesse')`** somebody walks behind you (null to stop). **`s.swarm(['bee','stag',…])`** up to 14 bugs trail behind you. **`s.playAs('player_kid')`** play as another sprite (null to stop). These survive map changes and saving.
+- Map fields: `bounce:14` makes every step a slow floaty hop (Moon). `nofollow` / `nocompanion` hide followers. `quietZone:(x,y)=>0..1` greys out part of a map and swaps the music. `nohatch` stops eggs hatching there. `update(){}` runs every frame while the map is active (keep it cheap; use it to notice something and then `Script.run`).
+- **Pickups on the ground**: `['pickup',x,y,{item:{id:'berry',n:2,flag:'it_x'},if:'!it_x'}]` (or `item:{money:200,flag}` / `item:{gear:['hat','x'],flag}`).
+- **`tools/mapkit.js`**: sketch rows with shapes (roads, blobs, borders, scatter), print paste-ready rows. Keep your sketch script in your scratch folder, not in the repo.
+- **`node tools/mapview.js out.png mapId 1`** draws a whole map and lists mistakes: blocked gates, people inside walls, unreachable exits, items and people. Look at the picture *every time you change a map*. Env `Q=questId` or a 5th argument of JS lets you see it in another story state.
+- **`node tools/story.js --from c5 --until c6 --seconds 80`** the story bot plays the main quest by following the guide arrow, using the presets in `tools/presets.js` for the state at the start of that chapter. If the bot can finish with the arrow alone, a ten-year-old can. `--play` makes it fight the battles for real. The bot tries a different answer each time the same question comes round.
+- `node tools/snap.js out.png '<start json>' '<js>'` for anything else; `TOUCH=1` shows the on-screen controls.

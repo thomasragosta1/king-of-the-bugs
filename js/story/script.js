@@ -103,5 +103,5 @@ const S={
   scene:(name,args)=>Scenes.push(name,args),
   save:()=>Save.write(),
 };
-World.place=function(e,x,y){e.x=e.fx=x;e.y=e.fy=y;e.px=x*TS;e.py=y*TS;e.moving=false;e.hx=x;e.hy=y;if(e===this.player){if(this.follower){const f=this.follower;f.x=f.fx=x;f.y=f.fy=y;f.px=x*TS;f.py=y*TS;f.moving=false;}this.snapCam();}};
+World.place=function(e,x,y){e.x=e.fx=x;e.y=e.fy=y;e.px=x*TS;e.py=y*TS;e.moving=false;e.hx=x;e.hy=y;if(e===this.player){this.trail=[];for(const f of this.tail||[]){f.x=f.fx=x;f.y=f.fy=y;f.px=x*TS;f.py=y*TS;f.moving=false;}this.snapCam();}};
 World.pathFor=function(e,x,y){const q=[[e.x,e.y]],from=new Map([[e.x+','+e.y,null]]);while(q.length){const[a,b]=q.shift();if(a===x&&b===y)break;for(const d of DIRN){const nx=a+DIRS[d][0],ny=b+DIRS[d][1],k=nx+','+ny;if(from.has(k)||!this.inside(nx,ny))continue;const ok=(nx===x&&ny===y)||(this.ground(nx,ny)&&this.kind(nx,ny)!=='ledge'&&!this.entAt(nx,ny,e));if(!ok)continue;from.set(k,[a,b,d]);q.push([nx,ny]);}}if(!from.has(x+','+y))return null;const out=[];let k=x+','+y;while(from.get(k)){const[a,b,d]=from.get(k);out.unshift(d);k=a+','+b;}return out;};

@@ -78,7 +78,7 @@ const Terrain={
       map.kind[y*w+x]=KI[e.t];if(e.obj)map.auto.push([e.obj,x,y,Object.assign({auto:true},e.o)]);if(e.solid)(map.xsolid||(map.xsolid=new Set())).add(x+','+y);}
     map.chunks=new Map();
   },
-  kindAt(m,x,y){x=clamp(x,0,m.w-1);y=clamp(y,0,m.h-1);return m.kind[y*m.w+x];},
+  kindAt(m,x,y){if((x<0||y<0||x>=m.w||y>=m.h)&&(THEMES[m.theme]||0).wallstyle)return KI.wall;x=clamp(x,0,m.w-1);y=clamp(y,0,m.h-1);return m.kind[y*m.w+x];},
   /** Change one tile at runtime (bridges appearing, walls opening…) */
   set(m,x,y,kind){m.kind[y*m.w+x]=KI[kind];const c=this.CT;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)m.chunks.delete(Math.floor((x+i*2)/c)+','+Math.floor((y+j*2)/c));},
   ORDER:['path','sand','mud','moss','myc','shallow','water','goo','cliff'],
@@ -134,7 +134,8 @@ const Terrain={
     if(face){const d=H-j; // d: pixels below the lip
       if(wall)return this._wall(th,F,Tp,wx,wy,d,j,H);
       if(d<=1)return F[4];const s=vnoise(wx/4,wy/11,6),g=hash2(wx>>2,wy>>3,8);let v=s>.66?3:s<.3?1:2;if(j<=2)v=0;else if(j<=5)v=Math.max(0,v-1);if(g<.08)v=0;return F[v];}
-    if(wall)return at(lx,ly-1)!==k||at(lx-1,ly)!==k||at(lx+1,ly)!==k?Tp[2]:(j<=H+2?Tp[3]:Tp[0]);
+    // wall tops: a lit rim round the room, then darkness, like looking into a doll's house
+    if(wall){for(let q=1;q<=3;q++)if(at(lx,ly+H+q)!==k)return Tp[3];let near=9;for(let q=1;q<=4&&near===9;q++)if(at(lx,ly-q)!==k||at(lx-q,ly)!==k||at(lx+q,ly)!==k||at(lx-q,ly-q)!==k||at(lx+q,ly-q)!==k||at(lx-q,ly+H)!==k||at(lx+q,ly+H)!==k)near=q;if(near===1)return mix32(Tp[2],'#14101c',.45);if(near<=3)return Tp[2];if(near===4)return mix32(Tp[2],'#14101c',.45);return th.wallstyle?(m.voidColor||'#12121c'):mix32(Tp[1],'#14101c',.5);}
     if(at(lx,ly+H+1)!==k)return Tp[4];
     if(at(lx,ly-1)!==k)return Tp[1];if(at(lx-1,ly)!==k)return Tp[3];if(at(lx+1,ly)!==k)return Tp[1];
     const st=th.ground[0];return(st==='grass'||st==='blade'?TEX.grass:st==='sand'?TEX.sand:st==='dust'?TEX.dust:st==='cloud'?TEX.cloud:TEX.dirt)(wx,wy,Tp);
