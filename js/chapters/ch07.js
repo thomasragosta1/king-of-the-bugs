@@ -780,7 +780,7 @@ async function pageant(s){
   await s.say('nella',"The *floaty* core! That Ms Winks wants! Up at the tower in Mushi City!");await s.say('deet','*NELLA.*');
   await s.say('nella',"...Moo?");await s.wait(40);
   s.sfx('hop');await s.all(s.walk('deet','d2 r5',{speed:5}),s.walk('nella','d3 r4',{speed:5}));s.despawn('deet');s.despawn('nella');
-  s.mapMusic();setFlag('c7_sweet');
+  s.mapMusic();setFlag('c7_sweet');await s.camBack(30);
   await s.say('judge',['First prize, *Steinbeck!* Second prize, Trevor.','He did have lovely legs. All *eight*.']);
   s.sfx('fanfare');await s.read(['The honeyed dates are yours. Steinbeck has already eaten one.',`You got *something sweet*! (${brought()} of 3)`]);
   if(brought()===3)s.quest('c7_fire');

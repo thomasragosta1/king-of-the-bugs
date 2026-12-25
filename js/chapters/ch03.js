@@ -796,7 +796,7 @@ async function c3Jesse(s){
   b2.wakeTo=1;s.sfx('chirp');await s.wait(190);
   await s.read('He looks at you for a very long time.');await s.wait(70);
   b2.wakeTo=0;await s.wait(70);await s.read('Then he rolls himself back up. It takes him *two goes.*');
-  ch3.hide();s.bars(false);s.mapMusic();s.quest('c3_show');
+  ch3.hide();await s.camBack(24);s.bars(false);s.mapMusic();s.quest('c3_show');
 }
 
 // ── the clearing ──

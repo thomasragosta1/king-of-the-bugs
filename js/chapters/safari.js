@@ -289,7 +289,7 @@ const fleeOdds=(b,calm,turn)=>clamp(.02+SP[b.id][0]*.035+(1-calm/100)*.24+turn*.
 /** What an afternoon in a jar does to it: 1 cosy (shines up) · -1 restless (fades) · 0 neither. Same for everybody's jar. */
 const moodOf=b=>b.id==='potato'?0:SP[b.id][3]<=.2?1:SP[b.id][3]>=.5?-1:0,MOODT=60*32;
 /** Seconds of the afternoon that each thing takes */
-const COST={nectar:3,creep:3,net:2},BCOST={nectar:3,creep:3,net:4,box:2,bush:4},RUSH={nectar:0,creep:2,net:4,box:2};
+const COST={nectar:3,creep:3,net:2},BCOST={nectar:2,creep:2,net:4,box:2,bush:4},RUSH={nectar:0,creep:2,net:4,box:2};
 /** What a move costs while the bell is on. In the race to three, nectar is free and it is missing that takes the time */
 const bcost=()=>BO.bell&&BO.bell.kind==='three'?RUSH:BCOST;
 const cmOf=b=>{const c=SP[b.id][2]*(.75+b.sz*.5);return c>=10?Math.round(c)+' cm':c.toFixed(1)+' cm';};
@@ -802,7 +802,7 @@ Scenes.register('saf_rank',{
     rows.forEach((r,i)=>{const at=18+(n-1-i)*16,k=ease.back(clamp((t-at)/12,0,1));if(t<at)return;const y=50+i*50,x=14+(1-k)*300,you=r.who==='you';cutRect(x,y,452,46,'#161a28',5);cutRect(x+2,y+2,448,42,you?'#ffe9a0':i?'#fffaf0':'#fff2c0',4);
       cutRect(x+8,y+7,34,32,['#f0b830','#c4ccd8','#d08a50'][i]||'#b8b0a0',4);H(String(r.place),x+25,y+30,16,INKY,'center');cutRect(x+50,y+5,36,36,'#48587c',3);face(r.who,x+51,y+6,34);{const nm=you?G.name:CAST[r.who].name.replace(/,.*/,'');T(nm,x+94,y+30,textW(nm,20,'bold')>108?16:20,INKY,'left','bold');}
       r.bugs.slice(-4).forEach((b,j)=>{X.drawImage(bugMini(b,(t>>4)&1),x+206+j*25,y+9,28,28);});H(K.val(r.v),x+440,y+31,K.val(r.v).length>7?13:16,i?'#5a6078':'#c8372c','right');});
-    if(t>18+n*16){const y=50+n*50+6;cutRect(14,y,452,60,'#161a28',5);cutRect(16,y+2,448,56,'#e4f4d8',4);T(PLACESAY[me.place]||PLACESAY[5],96,y+26,20,'#2f7a50','left','bold');X.drawImage(ItemArt.get(prize[0]),34,y+8,44,44);T(`${prize[1]>1?prize[1]+' × ':''}${ITEMS[prize[0]].name}`,96,y+49,19,INKY);if(this.a.gold)T('...and the bug is GOLD.',452,y+49,17,'#b87808','right','bold');
+    if(t>18+n*16){const y=50+n*50+6;cutRect(14,y,452,60,'#161a28',5);cutRect(16,y+2,448,56,'#e4f4d8',4);T(rows[0].v>0?PLACESAY[me.place]||PLACESAY[5]:'Nobody caught a thing. The duck is thrilled.',96,y+26,20,'#2f7a50','left','bold');X.drawImage(ItemArt.get(prize[0]),34,y+8,44,44);T(`${prize[1]>1?prize[1]+' × ':''}${ITEMS[prize[0]].name}`,96,y+49,19,INKY);if(this.a.gold)T('...and the bug is GOLD.',452,y+49,17,'#b87808','right','bold');
       if(this.a.say){const w=textW(this.a.say,17,'bold')+24,k2=ease.back(clamp((t-26-n*16)/12,0,1));if(t>26+n*16){cutRect(16,y+68,36,36,'#48587c',3);face(this.a.from,17,y+69,34);X.save();X.translate(62,y+86);X.scale(k2,k2);cutRect(0,-16,w,32,INKY,4);cutRect(2,-14,w-4,28,'#fffaf0',3);X.fillStyle='#fffaf0';X.fillRect(-4,-4,8,8);T(this.a.say,w/2,6,17,INKY,'center','bold');X.restore();}}
       if((t>>5)&1)UI.hint(424,420,'a','','#fff');}
     for(const c of BO.conf){c.y+=c.v;c.x+=Math.sin(c.y*.03+c.s)*1.2;X.fillStyle=c.c;X.fillRect(c.x,c.y,8*Math.abs(Math.sin(c.y*.06+c.s))+2,6);}
@@ -1137,7 +1137,7 @@ async function bellEnd(s){const V=BO.saf,B=V&&V.bell;if(!B)return;const fast=fas
   // written down before anybody is told, so closing the game here can neither lose the prize nor pay it twice
   S.bells++;if(me.place===1){S.won++;S.streak=(S.streak||0)+1;}else S.streak=0;S.lost=me.place===L.length?(S.lost||0)+1:0;S.last=B.kind;S.by=Object.assign({},S.by,{[B.kind]:(S.by[B.kind]||0)+1});setFlag('saf_sp',S);setFlag('saf_bl',{id:prize[0],n:prize[1]});if(currentSlot!==null&&!Test.on)Save.write();
   if(!fast)await s.wait(56);if(B.gold&&!B.gold.gone){World.burst(B.gold.px+8,B.gold.py+8,'star',14,{c:'#ffe860'});BO.drop(B.gold);}World.objs=World.objs.filter(o=>o!==B.obj);V.place=me.place;V.of=L.length;V.kindWas=B.kind;
-  addItem(prize[0],prize[1]);setFlag('saf_bl',0);{const from=me.place===1?L.find(r=>r.who!=='you').who:L[0].who,say=(me.place===1?pick(WHO[from].lost):WINSAY[from]||'Well! Look at that.').replace(/\*/g,'');await s.scene('saf_rank',{rows:L,kind:B.kind,me,prize,from,say,gold:B.by==='you'&&B.kind==='gold'});}
+  addItem(prize[0],prize[1]);setFlag('saf_bl',0);{const none=!(L[0].v>0),from=me.place===1||none?L.find(r=>r.who!=='you').who:L[0].who,say=(none?'...Shall we go *again?*':me.place===1?pick(WHO[from].lost):WINSAY[from]||'Well! Look at that.').replace(/\*/g,'');await s.scene('saf_rank',{rows:L,kind:B.kind,me,prize,from,say,gold:B.by==='you'&&B.kind==='gold'});}
   V.bell=null;for(const e of BO.riv){if(e.tgt&&e.tgt.held===e)e.tgt.held=null;e.tgt=null;e.path=null;e.act=null;e.st='think';e.wait=rint(60,220);e.skill=clamp(e.r.skill+CUPS[V.cup].skill-.1,.16,.9);}
   s.mapMusic();{const e=BO.riv.find(e=>e.rid===L[0].who);if(e){e.vz=2.4;e.z=.1;}}
   if(!V.qual&&V.steps>0&&BO.nets>0)BO.news(`Back to it: *${V.steps}* steps, *${BO.nets}* nets`,'saf_loud');}

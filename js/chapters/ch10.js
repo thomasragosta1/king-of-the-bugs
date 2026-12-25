@@ -1582,7 +1582,7 @@ async function gnomeTalk(s){
   const c=await s.choose('verger','That was *on the note*.',['Just a pill bug','I don\'t know, really']);
   await s.say('verger',c?'No. No, I don\'t suppose you *do*.':['"Just."','We\'re *all* just pill bugs, dear.']);
   await s.wait(30);for(let i=0;i<9;i++){s.jump('ch'+i,1);await s.wait(7);}await s.read('He takes his hat off. Behind him, *one at a time*, so do the ones who haven\'t got hats.');await s.wait(50);await s.walk('descant','d1',{speed:18});s.despawn('descant');s.sfx('rustle');for(let i=20;i>=0;i--){C10.beam=i/20;await s.wait(1);}
-  s.flag('c10_descant',true);s.flag('c10_boot',true);await s.say('verger','No charge for the boot.');s.sfx('item');await s.read('You got *LEFT EIGHTY-ONE*! It\'s red. It would fit on the end of a pencil.');
+  s.flag('c10_descant',true);s.flag('c10_boot',true);await s.say('verger','No charge for the boot.');s.sfx('item');await s.read('You got *LEFT EIGHTY-ONE*! It\'s red. It would fit on the end of a pencil.');await s.camBack(30);
   s.quest('c10_boot');s.bars(false);s.mapMusic();s.save();
 }
 

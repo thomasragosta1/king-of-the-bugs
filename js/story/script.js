@@ -10,7 +10,7 @@ const Script={
   running:0,waits:[],
   tick(){if(!this.waits.length)return;const w=this.waits;this.waits=[];for(const q of w){if(--q.n<=0)q.res();else this.waits.push(q);}},
   wait(n){return n<=0?Promise.resolve():new Promise(res=>this.waits.push({n:typeof Test!=='undefined'&&Test.fast?Math.min(n,2):n,res}));},
-  async run(fn){this.running++;try{return await fn(S);}catch(e){if(e instanceof ScriptAbort){Fx.barsTo=0;if(World.cam)World.cam.follow=true;}else{Main.errs++;console.error('script error',e);UI.toast('Something went wrong here, but you can keep playing.');if(Fx.cover>0)Fx.to(0,10);Fx.barsTo=0;if(World.cam)World.cam.follow=true;}}finally{this.running--;if(!this.running)Fx.barsTo=0;if(!this.running&&World.map){World.refresh();if(!World.follower)World.spawnFollower();Save.auto();}}},
+  async run(fn){this.running++;try{return await fn(S);}catch(e){if(e instanceof ScriptAbort){Fx.barsTo=0;if(World.cam)World.cam.follow=true;}else{Main.errs++;console.error('script error',e);UI.toast('Something went wrong here, but you can keep playing.');if(Fx.cover>0)Fx.to(0,10);Fx.barsTo=0;if(World.cam)World.cam.follow=true;}}finally{this.running--;if(!this.running){Fx.barsTo=0;if(World.map&&!World.cam.follow&&!World.cam.pan)World.cam.follow=true;}if(!this.running&&World.map){World.refresh();if(!World.follower)World.spawnFollower();Save.auto();}}},
 };
 /** The script API. Every method is awaitable. `who` is an NPC id, 'player', a CAST id, or null for the narrator. */
 const S={
