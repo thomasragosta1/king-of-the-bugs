@@ -206,9 +206,11 @@ const rail=(id,o,front)=>{const c=World.cam;for(let y=Math.floor(c.y/16)-1;y<c.y
     if(!front&&!isFloor(id,x,y-1)){X.fillStyle=o.lo;for(let i=2;i<16;i+=5)X.fillRect(X0+i,Y0-6,1,8);X.fillStyle=o.hi;X.fillRect(X0,Y0-8,16,2);X.fillStyle=o.top;X.fillRect(X0,Y0-8,16,1);if((x&3)===0){X.fillStyle=o.post;X.fillRect(X0+6,Y0-11,4,13);X.fillStyle=o.top;X.fillRect(X0+6,Y0-12,4,2);}}
     if(!front){X.fillStyle=o.hi;if(!isFloor(id,x-1,y))X.fillRect(X0,Y0-6,2,18);if(!isFloor(id,x+1,y))X.fillRect(X0+14,Y0-6,2,18);}}};
 const near8=(id,x,y)=>{const o=[];for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&isFloor(id,x+i,y+j))o.push([i,j]);return o;};
-/** Rounds off the ragged tile edge of a floor that ends in the sky: painted once, into the void around it. */
-const skirt=(id,C,reach)=>{const m=MAPS[id],W=m.rows[0].length,H=m.rows.length;return art('skirt_'+id,W*16,H*16,p=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(isFloor(id,x,y))continue;const n=near8(id,x,y);if(!n.length)continue;const below=n.some(k=>k[1]<0&&!k[0]);for(let b=0;b<16;b++)for(let a=0;a<16;a++){let d=99;for(const[i,j]of n){const dx=i<0?a+1:i>0?16-a:0,dy=j<0?b+1:j>0?16-b:0;d=Math.min(d,Math.hypot(dx,dy));}
-      const X0=x*16+a,Y0=y*16+b,q=Math.max(below?9+vnoise(X0/5,3,9)*6:0,reach*(.35+vnoise(X0/11,Y0/11,4)*1.05));if(d>q)continue;const e=q-d,sh=below?(b<3?1:b<7?2:3):e<1.6?0:1;p.set(X0,Y0,C[sh]);if(!below&&e>3&&hash2(X0,Y0)>.93)p.set(X0,Y0,C[2]);}}});};
+/** Rounds off the ragged tile edge of ground that ends in the sky, and gives it a face of rock to hang over the drop. */
+const skirt=(id,C,reach)=>{const m=MAPS[id],W=m.rows[0].length,H=m.rows.length;return art('skirt_'+id,W*16,H*16,p=>{const M=new Uint8Array(W*16*H*16),at=(x,y)=>x>=0&&y>=0&&x<W*16&&y<H*16?M[y*W*16+x]:0;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const f=isFloor(id,x,y),n=f?null:near8(id,x,y);if(!f&&!n.length)continue;for(let b=0;b<16;b++)for(let a=0;a<16;a++){const X0=x*16+a,Y0=y*16+b;let e=99;if(!f){let d=99;for(const[i,j]of n){const dx=i<0?a+1:i>0?16-a:0,dy=j<0?b+1:j>0?16-b:0;d=Math.min(d,Math.hypot(dx,dy));}e=reach*(.35+vnoise(X0/11,Y0/11,4)*1.05)-d;if(e<0)continue;}M[Y0*W*16+X0]=f?2:e>3?3:1;}}
+    for(let x=0;x<W*16;x++)for(let y=0,run=0;y<H*16;y++){const v=at(x,y);if(v){run=0;if(v===2)continue;const rim=!at(x-1,y)||!at(x+1,y)||!at(x,y-1)||!at(x,y+1);p.set(x,y,rim?C[0]:C[1]);if(v===3&&hash2(x,y)>.95)p.set(x,y,C[2]);continue;}
+      if(!y||run<0)continue;if(!run&&!at(x,y-1))continue;run++;const deep=9+vnoise(x/6,2,9)*13;if(run>deep){run=-1;continue;}const cr=vnoise(x/2.4,y/9,6)>.66;p.set(x,y,run<2?C[2]:cr||run>deep-3?C[4]:run<deep*.45?C[3]:mix(C[3],C[4],.5));}});};
 const HALL_LIP={a:'#7c5038',b:'#e8bc78',c:'#4c2c28',d:'#a8744c'},HALL_RAIL={lo:'#8c5c30',hi:'#c88c38',top:'#ffe090',post:'#6c4030'};
 // what falls in the dark: post, slowly, for ever. It stops when he's told you.
 const FALL={on:true,held:0};
@@ -219,7 +221,7 @@ const pit=(cx,cy,t)=>{const im=abyss(),ox=((cx*.4)%300+300)%300,oy=((cy*.4)%300+
 // ── the main road ───────────────────────────────────────────
 const POST=[['c12_l_pip','Pip'],['c12_l_fern','Nurse Fern'],['c12_l_winks','the sleeping CEO'],['c12_l_felix','Dr. Felix'],['c12_l_jesse',"Jesse's letterbox"]];
 const nextPost=()=>POST.find(l=>!flag(l[0]))||POST[4],posted=()=>POST.filter(l=>flag(l[0])).length;
-defQuest('c12',{text:'Launch day! Go and see',map:'mosswick',at:[32,26]});
+defQuest('c12',{text:'Launch day! Go and see',map:'mosswick',at:'green'});
 defQuest('c12_post',{text:()=>posted()===5?'The grass has gone grey, by Jesse\'s house':'Collect the post ('+posted()+' of 5): '+nextPost()[1],map:'mosswick',at:()=>({c12_l_pip:'ch12_pip',c12_l_felix:'ch12_felix',c12_l_winks:'ch12_winks',c12_l_fern:'ch12_fern',c12_l_jesse:'ch12_box'})[nextPost()[0]]});
 defQuest('c12_board',{text:'Up the ramp. Everybody is waving',map:'mosswick',at:[45,33]});
 defQuest('c12_blue',{text:'Touch the blue thing',map:'ch12_bridge',at:'ch12_blue'});
@@ -301,12 +303,15 @@ extendMap('mosswick',{
   triggers:[{x:0,y:0,w:62,h:45,if:()=>Q('c12')&&!flag('c12_in'),run:launchDay}],
   enter:{if:()=>Q('c12')&&!flag('c12_in'),run:launchDay},
 });
+/** Everybody on the green, left to right: a cheer that travels. */
+const crowd=()=>World.ents.filter(e=>e!==World.player&&/^(d_|ch12_(pip|felix))/.test(e.id)&&!['d_joad','d_stein','d_cat','d_deet'].includes(e.id)).sort((a,b)=>a.x-b.x);
+const cheer=async(s,gap=4)=>{const W=crowd();for(let i=0;i<W.length;i++){const e=W[i];if(e.z||e.moving)continue;e.vz=2.2+hash2(i,3)*1.4;e.z=.01;if(i%4===0)s.sfx('hop');if(i%3===0)World.burst(e.px+8,e.py-8,pick(['star','leaf','note']),5,{v:1.3,c:pick(['#f8d048','#f0a0b8','#80d8c0','#ffffff'])});await s.wait(gap);}};
 async function launchDay(s){
   if(flag('c12_in'))return;setFlag('noTravel');s.bars(true);await s.fadeOut(12);s.music(null);
   await s.chapter(12,'DELIVERY DAY','ACT FIVE - THE RETURN');
-  setFlag('c12_in');s.place('player',32,26,'down');withJesse(s);World.refresh();s.place('jesse',33,26,'down');s.rest('mosswick',32,26,'down');s.music('launch');await s.pan(24,21,1);await s.fadeIn(24);await s.wait(40);
-  await s.read(['Everybody you have ever met is standing on the grass.','There is a *spaceship* in the duck pond.']);
-  await s.pan(45,29,90);await s.wait(24);await s.say('nav',"I have *parked*.");s.sfx('squeak');await s.wait(30);await s.say('eng','You have parked on a *duck*.');await s.wait(20);await s.say('nav','The duck has *moved*.');
+  setFlag('c12_in');s.place('player',32,26,'down');withJesse(s);World.refresh();s.place('jesse',33,26,'down');s.rest('mosswick',32,26,'down');s.music('launch');await s.pan(15,22,1);await s.fadeIn(24);await s.wait(20);
+  await s.all(s.pan(31,24,150),cheer(s,5));await s.read('Everybody you have ever met is standing on the grass.');
+  await s.pan(45,29,70);await s.wait(24);await s.read('There is a *spaceship* in the duck pond.');await s.say('nav',"I have *parked*.");s.sfx('squeak');await s.wait(30);await s.say('eng','You have parked on a *duck*.');await s.wait(20);await s.say('nav','The duck has *moved*.');
   s.place('cmd',31,28,'up');s.place('nav',32,29,'up');s.place('eng',33,28,'up');await s.camBack(50);
   s.face('jesse','player');s.face('player','jesse');await s.say('jesse','I got the *kettle*.');await s.wait(30);await s.say('jesse',['I was going to make *tea*.','I went out for ten *minutes*.']);await s.wait(20);
   s.face('player','down');s.face('jesse','down');await s.wait(14);
@@ -362,13 +367,15 @@ async function jesseBox(s){
   await notice(s);
 }
 async function notice(s){
-  await s.wait(30);World.burst(World.player.px+8,World.player.py-60,'leaf',3,{c:'#fff4dc'});s.sfx('paper');await s.emote('player','!',30);
-  await s.read('A sheet of paper comes down out of a clear sky, and lands on the grass. It lands *perfectly* straight.');
+  await s.wait(30);const p=World.player;for(let i=0;i<4;i++)World.parts.push({k:'puff2',s:7-i*.5,x:p.px-8+i,y:p.py-92-i*2,vx:0,vy:1,g:0,t:0,life:92,c:['#b8a890','#fff8e8','#fffdf4','#ffffff'][i]});await s.wait(86);s.sfx('paper');await s.emote('player','!',30);
+  await s.read('A sheet of paper comes down out of a clear sky. It lands *perfectly* straight.');
   await s.say('ch12_note',['NOTICE. *FINAL COLLECTION* IS TONIGHT.','PLEASE LEAVE YOUR PLANET WHERE OUR STAFF CAN *SEE* IT.','THANK YOU FOR YOUR PATIENCE. IT HAS BEEN *NOTED*.'],{pic:null});
-  s.quiet(true);await s.wait(60);await s.read('The band stops. The bunting has gone grey. So has the *grass*.');
-  await s.say('jesse','{name}. By the pond. They\'ve come *early*.');
+  s.quiet(true);await s.wait(50);await s.pan(23,22,60);await s.wait(30);await s.read(['The band has stopped. The bunting is *grey*.','Pip is halfway through a countdown. He has stuck on *eight*.']);await s.wait(20);
+  s.spawn({id:'q_1',sprite:null,bugSprite:'quietmite',x:p.x-5,y:p.y+1,dir:'right'});s.spawn({id:'q_2',sprite:null,bugSprite:'quietmite',x:p.x-5,y:p.y-1,dir:'right'});s.spawn({id:'q_3',sprite:null,bugSprite:'nullmoth',x:p.x-6,y:p.y,dir:'right'});
+  await s.camBack(50);s.face('jesse','left');s.face('player','left');await s.all(s.walk('q_1','r2',{ghost:true,speed:26}),s.walk('q_2','r2',{ghost:true,speed:26}),s.walk('q_3','r3',{ghost:true,speed:20}));
+  await s.say('jesse','{name}. They\'ve come *early*.');
   await s.battle({name:'THE QUIET',sprite:'bug:nullmoth',team:[['quietmite',48],['quietmite',48],['nullmoth',50]],bg:'quiet',music:'battle',money:0,intro:'...',lose:'...'});
-  await s.bloom();await s.wait(16);await s.read('Somebody at the back starts clapping. The band comes in, on *slightly* different notes.');
+  for(const q of['q_1','q_2','q_3'])s.despawn(q);await s.bloom();s.music('launch');await s.pan(23,22,50);await cheer(s,3);await s.say('ch12_pip2','...*SIX!*',{pic:'pip',name:'PIP'});await s.wait(16);await s.camBack(40);
   await s.say('jesse',['Tonight, then.','Come on. Before I read one of those out by *accident*.']);
   s.bars(false);s.quest('c12_board');s.heal();
 }
@@ -449,7 +456,7 @@ const LOOK=[25,13];
 defMap('moon',{
   name:'THE MOON',theme:'moon',music:'moon',bg:'moon',weather:()=>'stars',light:'#c4ccf0',lantern:2,bounce:14,nohatch:true,start:[8,34],startDir:'down',gates:{start:[8,34],depot:[38,12]},voidColor:'#070a20',
   backdrop(g,cx,cy,t){space(cx,cy,t);const im=EARTH(58);X.drawImage(im,Math.round(120+(288-cx)*.42-im.width/2),Math.round(44+(96-cy)*.34-im.height/2));},
-  drawUnder(g,cx,cy){X.drawImage(skirt('moon',['#d4dce8','#b4b6c8','#7c7ea0','#565a80'],13),0,0);},
+  drawUnder(g,cx,cy){X.drawImage(skirt('moon',['#d4dce8','#b4b6c8','#8c8eac','#686a90','#3c3e64'],13),0,0);},
   rows:[/*moon*/
     '                                                  ',
     '                                                  ',

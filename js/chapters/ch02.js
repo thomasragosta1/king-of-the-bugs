@@ -763,6 +763,7 @@ async function theCircle(s){
   s.bars(false);s.quest('c2_king');
 }
 async function enidTalk(s){
+  if(guests())return s.say('c2_enid','I came for the *sandwiches*. And to ask if he got one of the little sorry cards. He got *two*. He keeps them with the good spoons.');
   if(after()&&flag('c2_enid'))return s.say('c2_enid',"A light went over last night. I waved. It *indicated* at me.");
   if(!flag('c2_enid')){
     await s.say('c2_enid',["Shh. I'm spotting. Not birds, love. *Circles*.","That one in the reeds is the third this month. They come down, they press everything flat, and they leave a *card*."]);
@@ -849,6 +850,7 @@ async function tomiTalk(s){
   if(await frogOut(s)){s.face('tomi','c2_frog');await s.say('tomi','And the *frog* will need a form 12...');await s.wait(20);await s.say('c2_frog','Ribbit.');await s.wait(50);await s.emote('tomi','sweat',40);await s.say('tomi',"The frog *outranks* me.");s.face('tomi','player');frogIn(s);}
   await s.battle({name:'SCOUT TOMI',sprite:'tomi',who:'tomi',team:[['ladybug',12],['stag',12],['boatman',13]],bg:'pond',money:220,lose:"You're certified. I am... *re-reading* my certificate."});
   await s.say('tomi',['Accepted. I shall race. By the book. The *whole* book.','Is there a badge? It doesn\'t matter if there isn\'t. *Is there a badge?*']);
+  s.heal();s.sfx('heal');await s.read('Tomi has a badge in *First Aid*. Your bugs are all bandaged, including the ones that were fine. *All better!*');
   setFlag('c2_inv_tomi');await invited(s);
 }
 async function pruTalk(s){

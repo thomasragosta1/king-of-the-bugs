@@ -218,7 +218,7 @@ Scenes.register('ch06_crane',{
     for(let i=0;i<70;i++){const x=((hash2(i,1)*300-c*.06)%300+300)%300-20;X.fillStyle=(i+(this.t>>4))%9?'#c8d8ff':'#ffffff';X.globalAlpha=.4+hash2(i,3)*.6;X.fillRect(x|0,(hash2(i,2)*120)|0,1,1);}X.globalAlpha=1;
     X.drawImage(art('moon2',44,44,p=>{p.ball(22,22,19,19,'#f0ecd0',{dither:.6,amb:.4});p.clip();for(const[x,y,r]of[[15,16,4],[27,13,3],[28,27,5],[17,29,3]])p.ell(x,y,r,r*.9,'#d8d4b4');p.unclip();}),Math.round(182-c*.05),42);
     X.drawImage(hillArt(),Math.round(-c*.25),124);X.drawImage(fieldArt(),Math.round(-c),FLOOR-10);
-    const sx=Math.round(this.x-c),sy=38+Math.sin(this.t*.05)*2;
+    const sx=Math.round(this.x-c),sy=41+Math.sin(this.t*.05)*2;
     // beam
     const on=this.mode==='down'?Math.min(1,this.mt/18):this.mode==='up'||(this.mode==='back'&&this.mt<60)?1:0;if(on){const yb=lerp(sy+38,FLOOR+4,on),f=.32+Math.sin(this.t*.5)*.06;for(let y=sy+36;y<yb;y++){const u=(y-sy-36)/(FLOOR-sy-32),w=8+u*14;X.fillStyle=`rgba(120,255,214,${f*(1-u*.35)+((y-(this.t*2))%14+14)%14/70})`;X.fillRect(Math.round(sx-w),y|0,Math.round(w*2),1);}X.fillStyle='rgba(180,255,230,.35)';X.beginPath();X.ellipse(sx,FLOOR+3,22,5,0,0,TAU);X.fill();}
     else{X.fillStyle='rgba(160,255,224,.28)';for(let y=86;y<FLOOR;y+=7)X.fillRect(sx,y,1,3);X.beginPath();X.ellipse(sx,FLOOR+3,13,3,0,0,TAU);X.fill();}

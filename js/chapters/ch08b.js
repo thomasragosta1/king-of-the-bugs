@@ -15,7 +15,7 @@ Object.assign(CAST,{
   d_mgmt2:{name:'JUST KEITH',sprite:'ch08b_keith',v:1},d_doug:{name:'DOUG, REFEREE',sprite:'ch08b_doug',v:.7},d_norbert:{name:'NORBERT, AGE 8',sprite:'ch08b_norbert',v:1.5},
   d_unseen:{name:'THE UNSEEN',sprite:'ch08b_unseen',v:.6},d_tango:{name:'TANGO, LIGHTS AND SMOKE',sprite:'ch08b_tango',v:1.1},d_campeon:{name:'CAMPEÓN',sprite:'bug:hercules',v:.4},
   d_mo:{name:'MO, ARCADE',sprite:'ch08b_mo',v:1.05},d_otto:{name:'OTTO, THE CAFE',sprite:'ch08b_otto',v:.75},d_writer:{name:'THE NOVELIST',sprite:'ch08b_writer',v:.95},
-  d_ines:{name:'INES',sprite:'ch08b_ines',v:1},d_walt:{name:'WALT',sprite:'ch08b_walt',v:.65},d_crowd:{name:'THE CROWD',pic:null,v:1},
+  d_vendo:{name:'THE VENDING MACHINE',sprite:'ch08b_vendo',v:.3},d_ines:{name:'INES',sprite:'ch08b_ines',v:1},d_walt:{name:'WALT',sprite:'ch08b_walt',v:.65},d_crowd:{name:'THE CROWD',pic:null,v:1},
 });
 
 // ── people ──────────────────────────────────────────────────
@@ -203,6 +203,8 @@ MINE.ch08b_reydown={plain:true,portrait:()=>{},battler:()=>{},ow(p){
   const im=makeCanvas(48,56),g=im.getContext('2d');Chars.draw(g,'elrey',24,G0+2,'down',0,{t:0});const d=g.getImageData(0,0,48,56).data,G=G0,c=ramp('#c8303c');
   p.gpoly([[-13,G-10],[23,G-12],[28,G-3],[21,G+1],[-9,G+1]],c);p.line(-13,G-10,23,G-12,'#f0c030',1);
   for(let y=14;y<56;y++)for(let x=0;x<48;x++){const i=(y*48+x)*4;if(d[i+3]<200)continue;const isCape=d[i]>150&&d[i+1]<80&&d[i+2]<90;if(isCape)continue;const nx=Math.round(y-31),ny=Math.round(G-5+(24-x)*.72);p.set(nx-2,ny,'#'+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,'0')).join(''));}}};
+/** Where Steinbeck was */
+defObj('ch08b_dent',{w:1,h:1,solid:false,flat:true,size:[30,18],art(p){p.ell(15,9,13,7,'#00000022');p.ell(15,10,11,5,'#00000022');p.poly([[17,4],[26,6],[24,13],[15,11]],'#f8f4e4');for(let i=0;i<3;i++)p.line(18,6+i*2,23,7+i*2,'#8890a0');p.ring(20.5,9,3,1.8,'#d84848');}});
 /** The machine as the Hall of Champions keeps it now: upright, lit, and rather pleased. */
 defObj('ch08b_vendup',{w:3,h:2,frames:2,fps:1,size:[54,74],light:{y:-34,r:44,c:'#ffd0a0',a:.7},art(p,o,s,f){const w=ramp('#8a5c44');p.ell(27,71,25,3,'#1e14324d');p.rect(2,60,50,11,w[2]);p.rect(2,60,50,2,w[4]);p.rect(2,69,50,2,w[0]);p.rect(15,63,24,5,'#e8c048');px(p,'0-2',27,63,'#584010',.5);vendo(p,8,3,.94,{sign:f?'THANKS':'SNACKS'});p.outline();}});
 /** Champions nobody remembers, in marble, in their masks */
@@ -227,8 +229,8 @@ defObj('ch08b_popcorn',{w:2,h:1,frames:4,fps:5,size:[36,52],light:{y:-30,r:34,c:
 defObj('ch08b_mat',{w:5,h:3,flat:true,solid:false,size:[80,48],art(p){for(let i=0;i<5;i++)for(let j=0;j<3;j++){const c=ramp((i+j)%2?'#3c6cb8':'#4878c4');p.rect(i*16,j*16,16,16,c[2]);p.rect(i*16,j*16,16,1,c[3]);p.rect(i*16,j*16,1,16,c[3]);p.rect(i*16+15,j*16,1,16,c[1]);p.rect(i*16,j*16+15,16,1,c[1]);}p.rect(0,0,80,1,'#284478');p.rect(0,47,80,1,'#203460');p.rect(0,0,1,48,'#284478');p.rect(79,0,1,48,'#203460');for(const y of[1,45])for(let i=0;i<10;i++)p.rect(2+i*8,y,4,2,'#f0c840');}});
 defObj('ch08b_shower',{w:2,h:2,solid:['##','..'],frames:4,fps:4,size:[38,66],art(p,o,s,f){const t=ramp('#b8dce0'),m=ramp('#8c94ac'),c=ramp('#e888a8');p.rect(1,3,36,44,t[2]);for(let j=0;j<6;j++)for(let i=0;i<5;i++){p.rect(2+i*7,4+j*7,6,6,(i+j)%4===0?t[4]:t[3]);p.rect(2+i*7,9+j*7,6,1,t[2]);}p.rect(1,47,36,18,t[1]);p.rect(2,48,34,16,t[2]);for(let i=0;i<4;i++)p.rect(2,49+i*4,34,1,t[1]);p.rect(1,3,36,1,m[4]);
   p.line(20,8,20,14,m[2],2);p.rect(15,14,11,3,m[3]);p.rect(15,17,11,1,m[0]);p.ball(28,26,2,2,ramp('#e85868'));p.ball(28,31,2,2,ramp('#4890e0'));for(let i=0;i<3;i++){const y=20+((i*11+f*7)%27);p.rect(17+i*3,y,1,3,'#f0fcff');}
-  for(let i=0;i<4;i++)p.gpoly([[1+i*3,4],[4+i*3,4],[4+i*2.6,50],[1+i*2.4,50]],c);p.rect(0,3,38,2,m[2]);
-  p.ell(20,57,5,2.8,m[0]);if(flag('c8b_won')||o.gone){p.ell(20,57,3.6,1.8,'#201828');}else{p.ell(20,57,4,2,'#18a0b0');p.ell(20,56.6,2.6,1.2,'#58f8e8');p.set(18+f%2,56,'#ff58c0');p.set(22,57,'#f8f060');if(f===1){p.set(20,54,'#ffffff');p.rect(19,55,3,1,'#ffffff');}}p.outline();}});
+  for(let i=0;i<13;i++)p.rect(1+i,5,1,45-(i%4===1?2:0),c[[3,2,1,2][i%4]]);p.rect(1,5,13,2,c[1]);p.rect(1,46,13,1,c[4]);p.rect(0,3,38,2,m[2]);for(let i=0;i<4;i++)p.set(2+i*4,5,m[4]);
+  p.ell(20,57,5,2.8,m[0]);if(o.gone){p.ell(20,57,3.6,1.8,'#201828');}else{p.ell(20,57,4,2,'#18a0b0');p.ell(20,56.6,2.6,1.2,'#58f8e8');p.set(18+f%2,56,'#ff58c0');p.set(22,57,'#f8f060');if(f===1){p.set(20,54,'#ffffff');p.rect(19,55,3,1,'#ffffff');}}p.outline();}});
 defObj('ch08b_towels',{w:1,h:1,size:[22,30],art(p){const w=ramp('#a87048');p.ell(11,27,9,2.4,'#1e14324d');p.rect(2,8,18,18,w[1]);p.rect(2,8,2,18,w[3]);p.rect(18,8,2,18,w[0]);['#f4f0f0','#e888a8','#f4f0f0','#58b8a8'].forEach((c,i)=>{const r=ramp(c);p.rect(4,22-i*5,14,4,r[2]);p.rect(4,22-i*5,14,1,r[4]);p.rect(4,25-i*5,14,1,r[1]);});p.outline();}});
 
 // ── the arcade ──────────────────────────────────────────────
@@ -381,6 +383,14 @@ async function philTalk(s){
   if(flag('c8b_finger')){await s.say(me,R5('Masks, mugs, tea towels. If it\'s flat, he\'s *on* it.','Heard you won one! I\'ve started a mug. It\'s just a *question mark* so far.','I\'ve sold a mug with *you* on it! To your *opponent!*','If you beat him, I am *ruined*. Good luck, though!'));return;}
   if(await s.yes(me,'Official EL REY *nectar!* Same stuff he drinks! Twelve coins, or free if you can do the *pose*.','Do the pose','No thanks')){World.player.dir='down';await s.jump('player',2.6);s.sfx('horn');s.burst('player','star',10);await s.wait(20);await s.say(me,['...','I\'ve seen it done *better*, and I\'ve seen it done by a *horse*. But you can have it.']);await s.give('nectar',2);setFlag('c8b_finger');}else await s.say(me,'Nobody wants to do the pose. *I* do the pose. I do it at *home*.');
 }
+/** Be El Rey, for one photograph. */
+async function cutTalk(s){
+  if(!await s.yes(null,'*BE EL REY!* There\'s a painted wrestler with a *hole* where the face goes.','Put your head in','Better not'))return;
+  const p=World.player;await s.walk('player',[21,10]);s.hide('player');RING.cut='player';s.sfx('pop');await s.wait(40);
+  for(;;){for(let i=0;i<3;i++){s.sfx('click');await s.wait(24);}s.flash('#ffffff',14);s.sfx('ding');await s.wait(20);const n=flag('c8b_photo')||0;setFlag('c8b_photo',n+1);
+    await s.read(['A photo slides out of a slot. You look *magnificent*. Your eyes are *shut*.','Your eyes are *shut* again.','You hold them open with your fingers. It\'s a very good photo of your *fingers*.','They\'re *open!* It\'s perfect! There\'s a *thumb* over it.'][n%4]);if(await s.choose(null,'*BE EL REY!*',['One more','That\'ll do'])!==0)break;}
+  RING.cut=null;p.dir='down';s.hide('player',false);
+}
 async function fanTalk(s,i){
   const id='d_fan'+(i===5?'x':i),w=i===5?'d_mum':id,A={
     1:[L4(R5('*I\'m* his biggest fan. I\'ve been here since *Tuesday*.','Who\'s this *'+ringName()+'* everyone\'s on about?','I\'m still his biggest fan. I\'ve just got a *second favourite*.','I feel sick. I\'ve had nine hot dogs and I feel *sick*.','He got up and he *smiled!* Did you see? He\'s never smiled! It\'s a lovely *smile!*'),'Is it me or has it gone *quiet?*','I\'m *your* biggest fan. I\'ve been here since Tuesday.')],
@@ -394,23 +404,53 @@ async function fanTalk(s,i){
 // ═══ THE HALL ════════════════════════════════════════════════
 const NB='d_norbert';
 async function hallTour(s){
-  if(flag('c8b_tour')){return;}
-  s.bars(true);const n=World.ent(NB);if(!n){setFlag('c8b_tour');return;}s.face(NB,'player');await s.emote(NB,'!',34);const p=World.player;await s.walk(NB,[p.x+1<24?p.x+1:p.x-1,p.y]);s.face(NB,'player');s.face('player',NB);
+  if(flag('c8b_tour'))return;const n=World.ent(NB);if(!n){setFlag('c8b_tour');return;}
+  s.bars(true);if(flag('c8b_t1')){s.face(NB,'player');await s.say(NB,'It\'s *still* up. I\'ve been keeping it *talking*.');return vendoFight(s);}
+  s.face(NB,'player');await s.emote(NB,'!',34);const p=World.player;await s.walk(NB,[p.x+1,p.y]);s.face(NB,'player');s.face('player',NB);
   await s.say(NB,['Are you the new *fighter?* Dolores never lets anyone be the new fighter.','I\'m *Norbert*. I\'m eight. I know everything about this.']);
   const c=await s.choose(NB,'How much can a rhinoceros beetle lift?',['Eight hundred times its weight','A hundred times its weight','Loads']);
   if(c===0)await s.say(NB,['*Technically* it\'s a hundred. A man measured it.','He made it walk on a *treadmill* with little weights on. That\'s a *job*.']);
   if(c===1){await s.emote(NB,'star',40);await s.say(NB,['...*Technically* you\'re right.','Nobody\'s ever *right*. I don\'t know what to say now.']);}
   if(c===2)await s.say(NB,['*Loads* isn\'t a number.','It\'s a hundred times. A man measured it, on a treadmill.']);
   await s.say(NB,'Come on. I do *tours*.');
-  await s.all(s.walk(NB,[5,4]),s.walk('player',[4,4]));s.face(NB,'up');s.face('player','up');
+  await s.all(s.walk(NB,[4,5]),s.walk('player',[3,5]));s.face(NB,'up');s.face('player','up');
   await s.say(NB,['The *first* champion. 1931. *THE MIGHTY GERALD*.','He fought a *door*. It opened. So he won.']);
-  await s.all(s.walk(NB,[9,4]),s.walk('player',[8,4]));s.face(NB,'up');s.face('player','up');
-  await s.say(NB,['These are all the people El Rey\'s beaten. Nine years. A hundred and eleven people.','And *that* vending machine. It owed him a *sandwich*.']);
-  await s.all(s.walk(NB,[13,4]),s.walk('player',[12,4]));s.face(NB,'up');s.face('player','up');s.music(null);await s.wait(30);
-  await s.say(NB,['And that\'s *THE DOCTOR*. He only came in because it was *raining*.','One fight. *Four seconds.* The bell was still going.']);
-  await s.say(NB,['Then he bought the other man a coffee, put some *soil* in it, and went home.','Nobody ever saw him again. He didn\'t even take the *belt*.']);
+  await s.all(s.walk(NB,[7,5]),s.walk('player',[6,5]));s.face(NB,'up');s.face('player','up');
+  await s.say(NB,'And everybody *El Rey\'s* beaten. Nine years. A hundred and eleven people.');
+  await s.all(s.walk(NB,[10,5]),s.walk('player',[9,5]));s.face(NB,'up');s.face('player','up');
+  await s.say(NB,['And *this* vending machine. It owed him a *sandwich*.','It\'s been lying there ever since. It isn\'t even plugged in.']);
+  setFlag('c8b_t1');await vendoFight(s);
+}
+/** Nine years on its back, and now somebody turns up in boots. Leads straight on to the last photograph. */
+async function vendoFight(s){
+  const V='vendo',v=World.objs.find(o=>o.type==='ch08b_vend');s.rest('domehall',4,9,'up');s.music(null);
+  if(World.player.y!==5||World.player.x!==9)await s.all(s.walk(NB,[10,5]),s.walk('player',[9,5]));s.face(NB,'up');s.face('player','up');
+  for(let i=0;i<2;i++){if(v)v.hurt=1;s.sfx('squeak');await s.wait(26);if(v)v.hurt=0;await s.wait(24+i*20);}await s.read('*Clunk.* All its lights come *on*.');
+  await s.all(s.walk(NB,'d1',{ghost:true}),s.walk('player','d1',{ghost:true}));s.face(NB,'up');s.face('player','up');await s.wait(20);
+  s.spawn({id:V,sprite:'ch08b_vendo',x:9,y:4,dir:'down'});World.refresh();s.sfx('explode');s.shake(4,20);await s.jump(V,5);s.sfx('thud');s.shake(8,24);s.burst(V,'dust',18);await s.wait(30);
+  await s.say('d_vendo','*PLEASE MAKE A SELECTION.*');await s.emote(NB,'!',30);await s.say(NB,['It wants a *rematch*.','I don\'t think it minds who *with*.']);
+  if(!flag('c8b_vb')){setFlag('c8b_vb');await s.say(BA,'*IS THAT A FIGHT?!*',{name:'SOMEBODY IN THE CORRIDOR'});s.sfx('door');s.spawn({id:BA,sprite:'ch08b_barry',x:3,y:11,dir:'up'});s.spawn({id:MO,sprite:'ch08b_maureen',x:4,y:11,dir:'up'});await s.all(s.walk(BA,'u5 r4',{run:true,ghost:true}),s.walk(MO,'u5 r2',{ghost:true}));s.face(BA,'up');s.face(MO,'right');
+    await s.say(MO,'We\'re not on for *ten minutes*, Barry.');await s.jump(BA,2);await s.say(BA,'*LADIES AND GENTLEMAN!*');await s.say(MO,'He\'s *eight*, Barry.');}
+  s.sfx('bell');await s.battle({name:'THE VENDING MACHINE',sprite:'ch08b_vendo',who:'d_vendo',team:[['silverfish',33,{nick:'A1 CRISPS'}],['housefly',33,{nick:'B2 NUTS'}],['weevil',34,{nick:'C3 CRACKERS'}]],bg:'dome',music:'trainer',money:400,intro:'*EXACT CHANGE ONLY.*',lose:'*THANK YOU. COME AGAIN.*',
+    events:[{when:'start',do:async ui=>{await ui.say(BA,'In the *RED* corner! It\'s *ALL* red! It\'s a *VENDING MACHINE!*');await ui.say(MO,'It\'s been nine years. Things have moved *in*.');}},
+      {when:'faint',index:0,once:true,do:async ui=>{await ui.say(MO,'That was a *silverfish*. They were here before the *dinosaurs*, Barry. They mostly eat *glue*.');await ui.say(BA,'I\'ve had *worse!*');}},
+      {when:'hp',index:2,below:.5,do:async ui=>{ui.sfx('squeak');await ui.say('d_vendo','*PLEASE WAIT.* ... *PLEASE WAIT.*');}}]});
+  setFlag('c8b_vendo');s.sfx('bell');await s.wait(16);s.sfx('drop');await s.wait(30);await s.read(['*Clunk.* Something drops into the tray.','It\'s the *sandwich*.']);await s.say(NB,['Nobody *touch* it.','That\'s *evidence*.']);
+  await s.say('d_vendo','*DON\'T FORGET YOUR CHANGE.*');await s.give('nectar',3,{text:'It gives you *3× nectar*, and hums.'});
+  if(World.ent(BA)){await s.say(BA,'What a *CURTAIN RAISER!*');await s.say(MO,'It was a *corridor*, Barry. Come on. You\'ve not had your throat sweet.');await s.all(s.walk(BA,'l4 d5',{ghost:true}),s.walk(MO,'l3 d5',{ghost:true}));s.sfx('door');s.despawn(BA);s.despawn(MO);}
+  await s.jump(V,3);s.despawn(V);World.refresh();s.sfx('click');s.shake(2,8);await s.wait(30);
+  await s.say(NB,['People don\'t usually win on the *tour*.','There\'s one more. It\'s the *strange* one.']);
+  await s.all(s.walk(NB,[13,5]),s.walk('player',[12,5]));s.face(NB,'up');s.face('player','up');await s.wait(30);
+  await s.say(NB,['*THE DOCTOR*. He only came in because it was *raining*.','One fight. *Four seconds.* The bell was still going.']);
+  await s.say(NB,['Then he bought the other man a coffee, put some *soil* in it, and went home.','He didn\'t even take the *belt*.']);
   await s.wait(20);await s.read('A thin man, very straight, in very dark glasses. Indoors. At *night*.');s.mapMusic();
-  setFlag('c8b_tour');s.bars(false);await s.all(s.walk(NB,[17,4]),s.walk('player',[16,4]));s.face(NB,'up');s.face('player','up');await wallOfNames(s);
+  setFlag('c8b_tour');s.bars(false);await s.all(s.walk(NB,[17,5]),s.walk('player',[16,5]));s.face(NB,'up');s.face('player','up');await wallOfNames(s);
+}
+/** It never says no to another go, once everything else is over. */
+async function vendoAgain(s){
+  await s.read('*THE VENDING MACHINE.* Two fights, two defeats. It\'s never looked *better*.');if(!flag('gameDone')||!await s.yes('d_vendo','*INSERT CHALLENGER.*','Go on, then','Not now'))return;
+  await s.battle({name:'THE VENDING MACHINE',sprite:'ch08b_vendo',who:'d_vendo',team:[['silverfish',60,{nick:'A1 CRISPS'}],['housefly',60,{nick:'B2 NUTS'}],['cockroach',61,{nick:'C3 CRACKERS'}],['weevil',62,{nick:'D4 PLEASE HELP'}]],bg:'dome',music:'trainer',money:900,intro:'*EXACT CHANGE ONLY.*',lose:'*THANK YOU. COME AGAIN.* *PLEASE.*'});
+  await s.give('nectar',3,{text:'It gives you *3× nectar*. It isn\'t even *asking* for the money now.'});
 }
 async function wallOfNames(s){
   if(!tonight()||!flag('c8b_met')||flag('c8b_name')){await s.read(['*EVERY NAME WE\'VE EVER HAD.* STEVE. STEVE II. THE CRUNCH. MISTER KNEES. BIG STEVE. LITTLE STEVE (NO RELATION).',flag('c8b_name')?`And at the very bottom, in new gold paint: *${ringName()}*.`:'STEVE XI. There\'s a bit of space left at the bottom.']);return;}
@@ -428,6 +468,7 @@ async function exhibit(s,k){
   if(k==='doctor')return s.read(flag('gameDone')||questReached('c14')?['*THE DOCTOR.* Nine years ago. One win. Four seconds.','You know those glasses. You know that *posture*. He never even mentioned it.']:['*THE DOCTOR.* Nine years ago. One win, no losses. Four seconds.','A thin man, very straight, in very dark glasses. There\'s *soil* on the photograph.']);
   if(k==='you')return s.read([`*${ringName()}.* One night. Four wins.`,'In the photograph your eyes are *shut*. It\'s the only one they took.']);
   if(k==='vacant')return s.read(['*KING OF ALL BUGS.* An empty frame.','Under it, very small, in crayon: *it\'s him really*. There\'s a drawing of a pillbug.']);
+  if(flag('c8b_vendo'))return vendoAgain(s);
   return s.read(['*THE VENDING MACHINE.* Pinned by EL REY HÉRCULES. One, two, *three*.','The sandwich is still in there. It\'s an *exhibit* now.']);
 }
 async function norbertHall(s){
@@ -437,7 +478,7 @@ async function norbertHall(s){
 async function guardTalk(s){await s.say('d_guard',flag('c8b_jewel')?['It got up and it *walked off*. Eleven years I\'ve been guarding a *beetle*.','I mean a real one. I feel like we should have *talked*.']:L4(['I guard the *solid gold beetle*. Eleven years.','I keep dreaming it *looks* at me.'],'Somebody rang and asked us to keep the noise down. This is a *wrestling hall*.',['*Yaaawn.* Best night\'s sleep I ever had. On *duty*.']));}
 async function jewelTalk(s){
   await s.read('*SOLID GOLD BEETLE. DO NOT FEED.* Priceless, says the card.');if(!await s.yes(null,'It really is very lifelike. Tap the glass?','Tap','Leave it'))return;
-  s.sfx('click');await s.wait(40);await s.read('...');await s.wait(30);const o=World.objs.find(q=>q.type==='ch08b_goldbug');s.shake(2,14);s.sfx('squeak');s.burst([18,10],'spark',10);await s.wait(20);if(World.ent('d_guard'))await s.emote('d_guard','!',40);await s.read('The solid gold beetle *blinks*.');
+  s.sfx('click');await s.wait(40);await s.read('...');await s.wait(30);const o=World.objs.find(q=>q.type==='ch08b_goldbug');s.shake(2,14);s.sfx('squeak');s.burst([20,11],'spark',10);await s.wait(20);if(World.ent('d_guard'))await s.emote('d_guard','!',40);await s.read('The solid gold beetle *blinks*.');
   const r=await s.wild('jewel',36,{gold:true});if(r==='retry')return;setFlag('c8b_jewel');World.refresh();if(r==='caught')await s.say('d_guard',['That was... I\'ve been *dusting* that.']);else await s.say('d_guard',['It\'s *gone*. It just got up. It had *legs* the whole time.']);
 }
 
@@ -514,7 +555,7 @@ async function round1(s){
   await s.battle({name:'THE DENTIST',sprite:'ch08b_dentist',who:DD,team:[['trapdoor',34],['antlion',35],['stag',36]],bg:'dome',music:'trainer',money:700,intro:'Now. This may *pinch*.',lose:'I\'d like you to *rinse*.',
     events:[{when:'start',do:async ui=>{await ui.say(BA,'He only brings bugs with big *JAWS!* He says it\'s a *HOBBY!*');}},{when:'faint',index:1,once:true,do:async ui=>{await ui.say(MO,'That\'s a *stag* beetle, Barry. The big jaws are only for wrestling other stags. He can hardly eat with them.');await ui.say(BA,'He can hardly *WHAT?*');await ui.say(MO,'*Soup*, mostly.');}},{when:'hp',index:2,below:.45,do:async ui=>{ui.sfx('drill');await ui.say(DD,'You\'re very *brave*. I\'ve got a sticker here for people who are brave.');}}]});
   setFlag('c8b_r1');s.sfx('bell');tron({m:'word',t:'HUH?',k:8});HYPE.to=.5;await s.wait(20);await s.say(DD,'*Numb.* I\'m completely... *numb*. Oh, that\'s what that\'s *like*.');
-  await talk(s,[[BA,'*WHO IS THIS?!*'],[MO,'It\'s on your *card*, Barry.']]);s.sfx('applause',{v:.6});await s.read('A few people clap. One of them looks *surprised*.');
+  await talk(s,[[BA,'*WHO IS THIS?!*'],[MO,flag('c8b_vendo')?'It\'s the one from the *corridor*, Barry.':'It\'s on your *card*, Barry.']]);s.sfx('applause',{v:.6});await s.read('A few people clap. One of them looks *surprised*.');
   await backstage(s);await s.wait(10);const e=World.ent(DD);if(e){await s.walk(DD,[11,6]);s.face(DD,'player');s.face('player',DD);await s.say(DD,'*Sit.* Open.');s.sfx('click');await s.wait(50);await s.say(DD,'...Ten years. Not *one* hole. What have you been *eating?*');await s.choose('player','(What *have* I been eating?)',['Nothing','Some cheese']);await s.wait(20);await s.say(DD,['That\'d do it.','No charge. Here. *Floss*. Some of it\'s moving. That\'s how you know it\'s *fresh*.']);await s.give('silkpod',1);await s.walk(DD,[5,10]);s.face(DD,'right');}
   await s.pan(15,8,24);s.sfx('ding',{v:.5});await s.wait(20);await s.camBack(20);
 }
@@ -596,15 +637,16 @@ async function lunch(s){
 // ═══ THE FINAL ═══════════════════════════════════════════════
 async function final(s){
   await curtainUp(s,4);HYPE.to=.3;tron({m:'name',b:'elrey',t:'NINE|YEARS',c:'#181828',d:'#242438'});await s.fadeIn(40);await s.wait(40);
-  await talk(s,[[BA,'Nine years ago, a man walked into this building.'],[MO,'He was looking for the *swimming pool*.'],[BA,'He has never lost. He has never been *knocked down*. He once pinned a *vending machine*.'],[MO,'It owed him a sandwich.']]);
+  await talk(s,[[BA,'Nine years ago, a man walked into this building.'],[MO,'He was looking for the *swimming pool*.'],[BA,'He has never lost. He has never been *knocked down*. He once pinned a *vending machine*.'],[MO,flag('c8b_vendo')?'It owed him a sandwich. That\'s been *settled*.':'It owed him a sandwich.']]);
   HYPE.to=.8;s.music('dome');s.sfx('crowd');await s.say(BA,`But first! You didn\'t know them at *SIX O\'CLOCK!* You\'d *DIE* for them now! *${ringName()}!*`);HYPE.to=1;wave();await yourEntrance(s,4);
   await s.wait(20);await s.pan(17,7,30);s.music(null);HYPE.to=.2;RING.spot=null;lights(1);tron({m:'word',t:'WHO IS|THE KING?',k:4});await s.wait(50);
   s.sfx('thunder');s.shake(4,30);RING.flames=200;s.music('boss');HYPE.to=1;s.sfx('crowd');tron({m:'name',b:'elrey',t:'EL|REY',c:'#5c4408',d:'#a87c10'});
-  await s.say(BA,['*UNDEFEATED!* *UNPINNED!* *UNREASONABLE!*','*EL! REYYYYY! HÉRRRRRCULES!!*']);await s.pan(18,14,30);
+  await s.say(BA,['*UNDEFEATED!* *UNPINNED!* *UNREASONABLE!*','*EL! REYYYYY! HÉRRRRRCULES!!*']);await s.pan(18,15,30);
   s.spawn({id:ER,sprite:'elrey',x:19,y:17,dir:'down'});RING.hold[ER]=230;RING.rope=ER;RING.spot=ER;
   const F=typeof Test!=='undefined'&&Test.fast,down=async(a,b,n)=>{for(let i=1;i<=n;i++){RING.hold[ER]=lerp(a,b,i/n);if(i%6===0)World.burst(World.ent(ER).px+8,World.ent(ER).py-RING.hold[ER],'spark',2,{c:'#ffe060'});if(!F||i===n)await s.wait(1);}};
-  await down(230,56,130);s.sfx('drop',{v:.5});s.shake(2,10);await s.wait(20);s.music(null);await s.wait(50);s.sfx('squeak');await s.wait(30);await s.say(TA,'It\'s *stuck*. It does this.',{});await s.wait(16);
-  await s.say(ER,['EL REY IS NOT *STUCK*.','EL REY IS *PAUSING*.']);await s.wait(46);s.sfx('squeak');await s.wait(20);RING.rope=null;await down(56,0,9);delete RING.hold[ER];s.sfx('explode');s.shake(12,40);s.burst(ER,'dust',24);RING.flames=60;lights(.2);RING.spot=null;s.music('boss');s.sfx('crowd');wave();await s.pan(17,18,30);s.face(ER,'left');s.face('player','right');
+  await down(230,56,130);s.sfx('drop',{v:.5});s.shake(2,10);await s.wait(20);s.music(null);await s.wait(50);s.sfx('squeak');await s.wait(30);await s.say(ER,['EL REY IS NOT *STUCK*.','EL REY IS *PAUSING*.']);await s.wait(24);await s.say(TA,'(It does this. There\'s two ropes by your foot. Give one a *pull?*)');
+  await s.choose(null,'Two ropes. Neither of them has a *label*.',['Pull the left one','Pull the right one']);s.sfx('squeak');await down(56,104,40);await s.say(ER,'EL REY IS GOING *UP*.');await s.say(TA,'(...The *other* one.)');
+  if(await s.choose(null,'Two ropes.',['Pull the other one','Pull the same one again'])===1){s.sfx('squeak');await down(104,190,50);await s.say(ER,['EL REY CAN SEE THE *ROOF*.','THERE IS A *PIGEON*. IT KNOWS WHO EL REY IS.']);await s.say(TA,'(The *OTHER* one!)');RING.rope=null;await down(190,0,16);}else{s.sfx('squeak');await s.wait(20);RING.rope=null;await down(104,0,12);}delete RING.hold[ER];s.sfx('explode');s.shake(12,40);s.burst(ER,'dust',24);RING.flames=60;lights(.2);RING.spot=null;s.music('boss');s.sfx('crowd');wave();await s.pan(17,18,30);s.face(ER,'left');s.face('player','right');
   const c=await s.choose(ER,'WHO WALKS INTO THE HOUSE OF *EL REY?*',['Could you sign this?','Nice cape']);
   if(c===0)await s.say(ER,['EL REY SIGNS FOR WHOEVER *BEATS* EL REY.','NOBODY BEATS EL REY. SO EL REY HAS NEVER OWNED A *PEN*.']);else{await s.say(ER,'...EL REY\'S MOTHER *MADE* IT.');await s.emote(ER,'sweat',36);await s.say(ER,'EL REY MEANS IT WAS MADE BY *LIGHTNING*.');}
   await s.say(ER,'A HÉRCULES BEETLE LIFTS *EIGHT HUNDRED AND FIFTY TIMES ITS OWN WEIGHT!* AND SO DOES *EL REY!*');
@@ -625,13 +667,13 @@ async function final(s){
 async function theBow(s,live){
   const K='c8bking',CA='d_campeon';
   if(!live){await curtainUp(s,4);await s.fadeIn(10);}
-  RING.vip=1;RING.dim=RING.to=.2;HYPE.hush=false;s.bars(true);s.music(null);HYPE.v=HYPE.to=.05;s.place('player',15,17,'right');s.hide('player',false);if(!World.ent(ER))s.spawn({id:ER,sprite:'elrey',x:19,y:17,dir:'left'});s.place(ER,19,17,'left');s.place(DG,17,16,'right');await s.pan(17,17,1);
+  RING.vip=1;RING.dim=RING.to=.2;HYPE.hush=false;s.bars(true);s.music(null);HYPE.v=HYPE.to=.05;s.place('player',15,17,'right');s.hide('player',false);if(!World.ent(ER))s.spawn({id:ER,sprite:'elrey',x:19,y:17,dir:'left'});s.place(ER,19,17,'left');World.ent(ER).sprite=live?'ch08b_reydown':'elrey';s.place(DG,17,16,'right');await s.pan(17,17,1);
   if(live){await s.wait(20);for(const n of['ONE','TWO','THREE']){tron({m:'word',t:n,k:8});s.sfx('thud');s.shake(2,8);await s.wait(44);}
     s.sfx('bell');await s.wait(26);s.sfx('explode');s.sfx('crowd');s.sfx('fanfare');HYPE.v=HYPE.to=1;RING.flames=160;RING.conf=420;s.flash('#fff0b0',20);s.shake(8,50);s.music('victory');tron({m:'name',b:'player',t:splitName(),c:'#8c2848',d:'#d84868'});wave();await s.wait(50);wave();await s.say(BA,'*I DON\'T HAVE ANY WORDS!*');await s.say(MO,'He\'s got *six* and he\'s used them. Ladies and gentlemen: *'+ringName()+'*.');await s.wait(30);
     HYPE.to=.5;await s.say(ER,['Nine years El Rey has worked here.','He\'s never seen the *ceiling* before.']);await s.wait(30);await s.say(ER,'It\'s *nice*.');}
   // Campeón and somebody small
   await s.wait(20);s.music(null);HYPE.to=.1;s.sfx('pop');s.spawn({id:K,bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.wait(20);await s.walk(K,'r1',{speed:22});await s.read('The *pillbug* has got out of your bag. He rolls into the middle of the ring to see what everybody\'s looking at.');s.spawn({id:CA,bugSprite:'hercules',sprite:'bug:hercules',x:20,y:18,dir:'left'});await s.wait(20);await s.emote(CA,'...',50);await s.walk(CA,'l1',{speed:30});await s.wait(20);await s.walk(CA,'l1',{speed:40});await s.wait(40);
-  await s.scene('ch08b_bow');await s.read('*CAMPEÓN* has put his horn flat on the floor.');await s.wait(40);
+  await s.scene('ch08b_bow');await s.read('*CAMPEÓN* has put his horn flat on the floor.');await s.wait(40);if(live){World.ent(ER).sprite='elrey';s.sfx('hop');await s.jump(ER,2);await s.wait(20);}
   await s.say(ER,['...He doesn\'t *do* that.','He wouldn\'t bow to the *mayor*. He wouldn\'t bow to *Mamá*.']);await s.wait(40);await s.emote(K,'?',46);
   s.sfx('hum');await s.read('Somebody in the crowd is humming. Just one *note*.');HYPE.phones=true;await s.hum(110);await s.read('Then it\'s the row. Then it\'s *everybody*. Nobody seems to have noticed they\'re doing it.');
   await s.pan(29,8,60);RING.vip=2;await s.wait(70);await s.read('Up in the dark box, somebody has got both *hands* over their ears.');await s.wait(20);s.sfx('door',{v:.5});RING.vip=0;await s.wait(50);await s.read('And then there\'s just a *coffee cup*.');await s.pan(17,17,40);HYPE.phones=false;
@@ -720,6 +762,13 @@ async function play(s,k){
   if(n>g.doc&&!flag('c8b_top_'+k)){setFlag('c8b_top_'+k);s.sfx('fanfare');s.burst('player','star',20);await s.read(['*NEW HIGH SCORE.*','DOC has been at the top for ten years. The machine plays a tune it\'s never had to play before.']);tix(40);await s.read('It gives you *40 more tickets* and makes a small noise like a *sob*.');}
   else if(n>was&&was)await s.read('Your best *ever* on this one.');
 }
+/** A mirror ball over the dance floor. The dots go round the whole room. */
+let ballArt=null;
+function mirrorBall(g,cx,cy,t){
+  if(!ballArt)ballArt=pxCanvas(18,18,p=>{p.ball(9,9,7,7,ramp('#98a0d0'));for(let y=3;y<16;y+=3)for(let x=3;x<16;x+=3)if(p.get(x,y)>>>24)p.set(x,y,hash2(x,y)>.5?'#ffffff':'#584c90');p.outline();});
+  g.save();g.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const a=i*2.4+t*.007,r=30+(i*37%150),x=19*16+Math.cos(a)*r*1.25,y=9.6*16+Math.sin(a)*r*.42;if(y<82||y>204||x<18||x>382)continue;g.globalAlpha=.16+.1*Math.sin(t*.05+i);g.fillStyle=['#ff90e0','#90e8ff','#fff0a0','#a0ffb8'][i%4];g.fillRect(Math.round(x),Math.round(y),4,2);g.fillRect(Math.round(x)+1,Math.round(y)-1,2,4);}g.restore();
+  g.fillStyle='#584c90';g.fillRect(19*16-1,82,1,10);g.drawImage(ballArt,19*16-9,90+Math.round(Math.sin(t*.03)));const k=t%50;if(k<10){g.fillStyle='#ffffff';g.fillRect(19*16-4,95,1,5);g.fillRect(19*16-6,97,5,1);}
+}
 const cab=(k,x,y)=>[['ch08b_cab',x,y,{g:k,if:()=>GAMES[k].on(),label:'Play',talk:s=>play(s,k)}],['ch08b_cab',x,y,{g:k,off:true,light:{y:-20,r:1,c:'#000000'},if:()=>!GAMES[k].on(),label:'Look',talk:s=>play(s,k)}]];
 async function moTalk(s){
   const M='d_mo';
@@ -777,6 +826,11 @@ async function writerTalk(s){
 }
 async function dateTalk(s,w){
   await s.say(w?'d_lulu':'d_tom',w?L4(['He\'s been looking at the menu for an hour. It\'s *upside down*.','I like him. I don\'t want to *say* anything.'],['He\'s holding my hand. He thinks I haven\'t *noticed*.'],['*Shhh.* He\'s asleep on my shoulder. My arm\'s gone *dead*. It\'s the best day of my life.'],['We got *married!* In a taxi! It went to the wrong *country!*','There were *ducks*.']):L4(['Is she still *there?* Don\'t look. What\'s she *doing?*','I\'ve been reading this menu for an hour. I think it\'s in *Dutch*.'],['I\'ve got hold of her hand and I don\'t know how you *stop*.'],['*Zzz.* ...the soup\'s in *Dutch*...'],['I know what I want now. *Two teas.* Easy.']));
+}
+async function pianoTalk(s){
+  if(lateNight())return s.read('You press the worn key. It goes *down*. Nothing comes out.');
+  if(!await s.yes(null,L4('An old piano. One key\'s much more *worn* than the others.','','The stool\'s still *warm*.','There\'s a cup of *milk* on the lid. Somebody comes in on Thursdays.'),'Press it','Leave it'))return;
+  s.music(null);await s.wait(16);await s.hum(60);if(World.map.id==='cafe')await s.read(flag('c8b_piano')?'*Hmmmm.* The cat sits up and looks at the *door*. Every time.':['*Hmmmm.* It\'s only the one note.','Croissant sits up. He\'s looking at your *bag*.']);setFlag('c8b_piano');s.mapMusic();
 }
 async function catTalk(s){s.sfx('snore');s.burst([15,3],'heart',3);await s.read(L4(['*CROISSANT.* It\'s written on the bowl.','He opens one eye. You\'ve been *weighed*.'],'Croissant is under the blanket. Only the *ears* are out. They\'re pointing at the tower.','Croissant is asleep. But he was always asleep. He\'d like that *noted*.','Croissant has caught a *toy mouse*. He brings it to you. It\'s one of *ENG\'s*. It\'s still trying to file a report.'));}
 // ═══ AFTER EVERYTHING: THE CHAMPIONSHIP ══════════════════════
@@ -839,7 +893,7 @@ async function champDesk(s){
 }
 /** Rows for a room: w by h, `top` rows of back wall, then patches [x,y,w,h,char]. `pad` rows of darkness below let the
  *  camera sink, so whoever stands by the door isn't behind the words. */
-function room(w,h,top,f,bits=[],pad=0){const g=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>y<top||y===h-1||x===0||x===w-1?'#':f));for(const[x,y,a,b,c]of bits)for(let j=0;j<b;j++)for(let i=0;i<a;i++)g[y+j][x+i]=c;for(let i=0;i<pad;i++)g.push(Array(w).fill(' '));return g.map(r=>r.join(''));}
+function room(w,h,top,f,bits=[],pad=0){const g=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>y<top||y===h-1||x===0||x===w-1?'#':f));for(const[x,y,a,b,c]of bits)for(let j=0;j<b;j++)for(let i=0;i<a;i++)g[y+j][x+i]=c;for(let i=0;i<pad;i++)g.push(Array(w).fill('#'));return g.map(r=>r.join(''));}
 
 // ═══ THE FOYER ═══════════════════════════════════════════════
 defMap('bugdome',{
@@ -855,6 +909,7 @@ defMap('bugdome',{
     ['desk_reception',3,7,{label:'Talk',talk:doloresTalk}],['velvet_rope',2,9,{}],['ch08b_merch',20,7,{label:'Talk',talk:philTalk}],
     ['vending',25,10,{text:['*Out of order.* It was *pinned*. It has asked for some time off.']}],['vending',25,12,{color:'#58b078',text:'Beetle Juice. *Contains no beetle. Contains no juice.*'}],
     ['trophy',11,4,{v:0}],['trophy',15,4,{v:1}],['plant_pot',1,3,{}],['plant_pot',25,3,{}],['plant_pot',10,16,{}],['plant_pot',16,16,{}],
+    ['ch08b_cutout',21,11,{label:'Look',talk:cutTalk}],['ch08b_popcorn',6,11,{text:['The popcorn man has gone in to *watch*. There\'s a note. *"HELP YOURSELF. ONE."*','You help yourself. *One.*']}],
     ['velvet_rope',11,5,{h:2,w:1}],['velvet_rope',15,5,{h:2,w:1}],['bench',2,14,{}],['bench',5,14,{}],['bench',20,14,{}],['bench',23,14,{}],
   ],
   npcs:[
@@ -879,7 +934,7 @@ defMap('domelocker',{
     ['ch08b_lockers',1,3,{v:0,text:lockerText(0)}],['ch08b_lockers',4,3,{v:1,text:lockerText(1)}],['ch08b_lockers',7,3,{v:2,text:lockerText(2)}],
     ['ch08b_mirror',13,2,{}],['ch08b_mirror',15,2,{}],['ch08b_chalk',20,5,{text:chalkText}],
     ['bench',9,8,{}],['bench',12,8,{}],['ch08b_table',2,8,{text:'A massage table. The towel has been folded into a *swan*. The other towel has been folded into a towel.'}],
-    ['ch08b_bath',18,11,{text:['An ice bath. There\'s a *duck* in it.','The duck is wearing a tiny towel round its neck. It looks *ready*.']}],['ch08b_bag',7,12,{text:'A punch bag. Somebody has drawn a sad face on it, and then, by the look of it, *apologised*.'}],['ch08b_weights',9,12,{}],
+    ['ch08b_mat',6,11,{}],['ch08b_towels',20,11,{text:'Clean towels. The top one says *REY*. The others say *ALSO REY*.'}],['ch08b_shower',20,7,{if:'!c8b_won',text:'The shower. The *plughole* is lovely. It\'s got a little beetle on it, and it *glows*.'}],['ch08b_shower',20,7,{gone:true,if:'c8b_won',text:'There\'s a hole where the plughole was. It\'s just a *hole* now.'}],['ch08b_bath',18,11,{text:['An ice bath. There\'s a *duck* in it.','The duck is wearing a tiny towel round its neck. It looks *ready*.']}],['ch08b_bag',7,12,{text:'A punch bag. Somebody has drawn a sad face on it, and then, by the look of it, *apologised*.'}],['ch08b_weights',9,12,{}],
     ['plant_pot',21,13,{if:'!c8b_unseen',label:'Look',talk:plantTalk}],['ch08b_rail',1,11,{text:'Spare capes. *All* of them have his name in. In very neat handwriting.'}],['ch08b_boots',13,12,{text:'Boots, size *enormous*. Boots, size *enormous*. A tiny pair of pink slippers.'}],
   ],
   npcs:[
@@ -899,21 +954,24 @@ defMap('domelocker',{
 // ═══ THE HALL OF CHAMPIONS ═══════════════════════════════════
 defMap('domehall',{
   name:'HALL OF CHAMPIONS',theme:'ch08b_hall',music:'dome',light:'day',start:[4,11],startDir:'up',gates:{door:[4,11]},
-  rows:room(25,13,3,'_',[[1,3,23,1,'"'],[1,11,23,1,'"'],[1,3,1,9,'"'],[23,3,1,9,'"'],[3,12,2,1,'c'],[3,6,19,3,'c'],[3,9,2,3,'c']],3),
+  rows:room(25,13,3,'_',[[1,3,23,1,'"'],[1,11,23,1,'"'],[1,3,1,9,'"'],[23,3,1,9,'"'],[2,5,21,6,'c'],[5,7,15,2,'"'],[3,11,2,2,'c']],3),
   objects:[
-    ['ch08b_frame',3,2,{k:'first',label:'Look',talk:s=>exhibit(s,'first')}],['ch08b_frame',7,2,{k:'many',label:'Look',talk:s=>exhibit(s,'many')}],['ch08b_frame',11,2,{k:'doctor',dull:true,label:'Look',talk:s=>exhibit(s,'doctor')}],['ch08b_frame',15,2,{k:'names'}],['ch08b_frame',17,2,{k:'names'}],['ch08b_frame',21,2,{k:'vacant',if:()=>flag('c8b_won'),label:'Look',talk:s=>exhibit(s,'vacant')}],['ch08b_frame',19,2,{k:'you',if:()=>flag('c8b_won'),label:'Look',talk:s=>exhibit(s,'you')}],
-    ['trophy',5,3,{v:2}],['trophy',9,3,{v:1}],['trophy',13,3,{v:0,color:'silver'}],
-    ['ch08b_blank',15,3,{w:4,id:'names',label:'Read',talk:wallOfNames}],['champion_belt',23,3,{if:()=>flag('c8b_won'),text:'The belt. It\'s heavier than it looks, and it already looked *heavy*.'}],
-    ['ch08b_vend',11,9,{label:'Look',talk:s=>exhibit(s,'vend')}],['velvet_rope',10,9,{h:2,w:1}],['velvet_rope',14,9,{h:2,w:1}],
-    ['trophy',1,5,{v:0}],['trophy',1,7,{v:1,color:'silver'}],['trophy',23,5,{v:2}],['trophy',23,7,{v:0,color:'bronze'}],
-    ['ch08b_goldbug',18,10,{id:'goldbug',if:()=>!flag('c8b_jewel'),label:'Look',talk:jewelTalk}],['ch08b_plinth',18,10,{if:'c8b_jewel',text:'An empty stand. *"SOLID GOLD BEETLE. DO NOT FEED."*'}],
-    ['bench',6,10,{}],['bench',20,10,{}],['plant_pot',9,11,{}],['plant_pot',16,11,{}],
+    ['ch08b_frame',2,2,{k:'first',label:'Look',talk:s=>exhibit(s,'first')}],['ch08b_frame',5,2,{k:'many',label:'Look',talk:s=>exhibit(s,'many')}],['ch08b_frame',12,2,{k:'doctor',dull:true,label:'Look',talk:s=>exhibit(s,'doctor')}],['ch08b_frame',15,2,{k:'names'}],['ch08b_frame',17,2,{k:'names'}],['ch08b_blank',15,3,{w:4,id:'names',label:'Read',talk:wallOfNames}],
+    ['ch08b_hook',19,2,{if:()=>!flag('c8b_won'),text:'An empty hook. The card says *RESERVED FOR EL REY\'S NEXT ONE*. They\'ve dusted it.'}],['ch08b_hook',21,2,{if:()=>!flag('c8b_won'),text:'Another empty hook. *RESERVED FOR THE ONE AFTER THAT.*'}],
+    ['ch08b_frame',19,2,{k:'you',if:()=>flag('c8b_won'),label:'Look',talk:s=>exhibit(s,'you')}],['ch08b_frame',21,2,{k:'vacant',if:()=>flag('c8b_won'),label:'Look',talk:s=>exhibit(s,'vacant')}],
+    ['ch08b_pennant',4,2,{}],['ch08b_pennant',14,2,{c:'#3c7c80'}],['ch08b_pennant',7,2,{c:'#5c3c9c'}],['ch08b_pennant',11,2,{c:'#5c3c9c'}],
+    ['ch08b_vend',8,3,{id:'vend',if:()=>!World.ent('vendo')&&!flag('c8b_vendo'),label:'Look',talk:s=>exhibit(s,'vend')}],['ch08b_vendup',8,3,{if:()=>!World.ent('vendo')&&flag('c8b_vendo'),label:'Look',talk:s=>exhibit(s,'vend')}],['velvet_rope',7,3,{h:2,w:1}],['velvet_rope',11,3,{h:2,w:1}],
+    ['ch08b_bust',6,8,{v:0,t:'II',text:'*STEVE II.* Champion for a *day*. It was a Tuesday.'}],['ch08b_bust',8,8,{v:1,t:'BIG',wide:true,text:['*BIG STEVE.* He retired to open a *shop*.','It sells very large *hats*.']}],['ch08b_bust',10,8,{v:2,t:'AW',text:'*SAD GARY.* Undefeated. Nobody wanted to be the one to *do* it.'}],
+    ['ch08b_bust',14,8,{v:3,t:'1+1',text:['*THE ACCOUNTANT.* He counted everybody out. *Including himself.*','That\'s how he lost.']}],['ch08b_bust',16,8,{v:4,t:'CAT',text:'*MISS WHISKERS.* She always landed on her feet. They\'ve kept the *feet*.'}],['ch08b_bust',18,8,{v:5,t:'NEE',wide:true,text:'*MISTER KNEES.* The sculptor stopped too *high up*. There\'ve been letters.'}],
+    ['trophy',12,8,{v:0}],['trophy',1,5,{v:0}],['trophy',1,8,{v:1,color:'silver'}],['trophy',23,5,{v:2}],['trophy',23,8,{v:0,color:'bronze'}],['champion_belt',23,3,{if:()=>flag('c8b_won'),text:'The belt. It\'s heavier than it looks, and it already looked *heavy*.'}],
+    ['ch08b_goldbug',20,11,{id:'goldbug',if:()=>!flag('c8b_jewel'),label:'Look',talk:jewelTalk}],['ch08b_plinth',20,11,{if:'c8b_jewel',text:'An empty stand. *"SOLID GOLD BEETLE. DO NOT FEED."*'}],
+    ['bench',8,11,{}],['bench',15,11,{}],['plant_pot',6,11,{}],['plant_pot',18,11,{}],['plant_pot',1,3,{}],['plant_pot',1,11,{}],['plant_pot',12,11,{}],
   ],
   npcs:[
-    {id:'d_norbert',x:6,y:8,dir:'down',if:()=>!flag('c8b_name')||afterTower(),talk:norbertHall},
-    {id:'d_guard',sprite:'postman',name:'GUARD, ON A CHAIR',x:22,y:9,dir:'left',talk:guardTalk},
+    {id:'d_norbert',x:6,y:9,dir:'down',if:()=>!flag('c8b_name')||afterTower(),talk:norbertHall},
+    {id:'d_guard',sprite:'postman',name:'GUARD, ON A CHAIR',x:22,y:11,dir:'left',talk:guardTalk},
   ],
-  triggers:[{x:3,y:9,w:2,h:3,if:()=>tonight()&&flag('c8b_met')&&!flag('c8b_tour'),run:hallTour}],
+  triggers:[{x:2,y:8,w:3,h:3,if:()=>tonight()&&flag('c8b_met')&&!flag('c8b_tour'),run:hallTour}],
   exits:[{x:3,y:12,w:2,h:1,to:'bugdome',at:'hall',dir:'down',fixed:true}],
 });
 
@@ -949,8 +1007,9 @@ defMap('arcade',{
     ...cab('strider',2,4),...cab('runner',4,4),...cab('cicada',6,4),...cab('sudoku',8,4),...cab('crane',10,4),['ch08b_cab',13,4,{g:'demo',text:'The screen says *INSERT COIN*. Nobody has.'}],
     ...cab('dungball',5,8),...cab('dragonfly',7,8),...cab('flight',9,8),...cab('sorting',11,8),
     ['ch08b_prizes',18,4,{if:'!c8b_moose',label:'Talk',talk:moTalk}],['ch08b_prizes',18,4,{sold:true,if:'c8b_moose',label:'Talk',talk:moTalk}],['ch08b_tickets',23,4,{text:'The ticket counter. It counts them, burps, and *forgets*. Mo keeps the real number on her arm.'}],
-    ['ch08b_dance',17,8,{}],['vending',1,8,{color:'#5c60d0',text:'*FIZZ.* Just the one flavour. The flavour is *fizz*.'}],['vending',1,9,{color:'#e860a0'}],['plant_pot',1,12,{}],['plant_pot',23,12,{}],['bench',5,11,{}],
+    ['ch08b_dance',17,8,{}],['vending',1,8,{color:'#5c60d0',text:'*FIZZ.* Just the one flavour. The flavour is *fizz*.'}],['vending',1,9,{color:'#e860a0'}],['plant_pot',1,12,{}],['plant_pot',23,12,{}],['ch08b_sleepbag',2,11,{text:'A sleeping bag. It says *DAY TWO* on a bit of tape.'}],['ch08b_hockey',7,10,{text:['Air hockey. Nobody\'s playing. The puck\'s still *going*.','It\'s *nil nil*. It\'s been nil nil for a week.']}],
   ],
+  drawOver:mirrorBall,
   npcs:[
     {id:'d_mo',x:20,y:3,dir:'down',noturn:true,talk:moTalk},
     {id:'d_zap',sprite:'kid1',name:'BOY ON LEVEL 900',x:13,y:5,dir:'up',noturn:true,talk:s=>arcTalk(s,1)},
@@ -965,10 +1024,10 @@ defMap('cafe',{
   name:'OTTO\'S',theme:'ch08b_cafe',music:()=>lateNight()?'sad':'shop',light:()=>lateNight()?'dusk':'day',update(){const e=World.ent('cking');if(e){e.z=10;e.vz=0;e.zoff=4;}},start:[10,12],startDir:'up',gates:{door:[10,12]},
   rows:room(21,14,2,'_',[[1,2,19,1,'"'],[1,12,19,1,'"'],[1,2,1,11,'"'],[19,2,1,11,'"'],[9,13,2,1,'c'],[9,11,2,2,'c']],3),
   objects:[
-    ['ch08b_window',2,1,{k:'day',if:()=>!lateNight()&&G.quest!=='c8_dome'}],['ch08b_window',2,1,{k:'dusk',if:()=>!lateNight()&&G.quest==='c8_dome'}],['ch08b_window',2,1,{k:'night',if:lateNight}],['blackboard',8,1,{text:['*TODAY.* Soup. Bun. Other soup.','*NOT TODAY.* Fish.']}],['clock_wall',12,1,{}],['painting',14,1,{}],
+    ['ch08b_window',2,1,{k:'day',if:()=>!lateNight()&&G.quest!=='c8_dome'}],['ch08b_window',2,1,{k:'dusk',if:()=>!lateNight()&&G.quest==='c8_dome'}],['ch08b_window',2,1,{k:'night',if:lateNight}],['ch08b_menu',8,1,{text:['*TODAY.* Soup. Bun. Other soup.','*NOT TODAY.* Fish.']}],['clock_wall',12,1,{}],['painting',14,1,{}],
     ['espresso_bar',7,4,{label:'Talk',talk:ottoTalk}],['pastry_case',11,4,{label:'Talk',talk:ottoTalk}],['cash_register',13,4,{label:'Talk',talk:ottoTalk}],
     ['ch08b_chess',3,5,{id:'board',label:'Look',talk:chessBoard}],['fireplace',17,2,{}],['cat_bed',15,3,{label:'Stroke',talk:catTalk}],['bookcase',18,6,{}],['rug_round',8,7,{}],
-    ['ch08b_bistro',14,8,{k:'write',label:'Talk',talk:writerTalk}],['ch08b_bistro',4,10,{k:'date',label:'Talk',talk:s=>dateTalk(s,rint(0,1))}],['cafe_table',9,8,{set:2}],['cafe_table',14,10,{set:1}],['plant_pot',1,12,{}],['plant_pot',19,12,{}],['plant_pot',1,3,{}],['lamp_floor',19,10,{}],
+    ['ch08b_bistro',14,8,{k:'write',label:'Talk',talk:writerTalk}],['ch08b_bistro',4,10,{k:'date',label:'Talk',talk:s=>dateTalk(s,rint(0,1))}],['cafe_table',9,8,{set:2}],['ch08b_piano',14,11,{label:'Look',talk:pianoTalk}],['ch08b_brolly',11,12,{text:'Two umbrellas. They\'re both *wet*. It hasn\'t rained since Sunday.'}],['plant_pot',1,12,{}],['plant_pot',19,12,{}],['plant_pot',1,3,{}],['lamp_floor',19,10,{}],
   ],
   npcs:[
     {id:'d_otto',x:9,y:3,dir:'down',noturn:true,talk:ottoTalk},
@@ -978,5 +1037,7 @@ defMap('cafe',{
   ],
   exits:[{x:9,y:13,w:2,h:1,to:'mushicity',at:'cafe',dir:'down',fixed:true}],
 });
+{const st=MAPS.joadsrest&&MAPS.joadsrest.npcs.find(n=>n.id==='steinbeck'),away=()=>flag('c8b_name')&&!flag('c8b_won');
+  if(st){const was=st.if;st.if=()=>cond(was)&&!away();extendMap('joadsrest',{objects:[['ch08b_dent',st.x,st.y,{if:away,label:'Look',text:['A *camel-shaped* dent in the sand. It\'s still warm.','There\'s a bus timetable in it. He\'s circled *MUSHI CITY*.']}]]});}}
 return{text:domeText,map:()=>World.map&&INDOME[World.map.id]?domeStep()[1]:'bugdome',at:()=>{const d=domeStep();return World.map&&INDOME[World.map.id]||d[1]==='bugdome'?d[2]:MAPS.bugdome.gates.door;}};
 })();
