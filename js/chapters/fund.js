@@ -126,10 +126,11 @@ function tinyDuck(p,f){const w=ramp('#f4ecd8');p.ball(8,9,4,3,w);p.ball(5,5-f*.4
 // ── the school clock ──
 const HOUR={morning:7.5,midday:12.2,dusk:19.2,night:22.7},HL={morning:'#ffd8c4',midday:null,dusk:'dusk',night:'night'};
 function clockHour(){if(F.hour!==undefined)return F.hour;return HOUR[G.flags.fund_time||'midday'];}
+const cosy=()=>pix('cosy',28,30,p=>{const a=ramp('#c868a0');p.ball(14,15,11,11.4,a);for(let y=6;y<26;y+=4)for(let x=4;x<25;x+=2)if(p.get(x,y)>>>24){p.set(x,y,(x/2|0)%2?'#f8e8a8':'#fffaf0');p.set(x,y+1,(x/2|0)%2?'#fffaf0':'#8cc8d8');}p.rect(5,24,19,3,a[1]);p.rect(5,24,19,1,a[3]);p.ball(14,3,3,2.8,'#f8d458');p.outline();});
 defObj('fund_clock',{w:1,h:1,solid:false,usable:false,label:null,size:[34,40],zoff:-40,light:{x:8,y:-54,r:34,c:'#fff0b8',a:.95},draw(g,x,y,t){
   // sits over the painted clock on the school tower: centre is 51 px above the forecourt
   const cx=x+8,cy=y-51;
-  if(!up('clock')){const s=F.cosy||0;if(s>1)return;put(g,pix('cosy',28,30,p=>{const a=ramp('#c868a0');p.ball(14,15,11,11.4,a);for(let y=6;y<26;y+=4)for(let x=4;x<25;x+=2)if(p.get(x,y)>>>24){p.set(x,y,(x/2|0)%2?'#f8e8a8':'#fffaf0');p.set(x,y+1,(x/2|0)%2?'#fffaf0':'#8cc8d8');}p.rect(5,24,19,3,a[1]);p.rect(5,24,19,1,a[3]);p.ball(14,3,3,2.8,'#f8d458');p.outline();}),cx,cy+15+s*46);return;}
+  if(!up('clock')){const s=F.cosy||0;if(s>1)return;put(g,cosy(),cx,cy+15+s*46);return;}
   put(g,pix('clk',36,42,p=>{const c=18,d=24;p.gpoly([[c,2],[c+13,13],[c-13,13]],'#4a88b8');p.line(c,2,c-13,13,'#a8d8f0');p.rect(c-13,13,27,2,'#fff4d8');p.rect(c-3,7,7,6,'#38243c');p.ell(c,d,13,13,GOLD[1]);p.ell(c,d,12,12,GOLD[3]);p.ell(c,d,10.6,10.6,'#7a4a10');p.ell(c,d,10,10,'#fffdf0');p.ring(c,d,9.6,9.6,'#e8dcc0');for(let i=0;i<12;i++){const a=i*Math.PI/6;p.set(c+Math.sin(a)*8,d-Math.cos(a)*8,i%3?'#b89868':'#38243c');if(i%3===0)p.set(c+Math.sin(a)*7.2,d-Math.cos(a)*7.2,'#38243c');}p.outline();}),cx,cy+18);
   const h=clockHour(),hand=(a,l,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(cx+.5,cy+.5);g.lineTo(cx+.5+Math.sin(a)*l,cy+.5-Math.cos(a)*l);g.stroke();};
   hand(h/12*Math.PI*2,5,1.8,'#38243c');hand((h%1+t/21600)*Math.PI*2,7.4,1.2,'#c84050');g.fillStyle='#f8d458';g.fillRect(cx-.5,cy-.5,2,2);
@@ -202,7 +203,7 @@ extendMap('mosswick',{objects:O});
 /** One step: the coins leave your pocket, the project counts them, the game is saved. Nothing can happen in between. */
 function pay(id,n){n=Math.floor(Math.min(n,G.money,rem(id)));if(!(n>0)||paid(id))return 0;G.money-=n;G.flags['fund_p_'+id]=pot(id)+n;if(pot(id)>=BY[id].price){G.flags['fund_'+id]=1;G.flags.fund_open=id;}Save.write();return n;}
 Object.assign(CAST,{fund_jarman:{name:'A JAR WITH LEGS',sprite:'fund_jarman',v:.8},fund_lad:{name:'THE DELIVERY LAD',sprite:'man3',v:1.1},fund_small:{name:'SMALL CHILD',sprite:'kid2',v:1.7},fund_smaller:{name:'SMALLER CHILD',sprite:'kid4',v:1.9}});
-{ const CD=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){if(id!=='fund_jarman')return CD.call(this,g,id,x,y,dir,fr,o);
+{ const CD=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){if(id!=='fund_jarman'){const r=CD.call(this,g,id,x,y,dir,fr,o);if(F.hat&&o&&o.ent&&o.ent.id==='fund_plum')put(g,cosy(),x,y-3);return r;}
     CD.call(this,g,'man5',x,y,dir,fr,o);const b=fr?1:0;put(g,pix('jar0f',34,42,p=>jarArt(p,0)),x,y-3-b);}; }
 const HUMS=[()=>'The jar. It had *gherkins* in it for ten years, and it hasn\'t forgotten.',()=>'You can see your own face in it. You look *generous*.'];
 async function jarTalk(s){
@@ -306,7 +307,7 @@ const OPEN={
     await s.read('*The Duck* has made itself captain. Nobody asked it to. Nobody is going to ask it to stop.');}},
   clock:{at:[35,11,'up'],plum:[37,11],a:[33,12],b:[34,12],rib:null,pan:[35,8],async run(s){
     await s.say('fund_plum',['That clock\'s said *four o\'clock* for ten years. It ticked, so we knitted it a hat.','I\'ll just give this a *tug*...']);
-    s.sfx('rustle');for(let i=0;i<=24;i++){F.cosy=i/24*1.1;await s.wait(1);}F.cosy=2;F.show='clock';F.hour=16;F.hat=true;s.refresh();const e=s.ent('fund_plum');s.sfx('thud');World._hat=e;await s.wait(40);
+    s.sfx('rustle');for(let i=0;i<=24;i++){F.cosy=i/24*1.1;await s.wait(1);}F.cosy=2;F.show='clock';F.hour=16;F.hat=true;s.refresh();s.sfx('thud');s.jump('fund_plum',1.4);await s.wait(40);
     await s.say('fund_plum','It\'s gone *dark*.');await s.wait(30);s.sfx('tick');await s.wait(30);s.sfx('tick');await s.wait(30);s.sfx('tick');await s.wait(40);
     F.hour=18;for(let i=0;i<6;i++){s.sfx('bell',{r:.7});s.shake(1,8);await s.wait(26);if(i===3)await s.say('fund_plum','One. Two. Three. *Four!* Exactly right!');}
     await s.wait(20);await s.say('fund_plum','...One. Two.');F.hat=false;F.cuckoo=1;for(let i=0;i<12;i++){F.cuckoo=i;await s.wait(1);}s.sfx('chirp',{r:.8});await s.wait(16);s.sfx('chirp',{r:.6});await s.wait(30);
@@ -439,7 +440,7 @@ Scenes.register('fund_give',{
   get p(){return this.L[this.i];},
   focus(){const r=rem(this.p.id),m=G.money;UI.setFocus(m>=r?'all':m>=1000&&r>1000?'k':m>=100&&r>100?'c':'no','fund_give');},
   done(n){Sfx(n?'coin':'back');Scenes.pop(n?{id:this.p.id,n}:null);},
-  update(){this.t++;if(Test.fast&&this.t>4){const q=this.L.find(p=>G.money>=rem(p.id));return Scenes.pop(q?{id:q.id,n:rem(q.id)}:null);}if(Input.pressed('b'))this.done(0);},
+  update(){if(Test.fast&&this.t>4){const q=this.L.find(p=>G.money>=rem(p.id));return Scenes.pop(q?{id:q.id,n:rem(q.id)}:null);}if(Input.pressed('b'))this.done(0);},
   draw(){
     UI.backdrop('#3f7a58','#397050');UI.header('THE LIST',Page.coins(G.money));const L=this.L,fmt=n=>n.toLocaleString('en-GB'),p=this.p,r=rem(p.id),m=G.money;
     // the jar
@@ -466,7 +467,7 @@ Scenes.register('fund_swing',{
   pump(){const k=Math.abs(Math.sin(this.ph));if(this.last&&this.t-this.last<18)return;this.last=this.t;if(k<.42){this.a=Math.min(1.35,this.a+.13*(1-k*.8));this.good=16;this.msg=k<.16?'PERFECT':'GOOD';Sfx(k<.16?'timing_perfect':'timing_good');}else{this.a=Math.max(.3,this.a-.05);this.good=16;this.msg='TOO SOON';Sfx('bump');}},
   fly(){const[x,y,an]=this.pos(),w=this.a*Math.cos(this.ph)*.062*150*.9;this.st='fly';this.x=x;this.y=y;this.vx=Math.max(.6,Math.cos(an)*w);this.vy=-Math.sin(an)*w;this.x0=150;Sfx('whoosh');},
   end(d){Scenes.pop({d});},
-  update(){this.t++;if(Test.fast&&this.t>4)return this.end(26);
+  update(){if(Test.fast&&this.t>4)return this.end(26);
     if(this.how){if(Input.pressed('a')||Input.tap){Input.tap=null;this.how=false;Sfx('select');}else if(Input.pressed('b'))this.end(0);return;}
     if(this.good)this.good--;
     if(this.st==='go'){this.ph+=.052;const tp=Input.tap;if(Input.pressed('a')||tp&&!(tp.x>330&&tp.y>330)){Input.tap=null;this.pump();}if(Input.pressed('b')||Input.pressed('up')){Input.edge={};this.fly();}}
@@ -496,7 +497,7 @@ const lostPic=k=>pix('lost'+k,20,18,p=>{if(k===2){p.gpoly([[3,6],[9,6],[10,10],[
 Scenes.register('fund_boat',{
   enter(){this.t=0;this.x=330;this.y=190;this.vx=0;this.vy=0;this.dir=-1;this.how=true;this.msg='';this.mt=0;this.n=0;this.wake=[];
     this.items=LOST.map((l,i)=>({i,x:[70,120,210,60,180,300,400,250,120,330][i],y:[90,180,110,270,250,320,290,200,330,110][i],k:l[1]}));this.pads=[[150,130,1],[260,276,0],[96,232,1],[370,216,1],[230,346,0],[410,120,0],[184,196,0]];},
-  update(){this.t++;if(Test.fast&&this.t>4)return Scenes.pop({all:true});
+  update(){if(Test.fast&&this.t>4)return Scenes.pop({all:true});
     if(this.how){if(Input.pressed('a')||Input.tap){Input.tap=null;this.how=false;Sfx('honk',{r:1.6});}else if(Input.pressed('b'))Scenes.pop({all:false});return;}
     if(Input.pressed('b')){Sfx('back');return Scenes.pop({all:this.n>=LOST.length});}
     let ax=(Input.held('right')?1:0)-(Input.held('left')?1:0),ay=(Input.held('down')?1:0)-(Input.held('up')?1:0);if(ax||ay)this.to=null;if(Input.tap){this.to=[Input.tap.x,Input.tap.y];Input.tap=null;}if(Input.hold)this.to=[Input.hold.x,Input.hold.y];
@@ -535,7 +536,7 @@ Scenes.register('fund_ride',{
   enter(a){this.t=0;this.who=a.who;this.k=0;this.st='up';this.i=0;this.lt=0;this.line=0;this.places=SEEN.map((s,i)=>i).filter(i=>questReached(SEEN[i][1])||has('gameDone'));this.song=Audio2.song()&&Audio2.song().name;Music('memory');
     const L={jesse:['jesse',['You can see your bed from here.','(You know where your bed is.)']],pip:['pip',['I CAN SEE MY MUM! MUM! *MUM!*','She\'s waving! She\'s... she\'s pointing at the *washing up*.']],c1_plum:['c1_plum',['One. Two. Three. Four.','...Well, that\'s all of the *places*, then.']]}[this.who];this.L=L?L[1]:['It goes very quiet. The good kind.'];this.name=L?CAST[L[0]].name:'';},
   out(){if(this.song)Music(this.song);Scenes.pop({});},
-  update(){this.t++;if(Test.fast&&this.t>4)return this.out();if(Input.pressed('b')){Sfx('back');return this.out();}const go=Input.pressed('a')||Input.tap;if(Input.tap)Input.tap=null;
+  update(){if(Test.fast&&this.t>4)return this.out();if(Input.pressed('b')){Sfx('back');return this.out();}const go=Input.pressed('a')||Input.tap;if(Input.tap)Input.tap=null;
     if(this.st==='up'){this.k=Math.min(1,this.k+(go||this.fast?.02:1/420));if(go)this.fast=true;if(this.t%50===0&&this.k<.95)Sfx('click',{v:.3,r:.7});if(this.k>=1){this.st='look';this.lt=0;Sfx('squeak',{v:.5});}}
     else if(this.st==='look'){this.lt++;const n=Math.floor(this.lt/54);if(n<this.places.length&&this.lt%54===1)Sfx('chime',{r:TUNE[n%5],v:.6});if(go)this.lt=n<this.places.length?(n+1)*54:this.lt;if(n>=this.places.length){this.st='talk';this.lt=0;}}
     else if(this.st==='talk'){this.lt++;if(this.lt>30&&(go||this.lt>190)){this.lt=0;if(++this.line>=this.L.length){this.st='sit';}}}
