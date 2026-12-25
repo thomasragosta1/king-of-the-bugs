@@ -17,7 +17,7 @@ Object.assign(CAST,{
   snout:{name:'PROFESSOR SNOUT',sprite:'bug:weevil',v:.9},tuesday:{name:'MRS. TUESDAY',sprite:'bug:ladybug',v:1},deckchair:{name:'BASKING BUG',sprite:'bug:stinkbug',v:.8},
   census:{name:'CENSUS CLERK',sprite:'bug:leafcutter',v:1.35},sergeant:{name:'GATE SERGEANT',sprite:'bug:weaver',v:.7},clerk10:{name:'CLERK 27',sprite:'bug:leafcutter',v:1.1},clerkb:{name:'CLERK 28',sprite:'bug:leafcutter',v:1.3},
   noname:{name:()=>'',sprite:'bug:leafcutter',v:1.5},farmer10:{name:'FARMER MULCH',sprite:'bug:leafcutter',v:.75},farmhand:{name:'FARMHAND',sprite:'bug:leafcutter',v:1.2},
-  palaceguard:{name:'PALACE GUARD',sprite:'bug:weaver',v:.65},boule:{name:'THE EXAMINER',sprite:'bug:leafcutter',v:.7},barrel:{name:'BARREL',sprite:'bug:scarab',v:.55},
+  palaceguard:{name:'PALACE GUARD',sprite:'bug:weaver',v:.65},guard2:{name:'THE OTHER GUARD',sprite:'bug:weaver',v:.6},boule:{name:'THE EXAMINER',sprite:'bug:leafcutter',v:.7},barrel:{name:'BARREL',sprite:'bug:scarab',v:.55},
   scout10:{name:'ARMY SCOUT',sprite:'bug:armyant',v:1.2},major10:{name:'THE FLANK',sprite:'bug:bullet',v:.7},general:{name:'GENERAL ONWARD',sprite:'bug:armyant',v:.55},plaster:{name:'PRIVATE PLASTER',sprite:'bug:armyant',v:1.3},
   honeydew:{name:'LANDLADY',sprite:'bug:weaver',v:.9},trader:{name:'CRUMB TRADER',sprite:'bug:leafcutter',v:1.2},nanny:{name:'NURSERY NURSE',sprite:'bug:leafcutter',v:1.15},guide10:{name:'TOUR GUIDE',sprite:'bug:leafcutter',v:1.5},
   tourist10:{name:'TERMITE TOURIST',sprite:'bug:termite',v:1},tourist11:{name:'HER HUSBAND',sprite:'bug:termite',v:.8},poet:{name:'TRAFFIC WARDEN',sprite:'bug:weaver',v:.9},sweeper:{name:'STREET SWEEPER',sprite:'bug:leafcutter',v:.8},
@@ -1021,11 +1021,14 @@ function rockLights(X,cx,cy,t){const m=World.map,x0=Math.floor(cx/16),y0=Math.fl
   for(let y=y0;y<=y0+14;y++)for(let x=x0;x<=x0+15;x++){if(!m.rows[y]||m.rows[y][x]!=='^'||!m.rows[y+1]||m.rows[y+1][x]!=='^'||!m.rows[y+2]||m.rows[y+2][x]!=='^')continue;const q=hash2(x,y*3);if(q>.34)continue;const px=x*16+3+Math.floor(q*20),py=y*16+4,on=((t>>7)+Math.floor(q*400))%17!==0;X.fillStyle='#3a1e14';X.fillRect(px,py,7,8);X.fillStyle=on?'#ffcc68':'#5c3424';X.fillRect(px+1,py+1,5,6);if(on){X.fillStyle='#fff0b0';X.fillRect(px+1,py+1,5,1);if(q<.1){X.fillStyle='#8c3020';X.fillRect(px+2+((t>>5)&1),py+4,3,3);}X.fillStyle='rgba(255,190,90,.12)';X.fillRect(px-3,py-3,13,14);}}}
 /** Highway One: four lanes, no brakes, and everybody goes round you. */
 const HATS=['leaf','leaf','leaf','bowler','hard','cap','visor','crumb'];
-function traffic(X,cx,cy,t){rockLights(X,cx,cy,t);if(siege())return;const p=World.player;
+function traffic(X,cx,cy,t){rockLights(X,cx,cy,t);if(siege()){besiegers(X,cx,cy,t);return;}const p=World.player;
   for(let r=0;r<4;r++){const y=(22+r)*16;if(y<cy-24||y>cy+VH+8)continue;const d=r<2?-1:1,sp=[1.25,.95,1.05,1.35][r],gap=26,span=48*16;for(let i=0;i<30;i++){let x=((i*gap+hash2(i,r)*12+d*t*sp)%span+span)%span;if(x<cx-20||x>cx+VW+20)continue;let py=y+(hash2(i,r+9)*4|0);if(p&&Math.abs(x+8-p.px-8)<20&&Math.abs(py-p.py)<13)py+=py<p.py?-9:9;
       const flip=d>0;X.fillStyle='rgba(20,10,10,.25)';X.fillRect(x+3,py+14,10,2);if(i%9===4){X.drawImage(BugArt.mini('weaver',flip?'right':'left',Math.floor(t*.2+i)%2),Math.round(x),py);continue;}Chars.draw(X,'c10:leafcutter:'+HATS[(i*5+r)%8],Math.round(x)+8,py+16,flip?'right':'left',0,{t:t+i*13,ent:{moving:true,anim:t*.12+i,bob:0}});}}}
+/** Everybody who is not on the bridge yet. */
+function besiegers(X,cx,cy,t){const n=FOES.filter(f=>has(f.flag)).length,front=(51+n*2)*16;
+  for(let y=front;y<66*16;y+=13){if(y<cy-20||y>cy+VH+10)continue;const j=(y-front)/13|0,wide=y>59*16?9:y>52*16+4&&y<57*16?6:5;for(let i=0;i<wide;i++){const q=hash2(i,j),x=30.5*16+(i-(wide-1)/2)*15+(q-.5)*6-8,st=Math.sin(t*.16+q*9+j)*1.2;X.fillStyle='rgba(16,8,16,.3)';X.fillRect(x+3,y+13,10,2);X.drawImage(BugArt.mini(q>.93?'bullet':'armyant',q>.5?'right':'left',Math.floor(t*.15+q*8)%2),Math.round(x),Math.round(y+st));if(q<.06){X.fillStyle='#6c4424';X.fillRect(x+13,y-14+st,1,20);X.fillStyle='#d84848';X.fillRect(x+14,y-14+st,8+((t>>4)+i)%2,5);}}}}
 defMap('formica',{
-  name:'FORMICA',theme:'ch10_city',music:()=>siege()?'armyants':'formica',bg:'ant',light:'cave',start:[30,65],startDir:'up',
+  name:'FORMICA',theme:'ch10_city',music:()=>siege()?'armyants':'formica',bg:'ant',light:()=>siege()?'#8c6c88':'cave',lights(glow,t){if(siege()){glow(30.5*16,45*16,96,'#ffc890',.75);glow(30.5*16,55*16,130+Math.sin(t*.09)*6,'#ff9468',.9);}},start:[30,65],startDir:'up',
   gates:{gate:[30,65],farm:[2,24],palace:[29,15],deep:[51,13],office:[9,35],bar:[18,41]},rows:C10ROWS.formica,
   legend:{},
   backdrop:cityLights,drawUnder:traffic,drawOver:leafOver,
@@ -1033,7 +1036,7 @@ defMap('formica',{
     ['ch10_palace',23,11,{door:{to:'antcourt',at:'door',dir:'up',need:()=>has('c10_led')||has('c10_crest'),who:'palaceguard',no:s=>palaceNo(s)}}],
     ['ch10_deep',48,10,{id:'deep10',lit:7,if:()=>!has('c10_crest'),talk:s=>stairTalk(s)}],['ch10_deep',48,10,{id:'deep10',lit:8,if:()=>has('c10_crest')&&!has('c10_stair'),talk:s=>deepScene(s)}],['ch10_deep',48,10,{id:'deep10',open:true,if:()=>has('c10_stair'),talk:s=>deepScene(s)}],
     ['ch10_office',6,32,{door:{to:'antoffice',at:'door',dir:'up'}}],['ch10_bar',15,38,{door:{to:'aphidbar',at:'door',dir:'up'}}],
-    ['ch10_crumb',27,33,{talk:s=>crumbTalk(s)}],['ch10_arena',44,29,{text:['*THE ROLLING SCHOOL.* Today\'s pass rate: *one*.','Yesterday\'s pass rate: also him.']}],['ch10_bridge',27,43,{}],['ant_arch',27,57,{sub:'POP 11000003',if:()=>!has('c10_joined')}],['ant_arch',27,57,{sub:'POP 11020003',if:()=>has('c10_joined')}],
+    ['ch10_crumb',27,33,{talk:s=>crumbTalk(s)}],['ch10_arena',44,29,{text:['*THE ROLLING SCHOOL.* Today\'s pass rate: *one*.','Yesterday\'s: also one. It was the *same* one. He just likes it.']}],['ch10_bridge',27,43,{}],['ant_arch',27,57,{sub:'POP 11000003',if:()=>!has('c10_joined')}],['ant_arch',27,57,{sub:'POP 11020003',if:()=>has('c10_joined')}],
     ['ant_tower',0,16,{}],['ant_tower',4,10,{}],['ant_tower',12,8,{}],['ant_tower',38,8,{}],['ant_tower',43,7,{}],['ant_tower',56,14,{}],['ant_tower',1,34,{}],['ant_tower',56,31,{}],['ant_tower',50,22,{}],['ant_tower',55,24,{}],['ant_tower',18,55,{}],['ant_tower',34,56,{}],['ant_tower',12,59,{}],['ant_tower',45,59,{}],
     ['ant_house',11,17,{text:'*NURSERY.* There\'s a height chart on the door. It stops at *six millimetres*.'}],...[[15,17],[17,17],[19,17],[15,19],[17,19],[19,19]].map(([x,y],i)=>['larva_cradle',x,y,{id:'cot'+i,text:i===3&&!has('c10_larva2')?'*An empty cot.* The blanket\'s been kicked off with both ends.':'A larva. It\'s fast asleep. It looks like a *very* serious jelly bean.'}]),
     ['ant_sign',26,21,{text:['*HIGHWAY ONE.* Keep left. Keep *going*.','WEST: The Fungus Farm. EAST: Dung Street.','Stopping is an offence. So is *wondering*.']}],['ant_sign',12,37,{text:'*LEAFCUTTER OFFICE.* Forms in. Forms out. *Forms about forms:* back door.'}],['ant_sign',44,36,{text:'*DUNG STREET.* Give way to spheres.'}],['ant_sign',47,17,{text:['*THE DEEP STAIR.* Not a lift.','Under it, somebody has written: *hello*. Nobody has ever found out who.']}],
@@ -1058,6 +1061,7 @@ defMap('formica',{
     {id:'sweeper',sprite:'c10:leafcutter:bonnet',x:22,y:20,dir:'right',move:'wander',range:3,if:()=>!siege(),talk:s=>s.say('sweeper',L(['I sweep the road. It\'s made of *dirt*. So that\'s going well.'],'*Boots.* Twenty thousand pairs of... they\'ve not got boots. *Feet*, then.',['There\'s a hum coming up that Stair now. It makes the dust *dance*. Look.','It dances into *lines*. I just have to follow it with the pan.'],'I found the *end* of the dirt. There\'s more dirt.'))},
     {id:'nanny',sprite:'c10:leafcutter:bonnet',x:17,y:18,dir:'down',noturn:true,talk:s=>nannyTalk(s)},
     {id:'palaceguard',sprite:'c10:weaver:helmet',x:27,y:15,dir:'down',noturn:true,talk:s=>palaceTalk(s)},{id:'guard2',sprite:'c10:weaver:helmet',name:'THE OTHER GUARD',x:31,y:15,dir:'down',noturn:true,talk:s=>s.say('guard2',L('I just agree with *him*.','What he said. But *louder*.','I voted for you. So did he. So did *everybody*. It\'s how it works.','We\'ve been told to salute you. I don\'t know *which arm*.'))},
+    ...[[28,42],[32,42],[27,40],[33,40]].map(([x,y],i)=>({id:'def'+i,sprite:['c10:weaver:helmet','c10:scarab:cap','c10:weaver:helmet','c10:leafcutter:visor'][i],name:['DEFENDER','BARREL','DEFENDER','CLERK 28'][i],x,y,dir:'down',noturn:true,if:siege,talk:s=>s.say('def'+i,['I\'m right *behind* you. That\'s the plan. Behind you.','I\'ve brought a *spare one*. If it goes wrong I\'ll just *let go*.','I voted for this. I can\'t remember *why*.','Could the losing side sign *here*, please? And the winning side. Actually, both.'][i])})),
     {id:'boule',sprite:'c10:leafcutter:bowler',x:49,y:35,dir:'down',noturn:true,if:()=>!siege(),talk:s=>examTalk(s)},
     {id:'barrel',sprite:'c10:scarab:cap',x:52,y:36,dir:'left',noturn:true,if:()=>!siege(),talk:s=>barrelTalk(s)},
     {id:'stair10',sprite:'c10:leafcutter:wig',name:'STAIR KEEPER',x:54,y:14,dir:'left',noturn:true,talk:s=>s.say('stair10',has('c10_stair')?['It goes to the *bottom*. I\'ve kept the top of it swept for thirty years.','Nobody ever told me what I was keeping it *for*. I should have asked.']:['Eight lights. Seven are on. They came on *one at a time*, this last while.','I made a note of the days. Whoever it is has been *busy*.'])},
@@ -1136,7 +1140,7 @@ async function palaceTalk(s){
   if(!Q('c10_palace')){if(has('c10_led')||has('c10_crest'))await s.say('palaceguard',L('In you go. *Wipe everything.*','In you go. *Wipe everything.*','She\'s still talking about it. She\'s *all* still talking about it.','You\'re on the *guest list*. You\'re the only one on it. It\'s a *long* list with one name.'));else await palaceNo(s);return;}
   s.bars(true);await s.say('palaceguard','*Timesheet.* Hat. One leaf, on time, not nibbled. That\'s *very good*.');s.sfx('stamp');await s.wait(30);
   await s.say('palaceguard','And your *rolling licence*.');await s.wait(40);await s.emote('player','...',40);
-  await s.say('guard2','He hasn\'t got one.');await s.say('palaceguard',['The road to the Court crosses *Dung Street*. There are *spheres*.','Nobody meets Her Manyness who can\'t handle a *sphere*.']);
+  await s.say('guard2','There isn\'t one. I looked in the *hat*.');await s.say('palaceguard',['The road to the Court crosses *Dung Street*. There are *spheres*.','Nobody meets Her Manyness who can\'t handle a *sphere*.']);
   await s.pan(49,32,70);await s.wait(30);await s.say('palaceguard','The school\'s over there. It\'s a *practical*.');await s.camBack(40);s.bars(false);s.quest('c10_exam');
 }
 async function examTalk(s){
@@ -1169,13 +1173,12 @@ async function bridgeScene(s){
   }
   if(!await s.yes('sergeant','They come one at a time. It\'s the *width*. Can you hold it?','I\'ll hold it','Give me a minute')){await s.say('sergeant','You\'ve got a minute. I\'ve got a *watch*.');return;}
   s.bars(true);s.rest('formica',30,40,'down');await s.walk('player',[30,43],{speed:12});s.face('player','down');s.music('armyants');
-  for(let i=0;i<9;i++)s.spawn({id:'horde'+i,sprite:'mini:armyant',x:26+(i%5)*2,y:53+(i/5|0),dir:'up'});
-  await s.pan(30,50,60);s.shake(3,40);s.sfx('swarm');await s.wait(50);await s.camBack(40);
+  await s.pan(30,49,50);s.shake(3,40);s.sfx('swarm');await s.wait(30);await s.pan(30,60,110);await s.wait(30);await s.camBack(40);
   for(let i=0;i<3;i++){const f=FOES[i];if(has(f.flag))continue;
-    s.spawn({id:f.id,sprite:f.sp==='bullet'?'c10:bullet:helmet':i===2?'c10:armyant:helmet':'mini:armyant',x:30,y:52,dir:'up'});await s.walk(f.id,'u7',{speed:7});
+    s.spawn({id:f.id,sprite:f.sp==='bullet'?'c10:bullet:helmet':i===2?'c10:armyant:helmet':'mini:armyant',x:30,y:51+i*2,dir:'up'});await s.walk(f.id,[30,45],{speed:7});
     await s.battle(Object.assign({who:f.id,bg:'ant',music:i===2?'boss':'trainer'},f.b));s.flag(f.flag,true);World.refresh();s.music('armyants');
     if(i<2){await s.say(f.id,['Can I go home? ...Where\'s *home?*','That\'s us surrounded, then. By *one person*.'][i]);await s.walk(f.id,'d5',{speed:5});s.despawn(f.id);
-      if(i===0){await s.say('sergeant','*One!* That\'s ONE! I\'m writing it DOWN!');}else{s.sfx('cheer');await s.read('A barrel comes over your head from behind. It\'s *alive*, and it\'s full of honeydew.');await s.say('honeydew','*GET THAT DOWN YOU!* It\'s on the house! *The house is under ATTACK!*');}
+      if(i===0){await s.say('sergeant','*One!* That\'s ONE! I\'m writing it DOWN!');}else{s.sfx('applause');await s.read('A barrel comes over your head from behind. It\'s *alive*, and it\'s full of honeydew.');await s.say('honeydew','*GET THAT DOWN YOU!* It\'s on the house! *The house is under ATTACK!*');}
       s.heal();s.burst('player','heart',10);await s.wait(20);}
   }
   s.music(null);await s.wait(40);
@@ -1183,7 +1186,7 @@ async function bridgeScene(s){
   await s.say('sergeant','Who\'s in *charge* of you?');await s.say('van10',['The General. He\'s... with the others. Out past the hill.','They\'ve been *marching*. Eleven days.','We just came to ask for a *biscuit*. Then everybody started shouting.']);
   await s.wait(50);await s.emote('sergeant','...',50);
   await s.say('van10','Could somebody go and get him? We only know how to follow the one *in front*.');
-  await s.walk('van10','d5',{speed:10});s.despawn('van10');for(let i=0;i<9;i++)s.despawn('horde'+i);
+  await s.walk('van10','d5',{speed:10});s.despawn('van10');
   s.bars(false);s.flag('c10_held',true);s.quest('c10_army');World.refresh();s.sfx('applause');await s.jump('sergeant');
   await s.say('sergeant',['YOU HELD THE *BRIDGE!*','The bridge wants to shake your hand. It\'ll take about a *week*.']);
   s.rest('formica',30,41,'down');s.mapMusic();s.save();

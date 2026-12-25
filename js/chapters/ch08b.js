@@ -440,7 +440,7 @@ async function round1(s){
   setFlag('c8b_r1');s.sfx('bell');tron({m:'word',t:'HUH?',k:8});HYPE.to=.5;await s.wait(20);await s.say(DD,'*Numb.* I\'m completely... *numb*. Oh, that\'s what that\'s *like*.');
   await talk(s,[[BA,'*WHO IS THIS?!*'],[MO,'It\'s on your *card*, Barry.']]);s.sfx('applause',{v:.6});await s.read('A few people clap. One of them looks *surprised*.');
   await backstage(s);await s.wait(10);const e=World.ent(DD);if(e){await s.walk(DD,[12,6]);s.face(DD,'player');s.face('player',DD);await s.say(DD,'*Sit.* Open.');s.sfx('click');await s.wait(50);await s.say(DD,'...Ten years. Not *one* hole. What have you been *eating?*');await s.choose('player','(What *have* I been eating?)',['Nothing','Some cheese']);await s.wait(20);await s.say(DD,['That\'d do it.','No charge. Here. *Floss*. Some of it\'s moving. That\'s how you know it\'s *fresh*.']);await s.give('silkpod',1);await s.walk(DD,[5,10]);s.face(DD,'right');}
-  await s.pan(12,8,24);s.sfx('ding',{v:.5});await s.wait(20);await s.camBack(20);
+  await s.pan(15,8,24);s.sfx('ding',{v:.5});await s.wait(20);await s.camBack(20);
 }
 async function dentistTalk(s){
   await s.say(DD,flag('gameDone')?'Everyone\'s sleeping, everyone\'s *smiling*. I\'ve never been so *busy*.':flag('c8b_won')?L4(['He *smiled*. Did you see? *Perfect* set. Nine years he\'s kept that to himself.'],['It\'s gone quiet out. I don\'t like it. I like a bit of *screaming*.'],['Everybody\'s *yawning*. I can see right to the back. It\'s *wonderful*.']):!flag('c8b_corner')?'I\'m not talking to you. I\'m *visualising your molars*.':!flag('c8b_r1')?['I don\'t hate you. I just think you\'ve been *lying* about something.','You all do. *"Every night,"* you say. *"Both rows."*']:R5('','Brush. *Both rows.* Then go out there and hit an old lady.','I\'ve got her down for a cleaning on *Friday*. She\'s got her own teeth. She\'s got *other people\'s*, too.','He\'s never let me look. Nine years. He says they\'re *fine*. That\'s what worries me.'));
@@ -448,14 +448,14 @@ async function dentistTalk(s){
 
 // ═══ ROUND TWO: LA TORMENTA ══════════════════════════════════
 async function grannyTalk(s){
-  const me='nanny',as={name:'OLD LADY'};if(flag('c8b_wool')){await s.say(me,'You run along, dear. I\'ve got to put my *face* on.',as);return;}
+  const me='d_wool',as={name:'OLD LADY'};if(flag('c8b_wool')){await s.say(me,'You run along, dear. I\'ve got to put my *face* on.',as);return;}
   s.face('player',me);if(!await s.yes(me,'Oh, *hello*, dear. You\'ve got two good hands. Would you hold my *wool?*','Of course','In a minute')){await s.say(me,'I\'ve got time, dear. I\'ve got *nothing but*.',as);return;}
   s.bars(true);s.sfx('pop');await s.read('You hold out your hands. She winds. It\'s quite nice, actually.');await s.wait(30);
   await s.say(me,['My boy\'s on tonight. He does the *shouting*.','He was a very *quiet* baby. I blame the cape.'],as);
   const c=await s.choose(me,'And who have *you* got next, dear?',['La Tormenta','Somebody horrible']);
   if(c===0)await s.say(me,['Oh, *her*.','They say she once headbutted a *tram*.'],as);else{await s.emote(me,'...',46);await s.say(me,'Do they *say* that, dear.',as);}
   await s.wait(20);await s.say(me,'There. All done. You\'ve got very *steady* hands. That\'s a shame.',as);await s.say(me,'Have a sweetie. It\'s been in there since the *war*.',as);await s.give('growjelly',1);
-  setFlag('c8b_wool');await s.say(me,'I must go and put my *face* on.',as);await s.walk(me,'u1');for(let i=0;i<3;i++){await s.walk(me,i?'u1':'l1',{speed:34});await s.wait(8);}s.sfx('door');s.despawn(me);s.bars(false);
+  setFlag('c8b_wool');await s.say(me,'I must go and put my *face* on.',as);await s.walk(me,[12,4],{speed:24,ghost:true});await s.wait(10);await s.walk(me,'l1',{speed:24,ghost:true});s.face(me,'up');await s.wait(16);s.sfx('door');s.despawn(me);s.bars(false);
 }
 async function round2(s){
   const slow=async(n,d='d')=>{for(let i=0;i<n;i++){s.sfx('click',{r:.5});await s.walk(NA,d+'1',{speed:44});await s.wait(12);}};
@@ -508,7 +508,7 @@ async function round3(s){
   await s.jump(MG,3);await s.fadeOut(4,'#fff');World.ent(MG).sprite='ch08b_keith';await s.fadeIn(10);s.burst(MG,'star',16);
   await s.say('d_mgmt2',['*THAT WAS BRILLIANT!*','I\'ve never *shouted* before! *AAAH!* Listen to that! That\'s *ME!*']);await s.say('d_mgmt2','I\'m going to *resign!* I\'m going to do it *LOUDLY!*');
   await s.pan(29,8,50);await s.wait(30);await s.read('Up in the private box, somebody closes the *curtain* a little.');await s.pan(17,17,30);await s.say(MO,'(Barry. You can let go of my hand now.)');
-  await backstage(s);await s.wait(10);if(World.ent(NA)){s.sfx('ding',{v:.5});await s.pan(13,8,20);await s.jump(NA,2);await s.say(NA,'*Yoo-hoo!* Dear! Over here!');await s.camBack(20);}
+  await backstage(s);await s.wait(10);if(World.ent(NA)){s.sfx('ding',{v:.5});await s.pan(15,8,20);await s.jump(NA,2);await s.say(NA,'*Yoo-hoo!* Dear! Over here!');await s.camBack(20);}
 }
 async function keithTalk(s){await s.say('d_mgmt2',flag('gameDone')?['I\'m a wrestler now. *THE ACCOUNTANT*. I count *very* fast.','One two three. See? You\'re *pinned*.']:afterTower()?['The whole company\'s having a *lie down*. I got a card from my boss. It just says *"sorry"*.']:lateNight()?['I used to have a phone from work. It started *humming*. Then somebody came and *took* it.','They had a sort of *box*.']:flag('c8b_won')?'I\'ve lost my voice! I\'ve *lost my voice!* Look! It\'s *GONE!*':['I handed my notice in! I shouted it through her *letterbox!*','She said *"please"*. That\'s all she ever says.']);}
 async function lunch(s){
@@ -603,7 +603,7 @@ function domeStep(){
   if(!flag('c8b_name'))return['Find a ring name','domehall',flag('c8b_tour')?'names':NB];
   if(!flag('c8b_corner'))return['Go to the locker room','domelocker','steinbeck'];
   if(!flag('c8b_r1'))return['Round one: The Dentist','domelocker','ringdoor'];
-  if(!flag('c8b_wool'))return['Hold the old lady\'s wool','domelocker','nanny'];
+  if(!flag('c8b_wool'))return['Hold the old lady\'s wool','domelocker','d_wool'];
   if(!flag('c8b_r2'))return['Round two: La Tormenta','domelocker','ringdoor'];
   if(!flag('c8b_deal'))return['See the man with the folder','domelocker','d_mgmt'];
   if(!flag('c8b_r3'))return['Round three: The Management','domelocker','ringdoor'];
@@ -808,7 +808,7 @@ defMap('domelocker',{
   npcs:[
     {id:'steinbeck',x:12,y:5,dir:'down',noturn:true,if:()=>flag('c8b_name')&&(!flag('c8b_won')||G.quest==='c8_dome'),talk:steinTalk},
     {id:'d_dentist',x:5,y:10,dir:'right',if:()=>flag('c8b_name'),talk:dentistTalk},
-    {id:'nanny',name:'OLD LADY, KNITTING',sprite:'ch08b_granny',x:15,y:7,dir:'down',if:()=>flag('c8b_r1')&&!flag('c8b_r2'),talk:grannyTalk},
+    {id:'d_wool',name:'OLD LADY, KNITTING',sprite:'ch08b_granny',x:15,y:7,dir:'down',if:()=>flag('c8b_r1')&&!flag('c8b_wool')&&!flag('c8b_r2'),talk:grannyTalk},
     {id:'d_nan',x:15,y:7,dir:'down',if:()=>flag('c8b_r2'),talk:nanTalk},
     {id:'d_mgmt',x:15,y:11,dir:'left',if:()=>flag('c8b_r2')&&!flag('c8b_r3'),talk:mgmtTalk},
     {id:'d_mgmt2',x:15,y:11,dir:'left',if:()=>flag('c8b_r3'),talk:keithTalk},

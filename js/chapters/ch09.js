@@ -195,7 +195,7 @@ defQuest('c9_jars',{map:'swatlabs',at:nextJar,text:()=>`Free the big jars: ${nJa
 defQuest('c9_lever',{map:'swatlabs',at:()=>flag('beat_low9')?[20,9]:[20,11],text:'Now the rest of them: the lever'});
 defQuest('c9_bay',{map:'swatlabs',at:[31,11],text:'Through the bay to the top lift'});
 defQuest('c9_winks',{map:'swattop',at:()=>flag('c9_beat')?[10,10]:[12,5],text:'Floor 40. He\'s up there'});
-defQuest('c9_roof',{map:'swatroof',at:[13,11],text:'Up to the roof. On *tiptoe*'});
+defQuest('c9_roof',{map:'swatroof',at:[13,11],text:'Up to the roof. On tiptoe'});
 
 // ═════════════ the forecourt: every door is a toaster ═════════════
 extendMap('mushicity',{npcs:[
@@ -621,14 +621,14 @@ async function pym(s){
   if(flag('beat_pym9'))return;s.bars(true);s.face('pym9','player');s.face('player','pym9');
   if(!flag('c9_pymmet')){await s.say('pym9',['Oh, thank goodness, you\'re the new *night cleaner*.','...Why is there a *'+(BUGS[(G.swarm||['cricket'])[0]]||BUGS.cricket).name+'* behind you?']);
     const c=await s.choose('pym9','That is an *exhibit*.',['It\'s a friend','It\'s a hat','They want to go home']);await s.say('pym9',c===1?'It\'s... that\'s not... *is* it?':c===2?'They can\'t want things. It says so on the *form*.':'We\'re not allowed those on this floor.');setFlag('c9_pymmet');}
-  s.bars(false);await s.battle({name:'DR. PYM',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',39],['orchid',39],['stickbug',40]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
+  s.bars(false);await s.battle({name:'DR. PYM',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',38],['orchid',39],['stickbug',40]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
   setFlag('beat_pym9');s.bars(true);await s.say('pym9',['Ten years we\'ve been at it. She says "is it quieter?" and I say "yes, ma\'am".','And she says *"not for me"*.']);await s.say('pym9','I\'m going to stand over *here* now. I\'m not going to see anything.');await s.walk('pym9',[11,6],{ghost:true});s.face('pym9','down');s.refresh();s.bars(false);
 }
 async function low(s){
   if(nJars()<6){await s.say('low9',L4('That lever opens *everything*. So I stand in front of it.','You\'ve still got the big jars to look at. Do take your time. I *always* do.'));return;}
   s.bars(true);s.face('low9','player');s.face('player','low9');
   if(!flag('c9_lowmet')){await s.say('low9',['I heard them go. *One. Two. Three.* I thought, any moment now I shall raise the alarm.','Then I had a cup of tea.']);await s.say('low9','I\'ve got *one* job. You will let me do it? Only for a minute. It *is* on my badge.');setFlag('c9_lowmet');}
-  s.bars(false);await s.battle({name:'DR. LOW',sprite:'ch09_low',who:'low9',team:[['atlas',40],['velvetworm',40],['jewel',41]],bg:'lab',money:1100,intro:'Do your worst. *Please*.',lose:'There. I *tried*.'});
+  s.bars(false);await s.battle({name:'DR. LOW',sprite:'ch09_low',who:'low9',team:[['atlas',39],['velvetworm',40],['jewel',41]],bg:'lab',money:1100,intro:'Do your worst. *Please*.',lose:'There. I *tried*.'});
   setFlag('beat_low9');s.bars(true);await s.say('low9','It\'s the *red* one.');await s.walk('low9',[23,10],{ghost:true});s.face('low9','left');s.refresh();s.bars(false);
 }
 const SWARM9=['cricket','orchid','cicada','honeybee','watchbeetle','luna','ladybug','monarch','jewel','firefly','lacewing','scarab','hornet','treehopper'];
@@ -733,7 +733,7 @@ async function winks9(s){
   else await s.say('winks',L4('You came back. People don\'t, generally.','Still here. I\'m *always* still here.'));
   await s.say('winks','I bought some quiet, you see. *All* of it. It comes tonight. And you may not be here, making a noise, when it does.');s.bars(false);
   await s.battle({name:'CORDELIA WINKS',sprite:'winks',who:'winks',boss:true,bg:'tower',music:'winks',money:4000,
-    team:[['silkmoth',41,{nick:'WARM MILK'}],['cricket',41,{nick:'WHALE SONG'}],['watchbeetle',42,{nick:'COUNTING'}],['nullmoth',42,{nick:'SILENCE'}],['luna',43,{nick:'EARLY NIGHT'}]],
+    team:[['silkmoth',40,{nick:'WARM MILK'}],['cricket',41,{nick:'WHALE SONG'}],['watchbeetle',41,{nick:'COUNTING'}],['nullmoth',42,{nick:'SILENCE'}],['luna',43,{nick:'EARLY NIGHT'}]],
     intro:'Do be quick. I have a *four o\'clock*. I have it every day.',lose:'That was my last idea.',
     events:[
       {when:'faint',index:0,once:true,do:async ui=>{await ui.say('winks','Warm Milk. No. He never *does* do it.');}},

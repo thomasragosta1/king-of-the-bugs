@@ -208,7 +208,7 @@ const rail=(id,o,front)=>{const c=World.cam;for(let y=Math.floor(c.y/16)-1;y<c.y
 const near8=(id,x,y)=>{const o=[];for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&isFloor(id,x+i,y+j))o.push([i,j]);return o;};
 /** Rounds off the ragged tile edge of a floor that ends in the sky: painted once, into the void around it. */
 const skirt=(id,C,reach)=>{const m=MAPS[id],W=m.rows[0].length,H=m.rows.length;return art('skirt_'+id,W*16,H*16,p=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(isFloor(id,x,y))continue;const n=near8(id,x,y);if(!n.length)continue;const below=n.some(k=>k[1]<0&&!k[0]);for(let b=0;b<16;b++)for(let a=0;a<16;a++){let d=99;for(const[i,j]of n){const dx=i<0?a+1:i>0?16-a:0,dy=j<0?b+1:j>0?16-b:0;d=Math.min(d,Math.hypot(dx,dy));}
-      const X0=x*16+a,Y0=y*16+b,q=reach*(.35+vnoise(X0/11,Y0/11,4)*1.05);if(d>q)continue;const e=q-d,sh=below?(b<3?1:b<7?2:3):e<1.6?0:1;p.set(X0,Y0,C[sh]);if(!below&&e>3&&hash2(X0,Y0)>.93)p.set(X0,Y0,C[2]);}}});};
+      const X0=x*16+a,Y0=y*16+b,q=Math.max(below?9+vnoise(X0/5,3,9)*6:0,reach*(.35+vnoise(X0/11,Y0/11,4)*1.05));if(d>q)continue;const e=q-d,sh=below?(b<3?1:b<7?2:3):e<1.6?0:1;p.set(X0,Y0,C[sh]);if(!below&&e>3&&hash2(X0,Y0)>.93)p.set(X0,Y0,C[2]);}}});};
 const HALL_LIP={a:'#7c5038',b:'#e8bc78',c:'#4c2c28',d:'#a8744c'},HALL_RAIL={lo:'#8c5c30',hi:'#c88c38',top:'#ffe090',post:'#6c4030'};
 // what falls in the dark: post, slowly, for ever. It stops when he's told you.
 const FALL={on:true,held:0};
@@ -298,18 +298,18 @@ extendMap('mosswick',{
     {id:'d_ant',name:'ONE OF US',sprite:'bug:armyant',bugSprite:'armyant',x:19,y:22,dir:'down',if:launch,talk:s=>s.say('d_ant',["We came. *All eleven million* of us.","Please look where you are standing."])},
     {id:'d_cat',name:'CAT',sprite:'cat',x:36,y:21,dir:'left',move:'look',if:launch,talk:async s=>{s.sfx('blip',{r:2});await s.emote('d_cat','...');await s.read('The cat has seen the ship. The cat has decided the ship is *also* furniture.');}},
   ],
-  triggers:[{x:17,y:16,w:12,h:9,if:()=>Q('c12')&&!flag('c12_in'),run:launchDay}],
+  triggers:[{x:0,y:0,w:62,h:45,if:()=>Q('c12')&&!flag('c12_in'),run:launchDay}],
   enter:{if:()=>Q('c12')&&!flag('c12_in'),run:launchDay},
 });
 async function launchDay(s){
   if(flag('c12_in'))return;setFlag('noTravel');s.bars(true);await s.fadeOut(12);s.music(null);
   await s.chapter(12,'DELIVERY DAY','ACT FIVE - THE RETURN');
-  setFlag('c12_in');s.place('player',22,21,'down');withJesse(s);World.refresh();s.rest('mosswick',22,21,'down');s.music('launch');await s.fadeIn(24);await s.wait(30);
+  setFlag('c12_in');s.place('player',32,26,'down');withJesse(s);World.refresh();s.place('jesse',33,26,'down');s.rest('mosswick',32,26,'down');s.music('launch');await s.pan(24,21,1);await s.fadeIn(24);await s.wait(40);
   await s.read(['Everybody you have ever met is standing on the grass.','There is a *spaceship* in the duck pond.']);
   await s.pan(45,29,90);await s.wait(24);await s.say('nav',"I have *parked*.");s.sfx('squeak');await s.wait(30);await s.say('eng','You have parked on a *duck*.');await s.wait(20);await s.say('nav','The duck has *moved*.');
-  s.place('cmd',21,28,'up');s.place('nav',22,29,'up');s.place('eng',23,28,'up');await s.camBack(50);
+  s.place('cmd',31,28,'up');s.place('nav',32,29,'up');s.place('eng',33,28,'up');await s.camBack(50);
   s.face('jesse','player');s.face('player','jesse');await s.say('jesse','I got the *kettle*.');await s.wait(30);await s.say('jesse',['I was going to make *tea*.','I went out for ten *minutes*.']);await s.wait(20);
-  await s.walk('player',[22,26],{speed:10,face:'down'});await s.wait(14);
+  s.face('player','down');s.face('jesse','down');await s.wait(14);
   await s.say('cmd',['{name}. Jesse. *Your Majesty.*','You have the *eight Crests*. You have *Mother\'s blessing*.','There is only the *paperwork*.']);
   await s.say('cmd','The King must *sign*.');await s.wait(16);await s.say('jesse',"He hasn't got *hands*.");await s.wait(16);
   await s.say('cmd',['The form is held at the *Universal Depot*. It is the post office. It is *all* of them.','It closes *tonight*.']);
