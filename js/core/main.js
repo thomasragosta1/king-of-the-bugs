@@ -19,7 +19,7 @@ const Main={
   draw(){X.setTransform(this.k,0,0,this.k,0,0);X.imageSmoothingEnabled=false;X.globalAlpha=1;X.globalCompositeOperation='source-over';
     let i=Scenes.stack.length-1;while(i>0&&Scenes.stack[i].modal)i--;X.fillStyle='#000';X.fillRect(0,0,GW,GH);
     X.save();if(typeof Fx!=='undefined')Fx.pre();for(;i<Scenes.stack.length&&i>=0;i++){const s=Scenes.stack[i];UI.begin(s.name);X.save();s.draw&&s.draw();X.restore();}
-    if(typeof Dialog!=='undefined'&&Dialog.active){Dialog.draw();}X.restore();if(typeof Fx!=='undefined')Fx.post();UI.drawToasts();},
+    X.restore();Fx.post();/* talk goes on top of fades and film bars, so people can speak over a black screen */if(Dialog.active&&!Fx.card){X.save();Dialog.draw();X.restore();}UI.drawToasts();},
   loop(now){requestAnimationFrame(t=>Main.loop(t));if(!this.last)this.last=now;let dt=Math.min(100,now-this.last);this.last=now;
     this.fps=lerp(this.fps,1000/Math.max(1,dt),.05);if(typeof Test!=='undefined'&&Test.manual)return;
     this.acc+=dt;let n=0;try{Input.pollPads();while(this.acc>=1000/60-.5&&n<4){this.step();this.acc-=1000/60;n++;}if(n===4)this.acc=0;if(n)this.draw();}

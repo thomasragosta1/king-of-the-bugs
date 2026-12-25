@@ -156,7 +156,7 @@ const MoveFx=(()=>{
   function scene(X,fn){X.save();X.beginPath();X.rect(0,0,480,300);X.clip();X.scale(2,2);X.imageSmoothingEnabled=false;fn(X);X.restore();}
   /** Whole-scene flash, dimmed for players who turned flashes off */
   function whiteout(g,a,c='#fff'){if(a<=0)return;g.globalAlpha=clamp(a,0,1)*(Opts.flash?1:.3);g.fillStyle=c;g.fillRect(0,0,W,HT);g.globalAlpha=1;}
-  function dim(g,a,c){g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,W,HT);g.globalAlpha=1;}
+  function dim(g,a,c,h=HT){g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,W,h);g.globalAlpha=1;}
   /** Drifting dithered cloud. The blobs share one dither grid, so overlaps never get darker. */
   function haze(g,x,y,rx,ry,c,lv,t){if(lv<=.4)return;const p=Ras.pat(c,lv);for(let i=0;i<7;i++){const a=i*2.4+t*.035*(i&1?1:-1),q=.25+.5*((i*37%10)/10);Ras.ell(g,x+Math.cos(a)*rx*q,y+Math.sin(a)*ry*q,rx*(.36+.05*(i%4)),ry*(.34+.05*(i%3)),p);}}
   /** Comic-book hit star */
@@ -495,16 +495,16 @@ const MoveFx=(()=>{
     /** honeycomb closing in on the player */
     wild(g,k){const R=17,w=R*1.5,h=R*1.74;for(let i=-1;i<11;i++)for(let j=-1;j<9;j++){const x=i*w+8,y=j*h+(i&1?h/2:0),d=Math.hypot(x-120,y-108)/165,z=clamp((k*1.75-(1-d))/.42,0,1)*(R+1.4);if(z<1)continue;const hex=r=>[0,1,2,3,4,5].map(a=>[x+Math.cos(a*Math.PI/3)*r,y+Math.sin(a*Math.PI/3)*r]);if(z<R)Ras.poly(g,hex(z+2),'#f8c838');Ras.poly(g,hex(z),'#141a28');}},
     /** stripes thrown across from both corners */
-    trainer(g,k){const n=8,h=27;for(let i=0;i<n;i++){const u=ease.out(clamp(k*1.5-i*.06,0,1)),L=300*u,l=i&1,y=i*h;for(const[o,c]of[[14,'#f8f6e8'],[8,'#d8483c'],[0,'#141a28']]){const e=L-14+o;if(e<=0)continue;const s=10;Ras.poly(g,l?[[240-e,y],[250,y],[250,y+h],[240-e-s,y+h]]:[[-10,y],[e+s,y],[e,y+h],[-10,y+h]],c);}}},
+    trainer(g,k){const n=8,h=27;for(let i=0;i<n;i++){const u=ease.inOut(clamp(k*1.45-i*.06,0,1)),L=300*u,l=i&1,y=i*h;for(const[o,c]of[[14,'#f8f6e8'],[8,'#d8483c'],[0,'#141a28']]){const e=L-14+o;if(e<=0)continue;const s=10;Ras.poly(g,l?[[240-e,y],[250,y],[250,y+h],[240-e-s,y+h]]:[[-10,y],[e+s,y],[e,y+h],[-10,y+h]],c);}}},
     /** two enormous jaws */
-    boss(g,k){const u=ease.in(k),e=lerp(-46,122,u);dim(g,.6*Math.min(1,k*2.5),'#58081c');for(const s of[-1,1]){const pts=(o)=>{const p=[[-60,-2]];for(let y=-2;y<=220;y+=2){const q=((y+(s>0?18:0))%36+36)%36/36,tooth=Math.max(0,1-Math.abs(q-.5)*3.4)*20,bow=Math.pow((y-108)/108,2)*30*(1-u);p.push([e+tooth+bow+o,y]);}p.push([-60,220]);return s>0?p.map(a=>[240-a[0],a[1]]):p;};Ras.poly(g,pts(5),'#f8a040');Ras.poly(g,pts(2.5),'#d82838');Ras.poly(g,pts(0),'#0c0610');}if(k>.985)Ras.rect(g,0,0,240,216,'#0c0610');},
+    boss(g,k){const u=ease.in(k),e=lerp(-46,122,u);dim(g,.6*Math.min(1,k*2.5),'#58081c',216);for(const s of[-1,1]){const pts=(o)=>{const p=[[-60,-2]];for(let y=-2;y<=220;y+=2){const q=((y+(s>0?18:0))%36+36)%36/36,tooth=Math.max(0,1-Math.abs(q-.5)*3.4)*20,bow=Math.pow((y-108)/108,2)*30*(1-u);p.push([e+tooth+bow+o,y]);}p.push([-60,220]);return s>0?p.map(a=>[240-a[0],a[1]]):p;};Ras.poly(g,pts(5),'#f8a040');Ras.poly(g,pts(2.5),'#d82838');Ras.poly(g,pts(0),'#0c0610');}if(k>.985)Ras.rect(g,0,0,240,216,'#0c0610');},
     /** the colour goes, then the picture is papered over */
     quiet(g,k){g.save();g.globalCompositeOperation='saturation';g.globalAlpha=clamp(k*2.4,0,1);g.fillStyle='#808080';g.fillRect(0,0,240,216);g.restore();const u=ease.inOut(clamp((k-.3)/.7,0,1))*116;if(u<=0)return;const edge=(x,s)=>{const a=vnoise(x*.09,s*7,5)*13+vnoise(x*.35,s*7,6)*5;return u*1.12-10+a;};for(const s of[0,1])for(const[o,c]of[[6,'#8c8c90'],[4,'#f4f4f0'],[0,'#cfcfcc']])for(let x=0;x<240;x+=2){const h=edge(x,s)+o;if(h>0)Ras.rect(g,x,s?216-h:0,2,h,c);}},
   };
   const SOLID={wild:'#141a28',trainer:'#141a28',boss:'#0c0610',quiet:'#cfcfcc'};
   function transition(kind,t,n){const fn=COVER[kind]||COVER.wild,k=t<=n?clamp(t/n,0,1):1-clamp((t-n)/n,0,1);X.save();X.scale(2,2);X.imageSmoothingEnabled=false;
     if(k>=1)Ras.rect(X,0,0,240,216,SOLID[kind]||SOLID.wild);
-    else if(t<=n&&kind!=='quiet'){const intro=.3;if(k<intro){const p=(k/intro*2)%1;dim(X,(p<.5?.55:0)*(Opts.flash?1:.4),kind==='boss'?'#400818':'#fff8e0');}else fn(X,(k-intro)/(1-intro));}
+    else if(t<=n&&kind!=='quiet'){const intro=.3;if(k<intro){const p=(k/intro*2)%1;dim(X,(p<.5?.55:0)*(Opts.flash?1:.4),kind==='boss'?'#400818':'#fff8e0',216);}else fn(X,(k-intro)/(1-intro));}
     else fn(X,k);X.restore();}
 
   // What each burst sounds like, frame by frame (names from audio.js)

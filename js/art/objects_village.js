@@ -635,7 +635,7 @@ function stilts(p,x0,x1,yd,yb,stepX){const w=ramp('#94683f'),d=ramp('#6c4c3c');
 function waterLine(p,x0,x1,yd,yb,stepX){p.behind=true;p.rect(x0+2,yd+4,x1-x0-4,yb-yd-3,'#12285088');p.behind=false;
   for(let x=x0+3;x<x1-3;x+=15)if(stepX===undefined||Math.abs(x+2-stepX)>9){p.rect(x-2,yb-1,8,1,'#d8f4ff');p.rect(x-3,yb+1,3,1,'#d8f4ffa0');p.rect(x+4,yb+1,3,1,'#d8f4ffa0');}}
 /** Red and white life ring. */
-function lifeRing(p,x,y,r=4.5){p.ring(x,y,r,r,'#f8f8f8',3);p.clip();for(let j=-r-1;j<=r+1;j++)for(let i=-r-1;i<=r+1;i++){const d=Math.hypot(i,j);if(d<=r+.5&&d>r-2.7&&((Math.floor((Math.atan2(j,i)+Math.PI+.4)/(Math.PI/2)))&1))p.set(x+i,y+j,'#e85050');}p.unclip();}
+function lifeRing(p,x,y,r=4.5){p.ell(x,y,r+1,r+1,'#5c3048');p.ring(x,y,r,r,'#f8f8f8',2.6);p.clip();for(let j=-r-1;j<=r+1;j++)for(let i=-r-1;i<=r+1;i++){const d=Math.hypot(i,j);if(d<=r+.3&&d>r-2.3&&((Math.floor((Math.atan2(j,i)+Math.PI+.4)/(Math.PI/2)))&1))p.set(x+i,y+j,'#e85050');}p.unclip();}
 /** Glass floats and cork buoys hanging on a line down a wall. */
 function floats(p,x,y,cols=['#f06050','#f8f4e8','#58a8e0']){p.rect(x,y-2,1,cols.length*6,'#7c5c40');cols.forEach((c,i)=>p.ball(x,y+2+i*6,2.4,2.8,c,{spec:true}));}
 /** Draped fishing net between two points, sagging by s. */
@@ -644,7 +644,7 @@ function drape(p,x0,y0,x1,y1,h,s=4,c='#c8b888'){const d=mix(c,SHADE,.35);for(let
 /** Stilt house: weatherboard gable, side porch with hanging floats, tin stovepipe. */
 building('stilt_house',{w:5,h:3,size:[96,122],frames:8,fps:5,
   paint(p,o,{lit,v}){const c=pickLook(o,PORT[v]),r=ramp(c.roof),yb=119,yd=105,wr=soft(c.wall,.6),t=trimR(c.trim);
-    p.rect(66,18,5,30,'#8890a0');p.rect(66,18,1,30,'#c0c8d4');p.rect(70,18,1,30,'#5c6478');p.rect(64,15,9,3,'#a8b0bc');p.rect(64,15,9,1,'#d8e0e8');
+    p.rect(66,18,5,44,'#8890a0');p.rect(66,18,1,44,'#c0c8d4');p.rect(70,18,1,44,'#5c6478');p.rect(65,40,7,2,'#a8b0bc');p.rect(64,15,9,3,'#a8b0bc');p.rect(64,15,9,1,'#d8e0e8');
     // side porch
     slope(p,{y0:58,y1:76,xl0:60,xr0:80,xl1:60,xr1:91,r,flare:.1});eave(p,60,91,76,r,c.trim);
     p.rect(67,79,21,yd-79,mix(wr[1],SHADE,.35));p.rect(67,79,21,4,mix(wr[0],SHADE,.5));
@@ -657,7 +657,7 @@ building('stilt_house',{w:5,h:3,size:[96,122],frames:8,fps:5,
     win(p,17,82,13,11,{lit,frame:c.trim,shutter:c.shutter,box:c.bloom});
     stilts(p,4,92,yd,yb,48);
     door(p,48,yd,{col:c.doorCol,lit,step:false,h:20});
-    if(v===1){floats(p,38,84);}else lifeRing(p,38,90);lantern(p,58,84,lit);
+    lifeRing(p,78,100,5);lantern(p,58,84,lit);
     floats(p,74,79,['#f8f4e8','#f06050']);
     p.outline();waterLine(p,4,92,yd,yb,48);},
   live(p,o,f){smoke(p,68.5,14,f);}});
@@ -701,7 +701,7 @@ building('boathouse',{w:6,h:3,size:[116,118],paint(p,o,{lit}){const c=pickLook(o
     // the boat, bow on
     p.poly([[20,92],[47,92],[41,110],[26,110]],'#f8f4ec');p.poly([[20,92],[33,92],[33,110],[26,110]],'#ffffff');p.poly([[41,92],[47,92],[41,110],[38,110]],'#c8c8d4');p.poly([[24,104],[43,104],[41,110],[26,110]],'#e85848');p.rect(18,90,31,3,'#a8703c');p.rect(18,90,31,1,'#d8a868');p.rect(33,90,1,20,'#a8a0b0');p.rect(22,84,23,6,'#4878b8');p.rect(22,84,23,1,'#78a8e0');p.ell(33.5,98,2.5,2.5,'#f8d048');
     // crossed oars
-    for(const s of[-1,1]){p.line(33+s*9,62,33-s*7,48,'#e0b070',1.6);p.ell(33-s*8,47,2,3,'#f8f4e8');}
+    for(const s of[-1,1]){p.line(33+s*9,63,33-s*6,50,'#6c2c30',3.4);p.line(33+s*9,63,33-s*6,50,'#f0d090',1.6);p.ell(33+s*9,63,2.4,2.4,'#f8f4e8');}
     stilts(p,56,110,yd,yb,66);door(p,66,yd,{col:c.doorCol,lit,step:false});win(p,84,80,14,11,{lit,frame:c.trim,shutter:'#4c7cc0'});lantern(p,75,82,lit);
     lifeRing(p,103,78,4);p.rect(56,95,2,yb-95,'#8a5636');p.rect(12,96,2,yb-96,'#8a5636');glow(33,84,34);
     p.outline();waterLine(p,56,110,yd,yb,66);for(const x of[16,22,46])p.rect(x,111,6,1,'#d8f4ff');}});
@@ -724,10 +724,9 @@ building('boathouse',{w:6,h:3,size:[116,118],paint(p,o,{lit}){const c=pickLook(o
     for(let x=cx-15;x<=cx+15;x+=5)p.rect(x,38,1,8,'#6c6c88');p.rect(cx-16,37,33,1,'#a8a8c0');
     for(let y=6;y<20;y++){const h=2+9.5*Math.sqrt((y-6)/14);for(let x=Math.round(cx-h);x<=cx+h;x++){const u=(x-cx)/h;p.set(x,y,r[u<-.4?3:u<.4?2:1]);}}p.rect(cx-12,19,25,2,t[4]);p.rect(cx-12,21,25,1,r[0]);p.ball(cx,4.5,2,2,'#f8d860',{spec:true});
     p.outline();for(const[x,w1]of[[36,12],[58,16],[82,14]])p.rect(x,yb+1,w1,1,'#e8f8ff');},
-  live(p,o,f,lit){const a=ang(f),q=new Px(p.w,p.h),C=Math.cos(a),S=Math.sin(a),al=lit?['70','48','28']:['40','28','18'];
-    for(const s of[1,-1]){const dx=C*s,dy=S*s*.22,near=dy>0,L=62;q.d.fill(0);
-      for(let k=2;k>=0;k--){const l=L*(k+1)/3,h=2+(k+1)*3.2*(1-Math.abs(dy));if(Math.abs(dx)>.12)q.poly([[cx,ly-2],[cx+dx*l,ly+dy*l-h],[cx+dx*l,ly+dy*l+h],[cx,ly+2]],'#ffe');}
-      p.behind=!near;for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)if(q.d[y*p.w+x]){const d=Math.abs(x-cx)/(L*Math.abs(dx)+.1);p.set(x,y,'#fff6b0'+al[d<.35?0:d<.7?1:2]);}
+  live(p,o,f,lit){const a=ang(f),C=Math.cos(a),S=Math.sin(a),al=lit?['78','50','2c']:['40','28','18'],L=62;
+    for(const s of[1,-1]){const dx=C*s,dy=S*s*.22,W=Math.round(L*Math.abs(dx)),g=Math.sign(dx);p.behind=dy<=0; // behind the lamp room while it points away from us
+      for(let i=1;i<=W;i++){const t=i/W,h=1.5+t*10*(1-Math.abs(dy)),y=ly+dy*L*t;for(let j=Math.ceil(y-h);j<=y+h;j++)p.set(cx+g*i,j,'#fff6b0'+al[t<.35?0:t<.7?1:2]);}
       p.behind=false;if(S*s>.86){p.ell(cx,ly+2,7,7,'#fffbd8c0');p.rect(cx-11,ly+2,23,1,'#ffffff');p.rect(cx,ly-9,1,23,'#ffffff');}}}});
   // the light that sweeps over roofs and water, in step with the picture
   Object.defineProperty(def,'light',{get(){const o=World.objs.find(q=>q.def===def),a=ang(World.t/(60/6)+(o?o.seed:0)),L=[{x:24,y:-139,r:60,c:'#fff0b0'},{x:24,y:-20,r:34,c:'#ffd080',a:.7}];
@@ -737,7 +736,9 @@ building('boathouse',{w:6,h:3,size:[116,118],paint(p,o,{lit}){const c=pickLook(o
 /** Nets drying on a rack, corks along the edge. */
 thing('net_rack',{w:2,h:1,oy:2,size:[36,36],paint(p){for(const x of[3,30]){beam(p,x,5,x,33,3,'#8a5636');}p.rect(1,6,34,2,'#c89860');p.rect(1,8,34,1,'#7c4c34');drape(p,5,8,30,8,19,4,'#7cb8a8');for(const x of[7,13,19,25])p.ball(x,29+(x%3),2,2,x%2?'#f07050':'#f8f0d8');p.outline();ground(p,18,33,17,2.4);}});
 /** Wicker crab pot. The crab has decided to stay. */
-thing('crab_pot',{w:1,h:1,oy:1,size:[20,20],paint(p){p.ball(10,12,8,6.5,'#5c4038');p.clip();for(let i=-20;i<20;i+=4){p.line(10+i,5,18+i,19,'#d0a060');p.line(10+i,19,18+i,5,'#a87840');}p.unclip();p.ball(9.5,13.5,3.6,2.4,'#e85848');p.set(8,11,'#ffffff');p.set(11,11,'#ffffff');p.set(8,12,'#302030');p.set(11,12,'#302030');p.rect(2,17,17,2,'#b88048');p.rect(2,17,17,1,'#e0b078');p.ring(10,5.5,4,2,'#d8b070');p.curve(13,5,17,3,18,8,'#e8dcc0');p.outline();ground(p,11,18,9,1.6);}});
+thing('crab_pot',{w:1,h:1,oy:1,size:[20,20],paint(p){p.ball(10,11,8,7,'#8c6a54');p.rect(2,12,17,6,'#8c6a54');p.clip();for(let i=-20;i<24;i+=5){p.line(8+i,3,20+i,19,'#e8c080');p.line(8+i,19,20+i,3,'#c89858');}p.unclip();
+    p.ball(10,13.5,4.4,2.8,'#f06048');for(const s of[-1,1]){p.line(10+s*4,12,10+s*6,9.5,'#d84838');p.ell(10+s*6,9,1.4,1.2,'#f06048');}p.set(8,10,'#ffffff');p.set(12,10,'#ffffff');p.set(8,11,'#302030');p.set(12,11,'#302030');
+    p.rect(1,17,18,2,'#b88048');p.rect(1,17,18,1,'#e8bc80');p.ring(10,4.5,4,1.8,'#e8c080');p.outline();ground(p,11,18,9,1.6);}});
 /** Channel buoy, rocking on the swell. */
 thing('buoy',{w:1,h:1,oy:2,size:[26,38],frames:4,fps:3,paint(p){void p;glow(13,8,26,'#ff8868',.9);},
   live(p,o,f,lit){const s=[0,.12,0,-.12][f],dy=[0,1,1,0][f],q=new Px(26,38),c=ramp(o.color||'#e8503c'),w=soft('#fff8f0');
@@ -747,7 +748,7 @@ thing('buoy',{w:1,h:1,oy:2,size:[26,38],frames:4,fps:3,paint(p){void p;glow(13,8
 thing('rowboat_moored',{w:2,h:1,oy:3,size:[46,32],frames:4,fps:2,paint(){},live(p,o,f){const d=[0,1,1,0][f],q=new Px(46,32),h=ramp(o.color||'#e87050'),w=ramp('#c89058');
     q.poly([[3,12],[43,12],[37,24],[10,24]],h[2]);q.poly([[3,12],[43,12],[42,15],[4,15]],h[3]);q.poly([[7,20],[40,20],[37,24],[10,24]],h[1]);q.rect(5,17,36,1,'#fff4e0');
     q.ell(23,12,20,4.6,w[4]);q.ell(23,12.4,18.4,3.6,w[1]);q.ell(23,13.4,17,2.4,w[0]);for(const x of[13,28]){q.rect(x,9,4,7,w[3]);q.rect(x+3,9,1,7,w[1]);}
-    q.line(9,8,37,14,'#e8c890',1.4);q.ell(8,7.6,3,1.4,'#fff4e0');q.outline();p.stamp(q,0,d);
+    q.line(14,14,36,11,'#f0d8a0',1.4);q.ell(37,10.6,3,1.3,'#fff4e0');q.outline();p.stamp(q,0,d);
     p.rect(1,4,4,24,'#7c5438');p.rect(1,4,1,24,'#a87850');p.rect(0,3,6,2,'#c89860');p.curve(4,8,9,14+d,7,13+d,'#f0e4c0');p.rect(0,29,7,1,'#d8f4ff');
     p.behind=true;p.ell(24,25+d,17,3,'#12285070');p.behind=false;p.rect(12+f%2,27+d,9,1,'#e8f8ff');p.rect(27-f%2,28+d,10,1,'#e8f8ffb0');}});
 
@@ -786,5 +787,213 @@ building('palace_sal',{w:7,h:4,size:[136,148],frames:8,fps:5,
   live(p,o,f){// flags on both turrets, and bunting between them
     const flagAt=(x,y,c,k)=>{const q=new Px(26,18),r=ramp(c);q.rect(3,1,1,17,'#6c5040');for(let i=0;i<16;i++){const s=Math.round(Math.sin(i*.5-(f+k)/8*Math.PI*2)*(i/9)),h=9-Math.floor(i*.42);for(let j=0;j<h;j++)q.set(4+i,2+s+j+Math.floor(i*.21),r[Math.sin(i*.5-(f+k)/8*Math.PI*2)>.2?3:2]);}q.outline();p.stamp(q,x-3,y);};
     flagAt(27,14,'#58a8e0',0);flagAt(109,10,'#f8c840',3);
-    const s=[0,0,1,1,1,1,0,0][f];for(let x=46;x<96;x++){const t=(x-46)/50,y=Math.round(50-8*t+Math.sin(t*Math.PI)*(-14+s*0)-6);if(t<0)p.set(x,y,'#fff');}}});
+}});
+
+// ══ 8. SPOREHAM: LIVING IN MUSHROOMS ══════════════════════════
+const CAPS=['#e0506c','#9c6cd8','#e8924c'];
+/** Mushroom cap seen from the front: a dome with a softly drooping rim, freckles and shine.
+ *  cx,cy = middle of the rim. o:{rim:droop, spots:[[x,y,r]..] in units of rx/ry, spot:'#hex', lit} */
+function cap(p,cx,cy,rx,ry,col,o={}){const r=ramp(col),rim=o.rim||ry*.24;
+  for(let y=Math.floor(cy-ry);y<=cy+rim;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const ex=(x-cx)/rx,up=y<cy,ey=up?(y-cy)/ry:(y-cy)/rim,q=ex*ex+ey*ey;if(q>1)continue;
+    const nz=Math.sqrt(1-Math.min(1,ex*ex+(up?ey*ey:0)));let v=.5+(-ex*.42-(up?ey:-.0)*.62+nz*.5)*.5-(up?0:ey*.32);p.set(x,y,p._tone(r,clamp((v-.22)/.78,0,.999),x,y,.55));}
+  const sc=soft(o.spot||'#fff2dc',.9);p.clip();
+  for(const[a,b,s]of o.spots||[]){const x=cx+a*rx,y=cy+b*ry,sx=s*Math.sqrt(Math.max(.15,1-a*a)),sy=s*(.55+.4*Math.min(1,-b+.2));p.ell(x+.6,y+1,sx,sy,r[1]);p.ell(x,y,sx,sy,sc[a>.45?1:2]);p.ell(x-sx*.2,y-sy*.25,sx*.6,sy*.5,sc[o.lit?4:3]);}
+  // rim light along the lower edge
+  for(let x=Math.ceil(cx-rx+2);x<=cx+rx-2;x++){const ex=(x-cx)/rx,y=Math.round(cy+Math.sqrt(1-ex*ex)*rim);p.set(x,y,r[0]);p.set(x,y-1,ex<.2?r[3]:r[2]);}
+  p.unclip();}
+/** The pale underside of a cap, ribbed with gills, glowing a little at night. */
+function gills(p,cx,cy,rx,ry,lit,col='#f0d4c0'){const g=soft(col,.8);for(let y=Math.floor(cy);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const ex=(x-cx)/rx,ey=(y-cy)/ry;if(ex*ex+ey*ey>1)continue;const a=Math.round((x-cx)/(1+(y-cy)*.05));p.set(x,y,(a+300)%4===0?g[0]:lit?mix(g[1],'#ffe8a0',.4):mix(g[1],SHADE,.12));}}
+/** Fat mushroom stem as a house wall. Bulges at the foot. */
+function stem(p,cx,y0,yb,w0,w1,col='#f6ead6'){const r=soft(col,.7);for(let y=y0;y<yb;y++){const t=(y-y0)/(yb-y0),h=lerp(w0,w1,Math.pow(t,1.6))-(t>.93?(t-.93)*20:0);for(let x=Math.round(cx-h);x<=cx+h;x++){const u=(x-cx)/h;let q=u<-.75?r[3]:u<-.3?mix(r[2],r[3],.6):u<.35?r[2]:u<.72?mix(r[2],r[1],.35):mix(r[1],r[2],.35);const n=hash2(Math.round((u+1)*13),0,3);if(n<.24&&hash2(Math.round((u+1)*13),y>>4,5)<.55)q=mix(q,r[1],.45);if(y-y0<8)q=mix(q,'#7a4a78',y-y0<4?.45:.25);p.set(x,y,q);}}}
+/** Little wild mushroom for doorsteps. */
+function toadstool(p,x,yb,s,col,lit){p.rect(x-(s>3?1:0),yb-s-1,s>3?3:2,s+1,'#f4e8d8');p.rect(x+1,yb-s-1,1,s+1,'#c8b0b8');cap(p,x+.5,yb-s,s,s*.95,col,{rim:1.6});p.set(x-s*.3,yb-s*1.5,'#fff4e0');p.set(x+s*.4,yb-s*1.3,'#fff4e0');if(lit)glow(x,yb-s,16,col,.5);}
+/** Round porthole window set in a wooden ring. */
+function port(p,cx,cy,R,lit,wood='#9c6440'){const w=ramp(wood);p.ell(cx,cy,R+2,R+2,w[0]);p.ell(cx,cy,R+1.3,R+1.3,w[2]);p.ring(cx-.3,cy-.4,R+1,R+1,w[3]);for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R+R*.4)continue;const d=x+y+2;p.set(cx+x,cy+y,x===0||y===0?w[2]:lit?(y<-1?'#fff0a8':y<2?'#ffd86c':'#f8b448'):d===0||d===1?'#e0f6ff':y<0?'#98d0f0':'#6cacdc');}glow(cx,cy,R*3+12,'#ffd080',.85);}
+/** Arched plank door with a ring handle. */
+function roundDoor(p,cx,yb,w,h,col,lit){const r=ramp(col),f=ramp('#a87048'),R=w/2;for(let y=-3;y<h;y++)for(let x=-w/2-3;x<=w/2+3;x++){const X=x,yy=y;const out=yy<R?Math.hypot(X,yy-R)<=R+2.6:Math.abs(X)<=R+2.6;if(!out)continue;const inn=yy<R?Math.hypot(X,yy-R)<=R:Math.abs(X)<=R;
+    p.set(cx+x,yb-h+y,inn?(Math.abs(Math.round(x)+20)%4===0?r[1]:x<0?r[3]:r[2]):(Math.hypot(X,Math.min(0,yy-R))>R+1.7)?f[0]:f[x<0?4:2]);}
+  p.ell(cx,yb-h+R-.5,2.4,2.4,r[0]);p.ell(cx,yb-h+R-.5,1.6,1.6,lit?'#ffe488':'#b0e0f4');p.rect(cx-R,yb-5,w,1,r[0]);p.rect(cx+R-3,yb-h/2+1,2,2,'#f8d860');
+  const s=soft('#c8b8c0',.8);p.rect(cx-R-2,yb-1,w+5,1,s[4]);p.rect(cx-R-3,yb,w+7,2,s[2]);p.rect(cx-R-3,yb+1,w+7,1,s[1]);glow(cx,yb-9,24);}
+/** Bent clay chimney growing out of a cap. */
+function crook(p,x,y,h,col='#a87890'){p.limb([[x,y+h],[x-1,y+h*.55],[x+1,y+3]],3.6,2.8,col);p.rect(x-3,y,8,3,ramp(col)[3]);p.rect(x-3,y,8,1,ramp(col)[4]);p.rect(x-1,y,4,1,ramp(col)[0]);p.rect(x-3,y+3,8,1,ramp(col)[0]);}
+const capOf=(o,v)=>o.cap||o.roof||CAPS[v];
+
+/** Family mushroom. options cap (or roof), wall, doorCol, spot */
+building('shroom_house',{w:5,h:4,size:[108,126],frames:8,fps:5,
+  paint(p,o,{lit,v}){const c=capOf(o,v),yb=123,cx=54;
+    crook(p,82,9,24);
+    gills(p,cx,64,45,13,lit);stem(p,cx,64,yb,29,38,o.wall);
+    cap(p,cx,62,50,46,c,{rim:9,lit,spot:o.spot,spots:[[-.62,-.3,8],[-.18,-.68,9],[.42,-.62,6],[.78,-.26,7],[-.86,.02,5],[-.08,.02,5],[.6,.04,5]]});
+    // window in the cap under its own little hood
+    p.ell(64,46,10,9,ramp(c)[0]);port(p,64,46,5,lit);cap(p,64,40,11,7,c,{rim:2});
+    roundDoor(p,cx,yb,15,23,o.doorCol||'#5c9c78',lit);
+    port(p,30,93,5,lit);port(p,78,93,5,lit);flowerBox(p,24,101,13,'#f8f0a0','#9c6440');
+    lantern(p,65,91,lit);
+    toadstool(p,18,yb,6,mix(c,'#f8d048',.35),lit);toadstool(p,25,yb+1,4,'#58c0b0',lit);toadstool(p,91,yb,5,'#58c0b0',lit);shrub(p,83,yb-2,6,4,'#f0a0e0','#4c8c68');
+    glow(cx,70,64,mix(c,'#ffffff',.25),.4);
+    p.outline();castShadow(p,18,92,yb,18);},
+  live(p,o,f){smoke(p,83.5,8,f,8,'#f4e8ff');}});
+
+/** Tall thin mushroom with a crooked wizard's-hat cap and a skirt halfway up. */
+building('shroom_house_tall',{w:4,h:3,size:[86,146],frames:8,fps:4,
+  paint(p,o,{lit,v}){const c=capOf(o,(v+1)%3),r=ramp(c),yb=143,cx=43;
+    gills(p,cx,62,33,11,lit);stem(p,cx,60,yb,16,28,o.wall);
+    // hat: widens downward, tip flops to the right
+    for(let y=6;y<72;y++){const t=(y-6)/60,h=y<60?2+37*Math.pow(t,1.35)+Math.sin(t*9)*.8:0,bend=Math.pow(1-t,2)*15-Math.sin(t*3)*2;
+      if(y<60)for(let x=Math.round(cx+bend-h);x<=cx+bend+h;x++){const u=(x-cx-bend)/h;let v2=.62-u*.42-(t-.5)*.18;p.set(x,y,p._tone(r,clamp(v2,0,.999),x,y,.55));}}
+    for(let x=3;x<84;x++){const u=(x-41.5)/40,e=Math.sqrt(Math.max(0,1-u*u))*10;for(let y=58;y<=59+e;y++){const d=59+e-y;p.set(x,y,d<1?r[0]:d<2.4?r[u<.2?3:2]:p._tone(r,clamp(.62-u*.42-(y-58)*.02,0,.999),x,y,.55));}}
+    p.clip();for(const[x,y,a,b]of[[24,52,6,4],[42,38,5,5],[56,55,6,4],[47,18,3,3],[36,63,5,2.6],[70,62,4,2.4],[13,61,4,2.4]]){p.ell(x+.6,y+1,a,b,r[1]);p.ell(x,y,a,b,'#fff2dc');p.ell(x-1,y-1,a*.6,b*.5,'#ffffff');}p.unclip();
+    // skirt round the stem
+    const k=soft('#fff0dc',.9);for(let x=19;x<68;x++){const u=(x-43.5)/24,e=Math.sqrt(Math.max(0,1-u*u))*5;for(let y=96;y<=98+e+((x%6)<3?1:0);y++)p.set(x,y,(x%6===5)?k[1]:u<-.3?k[4]:u<.4?k[3]:k[2]);}dim(p,22,105,42,3,.25);
+    port(p,43,82,5,lit);port(p,29,116,4,lit);port(p,60,118,3,lit);
+    roundDoor(p,48,yb,13,21,o.doorCol||'#c87848',lit);
+    // lantern hanging from the brim
+    p.rect(76,66,1,9,'#5c4a5c');p.ball(76.5,79,3.4,4,lit?'#ffe890':'#f0d8a0');p.rect(74,74,6,2,'#6c4a5c');glow(76,79,36,'#ffd080',.9);
+    toadstool(p,21,yb,6,'#58c0b0',lit);toadstool(p,14,yb+1,4,c,lit);toadstool(p,72,yb,5,'#e8c050',lit);
+    glow(cx,68,56,mix(c,'#ffffff',.25),.4);
+    p.outline();castShadow(p,16,70,yb,18);},
+  live(p,o,f){const t=['#fff6c0','#ffffff'];for(let i=0;i<3;i++){const a=(f+i*2.7)%8;p.set(58+i*3+Math.round(Math.sin(a)*2),12-a*1.5,t[i&1]+(a<5?'ff':'80'));}}});
+
+/** Shop under one wide flat cap, with a shelf of jars in the window. */
+building('shroom_shop',{w:5,h:3,size:[108,112],paint(p,o,{lit}){const c=o.cap||o.roof||'#48b0a0',yb=109,cx=54;
+    gills(p,cx,56,46,12,lit);stem(p,cx,54,yb,36,41,o.wall);
+    cap(p,cx,54,51,32,c,{rim:9,lit,spot:o.spot,spots:[[-.72,-.22,7],[-.36,-.62,8],[.16,-.76,6],[.58,-.5,8],[.86,-.08,5],[-.5,.06,5],[.36,.04,5]]});
+    // board across the front of the cap
+    p.rect(31,33,46,18,'#5a3444');p.rect(32,34,44,16,'#f8e8c4');p.rect(32,49,44,1,'#c8a080');p.rect(34,36,40,12,'#e8c8a0');p.rect(35,37,38,10,'#f8e8c4');p.sprite(37,38,ICON.shroom,{a:'#a83c58',b:'#f07088',w:'#fffdf0'});label(p,60,39,'SPORES','#6c3c70');
+    display(p,17,80,20,15,'shroom',lit,'#e0b080');display(p,71,80,20,15,'shroom',lit,'#e0b080');
+    awning(p,14,71,27,7,o.awning||'#f0a850','#fff8ec',5);awning(p,68,71,27,7,o.awning||'#f0a850','#fff8ec',5);
+    roundDoor(p,cx,yb,15,23,o.doorCol||'#8c5cb0',lit);
+    fruitCrate(p,17,yb-5,12,['#e8506c','#f8e8d8']);fruitCrate(p,78,yb-5,12,['#9c6cd8','#e8c0f0']);toadstool(p,97,yb,5,'#e8924c',lit);toadstool(p,11,yb,4,'#9c6cd8',lit);
+    glow(cx,62,60,mix(c,'#ffffff',.3),.4);
+    p.outline();castShadow(p,14,94,yb,18);}});
+
+/** The inn: a big cap and a small cap grown together, a hanging bed sign and many warm windows. */
+building('shroom_inn',{w:7,h:4,size:[144,148],frames:8,fps:5,
+  paint(p,o,{lit}){const c=o.cap||o.roof||'#d8587c',c2=o.cap2||'#e8a04c',yb=145;
+    crook(p,32,12,26);
+    // smaller mushroom behind on the right
+    gills(p,104,82,33,10,lit);stem(p,104,80,yb,24,29,o.wall);
+    cap(p,104,80,37,32,c2,{rim:8,lit,spots:[[-.1,-.68,6],[.5,-.52,6],[.82,-.1,5],[.2,-.06,5],[-.45,-.3,5]]});
+    // the big one
+    gills(p,54,72,45,13,lit);stem(p,54,70,yb,31,38,o.wall);
+    cap(p,54,68,51,52,c,{rim:10,lit,spots:[[-.6,-.34,9],[-.14,-.74,9],[.46,-.6,7],[.8,-.2,7],[-.88,.0,5],[-.3,.02,5],[.3,-.18,6]]});
+    p.ell(38,51,9,8,ramp(c)[0]);port(p,38,51,4,lit);cap(p,38,45,10,6,c,{rim:2});p.ell(66,49,9,8,ramp(c)[0]);port(p,66,49,4,lit);cap(p,66,43,10,6,c,{rim:2});
+    // two floors of windows
+    port(p,32,97,5,lit);port(p,54,95,5,lit);port(p,31,122,5,lit);port(p,103,103,5,lit);port(p,119,107,4,lit);port(p,110,127,5,lit);flowerBox(p,25,130,13,'#f8d048','#9c6440');flowerBox(p,104,135,13,'#f06078','#9c6440');
+    // front door, porch hood and the sign with the bed on it
+    cap(p,72,113,18,9,c2,{rim:4,spots:[[-.4,-.35,3],[.4,-.45,3]]});p.rect(57,117,3,yb-117,'#f4e8d8');p.rect(59,117,1,yb-117,'#c8b0b8');p.rect(85,117,3,yb-117,'#f4e8d8');p.rect(87,117,1,yb-117,'#c8b0b8');dim(p,60,117,25,3,.3);
+    roundDoor(p,72,yb,15,23,o.doorCol||'#4c80b8',lit);
+    hangSign(p,87,90,'bed',{a:'#5c3c6c',b:'#e8607c'});
+    lantern(p,51,122,lit);
+    toadstool(p,14,yb,6,'#58c0b0',lit);toadstool(p,21,yb+1,4,c2,lit);toadstool(p,134,yb,5,'#9c6cd8',lit);shrub(p,127,yb-2,6,4,'#f0a0e0','#4c8c68');
+    glow(54,80,66,mix(c,'#ffffff',.25),.4);glow(104,90,46,mix(c2,'#ffffff',.25),.35);
+    p.outline();castShadow(p,17,132,yb,20);},
+  live(p,o,f){smoke(p,33.5,11,f,8,'#f4e8ff');}});
+
+/** Street lamp that grew by itself. o.color */
+thing('shroom_lamp',{w:1,h:1,oy:2,variants:1,size:[26,42],frames:4,fps:2,light:undefined,paint(p,o,{lit}){const c=o.color||'#70e0c8',r=ramp(c);p.limb([[14,40],[11,30],[12,20],[13,13]],2.8,1.8,'#f0e4d8');p.limb([[14,31],[19,27],[20,24]],1.2,.8,'#f0e4d8');
+    if(lit)gills(p,13,13,8,5,true,'#ffffff');cap(p,13,13,10,10,lit?mix(c,'#ffffff',.3):c,{rim:3,lit,spot:'#ffffff',spots:[[-.5,-.35,2.6],[.15,-.65,2.4],[.6,-.15,2]]});cap(p,20.5,24,4,4,lit?mix(c,'#ffffff',.3):c,{rim:1.4});
+    for(let x=6;x<21;x+=3)p.set(x,17,r[4]);toadstool(p,6,40,3,c);glow(13,15,54,c,.95);glow(13,36,26,c,.5);p.outline();ground(p,14,39,8,2.2);},
+  live(p,o,f){const c=mix(o.color||'#70e0c8','#ffffff',.5);for(let i=0;i<3;i++){const t=((f+i*1.4)%4)/4;p.set(6+i*7+(f&1),30-t*12-i*3,c+(t<.6?'e0':'70'));}}});
+
+/** Well of glowing spores under a mushroom roof. */
+thing('spore_well',{w:2,h:2,oy:2,variants:1,size:[44,60],frames:8,fps:5,paint(p,o,{lit}){const c=o.cap||'#9c6cd8',s=soft('#b8a8c0',.9),yb=57;
+    for(let y=0;y<17;y++)for(let x=-17;x<=17;x++){const e=Math.sqrt(1-x*x/306)*6;if(y>e+11)continue;const X=22+x,Y=yb-17+y;const u=x/17;let q=MAT.stone(x+40,y,s);if(u>.4)q=mix(q,SHADE,.2);if(u<-.6)q=mix(q,'#ffffff',.2);p.set(X,Y,q);}
+    p.ell(22,yb-17,18,6.4,s[3]);p.ell(22,yb-17,17,5.6,s[4]);p.ell(22,yb-16.4,14,4.4,'#4c3c78');p.ell(22,yb-15.6,13,3.4,lit?'#a0fff0':'#70d8d0');p.ell(20,yb-16,7,1.6,'#e0fff8');
+    for(const x of[6,35])p.limb([[x+1.5,yb-14],[x+(x<20?2:1),30],[x+1.5,20]],1.9,1.6,'#f0e4d8');
+    p.rect(8,25,28,2,'#a87048');p.rect(8,25,28,1,'#d8a070');p.rect(21,27,1,9,'#d8c8a8');p.rect(19,35,6,5,'#a87048');p.rect(19,35,6,1,'#e0b080');p.rect(24,36,1,4,'#6c4030');
+    cap(p,22,20,20,17,c,{rim:5,lit,spots:[[-.55,-.25,4],[0,-.68,4.4],[.55,-.38,3.6],[.1,0,3]]});
+    glow(22,yb-17,44,'#80ffe8',.95);glow(22,24,30,c,.5);p.outline();ground(p,23,yb-1,19,4);},
+  live(p,o,f){for(let i=0;i<6;i++){const t=((f/8+i*.29)%1),x=12+((i*13)%21)+Math.sin(t*6+i)*2;p.set(x,40-t*22,(i%2?'#b0fff0':'#f0c8ff')+(t<.7?'f0':'80'));if(i%3===0)p.set(x+1,40-t*22,'#ffffff'+(t<.7?'c0':'50'));}}});
+
+/** Iris's mushroom telephone: dial in the stem, a toadstool at each end of the handset. */
+thing('mushroom_telephone',{w:2,h:2,oy:2,variants:1,size:[46,56],frames:8,fps:6,label:'Listen',paint(p,o,{lit}){const c=o.cap||'#e0506c',yb=53;
+    gills(p,22,25,15,6,lit);stem(p,22,25,yb,11,15);cap(p,22,24,20,15,c,{rim:5,lit,spots:[[-.6,-.2,3.4],[.62,-.2,3.4],[0,-.02,3]]});
+    // rotary dial
+    p.ell(22,39,8,8,'#6c4058');p.ell(22,39,7,7,'#f8e0b0');for(let i=0;i<9;i++){const a=-2.2+i*.62;p.set(22+Math.cos(a)*5,39+Math.sin(a)*5,lit?'#40c8b0':'#5c3850');p.set(22+Math.cos(a)*5+1,39+Math.sin(a)*5,lit?'#80ffe8':'#8c6078');}p.ell(22,39,2.2,2.2,'#e0506c');p.set(21,38,'#ffc0c8');
+    // cradle
+    p.rect(17,9,3,5,'#d8b080');p.rect(25,9,3,5,'#d8b080');
+    toadstool(p,38,yb,5,'#58c0b0',lit);toadstool(p,7,yb+1,3,'#e8c050',lit);glow(22,30,40,'#90ffe0',.8);
+    // cord down into the ground
+    for(let i=0;i<17;i++)p.set(41-(i>11?0:0)+Math.round(Math.sin(i*1.3)*1.6),14+i*1.5,i&1?'#f8f0e0':'#c8b0c0');
+    p.outline();ground(p,23,yb-1,18,3.4);},
+  live(p,o,f){const ring=f<4,j=ring?(f&1?1:-1):0,q=new Px(46,24);q.limb([[9,9],[14,5],[22,4],[31,5],[36,9]],2.2,2.2,'#f0e4d8');cap(q,8,10,6,4.6,'#58c0b0',{rim:3});cap(q,37,10,6,4.6,'#58c0b0',{rim:3});q.set(6,8,'#ffffff');q.set(35,8,'#ffffff');q.outline();p.stamp(q,j,ring?1:2);
+    if(ring)for(const s of[-1,1])for(const k of[0,1])if(f>k)p.curve(22+s*(18+k*3),2,22+s*(21+k*3),5,22+s*(19+k*3),8+k,'#ffffff');}});
+
+/** The Truffle Pig's residence. Columns. Drapes. A silver trough. */
+building('pigsty',{w:5,h:3,size:[94,104],paint(p,o,{lit}){const c=pickLook(o,{roof:'#d87c94',wall:'#faf4ee',trim:'#f4d890'}),r=ramp(c.roof),yb=101,cx=47,w=soft(c.wall),g=ramp('#f0c048');
+    wall(p,9,52,76,yb-4,c.wall,'plaster');
+    slope(p,{y0:20,y1:42,xl0:16,xr0:77,xl1:5,xr1:89,r});ridge(p,15,78,18,r);
+    // entablature and pediment
+    p.rect(5,42,85,3,g[4]);p.rect(5,45,85,7,w[2]);p.rect(5,51,85,1,w[0]);p.rect(5,44,85,1,g[1]);for(let x=8;x<88;x+=5)p.rect(x,46,2,3,w[1]);
+    for(let y=16;y<43;y++){const h=(y-16)*1.32;for(let x=Math.round(cx-h);x<=cx+h;x++)p.set(x,y,Math.abs(x-cx)>h-2.6||y<18?g[x<cx?4:2]:Math.abs(x-cx)>h-4?w[0]:w[2]);}p.rect(11,42,73,2,g[2]);
+    // crest: a pig's snout, crowned with a truffle
+    p.ball(cx,34,8,6.6,'#f4a0b4',{dither:.4});for(const s of[-1,1]){p.poly([[cx+s*3,29],[cx+s*9,25],[cx+s*8,32]],'#e07c98');p.set(cx+s*4,32,'#40283c');p.set(cx+s*4,33,'#40283c');}p.ell(cx,36,4,2.8,'#f8b8c8');p.rect(cx-2,35,1,2,'#b04c70');p.rect(cx+2,35,1,2,'#b04c70');p.ball(cx,25,3,2.4,'#6c4838');p.set(cx-1,24,'#c09878');
+    // rooms behind the columns
+    p.rect(14,56,17,yb-60,lit?'#e8a860':'#8c4c74');p.rect(63,56,17,yb-60,lit?'#e8a860':'#8c4c74');p.rect(37,54,21,yb-54,'#6c4858');p.rect(39,56,17,yb-56,lit?'#f0b868':'#4c2c50');
+    for(const[x0,W]of[[14,17],[63,17],[39,17]])for(let y=56;y<(W&&x0===39?yb:yb-5);y++)for(const s of[0,1]){const d=(y-56)/40,h=y<62?W/2:Math.round(6-Math.sin(Math.min(1,d)*Math.PI)*3);for(let i=0;i<h;i++)p.set(s?x0+W-1-i:x0+i,y,['#c85078','#a83860','#e07898'][i%3]);}
+    for(const x of[14,63])p.rect(x,56,17,2,g[3]);p.rect(39,56,17,2,g[3]);
+    // cushion and portrait
+    p.ball(22.5,yb-9,8,3.6,'#7858b8');p.set(15,yb-9,g[3]);p.set(30,yb-9,g[3]);p.rect(67,66,9,11,g[3]);p.rect(68,67,7,9,'#88b8c8');p.ball(71.5,72,2.4,2.2,'#f4a0b4');p.rect(69,74,6,2,'#383850');
+    for(const x of[8,31,58,81]){p.rect(x,55,6,yb-58,w[3]);p.rect(x,55,1,yb-58,'#ffffff');p.rect(x+2,55,1,yb-58,w[1]);p.rect(x+4,55,2,yb-58,w[1]);p.rect(x-1,52,8,3,g[3]);p.rect(x-1,54,8,1,g[1]);p.rect(x-1,yb-6,8,3,w[2]);}
+    // marble steps
+    const s=soft('#e4dce4',.8);p.rect(6,yb-3,84,2,s[4]);p.rect(6,yb-1,84,1,s[1]);p.rect(4,yb,88,2,s[2]);p.rect(36,yb-3,23,5,'#c84068');p.rect(36,yb-3,1,5,g[3]);p.rect(58,yb-3,1,5,g[3]);
+    // silver trough under a cloche
+    p.rect(62,yb-5,22,5,'#b8c4d0');p.rect(62,yb-5,22,1,'#f4f8fc');p.rect(63,yb-1,20,1,'#78849c');p.ball(73,yb-6,6.6,5.4,'#d0dce8',{spec:true});p.rect(66,yb-6,15,1,'#8894a8');p.ball(73,yb-12,1.4,1.4,g[3]);
+    // plaque
+    p.rect(33,46,29,7,'#6c4020');p.rect(34,46,27,6,g[3]);label(p,47.5,47,'LE STY','#6c3020');
+    for(const x of[4,87]){p.rect(x-1,yb-7,7,7,'#c87850');p.rect(x-1,yb-7,7,1,'#f0a878');p.ball(x+2,yb-13,4.4,4.8,'#4ca058',{dither:.5});p.ball(x+2,yb-20,2.8,3,'#4ca058');}
+    glow(22,75,30);glow(71,75,30);glow(47,82,36);
+    p.outline();castShadow(p,6,89,yb,20);}});
+
+// ══ 9. THE HIVE MEADOW ════════════════════════════════════════
+/** Honeycomb roof tiles. */
+ROWS.comb=(x,y,r)=>{const s=5,h=s*1.732,q=((x%(s*3))+s*3)%(s*3),w=((y%h)+h)%h,d=hexEdge(q,w,s);if(d<.75)return r[1];const n=hash2(Math.floor(x/(s*1.5)),Math.floor(y/h),3);return d<1.5?r[3]:n<.16?r[3]:n>.86?mix(r[2],r[1],.45):r[2];};
+/** Bees on little loops: spots=[[x,y,radius]..], frame f of 8. */
+function bees(p,spots,f){spots.forEach(([x,y,R],i)=>{const a=(f/8+i*.37)*Math.PI*2*(i&1?-1:1),X=Math.round(x+Math.cos(a)*R),Y=Math.round(y+Math.sin(a*2)*R*.45),d=Math.sin(a)*(i&1?-1:1)>0?1:-1;p.rect(X-1,Y,4,2,'#f8c828');p.set(X+(d>0?2:-1),Y,'#3c2818');p.set(X+(d>0?2:-1),Y+1,'#3c2818');p.set(X,Y,'#3c2818');p.set(X,Y+1,'#3c2818');const u=(f+i)&1;p.set(X,Y-1,'#ffffff');p.set(X+1,Y-1-u,'#ffffffd0');});}
+/** Six-sided window. */
+function hexWin(p,cx,cy,R,lit){const H=(k)=>[[-1,0],[-.5,-.87],[.5,-.87],[1,0],[.5,.87],[-.5,.87]].map(([a,b])=>[cx+a*k,cy+b*k]),f=trimR('#fff4dc');p.poly(H(R+3),f[0]);p.poly(H(R+2),f[3]);const q=new Px(p.w,p.h);q.poly(H(R),'#000');const g=new Px(R*2+4,R*2+4);glass(g,0,0,R*2+4,R*2+4,lit);for(let y=0;y<R*2+4;y++)for(let x=0;x<R*2+4;x++)if(q.get(cx-R-2+x,cy-R-2+y))p.set(cx-R-2+x,cy-R-2+y,g.d[y*g.w+x]);p.rect(cx,cy-R+1,1,R*2-1,f[2]);p.rect(cx-R+1,cy,R*2-1,1,f[2]);glow(cx,cy,R*3+10);}
+/** Straw bee skep, w half-width, h height, standing on (cx,yb). */
+function skep(p,cx,yb,w,h){const r=ramp('#e0ac48');for(let y=0;y<h;y++){const t=y/h,hw=w*Math.sqrt(1-Math.pow(1-t,2.2));for(let x=Math.round(-hw);x<=hw;x++){const u=x/hw,v=y%4;let q=r[u<-.45?3:u<.35?2:1];if(v===3)q=mix(q,r[0],.55);else if(v===0)q=mix(q,r[4],.4);if((x*2+y)%7===0&&v!==3)q=mix(q,r[1],.5);p.set(cx+x,yb-h+y,q);}}p.ell(cx,yb-h*.22,w*.24,h*.13,'#4c2c20');p.ell(cx,yb-h,w*.2,1.4,r[3]);}
+
+/** Nora and August's house: honeycomb roof, six-sided windows, sunflowers, a bee for a weathervane. */
+building('beekeeper_house',{w:6,h:3,size:[112,120],frames:8,fps:6,
+  paint(p,o,{lit}){const c=pickLook(o,{roof:'#f0a828',wall:'#fcf0d4',doorCol:'#c8683c',trim:'#fff8e8'}),r=ramp(c.roof),yb=117,wr=soft(c.wall),wood='#a86c3c';
+    chimney(p,24,20,10,20,'#c88860');
+    wall(p,10,74,92,yb,c.wall);for(const x of[10,40,68,99])beam(p,x,74,x,yb-5,3,wood);footing(p,10,yb,92,5,'#c8b098');
+    slope(p,{y0:28,y1:74,xl0:18,xr0:94,xl1:4,xr1:108,r,kind:'comb'});ridge(p,17,95,26,r);eave(p,4,108,74,r,c.trim);
+    // gable on the right with a big hexagon
+    wall(p,72,80,32,yb+1,c.wall,'plaster',{eave:0});footing(p,72,yb+1,32,5,'#c8b098');dim(p,69,80,3,yb-80,.25);
+    gable(p,{cx:88,apex:46,eaveY:78,hw:20,back:20,r,trim:c.trim,face:()=>wr[2]});for(const x of[72,101])beam(p,x,80,x,yb-4,3,wood);beam(p,72,78,104,78,3,wood);
+    hexWin(p,88,65,5,lit);hexWin(p,88,94,7,lit);flowerBox(p,80,103,17,'#f8d048');
+    hexWin(p,25,94,7,lit);flowerBox(p,17,103,17,'#f06078');
+    door(p,56,yb,{col:c.doorCol,lit,w:13,h:22});lantern(p,64,90,lit);
+    // porch hood with a skep on top
+    p.rect(43,90,1,1,wood);slope(p,{y0:83,y1:91,xl0:48,xr0:64,xl1:44,xr1:68,r,kind:'comb',flare:0});eave(p,44,68,91,r,c.trim);skep(p,56,84,7,11);
+    // sunflowers
+    for(const[x,h]of[[14,24],[106,28],[7,17]]){p.line(x,yb,x,yb-h,'#4c8c3c',1.6);p.ell(x-2,yb-h*.45,2.4,1.2,'#5ca848');p.ell(x+2,yb-h*.6,2.4,1.2,'#5ca848');p.ell(x,yb-h,4.4,4.4,'#f8c828');p.ring(x,yb-h,4.4,4.4,'#f0a020');p.ell(x,yb-h,2,2,'#7c4424');p.set(x-1,yb-h-1,'#b87840');}
+    p.outline();castShadow(p,10,103,yb);},
+  live(p,o,f){smoke(p,29.5,19,f);bees(p,[[44,78,7],[70,72,6],[100,52,5]],f);}});
+
+/** Painted hive box on legs. o.color */
+thing('hive_box',{w:1,h:1,oy:2,size:[24,34],frames:8,fps:9,paint(p,o,{v}){const c=o.color||['#f8f0dc','#88c8e0','#f8c060'][v],r=soft(c,.8),t=ramp('#98a4b8');
+    for(const x of[5,16])p.rect(x,27,3,5,'#8a5a38');
+    for(const[y,h]of[[9,8],[17,11]]){p.rect(4,y,16,h,r[2]);p.rect(4,y,16,1,r[4]);p.rect(4,y,2,h,r[3]);p.rect(18,y,2,h,r[1]);p.rect(4,y+h-1,16,1,r[0]);}
+    p.rect(10,11,4,2,r[1]);p.rect(10,12,4,1,r[0]);p.rect(8,25,8,2,'#4c3028');p.rect(6,27,12,1,'#d8a868');
+    p.rect(2,6,20,3,t[3]);p.rect(2,6,20,1,t[4]);p.rect(2,9,20,1,t[0]);p.sprite(9,18,['.b.b.','bbbbb','.bbb.','..b..'],{b:v===2?'#c86838':'#f0a828'});
+    p.outline();ground(p,13,31,10,2.4);},
+  live(p,o,f){bees(p,[[6,23,4],[17,14,5]],f);}});
+
+/** Old straw skep on a stand under its own small roof. */
+thing('hive_skep',{w:2,h:2,oy:2,variants:1,size:[44,54],frames:8,fps:8,paint(p){const yb=51;for(const x of[6,35])beam(p,x,14,x,yb,3,'#8a5636');beam(p,4,40,40,40,4,'#a8743c');beam(p,8,46,36,46,2,'#8a5636');
+    skep(p,22,40,13,23);p.rect(18,40,8,1,'#5c3c28');
+    const r=ramp('#d8a048');slope(p,{y0:3,y1:16,xl0:9,xr0:34,xl1:1,xr1:42,r,kind:'thatch',flare:.2});p.rect(8,1,29,3,r[3]);p.rect(8,1,29,1,r[4]);for(let x=1;x<43;x++)p.set(x,16+(x%3?0:1),r[1]);dim(p,9,17,26,3,.3);
+    for(const[x,k]of[[4,0],[12,1],[33,3],[40,2]]){p.line(x,yb,x,yb-6,'#4c9040');p.ell(x,yb-7,1.6,1.6,BLOOMS[k]);p.set(x,yb-7,'#fff4a0');}
+    p.outline();ground(p,23,yb-1,19,3.4);},
+  live(p,o,f){bees(p,[[22,34,6],[10,26,5],[34,30,5]],f);}});
+
+/** Honey stall: jars of gold in the sun. Talk across it. */
+thing('honey_stall',{w:3,h:1,counter:true,oy:2,variants:1,size:[54,50],frames:8,fps:7,paint(p,o,{lit}){stall(p,o.color||'#f8b828',lit,(X,Y)=>{
+    for(const[i,c]of['#f8b020','#f8d060','#e88c18','#f8b020','#f8d060','#e88c18'].entries()){const x=X+1+i*7,h=i%2?6:8,r=ramp(c);p.rect(x,Y+6-h,5,h,r[2]);p.rect(x,Y+6-h,1,h,r[4]);p.rect(x+4,Y+6-h,1,h,r[1]);p.rect(x,Y+4-h,5,2,['#e85868','#f8f4e8','#58a8d0'][i%3]);p.rect(x+1,Y+8-h,3,2,'#fff8e0');}},'honey');},
+  live(p,o,f){bees(p,[[12,16,5],[42,20,6]],f);}});
 })();

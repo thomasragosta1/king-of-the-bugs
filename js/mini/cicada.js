@@ -156,7 +156,7 @@ const MiniFrame=(()=>{
       const cut=d=>{const o={};for(const k in d){const s=d[k].slice(q*4,q*4+4);if(/[xXo]/.test(s))o[k]=s;}return o;};
       const fill=last&&q>1&&name!=='intro',crash=!q&&(b>>2)%4===0&&name!=='intro'&&(name!=='verse'||!b);
       const drums=fill?Object.assign(cut(FILL),{k:'x...'}):cut(KIT[name]);if(crash)drums.C='X...';
-      Sfx(jingle(['gig',name,ch,q,fill,crash].join(' '),1,1,{d:{kit:1,vol:.62},b:{inst:'bass',at:'E1',vol:.55},g:{inst:'pick',at:'E3',vol:big?.3:.22,chorus:.3}},
+      Sfx(jingle(['gig',name,ch,q,fill,crash].join(' '),.85,1,{d:{kit:1,vol:.62},b:{inst:'bass',at:'E1',vol:.55},g:{inst:'pick',at:'E3',vol:big?.3:.22,chorus:.3}},
         {ch,d:drums,b:BASS[name].split('|')[q],g:big||name==='solo'?(q&1?'. x':'x .'):q===3?'. x':'x x'}));
       if(!q&&name!=='intro')Sfx(jingle('gig pad '+ch+big,1,4,{o:{inst:big?'organ':'pad',at:'D4',vol:big?.2:.16,verb:.25}},{ch,o:'x:8'}));},
     /** A melody note. Perfect hits ring an octave higher as well. */
