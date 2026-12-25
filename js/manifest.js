@@ -31,6 +31,7 @@ const FILES=[
   'chapters/ch12',
   'chapters/ch13',
   'chapters/ch14',
+  'chapters/fund',
   'chapters/post',
   'core/main',
 ];

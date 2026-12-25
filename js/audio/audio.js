@@ -453,8 +453,8 @@ function music(name,o={}){name=name||null;if((name===want&&!o.restart)||(name!==
 function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sfx>0))return;const now=rig.ctx.currentTime,v=o.v===undefined?1:o.v;
   if(now-(lastSfx[name]===undefined?-1:lastSfx[name])<.03)return;lastSfx[name]=now;      // the same sound twice in one frame would only be louder
   if(d.duck)duck(d.duck);
-  if(d.song){const p=new Player(rig,d.song,{bus:'sfx',v,at:now+.02});old.push(p);p.schedule(now+.5);return;}
-  const s=rig.ctx.createBufferSource(),g=rig.G(d.v*v,rig.sfx),often=name==='blip'||name==='step'||name==='grass';s.buffer=sfxBuffer(rig,name);s.playbackRate.value=clamp(o.r||1,.25,4)*(often?rnd(.96,1.04):1);s.connect(g);s.start();
+  if(d.song){const p=new Player(rig,d.song,{bus:'sfx',v,at:now+.02+(o.in||0)});old.push(p);p.schedule(now+.5);return;}
+  const s=rig.ctx.createBufferSource(),g=rig.G(d.v*v,rig.sfx),often=name==='blip'||name==='step'||name==='grass';s.buffer=sfxBuffer(rig,name);s.playbackRate.value=clamp(o.r||1,.25,4)*(often?rnd(.96,1.04):1);s.connect(g);s.start(o.in?now+o.in:0);
   voices.push(s);s.onended=()=>{voices=voices.filter(q=>q!==s);g.disconnect();};if(voices.length>14)voices.shift().stop();}
 function beat(){if(running()&&cur&&cur.player&&cur.name===want){const x=rig.ctx;return cur.player.beat(x.currentTime-(x.outputLatency||x.baseLatency||0));}
   return(frameNow()-wantFrame)/60/(want&&SONGS[want]?compile(want).spb:.5);}
