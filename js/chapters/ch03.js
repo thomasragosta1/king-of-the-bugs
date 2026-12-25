@@ -109,10 +109,10 @@ async function c3Leap(s,o,x,y){
     else{shroom(p,28,53,{c,rx:12,ry:9,h:21,w0:2.6,w1:3.6});shroom(p,15,53,{c:mx(c,'#7868b0',.3),rx:13,ry:10,h:38,bend:-1,w0:2.6,w1:3.8});}
     p.outline();p.behind=true;p.ell(20,53,14,2.6,'#1c164058');p.behind=false;}});
   /** Mushrooms that listen. They tilt towards you as you go by. (Or towards something in your bag.) */
-  const leanArt={};const leanPic=(k,f)=>{const id=k+','+f;return leanArt[id]||(leanArt[id]=pxCanvas(26,30,p=>{const b=f*3.2,c=['#d8688c','#e0a050','#8c74d0'][k%3],hs=[[13,18,8,6],[6,10,4.4,3.4],[20,9,4.2,3.2]];for(const[x,h,rx,ry]of[hs[1],hs[2],hs[0]])shroom(p,x,27,{c,rx,ry,h,bend:b*h/18,w0:rx>6?2:1.1,w1:rx>6?2.8:1.5,g:'#90fff0',spots:rx>6?[[-.4,-.5,1.5],[.35,-.45,1.2],[0,-.85,1]]:[[-.2,-.5,.9]]});p.outline();p.behind=true;p.ell(13,27,10,2,'#1c164058');p.behind=false;}));};
-  defObj('ch03_lean',{w:1,h:1,light:{y:-14,r:26,c:'#a0f0e0',a:.55},draw(g,x,y,t,o){const P=ch3.bag||World.player||{px:x,py:y},dx=P.px-x,d=Math.hypot(dx,P.py+16-y);const want=d<76?clamp(Math.round(dx/20),-2,2)||(d<30?0:Math.sign(dx)):0;o._f=o._f===undefined?0:o._f+(want-o._f)*.09;g.drawImage(leanPic(o.seed%3,Math.round(o._f)),x-5,y-28);}});
+  const leanArt={};const leanPic=(k,f)=>{const id=k+','+f;return leanArt[id]||(leanArt[id]=pxCanvas(38,30,p=>{const b=f*3.2,c=['#d8688c','#e0a050','#8c74d0'][k%3],hs=[[13,18,8,6],[6,10,4.4,3.4],[20,9,4.2,3.2]];for(const[x,h,rx,ry]of[hs[1],hs[2],hs[0]])shroom(p,x+6,27,{c,rx,ry,h,bend:b*h/18,w0:rx>6?2:1.1,w1:rx>6?2.8:1.5,g:'#90fff0',spots:rx>6?[[-.4,-.5,1.5],[.35,-.45,1.2],[0,-.85,1]]:[[-.2,-.5,.9]]});p.outline();p.behind=true;p.ell(19,27,10,2,'#1c164058');p.behind=false;}));};
+  defObj('ch03_lean',{w:1,h:1,size:[26,30],art(){},light:{y:-14,r:26,c:'#a0f0e0',a:.55},draw(g,x,y,t,o){const P=ch3.bag||World.player||{px:x,py:y},dx=P.px-x,d=Math.hypot(dx,P.py+16-y);const want=d<76?clamp(Math.round(dx/20),-2,2)||(d<30?0:Math.sign(dx)):0;o._f=o._f===undefined?0:o._f+(want-o._f)*.09;g.drawImage(leanPic(o.seed%3,Math.round(o._f)),x-11,y-28);}});
   /** A cap with a spring in it. Squash and boing are done by the script (o.hop counts down). */
-  defObj('ch03_bounce',{w:1,h:1,label:'Bounce',light:{y:-8,r:24,c:'#ffb0c0',a:.5},draw(g,x,y,t,o){const im=this._i||(this._i=pxCanvas(26,22,p=>{p.limb([[13,12],[13,18]],5,6,'#f0dcd0');p.ell(13,12,10,3.4,'#b85070');p.ball(13,8,12,7.4,'#f06a88',{dither:.5});p.clip();for(const[a,b,s]of[[6,6,2.4],[13,3,2.2],[19,7,2.6],[12,9,1.8]])p.ell(a,b,s,s*.7,'#fff0e0');p.unclip();p.outline();p.behind=true;p.ell(13,19,10,2,'#1c164058');p.behind=false;}));const q=o.hop>0?(o.hop--,Math.sin(o.hop*.5)*o.hop*.03):Math.sin(t*.07+o.seed)*.03;const w=26*(1+q),h=22*(1-q);g.drawImage(im,x+8-w/2,y+1-h,w,h);}});
+  defObj('ch03_bounce',{w:1,h:1,size:[26,22],art(){},label:'Bounce',light:{y:-8,r:24,c:'#ffb0c0',a:.5},draw(g,x,y,t,o){const im=this._i||(this._i=pxCanvas(26,22,p=>{p.limb([[13,12],[13,18]],5,6,'#f0dcd0');p.ell(13,12,10,3.4,'#b85070');p.ball(13,8,12,7.4,'#f06a88',{dither:.5});p.clip();for(const[a,b,s]of[[6,6,2.4],[13,3,2.2],[19,7,2.6],[12,9,1.8]])p.ell(a,b,s,s*.7,'#fff0e0');p.unclip();p.outline();p.behind=true;p.ell(13,19,10,2,'#1c164058');p.behind=false;}));const q=o.hop>0?(o.hop--,Math.sin(o.hop*.5)*o.hop*.013):Math.sin(t*.07+o.seed)*.03;const w=26*(1+q),h=22*(1-q);g.drawImage(im,x+8-w/2,y+1-h,w,h);}});
   /** The bald circle in the clearing: nothing has grown here for ten years. */
   defObj('ch03_circle',{w:11,h:9,flat:true,solid:false,size:[176,144],art(p){const cx=88,cy=74;for(let y=0;y<144;y++)for(let x=0;x<176;x++){const ex=(x-cx)/84,ey=(y-cy)/66,d=Math.hypot(ex,ey)+(vnoise(x/6,y/6,4)-.5)*.035;if(d>1)continue;const n=vnoise(x/14,y/10,9);let c=d>.94?'#5c5478':d>.88?'#8c84a4':d>.8?'#d8d4e4':n>.6?'#c4bcd0':n<.34?'#aea4bc':'#b8b0c6';const a=Math.atan2(ey,ex);if(d<.8&&d>.1&&Math.abs(((a*9/Math.PI+20)%1)-.5)<.03+.012/d)c=mx(c,'#8c84a4',.7);if(d<.16)c=d<.05?'#f4f0ff':d<.1?'#8c84a4':'#d8d4e4';if(hash2(x>>1,y>>1,3)<.015)c='#8c84a4';if(d>.985&&hash2(x>>1,y>>1,6)<.5)continue;p.set(x,y,c);}
     p.set(88,70,'#fff');for(const[x,y]of[[70,82],[72,80],[103,66],[105,68]])p.rect(x,y,2,1,'#8c84a4');}});
@@ -131,7 +131,8 @@ async function c3Leap(s,o,x,y){
   defObj('ch03_lamp',{w:1,h:1,size:[26,36],art(p,o){lampArt(p,!!o.on);},label:'Look'});
   defObj('ch03_lamp_on',{w:1,h:1,size:[26,36],light:{x:12,y:-16,r:58,c:'#ffd070',a:.8},art(p){lampArt(p,true);},label:'Look'});
   /** An escaped firefly, minding its own business. */
-  defObj('ch03_spark',{w:1,h:1,solid:false,light:{y:-14,r:34,c:'#f0ff90',a:.8,flicker:true},label:'Catch',draw(g,x,y,t,o){const im=BugArt.mini('firefly',Math.sin(t*.01+o.seed)>0?'left':'right',Math.floor(t/12)%2,{}),a=t*.03+o.seed;g.fillStyle='rgba(20,16,50,.2)';g.beginPath();g.ellipse(x+8,y-2,4,1.6,0,0,7);g.fill();g.drawImage(im,Math.round(x+8-im.width/2+Math.sin(a)*4),Math.round(y-im.height-7+Math.cos(a*1.7)*3));}});
+  defObj('ch03_spark',{w:1,h:1,size:[16,26],art(){},solid:false,light:{y:-14,r:34,c:'#f0ff90',a:.8,flicker:true},label:'Catch',draw(g,x,y,t,o){const im=BugArt.mini('firefly',Math.sin(t*.01+o.seed)>0?'left':'right',Math.floor(t/12)%2,{}),a=t*.03+o.seed;g.fillStyle='rgba(20,16,50,.2)';g.beginPath();g.ellipse(x+8,y-2,4,1.6,0,0,7);g.fill();g.drawImage(im,Math.round(x+8-im.width/2+Math.sin(a)*4),Math.round(y-im.height-7+Math.cos(a*1.7)*3));}});
+  defObj('ch03_goldgrub',{w:1,h:1,size:[16,20],art(){},light:{y:-6,r:22,c:'#ffe070',a:.6,flicker:true},label:'Net',draw(g,x,y,t){const im=BugArt.mini('grub',Math.sin(t*.008)>0?'left':'right',Math.floor(t/26)%2,{gold:true});g.fillStyle='rgba(20,16,50,.25)';g.beginPath();g.ellipse(x+8,y-2,6,2,0,0,7);g.fill();g.drawImage(im,Math.round(x+8-im.width/2),Math.round(y-im.height));const k=Math.floor(t/7)%9;if(k<4){g.fillStyle='#fffbd0';g.fillRect(x+2+((t/63|0)*7)%12,y-4-((t/63|0)*5)%9-k,k===1?2:1,k===1?2:1);}}});
   /** A hammock strung between two toadstools. o.puff: somebody is in it, eyes wide open */
   defObj('ch03_hammock',{w:3,h:1,size:[60,36],variants:1,art(p,o){for(const x of[6,53]){p.limb([[x,33],[x,14]],2.6,2.2,'#e0d0dc');p.ball(x,12,7,5.6,R('#5c94b0'),{dither:.35});p.clip();p.ell(x-2,9,1.6,1.2,'#f0e8f0');p.ell(x+3,12,1.4,1,'#f0e8f0');p.unclip();}
     const r=R('#d87890');for(let x=8;x<=52;x++){const t=(x-8)/44,y=16+Math.sin(t*Math.PI)*11;for(let j=0;j<7;j++)p.set(x,y+j-(t<.1||t>.9?0:2),j===0?r[4]:j<3?((x>>2)&1?r[3]:'#f8e8dc'):j<5?r[2]:r[1]);}
@@ -299,14 +300,15 @@ const c3Phone=async s=>{
     ['ch03_cans',42,35,{text:'*QUIET! In a can!* You shake one. You can\'t hear it. You *wouldn\'t.*'}],['shroom_lamp',37,35,{}],['barrel',44,34,{}],['mushroom_s',47,37,{}],['bench',45,39,{}],
     ['shroom_lamp',27,40,{}],['ch03_hammock',29,43,{label:'Look',puff:1}],['ch03_hammock',21,44,{puff:1,label:'Look'}],['mushroom_rack',28,38,{}],['mushroom_giant',32,42,{}],['bench',24,43,{}],['glowshroom',19,42,{}],
     ['string_lights',24,39,{}],
+    ['ch03_goldgrub',56,5,{if:'!c3_gold',talk:async s=>{
+      await s.read(['A *golden grub.* It came up here for some *privacy.*','It rolls over and looks at you as if you\'d walked in on it in the bath.']);
+      const r=await s.wild('grub',16,{gold:true,bg:'hollow'});if(r!=='ran'){setFlag('c3_gold');World.refresh();if(r==='win')await s.read('It huffs, and rolls off the edge. There\'s a soft *bounce* from a long way down.');}}}],
     ['pickup',22,30,{item:{id:'honey',n:1,flag:'it_s1'},if:'!it_s1'}],['pickup',14,12,{item:{id:'berry',n:2,flag:'it_s3'},if:'!it_s3'}],['pickup',44,39,{item:{id:'honeynet',n:1,flag:'it_s4'},if:'!it_s4'}],['pickup',5,38,{item:{id:'thornoil',n:1,flag:'it_s5'},if:'!it_s5'}],['pickup',25,45,{item:{money:240,flag:'it_s6'},if:'!it_s6'}],
   );
   m.npcs.push(
     {id:'button',x:45,y:25,dir:'right',if:()=>!c3Night(),talk:c3Button},
     {id:'blewit',x:23,y:27,dir:'down',if:()=>!c3Night(),talk:c3Blewit},
-    {id:'goldgrub',name:'GOLDEN GRUB',bugSprite:'grub',gold:true,x:56,y:5,dir:'left',label:'Net',if:'!c3_gold',talk:async s=>{
-      await s.read(['A *golden grub.* It came up here for some *privacy.*','It rolls over and looks at you as if you\'d walked in on it in the bath.']);
-      const r=await s.wild('grub',16,{gold:true,bg:'hollow'});if(r!=='ran'){setFlag('c3_gold');World.refresh();if(r==='win')await s.read('It huffs, and rolls off the edge. There\'s a soft *bounce* from a long way down.');}}},
+
     {id:'enoki',x:29,y:9,dir:'left',if:()=>!c3Night(),talk:async s=>{
       if(c3Done())return s.say('enoki',flag('gameDone')?"I asked the mushrooms what happens next. They said *eat your tea.* So that's where we are.":['Iris let me *hold the telephone.*','It said my name. It said it *wrong.* I think it was trying.']);
       await s.say('enoki',["I'm Iris's apprentice. All the mushrooms in the world are the same mushroom, did you know? They're like *fingers.*",'...Nobody\'s ever asked me whose.']);
@@ -322,7 +324,9 @@ const c3Phone=async s=>{
   );
   m.exits.push({x:57,y:24,w:1,h:2,to:'hollow',at:'sporeham',dir:'right',fixed:true});
   m.light=()=>c3Done()?'#c8b4d4':c3Night()?'#7870b0':'#b8a0cc';m.weather=()=>c3Night()?'spores fireflies':'spores';
-  m.triggers=[];
+  m.onEnter=async s=>{if(flag('c3_seen')||questPast('c3_village'))return;setFlag('c3_seen');s.bars(true);World.player.dir='left';await s.wait(20);await s.pan(29,24,150);await s.wait(60);
+    await s.read(['*Sporeham.* Somebody hollowed out the mushrooms, a long time ago, and moved in.','Every light is on. Every kettle is on. It is the quietest village you have ever heard.']);
+    await s.camBack(50);s.bars(false);};
 }
 
 // ── the story, in the village ──
@@ -346,7 +350,7 @@ async function c3Button(s){
 // ══ MUSHROOM HOLLOW ═══════════════════════════════════════════
 defMap('hollow',{
   name:'MUSHROOM HOLLOW',theme:'spore',music:'hollow',bg:'hollow',weather:()=>c3Night()?'spores fireflies':'spores rays',start:[24,58],startDir:'up',
-  light:()=>flag('c3_done')?'#dcc8dc':c3Night()?'#6a64a8':'#ab98c4',
+  light:()=>flag('c3_done')?'#dcc8dc':c3Night()?'#6a64a8':G.quest==='c3_jesse'?'#d8ac9c':'#ab98c4', // late sun for Jesse
   gates:{south:[24,59],sporeham:[1,37],clearing:[22,13]},
   legend:{M:{t:'grass',obj:'ch03_tree'}},
   rows:[
@@ -394,10 +398,10 @@ defMap('hollow',{
     'MMMMMMMMMMMM.,,,,,...===..,,,,,...==..~~~~~~~~~~~...MM',
     'MMMMMMMMMMMMM,,,,,,..===.,,,,,,,..==......~~~~~.t..MMM',
     'MMMMMMMMMMMMMMM,,,...===..,,,,,..M==..............MMMM',
-    'MMMMMMMMMMMMMMMMMMMMM===*..,,,MMMMMMMM,,,,,......MMMMM',
-    'MMMMMMMMMMMMMMMMMMMMM===M..MMMMMMMMMMMMM,,,,....MMMMMM',
-    'MMMMMMMMMMMMMMMMMMMMM=====.*.MMMMMMMMMMMM,,....MMMMMMM',
-    'MMMMMMMMMMMMMMMMMMMMM=====....MMMMgggggMM....MMMMMMMMM',
+    'MMMMMMMMMMMMMMMMMMMMM===*..,,,MMMMMM......,......MMMMM',
+    'MMMMMMMMMMMMMMMMMMMMM===MMMMMMMMMMMM....,,,,....MMMMMM',
+    'MMMMMMMMMMMMMMMMMMMMM=====.*.MMMMMMMM....,,....MMMMMMM',
+    'MMMMMMMMMMMMMMMMMMMMM=====....MMMMgggg..M....MMMMMMMMM',
     'MMMMMMMMMMMMMMMMMMM..=====.....MM.ggggg........MMMMMMM',
     'MMMMMMMMMMMMMMMM.....=====......*...........*t....MMMM',
     'MMMMMMMMMMMMMMM........===.*.......................MMM',
@@ -423,8 +427,8 @@ defMap('hollow',{
     ['lantern_post',16,36,{}],['lantern_post',8,36,{}],['lantern_post',26,47,{}],['lantern_post',2,40,{}],['lantern_post',20,24,{}],
     ['waterfall',32,12,{}],['log_mossy',29,54,{}],['log_mossy',7,18,{}],['stump',44,51,{}],['fairyring',9,20,{}],
     ['ch03_bounce',31,20,{id:'hopA',talk:(s,o)=>c3Hop(s,o,38,20)}],['ch03_bounce',36,21,{id:'hopB',talk:(s,o)=>c3Hop(s,o,29,21)}],
-    ['ch03_butter',43,44,{id:'butterlog',if:'!c3b_butter',label:'Look',talk:s=>c3Butter(s)}],['ch03_butter',43,44,{bare:1,if:'c3b_butter',text:'A scraped log. Underneath: "Back in three weeks. - The Butter"'}],
-    ['rowboat',38,42,{}],['reeds',38,35,{}],['reeds',49,41,{}],['cattail',37,40,{}],['lilypad',42,38,{}],['lilypad',45,36,{}],['lilyflower',46,40,{}],['lilypad',41,41,{}],['bench',45,43,{text:'You sit. The pond has a perfect upside-down village in it.'}],
+    ['ch03_butter',38,44,{id:'butterlog',if:'!c3b_butter',label:'Look',talk:s=>c3Butter(s)}],['ch03_butter',38,44,{bare:1,if:'c3b_butter',text:'A scraped log. Underneath: "Back in three weeks. - The Butter"'}],
+    ['rowboat',43,42,{}],['reeds',38,35,{}],['reeds',49,41,{}],['cattail',37,40,{}],['lilypad',42,38,{}],['lilypad',45,36,{}],['lilyflower',46,40,{}],['lilypad',41,41,{}],['bench',45,43,{text:'You sit. The pond has a perfect upside-down village in it.'}],
     ['campfire',25,27,{label:'Rest',talk:async s=>{s.heal();s.rest('hollow',23,28,'left');await s.read('You toast a berry. Your bugs toast themselves. *All better!*');}}],['log',26,26,{}],['tent_nomad',25,22,{}],
     ...[['dig1',40,51],['dig2',9,25],['dig3',43,20]].map(([id,x,y])=>['dig_spot',x,y,{id,if:()=>questReached('c3_'+id)&&!flag('c3_'+id+'_done'),label:'Dig',talk:s=>c3Dig(s,id)}]),
     ...[['dig1',40,51],['dig3',43,20]].map(([id,x,y])=>['dug_hole',x,y,{if:'c3_'+id+'_done'}]),['ch03_mound',9,25,{if:'c3_dig2_done'}],
@@ -435,10 +439,10 @@ defMap('hollow',{
     {id:'stu',x:23,y:45,dir:'left',trainer:{name:'FORAGER STU',sight:2,team:[['slug',14],['carrion',14]],bg:'hollow',money:180,before:['Ooh. Is that one *edible?*','No, your *bug.* Is your bug edible?'],won:'I withdraw the question.',after:["I've eaten one of everything in this Hollow. The red ones made me see through time.",'Time is mostly queueing.']}},
     {id:'gus',x:10,y:39,dir:'up',trainer:{name:'HIKER GUS',sight:5,team:[['shroomfly',14],['millipede',15]],bg:'hollow',money:200,before:["You'll never guess what they call me round here.",'...Go on. Guess. My name is *Gus.*'],won:"FUN GUS! It's FUN GUS! You never even *guessed!*",after:["Beetles, mate. You want beetles. They eat mushrooms for breakfast.","The lady up north has nothing *but* mushroomy bugs. I'm just saying. I'm a *fun guy.*"]}},
     {id:'milo',x:24,y:26,dir:'left',trainer:{name:'CAMPER MILO',sight:8,team:[['mayfly',16],['fungus',16]],bg:'hollow',money:220,before:['Shhh! This is where it *happened.* Ten years ago, *this very path...*','A kid came up here in the dark. And then, *FWOOM.* Turned into *LIGHT.*'],won:'You fight like someone who\'s *heard* the story.'},talk:c3Milo},
-    {id:'pike',x:41,y:43,dir:'up',talk:c3Pike},
+    {id:'pike',x:38,y:42,dir:'up',talk:c3Pike},
     {id:'flora',x:33,y:35,dir:'left',move:'wander',range:1,trainer:{name:'NIGHT JOGGER FLORA',team:[['cricket',15],['mayfly',15],['firefly',16]],bg:'hollow',money:260,before:["Can't sleep. So I run. Can't stop. So I *battle.* Keep up!"],won:'Ooh, lactic acid.',after:"Ten years of no sleep and I've got the resting heart rate of a *rock.*"}},
     {id:'twill',x:36,y:54,dir:'left',trainer:{name:'RAMBLER TWILL',team:[['grub',15],['slug',15],['worm',16]],bg:'hollow',money:260,before:['I brought my grubs for some air. That big one\'s going to be a *Hercules* one day.','He doesn\'t believe me. Do you, lad.'],won:'He believes me *now.*',after:"There's a golden grub about, they say. Up past the telescope, where the caps run out. *You'd have to bounce.*"}},
-    {id:'jesse',x:22,y:31,dir:'down',if:()=>G.quest==='c3_jesse',talk:c3Jesse},
+    {id:'jesse',x:22,y:35,dir:'down',if:()=>G.quest==='c3_jesse',talk:c3Jesse},
   ],
   exits:[
     {x:23,y:61,w:3,h:1,to:'murkypond',at:'north',dir:'down',fixed:true,if:()=>true},
@@ -446,10 +450,11 @@ defMap('hollow',{
   ],
   triggers:[
     {x:21,y:53,w:7,h:1,if:()=>G.quest==='c3',run:c3LeanScene},
-    {x:20,y:28,w:6,h:1,if:()=>G.quest==='c3_jesse',run:c3Jesse},
+    {x:17,y:31,w:11,h:1,if:()=>G.quest==='c3_jesse',run:c3Jesse},
     {x:12,y:4,w:20,h:9,if:()=>G.quest==='c3_eat',run:c3Dream},
   ],
   wild:{n:7,if:()=>!c3Night(),list:[['carrion',12,15,9],['slug',12,14,9],['shroomfly',12,15,9],['fungus',13,16,8],['mayfly',12,15,6],['millipede',13,15,7],['grub',12,14,5]]},
+  update:c3Doze,
   onEnter:async s=>{if(!flag('c3_in')&&!questPast('c3'))await c3Arrive(s);},
   lights(glow){for(const e of World.ents)if(e.lan)glow(e.px+8,e.py+4,46,'#ffcf80',.85);if(ch3.glow)glow(21*16+8,8*16+8,150,'#d8f0ff',ch3.glow);},
 });
@@ -497,7 +502,7 @@ async function c3Butter(s){
   if(G.quest!=='c3_bits'){await s.read(["*Witches' butter.* It's orange. It wobbles.",'It looks like a jelly that got some bad news.']);return;}
   await s.read(["*Witches' butter.* You reach for it, and it wobbles.","You haven't touched it yet."]);await s.shake(2,20);
   await s.emote('player','!',30);await s.read('Something under the log would like a word.');
-  await s.wild('fungus',16,{must:true,noRun:true,bg:'hollow'});
+  await s.wild('fungus',16,{noRun:true,bg:'hollow'});
   setFlag('c3b_butter');s.sfx('item');World.refresh();await s.read(["You scrape off a curl of *witches' butter.*",'It wobbles all the way into your bag.']);await c3BitDone(s);
 }
 async function c3BitDone(s){if(c3Bits()===4)await s.read("That's everything. Back to *Cook Cep* at the inn!");}
@@ -521,25 +526,28 @@ async function c3Dig(s,id){
     await s.say('pig',['Do put it down. One does not know where it has been.','*Onward.* I smell something in the west. Something *aged.*']);
     setFlag('c3_dig1_done');s.bars(false);s.quest('c3_dig2');return;}
   if(id==='dig2'){
-    await s.say('pig',['(sniff) Oh. *Oh,* yes. Mature. Full-bodied. A little damp.','Ten years in the ground, I should say. *Untouched.*']);
+    const again=flag('c3_lin');
+    await s.say('pig',again?'He\'s put himself *back.* I admire that. Again!':['(sniff) Oh. *Oh,* yes. Mature. Full-bodied. A little damp.','Ten years in the ground, I should say. *Untouched.*']);
     await dig(5);await s.wait(10);
     s.spawn({id:'linus',sprite:'man4',x:o.x,y:o.y,dir:'down'});await s.jump('linus',2.6);await s.emote('linus','anger',40);
-    await s.say('linus',['Do you *MIND?*','I had *eight hours* going there! I had a *streak!*']);
-    await s.say('pig','Full-bodied, I said. I stand by it.');
-    await s.say('linus',["Nobody sleeps up in that village! So I come down here, I have myself *buried,* and I get a light dusting of spores!",'And I would like to say goodnight to you. With *beetles.*']);
-    await s.battle({name:'SPORE-BATHER LINUS',sprite:'man4',who:'linus',team:[['carrion',16],['slug',16],['grub',17]],bg:'hollow',money:260,lose:'...Actually, I feel quite sleepy now. Thank you.'});
+    if(again)await s.say('linus','TWICE! *TWICE* in one day! I\'d just got the *corners* warm!');
+    else{await s.say('linus',['Do you *MIND?*','I had *eight hours* going there! I had a *streak!*']);
+      await s.say('pig','Full-bodied, I said. I stand by it.');
+      await s.say('linus',["Nobody sleeps up in that village! So I come down here, I have myself *buried,* and I get a light dusting of spores!",'And I would like to say goodnight to you. With *beetles.*']);}
+    setFlag('c3_lin');s.bars(false);
+    await s.battle({name:'SPORE-BATHER LINUS',sprite:'man4',who:'linus',team:[['carrion',16],['slug',16],['grub',17]],bg:'hollow',money:260,lose:'...Actually, I feel quite sleepy now. Thank you.'});s.bars(true);
     await s.say('linus',["You know what's funny? Down there, I don't get the circle dream.","I get *humming.* Lovely, it is. Like somebody huge, doing the washing-up."]);
     await s.emote('linus','zzz',50);s.despawn('linus');setFlag('c3_dig2_done');World.refresh();
     await s.say('pig',['We shall never speak of that one.','(sniff) Now... *wait.* East. Over the water. I have not smelled that since I was a *piglet.*']);
     s.bars(false);s.quest('c3_dig3');return;}
   // the third dig, always
-  s.music(null);await s.wait(40);await s.emote('pig','!',40);
-  await s.say('pig','Do not speak.');await s.wait(60);await s.say('pig','...I said, do not *speak.*');await s.say('pig','I was talking to myself.');
-  await dig(3);await s.hum(50);
-  await s.read('The ground is warm. The ground is *humming.*');await dig(2);s.shake(3,40);s.sfx('rumble');
+  if(!flag('c3_mil')){s.music(null);await s.wait(40);await s.emote('pig','!',40);
+    await s.say('pig','Do not speak.');await s.wait(60);await s.say('pig','...I said, do not *speak.*');await s.say('pig','I was talking to myself.');
+    await dig(3);await s.hum(50);await s.read('The ground is warm. The ground is *humming.*');}
+  await dig(2);s.shake(3,40);s.sfx('rumble');
   await s.emote('pig','!',30);await s.say('pig','Those are not roots. *Those are not roots!*');
-  await s.wild('millipede',18,{must:true,noRun:true,nocatch:true,boss:true,bg:'hollow',music:'boss'});
-  await s.wait(20);await dig(2);s.flash('#fff0d0',20);await s.wait(20);
+  setFlag('c3_mil');s.bars(false);await s.wild('millipede',18,{noRun:true,nocatch:true,boss:true,bg:'hollow',music:'boss'});
+  s.bars(true);s.music(null);await s.wait(20);await dig(2);s.flash('#fff0d0',20);await s.wait(20);
   setFlag('c3_dig3_done');await s.give('truffle');
   await s.wait(20);await s.say('pig',['Forty years I have looked for that one. My *mother* looked for that one.','It is right there. I have a mouth. I have no *manners.* It would be so easy.']);
   await s.wait(70);s.face('pig',side>0?'right':'left');await s.wait(40);
@@ -554,16 +562,16 @@ async function c3Dig(s,id){
 // ── Jesse ──
 async function c3Jesse(s){
   s.music(null);s.bars(true);World.path=null;
-  const p=World.player;if(p.y>=31||Math.abs(p.x-22)>1||p.y<28)s.place('player',22,28,'down');else if(p.x!==22)await s.walk('player',[22,p.y],{speed:14});
-  s.place('jesse',22,32,'down');s.face('player','down');await s.wait(40);
-  await s.pan(22,31,40);await s.wait(50);
+  const p=World.player;if(p.y>32||p.y<30){await s.fadeOut(14);s.place('player',22,31,'down');await s.fadeIn(14);}else await s.walk('player',[22,31],{speed:14});
+  s.place('jesse',22,35,'down');s.face('player','down');await s.wait(40);
+  await s.pan(22,34,50);await s.wait(50);
   await s.read("There's somebody on the path. They haven't turned round.");await s.wait(30);
   await s.say('jesse','Heard you woke up.');await s.wait(50);
   const c=await s.choose(null,'',['...Jesse?','You got tall.',"You didn't visit."]);
   if(c===0)await s.say('jesse','Last time I checked.');
   if(c===1)await s.say('jesse','Yeah. One of us was upright.');
   if(c===2){await s.emote('jesse','...',80);await s.say('jesse',"...Must've just missed you.");}
-  await s.wait(30);s.face('jesse','up');await s.wait(20);await s.camBack(20);
+  await s.wait(30);s.face('jesse','up');await s.wait(30);
   setFlag('metJesse');
   await s.say('jesse',['You look *terrible.* I mean that nicely.',"What time is it?"]);
   await s.read("It's nearly four.");await s.wait(50);
@@ -575,7 +583,7 @@ async function c3Jesse(s){
   await s.say('jesse',r==='win'?["Unbelievable. You nap for ten years and I'm the one who's *tired.*"]:["Ha! See, I've been *practising.* You should try it. You start by being awake."]);
   await s.wait(60);s.face('jesse','left');await s.wait(40);
   await s.say('jesse',["I've got something that's...",'I got you a thing. For winning. For *losing.* Whatever. It\'s a reward.']);
-  await s.walk('jesse','u1',{speed:26});if(World.player.y<30)await s.walk('player','d1',{speed:20});s.face('jesse','up');await s.wait(30);
+  await s.walk('jesse','u1',{speed:26});await s.wait(20);await s.walk('player','d1',{speed:22});World.cam.follow=false;await s.walk('player','d1',{speed:22});s.face('jesse','up');await s.wait(30);
   await s.read(['Jesse holds out a tin lunchbox. Somebody has punched holes in the lid.','Every hole has been filed smooth.']);
   s.face('jesse','left');await s.say('jesse','Here. Take it.');await s.wait(30);
   s.sfx('squeak');await s.read(["There's a *pillbug* in there. An ordinary grey one, fast asleep.",'He has his own *pillow.*']);
@@ -588,11 +596,11 @@ async function c3Jesse(s){
   await s.wait(40);await s.say('jesse',"And don't put him in a jar.");await s.wait(60);await s.say('jesse','I mean it.');
   if(!flag('gotPillbug')){const b=newBug('pillbug',Math.max(16,partyLevel()-2),{key:'king',met:'A gift from Jesse'}),w=gainBug(b);setFlag('gotPillbug');s.sfx('item');await s.read('*PILLBUG* joined you.',{});if(w==='box')await s.read('Your team is full, so his lunchbox goes in the *BUG HOTEL.* You can swap him in from the menu.');}
   await s.wait(30);await s.read("Jesse hasn't looked at the box once. Or at you.");
-  await s.walk('jesse','d2',{speed:16});await s.wait(70);await s.emote('jesse','...',70);
+  await s.walk('jesse','d2',{speed:18});await s.wait(70);await s.emote('jesse','...',70);
   await s.say('jesse','Hey.');await s.wait(80);
   await s.say('jesse',"...Nothing. It's good. You being up. It's good.");await s.wait(20);
-  await s.walk('jesse','d5',{speed:9});s.hide('jesse');
-  await s.wait(70);
+  await s.walk('jesse','d8',{speed:12});s.hide('jesse');
+  await s.wait(80);
   await s.read(["The lunchbox is warm, as if somebody has been holding it all day.",'The pillbug uncurls. He looks at you for a very long time.']);
   s.sfx('chirp');await s.wait(40);await s.read('Then he goes back to sleep on your thumb.');
   await s.wait(20);s.bars(false);s.mapMusic();s.quest('c3_show');
@@ -622,7 +630,7 @@ async function c3Dream(s){
   await s.read(['It has little holes punched in it. The kind you make with a fork.','You remember the fork.']);
   await s.wait(40);await s.emote('iris','!',30);
   // the whole village has followed, in slippers
-  s.face('iris','down');s.face('player','down');await s.pan(21,11,30);
+  s.face('iris','down');s.face('player','down');await s.pan(21,14,40);
   const crowd=[['oyster',20,14,18,11],['dorma',21,14,17,9],['blewit',22,14,18,6],['button',23,14,25,11],['bello',21,15,26,9],['cep',22,15,26,7],['morel',23,15,24,5],['enoki',20,15,20,5],['pig',22,16,23,12]];
   for(const[id,x,y]of crowd){const e=s.spawn({id:'cr_'+id,sprite:CAST[id].sprite,x,y,dir:'up'});e.lan=id!=='pig';}
   await s.wait(30);
@@ -651,9 +659,11 @@ async function c3Dream(s){
   s.ent('iris')&&(s.ent('iris').emote={k:'zzz',t:300});await s.hum(90);await s.wait(20);
   await s.read(['Her hand is still holding on. ~Very tightly.~','~And the whole sky leans down to look at you.~']);
   setFlag('c3_done');s.companion(null);s.bars(false);await s.fadeOut(70,'#fff');ch3.glow=0;s.despawn('iris');for(const[id]of crowd)s.despawn('cr_'+id);
-  World.place(World.player,22,13);s.quest('c4');
-  if(MAPS.high)await s.warp('high','start',undefined,'up','white');else{World.refresh();await s.fadeIn(60);}
+  World.place(World.player,22,12);s.quest('c4');
 }
+/** The dream itself starts here, so a game saved with your eyes shut wakes up in the right place. */
+function c3Doze(){if(G.quest!=='c4'||Script.running||Dialog.active||World.player.y>14||Scenes.top.name!=='world')return;
+  Script.run(async s=>{if(MAPS.high)await s.warp('high','start',undefined,'up','white');else{s.quest('c4');await s.fadeIn(60);World.place(World.player,22,17);}});}
 
 // ══ INSIDE THE MUSHROOMS ══════════════════════════════════════
 const C3_OUT={x:0,h:1,w:2,to:'sporeham',dir:'down',fixed:true};
@@ -737,7 +747,9 @@ async function c3Pig(s){
     await s.say('pig',top?['...','One is weeping. One has not wept since the *quince.*']:['The left side is *leaning.* It is *leaning,* and yet it stands. As do we all.','...I may be a little moved.']);
     s.take('larvaplate');await s.read('The larva hops off the plate, takes a bow, and gets back in your bag.');
     await s.say('pig',["Very well. A pig who has dined can smell *anything.* I can smell the *time.*",'Come. We dig three times. We always dig three times. The first two are for *practice.*']);
-    s.sfx('hop');await s.walk('pig',[7,5],{speed:14});s.companion('pig');World.refresh();ch3.lan=0;s.quest('c3_dig1');return;}
+    await s.say('pig','We shall not be taking the *bridges.* Bridges are for people with *ankles.* I have a bucket.');
+    s.companion('pig');ch3.lan=0;s.quest('c3_dig1');await s.fadeOut(20);s.sfx('squeak');await s.wait(30);s.sfx('roll');await s.wait(30);await s.read(['It is a very nice bucket. It has *curtains.*','You go down two hundred feet of rope, knee to trotter, in silence.']);s.sfx('drop');s.shake(3,14);
+    await s.warp('hollow','sporeham',undefined,'right');await s.say('pig',['We shall never speak of the bucket.','(sniff) *South.* The first one is south. By the pond path.']);return;}
   if(questReached('c3_dig1')&&!questPast('c3_dig3')){s.companion('pig');World.refresh();return s.say('pig','You *left* me. I have been standing here, being *magnificent,* to nobody. Come.');}
   await s.say('pig',questPast('c3_dig3')?"You're going down there tonight. I smell it on you. I'll be passing. I'm always *passing.*":'I smell... an *absence* of gratin. Cook Cep, at the inn. I shall wait. I\'m told I do it *beautifully.*');
 }
@@ -767,7 +779,7 @@ async function c3Cep(s){
 defMap('shop_spore',{
   name:'MOREL & DAUGHTERS',theme:'ch03_in',music:'shop',bg:'hollow',start:[5,7],startDir:'up',gates:{door:[5,7]},
   rows:['############','############','#__________#','#__________#','#__________#','#__________#','#__________#','#__________#','#####cc#####'],
-  objects:[['shelf_shop',1,2,{}],['shelf_shop',3,2,{}],['shelf_shop',8,2,{}],['counter',5,4,{}],['counter',6,4,{}],['counter',7,4,{}],['cash_register',7,4,{solid:false}],['mushroom_rack',10,4,{}],['ch03_cans',1,5,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'*QUIET! In a can!* Now half price. Then a quarter price. Then *please.*'}],['ch03_cans',9,6,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'A can of Quiet, open. You listen to it for a bit. It\'s *aggressively* boring.'}],['window',6,1,{}],['rug_round',4,5,{flat:true}],['glowshroom',10,7,{}],['pickup',1,7,{item:{id:'silknet',n:2,flag:'it_p1'},if:'!it_p1'}]],
+  objects:[['shelf_shop',1,2,{}],['shelf_shop',3,2,{}],['shelf_shop',8,2,{}],['counter',5,4,{}],['counter',6,4,{}],['counter',7,4,{}],['cash_register',7,4,{solid:false}],['mushroom_rack',9,4,{}],['ch03_cans',1,5,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'*QUIET! In a can!* Now half price. Then a quarter price. Then *please.*'}],['ch03_cans',9,6,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'A can of Quiet, open. You listen to it for a bit. It\'s *aggressively* boring.'}],['window',6,1,{}],['rug_round',4,5,{flat:true}],['glowshroom',10,7,{}],['pickup',1,7,{item:{id:'silknet',n:2,flag:'it_p1'},if:'!it_p1'}]],
   npcs:[{id:'morel',x:6,y:3,dir:'down',noturn:true,talk:c3Morel},{id:'hush',x:4,y:6,dir:'right',if:()=>!flag('c3b_crumbs'),talk:c3Hush}],
   exits:[{...C3_OUT,x:5,y:8,at:'shop'}],
 });
@@ -818,11 +830,14 @@ async function c3Mel(s){
 
 // ══ PLATING ═══════════════════════════════════════════════════
 // Drop four things in a neat stack. The last one is alive and has opinions.
+const HOV=140; // how high the food hovers
 Scenes.register('ch03plate',{
+  // drop · catch · bow
   LAYERS:[['toast','TOAST CRUMBS',46],['cheese','GOLDEN CHEESE',42],['butter',"WITCHES' BUTTER",36],['larva','THE LARVA',26]],
-  enter(){this.i=0;this.t=0;this.state='go';this.x=240;this.y=96;this.vy=0;this.stack=[];this.score=0;this.msg='';this.msgT=0;this.wob=0;this.done=0;this.miss=0;this.parts=[];Music('shop');
+  enter(){this.i=0;this.t=0;this.state='go';this.x=240;this.y=HOV;this.vy=0;this.stack=[];this.score=0;this.msg='';this.msgT=0;this.wob=0;this.done=0;this.miss=0;this.parts=[];Music('shop');
     this.bg=pxCanvas(240,216,p=>{const w=ramp('#dcb8a8'),k=ramp('#8c5c58');for(let y=0;y<150;y++)for(let x=0;x<240;x++)p.set(x,y,(x%30===0||y%16===0)&&y<104?w[2]:mix32(w[3],w[4],vnoise(x/9,y/9,2)*.3));
-      p.rect(0,104,240,46,k[2]);p.rect(0,104,240,2,k[4]);for(let x=0;x<240;x++)for(let y=150;y<216;y++)p.set(x,y,mix32('#e8d8cc','#c4a898',(y-150)/66*.7+((x+y)&1)*.05));p.rect(0,150,240,2,'#f8f0e8');
+      p.rect(0,104,240,46,k[2]);p.rect(0,104,240,2,k[4]);for(let i=0;i<6;i++){p.rect(4+i*40,110,32,36,k[1]);p.rect(5+i*40,111,30,34,k[2]);p.rect(5+i*40,111,30,1,k[3]);p.ball(20+i*40,128,2.4,2.4,ramp('#f0c048'));}
+      const s2=ramp('#a8b0c0');for(const[x,h]of[[62,13],[72,17],[164,15],[176,12]]){p.rect(x,84,1,h-6,s2[1]);p.ball(x,78+h,4,3.4,s2,{spec:true});}p.rect(58,83,24,1,s2[0]);p.rect(158,83,24,1,s2[0]);for(let x=0;x<240;x++)for(let y=150;y<216;y++)p.set(x,y,mix32('#e8d8cc','#c4a898',(y-150)/66*.7+((x+y)&1)*.05));p.rect(0,150,240,2,'#f8f0e8');
       for(const[x,c]of[[14,'#58a868'],[30,'#e87888'],[196,'#7c5ca4'],[214,'#f0c048']]){p.rect(x,60,12,18,ramp(c)[2]);p.rect(x,60,12,2,ramp(c)[4]);p.rect(x+3,56,6,4,'#8c6c60');}p.rect(8,78,38,3,k[1]);p.rect(190,78,38,3,k[1]);
       const win=ramp('#7c64b0');p.rect(92,18,56,50,k[1]);p.rect(95,21,50,44,win[1]);for(let i=0;i<26;i++)p.set(97+hash2(i,3)*46|0,23+hash2(4,i)*40|0,i%3?'#f8d890':'#90f0d8');p.ell(134,32,6,6,'#f8f0d8');p.rect(119,21,2,44,k[2]);p.rect(95,42,50,2,k[2]);
       p.ell(120,174,60,9,'#a8887c');p.ell(120,171,58,9,'#e0d0c8');p.ell(120,170,50,7,'#ffffff');p.ell(120,170,38,4.6,'#ece4ec');});
@@ -833,12 +848,12 @@ Scenes.register('ch03plate',{
   top(){return 344-this.stack.reduce((a,l)=>a+l.h,0);},
   update(){this.t++;this.msgT=Math.max(0,this.msgT-1);if(this.wob>0)this.wob*=.93;for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--;}this.parts=this.parts.filter(p=>p.l>0);
     const L=this.LAYERS[this.i];
-    if(this.state==='go'){const sp=.028+this.i*.007;this.x=240+Math.sin(this.t*sp)*150;if(L[0]==='larva')this.y=96+Math.sin(this.t*.2)*4;
+    if(this.state==='go'){const sp=.028+this.i*.007;this.x=240+Math.sin(this.t*sp)*150;if(L[0]==='larva')this.y=HOV+Math.sin(this.t*.2)*4;
       const tap=Input.tap&&Input.tap.y>60,auto=Test.fast&&Math.abs(this.x-240)<4;if(Input.pressed('a')||tap||auto){Input.edge={};this.state='fall';this.vy=1;Sfx('whoosh',{v:.6});}}
     else if(this.state==='fall'){this.vy+=.7;this.y+=this.vy;const h=L[0]==='larva'?this.art.larva.height*2:this.art[L[0]].height*2,cx=this.stack.length?this.stack[this.stack.length-1].x:240,off=Math.abs(this.x-cx);
-      if(this.y>=this.top()-h){this.y=this.top()-h;if(off>44&&!Test.fast){this.miss++;this.say('SPLAT! Again.');Sfx('drop');Fx.shake(2,8);this.puff('#e8c8b8',10);this.state='go';this.t=0;this.y=96;return;}
+      if(this.y>=this.top()-h){this.y=this.top()-h;if(off>44&&!Test.fast){this.miss++;this.say('SPLAT! Again.');Sfx('drop');Fx.shake(2,8);this.puff('#e8c8b8',10);this.state='go';this.t=0;this.y=HOV;return;}
         const g=off<9?3:off<22?2:1;this.score+=g;this.wob=g===3?1:5;Sfx(g===3?'star':'drop');this.puff(['#ffe070','#f0c0a0','#c8a898'][3-g]||'#ffe070',g*6);
-        this.stack.push({k:L[0],x:clamp(this.x,cx-34,cx+34),h:h-6,g});this.say(['','WOBBLY.','NEAT.','PERFECT!'][g]);this.i++;this.y=96;this.t=0;
+        this.stack.push({k:L[0],x:clamp(this.x,cx-34,cx+34),h:h-6,g});this.say(['','WOBBLY.','NEAT.','PERFECT!'][g]);this.i++;this.y=HOV;this.t=0;
         if(this.i>=4){this.state='end';this.end=0;Sfx('fanfare');}else this.state='go';}}
     else if(this.state==='end'){this.end++;if(this.end>40&&(Input.pressed('a')||Input.pressed('b')||Input.tap||Test.fast||this.end>420)){Input.edge={};Scenes.pop({win:true,score:this.score,max:12});}}
   },
@@ -848,9 +863,11 @@ Scenes.register('ch03plate',{
     let y=344;this.stack.forEach((l,j)=>{const im=l.k==='larva'?this.art.larva:this.art[l.k],h=im.height*2;y-=l.h;this.drawPiece(l.k,l.x+Math.sin(this.t*.3+j)*this.wob*(j+1)*.5,y-6+(l.k==='larva'&&this.state==='end'?-Math.abs(Math.sin(this.end*.15))*14:0),true);});
     if(this.state==='go'||this.state==='fall'){const L=this.LAYERS[this.i];if(L){X.globalAlpha=.18;X.fillStyle='#402030';X.beginPath();X.ellipse(this.x,this.top()-2,L[2]*.8,5,0,0,7);X.fill();X.globalAlpha=1;this.drawPiece(L[0],this.x,this.y,true);}}
     for(const p of this.parts){X.globalAlpha=Math.min(1,p.l/20);X.fillStyle=p.c;X.fillRect(p.x|0,p.y|0,4,4);}X.globalAlpha=1;
-    UI.panel(10,8,150,104,'card');T('ORDER 001',85,30,16,'#8c5c58','center','head');this.LAYERS.forEach((l,j)=>{const d=j<this.i;T((d?'- ':'  ')+l[1],22,50+j*17,16,d?'#b8a898':INK);if(d){X.fillStyle='#d8483c';X.fillRect(20,45+j*17,textW(l[1],16)+14,2);}});
-    const c=CAST.cep;if(this.msgT>0)TO(this.msg,240,180,32,this.msg==='PERFECT!'?'#ffe070':'#fff','center','head');
-    if(this.state==='end'){UI.panel(60,60,360,92,'box');T(this.score>=11?'IT STANDS UP ON ITS OWN!':'IT IS LEANING. IT IS BEAUTIFUL.',240,96,16,ACCENT,'center','head');T('Stacked '+this.score+' out of 12. The larva is waving.',240,126,20,INK,'center');}
+    UI.panel(10,8,150,104,'card');T('ORDER 001',85,28,11,'#8c5c58','center','head');this.LAYERS.forEach((l,j)=>{const d=j<this.i;T((d?'- ':'  ')+l[1],22,50+j*17,16,d?'#b8a898':INK);if(d){X.fillStyle='#d8483c';X.fillRect(20,45+j*17,textW(l[1],16)+14,2);}});
+    if(this.msgT>0&&this.state!=='end')TO(this.msg,240,210,20,this.msg==='PERFECT!'?'#ffe070':'#fff','center','head');
+    if(this.state==='end'){UI.panel(60,60,360,92,'box');T(this.score>=11?'IT STANDS UP ON ITS OWN!':'IT IS LEANING. IT IS ART.',240,96,12,ACCENT,'center','head');T('Stacked '+this.score+' out of 12. The larva is waving.',240,126,20,INK,'center');}
     else{UI.panel(100,384,280,40,'dark');T(`${Input.label('a')}: drop the ${this.LAYERS[Math.min(this.i,3)][1].toLowerCase()}`,240,410,20,'#fff','center');}
   },
 });
+// People whose sprite has a different name from their id
+for(const id of['hollow','sporeham','irislab','pigsty','inn_spore','shop_spore','house_oyster','house_button'])for(const n of MAPS[id].npcs)if(!n.sprite&&!n.bugSprite&&CAST[n.id])n.sprite=CAST[n.id].sprite;
