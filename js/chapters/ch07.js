@@ -508,7 +508,7 @@ defMap('wreckage',{
     ...[[47,20],[49,17],[53,18],[55,21],[50,23],[53,22]].map(q=>['cactus',q[0],q[1],{}]),['cactus_flower',51,18,{text:'It is flowering at eleven in the morning, just because it can.'}],['boulder',55,16,{}],
     // the way to the pit is lined with bones. It is not subtle.
     ...[[40,32],[45,32],[50,31],[55,32],[42,36],[48,36],[53,36]].map((q,i)=>['bones',q[0],q[1],{seed:i}]),
-    ...[[6,31],[13,31],[29,37],[35,36],[44,42],[55,42],[28,12],[37,10],[40,15],[52,9],[20,16],[17,28],[26,30],[56,27]].map((q,i)=>['dune_grass',q[0],q[1],{seed:i}]),...[[4,51],[21,50],[33,52],[51,51]].map((q,i)=>['dune_grass',q[0],q[1],{seed:i}]),['cactus',9,52,{}],['cactus',36,51,{}],['bones',26,51,{seed:2}],['cactus',56,51,{seed:1}],['tumbleweed',14,51,{}],['rock',45,52,{}],['tumbleweed',36,30,{}],['tumbleweed',43,21,{}],['boulder',27,6,{}],['boulder',34,10,{}],['rock',9,24,{}],['rock',46,41,{}],
+    ...[[6,31],[13,31],[29,37],[35,36],[44,42],[55,42],[28,12],[37,10],[40,15],[52,9],[20,16],[17,28],[26,30],[56,27]].map((q,i)=>['dune_grass',q[0],q[1],{seed:i}]),...[[4,51],[21,50],[33,52],[51,51]].map((q,i)=>['dune_grass',q[0],q[1],{seed:i}]),['cactus',9,52,{}],['cactus',31,52,{}],['bones',26,51,{seed:2}],['cactus',56,51,{seed:1}],['tumbleweed',14,51,{}],['rock',45,52,{}],['tumbleweed',36,30,{}],['tumbleweed',43,21,{}],['boulder',27,6,{}],['boulder',34,10,{}],['rock',9,24,{}],['rock',46,41,{}],
     ...SPOTS.map((q,i)=>['ch07_buried',q[0],q[1],{i,label:'Dig',usable:()=>wave().includes(i)&&near(q[0],q[1])<=1,talk:digUp}]),
     ...SPOTS.map((q,i)=>['dug_hole',q[0],q[1],{if:'c7_p'+i,solid:false,flat:true}]),
   ],
@@ -704,7 +704,7 @@ defMap('joadsrest',{
   ],
   exits:[{x:25,y:49,w:6,h:1,to:'wreckage',at:'north',dir:'down',fixed:true,need:()=>!Q('c7_bring')&&!Q('c7_fire')&&!Q('c7_bed')&&!Q('c7_rest'),no:s=>s.read('Steinbeck stands in the way. He can smell supper, and he is not leaving before it.')}],
   triggers:[],
-  async onEnter(s){if(Q('c7_rest')&&!flag('c7_arrived')){setFlag('c7_arrived');s.bars(true);await s.wait(20);await s.pan(27,36,110);await s.wait(50);await s.pan(27,20,90);await s.wait(60);await s.camBack(50);s.bars(false);}},
+  async onEnter(s){if(Q('c7_rest')&&!flag('c7_arrived')){setFlag('c7_arrived');s.rest('joadsrest',29,38,'up');s.bars(true);await s.wait(20);await s.pan(27,36,110);await s.wait(50);await s.pan(27,20,90);await s.wait(60);await s.camBack(50);s.bars(false);}},
 });
 async function restJoad(s){
   if(Q('c7_rest')){
@@ -837,14 +837,18 @@ tent('teatent',"CLOVE'S TEA TENT",{back:[12,21],objects:[...seats,...lamps(3,5,7
   npcs:[{id:'clove',x:6,y:2,dir:'down',talk:teaTalk},{id:'tea_man',name:'REGULAR',sprite:'fisher',x:2,y:5,dir:'right',talk:chat("Forty years I have come here. I don't even *like* tea.","She smiled at me this morning. Or it was steam.",'We are getting married. I had to ask from the *roof*.')}]});
 tent('abeltent',"HONEST ABEL'S",{back:[6,28],objects:[...lamps(3,9),['ch07_table',4,3,{e:1}],['ch07_table',8,3,{e:1}],
     ['pottery',1,2,{label:'Look',talk:fake('An urn. *2000 B.C.* is written on the bottom. In biro.','They knew it was B.C.! Very *organised* people.')}],
-    ['bones',10,3,{label:'Look',talk:fake('Tooth of the *Terrible Lizard*. It is a parsnip.','It was a *vegetarian* lizard.')}],
+    ['ch07_parsnip',10,3,{label:'Look',talk:fake('Tooth of the *Terrible Lizard*. It is a parsnip.','It was a *vegetarian* lizard.')}],
     ['pottery',10,6,{v:2,label:'Look',talk:fake(['*CROWN OF THE KING OF THE BUGS.*',"It's a napkin ring. It is very small.","The pillbug tries it on. It nearly fits."],'Tiny king. Tiny crown. It all *adds up*.')}],
-    ['bones',2,6,{label:'Look',talk:fake('The *first wheel ever made*. It is a cheese.','And it still *rolls!*')}],
+    ['ch07_cheese',9,8,{label:'Look',talk:fake('The *first wheel ever made*. It is a cheese.','And it still *rolls!*')}],
     ['painting',5,1,{v:1,label:'Look',talk:fake('A very famous lady, smiling. She has Abel\'s *beard*.','They all had beards back then. It was *cold*.')}],['clock_wall',7,1,{label:'Look',talk:fake('A *Roman* wristwatch. It is on the wall because the strap was four feet long.','Big wrists, the Romans. All that *pointing*.')}],
     ['globe',11,5,{label:'Look',talk:fake('The oldest globe in the world. It only has *this tent* on it.','And look how accurate. To the *inch*.')}],['trophy',1,5,{label:'Look',talk:fake('The *first trophy ever awarded*. It says "BEST TROPHY".','No other entries. Still counts.')}],
     ['crate_stack',11,8,{text:'*GENUINE ANTIQUES.* Open this end. Allow two hours to dry.'}],['display_case',2,8,{label:'Look',talk:fake('*THE FIRST MICROPHONE.* It is two thousand years older than the plug.','Nobody heard a *word* he said. Tragic career.')}],
     ['ch07_tablet',7,8,{id:'tablet',label:'Look',talk:tablet,if:'!c7_true'}]],
   npcs:[{id:'abel',x:6,y:3,dir:'down',talk:abelTalk}]});
+// two of Abel's treasures, on little cushions with little price tags
+const plinth=p=>{p.rect(3,17,18,10,'#8a5838');p.rect(3,17,18,3,'#b07848');p.rect(3,25,18,2,'#5e3a26');p.rect(5,20,14,1,'#6e4430');p.ell(12,16.4,9,3.4,'#8a2c48');p.ell(12,15.6,8.4,2.8,'#c04868');p.ell(10.5,15,5,1.4,'#e07890');p.rect(9,21,6,4,'#f8f0d8');p.rect(10,22,4,1,'#8a7860');};
+defObj('ch07_cheese',{w:1,h:1,size:[24,28],solid:true,art(p){plinth(p);p.ell(12,11.4,8,4.4,'#b87818');p.rect(4,7,16,5,'#d89828');p.rect(4,7,3,4,'#f0c048');p.ell(12,7,8,4,'#f8d860');p.ell(10.6,6.2,5,2,'#fff0a0');p.poly([[12,7],[19,8],[18,14],[12,13]],'#fff4c0');p.poly([[12,7],[12,13],[7.6,11.6],[7.6,9]],'#f0d878');for(const[x,y,r]of[[15.4,10.4,1.3],[17,12,.8],[9.6,10.6,1],[6,6.4,.9],[14.4,4.8,1]])p.ell(x,y,r,r*.8,'#c88820');p.outline('auto');}});
+defObj('ch07_parsnip',{w:1,h:1,size:[24,28],solid:true,art(p){plinth(p);p.poly([[4,6],[8,3.6],[20,13],[19.6,14.4],[7,12]],'#f0e0b0');p.poly([[4,6],[8,3.6],[18,11.6],[8,7]],'#fff6d8');p.poly([[6,11],[19.6,14.4],[8,12.4]],'#c8a868');for(const[x,y]of[[8,8],[11,8.6],[13.6,11]])p.line(x,y,x+1.6,y+1.2,'#b89458');p.line(4.6,6,1,3,'#58a048');p.line(5,5,3,.6,'#78c058');p.line(6,4.4,6.4,.4,'#58a048');p.set(1,2,'#a0e070');p.outline('auto');}});
 defObj('ch07_tablet',{w:1,h:1,size:[16,16],solid:false,art(p){p.rect(3,5,10,9,'#a8a094');p.rect(4,4,8,1,'#c8c0b0');p.rect(4,5,8,1,'#d8d0c0');for(let i=0;i<3;i++)p.rect(5,7+i*2,6-(i&1)*2,1,'#6c665e');p.set(10,11,'#6c665e');p.set(12,13,'#6c665e');p.outline('auto');}});
 tent('oomtent',"MADAME OOM SEES",{back:[12,28],light:()=>'#9a88c8',objects:[...seats,...lamps(3,9).map(l=>['ch07_lamp',l[1],2,{c:3}]),['pottery',1,2,{v:1}],['pottery',11,2,{v:2}],['crystal',6,5,{label:'Look',text:'You look into the crystal. You see your own nose, looking worried.'}],['rug_market',2,7,{flat:true,solid:false,v:1}]],
   npcs:[{id:'oom',x:6,y:3,dir:'down',talk:fortune}]});

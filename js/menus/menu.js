@@ -156,7 +156,7 @@ const isDone=n=>!!(flag('c'+n+'_done')||flag('gameDone'));
 /** One friendly line about where to go for the current objective */
 function whereTo(){const q=QUESTS[G.quest];if(!q)return '';if(q.hint)return typeof q.hint==='function'?q.hint():q.hint;
   const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';const arrow=Opts.arrows?' Follow the yellow arrow.':'';if(map===G.map)return "It's right here."+arrow;
-  const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`:`That's in ${there}.`+arrow;}
+  const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`.replace('..','.'):`That's in ${there}.`.replace('..','.')+arrow;}
 Scenes.register('questlog',{
   enter(){const now=chapterNow();this.page=null;this.rows=[];for(let n=now;n>=1;n--)this.rows.push(n);UI._lists.story=null;delete UI._lists.story;UI.setFocus('story:0','questlog');},
   /** Chapters that can be opened, oldest first */
@@ -174,7 +174,7 @@ Scenes.register('questlog',{
     const i=UI.list('story',18,204+low,432,194-low,this.rows.length,(i,x,y,w,h,f)=>{const n=this.rows[i],s=STORY[n-1],d=isDone(n);cutRect(x,y,w,h,f?'#f8c838':'#2b2018',4);cutRect(x+2,y+2,w-4,h-4,d?'#f4e4bc':'#d8c8a0',3);
       cutRect(x+8,y+7,30,h-14,d?'#b8583c':'#8a7a5c',3);T(n,x+23,y+29,22,'#fff','center','bold');T(s.title,x+48,y+29,MenuKit.fit(s.title,w-190,24),INK);if(d&&s.crest)X.drawImage(CrestArt.get(s.crest),x+w-120,y+5);T(d?'Read':'Now',x+w-14,y+28,20,d?'#8a5a28':'#c8372c','right','bold');if(f)UI.cursor(x-1,y+h/2);},{rowH:42,gap:5});
     if(i>=0){if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast("You're still in the middle of that one.");}
-    UI.footer([['a','Read'],['b','Back']]);},
+    UI.footer([...(isDone(this.rows[UI.sel('story')])?[['a','Read']]:[]),['b','Back']]);},
   drawPage(n){const s=STORY[n-1],L=this.told,i=L.indexOf(n),k=ease.out((this.t-this.pt)/12),off=Math.round((1-k)*24);
     UI.backdrop('#5a4630','#523f2b');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#6a3a24',7);cutRect(24,20,432,374,'#e0c890',5);cutRect(28,20,424,370,'#f8ecc8',5);
     X.globalAlpha=k;H('CHAPTER '+n,GW/2,54,12,'#a8623c','center');H(s.title,GW/2,80,textW(s.title,16,'head')>390?12:16,'#4a2c20','center');

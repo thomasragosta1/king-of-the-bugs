@@ -184,7 +184,8 @@ Scenes.register('party',{
     if(!ok){X.globalAlpha=.55;cutRect(x+4,y+4,w-8,h-8,'#8c8894',3);X.globalAlpha=1;}},
   draw(){const n=G.party.length,at=/^c\d$/.test(UI.focus.party)?G.party[+UI.focus.party[1]]:null;let act=-1;
     UI.backdrop('#3c5a48','#365240');UI.header(this.title,this.item?(ITEMS[this.item].teach?'':`×${G.bag[this.item]||0} left`):`${n} of ${PARTY_MAX}`);
-    for(let i=n;i<PARTY_MAX;i++){const[x,y]=this.slot(i);X.globalAlpha=.25;cutRect(x,y,232,108,'#10201a',5);X.globalAlpha=1;if(i===n)T('room for one more',x+116,y+60,20,'#a8c8b0','center');}
+    if(!n){UI.panel(GW/2-170,86,340,240,'card',{bg:'#dcebc8'});Page.bug({id:'pillbug'},GW/2,242,2);["This one is just passing through.",'Yours is out there somewhere!'].forEach((l,i)=>T(l,GW/2,278+i*25,22,INK,'center'));}
+    for(let i=n;n&&i<PARTY_MAX;i++){const[x,y]=this.slot(i);X.globalAlpha=.25;cutRect(x,y,232,108,'#10201a',5);X.globalAlpha=1;if(i===n)T('room for one more',x+116,y+60,20,'#a8c8b0','center');}
     // whatever is held is drawn last, so it floats over the others
     G.party.map((b,i)=>i).sort((a,b)=>(a===this.held)-(b===this.held)).forEach(i=>this.card(G.party[i],i));
     G.party.forEach((b,i)=>{const[x,y]=this.slot(i);if(UI.hit('c'+i,x,y,232,108,{sfx:this.ok(b)?'select':'deny'})&&!this.working&&this.ok(b))act=i;});
