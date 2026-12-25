@@ -22,7 +22,7 @@ const World={
   /** Re-check every `if` on NPCs, objects and items. Runs after scripts and flag changes. */
   refresh(){
     const m=this.map;if(!m)return;const keep=new Map(this.ents.filter(e=>e.def).map(e=>[e.def,e]));const rest=this.ents.filter(e=>!e.def);
-    const out=[];for(const d of m.npcs){if(!cond(d.if))continue;const old=keep.get(d);if(old){out.push(old);continue;}const x=typeof d.x==='function'?d.x():d.x,y=typeof d.y==='function'?d.y():d.y;out.push(this.mk({id:d.id,kind:'npc',def:d,sprite:d.sprite||d.id,x,y,hx:x,hy:y,dir:d.dir||'down',solid:d.solid!==false,mv:d.move,wait:60+(hash2(x,y)*90|0)}));}
+    const out=[];for(const d of m.npcs){if(!cond(d.if))continue;const old=keep.get(d);if(old){out.push(old);continue;}const x=typeof d.x==='function'?d.x():d.x,y=typeof d.y==='function'?d.y():d.y;out.push(this.mk({id:d.id,kind:'npc',def:d,sprite:d.sprite||(CAST[d.id]&&CAST[d.id].sprite)||d.id,bugSprite:d.bugSprite,gold:d.gold,x,y,hx:x,hy:y,dir:d.dir||'down',solid:d.solid!==false,mv:d.move,wait:60+(hash2(x,y)*90|0)}));}
     this.ents=[...out,...rest];
     this.objs=[];const add=(o,auto)=>{const[type,x,y,opt={}]=o;if(!cond(opt.if))return;const def=OBJ[type]||(typeof opt.art==='function'?(opt._def||(opt._def=Object.assign({w:1,h:1},opt))):null);if(!def){if(!this._warned)this._warned={};if(!this._warned[type]){this._warned[type]=1;console.warn('unknown object',type,'on',m.id);}}this.objs.push({type,def:def||{w:1,h:1,missing:true},x,y,o:opt,w:opt.w||(def&&def.w)||1,h:opt.h||(def&&def.h)||1,seed:opt.seed===undefined?Math.floor(hash2(x,y,m.w)*1000):opt.seed});};
     m.auto.forEach(o=>add(o));m.objects.forEach(o=>add(o));
@@ -90,7 +90,7 @@ const World={
   /** The way in, when you tap anywhere on a building that has one */
   doorAt(x,y){for(const o of this.objs){if(!o.o.door||x<o.x||x>=o.x+o.w||y>=o.y+o.h||y<o.y+o.h-Math.floor(objArt(o.def,o,0).height/TS))continue;const e=exitsOf(this.map).find(e=>e.isDoor&&e.x>=o.x&&e.x<o.x+o.w&&e.y===o.y+o.h-1&&cond(e.if));if(e)return e;}return null;},
   findPath(sx,sy,goal,near){const q=[[sx,sy]],from=new Map([[sx+','+sy,null]]);let best=null,bd=1e9;while(q.length){const[x,y]=q.shift();if(goal(x,y)&&!(x===sx&&y===sy&&near)){best=[x,y];bd=-1;break;}if(near){const d=Math.abs(x-near[0])+Math.abs(y-near[1]);if(d<bd){bd=d;best=[x,y];}}
-      for(const dir of DIRN){const[dx,dy]=DIRS[dir],nx=x+dx,ny=y+dy,k=nx+','+ny;if(from.has(k)||Math.abs(nx-sx)>40||Math.abs(ny-sy)>40)continue;const ex=this.exitAt(nx,ny);if(ex&&!goal(nx,ny))continue;if(!this.free(nx,ny,this.player,dir)&&!(ex&&goal(nx,ny)))continue;from.set(k,[x,y,dir]);q.push([nx,ny]);}}
+      for(const dir of DIRN){const[dx,dy]=DIRS[dir],nx=x+dx,ny=y+dy,k=nx+','+ny;if(from.has(k)||Math.abs(nx-sx)>90||Math.abs(ny-sy)>90)continue;const ex=this.exitAt(nx,ny);if(ex&&!goal(nx,ny))continue;if(!this.free(nx,ny,this.player,dir)&&!(ex&&goal(nx,ny)))continue;from.set(k,[x,y,dir]);q.push([nx,ny]);}}
     if(!best||(near&&bd>3))return null;const out=[];let k=best[0]+','+best[1];while(from.get(k)){const[x,y,d]=from.get(k);out.unshift(d);k=x+','+y;}return out;},
   // ── things you can use ──
   targetAt(x,y){const e=this.ents.find(e=>!e.gone&&e.x===x&&e.y===y&&(e.kind==='bug'||(e.def&&(e.def.talk||e.def.trainer||e.def.text))));if(e)return{x,y,ent:e,label:e.kind==='bug'?'Net':e.def.label||'Talk'};
@@ -190,7 +190,7 @@ const World={
 const dirTo=(ax,ay,bx,by)=>Math.abs(bx-ax)>Math.abs(by-ay)?(bx>ax?'right':'left'):(by>ay?'down':'up');
 const markSeenOnce=id=>{if(!G.seen[id])G.seen[id]=1;};
 /** Cached art for an object instance */
-function objArt(d,o,t){const n=d.frames||1,f=n>1?Math.floor(t/(60/(d.fps||4))+o.seed)%n:0,v=d.variants?o.seed%d.variants:0;const key=v+'|'+f+'|'+(o._ok||(o._ok=JSON.stringify(o.o,(k,x)=>typeof x==='function'?undefined:(k==='door'||k==='text'||k==='if'||k==='talk')?undefined:x)))+(d.byTheme?World.map.theme:'');const C=d._c||(d._c=new Map());let im=C.get(key);if(!im){const s=typeof d.size==='function'?d.size(o.o):d.size||[d.w*TS,d.h*TS];const p=new Px(s[0],s[1]);d.art(p,o.o,d.variants?v:o.seed,f);im=p.canvas();C.set(key,im);}return im;}
+function objArt(d,o,t){const n=d.frames||1,f=n>1?Math.floor(t/(60/(d.fps||4))+o.seed)%n:0,v=d.variants?o.seed%d.variants:0;const key=v+'|'+f+'|'+(o._ok||(o._ok=JSON.stringify(o.o,(k,x)=>typeof x==='function'?undefined:(k==='door'||k==='text'||k==='if'||k==='talk')?undefined:x)))+(d.byTheme?World.map.theme:'');const C=d._c||(d._c=new Map());let im=C.get(key);if(!im){const s=typeof d.size==='function'?d.size(o.o):d.size||[d.w*TS,d.h*TS];const p=new Px(s[0],s[1]);if(d.art)d.art(p,o.o,d.variants?v:o.seed,f);im=p.canvas();C.set(key,im);}return im;}
 const _tf={};
 function tuftFront(theme){if(_tf[theme])return _tf[theme];const th=THEMES[theme]||THEMES.meadow,p=new Px(16,16);Terrain.tuft(p,0,0,ramp(th.tall),1,1);const q=new Px(16,8);for(let y=0;y<8;y++)for(let x=0;x<16;x++){const v=p.d[(y+8)*16+x];if(y>1||((x*7)%4)<2)q.d[y*16+x]=v;}return _tf[theme]=q.canvas();}
 /** Emote bubbles: ! ? ... heart note zzz anger sweat bulb star skull */

@@ -10,7 +10,7 @@ const Script={
   running:0,waits:[],
   tick(){if(!this.waits.length)return;const w=this.waits;this.waits=[];for(const q of w){if(--q.n<=0)q.res();else this.waits.push(q);}},
   wait(n){return n<=0?Promise.resolve():new Promise(res=>this.waits.push({n:typeof Test!=='undefined'&&Test.fast?Math.min(n,2):n,res}));},
-  async run(fn){this.running++;try{return await fn(S);}catch(e){if(!(e instanceof ScriptAbort)){Main.errs++;console.error('script error',e);UI.toast('Something went wrong here, but you can keep playing.');if(Fx.cover>0)Fx.to(0,10);Fx.barsTo=0;if(World.cam)World.cam.follow=true;}}finally{this.running--;if(!this.running&&World.map){World.refresh();if(!World.follower)World.spawnFollower();Save.auto();}}},
+  async run(fn){this.running++;try{return await fn(S);}catch(e){if(e instanceof ScriptAbort){Fx.barsTo=0;if(World.cam)World.cam.follow=true;}else{Main.errs++;console.error('script error',e);UI.toast('Something went wrong here, but you can keep playing.');if(Fx.cover>0)Fx.to(0,10);Fx.barsTo=0;if(World.cam)World.cam.follow=true;}}finally{this.running--;if(!this.running&&World.map){World.refresh();if(!World.follower)World.spawnFollower();Save.auto();}}},
 };
 /** The script API. Every method is awaitable. `who` is an NPC id, 'player', a CAST id, or null for the narrator. */
 const S={
@@ -93,9 +93,11 @@ const S={
   /** Trainer/boss battle. Only returns once you have won (losing offers a retry or a way out).
    *  b:{name,sprite,team:[[id,lv,{moves,gold}],...],bg,music,money,intro,lose,boss,canLose,ally,noItems} */
   async battle(b){let tries=0;for(;;){const r=await Scenes.push('battle',Object.assign({kind:'trainer',tries},b));tries++;if(r&&r.win)return'win';if(b.canLose){healParty();return'lose';}
-      Fx.cover=0;const again=await Dialog.choose(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.'],['Try again','Come back later'],{});healParty();if(again===0)continue;await S.goRest();throw new ScriptAbort();}},
+      if(await S.tryAgain())continue;await S.goRest();throw new ScriptAbort();}},
   /** Wild encounter. Returns 'win' | 'caught' | 'ran'. Losing sends you to your last rest spot. */
-  async wild(id,lv,o={}){const r=await Scenes.push('battle',Object.assign({kind:'wild',team:[[id,lv,{gold:o.gold}]]},o));if(r&&(r.win||r.caught||r.ran))return r.caught?'caught':r.win?'win':'ran';if(o.must){Fx.cover=0;await Dialog.say(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.']);healParty();return S.wild(id,lv,o);}await S.goRest();throw new ScriptAbort();},
+  async wild(id,lv,o={}){const r=await Scenes.push('battle',Object.assign({kind:'wild',team:[[id,lv,{gold:o.gold}]]},o));if(r&&(r.win||r.caught||r.ran))return r.caught?'caught':r.win?'win':'ran';if(o.must&&await S.tryAgain())return S.wild(id,lv,o);await S.goRest();throw new ScriptAbort();},
+  /** After a lost fight: true to have another go. */
+  async tryAgain(){Fx.cover=0;const i=await Dialog.choose(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.'],['Try again','Come back later'],{});healParty();return i===0;},
   async goRest(){healParty();const r=G.rest||{map:'dept',x:MAPS.dept?MAPS.dept.start[0]:1,y:MAPS.dept?MAPS.dept.start[1]:1};Fx.cover=0;World.quietTo=0;await S.warp(r.map,r.x,r.y,r.dir||'down','fade');await Dialog.say(null,'You hurried back to somewhere safe. Everyone is rested.');},
   /** Minigame. Returns its result object, e.g. {win:true,score:120}. o.must repeats until won (with a skip after 2 tries). */
   async mini(name,o={}){let tries=0;for(;;){const r=await Scenes.push(name,o)||{win:false,score:0};const k=name+(o.level||'');if((r.score||0)>(G.stats.scores[k]||0))G.stats.scores[k]=r.score;if(r.win||!o.must)return r;tries++;const c=await Dialog.choose(null,tries>1?'So close! Try again, or call that good enough?':'So close!',tries>1?['Try again','Good enough']:['Try again','Take a breath'],{});if(c===1&&tries>1)return Object.assign(r,{win:true,skipped:true});}},

@@ -604,7 +604,7 @@ defSong('sneaking',{bpm:108,key:'G harmonic',swing:.08,vol:1.75,echo:{t:.5,fb:.2
 
 // The ALIEN TRIO: three voices, left, middle and right, passing one tune along. CMD states it, ENG corrects it, and in
 // section C NAV comes in with great confidence in the wrong key (F#), alone, until the other two come and get him.
-// In section B they hold the Hum between them: C, G, A, E, D, one alien to a note, each on a chord from another planet.
+// In section B they pass the Hum round, C, G, A, E, D, a long note at a time, each on a chord from another planet.
 defSong('aliens',{bpm:158,key:'Cm',cut:true,vol:.78,echo:{t:.75,fb:.3,lp:2800},
   tracks:{
     cmd:{inst:'saw',vol:.27,pan:-.45,echo:.18,verb:.15},
@@ -800,7 +800,7 @@ defSong('small',{bpm:126,key:'D',swing:.07,vol:1.5,echo:{t:.5,fb:.24,lp:3400},
 
 // SORTING. Factory funk. The belt runs at one speed; the work does not. A is the tune in its overalls. In B it goes past
 // twice as fast. In C, twice as fast again, in half the bars, until something jams, everything stops, and the shift bell
-// starts it over. The three clanks and the whistle in bar 8 are the plant's own. The Hum (C G A E D) is stamped on the bass.
+// starts it over. In between (H) the belt idles, and the bass has the Hum stamped on it: C G A E D.
 defSong('sorting',{bpm:112,key:'C',vol:.86,echo:{t:.5,fb:.2,lp:2800},
   tracks:{
     lead:{inst:'marimba',vol:.55,pan:-.1,verb:.12,echo:.1},

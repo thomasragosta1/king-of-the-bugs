@@ -27,26 +27,15 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `bandstand` | 4×3 | door 2 · gives light · animated · 3 variants · options: lit, v |
 | `stilt_house` | 5×3 | door 2 · gives light · animated · 3 variants · options: lit, v |
 | `stilt_shop` | 5×3 | door 2 · gives light · 3 variants · options: lit, v |
-| `fish_stall` | 3×1 | gives light · 3 variants · options: lit, v |
 | `boathouse` | 6×3 | door 3 · gives light · 3 variants · options: lit, v |
 | `lighthouse` | 3×3 | door 1 · gives light · animated · 3 variants · options: lit, v |
-| `net_rack` | 2×1 | 3 variants · options: lit, v |
-| `crab_pot` | 1×1 | 3 variants · options: lit, v |
-| `buoy` | 1×1 | gives light · animated · 3 variants · options: lit, v |
-| `rowboat_moored` | 2×1 | animated · 3 variants · options: lit, v |
 | `palace_sal` | 7×4 | door 3 · gives light · animated · 3 variants · options: lit, v |
 | `shroom_house` | 5×4 | door 2 · gives light · animated · 3 variants · options: lit, v |
 | `shroom_house_tall` | 4×3 | door 2 · gives light · animated · 3 variants · options: lit, v |
 | `shroom_shop` | 5×3 | door 2 · gives light · 3 variants · options: lit, v |
 | `shroom_inn` | 7×4 | door 3 · gives light · animated · 3 variants · options: lit, v |
-| `shroom_lamp` | 1×1 | gives light · animated · 1 variants · options: lit, v |
-| `spore_well` | 2×2 | gives light · animated · 1 variants · options: lit, v |
-| `mushroom_telephone` | 2×2 | gives light · animated · 1 variants · options: lit, v |
 | `pigsty` | 5×3 | door 2 · gives light · 3 variants · options: lit, v |
 | `beekeeper_house` | 6×3 | door 3 · gives light · animated · 3 variants · options: lit, v |
-| `hive_box` | 1×1 | animated · 3 variants · options: lit, v |
-| `hive_skep` | 2×2 | animated · 1 variants · options: lit, v |
-| `honey_stall` | 3×1 | gives light · animated · 1 variants · options: lit, v |
 | `lamp` | 1×1 | gives light · 1 variants · options: lit, v |
 | `bench` | 2×1 | 1 variants · options: lit, v |
 | `signpost` | 1×1 | 1 variants · options: lit, v |
@@ -142,114 +131,6 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `desk_winks` | 4×2 | gives light · animated |
 | `pill_bottle_pile` | 1×1 |  |
 | `coffee_mountain` | 1×1 | animated |
-| `cloud_puff` | 1×1 | 3 variants · options: v |
-| `cloud_big` | 3×2 | 2 variants · options: v |
-| `cloud_bed` | 4×2 | gives light · options: v |
-| `rainbow_arch` | 8×2 | solid ["##....##","##....##"] · gives light · animated · options: v |
-| `sky_tree` | 3×2 | 3 variants · options: v |
-| `sky_house` | 5×3 | door 2 · gives light · animated · 3 variants · options: v |
-| `amp` | 1×1 | animated · options: v |
-| `drumkit` | 2×1 | options: v |
-| `mic` | 1×1 | options: v |
-| `star_lantern` | 1×1 | gives light · animated · options: v |
-| `leaf_roll` | 2×1 | animated · options: v |
-| `balloon` | 1×1 | animated · 4 variants · options: v |
-| `stage_cicada` | 9×4 | solid ["#########","##.....##","##.....##","####.####"] · gives light · animated · options: v |
-| `wreck_hull` | 8×5 | door 3 · gives light · animated · options: v |
-| `wreck_fin` | 2×1 | options: v |
-| `wreck_engine` | 3×2 | gives light · animated · options: v |
-| `scrap_pile` | 1×1 | 4 variants · options: v |
-| `dig_spot` | 1×1 | walk-through · flat on the ground · animated · options: v |
-| `dug_hole` | 1×1 | walk-through · flat on the ground · options: v |
-| `tent_nomad` | 5×3 | door 2 · gives light · animated · options: v |
-| `tent_big` | 7×4 | door 3 · gives light · animated · options: v |
-| `rug_market` | 2×1 | flat on the ground · 3 variants · options: v |
-| `well_desert` | 2×2 | options: v |
-| `camel_trough` | 2×1 | options: v |
-| `lantern_string` | 6×1 | solid ["#....#"] · gives light · animated · options: v |
-| `firepit_big` | 2×2 | gives light · animated · options: v |
-| `pottery` | 1×1 | 3 variants · options: v |
-| `spice_stall` | 3×1 | gives light · options: v |
-| `antlion_pit` | 7×5 | solid [".......","..###..",".#####.","..###..","......."] · flat on the ground · animated · options: v |
-| `sand_skull` | 3×2 | options: v |
-| `road_sign_desert` | 1×1 | options: v |
-| `telescope_field` | 1×1 | gives light · options: v |
-| `ship_exterior` | 9×6 | door 4 · gives light · animated · options: v |
-| `console` | 3×1 | gives light · animated · options: v |
-| `console_big` | 5×2 | gives light · animated · options: v |
-| `chair_crew` | 1×1 | options: v |
-| `porthole` | 2×2 | gives light · animated · options: v |
-| `brainwave_chair` | 2×2 | gives light · animated · options: v |
-| `flask_giant` | 2×3 | gives light · animated · options: v |
-| `blue_thing` | 1×1 | gives light · animated · options: v |
-| `teleporter` | 3×3 | walk-through · flat on the ground · gives light · animated · options: v |
-| `parcel` | 1×1 | 6 variants · options: v |
-| `parcel_stack` | 2×2 | animated · 3 variants · options: v |
-| `clipboard_holo` | 1×1 | gives light · animated · options: v |
-| `door_ship` | 2×2 | door 0 · gives light · animated · options: v |
-| `reactor` | 3×3 | gives light · animated · options: v |
-| `cable` | 1×1 | walk-through · flat on the ground · 3 variants · options: v |
-| `conveyor` | 1×1 | walk-through · flat on the ground · animated · options: v |
-| `bed` | 1×2 | 4 variants |
-| `bed_double` | 2×2 | 2 variants |
-| `bed_hospital` | 1×2 |  |
-| `bed_white` | 1×2 |  |
-| `table` | 2×1 | 4 variants |
-| `table_round` | 2×2 | 4 variants |
-| `chair` | 1×1 |  |
-| `chair_white` | 1×1 |  |
-| `stool` | 1×1 |  |
-| `desk` | 2×1 | gives light |
-| `shelf_books` | 2×1 | 4 variants |
-| `bookcase` | 2×1 | 3 variants |
-| `shelf_jars` | 2×1 | 4 variants |
-| `shelf_shop` | 2×1 | 4 variants |
-| `cupboard` | 2×1 | 2 variants |
-| `filing_cabinet` | 1×1 | 2 variants |
-| `counter` | 1×1 | options: end, _cq |
-| `cash_register` | 1×1 |  |
-| `tv` | 1×1 | gives light · animated |
-| `plant_pot` | 1×1 | 4 variants |
-| `rug_round` | 4×3 | walk-through · flat on the ground |
-| `door_mat` | 2×1 | walk-through · flat on the ground |
-| `lamp_floor` | 1×1 | gives light |
-| `fireplace` | 2×1 | gives light · animated |
-| `window` | 2×1 | walk-through · options: sun, night |
-| `window_white` | 2×1 | walk-through |
-| `curtain` | 2×1 | walk-through |
-| `painting` | 1×1 | walk-through · 4 variants |
-| `poster_bug` | 1×1 | walk-through · 3 variants |
-| `clock_wall` | 1×1 | walk-through · animated |
-| `kitchen_counter` | 2×1 | 3 variants |
-| `sink` | 1×1 | animated |
-| `stove` | 1×1 | gives light · animated |
-| `fridge` | 1×1 |  |
-| `microscope` | 1×1 |  |
-| `coffee_cup` | 1×1 | walk-through · animated |
-| `jar_cracked` | 1×1 | walk-through |
-| `desk_doctor` | 3×1 | gives light · animated |
-| `tray_bugs` | 2×1 | animated |
-| `xray_lightbox` | 2×1 | walk-through · gives light |
-| `medical_curtain` | 1×2 |  |
-| `iv_stand` | 1×1 | animated |
-| `wheelchair` | 1×1 |  |
-| `machine_heal` | 2×2 | gives light · animated |
-| `bug_hotel` | 2×2 | gives light · animated |
-| `terrarium` | 2×1 | gives light |
-| `aquarium` | 3×1 | gives light · animated |
-| `incubator` | 2×2 | gives light · animated |
-| `globe` | 1×1 |  |
-| `telescope` | 1×1 |  |
-| `computer` | 1×1 | gives light · animated |
-| `blackboard` | 3×1 | walk-through · 4 variants |
-| `tesla_coil` | 2×2 | gives light · animated |
-| `workbench` | 3×1 | 3 variants |
-| `rocket_model` | 1×1 |  |
-| `scrap_shelf` | 2×1 | 2 variants |
-| `cauldron` | 2×1 | gives light · animated |
-| `distiller` | 2×1 | gives light · animated |
-| `mushroom_rack` | 2×1 | gives light · 3 variants |
-| `phone_switchboard` | 2×1 | gives light · animated |
 
 ## Objects: nature
 | id | size | details |
@@ -313,8 +194,222 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `dungball` | 1×1 |  |
 | `sign` | 1×1 | 1 variants · options: lit, v |
 
+## Objects: village
+| id | size | details |
+|---|---|---|
+| `fish_stall` | 3×1 | gives light · 3 variants · options: lit, v |
+| `net_rack` | 2×1 | 3 variants · options: lit, v |
+| `crab_pot` | 1×1 | 3 variants · options: lit, v |
+| `buoy` | 1×1 | gives light · animated · 3 variants · options: lit, v |
+| `rowboat_moored` | 2×1 | animated · 3 variants · options: lit, v |
+| `shroom_lamp` | 1×1 | gives light · animated · 1 variants · options: lit, v |
+| `spore_well` | 2×2 | gives light · animated · 1 variants · options: lit, v |
+| `mushroom_telephone` | 2×2 | gives light · animated · 1 variants · options: lit, v |
+| `hive_box` | 1×1 | animated · 3 variants · options: lit, v |
+| `hive_skep` | 2×2 | animated · 1 variants · options: lit, v |
+| `honey_stall` | 3×1 | gives light · animated · 1 variants · options: lit, v |
+
+## Objects: weird
+| id | size | details |
+|---|---|---|
+| `cloud_puff` | 1×1 | 3 variants · options: v |
+| `cloud_big` | 3×2 | 2 variants · options: v |
+| `cloud_bed` | 4×2 | gives light · options: v |
+| `rainbow_arch` | 8×2 | solid ["##....##","##....##"] · gives light · animated · options: v |
+| `sky_tree` | 3×2 | 3 variants · options: v |
+| `sky_house` | 5×3 | door 2 · gives light · animated · 3 variants · options: v |
+| `amp` | 1×1 | animated · options: v |
+| `drumkit` | 2×1 | options: v |
+| `mic` | 1×1 | options: v |
+| `star_lantern` | 1×1 | gives light · animated · options: v |
+| `leaf_roll` | 2×1 | animated · options: v |
+| `balloon` | 1×1 | animated · 4 variants · options: v |
+| `stage_cicada` | 9×4 | solid ["#########","##.....##","##.....##","####.####"] · gives light · animated · options: v |
+| `wreck_hull` | 8×5 | door 3 · gives light · animated · options: v |
+| `wreck_fin` | 2×1 | options: v |
+| `wreck_engine` | 3×2 | gives light · animated · options: v |
+| `scrap_pile` | 1×1 | 4 variants · options: v |
+| `dig_spot` | 1×1 | walk-through · flat on the ground · animated · options: v |
+| `dug_hole` | 1×1 | walk-through · flat on the ground · options: v |
+| `tent_nomad` | 5×3 | door 2 · gives light · animated · options: v |
+| `tent_big` | 7×4 | door 3 · gives light · animated · options: v |
+| `rug_market` | 2×1 | flat on the ground · 3 variants · options: v |
+| `well_desert` | 2×2 | options: v |
+| `camel_trough` | 2×1 | options: v |
+| `lantern_string` | 6×1 | solid ["#....#"] · gives light · animated · options: v |
+| `firepit_big` | 2×2 | gives light · animated · options: v |
+| `pottery` | 1×1 | 3 variants · options: v |
+| `spice_stall` | 3×1 | gives light · options: v |
+| `antlion_pit` | 7×5 | solid [".......","..###..",".#####.","..###..","......."] · flat on the ground · animated · options: v |
+| `sand_skull` | 3×2 | options: v |
+| `road_sign_desert` | 1×1 | options: v |
+| `telescope_field` | 1×1 | gives light · options: v |
+| `ship_exterior` | 9×6 | door 4 · gives light · animated · options: v |
+| `console` | 3×1 | gives light · animated · options: v |
+| `console_big` | 5×2 | gives light · animated · options: v |
+| `chair_crew` | 1×1 | options: v |
+| `porthole` | 2×2 | gives light · animated · options: v |
+| `brainwave_chair` | 2×2 | gives light · animated · options: v |
+| `flask_giant` | 2×3 | gives light · animated · options: v |
+| `blue_thing` | 1×1 | gives light · animated · options: v |
+| `teleporter` | 3×3 | walk-through · flat on the ground · gives light · animated · options: v |
+| `parcel` | 1×1 | 6 variants · options: v |
+| `parcel_stack` | 2×2 | animated · 3 variants · options: v |
+| `clipboard_holo` | 1×1 | gives light · animated · options: v |
+| `door_ship` | 2×2 | door 0 · gives light · animated · options: v |
+| `reactor` | 3×3 | gives light · animated · options: v |
+| `cable` | 1×1 | walk-through · flat on the ground · 3 variants · options: v |
+| `conveyor` | 1×1 | walk-through · flat on the ground · animated · options: v |
+
+## Objects: hive_ant
+| id | size | details |
+|---|---|---|
+| `hive_gate` | 6×5 | door 2 · solid ["######","######","######","######","##..##"] · gives light · animated · options: v |
+| `honey_cell` | 1×1 | gives light · animated · 2 variants · options: v |
+| `honey_drip` | 1×1 | walk-through · gives light · animated · options: v |
+| `wax_pillar` | 1×1 | gives light · animated · 2 variants · options: v |
+| `brood_cell` | 1×1 | gives light · animated · 3 variants · options: v |
+| `honey_pool` | 3×2 | flat on the ground · gives light · animated · options: v |
+| `throne_queen` | 5×3 | solid ["#####","##.##","##.##"] · gives light · animated · options: v |
+| `bee_guard_statue` | 1×1 | gives light · animated · options: v |
+| `wax_candle` | 1×1 | gives light · animated · 3 variants · options: v |
+| `honey_wall_window` | 2×1 | gives light · animated · options: v |
+| `comb_shelf` | 2×1 | options: v |
+| `ant_tower` | 4×4 | door 1 · gives light · animated · 3 variants · options: v |
+| `ant_arch` | 6×2 | walk-through · gives light · animated · options: v |
+| `ant_house` | 3×2 | door 1 · gives light · animated · 3 variants · options: v |
+| `fungus_garden` | 3×2 | gives light · animated · options: v |
+| `leaf_pile` | 1×1 | 3 variants · options: v |
+| `ant_bridge` | 5×2 | walk-through · flat on the ground · animated · options: v |
+| `queen_dais` | 7×4 | solid ["#######","###.###","###.###","###.###"] · gives light · animated · options: v |
+| `larva_cradle` | 1×1 | animated · options: v |
+| `ant_office` | 3×2 | solid ["#.#","###"] · gives light · animated · options: v |
+| `dung_arena_wall` | 1×1 | 4 variants · options: v |
+| `ant_sign` | 1×1 | options: v |
+| `ant_lamp` | 1×1 | gives light · animated · options: v |
+| `ant_traffic_post` | 1×1 | gives light · animated · options: v |
+
+## Objects: cosmos
+| id | size | details |
+|---|---|---|
+| `heart_mother` | 13×9 | solid ["#############","#############","#############","#############","#############","....#####....","#############","#############","..###...###.."] · gives light · animated |
+| `root_pillar` | 2×2 | gives light · animated · 3 variants · options: v |
+| `myc_vein` | 1×1 | walk-through · flat on the ground |
+| `glow_cap` | 1×1 | gives light · animated · 4 variants · options: v |
+| `spore_lamp` | 1×1 | gives light · animated · options: v |
+| `echo_stone` | 1×1 | gives light · animated · 2 variants · options: v |
+| `cocoon_empty` | 3×3 | gives light · animated · options: v |
+| `roots_arch` | 6×2 | solid ["##..##","##..##"] · gives light · animated · options: v |
+| `moon_rock` | 1×1 | 4 variants · options: v |
+| `flag_moon` | 1×1 | options: v |
+| `depot_gate` | 9×5 | door 2 · gives light · animated · options: v |
+| `pigeonholes` | 4×2 | solid ["....","####"] · animated · options: v |
+| `sorting_chute` | 3×3 | solid [".#.","###","###"] · gives light · animated · options: v |
+| `ticket_machine` | 1×2 | solid [".","#"] · gives light · animated · options: v |
+| `queue_rope` | 1×1 | options: v |
+| `counter_postal` | 5×1 | gives light · animated · options: v |
+| `clock_cosmic` | 3×3 | walk-through · gives light · animated · options: v |
+| `dead_letter_pile` | 3×2 | 3 variants · options: v |
+| `trex_statue_pen` | 4×3 | solid ["....","####","####"] · animated · options: v |
+| `trilobite_form` | 2×1 | walk-through · options: v |
+| `desk_doc` | 3×2 | solid ["#.#","###"] · gives light · options: v |
+| `stamp_giant` | 3×3 | solid [".#.","###","###"] · animated · options: v |
+| `letter_bin` | 1×1 | 3 variants · options: v |
+| `bench_judge` | 9×4 | solid [".#######.","#########","#########","#########"] · gives light · animated · options: v |
+| `witness_stand` | 2×2 | solid ["..","##"] · gives light · options: v |
+| `gallery_seats` | 4×2 | solid ["....","####"] · options: v |
+| `banner_crest` | 2×1 | animated · options: v |
+| `form_giant` | 8×5 | walk-through · flat on the ground · options: v |
+| `ink_pool` | 3×2 | walk-through · flat on the ground · animated · options: v |
+
+## Objects: interior
+| id | size | details |
+|---|---|---|
+| `bed` | 1×2 | 4 variants |
+| `bed_double` | 2×2 | 2 variants |
+| `bed_hospital` | 1×2 |  |
+| `bed_white` | 1×2 |  |
+| `table` | 2×1 | 4 variants |
+| `table_round` | 2×2 | 4 variants |
+| `chair` | 1×1 |  |
+| `chair_white` | 1×1 |  |
+| `stool` | 1×1 |  |
+| `desk` | 2×1 | gives light |
+| `shelf_books` | 2×1 | 4 variants |
+| `bookcase` | 2×1 | 3 variants |
+| `shelf_jars` | 2×1 | 4 variants |
+| `shelf_shop` | 2×1 | 4 variants |
+| `cupboard` | 2×1 | 2 variants |
+| `filing_cabinet` | 1×1 | 2 variants |
+| `counter` | 1×1 | options: end, _cq |
+| `cash_register` | 1×1 |  |
+| `tv` | 1×1 | gives light · animated |
+| `plant_pot` | 1×1 | 4 variants |
+| `rug_round` | 4×3 | walk-through · flat on the ground |
+| `door_mat` | 2×1 | walk-through · flat on the ground |
+| `lamp_floor` | 1×1 | gives light |
+| `fireplace` | 2×1 | gives light · animated |
+| `window` | 2×1 | walk-through · options: sun, night |
+| `window_white` | 2×1 | walk-through |
+| `curtain` | 2×1 | walk-through |
+| `painting` | 1×1 | walk-through · 4 variants |
+| `poster_bug` | 1×1 | walk-through · 3 variants |
+| `clock_wall` | 1×1 | walk-through · animated |
+| `kitchen_counter` | 2×1 | 3 variants |
+| `sink` | 1×1 | animated |
+| `stove` | 1×1 | gives light · animated |
+| `fridge` | 1×1 |  |
+| `microscope` | 1×1 |  |
+| `coffee_cup` | 1×1 | walk-through · animated |
+| `jar_cracked` | 1×1 | walk-through |
+| `desk_doctor` | 3×1 | gives light · animated |
+| `tray_bugs` | 2×1 | animated |
+| `xray_lightbox` | 2×1 | walk-through · gives light |
+| `medical_curtain` | 1×2 |  |
+| `iv_stand` | 1×1 | animated |
+| `wheelchair` | 1×1 |  |
+| `machine_heal` | 2×2 | gives light · animated |
+| `bug_hotel` | 2×2 | gives light · animated |
+| `terrarium` | 2×1 | gives light |
+| `aquarium` | 3×1 | gives light · animated |
+| `incubator` | 2×2 | gives light · animated |
+| `globe` | 1×1 |  |
+| `telescope` | 1×1 |  |
+| `computer` | 1×1 | gives light · animated |
+| `blackboard` | 3×1 | walk-through · 4 variants |
+| `tesla_coil` | 2×2 | gives light · animated |
+| `workbench` | 3×1 | 3 variants |
+| `rocket_model` | 1×1 |  |
+| `scrap_shelf` | 2×1 | 2 variants |
+| `cauldron` | 2×1 | gives light · animated |
+| `distiller` | 2×1 | gives light · animated |
+| `mushroom_rack` | 2×1 | gives light · 3 variants |
+| `phone_switchboard` | 2×1 | gives light · animated |
+| `stairs_up` | 2×2 | solid ["##",".."] · gives light |
+| `stairs_down` | 2×2 | solid ["##",".."] · gives light |
+| `velvet_rope` | 2×1 |  |
+| `display_case` | 2×1 | gives light · animated |
+| `exhibit_bed` | 3×2 | gives light · animated |
+| `exhibit_photo` | 2×1 | walk-through · gives light |
+| `ticket_booth` | 2×2 | gives light · animated |
+| `gift_rack` | 1×1 | animated |
+| `donation_box` | 1×1 |  |
+| `espresso_bar` | 4×1 | gives light · animated |
+| `pastry_case` | 2×1 | gives light |
+| `vending_coffee` | 1×1 | gives light · animated |
+| `cafe_table` | 2×2 | solid ["..","##"] · gives light · 3 variants |
+| `stove_wood` | 2×1 | gives light · animated |
+| `antlers` | 1×1 | walk-through |
+| `map_table` | 2×2 | gives light |
+| `boots_pile` | 1×1 | 2 variants |
+| `ring` | 9×7 | solid ["#########","#.......#","#.......#","#.......#","#.......#","#.......#","####.####"] · flat on the ground · gives light |
+| `crowd` | 4×1 | animated · 4 variants |
+| `spotlight` | 1×1 |  |
+| `trophy` | 1×1 | animated · 3 variants |
+| `champion_belt` | 1×1 | gives light · animated |
+
 ## Characters (sprite ids)
-pig · camel · auditor · mother · cat · dog · pigeon · frog · player · player_kid · jesse · jesse_kid · doctor · doc · doctor_human · nurse · pip · margo · jessekin · pettibone · clyde · barb · sal · tomi · iris · spore1 · spore2 · nora · august · alien_cmd · alien_nav · alien_eng · nav_taxi · eng_repair · cmd_post · clerk · rax · zara · joad · nomad1 · nomad2 · felix · deet · nella · winks · elrey · guard · scientist · punk · business · chef · shopkeep · wrestler1 · wrestler2 · musician · hiker · camper · fisher · man1 · man2 · man3 · man4 · man5 · woman1 · woman2 · woman3 · woman4 · woman5 · kid1 · kid2 · kid3 · kid4 · old1 · old2
+pig · camel · auditor · mother · cat · dog · pigeon · frog · player · player_kid · jesse · jesse_kid · doctor · doc · doctor_human · nurse · pip · margo · jessekin · pettibone · clyde · barb · sal · tomi · iris · spore1 · spore2 · nora · august · alien_cmd · alien_nav · alien_eng · nav_taxi · eng_repair · cmd_post · clerk · rax · zara · joad · nomad1 · nomad2 · felix · deet · nella · winks · elrey · guard · scientist · punk · business · chef · shopkeep · wrestler1 · wrestler2 · musician · hiker · camper · fisher · man1 · man2 · man3 · man4 · man5 · woman1 · woman2 · woman3 · woman4 · woman5 · kid1 · kid2 · kid3 · kid4 · old1 · old2 · ch08_fuzz · ch08_rivet · ch08_proudfoot · ch08_shopgirl · ch08_crisp
 
 ## Items
 `berry` WILD BERRY (heal) · `honey` HONEY JAR (heal) · `nectar` ROYAL NECTAR (heal) · `jelly` ROYAL JELLY (heal) · `leafwrap` LEAF WRAP (heal) · `picnic` PICNIC BASKET (heal) · `silknet` SILK NET (net) · `honeynet` HONEY NET (net) · `coffee` FERN'S COFFEE (boost) · `thornoil` THORN OIL (boost) · `waxcoat` WAX COAT (boost) · `citronella` CITRONELLA (field) · `growjelly` GROW JELLY (field) · `sugarwater` SUGAR WATER (field) · `scrap` SCRAP METAL (field) · `shinyrock` SHINY ROCK (field) · `chrysalis` CHRYSALIS (egg) · `silkpod` SILK POD (egg) · `igbean` JUMPING BEAN (egg) · `bugnet` YOUR OLD NET (key) · `slip` "SORRY WE MISSED YOU" (key) · `lakerake` LAKE WEED RAKE (key) · `lakeweed` LAKE WEED (key) · `larvaplate` LARVA AU GRATIN (key) · `truffle` MYSTERY TRUFFLE (key) · `madhoney` MAD HONEY (key) · `digscroll` DIG SCROLL (key) · `metal` STRANGE METAL (key) · `wire` SALVAGE WIRE (key) · `orb` STRANGE ORB (key) · `gravcore` ANTI-GRAV CORE (key) · `shrinkcap` SMALLER SIDE (key) · `exampass` ROLLING LICENCE (key) · `blessing` MOTHER'S PERMISSION (key) · `ticket` TICKET 419,000,001 (key) · `bottlecap` BOTTLECAP (key)
@@ -332,10 +427,13 @@ pig · camel · auditor · mother · cat · dog · pigeon · frog · player · p
 `ambush` AMBUSH BUG BEETLE · `firefly` FIREFLY FLYING · `strider` WATER STRIDER AQUATIC · `stag` STAG BEETLE BEETLE · `bee` BUMBLEBEE FLYING · `stinkbug` STINK BUG BEETLE · `worm` EARTHWORM MOLD · `cricket` FIELD CRICKET FLYING · `ladylarva` LADYBUG LARVA BEETLE · `ladybug` LADYBUG BEETLE · `cocoon` CHRYSALIS MOLD · `monarch` MONARCH FLYING · `silkworm` SILKWORM MOLD · `silkcocoon` SILK COCOON MOLD · `silkmoth` SILK MOTH FLYING · `pillbug` PILLBUG BEETLE · `waterbug` GIANT WATER BUG AQUATIC · `backswim` BACKSWIMMER AQUATIC · `larva` DRAGONFLY NYMPH AQUATIC · `dragonfly` GREEN DARNER FLYING · `mosquito` MOSQUITO LARVA AQUATIC · `mosquitoad` MOSQUITO VENOM · `boatman` WATER BOATMAN AQUATIC · `diver` DIVING BEETLE AQUATIC · `whirligig` WHIRLIGIG BEETLE AQUATIC · `raft` RAFT SPIDER AQUATIC · `caddis` CADDISFLY LARVA AQUATIC · `carrion` CARRION BEETLE BEETLE · `slug` GARDEN SLUG MOLD · `shroomfly` FUNGUS GNAT MOLD · `fungus` FUNGUS BEETLE MOLD · `mayfly` MAYFLY FLYING · `millipede` MILLIPEDE MOLD · `grub` BEETLE GRUB BEETLE · `hercules` HERCULES BEETLE BEETLE · `glowworm` GLOWWORM MOLD · `cicada` CICADA FLYING · `tentcat` TENT CATERPILLAR MOLD · `elephant` ELEPHANT BEETLE BEETLE · `luna` LUNA MOTH FLYING · `atlas` ATLAS MOTH FLYING · `orchid` ORCHID MANTIS MOLD · `treehopper` THORN TREEHOPPER BEETLE · `honeybee` HONEYBEE FLYING · `yellowjacket` YELLOW JACKET VENOM · `hornet` HORNET VENOM · `queenbee` QUEEN BEE FLYING · `crabspider` CRAB SPIDER VENOM · `hawkmoth` HAWK MOTH FLYING · `dlocust` DESERT LOCUST FLYING · `velvetant` VELVET ANT VENOM · `darkbeetle` DARKLING BEETLE BEETLE · `desertant` DESERT ANT VENOM · `antlion` ANTLION MOLD · `antlionfly` ANTLION LACEWING FLYING · `scorpion` DESERT SCORPION VENOM · `scarab` DUNG BEETLE BEETLE · `camelspider` CAMEL SPIDER VENOM · `jewel` JEWEL BEETLE BEETLE · `cockroach` COCKROACH BEETLE · `silverfish` SILVERFISH MOLD · `housefly` HOUSE FLY FLYING · `jumper` JUMPING SPIDER VENOM · `termite` TERMITE MOLD · `clothesmoth` CLOTHES MOTH FLYING · `bedbug` BED BUG VENOM · `drainfly` DRAIN FLY AQUATIC · `rhino` RHINOCEROS BEETLE BEETLE · `centipede` HOUSE CENTIPEDE VENOM · `leafcutter` LEAFCUTTER ANT MOLD · `armyant` ARMY ANT VENOM · `bullet` BULLET ANT VENOM · `weaver` WEAVER ANT BEETLE · `antqueen` ANT QUEEN BEETLE · `aphid` APHID MOLD · `lacewing` GREEN LACEWING FLYING · `springtail` SPRINGTAIL MOLD · `stickbug` WALKING STICK MOLD · `mantis` PRAYING MANTIS BEETLE · `weevil` GIRAFFE WEEVIL BEETLE · `bombardier` BOMBARDIER BEETLE VENOM · `watchbeetle` DEATHWATCH BEETLE BEETLE · `trapdoor` TRAPDOOR SPIDER VENOM · `molecricket` MOLE CRICKET BEETLE · `velvetworm` VELVET WORM MOLD · `isopod` GIANT ISOPOD AQUATIC · `tardigrade` WATER BEAR AQUATIC · `radiocockroach` RADIO COCKROACH COSMIC · `cyberant` CYBER ANT COSMIC · `fruitfly` VOID FRUIT FLY COSMIC · `igbean` I.G. BEAN COSMIC · `beanmoth` BEAN MOTH COSMIC · `quietmite` QUIET MITE COSMIC · `nullmoth` NULL MOTH COSMIC · `stamptick` POSTAGE TICK COSMIC · `mimic` PARCEL MIMIC COSMIC · `cometfly` COMET FLY COSMIC · `holebeetle` BLACK HOLE BEETLE COSMIC · `redtape` RED TAPEWORM COSMIC · `king` KING OF THE BUGS BEETLE
 
 ## Map themes
-meadow · forest · pond · spore · sky · honey · desert · city · neon · micro · ant · root · moon · ship · lab · home · depot · tower
+meadow · forest · pond · spore · sky · honey · desert · city · neon · micro · ant · root · moon · ship · lab · home · depot · tower · ch02_lily · ch02_palace · ch02_hut · ch03_in · ch03_sty · ch04_sky · ch04_under · ch06_hold · ch06_bunks · oasis · dust · tent · ch08_lab · ch08_store · ch08_toys · ch08_hotel · ch08_cab · ch08_toast · ch08_roof
 
 ## Scenes
-world · credits · battle · learnmove · evolve · crest · title · slots · naming · prologue · welcome · confirm · saved · menu · questlog · travel · party · summary · bag · dex · dexentry · wardrobe · shop · hotel · options · runner · cicada · strider · sudoku · dungball · dragonfly · flight · sorting · starter
+world · credits · battle · learnmove · evolve · crest · title · slots · naming · prologue · welcome · confirm · saved · menu · questlog · travel · party · summary · bag · dex · dexentry · wardrobe · shop · hotel · options · runner · cicada · strider · sudoku · dungball · dragonfly · flight · sorting · starter · ch03plate · ch04_window · ch04_fall · ch06_slides · ch06_cert · ch06_crane · ch06_process · ch06_fall · ch07_stone · ch07_tea · ch07_drive
 
 ## Songs
+mosswick · dept · woods · pond · lilyport · hollow · sporeham · high · hive · shop · battle · trainer · boss · champion · rival · victory · spotted · quiet · sad · night · memory · ~fanfare · ~caught · ~levelup · ~heal · ~crest · ~evolve · ~bloom · ~hum · city · desert · ship · underroot · mother · finalboss · finalking · ending · dome · winks · formica · moon · depot · credits · oasis · neon · lab · swatco · sneaking · aliens · swatbattle · armyants · dragonfly · launch · flight · small · sorting · deadletters · ward · hearing · finalquiet · runner · dream · regatta · cicada · party · arcade · title2 · prologue · dungball · sudoku · hum
 
+## Sounds
+tick · select · back · open · close · deny · blip · next · pop · type · save · count · go · win · lose · star · bump · hop · land · step · grass · splash · door · squeak · dig · roll · bounce · drop · drip · crunch · eat · coin · item · quest · xp · gotcha · net · swing · wobble · escape · emote · spot · heart · snore · heartbeat · hit · crit · weak · super · faint · burst · timing_good · timing_perfect · guard · buff · debuff · poison · sleep · bite · slash · horn · slam · sting · spray · web · gust · whoosh · spores · bubble · beam · laser · orbit · quake · rumble · roar · buzz · chirp · light · shield · drain · swarm · dash · meteor · blackhole · song · hail · boost · lower · stamp · paper · glass · jar · phone · bell · ding · alarm · siren · engine · powerup · powerdown · click · lever · honk · zap · static · warp · shrink · grow · thunder · explode · wind · fire · crowd · applause · rustle · knock · thud · clang · crash · fall · whistle · chomp · chatter · chime · get · quiet · spotted · fanfare · caught · levelup · heal · crest · evolve · bloom · hum

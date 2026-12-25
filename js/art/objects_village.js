@@ -51,7 +51,7 @@ function thing(id,d){
     if(!def._l){probing=[];d.paint(new Px(W,H),{},{lit:true,v:0});const ox=(d.w*TS-W)/2+(d.ox||0);def._l=probing.map(q=>Object.assign(q,{x:q.x+ox,y:q.y-H+(d.oy||0)}));probing=null;}
     if(!def._l.length)return null;
     // at dusk the world is still bright, so the same lamps would burn white: turn them down
-    if(World.map&&World.map.light==='dusk')return def._dusk||(def._dusk=def._l.map(q=>Object.assign({},q,{a:q.a*.35})));return def._l;}});
+    const m=World.map,l=m&&(typeof m.light==='function'?m.light():m.light);if(l==='dusk')return def._dusk||(def._dusk=def._l.map(q=>Object.assign({},q,{a:q.a*.35})));return def._l;}});
   return defObj(id,def);
 }
 /** A building: same as thing(), door in the middle column. */

@@ -321,6 +321,7 @@ Object.assign(SFX,{
   crowd:snd(.42,...[0,.05,.11].map((at,i)=>({w:'noise',bp:[700+i*350,1100+i*420],at,a:.25,h:.5,d:.9,trem:[6+i*2.3,.35]})),...[330,392,494,587].map((f,i)=>({w:'saw',f:[f,f*1.25],at:.1+i*.05,a:.2,h:.35,d:.6,vib:[5+i,.6],lp:1400,v:.16}))),
   applause:snd(.36,...[0,1,2,3].map(i=>({w:'noise',bp:1500+i*420,at:i*.02,a:.12,h:.5,d:.7,trem:[11+i*3.7,.95],v:.7}))),
   // ── knocks, bangs and small talk ──
+  rustle:snd(.26,...[0,.09,.16,.29,.36].map((at,i)=>({w:'noise',bp:[3000+i%2*1400,4600-i%3*900],at,a:.015,d:.07,v:i%2?.6:1}))),
   knock:snd(.5,...[0,.15,.3].flatMap(at=>[{w:'sine',f:[330,190],at,d:.06},{w:'noise',bp:1100,at,d:.035,v:.7}])),
   thud:snd(.6,{w:'sine',f:[115,42],d:.2},{w:'noise',lp:[900,120],d:.12,v:.7}),
   clang:snd(.44,{w:'sine',f:523,d:.7},{w:'sine',f:523*1.51,d:.5,v:.7},{w:'sine',f:523*2.76,d:.35,v:.6},{w:'sine',f:523*4.1,d:.18,v:.5},{w:'noise',bp:3600,d:.03}),

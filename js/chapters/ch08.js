@@ -708,7 +708,18 @@ async function ollerTalk(s){
 async function gusTalk(s){
   if(flag('c8_l3')){await s.say('gus',L4(['*Four* of them are humming now. The big one\'s flat. That\'s my side of the family.'],['They\'ve all gone in and shut the door. Bees know weather. This isn\'t *weather*.'],['You can hear it from the pavement now. A woman came up all fifteen floors to *complain*. She stayed for lunch.'],['Her Majesty wrote again. She\'d like the recipe for *shepherd\'s pie*.']));return;}
   if(!flag('c8_letters')){await s.say('gus','Staff only up here. I\'m not staff. I just came up to fix a pipe in *spring*, and nobody\'s asked for me back.');return;}
-  s.bars(true);await s.say('gus',['Post? For the *Roof?* Nobody\'s ever had post for the Roof.']);s.sfx('paper');await s.wait(20);
+  s.bars(true);
+  if(!flag('c8_pigeon')){
+    await s.say('gus','Post? For the *Roof?* Nobody\'s ever had post for the Roof. Give it he- ');
+    s.place('pig8',17,11,'left');s.sfx('gust');await s.walk('pig8',[15,10],{ghost:true,speed:3});s.jump('pig8');s.burst('player','dust',8,{c:'#c8ccdc'});s.sfx('paper');s.face('player','pig8');s.face('gus','pig8');await s.emote('player','!');
+    await s.read('A pigeon has your letter.');await s.say('gus',['That\'s *Keith*. He thinks he runs this roof.','...He does, a bit.']);
+    await s.choose('pig8','*Coo.*',['That\'s registered post!','Coo.','(hold out your hand)'],{name:'KEITH'});
+    s.face('pig8','player');await s.wait(40);await s.read(['Keith looks at your bugs. Keith gets out his lunchbox.','His *lunch* climbs out, and lines up.']);s.bars(false);
+    await s.battle({name:'KEITH',sprite:'pigeon',who:'pig8',team:[['termite',35],['housefly',35],['silverfish',36],['jewel',36]],bg:'city',money:12,intro:'*Coo.*',lose:'*...Coo.*'});
+    setFlag('c8_pigeon');s.bars(true);await s.read(['Keith\'s lunch shakes your hand, all twenty-four feet of it, and leaves by the *stairs*.','Keith gives you the letter back. He has *signed* for it.']);
+    await s.wait(20);s.face('gus','player');await s.say('gus',['He\'s never given *anything* back. He\'s got my other *shoe*.']);
+  }else await s.say('gus','Go on, then. Quick, before *Keith* sees.');
+  s.sfx('paper');await s.wait(20);
   await s.read(['The envelope is sealed with wax. Actual *wax*.','*"To the man on the roof. Four of my daughters lodge with you. They write home. The view is good, the honey is poor, and they miss the singing."*','*"Kindly resume. - Q."*']);
   await s.wait(30);await s.say('gus',['The *Queen* wrote to me?']);await s.say('gus',['I used to sing to \'em, see. Evenings. Then they went quiet, and I thought, well. It\'s rude to sing at a *funeral*.']);
   const c=await s.choose('gus','I\'m not very good.',['Neither is the cricket in 3B','She did say "kindly"','(hum the first bit)']);
@@ -716,22 +727,42 @@ async function gusTalk(s){
   await s.wait(70);s.sfx('buzz');await s.wait(40);s.sfx('buzz');await s.hum(60);s.burst([15,5],'spark',12,{c:'#f8d048'});
   await s.read('From inside the box, somebody joins in.');s.mapMusic();await s.wait(20);
   await s.say('gus',['Ha! *HA!* Give me that pen!','Here, have some of the honey. Her Majesty\'s right, it\'s *shocking*. But it\'s got a view in it.']);await s.give('honey',3);
+  await s.say('gus',['And there was this, in the bottom of the envelope. "For the *carrier*." That\'ll be you.']);await s.give('growjelly',1);
   await s.say('gus','Try the telescope before you go. Point it at that tower. There\'s one light up there that never goes *off*.');
   setFlag('c8_l3');s.bars(false);s.refresh();
 }
+let SCOPE=0;
+/** What you see down the telescope: the top of the tower, wobbling, because you are holding your breath. */
+function scopeView(X,cx,cy,t){
+  if(!SCOPE)return;const wx=Math.sin(t*.021)*3,wy=Math.sin(t*.034)*2,R=70,mx=cx+120,my=cy+76,off=after();
+  X.save();X.fillStyle='#08060f';X.fillRect(cx-2,cy-2,246,222);X.beginPath();X.arc(mx,my,R,0,7);X.clip();
+  const g=X.createLinearGradient(0,my-R,0,my+R);g.addColorStop(0,'#1c2454');g.addColorStop(.6,'#5a4c8c');g.addColorStop(1,'#c87c8c');X.fillStyle=g;X.fillRect(mx-R,my-R,R*2,R*2);
+  X.fillStyle='#fff';for(let i=0;i<14;i++)X.fillRect(Math.round(mx-R+(i*47)%140),Math.round(my-R+(i*31)%52),1,1);
+  X.translate(Math.round(mx+wx),Math.round(my+wy));
+  X.fillStyle='#3a3c64';for(const[x,h]of[[-74,30],[-58,44],[56,38],[70,24]]){X.fillRect(x,70-h,14,h+20);X.fillStyle='#f8d878';for(let k=0;k<h/7;k++)X.fillRect(x+3+(k*5)%8,74-h+k*7,2,2);X.fillStyle='#3a3c64';}
+  X.fillStyle='#8c96b4';X.fillRect(-44,-34,88,130);X.fillStyle='#c4ccdc';X.fillRect(-44,-34,82,130);X.fillStyle='#e4eaf4';X.fillRect(-48,-40,96,7);X.fillStyle='#707a9c';X.fillRect(-48,-33,96,2);X.fillRect(-2,-70,3,30);
+  X.fillStyle=t%70<35?'#ff5060':'#803040';X.fillRect(-3,-72,5,4);
+  X.fillStyle='#3c4468';X.fillRect(-33,-24,60,56);
+  if(off){X.fillStyle='#2a3050';X.fillRect(-31,-22,56,52);X.fillStyle='#8c5c74';X.fillRect(-31,-22,25,52);X.fillRect(0,-22,25,52);X.fillStyle='#a87088';for(let i=0;i<5;i++){X.fillRect(-30+i*5,-22,2,52);X.fillRect(1+i*5,-22,2,52);}}
+  else{X.fillStyle='#f8e4a4';X.fillRect(-31,-22,56,52);X.fillStyle='#fff4cc';X.fillRect(-31,-22,56,14);X.fillStyle='#d8b878';X.fillRect(-31,24,56,6);X.fillStyle='#b08c5c';X.fillRect(10,10,13,3);X.fillRect(11,13,2,12);X.fillRect(20,13,2,12);X.fillStyle='#e8f0ff';X.fillRect(12,3,8,7);
+    X.save();X.translate(-9,31);X.scale(2,2);Chars.draw(X,'winks',0,0,'down',0,{t});X.restore();X.fillStyle='#fff';X.fillRect(1,10,5,5);X.fillRect(6,11,2,2);if(t%40<28){X.fillStyle='#ffffff90';X.fillRect(2,6-(t%40>>3),1,2);X.fillRect(4,4-(t%40>>3),1,2);}
+    X.fillStyle='#ffffff40';X.fillRect(-27,-20,5,48);X.fillRect(-18,-20,2,48);}
+  X.fillStyle='#3c4468';X.fillRect(-4,-24,1,8);X.fillStyle='#707a9c';for(let r=0;r<3;r++)for(let i=0;i<6;i++)X.fillRect(-36+i*13,42+r*15,8,9);
+  X.restore();X.save();X.lineWidth=7;X.strokeStyle='#120e1e';X.beginPath();X.arc(mx,my,R+2,0,7);X.stroke();X.lineWidth=1;X.strokeStyle='#5c5478';X.beginPath();X.arc(mx,my,R-1,.6,2.2);X.stroke();X.restore();
+}
 async function telescope(s){
-  s.sfx('coin');await s.fadeOut(10);await s.wait(20);setFlag('c8_scope');
-  if(after()){await s.read(['Click. The top floor of the tower.','The light is *off*. Somebody has drawn the curtains.']);}
-  else{await s.read(['Click. The top floor of the tower. One lit window.','A woman in a perfect suit is standing at the glass with a cup of something. She\'s looking at the whole city, one light at a time.']);await s.wait(20);
+  s.sfx('coin');await s.fadeOut(8);SCOPE=1;s.bars(true);setFlag('c8_scope');await s.fadeIn(8);s.sfx('click');await s.wait(50);
+  if(after()){await s.read(['The top floor of the tower.','The light is *off*. Somebody has drawn the curtains.']);}
+  else{await s.read(['The top floor of the tower. The only window with a light on.','A woman in a perfect suit, with a cup of something. She\'s looking at the city, one light at a time.']);await s.wait(50);
     await s.read(['She yawns. She waits, very carefully, to see if it was a *real* one.','It wasn\'t. She goes back to counting.']);}
-  await s.fadeIn(10);
+  await s.fadeOut(8);SCOPE=0;s.bars(false);await s.fadeIn(8);
 }
 
 // ── the phone ───────────────────────────────────────────────
 async function phoneBox(s){
   if(G.quest==='c8_crew'&&crew()>=2&&!flag('c8_call1')){
     s.bars(true);s.sfx('phone');await s.wait(40);s.sfx('click');await s.say('jesse',['*Finally.* I\'ve rung every phone box in Mushi City.','I talked to a man called *Geoff* for an hour. He\'s getting married. I\'m *invited*.'],{pic:'jesse'});
-    const c=await s.choose('jesse','Anyway. How\'s the small one? Is he eating?',['He ate a biscuit','He ate my shoelace','He\'s fine. How are *you?*'],{pic:'jesse'});
+    const c=await s.choose('jesse','Anyway. How\'s the small one? Is he eating?',['He ate a biscuit','He ate my shoelace','He\'s fine. How are you?'],{pic:'jesse'});
     await s.say('jesse',c===2?'I\'m *fine*. I asked about the pillbug.':c===1?'He only does that if he likes you. Get longer laces.':'A whole one? He must\'ve been hungry. He usually leaves the *corner*.',{pic:'jesse'});await s.wait(20);
     await s.say('jesse',['Don\'t let people make him do tricks, okay? He just likes being carried.','And cities are cold at night. He won\'t *say*.'],{pic:'jesse'});await s.wait(40);
     await s.read('How does Jesse know what he *usually* leaves?');
@@ -746,7 +777,7 @@ function takeKing(){for(const list of[G.party,G.box]){const i=list.findIndex(b=>
   if(!G.party.length&&G.box.length)G.party.push(G.box.shift());if(G.bag.gravcore)addItem('gravcore',-G.bag.gravcore);World.spawnFollower();}
 async function theft(s){
   if(flag('c8_robbed'))return;
-  s.bars(true);s.music(null);await s.walk('player','u2');await s.wait(40);
+  s.rest('mushicity',91,56,'down');s.bars(true);s.music(null);await s.walk('player','u2');await s.wait(40);
   if(!flag('c8_theftSeen')){
     await s.read(['The door is lying in the street. The lamp is still swinging.']);await s.pan(19,8,40);await s.wait(40);await s.read('The stand is empty.');await s.camBack(20);
     await s.walk('player',[8,10]);s.face('player','left');
@@ -784,7 +815,8 @@ async function theft(s){
   const team=G.party.map(b=>bugName(b));await s.read(['The box runs down. The rain comes back.',team.length?`Your bugs shake themselves and look around. ${team.length>1?team.slice(0,-1).join(', ')+' and '+team[team.length-1]:team[0]}.`:'You look around.']);
   await s.wait(50);await s.read('One short.');await s.wait(50);
   await s.say('felix',['The *tower*. That\'s where the vans go. And they\'ve got my *door* on the roof, you can\'t miss them!','Run. I\'ll find the others. *Run!*']);
-  s.bars(false);s.quest('c8_chase');
+  await s.walk('felix',[12,14],{speed:5,ghost:true});s.sfx('door');s.hide('felix');await s.wait(20);
+  s.bars(false);await s.quest('c8_chase');
 }
 async function vanGoes(s){
   setFlag('c8_vanGone');s.bars(true);const V={type:'swatco_van',def:OBJ.swatco_van,x:84,y:59,o:{dir:'left'},w:3,h:2,seed:0},D={type:'ch08_door',def:OBJ.ch08_door,x:84.4,y:59,o:{},w:2,h:1,seed:0};World.objs.push(V,D);s.music('spotted');
@@ -896,7 +928,7 @@ async function crewChat(s,id){
 
 // ── the taxi office ─────────────────────────────────────────
 defMap('taxioffice',{
-  name:'CENTRAL CABS',theme:'ch08_cab',music:'shop',start:[7,10],startDir:'up',gates:{door:[7,10]},
+  name:'CENTRAL CABS',theme:'ch08_cab',music:'shop',light:()=>lateNight()?'dusk':'day',start:[7,10],startDir:'up',gates:{door:[7,10]},
   rows:[
     '##############',
     '##############',
@@ -927,7 +959,7 @@ defMap('taxioffice',{
 
 // ── the Post Office ─────────────────────────────────────────
 defMap('postoffice',{
-  name:'MUSHI CITY POST OFFICE',theme:'depot',music:'depot',start:[10,14],startDir:'up',gates:{door:[10,14]},
+  name:'MUSHI CITY POST OFFICE',theme:'depot',music:'depot',light:()=>lateNight()?'dusk':'day',start:[10,14],startDir:'up',gates:{door:[10,14]},
   rows:[
     '####################',
     '####################',
@@ -967,7 +999,7 @@ defMap('postoffice',{
 
 // ── Flat 3B ─────────────────────────────────────────────────
 defMap('cocoonflat',{
-  name:'COCOON COURT, FLAT 3B',theme:'home',music:'shop',start:[6,9],startDir:'up',gates:{door:[6,9]},
+  name:'COCOON COURT, FLAT 3B',theme:'home',music:'shop',light:()=>lateNight()?'dusk':'day',start:[6,9],startDir:'up',gates:{door:[6,9]},
   rows:[
     '##############',
     '##############',
@@ -993,7 +1025,7 @@ defMap('cocoonflat',{
 // ── The Mushi Store ─────────────────────────────────────────
 const storeShop=s=>s.shop(['honey','jelly','honeynet','thornoil','waxcoat','coffee','citronella','growjelly',{gear:['jacket','neon']},{gear:['pants','black']},{gear:['hat','safari']},{gear:['tool','jar']}],{title:'MUSHI STORE',keeper:'clerk'});
 defMap('mushistore',{
-  name:'MUSHI STORE, GROUND FLOOR',theme:'ch08_store',music:'shop',start:[11,14],startDir:'up',gates:{door:[11,14],lift:[5,4]},
+  name:'MUSHI STORE, GROUND FLOOR',theme:'ch08_store',music:'shop',light:()=>lateNight()?'dusk':'day',start:[11,14],startDir:'up',gates:{door:[11,14],lift:[5,4]},
   rows:[
     '######################',
     '######################',
@@ -1026,7 +1058,7 @@ defMap('mushistore',{
   exits:[{x:10,y:15,w:2,h:1,to:'mushicity',at:'store',dir:'down',fixed:true}],
 });
 defMap('mushistore2',{
-  name:'MUSHI STORE, TOYS AND TROUSERS',theme:'ch08_toys',music:'shop',start:[5,4],startDir:'down',gates:{lift:[5,4],up:[17,4]},
+  name:'MUSHI STORE, TOYS AND TROUSERS',theme:'ch08_toys',music:'shop',light:()=>lateNight()?'dusk':'day',start:[5,4],startDir:'down',gates:{lift:[5,4],up:[17,4]},
   rows:[
     '######################',
     '######################',
@@ -1061,7 +1093,7 @@ defMap('mushistore2',{
 const roofBackdrop=(X,cx,cy,t)=>{X.save();X.translate(-cx*.35,-cy*.5-8);X.scale(1.05,.72);Backdrop.draw(X,lateNight()?'night':'city',t);X.restore();};
 defMap('storeroof',{
   name:'MUSHI STORE, THE ROOF',theme:'ch08_roof',music:()=>lateNight()?'night':'memory',start:[5,6],startDir:'down',gates:{lift:[5,6]},
-  light:cityLight,weather:()=>lateNight()?'rain':'clouds',backdrop:roofBackdrop,
+  light:cityLight,weather:()=>lateNight()?'rain':'clouds',backdrop:roofBackdrop,drawOver:scopeView,
   rows:[
     '                       ',
     '                       ',
@@ -1085,13 +1117,13 @@ defMap('storeroof',{
     ['ch08_scope',20,6,{id:'scope',label:'Look, 1 coin',usable:()=>true,talk:telescope}],['planter',7,9,{}],['clothesline',5,11,{text:'Two vests, one beekeeper\'s veil and a very small knitted jumper with *six* sleeves.'}],
     ['pickup',21,12,{item:{id:'nectar',n:1,flag:'c8_i6'},if:'!c8_i6'}],['ch08_rail',0,14,{w:23}],['planter',9,13,{text:'Tomatoes. A lollipop stick says *"PLEASE DON\'T WHISPER. THEY LIKE A CHAT."*'}],['planter',13,13,{}],['planter',17,13,{}],['bench',2,12,{text:'Two flasks, two sandwiches, one flat cap. The bees get the *crusts*.'}],
   ],
-  npcs:[{id:'gus',x:13,y:7,dir:'down',talk:gusTalk},{id:'pig8',sprite:'pigeon',name:'PIGEON',x:19,y:10,dir:'left',move:'wander',range:2,talk:async s=>{await s.read('The pigeon looks at your bug, and then at you. It\'s doing *sums*.');}}],
+  npcs:[{id:'gus',x:13,y:7,dir:'down',talk:gusTalk},{id:'pig8',sprite:'pigeon',name:'KEITH',x:19,y:10,dir:'left',move:'wander',range:2,talk:async s=>{await s.read(flag('c8_pigeon')?'Keith is eating a sandwich. He looks at your bug, and shuffles the sandwich a bit *closer*.':'The pigeon looks at your bug, and then at you. It\'s doing *sums*.');}}],
   exits:[],
 });
 
 // ── somewhere to buy turnips, somewhere to lie down ─────────
 defMap('cornershop',{
-  name:'THE CORNER SHOP',theme:'home',music:'shop',start:[6,9],startDir:'up',gates:{door:[6,9]},
+  name:'THE CORNER SHOP',theme:'home',music:'shop',light:()=>lateNight()?'dusk':'day',start:[6,9],startDir:'up',gates:{door:[6,9]},
   rows:[
     '#############',
     '#############',
@@ -1111,7 +1143,7 @@ defMap('cornershop',{
   exits:[{x:6,y:10,w:2,h:1,to:'mushicity',at:[4,46],dir:'down',fixed:true}],
 });
 defMap('cocoonhotel',{
-  name:'HOTEL COCOON',theme:'ch08_hotel',music:'shop',start:[8,11],startDir:'up',gates:{door:[8,11]},
+  name:'HOTEL COCOON',theme:'ch08_hotel',music:'shop',light:()=>lateNight()?'dusk':'day',start:[8,11],startDir:'up',gates:{door:[8,11]},
   rows:[
     '##################',
     '##################',
