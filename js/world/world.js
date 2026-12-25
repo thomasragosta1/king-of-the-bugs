@@ -10,7 +10,9 @@ const World={
   map:null,player:null,ents:[],objs:[],parts:[],cam:{x:0,y:0,tx:null,ty:null},t:0,prompt:'',banner:null,quiet:0,quietTo:0,path:null,lock:0,wildT:60,follower:null,light:null,arrow:null,stepsSince:0,_idle:0,
   // ── loading a map ──
   load(id,x,y,dir){
-    const m=MAPS[id];if(!m)throw new Error('No map '+id);if(this.map&&this.map!==m&&this.map.chunks.size>60)this.map.chunks.clear();
+    const m=MAPS[id];if(!m)throw new Error('No map '+id);
+    // Painted ground takes a quarter to a whole megabyte a piece: keep the last few places, hand the rest back
+    const kept=this._kept=[...(this._kept||[]).filter(q=>q!==m),m];while(kept.length>1&&(kept.length>6||kept.reduce((n,q)=>n+q.chunks.size,0)>70))Terrain.free(kept.shift());
     this.map=m;m._ex=null;this.parts=[];this.path=null;this.prompt='';this.wildT=30;this.floats=[];
     if(x===undefined){[x,y]=m.start||[Math.floor(m.w/2),Math.floor(m.h/2)];}
     this.player=this.mk({id:'player',kind:'player',sprite:G.sprite||'player',x,y,dir:dir||m.startDir||'down'});G.map=id;G.x=x;G.y=y;G.visited[id]=true;
@@ -51,7 +53,9 @@ const World={
     if(!e.moving)return false;e.step++;const k=Math.min(1,e.step/e.dur);e.px=lerp(e.fx,e.x,k)*TS;e.py=lerp(e.fy,e.y,k)*TS;e.anim+=1/e.dur*2;e.arc=e.jump?Math.sin(k*Math.PI)*e.jump:0;if(k>=1){e.moving=false;e.px=e.x*TS;e.py=e.y*TS;e.arc=0;e.jump=0;return true;}return false;},
   // ── main update ──
   update(){
-    this.t++;const p=this.player;if(!p)return;const free=!Script.running&&this.lock<=0;if(this.lock>0)this.lock--;
+    this.t++;const p=this.player;if(!p)return;const free=!Script.running&&this.lock<=0;
+    // a finger that stays down leads the way, moving or not. Letting go of it after a while isn't another tap.
+    if(Input.hold)this._press=(this._press||0)+1;else{if(this._press>32)Input.tap=null;this._press=0;}if(this.lock>0)this.lock--;
     if(!free){this.path=null;this.later={};}else if(p.moving)this.remember();else this.control();
     if(this.moveEnt(p))this.arrived(p);this.updFollower();
     for(const e of this.ents){if(this.moveEnt(e)){if(e.onArrive)e.onArrive();}else if(!e.moving&&free)this.think(e);if(e.emote&&--e.emote.t<=0)e.emote=null;}
@@ -72,7 +76,7 @@ const World={
     if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact()||(l.a!==undefined||p.streak>0)&&this.earlyA(p))return;}
     let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(d){this.path=null;this._idle=0;}
     if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
-    else if(!d&&Input.hold&&Input.drag&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
+    else if(!d&&Input.hold&&(Input.drag||this._press>12)&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
     if(!d&&this.path){if(!this.path.length){const pd=this.pathDo;this.path=null;this.pathDo=null;if(pd)pd();return;}
       d=this.path.shift();if(this.tryStep(p,d,this.speed(true)))return;
       this.path=null;if(this.tryExit(p.x+DIRS[d][0],p.y+DIRS[d][1]))return;if(this.goal&&this.tries++<3)this.tapTo(this.goal,true,true);return;}   // somebody stepped in the way: go round
@@ -82,7 +86,7 @@ const World={
     // blocked: slide round single-tile corners so doors and gaps are easy to hit
     p.push=(p.push||0)+1;const[dx,dy]=DIRS[d],tx=p.x+dx,ty=p.y+dy;if(this.targetAt(tx,ty)||this.exitAt(tx,ty)){if(p.push===1)this.tryExit(tx,ty);return;}
     if(p.push===1&&this.t-(this._bump||-99)>18){this._bump=this.t;Sfx('bump');}
-    if(p.push>5){const sides=dx?['up','down']:['left','right'],ok=sides.filter(s=>{const[sx,sy]=DIRS[s];return this.free(p.x+sx,p.y+sy,p,s)&&this.free(p.x+sx+dx,p.y+sy+dy,p,d);});if(ok.length){const s=ok.length===2?ok[(p.lastSide===ok[1])?1:0]:ok[0];p.lastSide=s;this.tryStep(p,s,this.speed());p.dir=d;p.push=2;}}
+    if(p.push>5){const sides=dx?['up','down']:['left','right'],ok=sides.filter(s=>{const[sx,sy]=DIRS[s];return this.free(p.x+sx,p.y+sy,p,s)&&(this.free(p.x+sx+dx,p.y+sy+dy,p,d)||this.exitAt(p.x+sx+dx,p.y+sy+dy));});if(ok.length){const s=ok.length===2?ok[(p.lastSide===ok[1])?1:0]:ok[0];p.lastSide=s;this.tryStep(p,s,this.speed());p.dir=d;p.push=2;}}
   },
   /** Frames per tile. Tapping somewhere far away runs there; with 'auto' you break into a run after three steps. */
   speed(auto){const r=Input.running()||(auto?this.path&&this.path.length>3:Opts.run==='auto'&&this.player.streak>=3);this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
@@ -186,7 +190,8 @@ const World={
     if(Script.running||Dialog.active)return;const show=!this.banner&&!UI.toasts.length;if(q&&show){let txt=plain(typeof q.text==='function'?q.text():q.text);const far=this.farAway(),fit=(t,z)=>textW(t,z)<=GW-96;if(far)txt+=fit(txt+' (too far to walk: use the MAP)',18)?' (too far to walk: use the MAP)':' (use the MAP)';const z=fit(txt,18)?18:16,w=Math.min(GW-56,textW(txt,z)+40);UI.panel(8,8,w,28,'glass');X.fillStyle='#f8d048';X.fillRect(18,16,4,8);X.fillRect(18,26,4,3);T(txt,30,28,z,'#fff');}
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
     this.guide(cx,cy);},
-  hudTap(p){if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return true;}return false;},
+  hudTap(p){if(Input.mode==='touch'&&Touch.on)return false; // no menu button in the picture then, there is one below it
+    if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return true;}return false;},
   /** Where the current quest wants you: {x,y} on this map (target, or the exit that leads there). */
   guideTarget(){const q=QUESTS[G.quest];if(!q)return null;const map=typeof q.map==='function'?q.map():q.map;if(!map)return null;
     if(map===this.map.id){let a=typeof q.at==='function'?q.at():q.at;if(!a)return null;if(typeof a==='string'){const e=this.ent(a);if(e)return{x:e.x,y:e.y,ent:e};const o=this.objs.find(o=>o.o.id===a);return o?{x:o.x+(o.w>>1),y:o.y+o.h-1,obj:o}:null;}return{x:a[0],y:a[1]};}

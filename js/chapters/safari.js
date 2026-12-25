@@ -1398,7 +1398,7 @@ async function afterwards(s,res){const{pl,cup,jar,firstWin}=res,first=!flag('con
   await s.fadeOut(20);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);if(first){setFlag('c5_bee_drama');setFlag('contest_done');}setFlag('saf_fin',0);for(let i=1;i<7;i++)setFlag('saf_z'+i,0);
   s.place('you',30,40,'down');await s.warp('safarilodge',12,10,'up','none');World.banner=null;World.refresh();await s.fadeIn(16);
   if(first){setFlag('saf_tk',{sprout:1});await s.say('saf_steward',['The *safari\'s* open to you now, any day, for good. Here: a *free ticket*. The buffet had one left over.','And there\'s a new *Bug-Off* theme every time. Next one is *'+nextTheme().name+'*.']);}
-  if(first&&G.companion==='jesse'){await s.wait(14);await s.say('jesse',"Come on. Keith'll have told *everybody* by now.");}
+  if(first&&G.companion==='jesse'){await s.fadeOut(30);await s.wait(50);await s.fadeIn(30);await s.say('jesse',['You slept in the *deckchair*. All night. I poked you, twice. Just to *check*.',"Come on. Keith'll have told *everybody* by now."]);}
   else await s.say('saf_steward',pl===1?['First! I had a *sandwich* on you.']:pl===7?['Seventh! The bugs liked you, though. They *said*.']:[`${ORDW[pl][0].toUpperCase()+ORDW[pl].slice(1)}! Same again some time?`]);
 }
 /** She comes out of the cup */

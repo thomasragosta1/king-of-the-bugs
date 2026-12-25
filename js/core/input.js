@@ -19,7 +19,7 @@ const Input={
   press(b,src){if(src)this.mode=src;if(!this.down[b]){this.edge[b]=true;this.rep[b]=0;}this.down[b]=(this.down[b]||0)|1;
     if(DIRS[b]){this.order=this.order.filter(d=>d!==b);this.order.push(b);}},
   release(b){delete this.down[b];if(DIRS[b])this.order=this.order.filter(d=>d!==b);},
-  releaseAll(){this.down={};this.order=[];this.touchRun=false;},
+  releaseAll(){this.down={};this.order=[];this.touchRun=false;this._pads={};if(typeof Touch!=='undefined'&&Touch.drop)Touch.drop();},   // a thumb or stick that is still down counts again as soon as it moves
   pressed(b){return !!this.edge[b];},
   /** consume a press so nothing else this frame sees it */
   eat(b){const v=!!this.edge[b];delete this.edge[b];return v;},

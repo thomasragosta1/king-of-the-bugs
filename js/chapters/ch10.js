@@ -804,7 +804,7 @@ async function irisTalk(s){
 // ── the shrinking ── you stay put. Everything else leaves.
 Scenes.register('ch10_shrink',{
   enter(){this.f=0;this.im=['pip','iris','nurse'].map(k=>k);Sfx('crunch');},
-  update(){this.f++;const f=this.f;if(f===50)Sfx('shrink');if(f===130)Sfx('whoosh');if(f===210)Sfx('shrink');if(f===300)Sfx('rumble');if(f>430||(Test.fast&&f>4)||(f>90&&Input.pressed('a')&&this.skip++>2))Scenes.pop();},skip:0,
+  update(){this.f++;const f=this.f;if(f===50)Sfx('shrink');if(f===130)Sfx('whoosh');if(f===210)Sfx('shrink');if(f===300){Sfx('rumble');Fx.shake(2,90);}if(f>430||(Test.fast&&f>4)||(f>90&&Input.pressed('a')&&this.skip++>2)){Fx.tw=null;Fx.cover=1;Fx.coverC='#fff';Fx.mode='fade';Scenes.pop();}},skip:0,
   draw(){const f=this.f,u=clamp((f-50)/340,0,1),z=Math.pow(46,smooth(u)),t=f;
     const sky=['#8cd0f8','#a4dcfa','#bce8fc','#d4f2fe'];X.fillStyle='#e6f8ff';X.fillRect(0,0,GW,GH);sky.forEach((c,i)=>{X.fillStyle=c;X.fillRect(0,i*66,GW,67);});
     [['#a8dca0',300,34,.4,0],['#84c878',312,24,.7,90]].forEach(([c,y,h,k,o])=>{X.fillStyle=c;X.beginPath();X.moveTo(0,GH);for(let x=0;x<=GW;x+=8)X.lineTo(x,y-Math.abs(Math.sin((x+o)*.011))*h*(1+(z-1)*k*.2));X.lineTo(GW,GH);X.fill();});
@@ -818,6 +818,8 @@ Scenes.register('ch10_shrink',{
     X.fillStyle='#4c9c40';X.fillRect(0,gy,GW,GH-gy);X.fillStyle='#6cb84c';X.fillRect(0,gy,GW,6);
     // grass comes up like a curtain
     const g=clamp((z-1.4)/44,0,1);if(z>1.2)for(let i=0;i<26;i++){const x=(i*61+17)%GW+((i%2)?1:-1)*(z-1)*2.2*((i*7)%5-2),h=8+z*(6+(i*13)%7),w=2+z*.55;if(Math.abs(x-240)<14+w&&z>10)continue;X.fillStyle=['#2f7a34','#3f9440','#58b048','#74c454'][i%4];X.beginPath();X.moveTo(x-w,gy+10+(i%3)*8);X.quadraticCurveTo(x-w*.4,gy-h*.6,x+((i%2)?1:-1)*w*1.4,gy+4-h);X.quadraticCurveTo(x+w*.9,gy-h*.5,x+w,gy+10+(i%3)*8);X.fill();}
+    // and nearer blades, which are in more of a hurry
+    if(z>5)for(let i=0;i<9;i++){const d=i%2?1:-1,x=240+d*(70+i*19+(z-5)*(5+i*1.3)),h=70+z*(5+(i*5)%6),w=9+z*.7;if(x<-w*3||x>GW+w*3)continue;X.fillStyle=['#1f5c2c','#266c30','#2f7a34'][i%3];X.beginPath();X.moveTo(x-w,GH+6);X.quadraticCurveTo(x-w*.5,GH-h*.6,x-d*w*1.8,GH-h);X.quadraticCurveTo(x+w,GH-h*.5,x+w,GH+6);X.fill();}
     // you: exactly the same as ever
     X.fillStyle='rgba(20,40,20,.3)';X.beginPath();X.ellipse(240,gy+30,16,4,0,0,7);X.fill();X.save();X.translate(240,gy+32);X.scale(2,2);X.imageSmoothingEnabled=false;Chars.draw(X,'player',0,-(u>0&&u<1?Math.abs(Math.sin(t*.2))*1.5:0),['down','right','up','left'][u>0&&u<.9?Math.floor(t/9)%4:0],0,{t});X.restore();
     const mm=1580*Math.pow(4/1580,smooth(u));if(f>50){const s=mm>999?(mm/1000).toFixed(2)+' m':mm>30?Math.round(mm/10)+' cm':Math.round(mm)+' mm';H(s,GW/2,70,24,'#24402c','center');}

@@ -39,7 +39,7 @@ Scenes.register('dex',{
     let l='',r='';if(cur){l=DexInfo.secret(cur)?'???':G.seen[cur]?BUGS[cur].name:'Not seen yet';r=G.caught[cur]?`caught ${G.caught[cur]}`:G.seen[cur]?'not caught':'';}
     else if(foc[0]==='f'){const f=this.FILTERS[+foc.slice(1)];l=TYPES[f]?`${f} beats ${TYPES[f].strong.join(' and ')}`:f==='ALL'?'All one hundred':'The ones you still have to catch';}
     const w=Page.fit(l,24,391,236,22,INK,'left','bold');T(r,34+w,391,20,Page.PEN);
-    if(Page.pages(this.g)>1){if(Page.arrow('pp',350,371,'left',{h:27}))Page.flip(this,this.g,-1,0);T(`${this.page+1} / ${Page.pages(this.g)}`,407,391,20,INK,'center');if(Page.arrow('pn',430,371,'right',{h:27}))Page.flip(this,this.g,1,0);}
+    if(Page.pages(this.g)>1){if(Page.arrow('pp',332,371,'left',{w:50,h:27}))Page.flip(this,this.g,-1,0);T(`${this.page+1} / ${Page.pages(this.g)}`,401,391,20,INK,'center');if(Page.arrow('pn',420,371,'right',{w:50,h:27}))Page.flip(this,this.g,1,0);}
     UI.footer([['a',foc[0]==='f'?'Show these':'Open'],['b','Back']]);
     if(go>=0){this.f=go;this.page=0;this.sift();}else if(act>=0)this.open(act);Page.end(this);},
 });

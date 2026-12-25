@@ -73,7 +73,7 @@ const UI={
     if(Input.drag&&Input.drag.x0>=x&&Input.drag.x0<x+w&&Input.drag.y0>=y&&Input.drag.y0<y+h){if(L.dg!==Input.drag){L.dg=Input.drag;L.ds=L.ts;}L.ts=L.ds-(Input.drag.y-Input.drag.y0);L.free=30;}
     if(Input.wheel&&(!Input.hover||(Input.hover.x>=x&&Input.hover.x<x+w))){L.ts+=Input.wheel;L.free=30;}
     if(!L.free&&n){const ty=L.i*(rh+gap);if(ty<L.ts+2)L.ts=ty-(L.i?gap:0);if(ty+rh>L.ts+h-2)L.ts=ty+rh-h+(L.i<n-1?gap:0);}else if(L.free)L.free--;
-    L.ts=clamp(L.ts,0,max);L.s+= (L.ts-L.s)*.4;if(Math.abs(L.ts-L.s)<.5)L.s=L.ts;
+    L.ts=clamp(L.ts,0,max);L.s+= (L.ts-L.s)*.4;if(L.jump||Math.abs(L.ts-L.s)<.5)L.s=L.ts;L.jump=false;
     X.save();X.beginPath();X.rect(x-14,y-2,w+18,h+4);X.clip();
     for(let i=0;i<n;i++){const ry=Math.round(y+i*(rh+gap)-L.s);if(ry+rh<y-4||ry>y+h+4)continue;const f=this.focus[this.scope]===id+':'+i;row(i,x,ry,w,rh,f);
       const vy=Math.max(ry,y),vh=Math.min(ry+rh,y+h)-vy;if(vh>4&&!this.under)this.items.push({id:id+':'+i,x,y:vy,w,h:vh,list:id,i,n});if(this.fire===id+':'+i&&!this.under){this.fire=null;L.i=i;L.free=0;out=i;Sfx('select');Input.buzz();}if(f&&L.i!==i){L.i=i;}}
@@ -85,14 +85,20 @@ const UI={
   },
   sel(id){return(this._lists[id]||{i:0}).i;},
   select(id,i,scope=this.scope){(this._lists[id]||(this._lists[id]={s:0,v:0,ts:0,i:0})).i=i;this._lists[id].free=0;this.focus[scope]=id+':'+i;},
+  /** Screens that are nothing but buttons: a tap that lands beside one counts for the nearest. (Games and pictures read taps themselves.) */
+  NEAR:/^(title|slots|naming|confirm|saved|menu|party|summary|hotel|bag|dex|dexentry|wardrobe|shop|travel|questlog|options|battle|learnmove)$/,
+  /** The item under a tap, or the nearest one within reach of a fingertip */
+  tapped(p,its){let best=null,bd=this.NEAR.test(this.scope)?12:3.01;for(let i=its.length-1;i>=0;i--){const b=its[i],d=Math.max(b.x-p.x,p.x-b.x-b.w,b.y-p.y,p.y-b.y-b.h);if(d<=0)return b;if(d<bd){bd=d;best=b;}}return best;},
   /** Runs before each scene update: moves focus, converts A/taps into activations. A press stays in `fire` until the
    *  screen has been drawn (Main.draw clears it), so nothing is lost when a slow phone runs several updates per picture. */
   update(){this.t++;const its=this.prev=this.items;if(Dialog.active)return;
-    if(Input.tap){const p=Input.tap;for(let i=its.length-1;i>=0;i--){const b=its[i];if(p.x>=b.x-3&&p.x<=b.x+b.w+3&&p.y>=b.y-3&&p.y<=b.y+b.h+3){this.fire=b.id;if(!b.nofocus)this.focus[this.scope]=b.id;Input.tap=null;break;}}}
+    if(Input.tap){const b=this.tapped(Input.tap,its);if(b){this.fire=b.id;if(!b.nofocus)this.focus[this.scope]=b.id;Input.tap=null;}}
     const foc=its.filter(b=>!b.nofocus);if(!foc.length)return;let cur=foc.find(b=>b.id===this.focus[this.scope]);
     for(const d of DIRN)if(Input.repeat(d)){
       if(cur&&cur.list&&(d==='up'||d==='down')){const L=this._lists[cur.list],ni=cur.i+(d==='down'?1:-1);if(ni>=0&&ni<cur.n){L.i=ni;L.free=0;this.focus[this.scope]=cur.list+':'+ni;Sfx('tick');cur={id:cur.list+':'+ni,list:cur.list,i:ni,n:cur.n,x:cur.x,y:cur.y+(d==='down'?cur.h:-cur.h),w:cur.w,h:cur.h};continue;}}
-      const nx=this._near(cur,foc,d);if(nx){this.focus[this.scope]=nx.id;if(nx.list&&(!cur||cur.list!==nx.list)){const L=this._lists[nx.list];const t=foc.find(b=>b.list===nx.list&&b.i===L.i);if(t&&(d==='left'||d==='right'))this.focus[this.scope]=t.id;else L.i=nx.i;}cur=nx;Sfx('tick');}}
+      // Past the end of a list: a held key stops there. A new press goes on to whatever is beyond it, or round to the other end.
+      const past=cur&&cur.list&&(d==='up'||d==='down');if(past&&!Input.edge[d])continue;
+      const nx=this._near(cur,past?foc.filter(b=>b.list!==cur.list):foc,d);if(past&&!nx){if(cur.n>1){const L=this._lists[cur.list];L.i=d==='down'?0:cur.n-1;L.free=0;L.jump=true;this.focus[this.scope]=cur.list+':'+L.i;Sfx('tick');}break;}if(nx){this.focus[this.scope]=nx.id;if(nx.list&&(!cur||cur.list!==nx.list)){const L=this._lists[nx.list];const t=foc.find(b=>b.list===nx.list&&b.i===L.i);if(t&&(d==='left'||d==='right'))this.focus[this.scope]=t.id;else L.i=nx.i;}cur=nx;Sfx('tick');}}
     if(!cur&&foc.length&&!String(this.focus[this.scope]).includes(':')){this.focus[this.scope]=foc[0].id;cur=foc[0];}
     if(cur&&Input.pressed('a')){this.fire=this.focus[this.scope];Input.eat('a');Input.eat('enter');}
   },

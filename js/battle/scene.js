@@ -146,7 +146,7 @@
       this.rest=w?0:Math.min(20,Math.floor((performance.now()-t0)/3));
     },
     /** The button pressed this frame, or null. Disabled ones just complain. */
-    take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis){Sfx('deny');return null;}Sfx('select');Input.buzz();return id;},
+    take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis||id==='hum'&&(G.hum||0)<100){Sfx('deny');return null;}Sfx('select');Input.buzz();return id;},
     /** Open a menu and wait for the answer. o.focus = the button to start on, o.back = the answer B gives. */
     ask(kind,o={}){return new Promise(res=>{this.menu=Object.assign({kind,res,t:0},o);UI.items=[];if(o.focus)UI.setFocus(o.focus,'battle');});},
     answer(v){const m=this.menu;this.menu=null;UI.items=[];UI.fire=null;m.res(v);},
@@ -485,7 +485,7 @@
     /** The HUM meter doubles as the HUM BURST button. */
     humBtn(x,y,w,h,hum,full){
       const t=UI.t;if(full){const g=Math.sin(t*.12)*.5+.5;X.globalAlpha=.35+g*.4;cutRect(x-6,y-6,w+12,h+13,pick2(t),8);X.globalAlpha=1;}
-      UI.btn('hum',x,y,w,h,'',{color:full?pick2(t):'#46507a',disabled:!full,nofocus:!full});if(!full){cutRect(x+2,y+2,w-4,h-4,'#3a4468',3);}
+      UI.btn('hum',x,y,w,h,'',{color:full?pick2(t):'#46507a'});if(!full){cutRect(x+2,y+2,w-4,h-4,UI.isFocus('hum')?'#4c5a8c':'#3a4468',3);if(UI.isFocus('hum'))this.tip('The HUM fills up as you fight. When it is full, let it out!',0,y);}
       const bx=x+12,by=y+h-20,bw=w-24;cutRect(bx-2,by-2,bw+4,12,'#1c2030',3);const n=Math.round(bw*hum/100);for(let i=0;i<n;i+=2){X.fillStyle=hslHex((i*2.2+t*2)%360,.75,.66);X.fillRect(bx+i,by+(full?Math.round(Math.sin(t*.2+i*.15)):0),2,8);}
       if(full)TO('HUM BURST!',x+w/2,y+30,26,'#fff','center','bold');else T('HUM',x+w/2,y+29,24,'#c8d0f0','center','bold');
     },

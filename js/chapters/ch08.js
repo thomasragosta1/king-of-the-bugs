@@ -933,11 +933,15 @@ async function theft(s){
   const c=await s.choose(null,'You open your mouth.',['Leave him ALONE!','You\'ve GOT the core!','Please.']);
   await s.wait(30);
   await s.read('Nothing comes out.');await s.wait(40);
-  s.sfx('pop');s.burst('roly','dust',4,{c:'#888'});s.despawn('roly');
-  await s.read(['He does what he does when he\'s frightened. He rolls up.','He rolls up right in the middle of her hand.']);await s.wait(60);
+  // you see him do it: a ball on the floor, then a ball in her hand, and the hand goes with her
+  const K=s.ent('roly'),N=s.ent('nella');s.sfx('pop');s.burst('roly','dust',4,{c:'#888'});K.bugSprite=null;K.sprite='ch14_ball';await s.jump('roly',1.2);
+  await s.read('He does what he does when he\'s frightened. He rolls up.');await s.wait(16);
+  const kx=K.px,ky=K.py;for(let i=1;i<=18;i++){const u=i/18;K.px=lerp(kx,N.px-6,u);K.py=lerp(ky,N.py+1,u);K.z=u*6+Math.sin(u*Math.PI)*3;await s.wait(1);}s.sfx('blip',{v:.4});
+  const beside={left:-6,right:6};Object.defineProperties(K,{px:{get:()=>N.px+(beside[N.dir]||0),set(){}},py:{get:()=>N.py+(N.dir==='up'?-1:1),set(){}},hidden:{get:()=>N.hidden,set(){}}});K.z=6;await s.wait(20);
+  await s.read('He rolls up right in the middle of her hand.');await s.wait(60);
   await s.say('nella','...He\'s *warm*.');await s.wait(50);await s.say('nella','Sorry, kid.');
   setFlag('c8_robbed');setFlag('c8_core',0);takeKing();
-  await s.all(s.walk('nella',[13,13],{speed:10}),(async()=>{await s.wait(14);await s.walk('deet',[12,13],{speed:10});})());s.hide('deet');s.hide('nella');s.sfx('door');await s.wait(30);s.sfx('engine');await s.wait(80);
+  await s.all(s.walk('nella',[13,13],{speed:10}),(async()=>{await s.wait(14);await s.walk('deet',[12,13],{speed:10});})());s.hide('deet');s.hide('nella');s.despawn('roly');s.sfx('door');await s.wait(30);s.sfx('engine');await s.wait(80);
   s.sfx('powerdown');setFlag('c8_box',0);s.refresh();s.quiet(false);await s.wait(60);
   healParty();const team=G.party.map(b=>bugName(b));await s.read(['The box runs down. The rain comes back.',team.length?`Your bugs shake themselves and look around. ${team.length>1?team.slice(0,-1).join(', ')+' and '+team[team.length-1]:team[0]}.`:'You look around.']);
   await s.wait(50);await s.read('One short.');await s.wait(50);

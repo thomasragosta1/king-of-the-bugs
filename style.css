@@ -1,6 +1,7 @@
 @font-face{font-family:"Jersey 10";src:url(assets/fonts/jersey-10.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Jersey 15";src:url(assets/fonts/jersey-15.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Press Start 2P";src:url(assets/fonts/press-start-2p.woff2) format("woff2");font-display:block}
+:root{--home:env(safe-area-inset-bottom,0px)} /* the strip iPhones keep for their home bar; main.js reads it */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#0c0d16;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Jersey 10",monospace}
@@ -9,30 +10,40 @@ body.touch #amb{display:none}
 #game-wrap{position:relative;flex:none;z-index:1;box-shadow:0 0 60px #0009}
 #c{display:block;outline:none;touch-action:none;background:#000}
 #boot{position:absolute;inset:0;display:grid;place-items:center;color:#8a90b0;font:20px "Jersey 10",monospace;background:#0c0d16}
+#boot::after{content:"";width:46%;height:12px;margin-top:-38%;border:2px solid #4a5170;border-radius:4px;background:linear-gradient(90deg,#f8c838 var(--p,0%),#1c2030 0)}
+/* the save code: the only thing on the page that isn't drawn on the canvas */
+#code{position:absolute;inset:10.5% 3.5% 8%;display:flex;flex-direction:column;gap:.45em;padding:.65em;background:#f8f6e8;border:3px solid #262a3c;border-radius:8px;box-shadow:inset 0 0 0 4px #a8b8e0;color:#2b3044;font:22px "Jersey 10",monospace;line-height:1.05}
+#code textarea{flex:1;min-height:0;resize:none;padding:8px;border:2px solid #4a5a80;border-radius:4px;background:#fff;color:#4a5068;font:16px monospace;line-height:1.25;word-break:break-all;outline-offset:1px;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
+#code div{display:flex;gap:.45em}
+#code button{flex:1;min-height:max(44px,2em);border:2px solid #2b3044;border-radius:6px;background:#a8e0a0;color:#2b3044;font:inherit;cursor:pointer}
+#code button+button{background:#f0ead6}
 /* ── touch controls: Game Boy below the screen in portrait, thumbs either side in landscape ── */
 #ctrl{display:none}
 body.touch{justify-content:flex-start;background:linear-gradient(#e24b3f 0,#c23a34 60%,#9c2b2b 100%);padding-top:env(safe-area-inset-top)}
 body.touch #game-wrap{box-shadow:0 0 0 6px #23263a,0 8px 0 6px #0004}
 body.touch #ctrl{display:block;position:relative;flex:1;width:100%;z-index:1;min-height:0}
 #pad{position:absolute;left:max(18px,env(safe-area-inset-left));top:50%;width:min(44vw,168px);aspect-ratio:1;transform:translateY(-54%);border-radius:50%;background:#0003;box-shadow:inset 0 3px 10px #0005;touch-action:none}
+#pad::before{content:"";position:absolute;inset:-28px;border-radius:50%} /* a thumb that lands or slides just outside still steers */
 #pad i{position:absolute;background:#2b2e42;box-shadow:inset 0 2px 0 #4c5170,0 3px 0 #15172466}
 #pad i.u,#pad i.d{left:35%;width:30%;height:36%}#pad i.l,#pad i.r{top:35%;height:30%;width:36%}
 #pad i.u{top:6%;border-radius:9px 9px 0 0}#pad i.d{bottom:6%;border-radius:0 0 9px 9px}#pad i.l{left:6%;border-radius:9px 0 0 9px}#pad i.r{right:6%;border-radius:0 9px 9px 0}
 #pad[data-d=up] .u,#pad[data-d=down] .d,#pad[data-d=left] .l,#pad[data-d=right] .r{background:#545a80}
 #nub{position:absolute;left:35%;top:35%;width:30%;height:30%;background:#3a3f5a;border-radius:50%;box-shadow:inset 0 2px 0 #6a70a0}
-#ab{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;width:min(46vw,184px);aspect-ratio:1.15;transform:translateY(-54%)}
+#ab{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;width:min(46vw,184px);aspect-ratio:1.15;transform:translateY(-54%);pointer-events:none}
+#ab button{pointer-events:auto}
 #ctrl button{position:absolute;border:0;color:#fff;font:26px "Press Start 2P",monospace;touch-action:none;cursor:pointer}
 #ab .a,#ab .b{width:47%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 5px 0 #ffffff40,0 6px 0 #0005}
 #ab .a{right:0;top:4%;background:#f0b428;color:#5a3a00;font-size:24px}#ab .b{left:0;bottom:4%;background:#3a4266;font-size:20px}
 #ab .on,#mid .on{transform:translateY(4px);filter:brightness(1.2);box-shadow:inset 0 3px 0 #ffffff40,0 2px 0 #0005}
 #alabel{position:absolute;left:50%;top:104%;transform:translateX(-50%);font:20px "Jersey 15",monospace;color:#fff;text-shadow:0 2px 0 #0006;width:max-content;max-width:98px;line-height:.85;text-align:center}
-#mid{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));height:34px;pointer-events:none}
-#mid button{pointer-events:auto;left:50%;transform:translateX(-50%);height:32px;padding:0 18px;border-radius:16px;background:#23263a;font:18px "Jersey 15",monospace;letter-spacing:1px;box-shadow:inset 0 2px 0 #ffffff22,0 3px 0 #0005}
+#mid{position:absolute;left:0;right:0;bottom:calc(clamp(10px,(100vh - 560px)*.12,22px) + env(safe-area-inset-bottom));height:46px;pointer-events:none}
+#mid button{pointer-events:auto;left:50%;transform:translateX(-50%);height:44px;padding:0 20px;border-radius:22px;background:#23263a;font:18px "Jersey 15",monospace;letter-spacing:1px;box-shadow:inset 0 2px 0 #ffffff22,0 3px 0 #0005}
 #mid .on{transform:translateX(-50%) translateY(3px)}
-body.touch.land{justify-content:center;padding:0}
+body.touch.land{justify-content:center;padding:0 0 var(--low,0px)}
 body.touch.land #ctrl{position:fixed;inset:0;pointer-events:none}
 body.touch.land #pad{pointer-events:auto;top:auto;bottom:18px;transform:none;left:max(8px,env(safe-area-inset-left));width:min(17vw,150px)}
-body.touch.land #ab{pointer-events:auto;top:auto;bottom:18px;transform:none;right:max(8px,env(safe-area-inset-right));width:min(17vw,150px);aspect-ratio:1}
+body.touch.land #ab{top:auto;bottom:18px;transform:none;right:max(8px,env(safe-area-inset-right));width:min(17vw,150px);aspect-ratio:1}
 body.touch.land #ab .a,body.touch.land #ab .b{width:52%}
 body.touch.land #mid{left:auto;right:max(12px,env(safe-area-inset-right));top:14px;width:110px}
 body.lefty #pad{left:auto;right:max(18px,env(safe-area-inset-right))}body.lefty #ab{right:auto;left:max(14px,env(safe-area-inset-left))}
+body.touch.land.lefty #pad{left:auto;right:max(8px,env(safe-area-inset-right))}body.touch.land.lefty #ab{right:auto;left:max(8px,env(safe-area-inset-left))}body.touch.land.lefty #mid{right:auto;left:max(12px,env(safe-area-inset-left))}

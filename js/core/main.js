@@ -4,11 +4,13 @@
 // draw() runs once per displayed frame, update() exactly 60×/s.
 // ─────────────────────────────────────────────────────────────
 const Main={
-  W:document.getElementById('game-wrap'),k:1,acc:0,last:0,frame:0,fps:60,errs:0,
+  W:document.getElementById('game-wrap'),k:1,acc:0,last:0,frame:0,fps:60,errs:0,bad:0,
   resize(){
-    const vw=window.innerWidth,vh=window.innerHeight,touch=Touch.on,land=vw>vh*1.05;let cw,ch;
+    const vw=window.innerWidth,vh=window.innerHeight,touch=Touch.on,land=vw>vh*1.05,css=document.body.style;let cw,ch;
+    // held sideways, the picture stops short of the bottom edge: a thumb there would pull up the phone's own bar instead
+    const low=touch&&land?Math.max(12,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--home'))||0):0;css.setProperty('--low',low+'px');
     document.body.classList.toggle('touch',touch);document.body.classList.toggle('land',land);document.body.classList.toggle('lefty',!!Opts.lefty);
-    if(touch&&!land){const pad=Math.max(190,Math.min(300,vh*.34));cw=Math.min(vw,(vh-pad)*GW/GH);}else if(touch){cw=Math.min(vw-2*Math.min(150,vw*.17),vh*GW/GH);}else cw=Math.min(vw,vh*GW/GH);
+    if(touch&&!land){const pad=Math.max(190,Math.min(300,vh*.34));cw=Math.min(vw,(vh-pad)*GW/GH);}else if(touch){cw=Math.min(vw-2*Math.min(150,vw*.17),(vh-low)*GW/GH);}else cw=Math.min(vw,vh*GW/GH);
     cw=Math.floor(cw);ch=Math.floor(cw*GH/GW);
     const dpr=window.devicePixelRatio||1;this.k=clamp(Math.round(cw*dpr/GW+.25),1,4);
     if(SCREEN.width!==GW*this.k){SCREEN.width=GW*this.k;SCREEN.height=GH*this.k;}
@@ -22,8 +24,11 @@ const Main={
     X.restore();Fx.post();/* talk goes on top of fades and film bars, so people can speak over a black screen */if(Dialog.active&&!Fx.card){X.save();Dialog.draw();X.restore();}UI.under=false;UI.fire=null;UI.drawToasts();},
   loop(now){requestAnimationFrame(t=>Main.loop(t));if(!this.last)this.last=now;let dt=Math.min(100,now-this.last);this.last=now;
     this.fps=lerp(this.fps,1000/Math.max(1,dt),.05);if(typeof Test!=='undefined'&&Test.manual)return;
-    this.acc+=dt;let n=0;try{Input.pollPads();while(this.acc>=1000/60-.5&&n<4){this.step();this.acc-=1000/60;n++;}if(n===4)this.acc=0;if(n)this.draw();}
-    catch(e){this.errs++;console.error(e);Input.endFrame();if(this.errs===1)UI.toast('Something went wrong. Your last save is safe.');}
+    this.acc+=dt;let n=0;try{Input.pollPads();while(this.acc>=1000/60-.5&&n<4){this.step();this.acc-=1000/60;n++;}if(n===4)this.acc=0;if(n){this.draw();this.bad=0;}}
+    catch(e){this.errs++;this.acc=0;console.error(e);Input.endFrame();
+      // One bad picture passes. If it keeps failing, say what to do: the words are drawn here, because draw() never gets that far.
+      if(++this.bad===1)UI.toast('Something went wrong. Your last save is safe.');else if(this.bad%240===60)UI.toast('The game is stuck. Please reload the page.',{life:240});
+      for(let i=0;i<40;i++)X.restore();try{X.setTransform(this.k,0,0,this.k,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';UI.drawToasts();}catch(_){}}
     Ambient.update();Touch.sync();},
   /** 'Play it' in tools/editor.html: try the map you are editing, without touching any save. */
   playEdit(){let e=null;try{e=JSON.parse(localStorage.getItem('kotb3_edit'));}catch(_){}const m=e&&MAPS[e.map];if(!m){Scenes.push('title');return;}m.rows=e.rows;m.objects.push(...e.objects.map(o=>[...o,{}]));m._ex=null;Terrain.build(m);currentSlot=null;G=freshState();G.party.push(newBug('stag',30));Scenes.push('world',{map:e.map});},
@@ -52,6 +57,7 @@ const Touch={
     window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!this.on){this.on=true;Main.resize();}},{passive:true});
     const pad=document.getElementById('pad'),nub=document.getElementById('nub');if(!pad)return;let id=null,cur=null;
     const set=n=>{if(n===cur)return;if(cur)Input.release(cur);cur=n;pad.dataset.d=n||'';if(n){Input.press(n,'touch');Input.buzz(6);}};
+    this.drop=()=>{cur=null;pad.dataset.d='';};
     const mv=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),R=r.width/2;const k=Math.min(1,R*.42/Math.max(1,m));nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;
       if(m<R*.2){set(null);Input.touchRun=false;return;}Input.touchRun=m>R*.98;const hx=Math.abs(dx)*(cur==='left'||cur==='right'?1.35:1),hy=Math.abs(dy)*(cur==='up'||cur==='down'?1.35:1);set(hx>hy?(dx>0?'right':'left'):(dy>0?'down':'up'));};
     pad.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;pad.setPointerCapture(id);mv(e);});pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});

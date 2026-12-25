@@ -80,6 +80,8 @@ Scenes.register('confirm',{
 });
 
 // ═════════ SCENE: SAVED ═════════
+/** iPhones and iPads clear a website's saves after seven days without a visit, unless it sits on the Home Screen */
+const FORGETS=(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone;
 Scenes.register('saved',{
   get modal(){return !this.shot;},
   enter(a){this.info=Save.info(a.slot);this.slot=a.slot;Sfx('save');UI.setFocus('ok','saved');},
@@ -88,6 +90,7 @@ Scenes.register('saved',{
     UI.panel(24,y,432,258,'box');const w=textW('SAVED!',24,'head');H('SAVED!',GW/2+18,y+52,24,'#2f8a48','center');MenuKit.icon('tick',GW/2-w/2-28,y+20,1.6*Math.min(1,k));
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=ease.out(t/40)*150;if(t<40){X.globalAlpha=1-t/40;X.fillStyle=['#f8d048','#f06080','#70d0f8','#90e060'][i%4];X.fillRect(Math.round(GW/2+Math.cos(a)*r)-3,Math.round(y+44+Math.sin(a)*r*.6)-3,6,6);X.globalAlpha=1;}}
     MenuKit.saveCard('card',40,y+72,400,96,this.info,{label:'SLOT '+(this.slot+1),nofocus:true});
+    if(FORGETS){UI.panel(24,y+266,432,62,'dark');T('Safari can forget a game you leave alone for a week.',GW/2,y+291,20,'#f8f6e8','center');T('Keep a save code: title screen, then Load.',GW/2,y+314,20,'#f8d048','center');}
     if(UI.btn('ok',GW/2-80,y+188,160,46,'Lovely',{size:24,color:'#a8e0a0'}))Scenes.pop();},
 });
 
@@ -106,7 +109,9 @@ Scenes.register('menu',{
   async choose(id){
     if(id==='save')return this.save();if(id==='quit')return this.quit();
     this.busy=true;await Scenes.push(id,{});this.busy=false;},
-  async save(){this.busy=true;let n=currentSlot;if(n===null)n=await Scenes.push('slots',{mode:'save'});if(n!==null&&Save.write(n))await Scenes.push('saved',{slot:n});this.busy=false;},
+  async save(){this.busy=true;let n=currentSlot;if(n===null)n=await Scenes.push('slots',{mode:'save'});
+    else if(Save.outdated(n)&&!await Scenes.push('confirm',{title:'SAVE OVER IT?',text:'This adventure went on in *another tab*, and that save is newer. Saving here replaces it.',yes:'Replace it',no:'Keep it',danger:true}))n=null;
+    if(n!==null&&Save.write(n,true))await Scenes.push('saved',{slot:n});this.busy=false;},
   async quit(){this.busy=true;
     if(await Scenes.push('confirm',{title:'BACK TO THE TITLE?',text:'Your adventure will be saved first.',yes:'Save and quit',no:'Keep playing'})&&
       (Save.write()||await Scenes.push('confirm',{title:'COULD NOT SAVE',text:'If you leave now, everything since your last save is lost.',yes:'Leave anyway',no:'Stay',danger:true}))){await Fx.to(1,18);Scenes.reset('title',{menu:true});Fx.to(0,18);return;}

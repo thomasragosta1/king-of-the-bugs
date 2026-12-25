@@ -234,7 +234,7 @@ const Parade={
 // ═════════ STARTING AND LOADING ═════════
 /** Chapter one from the top. G must already hold the new state. */
 function beginStory(slot){
-  currentSlot=slot;Scenes.reset('world',{map:'dept'});Save.write();
+  currentSlot=slot;Scenes.reset('world',{map:'dept'});Save.write(slot,true);
   Fx.cover=1;Fx.to(0,40);Script.run(MAPS.dept.onEnter);
 }
 /** Load a slot and step into the world. Saves that never got past the opening (or came from the old game) begin at the beginning. */
@@ -251,6 +251,7 @@ async function playSlot(n){
 }
 let loading=false;
 async function newGame(){
+  if(!Save.works()&&!await Scenes.push('confirm',{title:'THIS BROWSER CANNOT SAVE',text:'You can play, but nothing will be kept. A *private window* or a full phone does that.',yes:'Play anyway',no:'Back'}))return;
   let slot=0;if(Save.any())slot=await Scenes.push('slots',{mode:'new'});if(slot===null||slot===undefined)return;
   const name=await Scenes.push('naming',{});if(!name)return;
   await Fx.to(1,20);Fx.cover=0;await Scenes.push('prologue');
@@ -291,7 +292,7 @@ Scenes.register('title',{
     const up=n=>Math.round((1-ease.back((this.mt-n)/20))*60);
     let y=214;if(this.info){if(this.mt>4&&MenuKit.saveCard('continue',16,y+up(4),448,88,this.info,{label:'CONTINUE'}))this.go(()=>playSlot(this.latest));y=312;}
     else y=236;
-    const row=this.info?[['new','New Game','#a8e0a0'],['load','Load','#a8d0f0'],['options','Options','#e8d0f0']]:[['new','New Game','#a8e0a0'],['options','Options','#e8d0f0']],w=this.info?140:180,gap=14,x0=(GW-row.length*(w+gap)+gap)/2;
+    const row=[['new','New Game','#a8e0a0'],['load','Load','#a8d0f0'],['options','Options','#e8d0f0']],w=140,gap=14,x0=(GW-row.length*(w+gap)+gap)/2;
     row.forEach(([id,label,color],i)=>{if(this.mt>8+i*3&&UI.btn(id,x0+i*(w+gap),y+up(8+i*3),w,44,label,{color,size:24}))this.go({new:newGame,load:()=>Scenes.push('slots',{mode:'load'}),options:()=>Scenes.push('options')}[id]);});
   },
   /** A band of light sweeps the letters now and then, and the crown twinkles */
@@ -303,31 +304,59 @@ Scenes.register('title',{
 function dusk(a=.55){clock++;Meadow.draw(clock);X.globalAlpha=a;X.fillStyle='#141238';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
 
 // ═════════ SCENE: SLOTS ═════════
+// push('slots',{mode}) → slot number or null. 'load' plays one and also holds the save codes · 'new' 'save' 'paste' choose where to write · 'copy' chooses one to read
 Scenes.register('slots',{
-  enter(a){this.mode=a.mode||'load';this.read();const first=this.mode==='new'?this.info.findIndex(i=>!i):Save.latest();UI.setFocus('slot'+Math.max(0,first||0),'slots');},
+  enter(a){this.mode=a.mode||'load';this.read();const empty=this.info.findIndex(i=>!i),first=this.mode==='new'||this.mode==='paste'?Math.max(0,empty):Save.latest();UI.setFocus(first===null&&this.mode==='load'?'paste':'slot'+(first||0),'slots');},
   read(){this.info=[0,1,2].map(n=>Save.info(n));},
   update(){if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}},
   async pick(n){const s=this.info[n];
     if(this.mode==='load'){if(s)playSlot(n);else Sfx('deny');return;}
+    if(this.mode==='copy'){if(s)Scenes.pop(n);else Sfx('deny');return;}
     if(s&&!await Scenes.push('confirm',{title:this.mode==='new'?'START OVER HERE?':'SAVE OVER THIS?',text:`*${s.name}*'s adventure in slot ${n+1} will be gone for good.`,yes:'Replace it',no:'Keep it',danger:true}))return;
     Scenes.pop(n);},
   async erase(n){const s=this.info[n];if(await Scenes.push('confirm',{title:'ERASE THIS SAVE?',text:`*${s.name}* and ${s.caught} kinds of bug will be gone for good.`,yes:'Erase it',no:'Keep it',danger:true})){Save.erase(n);Sfx('paper');this.read();UI.setFocus('slot'+n,'slots');if(!Save.any())Scenes.pop(null);}},
-  draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?'}[this.mode]);
-    const del=this.mode==='load',w=del?392:448;
-    this.info.forEach((s,n)=>{const y=54+n*114;
-      if(MenuKit.saveCard('slot'+n,16,y,w,100,s,{label:'SLOT '+(n+1),empty:{load:'Nothing here yet',new:'Empty. Start here!',save:'Empty. Save here!'}[this.mode],disabled:this.mode==='load'&&!s}))this.pick(n);
-      if(del&&s&&UI.btn('del'+n,418,y+24,48,52,'',{color:'#f0a8a0',icon:()=>MenuKit.icon('bin',430,y+38)}))this.erase(n);});
-    UI.footer([['a',this.mode==='load'?'Play':'Choose'],['b','Back']]);},
+  /** Out as text, and back in again: the only way to keep a save when a phone clears its browser, or to carry it to another one */
+  async copy(){const have=[0,1,2].filter(n=>this.info[n]),n=have.length>1?await Scenes.push('slots',{mode:'copy'}):have[0];if(n!==null&&n!==undefined)await Scenes.push('savecode',{n});UI.setFocus('copy','slots');},
+  async paste(){const d=await Scenes.push('savecode',{}),n=!d?null:this.info.some(i=>i)?await Scenes.push('slots',{mode:'paste'}):0;UI.setFocus('paste','slots');if(n===null||n===undefined)return;
+    if(!Save.put(n,d)){UI.toast('Could not save: storage is full or blocked');return;}Sfx('save');UI.toast(`Welcome back, ${d.name||'you'}! You're in slot ${n+1}.`);this.read();UI.setFocus('slot'+n,'slots');},
+  draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?',copy:'COPY WHICH ONE?',paste:'PUT IT WHERE?'}[this.mode]);
+    const load=this.mode==='load',w=load?392:448,[y0,dy,h]=load?[46,101,92]:[54,114,100];
+    this.info.forEach((s,n)=>{const y=y0+n*dy;
+      if(MenuKit.saveCard('slot'+n,16,y,w,h,s,{label:'SLOT '+(n+1),empty:{new:'Empty. Start here!',save:'Empty. Save here!',paste:'Empty. Put it here!'}[this.mode]||'Nothing here yet',disabled:(load||this.mode==='copy')&&!s}))this.pick(n);
+      if(load&&s&&UI.btn('del'+n,418,y+20,48,52,'',{color:'#f0a8a0',icon:()=>MenuKit.icon('bin',430,y+34)}))this.erase(n);});
+    if(load){const none=!this.info.some(i=>i);if(UI.btn('copy',16,349,220,46,'Copy a save code',{color:'#d8dcf0',size:22,disabled:none,nofocus:none}))this.copy();else if(UI.btn('paste',246,349,220,46,'Paste a save code',{color:'#d8dcf0',size:22}))this.paste();}
+    const f=UI.focus.slots;UI.footer([['a',f==='copy'?'Copy':f==='paste'?'Paste':load?'Play':'Choose'],['b','Back']]);},
+});
+
+// ═════════ SCENE: SAVE CODE ═════════
+// push('savecode',{n}) shows slot n as text to copy. push('savecode',{}) takes a code and pops the save in it, or null.
+// The one screen with a real text box in it: phones only let their own boxes near the clipboard, and only from a real tap.
+Scenes.register('savecode',{
+  enter(a){this.copying=a.n!==undefined;this.got=undefined;const el=this.el=document.createElement('div');el.id='code';el.innerHTML='<p></p><textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button></button><button>Back</button></div>';
+    [this.words,this.box]=el.children;[this.go,this.no]=el.lastChild.children;el.style.fontSize=SCREEN.clientWidth/GW*22+'px';
+    if(this.copying){this.words.textContent='This is your whole adventure. Keep it somewhere safe, like a note, and paste it here to carry on. It works on any phone or computer.';this.box.readOnly=true;this.box.value=Save.code(a.n);this.go.textContent='Copy it';}
+    else{this.words.textContent='Paste the whole code in here. It starts with KOTB3.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
+    this.go.onclick=()=>this.act();this.no.onclick=()=>{this.got=null;};
+    el.onkeydown=e=>{if(e.target!==this.box)return;e.stopPropagation();if(e.key==='Escape')this.got=null;else if(e.key==='Enter'&&e.target===this.box){e.preventDefault();this.act();}};
+    SCREEN.parentNode.appendChild(el);if(!this.copying&&Input.mode==='keys')this.box.focus();},
+  leave(){this.el.remove();SCREEN.focus();},
+  act(){const clip=navigator.clipboard,box=this.box;
+    if(this.copying){box.focus();box.select();box.setSelectionRange(0,box.value.length);let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      const done=y=>{this.go.textContent=y?'Copied!':'Copy it';if(y)box.blur();else this.words.textContent='This browser wants you to do it: the code is selected, so choose Copy.';Sfx(y?'save':'deny');};if(clip&&clip.writeText)clip.writeText(box.value).then(()=>done(true),()=>done(ok));else done(ok);return;}
+    if(!box.value.trim()){if(clip&&clip.readText)clip.readText().then(t=>{box.value=t;if(t.trim())this.act();},()=>box.focus());else box.focus();return;}
+    const d=Save.decode(box.value);if(d){this.got=d;return;}Sfx('deny');box.value='';box.oninput();this.words.textContent='That isn\'t a whole save code. Copy all of it, from KOTB3 to the very end, and try again.';},
+  update(){if(this.got!==undefined){if(!this.got)Sfx('back');Scenes.pop(this.got);return;}if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}else if(Input.pressed('a'))this.act();},
+  draw(){dusk();UI.header(this.copying?'SAVE CODE':'PASTE A SAVE CODE');UI.footer(Input.mode==='touch'?[['b','Back']]:[['a',this.go.textContent],['b','Back']]);},
 });
 
 // ═════════ SCENE: NAMING ═════════
 // push('naming',{title,max,value,suggest,bug}) → string or null. With `bug` it is a name tag, otherwise a hospital wristband.
 // Three ways in: d-pad over the keys, taps, or simply typing. Z and X are both letters and buttons, so they only count
-// as buttons after an arrow key has been used.
+// as buttons after an arrow key has been used. The wristband suggests a name, so the first press may simply take it.
 const KEYROWS=['ABCDEFGHI','JKLMNOPQR',"STUVWXYZ-"];
 Scenes.register('naming',{
   enter(a){this.max=a.max||10;this.value=(a.value||'').slice(0,this.max);this.bug=a.bug;this.title=a.title||(a.bug?'NICKNAME':'WHO ARE YOU?');this.suggest=a.suggest||(a.bug?['Crumb','Duke','Pudding','Zip']:['ROBIN','WREN','JUNE','MOTH']);this.small=false;this.typing=true;this.shake=0;
-    UI.focus.naming=undefined;UI.setFocus('kA','naming');Input.capture=e=>this.key(e);},
+    UI.setFocus(this.bug||a.value!==undefined?'kA':'ok','naming');Input.capture=e=>this.key(e);},
   leave(){Input.capture=null;},
   /** Real keyboard. Returns true when the key was used up here. */
   key(e){const c=e.code;if(/^Arrow/.test(c)){this.typing=false;return false;}
@@ -348,7 +377,7 @@ Scenes.register('naming',{
     const y=332;if(UI.btn('case',17,y,76,42,this.small?'ABC':'abc',{color:'#d8dcf0',size:22}))this.small=!this.small;
     if(UI.btn('space',101,y,96,42,'Space',{color:'#d8dcf0',size:22,sfx:' '}))this.add(' ');
     if(UI.btn('del',205,y,104,42,'Delete',{color:'#f0c0b0',size:22,sfx:' '}))this.del();
-    if(UI.btn('ok',317,y,146,42,'Done',{color:'#a8e0a0',size:26,sfx:' '}))this.ok();
+    if(UI.btn('ok',317,y,146,42,'Done',{color:'#a8e0a0',size:26,sfx:' '})&&this.t>20)this.ok();
     // while the real keyboard is in use the button letters are just letters, so no button hints then
     if(this.typing&&Input.mode==='keys'){UI.footer([]);T('Just type, then press Enter. The arrow keys work too.',12,GH-7,20,'#f8f6e8');}
     else UI.footer([['a','Choose'],['b',this.value?'Delete':'Back'],['start','Done']]);

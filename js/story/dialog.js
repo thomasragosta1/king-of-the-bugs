@@ -26,9 +26,12 @@ const Dialog={
   update(){const a=this.active;a.t++;const L=this.len(a),last=a.i>=a.pages.length-1,fast=typeof Test!=='undefined'&&Test.fast;
     if(a.n<L){const sp=[.5,1,2.2][Opts.textSpeed]||1;const h=Input.held('b')||Input.held('run')?4:1;const o=Math.floor(a.n);a.n=Math.min(L,a.n+sp*h);if(Math.floor(a.n)>o&&a.t%4===0)Sfx('blip',{r:a.v});if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast){a.n=L;Input.tap=null;if(!fast)return;}}
     if(a.n<L)return;
-    if(a.choices&&last){const ch=a.choices;if(fast){this.finish(Test.pick(a));return;}for(const d of['up','down'])if(Input.repeat(d)){a.sel=(a.sel+(d==='down'?1:-1)+ch.length)%ch.length;Sfx('tick');}
+    if(a.choices&&last){const ch=a.choices;if(fast){this.finish(Test.pick(a));return;}a.up=(a.up||0)+1; // how long the answers have been up: somebody hurrying through the talk hasn't chosen yet
+      for(const d of['up','down'])if(Input.repeat(d)){a.sel=(a.sel+(d==='down'?1:-1)+ch.length)%ch.length;Sfx('tick');}
       if(Input.tap&&a.rects){const i=a.rects.findIndex(r=>Input.tap.x>=r[0]&&Input.tap.x<=r[0]+r[2]&&Input.tap.y>=r[1]&&Input.tap.y<=r[1]+r[3]);Input.tap=null;if(i>=0){Sfx('select');this.finish(i);return;}}
-      if(Input.pressed('a')){Sfx('select');this.finish(a.sel);return;}if(Input.pressed('b')&&a.cancel!==undefined){Sfx('back');this.finish(a.cancel);}return;}
+      if(Input.pressed('a')&&a.up>15){Sfx('select');this.finish(a.sel);return;}
+      // B takes the way out if there is one. If not, it moves to the last answer, which is usually the no.
+      if(Input.pressed('b')&&a.up>15){if(a.cancel!==undefined){Sfx('back');this.finish(a.cancel);}else if(a.sel!==ch.length-1){a.sel=ch.length-1;Sfx('tick');}else Sfx('deny');}return;}
     a.hold++;if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast||(a.auto&&a.hold>a.auto)||(Input.held('b')&&a.hold>6)){Input.tap=null;if(last){if(!a.auto)Sfx('next');this.finish();}else{a.i++;a.n=0;a.hold=0;Sfx('next');}}},
   draw(){const a=this.active,h=100,y=GH-h-8;let x=8,w=GW-16;if(a.pages.length&&(a.pages[0].length>1||a.pages[0][0]!=='')){
       if(a.style==='card'){X.fillStyle='rgba(8,8,16,.75)';X.fillRect(0,0,GW,GH);}
@@ -36,7 +39,7 @@ const Dialog={
       if(a.who){const nw=textW(a.who,18,'bold')+24,nx=a.pic?x+100:x+14;cutRect(nx,y-13,nw,24,'#262a3c',4);cutRect(nx+2,y-11,nw-4,20,(FRAMES[Opts.frame]||FRAMES[0])[0],3);T(a.who,nx+nw/2,y+5,18,'#fff','center','bold');}
       this.rich(a.pages[a.i],tx,y+(a.who?36:33),Math.floor(a.n),a.t);
       if(a.n>=this.len(a)&&!(a.choices&&a.i>=a.pages.length-1)){const b=Math.sin(a.t*.16)*2;X.fillStyle='#e8483c';X.beginPath();X.moveTo(GW-34,y+h-20+b);X.lineTo(GW-20,y+h-20+b);X.lineTo(GW-27,y+h-11+b);X.fill();}}
-    if(a.choices&&a.i>=a.pages.length-1&&a.n>=this.len(a)){const ch=a.choices,cw=Math.max(110,...ch.map(c=>textW(c,22)))+56,rh=32,chh=ch.length*rh+20,cx=GW-cw-10,cy=Math.max(8,GH-h-20-chh);UI.panel(cx,cy,cw,chh,'box');a.rects=ch.map((c,i)=>{const ry=cy+10+i*rh;if(i===a.sel){cutRect(cx+12,ry+1,cw-24,rh-2,'#f8d878',3);UI.cursor(cx+22,ry+rh/2);}T(c,cx+36,ry+23,22,INK);return[cx+8,ry,cw-16,rh];});}},
+    if(a.choices&&a.i>=a.pages.length-1&&a.n>=this.len(a)){const ch=a.choices,cw=Math.max(110,...ch.map(c=>textW(c,22)))+56,rh=Input.mode==='touch'?Math.min(50,Math.floor((GH-h-48)/ch.length)):32,chh=ch.length*rh+20,cx=GW-cw-10,cy=Math.max(8,GH-h-20-chh);UI.panel(cx,cy,cw,chh,'box');a.rects=ch.map((c,i)=>{const ry=cy+10+i*rh;if(i===a.sel){cutRect(cx+12,ry+1,cw-24,rh-2,'#f8d878',3);UI.cursor(cx+22,ry+rh/2);}T(c,cx+36,ry+(rh>>1)+7,22,INK);return[cx+8,ry,cw-16,rh];});}},
   /** Portrait: 'bug:ID' for bugs, 'item:ID', otherwise a character id */
   pic(id,x,y,a){id=id.replace(/^(mini|big):/,'bug:');X.save();X.beginPath();X.rect(x,y,76,76);X.clip();if(id.startsWith('bug:')){X.fillStyle='#cfe6b8';X.fillRect(x,y,76,76);const[bid,gd]=id.slice(4).split(':'),im=BugArt.get(bid,{frame:Math.floor(a.t/24)%2,gold:!!gd});X.drawImage(im,x+38-im.width/2*1.15,y+38-im.height/2*1.15,im.width*1.15,im.height*1.15);}else if(id.startsWith('item:')){const im=ItemArt.get(id.slice(5));X.drawImage(im,x+14,y+14,48,48);}else{const talking=a.n<this.len(a),im=Chars.portrait(id,{mood:a.mood,talk:talking&&Math.floor(a.t/5)%2,blink:a.t%150>144});if(im)X.drawImage(im,x,y,76,76);}X.restore();},
   rich(lines,x,y,n,t){let st='',c=0;X.textAlign='left';for(let li=0;li<lines.length;li++){let cx=x;for(const ch of lines[li]){if(ch==='*'||ch==='~'||ch==='^'){st=st===ch?'':ch;continue;}if(c++>=n)return;let dy=0,dx=0,col=INK;if(st==='*')col='#c8372c';else if(st==='~'){dy=Math.sin(t*.12+cx*.08)*2;col='#5a58b8';}else if(st==='^'){dx=rnd(-1,1);dy=rnd(-1,1);}T(ch,cx+dx,y+li*26+dy,22,col);cx+=X.measureText(ch).width;}}},

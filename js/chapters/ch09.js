@@ -866,6 +866,8 @@ async function quietNight(s){
   await s.read('The fax machine is printing. It goes on for quite a while.');await s.say('fax9',['*GOOD EVENING. YOUR QUIET IS READY.*','*IT WILL BE DELIVERED NOW. THANK YOU FOR HOLDING.*']);
   await s.say('winks','I didn\'t say *tonight*. I wanted to...');await s.wait(20);s.sfx('powerdown');s.quiet(true);C9.darkTo=1;await s.pan(10,5,60);await s.wait(110);
   await s.read(['The city goes out. One window, and then a street, and then all the streets.','It isn\'t dark, exactly. It\'s more as if nobody had ever *bothered*.']);await s.wait(40);await s.camBack(40);
+  if(G.swarm&&G.swarm.length){World.spawnFollower();fan9();const sw=World.tail.filter(f=>/^swarm/.test(f.id));for(const f of sw){f.moving=false;f.px=f.x*TS;f.py=f.y*TS;f.dir='up';f.hidden=true;}
+    await s.all(...sw.map(async(f,i)=>{await s.wait(i*8);f.hidden=false;for(let k=14;k>=0;k--){f.z=k*k*.3;await s.wait(1);}s.sfx('tick',{v:.3});World.burst(f.px+8,f.py+13,'dust',3,{c:'#b8b0d0',v:.5});}));await s.wait(30);}
   await s.read(G.swarm&&G.swarm.length?'Behind you, fourteen bugs come down out of the air, one at a time. They sit on the carpet.':'Your bugs sit down on the carpet.');await s.wait(50);
   s.face('winks','player');await s.say('winks','         ');await s.wait(40);await s.read('She says something. Nothing comes *out*.');await s.wait(30);s.face('winks','up');await s.wait(16);s.face('winks','left');await s.wait(16);s.face('winks','down');await s.wait(30);await s.read('She says it again, *louder*. She puts her hand up to her own throat.');
   await s.say('fax9',['*PLEASE SEE CLAUSE 9.*','*"THE PURCHASER IS ALSO A NOISE."*']);await s.wait(110);

@@ -195,6 +195,7 @@ const Rolling=(()=>{
       for(const d of DIRN)if(Input.pressed(d)){this.queue=[d];this.heldFrom=this.clock;}
       this.swipe();if(Input.tap){this.tapAt(Input.tap);Input.tap=null;}
       if(this.mv){this.animate();return;}
+      if(!this.past.length&&(id==='_f_b'||Input.pressed('b'))){this.options();return;} // nothing to take back yet, so B asks what you'd like
       if(id==='undo'||id==='_f_b'||Input.repeat('b')){this.undo();return;}
       if(id==='nudge'){this.nudge();return;}
       if(id==='opts'||id==='_f_a'||Input.pressed('a')||Input.pressed('start')){this.options();return;}
@@ -208,7 +209,7 @@ const Rolling=(()=>{
       this.drawSide();if(this.cap){UI.panel(4,340,472,64,'box');Dialog.rich(this.cap.lines,24,this.cap.lines.length>1?366:379,Math.floor(this.cap.n),this.cap.t);}
       if(m==='play'&&this.mt<130&&this.k+1)this.drawBanner(`ROOM ${this.k+1}`,ROOMS[this.k].name,this.mt/130);
       if(m==='pass')this.drawPass();
-      UI.footer(m==='play'?[['a','Options'],['b','Undo']]:[['a',m==='howto'?'Start':'Go on']]);
+      UI.footer(m==='play'?[['a','Options'],...(this.past.length?[['b','Undo']]:[])]:[['a',m==='howto'?'Start':'Go on']]);
       if(m==='howto')this.drawHowto();else if(m==='licence')this.drawLicence();
       if(Dialog.active)UI.items=[]; // the options question owns A and taps while it is up
     },

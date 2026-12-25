@@ -38,6 +38,8 @@ const FILES=[
 if(/[?&]testmap/.test(location.search))FILES.splice(-1,0,'chapters/zz_testmap');
 (function(){
   // Written synchronously so the files run in order, before the page finishes loading.
-  for(const f of FILES)document.write(`<script src="js/${f}.js?v=${VERSION}"><\/script>`);
+  // After each one the bar on the page moves on. Chapters are much the biggest files, so they count for more.
+  const weight=f=>f.startsWith('chapters/')?5:1,all=FILES.reduce((n,f)=>n+weight(f),0);let n=0;
+  for(const f of FILES){n+=weight(f);document.write(`<script src="js/${f}.js?v=${VERSION}"><\/script><script>document.getElementById('boot').style.setProperty('--p','${Math.round(n/all*100)}%')<\/script>`);}
   document.write('<script src="js/boot.js?v='+VERSION+'"><\/script>');
 })();

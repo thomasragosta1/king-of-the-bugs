@@ -84,6 +84,8 @@ const Terrain={
   ORDER:['path','sand','mud','moss','myc','shallow','water','goo','cliff'],
   chunk(m,cx,cy){const k=cx+','+cy;let c=m.chunks.get(k);if(!c){c=this.paint(m,cx,cy);m.chunks.set(k,c);}return c;},
   has(m,cx,cy){return m.chunks.has(cx+','+cy);},
+  /** Forget a map's pictures. Shrinking them first gives the memory back now; iPhones otherwise wait until they run out. */
+  free(m){for(const c of m.chunks.values())for(const k of[c.c,...(c.foam||[])])k.width=k.height=0;m.chunks.clear();},
   _ramps(th){if(th._r)return th._r;const R={};for(const k of['tall','path','sand','mud','moss','myc','water','goo','pave','road','planks','floor','floor2','rug','metal'])if(th[k])R[k]=ramp(th[k]);R.ground=ramp(th.ground[1]);R.shallow=ramp(mixHex(th.water,'#ffffff',.38));R.ctop=ramp(th.cliff[0]);R.cface=ramp(th.cliff[1]);R.wtop=ramp(th.wall[1]);R.wface=ramp(th.wall[0]);th._r=R;return R;},
   paint(m,cx,cy){
     const CT=this.CT,M=this.M,P=CT*TS,S=P+2*M,x0=cx*P-M,y0=cy*P-M,th=THEMES[m.theme]||THEMES.meadow,R=this._ramps(th);

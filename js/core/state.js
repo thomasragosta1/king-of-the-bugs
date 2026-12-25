@@ -5,7 +5,9 @@
 // ─────────────────────────────────────────────────────────────
 const SAVE_KEY='kotb3_slot_',OPT_KEY='kotb3_opts',LEGACY_KEY='kotb_v1_slot_',SAVE_V=3,SLOTS=3;
 const Opts={music:.7,sfx:.8,textSpeed:1,run:'auto',frame:0,shake:true,flash:true,timing:true,lefty:false,arrows:true,follower:true,haptics:true};
-try{Object.assign(Opts,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'));}catch(e){}
+// A device set to "reduce motion" starts without shaking and bright flashes. The options screen has the last word.
+if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)Opts.shake=Opts.flash=false;
+try{const o=JSON.parse(localStorage.getItem(OPT_KEY)||'{}');for(const k in Opts)if(typeof o[k]===typeof Opts[k])Opts[k]=o[k];}catch(e){}
 function saveOpts(){try{localStorage.setItem(OPT_KEY,JSON.stringify(Opts));}catch(e){}}
 
 function freshState(){return{
@@ -39,11 +41,18 @@ const hasCrest=id=>G.crests.includes(id);
 
 const Save={
   info(n){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));if(!d)return null;
-    return{name:d.name||'???',map:d.map,time:d.stats?d.stats.time:0,crests:(d.crests||[]).length,caught:Object.keys(d.caught||{}).length,quest:d.quest,at:d.savedAt,party:(Array.isArray(d.party)?d.party:[]).filter(b=>b&&b.id).map(b=>({id:b.id,lv:b.lv,gold:b.gold})),imported:d.imported,gear:d.gear,done:!!(d.flags&&d.flags.gameDone)};}catch(e){return null;}},
+    return{name:d.name||'???',map:d.map,time:d.stats?d.stats.time:0,crests:(d.crests||[]).length,caught:Object.keys(d.caught||{}).length,quest:d.quest,at:d.savedAt,party:(Array.isArray(d.party)?d.party:[]).filter(b=>b&&b.id).map(b=>({id:b.id,lv:b.lv,gold:b.gold})),imported:d.imported,gear:d.gear,done:!!(d.flags&&d.flags.gameDone)};}
+    catch(e){try{const s=localStorage.getItem(SAVE_KEY+n),k='kotb3_bad_'+n;if(s&&localStorage.getItem(k)===null)localStorage.setItem(k,s);}catch(_){}return null;}},   // unreadable: the slot looks empty and may be played over, so keep what was in it
   any(){for(let i=0;i<SLOTS;i++)if(this.info(i))return true;return false;},
   /** Most recently written slot, or null */
   latest(){let b=null,bt=0;for(let i=0;i<SLOTS;i++){const s=this.info(i);if(s&&(s.at||0)>=bt){bt=s.at||0;b=i;}}return b;},
-  write(n=currentSlot){if(n===null||n===undefined)return false;
+  /** Can this browser keep anything at all? (Private windows and full phones can't.) */
+  works(){try{localStorage.setItem('kotb3_try','1');localStorage.removeItem('kotb3_try');return true;}catch(e){return false;}},
+  /** The same adventure was saved later than this one last was, so another tab has gone on without us. */
+  outdated(n=currentSlot){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));return !!d&&(d.savedAt||0)>(G.savedAt||0);}catch(e){return false;}},
+  /** force: the player has agreed to replace whatever is in the slot. Otherwise an old tab never overwrites newer progress. */
+  write(n=currentSlot,force=false){if(n===null||n===undefined)return false;
+    if(!force&&n===currentSlot&&this.outdated(n)){UI.toast('Another tab has a newer save. Please reload.',{life:240});return false;}
     try{if(typeof World!=='undefined'&&World.player&&World.map){const p=World.player;G.map=World.map.id;G.x=p.x;G.y=p.y;G.dir=p.dir;}
       G.savedAt=Date.now();localStorage.setItem(SAVE_KEY+n,JSON.stringify(G));currentSlot=n;return true;}
     catch(e){console.warn('save failed',e);if(typeof UI!=='undefined')UI.toast('Could not save: storage is full or blocked');return false;}},
@@ -56,4 +65,11 @@ const Save={
       currentSlot=n;return true;}
     catch(e){console.warn('load failed',e);return false;}},
   erase(n){localStorage.removeItem(SAVE_KEY+n);if(currentSlot===n)currentSlot=null;},
+  // ── save codes: a whole save as text, to keep in a note or carry to another phone ──
+  code(n){const s=localStorage.getItem(SAVE_KEY+n);if(!s)return'';let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return'KOTB3.'+btoa(b);},
+  /** The save inside a code, or null. Spaces and line breaks that a note or a message put in do no harm. */
+  decode(text){try{const m=String(text).replace(/\s+/g,'').match(/KOTB3\.([A-Za-z0-9+/]+=*)/);if(!m)return null;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));
+    return d&&typeof d==='object'&&typeof d.name==='string'&&Array.isArray(d.party)&&d.flags&&typeof d.flags==='object'?d:null;}catch(e){return null;}},
+  /** Put a decoded save into a slot. It counts as saved now, so the title offers it first. */
+  put(n,d){try{d.savedAt=Date.now();localStorage.setItem(SAVE_KEY+n,JSON.stringify(d));return true;}catch(e){return false;}},
 };
