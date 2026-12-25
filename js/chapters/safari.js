@@ -522,7 +522,7 @@ function season(){const S=stamps(),r=S.n%SEAS.length,L=[...SEAS.slice(r),...SEAS
 const rot=(a,n)=>a.length?[...a.slice(n%a.length),...a.slice(0,n%a.length)]:a;
 /** The odd ones out for this visit, two on a day ticket and three on a dearer one: kinds this ticket is for that you still lack, then other kinds you lack, then anybody */
 function rarities(cup){const S=stamps(),t=TICK[cup].tier,tr=id=>TIER[id]||0,all=CARD.filter(id=>tr(id)<=t&&(SP[id][0]>=2||TIER[id])&&id!==season().id),need=all.filter(id=>!S.st[id]);
-  return[...rot(need.filter(id=>tr(id)===t),S.n),...rot(need.filter(id=>tr(id)!==t),S.n),...rot(all.filter(id=>S.st[id]),S.n*2)].slice(0,cup==='sprout'?2:3);}
+  return[...rot(need.filter(id=>tr(id)===t),S.n),...rot(need.filter(id=>tr(id)!==t),S.n),...rot(all.filter(id=>S.st[id]),S.n*2)].slice(0,(cup==='sprout'?2:3)+(CARD.filter(id=>!S.st[id]).length<=18?1:0));}
 /** The five contests the bell can call. val: what a score says on the strip */
 const BELLS={
   three:{name:'FIRST TO THREE',line:'Net *three bugs*. Any three. First one there wins.',short:'Any three bugs. Be first!',secs:75,val:v=>v+' of 3'},
@@ -572,12 +572,12 @@ Object.assign(BO,{
   openPark(){const V=this.saf;Object.assign(this,{on:false,dusk:false,t:0,total:1e9,nets:V.qual?12:V.nets0,jar:null,bugs:[],riv:[],feed:[],conf:[],seq:0,rareT:1e9,mercy:true,yields:0,pairT:300,sock:0,caught:0,seen:0,warn:0,potato:null,whistle:0,scr:true,golden:true,visits:0,since:9,tip:V.qual?1:0,ease:0,pines:false,crowd:[]});
     this.map();const spots=[[27,43],[34,42],[25,41],[35,45],[31,40],[29,41]];V.who.forEach((id,i)=>{const w=WHO[id],[x,y]=spots[i],c=CAST[id];const e=this.add({id,name:c.name,sprite:c.sprite,noturn:true,talk:s=>visitorTalk(s,e)},{sprite:c.sprite,x,y,dir:'up',r:w,rid:id,jar:null,st:'think',wait:20+i*24,go:i,skill:clamp(w.skill+CUPS[this.cup].skill-.1,.16,.9),shy:{},n:0,mine:[]});this.riv.push(e);});
     for(const h in HAB)for(let i=0;i<(h==='look'||h==='glass'?1:2);i++)this.spawn(h,{first:true});
-    if(!V.qual){for(let i=0;i<3;i++)this.spawn(V.season.h,{id:V.season.id,first:true});for(const id of this.lacking())this.spawn(CARDH[id],{id,first:true});V.few=CARD.filter(id=>!stamps().st[id]).length<=12;}// a card nearly full: the odd ones come out sooner
+    if(!V.qual){for(let i=0;i<3;i++)this.spawn(V.season.h,{id:V.season.id,first:true});for(const id of this.lacking())this.spawn(CARDH[id],{id,first:true});V.few=CARD.filter(id=>!stamps().st[id]).length<=18;}// a card nearly full: the odd ones are out early
     else for(const id of['ladybug','bee'])this.spawn('meadow',{id,first:true,at:this.open(World.player,9).filter(([x,y])=>Math.abs(x-30)>3).sort(()=>Math.random()-.5)[0]});},
   /** Kinds you still lack that are certain to be about today: one in each place, two when the card is nearly full. The card says where */
-  lacking(){const V=this.saf,S=stamps().st,t=TICK[V.cup].tier,L=CARD.filter(id=>!S[id]&&(TIER[id]||0)<=t&&id!==V.season.id&&!V.rares.includes(id)&&id!=='cometfly'),out=[];for(const h in HAB)out.push(...rot(L.filter(id=>CARDH[id]===h),V.n).slice(0,L.length<16?2:1));return out;},
+  lacking(){const V=this.saf,S=stamps().st,t=TICK[V.cup].tier,L=CARD.filter(id=>!S[id]&&(TIER[id]||0)<=t&&id!==V.season.id&&!V.rares.includes(id)&&id!=='cometfly'),out=[];for(const h in HAB)out.push(...rot(L.filter(id=>CARDH[id]===h),V.n).slice(0,L.length<28?2:1));return out;},
   /** How likely a kind is to turn up. The longer you go without a new stamp, the more the missing ones show themselves */
-  luck(id,w){const V=this.saf;if(!V)return w;const S=stamps();if(V.qual)return SP[id][0]>1?0:w;let k=S.st[id]?.7:2.2+Math.min(6,S.dry||0)*1.5;if(id===V.season.id)k*=4;return w*k;},
+  luck(id,w){const V=this.saf;if(!V)return w;const S=stamps();if(V.qual)return SP[id][0]>1?0:w;let k=S.st[id]?.45:4+Math.min(6,S.dry||0)*2;if(id===V.season.id)k*=4;return w*k;},
   lists(h,c){const V=this.saf;return V?HAB[h].list.filter(l=>(TIER[l[0]]||0)<=TICK[V.cup].tier).map(l=>[l[0],this.luck(l[0],l[1])]):HAB[h].list.filter(l=>!l[2]||l[2].includes(c==='s'?'s-':c==='sk'?'s':'k')).map(l=>[l[0],l[1]*(SP[l[0]][0]>1&&this.k()<.1?.5:1)]);},
   /** What somebody wants just now: on a stroll, whatever they like; when the bell has rung, whatever wins */
   wants(e,b,d){if(!this.saf)return e.r.want(b.b,d);const B=this.bell;if(!B)return b.rare&&e.rid!=='pettibone'||e.mine.length>3+e.n%3&&b.rare?-99:Math.min(60,e.r.want(b.b,d)*.6+18)-d*2;
@@ -622,7 +622,7 @@ Object.assign(BO,{
   safStep(w,busy){const V=this.saf,B=this.bell,p=w.player;
     if(B){B.t++;if(B.goldAt&&!B.gold&&B.t>=B.goldAt)this.goldIn();for(const k in B.sc)if(B.sc[k].pop>0)B.sc[k].pop--;if(B.t%24===0&&this.bugs.filter(b=>!b.held&&!b.hide&&Math.abs(b.x-p.x)<=8&&Math.abs(b.y-p.y)<=7).length<(B.kind==='gold'?4:6))this.bellBug();if(B.t===B.total-10*60&&B.total>999){Sfx('horn',{v:.5});this.news('Ten seconds!','saf_loud');}return;}
     // the odd ones out turn up once each, and stay a while
-    const used=Math.max(1-V.steps/V.steps0,1-this.nets/V.nets0);if(!V.qual&&V.rares.length&&!busy&&(V.seenR||0)<=(V.belled?1:0)+(used>=.7?1:0)+(V.few?1:0)&&this.t>240&&this.t-(V.lastR||-9e9)>60*(V.few?9:20)){V.seenR=(V.seenR||0)+1;V.lastR=this.t;const id=V.rares.shift(),h=homeOf(id),e=this.spawn(h,{id,rare:true});if(e){e.life=60*110;Sfx('chime');this.news(`Something *odd* ${WHERE[h]}`,'saf_loud');}}
+    const used=Math.max(1-V.steps/V.steps0,1-this.nets/V.nets0);if(!V.qual&&V.rares.length&&!busy&&(V.seenR||0)<=(V.belled?1:0)+(used>=.7?1:0)+(V.few?2:0)&&this.t>(V.few?120:240)&&this.t-(V.lastR||-9e9)>60*(V.few?5:20)){V.seenR=(V.seenR||0)+1;V.lastR=this.t;const id=V.rares.shift(),h=homeOf(id),e=this.spawn(h,{id,rare:true});if(e){e.life=60*110;Sfx('chime');this.news(`Something *odd* ${WHERE[h]}`,'saf_loud');}}
     // on the first visit, one comes to find you
     if(V.qual&&!busy&&!V.belled&&++V.lone>60*22&&!this.bugs.some(b=>b.lucky)){V.lone=0;const T=this.near?this.near(5,8):this.open(p,8);if(T.length){this.spawn('meadow',{at:pick(T),id:'ladybug',lucky:true});this.news('Something is following you');}}},
   /** Every step on the grass comes off the ticket. Not while the bell is on: running is free */
@@ -643,7 +643,7 @@ const NETSAY={fled:{fly:"It's gone. *Up*, mostly.",crawl:'It walked off. *Quickl
   there:'Any closer and you would be *wearing* it.',none:'The nectar bottle is *empty*.'};
 const openers={fly:['It hovers. It is thinking about *leaving*.','It lands. It takes off. It lands.'],crawl:["It hasn't seen you. *Probably*.",'It is busy with a leaf.'],hop:['Its legs are *folded*. That means something.','It looks ready to be *elsewhere*.'],swim:['It dents the water. It feels you *coming*.','Rings on the water. Six feet, or eight.'],sit:['It does not move. It has *stripes*.','It smells faintly of wet paint. And *chips*.']};
 Scenes.register('saf_net',{
-  enter(a){this.a=a;const b=a.b;this.m=a.m||new Meeting(b,{calm:a.calm,ran:a.ran,wild:a.practice||a.e&&a.e.lucky?1:a.e&&a.e.prize?2.6:BO.wild()/(1+(a.know||0)*.6+(a.e&&a.e.rare?.6:0)),slip:a.practice||a.e&&a.e.lucky?0:BO.slip()});if(a.tame)this.m.tame=true;this.bd=a.hab==='night'?'forest':(HAB[a.hab]||HAB.meadow).bd;this.phase='in';this.pt=0;this.msg=a.first||pick(openers[SP[b.id][4]]);this.zoom=1;this.shake=0;this.fx=[];this.shown=this.m.calm;this.help=a.help||null;UI.setFocus(a.practice||a.help?'nectar':'net','saf_net');Sfx('spot');
+  enter(a){this.a=a;const b=a.b;this.m=a.m||new Meeting(b,{calm:a.calm,ran:a.ran,wild:a.practice||a.e&&a.e.lucky?1:a.e&&a.e.prize?2.6:BO.wild()/(1+(a.know||0)*.6+(a.e&&a.e.rare?.6:0)),slip:a.practice||a.e&&a.e.lucky||BO.saf&&BO.saf.few&&!stamps().st[b.id]?0:BO.slip()});if(a.tame)this.m.tame=true;this.bd=a.hab==='night'?'forest':(HAB[a.hab]||HAB.meadow).bd;this.phase='in';this.pt=0;this.msg=a.first||pick(openers[SP[b.id][4]]);this.zoom=1;this.shake=0;this.fx=[];this.shown=this.m.calm;this.help=a.help||null;UI.setFocus(a.practice||a.help?'nectar':'net','saf_net');Sfx('spot');
     if(Test.on&&Test.fast||BO.bot)this.auto=true;},
   go(p){this.phase=p;this.pt=0;},
   /** Every move takes a few seconds of the afternoon, and the others don't wait */
