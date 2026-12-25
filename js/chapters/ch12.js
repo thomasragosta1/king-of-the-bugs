@@ -25,6 +25,7 @@ Object.assign(CAST,{
 // ── people ──────────────────────────────────────────────────
 const AL=(id,from,o)=>defChar(id,Object.assign({},CHARS[from],{glasses:undefined},o));
 AL('ch12_kit','alien_nav',{skin:'#a8b8d8',hat:'hardhat',hatC:'#f8c838',hatC2:'#d89820',topC:'#e88848',topC2:'#fff4d0',beltC:'#5a4a5a',bottomC:'#5868a0',extra:[],build:'slim',backdrop:['#7078a8','stars'],pose:'shrug'});
+AL('ch12_docship','doc',{top:'uniform',topC:'#4c70b0',topC2:'#e8b848',beltC:'#3a3050',extra:[]});
 AL('ch12_quib','alien_nav',{skin:'#d8a8d8',hat:'beanie',hatC:'#50b0a0',hatC2:'#f8e0a0',top:'stripes',topC:'#f0b848',topC2:'#e06070',sleeve:'short',bottom:'shorts',bottomC:'#5a68b0',shoes:'#e05868',boots:false,extra:[],build:'kid',backdrop:['#c890c8','dots'],pose:'kid'});
 AL('ch12_mum','alien_cmd',{skin:'#e8b0a0',hat:'veil',hatC:'#f0d8b0',hatC2:'#d06078',top:'dress',topC:'#70a878',topC2:'#f8f0d8',innerC:'#f8f0d8',bottomC:'#70a878',shoes:'#7a5a58',boots:false,build:'round',eyes:'alienhappy',backdrop:['#90b890','dots'],pose:'soft'});
 AL('ch12_q1','alien_eng',{skin:'#90c8a0',hat:'cap',hatC:'#e06858',hatC2:'#a83c40',top:'coat',topC:'#5870a8',topC2:'#f0e0b8',bottomC:'#4a4458',shoes:'#3a3440',boots:false,extra:[],brow:undefined,build:'tall',eyes:'aliensleepy',backdrop:['#98b8d8','plain'],pose:'soft'});
@@ -260,7 +261,7 @@ extendMap('mosswick',{
   objects:[
     ['ship_exterior',41,28,{id:'ch12_ship',if:shipIn,door:{to:'ch12_bridge',at:'door',dir:'up',need:()=>R('c12_board'),who:'cmd',no:s=>s.say('cmd',Q('c12_post')?'*Never* go to a post office with nothing to post. '+posted()+' of five, so far.':'In a moment. There is a *speech*.')}}],
     ...Array.from({length:4},(_,i)=>['ch12_gang',40+i*2,34,{if:shipIn,flat:true}]),
-    D('banner_bunting',14,19),D('banner_bunting',26,19),D('string_lights',22,15),D('balloon',17,17),D('balloon',27,17,{seed:3}),D('balloon',19,18,{seed:5}),
+    D('banner_bunting',26,19),D('string_lights',22,15),D('balloon',17,17),D('balloon',27,17,{seed:3}),D('balloon',19,18,{seed:5}),
     D('market_stall',11,20),D('umbrella_table',23,32,{seed:4}),D('truck_felix',25,26,{dir:'left'}),
     D('sign',26,29,{text:['*YOU ARE HERE.*','Somebody has added, in biro: *"for now".*']}),
     D('ch12_chairs',24,16,{text:['A folding chair, with a RESERVED sign and nobody in it.','*"OLD SEVENTEEN. Back in 17 years. Keep it warm."*']}),
@@ -286,7 +287,7 @@ extendMap('mosswick',{
     {id:'d_nora',name:'BEEKEEPER NORA',sprite:'nora',x:29,y:16,dir:'down',if:launch,talk:gift('nora','c12_g3',["We've brought you some...",],'honey',4,["Nora: Have you got a..."])},
     {id:'d_august',name:'BEEKEEPER AUGUST',sprite:'august',x:30,y:16,dir:'down',if:launch,talk:one('august',["...honey. For the...","*Journey*, Nora. I was going to say *journey*."])},
     {id:'d_queen',name:'QUEEN BEE',sprite:'bug:queenbee',bugSprite:'queenbee',x:30,y:19,dir:'down',if:launch,talk:one('queenbee',["King of the Bugs. *Hm.* I've met him, dear. He sat on my foot.","He has my vote. He had it when he *sat on my foot*."])},
-    {id:'d_elrey',name:'EL REY HÉRCULES',sprite:'elrey',x:15,y:20,dir:'right',if:launch,talk:elreyDay},
+    {id:'d_elrey',name:'EL REY HÉRCULES',sprite:'elrey',x:18,y:21,dir:'right',if:launch,talk:elreyDay},
     {id:'d_rax',name:'WANDERER RAX',sprite:'rax',x:22,y:31,dir:'right',if:launch,talk:one('rax',["Walked to the edge of everything, me.","Never once thought to look *up*. Feel a bit silly."])},
     {id:'d_zara',name:'DUNE SCOUT ZARA',sprite:'zara',x:21,y:31,dir:'right',if:launch,talk:one('zara',["I've drawn you a map of the Moon.","It's a circle. It's *quite* a good circle."])},
     {id:'d_joad',name:'CAMEL MAN JOAD',sprite:'joad',x:17,y:32,dir:'up',if:launch,talk:async s=>{await s.say('joad',['Come to see you off.','...']);await s.wait(40);await s.say('joad',"That's it. That's what I came to do.");}},
@@ -295,7 +296,7 @@ extendMap('mosswick',{
     {id:'d_pett',name:'MR. PETTIBONE',sprite:'pettibone',x:33,y:13,dir:'down',if:launch,talk:one('pettibone',["The museum is shut today. The exhibit is *leaving*.","I've put a sign on the bed. *BACK SOON.* I would like that to be historically accurate."])},
     {id:'d_agnes',name:'AGNES',sprite:'old2',x:13,y:23,dir:'right',if:launch,talk:s=>s.say('d_agnes',["Up all night with those *crickets*.","...Don't you dare tell anyone I said it was lovely."])},
     {id:'d_wendell',name:'WENDELL',sprite:'old1',x:29,y:22,dir:'left',if:launch,talk:s=>s.say('d_wendell',["Flying saucer in the pond. *Told* them. Forty years I've told them.","I thought I'd be happier. Now what do I *do?*"])},
-    {id:'d_baker',name:'BAKER',sprite:'chef',x:14,y:20,dir:'down',if:launch,talk:gift('d_baker','c12_g4',["Launch buns! Same as the Napper, but I've stood it *up*.",],'leafwrap',2,"The pointy end's the *front*.")},
+    {id:'d_baker',name:'BAKER',sprite:'chef',x:10,y:21,dir:'down',if:launch,talk:gift('d_baker','c12_g4',["Launch buns! Same as the Napper, but I've stood it *up*.",],'leafwrap',2,"The pointy end's the *front*.")},
     {id:'d_tour',name:'TOURIST',sprite:'man3',x:31,y:35,dir:'right',if:launch,talk:s=>s.say('d_tour',["We came back for the mug. Then a *spaceship* landed in the pond.","Best village we've ever been to. *Terrible* parking."])},
     {id:'d_ant',name:'ONE OF US',sprite:'bug:armyant',bugSprite:'armyant',x:19,y:22,dir:'down',if:launch,talk:s=>s.say('d_ant',["We came. *All eleven million* of us.","Please look where you are standing."])},
     {id:'d_cat',name:'CAT',sprite:'cat',x:36,y:21,dir:'left',move:'look',if:launch,talk:async s=>{s.sfx('blip',{r:2});await s.emote('d_cat','...');await s.read('The cat has seen the ship. The cat has decided the ship is *also* furniture.');}},
@@ -406,16 +407,16 @@ defMap('ch12_bridge',{
     /*end*/],
   objects:[
     ['porthole',1,1,{}],['console_big',6,3,{text:()=>P('c12_blue')?'The word *START* is lit up. It looks very pleased with itself.':['*419 MILLION YEARS LATE*, says a small red light.','Somebody has stuck a note over it. *"Yes. Thank you."*']}],['porthole',14,1,{}],
-    ['ch12_seat',3,6,{}],['ch12_seat',13,6,{}],['ch12_seat',3,9,{}],['ch12_seat',13,9,{v:1,text:['The *fourth* chair. There is a coffee ring on the arm.','Someone has dusted it, all except the ring.']}],
+    ['ch12_seat',3,5,{}],['ch12_seat',13,5,{}],['ch12_seat',3,9,{}],['ch12_seat',13,9,{v:1,text:['The *fourth* chair. There is a coffee ring on the arm.','Someone has dusted it, all except the ring.']}],
     ['velvet_rope',5,8,{if:()=>!P('c12_blue')}],['velvet_rope',10,8,{if:()=>!P('c12_blue')}],
-    ['blue_thing',8,7,{id:'ch12_blue',label:'Touch it',talk:touchBlue}],['clipboard_holo',15,4,{text:['*LAUNCH LIST.* Every box is ticked.','At the very bottom, in tiny writing: *"see also: blue thing (do not)".*']}],
+    ['blue_thing',8,7,{id:'ch12_blue',label:'Touch it',talk:touchBlue}],['ch12_start',8,7,{solid:false,if:()=>!!flag('c12_flap')}],['ch12_review',4,2,{solid:false,label:'Look',usable:()=>true,talk:review}],['clipboard_holo',15,4,{text:['*LAUNCH LIST.* Every box is ticked.','At the very bottom, in tiny writing: *"see also: blue thing (do not)".*']}],
     ['plant_pot',1,10,{text:'A fern, in a seatbelt.'}],['parcel_stack',1,3,{text:'Forty-one toasters. They have come to see the *launch*.'}],
   ],
   npcs:[
-    {id:'cmd',sprite:'alien_cmd',x:3,y:5,dir:'right',noturn:true,if:()=>!over()||true,talk:s=>over()?ferry(s):s.say('cmd',['I have been saying *"launch"* in the mirror.','Do not tell the others about the *mirror*.'])},
-    {id:'nav',sprite:'alien_nav',x:13,y:5,dir:'left',noturn:true,talk:s=>over()?ferry(s):s.say('nav',['Moon. *Big* one. Up. Got it.','...*Which* up?'])},
+    {id:'cmd',sprite:'alien_cmd',x:4,y:6,dir:'right',noturn:true,talk:s=>over()?ferry(s):s.say('cmd',['I have been saying *"launch"* in the mirror.','Do not tell the others about the *mirror*.'])},
+    {id:'nav',sprite:'alien_nav',x:12,y:6,dir:'left',noturn:true,talk:s=>over()?ferry(s):s.say('nav',['Moon. *Big* one. Up. Got it.','...*Which* up?'])},
     {id:'eng',sprite:'alien_eng',x:6,y:6,dir:'right',talk:s=>s.say('eng',P('c12_blue')?'Start. It said *start*.':"I'm not looking. If anybody asks, I was not *looking*.")},
-    {id:'b_jesse',name:'JESSE',sprite:'jesse',x:12,y:9,dir:'left',if:()=>!over(),talk:s=>s.say('jesse',["They said sit anywhere. Then I picked *that* one, and it went really quiet.","So I'm standing. Next to it. *Politely*."])},
+    {id:'b_jesse',name:'JESSE',sprite:'jesse',x:12,y:10,dir:'left',if:()=>!over(),talk:s=>s.say('jesse',["They said sit anywhere. Then I picked *that* one, and it went really quiet.","So I'm standing. Next to it. *Politely*."])},
   ],
   exits:[{x:7,y:11,w:3,h:2,to:'mosswick',at:'ch12_ramp',dir:'down',fixed:true}],
   onEnter:async s=>{if(!Q('c12_board'))return;
@@ -429,6 +430,16 @@ defMap('ch12_bridge',{
     await s.say('eng',["Somebody should try it.","Somebody who isn't *me*."]);s.bars(false);s.quest('c12_blue');},
 });
 thing('ch12_seat',{w:1,h:1,size:[26,40],paint(p,o){const r=o.v?ramp('#8c8878'):NAVY;p.rect(9,30,8,5,'#cdd6ea');p.ell(12.5,36,8,2.4,'#98a4ca');p.rect(4,8,17,20,'#98a4ca');p.rect(4,8,17,2,'#ffffff');p.rect(6,10,13,14,r[2]);p.rect(6,10,13,1,r[3]);p.rect(6,17,13,1,r[1]);p.rect(3,23,19,7,r[2]);p.rect(3,23,19,2,r[3]);p.rect(3,29,19,1,r[0]);p.rect(1,19,4,8,'#eef2fa');p.rect(20,19,4,8,'#cdd6ea');if(o.v)p.ring(22,20,1.6,1,'#7a4a2c',1);done(p,12.5,36,9,2.4,.42);}});
+// the front of the plinth, with the sign gone: what it said all along
+thing('ch12_start',{w:1,h:1,solid:false,size:[38,60],frames:2,fps:2,light:{x:8,y:-10,r:30,c:'#80ffb0',a:.9},paint(p){},live(p,o,f){
+  p.poly([[1,57],[13,50],[15,55],[4,59]],'#fff8e8');p.line(1,57,13,50,'#d83828');p.line(4,59,15,55,'#a02020');p.line(5,56,12,52.6,'#d02820');
+  p.rect(5,43,29,15,'#14323c');p.rect(6,44,27,13,f?'#38c080':'#2ca068');p.rect(6,44,27,1,'#b8ffd8');p.rect(6,56,27,1,'#1c6c50');txt(p,'START',20,48,'#ffffff',TINY);p.outline('auto',{k:.42});}});
+// the review from the visitors' book, framed. And the frame, framed.
+const REVIEWS=['A lovely hello.','Very good slides.','Worth the wait.'];
+const reviewed=()=>{const r=flag('c6_review');return typeof r==='string'?r:typeof r==='number'&&r!==true?REVIEWS[r]||REVIEWS[0]:r?REVIEWS[0]:null;};
+thing('ch12_review',{w:1,h:1,solid:false,size:[28,28],paint(p){for(const[i,c,d]of[[0,GOLD[2],GOLD[0]],[3,OAK[3],OAK[0]],[6,GOLD[3],GOLD[1]]]){p.rect(1+i,1+i,26-i*2,24-i*2,c);p.rect(1+i,1+i,26-i*2,1,'#fff0c0');p.rect(1+i,24-i,26-i*2,1,d);p.rect(3+i,3+i,22-i*2,20-i*2,d);}p.rect(9,9,10,8,'#fffaf0');p.rect(11,11,6,1,INK);p.rect(11,13,4,1,INK);p.outline('auto',{k:.42});}});
+async function review(s){const r=reviewed();if(!r)return s.read(['An empty frame. The frame is in a *frame*.','They are keeping it for a *review*. They have been keeping it for a while.']);
+  await s.read(['*"'+r+'"*','It has been framed. Then somebody framed the *frame*.']);if(!over()&&!flag('c12_rev')){setFlag('c12_rev');s.face('cmd','player');await s.say('cmd','It is our *first*. I read it before bed.');s.face('cmd','right');}}
 const ferry=async s=>{const i=await s.choose('nav','Where to? I know *all* the ways. I just don\'t know which one this is.',['The Moon','Mosswick','Nowhere']);if(i===0)await s.warp('moon','start','down','white');else if(i===1)await s.warp('mosswick','ch12_ramp','down','fade');};
 MAPS.mosswick.gates.ch12_ramp=[45,34];
 let shy=0;
@@ -440,7 +451,7 @@ async function touchBlue(s){
   if(i===2){await s.say('eng','...');await s.wait(40);await s.say('eng','*Quickly.*');return;}
   s.bars(true);s.music(null);s.face('player','up');await s.wait(40);s.sfx('hum');s.flash('#70c8ff',40);await s.wait(110);
   await s.read('Nothing happens.');await s.wait(50);await s.say('eng','*Ha.* You see? Four hundred million years I\'ve been t...');s.sfx('click');await s.wait(24);
-  await s.read(['A little flap drops open under the blue thing. It has been stuck since the *Devonian*.','There is a word behind it. One word, in friendly letters.']);await s.wait(20);
+  await s.read('The little sign falls off. It has been hanging by one screw since the *Devonian*.');setFlag('c12_flap');World.refresh();s.sfx('ding');s.burst([8,7],'spark',10);await s.wait(50);await s.read('There is a word behind it. One word, in friendly letters.');await s.wait(20);
   await s.read('*START.*');await s.wait(90);
   s.face('cmd','eng');s.face('nav','eng');s.face('b_jesse','eng');await s.wait(50);await s.say('cmd','ENG.');await s.wait(40);await s.emote('eng','sweat',40);
   await s.say('cmd','If nobody has ever *started* it. How have we been flying the ship?');await s.wait(60);s.face('nav','up');await s.say('nav','...*Downhill.*');await s.wait(80);
@@ -1087,7 +1098,7 @@ async function longRound(s){
 async function deskLook(s){
   const i=flag('c12_dl')||0;
   if(!R('c12_desk'))return s.read(['Somebody\'s desk. There is nobody at it.','The chair is still *warm*.']);
-  await s.read([['A photo, in a nice frame. It\'s *you*. You\'re asleep. Someone has put a paper *party hat* on you.'],['A mug. *WORLD\'S OK-EST DOCTOR.* The coffee in it has gone cold. The spoon has gone *green*.'],['A crossword. Every square is filled in, except for one word.','*Seven letters. "Home."*']][i%3]);setFlag('c12_dl',i+1);
+  await s.read([['A photo, in a nice frame. It\'s *you*. You\'re asleep. Someone has put a paper *party hat* on you.'],['A mug. *WORLD\'S OK-EST DOCTOR.* The coffee in it has gone cold. The spoon has gone *green*.'],P('c12_desk')?['A crossword. Every square is filled in. One of the answers is in much *shakier* writing.','*Seven letters. "Home."*']:['A crossword. Every square is filled in, except for one word.','*Seven letters. "Home."*'],['The drawer is open a crack. Something in there has *sequins* on it.','You close it. Doctors have a right to privacy.']][i%4]);setFlag('c12_dl',i+1);
 }
 // ── the glasses ─────────────────────────────────────────────
 // Two portraits and one blink. That's all it needs.
@@ -1100,6 +1111,85 @@ Scenes.register('ch12_glasses',{
     // the lids: down before, up after
     const k=n<70?0:n<90?(n-70)/20:n<104?1:n<130?1-(n-104)/26:0;if(k>0){X.fillStyle='#0c0a1c';const h=Math.round(GH/2*k*k);X.fillRect(0,0,GW,h+(k===1?4:0));X.fillRect(0,GH-h,GW,h);}
     const a=n<16?1-n/16:n>314?(n-314)/16:0;if(a>0){X.globalAlpha=clamp(a,0,1);X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}}
+});
+// ── what he saw, from the ship ──────────────────────────────
+// Three small pictures under the talking. The script moves them on with CONF.k.
+const CONF={k:0};
+const PX={rect(x,y,w,h,c){X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),w,h);}},obj=(type,o={},seed=0)=>objArt(OBJ[type],{o,seed},World.t);
+const nightPic=()=>art('night',240,216,p=>{
+  for(let y=0;y<216;y++)p.rect(0,y,240,1,mix('#0e1238','#4a4c88',clamp(y/140,0,1)));
+  for(let y=0;y<140;y++)for(let x=0;x<240;x++)if((x+y)%2&&hash2(x>>1,y>>1,7)<.03)p.set(x,y,mix('#0e1238','#5a5c98',clamp(y/140,0,1)));
+  for(let i=0;i<90;i++){const x=hash2(i,1)*240|0,y=hash2(i,2)*118|0;p.set(x,y,i%6?'#98a8e0':'#fff6d8');if(i%17===0)twinkle(p,x,y,1,'#fff6d8');}
+  p.ell(212,22,11,11,'#f4ecd0');p.ell(208,19,9.5,9.5,'#fffbe8');p.ell(215,25,2,1.6,'#dcd0b0');p.ell(208,17,1.6,1.2,'#e8dcc0');
+  // hills, a wood, a village, a field
+  const hill=(y0,a,f,c)=>{for(let x=0;x<240;x++){const h=Math.round(y0+Math.sin(x*f)*a+Math.sin(x*f*2.3+1)*a*.4);p.rect(x,h,1,216-h,c);}};
+  hill(118,6,.022,'#2c3468');for(let i=0;i<30;i++){const x=i*8.4+hash2(i,4)*5,h=7+hash2(i,5)*6,y=119+Math.sin(x*.022)*6;p.ell(x,y,4+hash2(i,6)*3,h*.7,'#242c5c');}
+  hill(132,4,.03,'#1f3a58');for(const[x,y]of[[24,128],[40,131],[56,127],[74,130]]){p.rect(x,y-5,9,7,'#38345c');p.poly([[x-2,y-5],[x+4.5,y-11],[x+11,y-5]],'#4c3c60');p.rect(x+2,y-3,2,2,'#f8d070');if(x%3)p.rect(x+6,y-3,2,2,'#f8d070');}
+  hill(142,2,.05,'#1c4850');for(let i=0;i<150;i++){const x=hash2(i,11)*240|0,y=145+hash2(i,12)*66|0;p.rect(x,y,1,2,i%3?'#286058':'#347468');}
+  for(let i=0;i<16;i++){const x=102+i*9;p.rect(x,140,1,6,'#6c5c78');p.rect(x-3,142,9,1,'#6c5c78');}
+});
+const hullPic=()=>art('nighthull',200,96,p=>{
+  p.ell(80,8,112,58,'#5c6c98');p.ell(80,6,111,57,'#a8b4d4');p.ell(76,2,106,54,'#dce4f4');p.ell(70,-6,98,48,'#ffffff');
+  for(let a=.28;a<2.9;a+=.13){const x=80+Math.cos(a)*103,y=7+Math.sin(a)*49;p.ell(x,y,2.2,1.8,'#e0b040');p.set(x-1,y-1,'#fff0b0');}
+  p.ell(126,48,16,8,'#4c5880');p.ell(126,47,14,6.4,'#7c8cb8');p.ell(126,49,9,4,'#58f0c8');p.ell(126,48.4,6,2.4,'#d8fff0');
+  p.outline('auto',{k:.42});});
+const tinyKid=(x,y,cap,up)=>{const r=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x+a),Math.round(y+b),w,h);};r(-3,-8,6,4,'#f0c090');r(-3,-10,6,3,cap);if(cap==='#d84038')r(-4,-8,8,1,'#a82c2c');r(-2,-4,5,3,cap==='#d84038'?'#e8e0d0':'#58a870');r(-2,-1,2,1,'#38405c');r(1,-1,2,1,'#38405c');if(up){r(-4,-7,1,3,'#f0c090');r(3,-7,1,3,'#f0c090');}};
+Scenes.register('ch12_night',{
+  enter(){this.n=0;this.s=0;this.k0=-1;CONF.k=0;},
+  update(){this.n++;if(CONF.k!==this.k0){this.k0=CONF.k;this.s=0;}this.s++;if(this.k0===9){if(this.s>18||typeof Test!=='undefined'&&Test.fast)Scenes.pop();}},
+  draw(){const n=this.n,k=this.k0<0?0:this.k0,q=k===9?6:k,s=this.s;X.save();X.scale(2,2);X.imageSmoothingEnabled=false;X.drawImage(nightPic(),0,0);
+    const KX=168,KY=152,bx=112,by=58,up=q===2?clamp((s-20)/170,0,1):q>=3&&q<5?1:0,ride=q===3?clamp((s-34)/90,0,1):q===4?1:0;
+    // fireflies in the field
+    for(let i=0;i<14;i++){const a=.35+.65*Math.max(0,Math.sin(n*.05+i*1.7));X.globalAlpha=a;X.fillStyle='#f0f890';X.fillRect(100+(hash2(i,3)*130|0)+Math.round(Math.sin(n*.02+i)*4),134+(hash2(i,4)*24|0)+Math.round(Math.cos(n*.03+i*2)*2),1,1);}X.globalAlpha=1;
+    // the beam
+    if(q>=2&&q<=4){const w=q===2?clamp(s/14,0,1):1,fl=q===4?(s>46?0:s%7<3?.35:.9):1;for(let j=4;j;j--){X.globalAlpha=.13*w*fl;X.fillStyle=j>2?'#80ffd8':'#f0fff8';X.beginPath();X.moveTo(bx-3-j,by);X.lineTo(bx+3+j,by);X.lineTo(KX+6+j*5*w,KY+2);X.lineTo(KX-6-j*5*w,KY+2);X.fill();}X.globalAlpha=1;
+      for(let i=0;i<9;i++){const u=((n*.008+i/9)%1);X.fillStyle='#f0fff0';X.globalAlpha=.8*fl*w;X.fillRect(Math.round(lerp(KX,bx,u)+Math.sin(n*.1+i*2)*4),Math.round(lerp(KY,by,u)),1,1);}X.globalAlpha=1;}
+    // a jar, a small person, and the other small person
+    const jx=lerp(KX,bx+26,up*.62),jy=lerp(KY-13,by+34,up*.72)+(up?Math.sin(n*.08)*1.5:0),fall=q===4?clamp((s-46)/36,0,1):q>=5?1:0;
+    const hop=(q===1&&s<44)?Math.abs(Math.sin(s*.22))*5:0;tinyKid(KX-15,KY-hop,'#7a5030',q===1&&s<60||q>=2&&q<=4);
+    if(q<5){let px=KX,py=KY,hold=q<2;if(q===3){const l=clamp((s-10)/24,0,1);px=lerp(KX,jx,Math.max(l*.6,ride));py=lerp(KY,jy+9,Math.max(l*.5,ride));if(s<10)py=KY+1;}if(q===4){px=lerp(jx,KX+4,fall);py=lerp(jy+9,KY-2,fall*fall);}tinyKid(px,py,'#d84038',hold||q>=3);}
+    if(q<6){const gone=q>=5?1:q===4?clamp((s-46)/60,0,1):0,gx=gone?lerp(jx,KX-9,gone):jx,gy=gone?lerp(jy,KY-3,gone*gone):jy;X.globalAlpha=.3;X.fillStyle='#ffe890';X.beginPath();X.arc(gx,gy,7+Math.sin(n*.1),0,7);X.fill();X.globalAlpha=1;X.fillStyle='#d8f4f8';X.fillRect(Math.round(gx)-3,Math.round(gy)-3,6,6);X.fillStyle='#5878b0';X.fillRect(Math.round(gx)-2,Math.round(gy),4,2);X.fillStyle='#e0b040';X.fillRect(Math.round(gx)-3,Math.round(gy)-4,6,1);}
+    // and then something soft
+    if(q>=5){const u=clamp(s/(q===5?70:1),0,1);for(let i=0;i<9;i++){const a=i/9*Math.PI,r=30*(1-u)+7;X.strokeStyle='#fff4e8';X.globalAlpha=.35+.5*u;X.lineWidth=1;X.beginPath();X.moveTo(KX+4+Math.cos(a)*r*1.4,KY+4);X.quadraticCurveTo(KX+4+Math.cos(a)*r*.4,KY-10*u-6,KX+4,KY-6);X.stroke();}X.globalAlpha=u;X.fillStyle='#d8c8d0';X.beginPath();X.ellipse(KX+4,KY-5,7,8,0,0,7);X.fill();X.fillStyle='#fff8f0';X.beginPath();X.ellipse(KX+3,KY-6,5.5,7,0,0,7);X.fill();X.fillStyle='#e8d8dc';for(let j=0;j<4;j++)X.fillRect(KX-2,KY-11+j*3,11,1);X.globalAlpha=1;}
+    // the ship, and its one lit window, and who is at it
+    X.drawImage(hullPic(),-14,-6+Math.round(Math.sin(n*.02)*1));const wx=58,wy=27+Math.round(Math.sin(n*.02));X.fillStyle='#4c5880';X.beginPath();X.arc(wx,wy,15,0,7);X.fill();X.fillStyle='#e0b040';X.beginPath();X.arc(wx,wy,14,0,7);X.fill();X.save();X.beginPath();X.arc(wx,wy,11.5,0,7);X.clip();X.fillStyle='#ffe0a0';X.fillRect(wx-12,wy-12,24,24);X.fillStyle='#f8c878';X.fillRect(wx-12,wy+4,24,8);
+    Chars.draw(X,'ch12_docship',wx+(q===2&&s<14?3:0),wy+13-(q===1&&s>30&&s<60?Math.abs(Math.sin((s-30)*.2))*3:0),q===0?'down':'right',0,{});X.restore();
+    const e=q===1&&s>30&&s<80?'!':q===4&&s>50?'!':null;if(e){X.fillStyle='#fff';X.fillRect(wx+9,wy-22,10,12);X.fillStyle='#d83828';X.fillRect(wx+13,wy-20,2,5);X.fillRect(wx+13,wy-14,2,2);}
+    const f=n<18?1-n/18:k===9?clamp(s/18,0,1):0;if(f>0){X.globalAlpha=f;X.fillStyle='#0c0a1c';X.fillRect(0,0,240,216);}X.restore();}
+});
+// Ten years, from the outside. Nobody says anything.
+const SEAS=[['#a8d8f0','#88c070','#f0b8c8'],['#78c0f0','#4c9c50','#4c9c50'],['#d8c0b8','#c89048','#e08838'],['#b8c8dc','#eef4fc','#e8f0f8']];
+const sitPic=()=>art('sit',160,144,p=>{
+  p.rect(0,0,160,62,'#dce4d0');for(let x=4;x<160;x+=14)p.rect(x,0,1,40,'#c8d4c0');p.rect(0,40,160,22,'#a0c4b8');p.rect(0,40,160,2,'#f4f0e0');for(let x=0;x<160;x+=10)p.rect(x,42,1,20,'#8cb4a8');p.rect(0,58,160,4,'#5c7c80');p.rect(0,58,160,1,'#7c9c9c');
+  for(let y=62;y<144;y++)for(let x=0;x<160;x++){const c=((x>>4)+((y-62)>>4))&1,e=x%16===0||(y-62)%16===0;p.set(x,y,e?'#a89c94':c?'#d0c4b0':'#c0b4a4');}
+  p.rect(0,62,160,2,'#94887c');
+  p.rect(55,5,52,42,'#5a4a50');p.rect(56,6,50,40,'#fffaf0');p.rect(52,46,58,4,'#fffaf0');p.rect(52,50,58,1,'#8a98a0');
+  p.rect(115,10,40,22,'#6a4c38');p.rect(115,10,40,1,'#a87850');p.rect(117,12,36,18,'#24303c');
+  p.rect(48,100,64,26,'#8c4c5c');p.rect(50,102,60,22,'#a86474');for(let x=54;x<108;x+=8)p.rect(x,112,4,2,'#d8a0a0');for(let y=100;y<126;y+=3){p.rect(46,y,2,1,'#e8d0b8');p.rect(112,y,2,1,'#e8d0b8');}
+  p.rect(116,84,36,5,'#a87850');p.rect(116,84,36,1,'#d8a878');p.rect(116,89,36,2,'#6a4838');for(const x of[118,147])p.rect(x,91,3,14,'#7a5440');p.ell(134,105,20,2,'#8c80743a');});
+Scenes.register('ch12_sit',{
+  enter(){this.n=0;},LEN:570,
+  update(){this.n++;if(typeof Test!=='undefined'&&Test.fast)this.n+=40;if(this.n>50&&this.n<490&&this.n%43===0)Sfx('drop',{v:.35});if(this.n===505)Sfx('emote');if(this.n>this.LEN)Scenes.pop();},
+  draw(){const n=this.n,u=clamp((n-50)/430,0,1),yr=u*10,day=Math.round(u*3652),sn=Math.floor(yr*4),m=yr*4-sn,A=SEAS[sn%4],B=SEAS[(sn+1)%4],k=clamp((m-.6)/.4,0,1),W=n>505;
+    X.save();X.scale(3,3);X.imageSmoothingEnabled=false;X.drawImage(sitPic(),0,0);
+    // the window
+    X.save();X.beginPath();X.rect(58,8,46,36);X.clip();X.fillStyle=mix(A[0],B[0],k);X.fillRect(58,8,46,36);X.fillStyle=mix(A[1],B[1],k);X.fillRect(58,34,46,10);X.fillRect(58,32,20,3);X.fillRect(62,31,10,2);
+    X.fillStyle='#6c4c40';X.fillRect(89,24,3,14);X.fillStyle=mix(A[2],B[2],k);X.fillRect(82,14,17,10);X.fillRect(84,12,13,14);X.fillRect(80,17,21,5);X.fillStyle='#ffffff50';X.fillRect(84,13,5,2);
+    for(let i=0;i<14;i++){const w=sn%4;if(w===1)continue;const x=58+((hash2(i,1)*46+n*(w===3?.2:.4))%46),y=8+((hash2(i,2)*36+n*(w===3?.5:w===2?.6:2))%36);X.fillStyle=w===0?'#f0faff':w===2?'#f0a850':'#ffffff';X.fillRect(x|0,y|0,1,w===0?3:1);}X.restore();
+    X.fillStyle='#fffaf0';X.fillRect(80,8,2,36);X.fillRect(58,25,46,2);
+    txt(PX,'DAY',135,14,'#88a0a0');txt(PX,String(day),135,21,'#f8e8a0',BOLD);
+    X.drawImage(obj('bed_hospital',{cocoon:true}),14,52);X.drawImage(obj('ch12_doclamp',{}),86,38);
+    const cups=Math.min(10,Math.floor(yr+.02));for(let i=0;i<cups;i++){const x=118+(i%5)*6,y=79-(i>4?5:0);X.fillStyle='#fffaf0';X.fillRect(x,y,4,5);X.fillRect(x+4,y+1,1,2);X.fillStyle=['#c04048','#58a0a0','#e0a838','#7080c0','#a868a0'][i%5];X.fillRect(x,y+2,4,1);X.fillStyle='#5c4858';X.fillRect(x,y+4,4,1);}
+    X.drawImage(obj('stool',{}),62,92);
+    const nod=!W&&(sn>>2)%3===1;Chars.draw(X,'doctor',70,W?106:104+(nod?1:0),'left',0,{});
+    if(!W&&!nod){X.fillStyle='#fffaf0';X.fillRect(59,95,7,6);X.fillStyle='#b8a890';for(let i=0;i<6;i++)X.fillRect(60+(i%3)*2,96+(i>2?2:0),1,1);}
+    // somebody with a blanket, once
+    const f=n-240;if(f>0&&f<170){const x=f<60?lerp(172,82,f/60):f<100?82:lerp(82,172,(f-100)/70);Chars.draw(X,'nurse',x,114,f<100?'left':'right',f<60||f>100?1+(f>>3)%2:0,{});}
+    if(n>312&&!W){X.fillStyle='#a84858';X.fillRect(63,95,14,10);X.fillStyle='#d87c84';X.fillRect(63,95,14,2);X.fillStyle='#f0c8b0';X.fillRect(63,99,14,1);X.fillRect(63,102,14,1);}
+    if(nod){const z=n%48;X.globalAlpha=clamp(2-z/24,0,1);X.fillStyle='#5c6c90';const x=78+(z>>3),y=84-(z>>2);X.fillRect(x,y,4,1);X.fillRect(x+2,y+1,1,1);X.fillRect(x+1,y+2,1,1);X.fillRect(x,y+3,4,1);X.globalAlpha=1;}
+    if(W){X.fillStyle='#4a3a48';X.fillRect(65,68,11,13);X.fillStyle='#fff';X.fillRect(66,69,9,11);X.fillStyle='#d83828';X.fillRect(70,71,2,4);X.fillRect(70,76,2,2);if((n>>2)%3===0){X.fillStyle='#fff';X.fillRect(29,66,1,3);X.fillRect(24,72,2,1);X.fillRect(34,73,2,1);}}
+    const g=X.createRadialGradient(92,56,8,92,72,96);g.addColorStop(0,'rgba(255,226,150,.38)');g.addColorStop(.45,'rgba(255,200,140,.08)');g.addColorStop(1,'rgba(24,14,48,.62)');X.fillStyle=g;X.fillRect(0,0,160,144);
+    const a=n<24?1-n/24:n>this.LEN-26?clamp((n-this.LEN+26)/26,0,1):0;if(a>0){X.globalAlpha=a;X.fillStyle='#0c0a1c';X.fillRect(0,0,160,144);}X.restore();}
 });
 async function confession(s){
   if(!Q('c12_desk'))return;
@@ -1117,37 +1207,41 @@ async function confession(s){
   if(a===2)await s.say('ch12_doc','Are they? People *scream*, usually. ...One person. Once. I bought the glasses.');
   if(a===0){await s.say('ch12_doc','Nobody\'s called me that for...');await s.wait(40);await s.say('ch12_doc','How *are* they?');await s.choose(null,'',['They kept your chair.']);}
   await s.wait(20);await s.say('ch12_doc','...With the *coffee ring?*');await s.wait(30);await s.read('You nod.');await s.wait(80);await s.emote('ch12_marshall','...',70);await s.wait(20);
-  await s.say('ch12_doc',['I was the ship\'s doctor. It\'s a quiet job. Nobody was ever *ill*.','So I did the nights.']);
-  await s.say('ch12_doc',['One night, ten years ago, I had the window open. And down in a field, a *child* shouted something.']);await s.wait(30);await s.say('ch12_doc','"All hail *King*."');await s.wait(50);
-  await s.say('ch12_doc',['Four hundred million years we\'d been asking every pond on Earth for the *King of the Bugs*.','And there he was. In a *jam jar*. In a *hat*.']);
-  await s.say('ch12_doc','I was so happy I hit the beam with my *elbow*.');await s.wait(60);
-  await s.say('ch12_doc',['It was only set for *him*. One small parcel.','And you jumped in after it.']);await s.wait(40);await s.say('ch12_doc','Nobody jumps *in*.');await s.wait(70);
-  await s.say('ch12_doc',['It broke. You fell. *She* had you wrapped up before I\'d found the stairs.']);await s.wait(40);
+  await s.say('ch12_doc','I was the ship\'s doctor. Nobody was ever *ill*. So I did the *nights*.');
+  const film=s.scene('ch12_night');await s.wait(80);
+  await s.say('ch12_doc','Ten years ago I had the window open. Down in a field, a *child* shouted something.');CONF.k=1;await s.wait(80);await s.say('ch12_doc','"All hail *King*."');await s.wait(40);
+  await s.say('ch12_doc',['Four hundred million years we\'d been asking every pond on Earth for the *King of the Bugs*.','And there he was. In a *jam jar*.']);await s.wait(20);
+  await s.say('ch12_doc','I was so happy I hit the beam with my *elbow*.');CONF.k=2;s.sfx('click');await s.wait(8);s.sfx('beam');await s.wait(150);
+  await s.say('ch12_doc','It was only set for *him*. One small parcel.');CONF.k=3;s.sfx('hop');await s.wait(130);await s.say('ch12_doc','Nobody jumps *in*.');CONF.k=4;s.sfx('powerdown');await s.wait(100);CONF.k=5;await s.wait(80);
+  await s.say('ch12_doc','*She* had you wrapped up before I\'d found the *stairs*.');await s.wait(50);CONF.k=9;await film;await s.wait(30);
   const ask=['Why was I in the ENTOMOLOGY department?','Which bug was mine?','Were you ever going to tell me?'],left=[0,1,2];
   while(left.length){const c=left[await s.choose('ch12_doc',left.length===3?'You\'ll want to *ask* me things.':left.length===2?'Go on.':'...',left.map(i=>ask[i]))];left.splice(left.indexOf(c),1);
     if(c===0){
       await s.say('ch12_doc','Has nobody *told* you?');await s.wait(40);await s.read('Nobody has told you.');await s.wait(20);
-      await s.say('ch12_doc',['You weren\'t *ill*. I looked it up. You went in small. You were wrapped in silk. You didn\'t eat, and you *grew*.','That isn\'t a coma. That\'s a *pupa*.']);await s.wait(40);
-      await s.say('ch12_doc',['The hospital wanted to *wake you up*. You must never, *ever* do that. They come out half made.','So I bought a white coat. I bought the *darkest* glasses in the shop.','And I put up a sign that said *ENTOMOLOGY*. So they\'d have to bring you to *me*.']);await s.wait(20);
-      await s.say('ch12_doc',['There\'s only one treatment. Keep it warm. Keep it quiet.','And *sit* with it.']);await s.wait(70);await s.say('ch12_doc','So I sat with it.');await s.wait(60);
+      await s.say('ch12_doc',['You were wrapped in silk. You didn\'t eat, and you *grew*.','That isn\'t a coma. That\'s a *pupa*.']);await s.wait(40);
+      await s.say('ch12_doc',['The hospital wanted to *wake you up*. You must never do that. They come out half made.','So I bought a white coat, and the *darkest* glasses in the shop. I put up a sign that said *ENTOMOLOGY*.','They had to bring you to *me*.']);await s.wait(20);
+      await s.say('ch12_doc','There\'s only one treatment. You keep it warm, and you *sit* with it.');await s.wait(40);await s.scene('ch12_sit');await s.wait(40);await s.say('ch12_doc','So I sat with it.');await s.wait(60);
     }else if(c===1){
-      await s.say('ch12_doc',['There were *four* jars. The fourth one had a label.','I tore it. You saw me hide the end of it. *-ING.*']);await s.wait(20);
-      await s.say('ch12_doc',['You\'d have gone straight to him. He\'d have *signed*. Parcel delivered. Job done.','And then they send you *home*.']);await s.wait(50);
+      await s.say('ch12_doc',['There were *four* jars. The fourth one only had half a label.','*-ING.*']);await s.wait(40);
+      await s.say('ch12_doc',['I told myself it could be anything. *Wing.* *Thing.*','It could have been a jar of *thing*.']);await s.wait(40);
+      const w=await s.choose(null,'',['It said KING.','I did the K backwards.']);await s.wait(30);await s.say('ch12_doc',w?'I know. I could see it from the *ship*.':'Yes.');await s.wait(50);
+      await s.say('ch12_doc',['You\'d have gone straight to him. He\'d have *signed*. Parcel delivered.','And then they send you *home*.']);await s.wait(50);
       await s.say('ch12_doc','It doesn\'t *rain* there.');await s.wait(60);await s.say('ch12_doc','It doesn\'t do *anything* there.');await s.wait(50);
       await s.say('ch12_doc',['I\'d only just *got* here. Rain. Coffee. People saying *"morning"* when it was obviously morning.','I thought: one more *Tuesday*.']);await s.wait(30);await s.say('ch12_doc','So I said there\'d been a *mix-up*.');await s.wait(60);
     }else{
       await s.say('ch12_doc','Every *morning*.');await s.wait(50);await s.say('ch12_doc','It\'s under the mug.');await s.wait(20);s.sfx('paper');await s.read(['Under the mug there is a sheet of paper. It is all first lines.','*"Good morning. You had better sit down."*','*"Good morning. This is going to sound..."*','*"Good morning."*']);await s.wait(50);
     }}
-  await s.say('ch12_doc',['All those grey fields. All that *Quiet*. That\'s what happens when nobody signs.','It wasn\'t weather. It was *me*. It was me, wanting another Tuesday.']);await s.wait(70);
+  await s.say('ch12_doc',['All those grey fields. All that *Quiet*. That\'s what happens when nobody signs.','It wasn\'t weather. It was *me*. Wanting another Tuesday.']);await s.wait(70);
   s.sfx('roll');await s.walk('kingbug','r1 u1',{speed:20,ghost:true});await s.wait(20);{const k2=World.ent('kingbug');if(k2){s.sfx('hop');k2.onDesk=true;k2.py-=9;}}await s.wait(40);await s.read('King climbs up on to the back of his *hand*, and sits down.');await s.wait(80);
   const b=await s.choose(null,'',['You sat with me for ten years.','You should have told me.','(Say nothing)']);
   if(b===0)await s.say('ch12_doc','You *snore*. I never minded.');else if(b===1){await s.wait(20);await s.say('ch12_doc','Yes.');await s.wait(60);}else{await s.wait(90);await s.say('ch12_doc','No. I wouldn\'t know what to say either.');}
-  await s.wait(40);await s.read('There is one letter left, at the bottom of the sack. A brown one. *In his hand*, she said.');s.sfx('paper');await s.wait(40);await s.say('ch12_doc','That\'s Fern\'s writing.');await s.wait(30);
-  await s.say('ch12_doc','She\'s forgotten to fill in the... It just says *ADDRESS*.');await s.wait(70);await s.emote('ch12_marshall','?',40);await s.wait(30);await s.read('He counts on his fingers. He does it *twice*.');await s.wait(50);await s.say('ch12_doc','...*Seven.*');await s.wait(80);
+  await s.wait(40);await s.read('There is one letter left, at the bottom of the sack. *In his hand*, she said.');s.sfx('paper');await s.wait(40);await s.say('ch12_doc','That\'s Fern\'s writing.');await s.wait(30);
+  await s.say('ch12_doc','She\'s forgotten to fill it in. It just says *ADDRESS*.');await s.wait(70);await s.emote('ch12_marshall','?',40);await s.wait(30);await s.read('He counts on his fingers. He does it *twice*.');await s.wait(50);await s.say('ch12_doc','...*Seven.*');await s.wait(80);
   s.sfx('type');await s.wait(50);await s.read('He writes it in.');await s.wait(60);s.sfx('paper');await s.read(['Then he opens the envelope. It\'s one line.','*"I\'ve known for nine years. Your coffee\'s going cold. F."*']);await s.wait(90);
-  await s.read('He takes a while to fold it up again.');await s.wait(50);await s.say('ch12_doc','*Right.*');await s.wait(20);
-  await s.say('ch12_doc',['There\'s a *hearing*. Tonight, upstairs. If the King signs in front of them, they have to stop.','I know the way. I\'ll tell them what I did. I\'ve had it *written down* for years.']);
-  await s.say('ch12_doc','Bring the box. Bring *him*. Stay close to the lamp.');await s.wait(40);
+  await s.read('He takes a while to fold it up again.');await s.wait(50);s.sfx('open');await s.wait(20);
+  await s.read('He opens a drawer, to keep it safe. There\'s a satin *robe* in there. It has *THE DOCTOR* on the back, in sequins.');await s.wait(60);await s.say('ch12_doc','It was *raining*.');await s.wait(30);s.sfx('close');await s.wait(50);
+  await s.say('ch12_doc','*Right.*');await s.wait(20);await s.say('ch12_doc',['There\'s a *hearing*. Tonight, upstairs. If the King signs in front of them, they have to stop.','I\'ll tell them what I did. I\'ve had it *written down* for years.']);
+  await s.say('ch12_doc','Bring the box. Stay close to the *lamp*.');await s.wait(40);
   // and then the lights go out
   s.music(null);s.sfx('click');s.flash('#0c0a1c',14);await s.wait(50);await s.emote('ch12_marshall','?',40);await s.say('ch12_doc','That\'s odd. That isn\'t on a *switch*.');FALL.at=World.t-FALL.held;FALL.on=false;await s.wait(50);await s.read('Every letter in the air has stopped *falling*.');await s.wait(50);
   s.quiet(true);await s.wait(80);await s.emote('kingbug','...',60);await s.read('King isn\'t humming.');await s.wait(60);s.sfx('powerdown');await s.fadeOut(26);await s.wait(30);

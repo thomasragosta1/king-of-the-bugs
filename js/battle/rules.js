@@ -132,7 +132,8 @@ class Fight{
     await this.fire('start');await this.settle();
     while(!this.over)await this.round();
     if(this.over.win){G.stats.wins++;await this.fire('end');if(this.trainer)G.money+=this.prize=Math.round((this.o.money===undefined?this.foes[0].lv*12:this.o.money)*(hasPerk('money')?1.25:1));}
-    for(const f of this.mine){f.bug.status=null;if(!this.over.lost&&f.hp>0)f.hp+=f.max*Rules.BREATHER;}
+    // A breather for whoever is standing. If the last blow took everybody with it, the winner gets up again.
+    const up=this.mine.some(f=>f.hp>0);for(const f of this.mine){f.bug.status=null;if(!this.over.lost&&(f.hp>0||!up&&f===this.a))f.hp+=f.max*Rules.BREATHER;}
     await view.outro(this);
     for(const[f,m]of this.learned)await this.teach(f,m);
     for(const[f,into]of this.evos)if(f.hp>0){const from=f.id;await view.evolve(f.bug,into);if(f.id===from)Rules.evolve(f.bug,into);for(const m of Rules.evoMoves(f.bug,from))await this.teach(f,m);}
@@ -293,7 +294,7 @@ class Fight{
       const d=this.d,a=this.a;
       if(d.hp<=0&&!d.out){
         d.out=true;await this.v.faint(d);await this.fire('faint',d);await this.awardXP(d);if(this.over)return;
-        const next=this.foes.find(f=>f.hp>0&&!f.out);if(!next){this.over={win:true};return;}
+        const next=this.foes.find(f=>f.hp>0&&!f.out);if(!next){if(a.hp<=0&&!a.out){a.out=true;await this.v.faint(a);await this.fire('faint',a);}this.over={win:true};return;}   // both down at once is still a win
         if(this.a.usable&&this.bench.length){const i=await this.v.offer(this,next);if(i)await this.switchTo(i,'free');}
         await this.sendFoe(next);continue;
       }

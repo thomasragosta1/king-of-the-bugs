@@ -172,6 +172,17 @@ function drawBoat(X,x,y,o,t){
 /** Somebody who has come to race. */
 defObj('ch02_crew',{w:2,h:1,solid:false,draw(X,x,y,t,o){drawBoat(X,x+16,Math.round(y+Math.sin(t*.06+o.seed)*1.1),o.o,t);}});
 
+/** A window in a town with no ground: the lake is outside, at whatever time of day it is out there. Now and then a boat goes by. */
+const WINDOW={day:[['#88ccf4','#88ccf4'],['#68b4ec','#68b4ec'],['#b8e8fc','#4ea4d0'],['#58a858','#2f86b8'],['#78c868','#3a94c4']],dusk:[['#88ccf4','#f4b088'],['#68b4ec','#e08c98'],['#ffffff','#ffe0b0'],['#b8e8fc','#d88878'],['#58a858','#58589c'],['#78c868','#7c68a8']],night:[['#1c3850','#182c60'],['#28506c','#203a78']]};
+const windowPhase=()=>World.map.id==='lily_inn'&&flag('c2_night')?'night':lilyLight()==='day'?'day':lilyLight()==='dusk'?'dusk':'night',windowPic={};
+function windowArt(ph){if(windowPic[ph])return windowPic[ph];const q=new Px(34,26);OBJ.window.art(q,{night:ph==='night'},0,0);const glass=new Set(),im=pxCanvas(34,26,p=>{for(let y=0;y<26;y++)for(let x=0;x<34;x++){const v=q.get(x,y);if(!(v>>>24))continue;const c=hx([v&255,v>>8&255,v>>16&255]),m=y>2&&y<16&&WINDOW[ph].find(m=>m[0]===c);p.set(x,y,m?m[1]:c);if(y>2&&y<16&&(m||c==='#28386c'||c==='#38508c'))glass.add(x+y*34);}
+    for(const[x,y,w]of[[8,14,3],[22,13,3],[13,15,2],[25,15,2]])for(let i=0;i<w;i++)if(glass.has(x+i+y*34))p.set(x+i,y,ph==='day'?'#c8f0ff':ph==='dusk'?'#ffc890':'#ffd070');});
+  const sun=pxCanvas(50,34,p=>{const c={day:'#fff8c8',dusk:'#ffb878',night:'#90b0ff'}[ph],a=ph==='night'?['26','14']:['3c','20'];for(let j=0;j<30;j++){const u=2+j*.42;for(let i=0;i<28;i++){if(i===13||i===14||j===14)continue;p.set(u+i,j,c+(i<1||i>26||j>28?a[1]:a[0]));}}});
+  return windowPic[ph]={im,sun,glass};}
+defObj('ch02_window',{w:2,h:1,wall:true,flat:true,draw(X,x,y,t,o){const w=windowArt(windowPhase()),ix=x-1,iy=y-26;X.drawImage(w.sun,x,y+1);X.drawImage(w.im,ix,iy);
+  const bx=Math.floor((t*.07+o.seed*37)%90)-8,B=[[0,3,'#c04838'],[1,3,'#c04838'],[2,3,'#c04838'],[3,3,'#c04838'],[4,3,'#c04838'],[1,4,'#8c3028'],[2,4,'#8c3028'],[3,4,'#8c3028'],[2,2,'#5c3c28'],[2,1,'#fff4e0'],[3,1,'#fff4e0'],[2,0,'#fff4e0'],[3,2,'#fff4e0'],[4,2,'#fff4e0']];
+  for(const[a,b,c]of B){const px=bx+a,py=8+b;if(px>3&&px<30&&w.glass.has(px+py*34)){X.fillStyle=c;X.fillRect(ix+px,iy+py,1,1);}}}});
+
 /** A bed with somebody in it. Asleep they face the pillow; o.up() sits their eyes up. */
 defObj('ch02_sleeper',{w:1,h:2,draw(X,x,y,t,o){const im=objArt(OBJ.bed,o._q||(o._q={o:{},seed:o.o.v||0,w:1,h:2}),t),ix=x-2,iy=y-im.height+(OBJ.bed.oy||0),up=o.o.up&&o.o.up(),k=o.o.who==='frog'?25:36;
   X.drawImage(im,ix,iy);X.save();X.beginPath();X.rect(ix+1,iy,18,24);X.clip();Chars.draw(X,o.o.who,x+8,iy+k,up?'down':'up',0,{t,ent:{}});X.restore();const c=23;X.drawImage(im,0,c,im.width,im.height-c,ix,iy+c,im.width,im.height-c);
@@ -508,8 +519,8 @@ place('barbs',{
     '#_____________#',
     '#######cc######',
   ],
-  objects:[['ch02_dad',8,4,{if:()=>Dinner.on}],['stove',1,2,{}],['kitchen_counter',2,2,{}],['sink',4,2,{}],['window',6,1,{}],['aquarium',9,2,{text:['Toe-biters, a whole family. The little ones wave.','A label: *"PLEASE DO NOT TAP. THEY TAP BACK."*']}],['bed_double',12,8,{label:'Rest',talk:async s=>{s.heal();s.rest('barbs',11,8,'left');await s.read("You borrow a corner of the quilt. Your bugs borrow the rest. *All better!*");}}],['painting',5,1,{v:2,text:['A framed photo. A young man in a boat is screaming. There is a water bug on his toe.','A young woman is laughing so hard that she is out of focus. *"THE DAY WE MET."*']}],
-    ['table_round',7,5,{v:1,id:'c2_table',text:()=>null,talk:async s=>s.read(flag('c2_dinnerDone')?'Three little plates, licked clean. One of them has been bitten.':'The table is laid for five. Three of the places have very small plates.')}],['chair',6,6,{if:()=>!Dinner.on}],['chair',9,6,{if:()=>!Dinner.on}],['shelf_jars',1,5,{text:'Jam, jam, pickled weed, jam, a jar of toenail. No label on the last one. It must be a story.'}],['plant_pot',1,10,{}],['lamp_floor',11,8,{}],['window',11,1,{if:()=>false}],['bookcase',12,2,{text:'"Boats." "More Boats." "Your Husband And You: A Handbook." That one has never been opened.'}],['rug_round',2,7,{flat:true}],['sofa_corp',2,8,{text:'Clyde\'s side has a dent. Barb\'s side has a dent. There is a third, very small dent.'}],['net_rack',4,10,{}],['ch02_bucket',11,5,{n:3,if:()=>questReached('c2_rake'),text:()=>null,talk:async s=>s.read(after()?'An empty bucket, polished.':'Three giant water bugs, full of pudding.')}],['door_mat',7,11,{flat:true,solid:false}]],
+  objects:[['ch02_dad',8,4,{if:()=>Dinner.on}],['stove',1,2,{}],['kitchen_counter',2,2,{}],['sink',4,2,{}],['ch02_window',6,1,{}],['aquarium',9,2,{text:['Toe-biters, a whole family. The little ones wave.','A label: *"PLEASE DO NOT TAP. THEY TAP BACK."*']}],['bed_double',12,8,{label:'Rest',talk:async s=>{s.heal();s.rest('barbs',11,8,'left');await s.read("You borrow a corner of the quilt. Your bugs borrow the rest. *All better!*");}}],['painting',5,1,{v:2,text:['A framed photo. A young man in a boat is screaming. There is a water bug on his toe.','A young woman is laughing so hard that she is out of focus. *"THE DAY WE MET."*']}],
+    ['table_round',7,5,{v:1,id:'c2_table',text:()=>null,talk:async s=>s.read(flag('c2_dinnerDone')?'Three little plates, licked clean. One of them has been bitten.':'The table is laid for five. Three of the places have very small plates.')}],['chair',6,6,{if:()=>!Dinner.on}],['chair',9,6,{if:()=>!Dinner.on}],['shelf_jars',1,5,{text:'Jam, jam, pickled weed, jam, a jar of toenail. No label on the last one. It must be a story.'}],['plant_pot',1,10,{}],['lamp_floor',11,8,{}],['ch02_window',11,1,{if:()=>false}],['bookcase',12,2,{text:'"Boats." "More Boats." "Your Husband And You: A Handbook." That one has never been opened.'}],['rug_round',2,7,{flat:true}],['sofa_corp',2,8,{text:'Clyde\'s side has a dent. Barb\'s side has a dent. There is a third, very small dent.'}],['net_rack',4,10,{}],['ch02_bucket',11,5,{n:3,if:()=>questReached('c2_rake'),text:()=>null,talk:async s=>s.read(after()?'An empty bucket, polished.':'Three giant water bugs, full of pudding.')}],['door_mat',7,11,{flat:true,solid:false}]],
   npcs:[{id:'barb',x:7,y:4,dir:'down',if:()=>!raceDay()&&!party(),talk:barbTalk}],
   exits:[{x:7,y:11,w:2,h:1,to:'lilyport',at:[11,28],dir:'down',fixed:true}],
 });
@@ -527,7 +538,7 @@ place('lily_tackle',{
     '#___________#',
     '######cc#####',
   ],
-  objects:[['shelf_shop',1,2,{v:1}],['shelf_shop',3,2,{v:0}],['shelf_shop',9,2,{v:2}],['counter',5,4,{}],['counter',6,4,{}],['counter',7,4,{}],['cash_register',7,4,{solid:false}],['barrel',11,5,{text:'BAIT. It is looking at you.'}],['barrel',11,6,{text:'SWITCH. It is a barrel of light switches. Nobody has ever explained it.'}],['net_rack',1,5,{}],['crab_pot',1,8,{}],['crab_pot',2,8,{}],['aquarium',9,8,{}],['painting',8,1,{v:1}],['window',5,1,{}],['door_mat',6,9,{flat:true,solid:false}]],
+  objects:[['shelf_shop',1,2,{v:1}],['shelf_shop',3,2,{v:0}],['shelf_shop',9,2,{v:2}],['counter',5,4,{}],['counter',6,4,{}],['counter',7,4,{}],['cash_register',7,4,{solid:false}],['barrel',11,5,{text:'BAIT. It is looking at you.'}],['barrel',11,6,{text:'SWITCH. It is a barrel of light switches. Nobody has ever explained it.'}],['net_rack',1,5,{}],['crab_pot',1,8,{}],['crab_pot',2,8,{}],['aquarium',9,8,{}],['painting',8,1,{v:1}],['ch02_window',5,1,{}],['door_mat',6,9,{flat:true,solid:false}]],
   npcs:[{id:'c2_tess',x:6,y:3,dir:'down',noturn:true,talk:async s=>{await s.say('c2_tess',flag('c2_tessHi')?pick(['Nets, hooks, raincoats. Everything is waterproof except the *receipts*.','If it floats, I sell it. If it sinks, I *sold* it.']):['Welcome to *Bait & Switch*. The fish on the roof is not for sale.','The fish on the roof is *management*.']);setFlag('c2_tessHi');await s.shop(['berry','honey','silknet','leafwrap','citronella','thornoil','waxcoat',...(hasCrest('ripple')?['honeynet','sugarwater']:[]),{gear:['jacket','raincoat']},{gear:['pants','brown']},{gear:['hat','beanie']}],{title:'BAIT & SWITCH',keeper:'woman5'});}}],
   exits:[{x:6,y:9,w:2,h:1,to:'lilyport',at:[36,20],dir:'down',fixed:true}],
 });
@@ -553,7 +564,7 @@ place('lily_inn',{
     '#""""""______""""""#',
     '#########cc#########',
   ],
-  objects:[['counter',8,4,{}],['counter',9,4,{}],['counter',10,4,{}],['counter',11,4,{}],['desk',2,4,{id:'c2_book',label:'Read',text:()=>null,talk:guestBook}],['fireplace',15,2,{text:"A row of socks, drying. Each one has a name tag. Each one is *one* sock."}],['window',4,1,{}],['window',12,1,{}],['painting',7,1,{v:2}],['clock_wall',11,1,{text:'Somebody has written "ish" under it.'}],['shelf_books',5,2,{text:'"Knots." "Knots II." "Why Is It Wet? A Lilyport Childhood."'}],['bookcase',12,2,{}],
+  objects:[['counter',8,4,{}],['counter',9,4,{}],['counter',10,4,{}],['counter',11,4,{}],['desk',2,4,{id:'c2_book',label:'Read',text:()=>null,talk:guestBook}],['fireplace',15,2,{text:"A row of socks, drying. Each one has a name tag. Each one is *one* sock."}],['ch02_window',4,1,{}],['ch02_window',12,1,{}],['painting',7,1,{v:2}],['clock_wall',11,1,{text:'Somebody has written "ish" under it.'}],['shelf_books',5,2,{text:'"Knots." "Knots II." "Why Is It Wet? A Lilyport Childhood."'}],['bookcase',12,2,{}],
     ...BEDS.flatMap(([x,v,who,text])=>[['bed',x,8,Object.assign({v,if:()=>!abed(who)},who==='player'?{id:'c2_bed',label:'Rest',talk:async s=>{s.heal();s.rest('lily_inn',15,10,'down');await s.read('A quick lie-down. The floor rocks a little. *All better!*');}}:{})],['ch02_sleeper',x,8,{v,who,text,if:()=>abed(who),up:()=>Night.up&&(who==='player'||who==='frog')}]]),['lamp_floor',13,11,{if:'!c2_night'}],['sofa_corp',14,5,{}],['rug_round',14,4,{flat:true}],['plant_pot',1,12,{}],['plant_pot',18,12,{}],['bug_hotel',17,4,{label:'Open',talk:s=>s.scene('hotel')}],['door_mat',9,13,{flat:true,solid:false}]],
   npcs:[{id:'c2_duck',x:9,y:3,dir:'down',noturn:true,if:'!c2_night',talk:duckTalk}],
   exits:[{x:9,y:13,w:2,h:1,to:'lilyport',at:[19,51],dir:'down',fixed:true}],
@@ -576,7 +587,7 @@ place('lily_light',{
     '#_____________#',
     '#######cc######',
   ],
-  objects:[['ch02_lamp',6,6,{text:'The lamp. It hums, but only at one end.'}],['window',2,1,{}],['window',5,1,{}],['window',8,1,{}],['window',11,1,{}],['telescope',12,3,{label:'Look',text:()=>null,talk:async s=>s.read(questReached('c2_rake')?['You put your eye to it. The palace. The island. And behind it, in the reeds...','A circle. From up here it looks less like a pattern and more like a *signature*.']:['You put your eye to it. Fog. A palace with a crown on it. One small light in one small window.'])}],['desk',2,3,{label:'Read',text:()=>null,talk:logBook}],['shelf_books',4,2,{text:'Forty years of logbooks. Mostly weather. One of them just says *"Gull."*'}],['bed',1,9,{v:1}],['barrel',13,11,{}],['crate',12,11,{}],['map_table',10,9,{text:'A chart of the lake. Where the island should be, it says *"Him."*'}],['door_mat',7,12,{flat:true,solid:false}]],
+  objects:[['ch02_lamp',6,6,{text:'The lamp. It hums, but only at one end.'}],['ch02_window',2,1,{}],['ch02_window',5,1,{}],['ch02_window',8,1,{}],['ch02_window',11,1,{}],['telescope',12,3,{label:'Look',text:()=>null,talk:async s=>s.read(questReached('c2_rake')?['You put your eye to it. The palace. The island. And behind it, in the reeds...','A circle. From up here it looks less like a pattern and more like a *signature*.']:['You put your eye to it. Fog. A palace with a crown on it. One small light in one small window.'])}],['desk',2,3,{label:'Read',text:()=>null,talk:logBook}],['shelf_books',4,2,{text:'Forty years of logbooks. Mostly weather. One of them just says *"Gull."*'}],['bed',1,9,{v:1}],['barrel',13,11,{}],['crate',12,11,{}],['map_table',10,9,{text:'A chart of the lake. Where the island should be, it says *"Him."*'}],['door_mat',7,12,{flat:true,solid:false}]],
   npcs:[{id:'c2_fitz',x:4,y:6,dir:'right',talk:fitzTalk}],
   exits:[{x:7,y:12,w:2,h:1,to:'lilyport',at:[27,30],dir:'down',fixed:true}],
 });
@@ -596,7 +607,7 @@ place('lily_boats',{
     '#_______________#',
     '########cc#######',
   ],
-  objects:[['workbench',2,2,{text:'Nine buoys, freshly painted. Each one has a year on it.'}],['scrap_shelf',6,2,{}],['blackboard',10,1,{text:()=>null,talk:async s=>s.read(after()?['*ROYAL REGATTA RESULTS*','1st: {name}. 2nd: a lovely time had by all.']:['*DAYS SINCE LAST REGATTA*','3,287. Every number before it has been rubbed out by hand.'])}],['window',4,1,{}],['cupboard',14,2,{text:['THE ROYAL REGATTA CUP. Engraved with nine winners.','They stop nine years ago. There is a lot of space left on it.']}],['rowboat',10,6,{}],['rowboat',13,8,{}],['ch02_deadlamp',9,5,{if:()=>false}],['barrel',1,5,{}],['crate',1,6,{}],['net_rack',2,9,{}],['crab_pot',1,9,{}],['buoy',5,9,{}],['buoy',6,9,{if:()=>false}],['door_mat',8,11,{flat:true,solid:false}]],
+  objects:[['workbench',2,2,{text:'Nine buoys, freshly painted. Each one has a year on it.'}],['scrap_shelf',6,2,{}],['blackboard',10,1,{text:()=>null,talk:async s=>s.read(after()?['*ROYAL REGATTA RESULTS*','1st: {name}. 2nd: a lovely time had by all.']:['*DAYS SINCE LAST REGATTA*','3,287. Every number before it has been rubbed out by hand.'])}],['ch02_window',4,1,{}],['cupboard',14,2,{text:['THE ROYAL REGATTA CUP. Engraved with nine winners.','They stop nine years ago. There is a lot of space left on it.']}],['rowboat',10,6,{}],['rowboat',13,8,{}],['ch02_deadlamp',9,5,{if:()=>false}],['barrel',1,5,{}],['crate',1,6,{}],['net_rack',2,9,{}],['crab_pot',1,9,{}],['buoy',5,9,{}],['buoy',6,9,{if:()=>false}],['door_mat',8,11,{flat:true,solid:false}]],
   npcs:[{id:'c2_pru',x:6,y:5,dir:'down',if:()=>!raceDay()&&!guests(),talk:pruTalk}],
   exits:[{x:8,y:11,w:2,h:1,to:'lilyport',at:[36,51],dir:'down',fixed:true}],
 });
@@ -630,7 +641,7 @@ place('salpalace',{
     ...[[5,9],[6,9],[13,9],[14,9],[5,11],[6,11],[13,11],[14,11]].map(([x,y])=>['chair',x,y,{if:()=>!(after()&&x===6),text:()=>null,talk:async s=>s.read(after()?'The card says *RESERVED*. Underneath, somebody has written *"Barb"*.':['A chair for a guest. There are eight. Each has a little card that says *RESERVED*.','None of the cards has a name on it.'])}]),
     ['bed',1,11,{v:3,text:['The royal bed, with a hot-water bottle in the shape of a duck.','Next to it is a much smaller bed. The blanket is a lily pad.']}],['lilypad',3,12,{flat:true,solid:false}],['stove',17,11,{text:'Soup. It is green. It was not green on purpose.'}],['kitchen_counter',15,13,{}],['barrel',17,14,{}],['crate',1,15,{}],['door_mat',9,16,{flat:true,solid:false}]],
   npcs:[
-    {id:'sal',x:9,y:4,dir:'down',if:()=>!raceDay(),talk:salTalk},{id:'c2_frog',x:12,y:4,dir:'down',if:()=>!raceDay()&&!chancellor(),talk:frogTalk},
+    {id:'sal',x:9,y:4,dir:'down',if:()=>!raceDay(),talk:salTalk},{id:'c2_frog',x:11,y:4,dir:'down',if:()=>!raceDay()&&!chancellor(),talk:frogTalk},
     {id:'c2_v1',sprite:'kid4',name:'BUBS',x:6,y:9,dir:'right',if:after,talk:async s=>s.say('c2_v1',"I'm sitting on the KING'S CHAIR. He said I could. He said I could sit on *ALL* of them.")},{id:'c2_v2',sprite:'old2',name:'VISITOR',x:6,y:11,dir:'right',if:after,talk:async s=>s.say('c2_v2',['I only came for the sandwiches. That was hours ago.','The frog is very good company.'])},
   ],
   exits:[{x:9,y:16,w:2,h:1,to:'murkypond',at:'palace',dir:'down',fixed:true}],
@@ -754,12 +765,15 @@ async function rake(s,id,v){
 }
 async function theCircle(s){
   s.bars(true);s.music(null);await s.walk('player',[32,10]);s.face('player','down');await s.wait(50);
-  await s.read(['Every reed is bent at exactly the same height. Not one of them is broken.','You walk across it. Seven steps. You walk across it the other way. Seven steps.']);
-  const f=World.follower;if(f){s.face('player','down');await s.emote(f.id,'?',40);await s.jump(f.id,1.6);await s.read('Your bug goes to the exact middle, turns round twice, and sits. As if somebody had asked it to *wait here*.');}
+  await s.read('Every reed is bent at exactly the same height. Not one of them is broken.');
+  await s.walk('player',[29,10]);await s.walk('player','r6');await s.wait(20);await s.read('Seven steps across.');
+  await s.walk('player',[32,7]);await s.walk('player','d6');await s.wait(20);await s.read('Seven steps the other way.');
+  const f=World.follower;if(f){s.face('player','up');await s.walk(f.id,[32,10],{speed:14});for(const d of['left','up','right','down','left','up','right','down']){f.dir=d;await s.wait(9);}await s.jump(f.id,1.6);await s.wait(30);await s.read('Your bug has sat down in the exact middle. As if somebody had asked it to *wait here*.');}
   await s.read('The ground is warm.');await s.wait(50);
-  s.sfx('honk');await s.emote('player','!');s.mapMusic();
+  s.sfx('honk');await s.emote('player','!');s.face('player','down');s.mapMusic();
   await s.say('sal',["WHO'S THAT IN MY *REEDS?*","I can SEE you! I've got a *WINDOW!*"],{name:'A VOICE FROM THE PALACE'});await s.wait(40);
   await s.say('sal','...Are you here to *visit?*',{name:'A VOICE FROM THE PALACE'});
+  if(f)await s.walk(f.id,[32,12],{speed:9});
   s.bars(false);s.quest('c2_king');
 }
 async function enidTalk(s){
@@ -848,7 +862,7 @@ async function tomiTalk(s){
   await s.read('You hand over an envelope. Tomi checks the back of it for a serial number.');
   await s.say('tomi',["A *ROYAL REGATTA?* That isn't in the handbook. That's *above* the handbook.",'I can\'t accept it unless the messenger is *certified*. I\'m going to have to certify you. *Right now.*']);
   if(await frogOut(s)){s.face('tomi','c2_frog');await s.say('tomi','And the *frog* will need a form 12...');await s.wait(20);await s.say('c2_frog','Ribbit.');await s.wait(50);await s.emote('tomi','sweat',40);await s.say('tomi',"The frog *outranks* me.");s.face('tomi','player');frogIn(s);}
-  await s.battle({name:'SCOUT TOMI',sprite:'tomi',who:'tomi',team:[['ladybug',11],[flag('starter')==='strider'?'worm':'stag',11],['boatman',13]],bg:'pond',money:220,lose:"You're certified. I am... *re-reading* my certificate."});
+  await s.battle({name:'SCOUT TOMI',sprite:'tomi',who:'tomi',team:[['ladybug',11],[flag('starter')==='strider'?'cricket':'stag',11],['boatman',12]],bg:'pond',money:220,lose:"You're certified. I am... *re-reading* my certificate."});
   await s.say('tomi',['Accepted. I shall race. By the book. The *whole* book.','Is there a badge? It doesn\'t matter if there isn\'t. *Is there a badge?*']);
   s.heal();s.sfx('heal');await s.read('Tomi has a badge in *First Aid*. Your bugs are all bandaged, including the ones that were fine. *All better!*');
   setFlag('c2_inv_tomi');await invited(s);
@@ -1073,7 +1087,7 @@ async function decree(s){
   if(await s.choose('sal','What do you want?',['A battle, Your Majesty','The north road, please','I just came to visit'])===2){await s.wait(40);await s.say('sal',"Nobody has ever picked that one.");await s.wait(20);await s.say('sal',"...We'd better have a battle. I don't know what you do on a *visit*.");}
   await s.say('sal',"I can't battle just *anyone*. My challenger must be of *NOBLE BEARING*. It's in the Decree.");
   s.sfx('paper');await s.say('sal','*"Item one. The challenger shall have a noble nose."*');await s.emote('sal','...',50);await s.say('sal',"...It'll do.");
-  await s.say('sal','*"Item two. The challenger shall have noble ankles."*');await s.walk('c2_frog','d2 l1');s.face('c2_frog','down');await s.jump('c2_frog');await s.say('c2_frog','Ribbit.');await s.say('sal','He says the *left* one is fine.');
+  await s.say('sal','*"Item two. The challenger shall have noble ankles."*');await s.walk('c2_frog','d1 l1');s.face('c2_frog','player');await s.jump('c2_frog');await s.say('c2_frog','Ribbit.');await s.say('sal','He says the *left* one is fine.');
   await s.say('sal','*"Item three. The challenger shall win the ROYAL REGATTA."*');await s.wait(30);
   await s.say('sal',["There hasn't been one for nine years. The weeds, you see. But if the water's *clear*...",'We could have it. With people in it. If there were people.']);
   await s.wait(30);await s.say('sal','Do you *know* any people?');await s.wait(40);
