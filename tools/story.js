@@ -16,6 +16,7 @@ const setup=([o])=>{const std=(n,r)=>{if(!Scenes.defs[n]){console.warn('stand-in
  std('battle',{win:true});std('evolve');std('crest');std('credits');std('shop');std('hotel');for(const m of['runner','cicada','strider','sudoku','dungball','dragonfly','flight','sorting'])std(m,{win:true,score:100});
  if(o.until&&!QUESTS[o.until])defQuest(o.until,{text:'(not written yet)'});   // the next chapter may still be a stub
  Test.fast=true;Test.winAll=!o.play;if(o.starter)Test.starter=o.starter;
+ const say=Dialog.say;Dialog.say=function(...q){if(this.active)console.error('WIPED OFF THE SCREEN by "'+String(q[1]).slice(0,60)+'": '+(this.active.pages[0]||[]).join(' '));return say.apply(this,q);};   // two at once: the first is never read
  window.__fights=[];const push=Scenes.push;Scenes.push=function(n,a){const r=push.call(this,n,a);if(n==='battle')r.then(x=>{const L=a.foes||a.team||a.foe||a.wild||[],who=a.name||(Array.isArray(L)?L:[L]).map(f=>f&&(f.id||f[0]||f)).join('+')||'wild';__fights.push(`${who} ${x&&x.win?'won':x&&x.lose?'LOST':JSON.stringify(x)} (team ${G.party.map(b=>b.lv).join(' ')})`);});return r;};};
 const O={starter:A.starter,until:A.until===true?undefined:A.until,play:!!A.play,reload:!!A.reload};
 const begin=async([st,o])=>{if(typeof st.at==='string'){if(/,/.test(st.at))[st.x,st.y]=st.at.split(',').map(Number);else[st.x,st.y]=arrival(st.map,st.at);}

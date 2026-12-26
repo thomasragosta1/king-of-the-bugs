@@ -1,6 +1,7 @@
 // The mistakes that are easy to make when many chapters share one page:
 //   the same function, person, map, quest, prop, clothes or pickup flag defined by two files;
 //   sounds, songs, maps, gates, quests, people, items and bugs that don't exist;
+//   talk and gifts without await in front of them;
 //   em dashes, and *marks* where they aren't understood.
 //   node tools/lint.js            exit code 1 if anything is wrong
 const {chromium}=require('playwright');const vm=require('vm'),fs=require('fs'),path=require('path');
@@ -32,6 +33,8 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
   for(const[a,to,at]of have.exits){if(!have.maps[to])say('EXIT TO NOWHERE',a+' to '+to);else if(typeof at==='string'&&!have.maps[to].includes(at))say('NO SUCH GATE',to+' '+at+' from '+a);}
   for(const[f,m]of all(/\b(?:s\.give|s\.take|addItem|hasItem)\('(\w+)'/g))if(!have.items.includes(m[1]))say('NO SUCH ITEM',m[1]+' in '+f);
   for(const[f,m]of all(/\b(?:s\.bug|s\.wild|newBug)\('(\w+)'/g))if(!have.bugs.includes(m[1]))say('NO SUCH BUG',m[1]+' in '+f);
+  // talk that nobody waits for is wiped off the screen by the next line. A pop-up lost that way was never seen
+  for(const f of files)src[f].split('\n').forEach((l,i)=>{for(const m of l.matchAll(/(?:^|[;{})]|\belse)\s*(s\.(?:say|read|choose|yes|give|gear|show|money|bug|crest|battle|wild|mini)\([^;]*)/g))if(!/quiet:true|^\s*s\.money\(-/.test(m[1])&&!/^\s*(\/\/|\*|\/\*)/.test(l))say('NOBODY WAITS FOR THIS',f+':'+(i+1)+' '+m[1].slice(0,50));});
   for(const f of files)src[f].split('\n').forEach((l,i)=>{const c=l.replace(/\/\/.*$|\/\*.*?\*\/|^\s*\*.*$/g,'');if(/—/.test(c)&&!/^\s*(\/\/|\/\*|\*)/.test(l))say('EM DASH',f+':'+(i+1));});
   await b.close();const by={};for(const[k,t]of notes)(by[k]=by[k]||new Set()).add(t);for(const k in by){console.log(k);for(const t of by[k])console.log('   '+t);}
   console.log(files.length+' files, '+notes.length+' notes');process.exit(notes.length?1:0);

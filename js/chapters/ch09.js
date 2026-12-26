@@ -595,7 +595,7 @@ async function drawerW(s){
   await s.read(['*No. 0001. 4:00 a.m. "There is a sound. Please make it stop." C. WINKS.*','*No. 0412. 4:00 a.m. "It is a beautiful sound. Please make it stop." C. WINKS.*']);s.sfx('paper');await s.wait(40);
   await s.read(['*No. 1977. 4:00 a.m. "It never gets to the end." C. WINKS.*','*No. 3650. 4:00 a.m. "Please." C. WINKS.*']);s.music(null);await s.wait(110);
   await s.read('One for every night. That\'s ten years. Each of them has been stamped *NOTED*.');await s.wait(50);
-  s.sfx('paper');await s.read(['Right at the back, there\'s a thin file with *your* name on it. It\'s empty.','You take it. Now to bring it back to Mr. Lull, at the desk by the *elevator*.']);setFlag('c9_file');s.mapMusic();s.bars(false);await s.quest('c9_form');
+  s.sfx('paper');await s.read('Right at the back, there\'s a thin file with *your* name on it. It\'s empty.');await s.show('gift_file',['You took your *FILE*!','Now to bring it back to Mr. Lull, at the desk by the *elevator*.']);setFlag('c9_file');s.mapMusic();s.bars(false);await s.quest('c9_form');
 }
 const NOTES=['*"To whoever ate my yogurt: I KNOW IT WAS YOU, GORDON."*','*"It wasn\'t me. I work nights. - Gordon"*','*"That is exactly what somebody who works nights WOULD say."*','*"I bought everyone a yogurt. Please stop. - Gordon"*','And at the bottom, in beautiful handwriting: *"It was me. I was up. I am sorry. C.W."*'];
 async function fridge(s){for(const n of NOTES)await s.read(n);if(!flag('c9_yog')){setFlag('c9_yog');await s.read('There\'s one yogurt left. It has your name on it. Well, it says *"SOMEBODY"*, which is close enough.');await s.give('jelly',1,{text:'You got a *ROYAL JELLY* flavored yogurt!'});}}
@@ -754,7 +754,7 @@ async function duo9(s){
   await s.say('nella','...I wanted to do *picnics*.');await s.say('deet','I know. You talk about it every *stakeout*.');await s.say('nella',['Real ones. With a *blanket*. And little forks.']);s.face('deet','nella');await s.wait(50);await s.say('deet','I\'d come.');s.face('nella','deet');await s.wait(70);await s.emote('nella','heart',50);
   await picnic9(s);
   s.music('small');s.face('nella','player');s.face('deet','player');await s.say('nella',['Here. Hats. They *itch*.','And here are our *badges*. The elevator behind us needs *two*. That\'s why they made us partners.']);
-  await s.gear('hat','swathelm');await s.say('deet',['It goes up to forty. The little guy\'s up there, in a box. He ate my *lanyard*.','Tell him we\'re sorry. He was so *little*. And he was warm.']);
+  await s.gear('hat','swathelm');await s.show('gift_swatbadge','You got 2× *SWATCO BADGE*!',{n:2});await s.say('deet',['It goes up to forty. The little guy\'s up there, in a box. He ate my *lanyard*.','Tell him we\'re sorry. He was so *little*. And he was warm.']);
   setFlag('c9_dn');await s.all(s.walk('deet','d3',{ghost:true}),s.walk('nella','d3',{ghost:true}));await s.say('nella','We\'re taking the *van*.');await s.say('deet','It\'s a *company* van.');await s.say('nella','It\'s a *picnic* van, Deet.');s.refresh();await s.wait(20);await s.read('They walk off around the van, arguing about *forks*.');
   s.mapMusic();s.bars(false);await s.quest('c9_winks');
 }

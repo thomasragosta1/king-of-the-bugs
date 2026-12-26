@@ -232,7 +232,7 @@ const dog=async s=>{const n=num('fi_fetch'),p=World.player,e=World.ent('fi_dog')
   YARD.L.splice(YARD.L.findIndex(b=>b.k==='tennis'&&Math.hypot(b.x-x1,b.y-y1)<40),1);YARD.mouth=L[0];await s.walk('fi_dog',back,{speed:7});e.dir=dirTo(e.x,e.y,p.x,p.y);await s.wait(8);Sfx('pop');
   const drop=()=>{YARD.mouth=null;if(YARD.L.length<20)lie(L[0],lerp(e.px+8,p.px+8,.5)+rnd(-3,3),e.py+15,{vx:rnd(-.6,.6),vy:.5,vz:1});};
   setFlag('fi_fetch',n+1);
-  if(L[0]==='red'){await s.read(['It brings back a *red ball*. Somebody wrote *BEN* on it.','You put it in your backpack, in case you meet a Ben.']);YARD.mouth=null;setFlag('fi_benball',1);}
+  if(L[0]==='red'){YARD.mouth=null;await s.show('gift_ball',['It brings back a *red ball*. Somebody wrote *BEN* on it.','You put it in your backpack, in case you meet a Ben.']);setFlag('fi_benball',1);}
   else if(L[0]==='purse'){await s.read(['It brings back an old *coin purse*. There\'s a note inside.','*"IF YOU FOUND THIS, YOU CAN KEEP IT. I AM NOT GOING IN THERE."*']);YARD.mouth=null;await s.money(120);}
   else if(L[0]==='sandwich'){await s.read(L[1][0]);Sfx('eat');YARD.mouth=null;World.burst(e.px+8,e.py+8,'dust',6,{c:'#e8c080'});await s.wait(20);await s.read(L[1][1]);}
   else{if(L[0]==='duck')for(let i=0;i<4;i++){Sfx('squeak',{r:1.4});await s.wait(14);}drop();await s.read(L[1]);}

@@ -1390,7 +1390,7 @@ async function afterwards(s,res){const{pl,cup,jar,firstWin}=res,first=!flag('con
   const once=async(k,fn)=>{if(flag('saf_z'+k))return;setFlag('saf_z'+k);await fn();};
   if(first)await s.say('saf_judge',['And something for *every* competitor. The jacket.','We had them made in *one* size. Then we washed them.']);
   if(first){await once(1,()=>s.gear('jacket','bee',true));await once(2,()=>s.give('growjelly',1));}
-  await once(3,()=>{const purse={sprout:first?[600,400,250,120]:[300,200,120,60],silver:[600,400,250,120],kings:[900,600,400,200]}[cup][Math.min(3,pl-1)];s.money(purse);UI.toast(`${ORDW[pl][0].toUpperCase()+ORDW[pl].slice(1)} prize: ${purse} coins`);});
+  await once(3,async()=>{const purse={sprout:first?[600,400,250,120]:[300,200,120,60],silver:[600,400,250,120],kings:[900,600,400,200]}[cup][Math.min(3,pl-1)];await s.money(purse);UI.toast(`${ORDW[pl][0].toUpperCase()+ORDW[pl].slice(1)} prize: ${purse} coins`);});
   await once(4,()=>pl===1?s.give(cup==='sprout'?'honeynet':'silknet',2):pl<=3?s.give('honeynet',1):s.give('nectar',1));
   if(firstWin&&cup!=='sprout'){await s.say('saf_judge',cup==='kings'?["The *KING'S CUP*. There's only one name on it so far.",'It was scratched on with a *pin*. It says *KING*. Room for one more.']:['The *SILVER CUP* is silver all the way *through*. We checked. That is why it has a hole.']);await once(6,()=>s.give('jelly',2));}
   if(res.best&&!first)UI.toast('New best score: '+res.pts);

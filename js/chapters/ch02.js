@@ -796,7 +796,7 @@ async function enidTalk(s){
   if(!flag('c2_enid')){
     await s.say('c2_enid',["Shh. I'm watching for something. Not birds, hon. *Circles*.","The one in the reeds is the third this month. *Somebody* lands at night, squashes everything flat, and leaves a *card*."]);
     await s.say('c2_enid',["I have a whole drawer full of those cards. They all say sorry. My *grandmother* got one.",'What are they so *sorry* about? That\'s what I want to know.']);
-    setFlag('c2_enid');await s.give('sugarwater',1,{text:"She presses a bottle into your hand. *SUGAR WATER*. \"It's for *golden* bugs, hon. They go nuts for it.\""});return;
+    setFlag('c2_enid');await s.give('sugarwater',1,{text:"She presses a bottle into your hand. *SUGAR WATER*. \"It's for *golden* bugs, hon. They go nuts for it.\"",desc:false});return;
   }
   await s.say('c2_enid',"They always come at night, and they always go the wrong way first. I think the driver's *new*.");
 }
@@ -998,7 +998,7 @@ async function duckNews(s){
   await s.wait(50);await s.say('sal','A...');await s.wait(40);await s.say('sal','A *duck* duck?');await s.emote('sal','!',40);
   await s.say('sal',["I'm *Defender* of those! I've been Defender of the Ducks for nine years, with *none!*",'I thought I just had to be very, very *brave* about it.']);
   s.sfx('door');await s.walk('sal','d2 l1');s.face('sal','down');await s.say('sal','What do they *eat?* Never mind. I\'ve got soup.');
-  setFlag('c2_duckTold');s.money(500);await s.give('honeynet',2,{text:'The *ORDER OF THE DUCK*, second class. It comes with two *HONEY NETS*.'});await s.walk('sal','r1 u2');s.face('sal','down');
+  setFlag('c2_duckTold');await s.money(500);await s.give('honeynet',2,{text:'The *ORDER OF THE DUCK*, second class. It comes with two *HONEY NETS*.'});await s.walk('sal','r1 u2');s.face('sal','down');
 }
 
 // ── the inn ─────────────────────────────────────────────────

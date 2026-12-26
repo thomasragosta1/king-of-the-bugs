@@ -940,7 +940,8 @@ async function orb(s){
   await s.say('ch12_orb',['I only came in for *stamps*, dear.','I think I\'ll stay and *watch* for a while.'],{pic:null});
 }
 async function eight(s){await s.say('ch12_eight',flag('c12_seven')?["In a *minute*. I'm just getting my things *straight* in my head.","It was so *important*. It had... *wings*, I think?"]:["I'm *next*. I've been next for three hundred and ninety million years.","I don't sleep. I'm too *excited*."],{pic:null});}
-async function wobble(s){await s.read('The table wobbles. Somebody has folded up a piece of *paper* and stuck it under one leg.');if(!R('c12_window')){return;}
+async function wobble(s){if(flag('c12_seven_t')){await s.read('The table wobbles more than it did. You have the *7* in your pocket. The lady at *Window One* is looking for it.');return;}
+  await s.read('The table wobbles. Somebody has folded up a piece of *paper* and stuck it under one leg.');if(!R('c12_window')){return;}
   setFlag('c12_seven_t');await s.show('gift_seven','You slide it out, and unfold it. It says *7*.');await s.emote('player','!',40);await s.read('You put it in your pocket. It has a *tea ring* on it from before there were *fish*.');}
 async function tea(s){
   await s.say('ch12_urn',over()?'Your usual, *Your Majesty\'s friend?*':'Tea? It\'s been *brewing* since before the dinosaurs. It\'s almost ready.');
