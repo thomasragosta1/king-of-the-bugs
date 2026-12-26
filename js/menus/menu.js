@@ -90,7 +90,7 @@ Scenes.register('saved',{
     UI.panel(24,y,432,258,'box');const w=textW('SAVED!',24,'head');H('SAVED!',GW/2+18,y+52,24,'#2f8a48','center');MenuKit.icon('tick',GW/2-w/2-28,y+20,1.6*Math.min(1,k));
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=ease.out(t/40)*150;if(t<40){X.globalAlpha=1-t/40;X.fillStyle=['#f8d048','#f06080','#70d0f8','#90e060'][i%4];X.fillRect(Math.round(GW/2+Math.cos(a)*r)-3,Math.round(y+44+Math.sin(a)*r*.6)-3,6,6);X.globalAlpha=1;}}
     MenuKit.saveCard('card',40,y+72,400,96,this.info,{label:'SLOT '+(this.slot+1),nofocus:true});
-    if(FORGETS){UI.panel(24,y+266,432,62,'dark');const l="Your browser can delete a game you don't open for a week.";T(l,GW/2,y+291,MenuKit.fit(l,408,20),'#f8f6e8','center');T('A save code in your notes brings it back.',GW/2,y+314,20,'#f8d048','center');}
+    if(FORGETS){UI.panel(24,y+266,432,62,'dark');const l="Your browser can delete a game you don't open for a week.";T(l,GW/2,y+291,MenuKit.fit(l,408,20),'#f8f6e8','center');T('A new save code in your notes brings it back.',GW/2,y+314,20,'#f8d048','center');}
     if(UI.btn('code',44,y+188,216,46,'Get a save code',{size:24,color:'#a8d0f0'}))Scenes.push('savecode',{n:this.slot});else if(UI.btn('ok',276,y+188,160,46,'Great',{size:24,color:'#a8e0a0'}))Scenes.pop();},
 });
 
@@ -101,7 +101,7 @@ const TILES=[
   ['questlog','NOTEBOOK','#f8e4b4',()=>'Chapter '+chapterNow()],['save','SAVE','#b4d0f8',()=>currentSlot===null?'Pick a slot':'Slot '+(currentSlot+1)],['options','OPTIONS','#d4d8e4',()=>'Your way'],
 ];
 const money=n=>n.toLocaleString('en-US')+' coins';
-const objective=()=>{const q=QUESTS[G.quest];return q?(typeof q.text==='function'?q.text():q.text):G.flags.gameDone?'Go wherever you like. You have earned it.':'See what happens next.';};
+const objective=()=>{const q=QUESTS[G.quest];return q?plain(typeof q.text==='function'?q.text():q.text):G.flags.gameDone?'Go wherever you like. You have earned it.':'See what happens next.';};
 Scenes.register('menu',{
   get modal(){return !this.shot;},
   enter(){dexSync();this.busy=false;UI.setFocus(UI.focus.menu||'party','menu');},
@@ -182,7 +182,7 @@ Scenes.register('questlog',{
     if(this.page!==null)return this.drawPage(this.page);
     UI.backdrop('#5a4630','#523f2b');UI.header('NOTEBOOK');
     let sz=28,ls;while((ls=wrap(this.hide?ASK_AROUND:objective(),400,sz)).length>2&&sz>20)sz--;const low=(ls.length-1)*28;UI.panel(12,48,456,120+low,'box');T('What to do',34,82,20,'#c8372c','left','bold');ls.forEach((l,i)=>T(l,34,110+i*28,sz,INK));
-    if(this.hide){if(UI.btn('tell',34,122+low,270,38,"I'm stuck. Tell me the goal.",{size:20,color:'#f8e0a0',sfx:'paper'})){this.hide=false;UI.setFocus('story:0','questlog');}}
+    if(this.hide){if(UI.btn('tell',34,120+low,270,42,"I'm stuck. Tell me the goal.",{size:20,color:'#f8e0a0',sfx:'paper'})){this.hide=false;UI.setFocus('story:0','questlog');}}
     else wrap(whereTo(),410,20).slice(0,2).forEach((l,i)=>T(l,34,136+low+i*20,20,'#5a6078'));
     // the other pages: odd things, fishing, and the King's list once there is one
     let y=178+low;const B=this.books,w=(456-(B.length-1)*8)/Math.max(1,B.length)|0;let open=null;

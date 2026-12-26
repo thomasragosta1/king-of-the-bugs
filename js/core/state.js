@@ -69,7 +69,7 @@ const Save={
   /** Quiet autosave: safe to call any time; ignored during cutscenes and tests. */
   auto(){if(currentSlot===null||(typeof Script!=='undefined'&&Script.running)||(typeof Test!=='undefined'&&Test.on))return;this.write();},
   load(n){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));if(!d)return false;
-      const f=freshState();G=Object.assign(f,d);G.stats=Object.assign(freshState().stats,d.stats||{});G.gear=Object.assign(freshState().gear,d.gear||{});G.v=SAVE_V;G.finds=(Array.isArray(G.finds)?G.finds:[]).filter(f=>f&&f.id);
+      const f=freshState();G=Object.assign(f,d);G.stats=Object.assign(freshState().stats,d.stats||{});G.gear=Object.assign(freshState().gear,d.gear||{});G.v=SAVE_V;G.finds=(Array.isArray(G.finds)?G.finds:[]).filter(f=>f&&f.id);if(!d.read)G.read={odd:Notebook.count('odd'),fish:Notebook.count('fish'),old:1};   // what was in the book before 2.3 is not news
       const ok=b=>b&&BUGS[b.id];G.party=(Array.isArray(G.party)?G.party:[]).filter(ok);G.box=(Array.isArray(G.box)?G.box:[]).filter(ok);
       [...G.party,...G.box].forEach(b=>{b.lv=clamp(Math.floor(+b.lv)||1,1,MAX_LV);b.moves=(b.moves||[]).map(m=>({'Pebble Armour':'Pebble Armor',Stampede:'Trample'})[m]||m).filter(m=>MOVES[m]);if(!b.moves.length)b.moves=movesAt(b.id,b.lv);const s=statsOf(b);b.hp=clamp(b.hp===undefined?s.hp:b.hp,0,s.hp);});
       currentSlot=n;return true;}
@@ -77,12 +77,14 @@ const Save={
   erase(n){localStorage.removeItem(SAVE_KEY+n);if(currentSlot===n)currentSlot=null;},
   // ── save codes: a whole save as text, to keep in a note or carry to another phone ──
   code(n){const s=localStorage.getItem(SAVE_KEY+n);if(!s)return'';let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return'KOTB3.'+btoa(b)+'.';},   // the last dot: words written under it in a note are not part of it
-  /** The save inside a code, or null. Spaces and line breaks that a note or a message put in do no harm. */
-  decode(text){for(const m of String(text).replace(/\s+/g,'').matchAll(/KOTB3\.([A-Za-z0-9+/]+=*)/g))try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));
-    if(d&&typeof d==='object'&&typeof d.name==='string'&&Array.isArray(d.party)&&d.flags&&typeof d.flags==='object')return d;}catch(e){}return null;},
+  /** The save inside a text, or null; the newest one if there are several codes in it. First as it stands, then without the spaces, line breaks and invisible characters that notes and messages put in. */
+  decode(text){const t=String(text).replace(/[\u200b-\u200f\u2060\u00ad]/g,'');let best=null;
+    for(const q of[t,t.replace(/\s+/g,'')])for(const m of q.matchAll(/KOTB3\.([A-Za-z0-9+/]+=*)/g))try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));
+      if(d&&typeof d==='object'&&typeof d.name==='string'&&Array.isArray(d.party)&&d.flags&&typeof d.flags==='object'&&(!best||(d.savedAt||0)>(best.savedAt||0)))best=d;}catch(e){}
+    return best;},
   /** What goes into a note: whose game it is, how to get it back, and the code at the very end */
   letter(n){const s=this.info(n),at=/^http/.test(location.protocol)?' at '+location.origin+location.pathname:'';if(!s)return'';
     return`KING OF THE BUGS save code\n${s.name}, ${FishLog.name(s.map)}, ${MenuKit.clock(s.time)}\n\nTo get this game back: copy this whole note, open the game${at}, tap Load, then Use a save code.\n\n${this.code(n)}`;},
   /** Put a decoded save into a slot. It counts as saved now, so the title offers it first. */
-  put(n,d){try{d.savedAt=Date.now();localStorage.setItem(SAVE_KEY+n,JSON.stringify(d));return true;}catch(e){return false;}},
+  put(n,d){try{d.savedAt=Date.now();localStorage.setItem(SAVE_KEY+n,JSON.stringify(d));if(currentSlot===n)currentSlot=null;return true;}catch(e){return false;}},
 };

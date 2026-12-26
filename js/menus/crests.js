@@ -38,5 +38,5 @@ Scenes.register('crests',{
       row=(L,y,z,pitch)=>L.forEach((q,k)=>mini(q,334-L.length*pitch/2+k*pitch+(pitch-z)/2,y,z,k,known(q)?{}:{sil:'#a8a290'}));
     T('Bugs of this court',212,156,18,'#5a6078');
     if(!team.length){row(bugs.slice(0,4),158,40,58);row(bugs.slice(4),200,40,58);return;}
-    row(bugs,158,32,30);T('The team you won it with',212,206,18,'#5a6078');team.forEach((b,k)=>mini(b.id,212+k*41,208,32,k,{gold:b.gold}));},
+    row(bugs,158,32,32);T('The team you won it with',212,206,18,'#5a6078');team.forEach((b,k)=>mini(b.id,212+k*41,208,32,k,{gold:b.gold}));},
 });

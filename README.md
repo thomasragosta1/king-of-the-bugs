@@ -6,7 +6,7 @@ A bug-catching adventure for the browser, in the spirit of the old handheld game
 
 **Play:** https://thomasragosta1.github.io/king-of-the-bugs/
 
-It runs on phones, tablets and computers. There is nothing to install and no account. Your game is saved in the browser you play in. To keep a copy, or to move to another device, save from the menu and tap **Get a save code**: on an iPhone you can send it straight to Notes. **Load → Use a save code** on the title screen brings that game back. Phones can delete a web game you don't open for a week, so it's worth having one.
+It runs on phones, tablets and computers. There is nothing to install and no account. Your game is saved in the browser you play in. To keep a copy, or to move to another device, save from the menu and tap **Get a save code**: on an iPhone you can send it straight to Notes. **Load → Use a save code** on the title screen brings that game back. iPhones, iPads and Safari on a Mac can delete a web game you don't open for a week, so it's worth having one.
 
 ## Controls
 

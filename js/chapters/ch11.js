@@ -817,7 +817,7 @@ defMap('underroot',{
 });
 
 // ══ THE HEART ═════════════════════════════════════════════════
-const COURT11=[['moss','#58b04c','The Court of Moss. A small green light, very *upright*.'],['ripple','#3c94e0','The Court of Ripples. It won\'t hold still.'],['spore','#d070c0','The Court of Spores. It *giggles*.'],['cloud','#98a8f8','The Court of Clouds. You have to look *up* at it, even though it\'s down here.'],['honey','#f0b428','The Court of Honey. It says "dear".'],['dune','#e08848','The Court of Dunes. It\'s warm on one side.'],['neon','#f05090','The Court of Neon. It *winks* at you.'],['colony','#c0583c','The Court of the Colony. It is several lights, holding hands.']];
+const COURT11=[['moss','#58b04c',CRESTS.moss.court+'. A small green light, very *upright*.'],['ripple','#3c94e0',CRESTS.ripple.court+'. It won\'t hold still.'],['spore','#d070c0',CRESTS.spore.court+'. It *giggles*.'],['cloud','#98a8f8',CRESTS.cloud.court+'. You have to look *up* at it, even though it\'s down here.'],['honey','#f0b428',CRESTS.honey.court+'. It says "dear".'],['dune','#e08848',CRESTS.dune.court+'. It\'s warm on one side.'],['neon','#f05090',CRESTS.neon.court+'. It *winks* at you.'],['colony','#c0583c',CRESTS.colony.court+'. It is several lights, holding hands.']];
 const ORB11=[[5,12],[7,19],[11,21],[14,22],[22,22],[25,21],[29,19],[34,15]];
 async function meetMother(s){
   s.bars(true);s.music(null);await s.wait(20);await s.walk('player',[18,16],{speed:16});s.face('player','up');await s.pan(18,8,90);await s.wait(50);s.sfx('hum',{v:.6});await s.wait(60);s.music('mother');

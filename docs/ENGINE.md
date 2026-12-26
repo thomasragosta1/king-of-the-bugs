@@ -91,7 +91,7 @@ Nothing on the main road may depend on luck.
 **The guide can be switched off** (`Opts.guide`: on · goals · off). Then there is no arrow and no goal on screen, so the words have to carry it: the last thing somebody says before a step starts names what to do and where (a true compass direction or a landmark), asking them again repeats it, and whatever blocks the way says who or what opens it. `node tools/clues.js --from c5 --until c6 --talk --out dir` plays with the guide off and writes down every line per step: read `blind.txt`, say where you would go, then compare with `goals.txt`.
 
 ## Odd things (`world/finds.js`, content in `chapters/finds_*.js`)
-Things to discover that have nothing to do with the story. Nobody sends you to them, no arrow points at them, and nothing says how many there are. Found ones are written in the notebook (MENU, Notebook, Odd things). `Notebook.fresh('finds')` counts what was written since the player last looked; it lights the NEW badge.
+Things to discover that have nothing to do with the story. Nobody sends you to them, no arrow points at them, and nothing says how many there are. Found ones are written in the notebook (MENU, Notebook, Odd things). `Notebook.fresh('odd')` and `Notebook.fresh('fish')` count what was written since the player last looked; they light the NEW badges.
 ```js
 // a FIND waits in one place: put the prop, person or trigger on the map, and describe the page it earns
 const PICNIC=findArt('picnic',32,24,p=>{ p.rect(...) });           // or use a prop from the art library
