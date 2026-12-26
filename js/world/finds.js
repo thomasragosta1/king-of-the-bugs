@@ -11,8 +11,8 @@ const FINDS={},HAPPENINGS={};
 function defFind(id,d){FINDS[id]=Object.assign({id},d);}
 /** defHappening('snailrace',{maps:['mosswick']|map=>bool,if,weight:10,again:false,name,note,pic,run:h=>{...}}) with name and note it is a find too */
 function defHappening(id,d){HAPPENINGS[id]=Object.assign({id,weight:10},d);if(d.name)defFind(id,{map:null,name:d.name,note:d.note,pic:d.pic,happening:true});}
-/** A little picture painted once and kept: const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` or `pic` */
-const findArt=(k,w,h,paint)=>()=>findArt[k]||(findArt[k]=pxCanvas(w,h,paint));
+/** A little picture painted once and kept: const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` (any size, it stands on its tiles) or `pic` */
+const findArt=(k,w,h,paint)=>{let c;return p=>{if(p instanceof Px){p.w=w;p.h=h;p.d=new Uint32Array(w*h);paint(p);return;}return c||(c=pxCanvas(w,h,paint));};};
 const foundIt=id=>G.finds.some(f=>f.id===id);
 /** await s.found('picnic') writes it in the notebook. True the first time. */
 S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('In your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});return true;};
@@ -24,7 +24,7 @@ const Happen={
   /** Once per tile walked, when nothing else is going on */
   step(){this.since++;if(this.now||Test.on&&!Test.happen||!G.party.length||this.since<140||World.quiet>.1||World.quietTo>0||!chance((this.since-140)/9000))return;this.start();},
   may(h){const m=World.map;return(typeof h.maps==='function'?h.maps(m):h.maps.includes(m.id))&&cond(h.if)&&(h.again||!G.flags['hap_'+h.id]);},
-  start(id){const L=id?[HAPPENINGS[id]]:Object.values(HAPPENINGS).filter(h=>this.may(h));if(!L.length)return false;const h=id?L[0]:wpick(L.map(h=>[h,h.weight*(G.flags['hap_'+h.id]?.25:1)]));
+  start(id){const L=id?[HAPPENINGS[id]]:Object.values(HAPPENINGS).filter(h=>this.may(h));if(!L.length)return false;const h=id?L[0]:wpick(L.map(h=>[h,h.weight*(G.flags['hap_'+h.id]?.25:1)]));if(!id&&G.flags['hap_'+h.id]&&chance(.7)){this.since=0;return false;}   // where only old friends are left, they come less often
     this.now=h.id;if(h.run(this)===false){this.now=null;this.since=100;return false;}this.since=0;return h.id;},
   /** Call this when the player really saw or did it: it won't come back (unless again:true), and goes in the notebook if it has a name. */
   async seen(s,id=this.now){if(!HAPPENINGS[id])return;setFlag('hap_'+id);if(FINDS[id])await s.found(id);},
@@ -33,7 +33,7 @@ const Happen={
   spot(o={}){const W=World,p=W.player,min=o.min||3,max=o.max||9,q=[[p.x,p.y,0]],seen=new Set([p.x+','+p.y]),out=[],g=W.guideTarget(),kinds=o.kind&&[].concat(o.kind);
     while(q.length){const[x,y,n]=q.shift();if(n>=min&&this.good(x,y,o,kinds,g))out.push([x,y]);if(n>=max)continue;for(const d of DIRN){const nx=x+DIRS[d][0],ny=y+DIRS[d][1],k=nx+','+ny;if(seen.has(k)||!W.free(nx,ny,p,d)||W.exitAt(nx,ny))continue;seen.add(k);q.push([nx,ny,n+1]);}}
     return out.length?pick(out):null;},
-  good(x,y,o,kinds,g){const W=World;if(W.kind(x,y)==='ledge'||kinds&&!kinds.includes(W.kind(x,y))||g&&Math.abs(x-g.x)+Math.abs(y-g.y)<3)return false;
+  good(x,y,o,kinds,g){const W=World;if(W.kind(x,y)==='ledge'||DIRN.some(d=>W.exitAt(x+DIRS[d][0],y+DIRS[d][1]))||kinds&&!kinds.includes(W.kind(x,y))||g&&Math.abs(x-g.x)+Math.abs(y-g.y)<3)return false;
     if(o.off){const px=x*TS+8-W.cam.x,py=y*TS+8-W.cam.y;if(px>-8&&py>-8&&px<VW+8&&py<VH+20)return false;}
     if(W.map.triggers.some(t=>x>=t.x-1&&y>=t.y-1&&x<=t.x+(t.w||1)&&y<=t.y+(t.h||1)&&!(t.once&&G.flags[t.once])&&cond(t.if)))return false;
     if(o.open)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&!W.ground(x+i,y+j))return false;return!o.ok||o.ok(x,y);},
@@ -41,25 +41,36 @@ const Happen={
   /** Somebody or something passing through. d:{id,sprite|bugSprite,x,y,name,talk:async(s,e)=>{},go:'wander'|'cross'|'follow'|'flee'|undefined,to:[x,y],life:frames,speed,solid}
    *  'cross' walks to `to` (or away out of the picture) and is gone. Everybody leaves in the end by themselves. */
   guest(d){const e=World.mk(Object.assign({kind:'npc',solid:false,speed:22,life:2400,wait:20},d,{guest:true,hx:d.x,hy:d.y,def:{id:d.id,name:d.name,talk:d.talk,label:d.label}}));e.brain=this.brain;this.guests.push(e);World.ents.push(e);return e;},
-  brain(e){const W=World,p=W.player,near=Math.abs(e.x-p.x)+Math.abs(e.y-p.y);if(--e.wait>0||W.promptAt&&W.promptAt.ent===e&&!p.moving&&e.go!=='flee'&&e.go!=='cross')return;
+  brain(e){const W=World,p=W.player,near=Math.abs(e.x-p.x)+Math.abs(e.y-p.y);if(Happen.called(e)||--e.wait>0||W.promptAt&&W.promptAt.ent===e&&!p.moving&&e.go!=='flee'&&e.go!=='cross')return;
     const step=d=>W.free(e.x+DIRS[d][0],e.y+DIRS[d][1],e,d)&&!W.exitAt(e.x+DIRS[d][0],e.y+DIRS[d][1])&&W.tryStep(e,d,e.speed);
-    if(e.go==='cross'){if(!e.path){const t=e.to||Happen.spot({min:10,max:26,off:true});e.path=t&&W.pathFor(e,t[0],t[1])||[];}const d=e.path.shift();if(!d){e.gone=true;return;}W.tryStep(e,d,e.speed,true);e.wait=1;return;}
+    if(e.go==='cross'){if(!e.path){const t=e.to||Happen.wayOut(e);e.path=t&&W.pathFor(e,t[0],t[1])||[];}const d=e.path.shift();if(!d){Happen.vanish(e);return;}W.tryStep(e,d,e.speed,true);e.wait=1;return;}
     if(e.go==='wander'){e.wait=40+rint(0,70);const d=pick(DIRN);if(Math.abs(e.x+DIRS[d][0]-e.hx)<=2&&Math.abs(e.y+DIRS[d][1]-e.hy)<=2)step(d);return;}
     if(e.go==='follow'&&near>2){step(dirTo(e.x,e.y,p.x,p.y));e.wait=2;return;}
     if(e.go==='flee'&&near<4){const o=DIRN.filter(d=>W.free(e.x+DIRS[d][0],e.y+DIRS[d][1],e,d)).sort((a,b)=>Math.abs(e.x+DIRS[b][0]-p.x)+Math.abs(e.y+DIRS[b][1]-p.y)-Math.abs(e.x+DIRS[a][0]-p.x)-Math.abs(e.y+DIRS[a][1]-p.y))[0];if(o)step(o);e.wait=6;return;}
     e.wait=20;},
-  /** Something lying about for a while. type is a prop id (defObj) or null with o.art. o:{talk,text,item,solid,...} like any map object */
-  thing(type,x,y,o={}){const t=[type,x,y,Object.assign({solid:false},o)];this.things.push(t);World.refresh();return t;},
+  /** Where to go when it is time to leave: out of the picture, or in a small room out of the door. */
+  wayOut(e){const t=this.spot({min:10,max:26,off:true});if(t)return t;const q=exitsOf(World.map).filter(q=>cond(q.if)).sort((a,b)=>Math.abs(a.x-e.x)+Math.abs(a.y-e.y)-Math.abs(b.x-e.x)-Math.abs(b.y-e.y))[0];return q?[q.x+((q.w||1)>>1),q.y]:null;},
+  inView(px,py){const x=px-World.cam.x,y=py-World.cam.y;return x>-16&&y>-16&&x<VW&&y<VH+16;},
+  vanish(e){if(this.inView(e.px,e.py)&&!World.exitAt(e.x,e.y))World.parts.push({k:'puff',x:e.px+8,y:e.py+10,t:0,life:14});e.gone=true;},
+  /** Somebody you tapped waits until you are there. A tap on the tile they were just leaving counts too. */
+  called(e){const W=World,g=W.goal;return!!(W.path&&g&&g.x===e.x&&g.y===e.y&&e.go!=='flee');},
+  taps(){const W=World,g=W.goal;if(!g||g===this._goal)return;this._goal=g;if(!W.path||W.pathDo)return;const e=this.guests.find(e=>e.moving&&e.def.talk&&e.fx===g.x&&(e.fy===g.y||e.fy===g.y+1));if(e){W.tapTo({x:e.x,y:e.y});this._goal=W.goal;}},
+  /** Something lying about for a while. type is a prop id (defObj) or null with o.art. o:{talk,text,item,solid,...} like any map object, life:frames, tick:t=>{} every frame.
+   *  When its time is up it goes as soon as it is out of sight. */
+  thing(type,x,y,o={}){const t=[type,x,y,Object.assign({solid:false},o)];t.life=o.life||7200;this.things.push(t);World.refresh();return t;},
   unthing(t){this.things=this.things.filter(q=>q!==t);World.refresh();},
-  /** Something overhead. draw(X,t,k) in picture pixels, 240×216, k = 0..1. wish: async s=>{} runs if A is pressed while it is up and nothing else is there to use. */
+  /** Something overhead. draw(X,t,k) in picture pixels, 240×216, k = 0..1. wish: async s=>{} runs if A is pressed while it is up and nothing else is there to use.
+   *  label: what the A button on a phone says meanwhile ('Wave'). end(){}: it went by to the end. */
   show(o){this.sky=Object.assign({t:0,life:200},o);},
   press(){const s=this.sky;if(!s||!s.wish||s.used)return false;s.used=true;Script.run(z=>s.wish(z));return true;},
   /** Every frame while the player is free */
-  update(){if(this.sky&&++this.sky.t>this.sky.life){const s=this.sky;this.sky=null;if(s.end)s.end();}
-    for(const e of this.guests){if(--e.life<=0&&!e.gone){const x=e.px-World.cam.x,y=e.py-World.cam.y,out=x<-16||y<-16||x>VW||y>VH+16;if(out||e.life<-900){if(!out)World.parts.push({k:'puff',x:e.px+8,y:e.py+10,t:0,life:14});e.gone=true;}else if(e.go!=='cross'){e.go='cross';e.path=null;e.to=null;}}}
+  update(){this.taps();for(const t of[...this.things]){if(t[3].tick)t[3].tick(t);if(--t.life<=0&&!this.inView(t[1]*TS,t[2]*TS))this.unthing(t);}
+    if(this.sky&&++this.sky.t>this.sky.life){const s=this.sky;this.sky=null;if(s.end)s.end();}
+    for(const e of this.guests){if(--e.life<=0&&!e.gone){if(!this.inView(e.px,e.py)||e.life<-900)this.vanish(e);else if(e.go!=='cross'){e.go='cross';e.path=null;e.to=null;}}}
     this.guests=this.guests.filter(e=>!e.gone);if(this.now&&!this.guests.length&&!this.things.length&&!this.sky)this.now=null;},
   draw(){const s=this.sky;if(!s)return;X.save();X.scale(2,2);s.draw(X,s.t,s.t/s.life);X.restore();X.globalAlpha=1;},
 };
+{const f=World.findPrompt;World.findPrompt=function(){const s=Happen.sky;return f.call(this)||(s&&s.wish&&!s.used&&s.label||'');};}
 
 // ═════════ SCENE: NOTEBOOK ═════════
 // Every odd thing you came across, newest first. It never says how many there are.
@@ -75,6 +86,6 @@ Scenes.register('notebook',{
     if(i>=0)this.turn(i);UI.footer([['a','Read'],['b','Back']]);},
   drawPage(){const L=this.rows,i=this.page,q=L[i],d=FINDS[q.id],k=ease.out((this.t-this.pt)/12);UI.backdrop('#3c5a4c','#345044');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#2c4438',7);cutRect(24,20,432,374,'#e0d4a8',5);cutRect(28,20,424,370,'#fbf4dc',5);X.fillStyle='#c8d8e0';for(let y=232;y<350;y+=26)X.fillRect(44,y,392,1);
     X.globalAlpha=k;let z=16;while(textW(d.name,z,'head')>384&&z>9)z--;H(d.name,GW/2,58,z,'#4a2c20','center');T(this.place(q),GW/2,82,18,'#8a7a5c','center');
-    cutRect(GW/2-46,96,92,92,'#fff',2);cutRect(GW/2-40,102,80,80,'#262a3c',3);if(typeof d.pic==='function')X.drawImage(d.pic(),GW/2-38,104,76,76);else Dialog.pic(d.pic||'item:shinyrock',GW/2-38,104,{t:this.t,n:0});X.fillStyle='rgba(248,216,120,.8)';X.fillRect(GW/2-16,90,32,12);
+    cutRect(GW/2-46,96,92,92,'#fff',2);cutRect(GW/2-40,102,80,80,'#262a3c',3);if(typeof d.pic==='function'){const c=d.pic(),z=Math.max(c.width,c.height),k=z>76?76/z:Math.floor(76/z);X.fillStyle='#cfe6b8';X.fillRect(GW/2-38,104,76,76);X.drawImage(c,Math.round(GW/2-c.width*k/2),Math.round(142-c.height*k/2),c.width*k,c.height*k);}else Dialog.pic(d.pic||'item:shinyrock',GW/2-38,104,{t:this.t,n:0});X.fillStyle='rgba(248,216,120,.8)';X.fillRect(GW/2-16,90,32,12);
     TW_(wrap(d.note,376,22),52,226,26,22,'#3c3a50');X.globalAlpha=1;if(L[i-1]&&UI.btn('prev',34,352,92,40,'Newer',{nofocus:true}))this.turn(i-1);if(L[i+1]&&UI.btn('next',354,352,92,40,'Older',{nofocus:true}))this.turn(i+1);UI.footer([['b','Close']]);},
 });

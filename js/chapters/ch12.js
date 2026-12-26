@@ -13,11 +13,11 @@
 (()=>{
 Object.assign(CAST,{
   ch12_doc:{name:'DOC',sprite:'doc',v:.8},ch12_m:{name:'DR. MARSHALL',sprite:'doctor',v:.8},ch12_mq:{name:'???',sprite:'doctor',v:.8},
-  ch12_kit:{name:'KIT, WORK EXPERIENCE',sprite:'ch12_kit',v:1.5},ch12_bear:{name:'THE DOORMAN',sprite:'bug:tardigrade',v:.55},
+  ch12_kit:{name:'KIT, SUMMER INTERN',sprite:'ch12_kit',v:1.5},ch12_bear:{name:'THE DOORMAN',sprite:'bug:tardigrade',v:.55},
   ch12_clerk:{name:'WINDOW ONE',sprite:'clerk',v:.6},ch12_orb:{name:'NUMBER 7',sprite:null,v:1.25},ch12_eight:{name:'NUMBER 8',sprite:null,v:.7},
   ch12_quib:{name:'QUIB',sprite:'ch12_quib',v:1.7},ch12_mum:{name:'MRS. TWELVE MILLION',sprite:'ch12_mum',v:1.1},ch12_dad:{name:'MR. TWELVE MILLION',sprite:'ch12_dad',v:.8},ch12_tot:{name:'THE ELDEST',sprite:'ch12_tot',v:1.6},
-  ch12_agent:{name:'PLOVER, QUEUE ESTATES',sprite:'ch12_agent',v:1.05},ch12_hist:{name:'QUEUE HISTORIAN',sprite:'ch12_hist',v:.7},ch12_urn:{name:'MRS. URN, TEAS',sprite:'ch12_urn',v:1.1},ch12_shop:{name:'SUNDRIES',sprite:'ch12_shop',v:.95},
-  ch12_late:{name:'MR. LATE, LOST PROPERTY',sprite:'ch12_late',v:.65},ch12_a:{name:'DESK A',sprite:'ch12_a',v:1.2},ch12_b:{name:'DESK B',sprite:'ch12_b',v:.9},ch12_c:{name:'DESK C',sprite:'ch12_c',v:.7},
+  ch12_agent:{name:'PLOVER, REAL ESTATE',sprite:'ch12_agent',v:1.05},ch12_hist:{name:'LINE HISTORIAN',sprite:'ch12_hist',v:.7},ch12_urn:{name:'MRS. URN, TEA CART',sprite:'ch12_urn',v:1.1},ch12_shop:{name:'SNACK STAND',sprite:'ch12_shop',v:.95},
+  ch12_late:{name:'MR. LATE, LOST AND FOUND',sprite:'ch12_late',v:.65},ch12_a:{name:'DESK A',sprite:'ch12_a',v:1.2},ch12_b:{name:'DESK B',sprite:'ch12_b',v:.9},ch12_c:{name:'DESK C',sprite:'ch12_c',v:.7},
   ch12_perf:{name:'MISS PERF, STAMPS',sprite:'ch12_perf',v:1.35},ch12_heft:{name:'MR. HEFT, PARCELS',sprite:'ch12_heft',v:.5},ch12_squint:{name:'INSPECTOR SQUINT',sprite:'ch12_squint',v:.8},ch12_slot:{name:'SLOT, NIGHT MANAGER',sprite:'ch12_slot',v:.9},
   ch12_left:{name:'RETURNS, LEFT',sprite:'ch12_ret',v:.5},ch12_right:{name:'RETURNS, RIGHT',sprite:'ch12_ret',v:.45},ch12_round:{name:'THE LONG ROUND',sprite:'ch12_round',v:.6},
   ch12_note:{name:'A NOTICE',v:.45},ch12_cube:{name:'A CUSTOMER',v:.6},ch12_tall:{name:'A TALL CUSTOMER',v:.5},ch12_coat:{name:'ONE NORMAL CUSTOMER',v:1.3},ch12_moon:{name:'THE MOON',v:.4},ch12_all:{name:'EVERYBODY',v:1.1},
@@ -237,27 +237,32 @@ const abyss=()=>art('abyss',300,300,p=>{const C=['#0c0a1c','#120e28','#1a1436','
     for(let j=0;j<9;j++)for(let i=0;i<5;i++){const x=i*62+(j%2)*28+hash2(i,j)*12,y=j*34+hash2(j,i)*8,w=34,h=24;p.rect(x,y,w,h,'#2c2450');p.rect(x,y,w,1,'#4c4078');for(let b=0;b<3;b++)for(let a=0;a<5;a++){p.rect(x+2+a*6.4,y+3+b*7,5,5,'#100c22');if(hash2(a+i*7,b+j*5)>.45)p.rect(x+3+a*6.4,y+5+b*7,3,3,'#453a6c');}}});
 const pit=(cx,cy,t)=>{const im=abyss(),ox=((cx*.4)%300+300)%300,oy=((cy*.4)%300+300)%300;for(let j=0;j<2;j++)for(let i=0;i<2;i++)X.drawImage(im,Math.round(i*300-ox),Math.round(j*300-oy));drift(cx,cy,t,26,.7,.5);};
 // ── the main road ───────────────────────────────────────────
-const POST=[['c12_l_pip','Pip'],['c12_l_fern','Nurse Fern'],['c12_l_winks','the sleeping CEO'],['c12_l_felix','Dr. Felix'],['c12_l_jesse',"Jesse's letterbox"]];
+const POST=[['c12_l_pip','Pip'],['c12_l_fern','Nurse Fern'],['c12_l_winks','the sleeping CEO'],['c12_l_felix','Dr. Felix'],['c12_l_jesse',"Jesse's mailbox"]];
 const nextPost=()=>POST.find(l=>!flag(l[0]))||POST[4],posted=()=>POST.filter(l=>flag(l[0])).length;
+/** Which way something is from where you're standing, in one word, so nobody ever points the wrong way. */
+const way=(x,y)=>{const p=World.player,dx=x-p.x,dy=y-p.y,a=Math.abs(dx),b=Math.abs(dy);return(b*2>=a?dy<0?'north':'south':'')+(a*2>=b?dx<0?'west':'east':'');};
+const NUM=['No','One','Two','Three','Four','Five'];
+/** The letters you haven't got yet, and where the people are. What anybody on the green would tell you. */
+const postWays=(box="Jesse's mailbox")=>{const l=[['c12_l_pip','Pip',24,25],['c12_l_felix','Dr. Felix',29,27],['c12_l_winks','Cordelia Winks',31,25],['c12_l_fern','Nurse Fern',12,10]].filter(q=>!flag(q[0])).map(([,n,x,y])=>'*'+n+'* is *'+way(x,y)+'*.').join(' ');return l||'Only *'+box+'* is left. It\'s all the way *'+way(58,20)+'*.';};
 defQuest('c12',{text:'Launch day! Go and see',map:'mosswick',at:'green'});
-defQuest('c12_post',{text:()=>posted()===5?'The grass has gone grey, by Jesse\'s house':'Collect the post ('+posted()+' of 5): '+nextPost()[1],map:'mosswick',at:()=>({c12_l_pip:'ch12_pip',c12_l_felix:'ch12_felix',c12_l_winks:'ch12_winks',c12_l_fern:'ch12_fern',c12_l_jesse:'ch12_box'})[nextPost()[0]]});
-defQuest('c12_board',{text:'Up the ramp. Everybody is waving',map:'mosswick',at:[45,33]});
+defQuest('c12_post',{text:()=>posted()===5?'The grass has gone gray, by Jesse\'s house':'Collect everybody\'s mail ('+posted()+' of 5): '+nextPost()[1],map:'mosswick',at:()=>({c12_l_pip:'ch12_pip',c12_l_felix:'ch12_felix',c12_l_winks:'ch12_winks',c12_l_fern:'ch12_fern',c12_l_jesse:'ch12_box'})[nextPost()[0]]});
+defQuest('c12_board',{text:'Go up the ramp, onto the ship',map:'mosswick',at:[45,33]});
 defQuest('c12_blue',{text:'Touch the blue thing',map:'ch12_bridge',at:'ch12_blue'});
 defQuest('c12_moon',{text:'Find the back door of the Depot',map:'moon',at:'ch12_tun'});
 defQuest('c12_ice',{text:'Water! There is ice in the dark crater',map:'moon',at:'ch12_ice'});
-defQuest('c12_bear',{text:'Add water to the doorman',map:'moon',at:()=>flag('c12_wet')?'ch12_bear':'ch12_tun'});
+defQuest('c12_bear',{text:'Take the ice to the doorman',map:'moon',at:()=>flag('c12_wet')?'ch12_bear':'ch12_tun'});
 defQuest('c12_ticket',{text:'The Universal Depot. Take a number',map:'depot',at:'ch12_tick'});
 defQuest('c12_window',{text:'Ask at Window One',map:'depot',at:'ch12_clerk'});
-defQuest('c12_box',{text:'To post yourself: a box. Try Lost Property',map:'depot',at:()=>flag('c12_late')?'ch12_mimic':'ch12_late'});
-defQuest('c12_form',{text:()=>'To post yourself: Form 1-B. '+(flag('c12_f_c')?'Something is moving':flag('c12_f_b')?'Desk C':flag('c12_f_a')?'Desk B':'Desk A'),map:'depot',at:()=>flag('c12_f_c')?'ch12_a':flag('c12_f_b')?'ch12_c':flag('c12_f_a')?'ch12_b':'ch12_a'});
-defQuest('c12_stamps',{text:()=>flag('c12_perf')?'To post yourself: catch the stamps ('+stuck()+' of 3)':'To post yourself: stamps. Ask Miss Perf',map:'depot',at:()=>flag('c12_perf')?nextTick():'ch12_perf'});
-defQuest('c12_weigh',{text:'Get posted, at the Parcels counter',map:'depot',at:'ch12_heft'});
-defQuest('c12_belt',{text:'You are a parcel. When he looks, stay still',map:'sorting',at:[39,26]});
+defQuest('c12_box',{text:()=>'To mail yourself: a box. '+(flag('c12_late')?'The one marked YOU':'Ask at Lost and Found'),map:'depot',at:()=>flag('c12_late')?'ch12_mimic':'ch12_late'});
+defQuest('c12_form',{text:()=>'To mail yourself: Form 1-B. '+(flag('c12_f_c')?'Back to Desk A':flag('c12_f_b')?'Desk C':flag('c12_f_a')?'Desk B':'Desk A'),map:'depot',at:()=>flag('c12_f_c')?'ch12_a':flag('c12_f_b')?'ch12_c':flag('c12_f_a')?'ch12_b':'ch12_a'});
+defQuest('c12_stamps',{text:()=>flag('c12_perf')?'To mail yourself: catch the stamps ('+stuck()+' of 3)':'To mail yourself: stamps. Ask Miss Perf',map:'depot',at:()=>flag('c12_perf')?nextTick():'ch12_perf'});
+defQuest('c12_weigh',{text:'Get mailed, at the Parcels counter',map:'depot',at:'ch12_heft'});
+defQuest('c12_belt',{text:'Sneak east. When he looks, stay still',map:'sorting',at:[39,26]});
 defQuest('c12_shift',{text:'Do a shift on the sorting floor',map:'sorting',at:'ch12_slot'});
 defQuest('c12_down',{text:'Follow the old box down the hatch',map:'sorting',at:'ch12_hatch'});
 defQuest('c12_letters',{text:()=>"Follow Jesse's letters ("+readN()+' of 10)',map:'deadletters',at:()=>'ch12_j'+Math.min(10,readN()+1)});
-defQuest('c12_filing',{text:'Something has eaten the old box',map:'deadletters',at:'ch12_ball'});
-defQuest('c12_desk',{text:'There is a light on',map:'deadletters',at:'ch12_marshall'});
+defQuest('c12_filing',{text:'Get the old box back from the beetle',map:'deadletters',at:'ch12_ball'});
+defQuest('c12_desk',{text:'Go to the light, behind the paper',map:'deadletters',at:'ch12_marshall'});
 const TICKS=[['ch12_t1',3],['ch12_t2',2],['ch12_t3',1]],stuck=()=>TICKS.filter(t=>flag('c12_'+t[0].slice(5))).length,nextTick=()=>(TICKS.find(t=>!flag('c12_'+t[0].slice(5)))||TICKS[2])[0];
 const readN=()=>{let n=0;while(n<10&&flag('c12_j'+(n+1)))n++;return n;};
 /** While the crew are in charge you can't lose anybody: put Jesse back beside you. */
@@ -281,11 +286,11 @@ const gift=(id,k,lines,item,n,after)=>async s=>{if(!flag(k)){await s.say(id,line
 const D=(type,x,y,o={})=>[type,x,y,Object.assign({if:launch},o)];
 extendMap('mosswick',{
   objects:[
-    ['ship_exterior',41,28,{id:'ch12_ship',if:shipIn,door:{to:'ch12_bridge',at:'door',dir:'up',need:()=>R('c12_board'),who:'cmd',no:s=>s.say('cmd',Q('c12_post')?'*Never* go to a post office with nothing to post. '+posted()+' of five, so far.':'In a moment. There is a *speech*.')}}],
+    ['ship_exterior',41,28,{id:'ch12_ship',if:shipIn,door:{to:'ch12_bridge',at:'door',dir:'up',need:()=>R('c12_board'),who:'cmd',no:s=>s.say('cmd',Q('c12_post')?['*Never* go to a post office with nothing to mail. You have *'+posted()+' of five*, so far.',postWays()]:'In a moment. There is a *speech*.')}}],
     ...Array.from({length:4},(_,i)=>['ch12_gang',40+i*2,34,{if:shipIn,flat:true}]),
     D('banner_bunting',26,19),D('string_lights',22,15),D('balloon',17,17),D('balloon',27,17,{seed:3}),D('balloon',19,18,{seed:5}),
     D('market_stall',11,20),D('umbrella_table',23,32,{seed:4}),D('truck_felix',25,26,{dir:'left'}),
-    D('sign',26,29,{text:['*YOU ARE HERE.*','Somebody has added, in biro: *"for now".*']}),
+    D('sign',26,29,{text:['*YOU ARE HERE.*','Somebody has added, in pen: *"for now".*']}),
     D('ch12_chairs',24,16,{text:['A folding chair, with a RESERVED sign and nobody in it.','*"OLD SEVENTEEN. Back in 17 years. Keep it warm."*']}),
     ['mailbox',58,19,{id:'ch12_box',if:launch,label:'Look',talk:jesseBox}],['mailbox',58,19,{if:()=>flag('c12_l_jesse')&&!launch(),text:'JESSE. Empty, for the first time in ten years.'}],
   ],
@@ -294,31 +299,31 @@ extendMap('mosswick',{
     {id:'ch12_felix',name:'DR. FELIX OKAFOR',sprite:'felix',x:29,y:27,dir:'down',move:'look',if:launch,talk:felixDay},
     {id:'ch12_winks',name:'CORDELIA WINKS',sprite:'winks',x:31,y:25,dir:'down',noturn:true,if:launch,talk:winksDay},
     {id:'ch12_fern',name:'NURSE FERN',sprite:'nurse',x:12,y:10,dir:'down',if:launch,talk:fernDay},
-    {id:'cmd',sprite:'alien_cmd',x:37,y:33,dir:'left',if:launch,talk:s=>s.say('cmd',R('c12_board')?['Up the ramp. Mind the *third step*.','It has been loose since the *Jurassic*.']:['*Everybody* has something they never sent.','They look at the sack, and they *remember* it.'])},
+    {id:'cmd',sprite:'alien_cmd',x:37,y:33,dir:'left',if:launch,talk:s=>s.say('cmd',R('c12_board')?['Up the ramp, just *east* of me. Watch the *third step*.','It has been loose since the *Jurassic*.']:['*Everybody* has something they never sent. They look at the sack, and they *remember* it.',postWays()])},
     {id:'nav',sprite:'alien_nav',x:35,y:33,dir:'left',if:launch,talk:s=>s.say('nav',['I *parked*. First time. In a *space*.','It was a duck\'s space, but the duck has been very nice about it.'])},
-    {id:'eng',sprite:'alien_eng',x:37,y:36,dir:'left',if:launch,talk:s=>s.say('eng',['All mended. Even the bits I *broke* mending it.','Don\'t touch anything *blue*.'])},
-    {id:'d_deet',name:'DEET',sprite:'deet',x:30,y:25,dir:'right',if:launch,talk:one('deet',['Ssh. She\'s been asleep since *Thursday*.','We take turns. I do the snoring.'])},
+    {id:'eng',sprite:'alien_eng',x:37,y:36,dir:'left',if:launch,talk:s=>s.say('eng',['All fixed. Even the parts I *broke* fixing it.','Don\'t touch anything *blue*.'])},
+    {id:'d_deet',name:'DEET',sprite:'deet',x:30,y:25,dir:'right',if:launch,talk:one('deet',['Shh. She\'s been asleep since *Thursday*.','We take turns. I do the snoring.'])},
     {id:'d_nella',name:'NELLA',sprite:'nella',x:33,y:25,dir:'left',if:launch,talk:one('nella',["Somebody *hummed* at her and she smiled. I've got it on *video*.","DEET dropped the phone. In the pond. But I *had* it on video."])},
-    {id:'d_margo',name:'HIKER MARGO',sprite:'margo',x:17,y:24,dir:'right',if:launch,talk:gift('margo','c12_g1',["Thirty sandwiches! It's four days to the Moon!","HE says ten minutes. I've met him. *Thirty sandwiches.*"],'picnic',2,"If you get to the end of the sandwiches, turn *back*.")},
-    {id:'d_clyde',name:'BOATMAN CLYDE',sprite:'clyde',x:35,y:37,dir:'right',if:launch,talk:one('clyde',["Bit big for the pond. Lovely bit of *mooring*, though.","Barb says no before I've even said it."])},
+    {id:'d_margo',name:'HIKER MARGO',sprite:'margo',x:17,y:24,dir:'right',if:launch,talk:gift('margo','c12_g1',["Thirty sandwiches! It's four days to the Moon!","NAV says it's ten minutes. I've *met* NAV. Take *thirty sandwiches*."],'picnic',2,"If you get to the end of the sandwiches, turn *back*.")},
+    {id:'d_clyde',name:'BOATMAN CLYDE',sprite:'clyde',x:35,y:37,dir:'right',if:launch,talk:one('clyde',["Kind of big for a pond. Nicely *tied up*, though.","Barb already said no. I haven't even *asked* yet."])},
     {id:'d_barb',name:'BARB',sprite:'barb',x:34,y:36,dir:'right',if:launch,talk:one('barb',"He wants one. I can *hear* him wanting one.")},
-    {id:'d_sal',name:'POND KING SAL',sprite:'sal',x:34,y:30,dir:'right',if:launch,talk:one('sal',["I knighted the ship. Then I knighted the *duck*, for giving up the space.","It's a good job, being King. Your one'll like it. It's mostly *waving*."])},
+    {id:'d_sal',name:'POND KING SAL',sprite:'sal',x:34,y:30,dir:'right',if:launch,talk:one('sal',["I knighted the ship. Then I knighted the *duck*, for giving up the space.","It's a good job, being King. *Yours* will like it. It's mostly *waving*."])},
     {id:'d_tomi',name:'SCOUT TOMI',sprite:'tomi',x:28,y:29,dir:'down',move:'look',if:launch,talk:one('tomi',["There is *no badge* for this. I checked. Twice.","So I've *made* one. It's a potato. I ran out of time."])},
     {id:'d_iris',name:'MYCOLOGIST IRIS',sprite:'iris',x:17,y:22,dir:'right',if:launch,talk:one('iris',["(whispering) Every mushroom in the county is leaning *up*.","She's on tiptoe. She wants to *see*."])},
-    {id:'d_pig',name:'TRUFFLE PIG',sprite:'pig',x:26,y:30,dir:'right',if:launch,talk:gift('pig','c12_g2',["I'm told there's a *tea trolley* up there that has been stewing since the Cambrian.","Do tell me the *notes*. Here. For the road. Do not *cook* them."],'berry',4,"Oak, I should think. Oak, and *despair*.")},
+    {id:'d_pig',name:'TRUFFLE PIG',sprite:'pig',x:26,y:30,dir:'right',if:launch,talk:gift('pig','c12_g2',["I'm told there's *tea* up there that has been brewing since before the *dinosaurs*.","Do tell me how it *tastes*. Here. For the road. Do not *cook* them."],'berry',4,"I expect it tastes of *oak*. Oak, and *despair*.")},
     {id:'d_nora',name:'BEEKEEPER NORA',sprite:'nora',x:29,y:16,dir:'down',if:launch,talk:gift('nora','c12_g3',["We've brought you some...",],'honey',4,["Nora: Have you got a..."])},
     {id:'d_august',name:'BEEKEEPER AUGUST',sprite:'august',x:30,y:16,dir:'down',if:launch,talk:one('august',["...honey. For the...","*Journey*, Nora. I was going to say *journey*."])},
     {id:'d_queen',name:'QUEEN BEE',sprite:'bug:queenbee',bugSprite:'queenbee',x:30,y:19,dir:'down',if:launch,talk:one('queenbee',["King of the Bugs. *Hm.* I've met him, dear. He sat on my foot.","He has my vote. He had it when he *sat on my foot*."])},
     {id:'d_elrey',name:'EL REY HÉRCULES',sprite:'elrey',x:18,y:21,dir:'right',if:launch,talk:elreyDay},
-    {id:'d_rax',name:'WANDERER RAX',sprite:'rax',x:22,y:31,dir:'right',if:launch,talk:one('rax',["Walked to the edge of everything, me.","Never once thought to look *up*. Feel a bit silly."])},
-    {id:'d_zara',name:'DUNE SCOUT ZARA',sprite:'zara',x:21,y:31,dir:'right',if:launch,talk:one('zara',["I've drawn you a map of the Moon.","It's a circle. It's *quite* a good circle."])},
-    {id:'d_joad',name:'CAMEL MAN JOAD',sprite:'joad',x:17,y:32,dir:'up',if:launch,talk:async s=>{await s.say('joad',['Come to see you off.','...']);await s.wait(40);await s.say('joad',"That's it. That's what I came to do.");}},
+    {id:'d_rax',name:'WANDERER RAX',sprite:'rax',x:22,y:31,dir:'right',if:launch,talk:one('rax',["I walked to the edge of *everything*.","Never once thought to look *up*. I feel a little silly."])},
+    {id:'d_zara',name:'DUNE SCOUT ZARA',sprite:'zara',x:21,y:31,dir:'right',if:launch,talk:one('zara',["I've drawn you a map of the Moon.","It's a circle. It's a *really* good circle."])},
+    {id:'d_joad',name:'CAMEL MAN JOAD',sprite:'joad',x:17,y:32,dir:'up',if:launch,talk:async s=>{await s.say('joad',['Came to see you off.','...']);await s.wait(40);await s.say('joad',"That's it. That's what I came to do.");}},
     {id:'d_stein',name:'STEINBECK',sprite:'camel',x:16,y:31,dir:'right',if:launch,talk:async s=>{if(flag('c12_stein')){await s.say('steinbeck','(It looks at the sack. It looks at you. It *trusts* you. Slightly.)');return;}await s.read(['The camel is holding an *envelope*. It lets go of it, into the sack.','It is blank. It has been chewed with great care.']);setFlag('c12_stein');}},
-    {id:'d_marge',name:'MARGE, DISPATCH',sprite:'woman4',x:32,y:33,dir:'right',if:launch,talk:s=>s.say('d_marge',["Car Nine! You are *double-parked!* On a *DUCK!*","Best driver I ever had. He's never *once* got there. The tips are unbelievable."])},
-    {id:'d_pett',name:'MR. PETTIBONE',sprite:'pettibone',x:33,y:13,dir:'down',if:launch,talk:one('pettibone',["The museum is shut today. The exhibit is *leaving*.","I've put a sign on the bed. *BACK SOON.* I would like that to be historically accurate."])},
+    {id:'d_marge',name:'MARGE, DISPATCH',sprite:'woman4',x:32,y:33,dir:'right',if:launch,talk:s=>s.say('d_marge',["Car Nine! You are *double-parked!* On a *DUCK!*","Best driver I ever had. He's never *once* gotten there. The tips are *unbelievable*."])},
+    {id:'d_pett',name:'MR. PETTIBONE',sprite:'pettibone',x:33,y:13,dir:'down',if:launch,talk:one('pettibone',["The museum is closed today. The exhibit is *leaving*.","I've put a sign on the bed. *BACK SOON.* I would like that to be historically accurate."])},
     {id:'d_agnes',name:'AGNES',sprite:'old2',x:13,y:23,dir:'right',if:launch,talk:s=>s.say('d_agnes',["Up all night with those *crickets*.","...Don't you dare tell anyone I said it was lovely."])},
     {id:'d_wendell',name:'WENDELL',sprite:'old1',x:29,y:22,dir:'left',if:launch,talk:s=>s.say('d_wendell',["Flying saucer in the pond. *Told* them. Forty years I've told them.","I thought I'd be happier. Now what do I *do?*"])},
-    {id:'d_baker',name:'BAKER',sprite:'chef',x:10,y:21,dir:'down',if:launch,talk:gift('d_baker','c12_g4',["Launch buns! Same as the Napper, but I've stood it *up*.",],'leafwrap',2,"The pointy end's the *front*.")},
+    {id:'d_baker',name:'BAKER',sprite:'chef',x:10,y:21,dir:'down',if:launch,talk:gift('d_baker','c12_g4',["Launch buns! It's a Napper, but standing *up*.",],'leafwrap',2,"The pointy end's the *front*.")},
     {id:'d_tour',name:'TOURIST',sprite:'man3',x:31,y:35,dir:'right',if:launch,talk:s=>s.say('d_tour',["We came back for the mug. Then a *spaceship* landed in the pond.","Best village we've ever been to. *Terrible* parking."])},
     {id:'d_ant',name:'ONE OF US',sprite:'bug:armyant',bugSprite:'armyant',x:19,y:22,dir:'down',if:launch,talk:s=>s.say('d_ant',["We came. *All eleven million* of us.","Please look where you are standing."])},
     {id:'d_cat',name:'CAT',sprite:'cat',x:36,y:21,dir:'left',move:'look',if:launch,talk:async s=>{s.sfx('blip',{r:2});await s.emote('d_cat','...');await s.read('The cat has seen the ship. The cat has decided the ship is *also* furniture.');}},
@@ -339,52 +344,54 @@ async function launchDay(s){
   s.face('jesse','player');s.face('player','jesse');await s.say('jesse','I got the *kettle*.');await s.wait(30);await s.say('jesse',['I was going to make *tea*.','I went out for ten *minutes*.']);await s.wait(20);
   s.face('player','down');s.face('jesse','down');await s.wait(14);
   await s.say('cmd',['{name}. Jesse. *Your Majesty.*','You have the *eight Crests*. You have *Mother\'s blessing*.','There is only the *paperwork*.']);
-  await s.say('cmd','The King must *sign*.');await s.wait(16);await s.say('jesse',"He hasn't got *hands*.");await s.wait(16);
-  await s.say('cmd',['The form is tied to the *box*. The old one. The one *Mother* came in.','It is at the *Universal Depot*. It is the post office. It is *all* of them.','It closes *tonight*.']);
+  await s.say('cmd','The King must *sign*.');await s.wait(16);await s.say('jesse',"He doesn't *have* hands.");await s.wait(16);
+  await s.say('cmd',['The form is tied to a *box*. A very old one. The one *Mother* came in.','It is at the *Universal Depot*. That is the post office. It is *all* the post offices.','It closes *tonight*.']);
   await s.say('jesse','And if it closes?');await s.wait(50);s.music(null);
-  await s.say('cmd',['Then the parcel goes *back*.','With everything that has *spores* on it.']);await s.wait(40);
-  await s.emote('jesse','...',50);await s.say('jesse','What\'s got spores on it?');await s.wait(40);s.face('cmd','left');s.face('nav','right');s.face('eng','down');await s.wait(50);
+  await s.say('cmd',['Then the package goes *back*.','With everything that has *spores* on it.']);await s.wait(40);
+  await s.emote('jesse','...',50);await s.say('jesse','What has *spores* on it?');await s.wait(40);s.face('cmd','left');s.face('nav','right');s.face('eng','down');await s.wait(50);
   await s.say('cmd','...It is a *lovely* day for it.');s.face('cmd','up');s.music('launch');
-  await s.say('cmd',['One rule. *Never* go to a post office with nothing to post. They can *smell* it.','Take the sack. Everybody here has something they never *sent*.']);
+  await s.say('cmd',['One rule. *Never* go to a post office with nothing to mail. They can *smell* it.','Take the sack. Everybody here has something they never *sent*.']);
   s.sfx('item');await s.read('You got the *MAIL SACK*!');
-  await s.say('cmd',['And remember the first thing they teach you. The *very* first day.','*Customers* queue. *Post* never queues.']);
+  await s.say('cmd',['And remember the first thing they teach you. The *very* first day.','*Customers* wait in line. *Mail* never waits.']);
+  await s.say('cmd',['*Pip*, *Dr. Felix* and *Cordelia Winks* are right here on the grass.','*Nurse Fern* is by the hospital, *northwest*. And there is *Jesse\'s mailbox*, at the *east* end.']);
   await s.fadeOut(10);s.place('cmd',37,33,'left');s.place('nav',35,33,'left');s.place('eng',37,36,'left');await s.fadeIn(10);s.bars(false);s.quest('c12_post');
 }
-const sack=async(s,k,text)=>{s.sfx('paper');await s.read(text);setFlag(k);World.refresh();if(posted()<5)s.toast('In the sack: '+posted()+' of 5');};
+const sack=async(s,k,text)=>{s.sfx('paper');await s.read(text);setFlag(k);World.refresh();const n=posted();if(n>=5)return;s.toast('In the sack: '+n+' of 5');withJesse(s);
+  await s.say('jesse',n<4?[NUM[4-n]+' more, and then my *mailbox*.',postWays()]:['That\'s everybody. So now there\'s just... my *mailbox*.','It\'s by my house. All the way *'+way(58,20)+'*.']);};
 async function pipDay(s){
   if(over())return;
-  if(!Q('c12_post')||flag('c12_l_pip')){await s.say('pip',R('c12_board')?'GET ON! I can\'t start the COUNTDOWN until you\'re ON!':["I'm in charge of the COUNTDOWN! I've been practising!",'TEN! NINE! EIGHT! SIX!']);if(!R('c12_board')){await s.wait(20);await s.say('jesse','You missed *seven*.');await s.say('pip',"I'm SAVING it!");}return;}
+  if(!Q('c12_post')||flag('c12_l_pip')){await s.say('pip',R('c12_board')?'GET ON! I can\'t start the COUNTDOWN until you\'re ON!':["I'm in charge of the COUNTDOWN! I've been PRACTICING!",'TEN! NINE! EIGHT! SIX!']);if(!R('c12_board')){await s.wait(20);await s.say('jesse','You missed *seven*.');await s.say('pip',"I'm SAVING it!");}return;}
   await s.say('pip',["IS THAT THE SACK? I've got one! It's to the MOON!","I've asked it ELEVEN questions! Number three is about CHEESE!"]);
   await sack(s,'c12_l_pip','In the sack: *DEAR MOON*, from Pip. It is mostly glitter.');
 }
 async function felixDay(s){
   if(!Q('c12_post')||flag('c12_l_felix'))return s.say('felix',["Thirty years I've pointed a dish at the sky and said *hello*.","You're going to walk up to the *counter*."]);
-  await s.say('felix',["It's to *anybody*. That's what it says, look. *ANYBODY.*","I've been sending it for thirty years. By *radio*. I never thought of a *stamp!*"]);
+  await s.say('felix',["This one's to *anybody*. See? It says so on the front. *ANYBODY.*","I've been sending it for thirty years. By *radio*. I never thought of a *stamp!*"]);
   await sack(s,'c12_l_felix','In the sack: *ANYBODY, SPACE*, from Dr. Felix. There is a stamped envelope inside, for the reply.');
 }
 async function winksDay(s){
   if(!Q('c12_post')||flag('c12_l_winks')){await s.emote('ch12_winks','zzz',50);return s.read('She is asleep, sitting up, in a four-thousand-coin suit. There is a *butterfly* on her nose.');}
-  await s.emote('ch12_winks','zzz',50);await s.read(['Cordelia Winks is asleep. Really, properly asleep.','She is holding an *envelope*. It slides out of her fingers, into the sack.']);
-  await s.say('nella',"She wrote that in her *sleep*. We didn't like to stop her.");
-  await sack(s,'c12_l_winks','In the sack: *COMPLAINTS DEPT*. Through the paper you can just read it. It says *"Never mind."*');
+  await s.emote('ch12_winks','zzz',50);await s.read(['Cordelia Winks is asleep. Really, *really* asleep.','She is holding an *envelope*. It slides out of her fingers, into the sack.']);
+  await s.say('nella',"She wrote that in her *sleep*. We didn't want to stop her.");
+  await sack(s,'c12_l_winks','In the sack: *COMPLAINTS DEPT*. You can read it right through the paper. It says *"Never mind."*');
 }
 async function fernDay(s){
-  if(!Q('c12_post')||flag('c12_l_fern'))return s.say('fern',R('c12_board')?["Got a hat? It's space. You lose a lot of heat through your *head*.",'Go on. Before I tidy you.']:"He'll turn up. He always turns up. Usually *behind* you.");
-  await s.say('fern',["He's not in. He was under his desk *yesterday*. He's taken the bucket.","He's left his coffee. Nine years, he's never once left his *coffee*."]);await s.wait(20);
+  if(!Q('c12_post')||flag('c12_l_fern'))return s.say('fern',R('c12_board')?["Got a hat? It's space. You lose a lot of heat through your *head*.",'Go on. Before I comb your *hair*.']:"He'll turn up. He always turns up. Usually *behind* you.");
+  await s.say('fern',["*Dr. Marshall* isn't here. He was under his desk *yesterday*. He took the bucket.","He left his *coffee*. In nine years he's never once left his *coffee*."]);await s.wait(20);
   await s.say('fern',["His diary just says *POST OFFICE*.","I thought he meant for *stamps*."]);
   s.sfx('type');await s.wait(40);await s.read('She takes a Department envelope, puts something in it, and licks it like she means it.');
-  await s.say('fern','If you see him. *In his hand*, mind. Not on his desk. Nobody has ever seen that desk.');
+  await s.say('fern','If you see him, put it *in his hand*. Not on his desk. Nobody has ever *seen* that desk.');
   await sack(s,'c12_l_fern',['In the sack: a brown envelope for *DR. MARSHALL*.','The front is printed *ADDRESS*, with a line to fill in. She has not filled it in.']);
 }
 async function jesseBox(s){
   if(Q('c12_post')&&flag('c12_l_jesse')){s.bars(true);return notice(s);}
-  if(!Q('c12_post')||flag('c12_l_jesse'))return s.read("JESSE. It's empty. There's a clean square where ten years of letters were.");
-  if(posted()<4){await s.read('JESSE. It\'s stuffed with ten years of letters. All of them are addressed to *you*.');await s.say('jesse','Do the *others* first. ...Just do the others first.');return;}
-  s.bars(true);s.music(null);await s.wait(20);await s.read('JESSE. It\'s stuffed with ten years of letters. All of them are addressed to *you*.');await s.wait(30);
-  await s.emote('jesse','...',50);await s.say('jesse',["One every birthday. *Yours*, not mine.","I never posted them. I didn't know what you put on the front."]);await s.wait(30);
-  await s.say('jesse',["I can see that building from my *bed*.","I could have thrown them. I'd have got them in the *window*."]);await s.wait(50);
-  const c=await s.choose('jesse','...',['Can I read them?','I\'ll post them.']);
-  await s.say('jesse',c===0?"Not while I'm *stood* here.":'...Yeah. Go on. Properly. With a *stamp*.');
+  if(!Q('c12_post')||flag('c12_l_jesse'))return s.read("The mailbox says *JESSE*. It's empty. There's a clean square where ten years of letters were.");
+  if(posted()<4){await s.read('The mailbox says *JESSE*. It\'s stuffed with ten years of letters. They\'re all to *you*.');await s.say('jesse',['Do the *others* first. ...Just do the others first.',postWays()]);return;}
+  s.bars(true);s.music(null);await s.wait(20);await s.read('The mailbox says *JESSE*. It\'s stuffed with ten years of letters. They\'re all to *you*.');await s.wait(30);
+  await s.emote('jesse','...',50);await s.say('jesse',["One every birthday. *Yours*, not mine.","I never mailed them. I didn't know what *address* to put."]);await s.wait(30);
+  await s.say('jesse',["I could see your hospital *window* from my bed.","I could have just *thrown* them in."]);await s.wait(50);
+  const c=await s.choose('jesse','...',['Can I read them?','I\'ll mail them.']);
+  await s.say('jesse',c===0?"Not while I'm *standing* here.":'...Yeah. Do it the *right* way. With a *stamp*.');
   s.sfx('paper');await s.wait(16);s.sfx('paper');await s.wait(16);s.sfx('paper');
   await sack(s,'c12_l_jesse','In the sack: *ten letters*, in a rubber band. The oldest one is in crayon.');
   await notice(s);
@@ -393,13 +400,13 @@ async function notice(s){
   await s.wait(30);const p=World.player;for(let i=0;i<4;i++)World.parts.push({k:'puff2',s:7-i*.5,x:p.px-8+i,y:p.py-92-i*2,vx:0,vy:1,g:0,t:0,life:92,c:['#b8a890','#fff8e8','#fffdf4','#ffffff'][i]});await s.wait(86);s.sfx('paper');await s.emote('player','!',30);
   await s.read('A sheet of paper comes down out of a clear sky. It lands *perfectly* straight.');
   await s.say('ch12_note',['NOTICE. *FINAL COLLECTION* IS TONIGHT.','PLEASE LEAVE YOUR PLANET WHERE OUR STAFF CAN *SEE* IT.','THANK YOU FOR YOUR PATIENCE. IT HAS BEEN *NOTED*.'],{pic:null});
-  s.quiet(true);await s.wait(50);await s.pan(23,22,60);await s.wait(30);await s.read(['The band has stopped. The bunting is *grey*.','Pip is halfway through a countdown. He has stuck on *eight*.']);await s.wait(20);
+  s.quiet(true);await s.wait(50);await s.pan(23,22,60);await s.wait(30);await s.read(['The band has stopped playing. All the little flags have gone *gray*.','Pip was halfway through a countdown. He\'s stuck on *eight*.']);await s.wait(20);
   s.spawn({id:'q_1',sprite:null,bugSprite:'quietmite',x:p.x-5,y:p.y+1,dir:'right'});s.spawn({id:'q_2',sprite:null,bugSprite:'quietmite',x:p.x-5,y:p.y-1,dir:'right'});s.spawn({id:'q_3',sprite:null,bugSprite:'nullmoth',x:p.x-6,y:p.y,dir:'right'});
   await s.camBack(50);s.face('jesse','left');s.face('player','left');await s.all(s.walk('q_1','r2',{ghost:true,speed:26}),s.walk('q_2','r2',{ghost:true,speed:26}),s.walk('q_3','r3',{ghost:true,speed:20}));
   await s.say('jesse','{name}. They\'ve come *early*.');
   await s.battle({name:'THE QUIET',sprite:'bug:nullmoth',team:[['quietmite',48],['quietmite',48],['nullmoth',50]],bg:'quiet',music:'battle',money:0,intro:'...',lose:'...'});
   for(const q of['q_1','q_2','q_3'])s.despawn(q);await s.bloom();s.music('launch');await s.pan(23,22,50);await cheer(s,3);await s.say('ch12_pip2','...*SIX!*',{pic:'pip',name:'PIP'});await s.wait(16);await s.camBack(40);
-  await s.say('jesse',['Tonight, then.','Come on. Before I read one of those out by *accident*.']);
+  await s.say('jesse',['It\'s got to be *tonight*. Come on, before I read one of those out loud by *accident*.','The ship\'s in the pond, *'+way(45,34)+'* of here. Up the *ramp*.']);
   s.bars(false);s.quest('c12_board');s.heal();
 }
 async function elreyDay(s){
@@ -435,21 +442,21 @@ defMap('ch12_bridge',{
     ['plant_pot',1,10,{text:'A fern, in a seatbelt.'}],['parcel_stack',1,3,{text:'Forty-one toasters. They have come to see the *launch*.'}],
   ],
   npcs:[
-    {id:'cmd',sprite:'alien_cmd',x:4,y:6,dir:'right',noturn:true,talk:s=>over()?ferry(s):s.say('cmd',['I have been saying *"launch"* in the mirror.','Do not tell the others about the *mirror*.'])},
-    {id:'nav',sprite:'alien_nav',x:12,y:6,dir:'left',noturn:true,talk:s=>over()?ferry(s):s.say('nav',['Moon. *Big* one. Up. Got it.','...*Which* up?'])},
-    {id:'eng',sprite:'alien_eng',x:6,y:6,dir:'right',talk:s=>s.say('eng',P('c12_blue')?'Start. It said *start*.':"I'm not looking. If anybody asks, I was not *looking*.")},
-    {id:'b_jesse',name:'JESSE',sprite:'jesse',x:12,y:10,dir:'left',if:()=>!over(),talk:s=>s.say('jesse',["They said sit anywhere. Then I picked *that* one, and it went really quiet.","So I'm standing. Next to it. *Politely*."])},
+    {id:'cmd',sprite:'alien_cmd',x:4,y:6,dir:'right',noturn:true,talk:s=>over()?ferry(s):s.say('cmd',Q('c12_blue')?['Somebody must touch the *blue thing*. It is right there, in the *middle*.','I would do it. But I am *in charge*.']:['I have been saying *"launch"* in the mirror.','Do not tell the others about the *mirror*.'])},
+    {id:'nav',sprite:'alien_nav',x:12,y:6,dir:'left',noturn:true,talk:s=>over()?ferry(s):s.say('nav',Q('c12_blue')?['Don\'t look at *me*. I only do the *steering*.','You touch it. The *blue thing*. In the *middle*.']:['Moon. *Big* one. Up. Got it.','...*Which* up?'])},
+    {id:'eng',sprite:'alien_eng',x:6,y:6,dir:'right',talk:s=>s.say('eng',P('c12_blue')?'Start. It said *start*.':"I'm not looking. If somebody touches the *blue thing*, I was not *looking*.")},
+    {id:'b_jesse',name:'JESSE',sprite:'jesse',x:12,y:10,dir:'left',if:()=>!over(),talk:s=>s.say('jesse',["They said sit anywhere. Then I picked *that* one, and it went really quiet.","So I'm standing. Next to it. *Politely*.",...(Q('c12_blue')?["Go on. *Touch* the blue thing. If it goes wrong, we'll say it was *Pip*."]:[])])},
   ],
   exits:[{x:7,y:11,w:3,h:2,to:'mosswick',at:'ch12_ramp',dir:'down',fixed:true}],
   onEnter:async s=>{if(!Q('c12_board'))return;
     s.bars(true);s.rest('ch12_bridge',8,10,'up');s.place('player',8,10,'up');await s.wait(20);
-    await s.say('cmd','*Launch.*');await s.wait(20);await s.say('eng',['Fuel. *Yes.* Core. *Yes.* Door shut. *Yes.* Everyone been to the toilet.']);await s.wait(20);await s.say('nav','*Yes.*');
+    await s.say('cmd','*Launch.*');await s.wait(20);await s.say('eng',['Fuel. *Yes.* Core. *Yes.* Door shut. *Yes.* Everyone gone to the *bathroom*.']);await s.wait(20);await s.say('nav','*Yes.*');
     s.sfx('lever');await s.wait(50);s.sfx('click');await s.wait(50);await s.emote('eng','sweat',40);s.sfx('lever');await s.wait(20);s.sfx('lever');await s.wait(50);
     await s.say('eng',["That's the whole list. I've done *everything* on the list.","There isn't anything *left* on the..."]);await s.wait(30);s.music(null);
     s.face('eng','blue');s.face('eng','right');await s.wait(36);s.face('nav','left');s.face('nav','down');await s.wait(36);s.face('cmd','right');await s.wait(70);
     await s.say('eng','*No.*');await s.wait(20);await s.say('cmd','ENG. Why must we not touch the blue thing?');await s.say('eng',"It says. On the *sign*.");await s.say('cmd','And who put up the sign?');await s.wait(50);
     await s.say('eng','It was here when we *got* the ship.');await s.wait(30);await s.say('jesse',"So nobody's ever *tried* it.");await s.wait(60);
-    await s.say('eng',["Somebody should try it.","Somebody who isn't *me*."]);s.bars(false);s.quest('c12_blue');},
+    await s.say('eng',["Somebody should *touch* it.","Somebody who isn't *me*."]);s.bars(false);s.quest('c12_blue');},
 });
 thing('ch12_seat',{w:1,h:1,size:[26,40],paint(p,o){const r=o.v?ramp('#8c8878'):NAVY;p.rect(9,30,8,5,'#cdd6ea');p.ell(12.5,36,8,2.4,'#98a4ca');p.rect(4,8,17,20,'#98a4ca');p.rect(4,8,17,2,'#ffffff');p.rect(6,10,13,14,r[2]);p.rect(6,10,13,1,r[3]);p.rect(6,17,13,1,r[1]);p.rect(3,23,19,7,r[2]);p.rect(3,23,19,2,r[3]);p.rect(3,29,19,1,r[0]);p.rect(1,19,4,8,'#eef2fa');p.rect(20,19,4,8,'#cdd6ea');if(o.v)p.ring(22,20,1.6,1,'#7a4a2c',1);done(p,12.5,36,9,2.4,.42);}});
 // the front of the plinth, with the sign gone: what it said all along
@@ -490,7 +497,7 @@ async function touchBlue(s){
   if(i===2){await s.say('eng','...');await s.wait(40);await s.say('eng','*Quickly.*');return;}
   s.bars(true);s.music(null);s.face('player','up');await s.wait(40);s.sfx('hum');s.flash('#70c8ff',40);await s.wait(110);
   await s.read('Nothing happens.');await s.wait(50);await s.say('eng','*Ha.* You see? Four hundred million years I\'ve been t...');s.sfx('click');await s.wait(24);
-  await s.read('The little sign falls off. It has been hanging by one screw since the *Devonian*.');setFlag('c12_flap');World.refresh();s.sfx('ding');s.burst([8,7],'spark',10);await s.wait(50);await s.read('There is a word behind it. One word, in friendly letters.');await s.wait(20);
+  await s.read('The little sign falls off. It has been hanging by one screw since before the *dinosaurs*.');setFlag('c12_flap');World.refresh();s.sfx('ding');s.burst([8,7],'spark',10);await s.wait(50);await s.read('There is a word behind it. One word, in friendly letters.');await s.wait(20);
   await s.read('*START.*');await s.wait(90);
   s.face('cmd','eng');s.face('nav','eng');s.face('b_jesse','eng');await s.wait(50);await s.say('cmd','ENG.');await s.wait(40);await s.emote('eng','sweat',40);
   await s.say('cmd','If nobody has ever *started* it. How have we been flying the ship?');await s.wait(60);s.face('nav','up');await s.say('nav','...*Downhill.*');await s.wait(80);
@@ -554,15 +561,15 @@ defMap('moon',{
     '                                                  ',
     /*end*/],
   objects:[
-    ['ship_exterior',4,28,{id:'ch12_ship2',door:{to:'ch12_bridge',at:'door',dir:'up',need:over,no:async s=>{await s.say('nav',"Meter's *running!* No no, take your time. *Meter's running.*");}}}],
-    ['depot_gate',36,7,{door:{to:'depot',at:'door',dir:'up',need:()=>R('c12_ticket'),no:async s=>{await s.read('Locked. There is a bell. There is a very small *doorman*, next to the bell.');}}}],
+    ['ship_exterior',4,28,{id:'ch12_ship2',door:{to:'ch12_bridge',at:'door',dir:'up',need:over,no:async s=>{await s.say('nav',"The meter's *running!* No, no, take your time. The *meter's running*.");}}}],
+    ['depot_gate',36,7,{door:{to:'depot',at:'door',dir:'up',need:()=>R('c12_ticket'),no:async s=>{await s.read(['Locked. There is a bell, but nobody comes.','Just *east* of the door there is a very small *doorman*, on a stool.']);}}}],
     ['ch12_tun',40,12,{id:'ch12_tun',if:()=>!flag('c12_wet'),label:'Look',talk:tun}],
     ['ch12_kettle',39,14,{solid:false,if:()=>SHOW.kettle}],
     ['sign',41,13,{text:()=>['*DOORMAN.*','*IF ASLEEP, ADD WATER.*']}],
     ['ch12_ice',11,12,{id:'ch12_ice',label:'Nibble',if:()=>!P('c12_ice'),talk:ice}],['ch12_ice',11,12,{cut:1,if:()=>P('c12_ice'),text:'There\'s a you-sized bite out of the oldest ice in the sky.'}],
-    ['signpost',14,24,{text:['*NORTH* The Dark Crater. ICE. Bring a jumper.','*EAST* Depot (Rear)','*SOUTH* Parking (NO PARKING)']}],
-    ['ch12_nopark',13,32,{text:['*NO PARKING. ANY PLANET. ANY PHASE.*','There is already a *ticket* on the windscreen.','NAV has been here for *nine seconds*.']}],
-    ['ch12_moonbox',29,14,{id:'ch12_mbox',label:'Post it',talk:moonPost}],['bench',25,14,{label:'Sit',talk:earthrise}],
+    ['signpost',14,24,{text:['*NORTH* The Dark Crater. ICE. Bring a sweater.','*NORTHEAST* Depot, Back Door. Follow the road.','*SOUTH* Parking (NO PARKING)']}],
+    ['ch12_nopark',13,32,{text:['*NO PARKING. ANY PLANET. ANY PHASE.*','There is already a *ticket* on the windshield.','NAV has been here for *nine seconds*.']}],
+    ['ch12_moonbox',29,14,{id:'ch12_mbox',label:'Mail it',talk:moonPost}],['bench',25,14,{label:'Sit',talk:earthrise}],
     ['flag_moon',31,24,{text:'A flag, for a courier company. *"FIRST!"* is written underneath, and crossed out, and written again.'}],
     ['ch12_hole',20,37,{text:['A perfectly round hole, going straight down.','A little sign: *BACK IN 17 YEARS.*','...He has gone the *wrong way*.']}],
     ['crater',30,34,{}],['crater',41,22,{}],['crater',26,24,{}],['moon_rock',18,30,{seed:1}],['moon_rock',36,29,{seed:2}],['moon_rock',28,17,{seed:3}],['moon_rock',44,18,{seed:2}],['moon_rock',5,24,{seed:0}],['moon_rock',17,16,{seed:3}],['moon_rock',33,37,{seed:1}],
@@ -570,13 +577,13 @@ defMap('moon',{
     ['pickup',44,33,{item:{id:'jelly',n:1,flag:'c12_m1'},if:'!c12_m1'}],['pickup',7,17,{item:{id:'shinyrock',n:1,flag:'c12_m2'},if:'!c12_m2'}],['pickup',16,34,{item:{id:'honeynet',n:3,flag:'c12_m3'},if:'!c12_m3'}],
   ],
   npcs:[
-    {id:'cmd',sprite:'alien_cmd',x:11,y:34,dir:'left',if:()=>!over()&&!P('c12_ticket'),talk:s=>s.say('cmd',['We cannot come in. We are *four hundred and nineteen million years* late.','They will ask why. I would have to say, *"a button".*'])},
-    {id:'nav',sprite:'alien_nav',x:14,y:33,dir:'left',if:()=>!over()&&!P('c12_ticket'),talk:s=>s.say('nav',['The Moon! *First* time! I mean first time on *purpose*.','Zero stars for the parking.'])},
-    {id:'eng',sprite:'alien_eng',x:5,y:34,dir:'right',if:()=>!over()&&!P('c12_ticket'),talk:async s=>{await s.say('eng','Give me the bugs. Hold still. *Not* you. You.');s.sfx('win');s.heal();s.rest('moon',8,35,'down');await s.say('eng','*Mended.*');}},
+    {id:'cmd',sprite:'alien_cmd',x:11,y:34,dir:'left',if:()=>!over()&&!P('c12_ticket'),talk:s=>s.say('cmd',['We cannot come in. We are *four hundred and nineteen million years* late.','They will ask why. I would have to say, *"a button".*',moonWay()])},
+    {id:'nav',sprite:'alien_nav',x:14,y:33,dir:'left',if:()=>!over()&&!P('c12_ticket'),talk:s=>s.say('nav',['The Moon! *First* time! I mean first time on *purpose*.','Zero stars for the parking.',moonWay()])},
+    {id:'eng',sprite:'alien_eng',x:5,y:34,dir:'right',if:()=>!over()&&!P('c12_ticket'),talk:async s=>{await s.say('eng','Give me the bugs. Hold still. *Not* you. You.');s.sfx('win');s.heal();s.rest('moon',8,35,'down');await s.say('eng','*Fixed.*');}},
     {id:'ch12_bear',name:'THE DOORMAN',sprite:'bug:tardigrade',bugSprite:'tardigrade',x:40,y:12,dir:'down',if:'c12_wet',talk:bear},
-    {id:'ch12_kit',sprite:'ch12_kit',x:34,y:22,dir:'down',move:'look',trainer:{sight:0,team:[['cometfly',49],['tardigrade',50],['radiocockroach',50]],money:900,intro:'You\'ve made me lose COUNT!',lose:'One. Two...',before:["Four hundred and twelve thousand and six. Four hundred and twelve thousand and...","...I'm on *work experience*. I'm counting the *craters*. You've made me lose *count*."],won:['One. Two.','They said it\'d look good on my *form*.'],after:s=>s.say('ch12_kit',["Three hundred and nine. *Don't talk to me.*"])}},
+    {id:'ch12_kit',sprite:'ch12_kit',x:34,y:22,dir:'down',move:'look',trainer:{sight:0,team:[['cometfly',49],['tardigrade',50],['radiocockroach',50]],money:900,intro:'You made me lose COUNT!',lose:'One. Two...',before:["Four hundred and twelve thousand and six. Four hundred and twelve thousand and...","...I'm a *summer intern*. I'm counting the *craters*. You made me lose *count*."],won:['One. Two.','They said it\'d look good on my *report card*.'],after:s=>s.say('ch12_kit',["Three hundred and nine. *Don't talk to me.*"])}},
     {id:'m_bear1',name:'WATER BEAR',sprite:'bug:tardigrade',bugSprite:'tardigrade',x:19,y:28,dir:'right',move:'wander',range:3,talk:async s=>{await s.emote('m_bear1','heart');await s.read('It pats your shoe with all eight feet. It is not in any hurry about it.');}},
-    {id:'m_bear2',name:'WATER BEAR',sprite:'bug:tardigrade',bugSprite:'tardigrade',x:36,y:17,dir:'left',move:'wander',range:3,talk:s=>s.read('It was here before the Moon had a name. It would like a biscuit.')},
+    {id:'m_bear2',name:'WATER BEAR',sprite:'bug:tardigrade',bugSprite:'tardigrade',x:36,y:17,dir:'left',move:'wander',range:3,talk:s=>s.read('It was here before the Moon had a name. It would like a cookie.')},
   ],
   triggers:[
     {x:6,y:32,w:6,h:5,if:()=>Q('c12_moon')&&!flag('c12_landed'),run:landed},
@@ -587,13 +594,15 @@ defMap('moon',{
   onEnter:async s=>{if(Q('c12_moon')&&!flag('c12_landed'))await landed(s);},
 });
 thing('ch12_hole',{w:1,h:1,flat:true,size:[30,24],paint(p){p.ell(14,15,12,7,'#8c8ea8');p.ell(14,14.4,11,6,'#d0d2e4');p.ell(14,15,9,4.6,'#241c38');p.ell(14,16,7.6,3.4,'#100c1c');p.rect(20,2,9,6,'#fbf4e0');p.rect(20,7,9,1,'#b8a488');p.rect(24,8,1,7,WOOD[1]);txt(p,'17',24.6,2.4,'#5c4858');p.outline('auto',{k:.42});}});
+/** From the ship: where next. */
+const moonWay=()=>Q('c12_ice')?'*Ice?* There is a *dark crater*, *'+way(11,14)+'* of here. It is very cold.':Q('c12_bear')?'You found *ice!* Take it to the *doorman*. Follow the road, *'+way(39,13)+'*.':'The *back door* is *'+way(38,13)+'*. Just follow the *road*.';
 async function landed(s){
   if(flag('c12_landed'))return;setFlag('c12_landed');withJesse(s);s.rest('moon',8,35,'down');s.bars(true);await s.wait(40);
   await s.say('cmd','*The Moon.*');await s.wait(30);await s.say('nav','Traffic was *terrible*.');await s.wait(10);
-  await s.walk('player','d1');await s.emote('jesse','!',30);await s.jump('jesse',4);await s.jump('jesse',5);await s.say('jesse',"Oh, that's *brilliant*. That's my *favourite* thing. Do it. *Do it.*");
+  await s.walk('player','d1');await s.emote('jesse','!',30);await s.jump('jesse',4);await s.jump('jesse',5);await s.say('jesse',"Oh, that's *awesome*. That's my new *favorite* thing. Do it. *Do it.*");
   const b=s.spawn({id:'b0',name:'WATER BEAR',sprite:null,bugSprite:'tardigrade',x:12,y:36,dir:'left'});await s.walk('b0','l3',{speed:26,ghost:true});await s.emote('jesse','!',30);await s.say('jesse','{name}. {name}. *ALIEN.*');await s.wait(20);
   await s.say('cmd',['No. That one is one of *yours*.','They get *everywhere*.']);await s.wait(20);await s.walk('b0','l2',{speed:26,ghost:true});s.despawn('b0');
-  await s.say('cmd',['The *back door* is over the ridge, to the east. We must wait here.','Good luck. If anybody asks, you have never met a *Colin*.']);
+  await s.say('cmd',['The *back door* of the Depot is *northeast*, over the ridge. Follow the *road*.','We must wait here. If anybody asks, you have never met a *Colin*.']);
   s.bars(false);
 }
 async function earthrise(s){
@@ -611,28 +620,29 @@ async function tun(s){
     await s.say('ch12_bear',['Sorry. *Sorry.* I wasn\'t asleep. I was resting my *cells*.','...Is that *boiling?* Ooh. *Lovely.*']);await s.wait(20);
     const i=await s.choose('ch12_bear','Did I miss anything?',['The dinosaurs.','No.','How long have you been asleep?']);
     await s.say('ch12_bear',i===0?['The *what?*','...Were they *nice?*']:i===1?'Oh, *good*.':'What\'s the date? ...No, the *other* bit. The big number.');s.bars(false);await bear(s);return;}
-  await s.read(['A small brown barrel, on a stool, in a tiny *hat*.','The badge says *DOORMAN*. He is as dry as a biscuit.']);
-  if(Q('c12_moon')){await s.say('jesse',["*If asleep, add water.*","It's the *Moon*. Where are we going to get..."]);await s.wait(30);s.face('jesse','left');await s.say('jesse',"...That sign back there said *ICE*.");s.quest('c12_ice');}
+  await s.read(['A small brown barrel, on a stool, in a tiny *hat*.','The badge says *DOORMAN*. He is as dry as a *cracker*.']);
+  if(Q('c12_moon')){await s.say('jesse',["*If asleep, add water.*","It's the *Moon*. Where are we going to get..."]);await s.wait(30);s.face('jesse','left');await s.say('jesse',["...That sign back there said *ICE*.","In the *dark crater*. It's all the way *"+way(11,13)+"*. Come on."]);s.quest('c12_ice');}
+  else if(Q('c12_ice'))await s.say('jesse',['He needs *water*. So we need *ice*.','The dark crater. All the way *'+way(11,13)+'*.']);
 }
 async function ice(s){
   if(!R('c12_ice')){await s.read('Ice. The sun has never once been in here. It is *four billion* years old, and very cold about it.');return;}
-  await s.read('You reach for the ice. The ice *hums*. Comets are mostly ice, too, and somebody has mistaken this for her *mum*.');s.sfx('meteor');s.flash('#c0f0ff',20);
+  await s.read('You reach for the ice. The ice *hums*. Comets are mostly ice, too. A *comet fly* thinks this is her *mom*.');s.sfx('meteor');s.flash('#c0f0ff',20);
   await s.wild('cometfly',51,{must:true,noRun:true,boss:true,bg:'moon',music:'boss',name:'COMET FLY'});
-  await s.read('You snap off a lump of the oldest ice there is.');s.sfx('item');await s.read('You got the *VERY OLD ICE!* It has already stuck to your hand.');s.quest('c12_bear');
+  await s.read('You snap off a lump of the oldest ice there is.');s.sfx('item');await s.read('You got the *VERY OLD ICE!* It has already stuck to your hand.');s.quest('c12_bear');withJesse(s);await s.say('jesse',['*Ice!* That\'s just water that\'s *asleep*.','Let\'s get it to the *doorman*. Back *'+way(39,13)+'*.']);
 }
 async function bear(s){
-  if(R('c12_ticket')){if(over())return s.say('ch12_bear','Evening, *Your Majesty*. Mind the step.');await s.say('ch12_bear','In you go. I\'m *awake*. I\'m always awake.');if(await s.yes('ch12_bear','You look dry. Fancy a *drink?*','Yes, please.','No, thanks.')){s.sfx('bubble');s.heal();s.rest('moon',38,13,'down');await s.read('It\'s water. It is the *best water* you have ever had. Your bugs are all better.');}return;}
+  if(R('c12_ticket')){if(over())return s.say('ch12_bear','Evening, *Your Majesty*. Watch the step.');await s.say('ch12_bear',['In you go. I\'m *awake*. I\'m always awake.',...(Q('c12_ticket')?['The big door, just *west* of me. Take a *number* when you get inside.']:[])]);if(await s.yes('ch12_bear','You look dry. Want a *drink?*','Yes, please.','No, thanks.')){s.sfx('bubble');s.heal();s.rest('moon',38,13,'down');await s.read('It\'s water. It is the *best water* you have ever had. Your bugs are all better.');}return;}
   await s.say('ch12_bear',['This is the *back door*. Deliveries only.','Are you a *delivery?*']);await s.read('You show him the sack.');await s.say('ch12_bear','Hm. And where\'s your *badge?*');await s.say('jesse',"We've got *eight*.");await s.wait(30);
   await s.say('ch12_bear',['Those are *Crests*. Oh, my. All of them.','I\'ll have to *check* them. It\'s procedure. I\'m so sorry. I hit quite hard.']);
-  await s.battle({name:'THE DOORMAN',sprite:'bug:tardigrade',team:[['tardigrade',51],['springtail',51],['springtail',51],['tardigrade',52]],bg:'moon',music:'champion',boss:true,money:1000,intro:'Mind your *toes*.',lose:'All in order!'});
-  await s.say('ch12_bear',['All in order. All *eight*.','Go on through. Wipe your feet. It\'s a *big* floor.']);s.heal();s.sfx('open');s.quest('c12_ticket');
+  await s.battle({name:'THE DOORMAN',sprite:'bug:tardigrade',team:[['tardigrade',51],['springtail',51],['springtail',51],['tardigrade',52]],bg:'moon',music:'champion',boss:true,money:1000,intro:'Watch your *toes*.',lose:'All in order!'});
+  await s.say('ch12_bear',['All in order. All *eight*.','Go on in. The big door, just *west* of me. Wipe your feet. It\'s a *big* floor.','There\'s a *ticket machine* inside. Everybody has to take a *number*.']);s.heal();s.sfx('open');s.quest('c12_ticket');
 }
 async function moonPost(s){
-  if(flag('c12_moonpost'))return s.read('*LAST COLLECTION: BILLIONS.* There is a small moustache drawn on it now. In glitter.');
-  await s.read(['The Moon\'s own postbox. *NEXT COLLECTION: EVENTUALLY.*','You have something for this.']);
-  s.sfx('paper');await s.read('You post *DEAR MOON*, from Pip. It rattles for a surprisingly long time.');await s.wait(60);s.sfx('rumble');s.shake(2,20);await s.wait(30);s.sfx('ding');
-  await s.read(['A drawer slides out. There\'s a card in it, in huge, slow, silver writing.','*1. No.  2. No.  3. Not any more.  4. Grey.  5. You are.*','*6. Every night.  7. I liked the dog.  8. No.  9. Only the front.*','*10. Yes.  11. YES, PLEASE.*']);
-  setFlag('c12_moonpost');await s.give('shinyrock',2,{text:'Underneath it are two *SHINY ROCKS*. From the Moon. *To Pip, and to the postman.*'});
+  if(flag('c12_moonpost'))return s.read('*LAST COLLECTION: BILLIONS.* There is a small mustache drawn on it now. In glitter.');
+  await s.read(['The Moon\'s own mailbox. *NEXT COLLECTION: EVENTUALLY.*','You have something for this.']);
+  s.sfx('paper');await s.read('You mail *DEAR MOON*, from Pip. It rattles for a surprisingly long time.');await s.wait(60);s.sfx('rumble');s.shake(2,20);await s.wait(30);s.sfx('ding');
+  await s.read(['A drawer slides out. There\'s a card in it, in huge, slow, silver writing.','*1. No.  2. No.  3. Not anymore.  4. Gray.  5. You are.*','*6. Every night.  7. I liked the dog.  8. No.  9. Only the front.*','*10. Yes.  11. YES, PLEASE.*']);
+  setFlag('c12_moonpost');await s.give('shinyrock',2,{text:'Underneath it are two *SHINY ROCKS*. From the Moon. *To Pip, and to whoever brought the mail.*'});
 }
 // ═════════════ 4. THE UNIVERSAL DEPOT ═══════════════════════
 const SPOTS={ch12_t1:[[24,22],[36,28],[44,20]],ch12_t2:[[52,28],[34,22]],ch12_t3:[[26,25]]};
@@ -699,37 +709,37 @@ defMap('depot',{
     /*end*/],
   objects:[
     // the great counter
-    ...[8,14,20,34,40].map((x,i)=>['counter_postal',x,8,{open:[],v:i,text:['*SHUT.* A small card: "Back in five minutes."','The card has been there so long it has *moss* on it.']}]),
+    ...[8,14,20,34,40].map((x,i)=>['counter_postal',x,8,{open:[],v:i,text:['*CLOSED.* A small card: "Back in five minutes."','The card has been there so long, it has *moss* on it.']}]),
     ['counter_postal',27,8,{open:[1]}],...[7,13,19,25,26,32,33,39,45].map(x=>['ch12_pillar',x,8,{}]),
     ['pigeonholes',7,5,{}],['pigeonholes',12,5,{}],['pigeonholes',17,5,{}],['pigeonholes',22,5,{}],['pigeonholes',34,5,{}],['pigeonholes',39,5,{}],
     ['ch12_board',26,4,{n:7,if:()=>seven()&&!over()}],['ch12_board',26,4,{n:8,if:()=>!seven()&&!over()}],['ch12_board',26,4,{n:419000002,if:over}],['clock_cosmic',45,3,{}],
     ['trilobite_form',49,4,{label:'Look',usable:()=>true,talk:slip}],
     ['trex_statue_pen',28,22,{text:['*OUR FIRST CUSTOMER.*','"He did try."','His form is on the plinth. It is stamped *NOT VALID*. He couldn\'t reach the last box.']}],
     // take a number
-    ['ticket_machine',31,38,{n:419000001,now:7,id:'ch12_tick',label:'Ticket',usable:()=>true,talk:takeNumber}],['signpost',26,40,{text:['*WEST* Forms. Lost Property.','*EAST* Stamps. Teas. Benches (limited).','*NORTH* Counters 1 to 9,000. *Counter 1 is open.*']}],
+    ['ticket_machine',31,38,{n:419000001,now:7,id:'ch12_tick',label:'Ticket',usable:()=>true,talk:takeNumber}],['signpost',26,40,{text:['*WEST* Forms. Lost and Found.','*EAST* Stamps. Parcels. Tea. Benches (limited).','*NORTH* Counters 1 to 9,000. *Counter 1 is open.*']}],
     ['letter_bin',23,37,{seed:0}],['letter_bin',36,37,{seed:1}],['plant_pot',23,42,{}],['plant_pot',36,42,{}],['bench',24,43,{}],['bench',34,43,{}],
     // the queue
-    ...ropes(17,24,[11,14,17]),...ropes(35,42,[11,17]),['ch12_tent',37,14,{text:['*POSITION 12,000,004.* There is a doormat.','The doormat says *PLEASE QUEUE*.']}],
-    drawn('ch12_cube_o',19,12,{id:'q_cube',talk:s=>s.say('ch12_cube',flag('gameDone')?['Still here. I like the *people*.']:['I came in to ask what *time* it was.','I\'ve a good feeling about *today*.'])}),
-    drawn('ch12_potty',23,12,{id:'q_potty',talk:s=>s.say('ch12_cube',['I was a *seed* when I got here.','Would you mind turning me round? The light\'s on that side now.'],{name:'A GROWING CUSTOMER'})}),
+    ...ropes(17,24,[11,14,17]),...ropes(35,42,[11,17]),['ch12_tent',37,14,{text:['*POSITION 12,000,004.* There is a doormat.','The doormat says *PLEASE WAIT*.']}],
+    drawn('ch12_cube_o',19,12,{id:'q_cube',talk:s=>s.say('ch12_cube',flag('gameDone')?['Still here. I like the *people*.']:['I came in to ask what *time* it was.','I have a good feeling about *today*.'])}),
+    drawn('ch12_potty',23,12,{id:'q_potty',talk:s=>s.say('ch12_cube',['I was a *seed* when I got here.','Could you turn me *around?* The light\'s on the other side now.'],{name:'A GROWING CUSTOMER'})}),
     drawn('ch12_coat_o',18,15,{id:'q_coat',talk:coat}),
-    drawn('ch12_cube_o',36,12,{c:'#e08898',talk:s=>s.say('ch12_cube',['I\'m posting a *hole*. It\'s for my brother.','They say there\'s nothing in it. I said, *yes*.'],{name:'ANOTHER CUSTOMER'})}),
+    drawn('ch12_cube_o',36,12,{c:'#e08898',talk:s=>s.say('ch12_cube',['I\'m mailing a *hole*. It\'s for my brother.','They say there\'s nothing in it. I said, *exactly*.'],{name:'ANOTHER CUSTOMER'})}),
     drawn('ch12_orb_o',31,9,{id:'q_orb',label:'Talk',talk:orb}),drawn('ch12_tall_o',26,10,{id:'q_eight',talk:eight}),
-    ['signpost',34,33,{text:['*THE QUEUE ENDS HERE.*','Somebody has crossed out HERE, and drawn an arrow. It points at the *horizon*.']}],
+    ['signpost',34,33,{text:['*THE LINE ENDS HERE.*','Somebody has crossed out HERE, and drawn an arrow. It points at the *horizon*.']}],
     // forms
     ['ch12_formdesk',4,17,{l:'A',c:'#48a084',tied:1,if:()=>!P('c12_form')}],['ch12_formdesk',12,17,{l:'B',c:'#e0a038',tied:1,if:()=>!P('c12_form')}],['ch12_formdesk',8,23,{l:'C',c:'#5890d0',tied:1,if:()=>!P('c12_form')}],
     ['ch12_formdesk',4,17,{l:'A',c:'#48a084',if:()=>P('c12_form')}],['ch12_formdesk',12,17,{l:'B',c:'#e0a038',if:()=>P('c12_form')}],['ch12_formdesk',8,23,{l:'C',c:'#5890d0',if:()=>P('c12_form')}],
     ['form_giant',3,26,{text:['*FORM 1-A. RETURN TO SENDER.* It is the size of a tennis court.','PLANET, ticked. CONTENTS, ticked. DOG has been crossed out. *Somebody* argued for the dog.']}],['filing_cabinet',2,15,{}],['filing_cabinet',3,15,{seed:1}],['filing_cabinet',16,15,{seed:1}],['stamp_giant',13,28,{text:'Every few minutes it comes down on nothing at all. *LATE.*'}],
-    ['velvet_rope',2,21,{}],['ink_pool',14,24,{text:'Ink. Somebody has put a little *lifebelt* next to it.'}],
+    ['velvet_rope',2,21,{}],['ink_pool',14,24,{text:'Ink. Somebody has put a tiny *life preserver* next to it.'}],
     // lost property
     ['desk_reception',20,32,{}],['parcel_stack',18,28,{}],['parcel_stack',21,28,{seed:1}],['parcel',20,30,{v:1}],['parcel',24,30,{v:3}],['crate_stack',17,31,{}],['parcel',19,34,{v:4}],
-    ['ch12_boxbig',24,28,{id:'ch12_mimic',label:'Look inside',if:()=>!flag('c12_box'),talk:mimic}],['sign',18,33,{text:['*LOST PROPERTY.*','*IF YOU CAN SEE IT, IT ISN\'T.*']}],
+    ['ch12_boxbig',24,28,{id:'ch12_mimic',label:'Look inside',if:()=>!flag('c12_box'),talk:mimic}],['sign',18,33,{text:['*LOST AND FOUND.*','*IF YOU CAN SEE IT, IT ISN\'T LOST.*']}],
     // stamps, teas, a view
-    ['ch12_philately',44,16,{}],['market_stall',52,17,{}],['ch12_urn_t',46,24,{}],['ch12_table',50,24,{id:'ch12_wob',if:seven,label:'Look',talk:wobble}],['ch12_table',50,24,{bare:1,if:()=>!seven(),text:'It wobbles. Mrs. Urn has put a *biscuit* under it.'}],
+    ['ch12_philately',44,16,{}],['market_stall',52,17,{}],['ch12_urn_t',46,24,{}],['ch12_table',50,24,{id:'ch12_wob',if:seven,label:'Look',talk:wobble}],['ch12_table',50,24,{bare:1,if:()=>!seven(),text:'It wobbles. Mrs. Urn has put a *cookie* under it.'}],
     ['ch12_table',53,27,{bare:1,text:'Two cups. One is still warm. The other is *geology*.'}],['stool',49,25,{}],['stool',52,25,{}],['bench',50,30,{label:'Sit',talk:s=>view(s)}],['bench',53,30,{label:'Sit',talk:s=>view(s)}],['vending',56,15,{}],['plant_pot',43,29,{seed:2}],
     // the waiting room
     ['bench',36,23,{}],['bench',42,23,{}],['bench',36,27,{}],['bench',39,27,{text:['The bench is warm. The *bench* has been here longest.','A small brass plate: *"In memory of whoever is next."*']}],['bench',42,27,{}],['plant_pot',35,23,{seed:0}],['plant_pot',35,27,{seed:1}],['letter_bin',38,30,{seed:2}],['parcel_stack',40,29,{seed:0}],
-    ['ch12_bones',39,23,{label:'Look',text:()=>over()?['A skeleton, with a ticket. The ticket says *8*.','They have got to eight. Somebody has left him a cup of *tea*, so he doesn\'t feel rushed.']:flag('c12_seven')?['A skeleton, with a ticket. The ticket says *8*.','It\'s his *turn*. You say "Excuse me". You say it *louder*.']:['A skeleton, sitting up very *straight*. He has got a ticket.','It says *8*. He\'s *next*.']}],['plant_pot',57,22,{seed:1}],
+    ['ch12_bones',39,23,{label:'Look',text:()=>over()?['A skeleton, with a ticket. The ticket says *8*.','They finally got to eight. Somebody has left him a cup of *tea*, so he doesn\'t feel rushed.']:flag('c12_seven')?['A skeleton, with a ticket. The ticket says *8*.','It\'s his *turn*. You say "Excuse me". You say it *louder*.']:['A skeleton, sitting up very *straight*. He is holding a ticket.','It says *8*. He\'s *next*.']}],['plant_pot',57,22,{seed:1}],
     // parcels
     ['ch12_scales',48,8,{id:'ch12_scale'}],['sorting_chute',51,7,{}],['letter_bin',47,11,{seed:2}],['parcel_stack',46,8,{seed:2}],['sign',53,11,{text:['*PARCELS.*','*NO LIQUIDS. NO BLADES. NO KINGS.*']}],
     ['pickup',57,31,{item:{id:'jelly',n:1,flag:'c12_d1'},if:'!c12_d1'}],['pickup',2,31,{item:{id:'coffee',n:1,flag:'c12_d2'},if:'!c12_d2'}],['pickup',37,36,{item:{money:700,flag:'c12_d3'},if:'!c12_d3'}],['pickup',52,14,{item:{id:'honeynet',n:3,flag:'c12_d4'},if:'!c12_d4'}],
@@ -742,75 +752,84 @@ defMap('depot',{
     ...TICKS.map(([id,n])=>({id,name:'POSTAGE TICK',sprite:'bug:stamptick',bugSprite:'stamptick',x:()=>tickAt(id)[0],y:()=>tickAt(id)[1],dir:'left',if:()=>Q('c12_stamps')&&flag('c12_perf')&&!flag('c12_'+id.slice(5)),talk:s=>tick(s,id)})),
     {id:'ch12_urn',sprite:'ch12_urn',x:48,y:24,dir:'down',talk:tea},{id:'ch12_shop',sprite:'ch12_shop',x:55,y:17,dir:'down',talk:async s=>{await s.say('ch12_shop',over()?'Everything you need for a *long wait*. Oh! You\'re the one who *didn\'t*.':['Everything you need for a *long wait*.','The sandwiches are from *next* Wednesday. They\'re fresher that way.']);await s.shop(['honey','nectar','jelly','leafwrap','citronella','honeynet','coffee']);}},
     {id:'ch12_quib',sprite:'ch12_quib',x:21,y:15,dir:'down',talk:quib},{id:'ch12_agent',sprite:'ch12_agent',x:26,y:16,dir:'left',talk:agent},
-    {id:'ch12_mum',sprite:'ch12_mum',x:36,y:16,dir:'down',talk:s=>s.say('ch12_mum',over()?["We got to the *front!* It was horrible. We've joined again at the back."]:['We met in this queue. He was behind me for a *million years* before he said hello.','I\'d dropped my *glove*.'])},
-    {id:'ch12_dad',sprite:'ch12_dad',x:41,y:16,dir:'down',talk:s=>s.say('ch12_dad',["You don't want to *rush* a queue. My father was in this queue. His ticket's in the family.","We've got a lovely view of the back of that fellow's *head*."])},
-    {id:'ch12_tot',sprite:'ch12_tot',x:39,y:18,dir:'down',move:'look',talk:s=>s.say('ch12_tot',flag('c12_seven')?['It *MOVED!* I saw it *MOVE!* I\'m going to tell my *grandchildren!*']:["When I grow up, I'm going to be *next!*","Mum says it's good to have a dream."])},
-    {id:'ch12_hist',sprite:'ch12_hist',x:40,y:12,dir:'left',talk:s=>s.say('ch12_hist',flag('c12_seven')?["*'And on that day, it became EIGHT.'* I've had to start a new *volume*."]:["I am writing the *history* of the queue. Volume nine.","Volumes one to eight are called *Seven*."])},
-    ...[['ch12_q1',18,12,'up',"I came in for a *refund*. On the *Sun*."],['ch12_q2',22,16,'right',["I've forgotten what's in it. It used to be *ticking*.","It stopped in the ice age. I do *miss* it."]],['ch12_q3',24,15,'up',["It *moved!*","...No. That was *me*."]],['ch12_q4',35,16,'left',["I met someone in this queue. He's at four million and six.","We *wave*."]],
-      ['ch12_q2',42,12,'up',"I'm not in the queue. I'm with *him*. ...He was here a *century* ago."],['ch12_q4',20,18,'up','Is this the queue for the *toilet?* Please say yes. ...Please say *yes*.'],['ch12_q1',38,18,'right',['My parcel says *URGENT*.','I\'m not. I\'m having a *lovely* time.']],['ch12_q3',41,18,'left',"They were on seven when I *left*. I've been round the *galaxy*."]
+    {id:'ch12_mum',sprite:'ch12_mum',x:36,y:16,dir:'down',talk:s=>s.say('ch12_mum',over()?["We got to the *front!* It was horrible. We went right back to the *end*."]:['We met in this line. He was behind me for a *million years* before he said hello.','I\'d dropped my *glove*.'])},
+    {id:'ch12_dad',sprite:'ch12_dad',x:41,y:16,dir:'down',talk:s=>s.say('ch12_dad',["You don't want to *rush* a line. My father stood in this line. We still have his *ticket*.","And we have a lovely view of the back of that guy's *head*."])},
+    {id:'ch12_tot',sprite:'ch12_tot',x:39,y:18,dir:'down',move:'look',talk:s=>s.say('ch12_tot',flag('c12_seven')?['It *MOVED!* I saw it *MOVE!* I\'m going to tell my *grandchildren!*']:["When I grow up, I'm going to be *next!*","Mom says it's good to have a dream."])},
+    {id:'ch12_hist',sprite:'ch12_hist',x:40,y:12,dir:'left',talk:s=>s.say('ch12_hist',flag('c12_seven')?["*'And on that day, it became EIGHT.'* I've had to start a new *volume*."]:["I am writing the *history* of the line. Volume nine.","Volumes one to eight are called *Seven*."])},
+    ...[['ch12_q1',18,12,'up',"I came in for a *refund*. On the *Sun*."],['ch12_q2',22,16,'right',["I've forgotten what's in it. It used to be *ticking*.","It stopped in the ice age. I do *miss* it."]],['ch12_q3',24,15,'up',["It *moved!*","...No. That was *me*."]],['ch12_q4',35,16,'left',["I met someone in this line. He's at four million and six.","We *wave*."]],
+      ['ch12_q2',42,12,'up',"I'm not in line. I'm with *him*. ...He was here a *century* ago."],['ch12_q4',20,18,'up','Is this the line for the *bathroom?* Please say yes. ...Please say *yes*.'],['ch12_q1',38,18,'right',['My parcel says *URGENT*.','I\'m not. I\'m having a *lovely* time.']],['ch12_q3',41,18,'left',"They were on seven when I *left*. I've been around the *galaxy*."]
     ].map(([sp,x,y,dir,text],i)=>({id:'q_x'+i,name:'A CUSTOMER',sprite:sp,x,y,dir,noturn:i===2,talk:s=>s.say('q_x'+i,flag('c12_seven')&&i===2?'It moved. It really, *really* moved. I don\'t know what to *do* with my face.':text,{pic:sp})})),
-    {id:'ch12_hop',name:'HOP, QUEUE JUMPER',sprite:'ch12_tot',x:12,y:33,dir:'right',trainer:{sight:3,team:[['springtail',50],['springtail',50],['cometfly',51]],money:850,intro:'Boing!',lose:'Back of the queue. *Again.*',before:["I'm a queue *jumper!* It's a sport! Watch! *Boing!*"],won:"I jumped *eleven thousand* places once. In the wrong direction.",after:s=>s.say('ch12_hop','Boing. *(quietly)*')}},
-    {id:'q_mop',name:'CLEANER',sprite:'ch12_late',x:33,y:30,dir:'left',move:'wander',range:3,talk:s=>s.say('q_mop',['I mop from that end to *that* end. Takes about nine thousand years.','Then I turn round, and somebody\'s walked on it.'],{pic:'ch12_late'})},
+    {id:'ch12_hop',name:'HOP, LINE CUTTER',sprite:'ch12_tot',x:12,y:33,dir:'right',trainer:{sight:3,team:[['springtail',50],['springtail',50],['cometfly',51]],money:850,intro:'Boing!',lose:'Back of the line. *Again.*',before:["I cut in *line!* It's a sport! Watch! *Boing!*"],won:"I jumped *eleven thousand* people once. In the wrong direction.",after:s=>s.say('ch12_hop','Boing. *(quietly)*')}},
+    {id:'q_mop',name:'CLEANER',sprite:'ch12_late',x:33,y:30,dir:'left',move:'wander',range:3,talk:s=>s.say('q_mop',['I mop from that end to *that* end. Takes about nine thousand years.','Then I turn around, and somebody\'s walked on it.',...depotHint()],{pic:'ch12_late'})},
     {id:'q_bear',name:'WATER BEAR',sprite:'bug:tardigrade',bugSprite:'tardigrade',x:40,y:25,dir:'left',move:'wander',range:4,talk:s=>s.read('One of yours. They get *everywhere*. This one has a visitor\'s badge.')},
-    {id:'q_jesse',name:'JESSE',sprite:'jesse',x:35,y:32,dir:'up',if:()=>flag('c12_jq')&&!over(),talk:s=>s.say('jesse',P('c12_weigh')?'How are you *there?*':[["Four hundred and nineteen million to go. I've made a *friend*. He's a hole.","Go on. I've got our place."],["I'm good at this. You just stand there, and hope, and don't look at the clock.","...What? I've had the *practice*."]][flag('c12_perf')?1:0])},
+    {id:'q_jesse',name:'JESSE',sprite:'jesse',x:35,y:32,dir:'up',if:()=>flag('c12_jq')&&!over(),talk:s=>s.say('jesse',P('c12_weigh')?'How are you *there?*':[...[["Four hundred and nineteen million to go. I made a *friend*. He's mailing a hole."],["I'm good at this. You just stand there, and hope, and don't look at the clock.","...What? I've had the *practice*."]][flag('c12_perf')?1:0],...depotHint()])},
   ],
   exits:[{x:29,y:46,w:2,h:1,to:'moon',at:'depot',dir:'down',fixed:true}],
   onEnter:async s=>{if(Q('c12_ticket')&&!flag('c12_hall'))await arrive(s);},
 });
 thing('ch12_boxbig',{w:1,h:1,size:[34,34],frames:12,fps:4,paint(p){},live(p,o,f){const r=ramp('#d09c68'),k=f===3||f===4?1:0;box(p,3,6-k,28,8,18+k,r);p.rect(15,6-k,4,26+k,'#f4e0b8');for(const x of[8,12,22,26])p.ell(x,18,1.2,1.2,'#3a2030');if(f===7||f===8){p.rect(8,16,4,3,'#fff');p.rect(22,16,4,3,'#fff');p.rect(10,17,2,2,'#301828');p.rect(23,17,2,2,'#301828');}p.rect(6,23,10,6,'#fbf4e0');txt(p,'YOU',11,23.4,'#5c4858');p.outline('auto',{k:.42});p.behind=true;p.ell(17,31,15,2.4,'#1410324a');p.behind=false;}});
+/** Mailing yourself takes five stops, all over the hall. Anybody who works here can tell you the next one, and which way it is. */
+const ticksOut=()=>{const n={};for(const[id]of TICKS)if(!flag('c12_'+id.slice(5))){const w=way(...tickAt(id));n[w]=(n[w]||0)+1;}return Object.keys(n).map(w=>NUM[n[w]].toLowerCase()+' *'+w+'*').join(', ');};
+const depotHint=()=>{const q=G.quest,L=q==='c12_window'?'*Window One* is open. Straight up the carpet, *'+way(29,8)+'*.':
+  q==='c12_box'?(flag('c12_late')?'Mr. Late said the box marked *YOU*. It\'s *'+way(24,28)+'*.':'You need a *box?* Try *Mr. Late*, at Lost and Found. He\'s *'+way(21,31)+'* of here.'):
+  q==='c12_form'?(flag('c12_f_c')?'Forms? Go back to Desk *A*. It\'s *'+way(5,18)+'* of here.':flag('c12_f_b')?'Forms? Desk *C* is next. It\'s *'+way(9,24)+'* of here.':flag('c12_f_a')?'Forms? Desk *B* is next. It\'s *'+way(13,18)+'* of here.':'You need a *form?* Start with Desk *A*. It\'s *'+way(5,18)+'* of here.'):
+  q==='c12_stamps'?(flag('c12_perf')?'I can see your loose *stamps!* There\'s '+ticksOut()+'.':'You need *stamps?* Miss Perf has them. She\'s *'+way(45,16)+'* of here.'):
+  q==='c12_weigh'?'All stamped? Then see *Mr. Heft*, at Parcels. He\'s *'+way(50,12)+'* of here.':'';return L?[L]:[];};
 async function arrive(s){
   setFlag('c12_hall');withJesse(s);s.rest('depot',29,45,'up');s.bars(true);await s.wait(30);await s.walk('player','u3',{speed:12});await s.wait(16);
   await s.pan(29,24,90);await s.wait(20);await s.pan(29,7,90);await s.wait(60);await s.camBack(60);await s.wait(20);
-  await s.say('jesse','It\'s a *post office*.');await s.wait(20);await s.pan(8,20,70);await s.wait(10);await s.pan(53,18,140);await s.wait(70);await s.say('jesse','It\'s got a *horizon*.');await s.wait(30);await s.camBack(50);s.bars(false);
+  await s.say('jesse','It\'s a *post office*.');await s.wait(20);await s.pan(8,20,70);await s.wait(10);await s.pan(53,18,140);await s.wait(70);await s.say('jesse','It\'s got a *horizon*.');await s.wait(30);await s.camBack(50);await s.say('jesse','There\'s the *ticket machine*, look. Just up ahead, *'+way(31,38)+'*. We need a *number*.');s.bars(false);
 }
 async function takeNumber(s){
-  if(!Q('c12_ticket'))return s.read(over()?'The machine offers you *419,000,002*. You let somebody else have it.':['You already have a ticket.','One is the *correct* number of tickets.']);
+  if(!Q('c12_ticket'))return s.read(over()?'The machine offers you *419,000,002*. You let somebody else have it.':Q('c12_window')?['You already have a ticket.','*Window One* is straight up the carpet, to the *north*.']:['You already have a ticket.','One is the *correct* number of tickets.']);
   s.bars(true);s.sfx('click');await s.wait(20);s.sfx('paper');await s.read('You take a ticket. It keeps *coming*.');s.sfx('paper');await s.wait(24);s.sfx('paper');await s.wait(24);s.sfx('paper');await s.wait(24);
   await s.read('*419,000,001.*');await s.wait(30);await s.pan(29,6,80);s.sfx('ding');await s.wait(90);await s.camBack(50);await s.wait(30);
   await s.say('jesse','What number have *we* got?');await s.read('You show Jesse the ticket.');await s.wait(50);await s.say('jesse','And what number are they *on?*');await s.wait(60);await s.emote('jesse','...',60);
-  await s.say('jesse','Right.');await s.wait(40);await s.say('jesse','I\'d have brought a *book*.');await s.give('ticket',1);
-  await s.say('jesse','Somebody up there must be able to *do* something. That one\'s *open*, look.');s.bars(false);s.quest('c12_window');
+  await s.say('jesse','Okay.');await s.wait(40);await s.say('jesse','I should have brought a *book*.');await s.give('ticket',1);
+  await s.say('jesse',['See that big counter, way up *north?* *Window One* is open.','Somebody up there must be able to *do* something. Let\'s go *ask*.']);s.bars(false);s.quest('c12_window');
 }
-const ahem=async s=>{for(const id of[...customers.filter(c=>World.ent(c))]){s.face(id,'player');}s.sfx('crowd');await s.wait(10);await s.say('ch12_all','*AHEM.*',{pic:null,name:'EVERYONE IN THE QUEUE'});};
+const ahem=async s=>{for(const id of[...customers.filter(c=>World.ent(c))]){s.face(id,'player');}s.sfx('crowd');await s.wait(10);await s.say('ch12_all','*AHEM.*',{pic:null,name:'EVERYONE IN LINE'});};
 async function windowOne(s){
   if(over())return s.say('ch12_clerk',['*FOUR HUNDRED AND NINETEEN MILLION AND TWO!*','...I went home, you know. For a *whole evening*. It was lovely. Then I came back.']);
-  if(!Q('c12_window')){await s.say('ch12_clerk',R('c12_box')?[['*Customers* queue. *Parcels* don\'t.','I would never tell anybody to *do* it. I am only saying what the *rule* is.'],['Box, form, stamps. In *that* order. We had a gentleman do it backwards. He\'s a *postcard* now.']][flag('c12_box')?1:0]:'NUMBER?');return;}
+  if(!Q('c12_window')){await s.say('ch12_clerk',R('c12_box')?[...[['*Customers* wait in line. *Parcels* don\'t.','I would never tell anybody to *do* it. I am only saying what the *rule* is.'],['Box, form, stamps. In *that* order. One man did it backwards. He\'s a *postcard* now.']][flag('c12_box')?1:0],...depotHint()]:['*NUMBER?*','...No number? The *ticket machine* is by the front door. All the way *south*.']);return;}
   s.bars(true);withJesse(s);if(World.player.x!==28)await s.walk('player',[28,9],{speed:10,ghost:true});s.face('player','up');s.place('jesse',29,9,'up');await ahem(s);await s.wait(20);await s.say('ch12_clerk','*Number?*');
   const i=await s.choose('ch12_clerk','*Number?*',['419,000,001.','Seven.','It\'s urgent. It\'s the end of the world.']);
-  if(i===0)await s.say('ch12_clerk','Lovely. *Nearly* there.');else if(i===1)await s.say('ch12_clerk','Number seven is being *served*.');else await s.say('ch12_clerk','That\'s *window two*.');
-  await s.wait(20);await s.say('ch12_orb',['I had it a *minute* ago. I had it when I came *in*.','It\'s a little ticket, with a *seven* on. Oh, I am sorry, everybody.'],{pic:null});await s.wait(20);
-  await s.say('ch12_clerk','She has been looking for it for *three hundred and ninety million years*.');await s.say('ch12_clerk','I can\'t call *eight* until I\'ve had seven. It\'s all we *have*.');await s.wait(40);
+  if(i===0)await s.say('ch12_clerk','Lovely. *Almost* there.');else if(i===1)await s.say('ch12_clerk','Number seven is being *served*.');else await s.say('ch12_clerk','That\'s *window two*.');
+  await s.wait(20);await s.say('ch12_orb',['I had it a *minute* ago. I had it when I came *in*.','It\'s a little ticket, with a *seven* on it. Oh, I am so sorry, everybody.'],{pic:null});await s.wait(20);
+  await s.say('ch12_clerk','She has been looking for it for *three hundred and ninety million years*.');await s.say('ch12_clerk','I can\'t call *eight* until I\'ve had *seven*. *Order* is all we have.');await s.wait(40);
   SLIDE.t=0;s.sfx('roll');await s.wait(70);await s.read('A *parcel* slides along the counter. The clerk stamps it without looking. It goes through a little flap and is gone.');SLIDE.t=-1;s.sfx('stamp');await s.wait(40);
-  await s.say('jesse','How come *that* gets to go?');await s.say('ch12_clerk','That? That\'s a *parcel*.');await s.wait(40);await s.say('ch12_clerk','*Customers* queue. *Post* never queues.');await s.wait(60);
+  await s.say('jesse','How come *that* gets to go?');await s.say('ch12_clerk','That? That\'s a *parcel*.');await s.wait(40);await s.say('ch12_clerk','*Customers* wait in line. *Mail* never waits.');await s.wait(60);
   s.face('jesse','player');await s.wait(40);s.face('player','jesse');await s.wait(50);await s.say('jesse','*No.*');await s.wait(50);await s.say('jesse','...How much do you *weigh?*');await s.wait(40);
-  await s.say('ch12_clerk',['Posting of Self. One *box*. One *Form 1-B*. *Stamps*, to the weight.','It\'s *very* popular.']);await s.say('jesse','Is it?');await s.say('ch12_clerk','No.');await s.wait(20);
+  await s.say('ch12_clerk',['*Mailing of Self*. You need a *box*, a *Form 1-B*, and some *stamps*. In that order.','It\'s *very* popular.']);await s.say('jesse','Is it?');await s.say('ch12_clerk','No.');await s.wait(20);
   await s.say('jesse',["One of us has to keep our *place*. In case it doesn't work.","I'll do it. I'm good at *waiting*."]);await s.wait(50);await s.say('jesse','I\'ve had the practice.');
   await s.walk('jesse',[29,17],{speed:7});   // off down the hall, to the back of the queue
-  setFlag('c12_jq');s.companion(null);World.refresh();s.bars(false);s.quest('c12_box');s.toast('Jesse is keeping your place.');
+  setFlag('c12_jq');s.companion(null);World.refresh();await s.say('ch12_clerk',['The *box* comes first. *Lost and Found* has boxes. Ask for *Mr. Late*.','He is way down *'+way(21,31)+'*, on the *west* side of the carpet.']);s.bars(false);s.quest('c12_box');s.toast('Jesse is keeping your place.');
 }
 // ── a box ──
 async function lateTalk(s){
   if(!R('c12_box'))return s.say('ch12_late',["If it's *here*, it isn't lost. If it's lost, it isn't here.","I have never once been able to *help* anybody."]);
-  if(P('c12_box'))return s.say('ch12_late',["One box, out. I've had to start a *new column*.",'It says *OUT*. I drew a little star by it.']);
+  if(P('c12_box'))return s.say('ch12_late',["One box, out. I had to start a *new column*.",'It says *OUT*. I drew a little star next to it.',...depotHint()]);
+  const row=()=>'It\'s in the back row, just *'+way(24,29)+'* of here. The big one marked *YOU*. It\'s been *breathing*.';
+  if(flag('c12_late'))return s.say('ch12_late',row());
   await s.say('ch12_late',['A box. About your size.','...Is it *lost?* It has to be lost. I can\'t just hand out *boxes*.']);
   const i=await s.choose('ch12_late','Is it lost?',['*I* am.','Yes.','It will be.']);await s.say('ch12_late',i===0?'*(He writes that down very gently.)*':i===1?'Then it isn\'t... Hang on. No. *Yes.* Good.':'*Forward planning.* I like that.');
-  await s.say('ch12_late','Back row, on the right. One of them has been *breathing*.');setFlag('c12_late');World.refresh();
+  await s.say('ch12_late',row());setFlag('c12_late');World.refresh();
 }
 async function mimic(s){
-  if(!Q('c12_box')||!flag('c12_late')){await s.read('A cardboard box. It is just your size. It has *air holes*. It has gone very still.');return;}
+  if(!Q('c12_box')||!flag('c12_late')){await s.read('A cardboard box. It is just your size. It has *air holes*. It has gone very still.'+(Q('c12_box')?' You should probably *ask* first. The man at the desk is *'+way(21,31)+'* of here.':''));return;}
   s.bars(true);await s.read(['A cardboard box, just your size.','It has *air holes*. It has *YOU* written on it. It is trying very hard not to blink.']);s.sfx('chomp');await s.emote('player','!',30);
   await s.wild('mimic',52,{must:true,noRun:true,boss:true,bg:'depot',music:'battle',name:'PARCEL MIMIC'});
-  setFlag('c12_box');World.refresh();await s.read(['The mimic is very embarrassed. It has been a box for so long that it has a *box of its own*.','It gives you the box. It goes off to have a think about its life.']);s.sfx('item');await s.read('You got *A BOX!* It smells of somebody else\'s holiday.');s.bars(false);s.quest('c12_form');
+  setFlag('c12_box');World.refresh();await s.read(['The mimic is very embarrassed. It has been a box for so long that it has a *box of its own*.','It gives you the box. It goes off to *think* about its life.']);s.sfx('item');await s.read('You got *A BOX!* It smells like somebody else\'s vacation.');await s.say('ch12_late',['You *found* something! Nobody ever *finds* anything here!','Next is the *form*. There are three desks, *'+way(5,18)+'* of here. Start with Desk *A*.']);s.bars(false);s.quest('c12_form');
 }
 // ── a form ──
 async function forms(s,d){
   const W='ch12_'+d;
-  if(!R('c12_form'))return s.say(W,{a:['Can\'t get up. *Red tape.*','It\'s round my *ankles*. It\'s round everybody\'s ankles.'],b:'Is it Tuesday? I was told it would be over by *Tuesday*.',c:'I used to have *legs*, you know. I expect I still do.'}[d]);
-  if(P('c12_form'))return s.say(W,{a:['I went for a *walk*. I went all the way to Desk B.'],b:'Desk A came to *see* me! We\'ve been sending each other forms for ages. She\'s *tall*.',c:'I found my legs. They\'ve gone to sleep. I said, *you and everybody else*.'}[d]);
+  if(!R('c12_form'))return s.say(W,{a:['Can\'t get up. *Red tape.*','It\'s around my *ankles*. It\'s around everybody\'s ankles.'],b:'Is it Tuesday? I was told it would be over by *Tuesday*.',c:'I used to have *legs*, you know. I think I still do.'}[d]);
+  if(P('c12_form'))return s.say(W,{a:['I went for a *walk*. I went all the way to Desk B.',...depotHint()],b:'Desk A came to *see* me! We\'ve been sending each other forms for ages. She\'s *tall*.',c:'I found my legs. They\'ve gone to sleep. I said, *you and everybody else*.'}[d]);
   if(flag('c12_f_c')&&d==='a'){await redTape(s);return;}
-  if(d==='a'){await s.say(W,'Form 1-B? *Posting of Self?* I just need your *pink slip*. Desk *B*.');if(!flag('c12_f_a'))setFlag('c12_f_a');}
-  else if(d==='b'){if(!flag('c12_f_a'))return s.say(W,'Desk *A* first. There is an *order*. There is an order to *everything*.');await s.say(W,'A pink slip? Of course. I just need your *blue slip*. Desk *C*.');setFlag('c12_f_b');}
-  else{if(!flag('c12_f_b'))return s.say(W,'Not me. *B*. Or is it A? One of the ones that can still *see out*.');await s.say(W,'A blue slip? Of course! I just need your *Form 1-B*.');await s.wait(50);await s.say(W,'Desk *A*.');await s.wait(50);await s.emote('player','...',60);setFlag('c12_f_c');s.sfx('rustle');s.shake(1,16);await s.read('Something red, under the desks, pulls itself a bit *tighter*.');}
+  if(d==='a'){await s.say(W,['Form 1-B? *Mailing of Self?* I just need your *pink slip*.','Desk *B* does those. Just *east* of me.']);if(!flag('c12_f_a'))setFlag('c12_f_a');}
+  else if(d==='b'){if(!flag('c12_f_a'))return s.say(W,'Desk *A* first. Just *west* of me. There is an *order*. There is an order to *everything*.');if(flag('c12_f_c'))return s.say(W,'Desk *A* wants you now, I think. Just *west*. ...Is the floor *moving?*');await s.say(W,['A pink slip? Of course. I just need your *blue slip*.','Desk *C* does those. Just *southwest* of me.']);setFlag('c12_f_b');}
+  else{if(!flag('c12_f_b'))return s.say(W,flag('c12_f_a')?'Not me yet. You want Desk *B*. Just *northeast* of me.':'Not me yet. You start with Desk *A*. Just *northwest* of me.');if(flag('c12_f_c'))return s.say(W,'Desk *A*. Just *northwest* of me. ...Is the floor *moving?*');await s.say(W,'A blue slip? Of course! I just need your *Form 1-B*.');await s.wait(50);await s.say(W,'You get that from Desk *A*. Just *northwest* of me.');await s.wait(50);await s.emote('player','...',60);setFlag('c12_f_c');s.sfx('rustle');s.shake(1,16);await s.read('Something red, under the desks, pulls itself a little *tighter*.');}
   World.refresh();
 }
 async function redTape(s){
@@ -820,49 +839,50 @@ async function redTape(s){
   await s.battle({name:'RED TAPE',sprite:'bug:redtape',team:[['redtape',52],['stamptick',52],['redtape',53]],bg:'depot',music:'boss',boss:true,money:0,intro:'Please hold. Please hold. Please hold.',lose:'*(It lets go.)*'});
   s.flash('#fff',14);s.sfx('stamp');await s.wait(16);s.sfx('stamp');await s.wait(10);s.sfx('stamp');await s.say('ch12_b','I can feel my *FEET!*');await s.say('ch12_c','We have *FEET?*');await s.wait(20);
   await s.say('ch12_a','*Form 1-B!* Take it! Take it! Quick, while nothing\'s *stopping* me!');
-  await s.read('*FORM 1-B. POSTING OF SELF.* There is a pen. On a chain. The chain has been *cut*.');
+  await s.read('*FORM 1-B. MAILING OF SELF.* There is a pen. On a chain. The chain has been *cut*.');
   setFlag('c12_f1',await s.choose(null,'*CONTENTS:*',['One person','One person, one king','Mostly sandwiches']));s.sfx('type');
   setFlag('c12_f2',await s.choose(null,'*FRAGILE?*',['Yes','No','Depends who\'s asking']));s.sfx('type');
   setFlag('c12_f3',await s.choose(null,'*IF UNDELIVERED, RETURN TO:*',['Home','Jesse','I hadn\'t thought about it']));s.sfx('type');await s.wait(30);s.sfx('stamp');
-  await s.read('*FORM 1-B* is stamped by all three desks at once. They hold *hands* while they do it.');s.bars(false);s.quest('c12_stamps');
+  await s.read('*FORM 1-B* is stamped by all three desks at once. They hold *hands* while they do it.');await s.say('ch12_a',['Now you need *stamps!* Miss Perf has them.','She\'s all the way *'+way(45,16)+'*, past the carpet. *Run!* I would! I have *feet!*']);s.bars(false);s.quest('c12_stamps');
 }
 // ── stamps ──
 async function perf(s){
   if(!R('c12_stamps'))return s.say('ch12_perf',["*Shh!* No sudden moves. No *coughing*. They're on the *sheet*.","Postage Ticks. You don't lick them. They lick *you*."]);
-  if(P('c12_stamps'))return s.say('ch12_perf',over()?"They've had *babies!* We're doing them as a book of twelve!":'You look *lovely*. Very well franked.');
-  if(flag('c12_perf'))return s.say('ch12_perf',['There\'s '+(3-stuck())+' still out! They *love* being looked at.','Walk up slowly. Look like an *envelope*.']);
-  await s.say('ch12_perf',['For a *person?* That\'s three. Two small ones and a *Special Delivery*.','Now, whatever you do, don\'t...']);s.face('ch12_perf','down');await s.emote('player','sweat',30);await s.read('You sneeze.');s.sfx('pop');s.sfx('escape');s.burst([45,15],'spark',10);setFlag('c12_perf');World.refresh();await s.emote('ch12_perf','!',30);
-  await s.say('ch12_perf',['*THE TICKS!* They\'re *off!* They\'ll be all over the hall!','Be quick! Be quick, and be *flat!*']);
+  if(P('c12_stamps'))return s.say('ch12_perf',over()?"They've had *babies!* We're doing them as a book of twelve!":['You look *lovely*. Very well stamped.',...depotHint()]);
+  if(flag('c12_perf'))return s.say('ch12_perf',[NUM[3-stuck()]+' still loose! There\'s '+ticksOut()+'!','Just walk up and *grab* them. Try to look like an *envelope*.']);
+  await s.say('ch12_perf',['For a *person?* That\'s three stamps. Ours are *alive*. They\'re *Postage Ticks*.','Two small ones and a *Special Delivery*. Now, whatever you do, don\'t...']);s.face('ch12_perf','down');await s.emote('player','sweat',30);await s.read('You sneeze.');s.sfx('pop');s.sfx('escape');s.burst([45,15],'spark',10);setFlag('c12_perf');World.refresh();await s.emote('ch12_perf','!',30);
+  await s.say('ch12_perf',['*THE STAMPS!* They got *loose!* They\'re all over the hall!','There\'s '+ticksOut()+'! Walk up to them and *grab* them!','Be quick! Be quick, and be *flat!*']);
 }
 async function tick(s,id){
   const k='c12_h'+id.slice(6),h=flag(k)||0,big=id==='ch12_t3';s.face(id,'player');await s.emote(id,'!',14);
-  if(h<SPOTS[id].length-1){s.sfx('escape');await s.jump(id,3);await s.read([['It licks your hand, and is *gone*.','It says *BOING*. You didn\'t know they could say that.'],['It looks you up and down. *Not enough postage.* It leaves.']][id==='ch12_t1'?0:1][id==='ch12_t1'?h:0]);const[x,y]=SPOTS[id][h+1];const e=World.ent(id);e.hidden=false;World.burst(e.px+8,e.py+8,'spark',6);setFlag(k,h+1);World.place(e,x,y);World.refresh();s.toast('There it goes!');return;}
+  if(h<SPOTS[id].length-1){s.sfx('escape');await s.jump(id,3);await s.read([['It licks your hand, and is *gone*.','It says *BOING*. You didn\'t know they could say that.'],['It looks you up and down. *Not enough postage.* It leaves.']][id==='ch12_t1'?0:1][id==='ch12_t1'?h:0]);const[x,y]=SPOTS[id][h+1];const e=World.ent(id);e.hidden=false;World.burst(e.px+8,e.py+8,'spark',6);setFlag(k,h+1);World.place(e,x,y);World.refresh();s.toast('There it goes!');await s.say('ch12_perf','It went *'+way(x,y)+'!* After it!',{name:'MISS PERF, SHOUTING'});return;}
   if(big){await s.read(['This one is the size of a *dinner plate*. The picture on it is *itself*.','SPECIAL DELIVERY. It puts its feet apart.']);await s.wild('stamptick',53,{must:true,noRun:true,boss:true,bg:'depot',music:'boss',name:'SPECIAL DELIVERY'});}
   s.sfx('stamp');setFlag('c12_'+id.slice(5));World.refresh();
   await s.read(big?'It sighs, and sits down in the middle of your *forehead*. It says *FIRST CLASS*.':id==='ch12_t1'?'Out of breath. It sticks itself to your *left ear*.':'It gives up, quite politely, and sticks itself to your *chin*.');
-  if(stuck()===3){s.sfx('fanfare');await s.read('You are now *correctly stamped*.');s.quest('c12_weigh');}
+  if(stuck()===3){s.sfx('fanfare');await s.read('You are now *correctly stamped*.');s.quest('c12_weigh');await s.say('ch12_perf',['*Beautiful!* Now go get *weighed!*','Mr. Heft, at *Parcels!* He\'s *'+way(50,12)+'* of you!'],{name:'MISS PERF, SHOUTING'});}
+  else await s.say('ch12_perf','You *got* one! '+NUM[3-stuck()]+' to go! There\'s '+ticksOut()+'!',{name:'MISS PERF, SHOUTING'});
 }
 // ── into the post ──
 async function heft(s){
-  if(over()){await s.say('ch12_heft','You were my *best one*.');if(await s.yes('ch12_heft','Going through again? No stamps. You\'re *staff*.','Post me.','Not today.')){s.bars(true);await s.fadeOut(16);s.sfx('stamp');s.shake(6,20);await s.wait(30);await express(s);s.bars(false);await s.warp('sorting','door','right','fade');}return;}
-  if(!Q('c12_weigh'))return s.say('ch12_heft',over()?'You were my *best one*.':R('c12_belt')?'...':['Box. Form. Stamps.','No box, no form, no stamps: that\'s not a *parcel*. That\'s a *person*.']);
+  if(over()){await s.say('ch12_heft','You were my *best one*.');if(await s.yes('ch12_heft','Going through again? No stamps. You\'re *staff*.','Mail me.','Not today.')){s.bars(true);await s.fadeOut(16);s.sfx('stamp');s.shake(6,20);await s.wait(30);await express(s);s.bars(false);await s.warp('sorting','door','right','fade');}return;}
+  if(!Q('c12_weigh'))return s.say('ch12_heft',over()?'You were my *best one*.':R('c12_belt')?'...':['Box. Form. Stamps.','No box, no form, no stamps: that\'s not a *parcel*. That\'s a *person*.',...depotHint()]);
   s.bars(true);
-  if(!flag('c12_qbeat')){await s.say('ch12_heft',['Box. Form. *Stamps.* Well, I never.','That\'s all in *order*. You can go *straight* th...']);s.music(null);await s.wait(30);for(const e of World.ents)if(e.kind==='npc'&&e.id!=='ch12_heft')s.face(e.id,'player');s.face('player','left');await s.wait(50);
-    await s.say('ch12_all','*Excuse* me.',{pic:null,name:'EVERYONE IN THE QUEUE'});await s.wait(40);await s.pan(30,14,50);await s.wait(70);await s.read('Four hundred and nineteen million people have turned *round*.');await s.camBack(30);await s.say('ch12_all','There is a *QUEUE*.',{pic:null,name:'EVERYONE IN THE QUEUE'});
-    s.heal();await s.battle({name:'THE QUEUE',sprite:'ch12_agent',name2:'(ALL OF IT)',sprite2:'ch12_mum',team:[['springtail',50],['beanmoth',50],['radiocockroach',51],['cyberant',51],['cometfly',51]],bg:'depot',music:'boss',boss:true,money:1900,intro:'*Tut.*',lose:'Well. We *never*.'});
+  if(!flag('c12_qbeat')){await s.say('ch12_heft',['Box. Form. *Stamps.* Well, look at *that*.','It\'s all in *order*. You can go *straight* th...']);s.music(null);await s.wait(30);for(const e of World.ents)if(e.kind==='npc'&&e.id!=='ch12_heft')s.face(e.id,'player');s.face('player','left');await s.wait(50);
+    await s.say('ch12_all','*Excuse* me.',{pic:null,name:'EVERYONE IN LINE'});await s.wait(40);await s.pan(30,14,50);await s.wait(70);await s.read('Four hundred and nineteen million people have turned *around*.');await s.camBack(30);await s.say('ch12_all','There is a *LINE*.',{pic:null,name:'EVERYONE IN LINE'});
+    s.heal();await s.battle({name:'THE LINE',sprite:'ch12_agent',name2:'(ALL OF IT)',sprite2:'ch12_mum',team:[['springtail',50],['beanmoth',50],['radiocockroach',51],['cyberant',51],['cometfly',51]],bg:'depot',music:'boss',boss:true,money:1900,intro:'*Ahem.*',lose:'Well! How *rude*.'});
     setFlag('c12_qbeat');s.mapMusic();await s.wait(20);await s.read('There is a long silence. Then somebody, about nine million places back, shouts *"GOOD FOR THEM!"*');}
   await s.say('ch12_heft','Up on the scales.');await s.walk('player',[49,10],{speed:10});s.place('player',49,10,'down');s.sfx('clang');await s.wait(30);await s.say('ch12_heft',['*Hm.* You\'re all right. It\'s the *little* one.','It says here he weighs as much as *everybody*.']);await s.wait(20);
-  await s.say('ch12_heft','And where\'s it going?');await s.read('You point at the other side of the counter.');await s.wait(40);await s.say('ch12_heft',['That\'s *four metres*.','Three to five working *eras*.']);await s.wait(30);await s.say('ch12_heft','Or there\'s *Express*.');
+  await s.say('ch12_heft','And where\'s it going?');await s.read('You point at the other side of the counter.');await s.wait(40);await s.say('ch12_heft',['That\'s *twelve feet* away.','It\'ll take three to five business *centuries*.']);await s.wait(30);await s.say('ch12_heft','Or there\'s *Express*.');
   await s.wait(20);const j=World.ent('q_jesse');if(j){s.place('q_jesse',45,14,'up');await s.walk('q_jesse',[49,12],{speed:9});s.face('q_jesse','up');}
-  await s.say('jesse',["I've left the *kettle* in the queue. They respect a kettle."]);await s.wait(40);await s.say('jesse',["It's just.","Every time you get *into* something, I don't see you for *ten years*."]);await s.wait(30);
+  await s.say('jesse',["I left the *kettle* in line for us. They respect a kettle."]);await s.wait(40);await s.say('jesse',["It's just.","Every time you get *into* something, I don't see you for *ten years*."]);await s.wait(30);
   const i=await s.choose('jesse','...',['Ten *minutes*.','Come with me.','(Give Jesse your hat)']);
-  await s.say('jesse',i===0?'I\'m *counting*.':i===1?"They'd charge us *double*. Go on. I'm fine. I've got a *hole* to talk to.":'...I look *ridiculous*. Thanks.');await s.wait(40);
+  await s.say('jesse',i===0?'I\'m *counting*.':i===1?"They'd charge us *double*. Go on. I'm fine. I've got the guy with the *hole* to talk to.":'...I look *ridiculous*. Thanks.');await s.wait(40);
   await s.read('You get into the box. Jesse folds the lid over.');await s.fadeOut(30);await s.wait(40);await s.say('jesse','One. Two. Three. F...',{pic:null});s.sfx('stamp');s.shake(6,20);await s.wait(30);await express(s);s.sfx('drop');await s.wait(40);s.sfx('squeak');await s.wait(50);
   s.companion(null);s.bars(false);s.quest('c12_belt');await s.warp('sorting','door','right','fade');
 }
 // ── EXPRESS ─────────────────────────────────────────────────
 // Four metres, the long way round. Hop for the loose change.
-const TUBE={W:1720,rooms:[[0,250,'EXPRESS'],[250,520,'MIDDLE OF THE QUEUE'],[520,780,'SPARE TUESDAYS'],[780,1010,'LEFT SOCKS'],[1010,1210,'RIGHT SOCKS'],[1210,1480,''],[1480,1720,'PLEASE DO NOT WAKE']],
+const TUBE={W:1720,rooms:[[0,250,'EXPRESS'],[250,520,'MIDDLE OF THE LINE'],[520,780,'SPARE TUESDAYS'],[780,1010,'LEFT SOCKS'],[1010,1210,'RIGHT SOCKS'],[1210,1480,''],[1480,1720,'PLEASE DO NOT WAKE']],
   y:x=>124+Math.sin(x*.0125+2.4)*26+Math.sin(x*.031)*9,
   coins:[[150,1],[176,1],[330,0],[352,1],[374,1],[600,1],[622,0],[644,1],[820,0],[842,1],[864,1],[886,0],[1090,1],[1112,1],[1290,1],[1312,0],[1334,1],[1356,1],[1560,1],[1582,0]],
   folk:[[270,'ch12_q1'],[288,'ch12_q2'],[306,'ch12_mum'],[322,'ch12_dad'],[344,'ch12_q3'],[364,'ch12_q4'],[396,'clerk'],[414,'ch12_agent'],[438,'ch12_q2'],[456,'ch12_hist'],[474,'ch12_q1'],[494,'ch12_tot']]};
@@ -885,7 +905,7 @@ const tubePic=()=>art('tube',TUBE.W,216,p=>{
   for(const[a,b]of TUBE.rooms.slice(1).map(r=>[r[0],0])){p.rect(a-5,0,10,216,'#4c3440');p.rect(a-5,0,2,216,'#8c6458');p.rect(a+3,0,2,216,'#2c1c2c');for(let y=8;y<216;y+=24)p.rect(a-1,y,2,2,'#c08850');}
   for(const[a,b,t]of TUBE.rooms){if(!t)continue;const w=txtW(t,BOLD)+18,x=Math.round((a+b)/2-w/2);p.rect(x+6,14,1,8,'#c0a070');p.rect(x+w-7,14,1,8,'#c0a070');p.rect(x,22,w,17,'#5c3c34');p.rect(x+1,23,w-2,15,'#fff6e0');p.rect(x+1,36,w-2,2,'#d8c090');txt(p,t,x+w/2,26.4,t==='EXPRESS'?'#c04048':'#4a3a48',BOLD);}
 });
-const express=async s=>{s.sfx('whoosh');s.bars(false);s.music('sorting');const ride=s.scene('ch12_tube');await s.fadeIn(6);const n=await ride;s.music(null);if(n){G.money+=n*50;s.sfx('coin');await s.say(null,'There was *'+n*50+' coins* of loose change in the pipe. It\'s in your *shoe* now.');}};
+const express=async s=>{s.sfx('whoosh');s.bars(false);s.music('sorting');const ride=s.scene('ch12_tube');await s.fadeIn(6);const n=await ride;s.music(null);if(n){G.money+=n*50;s.sfx('coin');await s.say(null,'You found *'+n*50+' coins* of loose change in the pipe. It\'s all in your *shoe* now.');}};
 Scenes.register('ch12_tube',{
   enter(){this.n=0;this.x=20;this.z=0;this.vz=0;this.got=0;this.c=TUBE.coins.map(()=>0);this.fx=[];this.end=0;},
   leave(){Fx.cover=1;},
@@ -913,45 +933,45 @@ Scenes.register('ch12_tube',{
 });
 // ── round the houses ──
 async function orb(s){
-  if(!flag('c12_seven')){await s.say('ch12_orb',R('c12_window')?["It'll be somewhere *silly*. It always is.","I had it when I sat down for a cup of *tea*."]:['Won\'t be a *moment!*'],{pic:null});if(flag('c12_seven_t')){await s.read('You hold out the little folded ticket. *7.*');s.bars(true);await s.wait(40);await s.say('ch12_orb','Oh.',{pic:null});await s.wait(40);await s.say('ch12_orb','OH.',{pic:null});s.music(null);await s.pan(29,6,40);await s.say('ch12_clerk','*Seven.* Thank you, madam. What can I do for you?');await s.say('ch12_orb','Two second-class *stamps*, please.',{pic:null});await s.wait(40);s.sfx('stamp');await s.wait(60);
+  if(!flag('c12_seven')){await s.say('ch12_orb',R('c12_window')?["It'll be somewhere *silly*. It always is.","I had it when I sat down at the *tea tables*."]:['Won\'t be a *moment!*'],{pic:null});if(flag('c12_seven_t')){await s.read('You hold out the little folded ticket. *7.*');s.bars(true);await s.wait(40);await s.say('ch12_orb','Oh.',{pic:null});await s.wait(40);await s.say('ch12_orb','OH.',{pic:null});s.music(null);await s.pan(29,6,40);await s.say('ch12_clerk','*Seven.* Thank you, ma\'am. What can I do for you?');await s.say('ch12_orb','Two *stamps*, please.',{pic:null});await s.wait(40);s.sfx('stamp');await s.wait(60);
       s.sfx('clang');s.shake(3,20);setFlag('c12_seven');World.refresh();s.sfx('ding');await s.wait(90);await s.say('ch12_clerk','...*EIGHT?*');await s.wait(50);s.sfx('applause');s.sfx('crowd');for(let k=0;k<7;k++){World.burst(20*16+k*44,10*16,'spark',12,{v:2,c:pick(['#f8d048','#f06080','#70d0f8','#90e060'])});await s.wait(9);}
       await s.read('Four hundred and nineteen million people *cheer*. It takes some time to get to the back.');s.mapMusic();await s.camBack(40);await s.say('ch12_eight',["That's *me*. I'm *eight*. Oh no.","I'm not *ready*."],{pic:null});await s.say('ch12_orb',["You have been *such* a dear. I kept these for whoever found it.","I've had to keep them somewhere *safe*. I hope they're not too warm."],{pic:null});s.bars(false);await s.give('jelly',3);await s.money(1500);}
     return;}
   await s.say('ch12_orb',['I only came in for *stamps*, dear.','I think I\'ll stay and *watch* for a bit.'],{pic:null});
 }
 async function eight(s){await s.say('ch12_eight',flag('c12_seven')?["In a *minute*. I'm just getting my things *straight* in my head.","It was so *important*. It had... *wings*, I think?"]:["I'm *next*. I've been next for three hundred and ninety million years.","I don't sleep. I'm too *excited*."],{pic:null});}
-async function wobble(s){await s.read('The table wobbles. Somebody has folded up a bit of *paper* and stuck it under one leg.');if(!R('c12_window')){return;}
+async function wobble(s){await s.read('The table wobbles. Somebody has folded up a piece of *paper* and stuck it under one leg.');if(!R('c12_window')){return;}
   await s.read('You slide it out, and unfold it. It says *7*.');s.sfx('item');setFlag('c12_seven_t');await s.emote('player','!',40);await s.read('You put it in your pocket. It has a *tea ring* on it from before there were *fish*.');}
 async function tea(s){
-  await s.say('ch12_urn',over()?'Your usual, *Your Majesty\'s friend?*':'Tea? It\'s been *stewing* since the Cambrian. It\'s nearly there.');
-  if(await s.yes('ch12_urn','Sit down. You look like you\'ve been in a *queue*.','Go on, then.','Just looking.')){await s.fadeOut(12);s.sfx('drop');s.heal();s.rest('depot',47,27,'up');await s.wait(30);await s.fadeIn(12);await s.read('You can feel it in your *teeth*. Everyone is wide awake.');}
-  await s.say('ch12_urn',flag('c12_seven')?'My table\'s gone wobbly again. *Worth it*, though. Did you hear them?':['Mind that *table*. It wobbled for ages.','Then I found a bit of old *paper* on the floor.']);
+  await s.say('ch12_urn',over()?'Your usual, *Your Majesty\'s friend?*':'Tea? It\'s been *brewing* since before the dinosaurs. It\'s almost ready.');
+  if(await s.yes('ch12_urn','Sit down. You look like you\'ve been standing in *line*.','Yes, please.','Just looking.')){await s.fadeOut(12);s.sfx('drop');s.heal();s.rest('depot',47,27,'up');await s.wait(30);await s.fadeIn(12);await s.read('You can feel it in your *teeth*. Everyone is wide awake.');}
+  await s.say('ch12_urn',flag('c12_seven')?'My table\'s gone wobbly again. *Worth it*, though. Did you hear them?':['Careful with that *table*. It used to wobble.','Then I found a little old piece of *paper* on the floor.']);
 }
 async function quib(s){
-  if(flag('c12_quib'))return s.say('ch12_quib',flag('gameDone')?'You can hold my place *any time*.':["I'm *QUIB!* I've lost forty-one places so far! You held *one!*"]);
-  await s.say('ch12_quib',['Can you hold my *place?* I need the loo. I\'ve needed the loo since the *ice age*.','You just stand there. You mustn\'t let it *move*.']);
+  if(flag('c12_quib'))return s.say('ch12_quib',flag('gameDone')?'You can hold my place *any time*.':["I'm *QUIB!* I've lost my place forty-one times! But not *this* time!"]);
+  await s.say('ch12_quib',['Can you hold my *place?* I need the bathroom. I\'ve needed the bathroom since the *ice age*.','You just stand there. You mustn\'t let it *move*.']);
   if(!await s.yes('ch12_quib','*Please?*','Go. Go!','I can\'t.'))return s.say('ch12_quib','*(crossing all three knees)*');
   s.bars(true);s.despawn('ch12_quib');s.sfx('dash');await s.wait(30);await s.walk('player',[21,15],{speed:10,face:'down'});await s.wait(80);await s.emote('player','...',60);await s.wait(60);await s.read('It is a good place. You start to feel quite *strongly* about it.');await s.wait(80);
-  await s.fadeOut(20);await s.read('*A while later.*');World.refresh();s.place('player',21,16,'up');await s.fadeIn(20);await s.say('ch12_quib','Did it *move?*');await s.choose('ch12_quib','Did it *MOVE?*',['No.','It breathed.']);await s.say('ch12_quib',["*Typical.*",'I got you this. There\'s a *gift shop* by the loo.']);setFlag('c12_quib');s.bars(false);await s.give('growjelly',2);
+  await s.fadeOut(20);await s.read('*A while later.*');World.refresh();s.place('player',21,16,'up');await s.fadeIn(20);await s.say('ch12_quib','Did it *move?*');await s.choose('ch12_quib','Did it *MOVE?*',['No.','It breathed.']);await s.say('ch12_quib',["*Typical.*",'I got you this. There\'s a *gift shop* by the bathroom.']);setFlag('c12_quib');s.bars(false);await s.give('growjelly',2);
 }
 async function agent(s){
-  if(flag('beat12_agent'))return s.say('ch12_agent',["Position nine million and two. *Draught-free.* Close to the *bins*.","I'll knock off a *thousand years*. No? Suit yourself."]);
-  await s.say('ch12_agent',['Queue Estates! I\'ve a *gorgeous* spot at eleven thousand. Original *ropes*.','I\'d need a deposit. Or, if you\'re feeling *sporty*, we could settle it with bugs.']);
-  if(!await s.yes('ch12_agent','Fancy it?','Go on.','No, thanks.'))return;
-  await s.battle({name:'PLOVER, QUEUE ESTATES',sprite:'ch12_agent',team:[['stamptick',50],['beanmoth',51],['cyberant',51]],bg:'depot',music:'trainer',money:1400,intro:'Location, location, *location!*',lose:'You\'d have hated the neighbours.'});
-  setFlag('beat12_agent');await s.say('ch12_agent',['Fair\'s fair. It\'s yours. Position *eleven thousand*.','...Which you can\'t *use*, because they\'re still on seven. I do feel I should *mention* that.']);
+  if(flag('beat12_agent'))return s.say('ch12_agent',["Position nine million and two. No drafts. Close to the *trash cans*.","I'll knock off a *thousand years*. No? Suit yourself."]);
+  await s.say('ch12_agent',['Spots in line, for *sale!* I have a *gorgeous* one at eleven thousand. Original *ropes*.','I\'d need a deposit. Or, if you\'re feeling *sporty*, we could settle it with bugs.']);
+  if(!await s.yes('ch12_agent','Want it?','Deal.','No, thanks.'))return;
+  await s.battle({name:'PLOVER, REAL ESTATE',sprite:'ch12_agent',team:[['stamptick',50],['beanmoth',51],['cyberant',51]],bg:'depot',music:'trainer',money:1400,intro:'Location, location, *location!*',lose:'You\'d have hated the neighbors.'});
+  setFlag('beat12_agent');await s.say('ch12_agent',['Fair\'s fair. It\'s yours. Position *eleven thousand*.','...Which you can\'t *use*, because they\'re still on seven. I feel like I should *mention* that.']);
 }
 async function coat(s){
-  if(flag('beat12_coat'))return s.say('ch12_coat',['We are, I mean *I* am, a normal customer.','I am posting a normal *thing*. (A cake. *Don\'t tell him!*) (*Shh!*)'],{pic:null});
+  if(flag('beat12_coat'))return s.say('ch12_coat',['We are, I mean *I* am, a normal customer.','I am mailing a normal *thing*. (A cake. *Don\'t tell him!*) (*Shh!*)'],{pic:null});
   await s.say('ch12_coat',['Hello. I am *one* customer. I am tall.','I have *one* job, and it is... (business.) *business*.'],{pic:null});
   const i=await s.choose('ch12_coat','I am *normal*.',['Of course you are.','There are three of you.']);
   if(i===0)return s.say('ch12_coat','*(It worked!)* (*Shh!*)',{pic:null});
   await s.say('ch12_coat','*NO THERE AREN\'T!* (Get him!) (*You* get him!)',{pic:null});
   await s.battle({name:'ONE NORMAL CUSTOMER',sprite:'ch12_agent',team:[['igbean',49],['springtail',50],['radiocockroach',51]],bg:'depot',music:'trainer',money:900,intro:'*(One each!)*',lose:'*(I want to go home.)*'});
-  setFlag('beat12_coat');await s.say('ch12_coat',["(He's *nice*.) (Show him the *cake*.)",'It\'s our *mum\'s* birthday. She\'s in the queue. She doesn\'t know we\'re *behind* her.'],{pic:null});
+  setFlag('beat12_coat');await s.say('ch12_coat',["(He's *nice*.) (Show him the *cake*.)",'It\'s our *mom\'s* birthday. She\'s in line. She doesn\'t know we\'re *behind* her.'],{pic:null});
 }
 async function slip(s){
-  await s.read(['A frame on the wall. A *trilobite*, and next to it, very small, some writing.','*SORRY WE MISSED YOU.*','*We called at: THE SEA. We have left your item with: A NEIGHBOUR.*']);
+  await s.read(['A frame on the wall. A *trilobite*, and next to it, very small, some writing.','*SORRY WE MISSED YOU.*','*We called at: THE SEA. We have left your item with: A NEIGHBOR.*']);
   if(!flag('c12_slip')){setFlag('c12_slip');await s.wait(30);await s.read(['The trilobite is holding the pen.','It looks like it was *just* about to sign.']);await s.give('slip',1,{desc:false});}
 }
 async function view(s){await s.read('You sit down, and look at the pigeonholes. They go on until they turn into *weather*.');s.bars(true);await s.pan(56,36,60);await s.wait(100);await s.camBack(40);s.bars(false);}
@@ -1013,7 +1033,7 @@ defMap('sorting',{
     /*end*/],
   objects:[
     ...[...Array.from({length:20},(_,i)=>[3+i,9]),...Array.from({length:19},(_,i)=>[23+i,14]),...Array.from({length:19},(_,i)=>[4+i,18]),...Array.from({length:8},(_,i)=>[22,10+i]),...Array.from({length:6},(_,i)=>[36,8+i])].map(([x,y])=>['conveyor',x,y,{dir:beltDir(x,y)}]),
-    ['parcel_stack',3,11,{seed:1}],['parcel_stack',16,11,{seed:2}],['filing_cabinet',19,11,{seed:0}],['filing_cabinet',20,11,{seed:1}],['workbench',4,16,{text:['*THE SUN.* Oven gloves, long tongs, and a bucket.','Two parcels have come *back*. They are a bit crispy.']}],['crate_stack',8,15,{}],['letter_bin',19,16,{seed:1,text:'Everything here is for *Tuesday*. Nobody has said *which*.'}],['letter_bin',20,16,{seed:0}],
+    ['parcel_stack',3,11,{seed:1}],['parcel_stack',16,11,{seed:2}],['filing_cabinet',19,11,{seed:0}],['filing_cabinet',20,11,{seed:1}],['workbench',4,16,{text:['*THE SUN.* Oven mitts, long tongs, and a bucket.','Two parcels have come *back*. They are a little *crispy*.']}],['crate_stack',8,15,{}],['letter_bin',19,16,{seed:1,text:'Everything here is for *Tuesday*. Nobody has said *which*.'}],['letter_bin',20,16,{seed:0}],
     ['filing_cabinet',24,11,{seed:1}],['filing_cabinet',25,11,{seed:0}],['filing_cabinet',38,11,{seed:0}],['filing_cabinet',39,11,{seed:1}],['filing_cabinet',40,11,{seed:0,text:'*MAYBE: A to L.* Every folder is empty. There\'s a *chance* of something, though.'}],['parcel_stack',42,10,{seed:2}],['crate_stack',26,21,{}],
     ['ch12_engine',6,5,{text:'It sorts nineteen planets a minute. The big red handle says *DO NOT STOP TO THINK*.'}],['ch12_engine',27,10,{}],['sorting_chute',15,5,{}],['sorting_chute',22,5,{}],['sorting_chute',35,5,{}],['pigeonholes',38,4,{}],['pigeonholes',29,4,{}],
     ['ch12_hatch',9,20,{id:'ch12_hatch',label:'Jump in',usable:()=>true,talk:hatch}],['letter_bin',5,12,{seed:0}],['letter_bin',7,12,{seed:1}],['letter_bin',26,17,{seed:2}],['letter_bin',28,17,{seed:0}],['letter_bin',34,20,{seed:1}],['parcel_stack',19,21,{}],['parcel_stack',30,20,{seed:1}],['parcel_stack',3,20,{seed:2}],['parcel',18,13,{v:2}],['parcel',23,21,{v:4}],['parcel',36,17,{v:0}],
@@ -1025,43 +1045,43 @@ defMap('sorting',{
     ['pickup',43,29,{item:{id:'nectar',n:2,flag:'c12_s1'},if:'!c12_s1'}],['pickup',3,5,{item:{id:'jelly',n:1,flag:'c12_s2'},if:'!c12_s2'}],
   ],
   npcs:[
-    {id:'ch12_squint',sprite:'ch12_squint',x:20,y:25,dir:'up',noturn:true,if:()=>!flag('c12_squint')&&parcelling(),talk:async s=>{await s.read('You are a parcel. Parcels do not *chat*.');}},
+    {id:'ch12_squint',sprite:'ch12_squint',x:20,y:25,dir:'up',noturn:true,if:()=>!flag('c12_squint')&&parcelling(),talk:async s=>{await s.read('You are a parcel. Parcels do not *chat*. The way out is all the way *east*.');}},
     {id:'ch12_slot',sprite:'ch12_slot',x:39,y:21,dir:'down',talk:slotTalk},
-    {id:'s_a',name:'SORTER',sprite:'ch12_a',x:12,y:11,dir:'up',noturn:true,talk:s=>s.say('s_a',P('c12_shift')?['You *finished* it. The *shift*. You got to the *end*.','None of us knew it *had* one.']:'Earth, Earth, Mars, Earth, Tuesday, Earth...')},{id:'s_b',name:'SORTER',sprite:'ch12_b',x:29,y:16,dir:'up',noturn:true,talk:s=>s.say('s_b','I don\'t read the *labels*. If you read them you start to *care*.')},{id:'s_c',name:'SORTER',sprite:'ch12_c',x:11,y:16,dir:'down',noturn:true,talk:s=>s.say('s_c',['That hatch? *Dead Letters*. If nobody wants it, or nobody can *read* it.','I dropped my sandwich down there once. I never heard it *land*.'])},
+    {id:'s_a',name:'SORTER',sprite:'ch12_a',x:12,y:11,dir:'up',noturn:true,talk:s=>s.say('s_a',P('c12_shift')?['You *finished* it. The *shift*. You got to the *end*.','None of us knew it *had* an end.']:'Earth, Earth, Mars, Earth, Tuesday, Earth...')},{id:'s_b',name:'SORTER',sprite:'ch12_b',x:29,y:16,dir:'up',noturn:true,talk:s=>s.say('s_b','I don\'t read the *labels*. If you read them you start to *care*.')},{id:'s_c',name:'SORTER',sprite:'ch12_c',x:11,y:16,dir:'down',noturn:true,talk:s=>s.say('s_c',['That hatch? *Dead Letters*. It\'s for mail nobody wants, and mail nobody can *read*.','I dropped my sandwich down there once. I never heard it *land*.'])},
     {id:'ch12_left',sprite:'ch12_ret',x:10,y:23,dir:'down',if:()=>flag('c12_ret')&&!flag('c12_retbeat'),talk:returns},{id:'ch12_right',sprite:'ch12_ret',x:11,y:23,dir:'down',if:()=>flag('c12_ret')&&!flag('c12_retbeat'),talk:returns},
   ],
   triggers:[{x:38,y:24,w:4,h:3,if:parcelling,run:unbox}],
   exits:[{x:2,y:28,w:1,h:1,to:'depot',at:'urn',dir:'left',if:over}],
   onEnter:async s=>{SQ.t=0;SQ.look=false;if(!parcelling())return;s.rest('sorting',3,28,'right');s.place('player',3,28,'right');await s.wait(30);
-    if(!flag('c12_lane')){setFlag('c12_lane');s.bars(true);await s.read('You are a *parcel*. It is dark, and it smells of holiday.');await s.pan(18,24,60);await s.read('Through the air holes you can see a man in a big red *hat*.');await s.say('ch12_squint',['Nothing gets past *Squint*.','Three hundred years, and not one parcel has ever *walked*.']);await s.camBack(40);s.bars(false);await s.read('Walk when he\'s *writing*. When he turns round: *stop*.');}},
+    if(!flag('c12_lane')){setFlag('c12_lane');s.bars(true);await s.read('You are a *parcel*. It is dark, and it smells like vacation.');await s.pan(18,24,60);await s.read('Through the air holes you can see a man in a big red *hat*.');await s.say('ch12_squint',['Nothing gets past *Squint*.','Three hundred years, and not one parcel has ever *walked*.']);await s.camBack(40);s.bars(false);await s.read(['The way out is at the far end, all the way *east*.','Walk while he\'s *writing*. When he turns around, *stop*.']);}},
 });
 Object.defineProperty(MAPS.sorting,'nofollow',{get:()=>Q('c12_belt'),configurable:true});
 async function spotted(s){
   const n=(flag('c12_strike')||0)+1;setFlag('c12_strike',n);s.sfx('spot');await s.emote('ch12_squint','!',40);
   if(n===1){await s.say('ch12_squint','Did that parcel just...');await s.wait(40);await s.say('ch12_squint','No. *No.*');}
   else if(n===2){await s.say('ch12_squint','That parcel *WALKED*.');await s.wait(50);await s.say('ch12_squint',['It\'s got *feet*.','Do parcels have *feet?*']);}
-  else{await s.say('ch12_squint','Right.');await s.wait(40);await s.say('ch12_squint',['I have been on *nights* for three hundred years.','I am going to have my *lie-down*.']);await s.walk('ch12_squint','u1',{ghost:true});setFlag('c12_squint');World.refresh();s.toast('He has gone for his lie-down.');return;}
-  await s.fadeOut(10);await s.read('He carries you back to the start, and gives you a little *pat*.');s.place('player',n===2?14:3,28,'right');SQ.t=0;SQ.look=false;await s.fadeIn(10);
+  else{await s.say('ch12_squint','Okay.');await s.wait(40);await s.say('ch12_squint',['I have worked *nights* for three hundred years.','I am going to take a *nap*.']);await s.walk('ch12_squint','u1',{ghost:true});setFlag('c12_squint');World.refresh();s.toast('He has gone to take a nap.');return;}
+  await s.fadeOut(10);await s.read('He carries you back to the start, and gives you a little *pat*.');s.place('player',n===2?14:3,28,'right');SQ.t=0;SQ.look=false;await s.fadeIn(10);await s.read('Walk *east* while he\'s writing. When he turns around, *stop*.');
 }
 async function unbox(s){
   if(!parcelling())return;s.bars(true);await s.wait(20);await s.walk('player',[39,24],{speed:12});s.quest('c12_shift');World.spawnFollower();s.sfx('pop');s.burst('player','leaf',8);await s.wait(20);s.music('sorting');
-  if(!flag('c12_strike')){await s.say('ch12_squint','*(from the corridor)* Lovely *quiet* night.',{pic:null});await s.give('nectar',2,{text:'A perfect delivery! There are two *NECTARS* in the bottom of the box.'});}
+  if(!flag('c12_strike')){await s.say('ch12_squint','*(from the hallway)* Lovely *quiet* night.',{pic:null});await s.give('nectar',2,{text:'A perfect delivery! There are two *NECTARS* in the bottom of the box.'});}
   await s.walk('player',[39,22],{speed:12});s.face('player','up');s.rest('sorting',39,23,'up');await s.say('ch12_slot',["You're *late*."]);await s.wait(20);await s.read('You show him the label.');await s.say('ch12_slot',['*"Contents: '+['one person','one person, one king','mostly sandwiches'][flag('c12_f1')||0]+'."*','We\'re one person *short* tonight. What are the *chances?*']);s.bars(false);await slotTalk(s);
 }
 async function slotTalk(s){
   if(over())return s.say('ch12_slot',"We've put your name on a *plaque*. We spelled it right and everything. It took a *form*.");
-  if(!Q('c12_shift'))return s.say('ch12_slot',P('c12_shift')?["There's no *stairs*. There's never been a need for stairs.","Nothing's ever come *back*."]:'...');
+  if(!Q('c12_shift'))return s.say('ch12_slot',P('c12_shift')?[...(Q('c12_down')?['The *hatch* is all the way *'+way(9,21)+'*.'+(flag('c12_retbeat')?' You just jump in.':' You\'ll have to get past *Returns*.')]:[]),"There's no *stairs* down there. There's never been a need for stairs.","Nothing's ever come *back*."]:'...');
   await s.say('ch12_slot',['Looking for an old *box?* They\'re *all* here. That\'s the trouble.','Do a shift. If yours comes down the belt, you\'ll *know*.']);
   if(!await s.yes('ch12_slot','Ready?','Ready.','In a minute.'))return;
   const r=await s.mini('sorting',{must:true});if(r&&r.win===false)return;
-  s.bars(true);s.quest('c12_down');await s.wait(20);await s.say('ch12_slot',['You *finished*. Nobody finishes. What do we do *now?*','Is there a... do we *clap?*']);s.sfx('applause');await s.wait(50);await s.say('ch12_slot','There\'ll be *wages*. Hang on. There\'s three hundred years of them in here.');await s.give('growjelly',3);s.heal();
-  await s.say('ch12_slot',['Yours, was it? The one that *hummed?*','It\'s gone down the hatch. *Dead Letters.*']);await s.wait(30);s.music(null);setFlag('c12_ret');World.refresh();s.sfx('thud');await s.pan(10,21,50);await s.wait(20);
-  await s.say('ch12_left','THAT ITEM IS *CANCELLED*.');await s.say('ch12_right','THAT ITEM IS *CANCELLED*.');await s.say('ch12_left','...I just *said* that.');await s.camBack(30);await s.say('ch12_slot','*Returns.* Oh, no. They\'re early. I haven\'t *hoovered*.');s.mapMusic();s.bars(false);
+  s.bars(true);s.quest('c12_down');await s.wait(20);await s.say('ch12_slot',['You *finished*. Nobody finishes. What do we do *now?*','Is there a... do we *clap?*']);s.sfx('applause');await s.wait(50);await s.say('ch12_slot','You get *paid!* Hang on. There\'s three hundred years of pay in here.');await s.give('growjelly',3);s.heal();
+  await s.say('ch12_slot',['That old box was *yours?* The one that *hummed?*','It went down the *hatch*, all the way *'+way(9,21)+'*. That\'s *Dead Letters*.']);await s.wait(30);s.music(null);setFlag('c12_ret');World.refresh();s.sfx('thud');await s.pan(10,21,50);await s.wait(20);
+  await s.say('ch12_left','THAT ITEM IS *CANCELED*.');await s.say('ch12_right','THAT ITEM IS *CANCELED*.');await s.say('ch12_left','...I just *said* that.');await s.camBack(30);await s.say('ch12_slot','*Returns.* Oh, no. They\'re early. I haven\'t *vacuumed*. They\'re right in front of the hatch.');s.mapMusic();s.bars(false);
 }
 async function returns(s){
-  await s.say('ch12_left',['RETURNS DEPARTMENT. *LEFT.*']);await s.say('ch12_right','*RIGHT.*');await s.say('ch12_left',['THE ITEM IS CANCELLED. THE ADDRESS IS CANCELLED.','YOU ARE, IF YOU DON\'T MIND, *CANCELLED*.']);
+  await s.say('ch12_left',['RETURNS DEPARTMENT. *LEFT.*']);await s.say('ch12_right','*RIGHT.*');await s.say('ch12_left',['THE ITEM IS CANCELED. THE ADDRESS IS CANCELED.','YOU ARE, IF YOU DON\'T MIND, *CANCELED*.']);
   await s.battle({name:'RETURNS, LEFT',sprite:'ch12_ret',name2:'RETURNS, RIGHT',sprite2:'ch12_ret',team:[['stamptick',52],['cyberant',53],['mimic',52],['redtape',53]],bg:'depot',music:'boss',money:1600,intro:'PLEASE TAKE A SEAT.',lose:'WE WILL BE WRITING A *LETTER*.'});
-  setFlag('c12_retbeat');await s.say('ch12_right','A *STERN* ONE.');s.sfx('dash');World.refresh();s.heal();
+  setFlag('c12_retbeat');await s.say('ch12_right','A *STERN* ONE.');s.sfx('dash');World.refresh();s.heal();await s.read('Now nobody is standing in front of the big *hatch*. It says *DEAD LETTERS*.');
 }
 async function hatch(s){
   if(flag('c12_ret')&&!flag('c12_retbeat')){await returns(s);return;}
@@ -1073,12 +1093,12 @@ async function hatch(s){
 // ═════════════ 6. DEAD LETTERS ══════════════════════════════
 const LET=[
   [[25,40],'*YEAR ONE. In crayon.*',['Dear {name},','are you awake *yet?*','Love, Jesse. PS it is *Thursday*.']],
-  [[21,38],'*YEAR TWO.*',['Dear {name}, happy birthday. I ate your cake.','It was for you, but you were asleep. It was *quite good*.']],
-  [[14,38],'*YEAR THREE.*',['Dear {name}, they say you can *hear* us.','If you can, the singing in the corridor is me. *Sorry.*']],
+  [[21,38],'*YEAR TWO.*',['Dear {name}, happy birthday. I ate your cake.','It was for you, but you were asleep. It was *pretty good*.']],
+  [[14,38],'*YEAR THREE.*',['Dear {name}, they say you can *hear* us.','If you can, the singing in the hallway is me. *Sorry.*']],
   [[12,33],'*YEAR FOUR.*',['Dear {name}, I grew. You\'ll have to look *up* at me now.','I measured. *Twice*. Don\'t you dare catch up.']],
-  [[17,29],'*YEAR FIVE.*',['Dear {name}, they gave me a leaflet about being sad.','I said you\'re not *gone*, you\'re just in there. They gave me another leaflet.']],
+  [[17,29],'*YEAR FIVE.*',['Dear {name}, they gave me a *pamphlet* about being sad.','I said you\'re not *gone*, you\'re just in there. They gave me another pamphlet.']],
   [[25,27],'*YEAR SIX.*',['Dear {name}, I didn\'t come *in* today.','I got as far as the *door*. I told the door I said hi.']],
-  [[30,22],'*YEAR SEVEN.*',['Dear {name}, I\'ve got a job, up at the Hollow. I look after bugs.','One of them\'s *yours*. He\'s fine. He\'s *fat*.']],
+  [[30,22],'*YEAR SEVEN.*',['Dear {name}, I got a job, up at the Hollow. I look after bugs.','One of them\'s *yours*. He\'s fine. He\'s *fat*.']],
   [[38,20],'*YEAR EIGHT.*',['Dear {name},','','(There isn\'t any more. There\'s a ring, where a mug was.)']],
   [[38,14],'*YEAR NINE.*',['Dear {name}, he sits on my shoulder now. He always faces the same way.','I checked it with a compass. It\'s *you*. He\'s facing *you*.']],
   [[32,12],'*YEAR TEN. It isn\'t sealed.*',['Dear {name}, they say you\'re *awake*.','I\'ve started this forty times. I\'m just going to *tell* you.','I\'ll tell you the minute I see you.']],
@@ -1146,14 +1166,14 @@ defMap('deadletters',{
     ...LET.map(([p],i)=>['ch12_letter',p[0],p[1],{id:'ch12_j'+(i+1),label:'Read',if:()=>Q('c12_letters')&&readN()===i,talk:s=>letter(s,i)}]),
     ['dead_letter_pile',20,43,{seed:0}],['dead_letter_pile',28,43,{seed:1}],['dead_letter_pile',28,38,{seed:2}],['dead_letter_pile',8,39,{seed:1}],['dead_letter_pile',15,34,{seed:0}],['dead_letter_pile',8,28,{seed:2}],['dead_letter_pile',27,30,{seed:0}],['dead_letter_pile',42,21,{seed:1}],['dead_letter_pile',34,24,{seed:0}],['dead_letter_pile',41,10,{seed:2}],['dead_letter_pile',17,8,{seed:1}],['dead_letter_pile',28,7,{seed:2}],
     ['ch12_shelf',8,34,{seed:0}],['ch12_shelf',14,26,{seed:1}],['ch12_shelf',34,18,{seed:2,label:'Look',talk:async s=>s.read(['A shelf of parcels, each with a neat label. Then a *gap*.','*2 OF 2. THE SEA. Signed out: Tuesday.*','The shelf is *wet*.'])}],['ch12_shelf',40,18,{seed:0}],['ch12_shelf',22,20,{seed:1}],
-    ['bug_hotel',22,35,{label:'Open',usable:()=>true,talk:async s=>{s.heal();s.rest('deadletters',23,38,'up');await s.read('A parcel marked *"BUG HOTEL, EARTH. This way up."* Somebody left the lamp on. Everyone has a lie-down.');}}],
+    ['bug_hotel',22,35,{label:'Open',usable:()=>true,talk:async s=>{s.heal();s.rest('deadletters',23,38,'up');await s.read('A parcel marked *"BUG HOTEL, EARTH. This way up."* Somebody left the lamp on. Everybody takes a *nap*.');}}],
     ['ch12_invite',18,27,{text:['*PARTY! FRIDAY! EVERYBODY WELCOME!*','It is addressed to *all the dinosaurs*. Someone has written on the back: *"Postponed. Weather."*']}],
-    ['ch12_snowman',41,24,{text:['*KEEP COLD. DO NOT OPEN. LOVE, MUM.*','He is in very good condition. He has been in the post for *eleven thousand winters*.']}],
+    ['ch12_snowman',41,24,{text:['*KEEP COLD. DO NOT OPEN. LOVE, MOM.*','He is in very good shape. He has been in the mail for *eleven thousand winters*.']}],
     ['ch12_bottles',16,40,{text:['Messages in bottles. You read one. *"HELP! Shipwrecked!"*','You read the one behind it. *"Never mind. Met someone."*']}],
     ['ch12_piano',22,31,{text:'You press a key. After a moment, somewhere in the dark, another piano *answers*.'}],
-    ['parcel',36,13,{v:3,text:'*"TO WHOEVER LIVES HERE NEXT. The boiler is funny. You have to be nice to it."*'}],['parcel',12,40,{v:0,text:'One sandwich, flattened. It has only just *landed*.'}],
+    ['parcel',36,13,{v:3,text:'*"TO WHOEVER LIVES HERE NEXT. The furnace is funny. You have to be nice to it."*'}],['parcel',12,40,{v:0,text:'One sandwich, flattened. It has only just *landed*.'}],
     ['ch12_filer',25,11,{id:'ch12_ball',label:'Talk',usable:()=>true,if:()=>Q('c12_filing')||(Q('c12_letters')&&readN()>=9),talk:filing}],
-    ['ch12_stairs',26,45,{if:over,label:'Go up',usable:()=>true,talk:async s=>{await s.read(['*STAIRS.* They are very new. There is still some paint on the paint.','A small brass plate: *"It turned out there WAS a need."*']);if(await s.yes(null,'Go up?','Go up','Stay a bit'))await s.warp('sorting','up','down','fade');}}],
+    ['ch12_stairs',26,45,{if:over,label:'Go up',usable:()=>true,talk:async s=>{await s.read(['*STAIRS.* They are very new. There is still some paint on the paint.','A small brass plate: *"It turned out there WAS a need."*']);if(await s.yes(null,'Go up?','Go up','Stay a while'))await s.warp('sorting','up','down','fade');}}],
     ['ch12_doclamp',21,9,{if:()=>true}],['desk_doc',23,8,{id:'ch12_desk',text:()=>null,talk:s=>Q('c12_desk')?confession(s):deskLook(s)}],['ch12_tray',27,9,{label:'Look',talk:s=>s.read(['A little tray of *coffee cups*. Ten of them, washed up, in a row.','Each one has a year on the bottom.'])}],
     ['pickup',7,31,{item:{id:'jelly',n:2,flag:'c12_x1'},if:'!c12_x1'}],['pickup',44,24,{item:{id:'nectar',n:2,flag:'c12_x2'},if:'!c12_x2'}],['pickup',29,36,{item:{id:'coffee',n:1,flag:'c12_x3'},if:'!c12_x3'}],
   ],
@@ -1163,8 +1183,8 @@ defMap('deadletters',{
   ],
   triggers:[],exits:[],
   onEnter:async s=>{if(!Q('c12_letters')||flag('c12_fell'))return;setFlag('c12_fell');s.bars(true);s.rest('deadletters',25,45,'up');s.sfx('thud');s.burst('player','leaf',20);await s.wait(60);
-    await s.read(['You land on four hundred million years of *birthday cards*.','It is very quiet. Not the *grey* kind. Just the ordinary kind.']);await s.wait(20);
-    await s.read(['The sack has burst. Everybody\'s post has gone off into the dark.','One envelope is still falling. It comes down slowly, a little way ahead. It\'s got *crayon* on it.']);s.bars(false);},
+    await s.read(['You land on four hundred million years of *birthday cards*.','It is very quiet. Not the *gray* kind. Just the ordinary kind.']);await s.wait(20);
+    await s.read(['The mail sack has burst. All the letters have blown off into the dark.','One envelope is still falling. It lands just *north* of you. It\'s got *crayon* on it.']);s.bars(false);},
 });
 thing('ch12_stairs',{w:2,h:2,size:[34,58],light:{x:16,y:-40,r:40,c:'#ffe0a0',a:.8},paint(p){for(let i=0;i<8;i++){const y=50-i*6,x=3+i*1.4,w=28-i*2.8;p.rect(x,y,w,6,OAK[2]);p.rect(x,y,w,2,OAK[4]);p.rect(x,y+5,w,1,OAK[0]);p.rect(x+w*.3,y,w*.4,2,'#d85868');p.rect(x+w*.3,y+2,w*.4,3,'#a83c50');}p.limb([[3,50],[14,4]],1.2,1,BRASS);p.limb([[31,50],[20,4]],1.2,1,BRASS);p.rect(10,0,14,5,'#fff4c0');done(p,17,55,16,2.4,.42);}});
 thing('ch12_doclamp',{w:1,h:1,size:[24,60],light:{x:8,y:-38,r:78,c:'#ffd890',a:1},paint(p){p.rect(11,14,2,42,BRASS[2]);p.rect(11,14,1,42,BRASS[4]);p.ell(12,56,7,2.6,BRASS[1]);p.ell(12,55.4,6,1.8,BRASS[3]);p.poly([[7,3],[17,3],[22,15],[2,15]],GREEN[2]);p.poly([[7,3],[11,3],[8,15],[2,15]],GREEN[3]);p.poly([[14,3],[17,3],[22,15],[17,15]],GREEN[1]);p.rect(2,15,20,2,'#fff4c0');p.rect(5,16,14,1,'#ffffff');done(p,12,57,8,2,.42);}});
@@ -1180,30 +1200,31 @@ thing('ch12_filer',{w:4,h:2,size:[92,72],frames:8,fps:5,light:{x:14,y:-26,r:44,c
 async function letter(s,i){
   const[,head,body]=LET[i];s.sfx('paper');await card(head,{env:1});s.sfx('paper');const above=[];for(const t of body){await card(t,{above:above.slice(),ring:i===7});above.push(...wrap(t.replace(/\{name\}/g,G.name||'you'),432,22));}setFlag('c12_j'+(i+1));World.refresh();
   if(i===7)await s.emote('player','...',50);
-  if(i<9){s.sfx('paper');return;}
+  if(i<9){s.sfx('paper');await s.read('That\'s *'+['one','two','three','four','five','six','seven','eight','nine'][i]+'* of ten. '+(i<8?'Another envelope':'The last envelope')+' is glowing, *'+way(...LET[i+1][0])+'* of here.');return;}
   s.bars(true);await s.wait(40);await s.read('You put all ten of them back in the rubber band.');await s.wait(30);s.sfx('rumble');s.shake(3,40);await s.emote('player','!',30);
-  await s.pan(27,11,40);await s.read(['Something huge is rolling a ball of *paper* along in the dark, and tucking things into it.','There is a brass sign on its back. *FILING SYSTEM. PLEASE DO NOT FEED.*']);s.sfx('hum');await s.read('The ball is *humming*. Your parcel is in the *middle*.');await s.camBack(30);s.bars(false);s.quest('c12_filing');
+  await s.pan(27,11,40);await s.read(['Something huge is rolling a ball of *paper* along in the dark, and tucking things into it.','There is a brass sign on its back. *FILING SYSTEM. PLEASE DO NOT FEED.*']);s.sfx('hum');await s.read(['The ball is *humming*. The old box is stuck in the *middle* of it.','It\'s right there, *'+way(27,12)+'* of you.']);await s.camBack(30);s.bars(false);s.quest('c12_filing');
 }
 async function filing(s){
   if(!Q('c12_filing')){await s.read('It is busy. It has been busy for a *very* long time.');return;}
-  await s.read(['*BLACK HOLE BEETLE.* It puts everything in *one place*. It is a very good system.','It looks at you. It wonders what you\'d go *under*.']);
+  await s.read(['*BLACK HOLE BEETLE.* It puts everything in *one place*. It is a very good system.','It looks at you. It\'s wondering what *letter* to file you under.']);
   await s.battle({name:'THE FILING SYSTEM',sprite:'bug:holebeetle',team:[['mimic',53],['stamptick',54],['redtape',54],['holebeetle',55]],bg:'void',music:'boss',boss:true,noRun:true,money:0,intro:'*(It opens a drawer.)*',lose:'*(It hiccups.)*',events:[{when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say(null,'It hiccups. Three socks and a *trombone* fall out.');}}]});
-  s.sfx('pop');s.burst([27,12],'leaf',30);s.quest('c12_desk');s.heal();s.bars(true);await s.read(['It hiccups. Out come three socks, a trombone, and one small, *old*, square parcel.','*TO: URTH. ONE SPORE.* Somebody has crossed out the *U* and put *EA*. In biro.','It\'s empty. There\'s a bit of *string* where the form was. It\'s still *humming*.']);await s.wait(30);s.music('memory');
-  await s.pan(24,9,80);await s.wait(60);await s.read('Behind the heap, somebody has left a *light* on.');await s.camBack(40);s.bars(false);
+  s.sfx('pop');s.burst([27,12],'leaf',30);s.quest('c12_desk');s.heal();s.bars(true);await s.read(['It hiccups. Out come three socks, a trombone, and one small, *old*, square parcel.','*TO: URTH. ONE SPORE.* Somebody has crossed out the *U* and put *EA*. In pen.','It\'s empty. There\'s a piece of *string* where the form was. It\'s still *humming*.']);await s.wait(30);s.music('memory');
+  await s.pan(24,9,80);await s.wait(60);await s.read('Behind the heap, just *'+way(24,10)+'* of you, somebody has left a *light* on.');await s.camBack(40);s.bars(false);
 }
+const roundWay=()=>Q('c12_letters')&&readN()<10?['There\'s an envelope *glowing*, *'+way(...LET[readN()][0])+'* of here. That one\'s not *mine*.']:Q('c12_filing')?['There\'s a big beetle rolling *paper* around, *'+way(27,12)+'* of here. I don\'t deliver to *him*.']:Q('c12_desk')?['Somebody left a *light* on, *'+way(24,10)+'* of here.']:[];
 async function longRound(s){
-  if(flag('beat12_round'))return s.say('ch12_round',['I\'ll just finish this street.','...It *is* a street, isn\'t it?']);
-  await s.say('ch12_round',['Morning! *Number nine, Lagoon Row?* Only I\'ve been up and down.','I set off with this one ninety million years ago. It says *URGENT*.']);
+  if(flag('beat12_round'))return s.say('ch12_round',['I\'ll just finish this street.','...It *is* a street, isn\'t it?',...roundWay()]);
+  await s.say('ch12_round',['Morning! Do you know *Number Nine, Lagoon Row?* I\'ve looked *everywhere*.','I set off with this one ninety million years ago. It says *URGENT*.',...roundWay()]);
   const i=await s.choose('ch12_round','You haven\'t seen a *lagoon?*',['It dried up.','What\'s in it?','Can I help you look?']);
-  await s.say('ch12_round',i===0?'...That\'ll be *why*, then.':i===1?'I\'d never *look*. ...It\'s a cake. I looked.':'You\'ve a kind face. Let\'s see if you can *carry* anything.');
-  if(!await s.yes('ch12_round','We always have a bout before a long walk. Keeps your *feet* warm. Fancy it?','All right.','Not now.'))return;
-  await s.battle({name:'THE LONG ROUND',sprite:'ch12_round',team:[['isopod',51],['holebeetle',51],['tardigrade',52]],bg:'void',music:'trainer',money:1500,intro:'Mind the *dog*.',lose:'Oh, *well delivered*.'});
-  setFlag('beat12_round');await s.say('ch12_round',['That\'s warmed me right up. Here. It\'s my *spare*.','You\'ve got the walk for it.']);if(!G.gearOwned.courier)await s.gear('jacket','courier');else await s.give('jelly',2);
+  await s.say('ch12_round',i===0?'...Well, *that* explains it.':i===1?'I\'d never *look*. ...It\'s a cake. I looked.':'You have a kind face. Let\'s see how you *walk*.');
+  if(!await s.yes('ch12_round','I always have a battle before a long walk. Keeps your *feet* warm. Want to?','All right.','Not now.'))return;
+  await s.battle({name:'THE LONG ROUND',sprite:'ch12_round',team:[['isopod',51],['holebeetle',51],['tardigrade',52]],bg:'void',music:'trainer',money:1500,intro:'Watch out for the *dog*.',lose:'Oh, *well delivered*.'});
+  setFlag('beat12_round');await s.say('ch12_round',['That warmed me right up. Here. It\'s my *spare*.','You\'ve got the walk for it.']);if(!G.gearOwned.courier)await s.gear('jacket','courier');else await s.give('jelly',2);
 }
 async function deskLook(s){
   const i=flag('c12_dl')||0;
   if(!R('c12_desk'))return s.read(['Somebody\'s desk. There is nobody at it.','The chair is still *warm*.']);
-  await s.read([['A photo, in a nice frame. It\'s *you*. You\'re asleep. Someone has put a paper *party hat* on you.'],['A mug. *WORLD\'S OK-EST DOCTOR.* The coffee in it has gone cold. The spoon has gone *green*.'],P('c12_desk')?['A crossword. Every square is filled in. One of the answers is in much *shakier* writing.','*Seven letters. "Home."*']:['A crossword. Every square is filled in, except for one word.','*Seven letters. "Home."*'],['The drawer is open a crack. Something in there has *sequins* on it.','You close it. Doctors have a right to privacy.']][i%4]);setFlag('c12_dl',i+1);
+  await s.read([['A photo, in a nice frame. It\'s *you*. You\'re asleep. Someone has put a paper *party hat* on you.'],['A mug. *WORLD\'S OK-EST DOCTOR.* The coffee in it has gone cold. The spoon has turned *green*.'],P('c12_desk')?['A crossword. Every square is filled in. One of the answers is in much *shakier* writing.','*Seven letters. "Home."*']:['A crossword. Every square is filled in, except for one word.','*Seven letters. "Home."*'],['The drawer is open a crack. Something in there has *sequins* on it.','You close it. Doctors have a right to privacy.']][i%4]);setFlag('c12_dl',i+1);
 }
 // ── the glasses ─────────────────────────────────────────────
 // Two portraits and one blink. That's all it needs.
@@ -1312,19 +1333,19 @@ async function confession(s){
   if(a===2)await s.say('ch12_doc','Are they? People *scream*, usually. ...One man didn\'t. He gave me his *glasses*.');
   if(a===0){await s.say('ch12_doc','Nobody\'s called me that for...');await s.wait(40);await s.say('ch12_doc','How *are* they?');await s.choose(null,'',['They kept your chair.']);}
   await s.wait(20);await s.say('ch12_doc','...With the *coffee ring?*');await s.wait(30);await s.read('You nod.');await s.wait(80);await s.emote('ch12_marshall','...',70);await s.wait(20);
-  await s.say('ch12_doc','I was the ship\'s doctor. Nobody was ever *ill*. So I did the *nights*.');
+  await s.say('ch12_doc','I was the ship\'s doctor. Nobody was ever *sick*. So I worked *nights*.');
   const film=s.scene('ch12_night');await s.wait(80);
   await s.say('ch12_doc','Ten years ago I had the window open. Down in a field, a *child* shouted something.');CONF.k=1;await s.wait(80);await s.say('ch12_doc','"All hail *King*."');await s.wait(40);
   await s.say('ch12_doc',['Four hundred million years we\'d been asking every pond on Earth for the *King of the Bugs*.','And there he was. In a *jam jar*.']);await s.wait(20);
   await s.say('ch12_doc','I was so happy I hit the beam with my *elbow*.');CONF.k=2;s.sfx('click');await s.wait(8);s.sfx('beam');await s.wait(150);
   await s.say('ch12_doc','It was only set for *him*. One small parcel.');CONF.k=3;s.sfx('hop');await s.wait(130);await s.say('ch12_doc','Nobody jumps *in*.');CONF.k=4;s.sfx('powerdown');await s.wait(100);CONF.k=5;await s.wait(80);
-  await s.say('ch12_doc','*She* had you wrapped up before I\'d found the *stairs*.');await s.wait(50);CONF.k=9;await film;await s.wait(30);
+  await s.say('ch12_doc','*Mother* had you wrapped up before I even found the *stairs*.');await s.wait(50);CONF.k=9;await film;await s.wait(30);
   const ask=['Why was I in the ENTOMOLOGY department?','Which bug was mine?','Were you ever going to tell me?'],left=[0,1,2];
   while(left.length){const c=left[await s.choose('ch12_doc',left.length===3?'You\'ll want to *ask* me things.':left.length===2?'Go on.':'...',left.map(i=>ask[i]))];left.splice(left.indexOf(c),1);
     if(c===0){
       await s.say('ch12_doc','Has nobody *told* you?');await s.wait(40);await s.read('Nobody has told you.');await s.wait(20);
       await s.say('ch12_doc',['You were wrapped in silk. You didn\'t eat, and you *grew*.','That isn\'t a coma. That\'s a *pupa*.']);await s.wait(40);
-      await s.say('ch12_doc',['The hospital wanted to *wake you up*. You must never do that. They come out half made.','So I bought a white coat. I already had the *glasses*. I put up a sign that said *ENTOMOLOGY*.','They had to bring you to *me*.']);await s.wait(20);
+      await s.say('ch12_doc',['The hospital wanted to *wake you up*. You must never wake a *pupa*. They come out half made.','So I bought a white coat. I already had the *glasses*. I put up a sign that said *ENTOMOLOGY*.','They had to bring you to *me*.']);await s.wait(20);
       await s.say('ch12_doc','There\'s only one treatment. You keep it warm, and you *sit* with it.');await s.wait(40);await s.scene('ch12_sit');await s.wait(60);await s.say('ch12_doc','You woke up on a *Tuesday*.');await s.wait(50);
     }else if(c===1){
       await s.say('ch12_doc',['There were *four* jars. The fourth one only had half a label.','*-ING.*']);await s.wait(40);
@@ -1332,19 +1353,19 @@ async function confession(s){
       const w=await s.choose(null,'',['It said KING.','I did the K backwards.']);await s.wait(30);await s.say('ch12_doc',w?'I know. I could see it from the *ship*.':'Yes.');await s.wait(50);
       await s.say('ch12_doc',['You\'d have gone straight to him. He\'d have *signed*. Parcel delivered.','And then they send you *home*.']);await s.wait(50);
       await s.say('ch12_doc','It doesn\'t *rain* there.');await s.wait(60);await s.say('ch12_doc','It doesn\'t do *anything* there.');await s.wait(50);
-      await s.say('ch12_doc',['I\'d only just *got* here. Rain. Coffee. People saying *"morning"* when it was obviously morning.','I thought: one more *Tuesday*.']);await s.wait(30);await s.say('ch12_doc','So I said there\'d been a *mix-up*.');await s.wait(60);
+      await s.say('ch12_doc',['I\'d only just *gotten* here. Rain. Coffee. People saying *"morning"* when it was obviously morning.','I thought: one more *Tuesday*.']);await s.wait(30);await s.say('ch12_doc','So I said there\'d been a *mix-up*.');await s.wait(60);
     }else{
       await s.say('ch12_doc','Every *morning*.');await s.wait(50);await s.say('ch12_doc','It\'s under the mug.');await s.wait(20);s.sfx('paper');await s.read(['Under the mug there is a sheet of paper. It is all first lines.','*"Good morning. You had better sit down."*','*"Good morning. This is going to sound..."*','*"Good morning."*']);await s.wait(50);
     }}
-  await s.say('ch12_doc',['All those grey fields. All that *Quiet*. That\'s what happens when nobody signs.','It wasn\'t weather. It was *me*. Wanting another Tuesday.']);await s.wait(70);
-  s.sfx('roll');await s.walk('kingbug','r1 u1',{speed:20,ghost:true});await s.wait(20);{const k2=World.ent('kingbug');if(k2){s.sfx('hop');k2.onDesk=true;k2.py-=9;}}await s.wait(40);await s.read('King climbs up on to the back of his *hand*, and sits down.');await s.wait(80);
+  await s.say('ch12_doc',['All those gray fields. All that *Quiet*. That\'s what happens when nobody signs.','It wasn\'t weather. It was *me*. Wanting another Tuesday.']);await s.wait(70);
+  s.sfx('roll');await s.walk('kingbug','r1 u1',{speed:20,ghost:true});await s.wait(20);{const k2=World.ent('kingbug');if(k2){s.sfx('hop');k2.onDesk=true;k2.py-=9;}}await s.wait(40);await s.read('King climbs up onto the back of his *hand*, and sits down.');await s.wait(80);
   const b=await s.choose(null,'',['You sat with me for ten years.','You should have told me.','(Say nothing)']);
   if(b===0)await s.say('ch12_doc','You *snore*. I never minded.');else if(b===1){await s.wait(20);await s.say('ch12_doc','Yes.');await s.wait(60);}else{await s.wait(90);await s.say('ch12_doc','No. I wouldn\'t know what to say either.');}
-  await s.wait(40);await s.read('There is one letter left, at the bottom of the sack. *In his hand*, she said.');s.sfx('paper');await s.wait(40);await s.say('ch12_doc','That\'s Fern\'s writing. She\'s forgotten to fill it in. It just says *ADDRESS*.');await s.wait(70);await s.emote('ch12_marshall','?',40);await s.wait(30);await s.read('He counts on his fingers. He does it *twice*.');await s.wait(50);await s.say('ch12_doc','...*Seven.*');await s.wait(80);
+  await s.wait(40);await s.read('There is one letter left, at the bottom of the sack. *Put it in his hand*, Fern said.');s.sfx('paper');await s.wait(40);await s.say('ch12_doc','That\'s Fern\'s writing. She forgot to fill it in. It just says *ADDRESS*.');await s.wait(70);await s.emote('ch12_marshall','?',40);await s.wait(30);await s.read('He counts on his fingers. He does it *twice*.');await s.wait(50);await s.say('ch12_doc','...*Seven.*');await s.wait(80);
   s.sfx('type');await s.wait(50);await s.read('He writes it in.');await s.wait(60);s.sfx('paper');await s.read(['Then he opens the envelope. It\'s one line.','*"I\'ve known for nine years. Your coffee\'s going cold. F."*']);await s.wait(90);
   await s.read('He folds it up again. It takes him a while.');s.sfx('open');await s.wait(20);
   await s.read('He puts it in the drawer. There\'s a satin *robe* in there. It says *THE DOCTOR*, in sequins.');await s.wait(60);await s.say('ch12_doc','It was *raining*.');await s.wait(30);s.sfx('close');await s.wait(50);
-  await s.say('ch12_doc','*Right.*');await s.wait(20);await s.say('ch12_doc',['There\'s a *hearing*. Tonight, upstairs. If the King signs in front of them, they have to stop.','I\'ll tell them what I did. I\'ve had it *written down* for years.']);
+  await s.say('ch12_doc','*Okay.*');await s.wait(20);await s.say('ch12_doc',['There\'s a *hearing*. Tonight, upstairs. If the King signs in front of them, they have to stop.','I\'ll tell them what I did. I wrote it all down *years* ago.']);
   await s.say('ch12_doc','Bring the box. Stay close to the *lamp*.');await s.wait(40);
   // and then the lights go out
   s.music(null);s.sfx('click');s.flash('#0c0a1c',14);await s.wait(50);await s.emote('ch12_marshall','?',40);await s.say('ch12_doc','That\'s odd. That isn\'t on a *switch*.');FALL.at=World.t-FALL.held;FALL.on=false;await s.wait(50);await s.read('Every letter in the air has stopped *falling*.');await s.wait(50);

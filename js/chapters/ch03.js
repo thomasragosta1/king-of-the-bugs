@@ -28,22 +28,47 @@ const c3Larva=()=>flag('c3b_larva')||G.party.concat(G.box).some(b=>b.id==='mosqu
 const C3_BITS=[['c3b_crumbs','shop_spore','hush'],['c3b_butter','hollow','butterlog'],['c3b_larva','hollow','pike'],['c3b_cheese','house_oyster','cheese']];
 const c3Has=k=>k==='c3b_larva'?c3Larva():flag(k),c3Bits=()=>C3_BITS.filter(b=>c3Has(b[0])).length,c3Next=()=>C3_BITS.find(b=>!c3Has(b[0]));
 const c3East=()=>World.map&&World.map.id==='hollow'&&World.player.x>=33&&World.player.y<30;
+const c3And=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+', and '+l[l.length-1];
+/** Who still has to be asked about the dream, and what is still missing from the pig's dinner, with where */
+const c3Ask=()=>[['c3d_blewit','*Blewit* on the green'],['c3d_dorma','*Dorma* at the inn, south of the green'],['c3d_oyster','*Granny Oyster* in the northwest corner']].filter(a=>!flag(a[0])).map(a=>a[1]);
+const c3Need=()=>{let l=[[['c3b_crumbs',"Mrs. Morel's shop, *southeast,* has *toast crumbs.*"],['c3b_cheese','Granny Oyster, *northwest,* has *golden cheese.*']],[['c3b_butter',"*Witches' butter* is on the log by the *pond.*"],['c3b_larva','The angler on the dock has a *larva.*']]].map(g=>g.filter(a=>!c3Has(a[0])).map(a=>a[1]).join(' '));
+  if(World.map.id==='hollow'){if(l[0])l[0]='Up in the village: '+l[0];l.reverse();}l=l.filter(Boolean);
+  if(l.length)l[0]=`${c3Bits()} of 4. `+l[0];return l;};
+/** Where to go next, for anybody who gets asked. The pig and Iris say it themselves when they are walking with you. */
+const c3Where=()=>{const q=G.quest,hol=World.map.id==='hollow',up=t=>hol?[t,"The village is up the *west* road."]:t;
+  if(q==='c3')return "There's just the one path. Follow it *north.*";
+  if(q==='c3_village')return hol?'The village? Go to the signpost, then *west,* as far as the road goes.':'Go talk to *Button,* the kid by the bridge.';
+  if(q==='c3_dream')return up(`You still have to ask ${c3And(c3Ask())}.`);
+  if(q==='c3_iris')return up("Go see *Iris.* She's in the *purple tower,* north of the green.");
+  if(q==='c3_pig')return up("The pig? *LE STY.* It's the one with white pillars, in the *southwest* corner.");
+  if(q==='c3_cook')return up('*Cook Cep* is at the *inn,* south of the green.');
+  if(q==='c3_bits')return c3Need().length?[...c3Need(),c3Via()==='quickdown'?"For the pond, take the *Quick Way Down.* It's right next to the shop.":c3Via()==='quickup'?"That big *springy mushroom* south of the dock goes back up to the village.":null].filter(Boolean):hol?["That's all four! Take it to *Cook Cep* at the inn, up in the village.","That big *springy mushroom* south of the dock is the fast way up."]:"That's all four! Take it to *Cook Cep* at the *inn,* south of the green.";
+  if(q==='c3_serve')return up("Is that for the *pig?* Hurry! *Le Sty,* in the *southwest* corner!");
+  if(q==='c3_dig1')return hol?'(sniff) *South* of the pond. From the signpost go south, then take the low path *east.* Look for a ring of small mushrooms.':'(sniff) We are digging in the *Hollow.* Out over the *east* bridge.';
+  if(q==='c3_dig2')return hol?'(sniff) *West.* From the signpost go north to the campfire, then take the little path *west.*':'(sniff) We are digging in the *Hollow.* Out over the *east* bridge.';
+  if(q==='c3_dig3')return !hol?'(sniff) We are digging in the *Hollow.* Out over the *east* bridge.':c3East()?'*East!* The very end of this path! (sniff sniff sniff)':'*East.* Past the red tent, then over the stream. By... *bouncy mushroom.* If we must.';
+  if(q==='c3_jesse')return hol?"There's somebody standing on the path, just *north* of the signpost. They've been there since noon.":"Somebody's waiting for you down in the *Hollow,* by the signpost.";
+  if(q==='c3_show')return up("*Iris* has to see that truffle! She's in the *purple tower,* north of the green.");
+  if(q==='c3_clear')return hol?'This way, dear. *North,* up the path, all the way to the wall of mushrooms.':'This way, dear. Over the *east* bridge, down to the Hollow, then *north* up the path.';
+  if(q==='c3_eat')return 'Go on, dear. *North,* into the circle.';
+  return null;};
+const c3Tag=async(s,who)=>{const w=c3Where();if(w)await s.say(G.companion==='pig'||G.companion==='iris'?G.companion:who,w);};
 /** Down off the edge, or up on the big spring, whichever way the next thing is */
 const c3Via=()=>{const n=c3Next(),m=World.map&&World.map.id;return m==='sporeham'&&n&&n[1]==='hollow'?'quickdown':m==='hollow'&&World.player.x>14&&World.player.y>30&&(!n||n[1]!=='hollow')?'quickup':null;};
-defQuest('c3',{text:'Follow the path into the Hollow',map:'hollow',at:[23,54]});
-defQuest('c3_village',{text:'Find the village, west of the fork',map:'sporeham',at:'button'});
+defQuest('c3',{text:'Follow the path north',map:'hollow',at:[23,54]});
+defQuest('c3_village',{text:'Find the village, west of the signpost',map:'sporeham',at:'button'});
 defQuest('c3_dream',{text:()=>`Ask about the dream (${c3Dreams()} of 3)`,map:()=>!flag('c3d_blewit')?'sporeham':!flag('c3d_dorma')?'inn_spore':'house_oyster',at:()=>['blewit','dorma','oyster'].find(k=>!flag('c3d_'+k))||'blewit'});
 defQuest('c3_iris',{text:'Find Iris in the purple tower',map:'irislab',at:'iris'});
-defQuest('c3_pig',{text:'Call on the pig at LE STY',map:'pigsty',at:'pig'});
-defQuest('c3_cook',{text:'Take the order to the inn cook',map:'inn_spore',at:'cep'});
-defQuest('c3_bits',{text:()=>c3Next()?({c3b_crumbs:'Get toast crumbs from the shop',c3b_butter:"Get witches' butter by the pond",c3b_larva:'Borrow a larva from the angler',c3b_cheese:'Get cheese from Granny Oyster'}[c3Next()[0]]+` (${c3Bits()}/4)`):'Take it all to Cook Cep',map:()=>c3Via()?World.map.id:(c3Next()||[0,'inn_spore'])[1],at:()=>c3Via()||(c3Next()||[0,0,'cep'])[2]});
-defQuest('c3_serve',{text:'Serve the pig his dinner',map:'pigsty',at:'pig'});
-defQuest('c3_dig1',{text:'Follow his nose: the south glade',map:'hollow',at:'dig1'});
-defQuest('c3_dig2',{text:'Follow his nose: the west glade',map:'hollow',at:'dig2'});
-defQuest('c3_dig3',{text:()=>c3East()?'Follow his nose: he is trembling':'Bounce across the stream',map:'hollow',at:()=>c3East()?'dig3':'hopA'});
+defQuest('c3_pig',{text:'Visit the pig at LE STY',map:'pigsty',at:'pig'});
+defQuest('c3_cook',{text:"Take the pig's order to Cook Cep",map:'inn_spore',at:'cep'});
+defQuest('c3_bits',{text:()=>c3Next()?({c3b_crumbs:'Get toast crumbs from the shop',c3b_butter:"Get witches' butter by the pond",c3b_larva:'Borrow a larva from the angler',c3b_cheese:'Get cheese from Granny Oyster'}[c3Next()[0]]+` (${c3Bits()}/4)`):'Take it all to Cook Cep at the inn',map:()=>c3Via()?World.map.id:(c3Next()||[0,'inn_spore'])[1],at:()=>c3Via()||(c3Next()||[0,0,'cep'])[2]});
+defQuest('c3_serve',{text:'Take the pig his dinner at LE STY',map:'pigsty',at:'pig'});
+defQuest('c3_dig1',{text:'Dig in the ring south of the pond',map:'hollow',at:'dig1'});
+defQuest('c3_dig2',{text:'Dig in the glade west of the campfire',map:'hollow',at:'dig2'});
+defQuest('c3_dig3',{text:()=>c3East()?'Dig at the east end of the path':'Bounce east across the stream',map:'hollow',at:()=>c3East()?'dig3':'hopA'});
 defQuest('c3_jesse',{text:'Take the truffle back to Iris',map:'hollow',at:()=>c3East()?'hopB':'jesse'});
 defQuest('c3_show',{text:'Show Iris the truffle',map:'irislab',at:'iris'});
-defQuest('c3_clear',{text:'Go to the clearing with Iris',map:'hollow',at:'ring'});
+defQuest('c3_clear',{text:'Take Iris north to the clearing',map:'hollow',at:'ring'});
 defQuest('c3_eat',{text:'Step into the circle',map:'hollow',at:[21,9]});
 
 /** The pillbug, out of his lunchbox: ch3.pill={x,y} in world pixels, or {on:'player',x,y} */
@@ -303,8 +328,8 @@ async function c3Leap(s,o,x,y){
 }
 /** Off the edge of the shop. It is quicker. It is a great deal quicker. */
 async function c3Down(s){
-  if(!questReached('c3_bits'))return s.read(['A rack of parachute mushrooms. *THE QUICK WAY DOWN.*','Under it: "CLOSED. The attendant is trying to sleep. It isn\'t *working.*"']);
-  if(c3Night())return s.say('iris',["Not after dark, dear. After dark it goes *up.*","We'll take the bridges."]);
+  if(!questReached('c3_bits'))return s.read(['A rack of parachute mushrooms. *THE QUICK WAY DOWN.*','A sign says: "CLOSED. The attendant is trying to sleep. It isn\'t *working.*"']);
+  if(c3Night())return s.say('iris',["Not after dark, dear. After dark it goes *up.*","We'll take the *east* bridge."]);
   if(G.companion==='pig')return s.say('pig',['A pig does not *float.*','I have a bucket. We shall not discuss the bucket.']);
   const first=!flag('c3_quick');if(first)await s.read(['*THE QUICK WAY DOWN.* A rack of parachute mushrooms, tugging at their strings.','"Hold the stalk. Step off. *Do not think about it.*"']);
   if(await s.choose(null,first?'It really is a very long way.':'Down to the pond?',['Step off','Not just now'],{cancel:1}))return;
@@ -315,7 +340,7 @@ async function c3Down(s){
   const n=(r&&r.score||0)*(first?5:1);if(n)await s.money(n);
 }
 async function c3Up(s,o){
-  if(!questReached('c3_bits'))return s.read(['An enormous springy mushroom. Somebody has chalked an arrow on it, pointing *up.*',"It's not in the mood. You can tell."]);
+  if(!questReached('c3_bits'))return s.read(['An enormous springy mushroom. Somebody has chalked an arrow on it, pointing *up.*',"You give it a push. It's not in the mood."]);
   if(c3Night())return s.say('iris',"Not in the dark, dear. You'd *miss.*");
   if(G.companion==='pig')return s.say('pig','No.');
   const first=!flag('c3_upped'),p=World.player;World.path=null;
@@ -333,7 +358,7 @@ async function c3Bow(s){
   for(let i=1;i<=50;i++){ch3.bow=i*4;if(i%12===1)s.sfx('squeak',{v:.25});await s.wait(1);}await s.wait(50);
   await s.read('All along the road, the mushrooms *bow.*');await s.wait(30);
   s.face('player','right');await s.wait(50);await s.read("You look behind you. There's nobody behind you.");s.face('player','left');await s.wait(40);
-  if(s.ent('gus')){s.face('gus','up');await s.wait(20);await s.read("*Gus* bows as well. He couldn't tell you why.");await s.wait(20);}
+  if(s.ent('gus')){s.face('gus','up');await s.wait(20);await s.read("*Gus* bows too. He couldn't tell you why.");await s.wait(20);}
   await s.read('In the lunchbox, something small turns over in its sleep.');await s.wait(20);
   for(let i=50;i>=0;i-=2){ch3.bow=i*4;await s.wait(1);}ch3.bow=0;s.bars(false);s.mapMusic();
 }
@@ -392,88 +417,90 @@ async function c3Fly(s,o,n){
   if(!flag('c3l_met')){await s.read("A firefly. It's not on a lamp. It should be on a lamp.");}
   if(n===1){const k=+flag('c3kev')||0;
     if(k<2){s.sfx('swing');await s.wait(8);s.burst([o.x,o.y],'spark',8,{c:'#f0ff90'});setFlag('c3kev',k+1);World.refresh();
-      await s.read(k?["Missed. He's gone *down the rope* this time.","He's doing a little dance about it."]:['Missed! He zips off over the rope bridge.',"There's a tiny name tag on him. It says *KEVIN.*"]);return;}
+      await s.read(k?["Missed again! He zips off toward the *green.*","He does a little dance on the way."]:['Missed! He zips off *south,* over the rope bridge.',"There's a tiny name tag on him. It says *KEVIN.*"]);return;}
     await s.read("You don't swing. You just hold out a hand. *Kevin* thinks it over.");await s.wait(40);await s.say('kevin','(blink) (blink) ...(blink.)');}
   else{s.sfx('swing');await s.wait(8);s.sfx('caught');}
   setFlag('c3l_'+n);s.burst([o.x,o.y],'spark',14,{c:'#f0ff90'});World.refresh();
   const L=C3_LAMPS[n-1];await s.pan(L[1],L[2],36);s.sfx('light');s.burst([L[1],L[2]-1],'spark',16,{c:'#ffe070'});await s.wait(40);await s.camBack(26);
-  s.toast(`Fireflies home: ${c3Flies()} of 4`);if(c3Flies()===4)await s.read("That's all four! *Blewit* will want to know.");
+  s.toast(`Fireflies home: ${c3Flies()} of 4`);if(c3Flies()===4)await s.read("That's all four! *Blewit* will want to know. He's on the green.");
 }
 async function c3Blewit(s){
-  if(c3Done())return s.say('blewit',flag('gameDone')?"They tell me you sang something back into the whole *world.* Well. I've got four lamps. We all do our bit.":['Slept eight hours. *Eight!* Woke up and there was *drool.*','Best night of my life. I missed all of it.']);
+  if(c3Done())return s.say('blewit',flag('gameDone')?"They tell me you sang something back into the whole *world.* Well. I've got four lamps. We all do our part.":['Slept eight hours. *Eight!* Woke up and there was *drool.*','Best night of my life. I missed all of it.']);
   if(G.quest==='c3_dream'&&!flag('c3d_blewit')){
-    await s.say('blewit',['Name\'s Blewit. *Blewit.* It\'s a sort of mushroom. It\'s a family name. Don\'t laugh.',"The dream? Aye. There's a light on the ground. Round as a plate. *My* sort of light."]);
+    await s.say('blewit',['Name\'s *Blewit.* It\'s a kind of mushroom. It\'s also the family name. Don\'t laugh.',"The dream? Sure. There's a light on the ground. Round as a plate. *My* kind of light."]);
     await s.say('blewit',"And I always think: *somebody ought to put that out.* And then I wake up, and it's ten past three.");
-    setFlag('c3d_blewit');await c3DreamCheck(s);return;}
-  if(!flag('c3l_met')){setFlag('c3l_met');await s.say('blewit',['Four lamps out. Four fireflies *off.* Said they were "stretching their legs".','They\'ve got *six.* That could take all night.']);await s.say('blewit',"If you see one, send it home, would you? Mind *Kevin.* Kevin's a runner.");World.refresh();return;}
-  if(c3Flies()===4&&!flag('c3l_done')){await s.say('blewit',['All four! Even *Kevin!*',"You've earned the hat. My old dad's. Been on this family's heads two hundred years, and we've washed it *twice.*"]);await s.gear('hat','capcap',true);setFlag('c3l_done');return;}
-  await s.say('blewit',flag('c3l_done')?"Look at that. You can see your feet. You can see *how high up you are.* ...Maybe I should turn one off.":`${4-c3Flies()} still out. One likes the *telescope.* One's behind the round house. Kevin's wherever you *aren't.*`);
+    setFlag('c3d_blewit');await c3DreamCheck(s,'blewit');return;}
+  if(!flag('c3l_met')){setFlag('c3l_met');await s.say('blewit',['My four lamps are out. The fireflies *left.* They said they were "stretching their legs."','They\'ve got *six* legs. That could take all night.']);await s.say('blewit',"If you see one, send it home, would you? Watch out for *Kevin.* Kevin's a runner.");await c3Tag(s,'blewit');World.refresh();return;}
+  if(c3Flies()===4&&!flag('c3l_done')){await s.say('blewit',['All four! Even *Kevin!*',"You've earned my dad's old hat. It's been in the family two hundred years, and we've washed it *twice.*"]);await s.gear('hat','capcap',true);setFlag('c3l_done');return;}
+  await s.say('blewit',flag('c3l_done')?"Look at that. You can see your feet. You can see *how high up you are.* ...Maybe I should turn one off.":`${4-c3Flies()} still out.${flag('c3l_3')?'':" One's by the *telescope.*"}${flag('c3l_2')?'':" One's at *Granny Oyster's.*"}${flag('c3l_4')?'':" One's *west,* behind the round house."}${flag('c3l_1')?'':" Kevin's wherever you *aren't.*"}`);
+  await c3Tag(s,'blewit');
 }
 async function c3Dorma(s){
   if(G.quest==='c3_dream'&&!flag('c3d_dorma')){
-    await s.say('dorma',['Welcome to the *FORTY WINKS.* Twelve beds, twelve guests, and not one wink between them.','You want to know about the dream? Get in the queue, love.']);
-    await s.say('dorma',["There's a circle of light, and someone standing in it. Small. Has a little *bag.*",'Then the phone rings at reception and I wake up, and we haven\'t *got* a phone at reception.']);
-    setFlag('c3d_dorma');await s.say('dorma','You look dead on your feet. Sit down a minute, let your bugs have the good pillow.');s.heal();s.rest('inn_spore',6,6,'up');await s.read('*All better!*');await c3DreamCheck(s);return;}
-  await s.say('dorma',c3Done()?(flag('gameDone')?"Fully booked till spring. People come from all over, just to *nod off.*":['SHHH. They\'re *all* asleep. All twelve. I\'ve been listening to it like music.','Your bugs can have the good pillow.']):pick(['A lie-down? It\'s on the house. It\'s only lying down. Nobody\'s ever got to the second part.','Twelve beds, twelve guests, no sleep. We do a lovely breakfast, though. They\'re always *up* for it.']));
-  s.heal();s.rest('inn_spore',6,6,'up');await s.read('Your bugs had forty winks *each.* All better!');
+    await s.say('dorma',['Welcome to the *FORTY WINKS.* Twelve beds, twelve guests, and not one wink between them.','You want to ask about the dream? Get in line, hon.']);
+    await s.say('dorma',["There's a circle of light, and someone standing in it. Small. Has a little *bag.*",'Then the front desk phone rings and wakes me up. We don\'t *have* a front desk phone.']);
+    setFlag('c3d_dorma');await s.say('dorma','You look dead on your feet. Sit down a minute, let your bugs have the good pillow.');s.heal();s.rest('inn_spore',6,6,'up');await s.read('*All better!*');await c3DreamCheck(s,'dorma');return;}
+  await s.say('dorma',c3Done()?(flag('gameDone')?"Fully booked till spring. People come from all over, just to *nod off.*":['SHHH. They\'re *all* asleep. All twelve. I\'ve been listening to it like music.','Your bugs can have the good pillow.']):pick(['Want to lie down? It\'s free. It\'s *only* lying down. Nobody\'s ever gotten to the sleeping part.','Twelve beds, twelve guests, no sleep. We make a great breakfast, though. They\'re always *up* for it.']));
+  s.heal();s.rest('inn_spore',6,6,'up');await s.read('Your bugs had forty winks *each.* All better!');await c3Tag(s,'dorma');
 }
 async function c3Oyster(s){
   if(G.quest==='c3_dream'&&!flag('c3d_oyster')){
     await s.say('oyster',['Come in, come in. Don\'t mind *Gerald.*']);await s.read('Gerald is a cheese.');
-    await s.say('oyster',["The dream! There's a light, and there's a little one in it, holding a jar. And they look up...",'...and they look round...']);
-    await s.wait(40);await s.emote('oyster','...',60);await s.say('oyster','*Oh.*');await s.wait(30);await s.say('oyster',"Turn your head a bit, love. To the window.");s.face('player','left');await s.wait(50);await s.emote('oyster','!',30);
-    s.music(null);await s.say('oyster',"It's *you.* You're the one who's in it.");await s.wait(40);
-    await s.read("She isn't frightened. She looks like somebody who's found the other glove.");s.mapMusic();s.face('player','oyster');
-    setFlag('c3d_oyster');await c3DreamCheck(s);return;}
-  await s.say('oyster',c3Done()?(flag('gameDone')?'You look rested, love. The whole *sky* looks rested.':["I saw how it ended. We all did. You sat down, and then the light went *up.*","I said to Gerald: well, *that* was worth staying in for."]):questPast('c3_bits')?"He's got a lovely gap in him now. I think it makes him look *distinguished.*":["Forty years I've had Gerald. No relation.",'He only opens up if you say something *nice* to him.']);
+    await s.say('oyster',["The dream! There's a light, and a little kid in it, holding a jar. The kid looks up...",'...and turns around...']);
+    await s.wait(40);await s.emote('oyster','...',60);await s.say('oyster','*Oh.*');await s.wait(30);await s.say('oyster',"Turn your head a little, dear. Toward the window.");s.face('player','left');await s.wait(50);await s.emote('oyster','!',30);
+    s.music(null);await s.say('oyster',"It's *you.* You're the kid in the dream.");await s.wait(40);
+    await s.read("She isn't scared. She looks like somebody who just found the other glove.");s.mapMusic();s.face('player','oyster');
+    setFlag('c3d_oyster');await c3DreamCheck(s,'oyster');return;}
+  await s.say('oyster',c3Done()?(flag('gameDone')?'You look rested, dear. The whole *sky* looks rested.':["I saw how it ended. We all did. You sat down, and then the light went *up.*","I said to Gerald: well, *that* was worth staying in for."]):questPast('c3_bits')?"Gerald has a gap in him now. I think it makes him look *distinguished.*":["Forty years I've had Gerald. No relation.",'He only opens up if you say something *nice* to him.']);
+  if(!(G.quest==='c3_bits'&&!flag('c3b_cheese')))await c3Tag(s,'oyster');
 }
-async function c3DreamCheck(s){
-  const n=c3Dreams();if(n<3){s.toast(`The same dream: ${n} of 3`);return;}
-  await s.read(['A light on the ground. Somebody small, with a bag. A jar.','You used to have a bag like that.']);
-  s.quest('c3_iris');await s.read("They all said the same thing at the end, too: *ask Iris.* The purple tower, on the north cap.");
+async function c3DreamCheck(s,who){
+  const n=c3Dreams();if(n<3){s.toast(`The same dream: ${n} of 3`);await s.say(who,`We all have the same one. Now ask ${c3And(c3Ask())}.`);return;}
+  await s.read(['It\'s the same dream every time. A light on the ground, and a little kid with a bag and a jar.','You used to have a bag like that.']);
+  s.quest('c3_iris');await s.say(who,"You should ask *Iris* about it. She talks to the mushrooms. *Purple tower,* just *north* of the green.");
 }
 /** Say something nice to a cheese */
 async function c3Cheese(s){
   if(G.quest!=='c3_bits'||flag('c3b_cheese')){await s.read(flag('c3b_cheese')?"Gerald, minus a wedge. He's being very brave.":['A cheese the size of a toddler. A little flag says *GERALD.*','You get the feeling you should introduce yourself.']);return;}
-  if(!s.ent('oyster'))return;s.face('oyster','cheese');await s.say('oyster',["For the *pig?* Well, he's got taste. But Gerald won't cut unless he's in the mood.",'Say something nice. Mean it.']);
+  if(!s.ent('oyster'))return;s.face('oyster','cheese');await s.say('oyster',["Cheese for the *pig?* Well, he has taste. But Gerald only shares when he's in the mood.",'Say something nice to him. Mean it.']);
   for(let i=0;;i++){const c=await s.choose(null,'You look at the cheese.',i%2?['"You have a lovely rind."','"You are the big cheese."','"I had a cheese once."']:['"You smell... strong."','"You remind me of the moon."','"Hello, Gerald."']);
     s.sfx('squeak');await s.wait(30);const ok=i>0||c===1||c===2;
     if(ok){await s.say('oyster',['Ohh. He *likes* that.','Look at him. He\'s gone all soft at the edges.']);break;}
-    await s.read("Nothing happens. It's a cheese. But it's a cheese that heard you.");await s.say('oyster','Not *strong,* love. He\'s sensitive about it.');}
-  s.sfx('drop');setFlag('c3b_cheese');s.sfx('item');await s.read('Gerald gives up a *golden wedge.*');await s.say('oyster',"Tell him he was delicious. The pig, I mean. *Tell the pig that Gerald was delicious.*");await c3BitDone(s);
+    await s.read("Nothing happens. It's a cheese. But it's a cheese that heard you.");await s.say('oyster','Not *strong,* dear. He\'s sensitive about it.');}
+  s.sfx('drop');setFlag('c3b_cheese');s.sfx('item');await s.read('Gerald gives you a wedge of *golden cheese.*');await s.say('oyster',"Tell the pig he's delicious. ...*Gerald,* I mean. Don't tell the pig *he's* delicious.");await c3BitDone(s);
 }
 const c3Phone=async s=>{
-  if(!questPast('c3_show'))return s.read(['A telephone, grown out of a mushroom. You pick it up.','*...Tock. ...Tock. ...Tock.* Somebody down there is keeping time.']);
-  const who=await s.choose(null,'It smells of earth and other people\'s ears. Ring somebody?',['Pip','Marshall','Barb','Whoever is counting','Hang up'],{cancel:4});if(who===4)return;s.sfx('roll');await s.wait(30);s.sfx('chirp');await s.wait(20);
+  if(!questPast('c3_show'))return s.read(['A telephone, grown out of a mushroom. You pick it up.','*...Tock. ...Tock. ...Tock.* Somebody far below is keeping time.']);
+  const who=await s.choose(null,'It smells like dirt and other people\'s ears. Call somebody?',['Pip','Marshall','Barb','Whoever is counting','Hang up'],{cancel:4});if(who===4)return;s.sfx('roll');await s.wait(30);s.sfx('chirp');await s.wait(20);
   if(who===0){await s.say('pip',['WHO IS THIS. HOW DID YOU GET INSIDE THE MUSHROOM.',"It's YOU! I'm wearing the net! ON MY HEAD! It's going really well!"]);}
-  if(who===1){await s.say('marshall',['Marshall. Department of Bugs.','...Yes. ...Yes. You\'re ringing me from a *what?* Very good. Fill in a form for that.']);}
-  if(who===2){await s.say('barb',"I'm a *spider,* darling. I've got a web. I don't *need* a phone. (pause) How many legs has it got?");}
-  if(who===3){await s.read(c3Done()?['Nobody picks up. But for a moment something down there hums a tune back.','It\'s your tune.']:['*Tock. Tock. Tock.* It\'s faster than yesterday.',"You say hello. The ticking stops. ...Then it *carries on,* a bit embarrassed."]);}
+  if(who===1){await s.say('marshall',['Marshall. Department of Bugs.','...Yes. ...Yes. You\'re calling me from a *what?* Very good. There\'s a form for that.']);}
+  if(who===2){await s.say('barb',"I'm a *spider,* darling. I've got a web. I don't *need* a phone. (pause) How many legs does it have?");}
+  if(who===3){await s.read(c3Done()?['Nobody picks up. But for a moment, somebody far below hums a tune.','It\'s your tune.']:['*Tock. Tock. Tock.* It\'s faster than yesterday.',"You say hello. The ticking stops. ...Then it *starts again,* a little embarrassed."]);}
   s.sfx('close');
 };
 
-{const m=MAPS.sporeham,lampObj=([n,x,y])=>[['ch03_lamp',x,y,{if:'!c3l_'+n,text:"A firefly's lamp. Nobody home. There's a little note: \"BACK SOON. K.\""}],['ch03_lamp_on',x,y,{if:'c3l_'+n,text:'Warm. A bit smug.'}]];
+{const m=MAPS.sporeham,lampObj=([n,x,y])=>[['ch03_lamp',x,y,{if:'!c3l_'+n,text:"A firefly's lamp. Nobody home. There's a little note: \"BACK SOON. K.\""}],['ch03_lamp_on',x,y,{if:'c3l_'+n,text:'The firefly is back in its lamp. It looks a little smug.'}]];
   const door=(id,to,extra)=>{const o=m.objects.find(o=>o[0]===id[0]&&o[1]===id[1]);o[3].door=Object.assign({to,at:'door',dir:'up'},extra);};
-  door(['shroom_house_tall',31],'irislab',{need:()=>questReached('c3_iris'),no:'It\'s locked. Something inside is going *tock, tock, tock.* You should ask around first.'});door(['shroom_house_tall',13],'house_oyster');door(['shroom_house',4],'house_button');door(['pigsty',5],'pigsty',{need:()=>questReached('c3_pig'),no:['A card on the door, in gold ink: *BY INVITATION.*','Through the keyhole comes a long, thoughtful *sniff.*']});door(['shroom_shop',37],'shop_spore');door(['shroom_inn',20],'inn_spore');
+  door(['shroom_house_tall',31],'irislab',{need:()=>questReached('c3_iris'),no:['It\'s locked. Something inside is going *tock, tock, tock.*','There\'s a note: "First ask everybody about the *dream.* Then knock. - *Iris*"']});door(['shroom_house_tall',13],'house_oyster');door(['shroom_house',4],'house_button');door(['pigsty',5],'pigsty',{need:()=>questReached('c3_pig'),no:['A card on the door, in gold ink: *BY INVITATION ONLY. ASK IRIS.*','Through the keyhole comes a long, thoughtful *sniff.*']});door(['shroom_shop',37],'shop_spore');door(['shroom_inn',20],'inn_spore');
   Object.assign(m.objects.find(o=>o[0]==='mushroom_telephone')[3],{label:'Listen',talk:c3Phone});
   m.objects.push(
     ...C3_LAMPS.flatMap(lampObj),
     ...C3_FLY.flatMap(([id,...pl],i)=>pl.map(([x,y],k)=>['ch03_spark',x,y,{id:id+'_'+k,if:()=>questReached('c3_dream')&&!flag('c3l_'+(i+1))&&(i>0||(+flag('c3kev')||0)===k),talk:(s,o)=>c3Fly(s,o,i+1)}])),
     // the green: a ring of mushrooms round a wishing well
     ...Array.from({length:16},(_,i)=>i).filter(i=>i%4!==0).map(i=>{const a=i/16*Math.PI*2;return['mushroom_m',Math.round(27.5+Math.cos(a)*5.2),Math.round(25+Math.sin(a)*3.9),{}];}),
-    ['ch03_drawline',23,30,{label:'Look',text:["Eighteen drawings, by eighteen people. They're all the same drawing.",'A yellow circle on the ground. In one of them, somebody very small is holding a jar.']}],['bench',31,21,{text:'You sit. Somebody has carved into it: "3:10 AM. STILL UP. - B."'}],['bench',24,21,{}],['noticeboard',33,27,{text:['*SLEEP CLINIC* tonight: we all stare at the same ceiling. Bring a cushion.','*LOST:* one good night. Last seen ten years ago. Sentimental value.','*WANTED:* anyone who can hum. (You.)']}],['signpost',34,23,{text:['*NORTH:* Iris, telephone. *WEST:* round houses, LE STY.','*SOUTH:* The Forty Winks, shop.','*DOWN:* The Quick Way Down. Behind the shop. *Hold on.*']}],
+    ['ch03_drawline',23,30,{label:'Look',text:["Eighteen drawings, by eighteen people. They're all the same drawing.",'A yellow circle on the ground. In one of them, somebody very small is holding a jar.']}],['bench',31,21,{text:'You sit. Somebody has carved into it: "3:10 AM. STILL UP. - B."'}],['bench',24,21,{}],['noticeboard',33,27,{text:['*SLEEP CLINIC* tonight: we all stare at the same ceiling. Bring a pillow.','*LOST:* one good night. Last seen ten years ago. Sentimental value.','*WANTED:* anyone who can hum. (You.)']}],['signpost',34,23,{text:['*NORTH:* Iris. *NORTHWEST:* Granny Oyster. *SOUTHWEST:* LE STY.','*SOUTH:* The Forty Winks inn. *SOUTHEAST:* the shop.','*DOWN:* The Quick Way Down, next to the shop. *Hold on.*']}],
     ['shroom_lamp',22,24,{}],['shroom_lamp',34,30,{}],
-    ['ch03_hammock',45,22,{puff:1,label:'Look',talk:s=>s.read(flag('c3_done')?'Snoring. One arm hanging out. *Bliss.*':'Two very round eyes look back at you over the edge. "What," says the hammock.')}],['ch03_lean',48,28,{text:"It's leaning at your *bag* again."}],['ch03_lean',42,23,{}],['ch03_bag',46,26,{if:()=>!!ch3.bag}],['glowshroom',50,23,{}],['mushroom_s',41,26,{}],['signpost',49,26,{text:['*SPOREHAM.* Population: 18, all awake.','Hold the ropes. Hold *each other.*']}],
-    ['telescope',50,9,{text:['You look through it. Down below, in the Hollow, there\'s a round bald patch.','Nothing grows there. Even from up here, it\'s the brightest thing in the forest.']}],['bench',46,9,{text:'The best view in Sporeham. You can see all the way down to where you *stopped.*'}],['ch03_bounce',51,11,{id:'look_hop',talk:(s,o)=>c3Leap(s,o,54,5)}],['ch03_bounce',55,5,{id:'back_hop',talk:(s,o)=>c3Leap(s,o,50,12)}],['mushroom_giant',44,12,{}],
+    ['ch03_hammock',45,22,{puff:1,label:'Look',talk:s=>s.read(flag('c3_done')?'Snoring. One arm hanging out. *Bliss.*':'Two very round eyes look back at you over the edge. "What," says the hammock.')}],['ch03_lean',48,28,{text:"The mushroom is leaning toward your *bag* again."}],['ch03_lean',42,23,{}],['ch03_bag',46,26,{if:()=>!!ch3.bag}],['glowshroom',50,23,{}],['mushroom_s',41,26,{}],['signpost',49,26,{text:['*SPOREHAM.* Population: 18, all awake.','Hold the ropes. Hold *each other.*']}],
+    ['telescope',50,9,{text:['You look through it. Down below, in the Hollow, there\'s a round bald patch.','Nothing grows there. Even from up here, it\'s the brightest thing in the forest.']}],['bench',46,9,{text:'The best view in Sporeham. You can see all the way down to where you *fell asleep.*'}],['ch03_bounce',51,11,{id:'look_hop',talk:(s,o)=>c3Leap(s,o,54,5)}],['ch03_bounce',55,5,{id:'back_hop',talk:(s,o)=>c3Leap(s,o,50,12)}],['mushroom_giant',44,12,{}],
     ['mushroom_giant',37,7,{}],['mushroom_rack',28,6,{}],['cauldron',35,12,{text:'It\'s simmering. It smells like a thunderstorm in a library.'}],['mushroom_s',26,12,{}],['shroom_lamp',35,8,{}],['mushroom_s',29,12,{}],
-    ['plant_pot',12,7,{}],['mushroom_s',18,6,{}],['haystack',18,11,{}],['flowerbed',15,12,{}],['shroom_lamp',17,8,{}],['mailbox',12,9,{text:'A card, pushed half in: *SORRY WE MISSED YOU!* We called to collect one (1) *granny.* Not in. She was in. *She was very in.*'}],['bench',10,11,{}],
-    ['shroom_lamp',9,21,{}],['ch03_lean',12,25,{text:'Button has tied a ribbon on this one. It\'s leaning so hard the ribbon\'s come undone.'}],['flowerbed',9,25,{}],['mushroom_s',4,22,{}],['ch03_hammock',5,24,{text:'Button\'s hammock. It\'s full of drawings, and one biscuit.'}],['rocket_model',12,21,{text:"A rocket made out of egg boxes. It's pointing at the sky. On the side: *BUTTON 1.*"}],
-    ['velvet_rope',9,35,{}],['shroom_lamp',4,35,{}],['cafe_table',7,38,{text:'A table for people who are waiting. A card on it says: *"Nobody has ever waited."*'}],['mushroom_s',13,39,{}],['flowerbed',9,40,{}],['mushroom_giant',12,33,{}],['plant_pot',11,37,{}],['sign',5,39,{text:['*LE STY.* One table. One guest. *One pig.*','Dress code: washed.']}],
+    ['plant_pot',12,7,{}],['mushroom_s',18,6,{}],['haystack',18,11,{}],['flowerbed',15,12,{}],['shroom_lamp',17,8,{}],['mailbox',12,9,{text:['A card is sticking out: *SORRY WE MISSED YOU!* We came to collect one (1) *granny.* Nobody was home.','She was home. She was *very* home.']}],['bench',10,11,{}],
+    ['shroom_lamp',9,21,{}],['ch03_lean',12,25,{text:'Button tied a ribbon on this mushroom. It\'s leaning so hard the ribbon\'s come undone.'}],['flowerbed',9,25,{}],['mushroom_s',4,22,{}],['ch03_hammock',5,24,{text:'Button\'s hammock. It\'s full of drawings, and one cookie.'}],['rocket_model',12,21,{text:"A rocket made out of egg cartons. It's pointing at the sky. On the side: *BUTTON 1.*"}],
+    ['velvet_rope',9,35,{}],['shroom_lamp',4,35,{}],['cafe_table',7,38,{text:'A table for people waiting to be seated. A card on it says: *"Nobody has ever been seated."*'}],['mushroom_s',13,39,{}],['flowerbed',9,40,{}],['mushroom_giant',12,33,{}],['plant_pot',11,37,{}],['sign',5,39,{text:['*LE STY.* One table. One guest. *One pig.*','Dress code: washed.']}],
     ['ch03_quick',45,37,{id:'quickdown',talk:c3Down}],['ch03_cans',42,35,{text:'*QUIET! In a can!* You shake one. You can\'t hear it. You *wouldn\'t.*'}],['shroom_lamp',37,35,{}],['barrel',44,34,{}],['crate',45,35,{}],['mushroom_m',38,38,{}],['mushroom_s',41,39,{}],['bench',42,39,{}],
-    ['shroom_lamp',27,40,{}],['ch03_hammock',29,43,{puff:1,label:'Look',talk:s=>s.read(flag('c3_done')?'(a small, happy whistle)':'"Is it morning?" No. "...Is it *night?*" Also no.')}],['ch03_hammock',21,44,{puff:1,label:'Look',talk:s=>s.read(flag('c3_done')?'Somebody has put a second blanket on this one.':'He is counting the ropes on the bridge. He is on his third time round.')}],['mushroom_rack',28,38,{}],['mushroom_giant',32,42,{}],['bench',24,43,{}],['glowshroom',19,42,{}],
+    ['shroom_lamp',27,40,{}],['ch03_hammock',29,43,{puff:1,label:'Look',talk:s=>s.read(flag('c3_done')?'(a small, happy snore)':'"Is it morning?" No. "...Is it *night?*" Also no.')}],['ch03_hammock',21,44,{puff:1,label:'Look',talk:s=>s.read(flag('c3_done')?'Somebody has put a second blanket on this one.':'Somebody in here is counting the ropes on the bridge. For the *third* time.')}],['mushroom_rack',28,38,{}],['mushroom_giant',32,42,{}],['bench',24,43,{}],['glowshroom',19,42,{}],
     ['string_lights',24,39,{}],
     ['ch03_goldgrub',56,5,{if:'!c3_gold',talk:async s=>{
-      await s.read(['A *golden grub.* It came up here for some *privacy.*','It rolls over and looks at you as if you\'d walked in on it in the bath.']);
+      await s.read(['A *golden grub.* It came up here for some *privacy.*','It rolls over and looks at you like you walked in on its bath.']);
       const r=await s.wild('grub',16,{gold:true,bg:'hollow'});if(r!=='ran'){setFlag('c3_gold');World.refresh();if(r==='win')await s.read('It huffs, and rolls off the edge. There\'s a soft *bounce* from a long way down.');}}}],
     ['pickup',22,30,{item:{id:'honey',n:1,flag:'it_s1'},if:'!it_s1'}],['pickup',14,12,{item:{id:'berry',n:2,flag:'it_s3'},if:'!it_s3'}],['pickup',44,39,{item:{id:'honeynet',n:1,flag:'it_s4'},if:'!it_s4'}],['pickup',5,38,{item:{id:'thornoil',n:1,flag:'it_s5'},if:'!it_s5'}],['pickup',25,45,{item:{money:240,flag:'it_s6'},if:'!it_s6'}],
   );
@@ -482,22 +509,24 @@ const c3Phone=async s=>{
     {id:'blewit',x:23,y:27,dir:'down',if:()=>!c3Night(),talk:c3Blewit},
 
     {id:'enoki',x:29,y:9,dir:'left',if:()=>!c3Night(),talk:async s=>{
-      if(c3Done())return s.say('enoki',flag('gameDone')?"I asked the mushrooms what happens next. They said *eat your tea.* So that's where we are.":['Iris let me *hold the telephone.*','It said my name. It said it *wrong.* I think it was trying.']);
+      if(c3Done())return s.say('enoki',flag('gameDone')?"I asked the mushrooms what happens next. They said *eat your dinner.* So that's what happens next.":['Iris let me *hold the telephone.*','It said my name. It said it *wrong.* I think it was trying.']);
+      if(G.quest==='c3_iris'||G.quest==='c3_show')return s.say('enoki',"Iris is in the *purple tower.* The door's right there! Go in, she's been on the phone all *decade.*");
       await s.say('enoki',["I'm Iris's apprentice. All the mushrooms in the world are the same mushroom, did you know? They're like *fingers.*",'...Nobody\'s ever asked me whose.']);
       const c=await s.choose(null,'',['Whose fingers?','Mushrooms don\'t have fingers'],{cancel:1});await s.wait(20);
       if(c===0){await s.emote('enoki','!',30);await s.say('enoki',"I don't *know!* But they've been drumming on the table for ten years.");}else await s.say('enoki',"They've got one *each.*");}},
-    {id:'puff',x:46,y:23,dir:'down',if:()=>!c3Night(),talk:async s=>s.say('puff',c3Done()?(flag('gameDone')?'Ninety percent of my dreams are about breakfast now. It\'s *wonderful.*':"I *slept.* I slept so hard I've got the hammock on my *face.* Look. Look at it."):pick([["I'm not awake. I'm *lying down with my eyes open.* It's different.",'It feels exactly the same, though.'],"I counted sheep. I got to four hundred thousand. One of them's called *Brian.*"]))},
+    {id:'puff',x:46,y:23,dir:'down',if:()=>!c3Night(),talk:async s=>s.say('puff',c3Done()?(flag('gameDone')?'Ninety percent of my dreams are about breakfast now. It\'s *wonderful.*':"I *slept.* I slept so hard I've got the hammock on my *face.* Look. Look at it."):pick([["I'm not awake. I'm *lying down with my eyes open.* It's different.",'It feels exactly the same, though.'],"I counted sheep. I got to four hundred thousand. One of them is named *Brian.*"]))},
     {id:'bello',x:52,y:25,dir:'left',if:()=>!c3Night(),talk:async s=>{
-      if(c3Done())return s.say('bello',flag('gameDone')?"Mind the bridge, champ. ...Do they still say *champ* for that? They should say something *bigger.*":'I had a dream about a *bus.* A normal bus. I\'ve never been so happy.');
-      await s.say('bello',['Mind the bridge. It\'s quite safe. It\'s *very* safe.',"It's the *people on it* who are tired."]);}},
-    {id:'chanter',x:30,y:26,dir:'left',if:()=>!c3Night(),talk:async s=>s.say('chanter',c3Done()?(flag('gameDone')?'(humming your tune) Sorry. It\'s just *in* here now.':"I dreamt the rest of it. It had *music* in it. Why did nobody say it had music?"):['Nobody sings up here any more. You start a lullaby and *everybody looks at you.* So hopeful.',"Then they don't nod off, and it's awful, and you have to do the washing-up."])},
-    {id:'pin',x:11,y:24,dir:'up',move:'wander',range:2,if:()=>!c3Night(),talk:async s=>s.say('pin',c3Done()?(flag('gameDone')?'Did you *really* fight the whole of Quiet? With a *pillbug?* Was he *any good?*':'I fell asleep IN MY SOUP. Mum says that\'s *how it\'s supposed to be.*'):['My bedtime is NEVER.','I thought it would be better than this.'])},
+      if(c3Done())return s.say('bello',flag('gameDone')?"Watch your step, champ. ...Do they call you *champ* now? They should call you something *bigger.*":'I had a dream about a *bus.* A normal bus. I\'ve never been so happy.');
+      if(G.quest==='c3_village')return s.say('bello',['Watch your step on the bridge. The bridge is fine. It\'s the *people on it* who are tired.','First time here? Talk to *Button,* the kid just *west* of us.']);
+      await s.say('bello',['Watch your step on the bridge. The bridge is safe. It\'s *very* safe.',"It's the *people on it* who are tired."]);await c3Tag(s,'bello');}},
+    {id:'chanter',x:30,y:26,dir:'left',if:()=>!c3Night(),talk:async s=>{await s.say('chanter',c3Done()?(flag('gameDone')?'(humming your tune) Sorry. It\'s just *in* here now.':"I dreamed the rest of it. It had *music* in it! Why didn't anybody say it had music?"):['Nobody sings up here anymore. You start a lullaby and *everybody looks at you.* So hopeful.',"Then nobody falls asleep, and it's awful, and you end up doing the dishes."]);await c3Tag(s,'chanter');}},
+    {id:'pin',x:11,y:24,dir:'up',move:'wander',range:2,if:()=>!c3Night(),talk:async s=>s.say('pin',c3Done()?(flag('gameDone')?'Did you *really* fight the whole Quiet? With a *pillbug?* Was he *good* at it?':'I fell asleep IN MY SOUP. Mom says that\'s *how it\'s supposed to be.*'):['My bedtime is NEVER.','I thought it would be better than this.'])},
     {id:'pike2',sprite:'camper',name:'PLUM',x:21,y:42,dir:'down',if:()=>!c3Night(),talk:async s=>s.read(c3Done()?'Fast asleep, with her mouth open. She looks about six. She\'s *seventy.*':['"I\'m resting my eyes," she says, with her eyes *wide open.*'])},
   );
   m.exits.push({x:57,y:24,w:1,h:2,to:'hollow',at:'sporeham',dir:'right',fixed:true});
   m.light=()=>c3Sky('sporeham',c3Done()?'#c8b4d4':c3Night()?'#7870b0':c3Late()?'#d8b0b0':'#b8a0cc');m.weather=()=>c3Night()?'spores fireflies':'spores';
   m.onEnter=async s=>{if(flag('c3_seen')||questPast('c3_village'))return;setFlag('c3_seen');s.bars(true);World.player.dir='left';await s.wait(20);await s.pan(29,24,150);await s.wait(60);
-    await s.read(['*Sporeham.* Somebody hollowed out the mushrooms, a long time ago, and moved in.','Every light is on. Every kettle is on. It is the quietest village you have ever heard.']);
+    await s.read(['*Sporeham.* Somebody hollowed out the mushrooms, a long time ago, and moved in.','Every light is on. Every kettle is on. It\'s the quietest village you\'ve ever heard.']);
     await s.camBack(50);s.bars(false);};
 }
 
@@ -509,14 +538,14 @@ async function c3Button(s){
     await s.say('button',['STOP. Put your bag down.','No, *slowly.*']);
     ch3.bag={px:46*16,py:27*16};World.refresh();s.sfx('drop');await s.wait(30);
     s.shake(1,20);s.sfx('squeak');await s.wait(40);
-    await s.read("You put your bag down. Every mushroom on the ledge *leans over to look at it.*");
-    await s.say('button',["See? It's not *you.* It's something in your *bag.*","They've been doing it since you got on the bridge. What have you GOT in there?"]);
+    await s.read("You put your bag down. Every mushroom around you *leans over to look at it.*");
+    await s.say('button',["See? It's not *you.* It's something in your *bag.*","They've been doing it since you got on the bridge. What do you HAVE in there?"]);
     await s.read(["Berries. A net. A card that says SORRY WE MISSED YOU.",'You don\'t really want to think about which one it is.']);ch3.bag=null;World.refresh();
-    await s.say('button',["Nobody here has slept since *before I was born.* I've got a drawing of it. Look."]);
+    await s.say('button',["Nobody here has slept since *before I was born.* It's because of a dream. I drew it. Look."]);
     s.sfx('paper');await s.read(['It\'s a yellow circle on black paper. Somebody very small is standing in the middle of it.','They\'re holding a jar.']);
-    await s.say('button',["That's the *dream.* We've all got the same one. It's very annoying, there's only one, we have to share.",'Ask anyone! Ask *Blewit!* Ask *Dorma* at the inn! Ask *Granny Oyster!* Ask her cheese!']);
+    await s.say('button',["We all have the same one. There's only *one,* so we have to share. It's very annoying.","Go ask! *Blewit's* on the green, just *west* of here. *Dorma's* at the inn, *south* of the green.","*Granny Oyster* is way over in the *northwest* corner. Ask her. Ask her *cheese!*"]);
     s.quest('c3_dream');return;}
-  await s.say('button',questReached('c3_clear')?"I packed snacks. Don't tell Iris I packed snacks.":pick(["Everyone's a bit wobbly because nobody's slept. I'm *fine.* I'm four years old and I've been awake for all of them.",'Did you ask everybody about the dream? There\'s only one. We have to *take turns.*']));
+  await s.say('button',questReached('c3_clear')?"I packed snacks. Don't tell Iris I packed snacks.":"Everybody's wobbly because nobody sleeps. I'm *fine.* I'm four years old and I've been awake for all of it.");await c3Tag(s,'button');
 }
 
 // ══ MUSHROOM HOLLOW ═══════════════════════════════════════════
@@ -590,11 +619,11 @@ defMap('hollow',{
     'MMMMMMMMMMMMMMMMMMMMMM.===...MMMMMMMMMMMMMMMMMMMMMMMMM',
   ],
   objects:[
-    ['ch03_circle',16,4,{}],['ch03_lid',21,8,{if:()=>flag('c3_done'),text:'The lid of a jam jar, punched full of holes with a fork. It was always going to be a jam jar.'}],
+    ['ch03_circle',16,4,{}],['ch03_lid',21,8,{if:()=>flag('c3_done'),text:'The lid of a jam jar, with holes punched in it by a fork. It\'s been waiting here for ten years.'}],
     ...[19,20,21,22,23,24].map(x=>['ch03_tree',x,15,{id:x===22?'ring':undefined,if:'!c3_parted',label:'Knock',talk:s=>c3Ring(s)}]),
     // the way in: they were smaller, last time
-    ['mushroom_giant',19,59,{}],['mushroom_giant',28,59,{}],['sign',22,58,{text:['*MUSHROOM HOLLOW*','Please do not pick the mushrooms.','Underneath, in a different hand: "they notice"']}],
-    ...[[21,56],[27,56],[19,54],[26,54],[18,50]].map(([x,y])=>['ch03_lean',x,y,{text:"It's leaning. You lean the other way. So does it."}]),
+    ['mushroom_giant',19,59,{}],['mushroom_giant',28,59,{}],['sign',22,58,{text:['*MUSHROOM HOLLOW*','Please do not pick the mushrooms.','Under that, in different handwriting: "they notice"']}],
+    ...[[21,56],[27,56],[19,54],[26,54],[18,50]].map(([x,y])=>['ch03_lean',x,y,{text:"The mushroom is leaning. You lean the other way. So does it."}]),
     ['glowshroom',17,56,{}],['mushroom_m',30,57,{}],['glowshroom',29,54,{}],['log_mossy',29,50,{}],['mushroom_s',16,51,{}],['mushroom_m',24,48,{}],
     ['ch03_snacks',26,49,{id:'stusnack',solid:true,text:'A picnic for one. There is one bite out of everything, including the *plate.*'}],['lantern_post',23,50,{}],['mushroom_giant',29,44,{}],['fairyring',17,47,{}],
     // crossroads
@@ -603,7 +632,7 @@ defMap('hollow',{
     // the west road
     ...[[3,35],[6,35],[10,35],[13,36],[4,40],[7,41],[12,40]].map(([x,y])=>['ch03_lean',x,y,{}]),['lantern_post',8,35,{}],['lantern_post',2,40,{}],['mushroom_giant',1,33,{}],['mushroom_giant',12,33,{}],
     // the pond
-    ['ch03_spring',41,43,{id:'quickup',talk:c3Up}],['rowboat',43,41,{}],['reeds',36,35,{}],['reeds',49,41,{}],['cattail',36,40,{}],['lilypad',42,37,{}],['lilypad',46,36,{}],['lilyflower',46,39,{}],['lilypad',44,39,{}],['bench',45,43,{text:'You sit. The pond has a perfect upside-down village in it.'}],['log_mossy',30,35,{}],['ch03_lean',33,36,{}],['mushroom_giant',48,33,{}],['glowshroom',51,38,{}],['mushroom_m',50,44,{}],['glowshroom',34,43,{}],
+    ['ch03_spring',41,43,{id:'quickup',talk:c3Up}],['rowboat',43,41,{}],['reeds',36,35,{}],['reeds',49,41,{}],['cattail',36,40,{}],['lilypad',42,37,{}],['lilypad',46,36,{}],['lilyflower',46,39,{}],['lilypad',44,39,{}],['bench',45,43,{text:'You sit. The whole village is in the pond, upside down.'}],['log_mossy',30,35,{}],['ch03_lean',33,36,{}],['mushroom_giant',48,33,{}],['glowshroom',51,38,{}],['mushroom_m',50,44,{}],['glowshroom',34,43,{}],
     ['ch03_butter',36,43,{id:'butterlog',if:'!c3b_butter',label:'Look',talk:s=>c3Butter(s)}],['ch03_butter',36,43,{bare:1,if:'c3b_butter',text:'A scraped log. Underneath: "Back in three weeks. - The Butter"'}],
     // the south glade: a ring of small ones, all looking at the same bit of ground
     ...[[37,51],[38,49],[41,49],[43,50],[43,52]].map(([x,y])=>['mushroom_m',x,y,{}]),['stump',45,52,{}],['mushroom_giant',44,57,{}],['glowshroom',33,55,{}],['mushroom_m',36,54,{}],['ch03_lean',33,50,{}],['log_mossy',49,51,{}],
@@ -615,16 +644,16 @@ defMap('hollow',{
     ['waterfall',32,12,{}],['ch03_bounce',31,20,{id:'hopA',hop:[38,20],talk:(s,o)=>c3Hop(s,o,38,20)}],['ch03_bounce',36,21,{id:'hopB',hop:[29,21],talk:(s,o)=>c3Hop(s,o,29,21)}],
     ['ch03_lean',41,18,{}],['ch03_lean',45,19,{}],['ch03_lean',45,22,{}],['ch03_lean',41,22,{}],['mushroom_giant',46,25,{}],['glowshroom',40,16,{}],['glowshroom',38,24,{}],['mushroom_m',44,15,{}],['glowshroom',13,7,{}],['glowshroom',30,9,{}],
     ...[['dig1',40,51],['dig2',9,25],['dig3',43,20]].map(([id,x,y])=>['dig_spot',x,y,{id,if:()=>questReached('c3_'+id)&&!flag('c3_'+id+'_done'),label:'Dig',talk:s=>c3Dig(s,id)}]),
-    ...[['dig1',40,51],['dig3',43,20]].map(([id,x,y])=>['dug_hole',x,y,{if:'c3_'+id+'_done'}]),['ch03_mound',9,25,{if:'c3_dig2_done'}],['ch03_boot',40,50,{if:()=>!!(ch3.boot||flag('c3_dig1_done')),label:'Look',text:'An *extraordinary* boot. The frog has had a letterbox put in.'}],
+    ...[['dig1',40,51],['dig3',43,20]].map(([id,x,y])=>['dug_hole',x,y,{if:'c3_'+id+'_done'}]),['ch03_mound',9,25,{if:'c3_dig2_done'}],['ch03_boot',40,50,{if:()=>!!(ch3.boot||flag('c3_dig1_done')),label:'Look',text:'An *extraordinary* boot. The frog has put in a mail slot.'}],
     ['pickup',40,55,{item:{id:'honey',n:1,flag:'it_h1'},if:'!it_h1'}],['pickup',5,20,{item:{id:'silknet',n:3,flag:'it_h2'},if:'!it_h2'}],['pickup',49,18,{item:{id:'growjelly',n:1,flag:'it_h3'},if:'!it_h3'}],['pickup',27,45,{item:{id:'berry',n:3,flag:'it_h4'},if:'!it_h4'}],['pickup',46,33,{item:{id:'waxcoat',n:1,flag:'it_h5'},if:'!it_h5'}],['pickup',15,40,{item:{id:'leafwrap',n:2,flag:'it_h6'},if:'!it_h6'}],['pickup',20,32,{item:{money:180,flag:'it_h7'},if:'!it_h7'}],
   ],
   npcs:[
-    {id:'stu',x:26,y:47,dir:'left',trainer:{name:'FORAGER STU',sight:5,team:[['slug',14],['carrion',14]],bg:'hollow',money:180,before:['Ooh. Is that one *edible?*','No, your *bug.* Is your bug edible?'],won:'I withdraw the question.',after:["I've eaten one of everything in this Hollow. The red ones made me see through time.",'Time is mostly queueing.']}},
-    {id:'gus',x:10,y:40,dir:'up',trainer:{name:'HIKER GUS',sight:5,team:[['shroomfly',14],['millipede',15]],bg:'hollow',money:200,before:["You'll never guess what they call me round here.",'...Go on. Guess. My name is *Gus.*'],won:"FUN GUS! It's FUN GUS! You never even *guessed!*",after:["Beetles, mate. You want beetles. They eat mushrooms for breakfast.","The lady up north has nothing *but* mushroomy bugs. I'm just saying. I'm a *fun guy.*"]}},
+    {id:'stu',x:26,y:47,dir:'left',trainer:{name:'FORAGER STU',sight:5,team:[['slug',14],['carrion',14]],bg:'hollow',money:180,before:['Ooh. Is that one *edible?*','No, your *bug.* Is your bug edible?'],won:'I withdraw the question.',after:["I've eaten one of everything in this Hollow. The red ones made me see through time.",'Time is mostly standing in line.']},talk:c3Chat},
+    {id:'gus',x:10,y:40,dir:'up',trainer:{name:'HIKER GUS',sight:5,team:[['shroomfly',14],['millipede',15]],bg:'hollow',money:200,before:["You'll never guess what they call me around here.",'...Go on. Guess. My name is *Gus.*'],won:"FUN GUS! It's FUN GUS! You never even *guessed!*",after:["Beetles, pal. You want beetles. They eat mushrooms for breakfast.","*Iris,* up in the village, has nothing *but* mushroom bugs. I'm just saying. I'm a *fun guy.*"]},talk:c3Chat},
     {id:'milo',x:24,y:26,dir:'left',trainer:{name:'CAMPER MILO',sight:8,team:[['mayfly',16],['fungus',16]],bg:'hollow',money:220,before:['Shhh! This is where it *happened.* Ten years ago, *this very path...*','A kid came up here in the dark. And then, *FWOOM.* Turned into *LIGHT.*'],won:'You fight like someone who\'s *heard* the story.'},talk:c3Milo},
     {id:'pike',x:40,y:38,dir:'right',noturn:true,talk:c3Pike},
-    {id:'flora',x:31,y:36,dir:'left',move:'wander',range:1,trainer:{name:'NIGHT JOGGER FLORA',team:[['cricket',15],['mayfly',15],['firefly',16]],bg:'hollow',money:260,before:["Can't sleep. So I run. Can't stop. So I *battle.* Keep up!"],won:'Ooh, lactic acid.',after:"Ten years of no sleep and I've got the resting heart rate of a *rock.*"}},
-    {id:'twill',x:35,y:50,dir:'down',trainer:{name:'RAMBLER TWILL',team:[['grub',15],['slug',15],['worm',16]],bg:'hollow',money:260,before:['I brought my grubs for some air. That big one\'s going to be a *Hercules* one day.','He doesn\'t believe me. Do you, lad.'],won:'He believes me *now.*',after:"There's a golden grub about, they say. Up past the telescope, where the caps run out. *You'd have to bounce.*"}},
+    {id:'flora',x:31,y:36,dir:'left',move:'wander',range:1,trainer:{name:'NIGHT JOGGER FLORA',team:[['cricket',15],['mayfly',15],['firefly',16]],bg:'hollow',money:260,before:["Can't sleep. So I run. Can't stop. So I *battle.* Keep up!"],won:'Ooh, lactic acid.',after:"Ten years without sleep, and I have the heart rate of a *rock.*"},talk:c3Chat},
+    {id:'twill',x:35,y:50,dir:'down',trainer:{name:'RAMBLER TWILL',team:[['grub',15],['slug',15],['worm',16]],bg:'hollow',money:260,before:['I brought my grubs out for some air. That big one\'s going to be a *Hercules* beetle one day.','He doesn\'t believe me. Do you, little guy?'],won:'He believes me *now.*',after:"They say there's a *golden grub* up in the village, past the telescope. *You'd have to bounce.*"},talk:c3Chat},
     {id:'jesse',x:22,y:35,dir:'down',if:()=>G.quest==='c3_jesse',talk:c3Jesse},
   ],
   exits:[
@@ -647,7 +676,7 @@ async function c3Arrive(s){
   setFlag('c3_in');s.rest('hollow',24,58,'up');s.bars(true);await s.fadeOut(0);
   await s.chapter(3,'SOMETHING IN THE MUSHROOMS');s.place('player',24,59,'up');await s.fadeIn(50);await s.wait(20);
   await s.walk('player','u2',{speed:20});
-  await s.read(['Mushroom Hollow. You came up this path once, at night, with a jar.','The mushrooms used to be taller.']);
+  await s.read(['Mushroom Hollow. The path goes *north.* You walked it once before, at night, with a jar.','The mushrooms used to be taller.']);
   await s.wait(20);await s.read('...No. *You* used to be shorter.');
   s.bars(false);s.quest('c3');
 }
@@ -656,40 +685,46 @@ async function c3LeanScene(s){
   await s.read('The mushrooms are leaning.');
   await s.walk('player','l2',{speed:16});await s.wait(40);s.face('player','right');await s.wait(20);
   await s.walk('player','r4',{speed:16});await s.wait(50);s.face('player','down');await s.wait(20);await s.emote('player','...',50);
-  await s.read(['They are leaning towards *you.*','You decide to walk a little faster.']);
+  await s.read(['They are leaning toward *you.*','You decide to walk a little faster.']);
+  await s.wait(20);await s.say('stu',["(from up the path) HEY! Don't mind them! They do that to *everybody!*","If you want the *village,* go north to the signpost, then *west!*"]);
   s.bars(false);s.quest('c3_village');
 }
+/** Somebody you have already battled: their own line, then whatever helps */
+async function c3Chat(s,e){await s.say(e.id,e.def.trainer.after);await c3Tag(s,e.id);}
 async function c3Hop(s,o,x,y){
   const first=!flag('c3_hopped')&&G.companion==='pig';
   if(first){setFlag('c3_hopped');await s.say('pig',['No.','Absolutely not. A pig has *four* feet for a *reason.*']);}
   await c3Leap(s,o,x,y);
-  if(first){await s.wait(20);await s.emote('pig','star',40);await s.say('pig',['...','Tell no one. And we are going back the same way.']);}
+  if(first){await s.wait(20);await s.emote('pig','star',40);await s.say('pig',['...','Tell no one. And we are going back the same way.','(sniff) *Oh.* East! At the very end of this path! *Hurry!*']);}
 }
 /** Ghost-story Milo has more to say when you've met him */
 async function c3Milo(s){
   if(flag('c3_done'))return s.say('milo',['I heard you went back. I heard you ate something off the ground and *flew.*',"I'm going to need you to slow down. I can't write this fast."]);
   const c=await s.choose('milo','A kid. And then, *FWOOM.* Nothing left but a *hat.*',['That was me','What happened to the hat?','Sounds made up'],{cancel:2});
-  if(c===0){await s.wait(20);await s.say('milo',["(laughs for quite a long time)","You don't *look* like light."]);}
+  if(c===0){await s.wait(20);await s.say('milo',["(laughs for a really long time)","You don't *look* like light."]);}
   else if(c===1)await s.say('milo','A *museum* has it. They charge five coins. For a HAT.');
-  else await s.say('milo',["There were *two* kids, my cousin says. The other one came back every day for a year and shouted at the ground.",'I leave that bit out. It gets a different sort of quiet round the fire.']);
+  else await s.say('milo',["There were *two* kids, my cousin says. The other one came back every day for a year and yelled at the ground.",'I leave that part out. The campfire gets a different kind of quiet.']);
+  await c3Tag(s,'milo');
 }
 
 async function c3Pike(s){
   if(flag('c3_done'))return s.say('pike','Slept like a log. Woke up on a log. *Different* log.');
   if(!c3Larva()&&G.quest==='c3_bits'){
-    await s.say('pike',["I'm not after fish. I'm after *nodding off.* All my *life*, not a nibble.",'You want a *larva?* Got a mosquito larva here. He keeps getting on the hook. I think he likes the ride.']);
-    await s.bug('mosquito',14,{met:'Borrowed from an angler',text:'*MOSQUITO LARVA* hopped in, before anybody asked him.'});setFlag('c3b_larva');
-    await s.say('pike','For *who?* The pig? ...Tell him to sit up straight, then. The larva, I mean. *And* the pig.');return;}
-  await s.say('pike',c3Larva()&&questReached('c3_bits')&&!questPast('c3_bits')?"That larva of yours has excellent posture. He'd look well on a *plate.*":["Shh. I very nearly yawned.",'...Gone. You frightened it.']);
+    await s.say('pike',["I'm not fishing for fish. I'm fishing for *sleep.* All my *life,* and not one nibble.",'You want a *larva?* I\'ve got a mosquito larva here. He keeps getting on the hook. I think he likes the ride.']);
+    await s.bug('mosquito',14,{met:'Borrowed from an angler',text:'*MOSQUITO LARVA* hopped into your bag before anybody asked him.'});setFlag('c3b_larva');
+    await s.say('pike','He\'s for *who?* The pig? ...Tell him to sit up straight, then. The larva, I mean. *And* the pig.');await c3BitDone(s);return;}
+  await s.say('pike',c3Larva()&&questReached('c3_bits')&&!questPast('c3_bits')?"That larva of yours has excellent posture. He'd look good on a *plate.*":["Shh. I almost yawned.",'...It\'s gone. You scared it off.']);
+  await c3Tag(s,'pike');
 }
 async function c3Butter(s){
-  if(G.quest!=='c3_bits'){await s.read(["*Witches' butter.* It's orange. It wobbles.",'It looks like a jelly that got some bad news.']);return;}
+  if(G.quest!=='c3_bits'){await s.read(["*Witches' butter.* It's orange. It wobbles.",'It looks like a dessert that got some bad news.']);return;}
   await s.read(["*Witches' butter.* You reach for it, and it wobbles.","You haven't touched it yet."]);await s.shake(2,20);
-  await s.emote('player','!',30);await s.read('Something under the log would like a word.');
+  await s.emote('player','!',30);await s.read('Something under the log wants a word with you.');
   await s.wild('fungus',16,{noRun:true,bg:'hollow'});
   setFlag('c3b_butter');s.sfx('item');World.refresh();await s.read(["You scrape off a curl of *witches' butter.*",'It wobbles all the way into your bag.']);await c3BitDone(s);
 }
-async function c3BitDone(s){if(c3Bits()===4)await s.read("That's everything. Back to *Cook Cep* at the inn!");}
+/** One more thing off Cook Cep's list */
+async function c3BitDone(s){await s.read(["You check Cook Cep's list."].concat(c3Where()));}
 
 // ── the three digs ──
 async function c3Dig(s,id){
@@ -704,26 +739,26 @@ async function c3Dig(s,id){
     await dig(4);ch3.boot=1;World.refresh();s.sfx('pop');World.burst(o.x*16+8,o.y*16-4,'dust',10,{c:'#8c6c80'});await s.wait(40);await s.emote('pig','...',50);
     await s.read("It's a boot.");await s.say('pig',"It is an *extraordinary* boot.");
     await s.read("There's a frog in the boot. There's a card under the frog.");s.sfx('paper');
-    await s.read(['*SORRY WE MISSED YOU!* We called to collect one (1) item.','*Reason not collected:* ~small person in the way.~']);
+    await s.read(['*SORRY WE MISSED YOU!* We came to collect one (1) item.','*Reason not collected:* ~small person in the way.~']);
     await s.wait(30);s.music(null);await s.wait(40);
-    await s.read(["There's a date on it. Ten years old, to the day.","You know that date. It's on your *hospital bracelet.*"]);
+    await s.read(["There's a date on it, from ten years ago.","You know that date. It's on your *hospital bracelet.*"]);
     await s.emote('player','...',60);addItem('slip');s.sfx('item');await s.wait(10);s.mapMusic();
-    await s.say('pig',['Do put it down. One does not know where it has been.','*Onward.* I smell something in the west. Something *aged.*']);
+    await s.say('pig',['Do put it down. One does not know where it has been.','*Onward.* I smell something *aged.* Back to the signpost, north to the campfire, then *west.*']);
     setFlag('c3_dig1_done');ch3.boot=0;s.bars(false);s.quest('c3_dig2');return;}
   if(id==='dig2'){
     const again=flag('c3_lin');
     await s.say('pig',again?'He\'s put himself *back.* I admire that. Again!':['(sniff) Oh. *Oh,* yes. Mature. Full-bodied. A little damp.','Ten years in the ground, I should say. *Untouched.*']);
     await dig(5);await s.wait(10);
     s.spawn({id:'linus',sprite:'man4',x:o.x,y:o.y,dir:'down'});await s.jump('linus',2.6);await s.emote('linus','anger',40);
-    if(again)await s.say('linus','TWICE! *TWICE* in one day! I\'d just got the *corners* warm!');
+    if(again)await s.say('linus','TWICE! *TWICE* in one day! I just got the *corners* warm!');
     else{await s.say('linus',['Do you *MIND?*','I had *eight hours* going there! I had a *streak!*']);
       await s.say('pig','Full-bodied, I said. I stand by it.');
-      await s.say('linus',["Nobody sleeps up in that village! So I come down here, I have myself *buried,* and I get a light dusting of spores!",'And I would like to say goodnight to you. With *beetles.*']);}
+      await s.say('linus',["Nobody can sleep up in that village! So I come down here and get myself *buried,* with a light dusting of spores!",'And now I\'d like to say goodnight to you. With *beetles.*']);}
     setFlag('c3_lin');s.bars(false);
-    await s.battle({name:'SPORE-BATHER LINUS',sprite:'man4',who:'linus',team:[['carrion',16],['slug',16],['grub',17]],bg:'hollow',money:260,lose:'...Actually, I feel quite sleepy now. Thank you.'});s.bars(true);
-    await s.say('linus',["You know what's funny? Down there, I don't get the circle dream.","I get *humming.* Lovely, it is. Like somebody huge, doing the washing-up."]);
+    await s.battle({name:'SPORE-BATHER LINUS',sprite:'man4',who:'linus',team:[['carrion',16],['slug',16],['grub',17]],bg:'hollow',money:260,lose:'...Actually, I feel pretty sleepy now. Thank you.'});s.bars(true);
+    await s.say('linus',["You know what's funny? Under the ground, I don't get the circle dream.","I get *humming.* It's nice. Like somebody huge, doing the dishes."]);
     await s.emote('linus','zzz',50);s.despawn('linus');setFlag('c3_dig2_done');World.refresh();
-    await s.say('pig',['...','Next.','(sniff) Now... *wait.* East. Over the water. I have not smelled that since I was a *piglet.*']);
+    await s.say('pig',['...','Next.','(sniff) Now... *wait.* I have not smelled *that* since I was a piglet.','*East!* Past the red tent, and over the stream! Please do not let it be by *bouncy mushroom.*']);
     s.bars(false);s.quest('c3_dig3');return;}
   // the third dig, always
   if(!flag('c3_mil')){s.music(null);await s.wait(40);await s.emote('pig','!',40);
@@ -734,11 +769,11 @@ async function c3Dig(s,id){
   setFlag('c3_mil');s.bars(false);await s.wild('millipede',18,{noRun:true,nocatch:true,boss:true,bg:'hollow',music:'boss'});
   s.bars(true);s.music(null);await s.wait(20);await dig(2);s.flash('#fff0d0',20);await s.wait(20);
   setFlag('c3_dig3_done');await s.give('truffle');
-  await s.wait(20);await s.say('pig',['Forty years I have looked for that one. My *mother* looked for that one.','It is right there. I have a mouth. I have no *manners.* It would be so easy.']);
+  await s.wait(20);await s.say('pig',['Forty years I have looked for that truffle. My *mother* looked for that one.','It is right there. I have a mouth. I have no *manners.* It would be so easy.']);
   await s.wait(70);s.face('pig',side>0?'right':'left');await s.wait(40);
   await s.say('pig',['Take it. Quickly. Before I remember that I am a pig.']);
   await s.wait(30);s.face('pig','player');await s.emote('pig','?',36);
-  await s.say('pig',["(sniff) There is somebody on the path. They have been standing there since noon.",'They smell of rain, and *potato.*']);
+  await s.say('pig',["Take it to *Iris.* Back over the stream, *south* down the path, then *west.*","(sniff) There is somebody on that path. They have been standing there since noon.",'They smell of rain, and *potato.*']);
   await s.say('pig',['I shall go the other way. That is not a conversation for pigs.']);
   s.companion(null);s.spawn({id:'pig2',sprite:'pig',x:o.x+side,y:o.y,dir:'up'});await s.walk('pig2',side>0?'u1 r4':'u1 l2',{speed:8});s.burst('pig2','dust',8);s.despawn('pig2');
   s.mapMusic();s.bars(false);s.quest('c3_jesse');
@@ -750,7 +785,7 @@ async function c3Jesse(s){
   const p=World.player;if(p.y>32||p.y<30||Math.abs(p.x-22)>5){await s.fadeOut(14);s.place('player',22,31,'down');await s.fadeIn(14);}else await s.walk('player',[22,31],{speed:14});
   s.place('jesse',22,35,'down');s.face('player','down');await s.wait(40);
   await s.pan(22,34,50);await s.wait(50);
-  await s.read("There's somebody on the path. They haven't turned round.");await s.wait(30);
+  await s.read("There's somebody on the path. They haven't turned around.");await s.wait(30);
   await s.say('jesse','Heard you woke up.');await s.wait(50);
   const c=await s.choose(null,'',['...Jesse?','You got tall.',"You didn't visit."]);
   if(c===0)await s.say('jesse','Last time I checked.');
@@ -758,17 +793,17 @@ async function c3Jesse(s){
   if(c===2){await s.emote('jesse','...',80);await s.say('jesse',"...Must've just missed you.");}
   await s.wait(30);s.face('jesse','up');await s.wait(40);
   setFlag('metJesse');
-  await s.read('*Jesse.* When you last saw them they were nine, and holding the torch.');
+  await s.read('*Jesse.* When you last saw them they were nine, and holding the flashlight.');
   await s.say('jesse',['You look *terrible.* I mean that nicely.',"What time is it?"]);
-  await s.read("It's nearly four.");await s.wait(50);
+  await s.read("It's almost four o'clock.");await s.wait(50);
   await s.say('jesse','Huh.');await s.wait(60);await s.say('jesse',"...I don't have to be anywhere.");await s.wait(50);
-  await s.say('jesse',['Right! Battle. That\'s how this goes. Two people, one path.',"Don't go easy on me just because I look *amazing.*"]);
+  await s.say('jesse',['Okay! Battle. That\'s how this goes. Two people, one path.',"Don't go easy on me just because I look *amazing.*"]);
   const r=await s.battle({name:'JESSE',sprite:'jesse',who:'jesse',team:[['cricket',17],['hornet',18]],bg:'hollow',music:'rival',money:300,canLose:true,lose:"Okay. *Okay.*",
     events:[{when:'start',once:true,do:async ui=>{await ui.say('jesse','You still hold the net like a *spoon.*');}},{when:'hp',index:1,below:.5,once:true,do:async ui=>{await ui.say('jesse',"Ten years flat on your back, and you're *still* like this.");}}]});
   s.music(null);await s.wait(30);
-  await s.say('jesse',r==='win'?["Unbelievable. You nap for ten years and I'm the one who's *tired.*"]:["Ha! See, I've been *practising.* You should try it. You start by being awake."]);
+  await s.say('jesse',r==='win'?["Unbelievable. You nap for ten years and I'm the one who's *tired.*"]:["Ha! See, I've been *practicing.* You should try it. You start by being awake."]);
   await s.wait(60);s.face('jesse','right');await s.wait(50);
-  await s.say('jesse',["I've got something that's...",'I got you a thing. For winning. For *losing.* Whatever. It\'s a reward.']);
+  await s.say('jesse',["I have something that's...",'I got you a thing. For winning. For *losing.* Whatever. It\'s a reward.']);
   await s.all(s.walk('jesse','u1',{speed:26}),(async()=>{await s.wait(24);await s.walk('player','l1 d3',{speed:20});s.face('player','right');})());s.face('jesse','left');await s.wait(50);
   // the box. Hands, and no faces.
   const box=ch3.show({jesse:1});await s.wait(80);
@@ -776,13 +811,13 @@ async function c3Jesse(s){
   await s.say('jesse','Here. Take it.');
   box.youTo=1;await s.wait(130);box.jesseTo=0;await s.wait(90); // four hands, for a bit longer than you need
   box.lidTo=1;s.sfx('squeak');await s.wait(60);
-  await s.read(["There's a *pillbug* in there. An ordinary grey one, fast asleep.",'He has his own *pillow.*']);
+  await s.read(["There's a *pillbug* in there. An ordinary gray one, fast asleep.",'He has his own *pillow.*']);
   const d=await s.choose(null,'',['A pillbug?','Why are you giving me this?','Does he have a name?']);
   if(d===0){await s.say('jesse','Yep.');await s.wait(40);await s.say('jesse',"It's a pillbug.");}
   if(d===1){await s.wait(70);await s.say('jesse','I don\'t know. You like bugs.');}
   if(d===2){await s.read('Jesse opens their mouth.');await s.wait(80);await s.read('Jesse closes it again.');}
   await s.wait(30);
-  await s.say('jesse',["He eats potato peel. Not the potato. The *peel.*","He'll pretend he wants the potato. Don't fall for it."]);
+  await s.say('jesse',["He eats potato peels. Not the potato. The *peel.*","He'll pretend he wants the potato. Don't fall for it."]);
   await s.wait(40);await s.say('jesse',"And don't put him in a jar.");await s.wait(60);await s.say('jesse','I mean it.');
   if(!flag('gotPillbug')){const b=newBug('pillbug',Math.max(16,partyLevel()-2),{key:'king',met:'A gift from Jesse'}),w=gainBug(b);setFlag('gotPillbug');s.sfx('item');await s.read('*PILLBUG* joined you.',{});if(w==='box')await s.read(["Your team is full, so on paper he's at the *BUG HOTEL.* You can swap him in from the menu.",'The lunchbox stays under your arm.']);}
   await s.wait(20);s.face('jesse','right');ch3.hide();await s.wait(50);
@@ -790,28 +825,30 @@ async function c3Jesse(s){
   await s.walk('jesse','d2',{speed:18});await s.wait(70);await s.emote('jesse','...',70);
   await s.say('jesse','Hey.');await s.wait(80);
   await s.say('jesse',"...Nothing. It's good. You being up. It's good.");await s.wait(20);
-  s.face('player','down');await s.walk('jesse','d5 r3 d5',{speed:12});s.hide('jesse');
+  s.face('player','down');await s.walk('jesse','d2',{speed:12});s.face('jesse','up');await s.wait(20);
+  await s.say('jesse',"And take that truffle to *Iris,* would you? It *stinks!* The village is *west!*");
+  await s.walk('jesse','d3 r3 d5',{speed:12});s.hide('jesse');
   await s.wait(90);
   const b2=ch3.show({you:1,lid:1});await s.wait(70);
-  await s.read('The lunchbox is warm, as if somebody has been holding it all day.');await s.wait(20);
+  await s.read('The lunchbox is warm, like somebody has been holding it all day.');await s.wait(20);
   b2.wakeTo=1;s.sfx('chirp');await s.wait(190);
   await s.read('He looks at you for a very long time.');await s.wait(70);
-  b2.wakeTo=0;await s.wait(70);await s.read('Then he rolls himself back up. It takes him *two goes.*');
+  b2.wakeTo=0;await s.wait(70);await s.read('Then he rolls himself back up. It takes him *two tries.*');
   ch3.hide();await s.camBack(24);s.bars(false);s.mapMusic();s.quest('c3_show');
 }
 
 // ── the clearing ──
 async function c3Ring(s){
-  if(!questReached('c3_clear')){await s.read(['The mushrooms are standing shoulder to shoulder.','You step left. They step left.']);return;}
+  if(!questReached('c3_clear')){await s.read(['The mushrooms are standing shoulder to shoulder. You step left. They step left.','They won\'t move for you. Maybe for somebody who *talks* to mushrooms.']);return;}
   if(G.companion!=='iris')s.companion('iris');
   s.bars(true);const P=World.player;await s.walk('iris',[clamp(P.x+(P.x<23?1:-1),20,23),P.y],{speed:16});s.face('iris','up');s.face('player','up');
-  await s.say('iris',["They've been like this for ten years. They won't let anybody by.",'(knocks, very politely)','It\'s only us. I\'ve brought them *back.*']);
+  await s.say('iris',["They've been like this for ten years. They won't let anybody by.",'(knocks, very politely)','It\'s only us. Look who I brought *back.*']);
   s.music(null);await s.wait(50);
   const ts=World.objs.filter(o=>o.type==='ch03_tree'&&o.y===15&&o.o.if);
   for(const o of ts){o.hurt=true;s.sfx('pop');await s.wait(9);}await s.hum(40);
   for(let i=0;i<3;i++){for(const o of[ts[2-i],ts[3+i]])if(o){World.burst(o.x*16+8,o.y*16+4,'spark',12,{c:'#c8a8ff'});World.burst(o.x*16+8,o.y*16+12,'dust',6,{c:'#d8c8e8'});World.objs=World.objs.filter(q=>q!==o);}s.sfx('whoosh',{v:.6});await s.wait(20);}
   setFlag('c3_parted');World.refresh();await s.wait(20);
-  await s.say('iris',["...Oh. They *shuffled.* I've never seen one shuffle.","I'm going to have to throw away *four* books."]);
+  await s.say('iris',["...Oh. They *shuffled.* I've never seen one shuffle.","I'm going to have to throw away *four* books.","Come on. *North,* into the circle."]);
   s.bars(false);s.mapMusic();s.quest('c3_eat');
 }
 async function c3Dream(s){
@@ -819,7 +856,7 @@ async function c3Dream(s){
   s.music('sad');s.place('player',22,12,'up');s.place('iris',23,12,'up');await s.pan(21,9,60);await s.wait(30);
   await s.read(['A circle where no mushroom will grow.','Not one. Not in ten years.']);
   await s.walk('player',[21,10],{speed:20});await s.walk('iris',[22,10],{speed:18});s.face('iris','up');
-  await s.say('iris',["They won't tell me why. Mushrooms remember *everything,* it's all they do.",'But I ask them about this place, and they just hold each other\'s hands.']);
+  await s.say('iris',["They won't tell me why. Mushrooms remember *everything.* It's all they do.",'But I ask them about this place, and they just hold each other\'s hands.']);
   await s.read("There's something in the very middle, half sunk in the dirt. The lid of a *jam jar.*");
   await s.read(['It has little holes punched in it. The kind you make with a fork.','You remember the fork.']);
   await s.wait(40);await s.emote('iris','!',30);
@@ -829,27 +866,27 @@ async function c3Dream(s){
   for(const[id,x,y]of crowd){const e=s.spawn({id:'cr_'+id,sprite:CAST[id].sprite,x,y,dir:'up'});e.lan=id!=='pig';}
   await s.wait(30);
   await s.say('dorma',"We weren't following you.");await s.say('blewit','We *were* following you.');await s.say('button','We brought SNACKS!');
-  await s.say('pig','I was merely passing.');await s.say('bello',"He's wearing a nightcap.");await s.say('pig','I was passing *slowly.*');
+  await s.say('pig','I was merely passing by.');await s.say('bello',"He's wearing a nightcap.");await s.say('pig','I was passing by *slowly.*');
   await s.all(...crowd.map(([id,,,x,y],i)=>(async()=>{await s.wait(i*8);await s.walk('cr_'+id,[x,y],{speed:12});s.face('cr_'+id,'player');})()));
   await s.camBack(30);s.face('iris','left');s.face('player','up');
-  await s.say('oyster',['Ten years we\'ve had the start of that dream, love. Every night. Never the end.','Somebody ought to go and see how it *finishes.*']);
+  await s.say('oyster',['Ten years we\'ve had the start of that dream, dear. Every night. Never the end.','Somebody ought to go and see how it *ends.*']);
   await s.say('iris',["Sit down in the middle. Eat the truffle. I'll hold your hand."]);
   await s.walk('player',[21,8],{speed:22});await s.walk('iris',[22,8],{speed:18});s.face('iris','left');s.face('player','down');
   const c=await s.choose('iris',"I won't let go. I'm very strong. It's all the *stirring.*",["What if I don't wake up?",'What will I see?',"I'm ready"]);
-  if(c===0){await s.wait(30);await s.say('iris',['Then we\'ll keep your bed made.','...That was meant to be comforting. I don\'t get out much.']);}
-  if(c===1)await s.say('iris',"One of his *potatoes* gave me a long corridor and a man selling hats. This is the *hat*.");
+  if(c===0){await s.wait(30);await s.say('iris',['Then we\'ll keep your bed made.','...That was supposed to be comforting. I mostly talk to mushrooms.']);}
+  if(c===1)await s.say('iris',"The last truffle he dug up was a *potato.* It showed me a man selling hats. This one's *bigger.*");
   if(c===2)await s.say('iris','Nobody ever is. Open wide.');
   // someone else came too
   await s.wait(20);{const e=s.spawn({id:'jesse9',sprite:'jesse',x:14,y:9,dir:'right'});e.lan=1;await s.pan(15,8,50);await s.wait(70);await s.emote('jesse9','...',70);
   await s.wait(40);e.lan=0;s.sfx('tick');await s.wait(50);s.face('jesse9','left');await s.wait(30);await s.walk('jesse9','l2',{speed:20});s.despawn('jesse9');}await s.wait(20);await s.pan(21,8,50);
   s.take('truffle');s.sfx('eat');await s.wait(40);
-  await s.read(['It tastes like soil. And rain. And the inside of a tent.','It tastes like being *nine.*']);
+  await s.read(['It tastes like dirt. And rain. And the inside of a tent.','It tastes like being *nine.*']);
   s.music('memory');await s.wait(30);await s.hum(80);
   for(const id of['button','oyster','cep','blewit','morel','enoki','bello','dorma']){const e=s.ent('cr_'+id);if(e){e.emote={k:'zzz',t:400};s.sfx('pop',{v:.4});}await s.wait(18);}
-  await s.read('One after another, all round the circle, the people of Sporeham *fall asleep.*');
+  await s.read('One after another, all around the circle, the people of Sporeham *fall asleep.*');
   {const e=s.ent('cr_pig');if(e)e.emote={k:'zzz',t:400};}await s.wait(30);await s.say('pig',"(snore) ...No, no. I'm *awake.* I'm resting my snout. (snore)");
   for(let i=0;i<40;i++){ch3.glow=i/40*.9;await s.wait(2);}
-  await s.say('iris',["There. The circle's lighting up. *Oh,* it's...",'...Give my regards to... whoever... it...']);
+  await s.say('iris',["There. The circle's lighting up. *Oh,* it's...",'...Say hello to... whoever... it...']);
   s.ent('iris')&&(s.ent('iris').emote={k:'zzz',t:300});await s.hum(90);await s.wait(20);
   await s.read(['Her hand is still holding on. ~Very tightly.~','~And the whole sky leans down to look at you.~']);
   setFlag('c3_done');s.companion(null);s.bars(false);await s.fadeOut(70,'#fff');ch3.glow=0;s.despawn('iris');for(const[id]of crowd)s.despawn('cr_'+id);
@@ -865,10 +902,10 @@ const C3_OUT={x:0,h:1,w:2,to:'sporeham',dir:'down',fixed:true};
 defMap('irislab',{
   name:"IRIS'S LABORATORY",theme:'ch03_in',light:c3In,music:'dept',bg:'hollow',start:[6,8],startDir:'up',gates:{door:[6,8]},weather:'spores',drawOver:c3Pill,
   rows:['##############','##############','#____________#','#____________#','#____""""____#','#____""""____#','#____________#','#____________#','#____________#','######cc######'],
-  objects:[['ch03_tally',4,1,{label:'Read',text:["Ten years of numbers, in chalk. One a day. They only ever go *down.*",'The last few aren\'t days any more. Somebody has started writing *hours.*']}],['ch03_window',8,1,{}],
-    ['bookcase',1,2,{text:'"WHAT THE MUSHROOMS SAID", volumes 1 to 40. Volume 41 just says: "They\'ve gone shy."'}],['mushroom_rack',10,2,{}],['cauldron',11,5,{text:'It smells of wet *coat*. There\'s a label. It says *TUESDAY.*'}],['distiller',1,5,{}],['microscope',12,3,{}],
+  objects:[['ch03_tally',4,1,{label:'Read',text:["Ten years of numbers, in chalk. One a day. They only go *down.*",'The last few aren\'t days anymore. Somebody started writing *hours.*']}],['ch03_window',8,1,{}],
+    ['bookcase',1,2,{text:'"WHAT THE MUSHROOMS SAID", volumes 1 to 40. Volume 41 just says: "They got shy."'}],['mushroom_rack',10,2,{}],['cauldron',11,5,{text:'It smells like a wet *coat.* There\'s a label. It says *TUESDAY.*'}],['distiller',1,5,{}],['microscope',12,3,{}],
     ['mushroom_telephone',6,3,{id:'phone',label:'Listen',talk:async s=>{await s.read(c3Done()?'*Tock.* ...*Tock.* Much slower. Almost as if it\'s waiting for you to catch up.':'You put your ear to it. A long way down, somebody is *counting.*');}}],
-    ['glowshroom',1,8,{}],['glowshroom',12,8,{}],['mushroom_s',3,8,{}],['plant_pot',12,7,{text:'It\'s a mushroom in a plant pot. It looks a bit embarrassed.'}],['rug_round',5,6,{flat:true}],['pickup',2,7,{item:{id:'growjelly',n:1,flag:'it_i1'},if:'!it_i1'}]],
+    ['glowshroom',1,8,{}],['glowshroom',12,8,{}],['mushroom_s',3,8,{}],['plant_pot',12,7,{text:'It\'s a mushroom in a plant pot. It looks a little embarrassed.'}],['rug_round',5,6,{flat:true}],['pickup',2,7,{item:{id:'growjelly',n:1,flag:'it_i1'},if:'!it_i1'}]],
   npcs:[{id:'iris',x:8,y:5,dir:'left',noturn:true,if:()=>!c3Night(),talk:c3Iris}],
   exits:[{...C3_OUT,x:6,y:9,at:'lab'}],
 });
@@ -876,23 +913,24 @@ async function c3Iris(s){
   if(c3Done())return s.say('iris',flag('gameDone')?["The phone rang this morning. Nobody was counting. They just wanted to know *how you were.*",'I said you were asleep. They were *so* pleased.']:["You talked in your sleep, you know. Eleven hours of it. I wrote it all down.",'Most of it was *directions.*']);
   if(G.quest==='c3_iris'){
     s.face('iris','left');await s.say('iris','*Shh.* It\'s on the phone.');await s.wait(40);await s.read('*Tock. Tock. Tock.*');await s.wait(20);s.face('iris','player');await s.emote('iris','!',30);
-    await s.say('iris',['Oh! It\'s *you.* You\'re late.',"Ten years. No, that's fine. That's *inside the window.*"]);
+    await s.say('iris',['Oh! It\'s *you.* You\'re late.',"Ten years. No, that's fine. That's still inside the *delivery window.*"]);
     await s.say('iris',["I'm Iris. I brew things, and I talk to mushrooms. Mostly they talk to *me.* Mostly about *you.*",'You left something in the ground when you fell. The *front half* of a dream.']);
-    await s.say('iris',["The mushrooms remember it. We live on the mushrooms. So every night, everybody here gets a bit of it.",'And it *stops,* love. Right at the good bit. Nobody can sleep through that.']);
+    await s.say('iris',["The mushrooms remember it. We live on the mushrooms. So every night, everybody here gets a piece of it.",'And it *stops,* dear. Right at the good part. Nobody can sleep through that.']);
     const c=await s.choose('iris','You\'ll have to come and dream the rest.',['How?','Do I have to?'],{cancel:1});if(c===1)await s.say('iris','No. But there are eighteen people out there who\'d like to go to bed.');
-    await s.say('iris',["With a *mystery truffle.* You eat it on the spot, and it finds the end for you.",'There\'s one. There\'s only ever one. And only one nose that can find it.']);
-    await s.say('iris',["He lives at *LE STY,* over by the round houses. He's a pig.",'Don\'t *tell* him he\'s a pig. He knows. He\'ll bring it up himself.']);
+    await s.say('iris',["With a *mystery truffle.* You eat it where you fell, and it shows you the end of the dream.",'There\'s only ever *one.* And only one nose can find it.']);
+    await s.say('iris',["He lives at *LE STY,* the one with white pillars, in the *southwest* corner. He's a pig.",'Don\'t *tell* him he\'s a pig. He knows. He\'ll bring it up himself.']);
     s.quest('c3_pig');return;}
   if(G.quest==='c3_show')return c3Show(s);
-  await s.say('iris',{c3_pig:'Le Sty. Over the west bridge, by the round houses. Wipe your feet. Then wipe them *again.*',c3_jesse:"You've got it! I can smell it from here. *Come up,* come up, don't run on the bridges!"}[G.quest]||(questReached('c3_dig1')?"He's digging? Good. Don't rush him. He's an *artist.* He'll tell you.":'He wants feeding first? He would. *Cook Cep,* at the inn. Tell her it\'s for the pig. She\'ll sigh.'));
+  if(G.quest==='c3_cook')return s.say('iris','He wants *dinner* first? Of course he does. *Cook Cep,* at the inn, south of the green. She\'ll sigh.');
+  await s.say('iris',{c3_pig:'Wipe your feet before you go in. Then wipe them *again.*',c3_bits:"Dinner for the pig? Oh, he's *picky.*",c3_serve:'I can smell that gratin from here. It smells *dramatic.*'}[G.quest]||"He's digging? Good. Don't rush him. He's an *artist.* He'll tell you.");await c3Tag(s,'iris');
 }
 async function c3Show(s){
   if(!flag('c3_phoned')){
     s.music(null);await s.say('iris','Is that...');await s.wait(40);await s.say('iris',['*Oh,* that\'s a beauty. That\'s older than the *village.*','And who\'s this in your pocket?']);
     ch3.pill={on:1,x:5,y:-4,dir:'right'};s.burst('player','spark',5);s.sfx('chirp');await s.wait(40);await s.read('The pillbug has climbed out of his lunchbox. He is standing on your sleeve, looking at Iris.');await s.wait(40);
     await s.say('iris',['Hm. Fourteen legs. Gills.','*Technically,* that\'s a crustacean.']);await s.wait(30);
-    await s.say('iris',["He's a very small *lobster,* love. Don't tell the museum.",'Where did you get him?']);
-    await s.read('You tell her about Jesse. She listens to the whole of it without looking up.');await s.say('iris',"...And they didn't say why. No. They *wouldn't.*");
+    await s.say('iris',["He's a very small *lobster,* dear. Don't tell the museum.",'Where did you get him?']);
+    await s.read('You tell her about Jesse. She listens to the whole thing without looking up.');await s.say('iris',"...And they didn't say why. No. They *wouldn't.*");
     await s.wait(30);await s.walk('iris',[7,5],{speed:18});s.face('iris','up');
     await s.say('iris',["Now you'd better hear this. Pick up the phone.",'It used to count in *days.* Since you woke up, it counts in *hours.*']);
     const ph=World.objs.find(o=>o.o.id==='phone');s.face('player','up');await s.walk('player',[6,5],{speed:16});s.face('player','up');
@@ -903,14 +941,14 @@ async function c3Show(s){
     await s.read('*"...Six hundred and two."*');await s.wait(40);if(ph)ph.hurt=true;await s.wait(26);if(ph)ph.hurt=false;ch3.pill={on:1,x:5,y:-4,dir:'right'};
     s.face('iris','player');await s.emote('iris','!',40);
     await s.say('iris',['It has never said *"oh"* before.','Ten years. I\'ve got it *all written down.*']);s.mapMusic();setFlag('c3_phoned');ch3.pill=null;}
-  await s.say('iris',["Right. A truffle shows you everything you're carrying. I need to know you can *put it down again.*",'So. Battle me. It\'s that or a *questionnaire.*']);
+  await s.say('iris',["Now. A truffle shows you everything you're carrying. I need to know you can *put it down again.*",'So. Battle me. It\'s that or a *questionnaire.*']);
   await s.battle({name:'IRIS',sprite:'iris',who:'iris',team:[['shroomfly',18],['millipede',18],['fungus',19]],bg:'hollow',music:'boss',money:900,boss:true,lose:'There. You came back up. *Good.*',
     events:[{when:'start',once:true,do:async ui=>{await ui.say('iris',"Mine are mushrooms, mostly. They're not in a hurry.");}},{when:'hp',index:1,below:.45,once:true,do:async ui=>{await ui.say('iris','Hold on, dear. Everybody up here is *holding hands* under the floor.');ui.flash('#c8f0d0',14);ui.sfx('heal');ui.heal('foe',.25);await ui.say('iris','That\'s the mycelium. It *shares.*');}}]});
   await s.say('iris',["That'll do. That'll do *nicely.*",'You fight like you\'ve got somewhere to be. Here. This has been growing on the windowsill for you.']);
   await s.crest('spore');s.heal();
-  await s.say('iris',["Now. Down to the clearing, where they found you. The mushrooms have put a *wall* round it.","I'll have to knock. And bring a jumper. It's a long dream."]);
+  await s.say('iris',["Next stop is the clearing where they found you. It's down in the *Hollow,* at the *north* end of the path.","The mushrooms put a *wall* around it, so I'll have to knock. And bring a sweater. It's a long dream."]);
   s.rest('irislab',6,7,'up');s.companion('iris');World.refresh();s.quest('c3_clear');
-  await s.say('iris','Don\'t mind the lanterns. That\'s only the *neighbours.*');
+  await s.say('iris',['Out over the *east* bridge, dear, then *north* up the path.','Don\'t mind the lanterns behind us. That\'s only the *neighbors.*']);
 }
 
 defMap('pigsty',{
@@ -918,109 +956,109 @@ defMap('pigsty',{
   rows:['############','############','#__________#','#__________#','#__________#','#____""____#','#____""____#','#____""____#','#____""____#','#####cc#####'],
   objects:[...[1,3,7,9].map(x=>['ch03_drape',x,1,{}]),['painting',5,1,{text:'A portrait of his mother. She\'s holding an acorn like a champion.'}],
     ['ch03_table',4,4,{if:()=>!questReached('c3_serve')||questPast('c3_serve')}],['ch03_table',4,4,{plate:1,if:()=>G.quest==='c3_serve'&&ch3.lan}],['ch03_table',4,4,{if:()=>G.quest==='c3_serve'&&!ch3.lan}],
-    ['ch03_chaise',8,3,{text:'A chaise longue. Even the cushions have cushions.'}],['bookcase',1,2,{text:'"TRUFFLES I HAVE KNOWN." Volume one of one. It\'s all *photographs.*'}],['velvet_rope',3,7,{}],['velvet_rope',7,7,{}],['lamp_floor',1,7,{}],['lamp_floor',10,7,{}],['vase',10,2,{}]].filter(o=>OBJ[o[0]]),
+    ['ch03_chaise',8,3,{text:'A very fancy couch. Even the pillows have pillows.'}],['bookcase',1,2,{text:'"TRUFFLES I HAVE KNOWN." Volume one of one. It\'s all *photographs.*'}],['velvet_rope',3,7,{}],['velvet_rope',7,7,{}],['lamp_floor',1,7,{}],['lamp_floor',10,7,{}],['vase',10,2,{}]].filter(o=>OBJ[o[0]]),
   npcs:[{id:'pig',x:5,y:3,dir:'down',noturn:true,if:()=>G.companion!=='pig'&&!c3Night(),talk:c3Pig,label:'Approach'}],
   exits:[{...C3_OUT,x:5,y:9,at:'pig'}],
 });
 async function c3Pig(s){
-  if(c3Done())return s.say('pig',flag('gameDone')?["One hears one is now *King.* Congratulations. One was *always* a pig.",'Do sit. The usual? The *larva* asks after you.']:['One snored. In *company.* We need not discuss it.',"I dreamt of it, you know. The truffle. It said I'd been *very good.*"]);
+  if(c3Done())return s.say('pig',flag('gameDone')?["One hears one is now *King.* Congratulations. One was *always* a pig.",'Do sit. The usual? The *larva* asks about you.']:['One snored. In *company.* We need not discuss it.',"I dreamed of it, you know. The truffle. It said I'd been *very good.*"]);
   if(G.quest==='c3_pig'){
     await s.wait(20);await s.emote('pig','...',50);await s.say('pig','(a very long sniff)');
-    await s.say('pig',['Hospital corridor. Pond. A *cicada,* briefly. And underneath... *potato?*','No. That\'s not on you *yet.*']);
+    await s.say('pig',['Hospital hallway. Pond. A *cicada,* briefly. And underneath... *potato?*','No. That\'s not on you *yet.*']);
     await s.say('pig',["I am a pig. I shall say it so that you don't have to. I am *the* pig.",'You want the *truffle.* They always want the truffle. Nobody ever asks if I have *eaten.*']);
     const c=await s.choose('pig','...',['Have you eaten?','I\'ll pay you','Do you know a lot of truffles?'],{});
-    if(c===0)await s.say('pig','*No.* Thank you. I thought nobody would ever ask.');if(c===1)await s.say('pig',"Money. With *what* pocket? With *which* pocket?");if(c===2)await s.say('pig','I know *one.* The others were potatoes.');
+    if(c===0)await s.say('pig','*No.* Thank you. I thought nobody would ever ask.');if(c===1)await s.say('pig',"Money. And where would I put it? In *which* pocket?");if(c===2)await s.say('pig','I know *one.* The others were potatoes.');
     await s.say('pig',['Bring me the *LARVA AU GRATIN.* Mosquito larva. Golden cheese. Crumbs. A curl of witches\' butter.','And *plated.* If it is not plated, it is an accident.']);
     const d=await s.choose(null,'',['You want to eat a larva?','Coming right up'],{cancel:1});
     if(d===0){await s.emote('pig','anger',40);await s.say('pig',['EAT it? One does not *EAT* the larva!','One is not an *animal.*']);await s.wait(50);await s.say('pig','One is a pig.');}
-    await s.say('pig','The larva sits on top. For the *atmosphere.* Go. Cook Cep knows. She will sigh.');s.quest('c3_cook');return;}
+    await s.say('pig',['The larva sits on top. For the *atmosphere.*','Go to *Cook Cep,* at the inn. *East* over the bridge. She will sigh.']);s.quest('c3_cook');return;}
   if(G.quest==='c3_serve'){
     ch3.lan=1;World.refresh();s.face('player','up');s.sfx('drop');s.burst([5,4],'spark',14,{c:'#ffe070'});await s.wait(20);
     await s.read(['You set down the *LARVA AU GRATIN.* Golden. Bubbling. Perfectly stacked.','The larva waves.']);await s.wait(40);
     await s.emote('pig','...',60);s.sfx('eat');await s.wait(30);s.sfx('eat');await s.wait(50);
     const top=G.stats.scores.ch03plate>=11;
-    await s.say('pig',top?['...','One is weeping. One has not wept since the *quince.*']:['The left side is *leaning.* It is *leaning,* and yet it stands. As do we all.','...I may be a little moved.']);
+    await s.say('pig',top?['...','One is weeping. One has not wept since the *soufflé.*']:['The left side is *leaning.* It is *leaning,* and yet it stands. As do we all.','...I may be a little moved.']);
     s.take('larvaplate');await s.read('The larva hops off the plate, takes a bow, and gets back in your bag.');
     await s.say('pig',["Very well. A pig who has dined can smell *anything.* I can smell the *time.*",'Come. We dig three times. We always dig three times. The first two are for *practice.*']);
     await s.say('pig','We shall not be taking the *bridges.* Bridges are for people with *ankles.* I have a bucket.');
-    s.companion('pig');ch3.lan=0;s.quest('c3_dig1');await s.fadeOut(20);s.sfx('squeak');await s.wait(30);s.sfx('roll');await s.wait(30);await s.read(['It is a very nice bucket. It has *curtains.*','You go down two hundred feet of rope, knee to trotter, in silence.']);s.sfx('drop');s.shake(3,14);
-    await s.warp('hollow','sporeham',undefined,'right');await s.say('pig',['We shall never speak of the bucket.','(sniff) *South.* The first one is south. By the pond path.']);return;}
-  if(questReached('c3_dig1')&&!questPast('c3_dig3')){s.companion('pig');World.refresh();return s.say('pig','You *left* me. I have been standing here, being *magnificent,* to nobody. Come.');}
-  await s.say('pig',questPast('c3_dig3')?"You're going down there tonight. I smell it on you. I'll be passing. I'm always *passing.*":'I smell... an *absence* of gratin. Cook Cep, at the inn. I shall wait. I\'m told I do it *beautifully.*');
+    s.companion('pig');ch3.lan=0;s.quest('c3_dig1');await s.fadeOut(20);s.sfx('squeak');await s.wait(30);s.sfx('roll');await s.wait(30);await s.read(['It is a very nice bucket. It has *curtains.*','You go down two hundred feet of rope, knee to hoof, in silence.']);s.sfx('drop');s.shake(3,14);
+    await s.warp('hollow','sporeham',undefined,'right');await s.say('pig',['We shall never speak of the bucket.','(sniff) The first one is *south* of the pond. Look for a ring of small mushrooms.','East to the signpost, then south, then *east* again. Do keep up.']);return;}
+  if(questReached('c3_dig1')&&!questPast('c3_dig3')){s.companion('pig');World.refresh();return s.say('pig','You *left* me. I have been standing here, being *magnificent,* to nobody. Come. The *Hollow.* Over the *east* bridge.');}
+  await s.say('pig',questPast('c3_dig3')?"You are going to the clearing tonight. I smell it on you. I shall be passing by. I am always *passing by.*":'I smell... an *absence* of gratin. *Cook Cep,* at the inn, *east* over the bridge. I shall wait. I am told I do it *beautifully.*');
 }
 
 defMap('inn_spore',{
   name:'THE FORTY WINKS',theme:'ch03_in',light:c3In,music:'sporeham',bg:'hollow',start:[6,8],startDir:'up',gates:{door:[6,8]},
   rows:['####################','####################','#__________#_______#','#__________#_______#','#__________#_______#','#__________#_______#','#__________________#','#__________________#','#__________#_______#','######cc############'],
-  objects:[['counter',4,4,{}],['counter',5,4,{}],['counter',6,4,{}],['shelf_shop',5,2,{}],['bed',1,2,{text:'Somebody is in it, wide awake, looking at the ceiling. They wave.'}],['bed',1,5,{text:'"Don\'t mind me," says the lump. "I\'m on *night eleven thousand.*"'}],['bed',9,2,{text:'Two feet sticking out. The feet are *also* awake.'}],['bed',9,5,{text:'A note on the pillow: "GONE FOR A WALK. AGAIN."'}],['rug_round',5,6,{flat:true}],['ch03_window',3,1,{}],['ch03_window',8,1,{}],['lamp_floor',1,8,{}],['plant_pot',10,8,{}],
-    ['stove',13,2,{}],['kitchen_counter',14,2,{}],['sink',16,2,{}],['fridge',18,2,{text:'Every kind of mushroom. One yoghurt. The yoghurt has a name on it. The name is *HANDS OFF.*'}],['kitchen_counter',15,5,{}],['kitchen_counter',16,5,{}],['ch03_window',15,1,{}],['barrel',18,8,{}],['crate',12,8,{}],
+  objects:[['counter',4,4,{}],['counter',5,4,{}],['counter',6,4,{}],['shelf_shop',5,2,{}],['bed',1,2,{text:'Somebody is in it, wide awake, looking at the ceiling. They wave.'}],['bed',1,5,{text:'"Don\'t mind me," says the lump. "I\'m on *night three thousand.*"'}],['bed',9,2,{text:'Two feet sticking out. The feet are *also* awake.'}],['bed',9,5,{text:'A note on the pillow: "GONE FOR A WALK. AGAIN."'}],['rug_round',5,6,{flat:true}],['ch03_window',3,1,{}],['ch03_window',8,1,{}],['lamp_floor',1,8,{}],['plant_pot',10,8,{}],
+    ['stove',13,2,{}],['kitchen_counter',14,2,{}],['sink',16,2,{}],['fridge',18,2,{text:'Every kind of mushroom. One yogurt. The yogurt has a name on it. The name is *HANDS OFF.*'}],['kitchen_counter',15,5,{}],['kitchen_counter',16,5,{}],['ch03_window',15,1,{}],['barrel',18,8,{}],['crate',12,8,{}],
     ['pickup',12,7,{item:{id:'leafwrap',n:1,flag:'it_n1'},if:'!it_n1'}]].filter(o=>OBJ[o[0]]),
   npcs:[{id:'dorma',x:5,y:3,dir:'down',noturn:true,talk:c3Dorma},{id:'cep',x:15,y:3,dir:'down',noturn:true,talk:c3Cep},
-    {id:'insom',sprite:'woman2',name:'MISS TILLY',x:3,y:7,dir:'right',talk:async s=>s.say('insom',c3Done()?'(snoring, gently, like a small boat)':["I've read every book in this inn. I've read the *fire notice.* Twice.",'I liked the ending. Everybody gets out.'],{name:'MISS TILLY'})}],
+    {id:'insom',sprite:'woman2',name:'MISS TILLY',x:3,y:7,dir:'right',talk:async s=>s.say('insom',c3Done()?'(snoring, gently, like a small boat)':["I've read every book in this inn. I've read the *fire escape plan.* Twice.",'I liked the ending. Everybody gets out.'],{name:'MISS TILLY'})}],
   exits:[{...C3_OUT,x:6,y:9,at:'inn'}],
 });
 async function c3Cep(s){
-  if(c3Done())return s.say('cep',flag('gameDone')?'Order for the pig! *Always* an order for the pig! ...I\'d be lost without him.':"First night's sleep and he sends a *note.* Look: \"Leaning slightly. Otherwise, art.\" I'm framing it.");
-  if(G.quest==='c3_cook'){await s.say('cep','(sighs)');await s.say('cep',["It's for the pig, isn't it.",'LARVA AU GRATIN. Right. That\'s *four* things, and I\'ve got *none* of them.']);
-    await s.say('cep',['*Golden cheese:* Granny Oyster\'s. *Crumbs:* Mrs. Morel at the shop. *Witches\' butter:* that\'s a fungus, down by the pond.','And a *larva* with good posture. The angler by the pond has one. Nobody knows why.']);s.quest('c3_bits');return;}
-  if(G.quest==='c3_bits'){const m=c3Next();if(m){await s.say('cep',`${c3Bits()} of four. I still need ${c3Has('c3b_cheese')?'':'*golden cheese,* '}${c3Has('c3b_crumbs')?'':'*crumbs,* '}${c3Has('c3b_butter')?'':"*witches' butter,* "}${c3Has('c3b_larva')?'':'*a larva,* '}`.replace(/, $/,'.'));return;}
-    await s.say('cep',['All four! Right. Now the hard bit. *You* plate it.','I can cook. I\'ve got *no eye.* He sent the last one back for being "a bit Tuesday".']);
+  if(c3Done())return s.say('cep',flag('gameDone')?'Order for the pig! *Always* an order for the pig! ...I\'d be lost without him.':"The pig finally gets some sleep, and he sends me a *note.* Look: \"Leaning slightly. Otherwise, art.\" I'm framing it.");
+  if(G.quest==='c3_cook'){await s.say('cep','(sighs)');await s.say('cep',["It's for the pig, isn't it.",'LARVA AU GRATIN. Okay. That\'s *four* things, and I have *none* of them. I\'ll write you a list.']);
+    await s.say('cep',['*Toast crumbs* from Mrs. Morel\'s shop, just *east* of here. *Golden cheese* from Granny Oyster, in the *northwest* corner.','And down in the Hollow, by the pond: *witches\' butter.* It\'s orange, and it grows on a log.',c3Larva()?'And a *larva* with good posture. ...You already *have* one? Of course you do.':'And a *larva* with good posture. The angler on the dock has one. Nobody knows why.']);s.quest('c3_bits');return;}
+  if(G.quest==='c3_bits'){if(c3Next())return c3Tag(s,'cep');
+    await s.say('cep',['All four! Okay. Now the hard part. *You* put it on the plate.','I can cook, but I can\'t make it *pretty.* He sent the last one back for being "a little Tuesday."']);
     await s.say('cep','Drop everything in a nice neat stack. The larva goes on *last.* He knows what to do.');
     const r=await s.mini('ch03plate',{must:true});await s.give('larvaplate',1,{text:'You got the *LARVA AU GRATIN!*'});
-    await s.say('cep',r&&r.score>=11?"That's... I've never seen it stand up *on its own.* Go! Go, before it *leans!*":'It\'s leaning. It\'s *characterful.* Go on, quick, before it lies down!');s.quest('c3_serve');return;}
-  await s.say('cep',questPast('c3_serve')?"He sent the plate back! *Empty!* He LICKED it! He'll say he didn't.":questReached('c3_serve')?'It\'s getting *cold!* The pig! *Le Sty!* GO!':['Mushroom soup, mushroom pie, mushroom *water.* That\'s just water that\'s been near a mushroom.','Forty winks, it says outside. I\'ve had *four.* And one of those was a blink.']);
+    await s.say('cep',r&&r.score>=11?["That's... I've never seen it stand up *on its own.*","Take it to the pig! *Le Sty,* *west* over the bridge! Go, before it *leans!*"]:['It\'s leaning. That\'s okay. It has *character.*','Take it to the pig! *Le Sty,* *west* over the bridge! Quick, before it lies down!']);s.quest('c3_serve');return;}
+  await s.say('cep',questPast('c3_serve')?"He sent the plate back! *Empty!* He LICKED it! He'll say he didn't.":questReached('c3_serve')?'It\'s getting *cold!* The pig! *Le Sty,* *west* over the bridge! GO!':['Mushroom soup, mushroom pie, mushroom *water.* That\'s just water that\'s been near a mushroom.','Forty winks, it says outside. I\'ve had *four.* And one of those was a blink.']);
 }
 
 defMap('shop_spore',{
   name:'MOREL & DAUGHTERS',theme:'ch03_in',light:c3In,music:'shop',bg:'hollow',start:[5,7],startDir:'up',gates:{door:[5,7]},
   rows:['############','############','#__________#','#__________#','#__________#','#__________#','#__________#','#__________#','#####cc#####'],
-  objects:[['shelf_shop',1,2,{}],['shelf_shop',3,2,{}],['shelf_shop',8,2,{}],['counter',5,4,{}],['counter',6,4,{}],['counter',7,4,{}],['cash_register',7,4,{solid:false}],['mushroom_rack',9,4,{}],['ch03_cans',1,5,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'*QUIET! In a can!* Now half price. Then a quarter price. Then *please.*'}],['ch03_cans',9,6,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'A can of Quiet, open. You listen to it for a bit. It\'s *aggressively* boring.'}],['ch03_window',6,1,{}],['rug_round',4,5,{flat:true}],['glowshroom',10,7,{}],['pickup',1,7,{item:{id:'silknet',n:2,flag:'it_sp1'},if:'!it_sp1'}]],
+  objects:[['shelf_shop',1,2,{}],['shelf_shop',3,2,{}],['shelf_shop',8,2,{}],['counter',5,4,{}],['counter',6,4,{}],['counter',7,4,{}],['cash_register',7,4,{solid:false}],['mushroom_rack',9,4,{}],['ch03_cans',1,5,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'*QUIET! In a can!* Half price. That\'s crossed out. Quarter price. That\'s crossed out too. Now it just says *please.*'}],['ch03_cans',9,6,{if:()=>flag('c3b_crumbs')||!questReached('c3_bits'),text:'A can of Quiet, open. You listen to it for a while. It\'s *aggressively* boring.'}],['ch03_window',6,1,{}],['rug_round',4,5,{flat:true}],['glowshroom',10,7,{}],['pickup',1,7,{item:{id:'silknet',n:2,flag:'it_sp1'},if:'!it_sp1'}]],
   npcs:[{id:'morel',x:6,y:3,dir:'down',noturn:true,talk:c3Morel},{id:'hush',x:4,y:6,dir:'right',if:()=>!flag('c3b_crumbs'),talk:c3Hush}],
   exits:[{...C3_OUT,x:5,y:8,at:'shop'}],
 });
 const c3Stock=()=>['berry','silknet','leafwrap','honey',{id:'sugarwater'},{id:'growjelly'},{gear:['shoes','slippers']}].filter(e=>typeof e==='string'?ITEMS[e]:e.gear?GEAR[e.gear[0]]&&GEAR[e.gear[0]][e.gear[1]]:ITEMS[e.id]);
 async function c3Morel(s){
-  if(c3Done()&&!flag('c3m_done')){setFlag('c3m_done');await s.say('morel',["I'm giving everyone a present. I've never felt so *rested.* It's very expensive.",'Here! Take it before I have a coffee and change my mind.']);await s.give('honey',2);}
-  if(G.quest==='c3_bits'&&!flag('c3b_crumbs')){await s.say('morel',["Toast crumbs? You'd think so. I had *forty bags.*",'*He* bought the lot. The man in the suit. He says crunching is a *noise.*']);s.face('player','down');s.face('hush','player');return;}
-  await s.say('morel',flag('c3_done')?'Everything half price for the well rested. That\'s *everybody!* Oh no.':pick(['Berries, nets, honey. No earplugs. We\'ve got a *man* for earplugs. I wish we hadn\'t.','Take your time. Nobody\'s going to *bed.*']));
+  if(c3Done()&&!flag('c3m_done')){setFlag('c3m_done');await s.say('morel',["I'm giving everyone a present. I've never felt so *rested.* It's very expensive.",'Here! Take it before I have some coffee and change my mind.']);await s.give('honey',2);}
+  if(G.quest==='c3_bits'&&!flag('c3b_crumbs')){await s.say('morel',["Toast crumbs? I *had* forty bags. The man in the suit bought them *all.*",'He\'s right there. He says crunching is *noise.* Go talk to him.']);s.face('player','down');s.face('hush','player');return;}
+  await s.say('morel',flag('c3_done')?'Everything half price for the well rested. That\'s *everybody!* Oh no.':flag('c3b_crumbs')?'Take your time. Nobody\'s going to *bed.*':pick(['Berries, nets, honey. No earplugs. For earplugs, we have *that man.* I wish we didn\'t.','Take your time. Nobody\'s going to *bed.*']));
   await s.shop(c3Stock(),{title:'MOREL & DAUGHTERS',keeper:'morel'});
 }
 async function c3Hush(s){
-  if(G.quest!=='c3_bits'){await s.say('hush',['*(whispering)* SWATCO. We sell the finest *Quiet* in the world. In a *can.*','Tired? Can\'t sleep? It\'s all that *noise,* isn\'t it. Dreaming. It\'s *very* loud.']);return;}
+  if(G.quest!=='c3_bits'){await s.say('hush',['*(whispering)* SWATCO. We sell the finest *Quiet* in the world. In a *can.*','Tired? Can\'t sleep? It\'s all that *dreaming.* Dreaming is *very* loud.']);return;}
   await s.say('hush',['*(whispering)* Forty bags of toast crumbs. Do you know how much *CRUNCHING* that is?','Crunching is four percent of all noise. *Four percent!* We\'ve got a chart.']);
-  await s.say('hush',["I'll be recycling them. *Silently.* Unless you'd like to *make a noise* about it?"]);
+  await s.say('hush',["I'll be throwing them out. *Silently.* Unless you'd like to make some *noise* about it?"]);
   await s.battle({name:'MR. HUSH OF SWATCO',sprite:'business',who:'hush',team:[['silverfish',15],['slug',15],['clothesmoth',16]],bg:'hollow',money:420,before:null,lose:'*(at full volume)* OW! ...Sorry. *Ow.*'});
   await s.say('hush',['Fine! Take your *crumbs!* Crunch away! *CRUNCH!*',"I've got a village here that hasn't slept in ten years, and not *one* of them will buy a can of nothing!"]);
   await s.emote('hush','anger',30);setFlag('c3b_crumbs');s.sfx('crunch');await s.read('You took a bag of *toast crumbs.* You ate one, very loudly.');
   await s.walk('hush','d1',{speed:12});s.hide('hush');await s.wait(10);World.refresh();
-  await s.say('morel',["He paid *cash,* mind. I'll miss him.","Here, love. *Leafwraps.* On the house, on account of the noise."]);await s.give('leafwrap',2);if(!flag('c3b_butter'))await s.say('morel',['Off to the pond? Go *over the edge,* love, just outside. It\'s quicker.','No, no. There\'s a *mushroom* you hold.']);await c3BitDone(s);
+  await s.say('morel',["He did pay *cash,* though. I'll miss him.","Here, hon. *Leafwraps.* They're free. That was some *beautiful* noise."]);await s.give('leafwrap',2);if(!flag('c3b_butter'))await s.say('morel',['Going down to the pond? Go *over the edge,* hon, just outside. It\'s quicker.','No, no. You hold on to a *mushroom.* It floats.']);await c3BitDone(s);
 }
 
 defMap('house_oyster',{
   name:"GRANNY OYSTER'S",theme:'ch03_in',light:c3In,music:'sporeham',bg:'hollow',start:[5,7],startDir:'up',gates:{door:[5,7]},
   rows:['############','############','#__________#','#__________#','#__""""____#','#__""""____#','#__________#','#__________#','#####cc#####'],
   objects:[['ch03_window',3,1,{}],['fireplace',5,1,{}],['bookcase',1,2,{text:'"CHEESE, A LIFE." "CHEESE, A DEATH." "CHEESE, WHAT NOW?"'}],['ch03_cheese',7,3,{id:'cheese',label:'Greet',talk:c3Cheese}],['table_round',3,4,{}],['bed',10,2,{}],['rug_round',3,5,{flat:true}],['plant_pot',10,7,{}],['mushroom_rack',9,5,{}],['pickup',1,7,{item:{id:'berry',n:2,flag:'it_o1'},if:'!it_o1'}]].filter(o=>OBJ[o[0]]),
-  npcs:[{id:'oyster',x:5,y:4,dir:'down',noturn:true,if:()=>!c3Night(),talk:c3Oyster},{id:'ocat',sprite:'cat',name:'BISCUIT',x:2,y:6,dir:'right',talk:async s=>s.say('ocat',c3Done()?'(a purr, asleep, from inside the slipper)':'(blink) The cat hasn\'t slept in ten years either. The cat is *furious.*')}],
+  npcs:[{id:'oyster',x:5,y:4,dir:'down',noturn:true,if:()=>!c3Night(),talk:c3Oyster},{id:'ocat',sprite:'cat',name:'BISCUIT',x:2,y:6,dir:'right',talk:async s=>s.say('ocat',c3Done()?'(a sleepy purr, from inside a slipper)':'(blink) The cat hasn\'t slept in ten years either. The cat is *furious.*')}],
   exits:[{...C3_OUT,x:5,y:8,at:'oyster'}],
 });
 defMap('house_button',{
   name:"BUTTON'S HOUSE",theme:'ch03_in',light:c3In,music:'sporeham',bg:'hollow',start:[5,7],startDir:'up',gates:{door:[5,7]},
   rows:['############','############','#__________#','#__________#','#__________#','#__________#','#__________#','#__________#','#####cc#####'],
-  objects:[['ch03_window',7,1,{}],['bed',1,2,{text:'Under the pillow: a torch, a jam sandwich, and a list called THINGS TO ASK MUSHROOMS.'}],['bed',4,2,{}],['ch03_drawline',6,3,{text:"Button's gallery. Eighteen yellow circles, all signed BUTTON."}],['rocket_model',2,6,{text:'BUTTON 2. It has a *cushion.*'}],['table_round',7,5,{}],['rug_round',4,5,{flat:true}],['bookcase',10,2,{text:'A bedtime story called "THE KID WHO WENT TO SLEEP". Every page has been read until it\'s see-through.'}],['plant_pot',10,7,{}],['pickup',9,6,{item:{id:'berry',n:1,flag:'it_b1'},if:'!it_b1'}]].filter(o=>OBJ[o[0]]),
+  objects:[['ch03_window',7,1,{}],['bed',1,2,{text:'Under the pillow: a flashlight, a jelly sandwich, and a list called THINGS TO ASK MUSHROOMS.'}],['bed',4,2,{}],['ch03_drawline',6,3,{text:"Button's gallery. Eighteen yellow circles, all signed BUTTON."}],['rocket_model',2,6,{text:'BUTTON 2. It has a *cushion.*'}],['table_round',7,5,{}],['rug_round',4,5,{flat:true}],['bookcase',10,2,{text:'A bedtime story called "THE KID WHO WENT TO SLEEP." Every page has been read until it\'s see-through.'}],['plant_pot',10,7,{}],['pickup',9,6,{item:{id:'berry',n:1,flag:'it_b1'},if:'!it_b1'}]].filter(o=>OBJ[o[0]]),
   npcs:[{id:'mel',name:'PAPA MEL',sprite:'man3',x:6,y:6,dir:'left',talk:c3Mel}],
   exits:[{...C3_OUT,x:5,y:8,at:'button'}],
 });
 Object.assign(CAST,{mel:{name:'PAPA MEL',sprite:'man3',v:.75}});
 /** A bedtime story. Every choice is right, and none of them work. */
 async function c3Mel(s){
-  if(c3Done())return s.say('mel',flag('gameDone')?"Button wants to be you when they grow up. I said, pick someone *easier.*":["They went down at *seven.* I stood in the doorway for an *hour.* I'd forgotten what it looks like.",'...Thank you.']);
-  if(flag('c3_story')){await s.say('mel','Best story they\'ve ever had. They\'re still awake, but it\'s a *better* sort of awake.');return;}
-  await s.say('mel',['Bedtime\'s ten years overdue, and I\'ve run out of stories. I told them the *tax forms* last night.','You\'ve been places. Tell me one. *Please.*']);
+  if(c3Done())return s.say('mel',flag('gameDone')?"Button wants to be you when they grow up. I said, pick someone *easier.*":["Button fell asleep at *seven.* I stood in the doorway for an *hour.* I forgot what it looks like.",'...Thank you.']);
+  if(flag('c3_story')){await s.say('mel','Best story Button\'s ever had. Still awake, but it\'s a *better* kind of awake.');return;}
+  await s.say('mel',['Button\'s bedtime is *four years* late, and I\'m out of stories. Last night I read the *tax forms.*','You\'ve been places. Tell me one. *Please.*']);
   const a=await s.choose(null,'Once there was a...',['...cicada who asked riddles','...frog who was king of a pond',flag('gotPillbug')?'...pillbug in a lunchbox':'...kid who fell asleep'],{});
   await s.say('mel',['A *cicada!* What was it like?','A *frog?* A *KING* frog?',flag('gotPillbug')?'A pillbug. In a *lunchbox.* ...Go on.':'Asleep! *Asleep.* ...Slower. Say that bit again *slower.*'][a]);
   const b=await s.choose(null,'And then what happened?',['Somebody lost at sudoku','Everybody lost their hat','Then they all went to sleep'],{});
   if(b===2){await s.wait(30);await s.say('mel','...And did they?');await s.wait(40);await s.say('mel',"No. No, don't tell me. *We'll find out.*");}else await s.say('mel','NO! Oh, that\'s *awful.* What did they do?');
-  await s.say('mel',['That\'s a *good* one. I\'ll do the voices.','Here. It\'s from under the sofa. It\'s been going on *forever.*']);setFlag('c3_story');await s.give('growjelly');
+  await s.say('mel',['That\'s a *good* one. I\'ll do the voices.','Here, take this. I found it under the couch.']);setFlag('c3_story');await s.give('growjelly');
 }
 
 // ══ PLATING ═══════════════════════════════════════════════════

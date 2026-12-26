@@ -148,13 +148,13 @@ const JAR11=(()=>{
   const moss=(g,cx,y,w)=>{g.fillStyle='#3c6c50';g.beginPath();g.ellipse(cx,y,w,9,0,0,7);g.fill();g.fillStyle='#589468';g.beginPath();g.ellipse(cx-2,y-2,w-4,7,0,0,7);g.fill();for(let i=0;i<16;i++){g.fillStyle=i%2?'#78b878':'#4c8060';g.fillRect(Math.round(cx-w+6+hash2(i,2)*(w*2-12)),Math.round(y-7+hash2(2,i)*10),2,3);}};
   return{pen,back,glass,flies,moss};
 })();
-const NAMES11={W:["WING. He hasn't *got* any.","That's sort of his whole thing."],R:["RING. He does *roll up* into one.","It's not his name, though."],S:['SING. ...He does *hum* a bit.','No.'],P:["PING. That's a noise.","That's not a *name*."],B:['*Bing.*','...Bing. ...*No.*'],Z:['ZING. He took an *hour* to cross my hand.'],K:['...']};
+const NAMES11={W:["WING. He doesn't *have* any.","That's sort of his whole thing."],R:["RING. He does *roll up* into one.","It's not his name, though."],S:['SING. ...He does *hum* a little.','No.'],P:["PING. That's a noise.","That's not a *name*."],B:['*Bing.*','...Bing. ...*No.*'],Z:['ZING. He took an *hour* to cross my hand.'],K:['...']};
 // Jesse has written the end. You write the front.
 Scenes.register('ch11_tag',{
   enter(){this.t=0;this.pick='';this.k=0;this.line='*You* do the front. Then he\'s both ours.';this.done=0;this.order=['W','R','S','K','P','B','Z'];this.tried={};},
   update(){this.t++;UI.t=(UI.t||0);if(typeof Test!=='undefined'&&Test.fast&&this.t>1){this.done=1;setFlag('c11_named');Scenes.pop('K');return;}
     if(this.pick&&++this.k){if(this.pick==='K'){if(this.k===50)Sfx('chime');if(this.k===70)this.line='...*KING.*';if(this.k>190||(this.k>90&&(Input.pressed('a')||Input.tap))){Input.tap=null;setFlag('c11_named');Scenes.pop('K');}}
-      else if(this.k>24&&(this.k>200||Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Input.edge={};this.tried[this.pick]=1;this.nx='t'+this.order.find(c=>!this.tried[c]);this.pick='';this.k=0;this.line=Object.keys(this.tried).length>2?'Go on. You *know* what he\'s called.':'Try another one.';}}},
+      else if(this.k>24&&(this.k>200||Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Input.edge={};this.tried[this.pick]=1;this.nx='t'+this.order.find(c=>!this.tried[c]);this.pick='';this.k=0;this.line=Object.keys(this.tried).length>2?'Come on. You *know* what he\'s called.':'Try another one.';}}},
   draw(){const g=X,t=this.t;g.save();g.scale(2,2);g.imageSmoothingEnabled=false;g.drawImage(JAR11.back(),0,0);const cx=120;
     JAR11.moss(g,cx,150,46);g.fillStyle='#4c4860';g.beginPath();g.ellipse(cx+4,140+Math.sin(t*.03)*.6,18,13+Math.sin(t*.03)*.6,0,0,7);g.fill();g.fillStyle='#6c6880';g.beginPath();g.ellipse(cx+2,138+Math.sin(t*.03)*.6,15,10,0,0,7);g.fill();for(let i=-2;i<3;i++){g.strokeStyle='#4c4860';g.lineWidth=1;g.beginPath();g.ellipse(cx+2+i*6,138,2,10,0,-1.4,1.4);g.stroke();}
     JAR11.flies(g,cx,100,t,8,38,34);JAR11.glass(g,cx,44,112,52);g.fillStyle='#8c5030';g.fillRect(cx-54,30,108,15);g.fillStyle='#d09060';g.fillRect(cx-54,30,108,3);g.fillStyle='#5c3020';g.fillRect(cx-54,43,108,3);for(const x of[-26,-10,8,24]){g.fillStyle='#2c1410';g.fillRect(cx+x,32,2,2);g.fillRect(cx+x+3,33,2,2);}
@@ -592,42 +592,50 @@ const R11={
 // ══ WHAT TO DO, IN ORDER ══════════════════════════════════════
 const echoN=()=>['pip','duo','rey'].filter(k=>flag('c11_e_'+k)).length,echoNext=()=>['pip','duo','rey'].find(k=>!flag('c11_e_'+k))||'pip';
 const flyN=()=>[0,1,2,3,4,5,6,7].filter(i=>flag('c11_f'+i)).length,FLIES=[[24,35],[18,37],[26,33],[16,27],[9,24],[31,27],[34,30],[29,19]],flyNext=()=>FLIES[[0,1,2,3,4,5,6,7].find(i=>!flag('c11_f'+i))]||[23,25];
-defQuest('c11',{text:'Follow the light down',map:'underroot',at:[24,24]});
-defQuest('c11_echo',{text:()=>`Put your ear to the echo stones (${echoN()} of 3)`,map:'underroot',at:()=>'st_'+echoNext()});
-defQuest('c11_door',{text:()=>CH11.tuneAt?'Sing it back: the glowing caps':'Something is humming by the door',map:'underroot',at:()=>CH11.tuneAt&&(CH11.testing()||CH11.oops>1)?'sing'+CH11.HUM[CH11.tuneI||0]:'knot'});
-defQuest('c11_old',{text:'Get past whoever is asleep',map:'underroot',at:'seventeen'});
-defQuest('c11_four',{text:'Follow the little lights',map:'underroot',at:[23,95]});
-defQuest('c11_mother',{text:()=>flag('c11_met')?'Lie down where you used to sleep':'Go to her',map:'heart',at:()=>flag('c11_met')?'bed':[18,17]});
-defQuest('c11_night',{text:()=>flyN()?`Fireflies in the jar (${flyN()} of 8)`:'Catch fireflies. It is very dark',map:'hollow_past',at:()=>flyNext()});
-defQuest('c11_warden',{text:'Somebody is coming! Long grass!',map:'hollow_past',at:[30,18]});
+defQuest('c11',{text:'Follow the glowing root south',map:'underroot',at:[24,24]});
+defQuest('c11_echo',{text:()=>`Listen to the three whispering stones (${echoN()} of 3)`,map:'underroot',at:()=>'st_'+echoNext()});
+defQuest('c11_door',{text:()=>CH11.tuneAt?'Touch the mushrooms in the same order':'Go south to the humming root door',map:'underroot',at:()=>CH11.tuneAt&&(CH11.testing()||CH11.oops>1)?'sing'+CH11.HUM[CH11.tuneI||0]:'knot'});
+defQuest('c11_old',{text:'Get past whoever is snoring',map:'underroot',at:'seventeen'});
+defQuest('c11_four',{text:'Follow the little lights south',map:'underroot',at:[23,95]});
+defQuest('c11_mother',{text:()=>flag('c11_met')?'Lie down in your old bed, to the east':'Find out who is humming',map:'heart',at:()=>flag('c11_met')?'bed':[18,17]});
+defQuest('c11_night',{text:()=>flyN()?`Fireflies in the jar (${flyN()} of 8)`:'Walk into fireflies to catch them',map:'hollow_past',at:()=>flyNext()});
+defQuest('c11_warden',{text:'Hide in the long grass!',map:'hollow_past',at:[30,18]});
 defQuest('c11_tag',{text:'Make his label, at the stump',map:'hollow_past',at:[22,13]});
-defQuest('c11_prac',{text:'Practise for tomorrow',map:'hollow_past',at:'jkid'});
-defQuest('c11_cap',{text:'Find something shiny for a crown',map:'hollow_past',at:()=>['g1','g2','g3'].find(k=>!flag('c11_'+k))||'g1'});
-defQuest('c11_hail',{text:'Crown him',map:'hollow_past',at:'pjar'});
-defQuest('c11_light',{text:'GET HIM BACK',map:'hollow_past',at:[23,12]});
+defQuest('c11_prac',{text:'Practice battle with Jesse',map:'hollow_past',at:'jkid'});
+defQuest('c11_cap',{text:'Find something shiny in the mud',map:'hollow_past',at:()=>['g1','g2','g3'].find(k=>!flag('c11_'+k))||'g1'});
+defQuest('c11_hail',{text:'Crown him, at the stump',map:'hollow_past',at:'pjar'});
+defQuest('c11_light',{text:'Jump into the light! Get him back!',map:'hollow_past',at:[23,12]});
 defQuest('c11_jesse',{text:'There is somebody behind you',map:'heart',at:'jesse'});
-defQuest('c11_tape',{text:'Get that tape off her',map:'heart',at:'tape'});
-defQuest('c11_bless',{text:'Ask her',map:'heart',at:[18,14]});
-defQuest('c11_up',{text:'Climb, the way the money comes in',map:'wishwell',at:[12,1]});
+defQuest('c11_tape',{text:'Pull the red tape off her root',map:'heart',at:'tape'});
+defQuest('c11_bless',{text:'Ask her if King can sign',map:'heart',at:[18,14]});
+defQuest('c11_up',{text:'Go west, and climb up the well',map:'wishwell',at:[12,1]});
 defQuest('c11_dawn',{text:'Morning',map:'mosswick',at:'green'});
 
 // ══ UNDERROOT ═════════════════════════════════════════════════
+/** Which way something is from where you're standing, in one word. So nobody down here ever points the wrong way. */
+const way11=(x,y)=>{const p=World.player,dx=x-p.x,dy=y-p.y,a=Math.abs(dx),b=Math.abs(dy);return(b*2>=a?dy<0?'north':'south':'')+(a*2>=b?dx<0?'west':'east':'');};
+const STONES11={pip:[6,36],duo:[39,36],rey:[22,53]},listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+const stonesLeft=()=>listed(['pip','duo','rey'].filter(k=>!flag('c11_e_'+k)).map(k=>'one *'+way11(...STONES11[k])+'*'));
+/** What anybody in the Underroot can tell you about the way, for as long as you still need it. */
+const wayDown=()=>{const q=G.quest;return q==='c11'?'The light runs *south*, down the big root. Follow *that*.':q==='c11_echo'?'Some of the big stones *whisper*. Go listen. There\'s '+stonesLeft()+'.':q==='c11_door'?'All the light is running to a door made of *roots*. It\'s *'+way11(22,60)+'* of here.':['c11_old','c11_four','c11_mother'].includes(q)?'Go through the root door, then keep going *south*. Somebody *very* big is humming.':'';};
+async function pointOn(s,who,first){const w=wayDown();if(w)await s.say(who,[first,w]);}
 CH11.HUM=[0,1,2,3,4];                       // the order they are sung in; where they stand is another matter
 // x, y, which stretch of the ribbon, what it says
-const LIGHTS11=[[26,77,0,'Hi. It\'s me.'],[30,81,0,'Hi. It\'s me. It\'s raining.'],[35,80,0,'They said to talk normally. So. ...How\'s things?'],[40,76,0,'I\'m watering your plant. I think it\'s plastic.'],[37,87,1,'I passed my spelling. You\'d have passed it better.'],
-  [32,81,1,'I\'m taller than you now. Sorry.'],[27,87,1,'Happy birthday. I ate your cake. It was going off.'],[22,82,1,'He ate a whole potato peel. A WHOLE one.'],[17,86,1,'The doctor does his crossword at you. Did you know?'],[12,81,1,'I can\'t come tomorrow.'],[8,87,1,'...I came anyway.'],
+const LIGHTS11=[[26,77,0,'Hi. It\'s me.'],[30,81,0,'Hi. It\'s me. It\'s raining.'],[35,80,0,'They said to talk normally. So. ...How\'s it going?'],[40,76,0,'I\'m watering your plant. I think it\'s plastic.'],[37,87,1,'I passed my spelling test. You\'d have passed it better.'],
+  [32,81,1,'I\'m taller than you now. Sorry.'],[27,87,1,'Happy birthday. I ate your cake. It was going bad.'],[22,82,1,'He ate a whole potato peel. A WHOLE one.'],[17,86,1,'The doctor does his crossword with you. Did you know?'],[12,81,1,'I can\'t come tomorrow.'],[8,87,1,'...I came anyway.'],
   [2,90,2,'I\'ve got something of yours. I\'m looking after him.'],[9,92,2,'I nearly told the doctor today.'],[14,87,2,'It was me that shouted.'],[18,93,2,'Hi. It\'s me.']];
 const lane11=(p,l)=>l===0?p.y<82:l===1?p.y>81&&p.y<88&&p.x>5:p.y>85&&(p.x<7||p.y>87);
 const echo11=(s,id,who,x,y,dir)=>{s.sfx('warp',{v:.5});s.burst([x,y],'spark',18,{c:'#a0fff0',v:1.2});return s.spawn({id,sprite:'echo:'+who,x,y,dir});};
 async function echoOut(s,...ids){s.sfx('whoosh',{v:.5});for(const id of ids){s.burst(id,'spark',22,{c:'#a0fff0',v:1.4,g:-.03});s.despawn(id);}await s.wait(24);}
 async function echoDone(s,k){setFlag('c11_e_'+k);const n=echoN();s.sfx('chime');await s.wait(20);
-  if(n===3&&G.quest==='c11_echo'){await s.wait(20);await s.hum(70);await s.read(['The light runs out of the stones and along the floor.','It goes *south*. Your pillbug is already going after it.']);s.quest('c11_door');}else World.refresh();}
-async function listen(s,first){s.sfx('hum',{v:.35});await s.wait(26);if(first&&!flag('c11_ear')){setFlag('c11_ear');await s.read(['You put your ear to it. It\'s warm.','It isn\'t playing back what *happened*. It\'s playing back what somebody *remembers*.']);}}
+  if(n===3&&G.quest==='c11_echo'){await s.wait(20);await s.hum(70);await s.read(['The light runs out of all three stones and away across the floor.','It goes *'+way11(22,60)+'*, to a door made of knotted roots. Your pillbug wants to go *now*.']);s.quest('c11_door');}
+  else{World.refresh();if(G.quest==='c11_echo')await s.read(n===2?'The light in this stone comes loose. One more stone is still whispering, *'+way11(...STONES11[echoNext()])+'* of here.':'The light in this stone comes loose. Two more are still whispering: '+stonesLeft()+'.');}}
+async function listen(s,first){s.sfx('hum',{v:.35});await s.wait(26);if(first&&!flag('c11_ear')){setFlag('c11_ear');await s.read(['You put your ear to the stone. It\'s warm.','It isn\'t playing back what *happened*. It\'s playing back what somebody *remembers*.']);}}
 
 async function stonePip(s){
   await listen(s,1);if(flag('c11_e_pip')){await s.say('e_pip',pick([['And *then* I went home and had soup.'],['I tell that one the *best*.']]));return;}
   const p=World.player;echo11(s,'e_pip','pip',8,37,'left');await s.wait(20);s.face('player','e_pip');
-  await s.say('e_pip',["Right. So. I've told this *loads* of times, so I know it's true."]);
+  await s.say('e_pip',["Okay. So. I've told this a *million* times, so I know it's true."]);
   await s.say('e_pip',['It was the first day. I had a *hundred* bugs. The kid from the coma had none.']);
   const c=await s.choose('e_pip','And I said, "Fight me!" And the kid went all *pale*.',['Is that how it went?','It was one worm']);
   await s.say('e_pip',c?['It was a hundred worms.','In *one worm*.']:["That's how it went. I was *there*."]);
@@ -642,9 +650,9 @@ async function stoneDuo(s){
   echo11(s,'e_deet','deet',37,37,'right');echo11(s,'e_nella','nella',41,37,'left');await s.wait(20);s.face('player','e_deet');
   await s.say('e_deet','So we had this kid *cornered*.');await s.say('e_nella','*Every* time. Cornered.');
   await s.say('e_deet',['And then Nella dropped the net.']);await s.say('e_nella',['*Deet* dropped the net.']);await s.say('e_deet','There were *two* nets.');
-  const c=await s.choose('e_nella','And the kid said, dead scary...',['"Boo."','"Is this your net?"']);await s.say('e_deet',c?'"Is this your *net*." I still hear it.':'I had to sit *down*.');
-  await s.battle({name:'DEET',sprite:'deet',name2:'NELLA',sprite2:'nella',who:'e_deet',team:[['cockroach',46,{nick:"DEET'S BEST ONE"}],['centipede',46,{nick:"NELLA'S BEST ONE"}],['velvetant',47,{nick:'THE GOOD ONE'}]],bg:'root',money:900,intro:'We were *brilliant*, though.',lose:'See? *That* bit was Nella.'});
-  await s.say('e_nella',['We tell that one at parties.']);await s.wait(24);await s.say('e_deet',['We don\'t tell the one with the woodlouse.']);await s.wait(30);
+  const c=await s.choose('e_nella','And the kid said, *super* scary...',['"Boo."','"Is this your net?"']);await s.say('e_deet',c?'"Is this your *net*." I still hear it.':'I had to sit *down*.');
+  await s.battle({name:'DEET',sprite:'deet',name2:'NELLA',sprite2:'nella',who:'e_deet',team:[['cockroach',46,{nick:"DEET'S BEST ONE"}],['centipede',46,{nick:"NELLA'S BEST ONE"}],['velvetant',47,{nick:'THE GOOD ONE'}]],bg:'root',money:900,intro:'We were *amazing*, though.',lose:'See? *That* part was Nella.'});
+  await s.say('e_nella',['We tell that one at parties.']);await s.wait(24);await s.say('e_deet',['We don\'t tell the one with the *pillbug*.']);await s.wait(30);
   await s.say('e_nella','He was *warm*, Deet.');await s.wait(24);await s.say('e_deet',"...No. We don't tell that one.");await s.wait(20);
   await echoOut(s,'e_deet','e_nella');await echoDone(s,'duo');
 }
@@ -654,70 +662,70 @@ async function stoneRey(s){
   await s.say('e_rey',['In the red corner! *Nine feet tall!*','Arms like *LEGS!*','Legs like somebody *ELSE\'S* legs!']);
   s.shake(3,30);s.sfx('thud');await s.wait(16);s.shake(4,24);s.sfx('thud');echo11(s,'e_you','you',25,53,'left');await s.wait(16);s.face('player','e_you');await s.emote('player','!',36);
   const c=await s.choose('e_rey','The crowd goes *silent*. A baby is *born*.',["That's ME?","I'm not that tall"]);await s.say('e_rey',c?['In the *story* you are that tall.']:['It is how I *saw* it, little one.']);
-  await s.wait(16);await s.say('e_you',['*GRRR,* says you.'],{name:'YOU, NINE FEET TALL'});
+  await s.wait(16);await s.say('e_you',['*GRRR,* you said.'],{name:'YOU, NINE FEET TALL'});
   const mine=G.party.filter(b=>b.key!=='king').slice(0,3).map(b=>[b.id,clamp(b.lv-6,38,44),{moves:b.moves.slice(),nick:'THE MIGHTY '+(b.nick||BUGS[b.id].name).slice(0,11)}]);if(!mine.length)mine.push(['stag',45,{nick:'THE MIGHTY STAG'}]);
-  await s.battle({name:'YOU, NINE FEET TALL',sprite:'player',who:'e_you',team:mine,bg:'root',music:'champion',money:1000,intro:'You have picked *all your own favourites*.',lose:'You fall over, very slowly, for about a minute.'});
+  await s.battle({name:'YOU, NINE FEET TALL',sprite:'player',who:'e_you',team:mine,bg:'root',music:'champion',money:1000,intro:'You have picked *all your own favorites*.',lose:'You fall over, very slowly, for about a minute.'});
   s.shake(6,40);s.sfx('thud');s.despawn('e_you');s.burst([25,53],'spark',40,{c:'#a0fff0',v:2});await s.wait(40);
   await s.say('e_rey',['And I went home, and I *wept*. Into a towel. With my own face on it.']);await s.wait(20);await s.say('e_rey',['You had *signed* that towel.','I never told you I kept it.']);await s.wait(20);
   await echoOut(s,'e_rey');await echoDone(s,'rey');
 }
 async function stoneSal(s){
-  await listen(s,1);if(flag('c11_sal')){await s.say('e_sal','Then we had a *picnic*. That bit happened.');return;}
-  echo11(s,'e_sal','sal',13,51,'down');await s.wait(16);s.face('player','e_sal');await s.say('e_sal',['Kneel!']);await s.wait(20);await s.say('e_sal',["You don't have to *kneel*. In mine you brought sandwiches."]);
-  if(!await s.yes('e_sal','Shall we do the fight? I *win* it, in this one.','Go on then','Maybe later')){await echoOut(s,'e_sal');return;}
+  await listen(s,1);if(flag('c11_sal')){await s.say('e_sal','Then we had a *picnic*. That part really happened.');return;}
+  echo11(s,'e_sal','sal',13,51,'down');await s.wait(16);s.face('player','e_sal');await s.say('e_sal',['Kneel!']);await s.wait(20);await s.say('e_sal',["You don't have to *kneel*. In *my* version you brought sandwiches."]);
+  if(!await s.yes('e_sal','Want to do the fight? I *win*, in this one.','Okay!','Maybe later')){await echoOut(s,'e_sal');return;}
   await s.battle({name:'KING SAL, AS SAL TELLS IT',sprite:'sal',who:'e_sal',team:[['waterbug',47],['strider',46],['mosquitoad',48,{nick:'THE ROYAL FROG'}]],bg:'pond',money:1200,intro:'And the crowd said "oooh".',lose:"...That's not how I tell it."});
-  await s.say('e_sal',["Funny. It keeps coming out like that.","It's still my favourite. Somebody *visited*."]);setFlag('c11_sal');await echoOut(s,'e_sal');await s.give('nectar',1);
+  await s.say('e_sal',["Funny. It keeps coming out like that.","It's still my favorite. Somebody *visited*."]);setFlag('c11_sal');await echoOut(s,'e_sal');await s.give('nectar',1);
 }
 async function stoneMargo(s){
   await listen(s,1);const n=['a hoo','a badger','somebody saying there was nobody there'][G.flags.c11_noise-1];
-  await s.say('margo',["*Incident report.* Mushroom Hollow. Ten years ago. 22:40."],{name:'MARGO, REMEMBERING'});
+  await s.say('margo',["*Incident report.* Mushroom Hollow. Ten years ago. 10:40 at night."],{name:'MARGO, REMEMBERING'});
   if(n)await s.say('margo',[`"Heard *${n}*. In my opinion it was *very* badly done."`,'"Went home."'],{name:'MARGO, REMEMBERING'});else await s.say('margo',['"Heard a *kssshhh*."','The stone goes fuzzy at that bit. It smooths out again afterwards.'],{name:'MARGO, REMEMBERING'});
   await s.wait(20);await s.say('margo',['"*Should have looked.*"'],{name:'MARGO, REMEMBERING'});
 }
 const stoneOnce=(lines,who)=>async s=>{await listen(s,1);if(who)await s.say(who[0],lines,{name:who[1]});else await s.read(lines);};
 const stoneMarshall=async s=>{await listen(s,1);const st=(CH11.md=(CH11.md||0)+1)%3,o={name:'THE DOCTOR, REMEMBERING'};
-  if(st===1)await s.say('marshall',['"Not dead." Eight letters.','...*Sleeping.* Ha.'],o);else if(st===2)await s.say('marshall',['You would have got that one. You\'d have got it *years* ago.'],o);else{await s.say('marshall',['There\'s something I ought to tell you, and I can only say it while you\'re asleep.'],o);await s.wait(40);await s.say('marshall',['...Four across. "Coward." Six letters.'],o);await s.wait(30);await s.say('marshall','*Doctor* fits.',o);}};
+  if(st===1)await s.say('marshall',['"Not dead." Eight letters.','...*Sleeping.* Ha.'],o);else if(st===2)await s.say('marshall',['You would have gotten that one. You\'d have gotten it *years* ago.'],o);else{await s.say('marshall',['There\'s something I ought to tell you, and I can only say it while you\'re asleep.'],o);await s.wait(40);await s.say('marshall',['...Four across. "Coward." Six letters.'],o);await s.wait(30);await s.say('marshall','*Doctor* fits.',o);}};
 
 // ── the five that sing ──
 const CAPS11=[[17,57,1],[19,56,3],[24,55,0],[26,57,4],[27,59,2]];   // x, y, which note
 async function rootDoorTalk(s){
-  if(G.quest!=='c11_door'){await s.read(flag('c11_e_pip')||flag('c11_e_duo')||flag('c11_e_rey')?'The roots are holding hands. They\'re waiting for something.':'Roots, knotted right across the way. They\'re warm.');return;}
+  if(G.quest!=='c11_door'){await s.read(G.quest==='c11_echo'?['Roots, knotted right across the way. They\'re holding hands.','They\'re waiting for the light in the whispering stones. There\'s still '+stonesLeft()+'.']:['Roots, knotted right across the way. They\'re warm.','They\'re waiting for the *light* to get here.']);return;}
   if(!flag('c11_doorsaid')){setFlag('c11_doorsaid');await s.read(['The roots are knotted tight. They\'re *humming*, all together, very low.','Your pillbug rolls up to the nearest mushroom and bumps it with his head.']);}
   await playTune(s);
 }
 async function playTune(s){const r=G.flags.c11_round||0,n=[2,3,5][r]||5;CH11.tuneI=0;CH11.tuneAt=true;await s.wait(14);
   for(let i=0;i<n;i++){CH11.ringN=i;CH11.ring=22;CH11.note(i);const c=CAPS11.find(c=>c[2]===i);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});await s.wait(30);}
-  CH11.ring=0;if(!flag('c11_sang')){setFlag('c11_sang');await s.read('*Touch the glowing caps in the same order.* Nobody minds if you get it wrong.');}}
+  CH11.ring=0;if(!flag('c11_sang')){setFlag('c11_sang');await s.read(['The mushrooms sang one at a time. The roots want you to touch them in the *same order*.','Nobody minds if you get it wrong. Touch the *roots* to hear the tune again.']);}}
 const singTalk=n=>async s=>{CH11.ringN=n;CH11.ring=22;CH11.note(n);const c=CAPS11.find(c=>c[2]===n);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});
   if(G.quest!=='c11_door')return;if(!CH11.tuneAt){await s.wait(20);await rootDoorTalk(s);return;}
   const r=G.flags.c11_round||0,len=[2,3,5][r]||5;
-  if(n!==CH11.tuneI){CH11.oops=(CH11.oops||0)+1;await s.wait(22);s.sfx('deny',{v:.5});await s.read(pick(["The roots shuffle about, kindly. They'll sing it again.",'Not quite. The roots hum it for you once more.']));await playTune(s);return;}
+  if(n!==CH11.tuneI){CH11.oops=(CH11.oops||0)+1;await s.wait(22);s.sfx('deny',{v:.5});await s.read(pick(["The roots shuffle around, kindly. They'll sing it again.",'Not quite. The roots sing it for you again.']));await playTune(s);return;}
   CH11.tuneI++;await s.wait(6);if(CH11.tuneI<len)return;
   CH11.oops=0;setFlag('c11_round',r+1);await s.wait(22);
-  if(r<2){s.burst('player','spark',20,{c:'#c8a0ff'});s.shake(2,14);s.sfx('rustle');await s.read(r?'Another knot comes undone. They\'re *enjoying* this. Now the whole thing.':'One of the knots comes undone. The roots add a bit more.');await playTune(s);return;}
+  if(r<2){s.burst('player','spark',20,{c:'#c8a0ff'});s.shake(2,14);s.sfx('rustle');await s.read(r?'Another knot comes undone. The roots are *enjoying* this. One to go: the whole tune, *five* notes.':'One knot comes undone. Two to go. The next tune has *three* notes.');await playTune(s);return;}
   CH11.tuneAt=false;await openDoor(s);};
 async function openDoor(s){s.bars(true);await s.pan(23,59,30);await CH11.tune(s,5,i=>{CH11.ringN=i;CH11.ring=22;},20);await s.wait(50);await s.read('There\'s a gap at the end, where a sixth note would go. Nobody sings it.');
   s.shake(3,40);s.sfx('rumble');for(let i=0;i<4;i++){s.burst([21+i,59],'spark',16,{c:'#c8a0ff',v:1.6});s.burst([21+i,59],'puff',3);await s.wait(8);}setFlag('c11_open');World.refresh();s.sfx('bloom',{v:.6});await s.wait(40);await s.camBack(20);s.bars(false);
-  await s.wait(10);s.sfx('snore');await s.wait(30);await s.read('From the other side of the door: a *snore*. A long one.');s.quest('c11_old');}
+  await s.wait(10);s.sfx('snore');await s.wait(30);await s.read('The way is open. From the dark just *south* of the door comes a *snore*. A long one.');s.quest('c11_old');}
 
 // ── OLD SEVENTEEN, back in bed ──
 /** You can go round the bed. You just can't do it quietly. */
 async function sneak17(s){
-  await s.read('You tiptoe round the bed. You\'re *very* good at this.');s.sfx('crunch');s.shake(1,6);await s.wait(24);await s.read('That was a *biscuit*.');await s.emote('seventeen','!',30);s.face('player','up');
+  await s.read('You tiptoe around the bed. You\'re *very* good at this.');s.sfx('crunch');s.shake(1,6);await s.wait(24);await s.read('You stepped on a *cookie*.');await s.emote('seventeen','!',30);s.face('player','up');
   await s.say('seventeen',["That was *breakfast*. For when I get *up*."]);await s.walk('player',[22,69],{speed:14});s.face('player','up');CH11.snuck=1;await seventeen11(s);}
 async function seventeen11(s){
-  if(questPast('c11_old')||flag('c11_oldwon')){await s.say('seventeen',flag('gameDone')?["Heard it all came right.","Sixteen years to go. Keep it *down*."]:pick([['zzz'],['...one of you\'s got cold feet...'],["If it's gone four, tell the kid I said *hi* back."]]));return;}
+  if(questPast('c11_old')||flag('c11_oldwon')){await s.say('seventeen',flag('gameDone')?["Heard it all came right.","Sixteen years to go. Keep it *down*."]:['c11_four','c11_mother'].includes(G.quest)?['zzz... follow the little *lights*...','...*south*... all the way down... zzz...']:pick([['zzz'],['...one of you\'s got cold feet...'],["If it's past four o'clock, tell the kid I said *hi* back."]]));return;}
   if(CH11.snuck)CH11.snuck=0;else{await s.emote('seventeen','zzz',40);const c=await s.choose(null,'He\'s in bed. The bed is in the *way*.',['Knock on his shell','Whisper']);
   if(c)await s.wait(40);else{s.sfx('knock');await s.wait(20);}await s.emote('seventeen','!',30);
-  await s.say('seventeen',c?["Don't *whisper*. It's *creepy*."]:["Is it *seventeen* already?"]);}
-  const d=await s.choose('seventeen','How long have I been down here?',['About a month','Nearly seventeen']);await s.say('seventeen',d?["Don't lie to a man in his *bed*."]:['A *MONTH?*',"I'd only just got to the good bit!"]);
-  await s.say('seventeen',["It's like a *station* down here. Ants. A bloke with a roll of red tape. *You*.",'I put the bed here for the *draught!*']);
+  await s.say('seventeen',c?["Don't *whisper*. It's *creepy*."]:["Is it seventeen *years* already?"]);}
+  const d=await s.choose('seventeen','How long have I been down here?',['About a month','Nearly seventeen years']);await s.say('seventeen',d?["Don't lie to a man in his *bed*."]:['A *MONTH?*',"I just got to the good *part!*"]);
+  await s.say('seventeen',["It's like a *bus station* down here. Ants. A guy with a roll of red tape. *You*.",'I put my bed here for the *peace and quiet!*']);
   await s.say('seventeen',["No. I'm not getting up. You'll have to get past me, my *blanket*, and my *pillow*."]);
-  await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',who:'seventeen',team:[['silkcocoon',46,{nick:'HIS PILLOW'}],['velvetworm',47,{nick:'HIS BLANKET'}],['cicada',48,{nick:'HIMSELF'}]],bg:'root',money:1700,boss:true,intro:'Pillow! *Get* them.',lose:'...That\'s worn me right *out*.',
-    events:[{when:'turn',turn:2,once:true,do:async ui=>{await ui.say('seventeen','Who\'s winning? I had my eyes shut.');}},{when:'hp',below:.45,index:2,once:true,do:async ui=>{await ui.say('seventeen','And another... thing...');ui.status('foe','sleep');await ui.say(null,'HIMSELF has gone back to sleep. *Mid-sentence.*');}}]});
-  setFlag('c11_oldwon');await s.wait(20);await s.say('seventeen',['*Lovely.* I\'ll go straight off now.']);await s.say('seventeen',['Mind the little lights, further down. They\'ve been coming through my ceiling for *years*.']);
+  await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',who:'seventeen',team:[['silkcocoon',46,{nick:'HIS PILLOW'}],['velvetworm',47,{nick:'HIS BLANKET'}],['cicada',48,{nick:'HIMSELF'}]],bg:'root',money:1700,boss:true,intro:'Pillow! *Get* them.',lose:'...That wore me right *out*.',
+    events:[{when:'turn',turn:2,once:true,do:async ui=>{await ui.say('seventeen','Who\'s winning? I had my eyes closed.');}},{when:'hp',below:.45,index:2,once:true,do:async ui=>{await ui.say('seventeen','And another... thing...');ui.status('foe','sleep');await ui.say(null,'HIMSELF has gone back to sleep. *Mid-sentence.*');}}]});
+  setFlag('c11_oldwon');await s.wait(20);await s.say('seventeen',['*Lovely.* Now I\'ll sleep like a *log*.']);await s.say('seventeen',['You know those little lights, further down? They *talk*. I\'ve been hearing them for *years*.']);
   await s.say('seventeen',['Every day. About four o\'clock. *"Hi. It\'s me."*']);await s.wait(30);await s.say('seventeen',['...You get to like it.']);await s.wait(10);
-  await s.say('seventeen',"Here. Shove the bed over, would you? Mind my *pillow*. He's had a day.");s.sfx('rumble');s.shake(2,40);{const B=World.objs.filter(o=>/^ch11_(bed|quilt)$/.test(o.type)),e=World.ent('seventeen');for(let i=1;i<=40;i++){const k=5*ease.back(i/40);B.forEach(o=>{o.x=20-k;});if(e)e.px=(22-k)*16;await s.wait(1);}}setFlag('c11_moved');World.refresh();await s.give('jelly',2,{text:'He gave you *2× ROYAL JELLY* from under the mattress!'});await s.emote('seventeen','zzz',50);s.quest('c11_four');
+  await s.say('seventeen',"Here. Shove the bed over, would you? Careful with my *pillow*. He's had a day.");s.sfx('rumble');s.shake(2,40);{const B=World.objs.filter(o=>/^ch11_(bed|quilt)$/.test(o.type)),e=World.ent('seventeen');for(let i=1;i<=40;i++){const k=5*ease.back(i/40);B.forEach(o=>{o.x=20-k;});if(e)e.px=(22-k)*16;await s.wait(1);}}setFlag('c11_moved');World.refresh();await s.give('jelly',2,{text:'He gave you *2× ROYAL JELLY* from under the mattress!'});await s.say('seventeen',['Now follow the lights, *south*, all the way down. The path wiggles, but there\'s only *one*.']);await s.emote('seventeen','zzz',50);s.quest('c11_four');
 }
 
 // ── KNOCK KNOCK ── (deathwatch beetles really do it: head on wood, and wait to be answered)
@@ -732,32 +740,33 @@ async function knocker(s){
 async function gladys(s){
   if(flag('c11_knock')){await s.say('gladys',["He's got a *joke* now. It's just my name."]);return;}
   await s.say('gladys',["Shh. Hear that? Somebody over there's banging his *head* on something."]);await s.wait(16);s.sfx('knock',{v:.5});await s.wait(40);await s.say('gladys',['I banged back on Tuesday. I don\'t think he *noticed*. He was busy banging.']);
-  if(!flag('c11_gladys')){setFlag('c11_gladys');await s.say('gladys',['If you\'re going that way you might *mention* it.']);}
+  if(!flag('c11_gladys')){setFlag('c11_gladys');await s.say('gladys',['He\'s way over *'+way11(11,36)+'*. If you\'re going that way, you might *mention* it.']);}
 }
 // ── the ant who said I ──
 async function surveyor(s){
   const k=G.flags.c11_ant||0;
-  if(k===0){await s.say('surveyor',['We are measuring how far down it goes.','We have got as far as *very*.']);await s.choose('surveyor','We came with two hundred. We went on ahead.',['Where are the rest?','Who\'s "we"?']);await s.wait(20);await s.say('surveyor',['...']);await s.wait(30);await s.say('surveyor',["There's only one of us down here."]);await s.wait(20);await s.say('surveyor',['Of *me*.']);await s.emote('surveyor','!',40);await s.say('surveyor',['I said *ME!*']);setFlag('c11_ant',1);}
+  if(k===0){await s.say('surveyor',['We are measuring how far down it goes.','So far, the answer is *very*.']);await s.choose('surveyor','We came with two hundred. We went on ahead.',['Where are the rest?','Who\'s "we"?']);await s.wait(20);await s.say('surveyor',['...']);await s.wait(30);await s.say('surveyor',["There's only one of us down here."]);await s.wait(20);await s.say('surveyor',['Of *me*.']);await s.emote('surveyor','!',40);await s.say('surveyor',['I said *ME!*']);setFlag('c11_ant',1);}
   else if(k===1&&questPast('c11_door')){await s.say('surveyor',["I've had an *idea*. All by myself. I've got a *name*."]);await s.wait(16);await s.say('surveyor',["It's *Kevin*."]);setFlag('c11_ant',2);await s.give('coffee',2,{text:'KEVIN gave you *2× COFFEE*! He signed the box "Kevin".'});}
   else await s.say('surveyor',flag('gameDone')?["I went home. Told them about *I*.","There are nine Kevins now. It's getting out of hand."]:k>1?pick([['Kevin thinks you should pack more honey.'],['Kevin is *very tired*. Isn\'t that *great*?']]):['Me. Me me me. It tastes *funny*.']);
-  if(await s.yes('surveyor','Kit for two hundred, one careful owner. Want some?','Show me','No thanks'))await s.shop(['honeynet','honey','jelly','nectar','coffee','citronella','thornoil','waxcoat'],{title:'EXPEDITION STORES',keeper:'surveyor'});
+  await pointOn(s,'surveyor','I can tell you the way. *Me*. I know it.');
+  if(await s.yes('surveyor','I\'ve got supplies for two hundred, and there\'s just *me*. Want some?','Show me','No thanks'))await s.shop(['honeynet','honey','jelly','nectar','coffee','citronella','thornoil','waxcoat'],{title:'EXPEDITION SUPPLIES',keeper:'surveyor'});
 }
 
 async function arrive11(s){
   setFlag('noTravel');s.playAs(null);s.bars(true);await s.wait(20);await s.chapter(11,'THE HEART');await s.wait(20);await s.walk('player','d3');s.face('player','down');await s.wait(20);
-  await s.read(['It isn\'t dark. You were ready for dark.','The *floor* is glowing. It gets a bit brighter wherever you put your feet.']);
+  await s.read(['It isn\'t dark. You were ready for dark.','The *floor* is glowing. It gets a little brighter wherever you put your feet.']);
   const k=CH11.kingBug(),box=G.box.indexOf(k);await s.wait(10);s.sfx('hop');s.spawn({id:'roly',sprite:'mini:pillbug',x:World.player.x+1,y:World.player.y,dir:'down'});await s.jump('roly',2);await s.wait(16);
-  await s.read(box>=0?['Your pillbug is here. You left him in the *hotel*.','He\'s a bit out of breath.']:['Your pillbug is here already. He\'s been *waiting* for you.','He\'s tapping a foot. It takes him a while. He has *fourteen*.']);
+  await s.read(box>=0?['Your pillbug is here. You left him at the *Bug Hotel*.','He\'s a little out of breath.']:['Your pillbug is here already. He\'s been *waiting* for you.','He\'s tapping a foot. It takes him a while. He has *fourteen*.']);
   if(box>=0&&G.party.length<PARTY_MAX){G.box.splice(box,1);G.party.push(k);}
-  await s.walk('roly','d2',{speed:16});s.face('roly','up');await s.emote('roly','note',40);await s.read('He looks back at you. He seems to know the way.');s.despawn('roly');s.companion('mini:pillbug');setFlag('c11_in');s.bars(false);s.rest('underroot',20,6,'down');
+  await s.walk('roly','d2',{speed:16});s.face('roly','up');await s.emote('roly','note',40);await s.read(['The glow runs along one big root, *south*, and down into the dark.','Your pillbug looks that way. Then he looks at you. He wants to *follow* it.']);s.despawn('roly');s.companion('mini:pillbug');setFlag('c11_in');s.bars(false);s.rest('underroot',20,6,'down');
 }
 async function firstRoot(s){
-  s.bars(true);s.music(null);await s.wait(20);await s.pan(24,24,40);await s.wait(20);await s.read(['The light comes along the root as far as here. Then it *stops*.','Something has been eating it.']);
+  s.bars(true);s.music(null);await s.wait(20);await s.pan(24,24,40);await s.wait(20);await s.read(['The glow runs along the root to right here. Then it *stops*.','Something has been *eating* it.']);
   s.sfx('quiet');s.spawn({id:'q1',sprite:'big:nullmoth',x:24,y:25,dir:'down'});s.shake(2,24);await s.wait(30);const r=World.ent('companion');if(r){await s.emote(r.id,'!',24);await s.read('Your pillbug gets *in front of you*. Nobody told him to.');}
   await s.camBack(14);s.bars(false);await s.battle({name:'THE QUIET',sprite:'bug:nullmoth',team:[['quietmite',45],['quietmite',45],['nullmoth',46]],bg:'quiet',music:'boss',boss:true,money:0,intro:'...',lose:'...'});
-  s.despawn('q1');setFlag('c11_first');await s.bloom();s.bars(true);await s.pan(24,30,50);await s.wait(20);await s.read(['The light thinks about it.','Then it goes *on*.']);await s.camBack(20);s.bars(false);s.quest('c11_echo');
+  s.despawn('q1');setFlag('c11_first');await s.bloom();s.bars(true);await s.pan(24,30,50);await s.wait(20);await s.read(['The light thinks about it. Then it goes *on*, and splits three ways.','One goes *'+way11(...STONES11.pip)+'*, one *'+way11(...STONES11.duo)+'* and one straight *'+way11(...STONES11.rey)+'*.','Each one runs to a tall stone. The stones are *whispering*. You\'d have to go right up to them to hear.']);await s.camBack(20);s.bars(false);s.quest('c11_echo');
 }
-async function galleryEnd(s){setFlag('c11_four');s.music(null);await s.wait(30);await s.read(["The last one isn't lit.","You wait a bit, in case it's just *slow*."]);await s.wait(50);await s.read("It's nearly four.");s.quest('c11_mother');s.mapMusic();}
+async function galleryEnd(s){setFlag('c11_four');s.music(null);await s.wait(30);await s.read(["The last little light isn't lit.","You wait a little, in case it's just *slow*."]);await s.wait(50);await s.read(["It's nearly four o'clock.",'Just past the light, to the *south*, somebody is *humming*. Somebody very, very big.']);s.quest('c11_mother');s.mapMusic();}
 
 const FALLS11=[[15*16,13*16+15,12,70,'#80f0e0'],[30*16+4,13*16+15,8,60,'#c0a0ff'],[17*16,34*16+12,9,66,'#80f0e0'],[26*16,34*16+12,13,78,'#ffb0e0'],[13*16,77*16+14,10,90,'#80f0e0'],[36*16,77*16+14,0,0,'#c0a0ff'],[7*16,76*16+8,6,60,'#ffd890']].filter(f=>f[2]);
 defMap('underroot',{
@@ -774,7 +783,7 @@ defMap('underroot',{
   exits:[{x:20,y:0,w:7,h:1,to:'formica',at:MAPS.formica&&MAPS.formica.gates.deep?'deep':'gate',dir:'down',if:()=>!!MAPS.formica},{x:21,y:97,w:5,h:1,to:'heart',at:'start',dir:'up',fixed:1}],
   objects:[
     ['spore_lamp',18,4,{}],['glow_cap',29,4,{c:'mint'}],['glow_cap',15,9,{c:'pink'}],['root_pillar',13,9,{}],['root_pillar',31,2,{}],['log',29,8,{text:'A twig. From down here it\'s a *fallen tree*.'}],
-    ['campfire',19,6,{text:'It isn\'t a fire. It\'s a mushroom doing its *best*.',label:'Warm up',talk:async s=>{await s.read('It isn\'t a fire. It\'s a mushroom doing its best. It\'s lovely and warm.');s.heal();s.rest('underroot',20,6,'down');await s.read('Everybody feels better.');}}],
+    ['campfire',19,6,{text:'It isn\'t a fire. It\'s a mushroom doing its *best*.',label:'Warm up',talk:async s=>{await s.read('It isn\'t a fire. It\'s a mushroom doing its best. It\'s nice and warm.');s.heal();s.rest('underroot',20,6,'down');await s.read('Everybody feels better.');}}],
     ['ch11_slip',27,24,{talk:async s=>{await s.read(['Every cave has one. This one is *stone*.','*"SORRY WE MISSED YOU. We called on: A TUESDAY. Nobody was in. It was mostly LICHEN."*','*"Your parcel has been left: WHEREVER IT LANDED."*']);if(!flag('c11_slip')){setFlag('c11_slip');await s.read('It has been here for *four hundred million years*. You\'re the first to read it.');}}}],
     ['root_pillar',15,22,{}],['root_pillar',30,22,{}],['spore_lamp',20,29,{c:'mint'}],['bones',17,25,{text:'A very old trilobite. It has a *pen* in its mouth.'}],
     // three stones on the road
@@ -784,17 +793,17 @@ defMap('underroot',{
     ['echo_stone',30,65,{label:'Listen',talk:stoneOnce(['This one\'s *yours*. It\'s just somebody breathing.','It goes on for ten years. Then it says: *"...is it still Tuesday?"*'])}],['echo_stone',14,33,{label:'Listen',talk:stoneOnce(['*"Truffle,"* says the stone, with great feeling. *"Truffle. TRUFFLE. ...Boot."*'],['pig','THE PIG, REMEMBERING'])}],
     ['spore_lamp',9,35,{c:'pink'}],['spore_lamp',36,35,{c:'violet'}],['spore_lamp',18,45,{}],['spore_lamp',27,45,{c:'mint'}],['glow_cap',3,38,{c:'mint'}],['glow_cap',42,38,{c:'gold'}],['glow_cap',4,46,{c:'pink'}],['glow_cap',41,46,{c:'violet'}],
     ['root_pillar',16,34,{}],['root_pillar',27,41,{}],['root_pillar',0,46,{}],['mushroom_giant',9,30,{}],['crystal',38,34,{}],['crystal',2,48,{}],['dewdrop',29,48,{text:'A drop of water the size of a *sofa*. You can see yourself in it, upside down, waving.'}],['dewdrop',14,44,{text:'It wobbles when you hum at it.'}],
-    ['ch11_lid',33,51,{if:'!c11_lid',talk:async s=>{await s.read(['There\'s a round door in the floor. It says *PUSH*.']);if(!await s.yes(null,'Push it?','Push','Do not push'))return;s.sfx('door');await s.wait(16);const r=await s.wild('trapdoor',47,{bg:'root'});setFlag('c11_lid');World.refresh();await s.read(r==='caught'?'The door says *PUSH* on this side, too.':'Behind the door is a hallway, a hatstand and a snack.');await s.give('nectar',1);}}],
+    ['ch11_lid',33,51,{if:'!c11_lid',talk:async s=>{await s.read(['There\'s a round door in the floor. It says *PUSH*.']);if(!await s.yes(null,'Push it?','Push','Do not push'))return;s.sfx('door');await s.wait(16);const r=await s.wild('trapdoor',47,{bg:'root'});setFlag('c11_lid');World.refresh();await s.read(r==='caught'?'The door says *PUSH* on this side, too.':'Behind the door is a hallway, a coat rack and a snack.');await s.give('nectar',1);}}],
     ...CAPS11.map(([x,y,n])=>['ch11_sing',x,y,{id:'sing'+n,n,talk:singTalk(n),light:{x:8,y:-16,r:52,c:['#c090ff','#90ffe0','#ffd878','#ff9cd4','#90c8ff'][n],a:.95}}]),
     ['roots_arch',19,60,{}],['ch11_knot',20,61,{id:'knot',if:'!c11_open',talk:rootDoorTalk}],
-    ['ch11_bed',20,66,{if:'!c11_moved',solid:['####','####','##.#'],label:'Knock',talk:s=>seventeen11(s)}],['ch11_bed',15,66,{if:'c11_moved',solid:['####','####','##.#'],label:'Talk',talk:s=>seventeen11(s)}],['ch11_quilt',20,68,{if:'!c11_moved',z:69.2}],['ch11_quilt',15,68,{if:'c11_moved',z:69.2}],['sign',18,64,{text:['*DO NOT DISTURB.* BACK IN 17 YEARS.','Underneath: *"YES, STILL."*']}],['spore_lamp',14,66,{}],['glow_cap',31,70,{c:'violet'}],['bottlecap',27,69,{text:'He\'s using a bottlecap as a *bath*.'}],['root_pillar',13,63,{}],['root_pillar',30,61,{}],
+    ['ch11_bed',20,66,{if:'!c11_moved',solid:['####','####','##.#'],label:'Knock',talk:s=>seventeen11(s)}],['ch11_bed',15,66,{if:'c11_moved',solid:['####','####','##.#'],label:'Talk',talk:s=>seventeen11(s)}],['ch11_quilt',20,68,{if:'!c11_moved',z:69.2}],['ch11_quilt',15,68,{if:'c11_moved',z:69.2}],['sign',18,64,{text:['*DO NOT DISTURB.* BACK IN 17 YEARS.','Underneath: *"YES, STILL."*']}],['spore_lamp',14,66,{}],['glow_cap',31,70,{c:'violet'}],['bottlecap',27,69,{text:'He\'s using a bottlecap as a *bathtub*.'}],['root_pillar',13,63,{}],['root_pillar',30,61,{}],
     ...LIGHTS11.map(([x,y,l,t],i)=>['ch11_light',x,y,{n:i,talk:async s=>{await s.say('jesse',t,{name:'JESSE, REMEMBERING'});}}]),
     ['ch11_light',21,95,{n:99,if:()=>!flag('c11_apol'),text:"This one isn't lit yet."}],['ch11_light',21,95,{n:0,if:'c11_apol',talk:async s=>{await s.say('jesse','Hi. It\'s *us*.',{name:'THE LAST ONE'});}}],
     ['pickup',31,9,{item:{id:'jelly',flag:'c11_i1'},if:'!c11_i1'}],['pickup',4,40,{item:{id:'growjelly',flag:'c11_i2'},if:'!c11_i2'}],['pickup',43,37,{item:{id:'honeynet',n:3,flag:'c11_i3'},if:'!c11_i3'}],['pickup',13,71,{item:{id:'nectar',n:2,flag:'c11_i4'},if:'!c11_i4'}],['pickup',33,27,{money:900,flag:'c11_i5',if:'!c11_i5'}],
   ],
   npcs:[
     {id:'surveyor',sprite:'mini:weaver',x:27,y:6,dir:'left',talk:surveyor},{id:'seventeen',sprite:'big:cicada',x:22,y:68,dir:'left',noturn:true,if:()=>!flag('c11_moved'),talk:seventeen11},{id:'seventeen',sprite:'big:cicada',x:17,y:68,dir:'right',noturn:true,if:'c11_moved',talk:seventeen11},
-    {id:'knocker',sprite:'mini:watchbeetle',x:()=>flag('c11_knock')?36:11,y:()=>flag('c11_knock')?50:36,dir:'right',talk:knocker},{id:'gladys',sprite:'mini:watchbeetle',x:37,y:50,dir:'left',talk:gladys},
+    {id:'knocker',sprite:'mini:watchbeetle',x:()=>flag('c11_knock')?36:11,y:()=>flag('c11_knock')?50:36,dir:'right',talk:async s=>{await knocker(s);await pointOn(s,'knocker','With my head on the wall all day, I hear *everything*.');}},{id:'gladys',sprite:'mini:watchbeetle',x:37,y:50,dir:'left',talk:async s=>{await gladys(s);await pointOn(s,'gladys','You hear all sorts of things through *wood*, dear.');}},
   ],
   triggers:[{x:18,y:21,w:12,h:2,once:'c11_firstT',if:()=>G.quest==='c11'&&!flag('c11_first'),run:async s=>{await firstRoot(s);}},
     {x:12,y:71,w:22,h:2,if:()=>G.quest==='c11_old'&&!flag('c11_oldwon'),run:sneak17},{x:20,y:94,w:6,h:2,if:()=>G.quest==='c11_four',run:galleryEnd}],
@@ -804,45 +813,45 @@ defMap('underroot',{
 });
 
 // ══ THE HEART ═════════════════════════════════════════════════
-const COURT11=[['moss','#58b04c','The Court of Moss. A small green light, very *upright*.'],['ripple','#3c94e0','The Court of Ripples. It won\'t keep still.'],['spore','#d070c0','The Court of Spores. It *giggles*.'],['cloud','#98a8f8','The Court of Clouds. You have to look *up* at it, even though it\'s down here.'],['honey','#f0b428','The Court of Honey. It says "dear".'],['dune','#e08848','The Court of Dunes. It\'s warm on one side.'],['neon','#f05090','The Court of Neon. It *winks* at you.'],['colony','#c0583c','The Court of the Colony. It is several lights, holding hands.']];
+const COURT11=[['moss','#58b04c','The Court of Moss. A small green light, very *upright*.'],['ripple','#3c94e0','The Court of Ripples. It won\'t hold still.'],['spore','#d070c0','The Court of Spores. It *giggles*.'],['cloud','#98a8f8','The Court of Clouds. You have to look *up* at it, even though it\'s down here.'],['honey','#f0b428','The Court of Honey. It says "dear".'],['dune','#e08848','The Court of Dunes. It\'s warm on one side.'],['neon','#f05090','The Court of Neon. It *winks* at you.'],['colony','#c0583c','The Court of the Colony. It is several lights, holding hands.']];
 const ORB11=[[5,12],[7,19],[11,21],[14,22],[22,22],[25,21],[29,19],[34,15]];
 async function meetMother(s){
   s.bars(true);s.music(null);await s.wait(20);await s.walk('player',[18,16],{speed:16});s.face('player','up');await s.pan(18,8,90);await s.wait(50);s.sfx('hum',{v:.6});await s.wait(60);s.music('mother');
   await s.say('mother','hello, small one.');await s.wait(50);await s.say('mother','you grew.');await s.wait(50);await s.say('mother','i kept you as long as i could.');await s.wait(30);
   const c=await s.choose('mother','',['Who are you?','Are you... the mushrooms?']);await s.say('mother',c?'yes. all of them.':"i'm the mushrooms.");await s.wait(20);await s.say('mother',"it's a lot of *hats*.");await s.wait(20);
   await s.say('mother',['i was a parcel, once. i was for somebody else.','they got the address wrong. and now there\'s *everybody*.']);await s.wait(16);
-  await s.say('mother',["they'd like me back now. they've sent a form."]);await s.wait(16);await s.say('mother',['i was counting down the hours. i\'d got to six hundred and *three*.','then i heard *him* hum. i think i said "oh".']);
+  await s.say('mother',["they'd like me back now. they've sent a form."]);await s.wait(16);await s.say('mother',['i was counting down the hours. i\'d gotten to six hundred and *three*.','then i heard *him* hum. i think i said "oh".']);
   const r=World.ent('companion');if(r){await s.camBack(30);await s.emote(r.id,'heart',50);await s.pan(18,8,30);}
-  await s.say('mother',['you came to ask me something. the answer\'s yes.','but you don\'t know what you\'re asking yet. you were only little.']);
+  await s.say('mother',['you came to ask me something. the answer\'s yes.','but you don\'t know what you\'re asking yet. you were too *little* to remember.']);
   const d=await s.choose('mother','shall i show you the night?',["Yes","I don't remember it"]);if(d)await s.say('mother','no. you were *busy*. i remember it.');
-  await s.say('mother',['they had the outside of you upstairs, in a bed. i had the *rest*.',"go and lie down. i've kept it the right size. it's *you* that keeps changing."]);setFlag('c11_met');await s.camBack(30);s.bars(false);
+  await s.say('mother',['they had the outside of you upstairs, in a bed. i had the *rest*.',"i kept your old bed the right size. it's *you* that keeps changing.","it's just *east* of you, with the little lights over it. go and lie down."]);setFlag('c11_met');await s.camBack(30);s.bars(false);
 }
 async function lieDown(s){
   if(G.quest!=='c11_mother'){await s.read(flag('gameDone')?['Ten little lights on strings. She put one up every year.','There\'s an eleventh now. It\'s *facing the door*.']:['The cocoon. There\'s still a dent in it.','Ten little lights hang over it, on strings. She put one up every *year*.']);return;}
   if(!flag('c11_met')){s.face('player','up');await s.say('mother','small one. hello *first*.',{pic:'mother'});await meetMother(s);return;}
-  if(!await s.yes(null,['It\'s torn down the front, from the inside. The blanket is still in it.','Lie down?'],'Lie down','Not yet'))return;
-  s.bars(true);await s.walk('player',[27,15],{speed:18});await s.wait(10);s.sfx('hop');CH11.inbed=1;s.face('player','down');s.burst('player','puff',4);await s.wait(20);await s.read('It fits. It smells of *rain*, and very faintly of plasters.');await s.wait(30);const r=World.ent('companion');if(r){s.sfx('hop',{r:1.3});r.hidden=true;}if(r)await s.read('Your pillbug climbs in after you and turns round three times, like a very small dog.');s.heal();if(G.party.length>1)await s.read('Then everybody else gets in. It\'s like a *bus*. A very well *rested* bus.');
-  await s.wait(20);await s.say('mother',"i'll start where you came in.",{pic:'mother'});await s.wait(20);s.music('memory');await s.fadeOut(80,'#ffe8f0');s.bars(false);CH11.inbed=0;World.player.z=0;await enterPast(s);
+  if(!await s.yes(null,['The cocoon is torn down the front, from the *inside*. Your blanket is still in it.','Lie down?'],'Lie down','Not yet'))return;
+  s.bars(true);await s.walk('player',[27,15],{speed:18});await s.wait(10);s.sfx('hop');CH11.inbed=1;s.face('player','down');s.burst('player','puff',4);await s.wait(20);await s.read('It fits. It smells like *rain*, and a tiny bit like *bandages*.');await s.wait(30);const r=World.ent('companion');if(r){s.sfx('hop',{r:1.3});r.hidden=true;}if(r)await s.read('Your pillbug climbs in after you and turns around three times, like a very small dog.');s.heal();if(G.party.length>1)await s.read('Then everybody else gets in. It\'s like a *bus*. A very well *rested* bus.');
+  await s.wait(20);await s.say('mother',"i'll start where *you* come in.",{pic:'mother'});await s.wait(20);s.music('memory');await s.fadeOut(80,'#ffe8f0');s.bars(false);CH11.inbed=0;World.player.z=0;await enterPast(s);
 }
 // Everything they said to each other. Kept short on purpose.
 async function jesseNear(s,dx,dy){const p=World.player,x=p.x+dx,y=p.y+dy;await s.walk('jesse',[x,y],{speed:14}).catch(()=>{});const j=World.ent('jesse');if(j&&(j.x!==x||j.y!==y))s.place('jesse',x,y,'right');s.face('jesse','player');s.face('player','jesse');}
 async function apology(s){
   UI.toasts=[];s.bars(true);s.spawn({id:'jesse',sprite:'jesse',x:18,y:28,dir:'up'});s.face('player','down');await s.wait(40);await s.pan(18,22,50);await s.wait(20);
   await s.read('Somebody is standing at the edge of the light, holding their hat in both hands.');await s.wait(30);await s.walk('jesse','u5',{speed:22});await s.wait(40);
-  await s.say('jesse','Hi. It\'s me.');await s.wait(20);const c=await s.choose(null,'',['Hi. It\'s me.',"You're late. It's gone four."]);await s.wait(20);
-  if(c===0){await s.say('jesse','...That\'s *my* line.');}else{await s.say('jesse',['There was a *queue*. It was all ants.']);}
+  await s.say('jesse','Hi. It\'s me.');await s.wait(20);const c=await s.choose(null,'',['Hi. It\'s me.',"You're late. It's past four."]);await s.wait(20);
+  if(c===0){await s.say('jesse','...That\'s *my* line.');}else{await s.say('jesse',['There was a *line*. It was all ants.']);}
   setFlag('c11_apol0');await s.camBack(30);await jesseNear(s,-2,0);s.face('jesse','player');s.face('player','jesse');await s.wait(30);
-  await s.say('jesse',['Iris had another mushroom. I asked her which side *four times*.','I came down after you.']);await s.say('jesse',['I walked past all of those. The little lights. I didn\'t know anyone was *keeping* them.']);await s.wait(50);
+  await s.say('jesse',['Iris had another shrinking mushroom. I asked her which side to *eat*. *Four times*.','Then I came down after you.']);await s.say('jesse',['I walked past all those little lights. That\'s *me*. I didn\'t know anybody was *keeping* them.']);await s.wait(50);
   await s.say('jesse','It was me that shouted.');await s.wait(40);
-  await s.say('jesse',['They only wanted a king to *sign* for something. Iris told me.','And I stood in a field and *yelled* that we\'d got one.']);await s.wait(40);
+  await s.say('jesse',['They only wanted a king to *sign* for something. Iris told me.','And I stood in a field and *yelled* that we *had* one.']);await s.wait(40);
   const d=await s.choose(null,'',['I said "louder"','It was a really good shout']);
   if(d)await s.say('jesse',['It *was*, wasn\'t it.']);else await s.emote('jesse','?',40);
   await s.wait(24);await s.say('jesse',d?["You said \"louder\". I'd forgotten that. You kept saying *louder*."]:['You did, didn\'t you. *Three times.*']);await s.wait(40);await s.say('jesse',["I've been telling it wrong. For *ten years*. I always leave you out of it."]);await s.wait(30);
   await s.say('jesse',[flag('c11_take')?'You said "take him". So I took him. I don\'t think I did anything *else*.':'You said "look after him". So I did. I don\'t think I did anything *else*.']);await s.wait(16);
-  await s.say('jesse',['I had a whole speech ready, at the Hollow. And then there you *were*, and I gave you a *lunchbox*.']);await s.wait(20);await s.say('jesse',['I filed the holes, though. In the jar they had *edges*.']);await s.wait(60);
+  await s.say('jesse',['I had a whole speech ready, at the Hollow. And then there you *were*, and I gave you a *lunchbox*.']);await s.wait(20);await s.say('jesse',['I filed the air holes smooth, though. The ones in the jar had *edges*.']);await s.wait(60);
   await s.say('jesse',"I'm sorry.");await s.wait(80);
   const e=await s.choose(null,'',['(Cry.)','Ten years, and you didn\'t bring a snack?']);
-  if(e===0){s.music(null);await s.wait(30);s.emote('player','sweat',90);await s.wait(50);s.emote('jesse','sweat',90);await jesseNear(s,-1,0);await s.wait(90);await s.read('It takes a while. Nobody\'s counting.');await s.wait(40);await s.say('jesse',['...You\'ve got mushroom on your *face*.']);await s.wait(20);await s.read(['So have they.']);}
+  if(e===0){s.music(null);await s.wait(30);s.emote('player','sweat',90);await s.wait(50);s.emote('jesse','sweat',90);await jesseNear(s,-1,0);await s.wait(90);await s.read('It takes a while. Nobody\'s counting.');await s.wait(40);await s.say('jesse',['...You\'ve got mushroom on your *face*.']);await s.wait(20);await s.read(['So does *Jesse*.']);}
   else{await s.wait(40);await s.emote('jesse','...',50);await s.say('jesse','I brought potato peel.');await s.wait(30);await s.say('jesse',['It\'s not for *you*. It\'s for *him*.']);await s.wait(20);s.emote('player','note',60);s.emote('jesse','note',60);s.sfx('chatter');await s.wait(70);await s.read(['You laugh until it turns into the other thing.','Then it turns back.']);}
   s.music('mother');await s.wait(40);
   if(flag('c7_done')||questPast('c11')){await s.read(["You tell Jesse what the camel man said to tell them.",'*"They dig all right."*']);await s.wait(30);await s.say('jesse',['...He gave me his *good* shovel. He used a frying pan.']);await s.wait(20);}
@@ -851,18 +860,18 @@ async function apology(s){
 async function scrap(s){
   if(!World.ent('jesse'))s.spawn({id:'jesse',sprite:'jesse',x:World.player.x-1,y:World.player.y,dir:'right'});s.bars(true);
   CH11.shoe=1;World.refresh();s.sfx('drop');await s.wait(20);await s.read('Jesse puts something down in front of you. It\'s a small red shoe with a *star* on it. The left one.');
-  const h=await s.choose('jesse','I had to *declare* it. At customs.',["The other one's a house","It won't fit me"]);await s.wait(16);
-  if(h===0){await s.emote('jesse','?',50);await s.read(['You explain about the other shoe. Then you explain it *again*.']);await s.say('jesse',['...So somebody\'s been *minding* it.']);}else await s.say('jesse',['It wouldn\'t fit *anybody*. Look at the size of it. Look how *little* that is.']);
-  await s.wait(30);await s.say('jesse',['And there\'s this. Then that\'s all I got hold of. This, and *him*.']);await s.wait(16);await close11(s,'ch11_scrap');await s.wait(16);await s.read(['It\'s a corner of a label, gone soft from being held.','There\'s a *K* on it. It\'s backwards. It\'s in *your* writing.']);
+  const h=await s.choose('jesse','The ants made me fill out a *form* to bring this in.',["The other one's a house","It won't fit me"]);await s.wait(16);
+  if(h===0){await s.emote('jesse','?',50);await s.read(['You explain about the other shoe. Then you explain it *again*.']);await s.say('jesse',['...So somebody\'s been taking *care* of it.']);}else await s.say('jesse',['It wouldn\'t fit *anybody*. Look at the size of it. Look how *little* that is.']);
+  await s.wait(30);await s.say('jesse',['And there\'s this. The shoe, this, and *him*. That\'s all I managed to hold on to.']);await s.wait(16);await close11(s,'ch11_scrap');await s.wait(16);await s.read(['It\'s a corner of a label, gone soft from being held.','There\'s a *K* on it. It\'s backwards. It\'s in *your* writing.']);
   await s.say('jesse',["The rest of it's in a box at the doctor's, I think. It just says *ING*."]);await s.wait(30);
   s.companion(null);s.sfx('hop');const p=World.player;s.spawn({id:'roly',sprite:'mini:pillbug',x:p.x,y:p.y+1,dir:'up'});await s.jump('roly',2);await s.wait(30);s.face('player','down');s.face('jesse','roly');
-  await s.say('jesse',['He knows you know.']);await s.wait(30);await s.say('jesse',["I tried it on him every birthday. He'd just tip it off. *Every* time.",'You do it.']);
+  await s.say('jesse',['He knows you know.']);await s.wait(30);await s.say('jesse',["I tried his *crown* on him every birthday. He just tipped it off. *Every* time.",'*You* do it.']);
   await s.give('bottlecap',1,{text:'Jesse gave you a *BOTTLECAP*. It\'s been polished every day for ten years.'});await s.wait(16);await close11(s,{name:'ch11_crown',arg:{again:1}});
   await crownKing(s);
 }
 async function crownKing(s){
   s.music(null);await s.wait(30);const k=CH11.kingBug();
-  if(k){const i=G.box.indexOf(k);if(i>=0){G.box.splice(i,1);if(G.party.length>=PARTY_MAX){let j=G.party.length-1;const out=G.party.splice(j,1)[0];G.box.push(out);await s.read(`*${bugName(out)}* has gone up to the hotel, to make room. Nobody asked. They just *went*.`);}G.party.push(k);}
+  if(k){const i=G.box.indexOf(k);if(i>=0){G.box.splice(i,1);if(G.party.length>=PARTY_MAX){let j=G.party.length-1;const out=G.party.splice(j,1)[0];G.box.push(out);await s.read(`*${bugName(out)}* has gone up to the *Bug Hotel*, to make room. Nobody asked. They just *went*.`);}G.party.push(k);}
     const top=Math.max(...G.party.map(b=>b.lv));while(k.lv<top)k.lv++;k.xp=0;}
   await s.read('1, 2, and...');await s.wait(40);s.sfx('pop');await s.read('...*Poof!*');await s.wait(20);await s.read('*PILLBUG* forgot being called PILLBUG.');await s.wait(40);await s.read('And...');await s.wait(50);s.burst('roly','star',40,{c:'#ffe890',v:2});s.flash('#fff0c0',30);s.sfx('fanfare');
   if(k){k.nick='KING';if(!k.moves.includes('All Hail')){const mv=k.moves;if(mv.length<4)mv.push('All Hail');else{let w=0,b=1e9;mv.forEach((m,i)=>{const v=moveWorth(m,'BEETLE');if(v<b&&m!=='Curl Up'){b=v;w=i;}});mv[w]='All Hail';}}k.hp=statsOf(k).hp;k.status=null;}
@@ -870,31 +879,31 @@ async function crownKing(s){
   await theTape(s);
 }
 async function theTape(s){
-  s.music(null);s.shake(4,50);s.sfx('rumble');await s.wait(40);s.sfx('whoosh');await s.wait(20);setFlag('c11_tapeon');World.refresh();await s.pan(30,14,40);s.shake(3,30);s.sfx('stamp');await s.wait(40);await s.say('mother','oh. they\'re early.');await s.read('Something is winding itself round one of her roots. It\'s red. It\'s got a *label* on it.');
-  await s.camBack(24);await s.say('jesse',['Is that... *tape?*']);s.despawn('roly');s.despawn('jesse');CH11.shoe=0;World.refresh();s.companion('jesse');s.music('boss');s.bars(false);s.quest('c11_tape');
+  s.music(null);s.shake(4,50);s.sfx('rumble');await s.wait(40);s.sfx('whoosh');await s.wait(20);setFlag('c11_tapeon');World.refresh();await s.pan(30,14,40);s.shake(3,30);s.sfx('stamp');await s.wait(40);await s.say('mother','oh. they\'re early.');await s.read('Something red is winding itself around one of her roots. It\'s got a *label* on it.');
+  await s.camBack(24);await s.say('jesse',['Is that... *tape?*','It\'s on that big root, right there, *'+way11(31,13)+'*. Come on. Let\'s pull it *off* her.']);s.despawn('roly');s.despawn('jesse');CH11.shoe=0;World.refresh();s.companion('jesse');s.music('boss');s.bars(false);s.quest('c11_tape');
 }
 async function tapeFight(s){
   if(G.quest!=='c11_tape'){await s.read('*"RETURN TO SENDER."* It\'s holding on very tight.');return;}
-  s.face('player','tape');await s.read(['*"RETURN TO SENDER. DO NOT BEND. DO NOT ASK."*','It turns round. The label is its *face*.']);await s.say('jesse',['Together? We used to be *quite good*.']);
+  s.face('player','tape');await s.read(['*"RETURN TO SENDER. DO NOT BEND. DO NOT ASK."*','It turns around. The label is its *face*.']);await s.say('jesse',['Together? We used to be *pretty good*.']);
   await s.battle({name:'THE RED TAPE',sprite:'bug:redtape',team:[['stamptick',48,{nick:'THE STAMP'}],['holebeetle',48,{nick:'THE HOLE PUNCH'}],['redtape',50,{nick:'THE RED TAPE'}]],ally:{name:'JESSE',sprite:'jesse',bug:['hornet',49]},bg:'heart',music:'boss',boss:true,money:2600,intro:'Please hold.',lose:'Your call was important to us.',
-    events:[{when:'start',once:true,do:async ui=>{await ui.say('jesse','Has it got a *form* on it? I hate forms.');}},{when:'faint',index:1,once:true,do:async ui=>{await ui.say('mother','mind the root, please. i\'m *using* it.');}},{when:'hp',below:.5,index:2,once:true,do:async ui=>{await ui.say('jesse','Go on. Let *him* have a go. I\'ll do the shouting.');}}]});
-  setFlag('c11_tapeoff');s.sfx('bloom');s.flash('#fff0e0',30);for(let i=0;i<5;i++){s.burst([31,14],'leaf',16,{c:'#e04848',v:2});await s.wait(6);}World.refresh();s.mapMusic();await s.wait(30);await s.say('jesse',['I did the shouting. Did you hear me? I did it at a *sensible volume*.']);s.quest('c11_bless');
+    events:[{when:'start',once:true,do:async ui=>{await ui.say('jesse','Has it got a *form* on it? I hate forms.');}},{when:'faint',index:1,once:true,do:async ui=>{await ui.say('mother','watch the root, please. i\'m *using* it.');}},{when:'hp',below:.5,index:2,once:true,do:async ui=>{await ui.say('jesse','Let *him* have a turn. I\'ll do the shouting.');}}]});
+  setFlag('c11_tapeoff');s.sfx('bloom');s.flash('#fff0e0',30);for(let i=0;i<5;i++){s.burst([31,14],'leaf',16,{c:'#e04848',v:2});await s.wait(6);}World.refresh();s.mapMusic();await s.wait(30);await s.say('jesse',['I did the shouting. Did you hear me? I did it at a *sensible volume*.','Okay. Back to her, just *west*. Go ask her if he can *sign*.']);s.quest('c11_bless');
 }
 async function blessing11(s){
-  s.bars(true);await s.walk('player',[18,15],{speed:14});s.face('player','up');await s.pan(18,9,50);await s.say('mother','that was loud. i *liked* it.');await s.wait(20);await s.say('mother','go on, then. ask me.');
+  s.bars(true);await s.walk('player',[18,15],{speed:14});s.face('player','up');await s.pan(18,9,50);await s.say('mother','that was loud. i *liked* it.');await s.wait(20);await s.say('mother','all right. *ask* me.');
   const c=await s.choose(null,'',['Can he sign for you?','Do you want to stay?']);
   if(c===0){await s.say('mother',['who, *him?*']);await s.wait(30);await s.say('mother',['yes. i think he\'s the only one who should.']);}else{await s.wait(30);await s.say('mother',['nobody ever asked me that.']);await s.wait(40);await s.say('mother','yes. very much.');}
-  await s.wait(20);await s.say('mother',["i'd like to stop here, if it's all the same. i've put down *roots*."]);await s.wait(50);await s.say('mother',["that was a joke. i've had four hundred million years to work on it."]);await s.wait(20);
+  await s.wait(20);await s.say('mother',["i'd like to *stay* here, if that's all right. i've put down *roots*."]);await s.wait(50);await s.say('mother',["that was a joke. i've had four hundred million years to work on it."]);await s.wait(20);
   s.sfx('chime');s.burst('player','spark',40,{c:'#c8fff0',v:1.5});await s.give('blessing',1);await s.wait(16);
-  s.sfx('hum');for(const[x,y]of ORB11){s.burst([x,y-1],'star',12,{c:'#ffffff'});await s.wait(5);}await s.say('mother',["and mind those eight. they're not *badges*, you know."]);await s.choose(null,'',['What are they?',"They're not?"]);await s.say('mother',["i won't say. it's a *good* one."]);await s.wait(20);
-  await s.say('mother',['the way you came is a long way up. there\'s a shorter one. people keep dropping money down it.']);s.sfx('rumble');s.shake(2,30);setFlag('c11_blessed');World.refresh();await s.pan(4,15,40);await s.wait(40);await s.camBack(30);
+  s.sfx('hum');for(const[x,y]of ORB11){s.burst([x,y-1],'star',12,{c:'#ffffff'});await s.wait(5);}await s.say('mother',["and look after your eight *crests*. they're not just *badges*, you know."]);await s.choose(null,'',['What are they?',"They're not?"]);await s.say('mother',["i won't tell. it's a *good* secret."]);await s.wait(20);
+  await s.say('mother',['the way you came is a long climb. there\'s a shorter way up, just *west* of me.','people keep dropping *money* down it.']);s.sfx('rumble');s.shake(2,30);setFlag('c11_blessed');World.refresh();await s.pan(4,15,40);await s.wait(40);await s.camBack(30);
   await s.say('mother',['goodnight, small one.']);await s.wait(30);await s.say('mother',["...it's only something i say."]);s.bars(false);s.quest('c11_up');
 }
 async function motherTalk(s){
   if(G.quest==='c11_mother'&&!flag('c11_met')){await meetMother(s);return;}
   if(G.quest==='c11_bless'){await blessing11(s);return;}
   if(flag('gameDone')){await s.say('mother',pick([['hello, small one. there are so many of you *singing* up there now.'],['i\'m not counting anything. it\'s *lovely*.'],['tell the ants i said there\'s no rush.']]));if(await s.yes('mother','shall i show you the fireflies again?','Yes','Not today')){s.music('memory');await s.fadeOut(60,'#ffe8f0');G.flags.c11_visit=1;setFlag('noTravel');await enterPast(s);}return;}
-  await s.say('mother',G.quest==='c11_mother'?"it's just there. mind the lights.":G.quest==='c11_tape'?"it's only pinching. take your time.":pick([["you've got your whole life to get to bed."],['that boat you were on, in the sky. that was *my* idea.'],["people say mushrooms are after one thing. it's mostly a nice sit down."]]));
+  await s.say('mother',G.quest==='c11_mother'?"your old bed is just *"+way11(27,15)+"*, with the little lights over it. go and lie down.":G.quest==='c11_tape'?"it's only pinching. it's on my *east* root. take your time.":G.quest==='c11_up'?"the short way up is just *west* of me. keep climbing until you see *sky*.":pick([["you've got your whole life to get to bed."],['that boat you were on, in the sky. that was *my* idea.'],["people say mushrooms want to take over the world. mostly we just want to *sit*."]]));
 }
 defMap('heart',{
   name:'THE HEART',theme:'root',music:()=>G.quest==='c11_tape'?'boss':'mother',bg:'heart',weather:'spores',light:'#8c7cb4',lantern:60,voidColor:'#3c2c68',start:[18,29],startDir:'up',nofollow:true,
@@ -906,67 +915,75 @@ defMap('heart',{
     ['heart_mother',12,5,{id:'mum',label:'Talk',talk:motherTalk}],['cocoon_empty',26,12,{id:'bed',label:'Look',talk:lieDown}],['ch11_parcel',6,11,{talk:async s=>{await s.read(['A cardboard box the size of a *church*. It\'s nearly all moss now.','The label says *"INNER BOX. LIVING THINGS. THIS WAY UP."*']);await s.read('It landed the other way up.');}}],
     ...COURT11.map(([id,c,t],i)=>['ch11_court',...ORB11[i],{c,i,text:t}]),
     ['ch11_shoe',26,17,{if:()=>!!CH11.shoe}],['ch11_tape',30,12,{id:'tape',if:()=>flag('c11_tapeon')&&!flag('c11_tapeoff'),talk:tapeFight}],['root_pillar',30,12,{if:()=>!(flag('c11_tapeon')&&!flag('c11_tapeoff'))}],
-    ['roots_arch',1,13,{if:'!c11_neverr',z:14}],['ch11_knot',2,16,{if:'!c11_blessed',text:'Roots, wound up tight. There\'s a *draught* behind them. It smells of rain and old coins.'}],
+    ['roots_arch',1,13,{if:'!c11_neverr',z:14}],['ch11_knot',2,16,{if:'!c11_blessed',text:['Roots, wound up tight. You can feel *air* coming through. It smells like rain and old coins.','They\'re *her* roots. Only she could open them.']}],
     ['glow_cap',4,18,{c:'pink'}],['glow_cap',32,17,{c:'pink'}],['spore_lamp',15,24,{c:'pink'}],['spore_lamp',21,25,{c:'pink'}],['glow_cap',10,16,{c:'gold'}],['glow_cap',22,16,{c:'mint'}],['mushroom_giant',9,8,{}],['mushroom_giant',26,8,{}],
   ],
   triggers:[{x:14,y:15,w:9,h:4,once:'c11_metT',if:()=>G.quest==='c11_mother'&&!flag('c11_met'),run:meetMother},{x:16,y:13,w:5,h:3,if:()=>G.quest==='c11_bless',run:blessing11}],
   onLoad(){if(G.quest==='c11_jesse')Script.run(s=>this.onEnter(s));},
   async onEnter(s){CH11.floats=[];CH11.inbed=0;if(G.quest==='c11_jesse'){s.playAs(null);if(!flag('c11_apol'))await apology(s);else if(!flag('c11_king'))await scrap(s);else await theTape(s);}
-    else if(!flag('c11_heartin')){setFlag('c11_heartin');s.rest('heart',18,26,'up');}},
+    else if(!flag('c11_heartin')){setFlag('c11_heartin');s.rest('heart',18,26,'up');if(G.quest==='c11_mother')await s.read('The humming is all around you now. It\'s coming from the *north*, where the light is.');}},
 });
 
 // ══ THE NIGHT, TEN YEARS AGO ══════════════════════════════════
 const JARC=[23,11],past11=()=>!flag('c11_past')||flag('c11_visit');
-const FLYSAY=["One! I can see my *hand*.",'Two! I can see *your* face. Put it back.',"Three. That's a *candle*.",'Four! That\'s half a torch.',"Five. He's woken up. He's *looking* at them.","Six. Don't *shake* it.","Seven! One more. Up the hill. *There!*",'Eight! *TORCH!*'];
+const FLYSAY=["One! I can see my *hand*.",'Two! I can see *your* face. Put it back.',"Three. That's a *candle*.",'Four! That\'s half a flashlight.',"Five. He's woken up. He's *looking* at them.","Six. Don't *shake* it.","Seven! One more. It's up the *hill!*",'Eight! *FLASHLIGHT!*'];
 const COURTB=[['stag',17,8],['strider',29,8],['millipede',16,11],['luna',30,11],['honeybee',17,14],['scarab',29,14],['cockroach',19,16],['weaver',27,16]];
 async function enterPast(s){s.playAs('player_kid');s.companion('jesse_kid');const v=flag('c11_visit');if(!v){s.quest('c11_night');UI.toasts=[];}await s.warp('hollow_past','start','up',v||Fx.cover<1?'white':'none');}
 async function nightIntro(s){
   if(flag('c11_visit')){await s.say('jkid','You came *back!* ...I mean. You never *left*. It\'s complicated.');return;}
   s.bars(true);UI.toasts=[];if(Fx.cover>=1&&!(typeof Test!=='undefined'&&Test.fast))for(let i=1;i<=30;i++){Fx.coverC=mixHex('#ffe8f0','#1c1838',i/30);await s.wait(1);}await s.fadeOut(1,'#1c1838');UI.toasts=[];World.banner=null;s.place('player',23,39,'up');World.snapCam();{const j=World.ent('companion');if(j)World.place(j,24,39);}s.face('player','companion');s.face('companion','player');await Fx.title(['TEN YEARS AGO'],{hold:80,sub:'about twenty to eleven'});await s.fadeIn(50);await s.wait(20);
   await s.say('jkid',['Did anyone *see* us?']);await s.choose('jkid','',['A cow','A lady in a car. Yawning']).then(c=>s.say('jkid',c?['She\'ll be asleep by *eleven*, then.']:['Did it look like it would *tell?*']));await s.wait(30);
-  await s.say('jkid','You\'ve only got one *shoe* on.');await s.choose('jkid','',['It\'s on the green. We were running.','I\'m resting the other foot.']);await s.say('jkid',['We\'ll get it *tomorrow*.','Right. *Torch.*']);await s.wait(30);await s.say('jkid','...');await s.choose('jkid','You\'ve got the torch.',["I thought YOU had it",'What torch?']);
-  await s.wait(20);await s.say('jkid',['So *nobody\'s* got the torch.']);await s.wait(30);await s.say('jkid',['Plan B. *Fireflies*. Eight in a jar is *basically* a torch. My cousin said.']);
-  await s.say('jkid',["Put them in with *him*. He won't mind. He likes company."]);await s.wait(10);await s.read('You\'ve got the jar. You did the air holes with a *fork*. Something small in it is asleep.');
-  await s.read('*Walk into the fireflies to net them.*');s.bars(false);setFlag('c11_nightin');s.rest('hollow_past',23,42,'up');}
+  await s.say('jkid','You\'ve only got one *shoe* on.');await s.choose('jkid','',['It\'s on the green. We were running.','I\'m resting the other foot.']);await s.say('jkid',['We\'ll get it *tomorrow*.','Okay. *Flashlight.*']);await s.wait(30);await s.say('jkid','...');await s.choose('jkid','You\'ve got the flashlight.',["I thought YOU had it",'What flashlight?']);
+  await s.wait(20);await s.say('jkid',['So *nobody\'s* got the flashlight.']);await s.wait(30);await s.say('jkid',['Plan B. *Fireflies*. Eight in a jar is *basically* a flashlight. My cousin said so.']);
+  await s.say('jkid',["Put them in with *him*. He won't mind. He likes company."]);await s.wait(10);await s.read('You\'ve got the jar. You made the air holes with a *fork*. Something small in it is asleep.');
+  await s.say('jkid',['Look, there\'s some just *north* of us. You\'ve got the net. Run right *into* them!']);s.bars(false);setFlag('c11_nightin');s.rest('hollow_past',23,42,'up');}
 function flyPos(i,t){const[x,y]=FLIES[i];return[x*16+8+Math.sin(t*.013+i*2)*13+Math.sin(t*.031+i)*4,y*16-2+Math.cos(t*.017+i*1.4)*9];}
 const flyThere=i=>!flag('c11_f'+i)&&(i<7||flyN()===7);
-function nightTick(){CH11.tick();const p=World.player,t=World.t;
+/** The closest firefly that is still out, as a direction. */
+const flyWay=()=>{const p=World.player,f=FLIES.filter((_,i)=>flyThere(i)).sort((a,b)=>Math.hypot(a[0]-p.x,a[1]-p.y)-Math.hypot(b[0]-p.x,b[1]-p.y))[0];return f?way11(...f):'';};
+/** Jesse is right behind you and can't be talked to, so every so often they say it again by themselves. */
+const JNAG={c11_night:()=>'Look! There\'s one '+flyWay()+' of us!',c11_tag:()=>'The stump\'s '+way11(23,11)+' of us!'};let nagT=0;
+const nag11=()=>{if(Script.running||!JNAG[G.quest]||++nagT<900)return;nagT=0;const p=World.player;CH11.say(clamp(p.px+8,110,46*16-110),p.py-22,JNAG[G.quest](),{w:220,life:170});};
+function nightTick(){CH11.tick();nag11();const p=World.player,t=World.t;
   if(CH11.caught>0&&--CH11.caught===0)Sfx('gotcha');
-  if(!Script.running&&G.quest==='c11_night')for(let i=0;i<8;i++){if(!flyThere(i))continue;const[x,y]=flyPos(i,t);if(Math.hypot(p.px+8-x,p.py+4-y)<21||(CH11.testing()&&Math.abs(p.x-FLIES[i][0])+Math.abs(p.y-FLIES[i][1])<2)){setFlag('c11_f'+i);p.swing=14;Sfx('swing');CH11.caught=8;const n=flyN();World.burst(x,y,'spark',16,{c:'#fff080',v:1.2});CH11.note((n-1)%5,.5);const j=World.ent('companion')||p;CH11.say(clamp(p.px+8,110,46*16-110),p.py-22,FLYSAY[n-1].replace(/\*/g,''),{w:220,life:170});if(n===8)Script.run(wardenComes);break;}}
+  if(!Script.running&&G.quest==='c11_night')for(let i=0;i<8;i++){if(!flyThere(i))continue;const[x,y]=flyPos(i,t);if(Math.hypot(p.px+8-x,p.py+4-y)<21||(CH11.testing()&&Math.abs(p.x-FLIES[i][0])+Math.abs(p.y-FLIES[i][1])<2)){setFlag('c11_f'+i);p.swing=14;Sfx('swing');CH11.caught=8;const n=flyN();World.burst(x,y,'spark',16,{c:'#fff080',v:1.2});CH11.note((n-1)%5,.5);const j=World.ent('companion')||p;nagT=0;CH11.say(clamp(p.px+8,110,46*16-110),p.py-22,FLYSAY[n-1].replace(/\*/g,'')+(n<8?' Look, '+flyWay()+'!':''),{w:220,life:200});if(n===8)Script.run(wardenComes);break;}}
   const w=World.ent('wmargo');if(w&&!Script.running&&G.quest==='c11_warden'&&!w.moving&&t%4===0&&w.y>24)World.tryStep(w,'up',30,true);
   if(CH11.lift>0){CH11.lift=Math.min(1,CH11.lift+.006);p.z=10+CH11.lift*16+Math.sin(t*.05)*3;p.vz=0;if(t%5===0)World.burst(p.px+rnd(16),p.py-p.z,'spark',1,{c:'#ffffff',v:.4,g:-.05});}
   if(CH11.beam>0&&CH11.beamTo)CH11.beam=Math.min(1,CH11.beam+.02);}
 async function wardenComes(s){
   await s.wait(30);s.music(null);s.sfx('rustle');await s.wait(20);s.spawn({id:'wmargo',sprite:'margo',x:22,y:36,dir:'up',solid:false,name:'WARDEN MARGO'});await s.say('wmargo','*Who\'s there?*');await s.emote('player','!',26);
-  await s.say('jkid',["*Warden Margo.* She'll tell my *mum*.",'Long grass! *Go go go!*']);s.quest('c11_warden');}
+  await s.say('jkid',["*Warden Margo.* She'll tell my *mom*.",'Get in the long grass! It\'s right *here!* *Go go go!*']);s.quest('c11_warden');}
 async function wardenHide(s){
   s.bars(true);const j=World.ent('companion');if(j){World.place(j,World.player.x===28?29:World.player.x-1,World.player.y);j.dir='left';}s.face('player','left');if(!World.ent('wmargo'))s.spawn({id:'wmargo',sprite:'margo',x:23,y:26,dir:'up',solid:false,name:'WARDEN MARGO'});s.place('wmargo',23,24,'up');
-  await s.walk('wmargo',[23,19],{speed:22});await s.wait(20);s.face('wmargo','right');await s.emote('wmargo','?',50);await s.say('wmargo','I can *hear* you.');s.emote('jkid','sweat',50);await s.say('jkid','*Do something. Do an* ANIMAL.');
+  await s.walk('wmargo',[23,19],{speed:22});await s.wait(20);s.face('wmargo','right');await s.emote('wmargo','?',50);await s.say('wmargo','I can *hear* you.');s.emote('jkid','sweat',50);await s.say('jkid','*Do something! Do an ANIMAL noise!*');
   const c=await s.choose(null,'',['"Hoo."','"Badger."',"\"There's nobody here!\""]);G.flags.c11_noise=c+1;await s.wait(50);
-  if(c===0)await s.say('wmargo',['...That is a *terrible* owl.']);else if(c===1){await s.say('wmargo',['...']);await s.say('wmargo',['What does it think a badger *sounds* like?']);}else{await s.say('wmargo',['Oh. ...Right you are.']);}
+  if(c===0)await s.say('wmargo',['...That is a *terrible* owl.']);else if(c===1){await s.say('wmargo',['...']);await s.say('wmargo',['What does it think a badger *sounds* like?']);}else{await s.say('wmargo',['Oh. ...My mistake.']);}
   await s.wait(20);s.sfx('chatter',{v:.5,r:.7});await s.read('She laughs. It\'s a big laugh. She writes something in a little book.');await s.say('wmargo','Ten minutes, "'+['owl','badger','nobody'][c]+'". Then *bed*.');await s.walk('wmargo','d6',{speed:18});s.despawn('wmargo');await s.wait(30);
-  await s.say('jkid',['...We\'re *geniuses*.']);s.bars(false);s.mapMusic();s.quest('c11_tag');}
+  await s.say('jkid',['...We\'re *geniuses*.','Come on. There\'s a good stump just *'+way11(23,11)+'*. We can put the jar on it and make him a *label*.']);s.bars(false);s.mapMusic();s.quest('c11_tag');}
 async function nameTag(s){
   s.bars(true);const p=World.player;await s.walk('player',[22,12]);s.face('player','right');const j=World.ent('companion');await s.wait(20);setFlag('c11_jarset');World.refresh();s.sfx('jar');await s.read('You put the jar down on the stump. Everything goes *gold*.');
   s.companion(null);s.spawn({id:'jkid',sprite:'jesse_kid',x:24,y:12,dir:'left'});await s.wait(20);await s.say('jkid',['Look at him. He\'s got a *nightlight*.']);await s.wait(16);
-  await s.say('jkid',['Right. *Label*. That\'s the rules. Jar, label, bug.']);await s.say('jkid',["I've done the end of it. I started at the wrong *end*."]);
+  await s.say('jkid',['Okay. *Label*. That\'s the rules. Jar, label, bug.']);await s.say('jkid',["I already did the end of it. I started at the wrong *end*."]);
   await close11(s,'ch11_tag');await s.wait(16);await s.say('jkid',['Your K\'s *backwards*.']);await s.choose('jkid','',["It's looking at the others",'No it isn\'t']);await s.say('jkid',["...It's a *good* K."]);await s.wait(16);
-  await s.say('jkid',['King of *what*, though?']);const c=await s.choose(null,'',['Of the bugs','Of the jar']);await s.say('jkid',c?['*KING OF THE JAR.*','...Bit small. *King of the BUGS.*']:['*KING OF THE BUGS.*','...*Yeah.*']);
-  await s.wait(20);s.face('jkid','up');await s.wait(40);s.face('player','up');await close11(s,'ch11_star');s.face('jkid','left');s.face('player','right');await s.say('jkid',['Somebody\'s up *late*.']);
+  await s.say('jkid',['King of *what*, though?']);const c=await s.choose(null,'',['Of the bugs','Of the jar']);await s.say('jkid',c?['*KING OF THE JAR.*','...Kind of small. *King of the BUGS.*']:['*KING OF THE BUGS.*','...*Yeah.*']);
+  await s.wait(20);s.face('jkid','up');await s.wait(40);s.face('player','up');await close11(s,'ch11_star');s.face('jkid','left');s.face('player','right');await s.say('jkid',['Somebody\'s up *late*.','Hey. We should *practice* for tomorrow. Tell me when you\'re ready.']);
   s.despawn('jkid');s.bars(false);CH11.nums=0;s.quest('c11_prac');World.refresh();}
 async function practice(s){
   if(!CH11.nums){CH11.nums=1;await s.say('jkid',["I got our *numbers*. You're thirty-one. I'm thirty-*two*.","Don't lose it. They won't give you *another*."]);await s.wait(16);}
   await s.say('jkid',["Contest's at *ten*. We've never done a battle. Not a *real* one."]);if(!await s.yes('jkid',"I'll be SIR SPOTS. You be King. Rules are: nobody gets *hurt* and we both *win*.",'Ready!','Hang on'))return;
   const keep=G.party,st=JSON.stringify(G.stats);let r='win';const k=newBug('pillbug',6,{nick:'KING',moves:['Bite','Curl Up','Roll Out']}),b=newBug('ladybug',5,{nick:'SIR SPOTS',moves:['Bite','Stink Cloud']});
   try{G.party=[k];G.c11party=keep;r=await s.battle({name:'JESSE, AGED NINE',sprite:'jesse_kid',who:'jkid',team:[['ladybug',4,{nick:'SIR SPOTS',moves:['Bite']}]],bg:'night',music:'memory',money:0,noItems:true,noRun:true,canLose:true,intro:'En *guard!* ...That\'s what you say.',lose:'We both won!',
-    events:[{when:'start',once:true,do:async ui=>{await ui.say(null,'This is the first battle either of you has *ever* had.');}},{when:'turn',turn:2,once:true,do:async ui=>{await ui.say('jkid','Is he meant to do that? He\'s gone *round*.');}}]});}finally{G.party=keep;delete G.c11party;}
+    events:[{when:'start',once:true,do:async ui=>{await ui.say(null,'This is the first battle either of you has *ever* had.');}},{when:'turn',turn:2,once:true,do:async ui=>{await ui.say('jkid','Is he supposed to do that? He\'s gone all *round*.');}}]});}finally{G.party=keep;delete G.c11party;}
   await s.say('jkid',r==='win'?['You won! *And* I won. That\'s the rules.']:['I won! *And* you won. That\'s the rules.']);await s.say('jkid',['He\'s going to be *amazing* tomorrow.']);await s.wait(20);
-  await s.say('jkid',["A king's got to have a *crown*, though. It'll be on the *form*."]);await s.say('jkid',["There's always shiny stuff in the mud. You look. I'll *mind* him."]);s.quest('c11_cap');}
-const DIG11=[['A ring pull.',['It doesn\'t even go round his *foot*.','Has he got feet?',"He's got *fourteen*."]],['A tooth. Not a *person* one. Probably.',['Put it *back*. Put it back put it back.']],['A *bottlecap*. It\'s bent on one side.',['...Oh, that\'s *it*. That\'s a *crown*.']]];
-const digGlint=k=>async s=>{if(G.quest!=='c11_cap')return;const n=['g1','g2','g3'].filter(k=>flag('c11_'+k)).length,[t,l]=DIG11[n];s.sfx('dig');s.burst('player','dust',14,{c:'#8c7c70'});await s.wait(24);setFlag('c11_'+k);World.refresh();await s.read(t);await s.say('jkid',l,{name:n<2?'JESSE, SHOUTING OVER':'JESSE, AGED NINE'});if(n===2)s.quest('c11_hail');};
+  await s.say('jkid',["A king has to have a *crown*, though. I bet it's in the *rules*."]);await s.say('jkid',["There's always shiny stuff in the mud, by the *stream*. It's *southeast* of here.","You go look for the *sparkles*. I'll watch *him*."]);s.quest('c11_cap');}
+const DIG11=[['A *pull tab*, off a soda can.',['It won\'t even fit around his *foot*.','Does he even *have* feet?',"He has *fourteen*."]],['A tooth. Not a *person* one. Probably.',['Put it *back*. Put it back put it back.']],['A *bottlecap*. It\'s bent on one side.',['...Oh, that\'s *it*. That\'s a *crown*.']]];
+const digGlint=k=>async s=>{if(G.quest!=='c11_cap')return;const n=['g1','g2','g3'].filter(k=>flag('c11_'+k)).length,[t,l]=DIG11[n];s.sfx('dig');s.burst('player','dust',14,{c:'#8c7c70'});await s.wait(24);setFlag('c11_'+k);World.refresh();await s.read(t);await s.say('jkid',l,{name:n<2?'JESSE, SHOUTING OVER':'JESSE, AGED NINE'});
+  if(n<2)await s.say('jkid',n?'Keep looking! There\'s one more sparkle, *'+glintWays()+'* of you!':'Keep looking! There\'s two more sparkles! '+glintWays()+'!',{name:'JESSE, SHOUTING OVER'});
+  else{await s.say('jkid','Bring it back to the *stump!* It\'s *'+way11(23,11)+'!*',{name:'JESSE, SHOUTING OVER'});s.quest('c11_hail');}};
+const GLINTS11={g1:[36,22],g2:[35,29],g3:[32,24]},glintWays=()=>{const l=Object.keys(GLINTS11).filter(k=>!flag('c11_'+k)).map(k=>way11(...GLINTS11[k]));return l.length>1?(l[0]===l[1]?'Both *'+l[0]+'*':'One *'+l[0]+'*, one *'+l[1]+'*'):l[0];};
 async function coronation(s){
-  s.bars(true);await s.walk('player',[22,11]);s.face('player','right');s.place('jkid',24,11,'left');await s.wait(10);await s.say('jkid',['Get the lid off. *Gently.*']);s.sfx('jar');await s.wait(20);await s.read(['A small grey ball unrolls itself. It has a look round.','It\'s a *pillbug*.']);
-  await close11(s,'ch11_crown');await s.wait(16);await s.say('jkid',['He likes it off *you*.']);await s.wait(20);
+  s.bars(true);await s.walk('player',[22,11]);s.face('player','right');s.place('jkid',24,11,'left');await s.wait(10);await s.say('jkid',['Get the lid off. *Gently.*']);s.sfx('jar');await s.wait(20);await s.read(['A small gray ball unrolls itself. It takes a look around.','It\'s a *pillbug*.']);
+  await close11(s,'ch11_crown');await s.wait(16);await s.say('jkid',['He likes it when *you* do it.']);await s.wait(20);
   s.music(null);s.sfx('rustle',{v:.5});for(const[id,x,y]of COURTB){s.spawn({id:'cb_'+id,sprite:'mini:'+id,x,y,dir:x<23?'right':'left',solid:false});s.burst([x,y],'spark',5,{c:'#fff0a0'});CH11.note(COURTB.findIndex(c=>c[0]===id)%5,.4);await s.wait(16);}
   await s.wait(20);s.face('jkid','down');await s.say('jkid',["...Where did *they* all come from?"]);await s.read('There are eight of them, in a ring. They\'ve all come from different *directions*.');s.face('jkid','left');
   await s.say('jkid',["They want to *watch*. Do the *words*. No, I'll do the words."]);await s.wait(20);
@@ -980,7 +997,7 @@ async function coronation(s){
   setFlag('c11_dark',1);s.sfx('quiet');for(const[id]of COURTB)s.despawn('cb_'+id);await s.wait(70);await s.say('jkid','...Did the fireflies go *out?*');await s.wait(50);await close11(s,{name:'ch11_star',arg:{beam:1}});
   s.sfx('hum',{v:.5});CH11.beam=.02;CH11.beamTo=1;s.flash('#ffffff',20);s.shake(2,80);await s.wait(60);s.face('jkid','up');s.face('player','right');await s.wait(20);
   await s.walk('jkid',[24,15],{run:true});await s.walk('player',[21,16],{run:true}).catch(()=>{});s.face('player','up');s.face('jkid','up');const o=World.objs.find(o=>o.o.id==='pjar');
-  s.sfx('powerup');for(let i=0;i<30;i++){if(o)o.o.lift=i;await s.wait(2);}await s.emote('player','!',30);await s.say('jkid',["It's got *him*. It's got ^KING!^"]);
+  s.sfx('powerup');for(let i=0;i<30;i++){if(o)o.o.lift=i;await s.wait(2);}await s.emote('player','!',30);await s.say('jkid',["It's got *him*. It's got ^KING!^",'Run into the *LIGHT!* Over the stump! Get him ^BACK!^']);
   s.quest('c11_light');s.bars(false);}
 const shut11=()=>{if(Scenes.top===CH11.hands||Scenes.top===CH11.star)Scenes.pop();};
 async function theLight(s){
@@ -988,17 +1005,17 @@ async function theLight(s){
   await s.wait(30);await s.read(['The jar cracks right down the middle.','You\'ve *got* him.']);await s.wait(20);
   for(let i=0;i<8;i++){s.burst([23,12],'spark',10,{c:'#ffffff',v:2,g:-.08});await s.wait(4);}
   await s.walk('jkid',[23,13],{run:true});s.face('jkid','up');s.flash('#ffffff',24);await s.wait(6);s.bars(false);Fx.bars=0;Scenes.push('ch11_hands');await s.wait(16);CH11.hold=1;await s.wait(22);s.sfx('thud',{v:.5});s.shake(2,10);
-  await s.say('jkid',["I've got your *hand!* I've got you! I've *got* you!"]);await s.wait(16);await s.read('You\'re going *up*. They aren\'t heavy enough to stop it.');await s.wait(24);
+  await s.say('jkid',["I've got your *hand!* I've got you! I've *got* you!"]);await s.wait(16);await s.read('You\'re going *up*. Jesse isn\'t heavy enough to stop it.');await s.wait(24);
   const c=await s.choose(null,'',['Take him.','Look after him.']);setFlag('c11_take',c===0?1:0);await s.wait(10);CH11.hold=2;await s.wait(40);s.sfx('pop');
   await s.say('jkid',["I've got him. Okay. I've got him. Now *you*."]);CH11.hold=3;await s.wait(30);await s.say('jkid',['Now *you!*']);await s.wait(34);CH11.hold=3.5;s.sfx('paper');await s.wait(20);await s.read('Something tears. It\'s only the label.');await s.wait(16);
   CH11.hold=4;s.sfx('whoosh',{v:.6});await s.wait(44);await s.read('Then your other shoe comes off, and Jesse\'s still *holding* it.');await s.wait(40);
   s.flash('#ffffff',30);shut11();CH11.beam=1;CH11.torch=0;Scenes.push('ch11_star',{torch:1});s.sfx('hum',{v:.6});await s.wait(80);CH11.torch=1;s.sfx('tick');await s.wait(30);
-  await s.read(['A long way down, a small light comes *on*.','It\'s the *torch*. It was in Jesse\'s pocket the *whole time*.']);await s.wait(30);CH11.torch=2;s.hum(120);await s.wait(90);
+  await s.read(['A long way down, a small light comes *on*.','It\'s the *flashlight*. It was in Jesse\'s pocket the *whole time*.']);await s.wait(30);CH11.torch=2;s.hum(120);await s.wait(90);
   await s.read(['Then something soft takes hold of your ankle.','It doesn\'t *pull*. It just doesn\'t let go.']);await s.fadeOut(110,'#ffe4ee');shut11();CH11.beam=0;CH11.beamTo=0;CH11.lift=0;CH11.torch=0;World.player.z=0;await s.wait(50);
-  await s.say('mother','hello, small one.',{pic:null});await s.wait(40);await s.say('mother',["shh. it's only light."],{pic:null});await s.wait(30);await s.say('mother',['go to sleep. i\'ll mind you.'],{pic:null});await s.wait(70);
+  await s.say('mother','hello, small one.',{pic:null});await s.wait(40);await s.say('mother',["shh. it's only light."],{pic:null});await s.wait(30);await s.say('mother',['go to sleep. i\'ll look after you.'],{pic:null});await s.wait(70);
   setFlag('c11_past');s.playAs(null);s.companion(null);s.bars(false);s.quest('c11_jesse');s.rest('heart',18,24,'up');await s.warp('heart','bed','down','white');}
-async function visitJar(s){await s.say('jkid',pick([['He\'s going to *win*. I just think he is.'],['When we\'re *old*, like twenty, shall we still do this?'],["I'm not even *tired*. Are you tired? I'm not tired."]]),{});
-  if(await s.yes('jkid','Shall we stay a bit longer?','Go home','A bit longer')){await s.say('jkid','Same time *tomorrow*.');await s.fadeOut(60,'#ffe8f0');setFlag('c11_visit',0);setFlag('noTravel',0);s.playAs(null);s.companion(null);await s.warp('heart','bed','down','white');}}
+async function visitJar(s){await s.say('jkid',pick([['He\'s going to *win*. I just think he is.'],['When we\'re *old*, like twenty, can we still do this?'],["I'm not even *tired*. Are you tired? I'm not tired."]]),{});
+  if(await s.yes('jkid','Want to stay a little longer?','Go home','A little longer')){await s.say('jkid','Same time *tomorrow*.');await s.fadeOut(60,'#ffe8f0');setFlag('c11_visit',0);setFlag('noTravel',0);s.playAs(null);s.companion(null);await s.warp('heart','bed','down','white');}}
 /** Things that only last as long as the page is open, put back the way the story says they are. */
 function past0(){const up=G.quest==='c11_light'&&!flag('c11_visit');CH11.floats=[];CH11.caught=0;CH11.lift=0;CH11.torch=0;CH11.beam=up?.5:0;CH11.beamTo=up?1:0;if(G.c11party){G.party=G.c11party;delete G.c11party;}}
 defMap('hollow_past',{
@@ -1010,18 +1027,18 @@ defMap('hollow_past',{
     CH11.drawFloats();},
   lights(glow,t){CH11.floatLight(glow);if(G.quest==='c11_night'||flag('c11_visit'))for(let i=0;i<8;i++)if(flyThere(i)||flag('c11_visit')){const[x,y]=flyPos(i,t);glow(x,y,34+Math.sin(t*.09+i*2)*8,'#f8f070',.95);}const w=World.ent('wmargo');if(w)glow(w.px+8,w.py+2,84,'#ffe0a0',1);if(CH11.beam>0){for(let i=0;i<5;i++)glow(JARC[0]*16+8,JARC[1]*16-i*44,(i?74:120)*CH11.beam,'#ffffff',1);}glow(23*16,9*16,110,'#7068c0',.5);for(const e of World.ents)if(String(e.id).startsWith('cb_'))glow(e.px+8,e.py+4,34+Math.sin(t*.05+e.px)*3,'#fff0b0',1);},
   objects:[
-    ['stump',23,11,{if:'!c11_jarset',text:'A good stump. It\'s the right height for *important* things.'}],['ch11_jar',23,11,{id:'pjar',if:'c11_jarset',talk:async s=>{if(flag('c11_visit')){await visitJar(s);return;}if(G.quest==='c11_hail')await coronation(s);else await s.read(['He\'s asleep again. There are eight fireflies sitting round him, like a *campfire*.']);}}],['fairyring',22,10,{}],
+    ['stump',23,11,{if:'!c11_jarset',text:'A good stump. It\'s the right height for *important* things.'}],['ch11_jar',23,11,{id:'pjar',if:'c11_jarset',talk:async s=>{if(flag('c11_visit')){await visitJar(s);return;}if(G.quest==='c11_hail')await coronation(s);else await s.read(['He\'s asleep again. There are eight fireflies sitting around him, like a *campfire*.']);}}],['fairyring',22,10,{}],
     ['ch11_bikes',18,41,{text:['Your bike and Jesse\'s bike. Jesse\'s has a *bell*.','Yours has a place where a bell was. Jesse\'s has *two* bells.']}],['ch11_notice',26,41,{text:['*"KEEP OUT AFTER DARK. Signed, the Warden. (I mean it.)"*','Stapled on: *"BUG-CATCHING CONTEST. TOMORROW, 10 A.M. ALL WELCOME."*']}],
     ['ch11_hedge',11,10,{id:'hedge',talk:async s=>{const n=CH11.hn=(CH11.hn||0)+1,j=World.ent('jkid')||World.ent('companion');await s.read(n%2?'A hedge. There\'s a hole in it, about the size of a *person*.':'There\'s still nobody in the hedge.');if(j)await s.say('jkid',n%2?'I could *sleep* in there.':'You checked that *already*.');}}],
     ['mushroom_giant',14,6,{}],['mushroom_giant',28,5,{}],['mushroom_m',18,5,{}],['mushroom_m',30,13,{}],['mushroom_s',14,14,{}],['glowshroom',21,5,{}],['glowshroom',15,8,{}],['glowshroom',29,15,{}],['glowshroom',8,28,{}],['glowshroom',36,24,{}],['glowshroom',27,37,{}],['log',11,28,{text:'You both jumped off this on *Sunday*. Jesse did it with their eyes shut and won\'t do it again.'}],['rock',38,27,{}],
-    ['bench',25,14,{text:'There\'s a carving on the bench. It\'s fresh. *"J + _ + K. (I did mine and his. You do yours TOMORROW.)"*',if:'c11_named'}],['bench',25,14,{text:'A log bench. Jesse has got their *penknife* out.',if:'!c11_named'}],
+    ['bench',25,14,{text:'There\'s a carving on the bench. It\'s fresh. *"J + _ + K. (I did mine and his. You do yours TOMORROW.)"*',if:'c11_named'}],['bench',25,14,{text:'A log bench. Jesse has their *pocketknife* out.',if:'!c11_named'}],
     ['ch11_glint',36,22,{id:'g1',if:()=>G.quest==='c11_cap'&&!flag('c11_g1'),talk:digGlint('g1')}],['ch11_glint',35,29,{id:'g2',if:()=>G.quest==='c11_cap'&&!flag('c11_g2'),talk:digGlint('g2')}],['ch11_glint',32,24,{id:'g3',if:()=>G.quest==='c11_cap'&&!flag('c11_g3'),talk:digGlint('g3')}],
-    ['ch11_blanket',6,27,{text:['Provisions: two jam sandwiches, one *potato peel*.','The peel isn\'t yours.']}],
+    ['ch11_blanket',6,27,{text:['Supplies: two jelly sandwiches, one *potato peel*.','The peel isn\'t yours.']}],
   ],
-  npcs:[{id:'jkid',sprite:'jesse_kid',x:24,y:12,dir:'left',if:()=>flag('c11_visit')||['c11_prac','c11_cap','c11_hail'].includes(G.quest)||(G.quest==='c11_light'),noturn:false,talk:async s=>{if(flag('c11_visit')){await visitJar(s);return;}if(G.quest==='c11_prac'){await practice(s);return;}await s.say('jkid',G.quest==='c11_cap'?pick([["Shiny stuff. By the *stream*. I'm *minding* him."],['He just did a *yawn*. I think. Something opened.']]):G.quest==='c11_hail'?'Put it *on* him! Put it on him!':'^GET HIM!^');}}],
-  triggers:[{x:20,y:44,w:7,h:2,if:()=>true,run:async s=>{await s.say('jkid',pick(["We only just *got* here!","You can't go home. You've got the *jar*."]));await s.walk('player','u2');}},
+  npcs:[{id:'jkid',sprite:'jesse_kid',x:24,y:12,dir:'left',if:()=>flag('c11_visit')||['c11_prac','c11_cap','c11_hail'].includes(G.quest)||(G.quest==='c11_light'),noturn:false,talk:async s=>{if(flag('c11_visit')){await visitJar(s);return;}if(G.quest==='c11_prac'){await practice(s);return;}await s.say('jkid',G.quest==='c11_cap'?pick([["Look for the *sparkles* in the mud. By the *stream*, *southeast*. I'm watching *him*."],['He just did a *yawn*. I think. Something opened.','Go get his crown! Something *shiny!* It\'s *southeast*, by the stream.']]):G.quest==='c11_hail'?'Put it *on* him! He\'s in the *jar!* On the *stump!*':'^GET HIM!^ Run into the *LIGHT!* Right there, over the stump!');}}],
+  triggers:[{x:20,y:44,w:7,h:2,if:()=>true,run:async s=>{await s.say('jkid',pick(["We only just *got* here!","You can't go home. You've got the *jar*."]));const w={c11_night:'The fireflies are all the other way! *North!*',c11_warden:'The long grass is up the *hill!* *'+way11(29,19)+'!*',c11_tag:'Let\'s go make his *label*. At the stump, up *north*.',c11_cap:'The sparkly mud is *northeast*, by the stream!',c11_hail:'He needs his *crown!* He\'s on the stump, up *north!*',c11_light:'^HE\'S UP NORTH!^ In the *LIGHT!*'}[G.quest];if(w)await s.say('jkid',w);await s.walk('player','u2');}},
     {x:26,y:16,w:6,h:7,if:()=>G.quest==='c11_warden',run:wardenHide},{x:19,y:9,w:9,h:6,if:()=>G.quest==='c11_tag',run:nameTag},{x:20,y:9,w:7,h:6,if:()=>G.quest==='c11_light',run:theLight}],
-  onLoad(){past0();if(flag('c11_visit'))return;if(G.quest==='c11_night'&&!flag('c11_nightin'))Script.run(nightIntro);else if(G.quest==='c11_night'&&flyN()===8)Script.run(wardenComes);else if(G.quest==='c11_warden')Script.run(async s=>{s.spawn({id:'wmargo',sprite:'margo',x:22,y:34,dir:'up',solid:false,name:'WARDEN MARGO'});});},
+  onLoad(){past0();if(flag('c11_visit'))return;if(G.quest==='c11_night'&&!flag('c11_nightin'))Script.run(nightIntro);else if(G.quest==='c11_night'&&flyN()===8)Script.run(wardenComes);else if(G.quest==='c11_warden')Script.run(async s=>{s.spawn({id:'wmargo',sprite:'margo',x:22,y:34,dir:'up',solid:false,name:'WARDEN MARGO'});await s.say('jkid','*Warden Margo!* Get in the long grass! It\'s up the hill, *'+way11(29,19)+'!*');});},
   async onEnter(s){past0();if(flag('c11_visit')||G.quest==='c11_night'&&!flag('c11_nightin'))await nightIntro(s);},
 });
 defObj('ch11_blanket',{w:2,h:1,flat:true,solid:false,size:[36,24],label:'Look',art(p){for(let y=0;y<18;y++)for(let x=0;x<32;x++)p.set(2+x+(y>>3),3+y,((x>>2)+(y>>2))&1?'#d85048':'#f8f0e0');p.outline();p.ball(12,10,4,3,ramp('#e8c890'));p.ball(17,12,4,3,ramp('#e8c890'));p.line(9,10,15,10,'#c03850');p.line(14,12,20,12,'#c03850');p.limb([[24,8],[28,10],[26,14]],1.4,1,ramp('#c8a068'));}});
@@ -1030,16 +1047,16 @@ defObj('ch11_blanket',{w:2,h:1,flat:true,solid:false,size:[36,24],label:'Look',a
 const wish=(lines,o={})=>async s=>{s.sfx('coin',{v:.6,r:o.r||1});await s.read(lines);if(o.j&&G.companion==='jesse')await s.say('jesse',o.j);if(o.f&&!flag(o.f)){setFlag(o.f);await s.money(o.m||100);}};
 async function growBand(s,n){
   if((G.flags.c11_size||0)>=n)return;setFlag('c11_size',n);s.bars(true);await s.wait(10);s.sfx('grow');s.flash('#fff0d0',26);for(let i=0;i<5;i++){s.burst('player','star',10,{c:pick(['#fff0a0','#a0fff0','#ffb0d8']),v:1.4});s.shake(1+i*.5,8);await s.wait(8);}await s.wait(20);const w=World.ent('companion');if(w)s.face('companion','player');
-  if(n===1){await s.read(['*Pop.*','You\'re about as big as a mouse.']);await s.say('jesse',['My *sleeves* have come back up. Have yours?']);}
+  if(n===1){await s.read(['*Pop.*','You\'re about as big as a mouse.']);await s.say('jesse',['My *sleeves* fit again. Do yours?']);}
   else{await s.read(['*Pop.*','And there are your *knees*, right where you left them.']);await s.say('jesse',['There we are. *People.*']);await s.wait(20);await s.say('jesse',['...King hasn\'t changed at all.']);}
   s.bars(false);}
 async function theWishes(s){
-  s.sfx('coin',{v:.5});await s.read(['There\'s a great big heap of them here. All the *same* coin.','*"I wish they\'d wake up."*']);s.sfx('coin',{v:.4});await s.read('*"I wish they\'d wake up."* *"I wish they\'d wake up."* *"I wish they\'d wake up."*');
-  if(G.companion==='jesse'){await s.wait(20);await s.say('jesse','Don\'t read those.');await s.wait(16);if(!flag('c11_wishes')){const c=await s.choose(null,'',['Every Sunday?','It worked']);await s.say('jesse',c?['It took its *time*.']:['Two on *Sundays*. In case the first one missed.']);await s.wait(16);await s.say('jesse',['That\'s a thousand and *forty* in change, that is. I want it back.']);await s.wait(20);await s.say('jesse',['...No I don\'t.']);setFlag('c11_wishes');}}}
+  s.sfx('coin',{v:.5});await s.read(['There\'s a great big heap of coins here. They all have the *same* wish on them.','*"I wish they\'d wake up."*']);s.sfx('coin',{v:.4});await s.read('*"I wish they\'d wake up."* *"I wish they\'d wake up."* *"I wish they\'d wake up."*');
+  if(G.companion==='jesse'){await s.wait(20);await s.say('jesse','Don\'t read those.');await s.wait(16);if(!flag('c11_wishes')){const c=await s.choose(null,'',['Every Sunday?','It worked']);await s.say('jesse',c?['It took its *time*.']:['Two on *Sundays*. In case the first one missed.']);await s.wait(16);await s.say('jesse',['That\'s a thousand and *forty* coins. I want them back.']);await s.wait(20);await s.say('jesse',['...No I don\'t.']);setFlag('c11_wishes');}}}
 async function pipCalls(s){
   setFlag('c11_pipcall');s.bars(true);s.music(null);await s.wait(20);await s.say('well11','*HELLOOOOO?*');await s.wait(30);await s.say('jesse',["That's *Pip*. Shouting down a well. At five in the *morning*."]);
-  const c=await s.choose(null,'',['(Hum back.)','(Say nothing.)']);if(c===0){await CH11.tune(s,5,null,22);await s.wait(40);await s.say('well11',['...It *HUMMED* at me.']);await s.say('well11','*MUUUUM!*');s.sfx('step');}else{await s.wait(40);await s.say('well11',['It hums if you *wait*.']);await s.wait(30);await s.say('jesse','Oh, go *on*.');await CH11.tune(s,5,null,22);await s.say('well11','*YES!* *MUUUUM!*');}
-  await s.wait(30);await s.read('So that\'s who that was.');s.bars(false);s.mapMusic();}
+  const c=await s.choose(null,'',['(Hum back.)','(Say nothing.)']);if(c===0){await CH11.tune(s,5,null,22);await s.wait(40);await s.say('well11',['...It *HUMMED* at me.']);await s.say('well11','*MOOOOM!*');s.sfx('step');}else{await s.wait(40);await s.say('well11',['It hums if you *wait*.']);await s.wait(30);await s.say('jesse','Oh, come *on*. Hum for him.');await CH11.tune(s,5,null,22);await s.say('well11','*YES!* *MOOOOM!*');}
+  await s.wait(30);await s.read('So *that\'s* why the well hums.');s.bars(false);s.mapMusic();}
 /** He has never moved. He moves once. */
 async function gulp(s){
   s.bars(true);s.music(null);setFlag('c11_frogup');World.refresh();const p=World.player,j=World.ent('companion'),f=World.objs.find(o=>o.o.id==='bigfrog');s.face('player','up');if(j)s.face('companion','up');await s.pan(8,36,30);await s.wait(26);
@@ -1048,13 +1065,13 @@ async function gulp(s){
   const x0=p.px,y0=p.py,a0=j?j.px:0,b0=j?j.py:0;for(let i=1;i<=9;i++){const u=ease.in(i/9);CH11.tongue.k=1-u;put(p,lerp(x0,mx-8,u),lerp(y0,my-10,u));if(j)put(j,lerp(a0,mx-8,u),lerp(b0,my-6,u));await s.wait(1);}
   CH11.tongue=null;p.hidden=true;if(j)j.hidden=true;s.sfx('eat');await s.wait(44);s.sfx('drop');await s.wait(20);s.bars(false);Fx.bars=0;UI.toasts=[];Scenes.push('ch11_gut');await s.wait(50);
   await s.read('It\'s dark. It\'s warm. The floor is *licking* you.');s.sfx('tick');CH11.gutK=1;await s.wait(34);await s.say('jesse',flag('c11_frog0')?['I *said* not to look edible.']:['...This is a *frog*. We\'re *in* the frog.']);await s.wait(14);
-  await s.say('fly11',['Oh, *lovely*. A light. I\'ve been on page *one* all my life.']);const c=await s.choose('fly11','',['How do we get out?','Is it a good paper?']);await s.say('fly11',c?['It\'s all about *frogs*. Bit one-sided.']:['Out? You\'d have to be too *big* for it.','...What\'s that *noise?*']);
-  await s.wait(16);s.sfx('grow');CH11.gutK=2;s.shake(3,50);await s.wait(40);await s.read('*Pop.*');await s.say('jesse','Not *now!*');s.shake(5,40);s.sfx('rumble');await s.wait(30);await s.read('The frog goes a funny *colour*.');await s.wait(20);
+  await s.say('fly11',['Oh, *lovely*. A light. I\'ve been on page *one* all my life.']);const c=await s.choose('fly11','',['How do we get out?','Is it a good paper?']);await s.say('fly11',c?['It\'s all about *frogs*. Kind of one-sided.']:['Out? You\'d have to be too *big* for it.','...What\'s that *noise?*']);
+  await s.wait(16);s.sfx('grow');CH11.gutK=2;s.shake(3,50);await s.wait(40);await s.read('*Pop.*');await s.say('jesse','Not *now!*');s.shake(5,40);s.sfx('rumble');await s.wait(30);await s.read('The frog turns a funny *color*.');await s.wait(20);
   s.sfx('bubble');s.sfx('burst');s.flash('#ffffff',22);Scenes.pop();setFlag('c11_gulp');setFlag('c11_size',2);World.refresh();s.bars(true);p.hidden=false;World.place(p,9,34);p.dir='down';if(j){j.hidden=false;World.place(j,8,34);j.dir='down';}World.cam.follow=true;World.snapCam();p.z=j?.01:0;p.vz=4.4;if(j){j.z=.01;j.vz=3.8;}
-  s.burst([7,34],'splash',26,{c:'#ffb0c0',v:2});s.spawn({id:'fly11',sprite:'mini:housefly',x:7,y:34,dir:'right',solid:false});await s.wait(34);s.sfx('drop');s.shake(2,8);await s.say('fly11',['*Free!* ...I\'ve left my *paper*.']);s.sfx('buzz');s.walk('fly11','r3 u4',{speed:7}).then(()=>s.despawn('fly11'));await s.wait(30);
-  await s.read('Cat. You\'re definitely about as big as a *cat*.');if(j){s.face('companion','player');s.face('player','companion');}await s.say('jesse',['You used to be taller than me.']);await s.choose(null,'',['I still am','Since when?']);await s.say('jesse',['Since about when you were *eleven*. I stood next to the bed and *measured*.']);s.despawn('fly11');s.bars(false);s.mapMusic();}
+  s.burst([7,34],'splash',26,{c:'#ffb0c0',v:2});s.spawn({id:'fly11',sprite:'mini:housefly',x:7,y:34,dir:'right',solid:false});await s.wait(34);s.sfx('drop');s.shake(2,8);await s.say('fly11',['*Free!* ...I left my *paper*.']);s.sfx('buzz');s.walk('fly11','r3 u4',{speed:7}).then(()=>s.despawn('fly11'));await s.wait(30);
+  await s.read('Cat. You\'re definitely about as big as a *cat*.');if(j){s.face('companion','player');s.face('player','companion');}await s.say('jesse',['You used to be taller than me.']);await s.choose(null,'',['I still am','Since when?']);await s.say('jesse',['Since you were about *eleven*. I stood next to the bed and *measured*.']);s.despawn('fly11');s.bars(false);s.mapMusic();}
 const drawTongue=g=>{const q=CH11.tongue,p=World.player;if(!q||q.k<=0)return;const x1=lerp(q.x,CH11.tx=q.k>=1?p.px+8:(CH11.tx||p.px+8),q.k),y1=lerp(q.y,CH11.ty=q.k>=1?p.py-2:(CH11.ty||p.py-2),q.k),n=26;for(const[w,c]of[[9,'#5c1c38'],[7,'#e8607c'],[3,'#ffa0ac']])for(let i=0;i<=n;i++){const u=i/n,x=lerp(q.x,x1,u)+Math.sin(u*3.14)*5,y=lerp(q.y,y1,u),r=w/2*(.75+u*.45);g.fillStyle=c;g.fillRect(Math.round((x-r)*2)/2,Math.round((y-r)*2)/2,r*2,r*2);}g.fillStyle='#e8607c';g.beginPath();g.ellipse(x1,y1,7,6,0,0,7);g.fill();g.fillStyle='#ffa0ac';g.beginPath();g.ellipse(x1-1,y1-2,4,2.6,0,0,7);g.fill();};
-const froggy=n=>async s=>{const L=[['It\'s a frog. It\'s the size of a *bus*.','It looks at you. It looks at you some *more*.'],['It\'s the same frog. He\'s the size of a sofa now.','He hasn\'t *moved*. You have.'],['Same frog. About as big as a loaf.','He won\'t *look* at you.'],['He\'s a very small frog on the edge of a well.','He goes *"Ribbit"*, as if he\'s been saving it.']][n];await s.read(L);if(n===0&&G.companion==='jesse'){await s.say('jesse','Don\'t look *edible*.');setFlag('c11_frog0');}if(n===3&&!flag('c11_frog')){setFlag('c11_frog');await s.read('He pushes something towards you with one foot. It\'s been in his *mouth*. So have *you*.');await s.give('nectar',1);}};
+const froggy=n=>async s=>{const L=[['It\'s a frog. It\'s the size of a *bus*.','It looks at you. It looks at you some *more*.'],['It\'s the same frog. He\'s the size of a sofa now.','He hasn\'t *moved*. You have.'],['Same frog. About as big as a loaf of bread.','He won\'t *look* at you.'],['He\'s a very small frog on the edge of a well.','He goes *"Ribbit"*, like he\'s been saving it up.']][n];await s.read(L);if(n===0&&G.companion==='jesse'){await s.say('jesse','Don\'t look *edible*.');setFlag('c11_frog0');}if(n===3&&!flag('c11_frog')){setFlag('c11_frog');await s.read('He pushes something toward you with one foot. It\'s been in his *mouth*. So have *you*.');await s.give('nectar',1);}};
 defMap('wishwell',{
   name:'THE WISHING WELL',theme:'ch11_well',music:()=>World.player&&World.player.y<22?'mosswick':'underroot',bg:'root',weather:'motes',light:()=>{const y=World.player?World.player.y:56,k=clamp(1-y/58,0,1);return mix11('#545890','#f0c8b8',k);},get lantern(){return G.companion==='jesse'&&flag('c11_torch')?92:52;},voidColor:'#20263c',start:[12,56],startDir:'up',nofollow:true,
   gates:{bottom:[12,57],top:[12,2]},rows:R11.wishwell,backdrop:CH11.well,update(){CH11.tick();},onStep(x,y){if(y>40&&World.kind(x,y)!=='pave')CH11.tread(x,y);if(y<43&&x<10&&y>39&&G.quest==='c11_up'&&!flag('c11_frogup')){setFlag('c11_frogup');World.refresh();}},drawUnder(g,cx,cy,t){g.drawImage(CH11.rim(this),0,0);CH11.stepDraw(g);},drawOver:drawTongue,
@@ -1062,8 +1079,8 @@ defMap('wishwell',{
   exits:[{x:10,y:61,w:5,h:2,to:'heart',at:'well',dir:'right'},{x:10,y:0,w:5,h:1,to:'mosswick',at:'green',dir:'down',if:()=>flag('c11_done')}],
   objects:[
     ['ch11_coin',4,56,{s:0,c:'b',talk:wish(['A bronze coin as big as a *table*. The wish is still on it.','*"I wish for a pony."*'],{f:'c11_w1',m:200})}],['ch11_coin',16,58,{s:0,c:'g',talk:wish(['Solid gold, stamped *SWATCO*. The wish is very neat.','*"I wish it would STOP."*'],{f:'c11_w2',m:900,j:['She wished on a *well?*','...She must have been so *tired*.']})}],['ch11_coin',19,55,{s:0,c:'s',talk:wish(['*"I wish for the big one."* It smells of *boat*.'],{f:'c11_w3',m:200})}],
-    ['ch11_frog',7,59,{s:0,solid:false,talk:froggy(0)}],['sign',15,60,{talk:async s=>{await s.read(['*"PLEASE STOP. It is a very nice ROOF."*',(G.flags.well||0)?'Behind it is a very nice roof. It has *'+(G.flags.well>2?'three dents':G.flags.well>1?'two dents':'one dent')+'*. You recognise the coin.':'Behind it is a very nice roof. It has a great many *dents*.']);}}],['glow_cap',10,54,{c:'mint'}],['glow_cap',17,56,{c:'pink'}],['spore_lamp',8,55,{c:'gold'}],
-    ['ch11_coin',13,43,{s:1,c:'b',talk:theWishes}],['ch11_coin',14,42,{s:1,c:'b',talk:theWishes}],['ch11_coin',18,43,{s:1,c:'s',talk:wish(['Doctor\'s handwriting. You can just about read it.','*"I wish for a little longer."*'],{j:['A little longer for *what?*']})}],['ch11_frog',21,45,{s:1,talk:froggy(1),if:'!c11_frogup'}],['ch11_frog',8,35,{s:1,id:'bigfrog',if:()=>flag('c11_frogup')&&!flag('c11_gulp')}],
+    ['ch11_frog',7,59,{s:0,solid:false,talk:froggy(0)}],['sign',15,60,{talk:async s=>{await s.read(['*"PLEASE STOP. It is a very nice ROOF."*',(G.flags.well||0)?'Behind it is a very nice roof. It has *'+(G.flags.well>2?'three dents':G.flags.well>1?'two dents':'one dent')+'*. You recognize the coin.':'Behind it is a very nice roof. It has a whole lot of *dents*.']);}}],['glow_cap',10,54,{c:'mint'}],['glow_cap',17,56,{c:'pink'}],['spore_lamp',8,55,{c:'gold'}],
+    ['ch11_coin',13,43,{s:1,c:'b',talk:theWishes}],['ch11_coin',14,42,{s:1,c:'b',talk:theWishes}],['ch11_coin',18,43,{s:1,c:'s',talk:wish(['Doctor\'s handwriting. You can *almost* read it.','*"I wish for a little longer."*'],{j:['A little longer for *what?*']})}],['ch11_frog',21,45,{s:1,talk:froggy(1),if:'!c11_frogup'}],['ch11_frog',8,35,{s:1,id:'bigfrog',if:()=>flag('c11_frogup')&&!flag('c11_gulp')}],
     ['ch11_coin',4,33,{s:2,c:'b',talk:wish(['*"I wish I hadn\'t wished for a pony."*'],{f:'c11_w4',m:100})}],['ch11_coin',10,33,{s:2,c:'b',talk:wish(['*"I wish for a hat like the KING\'S."* It\'s from Sal. He *is* the king.'])}],['ch11_frog',5,35,{s:2,talk:froggy(2),if:'c11_gulp'}],
     ['ch11_coin',19,24,{s:2,c:'s',talk:wish(['*"I wish somebody would come to the museum."*','There are *nine* of these.'])}],['ch11_coin',13,24,{s:2,c:'b',talk:wish(['*"no wish. just seeing how deep it is"*'],{j:['That\'s *mine*, too.']})}],['ch11_slate',17,22,{text:['Somebody has scratched a line in the brick, at about *knee* height.','*"THE FROG WAS HERE."*']}],
     ['ch11_coin',5,13,{s:3,c:'b',talk:wish(['Just a coin. You could pick it up with two fingers.','You\'ve got *fingers*. Look at them all.'],{f:'c11_w5',m:1})}],['ch11_coin',10,14,{s:3,c:'g',talk:wish(['*"I wish it was my birthday."*','There are three hundred and sixty-*four* of these.'])}],['ch11_frog',9,3,{s:3,talk:froggy(3)}],
@@ -1072,7 +1089,7 @@ defMap('wishwell',{
   triggers:[{x:10,y:42,w:12,h:5,if:()=>(G.flags.c11_size||0)<1&&G.quest==='c11_up',run:s=>growBand(s,1)},{x:3,y:31,w:10,h:6,if:()=>(G.flags.c11_size||0)<2&&G.quest==='c11_up',run:gulp},{x:4,y:38,w:5,h:2,if:()=>(G.flags.c11_size||0)<2&&G.quest==='c11_up',run:gulp},{x:3,y:11,w:11,h:5,if:()=>(G.flags.c11_size||0)<3&&G.quest==='c11_up',run:s=>growBand(s,3)},
     {x:9,y:6,w:8,h:3,if:()=>!flag('c11_pipcall')&&G.quest==='c11_up',run:pipCalls},{x:7,y:0,w:10,h:2,if:()=>G.quest==='c11_up',run:overTheTop}],
   onLoad(){if(!flag('c11_wellin')&&G.quest==='c11_up')Script.run(s=>this.onEnter(s));},
-  async onEnter(s){CH11.floats=[];if(!flag('c11_wellin')&&G.quest==='c11_up'){setFlag('c11_wellin');s.companion('jesse');s.rest('wishwell',12,56,'up');s.bars(true);await s.wait(20);s.sfx('tick');setFlag('c11_torch');s.flash('#fff4c8',16);await s.wait(16);await s.read('*Click.* Jesse has a *torch*.');await s.say('jesse',['I check *every* pocket now.']);await s.wait(16);await s.pan(12,40,90);await s.wait(20);await s.pan(12,54,60);await s.camBack(10);await s.read('It\'s a very long way up. At the top there\'s a circle of sky, about as big as a *penny*.');await s.say('jesse',['...Is this the *well?* On the *green?*']);await s.wait(20);await s.say('jesse',['Oh no.']);await s.choose(null,'',['What?','Why "oh no"?']);await s.say('jesse','Nothing. Don\'t read any of the *coins*.');s.bars(false);}},
+  async onEnter(s){CH11.floats=[];if(!flag('c11_wellin')&&G.quest==='c11_up'){setFlag('c11_wellin');s.companion('jesse');s.rest('wishwell',12,56,'up');s.bars(true);await s.wait(20);s.sfx('tick');setFlag('c11_torch');s.flash('#fff4c8',16);await s.wait(16);await s.read('*Click.* Jesse has a *flashlight*.');await s.say('jesse',['I check *every* pocket now.']);await s.wait(16);await s.pan(12,40,90);await s.wait(20);await s.pan(12,54,60);await s.camBack(10);await s.read('It\'s a very long way up. At the top there\'s a circle of sky, about as big as a *penny*.');await s.say('jesse',['...Is this the *well?* On the *green?*']);await s.wait(20);await s.say('jesse',['Oh no.']);await s.choose(null,'',['What?','Why "oh no"?']);await s.say('jesse','Nothing. Just keep climbing *up*. And don\'t read any of the *coins*.');s.bars(false);}},
 });
 function mix11(a,b,t){const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return'#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('');}
 defObj('ch11_slate',{w:1,h:1,size:[18,18],label:'Read',art(p){p.rect(2,3,14,12,'#4c5868');p.rect(2,3,14,1,'#8898a4');p.line(4,7,13,6,'#c8d0d8');p.line(4,10,12,10,'#c8d0d8');p.line(5,12,10,12,'#c8d0d8');p.outline();}});
@@ -1090,9 +1107,9 @@ async function morning(s){
   s.bars(true);s.companion(null);s.playAs(null);s.music(null);s.place('player',wx+2,wy+1,'down');s.spawn({id:'jesse',sprite:'jesse',x:wx+3,y:wy+1,dir:'down'});s.burst([wx+.5,wy],'splash',20,{c:'#a0d0f0'});await s.wait(60);s.sfx('chirp');await s.wait(50);s.sfx('chirp',{r:1.2});await s.wait(40);
   await s.pan(wx+5,wy-7,90);await s.wait(30);await s.camBack(50);s.mapMusic();await s.say('jesse',['I\'ve never seen it this *early*.','I\'m only ever here for four o\'clock.']);await s.wait(24);
   await s.choose(null,'',['What time is it?','What do you do at five?']);await s.say('jesse',['...I don\'t know. I don\'t have to be *anywhere*.']);await s.wait(20);s.face('jesse','player');s.face('player','jesse');
-  s.spawn({id:'sparrow11',sprite:'sparrow11',x:wx+4,y:wy+3,dir:'left',solid:false});s.sfx('hop');s.spawn({id:'roly',sprite:'ch14_king',x:wx+2,y:wy+2,dir:'down'});await s.jump('roly',1.6);await s.wait(20);await s.say('jesse',['So he just has to *sign* something. How hard can it be?']);await s.wait(20);s.face('roly','right');await s.wait(20);await s.emote('sparrow11','!',30);{const e=s.ent('sparrow11');s.jump('sparrow11',1.6);await s.walk('sparrow11','r1',{speed:12,ghost:true});e.dir='left';}await s.read('King has a look at the grass. He\'s wearing his crown. A sparrow *steps back*.');await s.wait(20);
-  await s.say('jesse',["I'm going to go and put the kettle on."]);await s.wait(30);await s.say('jesse',['I haven\'t *got* a kettle.']);await s.wait(16);await s.say('jesse',["I'll go and *buy* one."]);await s.walk('jesse','r3 u2',{speed:12});await s.wait(16);s.face('jesse','left');await s.wait(30);await s.say('jesse',['See you in a bit.']);await s.wait(20);await s.emote('player','heart',50);
-  s.sfx('hop');s.despawn('roly');await s.walk('jesse','r6',{speed:11}).catch(()=>{});s.despawn('jesse');s.despawn('sparrow11');await s.wait(30);await s.fadeOut(50,'#fff0dc');await s.wait(20);await s.read('Nothing happens for nearly an *hour*. It\'s wonderful. Then somebody starts putting up *bunting*.');
+  s.spawn({id:'sparrow11',sprite:'sparrow11',x:wx+4,y:wy+3,dir:'left',solid:false});s.sfx('hop');s.spawn({id:'roly',sprite:'ch14_king',x:wx+2,y:wy+2,dir:'down'});await s.jump('roly',1.6);await s.wait(20);await s.say('jesse',['So he just has to *sign* something. How hard can it be?']);await s.wait(20);s.face('roly','right');await s.wait(20);await s.emote('sparrow11','!',30);{const e=s.ent('sparrow11');s.jump('sparrow11',1.6);await s.walk('sparrow11','r1',{speed:12,ghost:true});e.dir='left';}await s.read('King looks at the grass. He\'s wearing his crown. A sparrow *steps back*.');await s.wait(20);
+  await s.say('jesse',["I'm going to go put the *kettle* on."]);await s.wait(30);await s.say('jesse',['I don\'t *have* a kettle.']);await s.wait(16);await s.say('jesse',["I'll go *buy* one."]);await s.walk('jesse','r3 u2',{speed:12});await s.wait(16);s.face('jesse','left');await s.wait(30);await s.say('jesse',['See you in a little while.']);await s.wait(20);await s.emote('player','heart',50);
+  s.sfx('hop');s.despawn('roly');await s.walk('jesse','r6',{speed:11}).catch(()=>{});s.despawn('jesse');s.despawn('sparrow11');await s.wait(30);await s.fadeOut(50,'#fff0dc');await s.wait(20);await s.read('Nothing happens for nearly an *hour*. It\'s wonderful. Then somebody starts hanging up little *flags*.');
   setFlag('c11_done');setFlag('c11_sunrise');s.heal();s.rest('mosswick',wx+2,wy+1,'down');if(QUESTS.c12)await s.quest('c12');else G.quest='c12';for(const e of World.ents)e.hidden=false;World.refresh();s.bars(false);await s.fadeIn(40);s.mapMusic();s.save();
 }
 {const m=MAPS.mosswick;if(m){const L=m.light,Mu=m.music;m.light=()=>G.quest==='c11_dawn'?'#e8a8a8':typeof L==='function'?L():L;extendMap('mosswick',{enter:{if:()=>G.quest==='c11_dawn'&&!CH11.up,run:morning}});}}
