@@ -526,7 +526,7 @@ async function arrive(s){
   await s.fadeIn(40);await s.wait(20);
   if(!Test.fast){PARKED=T;carsReset();for(let i=CARS.length-1;i>=0;i--)if(CARS[i].y===57&&(CARS[i].x<22||CARS[i].x>60))CARS.splice(i,1);LIVE=true;for(const[x,y,n]of[[50,54,6],[50,38,5],[50,24,2]])crowdAt(x,y,n);}
   await s.pan(50,50,170);await s.wait(50);await s.pan(50,34,110);await s.pan(50,14,140);await s.wait(70);await s.camBack(60);LIVE=false;
-  await s.say('felix',['*Nine million people!* Eleven bridges! One very good dumpling place!','I grew up on this street. No. *That* street. No.']);
+  await s.say('felix',['Sorry about that. *One* wrong turn. Four *days*. And you could see it the whole time!','*Nine million people!* Eleven bridges! One very good dumpling place!','I grew up on this street. No. *That* street. No.']);
   await s.jump('felix');await s.say('felix','My lab is right at the far end. Yellow door, telescope, a rocket on the roof. Do *not* lean on the rocket.');
   s.face('felix','down');s.music(null);await s.wait(50);
   await s.say('felix',['Listen, though.']);await s.wait(110);

@@ -362,7 +362,7 @@ Scenes.register('naming',{
   /** Real keyboard. Returns true when the key was used up here. */
   key(e){const c=e.code;if(/^Arrow/.test(c)){this.typing=false;return false;}
     if(c==='Escape'){this.quit=true;return true;}if(c==='Backspace'){this.del();return true;}if(c==='Enter'){if(!this.typing)return false;this.ok();return true;}
-    if(!this.typing&&(c==='KeyZ'||c==='KeyX'||c==='Space'))return false;
+    if(!this.typing&&(e.key.toUpperCase()===Input.yes||c==='KeyX'||c==='Space'))return false;
     if(e.key.length===1&&/[\p{L}\p{N} .'-]/u.test(e.key)){this.typing=true;UI.setFocus('ok','naming');this.add(e.key);return true;}return c==='Tab';},
   add(ch){if(this.value.length>=this.max||(ch===' '&&!this.value)){this.shake=12;Sfx('deny');return;}this.value+=this.small?ch.toLowerCase():ch.toUpperCase();Sfx('type');},
   del(){if(this.value){this.value=this.value.slice(0,-1);Sfx('back');}},
