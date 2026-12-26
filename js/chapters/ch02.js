@@ -812,7 +812,7 @@ async function barbTalk(s){
     await s.say('barb',["Don't you dare tell him! I love his *face* when he remembers. I look forward to that face all *year*."]);
     await s.say('barb',["We always have the same three dinner guests: *giant water bugs*. One of them bit his toe the day we met.",'He screamed so loud I rowed over to see who it was.']);
     await s.say('barb',["I put out *three ropes*, with ham on them. Go pull them up, and bring my guests home in this *bucket*.","One's by the *lighthouse*, in the middle of town. One's by the *fish barge*, on the east side.","And one's in the *lily garden*, southwest. Just walk on the big pads. They'll hold you."]);
-    s.sfx('item');await s.read(['You got a *BUCKET*!','Soon it will have three very large bugs in it.']);s.heal();s.sfx('eat');await s.read('Your own bugs each get some *ham*, so nobody feels left out. *All better!*');s.rest('lilyport',11,28,'down');s.quest('c2_ropes');return;
+    await s.show('gift_bucket',['You got a *BUCKET*!','Soon it will have three very large bugs in it.']);s.heal();s.sfx('eat');await s.read('Your own bugs each get some *ham*, so nobody feels left out. *All better!*');s.rest('lilyport',11,28,'down');s.quest('c2_ropes');return;
   }
   if(q==='c2_ropes')return s.say('barb',[`${many(ROPES)} more, hon: ${left(ROPES)}.`,'Watch your toes. I mean it. They *measure* you.']);
   if(q==='c2_bucket')return dinner(s);
@@ -1111,7 +1111,7 @@ async function decree(s){
   await s.say('sal','*"Item three. The challenger shall win the ROYAL REGATTA."*');await s.wait(30);
   await s.say('sal',["That's a boat race. We haven't had one in nine years, because of the weeds. But if the water's *clear*...",'We could have it. With people in it. If there were people.']);
   await s.wait(30);await s.say('sal','Do you *know* any people?');await s.wait(40);
-  s.sfx('item');await s.read(['He opens a drawer. It slides out very easily. He must open it a *lot*.','You got *THREE ROYAL INVITATIONS*!']);
+  await s.read('He opens a drawer. It slides out very easily. He must open it a *lot*.');await s.show('gift_invites','You got *THREE ROYAL INVITATIONS*!');
   await s.say('sal',"They've been ready for a while. You'll have to cross out the *year*.");
   await s.wait(20);await s.say('sal',"And take the *Lord Chancellor*. A delivery doesn't count unless he *sees* it.");await s.say('c2_frog','Ribbit.');await s.say('sal','He says he was going out *anyway*.');
   s.companion('frog');frogIn(s);s.sfx('gotcha');await s.read(['The *LORD CHANCELLOR* is coming with you!','You have to give him *back*.']);
@@ -1130,7 +1130,7 @@ async function kingFight(s){
       {when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('c2_frog','Ribbit.');await ui.say('sal','The Lord Chancellor calls a *ROYAL SNACK BREAK!*');await ui.heal('foe',.4);await ui.wait(20);}}]});
   await s.say('sal',["The pond says *yes* to you! It doesn't say that to me very often.","It says it very *quietly*. Listen."]);
   await s.crest('ripple');
-  await s.say('sal','And you should have one of *these*. I\'d like somebody else to have one.');G.gearOwned.papercrown=1;s.sfx('fanfare');await s.read(["You got *SAL'S PAPER CROWN*!",'Wear it, and you win *more prize money*. Change clothes in the menu.']);
+  await s.say('sal','And you should have one of *these*. I\'d like somebody else to have one.');await s.gear('hat','papercrown',false,{text:["You got *SAL'S PAPER CROWN*!",'Wear it, and you win *more prize money*. Change clothes in the menu.']});
   await s.wait(20);s.sfx('paper');await s.read('He opens a drawer, takes out another paper crown, and puts it on.');await s.say('sal','I made *forty*. There were a lot of evenings.');
   await s.wait(30);await s.say('sal',"You weren't my first visitor, you know. Somebody came last month.");s.music(null);
   await s.say('sal',["It was the middle of the night. There was a great big *light* in the reeds. And a man with a *clipboard*.",'He said, *"Are you a king?"* I said YES. I said it really *loud*.']);

@@ -76,13 +76,17 @@ const S={
   /** Play as somebody else ('player_kid'), or null for yourself */
   playAs(sprite){if(sprite)G.sprite=sprite;else delete G.sprite;if(World.player)World.player.sprite=sprite||'player';},
   // ── things ──
-  /** Give an item with a fanfare. o:{quiet,text} */
-  async give(id,n=1,o={}){addItem(id,n);if(o.quiet)return;Sfx(ITEMS[id].kind==='key'?'fanfare':'item');await Dialog.say(null,o.text||`You got ${n>1?n+'× ':''}*${ITEMS[id].name}*!`,{pic:'item:'+id});if(ITEMS[id].kind==='key'&&o.desc!==false)await Dialog.say(null,ITEMS[id].desc,{pic:'item:'+id});if(ITEMS[id].kind==='egg'){addItem(id,-n);for(let i=0;i<n;i++)G.hatching.push({item:id,species:ITEMS[id].species,steps:0,need:ITEMS[id].need});}},
+  /** Give an item. It pops up big. The first one of its kind also says what it does. o:{quiet, text, desc:false (a key item without its description)} */
+  async give(id,n=1,o={}){const it=ITEMS[id],nw=Reveal.isNew(id),key=it.kind==='key',t=o.text||`You got ${n>1?n+'× ':''}*${it.name}*!`;addItem(id,n);if(o.quiet)return;Sfx(key||nw?'fanfare':'item');
+    await Dialog.say(null,key&&o.desc!==false?[t,it.desc]:nw&&!key&&!o.text?t+' '+it.desc:t,{big:{item:id,n,nw}});if(ITEMS[id].kind==='egg'){addItem(id,-n);for(let i=0;i<n;i++)G.hatching.push({item:id,species:ITEMS[id].species,steps:0,need:ITEMS[id].need});}},
   take:(id,n=1)=>addItem(id,-n),
   /** Pick up something lying in the world: {id,n,flag} | {money,flag} | {gear:[slot,id],flag} */
   async pickup(it){setFlag(it.flag);World.refresh();if(it.money){await S.money(it.money);return;}if(it.gear){await S.gear(...it.gear);return;}await S.give(it.id,it.n||1);},
   async money(n){G.money=Math.max(0,G.money+n);Sfx('coin');if(n>0)await Dialog.say(null,`You got *${n} coins*!`);},
-  async gear(slot,id,wear){G.gearOwned[id]=1;if(wear)G.gear[slot]=id;Sfx('fanfare');const g=GEAR[slot][id];await Dialog.say(null,[`You got the *${g.name}*!`,g.perkText?`Wear it for: *${g.perkText}*. Change clothes in the menu.`:wear?'You put it on.':'Change clothes in the menu.']);},
+  /** Something to wear. o.text = your own words for it */
+  async gear(slot,id,wear,o={}){const nw=!G.gearOwned[id],g=GEAR[slot][id];G.gearOwned[id]=1;if(wear)G.gear[slot]=id;Sfx('fanfare');await Dialog.say(null,o.text||[`You got the *${g.name}*!`,g.perkText?`Wear it for: *${g.perkText}*. Change clothes in the menu.`:wear?'You put it on.':'Change clothes in the menu.'],{big:{gear:[slot,id],nw}});},
+  /** Something the story hands you that never goes in the bag. art = an icon id from defItemArt: s.show('gift_fuse','You got the *FUSE*!') */
+  async show(art,text,o={}){Sfx(o.sfx||'fanfare');await Dialog.say(null,text,{big:{item:art,n:o.n||1,nw:o.nw!==false}});},
   /** Give a bug (new or pre-made). Returns the instance. */
   async bug(id,lv,o={}){const b=newBug(id,lv,o),w=gainBug(b);Sfx('caught');await Dialog.say(null,o.text||`*${bugName(b)}* joined you!`,{pic:'bug:'+id+(o.gold?':gold':'')});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');if(!World.follower)World.spawnFollower();return b;},
   async hatch(h){const b=newBug(h.species,Math.max(5,partyLevel()-1),{met:World.map.name});Sfx('spot');await Scenes.push('evolve',{hatch:true,from:h.item,bug:b});const w=gainBug(b);S.flag('hatched_'+h.species);await Dialog.say(null,`*${bugName(b)}* crawled out and looked right at you!`,{pic:'bug:'+h.species});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');World.refresh();},

@@ -27,7 +27,7 @@ const Fish={
   here(){const w=World.map&&WATERS[World.map.id];return w&&!w.dry&&cond(w.if)?w:null;},
   /** Open water that a crumb can land in */
   wet(x,y){const W=World,m=W.map,at=x+','+y;if(!W.inside(x,y))return false;const k=W.kind(x,y);return(k==='water'||k==='goo')&&!(m.open&&m.open.has(at))&&!W.block.has(at)&&!W.exitAt(x,y)&&!W.targetAt(x,y);},   // the ground first: this runs every frame, and the rest goes through every door and object (Lilyport's doors stand in the water)
-  /** You are looking at shallow water with no deep water in reach behind it. Say so, once. */
+  /** You are looking at shallow water with no deep water in reach behind it. World.askBeside says so once a map, and only when A had nothing else to do. */
   shoal(){const p=World.player,[dx,dy]=DIRS[p.dir],t='Too shallow to fish here. Try the darker water.';if(!this.has()||this.now||p.moving||!this.here()||World.kind(p.x+dx,p.y+dy)!=='shallow'||this.line(p.x,p.y,p.dir).length)return false;if(!UI.toasts.some(q=>q.msg===t))UI.toast(t);return true;},
   /** The water in front of somebody at x,y looking at d: up to three tiles. You can cast over one lily pad or a bunch of reeds. */
   line(x,y,d){const[dx,dy]=DIRS[d],W=World,out=[];for(let i=1;i<5&&out.length<3;i++){const a=x+dx*i,b=y+dy*i;if(this.wet(a,b))out.push([a,b]);else{const k=W.inside(a,b)&&KIND[W.kind(a,b)];if(!(k&&k.liquid&&(!k.solid||i===1&&W.block.has(a+','+b)&&!W.targetAt(a,b))))break;}}return out;},
@@ -115,9 +115,9 @@ const Fish={
       if(o.intro)await o.intro(s);const text=[].concat(o.line||this.line1(w,mm));if(rec)text.push(`That's your *biggest* ${BUGS[w.id].name} yet!`);const pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
       let go=0;if(had&&!w.gold&&!o.must)go=await Dialog.choose(null,text,['Catch it','Put it back'],Object.assign({cancel:1},pic));else await Dialog.say(null,text,pic);
       if(go===1){this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});out.r='back';await s.wait(10);return out;}
-      this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign({gold:w.gold,first:true,bg:d.bg||World.map.bg,hello:`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} is still holding on to the crumb!`},o.fight));if(isNew&&!o.quiet)UI.toast('New in your notebook: '+BUGS[w.id].name,{life:150,color:'#2c5a7a'});return out;}
+      this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign({gold:w.gold,first:true,wade:World.kind(p.x,p.y)==='shallow',bg:d.bg||World.map.bg,hello:`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} is still holding on to the crumb!`},o.fight));if(isNew&&!o.quiet)UI.toast('New in your notebook: '+BUGS[w.id].name,{life:150,color:'#2c5a7a'});return out;}
     if(w.k==='item'){this.now=null;await s.give(w.id,w.n,{text:`Something in the ${o.dry?'hole':'water'}! You got ${w.n>1?w.n+'× ':''}*${ITEMS[w.id].name}*!`});return out;}
-    const t=THINGS[w.id],n=L.things[w.id]=(L.things[w.id]||0)+1,tx=n>1&&t.again?t.again:t.text;await Dialog.say(null,[`You pulled out *${t.name}*.`,...[].concat(typeof tx==='function'?tx(n):tx||[])],{pic:'item:thing_'+w.id});this.now=null;
+    const t=THINGS[w.id],n=L.things[w.id]=(L.things[w.id]||0)+1,tx=n>1&&t.again?t.again:t.text;await Dialog.say(null,[`You pulled out *${t.name}*.`,...[].concat(typeof tx==='function'?tx(n):tx||[])],{big:{item:'thing_'+w.id,nw:n===1}});this.now=null;
     if(t.money&&(n===1||!t.once))await s.money(t.money);if(t.item&&n===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,n);if(n===1)UI.toast('New in your notebook: '+t.name,{life:150,color:'#2c5a7a'});return out;},
 
   // ── drawing, in world pixels ──

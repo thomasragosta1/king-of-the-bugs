@@ -705,7 +705,7 @@ async function keithTalk(s){await s.say('d_mgmt2',flag('gameDone')?['I\'m a wres
 async function lunch(s){
   s.bars(true);await s.say(NA,['He\'s up in the *ceiling*, dear. He likes to be *lowered* into the ring.','I can\'t climb that ladder. So you give him *this*.']);
   await s.read('She gives you a lunchbox. It\'s got a *label* on it, in very neat writing.');await s.wait(20);await s.read('*HÉRCULES.*');await s.wait(30);await s.emote('player','!',40);
-  await s.say(NA,['He was *eleven pounds*, dear. Came out with his fists up.','He didn\'t eat today. He\'ll *say* he did. You make sure he gets that.']);await s.wait(16);await s.say(NA,'And then you *flatten* him. It\'ll be *good* for him.');s.sfx('item');await s.read('You got *EL REY\'S LUNCHBOX*!');await s.say(NA,'Go on, dear. Through the *RING* door. He\'ll be *starving*.');setFlag('c8b_lunch');s.bars(false);
+  await s.say(NA,['He was *eleven pounds*, dear. Came out with his fists up.','He didn\'t eat today. He\'ll *say* he did. You make sure he gets that.']);await s.wait(16);await s.say(NA,'And then you *flatten* him. It\'ll be *good* for him.');await s.show('gift_lunchbox','You got *EL REY\'S LUNCHBOX*!');await s.say(NA,'Go on, dear. Through the *RING* door. He\'ll be *starving*.');setFlag('c8b_lunch');s.bars(false);
 }
 
 // ═══ THE FINAL ═══════════════════════════════════════════════

@@ -17,13 +17,13 @@ const Dialog={
   active:null,PER:3,
   /** Show pages from one speaker. Resolves when the last page is dismissed. */
   say(who,text,o={}){const e=typeof World!=='undefined'&&World.map&&typeof who==='string'?World.ent(who):null,c=CAST[who]||(e&&{name:(e.def&&e.def.name)||'',sprite:e.sprite,v:(e.def&&e.def.voice)||.9+hash2(who.length,who.charCodeAt(0))*.5})||{name:who||'',v:1};
-    const nm=o.name!==undefined?o.name:who==='you'?G.name:c.name,pic=o.pic===undefined?(who?c.sprite:null):o.pic,w=pic?338:432,pages=[];
+    const nm=o.name!==undefined?o.name:who==='you'?G.name:c.name,pic=o.pic===undefined?(who?c.sprite:null):o.pic,big=o.big||null,w=pic&&!big?338:432,pages=[];
     for(const t of Array.isArray(text)?text:[text]){const ls=wrap(String(t).replace(/\{name\}/g,G.name||'you'),w,22);let open='';for(let i=0;i<ls.length;i+=this.PER){const pg=ls.slice(i,i+this.PER);if(open)pg[0]=open+pg[0];for(const ch of ls.slice(i,i+this.PER).join(''))if(ch==='*'||ch==='~'||ch==='^')open=open===ch?'':ch;pages.push(pg);}} // a *phrase* cut by the page turn stays coloured on the next page
-    return new Promise(res=>{this.active={k:'say',who:nm,pic,mood:o.mood,pages,i:0,n:0,t:0,v:c.v||1,res,auto:o.auto,choices:o.choices||null,sel:o.sel||0,cancel:o.cancel,style:o.style,hold:0};});},
+    return new Promise(res=>{this.active={k:'say',who:nm,pic:big?null:pic,big,mood:o.mood,pages,i:0,n:0,t:0,v:c.v||1,res,auto:o.auto,choices:o.choices||null,sel:o.sel||0,cancel:o.cancel,style:o.style,hold:0};});},
   choose(who,text,choices,o={}){return this.say(who,text||'',Object.assign({choices:choices.map(c=>typeof c==='string'?plain(c):c&&c.t?Object.assign({},c,{t:plain(c.t)}):c)},o));},
   len(a){return a.pages[a.i]?a.pages[a.i].join('').replace(/[*~^]/g,'').length:0;},
-  finish(v){const a=this.active;this.active=null;Input.edge={};a.res(v);},
-  update(){const a=this.active;a.t++;const L=this.len(a),last=a.i>=a.pages.length-1,fast=typeof Test!=='undefined'&&Test.fast;
+  finish(v){const a=this.active;this.active=null;if(a.big)Reveal.end(a);Input.edge={};a.res(v);},
+  update(){const a=this.active;a.t++;if(Reveal.hold(a)){a.n=Math.min(this.len(a),a.n+1);Input.tap=null;return;}const L=this.len(a),last=a.i>=a.pages.length-1,fast=typeof Test!=='undefined'&&Test.fast;
     if(a.n<L){const sp=[.5,1,2.2][Opts.textSpeed]||1;const h=Input.held('b')||Input.held('run')?4:1;const o=Math.floor(a.n);a.n=Math.min(L,a.n+sp*h);if(Math.floor(a.n)>o&&a.t%4===0)Sfx('blip',{r:a.v});if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast){a.n=L;Input.tap=null;if(!fast)return;}}
     if(a.n<L)return;
     if(a.choices&&last){const ch=a.choices;if(fast){this.finish(Test.pick(a));return;}a.up=(a.up||0)+1; // how long the answers have been up: somebody hurrying through the talk hasn't chosen yet
@@ -33,7 +33,7 @@ const Dialog={
       // B takes the way out if there is one. If not, it moves to the last answer, which is usually the no.
       if(Input.pressed('b')&&a.up>15){if(a.cancel!==undefined){Sfx('back');this.finish(a.cancel);}else if(a.sel!==ch.length-1){a.sel=ch.length-1;Sfx('tick');}else Sfx('deny');}return;}
     a.hold++;if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast||(a.auto&&a.hold>a.auto)||(Input.held('b')&&a.hold>6)){Input.tap=null;if(last){if(!a.auto)Sfx('next');this.finish();}else{a.i++;a.n=0;a.hold=0;Sfx('next');}}},
-  draw(){const a=this.active,h=100,y=GH-h-8;let x=8,w=GW-16;if(a.pages.length&&(a.pages[0].length>1||a.pages[0][0]!=='')){
+  draw(){const a=this.active;if(a.big)Reveal.draw(a);const h=100,y=GH-h-8;let x=8,w=GW-16;if(a.pages.length&&(a.pages[0].length>1||a.pages[0][0]!=='')){
       if(a.style==='card'){X.fillStyle='rgba(8,8,16,.75)';X.fillRect(0,0,GW,GH);}
       UI.panel(x,y,w,h,'box');let tx=x+22;if(a.pic){const px=x+12,py=y+10;cutRect(px,py,80,80,'#262a3c',4);cutRect(px+2,py+2,76,76,'#b8d0e8',3);this.pic(a.pic,px+2,py+2,a);tx=x+104;}
       if(a.who){const nw=textW(a.who,18,'bold')+24,nx=a.pic?x+100:x+14;cutRect(nx,y-13,nw,24,'#262a3c',4);cutRect(nx+2,y-11,nw-4,20,(FRAMES[Opts.frame]||FRAMES[0])[0],3);T(a.who,nx+nw/2,y+5,18,'#fff','center','bold');}

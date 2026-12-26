@@ -581,7 +581,7 @@ async function bakerTalk(s){
   if(flag('bunsAsked')){const L=[['bunWendell','*Wendell*, on the green'],['bunSchool','*Miss Marrow*, at the school, up north'],['bunJesse',"The house next to yours, with the *blue* roof. Just leave it on the step"]].filter(([k])=>!flag(k)).map(q=>q[1]);return s.say('c1_baker','Still to go: '+L.join('. ')+'.');}
   await s.say('c1_baker',["Three Nappers, still warm, and my delivery boy's gone.","He quit. He didn't say a *word*, he just acted it out. I thought we were playing charades."]);
   if(!(await s.yes('c1_baker','You\'ve got legs. Would you deliver the *buns?*','Load me up','Not now')))return s.say('c1_baker',hasCrest('moss')?'Fair enough. I hear those legs have been *all over*.':'Fair enough. You only got your legs back an *hour* ago.');
-  setFlag('bunsAsked');s.sfx('item');await s.say('c1_baker',['One for *Wendell*, on the *green*. That\'s the big lawn in the middle of town.','One for *Miss Marrow*, at the school, up north.','And one for the house next to yours, the *blue* roof. Nobody\'s ever home. Leave it on the step. It\'s always gone by morning.']);if(Opts.help)s.toast('Deliver three Nappers');
+  setFlag('bunsAsked');await s.show('gift_buns','You got three *NAPPERS*! They are still warm.');await s.say('c1_baker',['One for *Wendell*, on the *green*. That\'s the big lawn in the middle of town.','One for *Miss Marrow*, at the school, up north.','And one for the house next to yours, the *blue* roof. Nobody\'s ever home. Leave it on the step. It\'s always gone by morning.']);if(Opts.help)s.toast('Deliver three Nappers');
 }
 const c1_buns=()=>['bunWendell','bunSchool','bunJesse'].filter(flag).length;
 async function bunDone(s){
@@ -654,7 +654,7 @@ async function pettiboneTalk(s){
     // both of them held up where you can see them, clear of the text
     {const p=World.player;const c=World.cam,y0=c.y;c.follow=false;for(let i=1;i<=26;i++){c.y=y0+48*ease.inOut(i/26);await s.wait(1);}s.face('player','down');setFlag('hasNet');World.refresh();dummy(true);C1UP.im=ItemArt.get('bugnet');C1UP.t0=World.t;s.sfx('item');s.burst('player','star',12);await s.wait(46);}
     G.gear.tool='net';G.gearOwned.net=1;await s.give('bugnet');C1UP.im=null;await s.wait(20);
-    G.gear.hat='cap';dummy(false);s.flash('#ffffff',10);s.sfx('item');s.burst('player','spark',16,{v:1.6,c:'#f06050'});await s.jump('player',3);await s.wait(36);await s.read('He takes the *red cap* off the dummy, too. It still fits.');
+    G.gear.hat='cap';dummy(false);s.flash('#ffffff',10);s.sfx('item');s.burst('player','spark',16,{v:1.6,c:'#f06050'});await s.jump('player',3);await s.wait(36);await Dialog.say(null,'He takes the *red cap* off the dummy, too. It still fits.',{big:{gear:['hat','cap'],nw:true}});
     s.camBack(26);
     await s.say('pettibone',['The nets in the store are fine. That one *knows* things.','They say *Mossy Woods* has gotten a little... quiet. Somebody with a *net* should go take a look.','Back over the bridge, then *north*, past the school.']);
     setFlag('museumDone');s.heal();s.rest('mosswick',48,19,'down');s.quest('c1_north');return;
@@ -908,7 +908,7 @@ async function shakeTree(s,o,id){
   if(flag(id)){o.hurt=true;s.sfx('grass');await s.wait(20);o.hurt=false;await s.read('There\'s nothing left up there but leaves, and one very angry ant.');return;}
   o.hurt=true;s.sfx('grass');World.burst(o.x*TS+16,o.y*TS-14,'leaf',14,{c:'#6ab04c'});await s.wait(40);o.hurt=false;setFlag(id);
   if(id==='ft1')await s.give('berry',3);
-  else if(id==='ft2'){await s.read('*Thunk.* Something falls out, and it is not fruit.');await s.wild('stinkbug',c1_fit([['stinkbug',6]],[['stinkbug',6]],[['stinkbug',5]])[0][1],{must:true,bg:'forest'});await s.read('It left some *THORN OIL* behind. Rude, but generous.');addItem('thornoil');}
+  else if(id==='ft2'){await s.read('*Thunk.* Something falls out, and it is not fruit.');await s.wild('stinkbug',c1_fit([['stinkbug',6]],[['stinkbug',6]],[['stinkbug',5]])[0][1],{must:true,bg:'forest'});await s.give('thornoil',1,{text:'It left some *THORN OIL* behind. Rude, but generous.'});}
   else{await s.read(['Something small and green is hanging from a branch, like a lantern.','You cup your hands under it, and it lets go.']);await s.give('chrysalis');}
   if(shaken()<3)await s.say('margo',shaken()===1?'That\'s *ONE!* The other two trees are right next to it!':'That\'s *TWO!* One more tree! Shake it like a *rug!*');
   else{

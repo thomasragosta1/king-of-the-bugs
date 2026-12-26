@@ -815,7 +815,7 @@ async function fuse(s){
     await s.emote('player','!');s.shake(3,16);
     await s.wild('radiocockroach',29,{must:true,noRun:true,boss:true,bg:'ship',music:'boss'});setFlag('ch06_roach');World.refresh();
     await s.say('RADIO','*...coming up next: the* weather.',{pic:null});}
-  setFlag('ch06_fuse');World.refresh();Sfx('fanfare');await s.read(['You got the *FUSE*!','It is only slightly chewed.']);await s.say('eng','*Got it?* Bring it back here. *West*, past the fisherman.',off);
+  setFlag('ch06_fuse');World.refresh();await s.show('gift_fuse',['You got the *FUSE*!','It is only slightly chewed.']);await s.say('eng','*Got it?* Bring it back here. *West*, past the fisherman.',off);
   await s.quest('c6_beam');
 }
 async function rigTalk(s){
@@ -877,7 +877,7 @@ async function dot(s){
     else await s.say('ch06_dot','Good idea, dear. Never on a full stomach.');return;}
   await s.say('ch06_dot',pick(["The view's changed again. It's *stars* now. It was stars yesterday.",'I keep winning at bingo. I\'m the only one *playing*.']));
 }
-async function suitcase(s){setFlag('ch06_case');World.refresh();Sfx('item');await s.read(['You got *MAVIS\'S SUITCASE*!','Something inside it is flapping, very politely.']);}
+async function suitcase(s){setFlag('ch06_case');World.refresh();await s.show('gift_suitcase',['You got *MAVIS\'S SUITCASE*!','Something inside it is flapping, very politely.']);}
 async function cat(s){
   const n=(flag('ch06_cat')||0)+1;setFlag('ch06_cat',n);s.burst('ch06_cat','heart',4);
   if(n===1)await s.read(['The tag says *EGYPT, 1 OF 1*. It has been on board for four thousand years.','It refuses to be delivered.']);
@@ -906,7 +906,7 @@ async function docDesk(s){
     await s.give('coffee',2);await s.give('growjelly',1);
   }else if(!want){await s.read('Four mugs, one crossword, one drawer. *RAIN* fits perfectly.');return;}
   if(!want)return;
-  await s.wait(16);Sfx('item');await s.read(['Under the list is the little *pencil*. There is already a label tied to it.','*GIVE BACK TO CMD. SAY SORRY.*']);
+  await s.wait(16);await s.show('gift_pencil',['Under the list is the little *pencil*. There is already a label tied to it.','*GIVE BACK TO CMD. SAY SORRY.*']);
   await s.quest('c6_note');
 }
 async function slab(s){

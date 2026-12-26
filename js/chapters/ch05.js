@@ -556,7 +556,7 @@ async function c5Jesse2(s){await s.say('jesse',G.quest==='c5_job'?['They\'re *hu
 defObj('ch05_note',{w:1,h:1,solid:false,size:[16,14],art(p){p.poly([[3,6],[12,4],[14,11],[5,13]],'#f8f4e4');p.line(5,8,11,7,'#8890b0');p.line(6,10,10,9,'#8890b0');p.ball(8,6,3.4,2.6,'#8c94a4');p.outline();}});
 async function c5Note(s){
   if(flag('c5_note'))return;setFlag('c5_note');s.bars(true);await s.wait(30);s.face('player',flag('c5_jx')>38?'right':'left');await s.read('There\'s nobody by the flower.');await s.wait(20);
-  await s.read(['There\'s a piece of paper under a rock.','*"Had to go sit by your bed. Habit. Then I remembered you weren\'t in it."*']);await s.wait(30);await s.read(['*"The peel is for HIM, not you.*','*- J. (Just me today.)"*']);await s.wait(40);s.sfx('item');await s.read('It\'s a very good piece of potato peel. The bag rustles.');s.give('berry',2);s.bars(false);
+  await s.read(['There\'s a piece of paper under a rock.','*"Had to go sit by your bed. Habit. Then I remembered you weren\'t in it."*']);await s.wait(30);await s.read(['*"The peel is for HIM, not you.*','*- J. (Just me today.)"*']);await s.wait(40);s.sfx('item');await s.read('It\'s a very good piece of potato peel. The bag rustles.');await s.give('berry',2);s.bars(false);
 }
 
 // ══ AFTER DARK ════════════════════════════════════════════════
@@ -754,7 +754,7 @@ function c5Ship(g,t){const S=CH5.ship,im=objArt(OBJ.ship_exterior,{o:{},seed:1,w
   g.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height+10));}
 const C5_BITS=['A strip of brown tape. It\'s in a language you\'ve never seen. Somehow you know it says *FRAGILE*.','A tiny hat badge. A little wing, and a number: *1*.','A pen. It\'s been *chewed*. There are too many teeth in it.'];
 defObj('ch05_bit',{w:1,h:1,solid:false,size:[16,14],art(p,o){if(o.k===0){p.path([[2,10],[6,6],[10,9],[14,5]],'#b87c40',2.4);p.path([[2,9],[6,5],[10,8]],'#e0b070',1);p.rect(7,7,2,1,'#c03040');}else if(o.k===1){p.ell(8,8,4.6,4,'#f0c040');p.line(4,8,12,7,'#3c60b0');p.set(6,6,'#fff');p.set(7,5,'#fff8c0');}else{p.line(3,11,12,4,'#50d8b0',2);p.line(3,10,11,4,'#c0ffe8',1);p.set(12,3,'#304060');p.set(3,11,'#304060');}p.outline();}});
-async function c5Bit(s,k){setFlag('c5_bit'+k);s.sfx('item');s.refresh();await s.read(C5_BITS[k]);if([0,1,2].every(i=>flag('c5_bit'+i)))await s.read('That\'s three strange things. *Farmer Rye* should see these.');}
+async function c5Bit(s,k){setFlag('c5_bit'+k);s.refresh();await s.show(['gift_tape','gift_badge','gift_pen'][k],C5_BITS[k]);if([0,1,2].every(i=>flag('c5_bit'+i)))await s.read('That\'s three strange things. *Farmer Rye* should see these.');}
 async function c5Rye(s){const R='ch05_rye';
   if(c5Over())return s.say(R,'I grow it in *rings* on purpose now. People pay to stand in it.');
   if(!flag('c5_rye')){await s.say(R,['Look at that. *Look* at it. That was going to be *toast*.','Who flattens a man\'s breakfast, in *circles*, and doesn\'t leave a note?']);await s.say(R,'If you see anything in there that isn\'t barley, bring it to me. I want *evidence*.');setFlag('c5_rye');s.refresh();return;}

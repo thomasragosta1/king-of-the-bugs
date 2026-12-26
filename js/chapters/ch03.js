@@ -471,7 +471,7 @@ async function c3Cheese(s){
     s.sfx('squeak');await s.wait(30);const ok=i>0||c===1||c===2;
     if(ok){await s.say('oyster',['Ohh. He *likes* that.','Look at him. He went all soft around the edges.']);break;}
     await s.read("Nothing happens. It's a cheese. But it's a cheese that heard you.");await s.say('oyster','Not *strong,* dear. He\'s sensitive about it.');}
-  s.sfx('drop');setFlag('c3b_cheese');s.sfx('item');await s.read('Gerald gives you a wedge of *golden cheese.*');await s.say('oyster',"Tell the pig he's delicious. ...*Gerald,* I mean. Don't tell the pig *he's* delicious.");await c3BitDone(s);
+  s.sfx('drop');setFlag('c3b_cheese');await s.show('gift_cheese','Gerald gives you a wedge of *golden cheese.*');await s.say('oyster',"Tell the pig he's delicious. ...*Gerald,* I mean. Don't tell the pig *he's* delicious.");await c3BitDone(s);
 }
 const c3Phone=async s=>{
   if(!questPast('c3_show'))return s.read(['A telephone, grown out of a mushroom. You pick it up.','*...Tock. ...Tock. ...Tock.* Somebody far below is keeping time.']);
@@ -725,7 +725,7 @@ async function c3Butter(s){
   await s.read(["*Witches' butter.* You reach for it, and it wobbles.","You haven't touched it yet."]);await s.shake(2,20);
   await s.emote('player','!',30);await s.read('Something under the log wants a word with you.');
   await s.wild('fungus',16,{noRun:true,bg:'hollow'});
-  setFlag('c3b_butter');s.sfx('item');World.refresh();await s.read(["You scrape off a curl of *witches' butter.*",'It wobbles all the way into your bag.']);await c3BitDone(s);
+  setFlag('c3b_butter');World.refresh();await s.show('gift_butter',["You scrape off a curl of *witches' butter.*",'It wobbles all the way into your bag.']);await c3BitDone(s);
 }
 /** One more thing off Cook Cep's list */
 async function c3BitDone(s){await s.read(["You check Cook Cep's list."].concat(c3Where()));}
@@ -746,7 +746,7 @@ async function c3Dig(s,id){
     await s.read(['*SORRY WE MISSED YOU!* We came to pick up one (1) item.','*Reason not picked up:* ~small person in the way.~']);
     await s.wait(30);s.music(null);await s.wait(40);
     await s.read(["There's a date on it, from ten years ago.","You know that date. It's on your *hospital bracelet.*"]);
-    await s.emote('player','...',60);addItem('slip');s.sfx('item');await s.wait(10);s.mapMusic();
+    await s.emote('player','...',60);await s.give('slip',1,{desc:false,text:'You put the card in your bag.'});await s.wait(10);s.mapMusic();
     await s.say('pig',['Do put it down. One does not know where it has been.','*Onward.* I smell something *aged.* Back to the signpost, north to the campfire, then *west.*']);
     setFlag('c3_dig1_done');ch3.boot=0;s.bars(false);s.quest('c3_dig2');return;}
   if(id==='dig2'){
@@ -1033,7 +1033,7 @@ async function c3Hush(s){
   await s.say('hush',["I'll be throwing them out. *Silently.* Unless you'd like to make some *noise* about it?"]);
   await s.battle({name:'MR. HUSH OF SWATCO',sprite:'business',who:'hush',team:[['silverfish',15],['slug',15],['clothesmoth',16]],bg:'hollow',money:420,before:null,lose:'*(at full volume)* OW! ...Sorry. *Ow.*'});
   await s.say('hush',['Fine! Take your *crumbs!* Crunch away! *CRUNCH!*',"I sell *quiet!* In a *can!* This whole village hasn't slept in ten years, and not *one* of them will buy it!"]);
-  await s.emote('hush','anger',30);setFlag('c3b_crumbs');s.sfx('crunch');await s.read('You took a bag of *toast crumbs.* You ate one, very loudly.');
+  await s.emote('hush','anger',30);setFlag('c3b_crumbs');s.sfx('crunch');await s.show('gift_crumbs','You took a bag of *toast crumbs.* You ate one, very loudly.');
   await s.walk('hush','d1',{speed:12});s.hide('hush');await s.wait(10);World.refresh();
   await s.say('morel',["He did pay *cash,* though. I'll miss him.","Here, hon. *Leaf wraps.* They're free. That was some *beautiful* noise."]);await s.give('leafwrap',2);if(!flag('c3b_butter'))await s.say('morel',['Going down to the pond? Take the *Quick Way Down,* hon, just *east* of my shop.','You step off the edge and hold on to a mushroom. It *floats.* Don\'t make that face.']);await c3BitDone(s);
 }

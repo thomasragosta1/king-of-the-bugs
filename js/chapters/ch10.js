@@ -1481,7 +1481,7 @@ async function greyScene(s){
   await s.wait(40);await s.pan(12,17,40);await s.wait(40);await s.camBack(20);
   await s.walk('farmer10',[11,17],{speed:7});s.face('farmer10','player');s.face('player','farmer10');await s.say('farmer10',['It\'s *eating!* Look at the mushrooms! They\'ve got *crumbs* on them!']);
   await s.wait(20);await s.pan(3,17,50);await s.wait(50);await s.camBack(30);await s.say('farmer10',['...But not the far end.','This isn\'t a lot of little mushrooms, you know. It\'s *one* big one. We call her *Mother*. She goes all the way down.','And she\'s *tired*. You can\'t fix her from up here. Somebody has to go *down*.']);
-  await s.say('farmer10','Here. Your time card. I put you down for *overtime*.');s.sfx('stamp');await s.read('You got a signed *time card*. Under "work done" it says: *all of it*.');
+  await s.say('farmer10','Here. Your time card. I put you down for *overtime*.');s.sfx('stamp');await s.show('gift_timecard','You got a signed *time card*. Under "work done" it says: *all of it*.');
   await postScene(s);
 }
 
@@ -1510,7 +1510,7 @@ async function workTalk(s){
   s.sfx('stamp');s.shake(2,6);await s.wait(16);
   await s.pan(17,4,50);await s.wait(20);await s.say('clerk10',['We\'re very proud of our forms. That one is the *first*. A stranger left a card, and one of us *filled it out*.','That was ninety-nine million years ago. We\'re the only ones who ever *answered*.']);await s.camBack(30);
   await s.say('clerk10','Okay! *Hat.*');await s.gear('hat','antcap',true);
-  await s.say('clerk10','*Leaf.*');s.flag('c10_leaf',true);s.sfx('rustle');s.burst('player','leaf',14);await s.wait(30);await s.read('You got a *leaf*. It\'s about the size of a *garage door*. You\'re holding it over your head, like everybody else.');
+  await s.say('clerk10','*Leaf.*');s.flag('c10_leaf',true);s.sfx('rustle');s.burst('player','leaf',14);await s.wait(30);await s.show('gift_leaf','You got a *leaf*. It\'s about the size of a *garage door*. You\'re holding it over your head, like everybody else.');
   await s.say('clerk10',['That leaf is due at the *Fungus Farm* at four o\'clock.','Go up to Highway One, and take it *west*, all the way to the end. Keep right!']);await s.say('clerkb','It\'s *4:05*.');
   s.bars(false);s.quest('c10_carry');s.save();
 }
@@ -1596,7 +1596,7 @@ async function gnomeTalk(s){
   const c=await s.choose('verger','That was *perfect*. That was *his part*.',['Just a pillbug','I don\'t really know']);
   await s.say('verger',c?'No. No, I don\'t think you *do*.':['"Just."','We\'re *all* just pillbugs, dear.']);
   await s.wait(30);for(let i=0;i<9;i++){s.jump('ch'+i,1);await s.wait(7);}await s.read('The caretaker takes his hat off. Behind him, *one at a time*, so do the singers. They don\'t have hats.');await s.wait(50);await s.walk('descant','d1',{speed:18});s.despawn('descant');s.sfx('rustle');for(let i=20;i>=0;i--){C10.beam=i/20;await s.wait(1);}
-  s.flag('c10_descant',true);s.flag('c10_boot',true);await s.say('verger','No charge for the boot.');s.sfx('item');await s.read('You got *LEFT EIGHTY-ONE*! It\'s red. It would fit on the end of a pencil.');await s.camBack(30);await s.say('verger','That\'s Millicent\'s, isn\'t it? The bus is straight *east* of here, just past the plaza.');
+  s.flag('c10_descant',true);s.flag('c10_boot',true);await s.say('verger','No charge for the boot.');await s.show('gift_boot','You got *LEFT EIGHTY-ONE*! It\'s red. It would fit on the end of a pencil.');await s.camBack(30);await s.say('verger','That\'s Millicent\'s, isn\'t it? The bus is straight *east* of here, just past the plaza.');
   s.quest('c10_boot');s.bars(false);s.mapMusic();s.save();
 }
 

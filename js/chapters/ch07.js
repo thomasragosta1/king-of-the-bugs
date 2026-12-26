@@ -158,7 +158,7 @@ async function digUp(s,o){
   if(m===4){await felixArrives(s);return;}
   if(m===11){await nightFalls(s);return;}
 }
-const got=async(s,id,t)=>{s.give(id,1,{quiet:true});s.sfx('fanfare');await s.say(null,t,{pic:'item:ch07_'+(Show.id||'cup')});};
+const got=async(s,id,t)=>{s.give(id,1,{quiet:true});await s.show('ch07_'+(Show.id||'cup'),t);};
 
 // Parts turn up in this order whatever you dig first, so the jokes land in the right place.
 const PIECES=[
@@ -751,7 +751,7 @@ async function teaTalk(s){
     const r=await s.scene('ch07_tea');
     if(!r||!r.win){await s.say('clove','Rest your arm, then try again. Joad still needs something *hot*.');return;}
     await s.say('clove',r.helped?'There. We will tell Joad you did it.':'Not a drop on the rug. I have *cousins* who cannot do that.');
-    setFlag('c7_hot');s.sfx('fanfare');await s.read([`You got *something hot*! (${brought()} of 3)`,'Clove pours a *saucer* for everybody in your bag.']);s.heal();if(brought()===3)s.quest('c7_fire');return whatsNext(s,'clove');
+    setFlag('c7_hot');await s.show('gift_tea',[`You got *something hot*! (${brought()} of 3)`,'Clove pours a *saucer* for everybody in your bag.']);s.heal();if(brought()===3)s.quest('c7_fire');return whatsNext(s,'clove');
   }
   await whatsNext(s,'clove');
   const c=await s.choose('clove',flag('gameDone')?'I poured one from the *roof*. For the King. He fell in. He was delighted.':'Mint or very mint?',['Mint','Very mint','Can I pour again?']);
@@ -800,7 +800,7 @@ async function pageant(s){
   s.sfx('hop');await s.all(s.walk('deet','d2 r5',{speed:5}),s.walk('nella','d3 r4',{speed:5}));s.despawn('deet');s.despawn('nella');
   s.mapMusic();setFlag('c7_sweet');await s.camBack(30);
   await s.say('judge',['First prize, *Steinbeck!* Second prize, Trevor.','Trevor did have nice legs. All four, in matching *boots*.']);
-  s.sfx('fanfare');await s.read(['The honeyed dates are yours. Steinbeck has already eaten one.',`You got *something sweet*! (${brought()} of 3)`]);
+  await s.show('gift_dates',['The honeyed dates are yours. Steinbeck has already eaten one.',`You got *something sweet*! (${brought()} of 3)`]);
   if(brought()===3)s.quest('c7_fire');await whatsNext(s,'judge');
 }
 // ── something true ──

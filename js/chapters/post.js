@@ -315,7 +315,7 @@ async function begin(s){
   await s.say('jesse','What did you do?',{who:'jx'});await s.say('cmd','What I always do.');
   s.sfx('paper');await s.read(['He holds up a pad of little cards.','*SORRY WE MISSED YOU.*']);await s.wait(30);
   await s.say('cmd',['Somebody has to go *find* them. There is one from each *Court*.','The people who gave you your crests will know who is missing. It is usually the one nobody *mentions*.']);
-  s.sfx('fanfare');set('po_on');dexPages();set('po_day',1);if(kingBug())G.caught.pillbug=true;set('po_st',G.stats.steps);addItem('po_list');await s.read(["You got the *KING'S LIST*!",'Open the menu and pick the line at the *top*, or look in your *notebook*. '+(Opts.help?'Pick a line, and the arrow will point at it.':'It says who wants what, and which way to go.')]);
+  set('po_on');dexPages();set('po_day',1);if(kingBug())G.caught.pillbug=true;set('po_st',G.stats.steps);await s.give('po_list',1,{desc:false,text:"You got the *KING'S LIST*!"});await s.read(['Open the menu and pick the line at the *top*, or look in your *notebook*. '+(Opts.help?'Pick a line, and the arrow will point at it.':'It says who wants what, and which way to go.')]);
   await s.wait(20);await s.say('jesse',["No rush. Nothing's on fire. I checked.",'...'],{who:'jx'});await s.wait(40);await s.say('jesse',["Pip was on fire. Pip's fine. He's *out*."],{who:'jx'});
   s.sfx('explode',{v:.6});await s.wait(16);const q=spot(p.x+6,p.y-3,3);s.spawn({id:'px',sprite:'pip',x:q[0],y:q[1],dir:'left'});s.burst(q,'dust',22,{c:'#6a6470',v:1.6});s.shake(3,10);await s.wait(10);await s.jump('px');await s.say('pip',"I'M FINE! IT WAS A *SMALL* ROCKET!",{who:'px'});
   await s.wait(16);await s.say('jesse',['Anyway. The late votes. I\'d start with *Margo*.','She\'s at her camp, up in the *woods*. It\'s the road *north*, out of the village.'],{who:'jx'});
@@ -575,7 +575,7 @@ own('mossywoods',['margo2','margo','@margo'],async(s,e,old)=>{if(got('titan')||n
 });
 
 // ── 2. STILL WATER: he was early ──
-const DISH=[52,27];
+const DISH=[50,26];
 LATEJOB('triops','The one who was early',()=>num('po_tr')<1?{t:'Ask POND KING SAL who is missing',m:'salpalace',at:'sal',d:'The Court of Still Water. Sal has been king of a pond, on and off, for forty years.'}:{t:'Find a dry dish at Murky Pond',m:'murkypond',at:DISH,d:'In the long grass past the old lily boards, on the east side. Pour the dust in.'});
 own('salpalace',['sal'],async(s,e,old)=>{if(got('triops')){if(!has('po_salt')){set('po_salt');return s.say('sal',['*Two hundred million years* they\'ve been doing that. Drying up. Waiting. Coming back for dinner.','I dried up for one winter and I *never stopped complaining*.']);}return old();}if(num('po_tr')>=1){await s.say('sal',['There\'s a dish in the long grass, on the *east* side of the pond. Past the old boards.','Pour him in. Add *water*.']);return;}
   await s.say('sal',['Everybody in my pond voted. I *stood over them*.',"...Everybody who's *awake*, anyway."]);await s.wait(30);s.sfx('drop');await s.read('He reaches down behind the throne and comes up with a small bag of dust.');await s.say('sal',['That was a pond once. Before my dad. Before *ducks*.','My grandpa\'s grandpa left a note on it. It says *"DO NOT WATER HIM, HE WILL WANT TO TALK"*.']);

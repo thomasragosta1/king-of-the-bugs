@@ -351,7 +351,7 @@ async function launchDay(s){
   await s.emote('jesse','...',50);await s.say('jesse','What has *spores* on it?');await s.wait(40);s.face('cmd','left');s.face('nav','right');s.face('eng','down');await s.wait(50);
   await s.say('cmd','...Nice *weather* today.');s.face('cmd','up');s.music('launch');
   await s.say('cmd',['One rule. *Never* go to a post office with nothing to mail. They can *smell* it.','Take the sack. Everybody here has something they never *sent*.']);
-  s.sfx('item');await s.read('You got the *MAIL SACK*!');
+  await s.show('gift_sack','You got the *MAIL SACK*!');
   await s.say('cmd',['And remember the first thing they teach you. The *very* first day.','*Customers* wait in line. *Mail* never waits.']);
   await s.say('cmd',['*Pip*, *Dr. Felix* and *Cordelia Winks* are right here on the grass.','*Nurse Fern* is by the hospital, *northwest*. And there is *Jesse\'s mailbox*, at the *east* end.']);
   await s.fadeOut(10);s.place('cmd',37,33,'left');s.place('nav',35,33,'left');s.place('eng',37,36,'left');await s.fadeIn(10);s.bars(false);s.quest('c12_post');
@@ -628,7 +628,7 @@ async function ice(s){
   if(!R('c12_ice')){await s.read('Ice. The sun has never once been in here. It is *four billion* years old, and very cold about it.');return;}
   await s.read(['You reach for the ice. Something on it *hums*.','It\'s a *comet fly*. Comets are made of ice. She thinks this ice is her *mom*.']);s.sfx('meteor');s.flash('#c0f0ff',20);
   await s.wild('cometfly',51,{must:true,noRun:true,boss:true,bg:'moon',music:'boss',name:'COMET FLY'});
-  await s.read('You snap off a lump of the oldest ice there is.');s.sfx('item');await s.read('You got the *VERY OLD ICE!* It has already stuck to your hand.');s.quest('c12_bear');withJesse(s);await s.say('jesse',['*Ice!* That\'s just water that\'s *asleep*.','Let\'s get it to the *doorman*. Back *'+way(39,13)+'*.']);
+  await s.read('You snap off a lump of the oldest ice there is.');await s.show('gift_ice','You got the *VERY OLD ICE!* It has already stuck to your hand.');s.quest('c12_bear');withJesse(s);await s.say('jesse',['*Ice!* That\'s just water that\'s *asleep*.','Let\'s get it to the *doorman*. Back *'+way(39,13)+'*.']);
 }
 async function bear(s){
   if(R('c12_ticket')){if(over())return s.say('ch12_bear','Evening, *Your Majesty*. Watch the step.');await s.say('ch12_bear',['In you go. I\'m *awake*. I\'m always awake.',...(Q('c12_ticket')?['The big door, just *west* of me. Take a *number* when you get inside.']:[])]);if(await s.yes('ch12_bear','You look dry. Want a *drink?*','Yes, please.','No, thanks.')){s.sfx('bubble');s.heal();s.rest('moon',38,13,'down');await s.read('It\'s water. It is the *best water* you have ever had. Your bugs are all better.');}return;}
@@ -819,7 +819,7 @@ async function mimic(s){
   if(!Q('c12_box')||!flag('c12_late')){await s.read('A cardboard box. It is just your size. It has *air holes*. It has gone very still.'+(Q('c12_box')?' You should probably *ask* first. The man at the desk is *'+way(21,31)+'* of here.':''));return;}
   s.bars(true);await s.read(['A cardboard box, just your size.','It has *air holes*. It has *YOU* written on it. It is trying very hard not to blink.']);s.sfx('chomp');await s.emote('player','!',30);
   await s.wild('mimic',52,{must:true,noRun:true,boss:true,bg:'depot',music:'battle',name:'PARCEL MIMIC'});
-  setFlag('c12_box');World.refresh();await s.read(['The mimic is very embarrassed. It has been a box for so long that it has a *box of its own*.','It gives you the box. It goes off to *think* about its life.']);s.sfx('item');await s.read('You got *A BOX!* It smells like somebody else\'s vacation.');await s.say('ch12_late',['You *found* something! Nobody ever *finds* anything here!','Next is the *form*. There are three desks, *'+way(5,18)+'* of here. Start with Desk *A*.']);s.bars(false);s.quest('c12_form');
+  setFlag('c12_box');World.refresh();await s.read(['The mimic is very embarrassed. It has been a box for so long that it has a *box of its own*.','It gives you the box. It goes off to *think* about its life.']);await s.show('gift_box','You got *A BOX!* It smells like somebody else\'s vacation.');await s.say('ch12_late',['You *found* something! Nobody ever *finds* anything here!','Next is the *form*. There are three desks, *'+way(5,18)+'* of here. Start with Desk *A*.']);s.bars(false);s.quest('c12_form');
 }
 // ── a form ──
 async function forms(s,d){
@@ -941,7 +941,7 @@ async function orb(s){
 }
 async function eight(s){await s.say('ch12_eight',flag('c12_seven')?["In a *minute*. I'm just getting my things *straight* in my head.","It was so *important*. It had... *wings*, I think?"]:["I'm *next*. I've been next for three hundred and ninety million years.","I don't sleep. I'm too *excited*."],{pic:null});}
 async function wobble(s){await s.read('The table wobbles. Somebody has folded up a piece of *paper* and stuck it under one leg.');if(!R('c12_window')){return;}
-  await s.read('You slide it out, and unfold it. It says *7*.');s.sfx('item');setFlag('c12_seven_t');await s.emote('player','!',40);await s.read('You put it in your pocket. It has a *tea ring* on it from before there were *fish*.');}
+  setFlag('c12_seven_t');await s.show('gift_seven','You slide it out, and unfold it. It says *7*.');await s.emote('player','!',40);await s.read('You put it in your pocket. It has a *tea ring* on it from before there were *fish*.');}
 async function tea(s){
   await s.say('ch12_urn',over()?'Your usual, *Your Majesty\'s friend?*':'Tea? It\'s been *brewing* since before the dinosaurs. It\'s almost ready.');
   if(await s.yes('ch12_urn','Sit down. You look like you\'ve been standing in *line*.','Yes, please.','Just looking.')){await s.fadeOut(12);s.sfx('drop');s.heal();s.rest('depot',47,27,'up');await s.wait(30);await s.fadeIn(12);await s.read('You can feel it in your *teeth*. Everyone is wide awake.');}

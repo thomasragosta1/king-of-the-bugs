@@ -21,6 +21,7 @@ function freshState(){return{
   party:[],box:[],            // bug instances, see newBug() in data/bugs.js
   seen:{},caught:{},          // species id → count
   bag:{},                     // item id → count
+  had:{},                     // item id → 1, everything you ever had: the next one isn't new
   money:300,
   crests:[],                  // ['moss','ripple',...]
   crestTeam:{},               // crest id → [{id,lv,gold}], the bugs you had with you when you got it
@@ -46,7 +47,7 @@ let currentSlot=null;
 const flag=(k)=>G.flags[k];
 const setFlag=(k,v=true)=>{if(v===undefined||v===false||v===null)delete G.flags[k];else G.flags[k]=v;};
 const hasItem=(id,n=1)=>(G.bag[id]||0)>=n;
-function addItem(id,n=1){if(typeof ITEMS!=='undefined'&&!ITEMS[id])console.warn('unknown item',id);G.bag[id]=Math.max(0,(G.bag[id]||0)+n);if(!G.bag[id])delete G.bag[id];}
+function addItem(id,n=1){if(typeof ITEMS!=='undefined'&&!ITEMS[id])console.warn('unknown item',id);if(n>0||G.bag[id])G.had[id]=1;G.bag[id]=Math.max(0,(G.bag[id]||0)+n);if(!G.bag[id])delete G.bag[id];}
 const hasCrest=id=>G.crests.includes(id);
 
 const Save={

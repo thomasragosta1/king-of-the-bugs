@@ -32,8 +32,8 @@ Scenes.register('shop',{
     const max=v.gear?1:buy?Math.min(99,Math.floor(G.money/Math.max(1,v.price))):v.have;UI.setFocus('ok','shop');UI.items=[];Sfx('pop');this.qty={v,n:1,max,t:0};},
   async deal(){const{v,n}=this.qty,buy=this.mode==='buy',cost=v.price*n;this.close();Sfx('coin');
     if(!buy){addItem(v.id,-n);G.money+=cost;this.sum.earned+=cost;this.say(`${cost} coins for you. Nice doing business.`,120);return;}
-    G.money-=cost;this.sum.spent+=cost;this.say(pick(this.thanks),120);if(!v.gear){addItem(v.id,n);return;}
-    const[s,id]=v.gear;giveGear(s,id);if(await Page.ask(this,`Wear the ${v.name} now?`,['Wear it','Not yet'])===0){G.gear[s]=id;Sfx('whoosh');}},
+    G.money-=cost;this.sum.spent+=cost;this.say(pick(this.thanks),120);if(!v.gear){const nw=Reveal.isNew(v.id);addItem(v.id,n);if(nw)await Reveal.first(v.id,n);return;}
+    const[s,id]=v.gear;giveGear(s,id);Sfx('fanfare');await Dialog.say(null,`You got the *${v.name}*!`,{big:{gear:v.gear,nw:true}});if(await Page.ask(this,`Wear the ${v.name} now?`,['Wear it','Not yet'])===0){G.gear[s]=id;Sfx('whoosh');}},
   /** What the thing looks like: an item, or you wearing it */
   picture(v,cx,cy,k){if(!v.gear){Page.item(v.id,cx,cy,k);return;}const[s,id]=v.gear;X.save();X.beginPath();X.rect(cx-20*k,cy-13*k,40*k,26*k);X.clip();X.translate(cx,cy+13*k);X.scale(k,k);Chars.draw(X,'player',0,0,s==='tool'?'left':'down',0,{t:0,gear:Object.assign({},G.gear,{[s]:id})});X.restore();},
   draw(){const buy=this.mode==='buy',list=this.shelf(),sel=clamp(UI.sel(this.mode),0,Math.max(0,list.length-1)),cur=list[sel]&&this.look(list[sel]);let act=-1;

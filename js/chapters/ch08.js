@@ -753,7 +753,7 @@ async function staticScene(s){
   s.sfx('eat');s.heal();await s.read('Your bugs share out *YOU WILL LOSE*, crusts and all. They feel *much* better.');s.bars(false);
   await s.battle({name:'STATIC',sprite:'punk',who:'static',team:[['jumper',33],['centipede',33],['radiocockroach',35]].filter(t=>BUGS[t[0]]),bg:'neon',music:'boss',money:900,boss:true,intro:'EARWIGS! Make some *noise!*',lose:'The toast *told* me. It\'s been telling me all *morning*.',
     events:[{when:'hp',index:1,below:.5,once:true,do:async ui=>{ui.sfx('ding');await ui.say('fuzz','Static! New toast! It just says *"STILL"*!');}}]});
-  setFlag('c8_gotToaster');s.refresh();s.sfx('item');await s.read('You got the *BLUE TOASTER*! It is warm. It is not plugged in.');
+  setFlag('c8_gotToaster');s.refresh();await s.show('gift_toaster','You got the *BLUE TOASTER*! It is warm. It is not plugged in.');
   await s.say('fuzz',['Wait, there\'s one more in it. *Ding.*','...It says *"NICE JACKET"*. Aw.']);await s.say('static','Take it back to the shop. Go *west*, to the place with the giant *toaster* on the roof.');
 }
 
@@ -775,8 +775,8 @@ async function postTalk(s){
     await s.say('postcmd',['Do you know how long I have been on *one* delivery? Four hundred and nineteen *million* years.','Here, I give a person a thing. They say "thanks". And it is *done*. I have done forty-one *thousand* since Tuesday.']);
     await s.wait(30);await s.say('postcmd','"Thanks." Has anyone ever said that to *you?* It is like a small, warm *cookie*.');
     await s.say('postcmd',['I will not leave a job unfinished. There are three letters left in this building.','Everyone has tried to deliver them. The tall mailman tried *twice*, and came back with a limp.']);
-    await s.read(['Three envelopes. *APARTMENT 3B, COCOON COURT.* *THE BUTTERFLIES, THE PARK.*','The last one just says *THE ROOF, MUSHI STORE.*']);
-    await s.say('postcmd',['*East* along this street: first *Cocoon Court*, then the tower, then the *Mushi Store*.','The *park* is across the street from the store. Look for a *glass house*.','Deliver all three, and I am yours. Get *signatures*.']);setFlag('c8_letters');s.sfx('item');s.bars(false);s.refresh();return;}
+    await s.show('gift_letters',['Three envelopes. *APARTMENT 3B, COCOON COURT.* *THE BUTTERFLIES, THE PARK.*','The last one just says *THE ROOF, MUSHI STORE.*']);
+    await s.say('postcmd',['*East* along this street: first *Cocoon Court*, then the tower, then the *Mushi Store*.','The *park* is across the street from the store. Look for a *glass house*.','Deliver all three, and I am yours. Get *signatures*.']);setFlag('c8_letters');s.bars(false);s.refresh();return;}
   if(letters()<3){await s.say('postcmd',[`${['None','One','Two'][letters()]} of three. I am not *worried*. I have alphabetized my pens.`,...lettersNext()]);return;}
   s.bars(true);await s.read('You put three signatures on the counter. Colin lines up the edges.');
   await s.say('postcmd',['Delivered.','*Delivered.*']);await s.wait(40);await s.say('postcmd','...*Delivered.*');
