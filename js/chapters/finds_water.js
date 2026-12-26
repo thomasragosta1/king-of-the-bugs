@@ -13,7 +13,7 @@
 //   fi_orange  safaripark   the tree that is made of butterflies
 //   fi_hedge   safaripark   a bush that is never where you left it
 //   fi_mirror  salpalace    a mirror from the fair
-//   and two that come by: an old lady in an armchair, and a very small house
+//   and two that come by: an island that is not an island, and a very small house
 // ─────────────────────────────────────────────────────────────
 {
 const TAU=Math.PI*2,SH='#14103242';
@@ -501,33 +501,34 @@ extendMap('salpalace',{objects:[[null,3,14,{id:'fi_mirror',w:2,art:MIRROR,over:m
 defFind('fi_mirror',{map:'salpalace',at:[3,15],name:'TOO MANY YOUS',pic:MIRROR,note:'You turned the knob on a fairground mirror. After that, you counted your arms and legs.'});
 
 // ═════════════ SOMEBODY WHO HEARD SOMETHING ═════════════
-extendMap('lilyport',{npcs:[{id:'fi_sis',sprite:'woman1',name:'MARLA',x:25,y:14,dir:'left',if:()=>lilySky()!=='day',talk:async s=>{await s.say('fi_sis',foundIt('fi_sea')?'You have *sand* on your shoes. ...No. She was telling the truth?':['My sister says she found a *sea* so small, you can walk around it. She won\'t say where.','Last week she said our cat can count. So I don\'t know.']);}}]});
+extendMap('lilyport',{npcs:[{id:'fi_sis',sprite:'woman1',name:'MARLA',x:25,y:14,dir:'left',if:()=>lilySky()!=='day',talk:async s=>{await s.say('fi_sis',foundIt('fi_sea')?'You have *sand* in your hair. ...No. She was telling the truth?':['My sister says she found a *sea* so small, you can walk around it. She won\'t say where.','Last week she said our cat can count. So I don\'t know.']);}}]});
 
-// ═════════════ THEY COME BY: AN OLD LADY IN AN ARMCHAIR ═════════════
-const RAFT=frames(4,62,54,(p,f)=>{const w=ramp('#a87848'),a=ramp('#4a7a8c'),k=[0,1,0,-1][f];p.ell(31,46,29,5,'#123a5a66');
-  for(let i=0;i<7;i++){p.limb([[4+i*.6,38+i*1.6],[57+i*.4,38+i*1.6]],1.5,1.5,w);}for(const x of[12,48]){p.line(x,36,x+1,49,'#e8d8a8',2);}
-  // the chair, seen from the side
-  p.rect(22,38,3,3,'#4a2f28');p.rect(43,38,3,3,'#4a2f28');p.limb([[41,14],[43,34]],6,6,a);p.ball(41,11,7,6,a);p.rect(22,27,20,11,a[2]);p.ball(26,26,6,4,a);p.rect(20,26,6,12,a[3]);p.rect(20,26,2,12,a[4]);for(const[x,y]of[[40,12],[44,18],[42,24],[24,32],[34,34]]){p.set(x,y,'#f0c0b0');p.set(x+1,y+1,'#d88878');}
-  // herself
-  const d=ramp('#9a5a88'),s='#f0c8a8';p.limb([[33,18],[34,28]],5,6,d);p.limb([[32,30],[22,31],[20,38]],3.6,2.4,d);p.rect(17,38,5,2,'#5a4038');p.ball(31,12,4.6,5,FLATC(s));p.ball(34,8,5.4,4,ramp('#dcd8e0'));p.ball(37,5,2.6,2.4,ramp('#dcd8e0'));p.set(28,12,'#2a2430');p.set(27,14,'#d89888');p.path([[26,11],[29,10],[30,12],[29,13]],'#c89838');
-  p.limb([[32,20],[26,24+k*.4]],2,1.6,d);p.rect(24,23+(k>0?1:0),2,2,s);p.line(20,21+k,27,25,'#e8e8f0');p.line(28,20-k,23,26,'#e8e8f0');
-  for(let i=0;i<5;i++)p.rect(18-i,25+i*3,5,3,['#e05858','#f4e8d0'][i%2]);
-  // the cat on top
-  const c=ramp('#f0a050');p.ball(44,3.6,6,3,c);p.ball(38.6,3,2.8,2.6,c);p.set(37,0,c[2]);p.set(40,0,c[2]);p.set(37,3,'#2a2430');p.path([[49,4],[53,6+k],[52,10+k]],c[1]);
-  p.ball(12,35,4,3.6,ramp('#e05858'));p.line(9,34,15,36,'#f08080');p.outline();});
-const DUCK=frames(2,18,16,(p,f)=>{const w=ramp('#f4f0e8');p.ell(9,14,7,1.6,'#123a5a66');p.ball(8,10,6.4,3.8,w);p.poly([[1,8],[4,6],[4,11]],w[3]);p.ball(13,5+f*.6,3.2,3,w);p.rect(16,5+f,2,2,'#f0a030');p.set(14,4+f,'#20242c');p.path([[5,9],[8,11],[11,9]],w[1]);p.outline();});
+// ═════════════ THEY COME BY: A VERY SMALL ISLAND ═════════════
+// A bush, a mailbox, a sign. The sign is telling the truth.
+const ISLE=frames(2,72,50,(p,f)=>{const S=ramp('#5c8a4c'),E=ramp('#b89058'),G=ramp('#6cc050');p.ell(36,44,34,5,'#123a5a66');
+  p.ball(36,38,30,14,E);p.clip();for(const[x,y]of[[12,36],[26,40],[42,41],[57,37]]){p.ring(x,y,7,5,E[1]);p.ring(x,y-1,6,4,E[3]);}p.rect(4,44,64,8,E[0]);p.unclip();
+  // grass on top, with a wet edge below it
+  p.gpoly([[6,33],[12,26],[24,22],[40,21],[54,24],[64,31],[60,35],[52,33],[44,36],[34,33],[24,37],[16,33]],G);for(const[x,y]of[[12,29],[20,26],[30,30],[45,27],[52,30],[58,30],[37,25]]){p.line(x,y,x,y-2,G[4]);p.line(x+1,y,x+2,y-1,G[1]);}for(const[x,y,c]of[[17,30,'#ffffff'],[41,31,'#f8d048'],[55,27,'#f490b8']]){p.rect(x-1,y,3,1,c);p.rect(x,y-1,1,3,c);p.set(x,y,'#e08830');}
+  // the bush, the mailbox and the sign
+  for(const[x,y,r]of[[17,20,6],[25,18,7],[21,14,6]])p.ball(x,y,r,r*.86,S);for(const[x,y]of[[15,18],[23,13],[27,18],[20,20]])p.ball(x,y,1.2,1.2,ramp('#e04858'));
+  p.rect(37,17,2,9,'#8a5a38');p.rect(32,9,12,8,'#4888d0');p.rect(32,9,12,2,'#88bcf0');p.ell(33,12,2,4,'#3068a8');p.rect(41,14,3,3,'#2c5890');p.rect(43,5,1,5,'#c83040');p.rect(43,4,4,3,'#f05060');
+  p.rect(54,15,2,11,'#8a5a38');p.rect(47,6,17,11,'#f0dcb0');p.rect(47,6,17,1,'#fff4d8');p.rect(47,16,17,1,'#b89868');p.rect(49,9,13,1,'#6a4a38');p.rect(49,11,9,1,'#6a4a38');p.rect(49,13,11,1,'#6a4a38');
+  if(f)p.rect(64,38,4,2,E[1]);p.outline();});
+const TURT=frames(4,26,24,(p,f)=>{const T=ramp('#88a85c');p.limb([[25,20],[14,15],[11,10]],4.4,4,T);p.ball(9,8,7,5.4,T);p.clip();for(const[x,y]of[[12,5],[15,10],[19,15],[13,13]])p.ell(x,y,1.6,1.3,T[1]);p.unclip();p.curve(2,10,5,12,9,11,'#3c5030',1);if(f===0||f===3){p.rect(5,6,4,1,'#2a3424');if(f===3)p.rect(5,5,4,1,T[1]);}else{p.ell(7,6,2.4,2.4,'#fffbe8');p.rect(f===2?7:6,6,2,2,'#20242c');}p.rect(1,7,1,1,'#3c5030');for(let i=0;i<3;i++)p.line(14+i*3,17+i,16+i*3,17+i,T[1]);p.outline();});
+const FLIP=frames(1,20,12,p=>{const T=ramp('#88a85c');p.gpoly([[18,9],[12,2],[5,1],[1,4],[6,9],[13,11]],T);for(const[x,y]of[[6,4],[10,5],[13,8]])p.ell(x,y,1.4,1,T[1]);p.outline();});
 /** A long free stretch of water next to where you are: [y, from, to] in tiles */
 function lane(p){const W=World,top=new Map(W.objs.map(o=>[o,o.def.flat?999:o.y+o.h-(o.def.art?objArt(o.def,o,0).height:16)/TS])),wet=(x,y)=>['water','deep'].includes(W.kind(x,y))&&!W.objs.some(o=>x>=o.x-1&&x<=o.x+o.w&&y>=top.get(o)-.5&&y<=o.y+o.h);let best=null;for(const dy of[2,3,4,-2,-3,-4,5,-5]){const y=p.y+dy;let a=null;for(let x=p.x-9;x<=p.x+10;x++){const ok=wet(x,y)&&wet(x,y-1);if(ok&&a===null)a=x;if((!ok||x===p.x+10)&&a!==null){const b=ok?x:x-1;if(b-a>=7&&(!best||b-a>best[2]-best[1]))best=[y,a,b];a=null;}}if(best&&best[2]-best[1]>=11)break;}return best;}
-defHappening('fi_raft',{maps:['murkypond','lilyport'],weight:8,name:'THE ARMCHAIR ON THE WATER',pic:()=>RAFT(0),note:'You saw an old lady float by in an armchair. She is knitting a scarf, and she gets off when it is long enough.',
-  run(h){const L=lane(World.player);if(!L)return false;const[y,a,b]=L,x0=a*TS+6,x1=b*TS-34,life=900;
-    h.show({life,label:'Wave',draw(g,t,k){const c=World.cam,x=lerp(x1,x0,k)-c.x,yy=y*TS+10-c.y+Math.sin(t*.05)*.8,al=Math.min(1,t/50,(life-t)/50);g.globalAlpha=clamp(al,0,1);
-      // the scarf she has finished so far, and who is at the end of it
-      const N=46;for(let i=N;i>=0;i--){const px_=x+46+i*2.6,py_=yy-2+Math.sin(t*.05-i*.22)*(1+i*.07)+i*.05;if(px_>(b+1)*TS-c.x+4)continue;px(g,px_,py_,3,5,(i>>2)%2?'#f4e8d0':'#e05858');px(g,px_,py_+4,3,1,(i>>2)%2?'#c8b898':'#a83848');}
-      const dx=Math.min(x+46+N*2.6,(b+1)*TS-c.x-4);put(g,DUCK((t>>4)%2),dx-2,yy-11+Math.sin(t*.05-N*.22)*2);
-      put(g,RAFT((t>>3)%4),x-8,yy-40);g.globalAlpha=1;},
-    wish:async s=>{const i=await s.choose(null,'An old lady in an *armchair* floats by. She is knitting a scarf. A duck holds the other end.',['Wave','Where are you going?'],{cancel:0});
-      if(i===0){s.sfx('pop');await s.say('OLD LADY','Can\'t wave, dear. I would lose *count*.');}else await s.say('OLD LADY',['When the scarf is long enough, I will *get off*.','The other end is still tied to my *front door*. Well. It was.'],{});
-      await h.seen(s,'fi_raft');}});}});
+defHappening('fi_isle',{maps:['murkypond','lilyport'],weight:8,name:'I AM NOT AN ISLAND',pic:()=>ISLE(0),note:'A small island floated by. It had a bush, a mailbox and a sign. The sign said I AM NOT AN ISLAND.',
+  run(h){const L=lane(World.player);if(!L)return false;const[y,a,b]=L,x0=a*TS+22,x1=b*TS-50,life=900,v={up:0,go:0,eye:0,fl:0};
+    h.show({life,label:'Look',draw(g,t,k){if(v.go)v.up=Math.min(1,v.up+.03);else v.up=Math.max(0,v.up-.03);const c=World.cam,x=lerp(x1,x0,k)-c.x,yy=y*TS+10-c.y+Math.sin(t*.05)*.8,al=clamp(Math.min(1,t/50,(life-t)/50),0,1);g.globalAlpha=al;
+      for(let i=0;i<3;i++){const q=(t*.5+i*20)%60;px(g,x+68+q,yy+2+i*3-(q>>4),8-(q>>3),1,'#d8f0ff');}
+      if(v.up>0){const q=ease.out(v.up);g.save();g.beginPath();g.rect(x-30,yy-60,60,62);g.clip();put(g,TURT(!v.eye?0:t%130<7?3:v.fl?2:1),x-19+(1-q)*14,yy-20+(1-q)*20);g.restore();}
+      g.drawImage(ISLE((t>>5)%2),0,0,72,45,Math.round(x-4),Math.round(yy-42),72,45);if(v.fl){g.save();g.translate(Math.round(x+20),Math.round(yy+1));g.rotate(1.15+Math.sin(t*.2)*.4);g.drawImage(FLIP(0),-18,-9);g.restore();}
+      px(g,x-2,yy+2,66,1,'#d8f0ff');g.globalAlpha=1;},
+    wish:async s=>{await s.read('A small *island* floats by. It has a bush, a mailbox and a sign.');const i=await s.choose(null,'You can almost read the sign.',['Lean over and read it','Let it float'],{cancel:1});if(i){await s.read('The island floats on. The little flag is up. Somebody has *mail*.');return;}
+      await s.read('*"I AM NOT AN ISLAND."*');await s.wait(30);v.go=1;s.sfx('bubble');await s.wait(50);v.eye=1;s.sfx('pop',{r:.6});await s.wait(40);
+      const j=await s.choose(null,'It looks at you.',['Wave','Say sorry']);if(j===0){v.fl=1;s.sfx('splash',{v:.5});await s.wait(60);await s.read('The island *waves back*.');}else await s.read('It nods. This happens to it a *lot*.');
+      await h.seen(s,'fi_isle');v.fl=0;v.eye=0;v.go=0;}});}});
 
 // ═════════════ AND A VERY SMALL HOUSE ═════════════
 defHappening('fi_caddis',{maps:['murkypond','lilyport'],weight:8,name:'A HOUSE GOES FOR A WALK',pic:'bug:caddis',note:'You met a caddisfly larva that carries its house around. It is always home.',
@@ -536,7 +537,7 @@ defHappening('fi_caddis',{maps:['murkypond','lilyport'],weight:8,name:'A HOUSE G
       await s.read(['A very small *house* is walking by. A caddisfly larva lives in it. It built the house itself.','The house has pebbles, a shell and half a pencil. It has no *doorbell*.']);
       const i=await s.choose(null,'It looks at your pockets.',['Give it a coin','Turn out your pockets','Wish it a nice walk'],{cancel:2});
       if(i===0){if(G.money<1){await s.read('You have no coins. It pats your shoe. It knows how that is.');}else{await s.money(-1);s.sfx('bell',{r:1.5});await s.wait(30);await s.read('It glues the coin next to the front door, and knocks on it. *Ding.* Now it has a doorbell.');}}
-      else if(i===1){await s.read('You find some string and a *button*. It takes the button, and gives back the string.');s.sfx('bell',{r:1.8});await s.wait(20);await s.read('The button goes next to the front door. It pushes it. *Ding.* It does that eleven more times.');}
+      else if(i===1){await s.read('You find some string and a *button*. It takes the button, and gives back the string.');s.sfx('bell',{r:1.8});await s.wait(20);await s.read('The button goes next to the front door. It pushes it. *Ding.* Then it does that all the way down the path.');}
       else await s.read('It goes on. It is at home already, so it is in no hurry.');
       await h.seen(s,'fi_caddis');}});}});
 }

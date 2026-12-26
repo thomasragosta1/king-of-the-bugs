@@ -171,35 +171,43 @@ extendMap('undergrass',{objects:[['fi_flower',7,38,{text:'It smells like *sugar*
     await s.read(r==='caught'?'You have a *flower* now. It would like some lunch.':'It bows, folds up its petals, and walks off to be a flower *somewhere else*.');await s.found('fi_orchid');}}]]});
 defFind('fi_orchid',{map:'undergrass',at:[8,37],quest:'c12',flags:{c10_small:1,c10_lawn:1},name:'THE FLOWER THAT BLINKED',pic:'bug:orchid',note:'Three pink flowers. Two of them leaned with the wind. The third one was an orchid mantis, and it was doing its best.'});
 
-// ═════════════ 4. THE TEASPOON ═════════════
-// Army camp, up by the grass. A spoon on a pebble at one end of the field, three judges looking at the sky at the other.
-const STEEL=['#4c5876','#7c88a8','#b0bcd4','#dce6f2','#ffffff'],SP={a:-3,ants:[],on:false,cards:null,up:0};
-const SPX=12,SPY=5,spEnd=()=>{const a=SP.a*.065;return[SPX*16+40+44*Math.cos(a),(SPY+1)*16-18+44*Math.sin(a)];},spBowl=()=>{const a=SP.a*.065;return[SPX*16+40-36*Math.cos(a),(SPY+1)*16-18-36*Math.sin(a)];};
-defObj('fi_spoon',{w:5,h:1,solid:['#####'],label:'Look',size:[112,48],art(){},draw(X,x,y){const f=Math.round(SP.a);X.drawImage(pic('spoon'+f,120,66,p=>{const a=f*.065,cx=60,cy=40,P=d=>[cx+d*Math.cos(a),cy+d*Math.sin(a)];p.ball(cx,cy+11,11,8,['#4a4440','#6c645c','#948a7c','#bcb2a0','#e0d8c8'],{spec:true});moss(p,cx-12,cy+16,10);moss(p,cx+3,cy+17,9);
-      const[bx,by]=P(-36),[nx,ny]=P(-20),[mx,my]=P(12),[ex,ey]=P(44);p.limb([[nx,ny],[mx,my],[ex,ey]],1.7,2.9,STEEL);p.ball(ex,ey,5,2.8,STEEL);p.ball(bx-1,by+1,16,6.2,STEEL);p.ell(bx-1,by-.6,13.4,3.6,STEEL[0]);p.ell(bx-1,by+.2,12.4,3,STEEL[1]);p.ell(bx+2,by+1,8,1.6,STEEL[2]);p.line(nx,ny-1,ex,ey-1,STEEL[4]);p.outline();shade(p,cx,61,44,3.4);}),x+40-60,y-58);},
-  over(X,x,y,t){for(const a of SP.ants)Chars.draw(X,'c10:armyant:helmet',Math.round(a.x),Math.round(a.y-a.z),a.d||'left',a.z>4&&!a.set?(t>>2)&3:0,{t});}});
+// ═════════════ 4. THE RUBBER BAND ═════════════
+// Army camp, up by the grass. A rubber band on a twig at one end of the field, three judges looking at the sky at the other.
+const SP={d:0,ants:[],cards:null,up:0,string:0};
+const SPX=12,SPY=5,BY=(SPY+1)*16,TIP1=[SPX*16+49,BY-41],TIP2=[SPX*16+69,BY-47],pouch=()=>[SPX*16+37-SP.d,BY-17+SP.d*.06];
+const band=(X,a,b,sag)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])),P=[];for(let i=0;i<=n;i++){const u=i/n;P.push([Math.round(lerp(a[0],b[0],u)),Math.round(lerp(a[1],b[1],u)+Math.sin(u*Math.PI)*sag)]);}X.fillStyle='#4a1020';for(const[x,y]of P)X.fillRect(x-1,y-1,4,4);X.fillStyle='#d83048';for(const[x,y]of P)X.fillRect(x,y,2,2);X.fillStyle='#ff9098';for(const[x,y]of P)X.fillRect(x,y,1,1);};
+defObj('fi_sling',{w:5,h:1,solid:['#####'],label:'Look',size:[112,48],art(){},draw(X,x,y){const P=pouch(),sag=6*(1-SP.d/34);X.drawImage(pic('twig',56,66,p=>{const W=['#4c2c1c','#7c4c2c','#a87040','#d09c60','#f0c890'];p.limb([[28,60],[27,42],[29,34]],4.4,3.6,W);p.limb([[28,38],[22,30],[19,14]],3,2.4,W);p.limb([[29,37],[36,28],[39,8]],3,2.2,W);p.limb([[27,48],[17,44]],1.6,1,W);for(const[u,v]of[[27,44],[29,52],[21,24],[37,20]])p.line(u,v,u+1,v+3,W[0]);p.gpoly([[17,44],[12,39],[7,40],[9,45],[14,47]],LAWN);p.line(16,44,9,42,LAWN[1]);p.ring(19,17,3,1.6,'#d83048',1.4);p.ring(39,11,3,1.6,'#d83048',1.4);p.outline();moss(p,17,58,11);moss(p,29,58,12);shade(p,30,62,24,3.2);}),x+30,y-61);
+    band(X,TIP2,[P[0]+5,P[1]-2],sag);X.drawImage(pic('pouch',26,18,p=>{const L=['#5c3018','#8c4c24','#b8703c','#dc9c60','#f4c890'];p.ell(13,8,11,6.4,L[1]);p.ell(13,7,9,4.6,L[0]);p.outline();}),Math.round(P[0])-13,Math.round(P[1])-9);},
+  over(X,x,y,t){const P=pouch();X.drawImage(pic('pouchf',26,14,p=>{const L=['#5c3018','#8c4c24','#b8703c','#dc9c60','#f4c890'];p.gpoly([[2,3],[8,6],[18,6],[24,3],[22,9],[17,12],[9,12],[4,9]],L);p.outline();}),Math.round(P[0])-13,Math.round(P[1])-3);band(X,TIP1,[P[0]+8,P[1]+1],6*(1-SP.d/34));
+    if(SP.string){X.fillStyle='#fff4dc';const n=Math.min(6,Math.ceil(SP.ants.filter(a=>a.on).length/2));for(const dy of[-1,8])for(let i=0;i<14+n*9;i++)X.fillRect(Math.round(P[0]-12-i),Math.round(lerp(P[1]+4,BY-9+dy,Math.min(1,i/16))),1,1);}
+    for(const a of[...SP.ants].sort((q,w)=>q.y-w.y))Chars.draw(X,'c10:armyant:helmet',Math.round(a.x+(a.tug?Math.sin(t*.8+a.y+a.x)*1.1:0)),Math.round(a.y-(a.z||0)),a.d||'right',a.tug||a.run?(t>>2)&3:0,{t});}});
 const DIG={0:['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],1:['..#..','.##..','..#..','..#..','..#..','..#..','.###.'],4:['#..#.','#..#.','#..#.','#####','...#.','...#.','...#.'],9:['.###.','#...#','#...#','.####','....#','...#.','.##..']};
 const card=n=>pic('card'+n,20,30,p=>{p.rect(9,14,2,15,'#a87440');p.rect(2,2,16,14,'#fffaf0');p.rect(2,14,16,2,'#d8ccc0');p.rect(2,2,16,1,'#ffffff');const c=n===4?'#d83848':n===10?'#e09818':'#2c58a8';const S=String(n);[...S].forEach((d,i)=>p.sprite(S.length>1?(i?9:3):8,5,DIG[d],{'#':c}));p.outline();});
 const JX=[29,30,31],JY=4,showCards=s=>Happen.show({life:1e9,draw(X){SP.up=Math.min(1,(World.t-SP.t)/16);SP.cards.forEach((n,i)=>{const k=clamp(SP.up*3-i*.8,0,1);if(k<=0)return;X.drawImage(card(n),Math.round(JX[i]*16-2-World.cam.x),Math.round(JY*16-12-ease.out(k)*16-World.cam.y));});}});
-/** An ant hops from where it is onto the end of the handle */
-const hopOn=async(s,a,k)=>{const x0=a.x,y0=a.y;await during(s,22,u=>{const[ex,ey]=spEnd();a.x=lerp(x0,ex+k*7,u);a.y=lerp(y0,ey,u);a.z=Math.sin(u*Math.PI)*22;});a.set=true;s.sfx('click',{r:1.6});s.sfx('glass',{v:.25,r:1.8});await s.wait(26);};
-async function spoonTalk(s){
-  const n=flag('fi_shots')||0;if(!await s.yes(null,n?'The *teaspoon*. There is a *dent* in it, just your size.':'A *teaspoon*, balanced on a pebble. The round end looks about *your size*.','(Sit in the spoon.)','(Leave it.)'))return;
-  const p=World.player,A={x:18*16+8,y:6*16-2,z:0},B={x:19*16+8,y:7*16-2,z:0};lift(true);
-  const x0=p.px,y0=p.py;s.sfx('hop');await during(s,24,k=>{const[bx,by]=spBowl();air(lerp(x0,bx-8,k),lerp(y0,SPY*16+2,k),Math.sin(k*Math.PI)*18+k*3);});p.dir='right';s.sfx('glass',{v:.35,r:1.2});World.refresh();await s.wait(16);
-  const hold=async m=>{await during(s,m,()=>{const[bx]=spBowl();air(bx-8,SPY*16+2,3);});};
-  SP.ants=[A,B];SP.on=true;s.hide('fi_spa',true);s.hide('fi_spb',true);
-  if(!n){await s.say('fi_spa','*One!*');await hopOn(s,A,-1);await hold(24);await s.say('fi_spb','*Two!*');await hopOn(s,B,1);await hold(40);await s.read('Nothing happens.');await s.say('fi_spa','Hm. We\'re going to need *the others*.');}
-  else{hopOn(s,A,-1);await hold(12);await hopOn(s,B,1);}
-  s.sfx('whistle');await hold(34);
-  // everybody
-  const T=[];for(let i=0;i<9;i++){const c={x:0,y:0,z:170+i*26,v:0,set:false,k:i};T.push(c);SP.ants.push(c);}
-  let down=0;await during(s,96,()=>{const[ex,ey]=spEnd();for(const c of T){if(c.set)continue;c.v+=.34;c.z-=c.v;c.x=ex+Math.sin(c.k*2.3)*3;c.y=ey;const top=9+c.k*8;if(c.z<=top){c.z=top;c.set=true;down++;Sfx('squeak',{r:1+c.k*.12,v:.4});}}const[bx]=spBowl();air(bx-8,SPY*16+2,3);});
-  s.sfx('bounce',{r:.8});s.sfx('bounce',{r:.6});s.shake(3,10);SP.a=3;const[ex,ey]=spEnd(),V=SP.ants.map((c,i)=>({c,vx:rnd(-1.6,1.9),vz:rnd(2.2,4.6)}));for(const c of SP.ants)c.y=ey;
-  const fx=spBowl()[0]-8,fy=SPY*16+2,tx=530,ty=86,cam=World.cam,N=128,D=['right','down','left','up'];s.sfx('whoosh');cam.follow=false;
-  await during(s,N,(k,i)=>{const z=10+Math.sin(k*Math.PI)*128*(1-k*.1);air(lerp(fx,tx,k),lerp(fy,ty,k),z);p.dir=D[(i>>2)%4];for(const v of V){v.vz-=.22;v.c.x+=v.vx;v.c.z=Math.max(0,v.c.z+v.vz);if(v.c.z===0)v.vx*=.9;}
+/** Where ant k stands when it pulls: two rows, the first ones right behind the pouch */
+const tugAt=k=>[pouch()[0]-22-Math.floor(k/2)*9-(k&1)*4,k&1?BY+2:BY-7];
+const tugOn=()=>{for(const a of SP.ants)if(a.on){const q=tugAt(a.k);a.x=q[0];a.y=q[1];}},sit=()=>{const[bx]=pouch();air(bx-8,SPY*16+2,9);tugOn();};
+const runTo=async(s,a,n)=>{const x0=a.x,y0=a.y;a.run=true;await during(s,n,u=>{const q=tugAt(a.k);a.x=lerp(x0,q[0],u);a.y=lerp(y0,q[1],u);a.z=Math.abs(Math.sin(u*n*.25))*2;a.d=a.x>q[0]+2?'left':'right';sit();});a.run=false;a.z=0;a.d='right';a.on=true;};
+const pull=async(s,to,n)=>{const d0=SP.d;for(const a of SP.ants)a.tug=true;await during(s,n,u=>{SP.d=lerp(d0,to,ease.out(u));sit();});for(const a of SP.ants)a.tug=false;};
+async function slingTalk(s){
+  const n=flag('fi_shots')||0;if(!await s.yes(null,n?'The *rubber band*. It looks happy to see you.':'A *rubber band* on a twig. It looks very comfortable. It is just your *size*.','(Sit in it.)','(Leave it.)'))return;
+  const p=World.player,A={x:11*16+8,y:BY-2,k:0},B={x:10*16+8,y:BY+14,k:1};lift(true);SP.d=0;
+  const x0=p.px,y0=p.py;s.sfx('hop');await during(s,24,k=>{const[bx]=pouch();air(lerp(x0,bx-8,k),lerp(y0,SPY*16+2,k),Math.sin(k*Math.PI)*18+k*9);});p.dir='right';s.sfx('squeak',{v:.4,r:.8});World.refresh();
+  const hold=m=>during(s,m,sit);await hold(18);SP.ants=[A,B];SP.string=1;s.hide('fi_spa',true);s.hide('fi_spb',true);A.d=B.d='right';
+  if(!n){await s.say('fi_spa','*One!*');await runTo(s,A,20);s.sfx('squeak',{r:.9,v:.5});await pull(s,4,20);await hold(14);await s.say('fi_spb','*Two!*');await runTo(s,B,24);s.sfx('squeak',{r:1,v:.5});await pull(s,7,20);await hold(34);await s.read('Nothing happens.');await s.say('fi_spa','Hm. We\'re going to need *the others*.');}
+  else{runTo(s,A,20);await runTo(s,B,24);await pull(s,7,14);}
+  s.sfx('whistle');await hold(30);
+  // everybody, out of the tall grass
+  const T=[];for(let i=0;i<9;i++){const q=tugAt(i+2),c={x:q[0]-30+hash2(i,3)*60,y:50,k:i+2,d:'right'};T.push(c);}
+  await Promise.all(T.map(async(c,i)=>{await s.wait(Test.fast?1:i*7);SP.ants.push(c);Sfx('squeak',{r:1+i*.1,v:.3});await runTo(s,c,34);}));await hold(12);
+  for(const[i,d]of[16,25,34].entries()){s.sfx('grow',{r:.7+i*.2,v:.5});s.sfx('squeak',{r:.6+i*.15,v:.6});await pull(s,d,26);await hold(i===2?20:12);}
+  for(const a of SP.ants)a.tug=true;if(!n){await s.say('fi_spb','A little... bit... *more*...');await s.say('fi_ant5','*Ah... ah...*');await s.say('fi_spa','Kevin. *No.* Kevin.');}else{await s.say('fi_ant5',pick(['*Ah... ah...*','Not this ti... *ah...*']));}
+  await hold(n?14:30);s.sfx('sting',{r:1.4});s.sfx('gust',{r:1.6});s.sfx('bounce',{r:.6});s.shake(3,10);const[ex,ey]=tugAt(5);World.burst(ex+6,ey-8,'puff',6);
+  const V=SP.ants.map(c=>({c,x:c.x,w:rnd(8,34),h:rnd(8,22)}));for(const a of SP.ants){a.tug=a.on=false;}SP.string=0;
+  const D0=SP.d,fx=pouch()[0]-8,fy=SPY*16+2,tx=530,ty=86,cam=World.cam,N=128,D=['right','down','left','up'];s.sfx('whoosh');cam.follow=false;
+  await during(s,N,(k,i)=>{const z=10+Math.sin(k*Math.PI)*128*(1-k*.1);air(lerp(fx,tx,k),lerp(fy,ty,k),z);p.dir=D[(i>>2)%4];SP.d=D0*Math.cos(i*.7)*Math.exp(-i*.09);for(const v of V){const u=Math.min(1,i/34);v.c.x=v.x-v.w*u;v.c.z=Math.sin(u*Math.PI)*v.h;v.c.d=u<1?D[(i>>2)%4]:'right';}
     cam.x=p.px+8-VW/2;cam.y=lerp(fy,ty,k)+8-VH/2-Math.max(0,z-46);World.clampCam();if(i%7===0&&i>8)World.burst(p.px+8,p.py+8-z,'puff',1);if(i===46)Sfx('wind',{v:.7});});
-  p.hidden=true;p.z=0;s.sfx('thud',{r:.8});s.sfx('paper');World.burst(tx+8,ty+4,'puff',9);s.shake(4,14);SP.ants=[];SP.a=-3;s.hide('fi_spa',false);s.hide('fi_spb',false);await s.wait(64);s.sfx('rustle');await s.wait(26);
+  p.hidden=true;p.z=0;s.sfx('thud',{r:.8});s.sfx('paper');World.burst(tx+8,ty+4,'puff',9);s.shake(4,14);SP.ants=[];SP.d=0;s.hide('fi_spa',false);s.hide('fi_spb',false);await s.wait(64);s.sfx('rustle');await s.wait(26);
   p.hidden=false;put(32,6,'down');cam.follow=true;s.jump('player',2.2);s.sfx('pop');World.burst(32*16+8,6*16,'puff',4);await s.wait(44);s.face('player','up');
   const shot=n+1;s.flag('fi_shots',shot);SP.cards=shot===1?[9,9,4]:shot===2?[9,10,4]:shot===3?[10,10,10]:[pick([9,10]),pick([9,10]),pick([4,9,10])];SP.t=World.t;showCards();for(let i=0;i<3;i++){s.jump('fi_j'+i,1.6);s.sfx('pop',{r:1+i*.2});await s.wait(16);}s.sfx(shot===3?'applause':'crowd',{v:.6});await s.wait(40);
   if(shot===1){await s.say('fi_j0','*Nine!* Great spinning.');await s.say('fi_j1','*Nine!* Straight into the mitten.');await s.say('fi_j2','Four. I\'ve seen better.');}
@@ -208,14 +216,14 @@ async function spoonTalk(s){
   else await s.say('fi_j'+rint(0,2),pick(['Good height.','I looked away. Was it good?','You should do this for a living.','My cousin does it *without* the mitten.']));
   unview();SP.cards=null;if(shot===1)await s.found('fi_catapult');}
 Object.assign(GEAR.hat,{fi_thimble:{name:'THIMBLE HELMET'}});Object.assign(Chars.looks.hat,{fi_thimble:{hat:'bucket',hatC:'#c8d2e4',hatC2:'#8894b0'}});{const W=Scenes.defs.wardrobe;if(W&&W.HINTS)W.HINTS.fi_thimble='For very good flyers. Three judges have it.';}
-Object.assign(CAST,{fi_spa:{name:'SMALL SOLDIER',sprite:'bug:armyant',v:1.5},fi_spb:{name:'SMALL SOLDIER',sprite:'bug:armyant',v:1.7},fi_j0:{name:'FIRST JUDGE',sprite:'bug:ladybug',v:1.1},fi_j1:{name:'SECOND JUDGE',sprite:'bug:weevil',v:.9},fi_j2:{name:'THIRD JUDGE',sprite:'bug:stinkbug',v:.7}});
+Object.assign(CAST,{fi_spa:{name:'SMALL SOLDIER',sprite:'bug:armyant',v:1.5},fi_spb:{name:'SMALL SOLDIER',sprite:'bug:armyant',v:1.7},fi_ant5:{name:'KEVIN',sprite:'bug:armyant',v:1.9},fi_j0:{name:'FIRST JUDGE',sprite:'bug:ladybug',v:1.1},fi_j1:{name:'SECOND JUDGE',sprite:'bug:weevil',v:.9},fi_j2:{name:'THIRD JUDGE',sprite:'bug:stinkbug',v:.7}});
 const judge=(id,x,sprite,a,b)=>({id,sprite,name:'JUDGE',x,y:JY,dir:'up',noturn:true,talk:s=>s.say(id,flag('fi_shots')?b:a)});
-extendMap('armycamp',{objects:[['fi_spoon',SPX,SPY,{talk:spoonTalk}]],npcs:[
-  {id:'fi_spa',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:18,y:5,dir:'left',noturn:true,talk:s=>s.say('fi_spa',flag('fi_shots')?'Want to go *again?* We want to go again.':['Are you busy? We need somebody for the *round* end.','We tried it with a crumb. The crumb was *very happy*.'])},
-  {id:'fi_spb',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:19,y:6,dir:'left',noturn:true,talk:s=>s.say('fi_spb',flag('fi_shots')?'You were up there so long I had a *snack*.':'It\'s our day off. This is *science*.')},
+extendMap('armycamp',{objects:[['fi_sling',SPX,SPY,{talk:slingTalk}]],npcs:[
+  {id:'fi_spa',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:11,y:5,dir:'right',noturn:true,talk:s=>s.say('fi_spa',flag('fi_shots')?'Want to go *again?* We want to go again.':['Are you busy? We need somebody to *sit* in this.','We tried it with a crumb. We are still looking for the *crumb*.'])},
+  {id:'fi_spb',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:10,y:6,dir:'right',noturn:true,talk:s=>s.say('fi_spb',flag('fi_shots')?'You were up there so long I had a *snack*.':'It\'s our day off. This is *science*.')},
   judge('fi_j0',JX[0],'c10:ladybug:top','Shh. We\'re *waiting*.','You again! Up you go.'),judge('fi_j1',JX[1],'c10:weevil:visor','We\'re waiting for somebody to fall out of the *sky*.','I told them. I *said* somebody would come.'),judge('fi_j2',JX[2],'c10:stinkbug:bonnet','It\'s been a slow day.',['I\'ve been a judge for nine years.','You are the first one who wasn\'t a *crumb*.'])],
-  enter:{run:async()=>{SP.ants=[];SP.a=-3;SP.cards=null;}}});
-defFind('fi_catapult',{map:'armycamp',at:[14,5],times:3,quest:'c12',flags:{c10_small:1,c10_lawn:1,c10_led:1,c10_camp:1},name:'THE TEASPOON',pic:()=>pic('spoonpic',38,38,p=>{p.rect(0,0,38,38,'#b8845c');p.rect(0,27,38,11,'#a06c48');p.ball(20,27,6,5,ramp('#948a7c'));p.limb([[13,25],[33,15]],1.4,2.4,STEEL);p.ball(9,27,7,3.6,STEEL);p.ell(9,26,5,1.6,STEEL[1]);p.outline();}),note:'You sat in a teaspoon and eleven ants jumped on the other end. You flew across a whole field into a mitten. Three judges were waiting.'});
+  enter:{run:async()=>{SP.ants=[];SP.d=0;SP.string=0;SP.cards=null;}}});
+defFind('fi_catapult',{map:'armycamp',at:[14,5],times:3,quest:'c12',flags:{c10_small:1,c10_lawn:1,c10_led:1,c10_camp:1},name:'THE RUBBER BAND',pic:()=>pic('slingpic',38,38,p=>{p.rect(0,0,38,38,'#8cc8f0');p.ell(8,8,6,2.4,'#ffffff');p.ell(30,14,5,2,'#ffffff');p.rect(0,30,38,8,'#b8845c');p.rect(0,30,38,1,'#d8a880');const W=['#4c2c1c','#7c4c2c','#a87040','#d09c60','#f0c890'];p.limb([[26,35],[26,23]],3,2.6,W);p.limb([[26,24],[21,11]],2.4,1.8,W);p.limb([[26,24],[33,9]],2.4,1.8,W);p.line(33,12,6,25,'#a82038',2);p.line(21,14,6,27,'#e84058',2);p.ball(6,26,4.4,3.6,['#5c3018','#8c4c24','#b8703c','#dc9c60','#f4c890']);p.outline();}),note:'You sat in a rubber band and eleven ants pulled. Then Kevin sneezed. You flew across a whole field into a mitten. Three judges were waiting.'});
 
 // ═════════════ 5. THEY ONLY BUILD WHEN NOBODY LOOKS ═════════════
 // Fungus farm, in the corner by the road out. Leave the screen, walk a hundred steps, come back: somebody has been busy.
@@ -375,25 +383,32 @@ async function jarTalk(s){
 extendMap('swatlabs',{objects:[['fi_jar',14,16,{talk:jarTalk}]]});
 defFind('fi_jar',{map:'swatlabs',at:[14,16],quest:'c9_up',flags:TOWER,name:'THE EMPTY JAR',pic:()=>pic('jrpic',38,38,p=>{p.rect(0,0,38,38,'#1c3042');p.ell(19,20,15,14,'#c4d8e0');p.ring(19,21,8,8,'#1c3042',2);p.rect(16,18,1,3,'#1c3042');p.rect(21,18,1,3,'#1c3042');p.line(16,24,21,24,'#1c3042');p.rect(10,12,18,2,'#1c3042');p.rect(14,5,10,8,'#1c3042');p.rect(16,7,6,4,'#c4d8e0');}),note:'The label said EMPTY. You drew on the foggy glass, and something drew back, from the inside. It still says EMPTY.'});
 
-// ═════════════ 10. SHAVE AND A HAIRCUT ═════════════
-// The tower roof. There is a knock from the water tank every now and then.
-const TK={k:-99};
-const KNOCK=[0,11,16.5,22,33];
-defObj('fi_pipe',{w:1,h:1,label:'Knock',size:[24,34],art(){},draw(X,x,y,t){if(free()&&t%420===0&&Math.hypot(World.player.x-10,World.player.y-6)<7){TK.k=t;Sfx('knock',{v:.45,r:.7});}const e=t-TK.k,j=e<26?Math.round(Math.sin(e*1.6)*(1-e/26)*1.6):0;X.drawImage(pic('pipe',34,44,p=>{const C=['#5c2c20','#944c30','#c87848','#f0a870','#ffd8a8'];p.limb([[-3,8],[17,8]],4,4,C);p.limb([[19,9],[21,14],[21,40]],4,4,C);p.rect(8,3,4,11,C[1]);p.rect(8,3,2,11,C[3]);p.rect(16,24,11,4,C[1]);p.rect(16,24,11,1,C[3]);p.rect(15,38,13,4,C[1]);p.rect(15,38,13,1,C[3]);p.ell(22,17,2,2.4,C[0]);p.set(23,18,C[3]);p.outline();shade(p,21,42,10,2);}),x-14+j,y-42);if(e<22){X.fillStyle='#fff8e0';for(const[a,b]of[[17,-30],[19,-24],[17,-18]])X.fillRect(x+a+(e>>3),y+b,3,1);}}});
-const inTank=(X,t)=>{const a=ease.out(Math.min(1,t/24));dim(X,.8*a);X.beginPath();X.arc(120,74,68*a,0,7);X.save();X.clip();X.fillStyle='#07101c';X.fillRect(0,0,VW,VH);for(let j=0;j<40;j++){const y=46+j*2.4;X.fillStyle=j%3?'#0b2030':'#0e2a3c';X.fillRect(120-68+Math.sin(j*1.7+t*.02)*4,y,136,2);}
-    X.fillStyle='#e8f0d0';X.globalAlpha=.8;for(let j=0;j<9;j++){const w=[4,6,7,8,8,7,6,4,2][j];X.fillRect(Math.round(134-w/2+Math.sin(t*.06+j*.8)*1.5),66+j*2,w,1);}X.globalAlpha=1;
-    for(let i=0;i<4;i++){const r=((t*.35+i*26)%104);X.strokeStyle=`rgba(150,220,235,${(1-r/104)*.75})`;X.lineWidth=1;X.beginPath();X.ellipse(112,88,r,r*.34,0,0,7);X.stroke();}X.restore();X.strokeStyle='#944c30';X.lineWidth=5;X.beginPath();X.arc(120,74,68*a,0,7);X.stroke();X.strokeStyle='#f0a870';X.lineWidth=1.5;X.beginPath();X.arc(120,74,66*a,3.4,5);X.stroke();};
-async function pipeTalk(s){const again=foundIt('fi_tank');
-  if(!await s.yes(null,again?'The pipe is quiet. It\'s *waiting*.':'A pipe from the water tank. Something goes *knock* in there, now and then.','(Knock back.)','(Leave it.)'))return;
-  // knock, knock-a-knock-knock…
-  for(const b of KNOCK)Sfx('stamp',{r:1.25,v:.7,in:b/30});await during(s,82,(k,i)=>{if(KNOCK.some(b=>Math.abs(i-b*2)<1))TK.k=World.t;});await s.wait(46);s.emote('player','...',40);await s.wait(44);
-  for(const b of[0,12])Sfx('stamp',{r:.6,v:.9,in:b/30});TK.k=World.t;await s.wait(24);TK.k=World.t;s.shake(2,6);await s.wait(16);s.emote('player','!',36);await s.wait(44);
-  if(again){await s.read(pick(['*Knock, knock.* It never misses.','It knocked before you were *finished*. It gets excited.']));return;}
-  await s.read('You knock the first part. The tank knocks the *last two*.');
-  if(await s.yes(null,'There is a small hole in the pipe.','(Look inside.)','(No thank you.)')){s.sfx('drip');view(inTank);await s.wait(150);await s.read(['Water. The moon. And *one ring*, getting bigger.','There is nobody in there.']);unview();}
-  await s.found('fi_tank');}
-extendMap('swatroof',{objects:[['fi_pipe',10,5,{talk:pipeTalk}]]});
-defFind('fi_tank',{map:'swatroof',at:[10,5],quest:'c9_up',flags:TOWER,name:'KNOCK, KNOCK',pic:()=>pic('tkpic',38,38,p=>{p.rect(0,0,38,38,'#07101c');for(let i=1;i<5;i++)p.ring(19,20,i*4.4,i*2.2,i%2?'#4c94a8':'#2c6478');p.ell(27,9,3,3,'#e8f0d0');}),note:'You knocked on the water tank on the roof: knock, knock-a-knock-knock. Something inside knocked the last two. It is full of water.'});
+// ═════════════ 10. A WHEEL THAT SAYS RAIN ═════════════
+// The tower roof. There is a big red wheel on the pipe of the water tank. It really does what it says.
+const RN={on:true,spin:0,n:0,t:-999};
+{const M=MAPS.swatroof,w=M.weather;M.weather=function(){return RN.on?(typeof w==='function'?w.call(this):w):null;};}
+defObj('fi_pipe',{w:1,h:1,label:'Look',size:[24,38],art(){},draw(X,x,y,t){X.drawImage(pic('pipe',34,44,p=>{const C=['#5c2c20','#944c30','#c87848','#f0a870','#ffd8a8'];p.limb([[-3,8],[17,8]],4,4,C);p.limb([[19,9],[21,14],[21,40]],4,4,C);p.rect(8,3,4,11,C[1]);p.rect(8,3,2,11,C[3]);p.rect(15,34,13,4,C[1]);p.rect(15,34,13,1,C[3]);p.outline();shade(p,21,42,10,2);}),x-14,y-42);
+  const a=RN.spin;X.save();X.translate(x+7,y-20);X.drawImage(pic('wheel'+(Math.round(a*6)%6+6)%6,28,28,p=>{const R0=['#5c1018','#a82028','#e03840','#ff7070','#ffc0b0'],q=(Math.round(a*6)%6)/6*(Math.PI/3)*1;for(let i=0;i<3;i++){const u=q+i*Math.PI/3;p.limb([[14+Math.cos(u)*9.5,14+Math.sin(u)*9.5],[14-Math.cos(u)*9.5,14-Math.sin(u)*9.5]],1.3,1.3,R0[1]);}p.ring(14,14,11,11,R0[2],3);for(let i=0;i<40;i++){const u=-2.6+i/40*1.7;p.set(14+Math.cos(u)*10.4,14+Math.sin(u)*10.4,R0[4]);}p.ball(14,14,3.4,3.4,['#6c4414','#a87420','#dca838','#f8d868','#fff6c0']);p.outline();}),-14,-14);X.restore();
+  X.drawImage(pic('raintag',24,14,p=>{p.rect(1,2,22,10,'#fff4d8');p.rect(1,2,22,1,'#ffffff');p.rect(1,11,22,1,'#d0b888');const L={R:['##.','#.#','##.','#.#','#.#'],A:['.#.','#.#','###','#.#','#.#'],I:['#','#','#','#','#'],N:['#..#','##.#','#.##','#..#','#..#']};let u=4;for(const c of'RAIN'){p.sprite(u,5,L[c],{'#':'#2c4a88'});u+=L[c][0].length+1;}p.outline();}),x+13,y-39);}});
+/** The street, straight down: forty hats and forty umbrellas. k 1 = open. */
+const CROWD=Array.from({length:44},(_,i)=>{const side=i%5;return{x:side<2?28+hash2(i,2)*40:side<4?172+hash2(i,2)*40:80+hash2(i,2)*80,y:side<4?hash2(i,7)*150:70+hash2(i,7)*20,v:(side<4?(i%2?1:-1):0)*(.12+hash2(i,4)*.16),w:side===4?(i%2?.2:-.2):0,c:['#e84858','#f8b030','#48a8e8','#58b868','#b068d0','#f088b0','#f0f0e8','#3c4c78'][i%8],h:['#3c2838','#8a5030','#e0b050','#c84838','#e8e8f0'][i%5],d:hash2(i,9)*16};});
+const brella=(c,f)=>pic('br'+c+f,20,20,p=>{const r=2.4+f*1.5,C=ramp(c);p.poly(Array.from({length:8},(_,i)=>[10+Math.cos(i*Math.PI/4+.39)*r,10+Math.sin(i*Math.PI/4+.39)*r]),C[2]);if(f>1){p.poly([[10,10],...[3,4,5].map(i=>[10+Math.cos(i*Math.PI/4+.39)*r,10+Math.sin(i*Math.PI/4+.39)*r])],C[3]);p.poly([[10,10],...[7,8,9].map(i=>[10+Math.cos(i*Math.PI/4+.39)*r,10+Math.sin(i*Math.PI/4+.39)*r])],C[1]);p.poly([[10,10],...[5,6].map(i=>[10+Math.cos(i*Math.PI/4+.39)*r,10+Math.sin(i*Math.PI/4+.39)*r])],C[4]);}p.set(10,10,'#fff8e0');p.outline();});
+const streetArt=()=>pic('rainstreet',208,148,p=>{p.rect(0,0,208,148,'#5a5880');for(const x of[0,146])for(let y=0;y<148;y+=12)for(let i=0;i<62;i+=12)p.rect(x+i,y,11,11,(i+y)/12&1?'#6c6894':'#78749e');p.rect(60,0,2,148,'#9894b8');p.rect(146,0,2,148,'#9894b8');p.rect(62,0,84,148,'#343658');for(let y=0;y<148;y+=16)p.rect(103,y,2,9,'#e8c860');for(let i=0;i<7;i++)p.rect(65+i*12,62,8,26,'#c8c8dc');for(const[x,y,c]of[[70,8,'#e8c040'],[118,104,'#d84850'],[72,112,'#5890d8']]){p.rect(x,y,20,34,ramp(c)[2]);p.rect(x,y,3,34,ramp(c)[3]);p.rect(x+17,y,3,34,ramp(c)[1]);p.rect(x+3,y+8,14,6,'#28304c');p.rect(x+3,y+24,14,5,'#28304c');p.rect(x+3,y+14,14,10,ramp(c)[3]);p.rect(x+2,y,4,2,'#fff8c0');p.rect(x+14,y,4,2,'#fff8c0');}for(let i=0;i<16;i++)p.ell(8+hash2(i,3)*190,hash2(i,5)*148,7+hash2(i,8)*7,2,i%2?'#e858b028':'#60d8f030');});
+const street=(X,t)=>{const a=ease.out(Math.min(1,t/20));dim(X,.75*a);if(a<.3)return;X.save();X.translate(16,8);X.beginPath();X.rect(0,0,208,148);X.clip();X.drawImage(streetArt(),0,0);
+  const P=CROWD.map((q,i)=>{const e=clamp((World.t-RN.t-q.d)/10,0,1),k=RN.on?e:1-e;return{q,x:((q.x-16+q.w*World.t)%208+208)%208,y:((q.y+q.v*World.t)%160+160)%160-6,k,up:k>.05&&k<.95};});
+  for(const{q,x,y,k}of P){X.fillStyle='rgba(16,14,40,.35)';X.beginPath();X.ellipse(x+3,y+4,3+k*6,2+k*5,0,0,7);X.fill();if(k<.6){X.fillStyle='#201830';X.fillRect(Math.round(x)-4,Math.round(y)-2,8,5);X.fillStyle=q.c;X.fillRect(Math.round(x)-3,Math.round(y)-1,6,3);X.fillStyle='#201830';X.fillRect(Math.round(x)-2,Math.round(y)-3,5,6);X.fillStyle=q.h;X.fillRect(Math.round(x)-1,Math.round(y)-2,3,4);}}
+  for(const{q,x,y,k,up}of P)if(k>.1)X.drawImage(brella(q.c,Math.round(k*4)),Math.round(x)-10,Math.round(y)-10-(up?2:0));
+  if(RN.on){X.fillStyle='rgba(190,220,255,.6)';for(let i=0;i<46;i++){const u=(World.t*.05+hash2(i,1))%1,cx=104+(hash2(i,3)-.5)*230*(1.3-u*.3),cy=74+(hash2(i,6)-.5)*170*(1.3-u*.3);X.fillRect(Math.round(cx),Math.round(cy),1,u<.7?5-Math.round(u*4):1);}}
+  X.restore();X.strokeStyle='#1c1830';X.lineWidth=4;X.strokeRect(16,8,208,148);X.strokeStyle='#e8c860';X.lineWidth=1.5;X.strokeRect(15,7,210,150);};
+async function rainTalk(s){const turn=async()=>{s.sfx('lever');for(let i=0;i<(Test.fast?2:26);i++){RN.spin+=.16;if(i%9===8)s.sfx('squeak',{v:.35,r:.7});await s.wait(1);}s.sfx('thud',{v:.5});RN.on=!RN.on;RN.t=World.t;await s.wait(20);for(let i=0;i<4;i++)s.sfx(RN.on?'open':'zip',{v:.4,in:i*.07,r:1+i*.12});};
+  if(await s.choose(null,foundIt('fi_valve')?'The red wheel. *RAIN*.':'There is a big red *wheel* on this pipe. The label says *RAIN*.',['Turn it','Leave it'],{cancel:1}))return;
+  await turn();if(!RN.on){World.parts=World.parts.filter(q=>q.k!=='drop');}view(street);await s.wait(50);
+  await s.read(RN.on?'It rains. Down in the street, *everybody* opens their umbrella.':'It *stops raining*. Down in the street, *everybody* closes their umbrella.');
+  for(let n=1;;n++){if(n===3){s.shake(1,6);await s.say('fi_street','*HEY! MAKE UP YOUR MIND!*',{pic:null,name:'SOMEBODY IN THE STREET'});}
+    const i=await s.choose(null,n===1?'You feel very *powerful*.':n===2?'They all look *up*.':'That was for you.',[RN.on?'Turn it off':'Turn it on',RN.on?'Leave it on':'Leave it off'],{cancel:1});if(i!==0||n>5)break;await turn();await s.wait(46);}
+  unview();await s.found('fi_valve');}
+extendMap('swatroof',{objects:[['fi_pipe',10,5,{talk:rainTalk}]],enter:{run:async()=>{RN.on=true;RN.spin=0;}}});
+defFind('fi_valve',{map:'swatroof',at:[10,5],quest:'c9_up',flags:TOWER,name:'A WHEEL THAT SAYS RAIN',pic:()=>pic('tkpic',38,38,p=>{p.rect(0,0,38,38,'#3c4478');for(let i=0;i<16;i++)p.line(hash2(i,1)*38,hash2(i,2)*38,hash2(i,1)*38-1,hash2(i,2)*38+4,'#a8c8f0');const C=['#5c2c20','#944c30','#c87848','#f0a870','#ffd8a8'];p.limb([[-2,30],[40,30]],4,4,C);p.limb([[19,30],[19,18]],3,3,C);p.ring(19,16,12,12,'#e03840',4);p.ring(18.6,15.6,11.6,11.6,'#ff8078',1);for(let i=0;i<3;i++){const u=.3+i*Math.PI/3;p.limb([[19+Math.cos(u)*10,16+Math.sin(u)*10],[19-Math.cos(u)*10,16-Math.sin(u)*10]],1.4,1.4,'#a82028');}p.ball(19,16,3.6,3.6,BRASS);p.outline();}),note:'There is a wheel on the roof of the tower that says RAIN. It works. When you turned it, everybody in the street closed their umbrella at the same time.'});
 
 // ═════════════ 11. THE SUGGESTION BOX ═════════════
 // Leafcutter Office. Nobody has used it in years. It is very happy to help.
@@ -422,21 +437,25 @@ defFind('fi_suggest',{map:'antoffice',at:[15,12],quest:'c12',flags:{c10_small:1,
 
 // ═════════════ SOMEBODY HEARD SOMETHING ═════════════
 CAST.fi_feet={name:'TIRED MILLIPEDE',sprite:'bug:millipede',v:.6};
-extendMap('aphidbar',{npcs:[{id:'fi_feet',sprite:'c10:millipede:bonnet',name:'TIRED MILLIPEDE',x:14,y:4,dir:'down',noturn:true,if:peace,talk:s=>s.say('fi_feet',foundIt('fi_musicbox')?['You found it! The floor that *sings!*','I have two hundred feet. You should hear *me* cross it.']:['I took a nap out in the grass. I heard *music*. One note at a time, very slow.','Like somebody was *walking* on a piano. Nobody believes me.'])}]});
+extendMap('aphidbar',{npcs:[{id:'fi_feet',sprite:'c10:millipede:bonnet',name:'TIRED MILLIPEDE',x:14,y:4,dir:'down',noturn:true,if:peace,talk:s=>s.say('fi_feet',foundIt('fi_musicbox')?['You found it! The floor that *sings!*','I have two hundred feet. You should hear *me* cross it.']:['I took a nap out in the grass. I heard *music*. One note at a time, very slow.','Like somebody was *walking* on a piano. I didn\'t get up. I have a lot of *shoes* to put on.'])}]});
 
 // ═════════════ THINGS THAT HAPPEN DOWN HERE ═════════════
-// ── one potato chip, eight ants ──
-const chipPic=bit=>pic('chip'+(bit?1:0),68,44,p=>{const C=['#a86418','#d89830','#f4c450','#fce080','#fff4b8'];for(let i=2;i<66;i++){const u=(i-34)/32,arc=Math.round(9-u*u*9+Math.sin(u*3)*2),h=Math.round(Math.sqrt(1-u*u)*13);for(let j=-h;j<=h;j++){const e=j/(h||1),yy=22+j-arc+4;if(bit&&Math.hypot(i-58,yy-12)<10+Math.sin(Math.atan2(yy-12,i-58)*7)*1.4)continue;const l=.62-u*.25-e*.3+vnoise(i/6,j/5,7)*.25;p.set(i,yy,Math.abs(e)>.86?C[1]:C[clamp(Math.floor(l*5),1,4)]);}}for(let i=0;i<16;i++){const x=10+hash2(i,1)*46,y=12+hash2(i,5)*14;p.set(x,y,i%3?'#c07820':'#ffffff');}p.outline();});
-{const D=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){if(typeof id!=='string'||!id.startsWith('fi:chip'))return D.apply(this,arguments);const t=(o&&o.t)||World.t,mv=o&&o.ent&&o.ent.moving,b=Math.round(Math.sin(t*.16)*(mv?1.5:.6)),bit=id.endsWith('1');x=Math.round(x);y=Math.round(y);g.fillStyle='rgba(20,20,10,.3)';g.beginPath();g.ellipse(x,y-1,27,5,0,0,7);g.fill();
-  const row=(dy,n,ph)=>{for(let i=0;i<n;i++)g.drawImage(BugArt.mini(i%3===1?'weaver':'leafcutter',dir==='left'?'left':'right',Math.floor(t*.14+i+ph)%2),Math.round(x-26+i*(38/(n-1))),y-16+dy);};row(-6,4,1);
-  g.drawImage(chipPic(bit),x-34,y-42+b);row(0,4,0);};
+// ── a matchbox bed, eight ants, and somebody who is not awake ──
+const bedPic=f=>pic('mbed'+f,68,44,p=>{const W=ramp('#c89058'),B=['#24407c','#3460b0','#4c88dc','#80b4f4','#c0e0ff'];p.rect(5,19,58,16,W[2]);p.rect(5,19,58,1,W[4]);p.rect(5,33,58,2,W[0]);p.rect(5,22,58,9,B[2]);p.rect(5,22,58,1,B[3]);p.rect(5,30,58,1,B[1]);for(let i=0;i<5;i++){const x=22+i*7;p.line(x,28,x+5,24,'#fff4e0');p.rect(x+4,23,2,2,'#f04848');}p.rect(8,24,9,5,'#fff4e0');p.ell(12,26,2,2,'#f07030');p.rect(5,19,2,16,W[3]);p.rect(61,19,2,16,W[1]);
+  // pillow, quilt, and a head with a night hat
+  p.ball(53,16,9,5,['#b8b0d0','#dcd8ec','#f4f0ff','#ffffff','#ffffff']);const up=f;p.gpoly([[7,20],[8,13-up],[20,9-up],[34,9-up],[45,13],[46,20]],['#8c2c48','#c84868','#f07890','#ffa8b0','#ffd8d8']);p.clip();for(let i=0;i<6;i++)for(let j=0;j<2;j++){const x=10+i*7,y=10+j*6;if((i+j)&1){p.rect(x,y,6,5,'#f8d868');p.rect(x,y,6,1,'#fff0b0');}else p.rect(x+2,y+1,2,2,'#ffffff');}p.unclip();p.ball(50,13,6.4,5.6,ramp('#a86840'));p.line(46,13,48,14,'#2c1820');p.line(48,14,50,13,'#2c1820');p.line(52,13,54,14,'#2c1820');p.line(54,14,56,13,'#2c1820');p.rect(50,16,3,1,'#5c2c28');p.set(46,15,'#e88878');p.set(56,15,'#e88878');
+  p.poly([[44,9],[56,9],[60,3],[52,2]],'#4c70c8');p.poly([[44,9],[48,9],[54,3],[52,2]],'#80a4f0');p.rect(43,8,14,3,'#f4f0ff');p.ball(61,4,2.4,2.4,['#c8c0e0','#e0dcf0','#f4f0ff','#ffffff','#ffffff']);p.line(45,8,41,3,'#5c3424');p.set(41,2,'#5c3424');p.outline();});
+{const D=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){if(id!=='fi:bed')return D.apply(this,arguments);const t=(o&&o.t)||World.t,mv=o&&o.ent&&o.ent.moving,b=Math.round(Math.sin(t*.16)*(mv?1:.4));x=Math.round(x);y=Math.round(y);g.fillStyle='rgba(20,20,10,.3)';g.beginPath();g.ellipse(x,y-1,30,5,0,0,7);g.fill();
+  const row=(dy,n,ph)=>{for(let i=0;i<n;i++)g.drawImage(BugArt.mini(i%3===1?'weaver':'leafcutter',dir==='left'?'left':'right',Math.floor(t*.14+i+ph)%2),Math.round(x-28+i*(42/(n-1))),y-16+dy);};row(-6,4,1);
+  g.drawImage(bedPic(Math.floor(t/40)%2),x-34,y-46+b);for(let i=0;i<2;i++){const u=((t+i*50)%100)/100;g.globalAlpha=1-u;const zx=Math.round(x+20+Math.sin(u*6)*3+u*6),zy=Math.round(y-44-u*20),q=i?4:3;g.fillStyle='#ffffff';g.fillRect(zx,zy,q,1);for(let k=1;k<q-1;k++)g.fillRect(zx+q-1-k,zy+k,1,1);g.fillRect(zx,zy+q-1,q,1);}g.globalAlpha=1;row(0,4,0);};
 }
-defHappening('fi_chip',{maps:['undergrass','formica','fungusfarm'],if:peace,weight:12,name:'EIGHT ANTS AND A CHIP',pic:()=>icon('chpic','#7cb458',chipPic(false),-2,6,.62),note:'Eight ants went by with a potato chip as big as a bed. All of them were in charge.',
-  run(h){const a=h.spot({min:4,max:8,open:true});if(!a)return false;h.guest({id:'fi_chip',sprite:'fi:chip',name:'EIGHT ANTS',x:a[0],y:a[1],go:'cross',speed:34,life:2600,talk:async(s,e)=>{
-    await s.read(['Eight ants are carrying *one potato chip*. It\'s as big as a bed.','*"Left! No, MY left! Who is STEERING?"*']);const i=await s.choose(null,'There is salt on it.',['(Help them push.)','(Take a tiny bite.)','(Let them pass.)'],{cancel:2});
-    if(i===0){s.sfx('dash');World.burst(e.px+8,e.py+8,'dust',8);e.speed=9;await s.read('You give it a push. *"WE ARE SO STRONG!"* say all eight of them.');}
-    if(i===1){s.sfx('crunch');e.sprite='fi:chip1';World.burst(e.px+26,e.py-24,'dust',8,{c:'#f4c450'});await s.wait(24);await s.read(['*Crunch.* Salt and vinegar.','*"IT GOT LIGHTER!"* they yell. *"WE\'RE GETTING BETTER AT THIS!"*']);}
-    await h.seen(s,'fi_chip');}});}});
+defHappening('fi_bed',{maps:['undergrass','formica','fungusfarm'],if:peace,weight:12,name:'DO NOT WAKE HIM UP',pic:()=>icon('bdpic','#7cb458',bedPic(0),-3,5,.64),note:'Eight ants carried a bed past you, with somebody asleep in it. They are taking him somewhere. Nobody knows where.',
+  run(h){const a=h.spot({min:4,max:8,open:true});if(!a)return false;h.guest({id:'fi_bed',sprite:'fi:bed',name:'EIGHT ANTS',x:a[0],y:a[1],go:'cross',speed:34,life:2600,talk:async(s,e)=>{const A={pic:null,name:'EIGHT ANTS'};
+    await s.say('fi_bed',['*Shhhh!*','He is *asleep*. We have to wake him up when we get *there*.'],A);const i=await s.choose(null,'It is a matchbox. Somebody made it into a bed.',['(Whisper: "Where is there?")','(Fix his blanket.)','(Tiptoe away.)'],{cancel:2});
+    if(i===0){await s.wait(20);await s.emote('player','...',40);await s.say('fi_bed',['...','*Nobody asked him?*','*I* thought *you* asked him!'],A);}
+    if(i===1){s.sfx('rustle',{v:.5});World.burst(e.px+8,e.py-20,'heart',4);await s.wait(20);await s.read('You pull the blanket up over his feet. That takes a while. He has *six*.');}
+    if(i===2){s.sfx('step');await s.wait(24);s.sfx('step');await s.wait(24);s.sfx('crunch');await s.wait(16);await s.read('*Snap.* You stepped on a twig. Eight ants look at you.');}
+    await s.wait(16);await s.say('fi_bed','*Mmf.* Are we there yet?',{pic:null,name:'THE BED'});await s.say('fi_bed','No.',A);await s.say('fi_bed','*Good.*',{pic:null,name:'THE BED'});s.sfx('snore',{v:.4});await h.seen(s,'fi_bed');}});}});
 
 // ── somebody very big is eating a cookie ──
 const crumb=(v,s)=>pic('crumb'+v+s,s+8,s+6,p=>{const C=['#7c4a20','#a86c30','#d09848','#e8bc70','#f8dca0'],c=(s+8)/2;for(let j=0;j<s+2;j++)for(let i=0;i<s+4;i++){const u=(i+2-c)/(s*.5),w=(j-(s+2)/2)/(s*.44),a=Math.atan2(w,u),r=Math.hypot(u,w)+Math.sin(a*3+v)*.07+Math.sin(a*5+v*2)*.05;if(r<.92){const l=.7-u*.22-w*.34+(vnoise(i/3,j/3,v)-.5)*.5;p.set(i+2,j+2,C[clamp(Math.floor(l*5),0,4)]);}}for(let i=0;i<Math.ceil(s/8);i++){const x=c+(hash2(i,v+3)-.5)*s*.5,y=c-2+(hash2(i,v+8)-.5)*s*.4;p.ball(x,y,s*.11+1,s*.09+1,['#28140c','#40200f','#5c3018','#7c4828','#a87048']);}p.outline();});

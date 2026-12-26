@@ -223,29 +223,42 @@ defFind('fi_far_chalk',{map:'quietvillage',at:[37,13],quest:'c13_look',flags:{ch
   pic:art('chalkpic',38,38,p=>{p.rect(0,0,38,38,'#c8c4bc');p.rect(0,18,38,1,'#a8a49c');p.rect(20,0,1,18,'#a8a49c');p.rect(12,19,1,19,'#a8a49c');for(let i=0;i<44;i++){const a=i/44*TAU*1.9,r=9-i*.17;p.set(16+Math.cos(a)*r,20+Math.sin(a)*r,'#fff');}p.line(5,30,26,30,'#fff');p.line(26,30,31,22,'#fff');p.line(31,22,32,17,'#fff');p.line(31,22,35,18,'#fff');p.ring(29,8,3.4,3.4,'#f8c828',1);for(let i=0;i<8;i++){const a=i/8*TAU;p.line(29+Math.cos(a)*5,8+Math.sin(a)*5,29+Math.cos(a)*7,8+Math.sin(a)*7,'#f8c828');}})});
 
 // ═════════ AFTER THE END ═════════
-// ── the Hall of Naps: a very serious lady ──
-const LADY={back:0,k:0,n:0,face:-1,look:0};
-/** face -1: very serious, looking left, ahead or right. 0 to 4: not serious at all */
-const lady=(face,look)=>art('lady'+face+look,48,44,p=>{const F=ramp('#c89430'),S=ramp('#f0ccb0'),H=ramp('#6c5a68'),D=ramp('#3a3050');
+// ── the Hall of Naps: a picture where it rains, and somebody who would like to get out of it ──
+const WET={f:0,away:0,n:0,t:0};
+/** k 0 to 3: nearer and nearer. 4: nobody. 5: on the way home, with an umbrella. f: which foot */
+const hills=(k,f)=>art('hills'+k+f,48,44,p=>{const F=ramp('#c89430'),R='#d8483c',Y=ramp('#f4c430'),I='#2a2030',SK=ramp('#eac09c');
   p.rect(4,0,40,43,F[2]);p.rect(4,0,40,2,F[4]);p.rect(4,0,2,43,F[3]);p.rect(42,0,2,43,F[1]);p.rect(4,41,40,2,F[0]);for(const[x,y]of[[6,3],[41,3],[6,39],[41,39]])p.ball(x,y,2.2,2.2,F,{spec:true});for(let i=11;i<38;i+=4){p.set(i,2,F[1]);p.set(i,40,F[4]);}p.rect(9,4,30,35,F[0]);
-  p.gpoly([[10,5],[38,5],[38,38],[10,38]],ramp('#4a5c50'));p.at(0,0);p.clipTo=null;
-  p.gpoly([[14,38],[15,31],[21,28],[27,28],[33,31],[34,38]],D);p.rect(21,25,6,5,S[2]);p.poly([[19,28],[24,32],[29,28],[29,30],[24,34],[19,30]],'#f4f0e4');p.ball(24,33,1.4,1.4,ramp('#58a8c8'),{spec:true});
-  p.ell(24,14,8,8,H[1]);p.ell(23,13,7,6.6,H[2]);p.ball(24,6.5,3.6,2.8,H,{});p.ball(24,18,6.4,8,S,{light:[-.4,-.5]});p.rect(17,12,14,2,H[2]);p.poly([[17,11],[31,11],[29,14],[24,12],[19,14]],H[1]);p.rect(17,14,1,5,H[1]);p.rect(30,14,1,5,H[0]);p.set(17,20,'#e8c060');p.set(30,20,'#e8c060');
-  const I='#2a2030',W='#fbf6ec',eye=(x,dx,dy=0)=>{p.rect(x-1,17,4,2,W);p.rect(x+dx,17+dy,2,2-Math.abs(dy),I);p.rect(x-1,16,4,1,S[1]);},nose=()=>{p.rect(24,18,1,3,S[2]);p.rect(23,21,2,1,S[1]);};
-  if(face<0){eye(20,look<0?-1:look>0?1:0);eye(26,look<0?-1:look>0?1:0);p.rect(19,14,4,1,H[1]);p.rect(25,14,4,1,H[1]);nose();p.rect(21,23,6,1,'#8c4048');p.set(20,24,S[1]);p.set(27,24,S[1]);}
-  else if(face===0){p.line(19,16,22,18,I);p.line(19,19,22,18,I);p.line(29,16,26,18,I);p.line(29,19,26,18,I);nose();p.rect(21,22,6,2,I);p.rect(22,23,4,4,'#e8586c');p.rect(23,23,1,3,'#b83850');p.rect(22,27,4,1,'#b83850');}
-  else if(face===1){p.rect(18,16,5,4,W);p.rect(25,16,5,4,W);p.rect(21,17,2,2,I);p.rect(25,17,2,2,I);p.rect(18,13,5,1,H[1]);p.rect(25,13,5,1,H[1]);nose();p.ball(19,23,3,2.6,ramp('#f0a8a0'));p.ball(29,23,3,2.6,ramp('#f0a8a0'));p.rect(23,23,2,2,'#a84050');}
-  else if(face===2){eye(20,0,-1);eye(26,0,-1);p.rect(19,13,4,1,H[1]);p.rect(25,13,4,1,H[1]);nose();p.ell(24,24,2,1.6,I);p.rect(23,25,3,3,'#e8586c');for(const f of[-1,1]){const x=24+f*10;p.ball(x,16,2.4,2.4,S);for(let i=0;i<4;i++)p.line(x+f*1,15-i*.6,x+f*(2+i*.6),9+i*2.4,S[3-(i&1)]);p.set(x-f*3,17,S[2]);}}
-  else if(face===3){eye(20,0);p.line(26,18,29,18,I);p.set(29,17,I);p.line(18,12,22,13,H[0]);p.rect(25,15,4,1,H[1]);nose();p.poly([[19,22],[30,21],[28,26],[21,26]],I);p.rect(20,22,9,2,W);p.rect(23,22,1,2,I);p.rect(26,22,1,2,I);}
-  else{p.rect(19,16,4,3,W);p.rect(25,16,4,3,W);p.rect(20,16,2,1,I);p.rect(26,16,2,1,I);p.rect(19,13,4,1,H[1]);p.rect(25,13,4,1,H[1]);nose();p.rect(21,24,6,1,'#8c4048');p.limb([[34,36],[30,28],[25,22]],2.4,1.2,S);p.ball(31,29,2.6,2.2,S);}
+  p.gpoly([[10,5],[38,5],[38,19],[10,19]],['#8494b4','#8c9cba','#96a6c2','#a2b2ca','#b0bed2'],{from:[10,19],to:[10,5]});for(const[x,y,r]of[[14,7,4],[20,6,5],[28,7,5],[33,6,4]]){p.ell(x,y,r,2.6,'#6c7a9c');p.ell(x-1,y-1,r-1,1.6,'#8292b2');}
+  p.poly([[10,17],[16,11],[21,16],[27,10],[34,16],[38,13],[38,20],[10,20]],'#7088a8');p.line(16,11,13,14,'#8ea4c0');p.line(27,10,23,14,'#8ea4c0');
+  p.poly([[10,20],[18,16],[29,17],[38,15],[38,26],[10,26]],'#6a9c68');p.poly([[10,25],[20,20],[30,22],[38,20],[38,32],[10,32]],'#5a9050');p.poly([[10,31],[22,26],[38,28],[38,38],[10,38]],'#4c8044');p.line(10,20,18,16,'#88b880');p.line(12,24,20,20,'#78ac68');p.line(12,30,22,26,'#68a058');
+  p.poly([[31,16],[32,16],[27,20],[24,22],[26,25],[31,28],[30,32],[27,38],[17,38],[22,32],[25,29],[21,25],[20,22],[24,19]],'#c8a878');p.line(20,22,21,25,'#e0c494');p.line(22,32,17,38,'#e0c494');p.line(24,19,31,16,'#e0c494');
+  p.rect(33,12,4,4,'#f0e4cc');p.rect(35,12,2,4,'#d0c0a4');p.poly([[32,12],[35,9],[38,12]],R);p.set(34,13,'#f8d860');p.set(34,14,'#f8d860');p.ell(14,34,3.6,2,'#6c9cc4');p.ell(13.6,33.6,2.6,1,'#98c0dc');p.ball(12,23,2,2.4,ramp('#3c7848'));p.ball(35,25,2.4,3,ramp('#3c7848'));
+  if(k===0){p.rect(28,17,1,2,Y[3]);p.set(28,16,Y[4]);p.set(28,19,R);}
+  if(k===1){p.rect(22,19,2,4,Y[3]);p.set(23,20,Y[1]);p.rect(22,18,2,1,Y[4]);p.set(22,20,SK[3]);p.set(f?22:23,23,R);p.set(f?23:22,22,R);}
+  if(k===5){p.rect(22,20,2,3,Y[3]);p.set(23,21,Y[1]);p.set(f?22:23,23,R);p.rect(20,18,6,1,'#5c78d8');p.rect(21,17,4,1,'#88a0f0');p.set(23,16,I);p.set(23,19,I);}
+  if(k===2){p.gpoly([[25,24],[29,24],[31,32],[23,32]],Y);p.ball(27,22.5,3,3,Y);p.rect(25,21,3,3,SK[3]);p.set(25,22,I);p.set(27,22,I);p.rect(24,32+(f?0:1),2,2,R);p.rect(28,32+(f?1:0),2,2,R);p.line(27,25,27,31,Y[1]);p.set(28,27,I);p.set(28,29,I);}
+  if(k===3){p.gpoly([[17,29],[21,25],[29,25],[33,30],[34,38],[15,38]],Y);p.ball(25,17,8,8.6,Y);p.poly([[17,17],[16,21],[20,25],[30,25],[34,20],[33,16]],Y[2]);p.ball(24.5,18.5,5.4,5.6,SK);p.rect(21,17,2,3,'#fff');p.rect(26,17,2,3,'#fff');p.rect(22,18,1,2,I);p.rect(26,18,1,2,I);p.rect(23,20,2,1,SK[1]);p.curve(22,22,24,24,27,22,'#a84858',1);p.set(20,21,'#f0a090');p.set(29,21,'#f0a090');p.line(25,27,25,37,Y[1]);p.rect(26,30,2,2,I);p.rect(26,35,2,2,I);
+    p.limb(f?[[32,31],[36,27],[36,22]]:[[32,31],[35,27],[33,22]],2.2,2,Y);p.ball(f?36:33,20,2,2.2,SK);}
   p.outline('#2a1c18');})();
-defObj('fi_far_lady',{w:3,h:1,solid:true,label:'Look',size:[48,38],draw(g,x,y){put(g,lady(LADY.face,LADY.look),x,y-47);}});
-extendMap('po_hall',{objects:[['fi_far_lady',10,2,{light:{y:-24,r:30,c:'#fff0c0'},talk:async s=>{
-  await s.read(foundIt('fi_far_lady')?'The very serious lady. You don\'t take your eyes off her.':['A painting of a very *serious* lady. She looks like she has never been late.','Her eyes follow you around the room.']);const i=await s.choose(null,'',['Stare at her','Turn around'],{cancel:0});if(!i)return s.read('You stare. She stares. She\'s *better* at it.');
-  s.face('player','down');for(let n=0;n<(quick()?2:4);n++){LADY.k++;LADY.face=LADY.k%5;await s.wait(quick()?2:34);}s.face('player','up');LADY.face=-1;s.sfx('tick',{v:.4});await s.wait(quick()?2:24);await s.read('You turn back, fast. Nope. Nothing. She\'s still very *serious*.');await s.found('fi_far_lady');}}]]});
-also('po_hall','update',W=>{if(Script.running)return;const p=W.player;LADY.look=p.px<150?-1:p.px>202?1:0;if(p.dir==='down'){if(++LADY.back===12)LADY.face=LADY.k++%5;else if(LADY.back>150){LADY.back=11;}}else{LADY.back=0;LADY.face=-1;}});
-const ladyHead=()=>KEPT.ladyhead||(KEPT.ladyhead=(()=>{const c=makeCanvas(30,30);c.getContext('2d').drawImage(lady(-1,0),9,4,30,30,0,0,30,30);return c;})());
-defFind('fi_far_lady',{map:'po_hall',at:[11,2],flags:{gameDone:1,chapter:14},name:'A VERY SERIOUS LADY',note:'There is a very serious lady in a painting. You turned around fast to check. She was very serious the whole time.',pic:()=>ladyHead()});
+/** Where the wet feet went: out of the picture, along the wall, and down past the shelves to the door */
+const FEET=[];for(const[x0,y0,x1,y1]of[[184,55,156,55],[150,64,150,214],[156,228,184,236]]){const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.floor(d/9));for(let i=0;i<n;i++){const k=i/n,v=Math.abs(y1-y0)>Math.abs(x1-x0),o=FEET.length%2?3:-3;FEET.push([lerp(x0,x1,k)+(v?o:0),lerp(y0,y1,k)+(v?0:o),v]);}}
+defObj('fi_far_wet',{w:3,h:1,solid:true,label:'Look',size:[48,38],draw(g,x,y,t){const k=num('fi_far_walk'),q=!Script.running&&World.player.dir==='up';put(g,hills(k,k===3?(t>>4)%2:q||k===4?0:(t>>3)%2),x,y-47);
+  for(let i=0;i<16;i++){const u=(i*37+t*1.5)%33,v=(i*11.3+7-u*.18+28)%28;g.fillStyle=i%3?'#dce8f890':'#ffffffb0';g.fillRect(Math.round(x+10+v),Math.round(y-42+u),1,Math.min(3,33-u));}
+  if(t%7===0||WET.d!==undefined){if(t%7===0)WET.d=[hash2(t,1)*24,hash2(t,2)*8];g.fillStyle='#ffffffa0';g.fillRect(Math.round(x+12+WET.d[0]),y-18+Math.round(WET.d[1]),2,1);}}});
+/** After a while they come back, and they don't come back with nothing */
+const wetHome=()=>num('fi_far_walk')===4&&G.stats.steps-num('fi_far_wetat')>=90&&setFlag('fi_far_walk',5);
+extendMap('po_hall',{objects:[['fi_far_wet',10,2,{light:{y:-24,r:30,c:'#fff0c0'},talk:async s=>{let k=num('fi_far_walk');
+  if(k===4)return s.read('The picture is *empty*. It is still raining in there.');
+  if(k===5){const f=!num('fi_far_brolly');setFlag('fi_far_brolly');return s.read(f?['The person is back in the picture. They are walking *home*.','They have an *umbrella* now. They didn\'t have one before.']:'It is still raining. They are almost *home*.');}
+  await s.read(['A picture of some hills. It is *raining* in there.',['Far away, somebody is out for a walk.','Somebody in a yellow coat is out for a walk.','Somebody in a yellow coat is looking at you.','Somebody in a yellow coat is waving at you.'][k]]);
+  for(;;){const i=await s.choose(null,'',['Look away for a second','Keep looking'],{cancel:1});if(i)return s.read(k===3?'They wave. You wave back. It would be *rude* not to.':'You look. Nobody moves. It is a *picture*.');
+    s.face('player','down');await s.wait(quick()?2:30);
+    if(k<3){for(let n=0;n<3;n++){s.sfx('step',{v:.5});await s.wait(quick()?1:12);}setFlag('fi_far_walk',++k);await s.wait(quick()?1:16);s.face('player','up');await s.wait(quick()?2:20);await s.read(['','They are *closer*. You are pretty sure.','They are a *lot* closer. You can see the buttons on the coat.','They are right at the front. They *wave*.'][k]);continue;}
+    s.sfx('splash',{v:.5});setFlag('fi_far_walk',4);setFlag('fi_far_wetat',G.stats.steps);WET.n=0;for(let n=0;n<FEET.length;n++){WET.n=n+1;if(n%2===0)s.sfx('step',{v:.5*(1-n/FEET.length)});if(n===3)World.player.dir='left';await s.wait(quick()?1:n<8?9:5);}
+    s.sfx('door',{v:.4});await s.wait(quick()?2:30);s.face('player','up');await s.wait(quick()?2:24);await s.read(['The picture is *empty*.','The floor is *wet*.']);return s.found('fi_far_wet');}}}]]});
+also('po_hall','update',W=>{if(fresh(WET)){WET.n=FEET.length;WET.away=0;wetHome();}if(Script.running)return;if(W.player.dir==='down'){if(++WET.away===110&&num('fi_far_walk')<2)setFlag('fi_far_walk',num('fi_far_walk')+1);}else WET.away=0;});
+also('po_hall','drawUnder',(g,cx,cy)=>{if(num('fi_far_walk')!==4)return;for(let i=0;i<Math.min(WET.n,FEET.length);i++){const[x,y,v]=FEET[i],a=Math.round(x),b=Math.round(y);g.fillStyle='#24447c98';if(v){g.fillRect(a-1,b-2,3,4);g.fillRect(a-1,b-4,3,1);g.fillStyle='#e8f4ffc0';g.fillRect(a-1,b,1,2);}else{g.fillRect(a-2,b-1,4,3);g.fillRect(a+3,b-1,1,3);g.fillStyle='#e8f4ffc0';g.fillRect(a-2,b-1,2,1);}}});
+defFind('fi_far_wet',{map:'po_hall',at:[11,2],flags:{gameDone:1,chapter:14},name:'IT IS RAINING IN THERE',note:'It was raining in a picture, and somebody was walking in it. They got closer when you looked away. Then the picture was empty and the floor was wet.',pic:()=>hills(2,0)});
 
 // ── a gap in the trees, a hill, and stars nobody has joined up yet ──
 const STARS=(()=>{const r=seeded(23),L=[];for(let j=0;j<4;j++)for(let i=0;i<7;i++){if(r()<.16&&j)continue;L.push([44+i*65+(r()-.5)*40+(j%2)*10-8,58+j*76+(r()-.5)*44,r()<.3?3:r()<.6?2:1]);}return L;})();

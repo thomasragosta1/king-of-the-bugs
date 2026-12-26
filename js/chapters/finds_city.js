@@ -4,7 +4,7 @@
 // None of it has anything to do with the story. Nobody sends you to any of it.
 //   finds:      a yard with a swing, a very mini bar, drain pipes, a photo booth, the Hat Club, a red thread,
 //               a long game of hide and seek, something under the pier, a very small elevator, a golden statue, a clock that knocks
-//   happenings: a paper plane, a neon moth
+//   happenings: a basket on a string, a neon moth
 // ─────────────────────────────────────────────────────────────
 {
 const lateNight=()=>(!!flag('c8_robbed')&&!questReached('c10'))||G.quest==='c8_lab'||G.quest==='c8_chase';
@@ -56,7 +56,7 @@ defMap('fi_yard',{
     'hhhhhhhh--hhhhhhhh',
   ],
   objects:[['apartment',0,2,{seed:2}],['tower_b',6,2,{seed:3}],['apartment',11,2,{seed:1}],['tower_b',17,2,{seed:0}],
-    ['cottage_thatch',2,7,{seed:1,text:['The door is open. It smells of toast.','A clock says it is ten past four. It is not ten past four.']}],
+    ['cottage_thatch',2,7,{seed:1,text:['The door is open. It smells like toast.','A clock says it is ten past four. It is not ten past four.']}],
     ['fi_swing',12,10,{label:'Swing',talk:s=>swing(s)}],['fi_keepon',10,13,{text:['*PLEASE KEEP ON THE GRASS.*','It is the only grass we have.']}],
     ['clothesline',13,7,{text:'A bed sheet, blue jeans, and a pair of *striped underpants*. They wave at you in the wind.'}],['flowerbed',7,9,{}],['fi_flutter',7,12,{}],['fi_flutter',14,13,{}]],
   exits:[{x:8,y:16,w:2,h:1,to:'mushicity',at:[84,19],dir:'down'}],
@@ -129,7 +129,7 @@ async function swing(s){if(!flag('fi_swung'))await s.read(['A swing. The ropes g
 defFind('fi_yard',{map:'fi_yard',at:[12,10],name:'THE LAST GARDEN',note:'You went through a gap between two towers and found a garden with a swing. If you swing high enough you can see the sea, for one second.',pic:findArt('fi_yardpic',38,38,p=>{p.rect(0,0,38,38,'#88c8f0');p.rect(0,24,38,14,'#74c458');p.rect(0,4,9,22,'#c87858');p.rect(29,0,9,26,'#7088b8');for(const y of[7,13,19]){p.rect(2,y,4,3,'#f8dc98');p.rect(32,y-3,4,3,'#a8d8f8');}p.line(15,0,15,26,'#8a6838');p.line(23,0,23,26,'#8a6838');p.rect(12,26,14,3,'#c88848');p.rect(12,26,14,1,'#f0c080');for(const[x,y]of[[4,31],[11,34],[20,32],[29,35],[34,30]]){p.rect(x-1,y,3,1,'#fff');p.rect(x,y-1,1,3,'#fff');p.set(x,y,'#f8c838');}})});
 
 // ═════════════ 2. A VERY MINI BAR ═════════════
-// Hotel Cocoon. The fridge has a fridge in it.
+// Hotel Cocoon. The label is not kidding. It is a bar, and it is mini.
 defObj('fi_fridge',{w:1,h:1,size:[20,30],art(p){const r=ramp('#e8ecf4');shadeAt(p,10,27,9,2);p.rect(2,3,16,24,r[2]);p.rect(2,3,16,1,r[4]);p.rect(2,3,1,24,r[3]);p.rect(16,4,2,23,r[1]);p.rect(3,27,3,1,'#383848');p.rect(14,27,3,1,'#383848');p.rect(3,15,14,1,r[1]);p.rect(13,7,2,5,'#70788c');p.rect(13,18,2,5,'#70788c');p.rect(4,5,8,4,'#d84848');p.rect(5,6,2,1,'#fff');p.rect(8,6,3,1,'#fff');p.rect(5,7,1,1,'#fff');p.rect(4,18,4,4,'#f8d868');p.set(5,19,'#a87820');p.outline();}});
 const FR={
   body:findArt('fi_frbody',60,84,p=>{const r=ramp('#e8ecf4');p.rect(1,1,58,80,r[2]);p.rect(1,1,58,2,r[4]);p.rect(1,1,2,80,r[3]);p.rect(56,3,3,78,r[1]);p.rect(6,81,8,2,'#383848');p.rect(46,81,8,2,'#383848');
@@ -137,14 +137,11 @@ const FR={
     for(const y of[34,72]){p.rect(6,y,48,1,'#f8ffff');p.rect(6,y+1,48,2,'#78b0cc');}p.outline();}),
   door:findArt('fi_frdoor',60,84,p=>{const r=ramp('#e8ecf4');p.rect(1,1,58,80,r[3]);p.rect(1,1,58,2,r[4]);p.rect(1,79,58,2,r[1]);p.rect(56,2,3,78,r[1]);p.rect(3,3,2,74,r[4]);for(let i=0;i<10;i++)p.line(10+i*4,60,14+i*4,56,i%3?r[3]:r[4]);p.rect(48,26,4,26,'#70788c');p.rect(48,26,1,26,'#b8c0d0');p.rect(46,26,2,2,'#70788c');p.rect(46,50,2,2,'#70788c');p.rect(6,10,40,13,'#d84848');p.rect(6,10,40,1,'#f08878');p.rect(6,22,40,1,'#983040');p.outline();}),
   nut:findArt('fi_frnut',14,10,p=>{const r=ramp('#d8a058');p.rect(1,7,12,2,'#f8f8ff');p.ell(4,4.6,2,1.7,r[3]);p.ell(9,4.2,2.3,2,r[3]);p.rect(5,4,3,2,r[2]);p.rect(3,6,8,1,r[1]);p.set(3,4,r[4]);p.set(8,3,r[4]);for(const[x,y]of[[4,5],[9,5],[10,3],[6,4]])p.set(x,y,r[1]);p.outline();}),
-  crumb:findArt('fi_frcrumb',14,10,p=>{p.rect(1,7,12,2,'#f8f8ff');p.rect(6,5,2,2,'#c89048');p.set(9,6,'#c89048');p.outline();}),
+
 };
-const BARS=['MINI BAR','MINI MINI BAR','MINIER BAR','MINIEST BAR'];
-/** Fridge n at x,y, u = screen units per pixel of it, open 0..1 */
-function fridge(n,x,y,u,open){X.drawImage(FR.body(),x,y,60*u,84*u);if(n<2){const im=n?FR.crumb():FR.nut();X.drawImage(im,x+12*u,y+(24)*u,14*u,10*u);}
-  const face=(k,fx,fy,fu,w)=>{X.drawImage(FR.door(),fx,fy,60*fu*w,84*fu);if(w>.5&&fu>.6){X.save();X.translate(fx,fy);X.scale(w,1);T(BARS[k],26*fu,19.6*fu,MenuKit.fit(BARS[k],36*fu,11*fu,'bold',3),'#fff','center','bold');X.restore();}};
-  if(open>0&&n<3)face(n+1,x+22*u,y+50*u,u/4,1);if(open>0&&n===3){X.fillStyle='#fff0b8';X.fillRect(x+22*u,y+50*u,15*u,21*u);X.fillStyle='#8a5430';X.fillRect(x+21*u,y+49*u,17*u,u);X.fillRect(x+21*u,y+49*u,u,22*u);X.fillRect(x+37*u,y+49*u,u,22*u);}
-  face(n,x,y,u,1-open*.88);}
+/** The little fridge: x,y on the 480 screen, u = screen units per pixel of it, open 0..1. inside() paints what the door was hiding. */
+function fridge(x,y,u,open,inside){X.drawImage(FR.body(),x,y,60*u,84*u);inside(x+6*u,y+9*u,48*u);X.fillStyle='#f8ffff';X.fillRect(x+6*u,y+52*u,48*u,u);X.fillStyle='#78b0cc';X.fillRect(x+6*u,y+53*u,48*u,2*u);X.drawImage(FR.nut(),x+12*u,y+62*u,14*u,10*u);X.drawImage(FR.nut(),x+34*u,y+62*u,14*u,10*u);
+  const w=1-open*.88;X.drawImage(FR.door(),x,y,60*u*w,84*u);if(w>.5){X.save();X.translate(x,y);X.scale(w,1);T('MINI BAR',26*u,19.6*u,MenuKit.fit('MINI BAR',36*u,11*u,'bold',3),'#fff','center','bold');X.restore();}}
 /** The bar itself, 240×216 */
 const barArt=findArt('fi_bar',240,216,p=>{const w=ramp('#8a4c34'),d=ramp('#5c3040');p.rect(0,0,240,216,w[1]);for(let x=0;x<240;x+=20){p.rect(x,0,1,110,w[0]);p.rect(x+1,0,1,110,w[2]);}p.rect(0,0,240,6,w[0]);
   for(const y of[28,54]){p.rect(24,y,192,4,w[3]);p.rect(24,y,192,1,w[4]);p.rect(24,y+4,192,3,w[0]);}
@@ -158,26 +155,28 @@ const STOOL=findArt('fi_boothstool',24,26,p=>{const r=ramp('#c03848'),m=ramp('#a
 const TIE=findArt('fi_tie',12,8,p=>{p.poly([[0,1],[5,4],[0,7]],'#e03848');p.poly([[12,1],[6,4],[12,7]],'#e03848');p.rect(5,3,2,3,'#f87078');p.outline();});
 const CUP=findArt('fi_cup',14,12,p=>{const r=ramp('#f0ece0');p.rect(2,2,8,8,r[3]);p.rect(2,2,1,8,r[4]);p.rect(8,3,2,7,r[1]);p.rect(2,2,8,1,'#70c8f0');p.set(4,2,'#d8f8ff');p.rect(10,4,2,1,r[2]);p.rect(11,4,1,4,r[2]);p.rect(10,7,2,1,r[2]);p.outline();});
 extendMap('cocoonhotel',{objects:[['fi_fridge',16,5,{label:'Look',talk:s=>minibar(s)}]]});
+const MENU=[['One drop of lemonade',['"Big glass or small glass?"','They look *exactly* the same to you. You say big. Everybody is impressed.']],['A very small sandwich',['It is one crumb between two smaller crumbs.','You eat it. You think you ate it. You are *almost* sure.']],['The thing he is having',['Everybody looks at the silverfish. The silverfish looks at the wall.','"He had the *wallpaper.*"']]];
 async function minibar(s){
-  const v={n:0,open:0,k:0,bar:0,hop:0,cup:0};
-  if(await s.choose(null,['A little fridge. The label says *MINI BAR*.'],['Open it','Leave it alone'],{cancel:1}))return;
+  const v={open:0,k:0,hop:0,cup:0},B={pic:'bug:pillbug',name:'THE BARTENDER'};
+  if(await s.choose(null,['A little fridge. The label says *MINI BAR*. There is a little music.'],['Open it','Leave it alone'],{cancel:1}))return;
   await s.fadeOut(8);
-  const st=stage({draw(g,t){if(!v.bar)return;g.drawImage(barArt(),0,0);const b=(id,x,y,i,flip)=>{const f=(t+i*11)%70<35?0:1;g.save();if(flip){g.translate(x+32,0);g.scale(-1,1);g.translate(-x-32,0);}g.drawImage(BugArt.get(id,{frame:f}),x,y-(v.hop>0?Math.round(Math.abs(Math.sin(v.hop*.3+i))*5):0));g.restore();};
-      b('pillbug',90,44,0);g.drawImage(TIE(),107,90-(v.hop>0?Math.round(Math.abs(Math.sin(v.hop*.3))*5):0));g.drawImage(barArt(),0,98,240,118,0,98,240,118);
-      for(const[id,x,i,fl]of[['cricket',4,1,1],['ladybug',62,2,1],['stinkbug',118,3,0],['silverfish',176,4,0]]){g.drawImage(STOOL(),x+20,150);b(id,x,95,i,fl);}
-      if(v.cup){const x=Math.round(126+Math.min(1,v.cup/30)*14);g.drawImage(CUP(),x,88);if(v.cup<60)v.cup++;}if(v.hop>0)v.hop--;},
-    over(){if(v.bar)return;const z=4**v.k,ox=237.33,oy=293.33,bx=ox+(120-ox)*z,by=oy+(40-oy)*z;X.fillStyle='#4c3a58';X.fillRect(0,0,GW,GH);X.fillStyle='#584468';for(let i=0;i<12;i++)X.fillRect(i*48,0,24,330);X.fillStyle='#a87048';X.fillRect(0,330,GW,102);X.fillStyle='#c88c5c';X.fillRect(0,330,GW,6);fridge(v.n,bx,by,4*z,v.open);if(v.n===3&&v.k>0){X.fillStyle='rgba(255,240,184,'+v.k+')';X.fillRect(0,0,GW,GH);}}});
-  await s.fadeIn(8);
-  const T1=['Inside: one peanut on a plate, and a smaller fridge.','Inside: half a crumb on a plate, and a smaller fridge.','Inside: an even smaller fridge. You have to squint.','There is a *light* on in there. And music.'],Q=['Open the small one','Open that one too','Squint and open it','Look inside'];
-  const slide=async(k,n)=>{if(fast()){v[k]=1;return;}for(let i=1;i<=n;i++){v[k]=ease.inOut?ease.inOut(i/n):i/n;await s.wait(1);}};
-  for(;;){s.sfx('door',{r:1+v.n*.35});await slide('open',18);await s.wait(8);const no=await s.choose(null,T1[v.n],[Q[v.n],'Close the door'],{cancel:1});if(no){await s.fadeOut(8);st.close();await s.fadeIn(8);await s.read('You close it very gently.');return;}
-    s.sfx('whoosh',{v:.5,r:1+v.n*.2});await slide('k',34);if(v.n===3)break;v.n++;v.k=0;v.open=0;}
-  v.bar=1;const again=foundIt('fi_minibar');await s.wait(30);
-  if(again){await s.read(['Four tiny customers lift their tiny cups at you.','You say hello as quietly as you can.']);}
-  else{v.hop=40;s.sfx('pop');await s.wait(20);await s.read(['It really is a bar. A very, *very* mini one.','Everybody turns around and looks up at your enormous eye.']);await s.read('Nobody says anything. Then the one with the bow tie pushes a cup across the bar.');v.cup=1;s.sfx('jar');await s.wait(40);}
+  const bar=(g,t)=>{g.drawImage(barArt(),0,0);const b=(id,x,y,i,flip)=>{const f=(t+i*11)%70<35?0:1;g.save();if(flip){g.translate(x+32,0);g.scale(-1,1);g.translate(-x-32,0);}g.drawImage(BugArt.get(id,{frame:f}),x,y-(v.hop>0?Math.round(Math.abs(Math.sin(v.hop*.3+i))*5):0));g.restore();};
+    b('pillbug',90,44,0);g.drawImage(TIE(),107,90-(v.hop>0?Math.round(Math.abs(Math.sin(v.hop*.3))*5):0));g.drawImage(barArt(),0,98,240,118,0,98,240,118);
+    for(const[id,x,i,fl]of[['cricket',4,1,1],['ladybug',62,2,1],['stinkbug',118,3,0],['silverfish',176,4,0]]){g.drawImage(STOOL(),x+20,150);b(id,x,95,i,fl);}
+    if(v.cup){const x=Math.round(126+Math.min(1,v.cup/30)*14);g.drawImage(CUP(),x,88);if(v.cup<60)v.cup++;}if(v.hop>0)v.hop--;};
+  // one picture all the way: the room, the fridge, and the shelf that is a bar. k zooms until the shelf is the whole screen.
+  const st=stage({draw(){},over(){const t=Main.frame,u=4,fx=120,fy=16,ix=fx+6*u,iy=fy+9*u,iw=48*u,z=lerp(1,GW/iw,v.k),cx=lerp(GW/2,ix+iw/2,v.k),cy=lerp(GH/2,iy+iw*.45,v.k);X.save();X.translate(GW/2-cx*z,GH/2-cy*z);X.scale(z,z);if(v.k<1){X.fillStyle='#4c3a58';X.fillRect(-40,0,GW+80,GH);X.fillStyle='#584468';for(let i=0;i<12;i++)X.fillRect(i*48,0,24,330);X.fillStyle='#a87048';X.fillRect(-40,336,GW+80,122);X.fillStyle='#c88c5c';X.fillRect(-40,336,GW+80,6);X.fillStyle='rgba(30,14,40,.35)';X.fillRect(fx+4,fy+84*u-4,60*u-8,14);
+      fridge(fx,fy,u,v.open,(x,y,w)=>{X.save();X.beginPath();X.rect(x,y,w,43*u);X.clip();X.translate(x,y);X.scale(w/240,w/240);X.imageSmoothingEnabled=v.k===0||v.k===1?false:X.imageSmoothingEnabled;bar(X,t);X.restore();});}
+      X.restore();if(v.k>=1){X.save();X.scale(2,2);bar(X,t);X.restore();}}});
+  await s.fadeIn(8);const slide=async(k,n)=>{if(fast()){v[k]=1;return;}for(let i=1;i<=n;i++){v[k]=ease.inOut(i/n);await s.wait(1);}};
+  s.sfx('door',{r:1.2});await slide('open',22);await s.wait(16);if(!flag('fi_barmet'))await s.read('It really is a bar. A very, *very* mini one.');
+  s.sfx('whoosh',{v:.4});await slide('k',46);v.k=1;const again=foundIt('fi_minibar');await s.wait(16);v.hop=40;s.sfx('pop');await s.wait(24);
+  if(!flag('fi_barmet')){await s.read('Everybody turns around and looks up at your enormous *eye*.');setFlag('fi_barmet');}
+  let i=await s.choose('fi_barman',again?'The usual?':'Sit anywhere. ...Never mind. What can I get you?',MENU.map(m=>m[0]),Object.assign({cancel:2},B));v.cup=1;s.sfx('jar');await s.wait(40);await s.read(MENU[Math.max(0,i)][1]);
+  if(!again){await s.say('fi_barman','First one is *free*. Tell your friends. Tell your *small* friends.',B);}
   await s.fadeOut(10);st.close();await s.fadeIn(10);
   if(!again){await s.give('sugarwater',1,{text:'You got one *SUGAR WATER*. It fills a cup the size of a freckle.'});await s.found('fi_minibar');}}
-defFind('fi_minibar',{map:'cocoonhotel',at:[16,5],name:'THE MINIEST BAR',note:'The mini bar at Hotel Cocoon has a smaller mini bar in it, and so on. In the last one a pillbug in a bow tie was serving drinks.',pic:findArt('fi_barpic',38,38,p=>{p.rect(0,0,38,38,'#8a4c34');for(const y of[10,20]){p.rect(2,y,34,2,'#d89858');for(let i=0;i<6;i++){p.rect(4+i*6,y-6,3,6,['#58c890','#e86878','#f8c848','#70b8f0'][(i+y)%4]);p.set(5+i*6,y-7,'#fff4d8');}}p.ball(19,24,8,6,'#70788c');for(const x of[14,18,22])p.line(x,19,x-1,29,'#3c4458');p.poly([[13,28],[18,30],[13,33]],'#e03848');p.poly([[24,28],[19,30],[24,33]],'#e03848');p.rect(0,33,38,5,'#d89858');p.rect(0,33,38,1,'#f8d098');})});
+defFind('fi_minibar',{map:'cocoonhotel',at:[16,5],name:'A VERY MINI BAR',note:'The mini bar at Hotel Cocoon is a real bar. It is on the top shelf of the fridge. A pillbug in a bow tie took your order.',pic:findArt('fi_barpic',38,38,p=>{p.rect(0,0,38,38,'#8a4c34');for(const y of[10,20]){p.rect(2,y,34,2,'#d89858');for(let i=0;i<6;i++){p.rect(4+i*6,y-6,3,6,['#58c890','#e86878','#f8c848','#70b8f0'][(i+y)%4]);p.set(5+i*6,y-7,'#fff4d8');}}p.ball(19,24,8,6,'#70788c');for(const x of[14,18,22])p.line(x,19,x-1,29,'#3c4458');p.poly([[13,28],[18,30],[13,33]],'#e03848');p.poly([[24,28],[19,30],[24,33]],'#e03848');p.rect(0,33,38,5,'#d89858');p.rect(0,33,38,1,'#f8d098');})});
 
 // ═════════════ 3. EIGHT DRAIN PIPES ═════════════
 // Neon Row, the dark side. They drip in tune. Hit them and they are a xylophone.
@@ -344,7 +343,7 @@ defObj('fi_coats',{w:2,h:1,size:[38,46],frames:2,fps:1,art(p,o,s,f){const g=ramp
     if(o.shoes){for(const x of[14,20]){p.rect(x+1,30,3,8,'#e8e8f4');p.rect(x+1,33,3,1,'#e05848');p.rect(x,38,6,4,'#8a4c2c');p.rect(x,38,6,1,'#d09860');p.rect(x,41,6,1,'#3c2018');}}
     ['#b89060','#5878a8','#98485c','#587858','#c8a878','#685880'].forEach((c,i)=>{const r=ramp(c),x=4+i*5,h=23+(i*5)%4,w=f&&o.shoes&&(i===2||i===3)?1:0;p.rect(x+2,5,1,3,'#808898');p.poly([[x-1+w,11],[x+2,7],[x+4,7],[x+7+w,11],[x+7+w,7+h],[x-1+w,7+h]],r[2]);p.rect(x-1+w,11,1,h-4,r[3]);p.rect(x+6+w,11,1,h-4,r[1]);p.rect(x+3,9,1,h-3,r[1]);p.set(x+4,15,'#f0e0b0');p.set(x+4,20,'#f0e0b0');p.rect(x-1+w,6+h,8,1,r[0]);});p.outline();}});
 extendMap('mushicity',{
-  npcs:[{id:'fi_walt',sprite:'fi_walt',name:'WALT',x:13,y:44,dir:'up',noturn:true,if:()=>hs()===0,talk:s=>walt(s)},{id:'fi_ed2',sprite:'fi_ed',name:'ED',x:13,y:44,dir:'up',noturn:true,if:()=>hs()===2,talk:async s=>{await s.say('fi_ed2',[['It is my turn now. He said a million. I said, make it *six hundred*, Walt.'],['Do not tell me where he is.','...Is it a good one?'],['Twelve. No. Eleven. You made me lose my place.']][rint(0,2)]);}}],
+  npcs:[{id:'fi_walt',sprite:'fi_walt',name:'WALT',x:13,y:44,dir:'up',noturn:true,if:()=>hs()===0,talk:s=>walt(s)},{id:'fi_ed2',sprite:'fi_ed',name:'ED',x:13,y:44,dir:'up',noturn:true,if:()=>hs()===2,talk:async s=>{await s.say('fi_ed2',[['It is my turn now. He said a million. I said, make it *six hundred*, Walt.'],['Do not tell me where he is.','...Is it a good one?'],['Forty-two. No. Forty-one. You made me lose my place.']][rint(0,2)]);}}],
   objects:[['fi_counting',13,44,{if:()=>hs()!==1}],['fi_shoes',14,43,{if:()=>hs()===2,c:'#8a5030',talk:async s=>{await s.read('Two shoes stick out from behind the tree. He is hiding on the *other side* of it.');await s.say('WALT','Shhh!',{pic:'fi_walt'});}}]]});
 async function walt(s){
   const w=walked();
@@ -425,11 +424,11 @@ defFind('fi_lift',{map:'mushistore',at:[12,1],name:'RUSH HOUR',note:'There is an
   tryIt:async()=>{await useAt(12,2,'up',[0]);}});
 
 // ═════════════ 10. THE GOLDEN STATUE ═════════════
-// The square, left of the fountain. It is very good at standing still, except when you walk past.
+// The square, left of the fountain. It never moves, except when you walk past. Can you make it laugh?
 const GOLD={skin:'#e8b83c',hair:'#c89028',hairStyle:'short',top:'suit',topC:'#e0a82c',topC2:'#f8d868',innerC:'#f8e088',bottomC:'#d09828',shoes:'#a87018',mustache:true,beardC:'#c08820'};
 defChar('fi_gold',Object.assign({hat:'brim',hatC:'#f0c848',hatC2:'#b07818'},GOLD));defChar('fi_gold2',GOLD);
 GEAR.hat.fi_goldhat={name:'GOLDEN HAT'};Chars.looks.hat.fi_goldhat={hat:'brim',hatC:'#f0c030',hatC2:'#a86c18'};
-const statueId=()=>flag('fi_stared')?'fi_gold2':'fi_gold';
+const statueId=()=>flag('fi_laughed')?'fi_gold2':'fi_gold';
 const BOX=findArt('fi_goldbox',22,18,p=>{const r=ramp('#8890a8');shadeAt(p,11,16,10,2);p.rect(2,4,18,12,r[2]);p.rect(1,2,20,3,r[3]);p.rect(1,2,20,1,r[4]);p.rect(2,5,18,1,r[0]);p.rect(18,5,2,11,r[1]);p.rect(1,14,20,2,r[1]);p.rect(6,8,10,4,'#d8b048');p.rect(6,8,10,1,'#f8e088');for(const x of[7,10,13])p.rect(x,10,2,1,'#6a4c10');p.outline();});
 defObj('fi_statue',{w:1,h:1,size:[22,40],draw(g,x,y,t,o){const p=World.player,dx=p.x-o.x,dy=p.y-o.y,near=Math.abs(dx)+Math.abs(dy);
     // it only turns its head while you are on the move
@@ -437,30 +436,38 @@ defObj('fi_statue',{w:1,h:1,size:[22,40],draw(g,x,y,t,o){const p=World.player,dx
     g.drawImage(BOX(),x-3,y-17);Chars.draw(g,statueId(),x+8,y-13,o._d||'down',0,{});
     const k=t%120;if(k<16){const sx=x+3+(Math.floor(t/120)*5)%11,sy=y-34+(Math.floor(t/120)*7)%16,l=k<8?k>>1:(15-k)>>1;R(g,sx-l,sy,l*2+1,1,'#fffbe0');R(g,sx,sy-l,1,l*2+1,'#fffbe0');}}});
 extendMap('mushicity',{objects:[['fi_statue',45,50,{if:()=>!lateNight(),label:'Look',talk:s=>statue(s)}]]});
+const FEATHER=findArt('fi_feather',40,14,p=>{const r=ramp('#e8ecf8');p.poly([[12,7],[20,2],[34,2],[39,6],[33,11],[20,12]],r[3]);p.poly([[12,7],[20,8],[38,6],[33,11],[20,12]],r[2]);for(let i=0;i<6;i++){p.line(18+i*3,7,21+i*3,3,r[1]);p.line(18+i*3,8,21+i*3,11,r[1]);}p.line(1,8,36,6,'#c8a878');p.outline();});
 async function statue(s){
-  if(flag('fi_stared')){await s.read('The golden statue does not move. Its hair looks nice.');await s.say('STATUE',[['You again. I have been *practicing*.','With pigeons.'],['Do you know what is hard? *Noses*. Everything else is easy.']][rint(0,1)],{pic:'fi_gold2'});return;}
+  if(flag('fi_laughed')){await s.read('The golden statue does not move. Then its *shoulders* start to shake.');await s.say('STATUE',pick([['Go away. *Hee.* I am working.'],['...*A pigeon.* On my *HEAD.*'],['Do not look at me. If you look at me I will think about the *walk.*']]),{pic:'fi_gold2',mood:'happy'});return;}
   if(!flag('fi_statue')){await s.read(['A golden statue. The plate says *REAL STATUE*.','You could swear it was looking the other way before.']);setFlag('fi_statue');}
-  const i=await s.choose(null,'It does not move at all.',['Stare at it','Put a coin on the box','Leave it'],{cancel:2});if(i===2)return;
-  if(i===1){if(G.money<1){await s.read('You have no coins. The statue looks disappointed. No, it does not. It is a statue.');return;}G.money--;s.sfx('coin');await s.wait(40);await s.read(['Nothing happens.','You look down to tie your shoe. When you look up, the coin is *gone*.']);return;}
-  await s.fadeOut(8);const v={t:0,over:0,win:0,shut:0},LEN=780;
-  const st=stage({update(q){if(v.over)return;v.t++;if(fast())v.t=LEN;if(v.t>20&&(DIRN.some(d=>Input.pressed(d))||Input.pressed('a')||Input.pressed('b')||Input.pressed('start')||Input.tap)){Input.tap=null;v.over=1;}else if(v.t>=LEN){v.over=1;v.win=1;}
-      if(v.t===330)s.sfx('drip',{v:.5});if(v.t===470)s.sfx('chirp',{v:.4});if(v.t===620)s.sfx('land',{v:.5});},
+  const i0=await s.choose(null,'It does not move at all.',['Try to make it laugh','Put a coin on the box','Leave it'],{cancel:2});if(i0===2)return;
+  if(i0===1){if(G.money<1){await s.read('You have no coins. The statue looks disappointed. No, it does not. It is a statue.');return;}G.money--;s.sfx('coin');await s.wait(40);await s.read(['Nothing happens.','You look down to tie your shoe. When you look up, the coin is *gone*.']);return;}
+  await s.fadeOut(8);const v={t:0,l:0,walk:0,fea:0,pig:0,ha:0,talk:0};
+  const st=stage({update(){v.t++;for(const k of['walk','fea','pig','ha'])if(v[k])v[k]++;},
     draw(g,t){for(let y=0;y<216;y+=4){g.fillStyle=mixHex('#78b8f0','#d8f0ff',y/216);g.fillRect(0,y,240,4);}for(const[a,b,w,c]of[[0,60,40,'#a8a4c8'],[44,84,30,'#b8b4d4'],[176,70,34,'#a8a4c8'],[212,46,28,'#b8b4d4']]){R(g,a,b,w,170,c);for(let y=b+6;y<200;y+=12)for(let x=a+4;x<a+w-6;x+=9)R(g,x,y,5,6,'#d8e4f4');}},
-    over(){const hard=v.t/LEN,mood=v.win?'shock':hard>.72?'worried':undefined,im=cutout('fi_gold',{mood,blink:v.win&&v.over<40}),jit=!v.over&&hard>.55?Math.round(Math.sin(v.t*1.3)*hard*2):0,x=88+jit,y=26;X.fillStyle='#70788c';X.fillRect(56,328,368,104);X.fillStyle='#c8d0e0';X.fillRect(48,322,384,8);X.fillStyle='#9aa2b8';X.fillRect(48,330,384,8);X.fillStyle='#4c5468';X.fillRect(56,338,368,4);X.fillStyle='#5c6478';X.fillRect(404,342,20,90);X.drawImage(im,x,y,304,304);
+    over(){const jit=v.ha?Math.round(Math.sin(v.ha*.9)*8):v.l&&v.t%70<8+v.l*9?Math.round(Math.sin(v.t*1.4)*v.l*1.6):0,hop=v.ha?Math.round(Math.abs(Math.sin(v.ha*.32))*14):0,x=88+(v.ha?0:jit),y=(v.ha?12:26)+(v.ha?hop:0),mood=v.ha?'happy':v.l>2?'shock':v.l>1?'worried':undefined,im=cutout('fi_gold',{mood,talk:v.ha?(v.ha>>2)&1:0});
+      X.save();if(v.ha){X.translate(240,330);X.rotate(Math.sin(v.ha*.45)*.06);X.translate(-240,-330);}X.drawImage(im,x,y,304,304);X.restore();
+      X.fillStyle='#70788c';X.fillRect(56,328,368,104);X.fillStyle='#c8d0e0';X.fillRect(48,322,384,8);X.fillStyle='#9aa2b8';X.fillRect(48,330,384,8);X.fillStyle='#4c5468';X.fillRect(56,338,368,4);X.fillStyle='#5c6478';X.fillRect(404,342,20,90);X.fillStyle='#d8b048';X.fillRect(168,352,144,30);X.fillStyle='#f8e088';X.fillRect(168,352,144,4);X.fillStyle='#8a6418';X.fillRect(168,378,144,4);T('REAL STATUE',240,374,16,'#5c3c0c','center','bold');
       const spark=(a,b,k)=>{const l=Math.max(0,8-Math.abs(k-8))*2;X.fillStyle='#fffbe0';X.fillRect(a-l,b,l*2+4,4);X.fillRect(a,b-l,4,l*2+4);};spark(170,96,v.t%90);spark(300,250,(v.t+45)%100);
-      if(v.t>330&&v.t<520){const q=(v.t-330)/190;X.fillStyle='#58b8f0';const a=x+92,b=y+70+q*150;X.fillRect(a,b,12,16);X.fillRect(a+4,b-8,4,8);X.fillStyle='#d8f4ff';X.fillRect(a+2,b+4,4,4);}
-      if(v.t>440){const k=clamp((v.t-440)/110,0,1),fx=lerp(-60,x+148,k)+(k<1?Math.sin(v.t*.2)*30:0),fy=lerp(60,y+132,k)+(k<1?Math.cos(v.t*.16)*26:0);X.drawImage(BugArt.mini('housefly','left',k<1?(v.t>>1)&1:0),fx,fy,48,48);}
-      if(v.t>600){const k=clamp((v.t-600)/24,0,1);X.drawImage(pigeonArt(),x+110,lerp(-80,y-34,ease.out(k)),72,64);}
-      // your own eyelids
-      if(v.over&&!v.win){v.shut=Math.min(20,v.shut+2);const h=Math.sin(v.shut/20*Math.PI)*226;X.fillStyle='#e8a880';X.fillRect(0,0,GW,h);X.fillRect(0,GH-h,GW,h);X.fillStyle='#5a3020';X.fillRect(0,h-4,GW,6);X.fillRect(0,GH-h-2,GW,6);}
-      if(!v.over){cutRect(GW/2-150,348,300,44,'#1c2030',4);cutRect(GW/2-148,350,296,40,'#fff8e4',3);T('Do not press *anything*.'.replace(/\*/g,''),GW/2,376,24,INK,'center');X.fillStyle='#1c2030';X.fillRect(GW/2-150,400,300,12);X.fillStyle='#f8d048';X.fillRect(GW/2-148,402,Math.round(296*hard),8);}}});
-  await s.fadeIn(8);while(!v.over)await s.wait(1);
-  if(!v.win){s.sfx('blip');await s.wait(26);await s.fadeOut(6);st.close();await s.fadeIn(8);await s.read(['You blinked.','The statue does not smile. But it *wants* to.']);return;}
-  s.sfx('pop');await s.wait(40);await s.say('STATUE','Oh, come *ON!*',{pic:'fi_gold'});await s.fadeOut(8);st.close();await s.fadeIn(8);
-  await s.say('STATUE',['Eleven years! Nobody has *ever* made me blink!','A fly *and* a pigeon! I had it! ...No. Fair is fair. Take the hat.'],{pic:'fi_gold'});setFlag('fi_stared');await s.gear('hat','fi_goldhat');await s.say('STATUE','Now go away. I am a statue.',{pic:'fi_gold2'});await s.found('fi_statue');}
+      // a tear, from holding it in
+      if(v.l>2&&!v.ha){const q=(v.t%80)/80;X.fillStyle='#58b8f0';X.fillRect(x+92,y+130+q*70,10,12);X.fillRect(x+95,y+123+q*70,4,8);X.fillStyle='#d8f4ff';X.fillRect(x+94,y+133+q*70,3,4);}
+      if(v.ha)for(let i=0;i<8;i++){const q=((v.ha+i*9)%50)/50,a=i*Math.PI/4+.3;T('HA',240+Math.cos(a)*(110+q*110),170+Math.sin(a)*(80+q*90),18+q*14,['#e84858','#f8a030','#4898e0','#58b058'][i%4],'center','bold');}
+      if(v.pig){const k=clamp(v.pig/40,0,1);X.drawImage(pigeonArt(),x+110+(v.ha?Math.round(Math.sin(v.ha*.5)*6):0),lerp(-80,y-34,ease.out(k))-(v.ha?hop*.6:v.pig>90&&v.pig<100?5:0),72,64);}
+      if(v.fea){const k=clamp(v.fea/30,0,1),w=v.fea>30?Math.sin(v.fea*.45)*9:0;X.drawImage(FEATHER(),lerp(GW+20,x+158,ease.out(k))+w,y+150+Math.cos(v.fea*.45)*4,120,42);}
+      // the walk
+      if(v.walk){const q=v.walk*2.1,px=-30+q,m=Math.floor(q/60)%4,flip=m===1;X.save();X.translate(px,424);X.rotate(Math.sin(v.walk*.28)*.22);X.scale(4,4*(1+Math.sin(v.walk*.28)*.12));Chars.draw(X,World.player.sprite,0,m===2?-Math.abs(Math.sin(v.walk*.2))*12:0,['right','up','right','down'][m],1+((v.walk>>2)%3),{t:v.walk});X.restore();}}});
+  await s.fadeIn(8);const L=[['Tell it a joke','joke'],['Do a silly walk','walk'],['Tickle its nose','fea']];
+  while(L.length){const i=await s.choose(null,['Not one hair moves.','One corner of its mouth went up. You *saw* it.','It is not breathing. It is holding it *in*.'][3-L.length],L.map(q=>q[0])),[,k]=L.splice(Math.max(0,i),1)[0];
+    if(k==='joke'){await s.read(['"Knock knock." You have to do both parts. "Who\'s there?" "*Statue.*" "Statue who?"','"*Statue, Dave?* ...Is *THAT YOU,* Dave?"']);s.sfx('squeak',{v:.5});}
+    else if(k==='walk'){v.walk=1;s.sfx('bounce');for(let q=0;q<6;q++){await s.wait(40);s.sfx(q%2?'hop':'bounce',{v:.5});}v.walk=0;}
+    else{v.fea=1;s.sfx('whoosh',{v:.4});await s.wait(130);s.sfx('squeak',{v:.6,r:1.3});await s.wait(20);v.fea=0;}
+    v.l++;await s.wait(40);}
+  await s.read('It is shaking. There is a *tear* on its face. It is still not laughing.');v.pig=1;s.sfx('gust',{v:.5});await s.wait(80);s.sfx('chirp',{v:.6,r:.5});await s.wait(40);await s.read('The pigeon looks at you. *"Coo."*');
+  v.ha=1;s.sfx('crowd');s.sfx('bounce',{in:.2});s.sfx('bounce',{in:.5});await s.wait(170);await s.say('STATUE','*HA! HAHA!* On my *HEAD!* It is on my *HEAD!*',{pic:'fi_gold',mood:'happy'});await s.fadeOut(8);st.close();await s.fadeIn(8);
+  await s.say('STATUE',['Nine years! *Nobody* has ever made me laugh!','And how did you know my name is *Dave*?','Here. Take the hat. You earned it.'],{pic:'fi_gold'});setFlag('fi_laughed');await s.gear('hat','fi_goldhat');await s.say('STATUE','Now go away. I am a statue.',{pic:'fi_gold2'});await s.found('fi_statue');}
 const pigeonArt=findArt('fi_pigeon',18,16,p=>{const r=ramp('#8890a8');p.ball(9,10,6,4,r);p.poly([[13,9],[17,12],[13,13]],r[1]);p.ball(4,5,3,3,ramp('#687890'));p.rect(3,8,3,2,'#58a890');p.rect(5,8,2,2,'#a870b0');p.rect(0,5,2,1,'#f0b850');p.set(3,4,'#f86030');p.rect(8,10,5,1,r[0]);p.rect(7,14,1,2,'#e87858');p.rect(10,14,1,2,'#e87858');p.outline();});
-defFind('fi_statue',{map:'mushicity',at:[45,50],name:'A REAL STATUE',note:'You had a staring contest with a golden statue on the square. You won. A pigeon helped.',pic:()=>findArt.fi_statuepic||(findArt.fi_statuepic=(()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.fillStyle='#98ccf0';g.fillRect(0,0,76,76);g.drawImage(cutout('fi_gold',{}),0,8);g.drawImage(pigeonArt(),28,0,22,20);return c;})()),
-  tryIt:async()=>{await useAt(45,51,'up',[0]);}});
+defFind('fi_statue',{map:'mushicity',at:[45,50],name:'A REAL STATUE',note:'You made the golden statue on the square laugh. The joke helped. The pigeon helped more. His name is Dave.',pic:()=>findArt.fi_statuepic||(findArt.fi_statuepic=(()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.fillStyle='#98ccf0';g.fillRect(0,0,76,76);g.drawImage(cutout('fi_gold',{}),0,8);g.drawImage(pigeonArt(),28,0,22,20);return c;})()),
+  tryIt:async()=>{await useAt(45,51,'up',[0,0,0,0]);}});
 
 // ═════════════ 11. THE CLOCK THAT KNOCKS ═════════════
 // The cafe. A tall clock with no hands. It still goes tock, and not on time.
@@ -483,21 +490,19 @@ defFind('fi_clock',{map:'cafe',at:[6,2],name:'THE CLOCK THAT KNOCKED',note:'The 
 
 // ═════════════ SOMEBODY WHO HEARD SOMETHING ═════════════
 defChar('fi_rumor',{skin:'#c88858',hair:'#d8d8e0',hairStyle:'bun',top:'coat',topC:'#a85878',topC2:'#f0d8a0',innerC:'#f8f0e0',bottomC:'#5a4a6a',build:'old',glasses:true});
-extendMap('mushicity',{npcs:[{id:'fi_rumor',sprite:'fi_rumor',name:'LADY ON A WALK',x:87,y:36,dir:'down',move:'look',if:()=>!lateNight(),talk:async s=>{await s.say('fi_rumor',foundIt('fi_yard')?['You have grass on your shoes. *Real* grass.','So I did not dream it.']:['When I was small there was a swing in this city. It was so high that you could see the sea.','My sister says I dreamed it. My sister says that about *everything*.']);}}]});
+extendMap('mushicity',{npcs:[{id:'fi_rumor',sprite:'fi_rumor',name:'LADY ON A WALK',x:87,y:36,dir:'down',move:'look',if:()=>!lateNight(),talk:async s=>{await s.say('fi_rumor',foundIt('fi_yard')?['You have grass on your shoes. *Real* grass.','So I did not dream it.']:['When I was small there was a swing in this city. It was so high that you could see the sea.','My sister says I dreamed it. So I dream it again *every night*.']);}}]});
 
-// ═════════════ HAPPENING: A PAPER PLANE ═════════════
-const PLANE=[findArt('fi_paperplane0',18,12,p=>{p.poly([[0,6],[17,2],[8,8]],'#ffffff');p.poly([[8,8],[17,2],[10,11]],'#d0d8ec');p.line(8,8,17,2,'#98a4c4');p.outline();}),findArt('fi_paperplane1',18,12,p=>{p.poly([[0,3],[17,7],[8,8]],'#ffffff');p.poly([[8,8],[17,7],[9,11]],'#d0d8ec');p.line(8,8,17,7,'#98a4c4');p.outline();})];
-defObj('fi_paperplane',{w:1,h:1,solid:false,size:[18,16],draw(g,x,y,t,o){const a=o.o.at===undefined?(o.o.at=t):o.o.at,k=clamp((t-a)/190,0,1);if(k<1){const px=x-1-150*(1-k)+Math.sin(k*9)*16*(1-k),py=y-12-150*(1-k)-Math.abs(Math.sin(k*11))*14*(1-k);R(g,x+3,y-3,10,2,'#1e14'+'3040');g.drawImage(PLANE[Math.sin(k*11)>0?0:1](),Math.round(px),Math.round(py));return;}
-    R(g,x,y-3,16,2,'#1e143040');g.drawImage(PLANE[0](),x-1,y-13);}});
-defHappening('fi_paperplane',{maps:['mushicity'],if:()=>!lateNight(),weight:14,name:'FLOOR FOURTEEN',note:'A paper plane landed near you. It was from somebody in a very long meeting. You wrote back.',pic:PLANEPIC(),
-  run(h){const q=h.spot({min:2,max:6,open:true,ok:(x,y)=>!/road|cross|asphalt/.test(World.kind(x,y))});if(!q)return false;Sfx('whoosh',{v:.4});const t=h.thing('fi_paperplane',q[0],q[1],{label:'Pick up',talk:async s=>{
-    s.sfx('paper');await s.read(['A paper plane. There is writing on the wing.','"Help! I am on floor *14*. This meeting started *three hours* ago. What is it like outside?"']);
-    const i=await s.choose(null,'You find a pencil. What do you write?',['It is really nice out.','A pigeon just stole a sandwich.','Say your cat is on fire. Then run.']);h.unthing(t);s.sfx('paper');await s.wait(16);await s.read('You fold it again and throw it as hard as you can.');s.sfx('whoosh');
-    // the clock of the overhead things stands still while people talk, so this one counts for itself
-    const fly=async back=>{const t0=Main.frame;h.show({life:9999,draw(g){const p=World.player,k=clamp((Main.frame-t0)/110,0,1),u=back?1-k:k,x=p.px+8-World.cam.x+u*120+Math.sin(u*8)*8,y=p.py-10-World.cam.y-u*190-Math.sin(u*6)*10;g.save();g.translate(Math.round(x),Math.round(y));if(back)g.scale(-1,1);g.drawImage(PLANE[(Main.frame>>4)&1](),-9,-6);g.restore();}});await s.wait(110);h.sky=null;};
-    await fly(false);await s.wait(50);await fly(true);
-    s.sfx('paper');await s.read(['A minute later it comes back and lands on your *head*.',['"I told everybody. We are all coming *outside*."','"That pigeon got my lunch, too! I read this out loud. *Best meeting* of the year."','"I do not have a cat. It worked anyway. I am *free!*"'][i]]);await h.seen(s,'fi_paperplane');}});}});
-function PLANEPIC(){return findArt('fi_paperplanepic',38,38,p=>{p.rect(0,0,38,38,'#88c4f0');for(const[x,y]of[[8,9],[28,28]]){p.ell(x,y,6,2.4,'#fff');p.ell(x-2,y-2,3,2,'#fff');}p.poly([[2,22],[36,7],[18,25]],'#ffffff');p.poly([[18,25],[36,7],[22,33]],'#d0d8ec');p.line(18,25,36,7,'#8090b8');p.line(18,25,20,31,'#8090b8');for(let i=0;i<3;i++)p.line(12+i*4,20-i,17+i*3,18-i*2,'#a8b4d0');p.outline();});}
+// ═════════════ HAPPENING: A BASKET ON A STRING ═════════════
+// It comes down out of the sky and stops at the height of your nose. Somebody up there is stuck.
+const BASKET=findArt('fi_basket',28,30,p=>{const w=ramp('#c89050');p.curve(4,17,14,-6,24,17,w[1],1);p.curve(5,17,14,-4,23,17,w[3],1);p.poly([[3,16],[25,16],[22,28],[6,28]],w[2]);p.poly([[3,16],[7,16],[9,28],[6,28]],w[4]);p.poly([[20,16],[25,16],[22,28],[19,28]],w[1]);for(let y=18;y<28;y+=3)for(let x=5;x<23;x+=4)p.rect(x+((y/3)&1)*2,y,2,1,w[0]);p.rect(2,15,24,3,w[3]);p.rect(2,15,24,1,w[4]);p.rect(11,17,9,8,'#fff8e8');p.rect(12,19,7,1,'#9088a8');p.rect(12,21,5,1,'#9088a8');p.rect(12,23,6,1,'#9088a8');p.rect(6,12,6,4,'#e85868');p.rect(6,12,6,1,'#ff9aa0');p.outline();});
+const bask={y:0};
+defObj('fi_basket',{w:1,h:1,solid:false,size:[24,26],art(){},draw(){},over(g,x,y,t,o){if(o.o.at===undefined){o.o.at=t;bask.y=-190;bask.to=0;}const d=bask.to-bask.y;bask.y+=Math.sign(d)*Math.min(Math.abs(d),2.2);const s=Math.sin(t*.045)*(3+Math.min(5,Math.abs(d)*.06)),by=Math.round(y-18+bask.y),bx=Math.round(x-6+s);R(g,x+1,y+13,14,3,'#1e143038');for(let i=by+2;i>-10;i-=1)R(g,Math.round(x+8+s*Math.max(0,1-(by-i)/200)),i,2,1,i%4<2?'#7a5230':'#c89858');g.drawImage(BASKET(),bx,by);}});
+defHappening('fi_basket',{maps:['mushicity'],if:()=>!lateNight(),weight:14,name:'FLOOR FOURTEEN',note:'Somebody on floor 14 could not get up, because the cat was asleep on them. They let down a basket on a string. You put something in it.',
+  pic:findArt('fi_basketpic',38,38,p=>{p.rect(0,0,38,38,'#88c4f0');for(const[x,y]of[[6,9],[31,30]]){p.ell(x,y,6,2.4,'#fff');p.ell(x-2,y-2,3,2,'#fff');}p.rect(19,0,1,8,'#fff0c8');const c=BASKET(),d=c.getContext('2d').getImageData(0,0,28,30).data;for(let y=0;y<30;y++)for(let x=0;x<28;x++){const i=(y*28+x)*4;if(d[i+3]>200)p.set(x+5,y+6,rgbHex(d[i],d[i+1],d[i+2]));}}),
+  run(h){const q=h.spot({min:2,max:5,open:true,ok:(x,y)=>!/road|cross|asphalt/.test(World.kind(x,y))});if(!q)return false;Sfx('squeak',{v:.4});const t=h.thing('fi_basket',q[0],q[1],{label:'Look',talk:async s=>{
+    bask.y=bask.to=0;s.sfx('paper');await s.read(['A basket, on a very long string. It goes all the way up. There is a note.','"Hello down there! I am on floor *14*. The *cat* fell asleep on me and I can\'t get up. I am so *hungry*. Do you have anything?"']);
+    const i=await s.choose(null,'What do you put in the basket?',['Half a cookie from your pocket','A nice leaf','A note: "Move the cat."'],{cancel:2});s.sfx('drop');await s.wait(16);s.sfx('squeak');bask.to=-190;await s.wait(110);await s.read('It is quiet for a while.');s.sfx('squeak');bask.to=0;await s.wait(100);s.sfx('paper');
+    await s.read(['Here it is again. There is a new note.',['"*THANK YOU!* The cat smelled the cookie and woke up! The cat *ate* the cookie."','"That is a leaf. ...I ate the leaf. It was *fine*."','"I could *never*."'][Math.max(0,i)]]);await s.wait(10);s.sfx('squeak');bask.to=-190;await s.wait(100);h.unthing(t);await h.seen(s,'fi_basket');}});}});
 
 // ═════════════ HAPPENING: THE NEON MOTH ═════════════
 // It is the one from the sign. It gets off work now and then.

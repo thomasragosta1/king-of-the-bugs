@@ -22,10 +22,10 @@ const Happen={
   /** Everything temporary goes when you leave a map. */
   leave(){this.sky=null;this.things=[];this.guests=[];this.now=null;},
   /** Once per tile walked, when nothing else is going on */
-  step(){this.since++;if(this.now||Test.on&&!Test.happen||!G.party.length||this.since<140||World.quiet>.1||World.quietTo>0||!chance((this.since-140)/9000))return;this.start();},
+  step(){this.since++;if(this.now||Test.on&&!Test.happen||!G.party.length||this.since<120||World.quiet>.1||World.quietTo>0||!chance((this.since-120)/7500))return;this.start();},
   may(h){const m=World.map;return(typeof h.maps==='function'?h.maps(m):h.maps.includes(m.id))&&cond(h.if)&&(h.again||!G.flags['hap_'+h.id]);},
   start(id){const L=id?[HAPPENINGS[id]]:Object.values(HAPPENINGS).filter(h=>this.may(h));if(!L.length)return false;const h=id?L[0]:wpick(L.map(h=>[h,h.weight*(G.flags['hap_'+h.id]?.25:1)*(this.old.includes(h.id)?.2:1)]));if(!id&&G.flags['hap_'+h.id]&&chance(.7)){this.since=0;return false;}   // where only old friends are left, they come less often
-    this.now=h.id;if(h.run(this)===false){this.now=null;this.since=100;return false;}this.since=0;this.old=[h.id,...this.old].slice(0,5);return h.id;},
+    this.now=h.id;if(h.run(this)===false){this.now=null;this.since=160;return false;}this.since=0;this.old=[h.id,...this.old].slice(0,5);return h.id;},
   /** Call this when the player really saw or did it: it won't come back (unless again:true), and goes in the notebook if it has a name. */
   async seen(s,id=this.now){if(!HAPPENINGS[id])return;setFlag('hap_'+id);if(FINDS[id])await s.found(id);},
   // ── where ──

@@ -2,12 +2,12 @@
 // ─────────────────────────────────────────────────────────────
 // finds_spore.js — odd things to discover in Sporeham, Mushroom Hollow and High, High, High.
 // None of it has to do with the story. See world/finds.js for how they work.
-//   sp_chimes  the mushroom piano (Sporeham)        sp_gary     a lost balloon (Sporeham, High, Sporeham again)
-//   sp_shadows the shadow theater (behind the Hollow) sp_skip   skipping stones (the pond)
-//   sp_rock    a rock that moves when you're away   sp_dancers  five mushrooms that want to see your hat
-//   sp_lids    a lid under a lid (Le Sty)           sp_stare    a staring contest (Granny Oyster's)
-//   sp_domino  dominoes under the bed               sp_cloud    a cloud that looks like your best bug
-//   sp_gnats   a happening over Sporeham            sp_drizzle  a happening up in the clouds
+//   sp_chimes the mushroom piano (Sporeham)         sp_gary    a lost balloon (Sporeham, High, Sporeham again)
+//   sp_stage  a stage in the woods (behind the Hollow) sp_scope   a periscope in the pond (the Hollow)
+//   sp_limbo  a limbo contest (north of the pond)    sp_dancers five mushrooms that want to see your hat
+//   sp_date   dinner for two under a lid (Le Sty)    sp_stare   a staring contest (Granny Oyster's)
+//   sp_train  a toy train under the bed              sp_cloud   a cloud that looks like your best bug
+//   sp_gnats  a happening over Sporeham              sp_drizzle a happening up in the clouds
 // ─────────────────────────────────────────────────────────────
 {
 const num=k=>+G.flags[k]||0,PI=Math.PI;
@@ -89,37 +89,36 @@ extendMap('sporeham',{objects:[['fi_sp_piano',15,10,{talk:PIANOTALK}]]});
 defFind('sp_chimes',{map:'sporeham',at:[15,10],flags:{c3_done:1},name:'THE MUSHROOM PIANO',note:'Eight mushrooms on a log, and every one of them is a note. You gave a small concert, and bugs came.',
   pic:()=>pic('picpiano',30,30,p=>{p.rect(0,0,30,30,'#46307a');p.rect(0,24,30,6,'#8a5c3c');p.rect(0,24,30,1,'#c89868');[[7,0,7,5.4,13],[16,3,5.4,4.4,10],[24,5,4.2,3.6,7]].forEach(([x,c,rx,ry,h])=>{p.rect(x-1,24-h,3,h,'#f0e0cc');dome(p,x,24-h,rx,ry,CAPS[c]);});p.outline();})});
 
-// ═════════ GARY ═════════ a tale in three places: a poster on the lookout, a balloon up in the sky, and the poster again
+// ═════════ GARY ═════════ a tale in three places: a string with nothing on it at the lookout, a balloon up in the sky, and the lookout again
 const BALLOON=()=>pic('gary',24,28,p=>{p.ball(11.5,11,9.6,10.4,'#e83c50',{dither:.4});p.clip();p.ell(7,6,2,2.8,'#ff9aa0');p.set(6,5,'#fff');p.set(7,4,'#fff');p.unclip();p.poly([[9.5,25],[11.5,21],[14,25]],'#a82440');const D='#4a1428';for(const x of[8,14]){p.rect(x,9,2,3,D);p.set(x,9,'#fff');}p.path([[7,15],[9,17],[12,18],[15,17],[17,15]],D);p.outline();});
 /** Him on his string. x,y is where the string is tied. */
 const drawGary=(g,x,y,t,len=26,k=1,lean=0)=>{const w=Math.sin(t*.035)*3+lean,b=Math.sin(t*.05)*1.5,top=y-len+b;g.fillStyle='#f4ecd8';for(let i=0;i<=len;i++){const u=i/len;g.fillRect(Math.round(x+w*u+Math.sin(u*5+t*.04)*1.4*u*(1-u)*3),Math.round(y-i+b*u),1,1);}
   const im=BALLOON();g.save();g.translate(Math.round(x+w),Math.round(top));g.rotate(w*.02);g.drawImage(im,Math.round(-12*k),Math.round(-26*k),24*k,28*k);g.restore();};
 const GARY={puff:null};
-defObj('fi_sp_poster',{w:1,h:1,size:[28,38],art(){},label:'Read',draw(g,x,y,t,o){const home=flag('fi_sp_gary')===2;
-  g.drawImage(pic('poster'+home,30,38,p=>{const W=ramp('#9a6844');p.rect(13,18,4,18,W[2]);p.rect(13,18,1,18,W[4]);p.rect(16,18,1,18,W[1]);p.rect(3,2,24,24,'#fbf4e0');p.rect(3,24,24,2,'#e0d0ac');p.rect(25,2,2,24,'#ece0c0');
-    if(home){word(p,5,4,'FOUND','#3c8c54');}else word(p,7,4,'LOST','#3a50b0');
-    p.ell(15,14,4,4.6,'#e84858');for(const[a,b,c,d]of[[12,12,17,11],[11,15,18,14],[12,17,17,17]])p.line(a,b,c,d,'#ff8a90');p.set(13,13,'#4a1428');p.set(16,13,'#4a1428');p.path([[13,15],[14,16],[16,16],[17,15]],'#4a1428');p.path([[15,19],[16,21],[14,23]],'#6a6a80');p.rect(14,1,2,2,'#e8b038');p.outline();p.behind=true;p.ell(15,35,8,2,'#1c164050');p.behind=false;}),x-7,y-37);
-  if(home||GARY.puff!==null){const k=home?1:clamp(GARY.puff,.12,1);drawGary(g,x+8,y-35,t,22,k,3);if(home){g.fillStyle='#fff';for(let i=0;i<3;i++)g.fillRect(x+6,y-37+i*2,5,1);}}}});
+/** What Nibs ties him to in the end. Before that there is only her, holding one end of a string. */
+defObj('fi_sp_post',{w:1,h:1,size:[16,24],solid:false,art(){},draw(g,x,y,t){const home=flag('fi_sp_gary')===2;
+  if(home){g.drawImage(pic('garypost',20,24,p=>{p.limb([[9,21],[9.4,12],[9,5]],3,2.6,'#9a6844');p.ell(9,4.6,3,1.4,'#e0b888');p.outline();p.behind=true;p.ell(10,21.6,7,1.8,'#1c164050');p.behind=false;}),x-1,y-24);drawGary(g,x+8,y-13,t,24,1,3);g.fillStyle='#fff';for(let i=0;i<4;i++)g.fillRect(x+5,y-15+i*2,6,1);return;}
+  if(GARY.puff!==null){drawGary(g,x+14,y-8,t,24,clamp(GARY.puff,.12,1),-2);return;}
+  // a string, held up very straight, with nothing on it
+  const w=Math.sin(t*.05)*2;g.fillStyle='#fff8e4';for(let i=0;i<=30;i++){const u=i/30;g.fillRect(Math.round(x+18+w*u*u+Math.sin(u*6+t*.06)*1.6*u),y-9-i,1,1);}g.fillRect(Math.round(x+17+w+Math.sin(6+t*.06)*1.6),y-41,3,1);}});
 defObj('fi_sp_gary',{w:1,h:1,size:[24,40],art(){},label:'Look',draw(g,x,y,t){drawGary(g,x+9,y-5,t,24,1,5);g.fillStyle='#f4ecd8';g.fillRect(x+7,y-6,5,1);g.fillStyle='#f8d048';g.fillRect(x+5,y-9,4,4);g.fillStyle='#a87820';g.fillRect(x+5,y-6,4,1);}});
-const garyPoster=async s=>{if(flag('fi_sp_gary')===2){await s.read(['The poster says *FOUND* now.','Somebody added, very small: *"He is grounded until Friday. Please do not talk to him."*']);return;}
-  await s.read(['A poster, done in crayon. *"LOST: GARY. He is red. He is a balloon."*','*"Last seen: going UP."*']);};
 const garyUp=async s=>{await s.read(['A red *balloon.* His string is caught on the edge of the cloud, and somebody drew a face on him.','There is a tag on the string. It says *GARY.*']);
   if(await s.choose(null,'He looks like he has been up here for a while.',['Take him down','Leave him'],{cancel:1})!==0){await s.read('Gary keeps smiling. It is the only face he has.');return;}
   setFlag('fi_sp_gary',1);s.refresh();s.sfx('squeak');s.burst([44,48],'puff',4);await s.wait(20);await s.read('*Pffffffffft.* You let the air out, fold Gary up, and put him in your pocket. He is still smiling.');};
-const garyKid=async s=>{if(flag('fi_sp_gary')===2){await s.say('sp_nibs',"He says he's sorry. He *always* says that.");return;}
-  await s.say('sp_nibs',['I come up here every day to look for him.','...What is that in your pocket? Is that *GARY?!*']);await s.jump('sp_nibs',2.6);
+const garyKid=async s=>{const k=num('fi_sp_gary');if(k===2){await s.say('sp_nibs',pick(["He says he's sorry. He *always* says that.",'He is grounded until *Friday.*']));return;}
+  if(!k){const met=flag('fi_sp_nibs');setFlag('fi_sp_nibs');if(!met){await s.read('She is holding a string. There is *nothing* on the other end.');await s.say('sp_nibs',["Hi! I'm walking *Gary.*",'He is a balloon. He went to look at something. He will be *right back.*']);}else{await s.emote('sp_nibs','...',50);await s.say('sp_nibs','*Any minute* now.');}return;}
+  await s.say('sp_nibs',['He will be *right*...','What is that in your pocket? Is that *GARY?!*']);await s.jump('sp_nibs',2.6);
   GARY.puff=.12;for(let i=1;i<=5;i++){s.sfx(i%2?'whoosh':'squeak',{v:.6});const a=GARY.puff,b=i/5;for(let k=1;k<=12;k++){GARY.puff=lerp(a,b,ease.out(k/12));await s.wait(1);}await s.wait(8);}
-  setFlag('fi_sp_gary',2);GARY.puff=null;s.refresh();s.burst([48,7],'heart',8);s.sfx('heart');await s.wait(30);
-  await s.say('sp_nibs',['You went *UP,* Gary. We talked about UP.','You are *grounded.*']);await s.read('She ties him to the poster. Then she ties him to it four more times.');
-  await s.say('sp_nibs','Thank you for bringing him home. You can have my second best rock.');await s.give('shinyrock',1);await s.found('sp_gary');};
-extendMap('sporeham',{objects:[['fi_sp_poster',48,9,{talk:garyPoster}]],npcs:[{id:'sp_nibs',name:'NIBS',sprite:'mini:ladylarva',x:49,y:9,dir:'left',if:'fi_sp_gary',talk:garyKid}]});
+  s.burst([49,8],'heart',8);s.sfx('heart');await s.wait(30);await s.say('sp_nibs',['You went *UP,* Gary. We talked about UP.','You are *grounded.*']);setFlag('fi_sp_gary',2);GARY.puff=null;s.refresh();s.sfx('squeak');s.burst([48,8],'dust',4);await s.wait(16);await s.read('She ties him to a stick. Then she ties him to it four more times.');
+  await s.say('sp_nibs','Thank you for bringing him home. You can have my *second* best rock.');await s.give('shinyrock',1);await s.found('sp_gary');};
+extendMap('sporeham',{objects:[['fi_sp_post',48,9,{}]],npcs:[{id:'sp_nibs',name:'NIBS',sprite:'mini:ladylarva',x:49,y:9,dir:'left',if:()=>!c3Night(),talk:garyKid}]});
 extendMap('high',{objects:[['fi_sp_gary',44,49,{if:'!fi_sp_gary',talk:garyUp}]]});
 defFind('sp_gary',{map:'sporeham',at:[49,9],flags:{c3_done:1,c4_done:1},name:'GARY',note:'He went up, because he is a balloon. You found him in the sky and brought him home. Now he is grounded until Friday.',
   pic:()=>pic('picgary',32,32,p=>{p.rect(0,0,32,32,'#a8dcf8');p.ell(6,27,8,4,'#fff');p.ell(15,30,9,4,'#fff');p.ball(17,13,9.6,10.4,'#e83c50',{dither:.4});p.ell(13,8,2,2.8,'#ff9aa0');p.poly([[15,27],[17,23],[20,27]],'#a82440');for(const x of[14,20]){p.rect(x,11,2,3,'#4a1428');p.set(x,11,'#fff');}p.path([[13,17],[15,19],[18,20],[21,19],[23,17]],'#4a1428');}),
   tryIt:async()=>{Test.picks=[0];World.load('high',43,49,'right');await Test.run(2,false);World.interact();await Test.settle();World.load('sporeham',49,10,'up');await Test.run(2,false);World.interact();}});
 
-// ═════════ THE LITTLE SHADOW THEATER ═════════ through a gap in the trees, top left of the Hollow
-const LAMP=[9*16+8,9*16+2],SHOW={act:null,t0:0,clap:0,hop:-1};
+// ═════════ THE LITTLE STAGE ═════════ through a gap in the trees, top left of the Hollow
+const LAMP=[9*16+8,9*16+2],SHOW={open:0,me:false,with:null,act:null,t0:0,clap:0,x:0};
 {const m=MAPS.hollow;m.auto=m.auto.filter(o=>!(o[1]===7&&o[2]===16));}
 /** The gap: dark, with a light moving about somewhere behind it */
 defObj('fi_sp_gap',{w:1,h:1,solid:false,size:[34,40],art(){},light:{x:8,y:-12,r:34,c:'#ffc870',a:.9,flicker:true},draw(g,x,y,t){
@@ -128,113 +127,125 @@ defObj('fi_sp_gap',{w:1,h:1,solid:false,size:[34,40],art(){},light:{x:8,y:-12,r:
   const k=.6+Math.sin(t*.13)*.14+Math.sin(t*.31)*.1,a=Math.sin(t*.021)*2.4;// a small light, far back between the trunks, and what it throws on the ground
   for(const[r,q,c]of[[9,.16,'#ff9040'],[6.4,.24,'#ff9c48'],[4,.42,'#ffb860'],[2.2,.8,'#ffdc88'],[1.1,1,'#fff8e0']]){g.globalAlpha=q*k;g.fillStyle=c;for(let j=-Math.ceil(r);j<=r;j++){const w=Math.round(Math.sqrt(Math.max(0,r*r-j*j))*.8);if(w>0)g.fillRect(Math.round(x+8+a-w),Math.round(y-15+j),w*2+1,1);}}
   g.globalAlpha=k*.3;g.fillStyle='#ffb860';for(let j=0;j<9;j++)g.fillRect(Math.round(x+8+a*.4-3-j*.7),y-5+j,Math.round(7+j*1.4),1);g.globalAlpha=1;}});
-/** Hand shadows, 72×56, all in one dark color. f: 0..1 how far the wings, ears or jaws are open */
-const HAND='#4a2a44';
-const shadowOf=(k,f)=>pic('hand'+k+f,72,56,p=>{const u=f/3,c=HAND;
-  if(k===0){const w=-16+u*26;for(const s of[-1,1])p.poly([[36,30],[36+s*12,24+w*.5],[36+s*32,20+w],[36+s*30,27+w*.9],[36+s*22,30+w*.6],[36+s*20,34+w*.5],[36+s*10,36]],c);p.ell(36,32,6,7,c);p.ell(36,24,4.4,4.4,c);p.poly([[33,37],[39,37],[42,48],[30,48]],c);p.poly([[39,22],[46,24],[39,27]],c);}
-  if(k===1){p.ell(38,36,13,11,c);p.ell(28,40,8,7,c);p.limb([[40,28],[42-u*8,16],[40-u*18,6+u*5]],4.4,3,[c]);p.limb([[47,30],[52+u*5,18],[54+u*14,8+u*6]],4.4,3,[c]);p.poly([[28,56],[30,42],[52,42],[56,56]],c);p.set(31,35,'#fbe0a8');p.ell(32,35,1.6,1.8,'#fbe0a8');}
-  if(k===2){const o=2+u*9;p.ell(36,40,17,13,c);p.rect(24,44,24,12,c);for(const s of[-1,1]){p.limb([[36+s*8,30],[36+s*(14+o),20],[36+s*(10+o),8],[36+s*(3+o*.8),3]],4,1.6,[c]);p.limb([[36+s*(12+o*.9),14],[36+s*(5+o*.6),12]],2.2,1,[c]);p.ell(36+s*12,34,1.6,1.6,'#fbe0a8');}}});
-let ghost=null,all=null;
-/** The flat dark shape of anybody: f draws them into a 40×44 picture with their feet at 20,38 */
-const silhouette=f=>{const c=ghost||(ghost=makeCanvas(40,44)),q=c.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,40,44);q.imageSmoothingEnabled=false;f(q);q.globalCompositeOperation='source-in';q.fillStyle=HAND;q.fillRect(0,0,40,44);q.globalCompositeOperation='source-over';return c;};
-defObj('fi_sp_sheet',{w:5,h:1,size:[104,74],art(){},label:'Perform',light:{x:40,y:-36,r:84,c:'#ffe0a0',a:1},draw(g,x,y,t){const ox=x-12,oy=y-74;
-  g.drawImage(pic('sheet',104,78,p=>{const S=ramp('#cbbcd8');for(const X of[7,96]){p.limb([[X,74],[X+(X<50?1:-1),40],[X,12]],4,2.8,S);dome(p,X,14,8,8,X<50?'#d8688c':'#8c74d0',{gill:'#58b8b0'});}
-    p.path([[8,17],[30,20],[52,21],[74,20],[95,17]],'#8a7050');for(let i=0;i<78;i++)for(let j=0;j<49;j++){const e=48+Math.sin(i*.24)*1.6,X=13+i,Y=20+j+Math.round(Math.sin(i/77*PI)*1.4);if(j>e)continue;const d=Math.hypot((i-39)/44,(j-23)/30),f=Math.sin(i*.17+Math.sin(j*.05)*1.2),v=1-d*.85+f*.1+(BAYER[((Y&3)<<2)|(X&3)]-.5)*.16;p.set(X,Y,j<2?'#fff4d0':v>.78?'#fff0c0':v>.52?'#fbe0a8':v>.28?'#ecc48c':'#cf9c78');}
-    for(const X of[14,33,52,71,89]){p.rect(X,17+Math.round(Math.sin((X-13)/77*PI)*2),2,5,'#c87848');p.set(X,17+Math.round(Math.sin((X-13)/77*PI)*2),'#f0b080');}p.outline();}),ox,oy-2);
-  g.save();g.beginPath();g.rect(ox+13,oy+20,78,47);g.clip();const cx=ox+52,by=oy+69;
-  if(SHOW.act!==null){const k=SHOW.act,a=t-SHOW.t0,f=[0,1,2,3,3,2,1,0][Math.floor(a/(k===2?4:5))%8],up=ease.out(a/14);g.globalAlpha=.86;g.drawImage(shadowOf(k,f),Math.round(cx-36+(k===0?Math.sin(a*.05)*10:0)),Math.round(by-56+(1-up)*50-(k===0?4+Math.sin(a*.09)*4:0)));}
-  else{const show=(e,f)=>{const d=LAMP[1]-(e.py+15);if(d<6||e.py<5*16-2)return;const k=clamp(46/d,1,3),X=cx+(e.px+8-LAMP[0])*Math.min(k,2);if(!all)all=makeCanvas(78,48);const q=all.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(silhouette(f),Math.round(X-20*k)-(ox+13),Math.round(by-1-38*k-(e.z||0)*k)-(oy+20),Math.round(40*k),Math.round(44*k));};if(all)all.getContext('2d').clearRect(0,0,78,48);
-    const fr=e=>e.moving?[1,0,2,0][Math.floor(e.anim*2)%4]:0;for(const e of World.tail||[])if(!e.hidden&&e.bug)show(e,q=>q.drawImage(BugArt.mini(e.bug,e.dir,(t>>4)&1),12,22));const p=World.player;if(p&&!p.hidden)show(p,q=>Chars.draw(q,p.sprite,20,38,p.dir,fr(p),{t}));if(all){g.globalAlpha=.8;g.drawImage(all,ox+13,oy+20);}}
-  g.restore();g.globalAlpha=1;}});
+const CLOTH=['#5c1234','#84203c','#b03048','#d04c54','#f07c70'];
+/** Half a curtain, w wide. The folds get tighter the further it is pulled back. */
+const drape=w=>pic('drape'+w,42,54,p=>{for(let x=0;x<w;x++){const f=Math.sin(x/w*21+.6),e=47+Math.round(f*1.2);for(let y=0;y<e;y++)p.set(x,y,CLOTH[clamp(Math.floor((.52+f*.36-(y<7?.16:0)+(BAYER[((y&3)<<2)|(x&3)]-.5)*.12)*5),0,4)]);p.set(x,e,f>0?'#fff0a8':'#f0b848');p.set(x,e+1,'#b87828');}});
+/** What is painted on the wall behind you: a moon on a string, stars, and hills cut out of cardboard */
+const SCENERY=()=>pic('scenery',80,56,p=>{for(let y=0;y<56;y++)for(let x=0;x<80;x++)p.set(x,y,['#28306c','#34408c','#4456a8','#6478c4'][clamp(Math.floor(y/15+(BAYER[((y&3)<<2)|(x&3)]-.5)*.9),0,3)]);
+  for(const[x,y]of[[8,10],[22,17],[30,7],[42,14],[70,24],[12,26],[52,8]]){p.rect(x,y,1,1,'#fff8c0');p.set(x-1,y,'#c8d0f0');p.set(x+1,y,'#c8d0f0');p.set(x,y-1,'#c8d0f0');p.set(x,y+1,'#c8d0f0');}
+  p.rect(62,0,1,9,'#c8b088');p.ball(62,16,7.6,7.6,'#f4cc50');p.ell(65,14,5,5.6,null);for(let y=8;y<22;y++)for(let x=60;x<72;x++)if(!p.get(x,y))p.set(x,y,['#28306c','#34408c'][y>13?1:0]);p.set(57,15,'#8a5820');p.path([[57,19],[59,20],[60,19]],'#8a5820');
+  p.ell(18,54,26,17,'#1c5460');p.ell(18,55,25,16,'#2c7c74');p.ell(16,56,20,12,'#409c80');p.ell(62,56,30,15,'#1c5460');p.ell(62,57,29,14,'#38907c');p.ell(60,58,22,10,'#54b088');for(const x of[6,30,50,72])p.rect(x,44,3,2,'#e8d8a8');});
+defObj('fi_sp_stage',{w:5,h:1,size:[104,74],art(){},label:'Go up',light:{x:40,y:-30,r:80,c:'#ffe0a0',a:1},draw(g,x,y,t){const ox=x-12,oy=y-76,by=oy+66;
+  g.drawImage(SCENERY(),ox+12,oy+14);
+  g.drawImage(pic('boards',84,14,p=>{for(let i=0;i<7;i++){p.poly([[42+(i-3.5)*10.6,0],[42+(i-2.5)*10.6-1,0],[42+(i-2.5)*12-1,12],[42+(i-3.5)*12,12]],i&1?'#c48850':'#b07440');p.line(42+(i-3.5)*10.6,0,42+(i-3.5)*12,12,'#8a5430');}p.rect(4,0,76,1,'#8a5430');}),ox+10,oy+59);
+  if(SHOW.me){const a=t-SHOW.t0,dance=SHOW.act==='dance',X=ox+52+Math.round(SHOW.x),j=dance?Math.abs(Math.sin(a*.18))*5:SHOW.act==='sing'?Math.abs(Math.sin(a*.09))*1.6:0;
+    if(SHOW.with){const b=SHOW.with,k=clamp((a-44)/40,0,1),bx=ox+52+lerp(48,17,k),jj=k<1?Math.abs(Math.sin(a*.3))*2:Math.abs(Math.sin(a*.2+1))*9,d=k<1?'left':['left','up','right','down'][(a>>2)&3];g.fillStyle='rgba(40,16,30,.3)';g.beginPath();g.ellipse(bx,by+1,6,2,0,0,7);g.fill();const im=BugArt.mini(b.id,d,(a>>2)&1,{gold:b.gold});g.drawImage(im,Math.round(bx-im.width/2),Math.round(by+1-im.height-jj));}
+    g.fillStyle='rgba(40,16,30,.3)';g.beginPath();g.ellipse(X,by+1,7,2.4,0,0,7);g.fill();Chars.draw(g,World.player.sprite,X,Math.round(by+1-j),dance?['down','left','up','right'][(a>>3)&3]:'down',dance?[1,0,2,0][(a>>2)&3]:0,{t});}
+  const w=clamp(Math.round(lerp(41,11,SHOW.open)/2)*2-1,11,41),im=drape(w),pk=SHOW.open<=0?clamp(Math.sin(t*.011)*6-4.4,0,1):0;g.drawImage(im,ox+12,oy+13);g.save();g.translate(ox+93,oy+13);g.scale(-1,1);g.drawImage(im,0,0);g.restore();
+  if(pk>0){g.save();g.beginPath();g.rect(ox+52,oy+40,16,26);g.clip();g.drawImage(BugArt.mini('fruitfly','right',0),Math.round(ox+38+pk*12),oy+47);g.restore();}// somebody checks how many people came
+  g.drawImage(pic('stagefront',108,84,p=>{const S=ramp('#cbbcd8'),W=ramp('#a8744c');for(const X of[8,99]){p.limb([[X,80],[X+(X<50?1:-1),44],[X,14]],4.2,3,S);dome(p,X,15,9,9,X<50?'#d8688c':'#8c74d0',{gill:'#58b8b0'});}
+    for(let i=0;i<78;i++){const f=Math.sin(i*.36),h=8+Math.round(Math.abs(Math.sin(i/78*PI*5))*4);for(let j=0;j<h;j++)p.set(15+i,12+j,CLOTH[clamp(Math.floor((.5+f*.3-j*.02)*5),0,4)]);p.set(15+i,12+h,'#f8d060');p.set(15+i,13+h,'#b87828');}p.rect(13,10,82,3,'#e0a848');p.rect(13,10,82,1,'#fff0a8');
+    p.rect(11,69,86,11,W[2]);p.rect(11,69,86,2,W[4]);p.rect(11,78,86,2,W[0]);for(let i=0;i<5;i++){p.rect(11+i*17.2,71,1,8,W[1]);p.set(14+i*17.2,73,W[4]);p.set(25+i*17.2,76,W[1]);}
+    for(let i=0;i<5;i++){const X=20+i*17;p.ell(X,69,3.6,2.4,'#5a3a28');p.ell(X,68,3,2,'#c89858');p.ell(X-1,67.6,1.4,1,'#f0d090');}p.outline();p.behind=true;p.ell(54,80,50,3,'#1c164050');p.behind=false;}),ox-2,oy-2);
+  for(let i=0;i<5;i++){const X=ox+18+i*17,f=Math.sin(t*.3+i*2)*.8;g.fillStyle='#ff9c38';g.fillRect(X-1,Math.round(oy+61-f),3,4);g.fillStyle='#fff4c0';g.fillRect(X,Math.round(oy+63-f*.5),1,2);}}});
 defObj('fi_sp_lamp',{w:1,h:1,size:[24,30],art(){},light:{x:8,y:-16,r:56,c:'#ffd080',a:.95,flicker:true},draw(g,x,y,t){g.drawImage(pic('lampstump',24,30,p=>{const W=ramp('#96643c');p.rect(5,19,14,8,W[2]);p.rect(5,19,3,8,W[3]);p.rect(16,19,3,8,W[1]);p.ell(12,27,8,2,W[1]);p.ell(12,19,7,2.4,'#e0b888');p.ring(12,19,3.4,1.2,'#b88858');p.rect(8,6,9,12,'#ffe8a0');p.rect(8,6,9,2,'#fff8d8');p.rect(7,16,11,2,'#5a5468');p.rect(7,4,11,2,'#5a5468');p.rect(9,2,7,2,'#7a748c');p.rect(12,6,1,10,'#c89850');p.outline();p.behind=true;p.ell(12,27,10,2,'#1c164058');p.behind=false;}),x-4,y-28);
   const f=Math.sin(t*.3)*.8;g.fillStyle='#ff9c38';g.fillRect(x+7,Math.round(y-17-f),3,4);g.fillStyle='#fff';g.fillRect(x+8,Math.round(y-15-f*.5),1,2);}});
 defObj('fi_sp_stool',{w:1,h:1,size:[18,14],solid:false,variants:3,art(p,o,v){p.rect(7,6,4,6,'#e8dcd0');p.rect(7,6,1,6,'#fff');dome(p,9,6,6.4,4,['#d8688c','#e0a050','#8c74d0'][v],{gill:'#58b8b0'});p.outline();p.behind=true;p.ell(9,12,6,1.6,'#1c164058');p.behind=false;}});
-const SEATS=[[5,6,'slug'],[7,7,'cricket'],[4,8,'millipede'],[6,9,'shroomfly'],[13,6,'fungus'],[11,7,'grub'],[14,8,'mayfly'],[12,9,'carrion']],WHISPER=['Shh! It\'s *starting.*',"I come every night. I still don't know what it's *about.*",'Down in *front!*','I brought snacks. I ate the snacks.','The *rabbit* is my favorite. It makes me cry every time.','I\'m going to be in a show one day.','Is it over? I only live for *one day.*','You are blocking the *screen.* ...Oh. You ARE the show.'];
-/** What happens when somebody steps in front of the lamp */
-const perform=async s=>{const L=['Bird','Rabbit','Stag beetle','Just stand there'];if(!foundIt('sp_shadows'))await s.read(['A bedsheet, a lamp, and a crowd of bugs. Your *shadow* is up on the screen.','Everybody is looking at you.']);
-  if(World.player.x!==9||World.player.y!==6)await s.walk('player',[9,6]);s.face('player','up');
-  for(let n=0;n<5;n++){const k=await s.choose(null,n?'They want *more.*':'What do you do with your hands?',n?[...L,'Take a bow']:L,n?{cancel:4}:{});if(k===4)break;
-    if(k<3){SHOW.act=k;SHOW.t0=World.t;s.sfx(['whoosh','rustle','whoosh'][k],{v:.6});for(let i=0;i<4;i++){await s.wait(26);if(k===2)s.sfx('click',{r:.6});if(k===0)s.sfx('whoosh',{v:.25,r:1.3});}
-      SHOW.clap=World.t;s.sfx('applause',{v:.6});await s.wait(34);await s.read(['The bird flaps its wings. The crowd goes *ooooh.*','The rabbit wiggles its ears. Somebody in the back starts to cry.','The jaws go *snap!* The front row jumps.'][k]);SHOW.act=null;}
-    else{await s.wait(70);await s.read('You just stand there.');await s.wait(50);SHOW.clap=World.t;SHOW.wild=World.t;s.sfx('crowd');s.sfx('applause');for(const[x,y]of SEATS)s.burst([x,y],'heart',3);await s.wait(50);await s.read('They go *WILD.* It is the best thing they have ever seen.');
-      if(!flag('fi_sp_coins')){setFlag('fi_sp_coins');await s.money(80);}}
-    await s.found('sp_shadows');}
-  await s.jump('player',1.6);};
-defMap('fi_sp_show',{name:'THE LITTLE SHADOW THEATER',theme:'spore',music:'night',bg:'hollow',weather:'fireflies',light:'#5c5aa4',lantern:0,start:[9,13],startDir:'up',nocompanion:true,legend:{M:{t:'grass',obj:'ch03_tree'}},gates:{gap:[9,13]},
+const SEATS=[[5,6,'slug'],[7,7,'cricket'],[4,8,'millipede'],[6,9,'shroomfly'],[13,6,'fungus'],[11,7,'grub'],[14,8,'mayfly'],[12,9,'carrion']],WHISPER=['Shh! It\'s *starting.*',"I come every night. I still don't know what it's *about.*",'Down in *front!*','I brought snacks. I ate the snacks.','Last night a leaf fell on the stage. *Best show ever.*','I\'m going to be in a show one day.','Is it over? I only live for *one day.*','You are blocking the *stage.* ...Oh. You ARE the show.'];
+const JOKES=[['"What has four wheels and *flies?*"','"A *garbage truck.*"','The fly in the back nods slowly. It *is* a good truck.'],['"What is worse than finding a worm in your apple?"','"Finding *half* a worm."','Nobody laughs. The grub in the second row covers its eyes.']];
+const clap=async(s,w)=>{SHOW.clap=World.t;SHOW.wild=w?World.t:-999;s.sfx('applause',{v:w?1:.6});if(w)s.sfx('crowd');await s.wait(w?60:40);};
+const ACTS={
+  async joke(s){const n=num('fi_sp_joke');setFlag('fi_sp_joke',n+1);const[a,b,c]=JOKES[n%2];await s.read(a);await s.wait(20);await s.read(b);await s.wait(40);s.sfx(n%2?'drip':'ding');await s.read(c);if(n%2===0)await clap(s);},
+  async sing(s){for(const n of[0,4,7,12,16]){s.sfx('bell',{v:.4,r:2**((n+3)/12)});s.burst([9,3],'note',2,{c:'#fff0a0'});await s.wait(16);}s.sfx('squeak',{r:1.5});await s.wait(30);const c=World.ent('sp_aud1');if(c)c.dir='down';await s.read(['You sing one *very* high note.','The cricket covers its knees. That is where its *ears* are.']);if(c)c.dir='right';await clap(s);},
+  async dance(s){const b=lead();SHOW.with=b?{id:b.id,gold:b.gold}:null;for(let i=0;i<(Test.fast?2:9);i++){s.sfx(i%2?'tick':'knock',{v:.5,r:1.2});await s.wait(18);}await clap(s);await s.read(b?`Halfway through, *${bugName(b)}* walks on and does it *better.*`:'You dance alone. It goes on a little too long.');SHOW.with=null;},
+  async stand(s){await s.wait(70);await s.read('You just stand there.');await s.wait(50);await clap(s,1);for(const[x,y]of SEATS)s.burst([x,y],'heart',3);await s.wait(30);await s.read('They go *WILD.* It is the best thing they have ever seen.');if(!flag('fi_sp_coins')){setFlag('fi_sp_coins');for(let i=0;i<8;i++)World.burst(7*16+rnd(80),4*16-6,'spark',2,{c:'#f8d048'});await s.money(80);}}};
+const perform=async s=>{const old=foundIt('sp_stage'),p=World.player,L=['Tell a joke','Sing','Dance','Just stand there'];
+  if(await s.choose(null,old?'The same crowd is here. They *remember* you.':'A little stage. The curtain is closed. Everybody is looking at *you.*',['Go up there','Not today'],{cancel:1})!==0){if(!old)await s.read('Somebody in the back says *"Awww."*');return;}
+  if(p.x!==9||p.y!==5)await s.walk('player',[9,5]);const tail=(World.tail||[]).filter(f=>!f.hidden);
+  try{await s.fadeOut(10);p.hidden=true;tail.forEach(f=>f.hidden=true);Object.assign(SHOW,{me:true,open:0,x:0,act:null});await s.fadeIn(10);s.sfx('whoosh',{v:.6});for(let i=1;i<=30;i++){SHOW.open=ease.inOut(i/30);await s.wait(1);}await s.wait(20);
+    for(let n=0;n<5;n++){const k=await s.choose(null,n?'They want *more.*':'It is very quiet. What do you do?',n?[...L,'Take a bow']:L,n?{cancel:4}:{});if(k===4||k<0)break;SHOW.act=['joke','sing','dance','stand'][k];SHOW.t0=World.t;await ACTS[SHOW.act](s);SHOW.act=null;await s.found('sp_stage');}
+    s.sfx('whoosh',{v:.6});for(let i=30;i>=0;i--){SHOW.open=ease.inOut(i/30);await s.wait(1);}await s.fadeOut(10);}
+  finally{Object.assign(SHOW,{me:false,open:0,act:null,with:null});p.hidden=false;tail.forEach(f=>f.hidden=false);p.dir='down';}
+  await s.fadeIn(10);};
+defMap('fi_sp_show',{name:'THE LITTLE STAGE',theme:'spore',music:'night',bg:'hollow',weather:'fireflies',light:'#5c5aa4',lantern:0,start:[9,13],startDir:'up',nocompanion:true,legend:{M:{t:'grass',obj:'ch03_tree'}},gates:{gap:[9,13]},
   rows:['MMMMMMMMMMMMMMMMMMM','MMMMMMMMMMMMMMMMMMM','MMMMMMMMMMMMMMMMMMM','MMMMM.........MMMMM','MMMM...........MMMM','MMM.....===.....MMM','MMM....=====....MMM','MMM.....===.....MMM','MMM.....===.....MMM','MMM.....===.....MMM','MMM.....===.....MMM','MMM.....===.....MMM','MMMM....===....MMMM','MMMMMM..===..MMMMMM','MMMMMMMM===MMMMMMMM','MMMMMMMM===MMMMMMMM','MMMMMMMMMMMMMMMMMMM'],
-  objects:[['fi_sp_sheet',7,4,{talk:perform}],['fi_sp_lamp',9,9,{}],['glowshroom',4,5,{}],['glowshroom',14,5,{}],['mushroom_s',4,10,{}],['mushroom_s',14,10,{}],...SEATS.map(([x,y])=>['fi_sp_stool',x,y,{}])],
+  objects:[['fi_sp_stage',7,4,{talk:perform}],['fi_sp_lamp',9,9,{}],['glowshroom',4,5,{}],['glowshroom',14,5,{}],['mushroom_s',4,10,{}],['mushroom_s',14,10,{}],...SEATS.map(([x,y])=>['fi_sp_stool',x,y,{}])],
   npcs:SEATS.map(([x,y,id],i)=>({id:'sp_aud'+i,name:'AUDIENCE',sprite:'mini:'+id,x,y,dir:x<9?'right':'left',noturn:true,talk:s=>s.say('sp_aud'+i,WHISPER[i])})),
   exits:[{x:8,y:14,w:3,h:1,to:'hollow',at:[7,17],dir:'down',fixed:true}],
-  drawOver(g,cx,cy,t){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.1+Math.sin(t*.1)*.015;g.fillStyle='#ffd890';g.beginPath();g.moveTo(LAMP[0]-3,LAMP[1]-12);g.lineTo(LAMP[0]+3,LAMP[1]-12);g.lineTo(9*16+8+39,5*16-8);g.lineTo(9*16+8-39,5*16-8);g.fill();g.restore();},
+  drawOver(g,cx,cy,t){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=(SHOW.me?.17:.09)+Math.sin(t*.1)*.015;g.fillStyle='#ffd890';g.beginPath();g.moveTo(LAMP[0]-3,LAMP[1]-12);g.lineTo(LAMP[0]+3,LAMP[1]-12);g.lineTo(9*16+8+26,5*16-10);g.lineTo(9*16+8-26,5*16-10);g.fill();g.beginPath();g.ellipse(9*16+8,5*16-11,26,6,0,0,7);g.fill();g.restore();},
   update(W){const c=W.t-SHOW.clap,w=W.t-(SHOW.wild===undefined?-999:SHOW.wild)<150;for(const e of W.ents){if(!/^sp_aud/.test(e.id))continue;const i=+e.id.slice(6);if(e.z<=5){e.z=5;e.vz=0;if(SHOW.clap&&c>=0&&c<(w?150:60)&&(c+i*5)%(w?13:19)===0)e.vz=w?2.2:1.5;}}}});
 extendMap('hollow',{objects:[['fi_sp_gap',7,16,{}]],exits:[{x:7,y:16,w:1,h:1,to:'fi_sp_show',at:[9,13],dir:'up',fixed:true}]});
-defFind('sp_shadows',{map:'fi_sp_show',at:[9,4],flags:{c3_done:1},name:'THE LITTLE SHADOW THEATER',note:'Behind a gap in the trees, bugs sit and watch shadows on a bedsheet. For one night, the show was you.',
-  pic:()=>pic('picshow',72,72,p=>{p.rect(0,0,72,72,'#fbe0a8');p.ell(36,34,30,28,'#fff0c0');const c=HAND;p.ell(38,44,13,11,c);p.ell(28,48,8,7,c);p.limb([[40,36],[40,22],[36,10]],4.4,3,[c]);p.limb([[47,38],[54,26],[60,16]],4.4,3,[c]);p.poly([[26,72],[30,50],[52,50],[58,72]],c);p.ell(32,43,1.6,1.8,'#fbe0a8');})});
+defFind('sp_stage',{map:'fi_sp_show',at:[9,4],flags:{c3_done:1},name:'THE LITTLE STAGE',note:'There is a stage behind a gap in the trees, and bugs come to watch it every night. You went up there. You did not have a plan.',
+  pic:()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(SCENERY(),0,2,74,54,0,8,76,56);g.fillStyle='#b07440';g.fillRect(0,60,76,16);g.fillStyle='#c48850';for(let i=0;i<4;i++)g.fillRect(4+i*20,60,9,16);g.globalAlpha=.4;g.fillStyle='#fff0b0';g.beginPath();g.ellipse(38,66,20,6,0,0,7);g.fill();g.globalAlpha=1;Chars.draw(g,'player',38,67,'down',0,{t:0});const d=drape(17);g.drawImage(d,-2,4,22,66);g.save();g.translate(78,4);g.scale(-1,1);g.drawImage(d,0,0,22,66);g.restore();g.fillStyle='#b03048';g.fillRect(0,0,76,9);g.fillStyle='#f8d060';g.fillRect(0,9,76,2);return c;}});
 
-// ═════════ SOMEBODY IN THE POND ═════════ a pile of flat stones on the far shore
-/** Something you play right in the picture: the world stays on the screen. o:{update(toy),draw(g,toy),done} */
-Scenes.register('fi_sp_toy',{modal:true,enter(o){this.o=o;if(o.start)o.start(this);},update(){World.t++;World.updParts();this.o.update(this);},
-  draw(){X.save();X.scale(2,2);X.translate(-Math.round(World.cam.x*2)/2,-Math.round(World.cam.y*2)/2);this.o.draw(X,this);X.restore();if(this.o.hud)this.o.hud(this);}});
-const PEBBLE=()=>pic('pebble',9,7,p=>{p.ball(4,3,3,1.8,'#a8a4b8',{dither:.3});p.set(3,2,'#f0eef8');p.outline();});
-defObj('fi_sp_stones',{w:1,h:1,size:[20,16],art(p){const L=[[5,12,4,2.2,'#8c88a0'],[13,12,4,2.2,'#a09078'],[9,10,4.4,2.2,'#98a4b0'],[8,7,3.6,1.8,'#b4a89c'],[10,4.6,2.8,1.6,'#a8a4b8']];for(const[x,y,a,b,c]of L){p.ell(x,y+1,a,b,ramp(c)[0]);p.ball(x,y,a,b,c,{dither:.3});p.set(x-2,y-1,'#f4f0f8');}p.outline();p.behind=true;p.ell(10,14,9,1.8,'#1c164058');p.behind=false;}});
-/** One flight across the water. toy.r = how many times it skipped. best: how many the stone does by itself (the one that comes back) */
-const flight=(x0,y,dir,auto)=>({
-  start(q){q.x=x0;q.y0=y;q.n=0;q.u=0;q.len=22;q.h=20;q.dur=22;q.y=y;q.press=-99;q.early=false;q.pops=[];q.wait=0;q.sink=0;},
-  update(q){const T=q.t,W=Math.max(4,9-q.n*.6);q.pops=q.pops.filter(k=>T-k.t<46);if(q.sink){if(T-q.sink>40)Scenes.pop(q.n);return;}
-    const left=q.dur*(1-q.u);if(!auto&&(Input.pressed('a')||Input.tap)){Input.tap=null;if(q.n||q.u>.25){if(left<=W+3||q.wait)q.press=T;else q.early=true;}}
-    if(Test.fast&&!auto)q.press=T;
-    if(q.wait){q.wait--;if(T-q.press<=W){q.wait=0;this.skip(q);}else if(!q.wait)this.drown(q);return;}
-    q.u+=1/q.dur;q.x+=dir*q.len/q.dur;q.y=y-q.h*4*q.u*(1-q.u)-(q.n?0:8*(1-q.u));
-    if(q.u>=1){q.y=y;if(auto?q.n<auto:!q.early&&T-q.press<=W+3)this.skip(q);else if(auto){Sfx('knock',{v:.5,r:1.5});Scenes.pop(q.n);}else if(q.early)this.drown(q);else q.wait=Math.round(W);}},
-  skip(q){q.n++;q.u=0;q.early=false;q.press=-99;q.pops.push({x:q.x,n:q.n,t:q.t});Sfx('drip',{r:.8+q.n*.09});Sfx('splash',{v:.22,r:1.4});World.burst(q.x,y,'ring',1,{v:0,vy:0,g:0,life:26});World.burst(q.x,y-2,'drop',5,{c:'#d8f0ff',v:.8});if(auto){q.len=(q.goal||140)/auto;q.h=11;q.dur=15;if(q.n===auto){q.len=14;q.h=13;q.dur=16;}}
-    else{const k=Math.pow(.9,q.n);q.len=27*k;q.h=17*k;q.dur=Math.max(13,Math.round(24*k));if(q.x<39.6*16){q.sink=q.t;}}},
-  drown(q){q.sink=q.t;q.gone=true;Sfx('splash',{v:.7});World.burst(q.x,y-2,'drop',12,{c:'#c8e8ff',v:1.2});World.burst(q.x,y,'ring',2,{v:0,vy:0,g:0,life:34});},
-  draw(g,q){if(!q.gone){if(!auto&&!q.sink){const left=q.wait?0:q.dur*(1-q.u),lx=q.x+dir*q.len*(1-q.u),hot=left<=Math.max(4,9-q.n*.6)+3;g.strokeStyle=hot?'#ffe060':'rgba(255,255,255,.75)';g.lineWidth=1;g.beginPath();g.ellipse(lx,y,4+left*.55,2+left*.26,0,0,7);g.stroke();}
-      g.fillStyle='rgba(30,24,80,.35)';g.beginPath();g.ellipse(q.x,y+1,3.4,1.4,0,0,7);g.fill();g.drawImage(PEBBLE(),Math.round(q.x-4),Math.round(q.y-5));}
-    for(const k of q.pops){const a=q.t-k.t,z=Math.min(1,a/6);X.globalAlpha=clamp(2-a/23,0,1);H(String(k.n),k.x,y-10-ease.out(a/30)*12,Math.round(5+z*3+(k.n>4?2:0)),k.n>4?'#ffe060':'#fff','center');X.globalAlpha=1;}},
-  hud(q){if(auto||q.told>240)return;q.told=(q.told||0)+1;const s='Press '+(Input.mode==='touch'?'A or tap':Input.label('a'))+' when it hits the water';const w=textW(s,20)+32;UI.panel((GW-w)/2,GH-52,w,34,'dark');T(s,GW/2,GH-29,20,'#fff','center');}});
-const skipStones=async s=>{const best=num('fi_sp_skips'),p=World.player,n=num('fi_sp_throws');
-  if(await s.choose(null,best?`Flat stones, in a neat pile. Your best throw is *${best}.*`:'Flat stones, in a neat pile. The pond is very still.',['Throw one','Not now'],{cancel:1})!==0)return;
-  if(p.x!==49||p.y!==37)await s.walk('player',[49,37]);s.face('player','left');await s.wait(8);s.sfx('whoosh');p.vz=1.6;p.z=.01;const y=37*16+7,r=await s.scene('fi_sp_toy',flight(p.px,y,-1,0))||0;
-  setFlag('fi_sp_throws',n+1);if(r>best)setFlag('fi_sp_skips',r);await s.wait(20);
-  if(r<1){await s.read('*Plop.* It just sinks.');if(n<1)return;}else await s.read(r===1?'*One* skip!':`*${r}* skips!${r>best&&best?' That is your *best* one yet.':''}`);
-  if(r<3&&n<1&&!foundIt('sp_skip')){await s.read('The water goes still again.');return;}
-  // and then it comes back, one better
-  const k=Math.max(r,num('fi_sp_skips'),2)+1;await s.wait(60);s.sfx('drip');await s.wait(26);const f=flight(40.4*16,y,1,k),st=f.start;f.start=q=>{st(q);q.goal=p.px-6-40.4*16-26;q.len=12;};await s.scene('fi_sp_toy',f);s.burst([48.6,37],'dust',6);await s.wait(24);await s.emote('player','?',50);
-  if(!foundIt('sp_skip'))await s.read(['Your stone comes *back.*',`It skipped *${k}* times. You look at the man on the dock. He shakes his head. It was not him.`]);else await s.read(`It comes back. *${k}* skips. One better than you, as always.`);
-  // …almost nobody
-  PEEK.t=World.t;await s.wait(96);PEEK.t=-999;s.sfx('bubble');await s.wait(16);await s.found('sp_skip');};
-const PEEK={t:-999};
-defObj('fi_sp_peek',{w:1,h:1,solid:false,size:[4,4],art(){},draw(g,x,y,t){const a=t-PEEK.t;if(a<0||a>110)return;const k=a<16?ease.out(a/16):a>84?1-ease.in((a-84)/14):1,h=Math.round(9*k);if(h<1)return;g.save();g.beginPath();g.rect(x-4,y-22,26,18);g.clip();const im=BugArt.mini('backswim','right',(a>>4)&1);g.drawImage(im,x,y-4-h);g.restore();g.fillStyle='rgba(220,244,255,.8)';const w=9+Math.sin(t*.12);g.fillRect(Math.round(x+8-w),y-4,Math.round(w*2),1);}});
-extendMap('hollow',{objects:[['fi_sp_stones',50,37,{label:'Look',talk:skipStones}],['fi_sp_peek',44,37,{}]]});
-defFind('sp_skip',{map:'hollow',at:[50,37],times:3,flags:{c3_done:1},name:'SOMEBODY IN THE POND',note:'You skipped a stone across the pond, and somebody skipped it back. They always do one better than you.',
-  pic:()=>pic('picskip',32,32,p=>{for(let y=0;y<32;y++)for(let x=0;x<32;x++)p.set(x,y,y<10?'#7f9a78':'#5a54b0');p.rect(0,10,32,1,'#a8c0e8');for(const[x,y,a]of[[6,25,3],[15,20,4],[25,16,3]]){p.ring(x,y,a+1,a*.45,'#a8b8f0');}p.path([[6,24],[10,14],[15,19]],'#d8e0ff');p.path([[15,19],[20,10],[24,13]],'#d8e0ff');p.ball(25,12,4,2.4,'#b8b4c8');p.set(23,11,'#fff');p.outline();})});
+// ═════════ SOMEBODY IN THE POND ═════════ a periscope at the far shore. It turns to look at you.
+const SCOPE={dip:0,sway:0,blub:-99},BRASS=['#5c3a18','#94682c','#c89440','#ecc468','#fff0b0'];
+/** The top of it. d: -2 left … 0 straight at you … 2 right */
+const scopePic=d=>pic('scope'+d,30,34,p=>{p.limb([[15,33],[15,10]],3.2,3.2,BRASS);p.rect(11,20,9,2,BRASS[1]);p.rect(11,20,9,1,BRASS[4]);p.rect(11,28,9,2,BRASS[1]);p.rect(11,28,9,1,BRASS[4]);
+  const a=Math.abs(d),s=Math.sign(d);if(a===2){p.limb([[15,10],[15+s*8,9]],4.2,5,BRASS);p.ell(15+s*10,9,2.2,5.4,BRASS[1]);p.ell(15+s*10.6,9,1.3,4,'#8cd8f0');p.set(15+s*10,7,'#fff');}
+  else{p.ball(15,9,6.4,6.4,BRASS);const X=15+s*3;p.ell(X,9.4,5,5,BRASS[1]);p.ell(X,9.4,4,4,'#2c4c78');p.ell(X,9.8,3.2,3.2,'#58a8d8');p.ell(X-.6,9,1.8,1.8,'#b8ecfc');p.set(X-2,8,'#fff');p.set(X-1,7,'#fff');}p.outline();});
+defObj('fi_sp_scope',{w:1,h:1,size:[26,34],art(){},label:'Look',draw(g,x,y,t){const p=World.player,dx=p.px-x,dy=p.py+16-y,n=Math.hypot(dx,dy)>190,d=n?Math.round(Math.sin(t*.012)*2.4):Math.abs(dx)>Math.abs(dy)*1.6?Math.sign(dx)*2:Math.abs(dx)>10?Math.sign(dx):0,b=Math.sin(t*.05)*1.2,h=(30+b)*(1-SCOPE.dip),wy=y-3;
+  if(h>1){g.save();g.beginPath();g.rect(x-12,wy-50,40,50);g.clip();g.translate(x+8,wy);g.rotate(SCOPE.sway*.22);g.drawImage(scopePic(clamp(d,-2,2)),-15,Math.round(-h));g.restore();}
+  g.strokeStyle='rgba(222,240,255,.8)';g.lineWidth=1;for(const k of[0,1]){const q=(t*.02+k*.5)%1;g.globalAlpha=(1-q)*.9;g.beginPath();g.ellipse(x+8.5,wy+.5,5+q*8,1.6+q*2.6,0,0,7);g.stroke();}g.globalAlpha=1;
+  const u=t-SCOPE.blub;if(u<90)for(let i=0;i<9;i++){const q=(u-i*8)/22;if(q<0||q>1)continue;g.globalAlpha=1-q;g.strokeStyle='#e8f8ff';g.beginPath();g.arc(Math.round(x+8+Math.sin(i*2.4)*7)+.5,Math.round(wy-q*9)+.5,1+(i%3)+q,0,7);g.stroke();}g.globalAlpha=1;}});
+/** What you see down there. Backswimmers do everything upside down. */
+const POOLROOM=()=>pic('poolroom',176,132,p=>{for(let y=0;y<132;y++)for(let x=0;x<176;x++)p.set(x,y,['#2c6480','#34748c','#3c8498'][((x>>3)&1)+(((x*3+y*5)%37)<2?1:0)]);
+  p.rect(0,104,176,28,'#8a5c3c');for(let i=0;i<9;i++){p.rect(i*20,104,1,28,'#6a4028');p.rect(i*20+1,104,18,2,'#b07c50');}p.rect(0,100,176,4,'#e8c890');p.rect(0,100,176,1,'#fff0c8');
+  p.ell(88,118,56,9,'#a8405c');p.ell(88,117,52,7.4,'#d0607c');p.ell(88,117,40,5,'#e888a0');
+  p.gpoly([[96,54],[136,54],[142,112],[94,112]],ramp('#5c9c68'));p.ball(98,92,8,16,'#6cb078');p.ball(140,92,8,16,'#4c8c5c');p.ell(118,98,16,6,'#8ccc90');for(const x of[108,118,128])p.set(x,68,'#38704c');p.rect(100,110,4,6,'#6a4028');p.rect(134,110,4,6,'#6a4028');
+  p.rect(48,72,3,34,'#c89440');p.poly([[36,72],[42,48],[58,48],[64,72]],'#f8dc88');p.poly([[36,72],[42,48],[47,48],[42,72]],'#fff8d0');p.rect(36,72,28,2,'#c89440');p.ell(50,107,9,3,'#c89440');
+  p.ell(76,92,13,3.4,'#c08850');p.ell(76,91,13,3.2,'#e0b078');p.rect(75,94,3,16,'#8a5c3c');p.rect(72,83,8,6,'#f8f4ec');p.ring(81,86,2.4,2.4,'#f8f4ec');p.ell(76,83,4,1.4,'#8a4c2c');
+  p.rect(66,16,42,46,'#fbf4e0');p.rect(66,60,42,2,'#d8c8a0');p.rect(106,16,2,46,'#e8dcc0');p.rect(85,13,4,5,'#e84858');for(let i=0;i<3;i++)p.rect(71,48+i*4,[30,24,18][i],1,'#8a8098');p.outline();});
+const downThere={draw(g,k){g.save();g.translate(0,132);g.scale(1,-1);g.drawImage(POOLROOM(),0,0);Chars.draw(g,World.player.sprite,86,45,'down',0,{t:0});const look=k>130;g.save();g.translate(118,96);if(!look)g.rotate(Math.sin(k*.05)*.03);g.drawImage(BugArt.get('backswim',{frame:(k>>4)&1}),-34,-46,64,64);g.restore();if(!look){g.fillStyle='#fffdf4';g.fillRect(84,72,20,15);g.fillStyle='#a8a0b8';for(let i=0;i<5;i++)g.fillRect(86,74+i*2.6,i===2?10:16,1);}g.restore();
+    const e=clamp((k-150)/10,0,1);if(e>0){g.globalAlpha=e;g.fillStyle='#5c1c24';g.fillRect(0,0,176,132);const b=k%90<6?.08:1,sx=Math.sin(k*.05)*6;for(const[r,c]of[[64,'#7c2830'],[58,'#a83840'],[50,'#c85048'],[40,'#e87858']]){g.fillStyle=c;g.beginPath();g.ellipse(88+sx*.3,66,r,r*b,0,0,7);g.fill();}g.fillStyle='#1c0c18';g.beginPath();g.ellipse(88+sx,66,24,24*b,0,0,7);g.fill();if(b===1){g.fillStyle='#fff';g.beginPath();g.ellipse(78+sx,55,8,8,0,0,7);g.fill();g.fillRect(100+sx,76,4,4);}g.globalAlpha=1;}
+    // the round window you are looking through
+    g.fillStyle='#0c0a18';g.beginPath();g.rect(-2,-2,180,136);g.arc(88,66,62,0,7);g.fill('evenodd');g.strokeStyle='#94682c';g.lineWidth=5;g.beginPath();g.arc(88,66,64,0,7);g.stroke();g.strokeStyle='#ecc468';g.lineWidth=2;g.beginPath();g.arc(88,66,65,0,7);g.stroke();g.globalAlpha=.12;g.fillStyle='#fff';g.beginPath();g.ellipse(66,38,22,12,-.6,0,7);g.fill();g.globalAlpha=1;}};
+Scenes.register('fi_sp_down',{modal:true,update(){if(this.t===150)Sfx('pop',{r:.6});if(Test.fast||this.t>300||this.t>40&&this.t!==this._no&&(Input.pressed('a')||Input.pressed('b')||Input.tap)&&this.t>190){Input.tap=null;Scenes.pop(1);}},draw(){closeUp(176,132,g=>downThere.draw(g,this.t));}});
+const dip=async(s,to)=>{const a=SCOPE.dip;for(let i=1;i<=18;i++){SCOPE.dip=lerp(a,to,ease.inOut(i/18));await s.wait(1);}};
+const scopeTalk=async s=>{const old=foundIt('sp_scope');if(!flag('fi_sp_scope')){await s.read(['There is a *periscope* in the pond.','You step to the left. It turns to the left.']);setFlag('fi_sp_scope');}
+  const i=await s.choose(null,old?'The periscope nods. It knows you by now.':'It is looking right at you.',['Wave','Make a face','Look into it'],{cancel:0});
+  if(i===1){await s.emote('player','star',30);await dip(s,1);s.sfx('bubble');SCOPE.blub=World.t;await s.wait(34);s.sfx('bubble',{r:1.3});await s.wait(40);await s.read('Bubbles come up. A *lot* of bubbles. Somebody down there is laughing.');await dip(s,0);}
+  else if(i===2){s.sfx('squeak',{r:.7});await s.scene('fi_sp_down');await dip(s,1);s.sfx('splash',{v:.5});SCOPE.blub=World.t;await s.wait(30);await s.read(old?'You look at each other for a while. It is nice.':['A *backswimmer* lives down there. Everything in the room is upside down. That is how they like it.',"There was a picture on the wall. It was *you.* It said: *\"Human. Small. Very common.\"*"]);await dip(s,0);await s.found('sp_scope');}
+  else{for(let k=0;k<60;k++){SCOPE.sway=Math.sin(k*.3);if(k%20===0)s.sfx('squeak',{v:.4,r:1.2});await s.wait(1);}SCOPE.sway=0;await s.read('The periscope waves back. It does it with its whole body. It is *all* body.');}
+  SCOPE.dip=0;};
+extendMap('hollow',{objects:[['fi_sp_scope',48,37,{talk:scopeTalk}]]});
+defFind('sp_scope',{map:'hollow',at:[48,37],flags:{c3_done:1},name:'SOMEBODY IN THE POND',note:'There is a periscope in the pond, and somebody at the other end of it. They write about people the way you write about bugs.',
+  pic:()=>pic('picscope',32,32,p=>{for(let y=0;y<32;y++)for(let x=0;x<32;x++)p.set(x,y,y<14?'#7f9a78':'#5a54b0');p.rect(0,14,32,1,'#a8c0e8');const q=new Px(30,34);p.limb([[16,28],[16,11]],3.2,3.2,BRASS);p.ball(16,10,7,7,BRASS);p.ell(16,10.6,5.4,5.4,BRASS[1]);p.ell(16,10.6,4.4,4.4,'#2c4c78');p.ell(16,11,3.4,3.4,'#58a8d8');p.ell(15.4,10,2,2,'#b8ecfc');p.set(14,9,'#fff');p.outline();p.rect(4,28,24,4,'#5a54b0');p.ring(16,28,9,2.4,'#c8d8ff');})});
 
-// ═════════ THE ROCK THAT WALKS ═════════ between the crossroads and the pond. It only moves when nobody is looking.
-const ROCKS=[[32,41],[34,36],[37,36]];
-/** Where it is now. It takes its next step once you have looked at it and gone away. */
-const rock=()=>{let k=num('fi_sp_rock');if(k<2&&G.flags.fi_sp_rockseen&&World.player){const p=World.player,[x,y]=ROCKS[k];if(G.stats.steps-G.flags.fi_sp_rockseen>70&&(World.map.id!=='hollow'||Math.abs(p.x-x)>8||Math.abs(p.y-y)>7)){k++;setFlag('fi_sp_rock',k);setFlag('fi_sp_rockseen',0);}}return k;};
-const ROCK=legs=>pic('rock'+legs,24,20,p=>{if(legs){for(const x of[5,8,11])p.limb([[x,13],[x-2,16],[x-3,18]],1,.8,'#7a4a20');p.ball(3.6,12,2.8,2.6,'#b8702c');p.rect(2,11,1,2,'#1c1020');p.set(2,11,'#fff');}
-  p.ball(13,11.2,8.8,6.8,'#7c7488',{dither:.3});p.clip();const C=['#a8a0b4','#c8a880','#7888a0','#d8d0c8','#98705c','#88a090'];
-  for(const[x,y,a,b,c]of[[8,8,2.8,2.2,0],[13,6,3,2,1],[18,8,2.8,2.3,2],[6,13,2.4,2.3,3],[11,11.4,2.8,2.4,4],[16,12.4,3,2.4,5],[20,13,2.2,2.2,0],[9,16,2.8,1.8,2],[14.6,17,2.8,1.6,3],[19,17,2.6,1.6,1]]){p.ell(x,y,a+.8,b+.8,'#5c5468');p.ball(x,y,a,b,C[c]);p.set(x-1,y-1,'#fff8f0');}p.unclip();p.outline();p.behind=true;p.ell(13,17.6,9.4,1.8,'#1c164058');p.behind=false;});
-defObj('fi_sp_rock',{w:1,h:1,size:[22,18],art(){},label:'Look',draw(g,x,y,t,o){const legs=num('fi_sp_rock')===2&&!ROCKY.shy,b=legs?Math.round(Math.abs(Math.sin(t*.09))):0;g.drawImage(ROCK(legs?1:0),x-5,y-19-b);}});
-const ROCKY={shy:false};
-/** The groove it leaves behind */
-defObj('fi_sp_groove',{w:1,h:1,flat:true,solid:false,size:[4,4],art(){},draw(g,x,y,t,o){const L=o.o.pts;g.drawImage(pic('groove'+o.o.k,o.o.pw,o.o.ph,p=>{for(let i=1;i<L.length;i++){const[a,b]=L[i-1],[c,d]=L[i],n=Math.hypot(c-a,d-b);for(let k=0;k<n;k+=1){const u=k/n,X=lerp(a,c,u),Y=lerp(b,d,u)+Math.sin(k*.35)*.7;if(hash2(i,k,4)<.12)continue;p.rect(X,Y,2,2,'#3a305c6c');p.set(X,Y+2,'#fff4e850');if(k%5===0){p.set(X-2,Y-1,'#3a305c60');p.set(X+3,Y+3,'#3a305c60');}}}}),x,y-16);}});
-const rockTalk=async s=>{const k=num('fi_sp_rock'),seen=()=>setFlag('fi_sp_rockseen',Math.max(1,G.stats.steps));
-  if(k===0){await s.read(G.flags.fi_sp_rockseen?'Still a rock.':['A round little rock. There is a *groove* in the ground behind it, as if something dragged it here.','You watch it for a whole minute. It doesn\'t do anything. It\'s a rock.']);if(!G.flags.fi_sp_rockseen)seen();return;}
-  if(k===1){await s.read(G.flags.fi_sp_rockseen?'You turn around. You turn back. Still a rock.':['It is the same rock. But it was on the *other* side of the road before.','You are almost sure of it.']);if(!G.flags.fi_sp_rockseen)seen();return;}
-  ROCKY.shy=true;s.sfx('pop');await s.wait(16);await s.read(['The rock is at the water now. And it had *legs* a second ago.','It saw you. It is being a rock as hard as it can.']);
-  if(await s.choose(null,'What do you do?',['Look away','Stare at it'])!==0){await s.read('You stare at it. It is very good at this. It could do this all day.');ROCKY.shy=false;return;}
-  const p=World.player,d=OPP[p.dir],[rx,ry]=ROCKS[2];s.face('player',d);await s.wait(50);s.sfx('rustle',{v:.5});await s.wait(34);s.sfx('rustle',{v:.8});ROCKY.shy=false;await s.wait(30);s.face('player','rock');p.dir=dirTo(p.x,p.y,rx,ry);await s.emote('player','heart',40);
-  await s.read(['You look at the sky and whistle. Something small sniffs your shoe.','It is a *caddisfly larva.* It made that house itself, out of little stones, and it takes it along everywhere.']);
-  const i=await s.choose(null,'It looks at the pond. Then it looks at you.',['Come with me?','Go on home']);setFlag('fi_sp_rock',3);s.refresh();
-  if(i===0){s.sfx('heart');s.burst([rx,ry],'heart',6);await s.read('It thinks about it. It doesn\'t need to pack.');await s.bug('caddis',14);}
-  else{s.sfx('splash');s.burst([rx+1,ry],'drop',14,{c:'#c8e8ff'});await s.wait(30);await s.read('It walks into the water, house and all. One stone falls off. You can keep it.');await s.give('shinyrock',1);}
-  await s.found('sp_rock');};
-extendMap('hollow',{objects:[...ROCKS.map(([x,y],i)=>['fi_sp_rock',x,y,{if:()=>rock()===i,talk:rockTalk}]),
-  ['fi_sp_groove',32,42,{k:0,pts:[[8,0],[5,14],[10,28],[7,42]],pw:20,ph:46,if:()=>rock()===0}],['fi_sp_groove',32,37,{k:1,pts:[[8,76],[10,58],[22,38],[34,20],[40,2]],pw:52,ph:80,if:()=>rock()===1}],['fi_sp_groove',34,36,{k:2,pts:[[8,10],[24,12],[42,9]],pw:52,ph:18,if:()=>rock()===2}]]});
-defFind('sp_rock',{map:'hollow',at:[37,36],flags:{c3_done:1,fi_sp_rock:2},name:'THE ROCK THAT WALKS',note:'Every time you came back, it was closer to the water. You looked away, and it turned out to be a caddisfly larva, out for a walk with its house on.',pic:()=>pic('picrock',24,24,p=>{p.rect(0,0,24,24,'#7f9a78');p.stamp({w:24,h:20,d:(()=>{const q=ROCK(1).getContext('2d').getImageData(0,0,24,20).data;return new Uint32Array(q.buffer);})()},0,3);})});
+// ═════════ HOW LOW CAN YOU GO ═════════ a dead end of a glade north of the pond. Two twigs, one stick, and a line of bugs.
+const LIM={i:0,mine:null,who:null,k:0,squash:1,fell:0,boing:-99};
+const BARS=[14,9,5,0],TURN=150,LINE=[['pillbug',1],['cockroach',.7],['treehopper',1]];
+const limbar=()=>pic('limbar',40,6,p=>{p.limb([[2,3],[38,3]],1.5,1.3,'#d8a868');for(let i=0;i<5;i++)p.rect(6+i*7,2,3,3,i&1?'#e84858':'#f8f0e0');p.outline();});
+defObj('fi_sp_limbo',{w:3,h:3,solid:['...','...','###'],size:[48,60],art(){},label:'Look',draw(g,x,y,t){const X=x+24,Y=y-20,q=t%(TURN*3),n=Math.floor(q/TURN),u=(q%TURN)/TURN,mine=LIM.mine;
+  let who=mine?mine.id:LINE[n][0],k=mine?LIM.k:u<.55?u/.55*.86+.02:1.2,sq=mine?LIM.squash:LINE[n][1],h=BARS[LIM.i],hit=!mine&&n===2&&u>.3,drop=hit?clamp((u-.3)/.05,0,1):LIM.fell;if(!mine&&n===2&&k>.5&&k<1.1)k=.5;
+  if(!mine&&n===2&&u>.8)drop=1-clamp((u-.8)/.1,0,1);
+  const bug=(id,cx,cy,s,z=0,d='down',gold)=>{g.fillStyle='rgba(20,16,50,.25)';g.beginPath();g.ellipse(cx,cy,6,2,0,0,7);g.fill();const im=BugArt.mini(id,d,(t>>3)&1,{gold});g.drawImage(im,Math.round(cx-im.width/2-(1-s)*3),Math.round(cy+1-im.height*s-z),im.width+Math.round((1-s)*6),Math.round(im.height*s));};
+  // the ones who are waiting, and everybody who came to watch
+  LINE.forEach(([id],i)=>{const w=mine?i:(i-n+3)%3;if(!mine&&w===0)return;bug(id,X-10+(w-(mine?0:1))*16,Y-24,1,Math.sin(t*.1+i*2)>.8?1:0);});
+  const by=lerp(Y-20,Y+16,k),low=h<8&&k>.32&&k<.66?Math.min(sq,Math.max(.22,h/12)):k>.32&&k<.66?Math.min(1,sq,(h+2)/14):1,front=k>.5,wob=t-LIM.boing<30?Math.sin((t-LIM.boing)*.9)*(1-(t-LIM.boing)/30)*3:0,lift=h===0&&k>.38&&k<.62?3:0;
+  const gate=()=>{g.drawImage(pic('limpost',50,34,p=>{for(const s of[0,1]){const a=5+s*38;p.limb([[a,32],[a+(s?.6:-.6),16],[a,3]],1.9,1.3,'#8a5c38');p.limb([[a,8],[a+(s?-4:4),3]],1,.8,'#8a5c38');for(let i=0;i<4;i++)p.rect(a-2,31-[14,9,5,1][i]-1,4,1,'#f8e8b0');}p.outline();p.behind=true;p.ell(5,32,5,1.6,'#1c164050');p.ell(43,32,5,1.6,'#1c164050');p.behind=false;}),X-25,Y-31);
+    g.save();g.translate(X,Y-h-3-lift+drop*(h+1)+wob);g.rotate(drop?.12*drop:0);g.drawImage(limbar(),-20,-3);g.restore();};
+  const me=()=>{if(k<=1.02&&k>=0)bug(who,X,by,low,0,'down',mine&&mine.gold);};if(front){gate();me();}else{me();gate();}
+  if(!mine&&n===2&&u>.3&&u<.8)for(let i=0;i<3;i++){const a=t*.12+i*2.1;g.fillStyle='#fff8a0';g.fillRect(Math.round(X+Math.cos(a)*7),Math.round(Y-20+Math.sin(a)*2),2,2);}
+  bug('ladybug',X+38,Y+2,1,Math.max(0,Math.sin(t*.13))*3,'left');bug('honeybee',X+36,Y+17,1,3+Math.max(0,Math.sin(t*.13+2))*3,'left');}});
+/** How tall it is, in pixels, the way it walks around */
+const tallOf=b=>{const im=BugArt.mini(b.id,'down',0),d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let a=99,z=0;for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>40){a=Math.min(a,y);z=Math.max(z,y);}return z-a+1;};
+const under=async(s,sq,to=1,n=54)=>{const a=LIM.k;LIM.squash=sq;for(let i=1;i<=n;i++){LIM.k=lerp(a,to,i/n);if(i%9===0)s.sfx('tick',{v:.3,r:1.3});await s.wait(1);}};
+const limTalk=async s=>{const old=foundIt('sp_limbo'),b=lead(),C=t=>s.say('sp_lim',t);if(!b)return s.read('Two twigs, a stick, and a line of bugs. They are going *under* the stick.');const n=bugName(b),turn=G.stats.steps;
+  await C(old?'You came back! We made it *lower.*':'*How low* can you go? Everybody gets a turn! What have you got?');s.sfx('chirp');
+  const i=await s.choose(null,'There is a line of bugs. They all look at you.',[`Send ${n}`,'Go yourself','Just watch'],{cancel:2});if(i===2)return s.read('A treehopper goes next. He has a big *spike* on his back. He never makes it. He comes every day.');
+  if(i===1){await s.wait(20);await s.read('The stick comes up to your *ankle.* You step over it.');await s.emote('sp_lim','...',50);return C('That is the *opposite* of limbo.');}
+  const tall=tallOf(b)>12;LIM.mine={id:b.id,gold:b.gold};LIM.i=0;LIM.k=.02;LIM.fell=0;
+  try{s.sfx('bell',{v:.4});await under(s,1);s.sfx('applause',{v:.4});await s.wait(20);LIM.i=1;LIM.k=.02;s.sfx('tick');await C('*Lower!*');
+    if(tall){await under(s,1,.42,24);LIM.boing=World.t;s.sfx('bounce');s.sfx('bump');await s.wait(40);await s.read(`*Bonk.* *${n}* takes two steps back. It thinks about it.`);await under(s,1,.1,16);}
+    await under(s,.55);s.sfx('applause',{v:.6});s.burst([43,32],'star',8);await s.wait(24);LIM.i=2;LIM.k=.02;await C('*LOWER!*');await under(s,.3,1,80);s.sfx('squeak');s.sfx('applause');s.burst([43,32],'star',12);await s.wait(24);
+    LIM.i=3;LIM.k=.02;s.sfx('drop');await s.wait(20);await C('Only two of you left! *LOWEST!*');await s.read(`Now the stick is on the *ground.* *${n}* looks at the stick. Then it looks at you.`);
+    LIM.mine={id:'cockroach'};LIM.k=.02;await under(s,.22,1,96);s.sfx('fanfare');s.sfx('crowd');s.burst([43,32],'star',16);await s.wait(20);await s.read(old?`The cockroach wins again. *${n}* gets second place again. They shake hands. It takes a while.`:['The cockroach goes *under it anyway.* They can fit under almost anything.',`*${n}* gets second place!`]);}
+  finally{LIM.mine=null;LIM.i=0;LIM.k=0;LIM.fell=0;}
+  if(!old){await C('Here is your trophy. It is a rock. But it is a *nice* rock.');await s.give('shinyrock',1);await s.found('sp_limbo');}};
+extendMap('hollow',{objects:[['fi_sp_limbo',42,30,{if:()=>!c3Night(),talk:limTalk}]],npcs:[{id:'sp_lim',name:'JUDGE',sprite:'mini:cricket',x:41,y:32,dir:'right',noturn:true,if:()=>!c3Night(),talk:limTalk}]});
+defFind('sp_limbo',{map:'hollow',at:[43,32],flags:{c3_done:1},name:'HOW LOW CAN YOU GO',note:'Your best bug won second place in a limbo contest. A cockroach came first. A cockroach always comes first.',
+  pic:()=>{const c=pxCanvas(34,34,p=>{p.rect(0,0,34,34,'#8cae7c');p.ell(17,26,15,5,'#a8c490');for(const a of[4,30])p.limb([[a,30],[a,6]],1.9,1.4,'#8a5c38');p.limb([[3,15],[31,15]],1.5,1.4,'#d8a868');for(let i=0;i<4;i++)p.rect(6+i*6.4,14,3,3,i&1?'#e84858':'#f8f0e0');p.outline();}),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(BugArt.mini('cockroach','down',0),8,19,19,11);return c;}});
 
 // ═════════ FIVE SHY MUSHROOMS ═════════ a glade east of the stream, in the Hollow. They dance until you come close.
 const DANCE={a:[1,1,1,1,1],all:0,t:0};
@@ -254,34 +265,43 @@ defFind('sp_dancers',{map:'hollow',at:[38,16],flags:{c3_done:1},name:'FIVE SHY M
   pic:()=>pic('picshy',24,24,p=>{p.rect(0,0,24,24,'#7f9a78');p.rect(0,19,24,5,'#6a8468');p.gpoly([[8,11],[16,11],[17,21],[7,21]],'#f4e4d4');dome(p,12,11,9,8,'#e0605c');p.rect(9,15,2,1,'#3a2438');p.rect(13,15,2,1,'#3a2438');p.rect(11,17,2,1,'#3a2438');p.outline();}),
   tryIt:async()=>{G.gearOwned.capcap=1;G.gear.hat='capcap';World.load('hollow',38,17,'up');await Test.run(2,false);World.interact();}});
 
-// ═════════ A LID UNDER A LID ═════════ a side table in Le Sty
+// ═════════ TABLE FOR TWO ═════════ under a silver lid on a side table in Le Sty. Come back later, and later again.
 const STEEL=['#46587c','#7890b4','#a8bcd4','#d4e2ec','#f8fcff'];
 /** A silver lid, rx wide, bottom rim at cy */
 const lid=(p,cx,cy,rx,ry)=>{for(let y=-Math.ceil(ry);y<=0;y++)for(let x=-Math.ceil(rx);x<=Math.ceil(rx);x++){const a=x/(rx+.3),b=y/(ry+.5),q=a*a+b*b;if(q>1)continue;let v=Math.sqrt(1-q)*.4+.2-a*.3-b*.12;if(a>.42&&a<.62)v-=.2;if(a>.78)v+=.18;if(a<-.34&&a>-.56&&b>-.78&&b<-.12)v+=.42;p.set(cx+x,cy+y,p._tone(STEEL,clamp(v,0,.999),Math.round(cx+x),Math.round(cy+y),.4));}
   p.rect(cx-rx-1.4,cy,rx*2+3.8,Math.max(1,ry*.07),STEEL[3]);p.rect(cx-rx-1.4,cy+Math.max(1,ry*.07),rx*2+3.8,1,STEEL[0]);const k=Math.max(1.2,rx*.1);p.rect(cx-k*.5,cy-ry-k,k,k*1.2,STEEL[1]);p.ball(cx,cy-ry-k*1.7,k,k,STEEL,{});};
-const LID=i=>{const rx=[54,43,33.5,25,17.5,11,6][i],ry=rx*.86,w=Math.ceil(rx*2+10),h=Math.ceil(ry*1.34+8);return pic('lid'+i,w,h,p=>{lid(p,w/2,h-5,rx,ry);p.outline();});};
-Scenes.register('fi_sp_lids',{modal:true,enter(){this.n=0;this.fly=[];this.at=-99;this.end=0;},
-  up(){this.fly.push({i:this.n,t:this.t,s:this.n&1?-1:1});Sfx('clang',{r:.7*Math.pow(1.17,this.n),v:.8});Sfx('whoosh',{v:.35,r:1+this.n*.1});this.n++;this.at=this.t;if(this.n===7){this.end=this.t;Sfx('star');}},
-  update(){if(Test.fast){if(this.n<7)this.up();else Scenes.pop(7);return;}
-    if(this.end){if(this.t-this.end>90)Scenes.pop(7);return;}
-    if(Input.pressed('b')){Sfx('clang',{r:.6});Scenes.pop(this.n);return;}
-    if((Input.pressed('a')||Input.tap&&Input.tap.y<400)&&this.t-this.at>14){Input.tap=null;this.up();}},
-  draw(){const t=this.t;closeUp(176,132,g=>{g.drawImage(pic('lidback',176,132,p=>{for(let y=0;y<132;y++)for(let x=0;x<176;x++){const f=Math.sin(x*.32+Math.sin(x*.09)*2),v=.5+f*.36-y/420+(BAYER[((y&3)<<2)|(x&3)]-.5)*.14;p.set(x,y,['#3c1230','#581c40','#7a2850','#9c3860'][clamp(Math.floor(v*4),0,3)]);}
-      for(let y=92;y<132;y++)for(let x=0;x<176;x++){const f=Math.sin(x*.12+1)*Math.max(0,(y-104)/28),v=.8+f*.3-(y-92)/90;p.set(x,y,y<94?'#fff':['#b8a4bc','#dccfe0','#f0e8f0','#fffaff'][clamp(Math.floor(v*4),0,3)]);}
-      p.ell(88,105,72,11,'#c8b4cc');p.ell(88,102,70,10.4,'#fdfbff');p.ell(88,101.4,60,8.2,'#d8dcec');p.ell(88,102.4,59,7.6,'#eef2fa');}),0,0);
-    if(this.n>=7){const k=clamp((t-this.end)/12,0,1);g.save();g.translate(88,99);g.globalAlpha=.8;g.fillStyle='#fff6c0';for(let i=0;i<8;i++){const a=i*PI/4+t*.02,r=(12+Math.sin(t*.1+i)*3)*k;g.fillRect(Math.round(Math.cos(a)*r*1.6)-1,Math.round(Math.sin(a)*r-6)-1,2,2);}g.globalAlpha=1;g.restore();g.drawImage(pic('pea',12,12,p=>{p.ball(6,6,3.6,3.6,'#74c040',{spec:true});p.outline();}),82,90);}
-    else{const im=LID(this.n),w=t-this.at,s=w<20?Math.sin(w*.9)*(1-w/20)*1.4:0;g.fillStyle='rgba(120,100,150,.35)';g.beginPath();g.ellipse(88,102,im.width*.5,5,0,0,7);g.fill();g.drawImage(im,Math.round(88-im.width/2+s),102-im.height+3);}
-    for(const f of this.fly){const a=t-f.t;if(a>46)continue;const im=LID(f.i),u=a/46;g.save();g.translate(88+f.s*u*u*70,102-im.height/2-ease.out(u)*120);g.rotate(f.s*u*.9);g.drawImage(im,Math.round(-im.width/2),Math.round(-im.height/2));g.restore();}});
-    if(!this.end)UI.footer([['a','Lift the lid'],['b','Put it back']]);}});
-defObj('fi_sp_lid',{w:1,h:1,size:[24,34],art(p){const C=ramp('#f0e4ee');p.gpoly([[5,17],[19,17],[21,31],[3,31]],C,{from:[3,0],to:[21,0]});for(const x of[7,11,16])p.line(x,20,x-(x<12?1:0)+(x>12?1:0),30,'#c8b0c8');p.ell(12,17,9.4,3,'#fffaff');p.ell(12,17.4,7.4,1.8,'#d4dcec');lid(p,12,16,5,4.8);p.outline();p.behind=true;p.ell(12,31,11,2,'#1c164058');p.behind=false;}});
-const lidTalk=async s=>{const old=foundIt('sp_lids');if(!old)await s.read('A small table in the corner, with a silver lid on it. It smells *amazing.*');const n=await s.scene('fi_sp_lids')||0;
-  if(n<7){if(n)await s.read(n>2?'You put all the lids back. It must be a *very* small dinner.':'You put the lid back. Now you\'ll never know.');return;}
-  if(await s.choose(null,old?'There is a new pea.':['Seven lids. And under the last one: *one pea.*','It is still warm.'],['Eat the pea','Put all the lids back'])===0){s.sfx('chomp');await s.wait(30);await s.heal();await s.read(['It\'s the best pea you ever had.','You save a crumb for each of your bugs. Everybody feels *great.*']);}
-  else{for(let i=6;i>=0;i--){s.sfx('clang',{r:.7*Math.pow(1.17,i),v:.5});await s.wait(9);}await s.read(['*Clang. Clang. Clang. Clang. Clang. Clang. Clang.*','You leave the pea in peace.']);}
-  await s.found('sp_lids');};
+/** How far along they are: 0 the first date, 1 a noodle, 2 the question, 3 a family. It moves on when you have been away for a while. */
+const dateNow=()=>{let k=num('fi_sp_date');if(k<3&&G.flags.fi_sp_dateat&&G.stats.steps-G.flags.fi_sp_dateat>160){k++;setFlag('fi_sp_date',k);setFlag('fi_sp_dateat',0);}return k;};
+/** A pillbug who is so nervous that he is a ball */
+const NERVES=()=>pic('nerves',40,40,p=>{p.ball(20,21,15,15,'#7c94b0',{dither:.3});p.clip();for(let i=-3;i<=3;i++)p.curve(20+i*5.2-4,4,20+i*7.4,21,20+i*5.2-4,38,'#48587c');for(let i=-3;i<=3;i++)p.curve(20+i*5.2-3,5,20+i*7.4+1,20,20+i*5.2-3,36,'#b8cce0');p.unclip();p.ell(14,12,3,2,'#e4f0f8');p.outline();});
+const TABLECLOTH=()=>pic('datetable',176,132,p=>{for(let y=0;y<132;y++)for(let x=0;x<176;x++){const f=Math.sin(x*.32+Math.sin(x*.09)*2);p.set(x,y,['#2c1030','#441840','#602450','#7c3060'][clamp(Math.floor((.46+f*.32-y/520+(BAYER[((y&3)<<2)|(x&3)]-.5)*.14)*4),0,3)]);}
+  p.ell(88,122,84,18,'#a8b4cc');p.ell(88,119,84,17,'#f4f6fc');p.ell(88,118,74,13.6,'#ccd4e6');p.ell(88,119.4,73,13,'#e6ebf6');p.ell(60,112,26,2,'#ffffff');
+  for(const s of[-1,1]){p.limb([[88+s*9,92],[88+s*13,112]],2,1.6,'#9a6844');}p.ell(88,113,14,2.4,'#b8c0d8');
+  p.ell(88,84,31,8,'#e8dcf0');p.poly([[57,84],[119,84],[116,98],[110,93],[103,99],[95,94],[88,100],[81,94],[73,99],[66,93],[60,98]],'#d4c0e0');p.ell(88,83,31,7.4,'#fffaff');p.ell(88,82.4,27,5.6,'#f4e8f8');for(let i=0;i<7;i++)p.rect(64+i*8,90,1,5,'#b49cc8');
+  p.rect(86,62,5,19,'#f0a0b8');for(let i=0;i<4;i++)p.line(86,65+i*5,90,63+i*5,'#fff4f8');p.rect(88,59,1,3,'#4a2c30');p.ell(88,81,5,1.8,'#e8b850');p.outline();});
+const DATE={draw(g,k,n,calm){const b=(i,v=.07)=>Math.round(Math.sin(k*v+i*2)*1.2);g.drawImage(TABLECLOTH(),0,0);const im=(id,x,y,s=1,flip)=>{const a=BugArt.get(id,{frame:(k>>5)&1,flip});g.drawImage(a,Math.round(x-32*s),Math.round(y-60*s),64*s,64*s);};
+    const glow=.16+Math.sin(k*.21)*.03;g.save();g.globalCompositeOperation='lighter';for(const[r,a]of[[70,.5],[46,.7],[24,1]]){g.globalAlpha=glow*a;g.fillStyle='#ffb860';g.beginPath();g.ellipse(88,58,r,r*.8,0,0,7);g.fill();}g.restore();
+    const f=Math.sin(k*.3)*.8;g.fillStyle='#ff9c38';g.fillRect(87,Math.round(53-f),4,6);g.fillStyle='#fff4c0';g.fillRect(88,Math.round(55-f*.5),2,3);
+    if(n===0&&!calm)g.drawImage(NERVES(),Math.round(14+Math.sin(k*.9)*(k%70<26?1.4:.3)),74);else if(n===2)im('pillbug',36,104+b(1),1,true);else im('pillbug',34,108+b(1),1,true);
+    im('ladybug',144,108+b(2),1);
+    if(n===1){g.fillStyle='#8a4c30';g.fillRect(0,0,0,0);const y=74;for(const[c,o]of[['#8a5820',1],['#f8dc88',0]]){g.fillStyle=c;for(let i=0;i<=52;i++){const u=i/52;g.fillRect(62+i,Math.round(y+Math.sin(u*PI)*8+Math.sin(u*14+k*.1)*.8)+o,2,1);}}g.drawImage(pic('noodles',22,12,p=>{p.ell(11,8,9,3,'#d8dcec');p.ell(11,7,8,2.4,'#f4d078');for(let i=0;i<5;i++)p.curve(4+i*3,8,6+i*3,3,8+i*2,7,i&1?'#e0a840':'#fff0b0');p.ball(12,4,2.4,2,'#b8482c');p.outline();}),77,72);}
+    if(n===2){const q=k%40;g.drawImage(pic('ring',14,14,p=>{p.ring(7,9,3.6,3.6,'#f0b830',1.6);p.set(5,7,'#fff4b0');p.poly([[5,4],[9,4],[10,2.4],[7,0],[4,2.4]],'#a0ecff');p.set(6,2,'#fff');p.outline();}),64,64+b(1));if(q<16){g.fillStyle='#fff';const s=q<8?1:2;g.fillRect(71-s,65,s*2+1,1);g.fillRect(71,65-s,1,s*2+1);}}
+    if(n===3){for(let i=0;i<5;i++){const a=BugArt.mini(i&1?'ladylarva':'pillbug',i<3?'right':'left',(k+i*9>>3)&1),j=Math.max(0,Math.sin(k*.16+i*1.9))*5;g.drawImage(a,54+i*13,68-j+(i&1)*4);}}
+    else for(let i=0;i<2+n;i++){const q=(k*.4+i*37)%90,x=88+Math.sin(q*.09+i*3)*12+(i-1)*14,y=52-q*.5;g.globalAlpha=clamp(1.4-q/60,0,1)*(n?1:.7);g.fillStyle='#ff7a98';g.fillRect(x-2,y-1,2,2);g.fillRect(x+1,y-1,2,2);g.fillRect(x-2,y,5,2);g.fillRect(x-1,y+2,3,1);g.fillRect(x,y+3,1,1);}g.globalAlpha=1;}};
+Scenes.register('fi_sp_date',{modal:true,enter(a){this.n=a.n;this.calm=a.calm;},update(){if(Test.fast||this.t>50&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Scenes.pop(1);}},
+  draw(){const u=ease.in(clamp((this.t-14)/26,0,1));closeUp(176,132,g=>{DATE.draw(g,this.t,this.n,this.calm);if(u<1&&!this.calm){const a=pic('biglid',156,108,p=>{lid(p,78,98,72,84);p.outline();});g.drawImage(a,10,Math.round(18-u*150));}});if(this.t>70)UI.footer([['a','Put the lid back']]);}});
+defObj('fi_sp_lid',{w:1,h:1,size:[24,34],art(p){const C=ramp('#f0e4ee');p.gpoly([[5,17],[19,17],[21,31],[3,31]],C,{from:[3,0],to:[21,0]});for(const x of[7,11,16])p.line(x,20,x-(x<12?1:0)+(x>12?1:0),30,'#c8b0c8');p.ell(12,17,9.4,3,'#fffaff');p.ell(12,17.4,7.4,1.8,'#d4dcec');lid(p,12,16,5,4.8);p.outline();p.behind=true;p.ell(12,31,11,2,'#1c164058');p.behind=false;},
+  over(g,x,y,t){const Y=y+16,f=.5+Math.sin(t*.2)*.2;g.globalAlpha=f;g.fillStyle='#ffc860';g.fillRect(x+3,Y-18,11,1);g.globalAlpha=1;const q=t%170;if(q<60){g.globalAlpha=clamp(2-q/30,0,1);g.fillStyle='#ff7a98';const X=Math.round(x+8+Math.sin(q*.12)*2),V=Math.round(Y-26-q*.25);g.fillRect(X-2,V-1,2,2);g.fillRect(X+1,V-1,2,2);g.fillRect(X-1,V,3,2);g.fillRect(X,V+2,1,1);g.globalAlpha=1;}}});
+const lidTalk=async s=>{const n=dateNow(),seen=flag('fi_sp_dateat')>0;if(!foundIt('sp_date'))await s.read('A silver lid. There is *light* coming out from under it.');
+  s.sfx('clang',{r:1.4,v:.5});s.sfx('whoosh',{v:.3});await s.scene('fi_sp_date',{n});
+  if(n===0){if(!seen){await s.read(['A *table for two.* The ladybug is on time. The pillbug is so nervous that he is a *ball.*']);if(await s.choose(null,'She looks up at you. She shrugs.',['Whisper: "She likes you."','Put the lid back'],{cancel:1})===0){await s.scene('fi_sp_date',{n,calm:true});await s.read('The ball opens. *One* eye comes out. Then the other one. He says hello.');}else await s.read('You put it back very, very slowly.');}else await s.read('They are still on the *bread.* Give them time.');}
+  if(n===1)await s.read(seen?'It is a very long noodle.':['They ordered *one noodle.* He has one end. She has the other.','You put the lid back before it gets *weird.*']);
+  if(n===2){if(!seen){await s.read(['He is down on one knee. And another one. He has *fourteen* knees, so it takes a while.','Everybody holds their breath. You too.']);s.sfx('heart');await s.wait(30);await s.read('She says *yes!*');s.burst([1,4],'heart',14);s.sfx('applause',{v:.5});await s.wait(20);await s.read('They give you a piece of the cake. It is a *berry.* It is the whole cake.');await s.give('berry',1);}else await s.read('They are writing the guest list. It has *four hundred* aunts on it.');}
+  if(n===3)await s.read(seen?'Somebody is *under* the table now. Somebody is on the candle.':['Table for *seven!* The little ones are jumping on the table. Nobody is eating.','The ladybug and the pillbug both look very tired and very happy.']);
+  if(!seen)setFlag('fi_sp_dateat',Math.max(1,G.stats.steps));s.sfx('clang',{r:1.1,v:.4});await s.found('sp_date');};
 extendMap('pigsty',{objects:[['fi_sp_lid',1,4,{label:'Lift',talk:lidTalk}]]});
-defFind('sp_lids',{map:'pigsty',at:[1,4],flags:{c3_done:1,c3_pig:1},name:'A LID UNDER A LID',note:'You lifted seven silver lids, and under the last one there was a pea. You still think about that pea.',
-  pic:()=>pic('piclid',30,30,p=>{p.rect(0,0,30,30,'#7a2850');p.ell(15,25,14,3.4,'#fdfbff');lid(p,15,24,11,10);p.outline();})});
+defFind('sp_date',{map:'pigsty',at:[1,4],flags:{c3_done:1,c3_pig:1},name:'TABLE FOR TWO',note:'There is a very small dinner date under a lid at Le Sty. Every time you look, it is going better.',
+  pic:()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.save();g.translate(-50,-40);DATE.draw(g,20,1);g.restore();return c;}});
 
 // ═════════ UNCLE MORTIMER ═════════ a painting in Granny Oyster's house. His eyes follow you.
 /** f: brows 0..1, cheeks 0..1, lids 0..1 (1 shut), px py -1..1 where he looks, sulk */
@@ -330,27 +350,44 @@ extendMap('house_oyster',{objects:[['fi_sp_morty',8,1,{label:'Look',talk:stareTa
 defFind('sp_stare',{map:'house_oyster',at:[8,1],flags:{c3_done:1},name:'UNCLE MORTIMER',note:'He never lost a staring contest until he met you. You won by not touching anything at all.',
   pic:()=>pic('picmorty',64,64,p=>{const c=document.createElement('canvas');c.width=64;c.height=72;const g=c.getContext('2d');g.drawImage(MORTY(),0,0);morty(g,0,0,1,{brows:.4,cheeks:0,lids:0,px:0,py:0});const q=g.getImageData(0,4,64,64).data;for(let i=0;i<4096;i++)p.set(i%64,i>>6,'#'+[q[i*4],q[i*4+1],q[i*4+2]].map(v=>v.toString(16).padStart(2,'0')).join(''));})});
 
-// ═════════ THIRTY DOMINOES ═════════ under the bed, along the south end of the floor
-const DN=30,DC=['#f4ecd8','#f0707c','#58b8e8','#f8c850','#78c868'],DOM={t0:null,who:null,down:false,pop:null};
-/** Where number i stands, in pixels from the left end of the row */
-const domAt=i=>[6+i*7,-3+Math.round(Math.sin(i*.42)*4)];
-const domino=(c,f)=>pic('dom'+c+f,20,18,p=>{const a=[0,14,34,56,76][f]*PI/180,C=ramp(DC[c]),bx=6,by=15,w=3.4,h=11.4,R=(x,y)=>[bx+x*Math.cos(a)+y*Math.sin(a),by+x*Math.sin(a)-y*Math.cos(a)];
-  p.poly([R(0,0),R(w,0),R(w,h),R(0,h)],C[3]);p.poly([R(w-1.2,0),R(w,0),R(w,h),R(w-1.2,h)],C[1]);p.line(...R(.6,h/2),...R(w-.8,h/2),C[0]);for(const[x,y]of[[1.4,h*.25],[1.4,h*.75]])p.set(...R(x,y).map(Math.round),'#3a2848');p.set(...R(.5,h-.5).map(Math.round),'#fff');p.outline();});
-defObj('fi_sp_domino',{w:14,h:1,solid:false,size:[214,20],art(){},light:{x:110,y:-6,r:92,c:'#c8b8ff',a:.5},draw(g,x,y,t){if(DOM.who!==World.player){DOM.who=World.player;DOM.t0=DOM.pop=null;DOM.down=false;}   // a new visit: they stand again
-  for(let i=0;i<DN;i++){const[a,b]=domAt(i),k=DOM.down?4:DOM.t0===null?0:clamp(Math.floor((t-DOM.t0-i*4.6)/3),0,4);g.drawImage(domino(i%5,k),Math.round(x+a-6),y+b-14);}}});
-defObj('fi_sp_jack',{w:1,h:1,size:[26,30],art(){},label:'Look',light:{x:8,y:-22,r:46,c:'#ffe8b8',a:.95},draw(g,x,y,t){const a=DOM.pop===null?-1:t-DOM.pop,up=a>=0;
-  g.drawImage(pic('jackbox'+(up?1:0),28,40,p=>{const Y=20;p.gpoly([[4,Y+2],[24,Y+2],[24,Y+17],[4,Y+17]],ramp('#d84c68'));p.rect(4,Y+2,2,15,'#f08898');p.rect(22,Y+2,2,15,'#982c50');for(const[X,c]of[[9,'#f8d050'],[17,'#58c8d8']]){p.poly([[X+2,Y+6],[X+5,Y+9.5],[X+2,Y+13],[X-1,Y+9.5]],c);}p.rect(4,Y+15,20,2,'#f8d050');if(up){p.gpoly([[4,Y+2],[24,Y+2],[27,Y-3],[7,Y-3]],ramp('#a83858'));p.rect(5,Y+1,18,2,'#4a1838');}else{p.rect(3,Y,22,3,'#f8d050');p.rect(3,Y,22,1,'#fff0a8');}p.rect(25,Y+9,2,1,'#c8c8d8');p.outline();p.behind=true;p.ell(14,Y+17,12,2,'#1c164060');p.behind=false;}),x-6,y-38);
-  if(up){const h=14+18*Math.exp(-a*.03)*Math.abs(Math.cos(a*.16))+(a<8?a*1.4-11:0),s=Math.sin(a*.2)*7*Math.exp(-a*.014)+Math.sin(t*.05)*1.4;for(let i=0;i<=h;i++){const u=i/h,X=x+8+s*u*u+Math.sin(i*1.15)*3.4;g.fillStyle=Math.cos(i*1.15)>0?'#e8ecf8':'#8c94b0';g.fillRect(Math.round(X)-1,Math.round(y-19-i),2,1);}
-    g.drawImage(pic('jackhead',26,26,p=>{p.poly([[5,12],[1,3],[9,6],[13,0],[17,6],[25,3],[21,12]],'#7c58d0');p.poly([[13,0],[17,6],[25,3],[21,12],[13,12]],'#58c8a8');for(const[X,Y]of[[1,3],[13,1],[25,3]])p.ball(X,Y,1.6,1.6,'#f8d050');p.ball(13,15,8,7.4,'#f4d8b8',{dither:.3});p.rect(9,13,2,3,'#2c1c34');p.rect(15,13,2,3,'#2c1c34');p.set(9,13,'#fff');p.set(15,13,'#fff');p.ball(13,17,1.8,1.6,'#f05060');p.path([[9,19],[11,21],[15,21],[17,19]],'#a83848');p.poly([[6,22],[13,20],[20,22],[17,25],[9,25]],'#f8d050');p.outline();}),Math.round(x+8+s-13),Math.round(y-19-h-22));}}});
-const domTalk=async s=>{if(DOM.t0!==null||DOM.down){const i=await s.choose(null,'They are all lying down now.',['Set them up again','Walk away whistling'],{cancel:1});if(i===0){await s.fadeOut(20);await s.wait(20);DOM.t0=DOM.pop=null;DOM.down=false;for(let k=0;k<6;k++){s.sfx('tick',{r:.8+k*.05});await s.wait(9);}await s.fadeIn(20);await s.read('It takes you an hour. The last one is the hardest.');}else await s.read('*Whistle, whistle.* It was the wind.');return;}
-  const n=num('fi_sp_dom');if(await s.choose(null,n?'Somebody set them all up again.':['Dominoes. Somebody set up *thirty* of them, all in a row, under a bed.','Your finger is very close to the first one.'],['Push it','Do not push it'],{cancel:1})!==0){if(!n)await s.read('You walk away. That was the *hardest* thing you did all day.');return;}
-  const p=World.player,o=World.objs.find(o=>o.type==='fi_sp_domino'),ox=(o?o.x:8)*16;await s.pan(11,28,14);DOM.t0=World.t+6;s.sfx('knock',{v:.5});
-  for(let i=0;i<DN;i+=2){s.sfx('click',{r:.7+i*.03,v:.5});if(i===8)s.pan(18,28,70);await s.wait(9);}
-  DOM.down=true;DOM.pop=World.t;setFlag('fi_sp_dom',n+1);s.sfx('pop');s.sfx('bounce',{r:.7});s.sfx('squeak',{r:.7});for(const c of CAPS)World.burst(23*16+8,28*16-14,'spark',4,{c,v:1.6,g:.03,life:70});await s.wait(26);s.sfx('squeak',{r:.9});await s.wait(70);
-  if(!n)await s.read(['*BOING!*','That must have taken somebody all night. You look around. Nobody saw it but you.']);await s.camBack(20);await s.found('sp_domino');};
-extendMap('highunder',{objects:[['fi_sp_domino',9,28,{if:'c4_tri',label:'Look',talk:domTalk}],['fi_sp_jack',23,28,{if:'c4_tri',talk:async s=>s.read(DOM.pop===null?'A little box. It is shaking, a little bit. It is *waiting* for something.':'He nods at you. He can\'t stop nodding.')}]]});
-defFind('sp_domino',{map:'highunder',at:[10,28],flags:{c3_done:1,c4_done:1,c4_tri:1},name:'THIRTY DOMINOES',note:'Somebody set them up under the bed, one by one. You pushed the first one. Of course you did.',
-  pic:()=>pic('picdom',32,32,p=>{p.rect(0,0,32,32,'#3a3068');p.rect(0,24,32,8,'#4c4080');const D=(x,c,a)=>{const C=ramp(DC[c]),R=(u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),26+u*Math.sin(a)-v*Math.cos(a)];p.poly([R(0,0),R(5,0),R(5,15),R(0,15)],C[3]);p.poly([R(3.6,0),R(5,0),R(5,15),R(3.6,15)],C[1]);p.set(...R(2,4).map(Math.round),'#3a2848');p.set(...R(2,11).map(Math.round),'#3a2848');};D(1,1,.95);D(7,2,.7);D(15,3,.3);D(23,0,0);p.outline();})});
+// ═════════ THE LINE UNDER THE BED ═════════ a wind-up train on a loop of track. It goes into a shoebox, and it doesn't come out alone.
+const RAIL={ox:18,oy:27,w:112,h:64,r:18,l:11,t:11,R:101,b:55},RL=2*(RAIL.R-RAIL.l-2*RAIL.r)+2*(RAIL.b-RAIL.t-2*RAIL.r)+2*PI*RAIL.r,HALT=46,TRAIN={on:0,d:HALT,me:false,n:0};
+/** The point d pixels along the track from the top left: [x,y,direction it goes] */
+const onRail=d=>{const{r,l,t,R,b}=RAIL,A=R-l-2*r,B=b-t-2*r,Q=PI*r/2;d=((d%RL)+RL)%RL;const arc=(cx,cy,a0,u)=>{const a=a0+u/r;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,a+PI/2];};let q;
+  if(d<A)q=[l+r+d,t,0];else if((d-=A)<Q)q=arc(R-r,t+r,-PI/2,d);else if((d-=Q)<B)q=[R,t+r+d,PI/2];else if((d-=B)<Q)q=arc(R-r,b-r,0,d);else if((d-=Q)<A)q=[R-r-d,b,PI];else if((d-=A)<Q)q=arc(l+r,b-r,PI/2,d);else if((d-=Q)<B)q=[l,b-r-d,-PI/2];else q=arc(l+r,t+r,PI,d-B);
+  const c=Math.cos(q[2]),s=Math.sin(q[2]);return[q[0],q[1],Math.abs(c)>.6?(c>0?'right':'left'):s>0?'down':'up'];};
+defObj('fi_sp_track',{w:7,h:4,flat:true,solid:false,size:[4,4],art(){},draw(g,x,y){g.drawImage(pic('track',RAIL.w+4,RAIL.h+8,p=>{const N=Math.round(RL/6);for(let i=0;i<N;i++){const[a,b]=onRail(i*RL/N),[c,d]=onRail(i*RL/N+1),nx=-(d-b),ny=c-a,L=Math.hypot(nx,ny);p.line(a-nx/L*4.4,b-ny/L*3.6+5,a+nx/L*4.4,b+ny/L*3.6+5,'#6a4030',2);p.line(a-nx/L*4.4,b-ny/L*3.6+4,a+nx/L*4.4,b+ny/L*3.6+4,'#b87c4c');}
+    for(const s of[-1,1])for(let k=0;k<RL*2;k++){const[a,b]=onRail(k/2),[c,d]=onRail(k/2+1),nx=-(d-b),ny=c-a,L=Math.hypot(nx,ny),X=a+s*nx/L*3,Y=b+s*ny/L*2.6+4;p.set(X,Y+1,'#3c3458');p.set(X,Y,k%9<3?'#ffffff':'#b8bcd8');}}),x,y-RAIL.h);}});
+const ENG=(d,f)=>pic('eng'+d+f,34,32,p=>{const RD=ramp('#d84848'),BK=ramp('#3c4468'),GD=ramp('#f0b838'),W=(x,y,r)=>{p.ell(x,y,r,r,'#2c2440');p.ell(x,y,r-1.2,r-1.2,'#f0b838');p.line(x+(f?-r+1.6:0),y+(f?0:-r+1.6),x+(f?r-1.6:0),y+(f?0:r-1.6),'#8a5820');};
+  if(d==='side'){p.rect(3,22,28,3,BK[1]);p.gpoly([[4,8],[14,8],[14,23],[4,23]],ramp('#3c88c8'));p.rect(2,6,14,3,BK[2]);p.rect(2,6,14,1,BK[4]);p.rect(6,11,6,6,'#fff0b0');p.rect(6,11,6,1,'#fffbe8');p.ball(22,17,9,6,RD);p.rect(14,11,10,12,RD[2]);p.rect(14,11,10,2,RD[4]);p.rect(14,20,14,3,RD[1]);p.rect(18,11,2,12,GD[2]);p.rect(24,11,2,12,GD[2]);p.rect(22,4,4,8,BK[2]);p.rect(20,2,8,3,BK[3]);p.rect(20,2,8,1,BK[4]);p.ball(16.6,9.6,2,2,GD);p.ball(30,16,2,2.4,'#fff6c0');W(8,25,3.6);W(18,25,3.6);W(26,26,2.6);p.poly([[29,23],[33,28],[27,28]],GD[1]);}
+  else{const fr=d==='down';p.rect(7,22,20,4,BK[1]);p.rect(8,7,18,16,fr?RD[2]:'#3c88c8');if(fr){p.ball(17,15,8,8,RD);p.ring(17,15,5.6,5.6,GD[2]);p.ball(17,15,3,3,'#fff6c0');p.rect(15,2,5,7,BK[2]);p.rect(13,1,9,3,BK[3]);p.poly([[9,24],[25,24],[21,29],[13,29]],GD[1]);}else{p.rect(6,5,22,3,BK[2]);p.rect(6,5,22,1,BK[4]);p.rect(11,10,12,7,'#fff0b0');}W(8,26,2.6);W(26,26,2.6);}p.outline();});
+const CAR=(c,d,f)=>pic('car'+c+d+f,28,20,p=>{const C=ramp(c),W=x=>{p.ell(x,15,2.8,2.8,'#2c2440');p.ell(x,15,1.6,1.6,'#f0b838');p.set(x+(f?1:0),15+(f?0:1),'#8a5820');};if(d==='side'){p.rect(2,5,24,9,C[2]);p.rect(2,5,24,2,C[4]);p.rect(2,12,24,2,C[1]);p.rect(13,7,1,5,C[1]);p.rect(1,12,1,2,'#3c4468');p.rect(26,12,1,2,'#3c4468');W(7);W(21);}else{p.rect(5,5,18,9,C[2]);p.rect(5,5,18,2,C[4]);p.rect(5,12,18,2,C[1]);W(7);W(21);}p.outline();});
+const PAL=[['bunny'],['silverfish'],['bedbug'],['clothesmoth']];
+const FLUFF=()=>pic('fluff',18,18,p=>{const G_=ramp('#a8a0b8');p.limb([[6,9],[5,3]],1.4,1.6,G_);p.limb([[11,9],[13,3]],1.4,1.6,G_);for(let i=0;i<8;i++)p.ball(9+Math.cos(i*.8)*4,11+Math.sin(i*.8)*3,2.6,2.4,G_);p.ball(9,11,5,4.4,G_,{amb:.3});p.rect(7,10,1,2,'#fff8c0');p.rect(11,10,1,2,'#fff8c0');p.outline();});
+const drawTrain=(g,X0,Y0,t)=>{const T=TRAIN,L=[0,1,2].map(i=>({i,q:onRail(T.d-i*25)})).sort((a,b)=>a.q[1]-b.q[1]),f=(T.d>>2)&1;
+  for(const{i,q}of L){const x=X0+q[0],y=Y0+q[1]+6,side=q[2]==='left'||q[2]==='right',fl=q[2]==='left',b=T.on?((T.d>>1)+i)&1:0;g.fillStyle='rgba(20,10,40,.35)';g.beginPath();g.ellipse(x,y+1,side?14:10,2.6,0,0,7);g.fill();g.save();g.translate(Math.round(x),Math.round(y-b));
+    if(i===0){g.save();if(fl)g.scale(-1,1);g.drawImage(ENG(side?'side':q[2],f),-17,-30);if(side){g.translate(-17,-15);g.scale(Math.cos(t*(T.on?.4:.03))||.1,1);g.drawImage(pic('windkey',12,12,p=>{p.ring(6,3.4,3,2.8,'#f0c858',1.6);p.ring(6,8.6,3,2.8,'#c89440',1.6);p.rect(5,5,3,2,'#fff0b0');p.outline();}),-6,-6);}g.restore();if(T.n>2)g.drawImage(BugArt.mini('clothesmoth',fl?'left':'right',(t>>3)&1),-16,-44+Math.sin(t*.2));}
+    else{if(i===1&&T.me)Chars.draw(g,World.player.sprite,0,-2,side?q[2]:q[2],0,{t});
+      if(i===2){if(T.n>0)g.drawImage(FLUFF(),-15,-24-((t>>3)&1));if(T.n>1)g.drawImage(BugArt.mini('silverfish',fl?'left':'right',(t>>3)&1),-1,-23+((t>>3)&1));}
+      if(i===1&&T.n>3)g.drawImage(BugArt.mini('bedbug',fl?'left':'right',(t>>3)&1),fl?-20:4,-25);
+      g.save();if(fl)g.scale(-1,1);g.drawImage(CAR(i===1?'#f0b838':'#58a878',side?'side':'end',f),-14,-17);g.restore();}
+    g.restore();if(i===0&&T.on&&t%7===0)World.parts.push({k:'puff',x:x+(side?fl?-7:7:0),y:y-32,vx:0,vy:-.3,g:0,t:0,life:22});}};
+const SHOEBOX=()=>pic('shoebox',64,44,p=>{const C=ramp('#c89058'),L=ramp('#e06c50');p.rect(4,14,56,26,C[2]);p.rect(4,14,3,26,C[3]);p.rect(56,14,4,26,C[1]);p.rect(2,8,60,8,L[2]);p.rect(2,8,60,2,L[4]);p.rect(2,14,60,2,L[1]);p.gpoly([[6,2],[58,2],[62,8],[2,8]],[L[2],L[3],L[4],L[4]]);p.line(6,2,58,2,L[4]);p.rect(24,20,20,11,'#fff4dc');p.rect(24,30,20,1,'#c8b088');p.ell(31,26,5,2.6,'#5878c8');p.rect(33,22,4,4,'#5878c8');p.rect(26,28,12,1,'#2c2440');p.rect(40,23,2,5,'#e06c50');for(const s of[0,1]){const x=s?54:5;p.poly([[x,40],[x,26],[x+5,26],[x+5,40]],'#1c1230');p.rect(s?53:10,25,1,15,C[4]);}p.outline();p.behind=true;p.ell(32,40,32,3,'#1c164060');p.behind=false;});
+defObj('fi_sp_train',{w:4,h:1,size:[70,34],art(){},label:'Look',light:{x:58,y:-8,r:44,c:'#ffe8b8',a:.95},draw(g,x,y,t){if(!TRAIN.on)drawTrain(g,RAIL.ox*16,RAIL.oy*16,t);}});
+defObj('fi_sp_box',{w:3,h:1,size:[64,44],art(){},text:'A shoebox. There is a hole in each end, and it is *dark* in there. Somebody is whispering.',draw(g,x,y,t){const sh=TRAIN.on&&TRAIN.in?Math.round(Math.sin(t*1.3)):0;if(!TRAIN.on)g.drawImage(SHOEBOX(),x-8+sh,y-41);},over(g,x,y,t){if(TRAIN.on){drawTrain(g,RAIL.ox*16,RAIL.oy*16,t);const sh=TRAIN.in?Math.round(Math.sin(t*1.3)):0;g.drawImage(SHOEBOX(),x-8+sh,y+16-41);}}});
+const TOOT=async s=>{s.sfx('horn',{v:.5,r:1.7});await s.wait(12);s.sfx('horn',{v:.5,r:1.7});await s.wait(18);};
+const trainTalk=async s=>{const old=foundIt('sp_train'),p=World.player,tail=(World.tail||[]).filter(f=>!f.hidden),A=t=>s.say('sp_cond',t);if(!old)await s.read('A wind-up train. The *key* is turning, very slowly.');
+  if(await s.choose(null,'There is an empty seat behind the engine.',['Get on','Not now'],{cancel:1})!==0)return;
+  await A(old?'Ticket, please. You know I *love* a ticket.':'*Ticket,* please!');await s.read(old?'You give him another *candy wrapper.*':'You don\'t have a ticket. You give him a *candy wrapper.*');s.sfx('eat');await s.wait(24);s.sfx('eat',{r:1.2});await s.wait(20);await A(old?'Delicious. *All aboard!*':'Mmm. *First class.* All aboard!');
+  const back=[p.x,p.y,p.dir];try{p.hidden=true;tail.forEach(f=>f.hidden=true);Object.assign(TRAIN,{me:true,on:1,d:HALT,n:0,in:0});s.sfx('dig',{r:1.6,v:.5});await s.wait(16);await TOOT(s);const end=HALT+RL*4;let v=0,wasIn=0;
+    while(TRAIN.d<end){v=Math.min(1.9,v+.03,Math.max(.35,(end-TRAIN.d)*.03));if(Test.fast)v=40;TRAIN.d+=v;const q=onRail(TRAIN.d-25),inn=q[1]>40&&q[0]>28&&q[0]<76?1:0;if(inn&&!wasIn){s.sfx('door',{v:.3,r:.7});}if(!inn&&wasIn&&TRAIN.n<4){TRAIN.n++;s.sfx('pop',{r:.9+TRAIN.n*.12});}wasIn=TRAIN.in=inn;if(World.t%8===0)s.sfx('tick',{v:inn?.12:.3,r:World.t%16?1.5:1.2});await s.wait(1);}
+    TRAIN.d=HALT;await TOOT(s);await s.wait(20);await s.read(old?'Everybody gets off. The dust bunny wants to go *again.*':['You get off. Then a dust bunny gets off. Then *three more* passengers.','You did not see anybody get on.']);}
+  finally{Object.assign(TRAIN,{me:false,on:0,d:HALT,n:0,in:0});p.hidden=false;tail.forEach(f=>f.hidden=false);s.place('player',...back);}
+  await s.found('sp_train');};
+extendMap('highunder',{objects:[['fi_sp_track',RAIL.ox,RAIL.oy,{if:'c4_tri'}],['fi_sp_train',19,27,{if:'c4_tri',talk:trainTalk}],['fi_sp_box',20,30,{if:'c4_tri',label:'Look'}]],
+  npcs:[{id:'sp_cond',name:'CONDUCTOR',sprite:'mini:silverfish',x:18,y:26,dir:'right',noturn:true,if:'c4_tri',talk:async s=>s.say('sp_cond',foundIt('sp_train')?'Next train is *right now.* It is always right now.':['This line goes from *here* to *here.* It is very popular.','No food on the train. ...Unless it is *paper.*'])}]});
+defFind('sp_train',{map:'highunder',at:[20,27],flags:{c3_done:1,c4_done:1,c4_tri:1},name:'THE LINE UNDER THE BED',note:'You rode a toy train around under the bed. Every time it came out of the shoebox there was somebody new on it.',
+  pic:()=>pic('pictrain',36,36,p=>{p.rect(0,0,36,36,'#3a3068');p.rect(0,27,36,9,'#4c4080');for(let i=0;i<7;i++)p.rect(1+i*5.4,31,3,3,'#b87c4c');p.rect(0,31,36,1,'#e8ecf8');const q=ENG('side',0).getContext('2d').getImageData(0,0,34,32).data;p.stamp({w:34,h:32,d:new Uint32Array(q.buffer)},1,2);})});
 
 // ═════════ A CLOUD THAT LOOKS LIKE SOMEBODY ═════════ a cushion on the edge of the sky
 const CW=76,CH=64,SOFT=['#8c9ce0','#b0c0f2','#d2defc','#edf3ff','#ffffff'];
