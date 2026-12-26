@@ -36,7 +36,7 @@ const MOVES={},LEARN={};
     ['Ground Pound',80,95,'quake',null,'The worms complain about the noise.'],
     ['Raptor Strike',85,95,'slash',{crit:.25},'Too fast to see. Often critical.'],
     ['Champion Throw',90,90,'horn',null,'A hundred times its own weight, over the shoulder.'],
-    ['Stampede',100,85,'quake',null,'Six legs. Very loud legs.'],
+    ['Trample',100,85,'quake',null,'Six legs. Very loud legs.'],
     ['Lose Your Head',100,90,'slash',{crit:.15},"A mantis thing. Don't ask."],
     ['Titan Press',110,90,'slam',{recoil:.25},'Everything it has. Hurts a bit.'],
     ['All Hail',90,100,'light',up({atk:1},{chance:1}),'Everyone bows. Even the grass. Raises Attack.'],
@@ -153,11 +153,11 @@ const MOVES={},LEARN={};
   learn('strider','1 Splash|3 Surface Skate|7 Numbing Jab|12 Ripple|17 Rowing Kick|23 Gone Fishing|30 Tidal Slam|40 Deep Pressure');
   learn('stag','1 Bite|4 Headbutt|9 Jaw Lock|14 Wing Case|18 Horn Toss|25 Shell Slam|31 Dig|38 Champion Throw|46 Titan Press');
   learn('bee','1 Gust|4 Sting|9 Pollen Puff|14 Waggle Dance|18 Buzz Saw|26 Swarm Call|34 Dive Bomb|43 Hurricane');
-  learn('stinkbug','1 Bite|4 Stink Cloud|9 Headbutt|14 Wing Case|19 Cyanide Curl|26 Shell Slam|34 Ground Pound|42 Stampede');
+  learn('stinkbug','1 Bite|4 Stink Cloud|9 Headbutt|14 Wing Case|19 Cyanide Curl|26 Shell Slam|34 Ground Pound|42 Trample');
   learn('worm','1 Spore Puff|4 Slime Trail|9 Compost|14 Dig|20 Root Drain|27 Sand Trap|35 Ground Pound|43 Landslide');
   learn('cricket','1 Gust|4 Swift Dart|9 Lullaby|14 Headbutt|19 Buzz Saw|27 Dive Bomb|35 Loud Hour|43 Hurricane');
   learn('ladylarva','1 Bite|5 Stink Cloud|10 Headbutt|16 Jaw Lock|22 Curl Up');
-  learn('ladybug','1 Bite|5 Stink Cloud|10 Headbutt|14 Wing Buffet|19 Wing Case|26 Shell Slam|34 Swarm Call|41 Stampede');
+  learn('ladybug','1 Bite|5 Stink Cloud|10 Headbutt|14 Wing Buffet|19 Wing Case|26 Shell Slam|34 Swarm Call|41 Trample');
   learn('cocoon','1 Spore Puff|4 Cocoon|8 Silk Shot|11 Headbutt|16 Root Drain|20 Compost');
   learn('monarch','1 Spore Puff|4 Cocoon|6 Silk Shot|7 Gust|12 Scale Dust|18 Toxin|24 Long Migration|32 Dive Bomb|41 Hurricane');
   learn('silkworm','1 Spore Puff|3 Silk Shot|6 Headbutt|9 Compost|14 Cocoon|19 Root Drain');
@@ -193,7 +193,7 @@ const MOVES={},LEARN={};
   learn('luna','1 Gust|4 Scale Dust|9 Silk Shot|15 Lullaby|21 Moonbeam|29 Long Migration|36 Dive Bomb|44 Hurricane');
   learn('atlas','1 Gust|4 Scale Dust|9 Silk Shot|15 Wing Buffet|21 Venom Spit|27 Moonbeam|35 Dive Bomb|43 Hurricane');
   learn('orchid','1 Spore Puff|4 Ambush|9 Pollen Puff|15 Leaf Cutter|22 Blend In|29 Flower Trap|37 Raptor Strike|45 Zombie Spores');
-  learn('treehopper','1 Bite|4 Headbutt|9 Curl Up|15 Horn Toss|21 Numbing Jab|27 Shell Slam|35 Champion Throw|43 Stampede');
+  learn('treehopper','1 Bite|4 Headbutt|9 Curl Up|15 Horn Toss|21 Numbing Jab|27 Shell Slam|35 Champion Throw|43 Trample');
   // The Hive
   learn('honeybee','1 Gust|4 Sting|9 Waggle Dance|14 Pollen Puff|19 Buzz Saw|25 Swarm Call|33 Dive Bomb|41 Royal Decree');
   learn('yellowjacket','1 Sting|5 Venom Spit|10 Swift Dart|15 Numbing Jab|21 Barbed Tail|27 Bad Mood|33 Deep Sting|42 Last Nerve');
@@ -211,9 +211,9 @@ const MOVES={},LEARN={};
   learn('scorpion','1 Sting|5 Bite|10 Venom Spit|16 Pincer Snap|22 Wing Case|28 Barbed Tail|35 Deep Sting|44 Last Nerve');
   learn('scarab','1 Bite|5 Headbutt|10 Compost|16 Dung Ball|22 Mighty Lift|29 Ground Pound|37 Champion Throw|45 Landslide');
   learn('camelspider','1 Sting|4 Pounce|9 Jaw Lock|16 Pincer Snap|22 Dig|28 Bad Mood|34 Fang Rush|43 Last Nerve');
-  learn('jewel','1 Bite|4 Flicker|9 Wing Case|15 Headbutt|21 Jewel Flash|28 Shell Slam|35 Moonbeam|42 Stampede');
+  learn('jewel','1 Bite|4 Flicker|9 Wing Case|15 Headbutt|21 Jewel Flash|28 Shell Slam|35 Moonbeam|42 Trample');
   // Mushi City
-  learn('cockroach','1 Bite|4 Ambush|9 Stink Cloud|15 Roll Out|21 Shell Slam|28 Compost|35 Ground Pound|43 Stampede');
+  learn('cockroach','1 Bite|4 Ambush|9 Stink Cloud|15 Roll Out|21 Shell Slam|28 Compost|35 Ground Pound|43 Trample');
   learn('silverfish','1 Spore Puff|4 Paper Cut|10 Swift Dart|16 Leaf Cutter|22 Dig|29 Red Tape|37 Zombie Spores');
   learn('housefly','1 Gust|4 Swift Dart|9 Stink Cloud|15 Buzz Saw|21 Tailwind|28 Swarm Call|35 Dive Bomb|43 Hurricane');
   learn('jumper','1 Sting|4 Pounce|9 Silk Shot|15 Numbing Jab|21 Waggle Dance|28 Fang Rush|36 Deep Sting|44 Last Nerve');
@@ -227,8 +227,8 @@ const MOVES={},LEARN={};
   learn('leafcutter','1 Spore Puff|4 Bite|10 Compost|15 Leaf Cutter|22 Burning March|30 Fungal Bloom|38 Zombie Spores|46 Landslide');
   learn('armyant','1 Sting|4 Bite|9 Venom Spit|15 Burning March|22 Jaw Lock|28 Barbed Tail|35 Deep Sting|43 Last Nerve');
   learn('bullet','1 Sting|5 Bite|10 Numbing Jab|17 Pincer Snap|24 Bad Mood|31 Barbed Tail|38 Twenty-Four Hours');
-  learn('weaver','1 Bite|4 Silk Shot|9 Ambush|15 Snip Snap|22 Leaf Cutter|28 Shell Slam|36 Champion Throw|44 Stampede');
-  learn('antqueen','1 Bite|5 Curl Up|10 Headbutt|16 Compost|23 Burning March|30 Ground Pound|37 Royal Decree|45 Stampede');
+  learn('weaver','1 Bite|4 Silk Shot|9 Ambush|15 Snip Snap|22 Leaf Cutter|28 Shell Slam|36 Champion Throw|44 Trample');
+  learn('antqueen','1 Bite|5 Curl Up|10 Headbutt|16 Compost|23 Burning March|30 Ground Pound|37 Royal Decree|45 Trample');
   learn('aphid','1 Spore Puff|4 Slime Trail|9 Compost|15 Root Drain|22 Swarm Call|30 Sleepy Spores|36 Fungal Bloom');
   learn('lacewing','1 Gust|4 Bite|9 Swift Dart|15 Blood Sip|21 Buzz Saw|28 Moonbeam|36 Dive Bomb|44 Hurricane');
   learn('springtail','1 Spore Puff|3 Furcula Flip|9 Compost|16 Sleepy Spores|22 Root Drain|30 Meteor Flick|38 Zombie Spores');
@@ -237,7 +237,7 @@ const MOVES={},LEARN={};
   learn('weevil','1 Bite|4 Headbutt|14 Snip Snap|16 Leaf Cutter|23 Horn Toss|30 Ground Pound|38 Champion Throw|46 Titan Press');
   learn('bombardier','1 Stink Cloud|5 Bite|10 Venom Spit|16 Wing Case|22 Cyanide Curl|31 Boiling Spray|40 Toxin');
   // The Underroot
-  learn('watchbeetle','1 Bite|4 Headbutt|9 Curl Up|15 Knock Knock|21 Lullaby|27 Shell Slam|34 Loud Hour|42 Stampede');
+  learn('watchbeetle','1 Bite|4 Headbutt|9 Curl Up|15 Knock Knock|21 Lullaby|27 Shell Slam|34 Loud Hour|42 Trample');
   learn('trapdoor','1 Sting|5 Silk Shot|10 Venom Spit|17 Pincer Snap|25 Trapdoor|32 Fang Rush|38 Sand Trap|44 Last Nerve');
   learn('molecricket','1 Bite|4 Headbutt|10 Lullaby|15 Dig|22 Shell Slam|30 Ground Pound|37 Landslide|46 Titan Press');
   learn('velvetworm','1 Spore Puff|4 Slime Trail|9 Silk Shot|16 Root Drain|23 Pincer Snap|30 Glue Cannon|41 Landslide');
@@ -266,7 +266,7 @@ const MOVES={},LEARN={};
   learn('rattail','1 Spore Puff|5 Slime Trail|10 Air Bubble|16 Root Drain|22 Drain Gurgle|28 Dig|34 Cocoon');
   learn('dronefly','1 Spore Puff|5 Slime Trail|10 Air Bubble|16 Root Drain|22 Drain Gurgle|28 Dig|36 Waggle Dance|36 Dive Bomb|45 Hurricane');
   learn('moneyspider','1 Gust|4 Silk Shot|9 Numbing Jab|15 Long Migration|21 Tailwind|27 Swarm Call|35 Glue Cannon|43 Hurricane');
-  learn('tigerbeetle','1 Bite|4 Swift Dart|9 Jaw Lock|15 Snip Snap|21 Dig|28 Express Delivery|35 Raptor Strike|44 Stampede');
+  learn('tigerbeetle','1 Bite|4 Swift Dart|9 Jaw Lock|15 Snip Snap|21 Dig|28 Express Delivery|35 Raptor Strike|44 Trample');
   learn('fairyshrimp','1 Splash|4 Swift Dart|9 Dizzy Whirl|15 Rowing Kick|21 Tun Mode|28 Hundred Feet|35 Tidal Slam|42 Monsoon');
   learn('waterflea','1 Splash|4 Bean Hop|9 Headbutt|15 Ripple|20 Jet Stream|26 Swarm Call|32 Overclock|39 Tidal Slam|47 Monsoon');
   learn('horseshoe','1 Splash|5 Headbutt|11 Curl Up|17 Dig|23 Undertow|30 Shell Slam|36 Moonbeam|42 Tidal Slam|48 Titan Press');
@@ -274,11 +274,11 @@ const MOVES={},LEARN={};
 
 /** The ultimate for each type, used when the HUM meter is full. Never misses, never fails. */
 const BURSTS={
-  BEETLE:{name:'THE WHOLE STAMPEDE',t:'BEETLE',p:130,fx:'burst_BEETLE'},
-  FLYING:{name:'TEN QUINTILLION WINGS',t:'FLYING',p:130,fx:'burst_FLYING'},
-  AQUATIC:{name:'EVERY POND AT ONCE',t:'AQUATIC',p:130,fx:'burst_AQUATIC'},
-  MOLD:{name:"MOTHER'S FINGERTIPS",t:'MOLD',p:130,fx:'burst_MOLD'},
-  VENOM:{name:'THE LAST STINGER',t:'VENOM',p:130,fx:'burst_VENOM'},
-  COSMIC:{name:'SPECIAL DELIVERY',t:'COSMIC',p:130,fx:'burst_COSMIC'},
+  BEETLE:{name:'BEETLE STAMPEDE',t:'BEETLE',p:130,fx:'burst_BEETLE'},
+  FLYING:{name:'GIANT SWARM',t:'FLYING',p:130,fx:'burst_FLYING'},
+  AQUATIC:{name:'TIDAL WAVE',t:'AQUATIC',p:130,fx:'burst_AQUATIC'},
+  MOLD:{name:'MUSHROOM ERUPTION',t:'MOLD',p:130,fx:'burst_MOLD'},
+  VENOM:{name:'GIANT STINGER',t:'VENOM',p:130,fx:'burst_VENOM'},
+  COSMIC:{name:'METEOR SHOWER',t:'COSMIC',p:130,fx:'burst_COSMIC'},
   king:{name:'LONG LIVE THE KING',t:'BEETLE',p:190,fx:'burst_king'},
 };

@@ -78,12 +78,10 @@ const FxSpr=(()=>{
     wing:[34,30,p=>{p.gpoly([[2,22],[8,6],[22,1],[32,5],[30,16],[18,24],[6,27]],ramp('#6f94e0'),{from:[28,2],to:[4,26],dither:.4});p.line(4,22,26,5,'#dce8ff');p.line(5,23,28,13,'#dce8ff');p.ell(24,9,3,3,'#f8d860');p.ell(24,9,1,1,'#7a3c18');p.outline();}],
     wing2:[34,30,p=>{p.gpoly([[2,22],[8,6],[22,1],[32,5],[30,16],[18,24],[6,27]],ramp('#f09038'),{from:[28,2],to:[4,26],dither:.4});p.path([[2,22],[26,4]],'#48201c',2);p.path([[3,23],[28,14]],'#48201c',2);p.clip();p.path([[8,5],[22,0],[33,5],[30,17]],'#48201c',4);for(const[x,y]of[[15,3],[24,3],[29,8],[28,14]])p.set(x,y,'#fff');p.unclip();p.outline();}],
     wing3:[34,30,p=>{p.gpoly([[2,22],[10,8],[24,2],[32,8],[26,16],[30,28],[18,24],[6,27]],ramp('#90e0a8'),{from:[28,2],to:[4,26],dither:.4});p.line(4,22,26,7,'#f8fff0');p.ell(22,10,2.6,2.6,'#f0a0c8');p.outline();}],
-    parcel:[34,32,p=>{p.gpoly([[1,9],[16,2],[32,7],[17,15]],ramp('#d8a868'),{});p.poly([[1,9],[17,15],[17,31],[1,23]],'#b07c44');p.poly([[17,15],[32,7],[32,22],[17,31]],'#8c5c30');p.path([[8,5],[24,11],[24,27]],'#f0e0b0',2);p.poly([[4,14],[11,17],[11,23],[4,20]],'#f8f4e0');p.line(5,16,9,18,'#d84838');p.outline();}],
     crown:[40,28,p=>{p.gpoly([[2,26],[1,6],[10,15],[20,1],[30,15],[39,6],[38,26]],ramp('#f8c838'),{from:[0,2],to:[0,26]});p.rect(2,21,37,5,'#c87820');p.rect(2,21,37,1,'#fff0a0');for(const x of[8,20,32])p.ball(x,23,1.8,1.8,'#e84860');for(const[x,y]of[[1,5],[20,2],[39,5]])p.ball(x,y,2,2,'#fff4b0');p.outline('#6a3408');}],
     rubber:[44,56,p=>{p.ball(22,9,9,8,'#c84838',{spec:true});p.limb([[22,14],[22,34]],5,7,'#a83428');p.gpoly([[4,36],[40,36],[43,46],[1,46]],ramp('#8a5c38'),{from:[0,36],to:[0,46]});p.rect(2,47,41,6,'#38304c');p.rect(2,51,41,2,'#d83848');p.outline();}],
-    saucer:[86,30,p=>{p.ball(43,11,17,10,'#78e0d0',{dither:.5,spec:true});p.ball(43,17,41,8,'#8c98b8',{dither:.5});p.clip();p.rect(2,17,82,1,'#dce8f8');p.rect(0,21,86,3,'#4c5878');p.unclip();p.ell(43,25,10,3,'#b0fce0');p.outline();}],
     kingball:[16,16,p=>{p.ball(8,8,7,7,'#7c8498',{dither:.4});p.clip();for(const y of[3,6,9,12])p.curve(1,y,8,y+3,15,y,'#3c4258');p.unclip();p.set(5,4,'#fff');p.set(6,4,'#fff');p.outline('#f8c838');}],
-    delivered:[96,24,p=>ink(p,'DELIVERED')],inkVOID:[52,24,p=>ink(p,'VOID')],inkDENIED:[68,24,p=>ink(p,'DENIED')],inkRETURN:[68,24,p=>ink(p,'RETURN')],
+    inkVOID:[52,24,p=>ink(p,'VOID')],inkDENIED:[68,24,p=>ink(p,'DENIED')],inkRETURN:[68,24,p=>ink(p,'RETURN')],
     gnatA:[13,11,p=>{p.gpoly([[5,5],[2,0],[8,1],[8,5]],['#a8c8f0','#e0f4ff']);p.ball(6,7,4,2.4,'#4a4058');p.ell(10,7,1.6,1.6,'#c83848');p.outline('#181424');}],
     gnatB:[13,11,p=>{p.ball(6,5,4,2.4,'#4a4058');p.ell(10,5,1.6,1.6,'#c83848');p.gpoly([[5,6],[2,10],[8,9],[8,6]],['#88a8d8','#c8e0f8']);p.outline('#181424');}],
   };
@@ -382,7 +380,6 @@ const MoveFx=(()=>{
   const shapes=new Map();
   function shape(id,frame,col){const k=id+frame+col;let c=shapes.get(k);if(c)return c;c=makeCanvas(64,64);const g=c.getContext('2d');g.drawImage(BugArt.get(id,{flip:true,frame}),0,0);g.globalCompositeOperation='source-atop';g.fillStyle=col;g.fillRect(0,0,64,64);shapes.set(k,c);return c;}
   /** Draw something the right way round even when the stage is mirrored (lettering) */
-  function upright(g,f,x,fn){g.save();g.translate(Math.round(x),0);if(f.dir<0)g.scale(-1,1);fn();g.restore();}
   /** The stage fades in over frames a..a+14 and out at the very end */
   const stage=(f,t,a=6)=>Math.min(seg(t,a,a+14),1-seg(t,f.len-16,f.len));
   function gather(g,f,t){if(t>24)return;for(let i=0;i<4;i++){const k=seg(t,i*4,i*4+13);if(k>0&&k<1){const r=62*(1-ease.out(k))+6;Ras.ring(g,f.ax,f.ay,r,r,3,f.P[i&1?3:4]);}}const c=Math.min(seg(t,3,16),1-seg(t,18,24));if(c>0){Ras.glow(g,f.ax,f.ay,46*c,f.P[3]);for(let i=0;i<10;i++){const a=i/10*TAU+t*.05,q=30+20*c;Ras.blade(g,f.ax+Math.cos(a)*18,f.ay+Math.sin(a)*18,f.ax+Math.cos(a)*q*1.3,f.ay+Math.sin(a)*q*1.3,0,6*c,'#fff');}}}
@@ -469,21 +466,27 @@ const MoveFx=(()=>{
     over(g,f,t){gather(g,f,t);blow(g,f,t,114,f.P);}};
 
   FX.burst_COSMIC={hit:120,len:168,burst:true,
-    init(f){f.d=[];for(let i=0;i<90;i++)f.d.push([rnd(W),rnd(100),rnd(.1,.7)]);},
-    /** where the parcel is: slow and dignified in the beam, then somebody lets go */
-    py(f,t){return lerp(24,46,ease.inOut(seg(t,62,102)))+(t>104?ease.in(seg(t,106,120))*(f.gy-22-46):0)+Math.sin(t*.12)*1.5*(t<104);},
-    step(f,t){if(t===38)shake(3,26);if(t>46&&t<104)f.emit({x:f.tx+rnd(-24,24),y:f.gy,vy:rnd(-3,-1.4),life:30,s:rint(1,3),c:['#fff','#b0fce0','#38d0a8']});if(t>=106&&t<120)f.emit({x:f.tx+rnd(-14,14),y:this.py(f,t)-14,vy:-1,k:'streak',l:14,s:2,life:9,c:['#fff','#f8e0a0']});
-      if(t===142)shake(5,8);if(t===120){shake(14,34);f.spray(54,f.tx,f.gy-16,8,{k:'streak',s:3,life:30,c:['#fff','#ffe890','#38d0a8','#18806c']});for(let i=0;i<22;i++){const a=rnd(-2.9,-.25),v=rnd(2,6.4);f.emit({x:f.tx,y:f.gy-18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.13,drag:.98,spr:i&1?'paper':'paper2',va:rnd(-.3,.3),s:rnd(.7,1.1),life:44});}}},
-    back(g,f,t){g.globalAlpha*=stage(f,t);Ras.bands(g,[[0,'#04060f'],[30,'#081428'],[56,'#0c2838'],[72,'#144450']],84);for(const[x,y,v]of f.d)Ras.rect(g,(x-t*v+W*2)%W,y*.84,v>.5?2:1,1,v>.4?'#e8fff8':'#588c98');S.draw(g,'ringed',36,26,{s:1.6});Ras.disc(g,96,14,5,'#a8acc8');
-      Ras.rect(g,0,84,W,66,'#0c2430');Ras.rect(g,0,84,W,2,'#38a898');for(let i=0;i<8;i++)Ras.line(g,120+(i-3.5)*30,86,120+(i-3.5)*90,HT,1,'#184450');for(let i=0;i<5;i++)Ras.rect(g,0,90+i*i*3.2,W,1,'#184450');},
-    draw(g,f,t){const x=f.tx,sy=lerp(-34,11,ease.back(seg(t,20,42)))-60*ease.in(seg(t,132,150))+Math.sin(t*.09)*1.4,on=seg(t,46,56)*(1-seg(t,122,130));
-      // target on the ground
-      const r=seg(t,28,44)*(1-seg(t,120,126));if(r>0){for(let i=0;i<20;i++)if((i+(t>>2))%4<2){const a=i/20*TAU;Ras.rect(g,x+Math.cos(a)*46*r-2,f.gy+Math.sin(a)*12*r-1,5,2,'#ffe890');}Ras.ring(g,x,f.gy,30*r,8*r,1,'#fff');for(const d of[-1,1])Ras.rect(g,x+d*52*r-4,f.gy-1,8,2,'#ffe890');}
-      if(on>0){const w=13+15*on;Ras.poly(g,[[x-10,sy+10],[x+10,sy+10],[x+w+10,f.gy+4],[x-w-10,f.gy+4]],Ras.pat('#38d0a8',6*on));Ras.poly(g,[[x-7,sy+10],[x+7,sy+10],[x+w,f.gy+4],[x-w,f.gy+4]],Ras.pat('#b0fce0',7*on));Ras.poly(g,[[x-2,sy+10],[x+2,sy+10],[x+w*.3,f.gy+4],[x-w*.3,f.gy+4]],Ras.pat('#fff',9*on));for(let i=0;i<5;i++){const q=((t*.03+i/5)%1);Ras.ring(g,x,lerp(sy+12,f.gy,q),(10+(w-4)*q)*on,(3+5*q)*on,2,'#d8fff0');}Ras.ell(g,x,f.gy+3,(w+8)*on,7*on,Ras.pat('#fff',8));}
-      if(t>60&&t<121)S.draw(g,'parcel',x,this.py(f,t),{s:1.15*ease.back(seg(t,60,70)),a:t<104?Math.sin(t*.07)*.2:(t-104)*.12});
-      if(t>18&&t<152)S.draw(g,'saucer',x,sy,{});if(t>20&&t<132)for(let i=0;i<5;i++)Ras.rect(g,x-31+i*15,sy+5-(i===0||i===4?1:0),3,2,(t>>2)%5===i?'#fff':'#f0a830');
-    },
-    over(g,f,t){gather(g,f,t);blow(g,f,t,120,['#083840','#18a088','#58e8c0','#ffe890','#fff'],1.1);const s=seg(t,134,142);if(s>0&&blink(t,158))upright(g,f,120,()=>S.draw(g,'delivered',0,58,{a:-.2,s:lerp(3,1.5,ease.in(s))}));}};
+    /** Stars above, streaks far away, then meteors that land all around, and one that doesn't miss. Everything falls down and to the right. */
+    init(f){f.d=[];for(let i=0;i<90;i++)f.d.push([rnd(W),rnd(82),i%7]);f.far=[];for(let i=0;i<34;i++)f.far.push({x:rnd(-60,W-20),y:rnd(-10,46),t:16+i*3+rnd(4),l:rnd(14,34)});
+      f.rocks=[[132,132,48,.75],[222,97,56,.5],[122,95,64,.5],[168,142,72,.95],[230,116,80,.65],[146,110,87,.7],[214,140,93,.9],[126,144,99,.8],[f.tx-42,f.gy+14,105,.75],[f.tx+36,f.gy+24,110,.95]].map(([x,y,t,s])=>({x,y,t,s,n:20}));},
+    step(f,t){if(t===26)shake(2,84);
+      for(const r of f.rocks){if(t>r.t-r.n&&t<r.t){const u=(t-r.t+r.n)/r.n,x=r.x-(1-u)*120,y=r.y-(1-u)*170;for(const q of[0,.33,.66])f.emit({x:x-(10+q*7)*r.s-q*3,y:y-(14+q*9)*r.s-q*4,vx:-.5,vy:-.8,k:'puff',s:(7.5-q)*r.s,life:12-Math.round(q*3),c:[FIRE[4],FIRE[3],FIRE[2],FIRE[1]]});}
+        if(t===r.t){shake(r.s>.7?5:3,9);f.emit({x:r.x,y:r.y,k:'ring',r0:4,r1:34*r.s,flat:.32,s:3,life:14,c:[FIRE[4],FIRE[3],FIRE[2]]});f.spray(9,r.x,r.y-3,4.4*r.s+1,{spr:'rock',s:.45*r.s+.12,a:-1.57,sp:.9,g:.2,life:26,rot:1,va:.2});f.spray(10,r.x,r.y-3,4,{k:'streak',s:2,a:-1.57,sp:1.1,life:14,c:bright(FIRE)});}}
+      if(t>92&&t<120)for(let i=0;i<2;i++){const[x,y]=this.big(f,t);f.emit({x:x-26+rnd(-16,16),y:y-36+rnd(-14,14),vx:-1,vy:-1.6,k:'puff',s:rnd(8,15),life:16,c:[FIRE[4],FIRE[3],FIRE[2],FIRE[1]]});}
+      if(t===120){shake(15,36);f.spray(56,f.tx,f.gy-16,8.5,{k:'streak',s:3,life:30,c:['#fff',FIRE[4],FIRE[3],FIRE[2]]});f.spray(26,f.tx,f.gy-10,6.5,{spr:'rock',s:.8,a:-1.57,sp:1.1,g:.17,life:44,rot:1,va:.22});for(let i=0;i<16;i++){const d=i&1?1:-1;f.emit({x:f.tx+d*rnd(8,24),y:f.gy+rnd(-3,3),vx:d*rnd(1.4,4.4),vy:rnd(-1.4,0),drag:.92,k:'puff',s:rnd(6,12),life:rint(20,34),c:DUST});}}},
+    /** where the big one is */
+    big(f,t){const u=ease.in(seg(t,92,120));return[lerp(f.tx-150,f.tx,u),lerp(-84,f.gy-20,u)];},
+    back(g,f,t){g.globalAlpha*=stage(f,t);const hot=seg(t,40,118)*(1-seg(t,124,150));Ras.bands(g,[[0,'#04060f'],[26,'#0a1030'],[50,'#1a1848'],[68,'#34205c']],84);if(hot>0)Ras.rect(g,-8,46,W+16,38,Ras.pat('#c83018',5*hot));
+      for(const[x,y,k]of f.d)Ras.rect(g,x,y,k===0?2:1,k===0?2:1,(t+k*9)%40<6?'#fff':k<3?'#e8f0ff':'#6878a8');S.draw(g,'ringed',204,20,{s:1.2});Ras.disc(g,104,16,4,'#a8acc8');
+      for(const s of f.far){const u=(t-s.t)/14;if(u<=0||u>=1)continue;const x=s.x+u*66,y=s.y+u*92;if(y>82)continue;const l=s.l*Math.sin(u*Math.PI);Ras.line(g,x-l*.58,y-l*.81,x,y,1,'#88a8e8');Ras.line(g,x-l*.24,y-l*.34,x,y,2,'#fff');}
+      Ras.poly(g,[[-8,84],[-8,76],[22,70],[52,78],[84,72],[120,80],[164,71],[198,79],[248,73],[248,84]],'#140c2c');Ras.rect(g,-8,84,W+16,66,'#1c1434');Ras.rect(g,-8,84,W+16,1,'#5a3c80');for(const[x,y,r]of[[30,100,13],[92,122,19],[190,112,16],[222,142,20],[130,96,9],[20,140,16]]){Ras.ell(g,x,y,r,r*.3,'#120c26');Ras.rect(g,x-r*.6,y+r*.3,r*1.2,1,'#3c2c60');}},
+    draw(g,f,t){
+      for(const r of f.rocks){const u=(t-r.t+r.n)/r.n;if(u>0&&u<1){Ras.ell(g,r.x,r.y,16*r.s*u,4*r.s*u,Ras.pat('#000',8));S.draw(g,'fireball',r.x-(1-u)*120,r.y-(1-u)*170,{a:.955,s:r.s*1.1});}
+        const k=t-r.t;if(k>=0&&k<34){const q=1-seg(k,18,34);Ras.ell(g,r.x,r.y,15*r.s*q,4.4*r.s*q,'#0c0818');if(k<20)Ras.ring(g,r.x,r.y,16*r.s,5*r.s,2,FIRE[k<6?4:k<12?3:2]);}}
+      if(t>84&&t<120){const k=seg(t,84,118);Ras.ell(g,f.tx,f.gy,44*k,11*k,Ras.pat('#000',9));}
+      if(t>92&&t<120){const[x,y]=this.big(f,t);Ras.glow(g,x,y,54,FIRE[2]);S.draw(g,'fireball',x,y,{a:.955,s:3.1});}
+      const k=seg(t,120,146);if(k>0&&k<1){Ras.ring(g,f.tx,f.gy,24+96*k,7+28*k,6*(1-k)+1,FIRE[3]);Ras.ring(g,f.tx,f.gy,16+70*k,5+20*k,4*(1-k)+1,FIRE[4]);}},
+    over(g,f,t){gather(g,f,t);blow(g,f,t,120,FIRE,1.15);}};
 
   /** A bug remade in light: its own shading, in five golds, facing right */
   const lit=new Map();
@@ -573,7 +576,7 @@ const MoveFx=(()=>{
   const CUES={
     burst_BEETLE:{1:'hum',18:'rumble',50:'quake',92:'roar',116:'explode'},burst_FLYING:{1:'hum',16:'wind',60:'gust',70:'thunder',96:'thunder',114:'explode'},
     burst_AQUATIC:{1:'hum',20:'rumble',54:'whoosh',84:'wind',104:'splash',108:'explode'},burst_MOLD:{1:'hum',24:'pop',36:'pop',46:'pop',58:'pop',70:'pop',80:'quake',112:'spores',114:'explode'},
-    burst_VENOM:{1:'hum',14:'star',34:'star',54:'bell',82:'swarm',106:'whoosh',114:'explode'},burst_COSMIC:{1:'hum',20:'warp',46:'beam',62:'ding',106:'whoosh',120:'explode',142:'stamp'},
+    burst_VENOM:{1:'hum',14:'star',34:'star',54:'bell',82:'swarm',106:'whoosh',114:'explode'},burst_COSMIC:{1:'hum',18:'star',30:'star',48:'slam',56:'slam',64:'slam',72:'quake',80:'slam',87:'slam',94:'whoosh',99:'quake',106:'whoosh',120:'explode'},
     burst_king:{2:'hum',34:'roll',50:'crowd',104:'bell',126:'whoosh',138:'explode',150:'fanfare'},
   };
 

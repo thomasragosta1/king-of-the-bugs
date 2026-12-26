@@ -32,11 +32,11 @@ const LATE=['titan','triops','railworm','deathhawk','giantbee','tarhawk','hisser
     hisser:['HISSING COCKROACH','BEETLE',110,100,120,70,'Behind the scenes'],
     antmimic:['ANT-MIMIC SPIDER','COSMIC',85,120,85,125,'Formica. Everybody knows.'],
   },L={
-    titan:'1 Bite|1 Headbutt|1 Wing Case|20 Jaw Lock|30 Mighty Lift|40 Champion Throw|50 Stampede|58 Titan Press',
+    titan:'1 Bite|1 Headbutt|1 Wing Case|20 Jaw Lock|30 Mighty Lift|40 Champion Throw|50 Trample|58 Titan Press',
     triops:'1 Splash|1 Pebble Armor|1 Ripple|20 Tun Mode|30 Undertow|40 Tidal Slam|50 Deep Pressure|58 Monsoon',
     railworm:'1 Silk Shot|1 Flicker|1 Slime Trail|20 Dig|30 Hundred Feet|40 Jewel Flash|50 Zombie Spores|58 Landslide',
     deathhawk:'1 Gust|1 Scale Dust|1 Lullaby|20 Buzz Saw|30 Moonbeam|40 Loud Hour|50 Bad Mood|58 Hurricane',
-    giantbee:'1 Sting|1 Gust|1 Jaw Lock|20 Buzz Saw|30 Glue Cannon|40 Dive Bomb|50 Royal Decree|58 Stampede',
+    giantbee:'1 Sting|1 Gust|1 Jaw Lock|20 Buzz Saw|30 Glue Cannon|40 Dive Bomb|50 Royal Decree|58 Trample',
     tarhawk:'1 Sting|1 Pounce|1 Numbing Jab|20 Barbed Tail|30 Bad Mood|40 Deep Sting|50 Last Nerve|58 Twenty-Four Hours',
     hisser:'1 Headbutt|1 Curl Up|1 Stink Cloud|20 Knock Knock|30 Shell Slam|40 Champion Throw|50 Boiling Spray|58 Titan Press',
     antmimic:'1 Bite|1 Pounce|1 Blend In|20 Paper Cut|30 Express Delivery|40 Surprise Inside|50 Fang Rush|58 Death Ray (Mild)',
