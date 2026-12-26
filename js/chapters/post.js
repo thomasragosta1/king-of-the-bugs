@@ -237,7 +237,7 @@ const spotOf=at=>{const a=typeof at==='function'?at():at;if(!a)return null;if(ty
 /** One line for the list: how to get to a map from here. Without the tutorials there is no arrow, so it says which way to walk. */
 function howTo(map,at){const here=World.map&&World.map.id;if(!map)return'';const n=mapName(map);if(here===map){const q=Opts.help?null:spotOf(at);return!q?'You are here.':Math.abs(q.x-World.player.x)+Math.abs(q.y-World.player.y)<4?'It is right next to you.':'You are here. Look to the '+wayTo(q.x,q.y)+'.';}
   const r=routeMaps(here,map);if(r&&r.length){const e=r[0];return Opts.help?n+': follow the arrow.':n+': go '+wayTo(e.x+((e.w||1)>>1),e.y+((e.h||1)>>1))+(r.length>1?', through '+mapName(e.to):'')+'.';}
-  if(DEEP.has(map))return n+': Iris, at the ant hole in Mosswick. Then the Deep Stair.';if(SMALL.has(map))return n+': see Iris, at the ant hole in Mosswick.';if(SKY.has(map))return n+': nap on the cloud, in the Dept. in Mosswick.';if(SPACE.has(map))return n+': ask NAV, on the ship in Mosswick\'s pond.';
+  if(DEEP.has(map))return n+': Iris, at the ant hole in Mosswick. Then the Deep Stair.';if(SMALL.has(map))return n+': see Iris, at the ant hole in Mosswick.';if(SKY.has(map))return n+': nap on the cloud, in the hospital in Mosswick.';if(SPACE.has(map))return n+': ask NAV, on the ship in Mosswick\'s pond.';
   const f=nearFly(map);return f===map?n+': fly there. Menu, then MAP.':n+': fly to '+mapName(f)+', then walk.';}
 function nearFly(map){let b='mosswick',n=99;for(const id in MAPS){if(!MAPS[id].fastTravel)continue;const r=routeMaps(id,map);if(r&&r.length<n){n=r.length;b=id;}}return b;}
 
