@@ -76,7 +76,7 @@ Scenes.register('fi_skip',{modal:true,
 /** As far as the pond goes */
 const FAR=14;
 const skipSay=(n,far)=>n<1?'*Plop.* Straight down.':far?'It gets *all the way* across the pond. It hits the pier. *Tok.*':n===1?'One skip. The first one is the hardest.':n<5?`*${n} skips.* The frogs look up.`:n<9?`*${n} skips.* Your arm is getting good at this.`:`*${n} skips!* You look around to see if anybody saw that.`;
-async function skipStones(s){const old=flag('fi_stn')||0;let i=await s.choose(null,old?`There are still a lot of *flat stones*. Your best throw so far: *${flag('fi_stb')||0}* skip${flag('fi_stb')===1?'':'s'}.`:['A little pile of stones by the water. All of them are *flat*.','Somebody spent a whole afternoon picking out the good ones.'],['Skip one','Leave them'],{cancel:1});if(i===1)return;
+async function skipStones(s){const old=flag('fi_stn')||0;let i=await s.choose(null,old?`There are still a lot of *flat stones*. Your best throw so far: *${flag('fi_stb')||0}* skip${flag('fi_stb')===1?'':'s'}.`:['A little pile of stones in the shallow water. All of them are *flat*.','Somebody spent a whole afternoon picking out the good ones.'],['Skip one','Leave them'],{cancel:1});if(i===1)return;
   if(!old)await s.read(SKIPHOW()+'.');World.player.dir='right';
   for(;;){const n=await s.scene('fi_skip',{});await s.wait(4);await s.camBack(18);setFlag('fi_stn',(flag('fi_stn')||0)+1);if(n>(flag('fi_stb')||0))setFlag('fi_stb',n);const tries=flag('fi_stn'),pond=flag('fi_stp')||0;
     // the third throw, and every time you beat the pond after that, it answers
@@ -550,7 +550,7 @@ defHappening('fi_isle',{maps:['murkypond','lilyport'],weight:8,name:'I AM NOT AN
 
 // ═════════════ AND A VERY SMALL HOUSE ═════════════
 defHappening('fi_caddis',{maps:['murkypond','lilyport'],weight:8,name:'A HOUSE GOES FOR A WALK',pic:'bug:caddis',note:'You met a caddisfly larva that carries its house around. It is always home.',
-  run(h){const at=h.spot({min:3,max:7,ok:(x,y)=>World.kind(x,y)!=='water'});if(!at)return false;
+  run(h){const at=h.spot({min:3,max:7,wet:true,ok:(x,y)=>World.kind(x,y)!=='water'});if(!at)return false;
     h.guest({id:'fi_cad',bugSprite:'caddis',name:'CADDISFLY LARVA',x:at[0],y:at[1],go:'wander',speed:46,life:3600,talk:async(s,e)=>{
       await s.read(['A very small *house* is walking by. A caddisfly larva lives in it. It built the house itself.','The house has pebbles, a shell and half a pencil. It has no *doorbell*.']);
       const i=await s.choose(null,'It looks at your pockets.',['Give it a coin','Empty your pockets','Wish it a nice walk'],{cancel:2});

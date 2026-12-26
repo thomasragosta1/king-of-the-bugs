@@ -35,11 +35,11 @@ const Happen={
   /** Call this when the player really saw or did it: it won't come back (unless again:true), and goes in the notebook if it has a name. */
   async seen(s,id=this.now){if(!HAPPENINGS[id])return;setFlag('hap_'+id);if(FINDS[id])await s.found(id);},
   // ── where ──
-  /** A free tile the player can walk to. o:{min,max steps away, off: outside the picture, open: nothing solid around it, kind:'grass'|[...], ok:(x,y)=>bool} */
+  /** A free tile the player can walk to. o:{min,max steps away, off: outside the picture, open: nothing solid around it, wet: shallow water will do too, kind:'grass'|[...], ok:(x,y)=>bool} */
   spot(o={}){const W=World,p=W.player,min=o.min||3,max=o.max||9,q=[[p.x,p.y,0]],seen=new Set([p.x+','+p.y]),out=[],g=W.guideTarget(),kinds=o.kind&&[].concat(o.kind);
     while(q.length){const[x,y,n]=q.shift();if(n>=min&&this.good(x,y,o,kinds,g))out.push([x,y]);if(n>=max)continue;for(const d of DIRN){const nx=x+DIRS[d][0],ny=y+DIRS[d][1],k=nx+','+ny;if(seen.has(k)||!W.free(nx,ny,p,d)||W.exitAt(nx,ny))continue;seen.add(k);q.push([nx,ny,n+1]);}}
     return out.length?pick(out):null;},
-  good(x,y,o,kinds,g){const W=World;if(W.kind(x,y)==='ledge'||W.targetAt(x,y)||DIRN.some(d=>W.exitAt(x+DIRS[d][0],y+DIRS[d][1]))||(kinds?!kinds.includes(W.kind(x,y)):W.kind(x,y)==='tall')||g&&Math.abs(x-g.x)+Math.abs(y-g.y)<3)return false;
+  good(x,y,o,kinds,g){const W=World;if(W.kind(x,y)==='ledge'||W.targetAt(x,y)||DIRN.some(d=>W.exitAt(x+DIRS[d][0],y+DIRS[d][1]))||(kinds?!kinds.includes(W.kind(x,y)):W.kind(x,y)==='tall'||W.kind(x,y)==='shallow'&&!o.wet)||g&&Math.abs(x-g.x)+Math.abs(y-g.y)<3)return false;
     if(o.off){const px=x*TS+8-W.cam.x,py=y*TS+8-W.cam.y;if(px>-8&&py>-8&&px<VW+8&&py<VH+20)return false;}
     if(W.map.triggers.some(t=>x>=t.x-1&&y>=t.y-1&&x<=t.x+(t.w||1)&&y<=t.y+(t.h||1)&&!(t.once&&G.flags[t.once])&&cond(t.if)))return false;
     if(o.open)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&!W.ground(x+i,y+j))return false;return!this.hidden(x,y)&&(!o.ok||o.ok(x,y));},

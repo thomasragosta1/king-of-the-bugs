@@ -1748,6 +1748,7 @@ function backFigure(p,S){
     case'hoodie':c.shape([[20,37],[22,32],[31,30],[41,31],[43,36],[37,43],[31,45],[25,43]],r,{sh:2});break;
     default:if(!bare)col(r);
   }
+  if(S.waders&&!long){c.shape([[21,45,1],[41,45,1],[43,50],[44,58,1],[31,59],[18,58,1],[19,50]],br,{sh:3});for(const x of[25,37])c.line([[x,35],[x,45]],br[1],{w:2});}
   if(top!=='poncho')arm(sB,eB,hB);else c.paint(c.blobs([[14,61,3.2]]),sk,{sh:1});
   // what is worn on the back
   const bp=has('backpack')||has('pack');

@@ -27,6 +27,8 @@ const Fish={
   here(){const w=World.map&&WATERS[World.map.id];return w&&!w.dry&&cond(w.if)?w:null;},
   /** Open water that a crumb can land in */
   wet(x,y){const W=World,m=W.map,at=x+','+y;if(!W.inside(x,y))return false;const k=W.kind(x,y);return(k==='water'||k==='goo')&&!(m.open&&m.open.has(at))&&!W.block.has(at)&&!W.exitAt(x,y)&&!W.targetAt(x,y);},   // the ground first: this runs every frame, and the rest goes through every door and object (Lilyport's doors stand in the water)
+  /** You are looking at shallow water with no deep water in reach behind it. Say so, once. */
+  shoal(){const p=World.player,[dx,dy]=DIRS[p.dir],t='Too shallow to fish here. Try the darker water.';if(!this.has()||this.now||p.moving||!this.here()||World.kind(p.x+dx,p.y+dy)!=='shallow'||this.line(p.x,p.y,p.dir).length)return false;if(!UI.toasts.some(q=>q.msg===t))UI.toast(t);return true;},
   /** The water in front of somebody at x,y looking at d: up to three tiles. You can cast over one lily pad or a bunch of reeds. */
   line(x,y,d){const[dx,dy]=DIRS[d],W=World,out=[];for(let i=1;i<5&&out.length<3;i++){const a=x+dx*i,b=y+dy*i;if(this.wet(a,b))out.push([a,b]);else{const k=W.inside(a,b)&&KIND[W.kind(a,b)];if(!(k&&k.liquid&&(!k.solid||i===1&&W.block.has(a+','+b)&&!W.targetAt(a,b))))break;}}return out;},
   /** Where the crumb would land now: {x,y,d}, or null */

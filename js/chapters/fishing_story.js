@@ -147,11 +147,11 @@ function plunkWatch(W){
   if(plunkPost.idle>200)Script.run(plunkParcel);
 }
 async function plunkParcel(s){
-  const W=World,p=W.player,free=d=>{const[x,y]=[p.x+DIRS[d][0],p.y+DIRS[d][1]];return W.ground(x,y)&&!W.targetAt(x,y)&&!W.exitAt(x,y);},d=['down',p.dir,'left','right','up'].find(free),[x,y]=d?[p.x+DIRS[d][0],p.y+DIRS[d][1]]:[p.x,p.y];
+  const W=World,p=W.player,free=d=>{const[x,y]=[p.x+DIRS[d][0],p.y+DIRS[d][1]];return W.ground(x,y)&&!W.targetAt(x,y)&&!W.exitAt(x,y);},D=['down',p.dir,'left','right','up'].filter(free),d=D.find(d=>W.kind(p.x+DIRS[d][0],p.y+DIRS[d][1])!=='shallow')||D[0],[x,y]=d?[p.x+DIRS[d][0],p.y+DIRS[d][1]]:[p.x,p.y];
   const o={type:'parcel',def:OBJ.parcel,x,y:y-9,w:1,h:1,o:{size:'s',v:0,z:y+1.2},seed:0};W.objs.push(o);
   try{
     s.sfx('whistle');for(let i=1;i<=34;i++){const k=i/34;o.y=y-9*(1-k*k);await s.wait(1);}
-    s.sfx('thud',{v:.6});W.burst(x*TS+8,y*TS+13,'dust',10);await s.emote('player','!',40);if(d)s.face('player',d);
+    const wet=W.kind(x,y)==='shallow';s.sfx(wet?'splash':'thud',{v:.6});W.burst(x*TS+8,y*TS+13,wet?'drop':'dust',10);await s.emote('player','!',40);if(d)s.face('player',d);
     await s.read(['A small *parcel*. It\'s a little damp.','*FROM: MISS PLUNK. THE POND, MOSSY WOODS.*','There\'s a note inside, in very small letters.']);
     await s.read(['"Dear {name}. We haven\'t met. I\'m the one in the *yellow hat*. This is a *crumb rod*."','"It\'s a stick, a string and a cookie crumb. There\'s no hook. Hooks are *rude*."']);
   }finally{W.objs=W.objs.filter(q=>q!==o);}

@@ -35,7 +35,7 @@ Scenes.register('crests',{
     cutRect(212,56,80,80,'#262a3c',4);cutRect(214,58,76,76,'#b8d0e8',3);Dialog.pic(c.pic,214,58,{t,n:0,pages:[],i:0});
     T('You got it from',302,76,18,'#5a6078');Page.fit(c.from,302,101,154,26,INK,'left','bold');Page.fit(FishLog.name(c.at),302,124,154,20,'#5a6078');
     const mini=(q,x,y,z,k,o)=>X.drawImage(BugArt.mini(q,'left',((t>>4)+k)&1,o),Math.round(x),y,z,z),known=q=>G.seen[q]||G.caught[q],
-      row=(L,y,z,pitch)=>L.forEach((q,k)=>mini(q,334-L.length*pitch/2+k*pitch+(pitch-z)/2,y,z,k,known(q)?{}:{sil:'#a8a290'}));
+      row=(L,y,z,pitch)=>L.forEach((q,k)=>mini(q,334-L.length*pitch/2+k*pitch+(pitch-z)/2,y,z,k,known(q)?{}:{sil:k&1?'#c4beac':'#989280'}));
     T('Bugs of this court',212,156,18,'#5a6078');
     if(!team.length){row(bugs.slice(0,4),158,40,58);row(bugs.slice(4),200,40,58);return;}
     row(bugs,158,32,32);T('The team you won it with',212,206,18,'#5a6078');team.forEach((b,k)=>mini(b.id,212+k*41,208,32,k,{gold:b.gold}));},

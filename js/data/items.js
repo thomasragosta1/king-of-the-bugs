@@ -84,7 +84,7 @@ const CRESTS={
     text:'A purple mushroom with spots that glow in the dark. Nobody made it. Iris grew it on her windowsill, just for you.',
     bugs:['pillbug','slug','fungus','carrion','millipede','shroomfly','glowworm','mayfly']},
   cloud:{name:'CLOUD CREST',court:'The Court of Song',col:'#f0a0d0',from:'Old Seventeen',pic:'bug:cicada',at:'high',
-    text:'A pink cloud with two cicada wings. You got it in a dream. It is still in your hand.',
+    text:'A pink cloud with two cicada wings. You won it in a dream, on a stage in the sky. It feels real in your hand.',
     bugs:['cicada','tentcat','luna','elephant','atlas','orchid','treehopper','cricket']},
   honey:{name:'HONEY CREST',court:'The Court of Honey',col:'#f0b428',from:'The Queen Bee',pic:'bug:queenbee',at:'hive',
     text:"A piece of golden honeycomb. It was the Queen's mother's, and her mother's before that. It's a little bit sticky.",

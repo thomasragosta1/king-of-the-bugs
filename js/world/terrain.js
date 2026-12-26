@@ -191,16 +191,16 @@ const Terrain={
   _plants(m,cx,cy,out,th,R,o){const CT=this.CT,P=CT*TS,K=KI,tall=R.tall||R.ground;
     for(let ty=cy*CT-1;ty<=(cy+1)*CT;ty++)for(let tx=cx*CT-1;tx<=(cx+1)*CT;tx++){if(tx<0||ty<0||tx>=m.w||ty>=m.h)continue;const k=m.kind[ty*m.w+tx],px=tx*TS-cx*P,py=ty*TS-cy*P;out.at(px,py);
       if(k===K.tall){const is=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.kind[y*m.w+x]===K.tall;this.tuft(out,0,0,tall,tx,ty,{l:is(tx-1,ty),r:is(tx+1,ty),u:is(tx,ty-1),d:is(tx,ty+1),dry:/sand|dust/.test(th.ground[0])});}
-      else if(k===K.shallow)this.shoal(out,tx,ty,R,tall);
+      else if(k===K.shallow)this.shoal(out,tx,ty,R,tall,(x,y)=>{const q=m.kind[(ty+y)*m.w+tx+x];return q===K.shallow||q===K.water;});
       else if(k===K.flowers)for(let i=0;i<4;i++){const h=hash2(tx,ty,20+i),fx=2+(i&1)*8+Math.floor(h*4),fy=2+(i>>1)*8+Math.floor(hash2(ty,tx,i)*4),c=th.flower[Math.floor(hash2(tx,ty,40+i)*th.flower.length)];this.flower(out,fx,fy,c,R.ground);}
       else if(k===K.ledge){const g=R.ground,e=R.cface;for(let x=0;x<16;x++){const w=vnoise((tx*16+x)/5,1,3)>.5?1:0;out.set(x,6+w,g[4]);out.set(x,7+w,g[3]);out.set(x,8+w,g[1]);for(let y=9+w;y<13;y++)out.set(x,y,y<11?e[2]:e[1]);out.set(x,13,e[0]);out.set(x,14,mix32(g[2],'#201838',.3));}}
       else if(k===K.grass&&th.scatter&&!(m.plain)){const h=hash2(tx,ty,77);if(h<.03*th.scatter)this.flower(out,4+Math.floor(h*200)%8,5+Math.floor(h*900)%7,th.flower[Math.floor(hash2(ty,tx,5)*th.flower.length)],R.ground);else if(h>1-.02*th.scatter){const e=R.cface||R.mud;out.rect(6,9,4,2,e[3]);out.rect(5,10,6,2,e[2]);out.rect(5,12,6,1,e[0]);out.set(7,9,e[4]);}}
     }out.at(0,0);},
   /** What stands and lies about in shallow water: that is how you can tell that you can walk in it */
-  shoal(p,tx,ty,R,tall){const h=hash2(tx,ty,61),u=hash2(ty,tx,62),x=2+Math.floor(u*9),y=4+Math.floor(hash2(tx,ty,63)*8),s=R.shallow;
+  shoal(p,tx,ty,R,tall,wet){const h=hash2(tx,ty,61),u=hash2(ty,tx,62),x=2+Math.floor(u*9),y=4+Math.floor(hash2(tx,ty,63)*8),s=R.shallow;
     if(h<.3){p.rect(x-1,y+2,6,1,s[3]);p.set(x-2,y+1,s[4]);p.set(x+5,y+1,s[4]);for(const[i,n,c]of[[0,4,2],[1,7,3],[2,5,1],[3,8,3],[4,5,2]])for(let j=0;j<n;j++)p.set(x+i+(i===0&&j>2?-1:i===4&&j>3?1:0),y+1-j,j===n-1?tall[4]:j<1?tall[0]:tall[c]);}
     else if(h<.5){const e=R.mud||R.path;for(const[i,j,w]of[[0,0,3],[5,2,2],[2,4,2]]){p.rect(x+i,y+j,w,1,mix32(e[3],s[2],.35));p.rect(x+i,y+j+1,w,1,mix32(e[1],s[2],.45));}}
-    else if(h<.6){p.rect(x,y,5,1,tall[3]);p.rect(x-1,y+1,7,2,tall[2]);p.rect(x,y+3,5,1,tall[1]);p.set(x+3,y+1,s[2]);p.set(x+4,y,s[2]);p.rect(x-1,y+4,7,1,s[1]);}},
+    else if(h<.6&&wet(-1,0)&&wet(1,0)&&wet(0,-1)&&wet(0,1)){p.rect(x,y,5,1,tall[3]);p.rect(x-1,y+1,7,2,tall[2]);p.rect(x,y+3,5,1,tall[1]);p.set(x+3,y+1,s[2]);p.set(x+4,y,s[2]);p.rect(x-1,y+4,7,1,s[1]);}},
   flower(p,x,y,c,g){const r=ramp(c);p.set(x+1,y+3,g[0]);p.set(x+1,y+4,g[1]);p.set(x+2,y+4,g[1]);p.set(x+1,y,r[3]);p.set(x,y+1,r[2]);p.set(x+2,y+1,r[2]);p.set(x+1,y+2,r[1]);p.set(x+1,y+1,c==='#f8d048'||c==='#f8e060'?'#e08030':'#f8d048');},
   /** Dry country: tall grass grows as fans of blades with bare ground between them. */
   clumps(p,x,y,r,tx,ty){for(let c=0;c<4;c++){const h=hash2(tx*2+(c&1),ty*2+(c>>1),13),cx=x+4+(c&1)*8+(c>1?-2:1)+Math.floor(h*3)-1,by=y+7+(c>>1)*8+Math.floor(h*10)%2,b=h>.5?1:0;

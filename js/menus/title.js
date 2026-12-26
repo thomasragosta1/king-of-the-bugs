@@ -342,7 +342,7 @@ Scenes.register('slots',{
   async copy(){const have=[0,1,2].filter(n=>this.info[n]),n=have.length>1?await Scenes.push('slots',{mode:'copy'}):have[0];if(n!==null&&n!==undefined)await Scenes.push('savecode',{n});UI.setFocus('copy','slots');},
   async paste(){const d=await Scenes.push('savecode',{}),n=!d?null:this.info.some(i=>i)?await Scenes.push('slots',{mode:'paste'}):0;UI.setFocus('paste','slots');if(n===null||n===undefined)return;
     if(!Save.put(n,d)){UI.toast('Could not save: storage is full or blocked');return;}Sfx('save');UI.toast(`Welcome back, ${d.name||'you'}! You're in slot ${n+1}.`);this.read();UI.setFocus('slot'+n,'slots');},
-  draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?',copy:'WHICH GAME?',paste:'PUT IT WHERE?'}[this.mode]);
+  draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?',copy:'CODE FOR WHICH GAME?',paste:'PUT IT WHERE?'}[this.mode]);
     const load=this.mode==='load',w=load?392:448,[y0,dy,h]=load?[46,101,92]:[54,114,100];
     this.info.forEach((s,n)=>{const y=y0+n*dy;
       if(MenuKit.saveCard('slot'+n,16,y,w,h,s,{label:'SLOT '+(n+1),empty:{new:'Empty. Start here!',save:'Empty. Save here!',paste:'Empty. Put it here!'}[this.mode]||'Nothing here yet',disabled:(load||this.mode==='copy')&&!s}))this.pick(n);
