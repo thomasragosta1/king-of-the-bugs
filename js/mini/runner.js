@@ -41,7 +41,7 @@ const Arcade=(()=>{
   const Shell={
     per:12,capBox:[30,420],
     // ── life of a run ──
-    enter(a){this.kept=0;this.best=G.stats.scores[this.name+(a.level||'')]||0;this._fresh(a);this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);if(a.noCard){this.mode='play';Sfx('go');this.start();}
+    enter(a){this.kept=0;this.best=G.stats.scores[this.name+(a.level||'')]||0;this._fresh(a);this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);
       this._hide=()=>{if(document.hidden)this.pause(true);};document.addEventListener('visibilitychange',this._hide);
     },
     _fresh(a){
@@ -350,7 +350,7 @@ const Arcade=(()=>{
       const tip=(b,l)=>{const w=Arcade.cap(PX*2-34,this.yAt(46)*2,b);TO(l,PX*2-30+w,this.yAt(46)*2+6,20,'#fff');};
       if(this.climb){if(this.climb.d<330){const x=PW-(this.climb.side>0?150:-80);TO('Hop!',x+34,CY*2-40,20,'#fff','center');Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}return;}
       const near=k=>this.items.find(o=>o.k===k&&o.x>this.x&&o.x<this.x+130);
-      if(!Opts.help)return;if(this.zone===0&&this.x<620&&near('bed'))tip('a','Jump');if(this.zone===1&&!this.sliding&&this.zoneT<560&&near('spoon'))tip('down','Slide');
+      if(this.zone===0&&this.x<620&&near('bed'))tip('a','Jump');if(this.zone===1&&!this.sliding&&this.zoneT<560&&near('spoon'))tip('down','Slide');
     },
     // ── running ──
     step(){

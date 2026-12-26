@@ -18,7 +18,9 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 | Run | Hold **B**, or tap somewhere further away | Hold Shift | Hold B or a trigger |
 | Menu | **MENU** | M or Tab | Start |
 
-Text speed, running, left-handed buttons, sound and more are under **MENU → Options**.
+A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
+
+The guide, text speed, running, left-handed buttons, sound and more are under **MENU → Options**.
 
 ## Running it yourself
 

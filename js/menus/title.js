@@ -305,19 +305,19 @@ Scenes.register('title',{
 /** Dimmed meadow used behind the other start-up screens */
 function dusk(a=.55){clock++;Meadow.draw(clock);X.globalAlpha=a;X.fillStyle='#141238';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
 
-// ═════════ SCENE: TUTORIALS ON OR OFF ═════════
-// push('guidance') → true once a card was picked (Opts.help holds which), null to go back. Asked at every new game; Options can change it later.
+// ═════════ SCENE: GUIDE ON OR OFF ═════════
+// push('guidance') → true once a card was picked (Opts.guide holds which), null to go back. Asked at every new game; Options can change it later.
 Scenes.register('guidance',{
   enter(){UI.setFocus(Opts.helpSet&&!Opts.help?'off':'on','guidance');},
   update(){if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}},
-  put(v){Opts.help=v;Opts.helpSet=true;saveOpts();Sfx('select');Scenes.pop(true);},
+  put(v){Opts.guide=v?'on':'off';saveOpts();Sfx('select');Scenes.pop(true);},
   draw(){dusk();UI.header('HOW DO YOU WANT TO PLAY?');
-    const C=[['on','TUTORIALS ON','#3a78b8','Shows your next goal, an arrow to follow, and tips as you play.'],['off','TUTORIALS OFF','#b8583c','No goals, arrows or tips. Talk to people to find out where to go.']];
+    const C=[['on','GUIDE ON','#3a78b8','An arrow shows the way, and the top of the screen says what to do.'],['off','GUIDE OFF','#b8583c','No arrow and no goals. Talk to people to find out what to do.']];
     C.forEach(([id,name,col,text],i)=>{const x=16+i*228,y=54,w=220,h=300,on=UI.isFocus(id);
       UI.panel(x,y,w,h,'card',{bg:on?'#fffdf0':'#dcdccf',line:on?'#f8c838':'#2b3044'});cutRect(x+10,y+10,w-20,124,'#2b3044',4);this.scene(x+13,y+13,w-26,118,i===0,on);
       cutRect(x+10,y+144,w-20,34,col,4);H(name,x+w/2,y+167,12,'#fff','center');wrap(text,w-32,22).forEach((l,j)=>T(l,x+w/2,y+206+j*25,22,INK,'center'));if(on)UI.cursor(x-2,y+160);
       if(UI.hit(id,x,y,w,h))this.put(i===0);});
-    T('You can change this any time in *Options*.'.replace(/\*/g,''),GW/2,386,20,'#fff8d8','center');UI.footer([['a','Choose'],['b','Back']]);},
+    T('You can change this any time in Options.',GW/2,386,20,'#fff8d8','center');UI.footer([['a','Choose'],['b','Back']]);},
   /** The same meeting twice: once with all the help on, once with just two people talking */
   scene(x,y,w,h,help,on){const t=on?clock:0,k=2;X.save();X.beginPath();X.rect(x,y,w,h);X.clip();X.fillStyle='#8cd068';X.fillRect(x,y,w,h);X.fillStyle='#7cc058';for(let i=0;i<14;i++)X.fillRect(x+Math.floor(hash2(i,1)*w/4)*4,y+Math.floor(hash2(i,2)*h/4)*4,8,4);X.fillStyle='#e0c088';X.fillRect(x,y+82,w,26);X.fillStyle='#c8a068';X.fillRect(x,y+108,w,2);
     X.translate(x,y);X.scale(k,k);const f=on?(t>>4)%4:0;Chars.draw(X,'player',help?26:32,49,'right',help?f:0,{});Chars.draw(X,'margo',help?74:64,49,'left',0,{});

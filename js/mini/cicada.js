@@ -59,7 +59,7 @@ const MiniFrame=(()=>{
   function define(name,game){
     const easyNow=()=>!!losses[name];
     Scenes.register(name,{
-      enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh(a.noCard?'play':'how');
+      enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');
         this._hide=()=>{if(document.hidden&&this.st==='play')this.to('pause');};document.addEventListener('visibilitychange',this._hide);},   // a phone call pauses the game
       leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
       /** Start over, on the how-to page or straight into play */

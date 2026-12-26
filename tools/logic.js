@@ -7,7 +7,7 @@ for(const f of['core/util','core/state','data/bugs','data/moves','data/items','b
 vm.runInContext(`(${async function(){
   Math.random=seeded(7);let wrong=0;
   const rule=(ok,text,why='')=>{if(!ok)wrong++;console.log((ok?'  ok     ':'  WRONG  ')+text+(why&&(!ok||why.length<110)?'  ('+why+')':''));},head=s=>console.log('\n'+s),pct=x=>Math.round(100*x)+'%';
-  const T=Object.keys(TYPES),beats=(a,b)=>TYPES[a].strong.includes(b),tot=id=>{const b=BUGS[id].base;return b.hp+b.atk+b.def+b.spd;},st=freshState;G=st();
+  const T=Object.keys(TYPES),beats=(a,b)=>TYPES[a].strong.includes(b),tot=id=>{const b=BUGS[id].base;return b.hp+b.atk+b.def+b.spd;},st=()=>{const g=freshState();g.flags.humTold=true;return g;};G=st();
 
   head('WHAT BEATS WHAT');
   rule(T.every(t=>TYPES[t].strong.length===2&&TYPES[t].weak.length===2),'every type beats two and loses to two');

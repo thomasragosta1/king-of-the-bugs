@@ -7,29 +7,27 @@
 (function(){
 const onOff=(k,label,help,on='On',off='Off')=>({k,label,help,vals:[true,false],names:[on,off]});
 const volume=(k,label,help)=>({k,label,help,vals:[0,1,2,3,4,5,6,7,8,9,10].map(v=>v/10),bar:true});
-const ALL=[
-  onOff('help','Tutorials',()=>Opts.help?'On: shows your next goal, an arrow and tips.':'Off: no goals, arrows or tips. Just talk to people.'),
+const ROWS=[
+  {k:'guide',label:'Guide',help:()=>({on:'An arrow shows the way and the top says what to do.',goals:'The top of the screen says what to do. No arrow.',off:'No arrow, no goals. Talk to people to find out.'})[Opts.guide],vals:['on','goals','off'],names:['On','Goals only','Off']},
   volume('music','Music','How loud the music is.'),
   volume('sfx','Sounds','Chirps, thumps and the noise of coins.'),
   {k:'textSpeed',label:'Text speed',help:'How fast people talk.',vals:[0,1,2],names:['Calm','Normal','Zippy']},
   {k:'frame',label:'Frame color',help:'The border around every text box.',vals:FRAMES.map((_,i)=>i),names:['Dusk','Ladybug','Moss','Truffle','Honey','Midnight']},
   {k:'run',label:'Running',help:()=>({auto:`Starts by itself after a few steps, or hold ${Input.label('run')}.`,hold:`Hold ${Input.label('run')} to run.`,always:`Always run. Hold ${Input.label('run')} to walk.`})[Opts.run],vals:['auto','hold','always'],names:['Auto','Hold','Always']},
   onOff('timing','Timing hits','Press at the right moment to hit harder. Off: every hit counts as Good.'),
-  onOff('arrows','Guide arrow','A yellow arrow shows where the story goes next.'),   // part of the tutorials, so it goes away with them
   onOff('follower','Bug follows you','Your first bug walks behind you.'),
   onOff('shake','Screen shake','Big hits shake the screen.'),
   onOff('flash','Flashing','Reduced makes every flash soft and slow.','Full','Reduced'),
   onOff('lefty','Left-handed','Swaps the sides of the on-screen buttons.'),
   onOff('haptics','Vibration','A tiny buzz with each press, on phones that can.'),
 ];
-let ROWS=[];const list=()=>{ROWS=ALL.filter(r=>r.k!=='arrows'||Opts.help);};
 const SAMPLE='People will talk to you like this.';
 Scenes.register('options',{
-  enter(){list();UI.select('opts',0,'options');this.st=0;},
+  enter(){UI.select('opts',0,'options');this.st=0;},
   leave(){saveOpts();},
   /** Move row i by d steps. Volumes stop at the ends, everything else goes round. */
   step(i,d){const r=ROWS[i],n=r.vals.length;let j=r.vals.findIndex(v=>v===Opts[r.k]||(r.bar&&Math.abs(v-Opts[r.k])<.05));j=r.bar?clamp(j+d,0,n-1):(j+d+n)%n;this.put(i,r.vals[j]);},
-  put(i,v){const r=ROWS[i];Opts[r.k]=v;if(r.k==='help'){Opts.helpSet=true;list();}saveOpts();if(typeof Audio2!=='undefined'&&Audio2.volumes)Audio2.volumes();if(r.k==='lefty')Main.resize();if(r.k==='textSpeed'||r.k==='frame')this.st=this.t;
+  put(i,v){const r=ROWS[i];Opts[r.k]=v;saveOpts();if(typeof Audio2!=='undefined'&&Audio2.volumes)Audio2.volumes();if(r.k==='lefty')Main.resize();if(r.k==='textSpeed'||r.k==='frame')this.st=this.t;
     Sfx(r.k==='sfx'?'coin':'tick');if(r.k==='shake'&&v)Fx.shake(4,14);if(r.k==='haptics')Input.buzz(40);if(r.k==='flash')Fx.flash('#fff',14);},
   update(){if(Input.pressed('b')){Sfx('back');Scenes.pop();return;}const i=UI.sel('opts');for(const[b,d]of[['left',-1],['right',1]])if(Input.repeat(b))this.step(i,d);},
   draw(){

@@ -1,5 +1,5 @@
 // node tools/clues.js [--from c3] [--until c4] [--out dir] [--talk]
-// What does the game TELL the player? The story bot plays with the tutorials off and writes down every line in order.
+// What does the game TELL the player? The story bot plays with the guide off and writes down every line in order.
 // At each new story step it then talks to everybody on the map (each time from the same saved moment) and writes that down too.
 //   out/<step>.json   {quest, goal, target, here, before:[lines since the last step], people:{id:[lines]}, signs:{...}}
 //   out/blind.txt     the same without the goal, for somebody who has to work out where to go from the words alone

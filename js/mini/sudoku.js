@@ -80,8 +80,8 @@ const Customs=(()=>{
 
   Scenes.register('sudoku',{
     // mode: 'howto' → 'print' (page slides in) → 'play' ⇄ 'pick' (d-pad is on the stamps) → 'done' → 'tear' → 'print' …
-    enter(a={}){Object.assign(this,{score:0,hintAt:0,hintsUsed:0,cap:null,queue:[],lastStamp:0,flash:null,hop:0,wrong:0,pageHints:0,idle:0});
-      this.load(0);this.setMode(a.noCard?'print':'howto');UI.setFocus('go',SCOPE);Music('sudoku');},
+    enter(){Object.assign(this,{score:0,hintAt:0,hintsUsed:0,cap:null,queue:[],lastStamp:0,flash:null,hop:0,wrong:0,pageHints:0,idle:0});
+      this.load(0);this.setMode('howto');UI.setFocus('go',SCOPE);Music('sudoku');},
     leave(){if(World.map)S.mapMusic();},
     load(k){this.k=k;this.p=Customs.load(k);this.born=this.p.g.map(()=>-99);this.filled=0;this.sel=this.p.g.indexOf(-1);this.wrong=this.pageHints=0;},
     setMode(m){this.mode=m;this.mt=0;},

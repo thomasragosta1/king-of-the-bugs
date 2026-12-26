@@ -123,7 +123,7 @@ const Rolling=(()=>{
 
   Scenes.register('dungball',{
     // mode: 'howto' → 'play' → 'pass' (room finished) → 'play' … → 'licence'
-    enter(a){Object.assign(this,{stars:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');if(a.noCard){this.setMode('play');this.say(ROOMS[this.k].open);}},
+    enter(a){Object.assign(this,{stars:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
     leave(){if(World.map)S.mapMusic();},
     setMode(m){this.mode=m;this.mt=0;},
     load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.reset();this.setMode('play');

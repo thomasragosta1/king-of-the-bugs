@@ -196,7 +196,7 @@ async function wakeUp(s){
   await s.say('marshall',old?'But the one you were *holding*... There has been a small mix-up.':'There has been... a small mix-up with your belongings.');
   s.bars(false);s.quest('c1');await s.wait(30);
   await s.say('marshall','Please walk to me. One foot, and then the other foot. I am told there are two.');
-  if(Opts.help)s.toast(Input.mode==='touch'?`Tap where to go, or slide your ${Opts.lefty?'right':'left'} thumb. A talks.`:Input.mode==='pad'?'Stick or d-pad to walk. A talks.':`Arrow keys walk. ${Input.label('a')} talks.`,{life:Input.mode==='touch'?420:260});
+  s.toast(Input.mode==='touch'?`Tap where to go, or slide your ${Opts.lefty?'right':'left'} thumb. A talks.`:Input.mode==='pad'?'Stick or d-pad to walk. A talks.':`Arrow keys walk. ${Input.label('a')} talks.`,{life:Input.mode==='touch'?420:260});
 }
 
 async function marshallTalk(s){

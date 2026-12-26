@@ -88,6 +88,8 @@ Quests are one ordered list across all chapters: **the main road**. `s.quest('ne
 `questReached(id)`/`questPast(id)` are good conditions. Every exit onward has `need:` + `no:` until the chapter's fun is done.
 Nothing on the main road may depend on luck.
 
+**The guide can be switched off** (`Opts.guide`: on · goals · off). Then there is no arrow and no goal on screen, so the words have to carry it: the last thing somebody says before a step starts names what to do and where (a true compass direction or a landmark), asking them again repeats it, and whatever blocks the way says who or what opens it. `node tools/clues.js --from c5 --until c6 --talk --out dir` plays with the guide off and writes down every line per step: read `blind.txt`, say where you would go, then compare with `goals.txt`.
+
 ## Battles (full contract: docs/BATTLE.md)
 ```js
 await s.battle({ name:'HIKER MARGO', sprite:'margo', team:[['stag',9],['ambush',11,{moves:['Ambush','Bite']}]],

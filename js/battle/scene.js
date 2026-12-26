@@ -264,7 +264,7 @@
     /** Play an attack up to the blow. Resolves with the timing grade: 'good' | 'perfect' | null. */
     async strike({u,t,mv,ally}){
       const F=this.F,mine=u.side==='mine',ring=Opts.timing&&!ally&&!fast();this.show(`${F.label(u)} used ${mv.name}!`);if(fast())return'good';
-      if(Opts.help&&ring&&mine&&!flag('tipRing')){await this.w(10);await this.showCard({kind:'tip'});setFlag('tipRing');}
+      if(ring&&mine&&!flag('tipRing')){await this.w(10);await this.showCard({kind:'tip'});setFlag('tipRing');}
       const run=MoveFx.play(mv.fx,this.shot(u,t,mv));
       const hit=Math.max(run.hit+10,ring?(this.slow?LEAD_SLOW:LEAD):0),a=this.atk={t:0,hit,start:hit-run.hit,run,u,s:this.sprite(u),mv,ring,mine,grade:ring||ally?null:'good',to:this.mid(t)};
       if(ring)this.ring=a;
@@ -483,7 +483,7 @@
       UI.btn('bag',cx(0),y2,w,h2,'BAG',Object.assign({color:'#f0c868',disabled:!!F.o.noItems,icon:(x,y)=>X.drawImage(ItemArt.get('picnic'),x-10,y-14,28,28)},big));
       UI.btn('bugs',cx(1),y2,w,h2,'BUGS',Object.assign({color:'#a0d888',disabled:!F.canSwitch||!F.bench.length,icon:(x,y)=>X.drawImage(BugArt.mini(F.a.id,'right',(UI.t>>4)&1,{gold:F.a.bug.gold}),x-10,y-16,32,32)},big));
       if(three)UI.btn('run',cx(2),y2,w,h2,'RUN',Object.assign({color:'#c8c4dc',disabled:!F.canRun},big));
-      if(Opts.help&&wild&&!flag('tipNet')&&F.d.hp<F.d.max*.75)this.tip('Tired bugs are easier to catch. Your net is free. Swing away!',nx+w/2,y1);
+      if(wild&&!flag('tipNet')&&F.d.hp<F.d.max*.75)this.tip('Tired bugs are easier to catch. Your net is free. Swing away!',nx+w/2,y1);
     },
     /** The HUM meter, and the button for the giant attack once it is full. */
     humBtn(x,y,w,h,hum,full){
@@ -503,7 +503,7 @@
       const F=this.F,ms=F.a.moves,foc=ms.findIndex((_,i)=>UI.isFocus('m'+i)),cur=ms[foc]||ms[0];X.fillStyle='#1c2340';X.fillRect(-20,302,GW+40,24);T(cur.desc,16,320,textW(cur.desc,19)>456?18:19,'#f0f0ff');if(cur.acc<100)T(`Hits ${cur.acc}%`,GW-14,320,18,'#f8d870','right');
       ms.forEach((mv,i)=>moveBtn('m'+i,14+(i%2)*202,330+(i>>1)*51,195,47,mv,{foe:F.d}));
       UI.btn('back',420,330,52,98,'BACK',{size:19,font:'bold',color:'#c8c4dc',nofocus:true});
-      if(Opts.help&&!flag('tipType')&&F.d.known&&ms.some(mv=>mv.p&&typeMult(mv.t,F.d.type)!==1))this.tip('Green arrow: hits hard.\nRed arrow: barely tickles.',0,314);
+      if(!flag('tipType')&&F.d.known&&ms.some(mv=>mv.p&&typeMult(mv.t,F.d.type)!==1))this.tip('Green arrow: hits hard.\nRed arrow: barely tickles.',0,314);
     },
     menu_nets(m){
       const F=this.F,w=404/m.nets.length;T('Which net?',16,321,20,'#f0f0ff');
