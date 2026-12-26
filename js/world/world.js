@@ -151,7 +151,7 @@ const World={
     const P=Terrain.CT*TS,ax=Math.floor(cx/P),bx=Math.floor((cx+VW)/P),ay=Math.floor(cy/P),by=Math.floor((cy+VH)/P),mxx=Math.ceil(m.w/Terrain.CT)-1,mxy=Math.ceil(m.h/Terrain.CT)-1;let made=0;
     const ff=Math.floor(t/16)%4,fi=[0,1,2,1][ff];
     for(let j=Math.max(0,ay);j<=Math.min(mxy,by);j++)for(let i=Math.max(0,ax);i<=Math.min(mxx,bx);i++){if(!Terrain.has(m,i,j))made++;const k=Terrain.chunk(m,i,j);X.drawImage(k.c,i*P,j*P);if(k.foam){X.globalAlpha=.75;X.drawImage(k.foam[fi],i*P,j*P);X.globalAlpha=1;}}
-    if(!made)for(let j=Math.max(0,ay-1);j<=Math.min(mxy,by+1)&&!made;j++)for(let i=Math.max(0,ax-1);i<=Math.min(mxx,bx+1);i++)if(!Terrain.has(m,i,j)){Terrain.chunk(m,i,j);made=1;break;}
+    if(!made)for(let j=Math.max(0,ay-1);j<=Math.min(mxy,by+1)&&!made;j++)for(let i=Math.max(0,ax-1);i<=Math.min(mxx,bx+1);i++)if(!Terrain.has(m,i,j)){Terrain.ahead(m,i,j);made=1;break;}
     if(m.drawUnder)m.drawUnder(X,cx,cy,t);this.glints(cx,cy);
     // y-sorted: objects and people
     const list=[];for(const o of this.objs){const wpx=o.x*TS,wpy=(o.y+o.h)*TS;if(wpx>cx+VW+80||wpx+o.w*TS<cx-80||wpy<cy-20||wpy>cy+VH+280)continue;const flat=o.o.flat||o.def.flat;if(flat)this.drawObj(o);else list.push([o.o.z!==undefined?o.o.z*TS:wpy-(o.def.zoff||0),0,o]);}

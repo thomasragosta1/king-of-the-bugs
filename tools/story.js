@@ -10,7 +10,7 @@ const A={};process.argv.slice(2).forEach((a,i,l)=>{if(a.startsWith('--'))A[a.sli
 const CR=['moss','ripple','spore','cloud','honey','dune','neon','colony'];
 const P=require('./presets.js');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:864}});let errs=0;p.on('pageerror',e=>{errs++;console.log('PAGEERROR',e.message)});p.on('console',m=>{const t=m.text();if(/^unknown object|willReadFrequently/.test(t))return;console.log('['+m.type()+']',t);if(m.type()==='error')errs++;});
-const open=async()=>{await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test'+(A.testmap?'&testmap':''));await p.waitForFunction(()=>window.Test&&Test.manual);};await open();
+const open=async()=>{await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test');await p.waitForFunction(()=>window.Test&&Test.manual);};await open();
 const pre=P[A.from]||{};const st={map:A.map||pre.map||'dept',party:A.party?A.party.split(',').map(s=>[s.split(':')[0],+s.split(':')[1]]):pre.party||[],flags:Object.assign({},pre.flags,Object.fromEntries((A.flags||'').split(',').filter(Boolean).map(f=>[f,1]))),items:pre.items,crests:A.crests?A.crests.split(','):CR.slice(0,pre.crests||0),quest:A.from||undefined,at:A.at||pre.at,enter:true};
 const setup=([o])=>{const std=(n,r)=>{if(!Scenes.defs[n]){console.warn('stand-in for scene '+n);Scenes.register(n,{update(){Scenes.pop(typeof r==='function'?r(this):r);},draw(){}});}};
  std('battle',{win:true});std('evolve');std('crest');std('credits');std('shop');std('hotel');for(const m of['runner','cicada','strider','sudoku','dungball','dragonfly','flight','sorting'])std(m,{win:true,score:100});

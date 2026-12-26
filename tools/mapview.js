@@ -2,7 +2,7 @@
 // Red boxes = exits, yellow = triggers, green dot = start, magenta block = object that doesn't exist. Prints warnings and layout problems.
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs');
 (async()=>{const[,,out,id,scale='2',js='']=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:960,height:864}});p.on('pageerror',e=>console.log('PAGEERROR',e.message));p.on('console',m=>{if(!/willReadFrequently/.test(m.text()))console.log('['+m.type()+']',m.text());});
-await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test'+(process.env.TESTMAP?'&testmap':''));await p.waitForFunction(()=>window.Test&&Test.manual);
+await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test');await p.waitForFunction(()=>window.Test&&Test.manual);
 const r=await p.evaluate(async([id,scale,js])=>{await Test.start({map:id,party:[['stag',9]]});if(js){(0,eval)(js);World.refresh();}const m=World.map,S=+scale,c=makeCanvas(m.w*16*S,m.h*16*S),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(S,S);g.fillStyle='#223';g.fillRect(0,0,c.width,c.height);const P=Terrain.CT*TS;for(let j=0;j*Terrain.CT<m.h;j++)for(let i=0;i*Terrain.CT<m.w;i++)g.drawImage(Terrain.chunk(m,i,j).c,i*P,j*P);
  const list=[];for(const o of World.objs){(o.o.flat||o.def.flat)?list.push([-1,o]):list.push([(o.y+o.h)*TS,o]);}for(const e of World.ents)if(e.kind!=='bug')list.push([e.py+15,e]);list.sort((a,b)=>a[0]-b[0]);
  // draw with the real drawing code onto our own context

@@ -67,7 +67,7 @@ const TEX={
 function hexEdge(x,y,s){// distance-ish to nearest hexagon border
   const h=s*1.732;let best=1e9,b2=1e9;for(const[a,b]of[[0,0],[s*1.5,h/2],[s*3,0],[0,h],[s*3,h],[s*1.5,-h/2],[s*1.5,h*1.5]]){const d=Math.hypot(x-a,y-b);if(d<best){b2=best;best=d;}else if(d<b2)b2=d;}return(b2-best)/1.6;}
 const _mx=new Map();
-function mix32(a,b,t){const k=a+b+t;let v=_mx.get(k);if(!v){v=mixHex(a,b,t);_mx.set(k,v);}return v;}
+function mix32(a,b,t){let A=_mx.get(a);if(!A)_mx.set(a,A=new Map());let B=A.get(b);if(!B)A.set(b,B=new Map());let v=B.get(t);if(!v)B.set(t,v=mixHex(a,b,t));return v;}
 
 const Terrain={
   CT:16,M:30,
@@ -80,59 +80,80 @@ const Terrain={
   },
   kindAt(m,x,y){if((x<0||y<0||x>=m.w||y>=m.h)&&(THEMES[m.theme]||0).wallstyle)return KI.wall;x=clamp(x,0,m.w-1);y=clamp(y,0,m.h-1);return m.kind[y*m.w+x];},
   /** Change one tile at runtime (bridges appearing, walls opening…) */
-  set(m,x,y,kind){m.kind[y*m.w+x]=KI[kind];const c=this.CT;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)m.chunks.delete(Math.floor((x+i*2)/c)+','+Math.floor((y+j*2)/c));},
+  set(m,x,y,kind){m.kind[y*m.w+x]=KI[kind];const c=this.CT;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)m.chunks.delete(Math.floor((x+i*2)/c)+','+Math.floor((y+j*2)/c));m.job=null;},
   ORDER:['path','sand','mud','moss','myc','shallow','water','goo','cliff'],
-  chunk(m,cx,cy){const k=cx+','+cy;let c=m.chunks.get(k);if(!c){c=this.paint(m,cx,cy);m.chunks.set(k,c);}return c;},
+  chunk(m,cx,cy){const k=cx+','+cy;let c=m.chunks.get(k);if(!c){const j=m.job;if(j&&j.k===k){while(!j.step());c=j.out;m.job=null;}else c=this.paint(m,cx,cy);m.chunks.set(k,c);}return c;},
+  /** Work on a piece just out of sight for a few milliseconds, so that it is ready when you get there */
+  ahead(m,cx,cy,ms=4){const k=cx+','+cy;let j=m.job;if(!j||j.k!==k){j=m.job=this.job(m,cx,cy);j.k=k;}const t=performance.now();do{if(j.step()){m.chunks.set(k,j.out);m.job=null;return;}}while(performance.now()-t<ms);},
   has(m,cx,cy){return m.chunks.has(cx+','+cy);},
   /** Forget a map's pictures. Shrinking them first gives the memory back now; iPhones otherwise wait until they run out. */
-  free(m){for(const c of m.chunks.values())for(const k of[c.c,...(c.foam||[])])k.width=k.height=0;m.chunks.clear();},
+  free(m){for(const c of m.chunks.values())for(const k of[c.c,...(c.foam||[])])k.width=k.height=0;m.chunks.clear();m.job=null;},
   _ramps(th){if(th._r)return th._r;const R={};for(const k of['tall','path','sand','mud','moss','myc','water','goo','pave','road','planks','floor','floor2','rug','metal'])if(th[k])R[k]=ramp(th[k]);R.ground=ramp(th.ground[1]);R.shallow=ramp(mixHex(th.water,'#ffffff',.38));R.ctop=ramp(th.cliff[0]);R.cface=ramp(th.cliff[1]);R.wtop=ramp(th.wall[1]);R.wface=ramp(th.wall[0]);th._r=R;return R;},
-  paint(m,cx,cy){
+  paint(m,cx,cy){const j=this.job(m,cx,cy);while(!j.step());return j.out;},
+  /** One piece of ground as a list of short steps. Every pixel looks at its neighbours, so this is the slowest drawing in the game:
+   *  numbers instead of names, flat arrays, and nothing worked out twice. M is wide enough that no look-up can leave the array. */
+  job(m,cx,cy){
     const CT=this.CT,M=this.M,P=CT*TS,S=P+2*M,x0=cx*P-M,y0=cy*P-M,th=THEMES[m.theme]||THEMES.meadow,R=this._ramps(th);
-    const L=new Uint8Array(S*S),self=this,K=KI,base=K.grass;
+    const L=new Uint8Array(S*S),self=this,K=KI,base=K.grass,ORD=this.ORDER.map(k=>K[k]);
     const isK=(k,tx,ty)=>{const v=self.kindAt(m,tx,ty);if(v===k)return 1;if(v===K.planks&&(k===K.water||k===K.shallow||k===K.goo)){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(self.kindAt(m,tx+i,ty+j)===k)return 1;}if(k===K.water&&v===K.shallow)return .5;return 0;};
-    // pass 1: which kind owns each pixel (with rounded organic edges)
     const t0x=Math.floor(x0/TS)-1,t1x=Math.floor((x0+S)/TS)+1,t0y=Math.floor(y0/TS)-1,t1y=Math.floor((y0+S)/TS)+1;
-    for(let ty=t0y;ty<=t1y;ty++)for(let tx=t0x;tx<=t1x;tx++){
-      const here=this.kindAt(m,tx,ty),near=new Set();for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const v=this.kindAt(m,tx+i,ty+j);near.add(v);if(v===K.planks)for(const q of['water','shallow','goo'])if(isK(K[q],tx+i,ty+j))near.add(K[q]);}
-      const uniform=near.size===1,orgs=this.ORDER.map(k=>K[k]).filter(k=>near.has(k)),hk=KIND[KN[here]];
-      for(let py=ty*TS;py<(ty+1)*TS;py++){const ly=py-y0;if(ly<0||ly>=S)continue;for(let px=tx*TS;px<(tx+1)*TS;px++){const lx=px-x0;if(lx<0||lx>=S)continue;let k=base;
-        if(hk.hard||here===K.void)k=here;
-        else if(uniform)k=hk.org?here:base;
-        else{const fx=(px+.5)/TS-.5,fy=(py+.5)/TS-.5,ix=Math.floor(fx),iy=Math.floor(fy),u=fx-ix,v=fy-iy,n=(vnoise(px/5,py/5,11)-.5)*.2;
-          for(const o of orgs){const c=(isK(o,ix,iy)*(1-u)+isK(o,ix+1,iy)*u)*(1-v)+(isK(o,ix,iy+1)*(1-u)+isK(o,ix+1,iy+1)*u)*v;if(c+(o===K.cliff?n*.6:n)>.5)k=o;}}
-        L[ly*S+lx]=k;}}}
+    // pass 1: which kind owns each pixel (with rounded organic edges), one row of tiles at a time
+    const own=ty=>{const py0=Math.max(ty*TS,y0),py1=Math.min((ty+1)*TS,y0+S);if(py0>=py1)return;
+      for(let tx=t0x;tx<=t1x;tx++){const px0=Math.max(tx*TS,x0),px1=Math.min((tx+1)*TS,x0+S);if(px0>=px1)continue;
+        const here=self.kindAt(m,tx,ty),hk=KIND[KN[here]];let flat=-1,orgs=null,tab=null;
+        if(hk.hard||here===K.void)flat=here;
+        else{const near=new Set();for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const v=self.kindAt(m,tx+i,ty+j);near.add(v);if(v===K.planks)for(const q of['water','shallow','goo'])if(isK(K[q],tx+i,ty+j))near.add(K[q]);}
+          if(near.size===1)flat=hk.org?here:base;
+          else{orgs=ORD.filter(k=>near.has(k));tab=new Float64Array(orgs.length*9);for(let q=0;q<orgs.length;q++)for(let j=0;j<3;j++)for(let i=0;i<3;i++)tab[q*9+j*3+i]=isK(orgs[q],tx+i-1,ty+j-1);if(!orgs.length)flat=base;}}
+        if(flat>=0){for(let py=py0;py<py1;py++){const r=(py-y0)*S-x0;L.fill(flat,r+px0,r+px1);}continue;}
+        for(let py=py0;py<py1;py++){const fy=(py+.5)/TS-.5,iy=Math.floor(fy),v=fy-iy,jy=(iy-ty+1)*3,r=(py-y0)*S-x0;
+          for(let px=px0;px<px1;px++){const fx=(px+.5)/TS-.5,ix=Math.floor(fx),u=fx-ix,n=(vnoise(px/5,py/5,11)-.5)*.2,at=jy+ix-tx+1;let k=base;
+            for(let q=0;q<orgs.length;q++){const a=q*9+at,o=orgs[q],c=(tab[a]*(1-u)+tab[a+1]*u)*(1-v)+(tab[a+3]*(1-u)+tab[a+4]*u)*v;if(c+(o===K.cliff?n*.6:n)>.5)k=o;}
+            L[r+px]=k;}}}};
+    // between the passes: what is about, in blocks of 16 pixels, so that most pixels can skip the long looks around them
+    const LIQ=new Uint8Array(256),UP=new Uint8Array(256);LIQ[K.water]=LIQ[K.shallow]=LIQ[K.goo]=1;UP[K.cliff]=UP[K.wall]=1;
+    const BW=(S>>4)+1,dry=new Uint8Array(BW*BW),high=new Uint8Array(BW*BW);let run=null,wet=false,foam=null;
+    const survey=()=>{let anyUp=false,anyWet=false;for(let y=0;y<S;y++){const b=(y>>4)*BW,r=y*S;for(let x=0;x<S;x++){const k=L[r+x];if(LIQ[k])anyWet=true;else{if(k!==K.void&&k!==K.planks)dry[b+(x>>4)]=1;if(UP[k]){high[b+(x>>4)]=1;anyUp=true;}}}}
+      if(anyUp){run=new Uint8Array(S*S);for(let y=S-1;y>=0;y--){const r=y*S;for(let x=0;x<S;x++){const i=r+x,k=L[i];if(UP[k])run[i]=y<S-1&&L[i+S]===k?Math.min(99,run[i+S]+1):1;}}}
+      if(anyWet)foam=[new Px(P,P),new Px(P,P),new Px(P,P)];};
     // pass 2: shade
-    const out=new Px(P,P),foam=[new Px(P,P),new Px(P,P),new Px(P,P)];let wet=false;const at=(x,y)=>L[clamp(y,0,S-1)*S+clamp(x,0,S-1)],gtex=TEX[th.ground[0]]||TEX.grass,liquid=k=>k===K.water||k===K.shallow||k===K.goo;
-    for(let y=0;y<P;y++)for(let x=0;x<P;x++){
-      const lx=x+M,ly=y+M,wx=x+cx*P,wy=y+cy*P,k=L[ly*S+lx];let c=null;
+    const out=new Px(P,P),D=out.d,at=(x,y)=>L[y*S+x],gtex=TEX[th.ground[0]]||TEX.grass,G=R.ground,dark='#201838';
+    const ftex=TEX[th.floorstyle||(th.wallstyle==='paper'?'wood':th.ground[0]==='plate'?'plate':th.ground[0]==='comb'?'comb':th.ground[0]==='dirt'?'dirt':'tile')];
+    const shade=y=>{const ly=y+M,wy=y+cy*P,b0=((ly-5)>>4)*BW,b1=(ly>>4)*BW;for(let x=0;x<P;x++){
+      const lx=x+M,wx=x+cx*P,i=ly*S+lx,k=L[i];let c=null;
       if(k===K.void){if(!m.backdrop)c=m.voidColor||'#12121c';}
-      else if(k===K.cliff||k===K.wall)c=this._raised(at,k,lx,ly,wx,wy,th,R,m);
-      else if(liquid(k)){wet=true;c=this._liquid(at,k,lx,ly,wx,wy,R,foam,x,y,liquid);}
+      else if(UP[k])c=self._raised(at,k,lx,ly,wx,wy,th,R,m,run[i]);
+      else if(LIQ[k]){wet=true;const ya=((ly-7)>>4)*BW,yb=((ly+7)>>4)*BW,xa=(lx-7)>>4,xb=(lx+7)>>4;c=self._liquid(L,S,i,k,wx,wy,R,foam,y*P+x,LIQ,!(dry[ya+xa]|dry[ya+xb]|dry[yb+xa]|dry[yb+xb]));}
       else{
-        if(k===base)c=gtex(wx,wy,R.ground);
-        else if(k===K.path){c=TEX.dirt(wx,wy,R.path);if(at(lx,ly-1)===base)c=mix32(R.path[1],R.ground[0],.35);else if(at(lx,ly-2)===base||at(lx,ly-3)===base)c=mix32(R.path[2],R.path[1],.55);else if(at(lx,ly+1)===base)c=R.path[3];else if(at(lx-1,ly)===base||at(lx+1,ly)===base)c=mix32(R.path[2],R.path[1],.5);}
-        else if(k===K.sand){c=TEX.sand(wx,wy,R.sand);if(at(lx,ly-1)===base)c=R.sand[1];else if(at(lx,ly+1)===base)c=R.sand[4];}
-        else if(k===K.mud){c=TEX.dirt(wx,wy,R.mud);if(at(lx,ly-1)!==k)c=R.mud[0];else if(at(lx,ly-2)!==k)c=R.mud[1];else if(hash2(wx>>2,wy>>1,5)<.04)c=R.mud[4];}
-        else if(k===K.moss){c=TEX.grass(wx,wy,R.moss);if(at(lx,ly+1)!==k)c=R.moss[1];else if(at(lx,ly-1)!==k)c=R.moss[3];}
-        else if(k===K.myc){const n=vnoise(wx/7,wy/7,2);c=n>.46&&n<.56?R.myc[4]:n>.4&&n<.62?R.myc[2]:mix32(R.ground[2],R.myc[1],.45);}
-        else if(k===K.planks){c=TEX.planks(wx,wy,R.planks);if(at(lx,ly-1)!==k)c=R.planks[4];else if(at(lx,ly+1)!==k)c=R.planks[0];}
-        else if(k===K.pave){c=TEX.pave(wx,wy,R.pave);if(at(lx,ly+1)===K.road)c=R.pave[1];else if(at(lx,ly+2)===K.road)c=R.pave[4];else if(at(lx,ly+1)===base||at(lx,ly-1)===base||at(lx+1,ly)===base||at(lx-1,ly)===base)c=R.pave[1];}
-        else if(k===K.road){c=TEX.road(wx,wy,R.road);if(at(lx,ly-1)===K.pave||at(lx,ly-2)===K.pave)c=R.road[1];}
-        else if(k===K.rug){const u=((wx%8)+8)%8,v=((wy%8)+8)%8;c=(u===3&&v===3)?R.rug[4]:((wx+wy)&7)===0?R.rug[1]:R.rug[2];if(at(lx,ly-1)!==k||at(lx,ly+1)!==k||at(lx-1,ly)!==k||at(lx+1,ly)!==k)c=R.rug[0];else if(at(lx,ly-3)!==k||at(lx,ly+3)!==k||at(lx-3,ly)!==k||at(lx+3,ly)!==k)c='#f0d070';}
+        if(k===base)c=gtex(wx,wy,G);
+        else if(k===K.path){c=TEX.dirt(wx,wy,R.path);if(L[i-S]===base)c=mix32(R.path[1],G[0],.35);else if(L[i-2*S]===base||L[i-3*S]===base)c=mix32(R.path[2],R.path[1],.55);else if(L[i+S]===base)c=R.path[3];else if(L[i-1]===base||L[i+1]===base)c=mix32(R.path[2],R.path[1],.5);}
+        else if(k===K.sand){c=TEX.sand(wx,wy,R.sand);if(L[i-S]===base)c=R.sand[1];else if(L[i+S]===base)c=R.sand[4];}
+        else if(k===K.mud){c=TEX.dirt(wx,wy,R.mud);if(L[i-S]!==k)c=R.mud[0];else if(L[i-2*S]!==k)c=R.mud[1];else if(hash2(wx>>2,wy>>1,5)<.04)c=R.mud[4];}
+        else if(k===K.moss){c=TEX.grass(wx,wy,R.moss);if(L[i+S]!==k)c=R.moss[1];else if(L[i-S]!==k)c=R.moss[3];}
+        else if(k===K.myc){const n=vnoise(wx/7,wy/7,2);c=n>.46&&n<.56?R.myc[4]:n>.4&&n<.62?R.myc[2]:mix32(G[2],R.myc[1],.45);}
+        else if(k===K.planks){c=TEX.planks(wx,wy,R.planks);if(L[i-S]!==k)c=R.planks[4];else if(L[i+S]!==k)c=R.planks[0];}
+        else if(k===K.pave){c=TEX.pave(wx,wy,R.pave);if(L[i+S]===K.road)c=R.pave[1];else if(L[i+2*S]===K.road)c=R.pave[4];else if(L[i+S]===base||L[i-S]===base||L[i+1]===base||L[i-1]===base)c=R.pave[1];}
+        else if(k===K.road){c=TEX.road(wx,wy,R.road);if(L[i-S]===K.pave||L[i-2*S]===K.pave)c=R.road[1];}
+        else if(k===K.rug){const u=((wx%8)+8)%8,v=((wy%8)+8)%8;c=(u===3&&v===3)?R.rug[4]:((wx+wy)&7)===0?R.rug[1]:R.rug[2];if(L[i-S]!==k||L[i+S]!==k||L[i-1]!==k||L[i+1]!==k)c=R.rug[0];else if(L[i-3*S]!==k||L[i+3*S]!==k||L[i-3]!==k||L[i+3]!==k)c='#f0d070';}
         else if(k===K.metal)c=TEX.plate(wx,wy,R.metal);
-        else if(k===K.floor)c=(TEX[th.floorstyle||(th.wallstyle==='paper'?'wood':th.ground[0]==='plate'?'plate':th.ground[0]==='comb'?'comb':th.ground[0]==='dirt'?'dirt':'tile')])(wx,wy,R.floor);
+        else if(k===K.floor)c=ftex(wx,wy,R.floor);
         else if(k===K.floor2)c=TEX.tile(wx,wy,R.floor2);
         // soft shadow under raised things and buildings' walls
-        for(let d=1;d<=5;d++){const q=at(lx,ly-d);if(q===K.cliff||q===K.wall){c=mix32(c,'#201838',d<4?.3:.16);break;}}
-        const ql=at(lx-3,ly);if(ql===K.cliff||ql===K.wall)c=mix32(c,'#201838',.14);
+        const xa=(lx-3)>>4,xb=lx>>4;if(high[b0+xa]|high[b0+xb]|high[b1+xa]|high[b1+xb]){for(let d=1;d<=5;d++)if(UP[L[i-d*S]]){c=mix32(c,dark,d<4?.3:.16);break;}if(UP[L[i-3]])c=mix32(c,dark,.14);}
       }
-      if(c)out.d[y*P+x]=c32(c);
-    }
-    const o={c:null,foam:null,flw:[]};this._plants(m,cx,cy,out,th,R,o);o.c=out.canvas();if(wet)o.foam=foam.map(f=>f.canvas());return o;
+      if(c)D[y*P+x]=c32(c);}};
+    const J={out:null};let stage=0,row=t0y;
+    J.step=()=>{
+      if(stage===0){own(row);if(++row>t1y){stage=1;row=0;}}
+      else if(stage===1){survey();stage=2;}
+      else if(stage===2){for(let n=0;n<8&&row<P;n++)shade(row++);if(row>=P)stage=3;}
+      else if(stage===3){const o={c:null,foam:null,flw:[]};self._plants(m,cx,cy,out,th,R,o);o.c=out.canvas();if(wet)o.foam=foam.map(f=>f.canvas());J.out=o;stage=4;}
+      return stage===4;};
+    return J;
   },
-  _raised(at,k,lx,ly,wx,wy,th,R,m){
-    const wall=k===KI.wall,H=wall?26:15;let j=1;while(j<=H&&at(lx,ly+j)===k)j++;const face=j<=H,F=wall?R.wface:R.cface,Tp=wall?R.wtop:R.ctop;
+  /** down = how many pixels of the same kind there are from here down, this one included */
+  _raised(at,k,lx,ly,wx,wy,th,R,m,down){
+    const wall=k===KI.wall,H=wall?26:15,j=Math.min(H+1,down),face=j<=H,F=wall?R.wface:R.cface,Tp=wall?R.wtop:R.ctop;
     if(face){const d=H-j; // d: pixels below the lip
       if(wall)return this._wall(th,F,Tp,wx,wy,d,j,H);
       if(d<=1)return F[4];const s=vnoise(wx/4,wy/11,6),g=hash2(wx>>2,wy>>3,8);let v=s>.66?3:s<.3?1:2;if(j<=2)v=0;else if(j<=5)v=Math.max(0,v-1);if(g<.08)v=0;return F[v];}
@@ -151,13 +172,14 @@ const Terrain={
     if(st==='office'){if(j<=4)return j===4?Tp[3]:Tp[1];const u=((x%40)+40)%40;return u===0?F[1]:F[d<3?3:2];}
     const n=vnoise(x/4,y/9,6);return j<=4?F[0]:n>.62?F[3]:n<.34?F[1]:F[2];
   },
-  _liquid(at,k,lx,ly,wx,wy,R,foam,x,y,liquid){
-    const r=k===KI.goo?R.goo:k===KI.shallow?R.shallow:R.water,over=at(lx,ly-1),K=KI;
+  /** calm = nothing dry anywhere near */
+  _liquid(L,S,i,k,wx,wy,R,foam,p,LIQ,calm){
+    const r=k===KI.goo?R.goo:k===KI.shallow?R.shallow:R.water,K=KI;
     // the bank: a few pixels of earth where land drops to water
-    if(k!==K.shallow)for(let d=1;d<=4;d++){const q=at(lx,ly-d);if(!liquid(q)){if(q===K.planks)return d<4?r[0]:r[1];if(q===K.void)break;const e=q===K.sand?R.sand:q===K.cliff?R.cface:R.mud||R.path;return d===1?e[1]:d<4?e[0]:r[0];}}
-    else if(!liquid(over)&&over!==K.void)return r[1];
-    let near=99;for(let d=1;d<=7&&near===99;d++)for(const[a,b]of[[d,0],[-d,0],[0,d],[0,-d],[d*.7|0,d*.7|0],[-d*.7|0,d*.7|0],[d*.7|0,-d*.7|0],[-d*.7|0,-d*.7|0]]){const q=at(lx+a,ly+b);if(!liquid(q)&&q!==K.void&&q!==K.planks){near=d;break;}}
-    for(let f=0;f<3;f++)if((near===2+f||(near===5&&f===1))&&vnoise(wx/6+f*3,wy/6,12)>.42)foam[f].d[y*foam[f].w+x]=c32(k===K.goo?r[4]:'#f0fbff');
+    if(k!==K.shallow)for(let d=1;d<=4;d++){const q=L[i-d*S];if(!LIQ[q]){if(q===K.planks)return d<4?r[0]:r[1];if(q===K.void)break;const e=q===K.sand?R.sand:q===K.cliff?R.cface:R.mud||R.path;return d===1?e[1]:d<4?e[0]:r[0];}}
+    else{const over=L[i-S];if(!LIQ[over]&&over!==K.void)return r[1];}
+    let near=99;if(!calm){const dry=q=>!LIQ[q]&&q!==K.void&&q!==K.planks;for(let d=1;d<=7;d++){const e=d*.7|0,f=e*S,g=d*S;if(dry(L[i+d])||dry(L[i-d])||dry(L[i+g])||dry(L[i-g])||dry(L[i+e+f])||dry(L[i-e+f])||dry(L[i+e-f])||dry(L[i-e-f])){near=d;break;}}
+      for(let f=0;f<3;f++)if((near===2+f||(near===5&&f===1))&&vnoise(wx/6+f*3,wy/6,12)>.42)foam[f].d[p]=c32(k===K.goo?r[4]:'#f0fbff');}
     if(near<=1)return r[3];if(near<=6)return mix32(r[2],r[3],.5);
     const n=vnoise(wx/34,wy/20,4),q=((wy%16)+16)%16,row=Math.floor(wy/16);const u=(wx+row*13+Math.floor(hash2(row,Math.floor((wx+row*13)/32),3)*14))%32;
     if(q===5&&u>=4&&u<10)return r[3];if(q===6&&(u===3||u===10))return r[3];return n>.6?mix32(r[2],r[1],.3):r[2];
