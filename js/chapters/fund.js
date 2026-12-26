@@ -18,7 +18,7 @@ const LIST=[
   {id:'duck',name:'THE DUCK BOAT',price:5000,why:'You pedal. It quacks.'},
   {id:'clock',name:'THE SCHOOL CLOCK',price:7000,why:'It ticked, so we knitted it a *hat*.'},
   {id:'statue',name:'A NEW STATUE',price:9000,why:'The last one snores. This one won\'t.'},
-  {id:'wheel',name:'THE BIG WHEEL',price:20000,why:'You can hear it from *Lilyport*.'},
+  {id:'wheel',name:'THE FERRIS WHEEL',price:20000,why:'You can hear it from *Lilyport*.'},
 ];
 const BY=Object.fromEntries(LIST.map(p=>[p.id,p]));
 /** Things that last one visit. show = built during its own opening, sky = light borrowed for a scene. */
@@ -219,7 +219,7 @@ async function giving(s){
   const n=pay(r.id,r.n);if(!n)return;s.refresh();
   if(G.flags.fund_open)return opening(s,G.flags.fund_open);
   s.sfx('jar');s.burst([22,23],'spark',10,{c:'#f8d458'});await s.wait(20);
-  await s.say('c1_plum',pick([`*${rem(r.id).toLocaleString('en-US')}* to go. I wrote it down in B flat.`,'One. Two. Three. Four. ...That\'s *four* coins, and then some more.','Lovely. You could *hear* that from the bakery.']));
+  await s.say('c1_plum',pick([`*${rem(r.id).toLocaleString('en-US')}* to go. I wrote it down in B flat.`,'One. Two. Three. Four. ...That\'s *four* coins, and then some more.','Beautiful. You could *hear* that from the bakery.']));
 }
 const MET=k=>()=>has(k)||has('gameDone');
 async function plumTalkFund(s,was){
@@ -286,20 +286,20 @@ const OPEN={
     await s.read(['There\'s a *firefly* in every one.','Nobody lit them. They\'ve *moved in*. One of them has brought a suitcase.']);
     await s.say('fund_plum','...One, two, three, *four*. There we are.');}},
   ice:{at:[32,34,'up'],plum:[30,34],a:[34,34],b:[35,34],rib:[32,33,2],pan:[32,32],async run(s){
-    await s.say('fund_plum','And your ice cream man, back from a career in *mime:* the Delivery Lad!');
+    await s.say('fund_plum','And your ice cream man, back from a career in *mime:* the Delivery Guy!');
     await s.jump('fund_lad',2);await s.wait(30);await s.read(['He mimes a ribbon. He mimes some scissors. He *cuts* it.','It\'s very good.']);await s.wait(20);await s.emote('fund_plum','?',44);
     await s.say('fund_plum',"...Is it open? I can't *tell*.");cut(s);s.sfx('bell');await s.wait(30);
     s.face('fund_lad','right');await s.read('The delivery guy hands you a cone. There is nothing in it.');await s.wait(50);s.sfx('bite');await s.wait(40);await s.emote('player','!',34);await s.read('It\'s *strawberry*.');s.heal();}},
   play:{at:[29,38,'up'],plum:[27,37],a:[25,36],b:[25,37],rib:[29,37,3],pan:[30,36],async run(s){
     await s.say('fund_plum',"I now declare this... how long have you *been* on that?");await s.say('fund_small','SINCE IT WAS A *HOLE!*');
-    await s.say('fund_plum','I shall test the slide. For *safety*.');s.hide('fund_plum');s.sfx('step');await s.wait(16);s.sfx('step');await s.wait(16);s.place('fund_plum',29,36,'left');const e=s.ent('fund_plum');if(e){e.z=26;e.zoff=40;}s.hide('fund_plum',false);await s.wait(40);
+    await s.say('fund_plum','I will test the slide. For *safety*.');s.hide('fund_plum');s.sfx('step');await s.wait(16);s.sfx('step');await s.wait(16);s.place('fund_plum',29,36,'left');const e=s.ent('fund_plum');if(e){e.z=26;e.zoff=40;}s.hide('fund_plum',false);await s.wait(40);
     s.sfx('whoosh');if(e){for(let i=0;i<14;i++){e.px-=.9;e.z=Math.max(9,e.z-1.3);await s.wait(1);}}s.sfx('thud');s.shake(2,10);await s.wait(60);
     await s.say('fund_plum','I appear to be *load-bearing*.');s.jump('fund_smaller',3);await s.wait(20);s.sfx('pop');if(e){e.z=0;e.zoff=0;World.place(e,27,37);}s.sfx('bounce');cut(s);await s.jump('fund_plum',4);
     await s.say('fund_smaller','AGAIN! DO THE *MAN* AGAIN!');}},
   hotel:{at:[25,36,'up'],plum:[27,36],a:[28,35],b:[29,35],rib:[24,36,3],pan:[26,33],async run(s){
     await s.say('fund_plum','Twelve rooms, a *lobby*, and a pine cone. Before I cut the ribbon, has anybody seen the ribbon?');
     F.rib=null;s.refresh();s.spawn({id:'fund_bee',bugSprite:'leafcutter',x:27,y:34,dir:'left',solid:false});s.sfx('buzz');await s.wait(16);await s.walk('fund_bee',[25,34],{speed:10,ghost:true});s.despawn('fund_bee');s.sfx('door');await s.wait(30);
-    await s.read('A *leafcutter* has taken it. She\'s doing up Room 4.');await s.wait(16);s.sfx('ding');setFlag('fund_full');await s.wait(30);await s.read('A tiny sign turns over in the window. *NO VACANCIES.*');
+    await s.read('A *leafcutter* has taken it. She\'s redecorating Room 4.');await s.wait(16);s.sfx('ding');setFlag('fund_full');await s.wait(30);await s.read('A tiny sign turns over in the window. *NO VACANCIES.*');
     await s.emote('fund_plum','!',40);await s.say('fund_plum','It\'s *full?* I hadn\'t finished my *speech!*');}},
   duck:{at:[54,34,'left'],plum:[55,33],a:[55,37],b:[56,36],rib:[53,35,2],pan:[52,34],async run(s){
     await s.say('fund_plum','I name this duck... *Duck*.');s.sfx('glass');s.shake(2,8);cut(s);await s.wait(30);
@@ -354,7 +354,7 @@ async function opening(s,id){
   Object.assign(F,{now:null,show:null,sky:null,rib:null,cut:0,hat:false,hour:undefined,cuckoo:0,noEngine:false,empty:false,turn:undefined,noCap:false,drift:0});s.refresh();
   if(song)s.music(song);else s.mapMusic();await s.fadeIn(14);
 }
-const HAVE={lanterns:'lanterns',ice:'ice cream',play:'a playground',hotel:'a bug hotel',duck:'a duck',clock:'the right time',statue:'a new statue',wheel:'a BIG WHEEL'};
+const HAVE={lanterns:'lanterns',ice:'ice cream',play:'a playground',hotel:'a bug hotel',duck:'a duck',clock:'the right time',statue:'a new statue',wheel:'a FERRIS WHEEL'};
 extendMap('mosswick',{
   objects:LIST.filter(p=>OPEN[p.id].rib).map(p=>['fund_ribbon',OPEN[p.id].rib[0],OPEN[p.id].rib[1],{len:OPEN[p.id].rib[2],if:()=>F.rib===p.id}]),
   npcs:[{id:'fund_lad',x:31,y:33,dir:'right',if:()=>up('ice')&&F.now!=='ice',talk:s=>iceTalk(s)},{id:'fund_smaller',x:33,y:36,dir:'left',if:()=>up('play')&&F.now!=='play',move:null,talk:s=>kidTalk(s)}],
@@ -385,12 +385,12 @@ async function iceTalk(s){
   await s.read([`*${c[0]}.* He won't take any money.`,c[1]]);s.sfx('bite');await s.wait(20);s.heal();s.burst('player','heart',6);await s.read('Everybody gets a lick. Everybody feels *better*.');s.face('fund_lad','right');
 }
 // ── playground ──
-async function kidTalk(s){await s.jump('fund_smaller',2);await s.say('fund_smaller',num('fund_best')>=40?'YOU WENT *OVER THE SHED!* WE HAVEN\'T EVEN GOT A SHED!':pick(['I\'M NEXT. I\'VE BEEN NEXT SINCE *BREAKFAST*.','IF YOU LET GO AT THE TOP YOU *FLY*. MOM SAYS YOU DON\'T. *YOU DO*.','THE SNAIL\'S NAME IS *GEOFF*.']));}
+async function kidTalk(s){await s.jump('fund_smaller',2);await s.say('fund_smaller',num('fund_best')>=40?'YOU WENT *OVER THE SHED!* WE DON\'T EVEN *HAVE* A SHED!':pick(['I\'M NEXT. I\'VE BEEN NEXT SINCE *BREAKFAST*.','IF YOU LET GO AT THE TOP YOU *FLY*. MOM SAYS YOU DON\'T. *YOU DO*.','THE SNAIL\'S NAME IS *GEOFF*.']));}
 async function swingTalk(s){
   if(!has('fund_swung')){await s.say('fund_small','YOU CAN HAVE THE OTHER ONE. IT\'S THE *SLOW* ONE.');}
   F.ride=1;const r=await s.scene('fund_swing');F.ride=0;if(!r)return;const d=Math.round(r.d||0),was=num('fund_best');if(!d)return;
   if(d>was)G.flags.fund_best=d;setFlag('fund_swung');
-  if(d>=25&&!has('fund_prize')){setFlag('fund_prize');s.jump('fund_smaller',3);await s.say('fund_small',`${d} DUCKS! THE RECORD WAS *TWENTY-FOUR!* YOU HAVE TO HAVE THE *SANDWICH!*`);await s.give('nectar',1,{text:'It was a jam sandwich once. Now it\'s mostly *ROYAL NECTAR*.'});}
+  if(d>=25&&!has('fund_prize')){setFlag('fund_prize');s.jump('fund_smaller',3);await s.say('fund_small',`${d} DUCKS! THE RECORD WAS *TWENTY-FOUR!* YOU HAVE TO HAVE THE *SANDWICH!*`);await s.give('nectar',1,{text:'It was a jelly sandwich once. Now it\'s mostly *ROYAL NECTAR*.'});}
   else if(d>was&&was)await s.say('fund_small',`${d} DUCKS! THAT'S *MORE* DUCKS!`);
 }
 async function slideTalk(s){
@@ -405,7 +405,7 @@ async function hotelTalk(s){
   s.sfx('ding');const b=n?G.box[Math.floor(Math.random()*n)]:null;
   const c=await s.choose(null,b?pick([`*${bugName(b)}* is in the lobby, reading the fire safety sign.`,`*${bugName(b)}* has asked for a *smaller* pillow.`,`Somebody has hung a towel out. It's *${bugName(b)}'s*.`]):'All your bugs are with you. The rooms are full of *other people\'s*.',['See your bugs','Read the guest book','Leave'],{cancel:2});
   if(c===0)return s.scene('hotel');
-  if(c===1)await s.read(pick([['*"Lovely stay. Ate the headboard."*','*Four stars.*'],['*"Asked for a room with a view. It was a view of a BIRD."*','*One star.*'],['*"I came for the night. I live for a day. I have been here MOST OF MY LIFE."*','*Five stars.*'],['*"Hundred of us in Room 9. Very friendly."*','*Signed, Room 8.*']]));
+  if(c===1)await s.read(pick([['*"Great stay. Ate the headboard."*','*Four stars.*'],['*"Asked for a room with a view. It was a view of a BIRD."*','*One star.*'],['*"I came for the night. I live for a day. I have been here MOST OF MY LIFE."*','*Five stars.*'],['*"Hundred of us in Room 9. Very friendly."*','*Signed, Room 8.*']]));
 }
 // ── duck boat ──
 async function duckTalk(s){
@@ -420,7 +420,7 @@ async function clockTalk(s){
   const to=K[c];if(!to||to===now)return;const a=HOUR[now],b=HOUR[to]+(HOUR[to]<a?24:0);
   for(let i=0;i<=40;i++){F.hour=a+(b-a)*ease.inOut(i/40);F.wind=i;if(i%6===0)s.sfx('tick',{r:1+i*.01});await s.wait(1);}
   G.flags.fund_time=to;F.hour=undefined;F.wind=0;s.sfx('bell',{r:.8});F.cuckoo=10;await s.wait(34);
-  await s.read({morning:'*Morning.* Agnes opens her curtains. She was asleep. She\'s *furious*.',midday:'*Noon.* Four hundred peas go into the oven.',dusk:'*Dusk.* The lanterns come on, one by one.',night:'*Night.* Somewhere a very small child shouts that it isn\'t *tired*.'}[to]);F.cuckoo=0;
+  await s.read({morning:'*Morning.* Agnes opens her curtains. She was asleep. She\'s *furious*.',midday:'*Noon.* Four hundred peas go into the oven.',dusk:'*Dusk.* The lanterns come on, one by one.',night:'*Night.* Somewhere a very small child shouts that they are not *tired*.'}[to]);F.cuckoo=0;
 }
 // ── the statue ──
 async function statueTalk(s){
@@ -434,7 +434,7 @@ async function wheelTalk(s,first){
   const c=await s.choose(first?'fund_plum':null,first?'Go on. You first. You paid for *nearly all of it*.':'The dung beetle sees you coming and *cracks its knees*.',[...W.map(w=>'Ride with '+w[1]),'Just me',...(first?[]:['Leave it'])],{cancel:first?W.length:W.length+1});if(c>W.length)return;
   await s.scene('fund_ride',{who:c<W.length?W[c][0]:null});
   if(!first)return;
-  await s.say('fund_plum','That\'s it, then. That\'s the *List*. You should have it.');s.sfx('paper');await s.wait(20);
+  await s.say('fund_plum','Well, that\'s it. That\'s the *List*. You should have it.');s.sfx('paper');await s.wait(20);
   await s.read(['Eight things, in eight different pens. Every one of them crossed out.','There\'s a line above all of them. It was crossed out *first*.','*"Somebody to wake up."*']);await s.wait(40);await s.say('fund_plum','We got that one *free*.');
 }
 
@@ -520,7 +520,7 @@ Scenes.register('fund_boat',{
     for(const l of this.pads){el(l[0],l[1]+2,22,12,'#2c6890');el(l[0],l[1],22,12,'#3c8c48');el(l[0]-2,l[1]-2,17,8,'#5cb05c');X.strokeStyle='#2c7038';X.lineWidth=2;X.beginPath();X.moveTo(l[0],l[1]);X.lineTo(l[0]+20,l[1]-3);X.moveTo(l[0],l[1]);X.lineTo(l[0]-8,l[1]+9);X.stroke();if(l[2]){el(l[0]-4,l[1]-5,7,5,'#f8b0d0');el(l[0]-4,l[1]-7,4,3,'#fff0f8');}}
     const Z=[...this.items.map(i=>[i.y,()=>{const b=Math.sin(this.t*.05+i.i)*2;X.globalAlpha=.4;el(i.x,i.y+12,16,4,'#d8f4ff');X.globalAlpha=1;X.drawImage(lostPic(i.k),i.x-20,i.y-18+b,40,36);}]),[this.y,()=>{X.save();X.translate(this.x,this.y+20+Math.sin(this.t*.07)*1.5);X.scale(this.dir>0?-2:2,2);const f=Math.floor(this.t/14)%2;X.drawImage(pix('dk'+f,44,34,p=>{p.at(1,1);duckBoat(p,f);}),-22,-34);X.drawImage(pix('cap'+f,14,14,p=>tinyDuck(p,f)),-20,-39);Chars.draw(X,G.sprite||'player',3,-12,'left',0,{t:this.t});X.fillStyle='#f8f4e8';X.fillRect(-6,-14,19,6);X.fillStyle='#d8ccc0';X.fillRect(-6,-9,19,1);X.restore();}]];
     Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());for(let i=0;i<14;i++){const x=i<7?16+i*9:404+(i-7)*9,y=GH-52-(i*37)%34;X.fillStyle='#3c7c3c';X.fillRect(x,y-22,3,40);X.fillStyle='#8a5830';X.fillRect(x-1,y-34,5,14);}
-    UI.header('LOST PROPERTY',this.n+' of '+LOST.length);
+    UI.header('LOST AND FOUND',this.n+' of '+LOST.length);
     if(this.mt>0){const w=Math.min(456,textW(this.msg,22)+36);UI.panel((GW-w)/2,342,w,44,'box');T(this.msg,GW/2,371,22,INK,'center');}
     if(this.how){UI.panel(50,116,380,196,'box');H('THE DUCK BOAT',240,152,14,INK,'center');wrap('Steer with the arrow keys, or touch where you want to go. Ten years of lost things are out there.',330,22).forEach((l,i)=>T(l,76,184+i*26,22));if(UI.btn('go',150,254,180,44,'Cast off',{color:'#b0e4a0'})){this.how=false;Sfx('honk',{r:1.6});}}
     UI.footer(this.how?[['a','Cast off'],['b','Get out']]:[['b','Get out']]);}});
@@ -542,7 +542,7 @@ const VILLAGE=[['shop_general',-4,0],['shop_bakery',84,3],['school',172,-6],['mu
 function tinted(def,o,seed,c,a){const k='tn'+def.id+seed+c+a;let q=kept.get(k);if(q)return q;const im=objArt(def,{o,seed,def,w:def.w,h:def.h},0);q=makeCanvas(im.width,im.height);const g=q.getContext('2d');g.drawImage(im,0,0);if(a){g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,q.width,q.height);}kept.set(k,q);return q;}
 Scenes.register('fund_ride',{
   enter(a){this.t=0;this.who=a.who;this.k=0;this.st='up';this.i=0;this.lt=0;this.line=0;this.places=SEEN.map((s,i)=>i).filter(i=>questReached(SEEN[i][1])||has('gameDone'));this.song=Audio2.song()&&Audio2.song().name;Music('memory');
-    const L={jesse:['jesse',['You can see your bed from here.','(You know where your bed is.)']],pip:['pip',['I CAN SEE MY MOM! MOM! *MOM!*','She\'s waving! She\'s... she\'s pointing at the *dishes*.']],c1_plum:['c1_plum',['One. Two. Three. Four.','...Well, that\'s all of the *places*, then.']]}[this.who];this.L=L?L[1]:['It gets very quiet. The good kind.'];this.name=L?CAST[L[0]].name:'';},
+    const L={jesse:['jesse',['You can see your bed from here.','(You know where your bed is.)']],pip:['pip',['I CAN SEE MY MOM! MOM! *MOM!*','She\'s waving! She\'s... she\'s pointing at the *dishes*.']],c1_plum:['c1_plum',['One. Two. Three. Four.','...Well, that\'s every *place* I know.']]}[this.who];this.L=L?L[1]:['It gets very quiet. The good kind.'];this.name=L?CAST[L[0]].name:'';},
   out(){if(this.song)Music(this.song);Scenes.pop({});},
   update(){if(Test.fast&&this.t>4)return this.out();if(Input.pressed('b')){Sfx('back');return this.out();}const go=Input.pressed('a')||Input.tap;if(Input.tap)Input.tap=null;
     if(this.st==='up'){this.k=Math.min(1,this.k+(go||this.fast?.02:1/420));if(go)this.fast=true;if(this.t%50===0&&this.k<.95)Sfx('click',{v:.3,r:.7});if(this.k>=1){this.st='look';this.lt=0;Sfx('squeak',{v:.5});}}

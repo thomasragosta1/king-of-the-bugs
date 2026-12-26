@@ -146,7 +146,7 @@ defMap('dept',{
   ],
   objects:[
     ['window',3,1,{}],['window',12,1,{}],['poster_bug',9,1,{text:['*KNOW YOUR PATIENTS!*','Egg. Larva. Pupa. Adult.','Somebody has added "Human?" next to pupa, in very neat handwriting.']}],
-    ['xray_lightbox',5,1,{text:['An x-ray of something small and round, with an awful lot of legs.','Somebody has drawn a tiny crown on it in pencil. Somebody has tried to rub it out.']}],
+    ['xray_lightbox',5,1,{text:['An x-ray of something small and round, with an awful lot of legs.','Somebody has drawn a tiny crown on it in pencil. Somebody else has tried to erase it.']}],
     ['ch01_eyes',8,1,{id:'eyes',talk:readEyes}],
     ['bed_hospital',3,3,{cocoon:true,text:["Your bed. The sheets are covered in fine white threads, like silk.","They don't brush off."]}],['iv_stand',2,3,{}],['medical_curtain',1,5,{}],
     ['desk_doctor',9,3,{text:()=>!c1_shut()?['Coffee, black, with a teaspoon of *soil* stirred in.','And a crossword. The clue is "home". He has written *???????* and pressed really hard.']:G.quest.startsWith('c10')?['There is somebody under the desk. They are wearing a *bucket*.','"I am not *in*," says the bucket.']:['There\'s nobody under the desk. There\'s a clean circle on the floor, about as big as a *bucket*.','His coffee is still here. It\'s *cold*.']}],
@@ -207,14 +207,14 @@ async function wakeUp(s){
 
 async function marshallTalk(s){
   if(G.quest==='c1'){
-    await s.say('marshall',['Walking: *excellent*. Both feet went.','Now, your eyes. I made an *eye chart*, from memory. It is on the wall, behind my desk. Please go and read it.']);
+    await s.say('marshall',['Walking: *excellent*. Both feet went.','Now, your eyes. I made an *eye chart*, from memory. It is on the wall, behind my desk. Please go read it.']);
     s.quest('c1_eyes');return;
   }
   if(G.quest==='c1_eyes'){await s.say('marshall','The eye chart is on the wall, behind my desk. There is no hurry. You have proved that already.');return;}
   if(G.quest==='c1_pick'){await s.say('marshall',['Three jars, on the tray. Please pick *one*.','Take your time. But not another ten years. Ha! That was a joke. I read about them.']);return;}
   if(flag('gameDone')){await s.say('marshall','I live here now. It says so on a form. I cried on the form, so they had to print another.');return;}
-  const c=await s.choose('marshall','Ah! My favorite patient. My only patient.',['Why was I in the ENTOMOLOGY department?','How are you, Doctor?','Bye'],{cancel:2});
-  if(c===0){await s.emote('marshall','...');await s.say('marshall',pick(['Oh look. A window.','It was the only department with a bed. That is not a lie. It is the only department.','There was a problem with the *paperwork*. Do you like paper?']));}
+  const c=await s.choose('marshall','Ah! My favorite patient. My only patient.',['Why was I in the BUG department?','How are you, Doctor?','Bye'],{cancel:2});
+  if(c===0){await s.emote('marshall','...');await s.say('marshall',pick(['*Entomology*, please. It is the long word for *bugs*. ...Oh look. A window.','It was the only department with a bed. That is not a lie. It is the only department.','There was a problem with the *paperwork*. Do you like paper?']));}
   if(c===1)await s.say('marshall',pick(["I am very well. My skeleton is still on the inside.",'This morning I said "but first, coffee". Then I had coffee. That is how it is *done*.','It rained today. Did you see? All that water, just falling out, for *free*.']));
 }
 /** He wrote the chart himself. Reading it teaches the button that reads things. */
@@ -253,7 +253,7 @@ async function chooseStarter(s){
   await s.say(null,`You picked the *${BUGS[id].name}*!`,{pic:'bug:'+id});
   await s.say('marshall','Yes. That one. I remember it well. It was exactly that shape.');
   await s.emote('marshall','sweat',30);
-  const c=await s.choose('marshall',c1_old()?"You're quite certain? You don't remember any... *smaller* bug?":"You're quite certain? You don't remember any... *other* bug?",["I don't remember anything","There was something small..."]);
+  const c=await s.choose('marshall',c1_old()?"You are *certain*? You don't remember any... *smaller* bug?":"You are *certain*? You don't remember any... *other* bug?",["I don't remember anything","There was something small..."]);
   if(c===0)await s.say('marshall','Good! I mean, how sad. How sad, and good.');
   else{await s.say('marshall','No, there was not.');await s.say('fern','Doctor, your coffee is shaking.');}
   await s.say('fern',["Here. Your pants, and a jacket. The jacket's new. You've grown."]);
@@ -369,7 +369,7 @@ defMap('mosswick',{
     // south: windmill, garden, Agnes
     ['windmill',6,27,{text:'There\'s a sock on every sail. This windmill hasn\'t creaked in ten years.'}],['cottage_thatch',17,27,{text:'Nobody answers. Somebody calls from the yard: *"I\'m out HERE, dear!"*'}],
     ['scarecrow',12,26,{text:"The scarecrow is wearing your old school sweater."}],...[10,11,12,13,14].flatMap(x=>[['ch01_veg',x,27,{v:x%4}],['ch01_veg',x,25,{v:(x+2)%4}]]),
-    ['haystack',4,30,{}],['well',23,28,{label:'Look',talk:wellTalk}],['ch01_circle',10,34,{text:['The barley has been folded flat in a perfect ring. Not one stalk is broken.','The village council says it\'s "probably the drains".']}],
+    ['haystack',4,30,{}],['well',23,28,{label:'Look',talk:wellTalk}],['ch01_circle',10,34,{text:['The barley has been folded flat in a perfect ring. Not one stalk is broken.','The village council says it\'s "probably the sprinklers".']}],
     ['hive_box',24,38,{text:['The beehive is empty. There\'s a card pinned to the lid.','*"Gone to help the Queen. Back never. Sorry about the honey."*']}],['hive_box',26,37,{text:'This beehive is empty, too. It still smells like summer.'}],['bigflower',25,39,{}],['bigflower',23,39,{}],['bigflower',27,39,{}],
     // the pond
     ['gazebo',56,33,{text:'A sign: *"Built by the village, for the view. The view is of a pond."*'}],['rowboat',38,36,{}],['reeds',40,31,{}],['reeds',38,38,{}],['cattail',52,37,{}],['lilypad',44,33,{}],['lilyflower',46,36,{}],['lilypad',49,31,{}],['bench',35,32,{}],
@@ -382,7 +382,7 @@ defMap('mosswick',{
     {id:'pip',x:()=>!flag('metPip')?14:!flag('hasNet')?46:!hasCrest('moss')?30:25,y:()=>!flag('metPip')?14:!flag('hasNet')?20:!hasCrest('moss')?4:26,dir:()=>'up',move:'look',talk:pipTalk},
     {id:'wendell',x:()=>c1_up()?30:23,y:()=>c1_up()?23:26,dir:'left',move:()=>null,talk:wendellTalk},
     {id:'agnes',x:21,y:30,dir:'down',move:'look',talk:agnesTalk},
-    {id:'c1_plum',x:23,y:24,dir:'up',talk:plumTalk},{id:'c1_tuba',name:'SECOND TRUMPET',sprite:'musician',x:22,y:22,dir:'down',talk:s=>s.say('c1_tuba',flag('gameDone')?'We played a fanfare for the King. He was right in front of us. We almost *stepped* on him.':c1_up()&&hasCrest('moss')?'We know four songs now. It was one song last week. We are *flying*.':'I joined nine years ago. Today I found out I\'m *terrible*. I\'ve never been so happy.')},{id:'c1_horn',name:'FIRST TRUMPET',sprite:'man1',x:24,y:22,dir:'down',talk:s=>s.say('c1_horn',hasCrest('moss')?'My wife wants to know if you could nap again. Just on Tuesdays.':'Ten years I\'ve had this trumpet, and it turns out there was a *mouse* in it.')},
+    {id:'c1_plum',x:23,y:24,dir:'up',talk:plumTalk},{id:'c1_tuba',name:'SECOND TRUMPET',sprite:'musician',x:22,y:22,dir:'down',talk:s=>s.say('c1_tuba',flag('gameDone')?'We played a fanfare for the King. He was right in front of us. We almost *stepped* on him.':c1_up()&&hasCrest('moss')?'We know four songs now. It was one song last week. We are *flying*.':'I joined nine years ago. Today I found out I\'m *terrible*. I\'ve never been so happy.')},{id:'c1_horn',name:'FIRST TRUMPET',sprite:'man1',x:24,y:22,dir:'down',talk:s=>s.say('c1_horn',hasCrest('moss')?'My wife wants to know if you could nap again. Just on Tuesdays.':'I\'ve had this trumpet for ten years. It turns out there was a *mouse* in it.')},
     {id:'villager_a',name:'TOURIST',sprite:'man3',x:50,y:20,dir:'left',talk:async s=>{await s.say('villager_a',flag('gameDone')?'We drove four hours to see the bug. He was *out*. Best day of our lives.':flag('museumDone')?"You're the... You're REAL? They told me you were animatronic.":['We drove four hours for this museum.','The gift shop has a *mug*.']);}},
     {id:'c1_wife',name:'OTHER TOURIST',sprite:'woman5',x:51,y:20,dir:'left',talk:s=>s.say('c1_wife',hasCrest('moss')?'We were leaving. Then we heard the woods wake up. Now we\'re staying all *week*.':flag('museumDone')?'I got a picture of you *blinking*. That\'s going on the fridge.':'Sorry about the noise. My new shoes squeak. I took them off, but my *feet* are pretty loud, too.')},
     {id:'c1_len',x:45,y:25,dir:'left',talk:s=>s.say('c1_len',flag('gameDone')?'It\'s all bug tours now. I had to have the seats made *smaller*.':hasCrest('moss')?['I drove past a gray van up on the ridge. No name on it. The fella inside was *listening* to the woods, with a machine.','When the crickets came back, he looked really *mad* about it.']:c1_up()?'Can I use the bus *horn* now? Please? It\'s my birthday.':'...')},
@@ -431,7 +431,7 @@ async function wakeVillage(s){
   s.sfx('gust');await s.say('c1_all','*^SHHHHHHHHHHH!^*',{pic:null});await s.wait(40);
   await s.say('pip',"But it's THEM! They're UP! We can all STOP!");
   await s.wait(110);
-  await s.say('wendell','...Can I let this one out, then?');
+  await s.say('wendell','...So can I let this one *out* now?');
   await s.emote('wendell','sweat',36);s.face('wendell','down');s.sfx('whoosh');await s.wait(34);
   s.sfx('explode');s.sfx('thunder');s.shake(9,40);s.flash('#ffffff',10);World.burst(33*TS,19*TS,'leaf',40,{v:2.4,c:'#6ab04c'});World.burst(28*TS,23*TS,'leaf',24,{v:2.2,c:'#9ad070'});for(const w of all)if(w!=='wendell')s.jump(w,3);
   await s.say('wendell','*^AAAAAA-CHOO!^*');await s.wait(30);
@@ -459,7 +459,7 @@ async function meetPip(s){
 async function raceEnd(s){
   s.face('pip','player');s.face('player','pip');await s.jump('pip');await s.jump('pip');
   await s.say('pip',["I WON! I went through Mr. Wendell's *HOUSE!*","Second prize is a BERRY! It's for your BUG, not for you!"]);
-  await s.give('berry',1);await s.say('pip',[`${c1_menu()}, then BAG, then feed them! That's how I do it! Every TEN MINUTES!`,"Now go IN! It's the house with the velvet *ROPE* out front!"]);
+  await s.give('berry',1);await s.say('pip',[`${c1_menu()}, then BAG, then feed your BUG! I do it every TEN MINUTES!`,"Now go IN! It's the house with the velvet *ROPE* out front!"]);
 }
 async function paparazzi(s){
   s.face('villager_a','player');s.face('c1_wife','player');await s.emote('c1_wife','!');
@@ -494,7 +494,7 @@ async function wendellTalk(s){
 function plumTalk(s){return s.say('c1_plum',flag('gameDone')?['We wrote an anthem for the King. It lasts four seconds.','He is very small. It seemed like the right *size*.']:hasCrest('moss')?["We hit a high note on Thursday and the pond hummed it *back*.",'I haven\'t told anybody. Nobody asked. Would you ask me again?']:['We rehearsed this song in silence for ten years.','Today we found out that each of us was playing a *different* song.']);}
 async function noticeboard(s){
   const p=['*LOST:* one cricket. Then all the crickets. If you find them, see *AGNES*, at the cottage with the straw roof.','*TIRED OF BUZZING?* SWATCO is coming to a home near you. *A QUIETER TOMORROW.*'];
-  if(flag('gameDone')&&flag('choirSang'))p.splice(0,2,'*FOUND:* all the crickets. Please collect them. Please.');else if(flag('gameDone'))p.pop();else if(flag('choirSang')||hasCrest('moss'))p[0]="*FOUND:* one cricket. He won't shut up. Marvelous.";
+  if(flag('gameDone')&&flag('choirSang'))p.splice(0,2,'*FOUND:* all the crickets. Please come and get them. *Please.*');else if(flag('gameDone'))p.pop();else if(flag('choirSang')||hasCrest('moss'))p[0]="*FOUND:* one cricket. He won't shut up. It's *wonderful*.";
   if(!flag('bunsDone'))p.push('*HELP WANTED* at the bakery. Must have legs.');
   if(!flag('schoolPrize'))p.push('*GUEST SPEAKER WANTED* at the school. Must be awake.');
   if(hasCrest('moss')&&!flag('goldCricket'))p.push('*SEEN:* something gold in the east end of the barley. Finder keeps it. It jumps.');
@@ -547,7 +547,7 @@ async function agnesTalk(s){
     await s.say('agnes','That\'s them! That\'s all three! Come on, boys. Up on the step.');setFlag('choirHome');s.refresh();await s.wait(70);
     await s.read('Three crickets rub their legs together. Nothing comes out.');await s.wait(30);
     if(flag('woodsBack'))return cricketConcert(s);
-    await s.say('agnes',["...No. They've *forgotten how*. So has the whole woods.",'You go into those woods and find out why. I\'ll keep them warm. Here, take this. Your ears look cold.']);
+    await s.say('agnes',["...No. They *forgot how*. I think the whole woods forgot how.",'You go into those woods and find out why. I\'ll keep them warm. Here, take this. Your ears look cold.']);
     await s.gear('hat','beanie');return;
   }
   if(flag('cricketsAsked')){const L=[['cr1','One\'s right by the well, next to my cottage.'],['cr2','One\'s at the *east* edge of the barley field.'],['cr3',"One's behind *your house*, where you kids used to play."]].filter(([k])=>!flag(k)).map(q=>q[1]);return s.say('agnes',[`That's ${['none','one','two'][c1_crickets()]} so far.`,...L]);}
@@ -579,8 +579,8 @@ async function bakerTalk(s){
   if(flag('bunsDone'))return s.say('c1_baker',hasCrest('moss')?'I dropped a tray this morning. *CLANG!* So I did it again. I\'m doing another one at *ten*, if you\'re free.':'The Napper\'s selling well. People like to lie down after.');
   if(flag('bunsAsked')){const L=[['bunWendell','*Wendell*, on the green'],['bunSchool','*Miss Marrow*, at the school, up north'],['bunJesse',"The house next to yours, with the *blue* roof. Just leave it on the step"]].filter(([k])=>!flag(k)).map(q=>q[1]);return s.say('c1_baker','Still to go: '+L.join('. ')+'.');}
   await s.say('c1_baker',["Three Nappers, still warm, and my delivery boy's gone.","He quit. He didn't say a *word*, he just acted it out. I thought we were playing charades."]);
-  if(!(await s.yes('c1_baker','You\'ve got legs. Would you deliver them?','Load me up','Not now')))return s.say('c1_baker',hasCrest('moss')?'Fair enough. I hear they\'ve been *all over*.':'Fair enough. You\'ve only had them back an hour.');
-  setFlag('bunsAsked');s.sfx('item');await s.say('c1_baker',['One for *Wendell*, on the green. One for *Miss Marrow*, at the school.','And one for the house next to yours, the *blue* roof. Nobody\'s ever home. Leave it on the step. It\'s always gone by morning.']);if(Opts.help)s.toast('Deliver three Nappers');
+  if(!(await s.yes('c1_baker','You\'ve got legs. Would you deliver the *buns?*','Load me up','Not now')))return s.say('c1_baker',hasCrest('moss')?'Fair enough. I hear those legs have been *all over*.':'Fair enough. You only got your legs back an *hour* ago.');
+  setFlag('bunsAsked');s.sfx('item');await s.say('c1_baker',['One for *Wendell*, on the *green*. That\'s the big lawn in the middle of town.','One for *Miss Marrow*, at the school, up north.','And one for the house next to yours, the *blue* roof. Nobody\'s ever home. Leave it on the step. It\'s always gone by morning.']);if(Opts.help)s.toast('Deliver three Nappers');
 }
 const c1_buns=()=>['bunWendell','bunSchool','bunJesse'].filter(flag).length;
 async function bunDone(s){
@@ -632,7 +632,7 @@ async function pettiboneTalk(s){
   if(G.quest==='c1_home'){
     await s.say('pettibone','Welcome to *THE WORLD\'S SECOND-LONGEST NAP*. One adult, five coins.');
     const c=await s.choose('pettibone','No flash photography. It frightens the dummy.',['This is my house','I am the Sleeper',"What's the longest nap?"]);
-    await s.say('pettibone',c===2?['A cicada. Seventeen years. We don\'t *discuss* the cicada.','...Oh no. You\'re about to tell me *you\'re* the Sleeper. You\'re the ninth one this week.']:'Ha! Of course you are. You\'re the ninth one this week.');
+    await s.say('pettibone',c===2?['A cicada. Seventeen years. We don\'t *discuss* the cicada.','...Oh no. You\'re about to tell me *you\'re* the Sleeper. You\'re the ninth one this week.']:c===0?['*Your* house? So you must be the *Sleeper*.','Of course you are. You\'re the ninth one this week.']:'Ha! Of course you are. You\'re the ninth one this week.');
     await s.say('pettibone',['Then take the tour: the *bed*, the *spoon* and the *photo*.','One of them has a *mistake* in it. The real Sleeper would spot it.']);s.quest('c1_tour');return;
   }
   if(G.quest==='c1_tour'){
@@ -655,7 +655,7 @@ async function pettiboneTalk(s){
     G.gear.tool='net';G.gearOwned.net=1;await s.give('bugnet');C1UP.im=null;await s.wait(20);
     G.gear.hat='cap';dummy(false);s.flash('#ffffff',10);s.sfx('item');s.burst('player','spark',16,{v:1.6,c:'#f06050'});await s.jump('player',3);await s.wait(36);await s.read('He takes the *red cap* off the dummy, too. It still fits.');
     s.camBack(26);
-    await s.say('pettibone',['The nets in the store are fine. That one *knows* things.','They say *Mossy Woods* has gotten a little... quiet. Somebody with a net should go and see.','Back over the bridge, then *north*, past the school.']);
+    await s.say('pettibone',['The nets in the store are fine. That one *knows* things.','They say *Mossy Woods* has gotten a little... quiet. Somebody with a *net* should go take a look.','Back over the bridge, then *north*, past the school.']);
     setFlag('museumDone');s.heal();s.rest('mosswick',48,19,'down');s.quest('c1_north');return;
   }
   await s.say('pettibone',flag('gameDone')?["I've repainted the sign. *FORMERLY ASLEEP: THE MUSEUM.*",'Kings get in free. He has been here four times. He mostly looks at the *spoon*.']:flag('gotPillbug')?['I looked up "crustacean". It says here that a *pillbug* is one.','So the caption was right. I\'m not sure that makes either of us feel better.']:G.quest==='c1_north'?'Mossy Woods? Back over the bridge, then *north*, past the school.':"I'll keep the bed made for you. That is not a *threat*.");
@@ -716,7 +716,7 @@ defMap('school',{
 });
 const c1_types=['BEETLE','FLYING','AQUATIC','MOLD','VENOM','COSMIC'];
 async function missTalk(s){
-  if(flag('bunsAsked')&&!flag('bunSchool')){setFlag('bunSchool');await s.say('c1_miss',['A Napper! Oh, put it on the desk. No, *behind* the books.','They can smell a bun through a wall.']);await s.say('c1_ned','WE CAN SMELL A BUN.');await bunDone(s);if(flag('schoolPrize'))return;}
+  if(flag('bunsAsked')&&!flag('bunSchool')){setFlag('bunSchool');await s.say('c1_miss',['A Napper! Oh, put it on the desk. No, *behind* the books.','The kids can smell a bun through a *wall*.']);await s.say('c1_ned','WE CAN SMELL A BUN.');await bunDone(s);if(flag('schoolPrize'))return;}
   if(flag('gameDone')&&flag('schoolPrize'))return s.say('c1_miss','We have a new subject. It\'s called *Listening*. It turns out there\'s a *lot* to hear.');
   if(!flag('schoolHi')){
     setFlag('schoolHi');await s.say('c1_miss','Class! It\'s our *guest speaker!* What do we say?');
@@ -864,12 +864,12 @@ defMap('mossywoods',{
 defObj('ch01_ring',{w:2,h:2,flat:true,solid:false,size:[58,44],art(p){p.ell(29,22,27,19,'#a8794e');p.ell(29,22,25,17,'#c49f68');p.ring(29,22,25,17,'#f0e4c8',1.4);p.rect(28,15,2,14,'#f0e4c8');for(let i=0;i<30;i++){const a=hash2(i,3)*6.3,d=hash2(i,4);p.set(29+Math.cos(a)*24*d,22+Math.sin(a)*16*d,i%2?'#b08a58':'#d8b888');}}});
 /** Two stag beetles, one ring, no way of asking them to stop. */
 async function sumoTalk(s){
-  if(flag('sumoDone'))return s.say('c1_ref',hasCrest('moss')?'He needed somebody new to wrestle, so I put my *shoe* in the ring. The shoe is losing.':'One of them just *left!* In the middle of a match! Who do I even *write* to about that?');
+  if(flag('sumoDone'))return s.say('c1_ref',hasCrest('moss')?'He needed somebody new to wrestle, so I put my *shoe* in the ring. The shoe is losing.':'One of them just *left!* In the middle of a match! Who do I even *call* about that?');
   await s.say('c1_ref',['Shhh. Round one.','They\'ve been locked like that since *Tuesday*. I\'ve missed two lunches. I can\'t leave, I\'m the *referee*.']);
   for(let n=0;;n++){
     const c=await s.choose('c1_ref',n?'Still locked.':'You could cheer for one of them. Sometimes that helps.',['COME ON, LEFT!','COME ON, RIGHT!','Tickle them','Leave them to it'],{cancel:3});
     if(c===3)return s.say('c1_ref','Okay. I\'ll be here. I\'ll probably be here until I\'m *married*.');
-    if(c<2){const a=c?'c1_blue':'c1_red',b=c?'c1_red':'c1_blue';s.sfx('grass');for(let i=0;i<3;i++){s.jump(a,1.2);s.burst(a,'dust',4);await s.wait(12);}s.sfx('thud');s.jump(b,2);await s.wait(24);await s.read(c?'The right one gains a *whole millimeter*. Then it gives it back.':'The left one gets a leg over. It\'s the wrong leg. They both look at it.');continue;}
+    if(c<2){const a=c?'c1_blue':'c1_red',b=c?'c1_red':'c1_blue';s.sfx('grass');for(let i=0;i<3;i++){s.jump(a,1.2);s.burst(a,'dust',4);await s.wait(12);}s.sfx('thud');s.jump(b,2);await s.wait(24);await s.read(c?'The right one gains a *whole millimeter*. Then it gives it back.':'The left one gets a leg up. It\'s the wrong leg. They both look at it.');continue;}
     s.sfx('squeak');await s.wait(20);s.sfx('squeak');s.jump('c1_red',3.4);s.jump('c1_blue',3.4);s.burst('c1_blue','star',10);await s.wait(30);break;}
   await s.say('c1_ref','They let GO! That\'s... I don\'t have a *signal* for that!');
   await s.walk('c1_blue','r1',{speed:20});s.face('c1_blue','player');await s.emote('c1_blue','heart',50);
@@ -988,8 +988,8 @@ async function margoCrest(s){
   await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',team:c1_fit([['worm',6],['ladybug',7],['stag',9]],[['worm',6],['ladybug',7],['stag',8]],[['worm',4],['ladybug',6],['stag',7]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *GREAT!*',
     events:[{when:'hp',index:2,below:.5,once:true,do:async ui=>{await ui.say('margo','OH, NOW YOU MADE MY BIG *STAG* MAD! I love it when he\'s mad!');ui.shake(4,20);}}]});
   await s.crest('moss');
-  await s.say('margo',['There are *eight* of those, kid! Eight *courts*. That\'s what you call a royal bug family. And every court has a crest.','Nobody\'s had the full set since... huh. I don\'t think *anybody* ever has.']);
-  await s.say('margo',["The next one's at *Murky Pond*. Down the steps, over the *bridge*, and keep going *east*.","There's a fella out there who says he's a *king*. He's not. But don't tell him. He'll only cry."]);
+  await s.say('margo',['There are *eight* royal bug families, kid! They call \'em *courts*. Every court has a *crest*, and you just got your first one!','Nobody\'s had all eight since... huh. I don\'t think *anybody* ever has.']);
+  await s.say('margo',["The next one's at *Murky Pond*. Down the steps, over the *bridge*, and keep going *east*.","There's a fella out there who says he's a *king*. He's not. But don't tell him. He'll just cry."]);
   setFlag('c1_done');s.rest('margocabin',5,7,'up');s.quest('c2');
 }
 defMap('margocabin',{

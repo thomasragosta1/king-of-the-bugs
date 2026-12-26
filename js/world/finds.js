@@ -18,14 +18,14 @@ const foundIt=id=>G.finds.some(f=>f.id===id);
 S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('In your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});return true;};
 
 const Happen={
-  sky:null,things:[],guests:[],now:null,since:0,
+  sky:null,things:[],guests:[],now:null,since:0,old:[],
   /** Everything temporary goes when you leave a map. */
   leave(){this.sky=null;this.things=[];this.guests=[];this.now=null;},
   /** Once per tile walked, when nothing else is going on */
   step(){this.since++;if(this.now||Test.on&&!Test.happen||!G.party.length||this.since<140||World.quiet>.1||World.quietTo>0||!chance((this.since-140)/9000))return;this.start();},
   may(h){const m=World.map;return(typeof h.maps==='function'?h.maps(m):h.maps.includes(m.id))&&cond(h.if)&&(h.again||!G.flags['hap_'+h.id]);},
-  start(id){const L=id?[HAPPENINGS[id]]:Object.values(HAPPENINGS).filter(h=>this.may(h));if(!L.length)return false;const h=id?L[0]:wpick(L.map(h=>[h,h.weight*(G.flags['hap_'+h.id]?.25:1)]));if(!id&&G.flags['hap_'+h.id]&&chance(.7)){this.since=0;return false;}   // where only old friends are left, they come less often
-    this.now=h.id;if(h.run(this)===false){this.now=null;this.since=100;return false;}this.since=0;return h.id;},
+  start(id){const L=id?[HAPPENINGS[id]]:Object.values(HAPPENINGS).filter(h=>this.may(h));if(!L.length)return false;const h=id?L[0]:wpick(L.map(h=>[h,h.weight*(G.flags['hap_'+h.id]?.25:1)*(this.old.includes(h.id)?.2:1)]));if(!id&&G.flags['hap_'+h.id]&&chance(.7)){this.since=0;return false;}   // where only old friends are left, they come less often
+    this.now=h.id;if(h.run(this)===false){this.now=null;this.since=100;return false;}this.since=0;this.old=[h.id,...this.old].slice(0,5);return h.id;},
   /** Call this when the player really saw or did it: it won't come back (unless again:true), and goes in the notebook if it has a name. */
   async seen(s,id=this.now){if(!HAPPENINGS[id])return;setFlag('hap_'+id);if(FINDS[id])await s.found(id);},
   // ── where ──
@@ -54,6 +54,8 @@ const Happen={
   wayOut(e){const t=this.spot({min:10,max:26,off:true});if(t)return t;const q=exitsOf(World.map).filter(q=>cond(q.if)).sort((a,b)=>Math.abs(a.x-e.x)+Math.abs(a.y-e.y)-Math.abs(b.x-e.x)-Math.abs(b.y-e.y))[0];return q?[q.x+((q.w||1)>>1),q.y]:null;},
   inView(px,py){const x=px-World.cam.x,y=py-World.cam.y;return x>-16&&y>-16&&x<VW&&y<VH+16;},
   vanish(e){if(this.inView(e.px,e.py)&&!World.exitAt(e.x,e.y))World.parts.push({k:'puff',x:e.px+8,y:e.py+10,t:0,life:14});e.gone=true;},
+  /** Left behind a long way back: its time runs out faster, so something new can turn up */
+  far(x,y){const p=World.player;return Math.abs(x-p.x)+Math.abs(y-p.y)>20;},
   /** Somebody you tapped waits until you are there. A tap on the tile they were just leaving counts too. */
   called(e){const W=World,g=W.goal;return!!(W.path&&g&&g.x===e.x&&g.y===e.y&&e.go!=='flee');},
   taps(){const W=World,g=W.goal;if(!g||g===this._goal)return;this._goal=g;if(!W.path||W.pathDo)return;const e=this.guests.find(e=>e.moving&&e.def.talk&&e.fx===g.x&&(e.fy===g.y||e.fy===g.y+1));if(e){W.tapTo({x:e.x,y:e.y});this._goal=W.goal;}},
@@ -66,11 +68,12 @@ const Happen={
   show(o){this.sky=Object.assign({t:0,life:200},o);},
   press(){const s=this.sky;if(!s||!s.wish||s.used)return false;s.used=true;Script.run(z=>s.wish(z));return true;},
   /** Every frame while the player is free */
-  update(){this.taps();for(const t of[...this.things]){if(t[3].tick)t[3].tick(t);if(--t.life<=0&&!this.inView(t[1]*TS,t[2]*TS))this.unthing(t);}
+  update(){this.taps();for(const t of[...this.things]){if(t[3].tick)t[3].tick(t);if((t.life-=this.far(t[1],t[2])?12:1)<=0&&!this.inView(t[1]*TS,t[2]*TS))this.unthing(t);}
     if(this.sky&&++this.sky.t>this.sky.life){const s=this.sky;this.sky=null;if(s.end)s.end();}
-    for(const e of this.guests){if(--e.life<=0&&!e.gone){if(!this.inView(e.px,e.py)||e.life<-900)this.vanish(e);else if(e.go!=='cross'){e.go='cross';e.path=null;e.to=null;}}}
+    for(const e of this.guests){if((e.life-=this.far(e.x,e.y)?6:1)<=0&&!e.gone){if(!this.inView(e.px,e.py)||e.life<-900)this.vanish(e);else if(e.go!=='cross'){e.go='cross';e.path=null;e.to=null;}}}
     this.guests=this.guests.filter(e=>!e.gone);if(this.now&&!this.guests.length&&!this.things.length&&!this.sky)this.now=null;},
-  draw(){const s=this.sky;if(!s)return;X.save();X.scale(2,2);s.draw(X,s.t,s.t/s.life);X.restore();X.globalAlpha=1;},
+  draw(){const s=this.sky,d=World.t-this.wt;this.wt=World.t;if(!s)return;if(Script.running&&d>0&&d<9)s.t=Math.min(s.life,s.t+d);   // the sky doesn't stop because somebody talks
+    X.save();X.scale(2,2);s.draw(X,s.t,s.t/s.life);X.restore();X.globalAlpha=1;},
 };
 {const f=World.findPrompt;World.findPrompt=function(){const s=Happen.sky;return f.call(this)||(s&&s.wish&&!s.used&&s.label||'');};}
 
