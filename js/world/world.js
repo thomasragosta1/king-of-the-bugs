@@ -74,9 +74,9 @@ const World={
     const p=this.player,l=this.later,recent=at=>at!==undefined&&this.t-at<16;this.later={};
     if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return;}
     if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact()||(l.a!==undefined||p.streak>0)&&this.earlyA(p))return;}
-    let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(d){this.path=null;this._idle=0;}
+    let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(!this.path||d&&d!==this.aim)this.aim=null;else if(this.aim)d=null;if(d){this.path=null;this._idle=0;}   // aim: earlyA is taking the last step; still holding that way must not cancel it
     if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
-    else if(!d&&Input.hold&&(Input.drag||this._press>12)&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
+    else if(!d&&!this.aim&&Input.hold&&(Input.drag||this._press>12)&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
     if(!d&&this.path){if(!this.path.length){const pd=this.pathDo;this.path=null;this.pathDo=null;if(pd)pd();return;}
       d=this.path.shift();if(this.tryStep(p,d,this.speed(true)))return;
       this.path=null;if(this.tryExit(p.x+DIRS[d][0],p.y+DIRS[d][1]))return;if(this.goal&&this.tries++<3)this.tapTo(this.goal,true,true);return;}   // somebody stepped in the way: go round
@@ -105,7 +105,7 @@ const World={
   targetAt(x,y){const e=this.ents.find(e=>!e.gone&&e.x===x&&e.y===y&&(e.kind==='bug'||(e.def&&(e.def.talk||e.def.trainer||e.def.text))));if(e)return{x,y,ent:e,label:e.kind==='bug'?'Net':e.def.label||'Talk'};
     for(const o of this.objs){if(x<o.x||y<o.y||x>=o.x+o.w||y>=o.y+o.h)continue;const t=o.o.talk||o.o.text||o.def.talk;if(t||o.o.item){if(o.o.usable!==undefined&&!cond(o.o.usable))continue;return{x,y,obj:o,label:o.o.label||o.def.label||(o.o.item?'Take':o.o.text?'Read':'Look')};}if(o.def.counter||o.o.counter)return{x,y,counter:true};}return null;},
   /** A pressed one step too soon, while still walking up to somebody: take that step, then talk. */
-  earlyA(p){const[dx,dy]=DIRS[p.dir],t=this.targetAt(p.x+dx*2,p.y+dy*2);if(!t||t.counter||t.ent&&t.ent.kind==='bug'||!this.free(p.x+dx,p.y+dy,p,p.dir)||this.exitAt(p.x+dx,p.y+dy))return false;this.tapTo({x:t.x,y:t.y});return true;},
+  earlyA(p){const[dx,dy]=DIRS[p.dir],t=this.targetAt(p.x+dx*2,p.y+dy*2);if(!t||t.counter||t.ent&&t.ent.kind==='bug'||!this.free(p.x+dx,p.y+dy,p,p.dir)||this.exitAt(p.x+dx,p.y+dy))return false;this.tapTo({x:t.x,y:t.y});this.aim=p.dir;return true;},
   /** What A would do now: faced tile first, then across counters, then any neighbour. */
   findTarget(){const p=this.player,[dx,dy]=DIRS[p.dir];let t=this.targetAt(p.x+dx,p.y+dy);if(t&&t.counter)t=this.targetAt(p.x+dx*2,p.y+dy*2);if(t&&!t.counter)return t;const here=this.targetAt(p.x,p.y);if(here&&!here.counter)return here;for(const d of DIRN){const[a,b]=DIRS[d];t=this.targetAt(p.x+a,p.y+b);if(t&&t.counter)t=this.targetAt(p.x+a*2,p.y+b*2);if(t&&!t.counter)return Object.assign(t,{turn:d});}return null;},
   findPrompt(){const t=this.findTarget();this.promptAt=t;return t?t.label:'';},
