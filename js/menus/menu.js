@@ -3,9 +3,9 @@
 // menu.js — the pause menu and everything it owns.
 //   MenuKit     bits shared by the title, pause and save screens (icons, save cards, clouds)
 //   'confirm'   push('confirm',{title,text,yes,no,danger}) → true | false
-//   'saved'     push('saved',{slot})     "SAVED!" with the save's card
+//   'saved'     push('saved',{slot})     "SAVED!" with the save's card, and the way to its save code
 //   'menu'      the pause menu, opened from the world
-//   'questlog'  the current objective, and the story so far as a storybook
+//   'questlog'  the notebook: what to do, the odd things and the fishing log, and the story so far as a storybook
 //   'travel'    the map; flies you to towns you know once the Queen has shown you the BEE LINE
 // ─────────────────────────────────────────────────────────────
 const MenuKit=(()=>{
@@ -18,7 +18,7 @@ const MenuKit=(()=>{
     dex(p){const r=ramp('#d84444');p.rect(5,2,15,20,r[1]);p.rect(4,2,14,19,r[2]);p.rect(4,2,2,19,r[3]);p.rect(18,4,2,17,'#fff4dc');p.rect(7,5,9,9,'#fff4dc');p.ball(12,10,3,2.6,'#4a3850');p.set(8,9,'#4a3850');p.set(9,8,'#4a3850');p.line(12,8,12,12,'#8a7090');for(const x of[10,12,14]){p.set(x,13,'#4a3850');}p.rect(8,16,7,2,r[4]);},
     wardrobe(p){const r=ramp('#3f8ad0');p.gpoly([[8,4],[16,4],[22,8],[20,13],[17,11],[17,21],[7,21],[7,11],[4,13],[2,8]],r,{from:[5,3],to:[17,23]});p.ell(12,4,3,2,'#f8f0dc');p.rect(11,8,2,2,'#f8d860');p.rect(11,12,2,2,'#f8d860');p.rect(11,16,2,2,'#f8d860');},
     travel(p){p.gpoly([[2,5],[8,3],[8,20],[2,22]],'#e8dcae',{});p.gpoly([[8,3],[15,5],[15,22],[8,20]],'#c8e09c',{});p.gpoly([[15,5],[22,3],[22,20],[15,22]],'#a8d4e8',{});p.path([[4,17],[7,14],[10,15],[13,11],[16,11]],'#d8483c');p.poly([[17,3],[21,5],[19,11],[16,6]],'#e8483c');p.ell(18.5,6,2,2,'#e8483c');p.set(18,6,'#fff');},
-    questlog(p){const r=ramp('#f0dca4');p.rect(5,4,14,17,r[3]);p.rect(16,5,3,16,r[1]);p.ball(5,4,3,2.4,r);p.rect(5,2,14,4,r[4]);p.ball(19,4,3,2.4,r);p.rect(4,19,13,3,r[2]);p.ball(4,20,2.4,2,r);p.rect(10,8,3,6,'#d8483c');p.rect(10,16,3,2,'#d8483c');},
+    questlog(p){const r=ramp('#3f9a6c');p.rect(5,2,15,20,r[1]);p.rect(4,2,14,19,r[2]);p.rect(4,2,14,1,r[4]);p.rect(17,4,2,17,'#fff4dc');p.rect(4,20,14,1,r[1]);p.rect(7,6,8,7,'#fff4dc');p.line(8,8,13,8,'#7a6a8c');p.line(8,10,12,10,'#7a6a8c');for(const y of[4,8,12,16]){p.rect(2,y+1,4,2,'#c8d0e0');p.set(2,y+1,'#ffffff');}p.limb([[12,20],[20,10]],1.5,1.5,'#f0b030');p.poly([[10,22],[11,19],[13,21]],'#4a3850');p.rect(19,8,3,3,'#e87080');},
     save(p){const r=ramp('#8ad0e8');p.rect(7,2,11,4,'#e0a848');p.rect(7,2,11,1,'#fff0a8');p.rect(5,7,15,14,r[2]);p.rect(6,6,13,16,r[2]);p.rect(6,8,2,11,r[4]);p.rect(18,8,2,12,r[1]);p.sprite(9,10,['.##.##.','#######','#######','.#####.','..###..','...#...'],{'#':'#f05878'});p.set(10,11,'#ffd0d8');},
     options(p){const r=ramp('#98a4c0');for(let i=0;i<8;i++){const a=i*Math.PI/4;p.ball(12+Math.cos(a)*8,12+Math.sin(a)*8,2.4,2.4,r);}p.ball(12,12,7.6,7.6,r);p.ell(12,12,3,3,'#3a4258');},
     bin(p){const r=ramp('#8890a8');p.rect(5,5,14,2,r[3]);p.rect(10,3,4,2,r[2]);p.gpoly([[6,8],[18,8],[17,21],[7,21]],r,{from:[5,8],to:[18,12]});for(const x of[9,12,15])p.line(x,10,x,18,r[0]);},
@@ -90,15 +90,15 @@ Scenes.register('saved',{
     UI.panel(24,y,432,258,'box');const w=textW('SAVED!',24,'head');H('SAVED!',GW/2+18,y+52,24,'#2f8a48','center');MenuKit.icon('tick',GW/2-w/2-28,y+20,1.6*Math.min(1,k));
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=ease.out(t/40)*150;if(t<40){X.globalAlpha=1-t/40;X.fillStyle=['#f8d048','#f06080','#70d0f8','#90e060'][i%4];X.fillRect(Math.round(GW/2+Math.cos(a)*r)-3,Math.round(y+44+Math.sin(a)*r*.6)-3,6,6);X.globalAlpha=1;}}
     MenuKit.saveCard('card',40,y+72,400,96,this.info,{label:'SLOT '+(this.slot+1),nofocus:true});
-    if(FORGETS){UI.panel(24,y+266,432,62,'dark');T('Safari can forget a game you leave alone for a week.',GW/2,y+291,20,'#f8f6e8','center');T('Keep a save code: title screen, then Load.',GW/2,y+314,20,'#f8d048','center');}
-    if(UI.btn('ok',GW/2-80,y+188,160,46,'Great',{size:24,color:'#a8e0a0'}))Scenes.pop();},
+    if(FORGETS){UI.panel(24,y+266,432,62,'dark');const l="Your browser can delete a game you don't open for a week.";T(l,GW/2,y+291,MenuKit.fit(l,408,20),'#f8f6e8','center');T('A save code in your notes brings it back.',GW/2,y+314,20,'#f8d048','center');}
+    if(UI.btn('code',44,y+188,216,46,'Get a save code',{size:24,color:'#a8d0f0'}))Scenes.push('savecode',{n:this.slot});else if(UI.btn('ok',276,y+188,160,46,'Great',{size:24,color:'#a8e0a0'}))Scenes.pop();},
 });
 
 // ═════════ SCENE: MENU ═════════
 const TILES=[
   ['party','BUGS','#f4c8a8',()=>G.party.length+' of '+PARTY_MAX],['hotel','HOTEL','#e4c8ec',()=>G.box.length+(G.box.length===1?' guest':' guests')],['bag','BAG','#f4dc98',()=>{const n=Object.values(G.bag).reduce((a,b)=>a+b,0);return n.toLocaleString('en')+(n===1?' thing':' things');}],
   ['dex','BUGDEX','#f4b0a8',()=>DEX.filter(id=>G.caught[id]).length+' of '+DEX.length],['wardrobe','WARDROBE','#a8d8f4',()=>(GEAR.hat[G.gear.hat]||{}).perk?'Lucky hat!':'Get changed'],['travel','MAP','#b8e4a0',()=>flag('noTravel')?'No flights':flag('fastTravel')?'Bee Line':'Where am I?'],
-  ['questlog','QUEST','#f8e4b4',()=>'Chapter '+chapterNow()],['save','SAVE','#b4d0f8',()=>currentSlot===null?'Pick a slot':'Slot '+(currentSlot+1)],['options','OPTIONS','#d4d8e4',()=>'Your way'],
+  ['questlog','NOTEBOOK','#f8e4b4',()=>'Chapter '+chapterNow()],['save','SAVE','#b4d0f8',()=>currentSlot===null?'Pick a slot':'Slot '+(currentSlot+1)],['options','OPTIONS','#d4d8e4',()=>'Your way'],
 ];
 const money=n=>n.toLocaleString('en-US')+' coins';
 const objective=()=>{const q=QUESTS[G.quest];return q?(typeof q.text==='function'?q.text():q.text):G.flags.gameDone?'Go wherever you like. You have earned it.':'See what happens next.';};
@@ -106,9 +106,9 @@ Scenes.register('menu',{
   get modal(){return !this.shot;},
   enter(){dexSync();this.busy=false;UI.setFocus(UI.focus.menu||'party','menu');},
   update(){if(this.busy)return;if(Input.pressed('b')||Input.pressed('start')){Sfx('back');Scenes.pop();}},
-  async choose(id){
+  async choose(id,args={}){
     if(id==='save')return this.save();if(id==='quit')return this.quit();
-    this.busy=true;await Scenes.push(id,{});this.busy=false;},
+    this.busy=true;await Scenes.push(id,args);this.busy=false;},
   async save(){this.busy=true;let n=currentSlot;if(n===null)n=await Scenes.push('slots',{mode:'save'});
     else if(Save.outdated(n)&&!await Scenes.push('confirm',{title:'SAVE OVER IT?',text:'This adventure went on in *another tab*, and that save is newer. Saving here replaces it.',yes:'Replace it',no:'Keep it',danger:true}))n=null;
     if(n!==null&&Save.write(n,true))await Scenes.push('saved',{slot:n});this.busy=false;},
@@ -124,18 +124,22 @@ Scenes.register('menu',{
     UI.header('',info);H(name,14,26,sz,'#fff');
     // objective
     const on=UI.isFocus('goal'),lines=wrap(Opts.guide==='off'&&!G.flags.gameDone?ASK_AROUND:objective(),382,22);if(lines.length>2)lines.splice(1,9,lines[1].replace(/ ?\S*$/,'…'));cutRect(12,49,456,52,'#161a28',5);cutRect(12,46,456,52,on?'#f8c838':'#12141f',5);cutRect(14,48,452,48,'#34466c',4);cutRect(20,54,36,36,'#f8d048',5);X.fillStyle='#7a4a08';X.fillRect(35,60,6,15);X.fillRect(35,79,6,6);
-    lines.forEach((l,i)=>T(l,68,(lines.length>1?68:79)+i*21,22,'#fff'));if(UI.hit('goal',12,46,456,52))this.choose('questlog');
+    lines.forEach((l,i)=>T(l,68,(lines.length>1?68:79)+i*21,22,'#fff'));if(UI.hit('goal',12,46,456,52))this.choose(flag('gameDone')&&flag('po_on')?'po_list':'questlog');
     TILES.forEach(([id,label,color,sub],i)=>{const x=12+(i%3)*154,y=108+(i/3|0)*76,f=UI.isFocus(id),dy=f?-1+Math.round(Math.sin(UI.t*.12)):0;
       cutRect(x,y+4,148,67,'#161a28',5);cutRect(x,y+dy,148,68,f?'#f8c838':'#2b3044',5);cutRect(x+2,y+2+dy,144,64,color,4);X.fillStyle='rgba(255,255,255,.35)';X.fillRect(x+6,y+4+dy,136,3);
       const hop=f?-Math.abs(Math.round(Math.sin(UI.t*.12)*3)):0;
       if(id==='party'&&G.party.length){const b=G.party[0];X.drawImage(BugArt.mini(b.id,'left',f?(UI.t>>4)&1:0,{gold:b.gold}),x+8,y+10+dy+hop,48,48);}else MenuKit.icon(id,x+8,y+10+dy+hop,2);
-      T(label,x+60,y+31+dy,MenuKit.fit(label,84,22,'bold'),INK,'left','bold');const s=sub();T(s,x+60,y+52+dy,18,'#5a5a68');
+      T(label,x+60,y+31+dy,MenuKit.fit(label,84,22,'bold'),INK,'left','bold');const s=sub();T(s,x+60,y+52+dy,18,'#5a5a68');if(id==='questlog'&&(Notebook.fresh('odd')||Notebook.fresh('fish')))this.badge(x+148,y-3+dy);
       if(f)UI.cursor(x-1,y+34+dy);if(UI.hit(id,x,y,148,68))this.choose(id);});
     // crests
-    cutRect(12,340,304,58,'#12141f',5);cutRect(14,342,300,54,'#23283a',4);Object.keys(CRESTS).forEach((c,i)=>{const x=20+i*36.5|0;cutRect(x,352,34,34,'#161a28',5);if(hasCrest(c))X.drawImage(CrestArt.get(c),x+1,353);else cutRect(x+12,364,10,10,'#343b54',3);});
+    const lit=UI.isFocus('crests'),last=Math.max(0,Object.keys(CRESTS).indexOf(G.crests[G.crests.length-1]));let look=UI.hit('crests',12,340,304,58)?last:null;
+    cutRect(12,340,304,58,lit?'#f8c838':'#12141f',5);cutRect(14,342,300,54,'#23283a',4);Object.keys(CRESTS).forEach((c,i)=>{const x=20+i*36.5|0;cutRect(x,352,34,34,'#161a28',5);if(hasCrest(c)){X.drawImage(CrestArt.get(c),x+1,353+(lit?-1+Math.round(Math.sin(UI.t*.12)):0));}else cutRect(x+12,364,10,10,'#343b54',3);if(UI.hit('crest'+i,x-1,340,37,58,{nofocus:true}))look=i;});
+    if(lit)UI.cursor(11,369);if(look!==null)this.choose('crests',{i:look});
     if(UI.btn('quit',326,346,142,46,'Quit to title',{size:20,color:'#d8d4c8'}))this.choose('quit');
     UI.footer([['a','Choose'],['b','Back to the game']]);
   },
+  /** NEW, on the corner of a tile that ends at x */
+  badge(x,y){const w=40;cutRect(x-w+4,y,w,21,'#2b3044',4);cutRect(x-w+6,y+2,w-4,17,'#d8402c',3);T('NEW',x-w/2+4,y+16,18,'#fff','center','bold');},
 });
 
 // ═════════ SCENE: QUESTLOG ═════════
@@ -158,30 +162,39 @@ const STORY=[
 ];
 const chapterNow=()=>clamp(flag('chapter')||1,1,STORY.length);
 const isDone=n=>!!(flag('c'+n+'_done')||flag('gameDone'));
-/** With the guide off the menu keeps the goal to itself, until you ask for it on the quest page. */
+/** With the guide off the menu keeps the goal to itself, until you ask for it in the notebook. */
 const ASK_AROUND='Talk to people. Somebody will know what to do.';
 /** One friendly line about where to go for the current objective */
 function whereTo(){const q=QUESTS[G.quest];if(!q)return '';if(q.hint)return typeof q.hint==='function'?q.hint():q.hint;
   const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';const arrow=Opts.help&&Opts.arrows?' Follow the yellow arrow.':'';if(map===G.map)return "It's right here."+arrow;
   const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`.replace('..','.'):`That's in ${there}.`.replace('..','.')+arrow;}
 Scenes.register('questlog',{
-  enter(){const now=chapterNow();this.page=null;this.hide=Opts.guide==='off'&&!G.flags.gameDone;this.rows=this.hide?['tell']:[];if(foundAll().length)this.rows.push('odd');if(Fish.has())this.rows.push('fish');for(let n=now;n>=1;n--)this.rows.push(n);UI._lists.story=null;delete UI._lists.story;UI.setFocus('story:0','questlog');},
+  enter(){const now=chapterNow();this.page=null;this.hide=Opts.guide==='off'&&!G.flags.gameDone;this.rows=[];for(let n=now;n>=1;n--)this.rows.push(n);delete UI._lists.story;
+    this.books=[foundAll().length&&['odd','Odd things',foundAll().length,'#cfe0c4','notebook'],Fish.has()&&['fish','Fishing log',Fish.kinds()||'','#c4dfe8','fishlog'],flag('gameDone')&&flag('po_on')&&['king',"King's list",'','#f8ecc8','po_list']].filter(Boolean);
+    const f=this.books.find(b=>Notebook.fresh(b[0]));UI.setFocus(this.hide?'tell':f?f[0]:'story:0','questlog');},
   /** Chapters that can be opened, oldest first */
-  get told(){return this.rows.filter(n=>n>0&&isDone(n)).reverse();},
+  get told(){return this.rows.filter(isDone).reverse();},
   update(){const L=this.told;
     if(this.page!==null){const i=L.indexOf(this.page);if(Input.pressed('b')||Input.pressed('a')){Sfx('close');Input.eat('a');this.page=null;}else for(const[d,b]of[[-1,'left'],[1,'right']])if(Input.repeat(b)&&L[i+d])this.turn(L[i+d]);return;}
     if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
   turn(n){this.page=n;this.pt=this.t;Sfx('paper');},
   draw(){
     if(this.page!==null)return this.drawPage(this.page);
-    UI.backdrop('#5a4630','#523f2b');UI.header('QUEST');
-    let sz=28,ls;while((ls=wrap(this.hide?ASK_AROUND:objective(),400,sz)).length>2&&sz>20)sz--;const low=(ls.length-1)*28;UI.panel(12,48,456,120+low,'box');T('Right now',34,82,20,'#c8372c','left','bold');ls.forEach((l,i)=>T(l,34,110+i*28,sz,INK));
-    wrap(this.hide?'':whereTo(),410,20).slice(0,2).forEach((l,i)=>T(l,34,136+low+i*20,20,'#5a6078'));
-    T('The story so far',16,194+low,22,'#f8e8c8','left','bold');
-    const i=UI.list('story',18,204+low,432,194-low,this.rows.length,(i,x,y,w,h,f)=>{const n=this.rows[i],s=STORY[n-1],d=isDone(n);cutRect(x,y,w,h,f?'#f8c838':'#2b2018',4);if(n==='odd'){cutRect(x+2,y+2,w-4,h-4,'#cfe0c4',3);cutRect(x+8,y+7,30,h-14,'#3c5a4c',3);T('?',x+23,y+29,22,'#fff','center','bold');T('ODD THINGS',x+48,y+29,24,INK);T(String(foundAll().length),x+w-14,y+28,20,'#3c6a4c','right','bold');if(f)UI.cursor(x-1,y+h/2);return;}if(n==='fish'){cutRect(x+2,y+2,w-4,h-4,'#c4dfe8',3);cutRect(x+8,y+7,30,h-14,'#22607a',3);Page.item('crumbrod',x+23,y+h/2,1);T('FISHING LOG',x+48,y+29,24,INK);const k=Fish.kinds();T(k?k+(k===1?' kind':' kinds'):'',x+w-14,y+28,20,'#22607a','right','bold');if(f)UI.cursor(x-1,y+h/2);return;}if(n==='tell'){cutRect(x+2,y+2,w-4,h-4,'#f8e0a0',3);cutRect(x+8,y+7,30,h-14,'#c8372c',3);T('!',x+23,y+29,22,'#fff','center','bold');T("I'm stuck. Tell me the goal.",x+48,y+29,24,INK);if(f)UI.cursor(x-1,y+h/2);return;}cutRect(x+2,y+2,w-4,h-4,d?'#f4e4bc':'#d8c8a0',3);
+    UI.backdrop('#5a4630','#523f2b');UI.header('NOTEBOOK');
+    let sz=28,ls;while((ls=wrap(this.hide?ASK_AROUND:objective(),400,sz)).length>2&&sz>20)sz--;const low=(ls.length-1)*28;UI.panel(12,48,456,120+low,'box');T('What to do',34,82,20,'#c8372c','left','bold');ls.forEach((l,i)=>T(l,34,110+i*28,sz,INK));
+    if(this.hide){if(UI.btn('tell',34,122+low,270,38,"I'm stuck. Tell me the goal.",{size:20,color:'#f8e0a0',sfx:'paper'})){this.hide=false;UI.setFocus('story:0','questlog');}}
+    else wrap(whereTo(),410,20).slice(0,2).forEach((l,i)=>T(l,34,136+low+i*20,20,'#5a6078'));
+    // the other pages: odd things, fishing, and the King's list once there is one
+    let y=178+low;const B=this.books,w=(456-(B.length-1)*8)/Math.max(1,B.length)|0;let open=null;
+    B.forEach(([id,label,n,c,scene],i)=>{const x=12+i*(w+8),f=UI.isFocus(id);cutRect(x,y+3,w,45,'#161a28',4);cutRect(x,y,w,46,f?'#f8c838':'#2b2018',4);cutRect(x+2,y+2,w-4,42,c,3);cutRect(x+8,y+8,30,30,'#3b4a4c',3);
+      if(id==='odd')T('?',x+23,y+31,22,'#fff','center','bold');else if(id==='fish')Page.item('crumbrod',x+23,y+23,1);else T('!',x+23,y+31,22,'#fff','center','bold');
+      const nw=n===''?0:textW(String(n),20,'bold')+8;T(label,x+46,y+30,MenuKit.fit(label,w-58-nw,24),INK);if(nw)T(String(n),x+w-10,y+30,20,'#4a5a58','right','bold');if(Notebook.fresh(id))Scenes.defs.menu.badge(x+w,y-7);if(f)UI.cursor(x-1,y+23);if(UI.hit(id,x,y,w,46,{sfx:'open'}))open=scene;});
+    if(open){Scenes.push(open);return;}
+    if(B.length)y+=56;T('The story so far',16,y+18,22,'#f8e8c8','left','bold');y+=28;
+    const i=UI.list('story',18,y,432,398-y,this.rows.length,(i,x,y,w,h,f)=>{const n=this.rows[i],s=STORY[n-1],d=isDone(n);cutRect(x,y,w,h,f?'#f8c838':'#2b2018',4);cutRect(x+2,y+2,w-4,h-4,d?'#f4e4bc':'#d8c8a0',3);
       cutRect(x+8,y+7,30,h-14,d?'#b8583c':'#8a7a5c',3);T(n,x+23,y+29,22,'#fff','center','bold');T(s.title,x+48,y+29,MenuKit.fit(s.title,w-190,24),INK);if(d&&s.crest)X.drawImage(CrestArt.get(s.crest),x+w-120,y+5);T(d?'Read':'Now',x+w-14,y+28,20,d?'#8a5a28':'#c8372c','right','bold');if(f)UI.cursor(x-1,y+h/2);},{rowH:42,gap:5});
-    if(i>=0){if(this.rows[i]==='tell'){Sfx('paper');this.hide=false;this.rows.shift();}else if(this.rows[i]==='odd'){Sfx('open');Scenes.push('notebook');}else if(this.rows[i]==='fish'){Sfx('open');Scenes.push('fishlog');}else if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast("You're still in the middle of that one.");}
-    UI.footer([...(this.rows[UI.sel('story')]==='tell'?[['a','Tell me']]:/^(odd|fish)$/.test(this.rows[UI.sel('story')])||isDone(this.rows[UI.sel('story')])?[['a','Read']]:[]),['b','Back']]);},
+    if(i>=0){if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast("You're still in the middle of that one.");}
+    const f=UI.focus.questlog||'',can=B.some(b=>b[0]===f)?'Open':f==='tell'?'Tell me':f.startsWith('story:')&&isDone(this.rows[UI.sel('story')])?'Read':'';UI.footer([...(can?[['a',can]]:[]),['b','Back']]);},
   drawPage(n){const s=STORY[n-1],L=this.told,i=L.indexOf(n),k=ease.out((this.t-this.pt)/12),off=Math.round((1-k)*24);
     UI.backdrop('#5a4630','#523f2b');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#6a3a24',7);cutRect(24,20,432,374,'#e0c890',5);cutRect(28,20,424,370,'#f8ecc8',5);
     X.globalAlpha=k;H('CHAPTER '+n,GW/2,54,12,'#a8623c','center');H(s.title,GW/2,80,textW(s.title,16,'head')>390?12:16,'#4a2c20','center');

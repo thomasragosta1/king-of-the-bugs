@@ -113,10 +113,10 @@ const Fish={
       if(o.intro)await o.intro(s);const text=[].concat(o.line||this.line1(w,mm));if(rec)text.push(`That's your *biggest* ${BUGS[w.id].name} yet!`);const pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
       let go=0;if(had&&!w.gold&&!o.must)go=await Dialog.choose(null,text,['Catch it','Put it back'],Object.assign({cancel:1},pic));else await Dialog.say(null,text,pic);
       if(go===1){this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});out.r='back';await s.wait(10);return out;}
-      this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign({gold:w.gold,first:true,bg:d.bg||World.map.bg,hello:`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} is still holding on to the crumb!`},o.fight));if(isNew&&!o.quiet)UI.toast('New in your fishing log: '+BUGS[w.id].name,{life:150,color:'#2c5a7a'});return out;}
+      this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign({gold:w.gold,first:true,bg:d.bg||World.map.bg,hello:`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} is still holding on to the crumb!`},o.fight));if(isNew&&!o.quiet)UI.toast('New in your notebook: '+BUGS[w.id].name,{life:150,color:'#2c5a7a'});return out;}
     if(w.k==='item'){this.now=null;await s.give(w.id,w.n,{text:`Something in the ${o.dry?'hole':'water'}! You got ${w.n>1?w.n+'× ':''}*${ITEMS[w.id].name}*!`});return out;}
     const t=THINGS[w.id],n=L.things[w.id]=(L.things[w.id]||0)+1,tx=n>1&&t.again?t.again:t.text;await Dialog.say(null,[`You pulled out *${t.name}*.`,...[].concat(typeof tx==='function'?tx(n):tx||[])],{pic:'item:thing_'+w.id});this.now=null;
-    if(t.money&&(n===1||!t.once))await s.money(t.money);if(t.item&&n===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,n);if(n===1)UI.toast('New in your fishing log: '+t.name,{life:150,color:'#2c5a7a'});return out;},
+    if(t.money&&(n===1||!t.once))await s.money(t.money);if(t.item&&n===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,n);if(n===1)UI.toast('New in your notebook: '+t.name,{life:150,color:'#2c5a7a'});return out;},
 
   // ── drawing, in world pixels ──
   /** The person with the rod, in place of the usual picture. True if it was drawn. */

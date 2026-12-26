@@ -347,30 +347,37 @@ Scenes.register('slots',{
     this.info.forEach((s,n)=>{const y=y0+n*dy;
       if(MenuKit.saveCard('slot'+n,16,y,w,h,s,{label:'SLOT '+(n+1),empty:{new:'Empty. Start here!',save:'Empty. Save here!',paste:'Empty. Put it here!'}[this.mode]||'Nothing here yet',disabled:(load||this.mode==='copy')&&!s}))this.pick(n);
       if(load&&s&&UI.btn('del'+n,418,y+20,48,52,'',{color:'#f0a8a0',icon:()=>MenuKit.icon('bin',430,y+34)}))this.erase(n);});
-    if(load){const none=!this.info.some(i=>i);if(UI.btn('copy',16,349,220,46,'Copy a save code',{color:'#d8dcf0',size:22,disabled:none,nofocus:none}))this.copy();else if(UI.btn('paste',246,349,220,46,'Paste a save code',{color:'#d8dcf0',size:22}))this.paste();}
-    const f=UI.focus.slots;UI.footer([['a',f==='copy'?'Copy':f==='paste'?'Paste':load?'Play':'Choose'],['b','Back']]);},
+    if(load){const none=!this.info.some(i=>i);if(UI.btn('copy',16,349,220,46,'Get a save code',{color:'#d8dcf0',size:22,disabled:none,nofocus:none}))this.copy();else if(UI.btn('paste',246,349,220,46,'Use a save code',{color:'#d8dcf0',size:22}))this.paste();}
+    const f=UI.focus.slots;UI.footer([['a',f==='copy'||f==='paste'?'Choose':load?'Play':'Choose'],['b','Back']]);},
 });
 
 // ═════════ SCENE: SAVE CODE ═════════
-// push('savecode',{n}) shows slot n as text to copy. push('savecode',{}) takes a code and pops the save in it, or null.
-// The one screen with a real text box in it: phones only let their own boxes near the clipboard, and only from a real tap.
+// push('savecode',{n}) shows slot n as text to keep. push('savecode',{}) takes a code and pops the save in it, or null.
+// The one screen with a real text box and real buttons in it: phones only let their own near the clipboard and the
+// share sheet, and only from a real tap. The share sheet is as close as a web page gets to Notes: you pick it there.
 Scenes.register('savecode',{
-  enter(a){this.copying=a.n!==undefined;this.got=undefined;const el=this.el=document.createElement('div');el.id='code';el.innerHTML='<p></p><textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button></button><button>Back</button></div>';
-    [this.words,this.box]=el.children;[this.go,this.no]=el.lastChild.children;el.style.fontSize=SCREEN.clientWidth/GW*22+'px';
-    if(this.copying){this.words.textContent='This is your whole adventure. Keep it somewhere safe, like a note, and paste it here to keep playing. It works on any phone or computer.';this.box.readOnly=true;this.box.value=Save.code(a.n);this.go.textContent='Copy it';}
-    else{this.words.textContent='Paste the whole code in here. It starts with KOTB3.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
+  APPLE:/iP(hone|ad|od)|Mac/.test(navigator.userAgent),
+  enter(a){this.copying=a.n!==undefined;this.got=undefined;const el=this.el=document.createElement('div');el.id='code';el.innerHTML='<p></p><textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button></button><button></button><button>Back</button></div>';
+    [this.words,this.box]=el.children;[this.send,this.go,this.no]=el.lastChild.children;el.style.fontSize=SCREEN.clientWidth/GW*22+'px';
+    if(this.copying){const share=typeof navigator.share==='function',to=this.APPLE?'Send to Notes':'Share it',back='\n\nTo get your game back: title screen, Load, Use a save code.';this.box.readOnly=true;this.box.value=Save.letter(a.n);this.go.textContent='Copy';this.send.textContent=to;
+      this.words.textContent=(!share?'This code is your whole game. Copy it and paste it somewhere safe, like your notes.':this.APPLE?'This code is your whole game. Tap Send to Notes, then pick Notes in the list.':'This code is your whole game. Share it to your notes, or send it to yourself.')+back;
+      if(!share)this.send.remove();}
+    else{this.send.remove();this.words.textContent='Open the note with your save code and copy all of it. Then come back and tap Paste.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
     // the tap that opened this screen arrives a second time as a click, on whatever is under it by then
-    this.go.onclick=()=>{if(this.t>20)this.act();};this.no.onclick=()=>{if(this.t>20)this.got=null;};
+    this.send.onclick=()=>{if(this.t>20)this.share();};this.go.onclick=()=>{if(this.t>20)this.act();};this.no.onclick=()=>{if(this.t>20)this.got=null;};
     el.onkeydown=e=>{if(e.target!==this.box)return;e.stopPropagation();if(e.key==='Escape')this.got=null;else if(e.key==='Enter'&&e.target===this.box){e.preventDefault();this.act();}};
     SCREEN.parentNode.appendChild(el);if(!this.copying&&Input.mode==='keys')this.box.focus();},
   leave(){this.el.remove();SCREEN.focus();},
+  /** Only ever from the button itself: it has to be a real tap. Closing the list again is not a mistake. */
+  share(){if(this.busy)return;this.busy=true;let p;try{p=navigator.share({text:this.box.value});}catch(e){p=Promise.reject(e);}
+    p.then(()=>{this.busy=false;this.send.textContent='Sent!';Sfx('save');},e=>{this.busy=false;if(e&&e.name==='AbortError')return;Sfx('deny');this.words.textContent='That did not open. Tap Copy instead, then paste it into your notes.';});},
   act(){const clip=navigator.clipboard,box=this.box;
     if(this.copying){box.focus();box.select();box.setSelectionRange(0,box.value.length);let ok=false;try{ok=document.execCommand('copy');}catch(e){}
-      const done=y=>{this.go.textContent=y?'Copied!':'Copy it';if(y)box.blur();else this.words.textContent='This browser wants you to do it: the code is selected, so choose Copy.';Sfx(y?'save':'deny');};if(clip&&clip.writeText)clip.writeText(box.value).then(()=>done(true),()=>done(ok));else done(ok);return;}
+      const done=y=>{this.go.textContent=y?'Copied!':'Copy';if(y){box.blur();this.words.textContent='Copied. Now paste it into a new note.\n\nTo get your game back: title screen, Load, Use a save code.';}else this.words.textContent='This browser wants you to do it: the code is selected, so choose Copy.';Sfx(y?'save':'deny');};if(clip&&clip.writeText)clip.writeText(box.value).then(()=>done(true),()=>done(ok));else done(ok);return;}
     if(!box.value.trim()){if(clip&&clip.readText)clip.readText().then(t=>{box.value=t;if(t.trim())this.act();},()=>box.focus());else box.focus();return;}
-    const d=Save.decode(box.value);if(d){this.got=d;return;}Sfx('deny');box.value='';box.oninput();this.words.textContent='That isn\'t a whole save code. Copy all of it, from KOTB3 to the very end, and try again.';},
+    const d=Save.decode(box.value);if(d){this.got=d;return;}Sfx('deny');box.value='';box.oninput();this.words.textContent='That isn\'t a whole save code. Copy the whole note, right down to the end, and try again.';},
   update(){if(this.got!==undefined){if(!this.got)Sfx('back');Scenes.pop(this.got);return;}if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}else if(Input.pressed('a'))this.act();},
-  draw(){dusk();UI.header(this.copying?'SAVE CODE':'PASTE A SAVE CODE');UI.footer(Input.mode==='touch'?[['b','Back']]:[['a',this.go.textContent],['b','Back']]);},
+  draw(){dusk();UI.header(this.copying?'SAVE CODE':'USE A SAVE CODE');UI.footer(Input.mode==='touch'?[['b','Back']]:[['a',this.go.textContent],['b','Back']]);},
 });
 
 // ═════════ SCENE: NAMING ═════════

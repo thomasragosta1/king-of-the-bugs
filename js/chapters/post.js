@@ -1,7 +1,7 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
 // post.js — AFTER THE STORY. Free roam, once flag('gameDone') is set.
-//   The King's to-do list (menu > QUEST), eight bugs who missed the hearing,
+//   The King's to-do list (the line at the top of the menu, or Notebook), eight bugs who missed the hearing,
 //   a golden bug that moves every day, Dr. Marshall's Bugdex shelf, Jesse,
 //   Pip's homework, the second parcel, the Hall of Memories, CMD's slips,
 //   and a lot of small unfinished business.
@@ -260,8 +260,7 @@ Scenes.register('po_list',{
   turn(d){this.tab=(this.tab+d+3)%3;Sfx('paper');this.pick();},
   update(){if(Input.pressed('b')){Sfx('close');Scenes.pop();return;}if(Input.pressed('left'))this.turn(-1);if(Input.pressed('right'))this.turn(1);},
   draw(){const t=this.t,R=this.rows(),done=JOBS.filter(j=>j.tab<2&&j.done()).length,all=JOBS.filter(j=>j.tab<2).length;UI.backdrop('#5a4630','#523f2b');UI.header("THE KING'S LIST",done+' of '+all);
-    TABS.forEach((n,i)=>{const on=i===this.tab,x=12+i*116;cutRect(x,on?44:49,112,42,'#2b2018',4);cutRect(x+2,on?46:51,108,42,on?'#f8ecc8':'#c8b088',3);T(n,x+56,on?70:73,20,on?'#a83828':'#5a4630','center',on?'bold':'body');if(UI.hit('pt'+i,x,42,112,42,{nofocus:true,sfx:'paper'})&&!on)this.turn(i-this.tab);});
-    if(UI.btn('story',364,46,104,34,'Story',{nofocus:true,size:20})){pushScene('questlog');return;}
+    TABS.forEach((n,i)=>{const on=i===this.tab,x=12+i*154;cutRect(x,on?44:49,148,42,'#2b2018',4);cutRect(x+2,on?46:51,144,42,on?'#f8ecc8':'#c8b088',3);T(n,x+74,on?70:73,20,on?'#a83828':'#5a4630','center',on?'bold':'body');if(UI.hit('pt'+i,x,42,148,42,{nofocus:true,sfx:'paper'})&&!on)this.turn(i-this.tab);});
     cutRect(8,82,464,202,'#2b2018',4);cutRect(10,84,460,198,'#f8ecc8',3);const L=UI._lists['po'+this.tab],n=L?clamp(L.i,0,R.length-1):0;
     const h=UI.list('po'+this.tab,20,90,434,186,R.length,(i,x,y,w,q,f)=>{const j=R[i],d=j.done(),me=G.flags.po_track===j.id;cutRect(x,y,w,q,f?'#f8c838':'#e4d2a4',4);cutRect(x+2,y+2,w-4,q-4,f?'#fff4cc':me?'#e8f0d8':'#f4e6bc',3);
       cutRect(x+9,y+8,18,18,'#6a4a30',3);cutRect(x+11,y+10,14,14,d?'#78b858':'#fffaea',2);if(d){X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.moveTo(x+13,y+17);X.lineTo(x+17,y+21);X.lineTo(x+23,y+12);X.stroke();}
@@ -271,9 +270,6 @@ Scenes.register('po_list',{
     if(h>=0&&R[h]){const j=R[h];if(j.done())Sfx('deny');else if(G.flags.po_track===j.id){set('po_track',null);UI.toast(Opts.help?'No arrow. Wander around.':'Okay. Nothing in particular.');}else{follow(null,j.id);UI.toast(Opts.help?'The arrow will take you there.':'Okay. That one\'s next.');}VIA.k='';}
     UI.footer([['a',j&&G.flags.po_track===j.id?(Opts.help?'Stop the arrow':'Not now'):(Opts.help?'Point the arrow':'Do this next')],['b','Back']]);T('< >',GW-40,GH-8,20,'#c8d0e8');},
 });
-const pushScene=Scenes.push.bind(Scenes);
-/** The menu's QUEST tile opens the list instead. The storybook is one button further in. */
-Scenes.push=function(n,a){return pushScene(n==='questlog'&&PO()?'po_list':n,a);};
 
 // ═════════════ DAYS ═════════════
 // A new day comes when you sleep in your own exhibit, or after a good long walk.
@@ -319,7 +315,7 @@ async function begin(s){
   await s.say('jesse','What did you do?',{who:'jx'});await s.say('cmd','What I always do.');
   s.sfx('paper');await s.read(['He holds up a pad of little cards.','*SORRY WE MISSED YOU.*']);await s.wait(30);
   await s.say('cmd',['Somebody has to go *find* them. There is one from each *Court*.','The people who gave you your crests will know who is missing. It is usually the one nobody *mentions*.']);
-  s.sfx('fanfare');set('po_on');dexPages();set('po_day',1);if(kingBug())G.caught.pillbug=true;set('po_st',G.stats.steps);addItem('po_list');await s.read(["You got the *KING'S LIST*!",'It lives in the menu, under *QUEST*. '+(Opts.help?'Pick a line, and the arrow will point at it.':'It says who wants what, and which way to go.')]);
+  s.sfx('fanfare');set('po_on');dexPages();set('po_day',1);if(kingBug())G.caught.pillbug=true;set('po_st',G.stats.steps);addItem('po_list');await s.read(["You got the *KING'S LIST*!",'Open the menu and pick the line at the *top*, or look in your *notebook*. '+(Opts.help?'Pick a line, and the arrow will point at it.':'It says who wants what, and which way to go.')]);
   await s.wait(20);await s.say('jesse',["No rush. Nothing's on fire. I checked.",'...'],{who:'jx'});await s.wait(40);await s.say('jesse',["Pip was on fire. Pip's fine. He's *out*."],{who:'jx'});
   s.sfx('explode',{v:.6});await s.wait(16);const q=spot(p.x+6,p.y-3,3);s.spawn({id:'px',sprite:'pip',x:q[0],y:q[1],dir:'left'});s.burst(q,'dust',22,{c:'#6a6470',v:1.6});s.shake(3,10);await s.wait(10);await s.jump('px');await s.say('pip',"I'M FINE! IT WAS A *SMALL* ROCKET!",{who:'px'});
   await s.wait(16);await s.say('jesse',['Anyway. The late votes. I\'d start with *Margo*.','She\'s at her camp, up in the *woods*. It\'s the road *north*, out of the village.'],{who:'jx'});
@@ -434,7 +430,7 @@ ownThing('museum','exhibit_bed',3,4,async(s,e,old)=>{const c=await s.choose(null
 // ═════════════ THINGS ═════════════
 const item=(id,d,art)=>{ITEMS[id]=Object.assign({id},d);defItemArt(id,p=>{art(p);p.at();p.outline();});};
 const paper=(p,c='#fbf6e4')=>{p.poly([[5,2],[18,2],[20,5],[20,22],[4,22]],c);p.rect(5,2,13,1,'#ffffff');p.rect(18,5,2,17,'#d8cca4');p.poly([[17,2],[20,5],[17,5]],'#c8b888');};
-item('po_list',{name:"THE KING'S LIST",kind:'key',desc:'To the King, from everybody. It lives in the menu, under QUEST.'},p=>{paper(p);for(let i=0;i<4;i++){p.rect(6,8+i*3.5,2,2,i<2?'#58a848':'#c8b888');p.rect(10,8+i*3.5,8-(i%2)*2,1,'#7a6a58');}p.poly([[8,6],[7,2],[10,4],[12,1],[14,4],[17,2],[16,6]],'#f0b428');});
+item('po_list',{name:"THE KING'S LIST",kind:'key',desc:'To the King, from everybody. Open the menu and pick the line at the top, or look in your notebook.'},p=>{paper(p);for(let i=0;i<4;i++){p.rect(6,8+i*3.5,2,2,i<2?'#58a848':'#c8b888');p.rect(10,8+i*3.5,8-(i%2)*2,1,'#7a6a58');}p.poly([[8,6],[7,2],[10,4],[12,1],[14,4],[17,2],[16,6]],'#f0b428');});
 item('po_vote',{name:'LATE VOTE',kind:'key',desc:'One missing vote, in handwriting with too many legs. It goes in the Hall of Naps, under your house.'},p=>{p.poly([[3,7],[20,4],[22,17],[5,20]],'#fbf0cc');p.poly([[3,7],[13,14],[20,4]],'#ecd898');p.line(3,7,13,14,'#b89858');p.line(20,4,13,14,'#b89858');p.ball(13,13,3.6,3.4,ramp('#c83c38'),{spec:true});p.rect(12,12,1,2,'#ffe0c0');p.rect(14,12,1,2,'#ffe0c0');});
 item('po_yesnet',{name:'YES NET',kind:'net',rate:255,desc:'It never misses. Dr. Marshall wove it himself, out of his own... it is a very good net.'},p=>{p.limb([[4,21],[12,13]],1.4,1.2,ramp('#a86830'));p.ring(15,9,7.6,6.8,'#f8d048',1.8);p.ell(15,9,6,5.2,'#e8fff0');for(let i=-2;i<3;i++){p.line(15+i*2.6,4,13+i*2.6,14,'#58c890');p.line(9,9+i*2.4,21,8+i*2.4,'#58c890');}p.rect(11,3,3,1,'#ffffff');});
 item('po_dust',{name:'VERY OLD DUST',kind:'key',desc:'From the bottom of the palace. Sal says it was a pond once. Sal says a lot of things.'},p=>{p.poly([[6,8],[18,8],[20,21],[4,21]],'#c89858');p.rect(5,17,14,3,'#a87840');p.poly([[8,8],[16,8],[14,4],[10,4]],'#d8b070');p.rect(8,7,8,2,'#c83c38');p.rect(8,12,3,2,'#e8c888');p.rect(13,14,3,2,'#e8c888');});

@@ -72,13 +72,30 @@ const GEAR={
 const hasPerk=p=>{const g=GEAR.hat[G.gear.hat];return !!g&&(g.perk===p||g.perk==='all');};
 function giveGear(slot,id){G.gearOwned[id]=1;}
 
+// from, pic, at = who gave it to you and on which map · text = for the close-up (menus/crests.js) · bugs = who belongs to that court; they come to watch you get it, too
 const CRESTS={
-  moss:{name:'MOSS CREST',court:'The Court of the Woods',col:'#5aa848'},
-  ripple:{name:'RIPPLE CREST',court:'The Court of Still Water',col:'#3a90d0'},
-  spore:{name:'SPORE CREST',court:'The Court of Rot',col:'#a860c0'},
-  cloud:{name:'CLOUD CREST',court:'The Court of Song',col:'#f0a0d0'},
-  honey:{name:'HONEY CREST',court:'The Court of Honey',col:'#f0b428'},
-  dune:{name:'DUNE CREST',court:'The Court of Dust',col:'#d08848'},
-  neon:{name:'NEON CREST',court:'The Court of Walls and Drains',col:'#40e0c0'},
-  colony:{name:'COLONY CREST',court:'The Court of We',col:'#c84838'},
+  moss:{name:'MOSS CREST',court:'The Court of the Woods',col:'#5aa848',from:'Margo',pic:'margo',at:'mossywoods',
+    text:'A green glass leaf with a gold edge and one drop of dew. It was your very first crest. Margo still shouts about that battle.',
+    bugs:['stag','ladybug','firefly','bee','cricket','stinkbug','weevil','monarch']},
+  ripple:{name:'RIPPLE CREST',court:'The Court of Still Water',col:'#3a90d0',from:'Pond King Sal',pic:'sal',at:'murkypond',
+    text:'A drop of blue glass with rings in it. If you hold it still, the rings move. Sal says the pond picked you, very quietly.',
+    bugs:['strider','waterbug','whirligig','dragonfly','diver','backswim','caddis','mosquito']},
+  spore:{name:'SPORE CREST',court:'The Court of Rot',col:'#a860c0',from:'Iris',pic:'iris',at:'sporeham',
+    text:'A purple mushroom with spots that glow in the dark. Nobody made it. Iris grew it on her windowsill, just for you.',
+    bugs:['pillbug','slug','fungus','carrion','millipede','shroomfly','glowworm','mayfly']},
+  cloud:{name:'CLOUD CREST',court:'The Court of Song',col:'#f0a0d0',from:'Old Seventeen',pic:'bug:cicada',at:'high',
+    text:'A pink cloud with two cicada wings. You got it in a dream. When you woke up, it was still in your hand.',
+    bugs:['cicada','tentcat','luna','elephant','atlas','orchid','treehopper','cricket']},
+  honey:{name:'HONEY CREST',court:'The Court of Honey',col:'#f0b428',from:'The Queen Bee',pic:'bug:queenbee',at:'hive',
+    text:"A piece of golden honeycomb. It was the Queen's mother's, and her mother's before that. It's a little bit sticky.",
+    bugs:['honeybee','queenbee','hornet','yellowjacket','hawkmoth','crabspider','bee','honeybee']},
+  dune:{name:'DUNE CREST',court:'The Court of Dust',col:'#d08848',from:'The Old Antlion',pic:'bug:antlion',at:'antlionpit',
+    text:'An antlion head with its jaws wide open. The Old Antlion calls it the voice of the sand. Hold it to your ear and it hisses.',
+    bugs:['scorpion','antlion','velvetant','scarab','camelspider','darkbeetle','jewel','antlionfly']},
+  neon:{name:'NEON CREST',court:'The Court of Walls and Drains',col:'#40e0c0',from:'El Rey',pic:'elrey',at:'mushicity',
+    text:'A beetle made of neon light. El Rey found it in his shower. For nine years he thought it was the drain cover.',
+    bugs:['cockroach','silverfish','housefly','jumper','termite','bedbug','drainfly','clothesmoth']},
+  colony:{name:'COLONY CREST',court:'The Court of We',col:'#c84838',from:'The Ant Queen',pic:'bug:antqueen',at:'formica',
+    text:'A red shield with a golden ant on it. Eleven million ants voted to give it to you. One voted no, just to see if it could.',
+    bugs:['leafcutter','armyant','antqueen','bullet','weaver','aphid','springtail','lacewing']},
 };

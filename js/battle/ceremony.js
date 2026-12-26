@@ -192,26 +192,13 @@
   // The jingle starts at FANFARE and everybody stands up two bars later, at LAND.
   const FANFARE=14,ENTER=[70,150],LAND=281,TITLE=300,SLOTS=348,FLY=[362,392],READY=404;
   const BX=120,BY=64,BIG=3;                             // the crest: middle and size of one art pixel on the fat grid
-  /** Who comes to watch: each Court brings its own */
-  const COURTS={
-    moss:['stag','ladybug','firefly','bee','cricket','stinkbug','weevil','monarch'],
-    ripple:['strider','waterbug','whirligig','dragonfly','diver','backswim','caddis','mosquito'],
-    spore:['pillbug','slug','fungus','carrion','millipede','shroomfly','glowworm','mayfly'],
-    cloud:['cicada','tentcat','luna','elephant','atlas','orchid','treehopper','cricket'],
-    honey:['honeybee','queenbee','hornet','yellowjacket','hawkmoth','crabspider','bee','honeybee'],
-    dune:['scorpion','antlion','velvetant','scarab','camelspider','darkbeetle','jewel','antlionfly'],
-    neon:['cockroach','silverfish','housefly','jumper','termite','bedbug','drainfly','clothesmoth'],
-    colony:['leafcutter','armyant','antqueen','bullet','weaver','aphid','springtail','lacewing'],
-  };
-  const crestTint=(id,c,a=1)=>{const k=makeCanvas(32,32),g=k.getContext('2d');g.drawImage(CrestArt.get(id),0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,32,32);return k;};
-
   Scenes.register('crest',Object.assign({},ceremony,{
     enter({id}){
       this.begin(READY);this.id=id;this.c=CRESTS[id];this.ids=Object.keys(CRESTS);this.slot=this.ids.indexOf(id);
-      this.pal=ramp(this.c.col);this.face=CrestArt.get(id);this.back=crestTint(id,this.pal[1],.72);this.edge=crestTint(id,this.pal[0]);this.white=crestTint(id,'#fff');
-      this.empty=this.ids.map(i=>crestTint(i,'#2a2844'));
+      this.pal=ramp(this.c.col);this.face=CrestArt.get(id);
+      this.empty=this.ids.map(i=>CrestArt.tint(i,'#2a2844'));
       this.n=G.crests.length;this.all=this.n>=this.ids.length;
-      this.crowd=COURTS[id].map((b,i,a)=>({b,x:BX+(i-(a.length-1)/2)*29,d:Math.abs(i-(a.length-1)/2)*6,left:i>=a.length/2}));
+      this.crowd=this.c.bugs.map((b,i,a)=>({b,x:BX+(i-(a.length-1)/2)*29,d:Math.abs(i-(a.length-1)/2)*6,left:i>=a.length/2}));
     },
     tick(t){
       const sp=this.sp,P=this.pal,cols=[P[3],P[4],'#fff','#ffe890'];
@@ -240,14 +227,11 @@
       });
       this.words(t);this.curtain();
     },
-    /** The crest as a thick coin: a stack of edges with a face on whichever side is showing */
+    /** Spinning down, then at rest with a gleam now and again */
     badge(g,t){
       if(t<ENTER[0])return;
-      const y=this.height(t),u=seg(t,ENTER[0],LAND),a=(1-u)*(1-u)*Math.PI*10,c=Math.cos(a),s=Math.sin(a),w=Math.max(4,Math.round(32*BIG*Math.abs(c))),h=32*BIG,top=Math.round(y-h/2);
-      const land=t>LAND?1-seg(t,LAND,LAND+12):0,ww=Math.round(w*(1+land*.12)),hh=Math.round(h*(1-land*.1)),put=(im,dx)=>g.drawImage(im,Math.round(BX-ww/2+dx),top+h-hh,ww,hh);
-      const thick=6;for(let i=0;i<=thick;i++)put(this.edge,(i/thick-.5)*thick*2*s);put(c>=0?this.face:this.back,-thick*s*Math.sign(c));
-      // the gleam, now and again
-      const gl=t>LAND+16?((t-LAND-16)%130)/22:2;if(gl<1){const k=makeCanvas(32,32),q=k.getContext('2d');q.drawImage(this.white,0,0);q.globalCompositeOperation='destination-in';const x=-14+gl*56;Ras.poly(q,[[x,0],[x+7,0],[x-7,32],[x-14,32]],'#fff');put(k,0);}
+      const y=this.height(t),u=seg(t,ENTER[0],LAND),z=32*BIG,land=t>LAND?1-seg(t,LAND,LAND+12):0;
+      CrestArt.coin(g,this.id,BX,Math.round(y-z/2)+z,Math.round(z*(1+land*.12)),Math.round(z*(1-land*.1)),(1-u)*(1-u)*Math.PI*10,6,t>LAND+16?((t-LAND-16)%130)/22:1);
       if(t>LAND){const r=seg(t,LAND,LAND+26);if(r<1)Ras.ring(g,BX,BY,30+r*110,30+r*90,6*(1-r)+1,this.pal[4]);}
     },
     /** The Court, along the bottom. They hop in, then can't hold still. */

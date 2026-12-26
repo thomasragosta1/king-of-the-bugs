@@ -26,4 +26,11 @@ const ITEMART={};function defItemArt(id,fn){ITEMART[id]=fn;}
 const ItemArt={_c:{},get(id){if(this._c[id])return this._c[id];const p=new Px(24,24),f=ITEMART[id];try{if(f)f(p);else throw 0;}catch(e){if(e)console.error('item art',id,e);const k=(ITEMS[id]||{}).kind,c={heal:'#e05070',net:'#58a0e0',boost:'#e8a030',field:'#78b858',egg:'#d8c090',key:'#a878d8'}[k]||'#999';p.ball(12,13,8,8,c,{spec:true});p.outline();}return this._c[id]=p.canvas();}};
 /** 32×32 crest badges. defCrestArt('moss',p=>{...}) */
 const CRESTART={};function defCrestArt(id,fn){CRESTART[id]=fn;}
-const CrestArt={_c:{},get(id){if(this._c[id])return this._c[id];const p=new Px(32,32);if(CRESTART[id])CRESTART[id](p);else{p.ball(16,16,12,12,CRESTS[id].col,{spec:true});p.outline();}return this._c[id]=p.canvas();}};
+const CrestArt={_c:{},get(id){if(this._c[id])return this._c[id];const p=new Px(32,32);if(CRESTART[id])CRESTART[id](p);else{p.ball(16,16,12,12,CRESTS[id].col,{spec:true});p.outline();}return this._c[id]=p.canvas();},
+  /** The same shape in one color. a<1 lets the picture show through. */
+  tint(id,c,a=1){const n=id+c+a;if(this._c[n])return this._c[n];const k=makeCanvas(32,32),g=k.getContext('2d');g.drawImage(this.get(id),0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,32,32);return this._c[n]=k;},
+  /** As a thick coin, turned by `a`: a stack of edges with a face on whichever side is showing. (x,foot) is the middle of its bottom edge. gleam 0..1 = a band of light on its way across */
+  coin(g,id,x,foot,w,h,a=0,thick=6,gleam=1){const P=ramp(CRESTS[id].col),c=Math.cos(a),s=Math.sin(a),ww=Math.max(4,Math.round(w*Math.abs(c))),put=(im,dx)=>g.drawImage(im,Math.round(x-ww/2+dx),foot-h,ww,h),edge=this.tint(id,P[0]);
+    for(let i=0;i<=thick;i++)put(edge,(i/thick-.5)*thick*2*s);put(c>=0?this.get(id):this.tint(id,P[1],.72),-thick*s*Math.sign(c));
+    if(gleam<1){const k=makeCanvas(32,32),q=k.getContext('2d'),X0=-14+gleam*56;q.drawImage(this.tint(id,'#ffffff'),0,0);q.globalCompositeOperation='destination-in';q.fillStyle='#fff';q.beginPath();q.moveTo(X0,0);q.lineTo(X0+7,0);q.lineTo(X0-7,32);q.lineTo(X0-14,32);q.fill();put(k,0);}},
+};

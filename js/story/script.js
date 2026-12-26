@@ -88,7 +88,7 @@ const S={
   async hatch(h){const b=newBug(h.species,Math.max(5,partyLevel()-1),{met:World.map.name});Sfx('spot');await Scenes.push('evolve',{hatch:true,from:h.item,bug:b});const w=gainBug(b);S.flag('hatched_'+h.species);await Dialog.say(null,`*${bugName(b)}* crawled out and looked right at you!`,{pic:'bug:'+h.species});if(w==='box')await Dialog.say(null,'Your team is full, so it went to the *BUG HOTEL*. Swap bugs there from the menu.');World.refresh();},
   heal(){healParty();Sfx('heal');},
   /** Award a crest with the full ceremony. */
-  async crest(id){if(!hasCrest(id))G.crests.push(id);const song=Audio2.song();Music(null);await Scenes.push('crest',{id});if(song)Music(song.name);healParty();UI.toast('Your bugs feel brand new.');},   // the hall is silent until its own fanfare
+  async crest(id){if(!hasCrest(id)){G.crests.push(id);G.crestTeam[id]=G.party.map(b=>({id:b.id,lv:b.lv,gold:b.gold}));}const song=Audio2.song();Music(null);await Scenes.push('crest',{id});if(song)Music(song.name);healParty();UI.toast('Your bugs feel brand new.');},   // the hall is silent until its own fanfare
   rest(map,x,y,dir){G.rest={map,x,y,dir};},
   // ── big things ──
   /** Trainer/boss battle. Only returns once you have won (losing offers a retry or a way out).

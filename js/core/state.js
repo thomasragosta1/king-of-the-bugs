@@ -23,6 +23,7 @@ function freshState(){return{
   bag:{},                     // item id → count
   money:300,
   crests:[],                  // ['moss','ripple',...]
+  crestTeam:{},               // crest id → [{id,lv,gold}], the bugs you had with you when you got it
   flags:{},                   // anything the story wants to remember
   quest:null,                 // id of the current main quest step
   gear:{hat:'cap',jacket:'red',pants:'jeans',tool:'backpack'},
@@ -33,6 +34,7 @@ function freshState(){return{
   goldDex:{},                 // species id → true once you have had a golden one
   hatching:[],                // [{item,species,steps,need}]
   finds:[],                   // odd things in the notebook, oldest first: [{id,map}], see world/finds.js
+  read:{},                    // how many odd things and fishing entries there were when you last looked: {odd,fish}. More than that is NEW
   fish:{casts:0,got:{},things:{},maps:{},row:0},   // crumb fishing: got = species → {n,best (mm)}, things = thing → count, maps = where something bit, row = in a row
   stats:{steps:0,battles:0,wins:0,catches:0,golden:0,perfect:0,time:0,swats:0,scores:{}},
   uid:1,
@@ -74,10 +76,13 @@ const Save={
     catch(e){console.warn('load failed',e);return false;}},
   erase(n){localStorage.removeItem(SAVE_KEY+n);if(currentSlot===n)currentSlot=null;},
   // ── save codes: a whole save as text, to keep in a note or carry to another phone ──
-  code(n){const s=localStorage.getItem(SAVE_KEY+n);if(!s)return'';let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return'KOTB3.'+btoa(b);},
+  code(n){const s=localStorage.getItem(SAVE_KEY+n);if(!s)return'';let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return'KOTB3.'+btoa(b)+'.';},   // the last dot: words written under it in a note are not part of it
   /** The save inside a code, or null. Spaces and line breaks that a note or a message put in do no harm. */
-  decode(text){try{const m=String(text).replace(/\s+/g,'').match(/KOTB3\.([A-Za-z0-9+/]+=*)/);if(!m)return null;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));
-    return d&&typeof d==='object'&&typeof d.name==='string'&&Array.isArray(d.party)&&d.flags&&typeof d.flags==='object'?d:null;}catch(e){return null;}},
+  decode(text){for(const m of String(text).replace(/\s+/g,'').matchAll(/KOTB3\.([A-Za-z0-9+/]+=*)/g))try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));
+    if(d&&typeof d==='object'&&typeof d.name==='string'&&Array.isArray(d.party)&&d.flags&&typeof d.flags==='object')return d;}catch(e){}return null;},
+  /** What goes into a note: whose game it is, how to get it back, and the code at the very end */
+  letter(n){const s=this.info(n),at=/^http/.test(location.protocol)?' at '+location.origin+location.pathname:'';if(!s)return'';
+    return`KING OF THE BUGS save code\n${s.name}, ${FishLog.name(s.map)}, ${MenuKit.clock(s.time)}\n\nTo get this game back: copy this whole note, open the game${at}, tap Load, then Use a save code.\n\n${this.code(n)}`;},
   /** Put a decoded save into a slot. It counts as saved now, so the title offers it first. */
   put(n,d){try{d.savedAt=Date.now();localStorage.setItem(SAVE_KEY+n,JSON.stringify(d));return true;}catch(e){return false;}},
 };

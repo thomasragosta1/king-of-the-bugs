@@ -3,7 +3,7 @@
 // manifest.js — the load order. Add new files here and nowhere else.
 // Plain <script> tags, no build step: open index.html and it runs.
 // ─────────────────────────────────────────────────────────────
-const VERSION='2.2.1';
+const VERSION='2.3.0';
 const FILES=[
   'core/util','core/px','core/state','core/input','core/ui','core/scenes','core/fx',
   'data/bugs','data/moves','data/items',
@@ -13,7 +13,7 @@ const FILES=[
   'story/dialog','story/script','story/credits','world/finds','world/fishing','core/test','core/legacy',
   'audio/audio','audio/songs_a','audio/songs_b',
   'battle/rules','battle/movefx','battle/backdrops','battle/scene','battle/ceremony',
-  'menus/title','menus/menu','menus/bag','menus/dex','menus/wardrobe','menus/shop','menus/options','menus/fishlog',
+  'menus/title','menus/menu','menus/crests','menus/bag','menus/dex','menus/wardrobe','menus/shop','menus/options','menus/fishlog',
   'mini/runner','mini/cicada','mini/strider','mini/sudoku','mini/dungball','mini/dragonfly','mini/flight','mini/sorting',
   'chapters/ch01',
   'chapters/ch02',

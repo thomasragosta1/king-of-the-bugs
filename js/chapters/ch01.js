@@ -990,8 +990,8 @@ async function margoCrest(s){
   await s.say('margo',["All right! You want my *Moss Crest?* I can't just hand it over. The *woods* have to say yes.","So let's ask 'em! *LOUDLY!*"]);await s.say('margo','But eat something first. I\'m loud, I\'m not a *monster*.');setFlag('c1_bout');}
   s.heal();s.burst('player','heart',6);await s.wait(24);
   if(!flag('humTold')){
-    await s.hum(45);await s.say('margo',['Hold on. Hear that? Your bugs are *humming!*','That\'s what bugs do when they\'re fired up. Every hit you land makes it louder. So does every hit you take.']);
-    await s.say('margo',['There\'s a *HUM* meter in your battles now. When it\'s *full*, press it. You get *one giant attack*, and it never misses.','You\'re most of the way there already. Go on. Try it on *me!*']);
+    await s.hum(45);await s.say('margo',['Hold on. Hear that? Your bugs are *humming!*','That\'s how you beat that *Quiet Mite* in the clearing. It can\'t stand *noise!*']);
+    await s.say('margo',['Every hit makes them louder. The ones you land, and the ones you *take*.','When the *HUM* meter is full, press it. They let it all out in *one giant attack*. It never misses!','You\'re almost there already. Go on. Try it on *me!*']);
     setFlag('humTold');G.hum=Math.max(G.hum||0,75);}
   await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',team:c1_fit([['worm',6],['ladybug',7],['stag',9]],[['worm',6],['ladybug',7],['stag',8]],[['worm',4],['ladybug',6],['stag',7]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *GREAT!*',
     events:[{when:'hp',index:2,below:.5,once:true,do:async ui=>{await ui.say('margo','OH, NOW YOU MADE MY BIG *STAG* MAD! I love it when he\'s mad!');ui.shake(4,20);}}]});

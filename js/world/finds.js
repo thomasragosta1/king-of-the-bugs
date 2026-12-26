@@ -2,7 +2,7 @@
 // ─────────────────────────────────────────────────────────────
 // finds.js — odd things to discover that have nothing to do with the story.
 //   A FIND sits somewhere and waits. A HAPPENING turns up at random while you walk, and is never in the way.
-// Nobody is ever sent to one: no quest, no arrow, no total. Once found, it is written down in the notebook (MENU, Quest).
+// Nobody is ever sent to one: no quest, no arrow, no total. Once found, it is written down in the notebook (MENU, Notebook, Odd things).
 // The things themselves are in chapters/finds_*.js. See docs/ENGINE.md.
 // ─────────────────────────────────────────────────────────────
 const FINDS={},HAPPENINGS={};
@@ -14,8 +14,14 @@ function defHappening(id,d){HAPPENINGS[id]=Object.assign({id,weight:10},d);if(d.
 /** A little picture painted once and kept: const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` (any size, it stands on its tiles) or `pic` */
 const findArt=(k,w,h,paint)=>{let c;return p=>{if(p instanceof Px){p.w=w;p.h=h;p.d=new Uint32Array(w*h);paint(p);return;}return c||(c=pxCanvas(w,h,paint));};};
 const foundIt=id=>G.finds.some(f=>f.id===id),foundAll=()=>G.finds.filter(f=>FINDS[f.id]);
+/** What was written in the notebook since you last looked: 'odd' things (world/finds.js) and the 'fish'ing pages (world/fishing.js) */
+const Notebook={
+  count:k=>k==='odd'?foundAll().length:Fish.has()?Object.keys(Fish.log().got).length+Object.keys(Fish.log().things).length:0,
+  fresh(k){return Math.max(0,this.count(k)-((G.read||{})[k]||0));},
+  seen(k){(G.read||(G.read={}))[k]=this.count(k);},
+};
 /** await s.found('picnic') writes it in the notebook. True the first time. */
-S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('In your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});return true;};
+S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('New in your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});if(!(G.read||{}).odd)UI.toast('To read it: open the menu, then Notebook.',{life:260,color:'#6a4a2c'});return true;};
 
 const Happen={
   sky:null,things:[],guests:[],now:null,since:0,old:[],
@@ -80,14 +86,14 @@ const Happen={
 // ═════════ SCENE: NOTEBOOK ═════════
 // Every odd thing you came across, newest first. It never says how many there are.
 Scenes.register('notebook',{
-  enter(){this.page=null;this.rows=foundAll().reverse();delete UI._lists.finds;UI.setFocus('finds:0','notebook');},
+  enter(){this.page=null;this.rows=foundAll().reverse();this.fresh=Notebook.fresh('odd');Notebook.seen('odd');delete UI._lists.finds;UI.setFocus('finds:0','notebook');},
   place(f){const m=MAPS[f.map];return m?MenuKit.place(f.map):'';},
   update(){const L=this.rows;if(this.page!==null){if(Input.pressed('b')||Input.pressed('a')){Sfx('close');Input.eat('a');this.page=null;}else for(const[d,b]of[[-1,'left'],[1,'right']])if(Input.repeat(b)&&L[this.page+d])this.turn(this.page+d);return;}
     if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
   turn(i){this.page=i;this.pt=this.t;Sfx('paper');},
   draw(){if(this.page!==null)return this.drawPage();UI.backdrop('#3c5a4c','#345044');UI.header('ODD THINGS');const L=this.rows,all=L.length>=Object.keys(FINDS).length;
     T(all?'That is all of them. Probably.':L.length+(L.length===1?' thing':' things')+' that nobody asked you to find.',16,66,20,'#f4ecd0');
-    const i=UI.list('finds',18,82,432,316,L.length,(i,x,y,w,h,f)=>{const q=L[i],d=FINDS[q.id];cutRect(x,y,w,h,f?'#f8c838':'#1c2c26',4);cutRect(x+2,y+2,w-4,h-4,'#f4e4bc',3);const pl=this.place(q),pw=Math.min(150,textW(pl,16));T(d.name,x+14,y+28,MenuKit.fit(d.name,w-pw-40,22),INK);T(pl,x+w-12,y+28,MenuKit.fit(pl,150,16),'#8a7a5c','right');if(f)UI.cursor(x-1,y+h/2);},{rowH:42,gap:5});
+    const i=UI.list('finds',18,82,432,316,L.length,(i,x,y,w,h,f)=>{const q=L[i],d=FINDS[q.id];cutRect(x,y,w,h,f?'#f8c838':'#1c2c26',4);cutRect(x+2,y+2,w-4,h-4,'#f4e4bc',3);const pl=this.place(q),pw=Math.min(150,textW(pl,16)),nw=i<this.fresh?46:0;if(nw){cutRect(x+8,y+11,40,20,'#d8402c',3);T('NEW',x+28,y+27,18,'#fff','center','bold');}T(d.name,x+14+nw,y+28,MenuKit.fit(d.name,w-pw-40-nw,22),INK);T(pl,x+w-12,y+28,MenuKit.fit(pl,150,16),'#8a7a5c','right');if(f)UI.cursor(x-1,y+h/2);},{rowH:42,gap:5});
     if(i>=0)this.turn(i);UI.footer([['a','Read'],['b','Back']]);},
   drawPage(){const L=this.rows,i=this.page,q=L[i],d=FINDS[q.id],k=ease.out((this.t-this.pt)/12);UI.backdrop('#3c5a4c','#345044');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#2c4438',7);cutRect(24,20,432,374,'#e0d4a8',5);cutRect(28,20,424,370,'#fbf4dc',5);X.fillStyle='#c8d8e0';for(let y=232;y<350;y+=26)X.fillRect(44,y,392,1);
     X.globalAlpha=k;let z=16;while(textW(d.name,z,'head')>384&&z>9)z--;H(d.name,GW/2,58,z,'#4a2c20','center');T(this.place(q),GW/2,82,18,'#8a7a5c','center');

@@ -6,7 +6,7 @@ A bug-catching adventure for the browser, in the spirit of the old handheld game
 
 **Play:** https://thomasragosta1.github.io/king-of-the-bugs/
 
-It runs on phones, tablets and computers. There is nothing to install and no account. Your game is saved in the browser you play in. To move it to another device, or to keep a copy, choose **Load** on the title screen and copy a save code.
+It runs on phones, tablets and computers. There is nothing to install and no account. Your game is saved in the browser you play in. To keep a copy, or to move to another device, save from the menu and tap **Get a save code**: on an iPhone you can send it straight to Notes. **Load → Use a save code** on the title screen brings that game back. Phones can delete a web game you don't open for a week, so it's worth having one.
 
 ## Controls
 
@@ -21,7 +21,7 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 
 A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
 
-Not everything is part of the story. There are odd things tucked away all over the world, and some that happen when you aren't looking for them. Nobody will tell you where. The ones you find go in your notebook, under **MENU → Quest → Odd things**.
+Not everything is part of the story. There are odd things tucked away all over the world, and some that happen when you aren't looking for them. Nobody will tell you where. The ones you find go in your notebook, under **MENU → Notebook → Odd things**.
 
 ## Fishing
 
@@ -29,7 +29,7 @@ Early on, a very quiet old lady gives you a stick, a string and a cookie crumb. 
 
 Cast, watch the float, ignore the small nibbles and wait for the **big splash**. If it's a big one, keep pressing until it's out. Every place has its own bugs, and some of them never come to anything but a crumb. Now and then it isn't a bug at all.
 
-What you pull out, and how big it was, goes in your fishing log: **MENU → Quest → Fishing log**, or the crumb rod in your bag.
+What you pull out, and how big it was, goes in your fishing log: **MENU → Notebook → Fishing log**, or the crumb rod in your bag.
 
 ## Settings
 

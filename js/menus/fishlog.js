@@ -3,7 +3,7 @@
 // fishlog.js — the fishing log: what you have had on the line, how big, and what else came out.
 //   Scenes.push('fishlog')            a waterproof notebook with two tabs: BUGS and THINGS (world/fishing.js)
 //   Scenes.push('fishlog',{tab:1})    …opened at the things
-// Reached from MENU, Quest and from the crumb rod in the bag. A bug you never had is a shadow with the places to try,
+// Reached from MENU, Notebook and from the crumb rod in the bag. A bug you never had is a shadow with the places to try,
 // but only places you have been to: the rest are '???'. A thing you never had is a splash.
 // ─────────────────────────────────────────────────────────────
 const FishLog={
@@ -44,7 +44,7 @@ const FishLog={
 
 Scenes.register('fishlog',{
   TABS:[['BUGS','#58a8dc'],['THINGS','#e8a848']],
-  enter(a={}){this.bugs=FishLog.bugs();this.things=FishLog.things();this.gold=goldDex();this.read=null;this.page=0;delete UI._lists.fl;this.g={id:'th',x:20,y:94,cols:6,rows:3,cw:70,ch:76,gap:4,n:this.things.length};this.open(a.tab||0);},
+  enter(a={}){Notebook.seen('fish');this.bugs=FishLog.bugs();this.things=FishLog.things();this.gold=goldDex();this.read=null;this.page=0;delete UI._lists.fl;this.g={id:'th',x:20,y:94,cols:6,rows:3,cw:70,ch:76,gap:4,n:this.things.length};this.open(a.tab||0);},
   open(i){this.tab=(i+2)%2;this.page=0;this._was='';UI.items=[];   // the buttons of the other tab are gone before the next picture
     if(this.tab)UI.setFocus('th0','fishlog');else UI.select('fl',UI.sel('fl'),'fishlog');},
   /** Things you have, in the order of the page: what you leaf through once one of them is open */
