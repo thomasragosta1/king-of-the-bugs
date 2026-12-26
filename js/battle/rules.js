@@ -348,7 +348,7 @@ class Fight{
       damage:(s,frac)=>F.hurt(at(s),frac>=1?at(s).hp:Math.min(at(s).hp-1,Math.round(at(s).max*frac)),{self:true}),
       status:(s,st)=>st?F.afflict(at(s),st):F.cure(at(s)),
       stage:(s,st)=>F.shift(at(s),st),
-      hum:n=>F.addHum(n),
+      hum:n=>{F.addHum(n);if(n>=100)F.humSaid=true;},   // a story that fills it says so itself
       endWin:()=>{F.over={win:true};},
       /** i = place in the party (default: whoever is out). Silent bugs can't be sent. */
       async silence(i){const f=i===undefined?F.a:F.mine[i];if(f&&!f.silent){f.silent=true;await F.v.silence(f);}return f;},

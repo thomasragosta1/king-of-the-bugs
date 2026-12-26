@@ -60,6 +60,8 @@ const NIGHT=()=>pic('pianonight',240,216,p=>{const C=['#2a2458','#342a6a','#4630
   for(const[x,b,s,c]of[[16,176,30,'#4c3474'],[222,180,36,'#4c3474'],[62,170,20,'#6a3e80'],[180,168,18,'#6a3e80'],[122,166,14,'#7c4688']]){p.rect(x-s*.2,b-s*2,s*.4,s*2,c);for(let y=0;y<s*.8;y++){const w=Math.sqrt(1-(y/(s*.8))**2)*s;p.rect(x-w,b-s*2-y,w*2,1,c);}p.ell(x,b-s*2,s,s*.16,mixHex(c,'#000000',.18));}
   for(let y=160;y<216;y++)for(let x=0;x<240;x++){const e=163+Math.sin(x*.05)*3+vnoise(x/5,1,4)*4;if(y<e)continue;p.set(x,y,y<e+2?'#5c8c74':vnoise(x/7,y/4,6)>.62?'#325a5c':'#2a4c54');}
   LOG(p,-6,226,146,34);for(const[x,s]of[[14,5],[230,6],[196,3.6]]){p.rect(x-1,206-s*2,2,s*2,'#e0d0d8');dome(p,x,206-s*2,s,s*.8,'#58b0b8');}});
+/** Which key a finger just touched (Input.tap only comes when it is lifted, too late for music). Sliding on to the next key counts, and so does a second finger. at(p): the key under that spot, or null. */
+const keyed=(o,at)=>{const h=Input.hold,q=Input.tap,c=h&&!h.back?at(h):null,old=o._c,had=o._h;o._c=c;o._h=!!h;if(q&&q.y<GH-30)Input.tap=null;return old===undefined?null:c!==null?(c===old?null:c):q&&!h&&!had?at(q):null;};
 Scenes.register('fi_sp_piano',{modal:true,
   enter(){this.sel=0;this.hit=Array(8).fill(-99);this.ps=[];this.n=0;this.at=0;this.won=0;this.crowd=[lead()&&lead().id||'slug','cricket','slug','fungus','millipede','mayfly','carrion'];},
   play(i){this.sel=i;this.hit[i]=this.t;this.n++;ding(i);const x=17+i*28;for(let k=0;k<3;k++)this.ps.push({x:x+rnd(-8,8),y:92+i*3,vx:rnd(-.3,.3),vy:-.5-rnd(.5),t:0,c:CAPS[i],k:k?'dot':'note'});
@@ -69,7 +71,7 @@ Scenes.register('fi_sp_piano',{modal:true,
     if(Test.fast){if(this.t===3){SONG.forEach(i=>this.play(i));}if(this.t>5)Scenes.pop({n:this.n,done:this.done});return;}
     if(Input.pressed('b')){Sfx('back');Scenes.pop({n:this.n,done:this.done});return;}
     if(Input.repeat('left')){this.sel=(this.sel+7)%8;Sfx('select');}if(Input.repeat('right')){this.sel=(this.sel+1)%8;Sfx('select');}
-    if(Input.pressed('a'))this.play(this.sel);if(Input.tap&&Input.tap.y>90&&Input.tap.y<390){this.play(clamp(Math.floor((Input.tap.x-6)/56),0,7));Input.tap=null;}},
+    if(Input.pressed('a'))this.play(this.sel);const i=keyed(this,p=>p.y>90&&p.y<390?clamp(Math.floor((p.x-6)/56),0,7):null);if(i!==null)this.play(i);},
   draw(){const t=this.t;X.save();X.scale(2,2);X.drawImage(NIGHT(),0,0);
     for(let i=0;i<34;i++){const x=hash2(i,3)*240,y=hash2(i,8)*96,b=Math.sin(t*.05+i*2),w=this.won&&t-this.won<240;X.globalAlpha=w?1:.35+b*.3;X.fillStyle=w?CAPS[(i+(t>>3))%8]:'#fff8e0';X.fillRect(x|0,y|0,1,1);if(w||b>.86){X.fillRect((x|0)-1,y|0,3,1);X.fillRect(x|0,(y|0)-1,1,3);}}X.globalAlpha=1;
     // the song sheet, on two strings
@@ -80,7 +82,7 @@ Scenes.register('fi_sp_piano',{modal:true,
     // whoever comes to listen
     this.crowd.forEach((id,i)=>{const k=ease.out((this.n-i*4+(i?0:6))/6),b=Math.max(0,Math.sin((t-Math.max(...this.hit))*.5+i))*(t-Math.max(...this.hit)<20?3:0)+(this.won&&t-this.won<240?Math.abs(Math.sin(t*.16+i))*6:0);if(k<=0)return;const L=[120,92,150,62,180,34,208];X.drawImage(BugArt.mini(id,L[i]<120?'right':'left',(t>>4)+i&1),L[i]-8,Math.round(204-26+26*(1-k)-b)+6,16,16);});
     for(const q of this.ps){if(q.t<0)continue;X.globalAlpha=clamp(2-q.t/(q.life||50)*2,0,1);X.fillStyle=q.c;const x=Math.round(q.x),y=Math.round(q.y);if(q.k==='note'){X.fillRect(x,y-6,1,7);X.fillRect(x-3,y,4,3);X.fillRect(x+1,y-6,3,2);}else X.fillRect(x,y,2,q.k==='conf'&&(q.t>>3)&1?1:2);}
-    X.globalAlpha=1;X.restore();UI.footer([['a','Play'],['b','Done']]);}});
+    X.globalAlpha=1;X.restore();const touch=Input.mode==='touch';UI.footer(touch?[['b','Done']]:[['a','Play'],['b','Done']]);T(touch?'Tap the mushrooms':'Left, right: pick one',GW-12,GH-7,20,'#d8dcec','right');}});
 const PIANOTALK=async s=>{if(!foundIt('sp_chimes'))await s.read('Eight mushrooms on a log, big to small. A drop of water hits one. *Ding.*');const r=await s.scene('fi_sp_piano')||{};if(!r.n)return;PIANO.fans=World.t;PIANO.off=null;PIANO.wild=!!r.done;
   if(r.done&&!flag('fi_sp_song')){setFlag('fi_sp_song');await s.read(['You played the whole song! The bugs go crazy.','Somebody throws money. It hits you in the head.']);await s.money(120);}
   else if(!foundIt('sp_chimes'))await s.read('You look up. There is a crowd. They all act like they were just walking by.');
@@ -113,7 +115,7 @@ const garyKid=async s=>{const k=num('fi_sp_gary');if(k===2){await s.say('sp_nibs
   await s.say('sp_nibs','Thank you for bringing him home. You can have my *second* best rock.');await s.give('shinyrock',1);await s.found('sp_gary');};
 extendMap('sporeham',{objects:[['fi_sp_post',48,9,{}]],npcs:[{id:'sp_nibs',name:'NIBS',sprite:'mini:ladylarva',x:49,y:9,dir:'left',if:()=>!c3Night(),talk:garyKid}]});
 extendMap('high',{objects:[['fi_sp_gary',44,49,{if:'!fi_sp_gary',talk:garyUp}]]});
-defFind('sp_gary',{map:'sporeham',at:[49,9],flags:{c3_done:1,c4_done:1},name:'GARY',note:'He went up, because he is a balloon. You found him in the sky and brought him home. Now he is grounded until Friday.',
+defFind('sp_gary',{map:'sporeham',at:[49,9],flags:{c3_done:1,c4_done:1},name:'GARY',note:'Gary is a balloon. He went up, because he is a balloon. You found him in the sky and brought him home. Now he is grounded until Friday.',
   pic:()=>pic('picgary',32,32,p=>{p.rect(0,0,32,32,'#a8dcf8');p.ell(6,27,8,4,'#fff');p.ell(15,30,9,4,'#fff');p.ball(17,13,9.6,10.4,'#e83c50',{dither:.4});p.ell(13,8,2,2.8,'#ff9aa0');p.poly([[15,27],[17,23],[20,27]],'#a82440');for(const x of[14,20]){p.rect(x,11,2,3,'#4a1428');p.set(x,11,'#fff');}p.path([[13,17],[15,19],[18,20],[21,19],[23,17]],'#4a1428');}),
   tryIt:async()=>{Test.picks=[0];World.load('high',43,49,'right');await Test.run(2,false);World.interact();await Test.settle();World.load('sporeham',49,10,'up');await Test.run(2,false);World.interact();}});
 
@@ -205,11 +207,11 @@ const dip=async(s,to)=>{const a=SCOPE.dip;for(let i=1;i<=18;i++){SCOPE.dip=lerp(
 const scopeTalk=async s=>{const old=foundIt('sp_scope');if(!flag('fi_sp_scope')){await s.read(['There is a *periscope* in the pond.','You step to the left. It turns to the left.']);setFlag('fi_sp_scope');}
   const i=await s.choose(null,old?'The periscope nods. It knows you by now.':'It is looking right at you.',['Wave','Make a face','Look into it'],{cancel:0});
   if(i===1){await s.emote('player','star',30);await dip(s,1);s.sfx('bubble');SCOPE.blub=World.t;await s.wait(34);s.sfx('bubble',{r:1.3});await s.wait(40);await s.read('Bubbles come up. A *lot* of bubbles. Somebody down there is laughing.');await dip(s,0);}
-  else if(i===2){s.sfx('squeak',{r:.7});await s.scene('fi_sp_down');await dip(s,1);s.sfx('splash',{v:.5});SCOPE.blub=World.t;await s.wait(30);await s.read(old?'You look at each other for a while. It is nice.':['A *backswimmer* lives down there. Everything in the room is upside down. That is how they like it.',"There was a picture on the wall. It was *you.* It said: *\"Human. Small. Very common.\"*"]);await dip(s,0);await s.found('sp_scope');}
+  else if(i===2){s.sfx('squeak',{r:.7});await s.scene('fi_sp_down');await dip(s,1);s.sfx('splash',{v:.5});SCOPE.blub=World.t;await s.wait(30);await s.read(old?'You look at each other for a while. It is nice.':['A *backswimmer* lives down there. Everything in the room is upside down. That is how backswimmers like it.',"There was a picture on the wall. It was *you.* It said: *\"Human. Small. Very common.\"*"]);await dip(s,0);await s.found('sp_scope');}
   else{for(let k=0;k<60;k++){SCOPE.sway=Math.sin(k*.3);if(k%20===0)s.sfx('squeak',{v:.4,r:1.2});await s.wait(1);}SCOPE.sway=0;await s.read('The periscope waves back. It does it with its whole body. It is *all* body.');}
   SCOPE.dip=0;};
 extendMap('hollow',{objects:[['fi_sp_scope',48,37,{talk:scopeTalk}]]});
-defFind('sp_scope',{map:'hollow',at:[48,37],flags:{c3_done:1},name:'SOMEBODY IN THE POND',note:'There is a periscope in the pond, and somebody at the other end of it. They write about people the way you write about bugs.',
+defFind('sp_scope',{map:'hollow',at:[48,37],flags:{c3_done:1},name:'SOMEBODY IN THE POND',note:'There is a periscope in the pond. A backswimmer is looking at you through it. It writes about people the way you write about bugs.',
   pic:()=>pic('picscope',32,32,p=>{for(let y=0;y<32;y++)for(let x=0;x<32;x++)p.set(x,y,y<14?'#7f9a78':'#5a54b0');p.rect(0,14,32,1,'#a8c0e8');const q=new Px(30,34);p.limb([[16,28],[16,11]],3.2,3.2,BRASS);p.ball(16,10,7,7,BRASS);p.ell(16,10.6,5.4,5.4,BRASS[1]);p.ell(16,10.6,4.4,4.4,'#2c4c78');p.ell(16,11,3.4,3.4,'#58a8d8');p.ell(15.4,10,2,2,'#b8ecfc');p.set(14,9,'#fff');p.outline();p.rect(4,28,24,4,'#5a54b0');p.ring(16,28,9,2.4,'#c8d8ff');})});
 
 // ═════════ HOW LOW CAN YOU GO ═════════ a dead end of a glade north of the pond. Two twigs, one stick, and a line of bugs.
@@ -259,9 +261,9 @@ const dancers=async s=>{const n=num('fi_sp_shy');
   await s.read(['They look at your *mushroom cap.*','They make room.']);DANCE.all=1;const p=World.player,b=World.follower;
   for(let i=0;i<10;i++){for(const e of[p,b])if(e){e.vz=2.1;e.z=.01;}p.dir=DIRN[(DIRN.indexOf(p.dir)+1)%4];s.sfx('ding',{r:.3337*Math.pow(2,[0,4,7,4,5,9,7,4,2,0][i]/12),v:.6});if(i%2)s.sfx('bounce',{v:.3});World.burst(37*16+4+i*4,16*16+2,'note',1,{c:CAPS[i%8],v:.6,g:-.01,life:50});await s.wait(18);}
   p.dir=dirTo(p.x,p.y,38,16);await s.wait(10);await s.read('They think you are a mushroom. You don\'t tell them.');
-  if(!flag('fi_sp_danced')){setFlag('fi_sp_danced');await s.read('One of them gives you a present, from mushroom to mushroom.');await s.give('honey',1);}DANCE.all=0;await s.found('sp_dancers');};
+  if(!flag('fi_sp_danced')){setFlag('fi_sp_danced');await s.read('One of them gives you a *present*. You still don\'t tell them.');await s.give('honey',1);}DANCE.all=0;await s.found('sp_dancers');};
 extendMap('hollow',{objects:[['fi_sp_dancers',37,16,{talk:dancers}]]});
-defFind('sp_dancers',{map:'hollow',at:[38,16],flags:{c3_done:1},name:'FIVE SHY MUSHROOMS',note:'They only dance when nobody is near, or when you have a mushroom on your head too. Then you have to dance with them.',
+defFind('sp_dancers',{map:'hollow',at:[38,16],flags:{c3_done:1},name:'FIVE SHY MUSHROOMS',note:'Five mushrooms in the Hollow stop dancing when you come near. If you wear a mushroom cap, they think you are one of them. Then you have to dance, too.',
   pic:()=>pic('picshy',24,24,p=>{p.rect(0,0,24,24,'#7f9a78');p.rect(0,19,24,5,'#6a8468');p.gpoly([[8,11],[16,11],[17,21],[7,21]],'#f4e4d4');dome(p,12,11,9,8,'#e0605c');p.rect(9,15,2,1,'#3a2438');p.rect(13,15,2,1,'#3a2438');p.rect(11,17,2,1,'#3a2438');p.outline();}),
   tryIt:async()=>{G.gearOwned.capcap=1;G.gear.hat='capcap';World.load('hollow',38,17,'up');await Test.run(2,false);World.interact();}});
 
@@ -345,9 +347,9 @@ const stareTalk=async s=>{const n=num('fi_sp_stares');
   const w=await s.scene('fi_sp_stare');STARE.on=false;setFlag('fi_sp_stares',n+1);
   if(!w){await s.read(['You *blinked.* He looks very pleased with himself.','You blinked again. How does he do it?','You blinked. He is made of *paint.* That isn\'t fair.'][Math.min(n,2)]);return;}
   if(STARE.won()){await s.read('He blinked *again.* He wants you to know that there was something in his eye.');return;}
-  setFlag('fi_sp_stare');await s.read(['*He blinked!*','A little bag falls out from behind the frame. A deal is a deal.']);await s.money(150);await s.found('sp_stare');};
+  setFlag('fi_sp_stare');await s.read(['*He blinked!*','A little bag falls out from behind the frame.']);await s.money(150);await s.found('sp_stare');};
 extendMap('house_oyster',{objects:[['fi_sp_morty',8,1,{label:'Look',talk:stareTalk}]]});
-defFind('sp_stare',{map:'house_oyster',at:[8,1],flags:{c3_done:1},name:'UNCLE MORTIMER',note:'He never lost a staring contest until he met you. You won by not touching anything at all.',
+defFind('sp_stare',{map:'house_oyster',at:[8,1],flags:{c3_done:1},name:'UNCLE MORTIMER',note:'A painting of an old man at Granny Oyster\'s. He never lost a staring contest until he met you. You won by not touching anything at all.',
   pic:()=>pic('picmorty',64,64,p=>{const c=document.createElement('canvas');c.width=64;c.height=72;const g=c.getContext('2d');g.drawImage(MORTY(),0,0);morty(g,0,0,1,{brows:.4,cheeks:0,lids:0,px:0,py:0});const q=g.getImageData(0,4,64,64).data;for(let i=0;i<4096;i++)p.set(i%64,i>>6,'#'+[q[i*4],q[i*4+1],q[i*4+2]].map(v=>v.toString(16).padStart(2,'0')).join(''));})});
 
 // ═════════ THE LINE UNDER THE BED ═════════ a wind-up train on a loop of track. It goes into a shoebox, and it doesn't come out alone.
@@ -375,14 +377,16 @@ const drawTrain=(g,X0,Y0,t)=>{const T=TRAIN,L=[0,1,2].map(i=>({i,q:onRail(T.d-i*
 const SHOEBOX=()=>pic('shoebox',64,44,p=>{const C=ramp('#c89058'),L=ramp('#e06c50');p.rect(4,14,56,26,C[2]);p.rect(4,14,3,26,C[3]);p.rect(56,14,4,26,C[1]);p.rect(2,8,60,8,L[2]);p.rect(2,8,60,2,L[4]);p.rect(2,14,60,2,L[1]);p.gpoly([[6,2],[58,2],[62,8],[2,8]],[L[2],L[3],L[4],L[4]]);p.line(6,2,58,2,L[4]);p.rect(24,20,20,11,'#fff4dc');p.rect(24,30,20,1,'#c8b088');p.ell(31,26,5,2.6,'#5878c8');p.rect(33,22,4,4,'#5878c8');p.rect(26,28,12,1,'#2c2440');p.rect(40,23,2,5,'#e06c50');for(const s of[0,1]){const x=s?54:5;p.poly([[x,40],[x,26],[x+5,26],[x+5,40]],'#1c1230');p.rect(s?53:10,25,1,15,C[4]);}p.outline();p.behind=true;p.ell(32,40,32,3,'#1c164060');p.behind=false;});
 defObj('fi_sp_train',{w:4,h:1,size:[70,34],art(){},label:'Look',light:{x:58,y:-8,r:44,c:'#ffe8b8',a:.95},draw(g,x,y,t){if(!TRAIN.on)drawTrain(g,RAIL.ox*16,RAIL.oy*16,t);}});
 defObj('fi_sp_box',{w:3,h:1,size:[64,44],art(){},text:'A shoebox. There is a hole in each end, and it is *dark* in there. Somebody is whispering.',draw(g,x,y,t){const sh=TRAIN.on&&TRAIN.in?Math.round(Math.sin(t*1.3)):0;if(!TRAIN.on)g.drawImage(SHOEBOX(),x-8+sh,y-41);},over(g,x,y,t){if(TRAIN.on){drawTrain(g,RAIL.ox*16,RAIL.oy*16,t);const sh=TRAIN.in?Math.round(Math.sin(t*1.3)):0;g.drawImage(SHOEBOX(),x-8+sh,y+16-41);}}});
+/** Lies over the ride so that it can be cut short. */
+Scenes.register('fi_sp_ride',{modal:true,update(){World.update();const q=Input.tap;if(this.t>20&&(Input.pressed('a')||Input.pressed('b')||q&&q.y<GH-30)){Input.tap=null;TRAIN.off=true;}},draw(){UI.footer([['b','Get off']]);}});
 const TOOT=async s=>{s.sfx('horn',{v:.5,r:1.7});await s.wait(12);s.sfx('horn',{v:.5,r:1.7});await s.wait(18);};
 const trainTalk=async s=>{const old=foundIt('sp_train'),p=World.player,tail=(World.tail||[]).filter(f=>!f.hidden),A=t=>s.say('sp_cond',t);if(!old)await s.read('A wind-up train. The *key* is turning, very slowly.');
   if(await s.choose(null,'There is an empty seat behind the engine.',['Get on','Not now'],{cancel:1})!==0)return;
   await A(old?'Ticket, please. You know I *love* a ticket.':'*Ticket,* please!');await s.read(old?'You give him another *candy wrapper.*':'You don\'t have a ticket. You give him a *candy wrapper.*');s.sfx('eat');await s.wait(24);s.sfx('eat',{r:1.2});await s.wait(20);await A(old?'Delicious. *All aboard!*':'Mmm. *First class.* All aboard!');
-  const back=[p.x,p.y,p.dir];try{p.hidden=true;tail.forEach(f=>f.hidden=true);Object.assign(TRAIN,{me:true,on:1,d:HALT,n:0,in:0});s.sfx('dig',{r:1.6,v:.5});await s.wait(16);await TOOT(s);const end=HALT+RL*4;let v=0,wasIn=0;
-    while(TRAIN.d<end){v=Math.min(1.9,v+.03,Math.max(.35,(end-TRAIN.d)*.03));if(Test.fast)v=40;TRAIN.d+=v;const q=onRail(TRAIN.d-25),inn=q[1]>40&&q[0]>28&&q[0]<76?1:0;if(inn&&!wasIn){s.sfx('door',{v:.3,r:.7});}if(!inn&&wasIn&&TRAIN.n<4){TRAIN.n++;s.sfx('pop',{r:.9+TRAIN.n*.12});}wasIn=TRAIN.in=inn;if(World.t%8===0)s.sfx('tick',{v:inn?.12:.3,r:World.t%16?1.5:1.2});await s.wait(1);}
-    TRAIN.d=HALT;await TOOT(s);await s.wait(20);await s.read(old?'Everybody gets off. The dust bunny wants to go *again.*':['You get off. Then a dust bunny gets off. Then *three more* passengers.','You did not see anybody get on.']);}
-  finally{Object.assign(TRAIN,{me:false,on:0,d:HALT,n:0,in:0});p.hidden=false;tail.forEach(f=>f.hidden=false);s.place('player',...back);}
+  const back=[p.x,p.y,p.dir];try{p.hidden=true;tail.forEach(f=>f.hidden=true);Object.assign(TRAIN,{me:true,on:1,d:HALT,n:0,in:0});s.sfx('dig',{r:1.6,v:.5});await s.wait(16);await TOOT(s);const end=HALT+RL*4;let v=0,wasIn=0;TRAIN.off=false;Scenes.push('fi_sp_ride');
+    while(TRAIN.d<end){v=Math.min(1.9,v+.03,Math.max(.35,(end-TRAIN.d)*.03));if(Test.fast)v=40;TRAIN.d+=v;if(TRAIN.off&&TRAIN.d<end-60){await s.fadeOut(10);TRAIN.n=4;TRAIN.d=end-50;v=1;wasIn=0;await s.fadeIn(10);}const q=onRail(TRAIN.d-25),inn=q[1]>40&&q[0]>28&&q[0]<76?1:0;if(inn&&!wasIn){s.sfx('door',{v:.3,r:.7});}if(!inn&&wasIn&&TRAIN.n<4){TRAIN.n++;s.sfx('pop',{r:.9+TRAIN.n*.12});}wasIn=TRAIN.in=inn;if(World.t%8===0)s.sfx('tick',{v:inn?.12:.3,r:World.t%16?1.5:1.2});await s.wait(1);}
+    TRAIN.d=HALT;if(Scenes.is('fi_sp_ride'))Scenes.pop();await TOOT(s);await s.wait(20);await s.read(old?'Everybody gets off. The dust bunny wants to go *again.*':['You get off. Then a dust bunny gets off. Then *three more* passengers.','You did not see anybody get on.']);}
+  finally{if(Scenes.is('fi_sp_ride'))Scenes.pop();Object.assign(TRAIN,{me:false,on:0,d:HALT,n:0,in:0});p.hidden=false;tail.forEach(f=>f.hidden=false);s.place('player',...back);}
   await s.found('sp_train');};
 extendMap('highunder',{objects:[['fi_sp_track',RAIL.ox,RAIL.oy,{if:'c4_tri'}],['fi_sp_train',19,27,{if:'c4_tri',talk:trainTalk}],['fi_sp_box',20,30,{if:'c4_tri',label:'Look'}]],
   npcs:[{id:'sp_cond',name:'CONDUCTOR',sprite:'mini:silverfish',x:18,y:26,dir:'right',noturn:true,if:'c4_tri',talk:async s=>s.say('sp_cond',foundIt('sp_train')?'Next train is *right now.* It is always right now.':['This line goes from *here* to *here.* It is very popular.','No food on the train. ...Unless it is *paper.*'])}]});
@@ -418,14 +422,14 @@ defFind('sp_cloud',{map:'high',at:[8,38],flags:{c3_done:1,c4_done:1},name:'A CLO
 
 // ═════════ BY CHANCE ═════════
 /** Sporeham: five fungus gnats on five parachutes */
-defHappening('sp_gnats',{maps:['sporeham'],weight:9,name:'FIVE BRAVE GNATS',pic:'bug:fungus',note:'They floated down on mushroom caps, and you waved. They all waved back, and one of them forgot to hold on.',
+defHappening('sp_gnats',{maps:['sporeham'],weight:9,name:'FIVE BRAVE GNATS',pic:'bug:fungus',note:'Five gnats floated down on mushroom caps, and you waved. They all waved back, and one of them forgot to hold on.',
   run(h){const p=World.player,w={x:p.px+8,y:p.py-150,t0:World.t,wave:0};
     h.show({life:1000,draw(g){const T0=World.t,a=T0-w.t0,cx=World.cam.x,cy=World.cam.y;for(let i=0;i<5;i++){let x=w.x-68+i*34+Math.sin(a*.022+i*1.9)*9-cx,y=w.y+a*.24+[0,26,8,34,14][i]-cy,sw=Math.sin(a*.022+i*1.9+.6)*.22,loose=0;const wa=w.wave?T0-w.wave:-1;if(i===2&&wa>40){loose=wa-40;}
         if(y>250)continue;const up=wa>10&&wa<130;g.save();g.translate(Math.round(x),Math.round(y));g.rotate(sw);g.drawImage(pic('para'+i,30,20,p=>{dome(p,15,14,12,10,['#e0605c','#58a8b8','#e8a848','#a070d0','#68b068'][i]);p.outline();}),-15,-16);if(!loose){g.fillStyle='#fff8e8';for(let k=0;k<12;k++){g.fillRect(Math.round(-9+k*.7),k,1,1);g.fillRect(Math.round(9-k*.7),k,1,1);}g.drawImage(BugArt.mini('fungus','left',up?(T0>>2)&1:0),-8,8);if(up){g.fillStyle='#3a2438';g.fillRect(6,8-((T0>>2)&1)*2,3,1);g.fillRect(8,6-((T0>>2)&1)*2,1,2);}}g.restore();
         if(loose){const fall=Math.min(loose,44),d=fall*fall*.034,r=Math.max(0,loose-54)*.9;g.drawImage(BugArt.mini('fungus','left',loose>44?(T0>>1)&1:0),Math.round(x-8+(loose>54?Math.sin(loose*.06)*18:0)),Math.round(y+8+d-r));if(loose<44&&(T0>>2)&1){g.fillStyle='#fff';g.fillRect(Math.round(x-1),Math.round(y+d),1,5);g.fillRect(Math.round(x+3),Math.round(y-2+d),1,5);}}}},
       wish:async s=>{await s.read('Five tiny *gnats* are floating down on mushroom caps. You wave at them.');w.wave=World.t;s.sfx('chirp');s.sfx('heart',{v:.5});await s.wait(46);s.sfx('whistle',{r:.7,v:.6});await s.wait(46);s.sfx('chirp',{r:1.3});await s.wait(60);await s.read(['All five wave back. One of them *lets go* to do it.','It falls. Then it remembers that it has *wings.*']);await h.seen(s,'sp_gnats');}});}});
 /** High, High, High: a cloud the size of a pillow */
-defHappening('sp_drizzle',{maps:['high'],weight:9,if:'c4_done',name:'A VERY SMALL RAIN CLOUD',note:'It rained on you and on nobody else. You cheered it up, and now it has a rainbow.',
+defHappening('sp_drizzle',{maps:['high'],weight:9,if:'c4_done',name:'A VERY SMALL RAIN CLOUD',note:'A very small cloud rained on you and on nobody else. You cheered it up, and now it has a rainbow.',
   pic:()=>pic('picrain',32,32,p=>{p.rect(0,0,32,32,'#c8d4f4');for(const[x,y,a,b]of[[10,13,7,5],[21,13,7.6,5.4],[15,9,7,6]])p.ball(x,y,a,b,'#8c94b4',{dither:.3});p.rect(12,11,2,3,'#2c2c48');p.rect(19,11,2,3,'#2c2c48');p.path([[14,17],[16,16],[18,17]],'#2c2c48');for(const[x,y]of[[8,21],[13,24],[18,21],[23,25],[10,28],[20,29]])p.rect(x,y,1,3,'#5890e0');p.outline();}),
   run(h){const p=World.player,c={x:p.px+70,y:p.py-70,t0:World.t,glad:0,bye:0};
     h.show({life:1500,draw(g,t){const T0=World.t,a=T0-c.t0,P=World.player,late=t>1380||c.bye;for(let i=Math.min(90,T0-(c.at||c.t0));i-->0;){c.x+=((late?P.px+190:P.px+8)-c.x)*(late?.012:.045);c.y+=((late?P.py-150:P.py-34)-c.y)*(late?.012:.045);}c.at=T0;const x=Math.round(c.x-World.cam.x),y=Math.round(c.y-World.cam.y+Math.sin(a*.05)*1.5),gl=c.glad?clamp((T0-c.glad)/40,0,1):0;
@@ -434,7 +438,7 @@ defHappening('sp_drizzle',{maps:['high'],weight:9,if:'c4_done',name:'A VERY SMAL
         g.drawImage(pic('drizzle'+(gl>.5?1:0),40,28,p=>{const C=gl>.5?SOFT:'#8c94b4';for(const[x,y,a,b]of[[10,17,8,6],[30,17,8,6],[20,18,12,6],[15,11,8,7],[25,10,8,8]])p.ball(x,y,a,b,C,{dither:.3});p.outline(gl>.5?'#8c98cc':undefined);}),x-20,y-16);
         const bl=T0%130<6;g.fillStyle='#2c2c48';if(gl>.5){for(const e of[-6,5]){g.fillRect(x+e-1,y-1,3,1);g.fillRect(x+e-1,y,1,1);g.fillRect(x+e+1,y,1,1);}g.fillRect(x-2,y+3,4,1);g.fillRect(x-3,y+2,1,1);g.fillRect(x+2,y+2,1,1);g.fillStyle='#f4a8b8';g.fillRect(x-9,y+2,2,1);g.fillRect(x+8,y+2,2,1);}else{for(const e of[-6,5]){g.fillRect(x+e,y-(bl?0:2),2,bl?1:3);g.fillRect(x+e+(e<0?-1:1),y-4+(e<0?1:1),2,1);}g.fillRect(x-2,y+2,4,1);g.fillRect(x-3,y+3,1,1);g.fillRect(x+2,y+3,1,1);}},
       wish:async s=>{const i=await s.choose(null,['A very small *rain cloud.* It is raining on you. Only on you.','It looks sad.'],['Ask if it is okay','Open your mouth','Tell it a joke']);
-        await s.read(i===0?['You ask if it is okay. Nobody ever asked it that before.']:i===1?['You catch a drop. It tastes like *lemonade.* You tell it so.','It did not know that.']:['"What do clouds wear under their pants?"','*"Thunderwear."*']);
+        await s.read(i===0?['You ask if it is okay. Nobody ever asked it that before.']:i===1?['You catch a drop. It tastes like *lemonade.* You tell the cloud.','It did not know that.']:['"What do clouds wear under their pants?"','*"Thunderwear."*']);
         c.glad=World.t;s.sfx('chime');s.sfx('get',{v:.5});await s.wait(130);await s.read('It stops raining. It has a *rainbow!* It did not know it had one of those.');c.bye=1;await h.seen(s,'sp_drizzle');}});}});
 
 // ═════════ SOMEBODY WHO HEARS THINGS ═════════ by the café tables

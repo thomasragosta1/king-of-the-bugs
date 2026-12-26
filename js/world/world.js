@@ -56,13 +56,13 @@ const World={
     this.t++;const p=this.player;if(!p)return;const free=!Script.running&&this.lock<=0;
     // a finger that stays down leads the way, moving or not. Letting go of it after a while isn't another tap.
     if(Input.hold)this._press=(this._press||0)+1;else{if(this._press>32)Input.tap=null;this._press=0;}if(this.lock>0)this.lock--;
-    if(!free){this.path=null;this.later={};}else if(p.moving)this.remember();else this.control();
+    this._ask=false;if(!free){this.path=null;this.later={};this._idle=0;}else if(p.moving){this._idle=0;this.remember();}else this.control();
     if(this.moveEnt(p))this.arrived(p);this.updFollower();
     for(const e of this.ents){if(this.moveEnt(e)){if(e.onArrive)e.onArrive();}else if(!e.moving&&free)this.think(e);if(e.emote&&--e.emote.t<=0)e.emote=null;}
     if(p.emote&&--p.emote.t<=0)p.emote=null;this.ents=this.ents.filter(e=>!e.gone);
     if(free)Happen.update();if(free&&this.map.wild&&--this.wildT<=0){this.wildT=90;this.spawnWild();}
     this.updCam();this.updParts();this.quiet+=clamp(this.quietTo-this.quiet,-.02,.02);
-    this.prompt=free&&!p.moving||free?this.findPrompt():'';if(this.map.update)this.map.update(this);
+    this.prompt=free&&!p.moving||free?this.findPrompt():'';if(this.map.update)this.map.update(this);if(this._ask&&!Script.running&&!Dialog.active&&Scenes.is('world'))this.askBeside();
     if(free&&this.t%3600===0)Save.auto();
   },
   /** Buttons and taps that arrive in the middle of a step are kept until the step ends, so nothing is ever ignored. */
@@ -73,7 +73,7 @@ const World={
   control(){
     const p=this.player,l=this.later,recent=at=>at!==undefined&&this.t-at<16;this.later={};
     if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return;}
-    if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact()||(l.a!==undefined||p.streak>0)&&this.earlyA(p))return;}
+    if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact()||(l.a!==undefined||p.streak>0)&&this.earlyA(p))return;if(this._idle>20)this._ask=true;this._idle=0;}
     let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(!this.path||d&&d!==this.aim)this.aim=null;else if(this.aim)d=null;if(d){this.path=null;this._idle=0;}   // aim: earlyA is taking the last step; still holding that way must not cancel it
     if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
     else if(!d&&!this.aim&&Input.hold&&(Input.drag||this._press>12)&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
@@ -93,7 +93,7 @@ const World={
   /** Tap-to-walk: go to a tile, or walk up to a thing and use it. */
   tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont){this.path=null;this.pathDo=null;this.interact();}return;}
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
-    const pet=cont?null:this.petAt(wx,wy);if(pet&&!this.targetAt(wx,wy)&&Math.abs(wx-p.x)+Math.abs(wy-p.y)===1){this.path=null;this.pathDo=null;p.dir=dirTo(p.x,p.y,wx,wy);this.interact();return;}
+    const pet=cont?null:this.petAt(wx,wy),on=pet&&this.targetAt(wx,wy);if(pet&&(!on||this.floor(on))&&Math.abs(wx-p.x)+Math.abs(wy-p.y)===1){this.path=null;this.pathDo=null;this.ask(pet);return;}
     let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
     const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
   ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
@@ -104,26 +104,34 @@ const World={
     if(!best||(near&&bd>3))return null;const out=[];let k=best[0]+','+best[1];while(from.get(k)){const[x,y,d]=from.get(k);out.unshift(d);k=x+','+y;}return out;},
   // ── things you can use ──
   targetAt(x,y){const e=this.ents.find(e=>!e.gone&&e.x===x&&e.y===y&&(e.kind==='bug'||(e.def&&(e.def.talk||e.def.trainer||e.def.text))));if(e)return{x,y,ent:e,label:e.kind==='bug'?'Net':e.def.label||'Talk'};
-    for(const o of this.objs){if(x<o.x||y<o.y||x>=o.x+o.w||y>=o.y+o.h)continue;const t=o.o.talk||o.o.text||o.def.talk;if(t||o.o.item){if(o.o.usable!==undefined&&!cond(o.o.usable))continue;return{x,y,obj:o,label:o.o.label||o.def.label||(o.o.item?'Take':o.o.text?'Read':'Look')};}if(o.def.counter||o.o.counter)return{x,y,counter:true};}return null;},
+    let o=null;for(const q of this.objs){if(x<q.x||y<q.y||x>=q.x+q.w||y>=q.y+q.h)continue;if(q.o.talk||q.o.text||q.def.talk||q.o.item){if((q.o.usable===undefined||cond(q.o.usable))&&(!o||q.w*q.h<o.w*o.h))o=q;}else if(!o&&(q.def.counter||q.o.counter))return{x,y,counter:true};}   // the smallest thing on a tile: a rock in a crop circle comes before the circle
+    return o&&{x,y,obj:o,label:o.o.label||o.def.label||(o.o.item?'Take':o.o.text?'Read':'Look')};},
+  /** Something readable that is as big as a floor. Whatever stands or lies on it goes first. */
+  floor(t){const o=t&&t.obj;return!!o&&!!(o.o.flat||o.def.flat)&&o.w*o.h>3;},
   /** Your bug or the friend walking behind you, if that is who you are looking at. They always have an idea of where to go. */
   petAt(x,y){return(this.tail||[]).find(f=>(f.id==='follower'||f.id==='companion')&&!f.hidden&&f.x===x&&f.y===y)||null;},
+  /** Turn around and ask */
+  ask(f){const p=this.player;p.dir=dirTo(p.x,p.y,f.x,f.y);Script.run(s=>this.askPet(s,f));},
+  /** A on the buttons, standing still with nothing to use: you turn to whoever is walking with you (a tap can just point at them). Not while a wild bug is close, and not if the map has its own use for A. */
+  askBeside(){const p=this.player;if(this.prompt||this.ents.some(e=>e.kind==='bug'&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<5))return;const f=[OPP[p.dir],...DIRN].map(d=>this.petAt(p.x+DIRS[d][0],p.y+DIRS[d][1])).find(f=>f&&!f.moving);if(f)this.ask(f);},
   async askPet(s,f){if(f.id==='companion')return this.askFriend(s,f);const b=G.party.find(b=>b.hp>0);if(!b)return;const p=this.player,n=bugName(b),g=this.guideTarget();f.dir=dirTo(f.x,f.y,p.x,p.y);f.vz=2;f.z=.01;Sfx('chirp');await s.wait(18);
     if(!g||G.flags.gameDone){this.burst(f.px+8,f.py+2,'heart',5);await s.read(`*${n}* looks very happy to be out with you.`);return;}
     const w=this.wayTo(g.x-p.x,g.y-p.y);f.dir=dirTo(f.x,f.y,g.x,g.y);await s.wait(12);await s.read(w?`*${n}* turns and looks *${w}*. It wants to go that way.`:`*${n}* is excited about something *right here*.`);},
   /** What a friend says when you turn around and ask. (w: north, southwest... or null when it is right here) */
   FRIENDS:{jesse:['jesse',w=>w?`I think it's *${w}* of here.`:"It's right around *here*. Look closer."],jesse_kid:['jkid',w=>w?`*${w[0].toUpperCase()+w.slice(1)}!* Come on!`:'*Here!* Right here!'],pig:['pig',w=>w?`*${w[0].toUpperCase()+w.slice(1)}.* My nose is never wrong.`:'Here. I can *smell* it.'],
     iris:['iris',w=>w?`According to my notes, *${w}*.`:'It should be right *here*. Have a look around.'],camel:[null,w=>w?`Steinbeck chews. Then he looks *${w}*.`:'Steinbeck stares at something *right here*.'],'big:centipede':[null,w=>w?`It points *${w}*, with about forty feet.`:'It taps the ground *right here*, with all of its feet.'],
-    frog:[null,w=>w?`The Lord Chancellor looks *${w}*. He says nothing.`:'The Lord Chancellor looks at something *right here*.']},
-  async askFriend(s,f){const p=this.player,g=this.guideTarget(),F=this.FRIENDS[G.companion];if(!F)return;f.dir=dirTo(f.x,f.y,p.x,p.y);await s.wait(10);if(!g||G.flags.gameDone){f.emote={k:'heart',t:40};Sfx('pop');return;}
+    frog:[null,w=>w?`The Lord Chancellor looks *${w}*. He says nothing.`:'The Lord Chancellor looks at something *right here*.'],'mini:pillbug':[null,w=>w?`Your pillbug looks *${w}*. He wants to go that way.`:'Your pillbug taps the ground *right here*. It takes him a while.']},
+  async askFriend(s,f){const p=this.player,g=this.guideTarget(),F=this.FRIENDS[G.companion];f.dir=dirTo(f.x,f.y,p.x,p.y);await s.wait(10);if(!F||!g||G.flags.gameDone){f.emote={k:'heart',t:40};Sfx('pop');return;}
     const w=this.wayTo(g.x-p.x,g.y-p.y);if(!F[0])f.dir=dirTo(f.x,f.y,g.x,g.y);await s.say(F[0],F[1](w));},
   /** 'north', 'southwest'... or null when it is only a few steps away */
   wayTo(dx,dy){if(Math.abs(dx)+Math.abs(dy)<4)return null;return(Math.abs(dy)*2>Math.abs(dx)?dy<0?'north':'south':'')+(Math.abs(dx)*2>Math.abs(dy)?dx<0?'west':'east':'');},
   /** A pressed one step too soon, while still walking up to somebody: take that step, then talk. */
   earlyA(p){const[dx,dy]=DIRS[p.dir],t=this.targetAt(p.x+dx*2,p.y+dy*2);if(!t||t.counter||t.ent&&t.ent.kind==='bug'||!this.free(p.x+dx,p.y+dy,p,p.dir)||this.exitAt(p.x+dx,p.y+dy))return false;this.tapTo({x:t.x,y:t.y});this.aim=p.dir;return true;},
   /** What A would do now: faced tile first, then across counters, then any neighbour. */
-  findTarget(){const p=this.player,[dx,dy]=DIRS[p.dir];let t=this.targetAt(p.x+dx,p.y+dy);if(t&&t.counter)t=this.targetAt(p.x+dx*2,p.y+dy*2);if(t&&!t.counter)return t;const here=this.targetAt(p.x,p.y);if(here&&!here.counter)return here;for(const d of DIRN){const[a,b]=DIRS[d];t=this.targetAt(p.x+a,p.y+b);if(t&&t.counter)t=this.targetAt(p.x+a*2,p.y+b*2);if(t&&!t.counter)return Object.assign(t,{turn:d});}return null;},
+  findTarget(){const p=this.player;let low=null;const at=d=>{let t=this.targetAt(p.x+DIRS[d][0],p.y+DIRS[d][1]);if(t&&t.counter)t=this.targetAt(p.x+DIRS[d][0]*2,p.y+DIRS[d][1]*2);return t&&!t.counter?t:null;},use=t=>{if(!t||t.counter)return false;if(!this.floor(t))return true;low=low||t;return false;};
+    let t=at(p.dir);if(use(t))return t;t=this.targetAt(p.x,p.y);if(use(t))return t;for(const d of DIRN){t=at(d);if(t)t.turn=d;if(use(t))return t;}return low;},
   findPrompt(){const t=this.findTarget();this.promptAt=t;return t?t.label:'';},
-  interact(){const t=this.findTarget(),p=this.player;if(!t||t.turn){const f=this.petAt(p.x+DIRS[p.dir][0],p.y+DIRS[p.dir][1]);if(f){Script.run(s=>this.askPet(s,f));return true;}}if(!t)return Happen.press();if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
+  interact(){const t=this.findTarget(),p=this.player;if(!t||this.floor(t)){const f=this.petAt(p.x+DIRS[p.dir][0],p.y+DIRS[p.dir][1]);if(f){this.ask(f);return true;}}if(!t)return Happen.press();if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
     const o=t.obj,ob=o.o;if(ob.item&&typeof ob.item==='object'){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else{const w=typeof ob.text==='function'?ob.text():ob.text;if(w)Script.run(s=>s.read(w));}return true;},
   talkTo(e){const d=e.def;Script.run(async s=>{if(d.trainer&&!G.flags['beat_'+e.id]&&!d.talkFirst)await this.trainerFight(s,e);else if(typeof d.talk==='function')await d.talk(s,e);else if(d.trainer&&d.trainer.after)await s.say(e.id,d.trainer.after);else if(d.text||d.talk)await s.say(e.id,d.text||d.talk);});},
   async trainerFight(s,e){const t=e.def.trainer;if(t.before)await s.say(e.id,t.before);await s.battle(Object.assign({name:e.def.name||(CAST[e.id]&&CAST[e.id].name),sprite:e.sprite,who:e.id},t));setFlag('beat_'+e.id);if(t.won)await s.say(e.id,t.won);if(t.reward)await t.reward(s,e);},
@@ -198,10 +206,10 @@ const World={
     for(const o of this.objs){const li=o.o.light||o.def.light;if(!li)continue;const f=li.flicker?.88+Math.sin(this.t*.21+o.seed)*.06+Math.sin(this.t*.13)*.06:1;for(const q of Array.isArray(li)?li:[li])glow(o.x*TS+(q.x===undefined?o.w*8:q.x),(o.y+o.h)*TS+(q.y===undefined?-12:q.y),(q.r||40)*f,q.c||'#ffd890',q.a||.9);}
     const p=this.player;if(l!=='dusk'&&l!=='dream'&&m.lantern!==0)glow(p.px+8,p.py+6,m.lantern||44,'#c8b890',.75);for(const e of this.ents)if(e.def&&e.def.light)glow(e.px+8,e.py+4,e.def.light.r||40,e.def.light.c||'#ffd890');if(m.lights)m.lights(glow,this.t);
     X.save();X.globalCompositeOperation='multiply';X.imageSmoothingEnabled=true;X.drawImage(this._lc,0,0,GW,GH);X.restore();},
-  /** A quiet patch looks grey from outside too: one soft-edged dot of grey per tile, over the finished picture. */
+  /** A quiet patch looks grey from outside too: one soft-edged dot of grey per tile, over the finished picture. Only the part that is grey: this kind of blending is slow. */
   drawZone(m,cx,cy){const w=(VW/TS|0)+3,h=(VH/TS|0)+3,x0=Math.floor(cx/TS)-1,y0=Math.floor(cy/TS)-1,z=this._zone||(this._zone={c:makeCanvas(w+1,h+1),k:''}),k=m.id+x0+','+y0+','+(this.t>>4);
-    if(z.k!==k){z.k=k;const g=z.c.getContext('2d');g.clearRect(0,0,w+1,h+1);z.any=0;for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){const q=m.quietZone(x0+x,y0+y);if(q>0){z.any=1;g.fillStyle=`rgba(128,128,128,${q})`;g.fillRect(x,y,1,1);}}}
-    if(!z.any)return;X.save();X.imageSmoothingEnabled=true;X.globalAlpha=1-this.quiet;X.globalCompositeOperation='saturation';const a=(x0*TS-cx)*2,b=(y0*TS-cy)*2,W=(w+1)*TS*2,H=(h+1)*TS*2;X.drawImage(z.c,a,b,W,H);X.globalCompositeOperation='multiply';X.globalAlpha=.3*(1-this.quiet);X.drawImage(z.c,a,b,W,H);X.restore();},
+    if(z.k!==k){z.k=k;const g=z.c.getContext('2d');g.clearRect(0,0,w+1,h+1);let l=w,u=h,r=0,b=0;z.box=null;for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){const q=m.quietZone(x0+x,y0+y);if(q>0){l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);b=Math.max(b,y);z.box=1;g.fillStyle=`rgba(128,128,128,${q})`;g.fillRect(x,y,1,1);}}if(z.box){l=Math.max(0,l-1);u=Math.max(0,u-1);z.box=[l,u,Math.min(w,r+1)-l+1,Math.min(h,b+1)-u+1];}}
+    if(!z.box)return;X.save();X.imageSmoothingEnabled=true;X.globalAlpha=1-this.quiet;X.globalCompositeOperation='saturation';const T2=TS*2,[l,u,n,k2]=z.box,A=[z.c,l,u,n,k2,(x0*TS-cx)*2+l*T2,(y0*TS-cy)*2+u*T2,n*T2,k2*T2];X.drawImage(...A);X.globalCompositeOperation='multiply';X.globalAlpha=.3*(1-this.quiet);X.drawImage(...A);X.restore();},
   // ── heads-up display ──
   hud(cx,cy){const q=Opts.help&&QUESTS[G.quest];
     if(this.banner){const b=this.banner,k=b.t<18?ease.out(b.t/18):b.t>150?1-ease.in((b.t-150)/20):1,w=textW(b.text,16,'head')+44,y=Math.round(-40+k*50+Fx.barsNow()*34);UI.panel(14,y,w,36,'dark');H(b.text,14+w/2,y+25,14,'#fff','center');}

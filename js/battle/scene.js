@@ -224,12 +224,12 @@
     async choose(F){
       if(fast()){await new Promise(r=>Script.waits.push({n:1,res:r}));   // one real frame per turn keeps the page alive
         return Test.winAll||F.turn>200?{k:'win'}:Fight.hums&&G.hum>=100?{k:'burst'}:{k:'move',m:Rules.best(F.a,F.d)};}
-      if(Fight.hums&&G.hum>=100&&!F.humSaid){F.humSaid=true;Sfx('buff');await this.say(`The HUM meter is full! ${F.a.name} can use its giant attack.`);}
+      if(!(G.hum>=100))F.humSaid=false;else if(Fight.hums&&!F.humSaid){F.humSaid=true;Sfx('buff');await this.say(`The HUM meter is full! ${F.a.name} can use its giant attack.`);}
       this.msg=null;this.humNote=0;
       for(;;){
         const c=await this.ask('cmd',{focus:this.cmd});this.cmd=c;   // backing out lands on the button you came from
         if(c==='fight'){const i=await this.ask('moves',{focus:'m'+(F.a.last||0),back:null});if(i===null)continue;setFlag('tipType');F.a.last=i;return{k:'move',m:F.a.moves[i]};}
-        if(c==='hum'){if(await this.ask('hum',{focus:'use',back:null})!=='use')continue;this.cmd='fight';F.humSaid=false;return{k:'burst'};}
+        if(c==='hum'){if(await this.ask('hum',{focus:'use',back:null})!=='use')continue;this.cmd='fight';return{k:'burst'};}
         if(c==='run')return{k:'run'};
         if(c==='bugs'){const f=await this.pickBug({title:'WHO GOES IN?',ok:f=>f.usable&&f!==F.a});if(f){this.cmd='fight';return{k:'switch',f};}}
         if(c==='net'){const n=await this.pickNet(F);if(n!==null){setFlag('tipNet');return{k:'net',item:n};}}

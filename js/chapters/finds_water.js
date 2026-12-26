@@ -23,6 +23,10 @@ const frames=(n,w,h,paint)=>{const c=[];return(i=0)=>{i=((Math.floor(i)%n)+n)%n;
 const px=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
 const steps=()=>G.stats.steps;
 /** Draw in world pixels on top of the world, from a scene that lies over it */
+/** A finger that has just come down on the picture (above the hints), or null. Input.tap only comes when the finger is lifted, and that is too late for stones and songs. */
+const thumb=o=>{const h=Input.hold,q=Input.tap,was=o._f;o._f=!!h;if(q&&q.y<GH-30)Input.tap=null;const p=was===undefined||was?null:h||q;return p&&p.y<GH-30?p:null;};
+/** The same for playing: which key was just touched. Sliding on to the next key counts, and so does a second finger. at(p): the key under that spot, or null. */
+const keyed=(o,at)=>{const h=Input.hold,q=Input.tap,c=h&&!h.back?at(h):null,old=o._c,had=o._h;o._c=c;o._h=!!h;if(q&&q.y<GH-30)Input.tap=null;return old===undefined?null:c!==null?(c===old?null:c):q&&!h&&!had?at(q):null;};
 const inWorld=f=>{const c=World.cam;X.save();X.scale(2,2);X.translate(-Math.round(c.x*2)/2,-Math.round(c.y*2)/2);f(X);X.restore();X.globalAlpha=1;};
 /** What to do, along the bottom of a toy */
 const tip=(t,y=GH-40)=>{const w=textW(t,20)+28;X.globalAlpha=.8;cutRect((GW-w)/2,y-22,w,30,'#12141f',4);X.globalAlpha=1;T(t,GW/2,y-1,20,'#f8f6e8','center');};
@@ -38,14 +42,15 @@ const PILE=findArt('fi_stones',24,20,p=>{const g=ramp('#a8a8b0'),b=ramp('#8a9cb0
   p.ball(7,15,4.6,2,b);p.ball(17,15.4,5,2.1,w);p.ball(12,14,5.6,2.2,g);p.ball(12.5,11,4.6,1.9,w);p.ball(11.6,8.4,3.8,1.6,b);p.ball(12.4,6.2,2.8,1.3,g);p.ball(12,4.4,1.9,1,ramp('#d8d0c0'));p.outline();
   p.set(3,18,'#c8c0b0');p.set(21,18,'#8a9cb0');});
 const FLAT=frames(4,9,6,(p,f)=>{p.ball(4,2.6,[3.4,3,2.6,3][f],1.6,ramp('#b0b0bc'));p.set(f===1?5:3,2,'#ffffff');p.outline();});
-/** One throw. Press A each time the stone touches the water. o.back: n = the pond throws one to you. Gives back how often it skipped. */
+/** One throw. Press A (or tap) each time the stone touches the water. o.back: n = the pond throws one to you. Gives back how often it skipped. */
+const SKIPHOW=()=>Input.mode==='touch'?'Tap each time the stone touches the water':`Press ${Input.label('a')} each time the stone touches the water`;
 Scenes.register('fi_skip',{modal:true,
   enter(a){const p=World.player;this.home=[p.px+14,p.py+11];this.n=0;this.rings=[];this.back=a.back||0;this.best=a.best||0;World.cam.follow=false;this.hops=[];this.done=0;this.far=false;this.msg='';
     let[x,y]=this.home;const len=i=>i?Math.max(11,30*Math.pow(.955,i)):58;
-    for(let i=0;i<40;i++){const L=len(i),q=[x+L,y+L*(i?.05:.1)];this.hops.push({a:[x,y],b:q,d:Math.max(13,Math.round((i?25:30)*Math.pow(.955,i))),h:Math.max(5,(i?13:10)*Math.pow(.94,i))});[x,y]=q;}
+    for(let i=0;i<40;i++){const L=len(i),q=[x+L,y+L*(i?.05:.1)];this.hops.push({a:[x,y],b:q,d:Math.max(13,Math.round((i?25:(flag('fi_stn')||0)<3?42:30)*Math.pow(.955,i))),h:Math.max(5,(i?13:10)*Math.pow(.94,i))});[x,y]=q;}
     this.k=0;this.i=0;this.ok=null;if(this.back){this.i=this.back;Sfx('splash',{v:.3});}else Sfx('swing');},
   /** How early you may press, in frames. It gets harder. */
-  room(){return Math.max(4,9-this.n*.35);},
+  room(){return Math.max(4,9-this.n*.35)+(Input.mode==='touch'?2:0);},
   at(){if(!this.hops[this.i])return[...this.home,0];const h=this.hops[this.i],u=Math.min(1,this.k/h.d),v=this.back?1-u:u;return[lerp(h.a[0],h.b[0],v),lerp(h.a[1],h.b[1],v),Math.sin(v*Math.PI)*h.h+(this.i||this.back?0:(1-v)*9)];},
   touch(x,y,big){this.rings.push({x,y,t:0,big});World.burst(x,y,'drop',big?12:6,{c:'#d8f4ff',v:big?1:.7,g:.12});},
   update(){World.update();for(const r of this.rings)r.t++;this.rings=this.rings.filter(r=>r.t<46);const c=World.cam,[x,y]=this.at();
@@ -55,7 +60,7 @@ Scenes.register('fi_skip',{modal:true,
     const h=this.hops[this.i];this.k++;
     if(this.back){if(this.k>=h.d){this.k=0;const q=h.a;if(this.i>0){this.n++;this.touch(q[0],q[1]);Sfx('drip',{r:.8+this.n*.07});this.pop=0;this.i--;}else{Sfx('knock');this.i=-1;World.burst(this.home[0],this.home[1]+2,'dust',5,{c:'#c8b890'});this.done=1;}}this.pop=(this.pop||0)+1;return;}
     this.pop=(this.pop||0)+1;
-    if(this.ok===null&&(Input.pressed('a')||Input.tap)){Input.tap=null;this.ok=h.d-this.k<=this.room();if(!this.ok){this.msg='Too soon!';}}
+    const down=thumb(this);if(this.ok===null&&(Input.pressed('a')||down)){this.ok=h.d-this.k<=this.room();if(!this.ok){this.msg='Too soon!';}}
     if(Input.pressed('b')&&this.ok===null)this.ok=false;
     if(this.k>=h.d&&this.ok){this.n++;this.pop=0;this.touch(h.b[0],h.b[1]);Sfx('drip',{r:.9+this.n*.06});Input.buzz();this.k=0;this.i++;this.ok=null;if(this.hops[this.i].b[0]>33.6*TS){this.far=true;this.done=1;Sfx('knock');}}
     else if(this.k>=h.d+(this.ok===null?5:0)){if(this.ok===null)this.msg=this.n?'':'Too late!';this.touch(h.b[0],h.b[1],1);Sfx('bubble',{r:.7});this.sunk=true;this.done=1;}},
@@ -67,12 +72,12 @@ Scenes.register('fi_skip',{modal:true,
         put(g,FLAT(this.t/3),x-4,y-z-4);}});
     const c=World.cam,sx=(x-c.x)*2,sy=(y-c.y)*2;if(this.n&&!this.sunk||this.done&&this.n){const k=clamp((this.pop||0)/8,0,1),s=Math.round(34-10*k);TO(String(this.n),this.back&&this.done?(this.home[0]-c.x)*2+20:sx,sy-34,s,'#fff8d0','center','bold');}
     if(this.done&&this.msg)TO(this.msg,sx,sy-(this.n?64:30),22,'#ffd8a0','center');
-    if(!this.back&&!this.done&&this.n<3)tip(`Press ${Input.label('a')} each time it touches the water`,GH-14);}});
+    if(!this.back&&!this.done&&this.n<3)tip(SKIPHOW(),GH-14);}});
 /** As far as the pond goes */
 const FAR=14;
 const skipSay=(n,far)=>n<1?'*Plop.* Straight down.':far?'It gets *all the way* across the pond. It hits the pier. *Tok.*':n===1?'One skip. The first one is the hardest.':n<5?`*${n} skips.* The frogs look up.`:n<9?`*${n} skips.* Your arm is getting good at this.`:`*${n} skips!* You look around to see if anybody saw that.`;
-async function skipStones(s){const old=flag('fi_stn')||0;let i=await s.choose(null,old?`There are always more flat ones. Your best so far is *${flag('fi_stb')||0}*.`:['A little pile of stones by the water. All of them are *flat*.','Somebody spent a whole afternoon picking out the good ones.'],['Skip one','Leave them'],{cancel:1});if(i===1)return;
-  World.player.dir='right';
+async function skipStones(s){const old=flag('fi_stn')||0;let i=await s.choose(null,old?`There are still a lot of *flat stones*. Your best throw so far: *${flag('fi_stb')||0}* skip${flag('fi_stb')===1?'':'s'}.`:['A little pile of stones by the water. All of them are *flat*.','Somebody spent a whole afternoon picking out the good ones.'],['Skip one','Leave them'],{cancel:1});if(i===1)return;
+  if(!old)await s.read(SKIPHOW()+'.');World.player.dir='right';
   for(;;){const n=await s.scene('fi_skip',{});await s.wait(4);await s.camBack(18);setFlag('fi_stn',(flag('fi_stn')||0)+1);if(n>(flag('fi_stb')||0))setFlag('fi_stb',n);const tries=flag('fi_stn'),pond=flag('fi_stp')||0;
     // the third throw, and every time you beat the pond after that, it answers
     if(pond&&n>=FAR&&pond<99){await s.read(skipSay(n,true));await s.wait(40);s.sfx('applause',{v:.5});for(let k=0;k<3;k++){World.burst(World.player.px+60+k*24,World.player.py+8+k*9,'drop',12,{c:'#d8f4ff',g:.12});await s.wait(14);}setFlag('fi_stp',99);await s.read('The little waves go *clap, clap, clap*. The pond gives up. You are the best at this.');}
@@ -84,7 +89,7 @@ async function skipStones(s){const old=flag('fi_stn')||0;let i=await s.choose(nu
 defFind('fi_stones',{map:'murkypond',at:[11,33],times:3,name:'THE POND SKIPS BACK',pic:PILE,note:'You skipped stones at Murky Pond. After the third one, the pond skipped one back. It was better at it than you.'});
 extendMap('murkypond',{objects:[[null,12,33,{id:'fi_stones',art:PILE,solid:true,label:'Look',talk:skipStones}]]});
 
-// ═════════════ 2. THE SMALLEST SEASIDE ═════════════
+// ═════════════ 2. THE SMALLEST SEA ═════════════
 // Past the bush at the very end of the grass southeast of the pond, the trees don't quite close.
 const GAP=findArt('fi_gap',46,40,p=>{const d=ramp('#2c5a3c'),l=ramp('#5a9a4c'),s=ramp('#ecd9a0');
   p.ell(19,25,10.5,14,'#17301f');p.clip();p.ell(20,27,8,11.5,'#2f6a58');p.ell(21,28,6,9,'#8fd4d8');p.ell(21,29,4.4,7,'#d8f6ee');p.rect(8,34,24,6,s[3]);p.unclip();
@@ -147,7 +152,7 @@ const TIDE=[];
 function tideArt(k){if(TIDE[k])return TIDE[k];const up=k*2.2,base=seaStill();return TIDE[k]=pxCanvas(SW,SEAH,p=>{for(let y=0;y<SEAH;y++)for(let x=0;x<SW;x++){const d=-shore(x,y)+up;if(d<0||beach(x,y)>-1||y<32||-shore(x,y)>4||!isSand(base.d[y*SW+x]))continue;p.set(x,y,d<1.8?'#f6fffc':d<3&&(x+y)%2?'#d8faf4':'#7cd8e0d8');}});}
 
 THEMES.fi_sea=Object.assign({},THEMES.pond,{ground:['grass','#7cc466']});delete THEMES.fi_sea._r;
-defMap('fi_seaside',{name:'THE SMALLEST SEASIDE',region:'murkypond',theme:'fi_sea',music:'pond',light:'day',weather:'rays motes',nofollow:false,start:[1,7],startDir:'right',gates:{way:[1,7]},rows:[
+defMap('fi_seaside',{name:'THE SMALLEST SEA',region:'murkypond',theme:'fi_sea',music:'pond',light:'day',weather:'rays motes',nofollow:false,start:[1,7],startDir:'right',gates:{way:[1,7]},rows:[
 'TTTTTTTTTTTTTTTTT',
 'TTTTTTTTTTTTTTTTT',
 'TTTTT.*....TTTTTT',
@@ -165,13 +170,13 @@ defMap('fi_seaside',{name:'THE SMALLEST SEASIDE',region:'murkypond',theme:'fi_se
 'TTTTTTTTTTTTTTTTT'],
   exits:[{x:0,y:7,to:'murkypond',at:'fi_gap',dir:'left'}],
   objects:[['fi_smallsea',4,4,{id:'fi_smallsea',label:'Look',talk:toeDip}]]});
-async function toeDip(s){if(foundIt('fi_sea')){const i=await s.choose(null,castleUp()?'The sea. It is still here, and it is still *very small*.':'They have started again on the *sand castle*. You keep your feet to yourself.',castleUp()?['Dip a toe','Just look']:['Good idea'],{cancel:1});if(i||!castleUp())return;}
-  else{await s.read(['It is the *sea*. All of it. You can walk around it.','It has waves, a pier, a lighthouse and three beach huts. All of it is just the right size for *bugs*.']);
+async function toeDip(s){if(foundIt('fi_sea')){const i=await s.choose(null,castleUp()?'The sea. It is still here, and it is still *very small*.':'They are building a new *sand castle*. You watch your feet.',castleUp()?['Dip a toe','Just look']:['Good idea'],{cancel:1});if(i||!castleUp())return;}
+  else{await s.read(['It is the *sea*. All of it. You can walk around it.','It has waves, a pier, a lighthouse and three beach houses. All of it is just the right size for *bugs*.']);
     const i=await s.choose(null,'Take off a shoe and dip a toe in?',['Dip a toe','Better not'],{cancel:1});if(i===1){await s.read('Two water striders wait for a good wave. You sit and watch for a while. It is the *best beach* you have ever been to.');await s.found('fi_sea');return;}}
   s.sfx('splash',{r:1.4});World.burst(World.player.px+8,World.player.py-4,'drop',8,{c:'#d8f8ff',g:.12});await s.wait(26);SEA.tide=Main.frame;s.sfx('whoosh',{v:.6,r:.8});await s.wait(44);s.sfx('splash');const had=castleUp();setFlag('fi_cas',steps());setFlag('fi_roll',!flag('fi_roll'));await s.wait(70);
-  if(!foundIt('fi_sea')){await s.read(['One toe, and the *tide comes in*.','It goes right over the sand castle.']);s.sfx('whistle',{r:2,v:.5});await s.wait(30);await s.read(['Somewhere down there, a very small *whistle* blows.','A pillbug looks at you, and rolls over to do its other side.']);await s.found('fi_sea');}
+  if(!foundIt('fi_sea')){await s.read(['One toe, and the *tide comes in*.','It goes right over the sand castle.']);s.sfx('whistle',{r:2,v:.5});await s.wait(30);await s.read(['Somewhere down there, a very small *whistle* blows.','A pillbug looks at you. Then it turns over, to get a *tan* on the other side.']);await s.found('fi_sea');}
   else{s.sfx('whistle',{r:2,v:.5});await s.wait(24);await s.read('The tide comes in, and the very small *whistle* blows. You say sorry.');}}
-defFind('fi_sea',{map:'fi_seaside',at:[8,10],name:'THE SMALLEST SEASIDE',pic:()=>SEAPIC(),note:'You found a sea so small that you can walk around it. Watch your feet!'});
+defFind('fi_sea',{map:'fi_seaside',at:[8,10],name:'THE SMALLEST SEA',pic:()=>SEAPIC(),note:'You found a sea so small that you can walk around it. Watch your feet!'});
 const SEAPIC=()=>SEAPIC.c||(SEAPIC.c=(()=>{const k=makeCanvas(76,76),g=k.getContext('2d'),d=OBJ.fi_smallsea,p=new Px(SW,SEAH);d.art(p,{},0,2);g.drawImage(p.canvas(),-62,2);g.drawImage(p.canvas(),-62,2);return k;})());
 
 // ═════════════ 3. THE UNSINKABLE ═════════════
@@ -197,12 +202,12 @@ async function boatTalk(s){const n=flag('fi_bn')||0,u=boatAt();
     const i=await s.choose(null,n?'THE UNSINKABLE is ready to sail again.':'Give it a push?',['Push it off','Leave it here'],{cancel:1});if(i===1)return;
     setFlag('fi_bs',steps());s.sfx('splash',{r:1.6,v:.6});World.burst(World.player.px+22,World.player.py+8,'drop',6,{c:'#d8f8ff',g:.12});await s.wait(20);
     await s.read(n===2?'Off it goes, on its *longest trip* yet. This could take a while. You could go for a walk.':n?'Off it goes. It knows the way now. You could go for a *walk* until it comes back.':'Off it goes, very slowly. This will take a while. You could go for a *walk* and come back later.');return;}
-  if(u<1){await s.read(u<.45?'THE UNSINKABLE is out at sea. It is about *as fast as you walk*.':u<.6?'THE UNSINKABLE has reached the *other side*. You can see it from here. You can see everything from here.':'THE UNSINKABLE is *on its way back*.');return;}
+  if(u<1){await s.read(u<.45?'THE UNSINKABLE is out at sea. It is *very slow*. You could go for a walk.':u<.6?'THE UNSINKABLE has reached the *other side*. You can see it from here. You can see everything from here.':'THE UNSINKABLE is *on its way back*.');return;}
   setFlag('fi_bs',null);
-  if(n===0){setFlag('fi_bn',1);await s.read(['THE UNSINKABLE is *back*. There is something in it.','It is a berry. It is bigger than the boat. Nobody knows how they did it.']);await s.give('berry',1);}
+  if(n===0){setFlag('fi_bn',1);await s.read(['THE UNSINKABLE is *back*. There is something in it.','It is a berry. It is bigger than the boat. Nobody knows how it got in there.']);await s.give('berry',1);}
   else if(n===1){setFlag('fi_bn',2);await s.read('THE UNSINKABLE is *back*. This time it brings a very small *postcard*.');await show(s,bigPic(CARD(),3,150),()=>s.read('"THE OTHER SIDE IS NICE. WE HAVE SAND."'));}
-  else{setFlag('fi_bn',3);s.sfx('chirp');await s.read(['THE UNSINKABLE is *back*. And this time somebody is in it.','A *water boatman*. Well, that makes sense.','He looks at the sea. He looks at you. You are the biggest thing he has ever seen. He wants to come with you.']);await s.bug('boatman',clamp(partyLevel()-4,12,40));await s.found('fi_boat');}}
-defFind('fi_boat',{map:'fi_seaside',at:[4,8],name:'THE UNSINKABLE',pic:()=>BOAT(0),note:'You pushed off a paper boat and went for a walk. On its third trip it brought back a water boatman.',
+  else{setFlag('fi_bn',3);s.sfx('chirp');await s.read(['THE UNSINKABLE is *back*. And this time somebody is in it.','It is a *water boatman*. In a boat. Well, that makes sense.','He looks at the sea. He looks at you. You are the biggest thing he has ever seen. He wants to come with you.']);await s.bug('boatman',clamp(partyLevel()-4,12,40));await s.found('fi_boat');}}
+defFind('fi_boat',{map:'fi_seaside',at:[4,8],name:'THE UNSINKABLE',pic:()=>BOAT(0),note:'There is a paper boat on the smallest sea. You pushed it off three times. The third time it came back with a bug in it, a water boatman.',
   tryIt:async()=>{for(let i=0;i<3;i++){World.place(World.player,3,8);World.player.dir='right';Test.picks=[0];World.interact();await Test.settle();G.stats.steps+=150;World.interact();await Test.settle();G.stats.steps+=200;World.interact();await Test.settle();}}});
 {const M=MAPS.fi_seaside;M.objects.unshift([null,4,8,{id:'fi_boat',w:2,art:findArt('fi_none',2,2,()=>{}),solid:true,label:'Look',talk:boatTalk}]);const o=OBJ.fi_smallsea.over;OBJ.fi_smallsea.over=function(g,wx,wy,t,ob){o.call(this,g,wx,wy,t,ob);drawBoat(g,wx-8,wy+6*TS-SEAH+4,t);};}
 
@@ -226,27 +231,40 @@ defObj('fi_frogs',{w:8,h:1,size:[2,2],solid:true,art(){},
 // "Frere Jacques", in eighths: [frog, how long]. The second voice comes in two bars later.
 const JAC=[[0,2],[1,2],[2,2],[0,2],[0,2],[1,2],[2,2],[0,2],[2,2],[3,2],[4,4],[2,2],[3,2],[4,4],[4,1],[5,1],[4,1],[3,1],[2,2],[0,2],[4,1],[5,1],[4,1],[3,1],[2,2],[0,2],[0,2],[4,2],[7,4],[0,2],[4,2],[7,4]];
 const ROUND=(()=>{const L=[];for(const o of[0,16]){let b=o;for(const[n,d]of JAC){L.push([b,n]);b+=d;}}L.push([80,0],[80,2],[80,4],[80,7]);return L.sort((a,b)=>a[0]-b[0]);})();
+/** Close up, in two rows: 56 apart, so a thumb gets the frog it means. Where frog i sits: */
+const seat=i=>[44+i*56,i%2?224:306];
 Scenes.register('fi_choir',{modal:true,
-  enter(){this.i=clamp(World.player.x-FX0,0,7);this.last=[];this.demo=-70;this.idle=0;this.song=-1;this.k=0;this.ok=0;this.sour=0;const c=World.cam;c.follow=false;this.tx=(FX0+4)*TS-VW/2;this.ty=FY*TS-VH*.52;},
+  enter(){this.i=clamp(World.player.x-FX0,0,7);this.demo=-70;this.idle=0;this.song=-1;this.k=0;this.ok=0;const c=World.cam;c.follow=false;this.tx=(FX0+4)*TS-VW/2;this.ty=FY*TS-VH*.52;},
   sing(i){this.i=i;frogSing(i);this.idle=0;this.demo=99;const want=[0,1,2,0];if(i===want[this.ok])this.ok++;else{this.ok=i===0?1:0;}if(this.ok===4){this.song=-46;this.k=0;}},
+  /** The frog under a finger: the nearest one */
+  at(p){if(p.y<128||p.y>340)return null;let n=0,b=1e9;for(let i=0;i<8;i++){const[x,y]=seat(i),d=Math.hypot(p.x-x,p.y-y+26);if(d<b){b=d;n=i;}}return n;},
   update(){World.update();const c=World.cam;c.x+=(this.tx-c.x)*.12;c.y+=(this.ty-c.y)*.12;World.clampCam();
     if(Test.fast){if(this.t>4)Scenes.pop(1);return;}
-    if(this.song>-99&&(this.song>=0||this.ok===4)){this.song++;if(Input.pressed('b')){Scenes.pop(1);return;}const e=this.song/10;while(this.k<ROUND.length&&ROUND[this.k][0]<=e&&this.song>=0){frogSing(ROUND[this.k][1]);if(this.k%6===5)World.burst((FX0+rint(0,7))*TS+8,FY*TS-8,'heart',1,{});this.k++;}if(e>86)Scenes.pop(1);return;}
+    if(this.ok===4){this.song++;const e=this.song/10;if(Input.pressed('b')||this.song>0&&Input.pressed('a')||thumb(this)&&this.song>0){Scenes.pop(1);return;}while(this.k<ROUND.length&&ROUND[this.k][0]<=e&&this.song>=0)frogSing(ROUND[this.k++][1]);if(e>86)Scenes.pop(1);return;}
     // they show you: do, re, mi, do
     if(this.demo<99){this.demo++;const n=this.demo/22;if(this.demo>=0&&this.demo%22===0&&n<4)frogSing([0,1,2,0][n]);if(n>=4.4)this.demo=99;}
     else if(++this.idle>420){this.idle=0;this.demo=-1;this.ok=0;}
     if(Input.pressed('b')){Scenes.pop(0);return;}
     const d=Input.repeat('left')?-1:Input.repeat('right')?1:0;if(d){this.i=(this.i+d+8)%8;Sfx('tick');this.idle=0;}
     if(Input.pressed('a')){this.sing(this.i);return;}
-    const q=Input.tap;if(q&&q.y<GH-28){const x=q.x/2+c.x,y=q.y/2+c.y;if(y>FY*TS-22&&y<FY*TS+22){const i=Math.floor((x-FX0*TS)/16);if(i>=0&&i<8){Input.tap=null;this.sing(i);}}}},
-  draw(){const c=World.cam,on=this.song<0&&this.ok<4;if(on){const x=((FX0+this.i)*TS+8-c.x)*2,y=(FY*TS+18-c.y)*2+Math.sin(this.t*.12)*2;X.fillStyle='#1a1c2c';X.beginPath();X.moveTo(x-10,y+13);X.lineTo(x+10,y+13);X.lineTo(x,y-1);X.fill();X.fillStyle='#ffe070';X.beginPath();X.moveTo(x-6,y+11);X.lineTo(x+6,y+11);X.lineTo(x,y+3);X.fill();}
-    UI.footer(on?[['a','Sing'],['b','Stop']]:[['b','Stop']]);if(on)T('Left, right: pick a frog',GW-12,GH-7,20,'#d8dcec','right');}});
+    const i=keyed(this,p=>this.at(p));if(i!==null)this.sing(i);},
+  draw(){const t=this.t,on=this.ok<4,touch=Input.mode==='touch',show=this.demo<99,k=ease.out(Math.min(1,t/14));X.globalAlpha=k;X.fillStyle='rgba(10,16,38,.55)';X.fillRect(0,0,GW,GH);X.fillStyle='#142c40';X.fillRect(0,122,GW,220);X.fillStyle='#38707e';X.fillRect(0,126,GW,212);X.fillStyle='#30627a';for(let j=0;j<11;j++)X.fillRect(0,128+j*20,GW,8);
+    X.fillStyle='#6aa8a8';for(let j=0;j<16;j++){const x=(hash2(j,3)*GW+Math.sin(t*.02+j)*6)|0,y=136+(hash2(j,5)*190|0);X.fillRect(x,y,16,2);X.fillRect(x+16,y-2,8,2);}
+    for(const i of[1,3,5,7,0,2,4,6]){const[x,y]=seat(i),q=Main.frame-CHOIR.at[i],sing=q>=0&&q<20,z=1-i*.075,bl=(t+i*53)%190<7,hop=q>=0&&q<8?-Math.sin(q/8*Math.PI)*6:0,bob=Math.round(Math.sin(t*.04+i*.8)*2);
+      if(q>=0&&q<40){X.globalAlpha=1-q/40;X.strokeStyle='#d8f4ff';X.lineWidth=3;X.beginPath();X.ellipse(x,y+3,30+q*.8,9+q*.3,0,0,7);X.stroke();X.globalAlpha=k;}
+      X.drawImage(FROG[i](sing?2:bl?1:0),x-45,Math.round(y-75+bob+hop),90,90);
+      if(q>=0&&q<46){const nx=Math.round(x+16+Math.sin(q*.14)*5),ny=Math.round(y-54*z-22-q*.8);X.globalAlpha=clamp(2-q/23,0,1);X.fillStyle='#fff6c8';X.fillRect(nx,ny,8,6);X.fillRect(nx+6,ny-14,2,16);X.fillRect(nx+8,ny-14,6,4);X.globalAlpha=k;}
+      if(on&&!touch&&i===this.i){const Y=y+15+Math.sin(t*.12)*2;X.fillStyle='#1a1c2c';X.beginPath();X.moveTo(x-12,Y+15);X.lineTo(x+12,Y+15);X.lineTo(x,Y-2);X.fill();X.fillStyle='#ffe070';X.beginPath();X.moveTo(x-7,Y+12);X.lineTo(x+7,Y+12);X.lineTo(x,Y+3);X.fill();}}
+    // four notes, and how many of them you have
+    const lit=!on?4:show?clamp(Math.floor(this.demo/22)+1,0,4):this.ok;for(let j=0;j<4;j++){const x=GW/2-51+j*28;cutRect(x,134,18,18,'#142c40',4);cutRect(x+3,137,12,12,j<lit?show?'#ffffff':'#ffd850':'#4a7e8c',3);}
+    X.globalAlpha=1;if(on)tip(show?'Listen...':touch?'Now you. Tap the same four frogs.':`Now you. Left, right, then ${Input.label('a')}.`,104);
+    UI.footer(!on?[['b','Skip']]:touch?[['b','Stop']]:[['a','Sing'],['b','Stop']]);}});
 extendMap('lilyport',{objects:[['fi_frogs',FX0,FY,{id:'fi_frogs',label:'Frogs',talk:async s=>{const old=foundIt('fi_frogs');
   const i=await s.choose(null,old?'The *frogs* sit up straight. They know you.':'Eight *frogs* in a row, from big to small. All of them look at you.',[old?'Sing with them':'Say hello','Not now'],{cancel:1});if(i===1)return;
   const r=await s.scene('fi_choir',{});await s.camBack(16);if(!r){if(!old)await s.read('You stop. The smallest frog looks *disappointed*.');return;}
   s.sfx('applause',{v:.6});World.burst(World.player.px+8,World.player.py,'heart',5,{});await s.wait(40);
-  if(!old){await s.read(['You sing four notes, and all eight frogs sing the *whole song*. In two voices!','Behind you, somebody in a window claps.','The frogs look very proud. The smallest one falls off its leaf.']);s.sfx('splash',{r:1.8});World.burst((FX0+7)*TS+8,FY*TS+8,'drop',10,{c:'#d8f4ff',g:.12});await s.wait(20);await s.found('fi_frogs');}}}]]});
-defFind('fi_frogs',{map:'lilyport',at:[33,38],name:'EIGHT FROGS',pic:()=>FROG[0](2),note:'You played eight frogs like a piano. They knew the rest of the song.',tryIt:async()=>{World.place(World.player,33,38);World.player.dir='down';await Test.run(2);Test.picks=[0];World.interact();await Test.settle();}});
+  if(!old){await s.read(['You get the first four notes right, and the frogs sing the *rest of the song*.','Behind you, somebody in a window claps.','The frogs look very proud. The smallest one falls off its leaf.']);s.sfx('splash',{r:1.8});World.burst((FX0+7)*TS+8,FY*TS+8,'drop',10,{c:'#d8f4ff',g:.12});await s.wait(20);await s.found('fi_frogs');}}}]]});
+defFind('fi_frogs',{map:'lilyport',at:[33,38],name:'EIGHT FROGS',pic:()=>FROG[0](2),note:'There are eight frogs in the water, and every one is a note. You played four notes on them. They knew the rest of the song.',tryIt:async()=>{World.place(World.player,33,38);World.player.dir='down';await Test.run(2);Test.picks=[0];World.interact();await Test.settle();}});
 
 // ═════════════ 5. THE SWITCH ═════════════
 const SWITCH=[0,1].map(on=>findArt('fi_switch'+on,16,24,p=>{p.rect(4,5,8,12,'#f4ecd8');p.rect(4,5,8,1,'#fffdf4');p.rect(11,6,1,11,'#cfc4a8');p.rect(4,16,8,1,'#cfc4a8');p.set(5,6,'#8a8c9c');p.set(10,15,'#8a8c9c');p.rect(7,8,2,6,'#b8ac90');if(on)p.rect(7,7,2,4,'#fffef8');else p.rect(7,11,2,4,'#fffef8');p.set(7,on?10:14,'#9a8c70');
@@ -265,7 +283,7 @@ const fishOver=(g,wx,wy,t)=>{const on=flag('fi_sw'),q=FISH.sing?Main.frame-FISH.
   if(on)for(let i=0;i<(sing?7:3);i++){const n=sing?70:120,k=((t+i*(n/(sing?7:3)))%n)/n,x=mx-5-k*12+Math.sin(k*10+i*2)*3,y=my-3-k*36,r=1.2+(i%3)*.8;if(k>.93){px(g,x-3,y,1,1,'#e8fbff');px(g,x+3,y,1,1,'#e8fbff');px(g,x,y-3,1,1,'#e8fbff');continue;}g.strokeStyle='#d8f4ff';g.lineWidth=1;g.beginPath();g.arc(x,y,r+1,0,7);g.stroke();px(g,x-r*.5,y-r*.5,1,1,'#ffffff');}
   if(sing&&t%22===0&&World.parts.length<60)World.parts.push({k:'note',x:mx-6,y:my-6,vx:-.35,vy:-.6,t:0,life:50});};
 const switchTalk=async s=>{const on=flag('fi_sw');
-  const i=await s.choose(null,on?'The switch from before. It is *on*.':foundIt('fi_switch')?'The switch from before. It is *off*.':['A light switch with *tape* over it.','Somebody wrote on the tape: WHAT DOES THIS DO?'],[on?'Switch it off':'Switch it on','Leave it alone'],{cancel:1});if(i===1)return;
+  const i=await s.choose(null,on?'The switch from before. It is *on*.':foundIt('fi_switch')?'The switch from before. It is *off*.':['A light switch with *tape* over it.','Somebody wrote on the tape: WHAT DOES THIS DO?'],[on?'Turn it off':'Turn it on','Leave it alone'],{cancel:1});if(i===1)return;
   s.sfx('lever');setFlag('fi_sw',on?0:1);s.refresh();await s.wait(24);if(!on){s.sfx('rumble',{v:.5,r:.7});s.shake(1.5,24);for(let x=2;x<11;x+=2)World.burst(x*TS+8,2*TS,'dust',2,{c:'#d8ccb0'});await s.wait(30);}
   if(on)await s.read('*Click.* Up on the roof, it goes quiet.');else{setFlag('fi_swn',1);await s.read(foundIt('fi_switch')?'*Click.* Up on the roof, somebody clears their throat.':['*Click.* The light in here stays the same.','But something very heavy just moved. *Up on the roof.*']);}};
 extendMap('lily_tackle',{objects:[0,1].map(on=>[null,11,1,{id:'fi_switch'+on,if:on?'fi_sw':'!fi_sw',art:SWITCH[on],solid:true,oy:-4,label:'Look',talk:switchTalk}])});
@@ -327,11 +345,11 @@ Scenes.register('fi_shade',{
     if(w<0){TO('<',26,150+Math.sin(t*.1)*2,40,'#fff8d0','center');TO('>',GW-26,150+Math.sin(t*.1)*2,40,'#fff8d0','center');TO(SHADES[this.i].n,GW/2,302,26,'#fff8d0','center');}
     UI.footer([['a',this.i===5?'Wave':'Move it'],['b','Stop']]);}});
 extendMap('lily_light',{objects:[[null,8,8,{id:'fi_shadow',art:STOOL,flat:true,solid:false,label:'Look',over(g,x,y){put(g,HOWTO(),x+12,y+4);},talk:async s=>{
-  if(lilySky()==='day'){await s.read(['A small stool, with two feet painted on it, right in front of the big light.','It is too *bright* outside right now. This is something for the evening.']);return;}
+  if(lilySky()==='day'){await s.read(['A small stool, with two feet painted on it, right in front of the big light.','It is too *bright* outside for this. Come back in the *evening*.']);return;}
   const i=await s.choose(null,foundIt('fi_shadow')?'The stool in front of the big light. Your *hands* are ready.':['A small *stool*, right in front of the big light. Two feet are painted on it.','Next to it is a drawing: how to make a rabbit with your hands.'],['Step up','Not now'],{cancel:1});if(i===1)return;
   s.sfx('hop');await s.fadeOut(12);const p=s.scene('fi_shade',{});await s.fadeIn(12);const n=await p;s.refresh();
-  if(!foundIt('fi_shadow')){if(n<2){await s.read('You step down. Your hands know *more animals* than that.');return;}await s.read(['Down in town, everybody is still *looking up* at the clouds.','Somebody shouts: do the *rabbit* again!']);await s.found('fi_shadow');}}}]]});
-defFind('fi_shadow',{map:'lily_light',at:[8,8],name:'A RABBIT AS BIG AS A HILL',pic:()=>SHADES[0].art(0),note:'You made shadow animals in front of the lighthouse lamp. The whole town looked up at your hands.'});
+  if(!foundIt('fi_shadow')){if(n<2){await s.read('You step down. You can make *more animals* than that.');return;}await s.read(['Down in town, everybody is still *looking up* at the clouds.','Somebody shouts: "Do the *rabbit* again!"']);await s.found('fi_shadow');}}}]]});
+defFind('fi_shadow',{map:'lily_light',at:[8,8],name:'A RABBIT AS BIG AS A HILL',pic:()=>SHADES[0].art(0),note:'You made animals out of shadows, with your hands in front of the big light. The whole town saw them on the clouds.'});
 
 // ═════════════ 7. A TALE OF A HAT ═════════════
 // Three spots: a poster in Lilyport, a hat by the pond, a man at the inn. In any order.
@@ -362,15 +380,15 @@ extendMap('murkypond',{objects:[0,1].map(f=>[null,24,7,{id:'fi_hatnest'+f,if:()=
   const i=await s.choose(null,'Pick up the hat?',['Pick it up','Leave it'],{cancel:1});if(i===1)return;
   s.sfx('swarm');BUZZ.t=Main.frame;await s.wait(90);await s.emote('player','!',30);await s.wait(40);await s.read('You put it back. *Very* gently. They go inside again.');}}])});
 // and the man
-const leoTalk=async s=>{const L='fi_leo';if(foundIt('fi_hat')){await s.say(L,pick(["I went to visit them. I knocked. They let me look inside. It's *much* tidier than when I lived there.",'People keep turning me on. I don\'t mind. It\'s a *good lamp*.','I sent them a card. They *ate* it.']));return;}
-  if(!flag('fi_hp2')){await s.say(L,flag('fi_leo1')?'No news of my *hat*? No. All right. I will be here, next to the good chair.':['I lost my *hat*. It blew off, over at the pond.',"This? This isn't my hat. This is a *lamp*."]);setFlag('fi_leo1',1);return;}
+const leoTalk=async s=>{const L='fi_leo';if(foundIt('fi_hat')){await s.say(L,pick(["I went to visit them. I knocked. They let me look inside. It's *much* neater in there than when it was mine.",'Last night somebody turned me *off*, to save power. I don\'t mind. It\'s a good lamp.','I sent them a card. They *ate* it.']));return;}
+  if(!flag('fi_hp2')){await s.say(L,flag('fi_leo1')?'No news of my *hat*? Okay. I\'ll be here, next to the good chair.':['I lost my *hat*. It blew off, over at the pond.',"This? This isn't my hat. This is a *lamp*."]);setFlag('fi_leo1',1);return;}
   await s.say(L,flag('fi_leo1')||flag('fi_hp1')?'You have a face like somebody who *found a hat*.':['I lost my hat, over at the pond. A brown one. This is just a *lamp*.','Wait. You have a face like somebody who *found* it.']);
-  const i=await s.choose(L,'Is it all right?',["It's full of bees",'I found nothing'],{cancel:1});if(i===1){await s.say(L,'Ah. My mistake. It was a different face.');return;}
+  const i=await s.choose(L,'Is my hat *okay?*',["It's full of bees",'I didn\'t find it'],{cancel:1});if(i===1){await s.say(L,'Ah. My mistake. You just have *that kind* of face.');return;}
   await s.emote(L,'!',40);await s.say(L,'*Bees?* In my hat?');await s.wait(50);const k=await s.choose(L,'...Do they look happy?',['Very happy','They look busy'],{cancel:0});
   await s.say(L,[k?'Busy is how a bee looks *when* it is happy.':'Good. That is good. It was always a happy hat.',"Then it's *their* hat. I couldn't just throw somebody out of a hat.",'Here, take my *honey*. I was going to put it on toast. Now it would feel like stealing from the neighbors.']);
   await s.give('honey',1);await s.found('fi_hat');s.refresh();};
 extendMap('lily_inn',{npcs:[{id:'fi_leo',x:13,y:4,dir:'right',noturn:false,if:()=>!flag('c2_night')&&G.quest!=='c2_inn',talk:leoTalk}]});
-defFind('fi_hat',{map:'lily_inn',at:[13,5],name:'THE HAPPY HAT',pic:HATNEST[0],note:'You found a lost hat. Bumblebees live in it now, and Leopold let them keep it.',
+defFind('fi_hat',{map:'lily_inn',at:[13,5],name:'THE HAPPY HAT',pic:HATNEST[0],note:'You found Leopold\'s lost hat at the pond. Bumblebees live in it now. He let them keep it.',
   tryIt:async()=>{Script.run(s=>s.warp('lilyport',15,43,'down'));await Test.settle();World.player.dir='down';World.interact();await Test.settle();Script.run(s=>s.warp('murkypond',24,8,'up'));await Test.settle();World.player.dir='up';Test.picks=[0];World.interact();await Test.settle();Script.run(s=>s.warp('lily_inn',13,5,'up'));await Test.settle();World.player.dir='up';Test.picks=[0,0];World.interact();await Test.settle();}});
 
 // ═════════════ 8. THE BUCKET WITH A WINDOW ═════════════
@@ -417,12 +435,12 @@ Scenes.register('fi_glass',{
     put(X,FISHY(t%170<7?1:0),498,58+Math.sin(t*.025)*3);
     for(let i=0;i<12;i++){const u=((t*.5+i*37)%150)/150,x=(i*53+20)%PW+Math.sin(u*9+i)*3;X.globalAlpha=.7;X.strokeStyle='#c8f0f8';X.beginPath();X.arc(x,120-u*120,1.5+i%3,0,7);X.stroke();}X.globalAlpha=1;
     X.restore();X.drawImage(RIM(),0,0);X.globalAlpha=.16;X.fillStyle='#ffffff';X.beginPath();X.ellipse(88,42,30,12,-.7,0,7);X.fill();X.globalAlpha=1;X.restore();
-    if(!Dialog.active){if(this.x>86)TO('<',24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(this.x<PW-84)TO('>',GW-24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(o)TO(o===THINGS[4]&&this.leaf?'Not a leaf':o.n,GW/2,372,24,'#fff8d0','center');UI.footer(o?[['a','Look'],['b','Stop']]:[['b','Stop']]);}}});
+    if(!Dialog.active){if(this.x>86)TO('<',24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(this.x<PW-84)TO('>',GW-24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(o)TO(o===THINGS[4]&&this.leaf?'Not a leaf':o.n,GW/2,372,24,'#fff8d0','center');UI.footer(o?[['a','Look'],['b','Stop']]:[['b','Stop']]);T(Input.mode==='touch'?'Hold < or > to move':'Left, right: move',GW-12,GH-7,20,'#d8dcec','right');}}});
 extendMap('lily_boats',{objects:[[null,9,8,{id:'fi_bucket',art:BUCKET,solid:false,label:'Look',talk:async s=>{
   const i=await s.choose(null,foundIt('fi_bucket')?'The bucket with the *window* in it.':'A bucket with a hole in the bottom. Somebody put *glass* in the hole.',['Look through it','Leave it'],{cancel:1});if(i===1)return;
   s.sfx('splash',{r:.8,v:.6});await s.fadeOut(12);const p=s.scene('fi_glass',{});await s.fadeIn(12);const n=await p;s.refresh();
   if(!foundIt('fi_bucket')){if(n<3){await s.read('You pull the bucket out. There was *more* down there.');return;}await s.read('Your face has a round red mark from the bucket. It was *worth it*.');await s.found('fi_bucket');}}}]]});
-defFind('fi_bucket',{map:'lily_boats',at:[9,8],name:'A WINDOW FOR WATER',pic:BUCKET,note:'You looked at the bottom of the harbor through a bucket. Everybody down there was busy, except the fish.'});
+defFind('fi_bucket',{map:'lily_boats',at:[9,8],name:'A BUCKET WITH A WINDOW',pic:BUCKET,note:'The bucket in the boathouse has a glass bottom. You looked at the harbor through it. Everybody down there was busy, except the fish.'});
 
 // ═════════════ 9. THE ORANGE TREE ═════════════
 const parkFree=()=>!MAPS.safaripark.nocompanion&&!flag('saf_on');
@@ -470,7 +488,7 @@ async function snailTalk(s){let n=flag('fi_sn')||0;if(!flag('fi_ss')){n++;setFla
   s.sfx('rustle');World.burst(World.player.px+8,World.player.py-4,'leaf',8,{});SHY.t=Main.frame;await s.wait(80);
   await s.read(['It pulls in its eyes. Then, very slowly, it puts them out again.','It shakes itself, and some *leaves* fall off. You think they are for you.']);await s.give('leafwrap',2);await s.found('fi_hedge');}
 extendMap('safaripark',{enter:{if:()=>flag('fi_ss'),run:async s=>{setFlag('fi_ss',0);setFlag('fi_sp',(spotNow()+1+(steps()%3))%SPOTS.length);s.refresh();}}});
-defFind('fi_hedge',{map:'safaripark',at:[34,11],name:'THE BUSH THAT EATS',pic:findArt('fi_snailpic',48,37,p=>SNAIL(p,0)),note:'You met a bush that is never where you left it. You patted it, and it gave you some leaves.',
+defFind('fi_hedge',{map:'safaripark',at:[34,11],name:'THE BUSH THAT EATS',pic:findArt('fi_snailpic',48,37,p=>SNAIL(p,0)),note:'There is a bush in the park that is never where you left it. You patted it, and it gave you some leaves.',
   tryIt:async()=>{for(let i=0;i<3;i++){const[x,y]=SPOTS[spotNow()];World.place(World.player,x,y+1);World.player.dir='up';Test.picks=[0];World.interact();await Test.settle();if(i<2){Script.run(s=>s.warp('safaripark',30,46,'up'));await Test.settle();await Test.settle();}}}});
 
 // ═════════════ 11. THE MIRROR FROM THE FAIR ═════════════
@@ -495,13 +513,13 @@ Scenes.register('fi_warp',{modal:true,
     X.drawImage(BIGFRAME(),0,0);for(let i=0;i<11;i++)for(const x of[53,185]){const on=((t>>3)+i)%3===0;px(X,x,34+i*14,3,3,on?'#fffbe0':'#e8a848');}X.restore();
     TO('<',46,206+Math.sin(t*.1)*2,40,'#fff8d0','center');TO('>',GW-46,206+Math.sin(t*.1)*2,40,'#fff8d0','center');const s=WARPS[w];cutRect(GW/2-90,364,180,34,'#fff6d8',4);T(s,GW/2,388,24,'#5a2030','center');UI.footer([['a',w===6?'Look':'Jump'],['b','Stop']]);}});
 extendMap('salpalace',{objects:[[null,3,14,{id:'fi_mirror',w:2,art:MIRROR,over:mirrorOver,solid:true,label:'Look',talk:async s=>{const old=foundIt('fi_mirror');
-  const i=await s.choose(null,old?'The funny mirror. It has a *knob* on the side.':['A mirror from a *fair*. Something is wrong with you in it.','There is a *knob* on the side.'],['Turn the knob','Walk away'],{cancel:1});if(i===1)return;
-  const n=await s.scene('fi_warp',{});if(old)return;if(n<4){await s.read('The knob has *more* on it than that.');return;}
-  await s.read(n>=9?['The last one was just you. Then you *jumped*, in the mirror.','You did not jump.']:'You check your arms and your legs. All of them are *normal* again. Probably.');await s.found('fi_mirror');}}]]});
-defFind('fi_mirror',{map:'salpalace',at:[3,15],name:'TOO MANY YOUS',pic:MIRROR,note:'You turned the knob on a fairground mirror. After that, you counted your arms and legs.'});
+  const i=await s.choose(null,old?'The funny mirror. It has a *knob* on the side.':['A mirror from a *carnival*. Something is wrong with you in it.','There is a *knob* on the side.'],['Turn the knob','Walk away'],{cancel:1});if(i===1)return;
+  const n=await s.scene('fi_warp',{});if(old)return;if(n<4){await s.read('The knob can turn *more* than that.');return;}
+  await s.read(n>=9?['The last one was just you. Then the you in the mirror *jumped*.','You did not jump.']:'You check your arms and your legs. All of them are *normal* again. Probably.');await s.found('fi_mirror');}}]]});
+defFind('fi_mirror',{map:'salpalace',at:[3,15],name:'TOO MANY YOUS',pic:MIRROR,note:'There is a carnival mirror in the palace. You turned the knob on it. After that, you counted your arms and legs.'});
 
 // ═════════════ SOMEBODY WHO HEARD SOMETHING ═════════════
-extendMap('lilyport',{npcs:[{id:'fi_sis',sprite:'woman1',name:'MARLA',x:25,y:14,dir:'left',if:()=>lilySky()!=='day',talk:async s=>{await s.say('fi_sis',foundIt('fi_sea')?'You have *sand* in your hair. ...No. She was telling the truth?':['My sister says she found a *sea* so small, you can walk around it. She won\'t say where.','Last week she said our cat can count. So I don\'t know.']);}}]});
+extendMap('lilyport',{npcs:[{id:'fi_sis',sprite:'woman1',name:'MARLA',x:25,y:14,dir:'left',if:()=>lilySky()!=='day',talk:async s=>{await s.say('fi_sis',foundIt('fi_sea')?'You have *sand* in your hair. ...Wait. My sister was telling the *truth?*':['My sister says she found a *sea* so small, you can walk around it. She won\'t say where.','Last week she said our cat can count. So I don\'t know.']);}}]});
 
 // ═════════════ THEY COME BY: A VERY SMALL ISLAND ═════════════
 // A bush, a mailbox, a sign. The sign is telling the truth.
@@ -535,9 +553,9 @@ defHappening('fi_caddis',{maps:['murkypond','lilyport'],weight:8,name:'A HOUSE G
   run(h){const at=h.spot({min:3,max:7,ok:(x,y)=>World.kind(x,y)!=='water'});if(!at)return false;
     h.guest({id:'fi_cad',bugSprite:'caddis',name:'CADDISFLY LARVA',x:at[0],y:at[1],go:'wander',speed:46,life:3600,talk:async(s,e)=>{
       await s.read(['A very small *house* is walking by. A caddisfly larva lives in it. It built the house itself.','The house has pebbles, a shell and half a pencil. It has no *doorbell*.']);
-      const i=await s.choose(null,'It looks at your pockets.',['Give it a coin','Turn out your pockets','Wish it a nice walk'],{cancel:2});
+      const i=await s.choose(null,'It looks at your pockets.',['Give it a coin','Empty your pockets','Wish it a nice walk'],{cancel:2});
       if(i===0){if(G.money<1){await s.read('You have no coins. It pats your shoe. It knows how that is.');}else{await s.money(-1);s.sfx('bell',{r:1.5});await s.wait(30);await s.read('It glues the coin next to the front door, and knocks on it. *Ding.* Now it has a doorbell.');}}
-      else if(i===1){await s.read('You find some string and a *button*. It takes the button, and gives back the string.');s.sfx('bell',{r:1.8});await s.wait(20);await s.read('The button goes next to the front door. It pushes it. *Ding.* Then it does that all the way down the path.');}
-      else await s.read('It goes on. It is at home already, so it is in no hurry.');
+      else if(i===1){await s.read('You find some string and a *button*. It takes the button, and gives back the string.');s.sfx('bell',{r:1.8});await s.wait(20);await s.read('The button goes next to the front door. The larva pushes it. *Ding.* It does that all the way down the path.');}
+      else await s.read('It walks on. It is home already, so it is in no hurry.');
       await h.seen(s,'fi_caddis');}});}});
 }

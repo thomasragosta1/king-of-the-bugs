@@ -86,7 +86,7 @@ const UI={
   sel(id){return(this._lists[id]||{i:0}).i;},
   select(id,i,scope=this.scope){(this._lists[id]||(this._lists[id]={s:0,v:0,ts:0,i:0})).i=i;this._lists[id].free=0;this.focus[scope]=id+':'+i;},
   /** Screens that are nothing but buttons: a tap that lands beside one counts for the nearest. (Games and pictures read taps themselves.) */
-  NEAR:/^(title|slots|naming|confirm|saved|menu|party|summary|hotel|bag|dex|dexentry|wardrobe|shop|travel|questlog|options|battle|learnmove)$/,
+  NEAR:/^(title|slots|naming|confirm|saved|menu|party|summary|hotel|bag|dex|dexentry|wardrobe|shop|travel|questlog|notebook|guidance|options|battle|learnmove)$/,
   /** The item under a tap, or the nearest one within reach of a fingertip */
   tapped(p,its){let best=null,bd=this.NEAR.test(this.scope)?12:3.01;for(let i=its.length-1;i>=0;i--){const b=its[i],d=Math.max(b.x-p.x,p.x-b.x-b.w,b.y-p.y,p.y-b.y-b.h);if(d<=0)return b;if(d<bd){bd=d;best=b;}}return best;},
   /** Runs before each scene update: moves focus, converts A/taps into activations. A press stays in `fire` until the

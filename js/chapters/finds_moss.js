@@ -45,7 +45,7 @@ Scenes.register('fi_up',{enter(){SKY.c=null;SKY.look=SKY.down=0;SKY.t0=UI.t;},up
     // you
     X.save();X.scale(4,4);Chars.draw(X,G.sprite||'player',46,54+Math.sin(t*.07)*2+Math.max(0,30-t)*1.6+d*d*.05,SKY.look?'down':'up',(t>>3)%2?1:2,{t});X.restore();},
 });
-const seesaw=async s=>{const b=lead(),p=World.player,o=World.objs.find(q=>q.type==='fi_seesaw');if(!b||!o)return s.read('A *seesaw*. It takes two. You are one.');
+const seesaw=async s=>{const b=lead(),p=World.player,o=World.objs.find(q=>q.type==='fi_seesaw');if(!b||!o)return s.read('A *seesaw*. You need two for this, and there is only one of you.');
   if(await s.choose(null,'A *seesaw*. It takes two.',['Sit down','Walk on'],{cancel:1}))return;
   const n=`*${bugName(b)}*`,B=BUGS[b.id].base,big=B.hp+B.def>=170,cam=World.cam,home=[p.px,p.py],tail=World.tail||[];
   cam.follow=false;tail.forEach(f=>f.hidden=true);
@@ -99,7 +99,7 @@ const knock=async s=>{const d=num('fi_stumpdoor');
   Sfx('knock',{r:1.7,v:.6});await s.wait(46);
   if(d){if(!later('fi_stumpAt',200)){await s.read(['You hear drawers opening and closing.','*"Still looking!"* says a very small voice.']);return;}
     DOOR.s=2;Sfx('door',{r:1.8,v:.6});await s.wait(24);
-    await s.say(null,['It\'s *ten after two!*','...It was ten after two when I found the clock. That was a while ago.'],BED);
+    await s.say(null,['It\'s *two ten!*','...It was two ten when I found the clock. That was a while ago.'],BED);
     await s.say(null,['You came *back*. Nobody ever comes back.','Wait there.'],BED);DOOR.s=1;Sfx('door',{r:1.8,v:.6});await s.wait(30);for(const r of[1.2,.9,1.5]){Sfx('thud',{r,v:.4});World.burst(16*16,27*16,'dust',3,{c:'#d8c8a0'});await s.wait(16);}
     DOOR.s=2;Sfx('door',{r:1.8,v:.6});await s.wait(16);await s.say(null,['This is my *bathtub*. I hardly ever use it.','You have a big round head. I think it\'ll *fit*.'],BED);
     setFlag('fi_stumpdoor',2);await s.gear('hat','fi_acorn',true);World.burst(World.player.px+8,World.player.py-4,'star',10);DOOR.s=0;Sfx('door',{r:1.8,v:.6});return;}
@@ -108,12 +108,12 @@ const knock=async s=>{const d=num('fi_stumpdoor');
   if(await s.choose(null,'Then nothing happens.',['Knock again','Run away'],{cancel:1})){DOOR.s=0;Sfx('click',{r:1.2});await s.read('The light goes out again.');return;}
   Sfx('knock',{r:1.7,v:.8});await s.wait(34);DOOR.s=2;Sfx('door',{r:1.8,v:.6});await s.wait(26);
   await s.say(null,'Do you know what *time* it is?',BED);const c=await s.choose(null,'It\'s a *bed bug*. It is wearing a tiny nightcap.',['No','Late?','Sorry!'],{cancel:2});
-  await s.say(null,c===1?['*How* late?','You don\'t know either. ...Hold on. I have a clock somewhere. I\'ll go and look.']:c===2?['No, no. Now I want to know, too.','Hold on. I have a clock somewhere. I\'ll go and look.']:['Neither do I.','Hold on. I have a clock somewhere. I\'ll go and look.'],BED);
+  await s.say(null,c===1?['*How* late?','You don\'t know either. ...Hold on. I have a clock somewhere. I\'ll go look.']:c===2?['No, no. Now I want to know, too.','Hold on. I have a clock somewhere. I\'ll go look.']:['Neither do I.','Hold on. I have a clock somewhere. I\'ll go look.'],BED);
   DOOR.s=1;Sfx('door',{r:1.8,v:.6});await s.wait(20);DOOR.s=0;setFlag('fi_stumpdoor',1);setFlag('fi_stumpAt',G.stats.steps);await s.found('fi_stump');};
 defFind('fi_stump',{map:'mosswick',at:[15,28],name:'A VERY SMALL FRONT DOOR',
   tryIt:async()=>{for(let i=0;i<6&&Math.abs(World.player.x-15)+Math.abs(World.player.y-28)>1;i++)await walk(await reach(15,28)||[]);World.player.dir=dirTo(World.player.x,World.player.y,15,28);World.interact();await Test.settle();},   // people wander about on the way there
   pic:art('stumppic',26,26,p=>{p.stamp(P_(stumpArt(2)),-7,-20);})});
-Object.defineProperty(FINDS.fi_stump,'note',{get:()=>num('fi_stumpdoor')>1?'You knocked three times and woke up a bed bug. Later it gave you its bathtub. It\'s an acorn cap. You wear it on your head.':'You knocked three times and woke up a bed bug. It asked you what time it was. You didn\'t know, so it went to look for a clock.'});
+Object.defineProperty(FINDS.fi_stump,'note',{get:()=>num('fi_stumpdoor')>1?'You knocked on a door in a tree stump and woke up a bed bug. Later it gave you its bathtub, an acorn cap. You wear it on your head.':'You knocked on a door in a tree stump and woke up a bed bug. It asked you what time it was. You didn\'t know, so it went to look for a clock.'});
 GEAR.hat.fi_acorn={name:'ACORN CAP'};Chars.looks.hat.fi_acorn={hat:'beret',hatC:'#d09c54',hatC2:'#8a5a30'};
 Scenes.defs.wardrobe.HINTS.fi_acorn='Somebody very small uses it as a bathtub.';
 
@@ -142,8 +142,8 @@ const mugArt=(k,f)=>art('mug'+k+f,20,32,p=>{const T_=ramp('#9a6a40'),M=ramp('#58
 defObj('fi_mug',{w:1,h:1,size:[20,32],frames:4,fps:4,label:'Look',talk:s=>mug(s),draw(g,x,y,t){g.drawImage(mugArt(num('fi_mit')>1?1:0,(t>>4)%4)(),x-2,y-31);}});
 const mug=async s=>{const m=num('fi_mit');if(m>1)return s.read('A mug of hot cocoa, wearing a *sock*. It seems happy.');
   if(!m)return s.read(['A mug of hot cocoa, wearing a red *mitten*. It keeps the mug warm. Or the mug keeps the mitten warm.','It\'s a *right* one. You wonder where the left one is.']);
-  await s.read('A mug of hot cocoa, wearing a red *mitten*. It\'s a *RIGHT* one!');const c=await s.choose(null,'The note on the fence asked you to say hi.',['Say hi','Take it along','Leave it'],{cancel:2});if(c===2)return;
-  if(c===0){Sfx('blip');await s.read('You say *hi*. The mitten says nothing. It *is* a mitten.');if(await s.choose(null,'Now what?',['Take it along','Leave it'],{cancel:1}))return;}
+  await s.read('A mug of hot cocoa, wearing a red *mitten*. It\'s a *RIGHT* one!');const c=await s.choose(null,'The note on the fence asked you to say hi.',['Say hi','Take it with you','Leave it'],{cancel:2});if(c===2)return;
+  if(c===0){Sfx('blip');await s.read('You say *hi*. The mitten says nothing. It *is* a mitten.');if(await s.choose(null,'Now what?',['Take it with you','Leave it'],{cancel:1}))return;}
   Sfx('pop');await s.read('You take the mitten off the mug. Now the mug is *cold*.');Sfx('rustle');put('fi_mit',2);World.burst(World.player.px,World.player.py,'puff',2);await s.read('You find a clean *sock* in your bag and put it on the mug. Everybody is happy.');};
 defFind('fi_mittens',{map:'mosswick',at:[36,16],flags:{fi_mit:2},name:'TWO MITTENS',pic:art('mitpic',26,26,p=>{mitt(p,2,6,false);mitt(p,13,6,true);})});
 Object.defineProperty(FINDS.fi_mittens,'note',{get:()=>num('fi_mit')>3?'You found the other mitten in Margo\'s cabin, and hung it up next to the first one. When you came back there were three.':'You found the other mitten in Margo\'s cabin, keeping a mug warm. You hung it up next to the first one. Now they hold hands.'});
@@ -163,7 +163,7 @@ const onLog=(x,y)=>y===LY&&x>=LX&&x<LX+8?x-LX:-1;
     Script.run(async s=>{await s.wait(20);if(!foundIt('fi_logs')){await s.read(['The logs make *music* when you walk on them!',b&&q?`*${bugName(q)}* is playing, too. It walks behind you, so it's always one step *late*.`:'The long ones are low. The short ones are high.']);await s.found('fi_logs');}
       if(all&&!flag('fi_scale')){setFlag('fi_scale');await s.wait(24);Sfx('applause',{v:.35});await s.wait(40);await s.read(['Somewhere in the trees, somebody *claps*.','You look around. There\'s nobody there. Just a lot of trees, looking innocent.']);}});};
   m.update=function(W){if(upd)upd.call(this,W);const f=(W.tail||[]).find(k=>k.id==='follower');if(!f||f.hidden||f.moving)return;const k=f.x+','+f.y;if(k===LOG.last)return;const was=LOG.last;LOG.last=k;const n=onLog(f.x,f.y);if(n>=0&&was&&(f.x!==W.player.x||f.y!==W.player.y))strike(n,.35,true);};}
-defFind('fi_logs',{map:'mossywoods',at:[48,35],name:'LOGS THAT PLAY MUSIC',note:'Eight logs in the grass. Every one plays a note when you step on it. You walked up and down a lot. You had to. It was for the music.',pic:art('logpic',44,44,p=>{for(const[i,n]of[[0,0],[1,3],[2,6]])p.stamp(P_(logArt(n)),i*14,4);p.outline();}),
+defFind('fi_logs',{map:'mossywoods',at:[48,35],name:'LOGS THAT PLAY MUSIC',note:'There are eight logs in the grass. Each one plays a note when you step on it. You walked up and down a lot.',pic:art('logpic',44,44,p=>{for(const[i,n]of[[0,0],[1,3],[2,6]])p.stamp(P_(logArt(n)),i*14,4);p.outline();}),
   tryIt:async()=>{World.place(World.player,43,35);await walk(Array(9).fill('right'));}});
 
 // ═════════ 5. WHERE THE BALLS GO ═════════
@@ -220,7 +220,7 @@ defMap('fi_lostballs',{name:'WHERE THE BALLS GO',theme:'forest',music:'woods',bg
 const LOOT=[['base',['It brings back a *ball*. It\'s not the same ball.','The dog doesn\'t see the problem.']],['shoe',['It brings back a *shoe*. You check your feet.','It\'s not one of yours.']],['red',null],['purse',null],['duck',['It brings back a *rubber duck*. It squeaks it four times before it lets go.']],['shoe','It brings back *the other shoe*. Now you have a pair! They\'re much too small.'],['sandwich',['It brings back half a *sandwich*.','No. It *shows* you half a sandwich. Then it eats it.']],['tennis',['It brings back *the same ball*. You both look very surprised.']]];
 const dog=async s=>{const n=num('fi_fetch'),p=World.player,e=World.ent('fi_dog');if(!e)return;
   if(!n){await s.jump('fi_dog',2);Sfx('bounce',{r:1.4,v:.4});await s.read(['A *dog*. It puts a tennis ball on your foot.','It looks at you. It looks at the ball. It looks at *you*.']);}
-  const c=await s.choose(null,n?'The dog is *ready*. The dog has never been so ready.':'Well?',['Throw it','Pet the dog','Keep the ball'],{cancel:1});
+  const c=await s.choose(null,n?'The dog is *ready*. The dog has never been so ready.':'The dog is waiting.',['Throw it','Pet the dog','Keep the ball'],{cancel:1});
   if(c===2){await s.read('You put the ball in your pocket. The dog looks at your *pocket*.');await s.wait(50);await s.read('It keeps looking. You give the ball back.');return;}
   if(c===1){s.burst('fi_dog','heart',6);Sfx('heart');for(const b of YARD.L)if(Math.hypot(b.x-e.px-8,b.y-e.py-8)<44){b.vx=rnd(-2,2);b.vy=rnd(-1.5,1.5);b.vz=1.4;}await s.read('Good dog. Its tail goes so fast that it could knock something over.');return;}
   // throw: as far from you as it gets
@@ -257,11 +257,11 @@ const sticks=async s=>{if(flag('fi_stick'))return s.read('Twelve sticks. You cou
   await s.read(['A pile of firewood. A tag says *"12 STICKS. I COUNTED. - MARGO"*.','You count them, too. There are *thirteen*.']);
   for(let i=0;i<4;i++){const c=await s.choose(null,'One of these is not a stick.',['The bent one','The mossy one','The one that is holding its breath','Leave them alone'],{cancel:3});if(c===3)return;
     if(c===0){Sfx('tick');await s.read('You poke it. It\'s a *stick*.');continue;}if(c===1){Sfx('tick');await s.read('You poke it. It\'s a stick with *moss* on it. The stick next to it looks relieved.');continue;}
-    Sfx('gust',{r:1.6,v:.5});World.burst(42*TS+6,15*TS-6,'puff',3);await s.wait(24);await s.read('You wait. And wait. Then it breathes *out*.');Sfx('spot');await s.wait(10);
+    Sfx('gust',{r:1.6,v:.5});World.burst(38*TS+6,12*TS-6,'puff',3);await s.wait(24);await s.read('You wait. And wait. Then it breathes *out*.');Sfx('spot');await s.wait(10);
     if(!lead())return s.read('It looks at you. You look at it. Your bugs are too *tired* for this. You both pretend you didn\'t see anything.');
     const r=await s.wild('stickbug',8,{first:true,bg:'forest'});if(r!=='caught'&&r!=='win')return s.read('It climbs back onto the pile and holds its breath again.');
     put('fi_stick',1);await s.read(r==='caught'?'Now there are twelve. Margo was *right*.':'It walks off and stands next to a tree. It does a pretty good *branch*.');await s.found('fi_sticks');return;}};
-defFind('fi_sticks',{map:'mossywoods',at:[41,15],name:'ONE STICK TOO MANY',note:'Margo\'s wood pile had thirteen sticks. It was supposed to have twelve. The extra one was holding its breath.',pic:'bug:stickbug'});
+defFind('fi_sticks',{map:'mossywoods',at:[37,12],name:'ONE STICK TOO MANY',note:'Margo\'s wood pile had thirteen sticks. It was supposed to have twelve. The extra one was holding its breath.',pic:'bug:stickbug'});
 
 // ═════════ 7. THE PUDDLE ═════════
 // Light on it, wind on it, and it is always the middle of the night in there.
@@ -317,13 +317,13 @@ const pressDays=()=>num('fi_btn')?Math.floor((G.stats.steps-num('fi_btnAt'))/600
 defObj('fi_button',{w:1,h:1,size:[22,46],label:'Look',talk:s=>button(s),draw(g,x,y,t){g.drawImage(btnArt(BTN.d)(),x-3,y-45);if(num('fi_btn')>3){g.drawImage(often(),x-4,y-43+Math.round(Math.sin(t*.04)*.4));return;}
   const v=String(BTN.show===null?pressDays():BTN.show),w=v.length*4-1;g.fillStyle='#f06858';[...v].forEach((c,i)=>{const b=DIG[+c];for(let k=0;k<15;k++)if(b[k]==='1')g.fillRect(x+8-Math.floor(w/2)+i*4+k%3,y-40+(k/3|0),1,1);});}});
 const button=async s=>{const n=num('fi_btn');
-  if(await s.choose(null,n>3?'The button. Somebody has stuck a yellow note over the counter. It says *"OFTEN"*.':n?`*"PLEASE DO NOT PRESS."* The counter says *${pressDays()}*. That was you.`:['*EXHIBIT E: A BUTTON.* A sign says *"PLEASE DO NOT PRESS."*','There\'s a counter on it. *DAYS SINCE SOMEBODY PRESSED IT: 1204.*'],['Press it','Do not press it'],{cancel:1})){if(!n)await s.read('You don\'t press it. Nobody will ever know how hard that was.');return;}
+  if(await s.choose(null,n>3?'The button. Somebody has stuck a yellow note over the counter. It says *"ZERO. IT IS ALWAYS ZERO."*':n?`*"PLEASE DO NOT PRESS."* The counter says *${pressDays()}*. That was you.`:['*EXHIBIT E: A BUTTON.* A sign says *"PLEASE DO NOT PRESS."*','There\'s a counter on it. *DAYS SINCE SOMEBODY PRESSED IT: 1204.*'],['Press it','Do not press it'],{cancel:1})){if(!n)await s.read('You don\'t press it. Nobody will ever know how hard that was.');return;}
   BTN.d=1;Sfx('click');Sfx('knock',{r:.6,v:.3});await s.wait(10);
   if(n>3){await s.wait(10);BTN.d=0;await s.read('*Click.* It\'s a good button.');return;}
   const from=pressDays();for(let i=1;i<=(from?44:4);i++){BTN.show=Math.round(lerp(from,0,ease.out(i/44)));if(i%3===0)Sfx('tick',{r:1.4,v:.5});await s.wait(1);}BTN.show=0;BTN.d=0;setFlag('fi_btn',n+1);setFlag('fi_btnAt',G.stats.steps);BTN.show=null;Sfx('ding',{r:.7});await s.wait(14);
   const all=World.ents.filter(e=>e.kind==='npc'&&!e.moving);if(!n){for(const e of all){e.dir=dirTo(e.x,e.y,World.player.x,World.player.y);e.emote={k:'!',t:50};}Sfx('emote');await s.wait(60);await s.read(['The counter goes back to *0*. Everybody looks at you.','It doesn\'t do anything else. That was the *whole button*.']);await s.found('fi_button');}
   else await s.read(n===1?'It goes from 0 to *0*. Somebody behind you sighs.':n===2?'*Click.* The counter is starting to look tired.':'*Click.* Somebody walks up, sticks a *note* over the counter, and leaves again without a word.');};
-defFind('fi_button',{map:'museum',at:[1,8],name:'PLEASE DO NOT PRESS',note:'Nobody had pressed the button for 1204 days. Then you came in.',pic:art('btnpic',26,26,p=>{p.stamp(P_(btnArt(0)),2,-8);})});
+defFind('fi_button',{map:'museum',at:[1,8],name:'PLEASE DO NOT PRESS',note:'There is a button in the museum. Nobody had pressed it for 1204 days. Then you came in and pressed it.',pic:art('btnpic',26,26,p=>{p.stamp(P_(btnArt(0)),2,-8);})});
 
 // ═════════ 9. A PLAY BY THE WORMS ═════════
 const stageArt=f=>art('stage'+f,30,34,p=>{const C=ramp('#c83848'),W=ramp('#b07840'),T_=ramp('#8a5c3c');p.grect(1,26,28,3,T_);for(const x of[3,24])p.rect(x,29,3,4,T_[1]);p.grect(2,7,26,19,W);p.rect(5,10,20,15,'#301828');for(let i=0;i<10;i++)p.rect(5+i*2,10,2,14-(i%2),C[i%2?1:2+(i%4===0?1:0)]);
@@ -398,8 +398,8 @@ const capsules=async s=>{const n=num('fi_capsN'),out=async k=>{CAPS.sh=World.t+3
   if(num('fi_capsN')===1){if(await s.choose(null,'The small machine wants a *smaller coin*.',['Use a button from your jacket','Walk on'],{cancel:1}))return;await out(2);await s.read('A tiny capsule rolls out. Inside is an even *smaller* capsule machine.');}
   if(num('fi_capsN')===2){if(await s.choose(null,'It takes *crumbs*. You have a crumb.',['Use the crumb','Walk on'],{cancel:1}))return;await out(3);await s.read(['Something rolls out. You have to lie down on the floor to see it.','It\'s a *capsule machine*.']);}
   if(await s.choose(null,'You can\'t turn that handle. It\'s smaller than your *fingerprint*.',['Blow on it','Walk on'],{cancel:1}))return;Sfx('gust',{r:2,v:.4});await s.wait(30);Sfx('ding',{r:2,v:.6});setFlag('fi_capsN',4);await s.wait(20);
-  await s.read(['*Ding!* The smallest capsule in the world rolls out.','There\'s a note in it. It takes you a while. *"YOU WIN! ASK FOR YOUR PRIZE."*']);if(s.ent('dot'))await s.say('dot','You got *all* the way down? Nobody ever gets all the way down! Here.');await s.give('berry',2);await s.found('fi_caps');};
-defFind('fi_caps',{map:'shop_moss',at:[1,7],name:'THE MACHINE THAT SELLS MACHINES',note:'You bought a capsule. There was a smaller capsule machine in it. You kept going until you had to blow on it.',pic:art('capspic',30,30,p=>{p.stamp(P_(capsArt(0)),0,-1);p.stamp(P_(capsArt(1)),20,11);})});
+  await s.read(['*Ding!* The smallest capsule in the world rolls out.','There\'s a very small note in it. *"YOU WIN! ASK FOR YOUR PRIZE."*']);if(s.ent('dot'))await s.say('dot','You got *all* the way down? Nobody ever gets all the way down! Here.');await s.give('berry',2);await s.found('fi_caps');};
+defFind('fi_caps',{map:'shop_moss',at:[1,7],name:'THE MACHINE THAT SELLS MACHINES',note:'You bought a capsule. There was a smaller capsule machine in it, and an even smaller one in that. The last one was so small that you had to blow on it.',pic:art('capspic',30,30,p=>{p.stamp(P_(capsArt(0)),0,-1);p.stamp(P_(capsArt(1)),20,11);})});
 
 // ═════════ HAPPENING: THE FLOWER POT ═════════
 /** Sprites for my two walkers: [width, height, paint(p, step)], feet on the lowest row but one. */
@@ -412,7 +412,7 @@ const walker=(id,fr)=>{const[w,h,f]=WALKER[id];return art(id+fr,w,h,p=>f(p,fr))(
 {const d0=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){const w=WALKER[id];if(!w)return d0.call(this,g,id,x,y,dir,fr,o);const t=o&&o.t||0;if(id==='fi_brolly'){d0.call(this,g,'frog',x,y,'down',0,o);const im=walker(id,(t>>5)%2);g.drawImage(im,x-12,y-31);return;}const up=o&&o.ent&&o.ent.up,hop=!up&&o&&o.ent&&(t>>3)&1,im=walker(up?'fi_potup':id,hop?1:0);if(up){[0,1,2,3,4].forEach(i=>{const m=BugArt.mini('cricket',i>2?'left':'right',0);g.drawImage(m,Math.round(x-31+i*10),y-18+(i&1)*5);});g.drawImage(im,Math.round(x-26),y-37+Math.round(Math.sin(t*.1)));return;}g.drawImage(im,Math.round((x-im.width/2)*2)/2,y-im.height+3);
   if(o&&o.ent)for(let i=0;i<2;i++){const u=((t+i*34)%68)/68,X0=Math.round(x+(i?8:-6)+Math.sin(u*7)*3),Y0=Math.round(y-22-u*20);g.globalAlpha=1-u;g.fillStyle=i?'#e86a9c':'#4878d8';g.fillRect(X0,Y0-5,1,6);g.fillRect(X0-2,Y0,3,2);g.fillRect(X0+1,Y0-5,2,2);g.globalAlpha=1;}};}
 const potPic=()=>walker('fi_pot',0);
-defHappening('fi_pot',{maps:['mosswick'],weight:9,name:'THE SINGING FLOWER POT',pic:potPic,note:'A flower pot was hopping down the street, singing. You picked it up. There were five crickets under it, and they stopped until you put it back.',
+defHappening('fi_pot',{maps:['mosswick'],weight:9,name:'THE SINGING FLOWER POT',pic:potPic,note:'A flower pot was hopping down the street, singing. You picked it up. There were five crickets under it. They stopped singing until you put it back.',
   run(h){const a=h.spot({min:4,max:7,kind:['path','planks','pave'],open:true});if(!a)return false;h.guest({id:'fi_potG',sprite:'fi_pot',name:'FLOWER POT',label:'Look',x:a[0],y:a[1],go:'cross',speed:30,life:2600,talk:async(s,e)=>{const sing=()=>{for(let i=0;i<6;i++)Sfx('chirp',{r:[1,1.25,1.5,1.25,1.5,2][i],v:.4,in:i*.14});};sing();
     if(foundIt('fi_pot'))return s.read('The flower pot hops around your shoe. It has learned a *new* song.');
     await s.read('A *flower pot* is hopping down the street. It is singing.');const c=await s.choose(null,'It is pretty good.',['Pick it up','Let it go'],{cancel:1});if(c){sing();await s.read('The flower pot hops on. It is a love song. It is about *lettuce*.');await Happen.seen(s,'fi_pot');return;}
@@ -425,16 +425,14 @@ const sock=i=>art('sock'+i,14,16,p=>{const C=ramp(SOCKC[i][0]),K=SOCKC[i][1];p.p
 defHappening('fi_brolly',{maps:['mossywoods'],weight:9,name:'LIGHT SOCKS',pic:brolly,note:'A frog with an umbrella said there would be light socks in the afternoon. Then it rained socks. You did not have an umbrella.',
   run(h){const a=h.spot({min:4,max:7,open:true,kind:['grass','path']});if(!a)return false;h.guest({id:'fi_frogG',sprite:'fi_brolly',name:'FROG',x:a[0],y:a[1],dir:'down',life:3200,wait:1e6,talk:async(s,e)=>{e.dir='down';const F={name:'FROG',pic:'frog'},say=t=>s.say(null,t,F);
     if(foundIt('fi_brolly')||Happen.sky)return say(['Tomorrow: *heavy* socks.','And one boot.']);
-    await say(['This is the *weather*.','Sunny. A little wind. Then *light socks*.']);await s.read('You look up. There isn\'t a *single* cloud.');await say('Wait.');await s.wait(40);
+    await say(['Here is the *weather*.','Sunny. A little wind. Then *light socks*.']);await s.read('You look up. There isn\'t a *single* cloud.');await say('Wait for it.');await s.wait(40);
     const p=World.player,T0=World.t,r=seeded(T0+3),L=Array.from({length:38},(_,i)=>({x:i?p.px+8+(r()-.5)*230:p.px+6,y:i?p.py+14+(r()-.5)*190:p.py-11,at:i?60+r()*300:0,c:i%6,sp:r()*6,l:r()<.5}));
     h.show({life:760,draw(g,t){const T=World.t-T0,c=World.cam,out=T>640?clamp((T-640)/80,0,1):0;g.globalAlpha=1-out;for(const q of L){const k=(T-q.at)/70;if(k<0)continue;const d=k>=1,x=q.x-c.x+(d?0:Math.sin(q.sp+k*8)*7*(1-k)),y=q.y-c.y-(d?0:(1-k)*190),im=sock(q.c);g.fillStyle='rgba(20,30,20,.25)';if(!d)g.fillRect(Math.round(q.x-c.x-4),Math.round(q.y-c.y+5),9,2);g.save();g.translate(Math.round(x),Math.round(y));g.rotate(d?(q.l?1.57:-1.57)*(q===L[0]?.18:1):Math.sin(q.sp+k*9)*.7);g.drawImage(im,-7,-8);g.restore();}g.globalAlpha=1;}});
     await s.wait(66);Sfx('pop',{r:.8,v:.6});await s.jump('player',1.2);await s.wait(30);await s.read('A *sock* lands on your head.');for(let i=0;i<9;i++){Sfx('drop',{r:rnd(.7,1.3),v:.35});await s.wait(18);}await say(['*Light* socks.','Tomorrow it will be *heavy* socks.']);await s.wait(20);await s.read('Far away, somebody yells: *"WHO TOOK MY SOCKS?"*');await h.seen(s,'fi_brolly');}});}});
 
 // ═════════ WHERE IT ALL IS ═════════
 extendMap('mosswick',{objects:[['fi_seesaw',20,5,{}],['fi_stump',15,28,{}],['fi_mitfence',36,16,{}]],npcs:[{id:'fi_ben',name:'BEN',sprite:'kid3',x:23,y:6,dir:'right',noturn:false,if:()=>G.quest!=='c12_blue',talk:benTalk}]});
-// the wood pile closes a corner by the water: somebody whose save has them standing in it starts next to the fire instead
-{const m=MAPS.mossywoods,was=m.onLoad;m.onLoad=function(){if(was)was.call(this);const p=World.player;if(p.y===14&&(p.x===40||p.x===41))World.place(p,39,16);};}
-extendMap('mossywoods',{objects:[...SCALE.map((q,i)=>['fi_log',LX+i,LY,{n:i}]),['fi_treegap',43,4,{z:5.01}],['fi_paws',43,5,{}],['fi_gapball',42,5,{}],['fi_sticks',41,15,{}],['fi_puddle',8,40,{}]],
+extendMap('mossywoods',{objects:[...SCALE.map((q,i)=>['fi_log',LX+i,LY,{n:i}]),['fi_treegap',43,4,{z:5.01}],['fi_paws',43,5,{}],['fi_gapball',42,5,{}],['fi_sticks',37,12,{}],['fi_puddle',8,40,{}]],
   gates:{fi_treegap:[44,5]},exits:[{x:43,y:4,w:2,h:1,to:'fi_lostballs',at:'gap',dir:'up',fixed:true}]});
 extendMap('margocabin',{objects:[['fi_mug',1,5,{}]]});
 extendMap('museum',{objects:[['fi_button',1,8,{}]]});

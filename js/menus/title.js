@@ -254,8 +254,8 @@ let loading=false;
 async function newGame(){
   if(!Save.works()&&!await Scenes.push('confirm',{title:'THIS BROWSER CANNOT SAVE',text:'You can play, but nothing will be kept. A *private window* or a full phone does that.',yes:'Play anyway',no:'Back'}))return;
   let slot=0;if(Save.any())slot=await Scenes.push('slots',{mode:'new'});if(slot===null||slot===undefined)return;
-  if(!await Scenes.push('guidance'))return;
-  const name=await Scenes.push('naming',{});if(!name)return;
+  const was=[Opts.help,Opts.arrows,Opts.helpSet];if(!await Scenes.push('guidance'))return;
+  const name=await Scenes.push('naming',{});if(!name){[Opts.help,Opts.arrows,Opts.helpSet]=was;saveOpts();return;}   // no new game after all: the other saves keep the guide they had
   await Fx.to(1,20);Fx.cover=0;await Scenes.push('prologue');
   G=freshState();G.name=name;beginStory(slot);
 }

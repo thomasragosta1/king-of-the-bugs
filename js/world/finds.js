@@ -13,7 +13,7 @@ function defFind(id,d){FINDS[id]=Object.assign({id},d);}
 function defHappening(id,d){HAPPENINGS[id]=Object.assign({id,weight:10},d);if(d.name)defFind(id,{map:null,name:d.name,note:d.note,pic:d.pic,happening:true});}
 /** A little picture painted once and kept: const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` (any size, it stands on its tiles) or `pic` */
 const findArt=(k,w,h,paint)=>{let c;return p=>{if(p instanceof Px){p.w=w;p.h=h;p.d=new Uint32Array(w*h);paint(p);return;}return c||(c=pxCanvas(w,h,paint));};};
-const foundIt=id=>G.finds.some(f=>f.id===id);
+const foundIt=id=>G.finds.some(f=>f.id===id),foundAll=()=>G.finds.filter(f=>FINDS[f.id]);
 /** await s.found('picnic') writes it in the notebook. True the first time. */
 S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('In your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});return true;};
 
@@ -80,7 +80,7 @@ const Happen={
 // ═════════ SCENE: NOTEBOOK ═════════
 // Every odd thing you came across, newest first. It never says how many there are.
 Scenes.register('notebook',{
-  enter(){this.page=null;this.rows=[...G.finds].reverse().filter(f=>FINDS[f.id]);delete UI._lists.finds;UI.setFocus('finds:0','notebook');},
+  enter(){this.page=null;this.rows=foundAll().reverse();delete UI._lists.finds;UI.setFocus('finds:0','notebook');},
   place(f){const m=MAPS[f.map];return m?MenuKit.place(f.map):'';},
   update(){const L=this.rows;if(this.page!==null){if(Input.pressed('b')||Input.pressed('a')){Sfx('close');Input.eat('a');this.page=null;}else for(const[d,b]of[[-1,'left'],[1,'right']])if(Input.repeat(b)&&L[this.page+d])this.turn(this.page+d);return;}
     if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
