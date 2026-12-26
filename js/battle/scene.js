@@ -197,7 +197,7 @@
       }else{
         foe.on=true;foe.x=-430;foe.dark=true;await Promise.all([enter,this.tw(foe,{x:0},30)]);foe.dark=false;foe.white=6;this.tw(foe,{plate:1},14);
         if(F.d.bug.gold){Sfx('star');this.spark(foe,'#ffe860',14);}
-        await this.say(o.first?`You caught ${F.label(F.d).replace('Wild','the wild')} by surprise!`:F.d.bug.gold?`A *golden* ${F.d.name}! Look at it shine!`.replace(/\*/g,''):`A wild ${F.d.name} appeared!`);
+        await this.say(o.hello?o.hello:o.first?`You caught ${F.label(F.d).replace('Wild','the wild')} by surprise!`:F.d.bug.gold?`A *golden* ${F.d.name}! Look at it shine!`.replace(/\*/g,''):`A wild ${F.d.name} appeared!`);
       }
       this.tw(you,{x:-150},18,ease.in);this.thrown={x:120,y:200,t:0};this.tw(this.thrown,{x:126},16).then(()=>{this.thrown=null;});await this.w(16);
       if(F.ally){const s=this.sp.ally;this.seat(s,F.ally);s.on=true;s.x=-160;this.tw(s,{x:0},22);}

@@ -2,6 +2,7 @@
 //   node tools/sim.js            everything
 //   node tools/sim.js data|fights|species|moves|xp   one section
 //   node tools/sim.js fights 2000                    more fights per row
+// Counts the first hundred plus the twelve you catch on a line (WATER_BUGS). "species" lists those twelve on their own, with their place among everybody.
 const vm=require('vm'),fs=require('fs'),path=require('path');
 const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout});
 for(const f of['core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])
@@ -10,7 +11,7 @@ const section=process.argv[2]||'all',N=+process.argv[3]||400;
 
 vm.runInContext(`(${async function(section,N){
   // ── repeatable dice ──
-  Math.random=seeded(20240607);
+  Math.random=seeded(20240607);for(const id of WATER_BUGS)if(!DEX.includes(id))DEX.push(id);
   const pct=x=>(100*x).toFixed(0).padStart(3)+'%',avg=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length),out=s=>console.log(s),head=s=>out('\n── '+s+' '+'─'.repeat(Math.max(0,70-s.length)));
 
   // ── a player who reads the arrows but isn't a machine ──
@@ -32,7 +33,7 @@ vm.runInContext(`(${async function(section,N){
     };
     return new Proxy(v,{get:(t,k)=>k in t?t[k]:()=>undefined});
   }
-  const party=list=>{G=freshState();G.party=list.map(([id,lv,p])=>newBug(id,lv,p));};
+  const party=list=>{G=freshState();G.flags.humTold=true;G.party=list.map(([id,lv,p])=>newBug(id,lv,p));};
   async function fight(mine,o,skill,extra={}){party(mine);G.hum=extra.hum||0;const v=player(skill,extra);v.log=extra.log;for(const[k,n]of Object.entries(v.items))addItem(k,n);const F=new Fight(o),r=await F.run(v);return{win:!!r.win,turns:F.turn,left:F.mine.filter(f=>f.hp>0).length,F};}
   async function rate(mine,o,skill,extra){let w=0;const t=[];for(let i=0;i<N;i++){const r=await fight(mine(),o(),skill,extra);if(r.win)w++;t.push(r.turns);}return{win:w/N,turns:avg(t)};}
 
@@ -84,6 +85,8 @@ vm.runInContext(`(${async function(section,N){
     const rows=Object.entries(res).filter(([id])=>id!=='king').sort((a,b)=>b[1][30][0]-a[1][30][0]);const show=([id,r])=>`${id.padEnd(15)} ${[12,30,50].map(l=>pct(r[l][0])).join(' ')}   ${r[30][1].toFixed(1)} turns`;
     out('  strongest\n    '+rows.slice(0,14).map(show).join('\n    '));out('  best at 12: '+Object.entries(res).sort((a,b)=>b[1][12][0]-a[1][12][0]).slice(0,10).map(([id,r])=>id+pct(r[12][0])).join(' · '));
     out('  starters:\n    '+rows.filter(([id])=>BUGS[id].starter).map(show).join('\n    '));out('  weakest\n    '+rows.slice(-12).map(show).join('\n    '));
+    const place=(id,l)=>Object.keys(res).filter(o=>o!=='king'&&res[o][l][0]>res[id][l][0]).length+1;
+    out(`  caught on a line (and place out of ${rows.length} at 12, 30, 50):\n    `+rows.filter(([id])=>WATER_BUGS.includes(id)).map(r=>show(r)+'   place '+[12,30,50].map(l=>String(place(r[0],l)).padStart(3)).join(' ')).join('\n    '));
     for(const l of[12,30,50])out(`  mean length at ${l}: ${avg(rows.map(r=>r[1][l][1])).toFixed(1)} turns`);
   }
 

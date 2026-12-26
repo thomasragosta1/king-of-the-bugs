@@ -41,9 +41,9 @@ const LATE=['titan','triops','railworm','deathhawk','giantbee','tarhawk','hisser
     hisser:'1 Headbutt|1 Curl Up|1 Stink Cloud|20 Knock Knock|30 Shell Slam|40 Champion Throw|50 Boiling Spray|58 Titan Press',
     antmimic:'1 Bite|1 Pounce|1 Blend In|20 Paper Cut|30 Express Delivery|40 Surprise Inside|50 Fang Rush|58 Death Ray (Mild)',
   };
-  LATE.forEach((id,i)=>{const[name,type,hp,atk,def,spd,home]=D[id];BUGS[id]={id,no:101+i,name,type,base:{hp,atk,def,spd},evo:null,home,rare:2};LEARN[id]=L[id].split('|').map(e=>{const j=e.indexOf(' ');return[+e.slice(0,j),e.slice(j+1)];});});}
+  LATE.forEach((id,i)=>{const[name,type,hp,atk,def,spd,home]=D[id];BUGS[id]={id,no:113+i,name,type,base:{hp,atk,def,spd},evo:null,home,rare:2};LEARN[id]=L[id].split('|').map(e=>{const j=e.indexOf(' ');return[+e.slice(0,j),e.slice(j+1)];});});}
 /** The dex only grows once the list is yours. Before that it is a hundred, and says so. */
-function dexPages(){const on=PO();for(const id of LATE){const i=DEX.indexOf(id);if(on&&i<0)DEX.push(id);else if(!on&&i>=0)DEX.splice(i,1);}}
+DEX_EXTRA.push({ids:LATE,when:()=>PO()});const dexPages=dexSync;
 
 // ═════════════ THE EIGHT: PICTURES ═════════════
 function part(p,fn,o={}){const q=new Px(64,64);fn(q);q.unclip();if(o.line!==null)q.outline(o.line||'auto',{k:o.k||.3});p.stamp(q,0,0);return q;}
@@ -286,7 +286,7 @@ World.update=function(...a){const r=worldUpdate.apply(this,a);after(this);return
 const drawEntWas=World.drawEnt;
 World.drawEnt=function(e){if(!e.flat)return drawEntWas.call(this,e);X.save();X.translate(e.px+12,e.py+10);X.rotate(-Math.PI/2);X.translate(-e.px-8,-e.py-8);drawEntWas.call(this,e);X.restore();};
 /** Runs every frame, and does nothing at all until the credits have rolled. */
-function after(W){if(!G||!W.map)return;if(!G.flags.gameDone){if(DEX.length>100)dexPages();return;}
+function after(W){if(!G||!W.map)return;if(!G.flags.gameDone){if(DEX.length>100&&DEX.some(id=>LATE.includes(id)))dexPages();return;}
   if(!Script.running)EVE.to=0;if(EVE.k!==EVE.to)EVE.k=clamp(EVE.k+Math.sign(EVE.to-EVE.k)*.011,0,1);
   const free=!Script.running&&!Dialog.active&&Scenes.is('world')&&W.player&&!W.player.moving&&Fx.cover<=0;nextTick.idle=free?nextTick.idle+1:0;
   if((++nextTick.n&31)===0)dexPages();

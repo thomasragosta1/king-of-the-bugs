@@ -33,6 +33,7 @@ function freshState(){return{
   goldDex:{},                 // species id → true once you have had a golden one
   hatching:[],                // [{item,species,steps,need}]
   finds:[],                   // odd things in the notebook, oldest first: [{id,map}], see world/finds.js
+  fish:{casts:0,got:{},things:{},maps:{},row:0},   // crumb fishing: got = species → {n,best (mm)}, things = thing → count, maps = where something bit, row = in a row
   stats:{steps:0,battles:0,wins:0,catches:0,golden:0,perfect:0,time:0,swats:0,scores:{}},
   uid:1,
 };}

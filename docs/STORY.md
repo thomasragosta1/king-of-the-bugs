@@ -64,6 +64,7 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
 | **JESSE** | jesse | Jokes as armour. Short sentences. Goes quiet when it matters. Use they/them. |
 | **BUG KID PIP** | pip | Eight years old, permanently shouting with joy. |
 | **HIKER MARGO** | margo | Warden of the Woods. Big laugh, big boots. |
+| **MISS PLUNK** | plunk | At the pond in Mossy Woods. Tiny, whispers, because bugs can hear. Polite to every bug, very sure of herself. Hooks are *rude*. Margo's old friend and exact opposite. After chapter 1 she keeps count: gifts at 5, 10 and 16 different bugs on the string and at 6 and 12 other things, and one true hint at a time. A save from before she moved in gets the rod by parcel. |
 | **BOATMAN CLYDE** | clyde | Laid-back. Devoted to his wife BARB, who loves Giant Water Bugs. |
 | **POND KING SAL** | sal | Self-appointed royalty. Paper crown. Terrible at being king, secretly lovely. |
 | **SCOUT TOMI** | tomi | Badge-obsessed, by the book. |
@@ -97,9 +98,10 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 1. Wake up in the Entomology Dept. Marshall, Fern, three bugs on a tray, "which one of these was yours?" There is a fourth jar, empty, cracked, with a torn label: **"—ING"**. Marshall slides it behind his back.
 2. Step into **Mosswick Village**. Ten years have passed. Pip decides you are a legend. First battle, and first catch, taught by doing.
 3. Your house is a museum with an entry fee. The curator (**MR. PETTIBONE**) won't believe you're you. Take the tour of your own life, find the mistake in the exhibit (the photo caption calls the bug in your childhood photo "unidentified crustacean"), get your old **BUG NET** and hat back.
-4. Mossy Woods. Shake the fruit trees for Margo: find the **MONARCH CHRYSALIS** (it hatches in your bag as you walk; hatching is required and quick).
-5. First patch of **THE QUIET**. A grey clearing, no music, a bug that has forgotten how to fly. Beat the thing in the grass (a *Quiet Mite*), and the colour floods back.
-6. Margo, Warden of the Woods → **MOSS CREST**. "Eight of these, kid. Nobody's got all eight since… huh. Since anybody." The south gate opens.
+4. Mossy Woods. Shake the fruit trees for Margo: find the **MONARCH CHRYSALIS** (it hatches in your bag as you walk; hatching is required and quick). Put her three trail signs back up.
+5. The pond, right beside the village path. Margo shouts you over to **MISS PLUNK**, who needs somebody who can keep quiet. A stick, a string and a cookie crumb: she gives you the **CRUMB ROD** and talks you through the first cast. The first catch is always a **GLASSWORM** ("Look again."). It can't be failed. The calmest minute and a half in the chapter, on purpose: then, all at once, every bird goes quiet. (If the chrysalis hasn't hatched yet, you walk first.)
+6. First patch of **THE QUIET**. A grey clearing, no music, a bug that has forgotten how to fly. Beat the thing in the grass (a *Quiet Mite*), and the colour floods back.
+7. Margo, Warden of the Woods → **MOSS CREST**. "Eight of these, kid. Nobody's got all eight since… huh. Since anybody." The south gate opens.
 
 **Ch 2 · WEEDS** (9–14) — maps: `murkypond`, `lilyport`, `barbs`, `salpalace`
 1. The boardwalk is chained by order of THE KING. (There's a king? He's wearing a paper crown.)

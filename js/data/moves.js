@@ -257,6 +257,19 @@ const MOVES={},LEARN={};
   learn('holebeetle','1 Static|5 Curl Up|12 Zero Gravity|20 Tractor Beam|28 Half-Life|36 Ground Pound|44 Black Hole');
   learn('redtape','1 Paper Cut|5 Hush|12 Silk Shot|20 Please Hold|28 Red Tape|36 Half-Life|44 Return Stamp|50 Deafening Quiet');
   learn('king','1 Bite|5 Curl Up|10 Roll Out|15 Compost|22 Shell Slam|30 Dig|38 Ground Pound|46 Royal Decree|50 All Hail');
+  // With a crumb on a line
+  learn('waterscorpion','1 Splash|4 Ambush|9 Air Bubble|14 Toe Biter|20 Root Drain|27 Gone Fishing|35 Raptor Strike|43 Monsoon');
+  learn('glassworm','1 Splash|4 Flicker|9 Dizzy Whirl|14 Air Bubble|18 Jet Stream|24 Dig|31 Moonbeam|42 Deep Pressure');
+  learn('bellspider','1 Sting|4 Silk Shot|9 Air Bubble|15 Pincer Snap|21 Gone Fishing|28 Toxin|34 Fang Rush|42 Deep Sting');
+  learn('hellgrammite','1 Splash|4 Bite|10 Toe Biter|16 Dig|22 Hundred Feet|28 Snip Snap|35 Tidal Slam');
+  learn('dobsonfly','1 Splash|4 Bite|10 Toe Biter|16 Dig|24 Wing Buffet|24 Snip Snap|31 Dive Bomb|38 Champion Throw|45 Hurricane');
+  learn('rattail','1 Spore Puff|5 Slime Trail|10 Air Bubble|16 Root Drain|22 Drain Gurgle|28 Dig|34 Cocoon');
+  learn('dronefly','1 Spore Puff|5 Slime Trail|10 Air Bubble|16 Root Drain|22 Drain Gurgle|28 Dig|36 Waggle Dance|36 Dive Bomb|45 Hurricane');
+  learn('moneyspider','1 Gust|4 Silk Shot|9 Numbing Jab|15 Long Migration|21 Tailwind|27 Swarm Call|35 Glue Cannon|43 Hurricane');
+  learn('tigerbeetle','1 Bite|4 Swift Dart|9 Jaw Lock|15 Snip Snap|21 Dig|28 Express Delivery|35 Raptor Strike|44 Stampede');
+  learn('fairyshrimp','1 Splash|4 Swift Dart|9 Dizzy Whirl|15 Rowing Kick|21 Tun Mode|28 Hundred Feet|35 Tidal Slam|42 Monsoon');
+  learn('waterflea','1 Splash|4 Bean Hop|9 Headbutt|15 Ripple|20 Jet Stream|26 Swarm Call|32 Overclock|39 Tidal Slam|47 Monsoon');
+  learn('horseshoe','1 Splash|5 Headbutt|11 Curl Up|17 Dig|23 Undertow|30 Shell Slam|36 Moonbeam|42 Tidal Slam|48 Titan Press');
 })();
 
 /** The ultimate for each type, used when the HUM meter is full. Never misses, never fails. */

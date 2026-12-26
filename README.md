@@ -2,7 +2,7 @@
 
 You wake from a ten-year nap with somebody else's bug.
 
-A bug-catching adventure for the browser, in the spirit of the old handheld games: walk through towns and tall grass, catch bugs, raise a team, win eight Crests. Then it goes somewhere else entirely.
+A bug-catching adventure for the browser, in the spirit of the old handheld games: walk through towns and tall grass, catch bugs, fish for them with a cookie crumb, raise a team, win eight Crests. Then it goes somewhere else entirely.
 
 **Play:** https://thomasragosta1.github.io/king-of-the-bugs/
 
@@ -16,11 +16,22 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 | Talk, use, confirm | Tap the thing, or **A** | Z, Space or Enter | A |
 | Back | **B** | X or Escape | B |
 | Run | Hold **B**, or tap somewhere further away | Hold Shift | Hold B or a trigger |
+| Fish | Tap the water, then tap again at the big splash | Face the water and press Z, then Z again at the big splash | Face the water and press A, then A again at the big splash |
 | Menu | **MENU** | M or Tab | Start |
 
 A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
 
 Not everything is part of the story. There are odd things tucked away all over the world, and some that happen when you aren't looking for them. Nobody will tell you where. The ones you find go in your notebook, under **MENU → Quest → Odd things**.
+
+## Fishing
+
+Early on, a very quiet old lady gives you a stick, a string and a cookie crumb. There is no hook: the bugs grab the crumb and won't let go. It works at any water, and at holes in the sand.
+
+Cast, watch the float, ignore the small nibbles and wait for the **big splash**. If it's a big one, keep pressing until it's out. Every place has its own bugs, and some of them never come to anything but a crumb. Now and then it isn't a bug at all.
+
+What you pull out, and how big it was, goes in your fishing log: **MENU → Quest → Fishing log**, or the crumb rod in your bag.
+
+## Settings
 
 The guide, text speed, running, left-handed buttons, sound and more are under **MENU → Options**.
 

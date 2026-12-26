@@ -38,7 +38,7 @@ const WHITE='#fbf8f0',INKY='#241a2a';
 const OW={W:48,H:56,X:16,G:52}; // canvas size, x of column 0, lowest row of the feet
 
 /** Body proportions: b = extra half width, t = torso rows, l = leg rows */
-const OWB={kid:{b:-1,t:5,l:3},slim:{b:0,t:7,l:4},normal:{b:0,t:7,l:4},tall:{b:0,t:8,l:6},wide:{b:1,t:7,l:4},round:{b:2,t:7,l:3},huge:{b:3,t:9,l:5},old:{b:0,t:6,l:4}};
+const OWB={kid:{b:-1,t:5,l:3},slim:{b:0,t:7,l:4},normal:{b:0,t:7,l:4},tall:{b:0,t:8,l:6},wide:{b:1,t:7,l:4},round:{b:2,t:7,l:3},huge:{b:3,t:9,l:5},old:{b:0,t:6,l:4},tiny:{b:0,t:5,l:3}};
 
 const HAIR_OW={
 short:[
@@ -357,6 +357,16 @@ bucket:[
 '.aaaaaaaaaaaaaa. .aaaaaaaaaaaaaa. .aaaaaaaaaaaaaa.',
 '.aaaaaaaaaaaaaa. aaaaaaaaaaaaaaa. .aaaaaaaaaaaaaa.',
 '..dddddddddddd.. .dddddddddddd... ................'],
+rain:[ // sou'wester: turned up a little in front, long down the back
+'.....aabaaa..... .....aaaaaa..... .....aaabaa.....',
+'...aaaabaaaaa... ...aaaabaaaa.... ...aaaaabaaaa...',
+'..aaaaabaaaaaa.. ..aaaaaabaaaaa.. ..aaaaaabaaaaa..',
+'..aaaaabaaaaaa.. ..aaaaaabaaaaa.. ..aaaaaabaaaaa..',
+'..bbbbbbbbbbbb.. ..bbbbbbbbbbbb.. ..bbbbbbbbbbbb..',
+'.aaaaaaaaaaaaaa. .aaaaaaaaaaaaaa. .aaaaaaaaaaaaaa.',
+'aaaddddddddddaaa .aaaddddddaaaaaa aaaaaaaaaaaaaaaa',
+'aa............aa ..........aaaaaa aaaaaaaaaaaaaaaa',
+'................ .............aaa .aaaaaaaaaaaaaa.'],
 feather:[ // green felt hat with a feather (Margo)
 '............cc.. .........cc..... ..cc............',
 '.....aaaa..cc... .....aaa.cc..... ...cc..aaaa.....',
@@ -513,9 +523,9 @@ veil:[ // beekeeper hat; the gauze itself is painted by owVeil
 'aaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaa'],
 };
 /** Rows above the skull where each hat mask starts */
-const HAT_UP={cap:1,capback:1,beanie:2,beret:1,straw:3,brim:3,pith:2,scout:3,bucket:3,feather:4,paper:3,bottlecap:3,mushroom:3,hardhat:2,swat:1,courier:2,captain:2,nurse:2,toque:4,turban:2,wrap:1,hijab:1,hood:1,headband:0,bow:2,boppers:6,visor:0,goggles:1,veil:2};
+const HAT_UP={rain:3,cap:1,capback:1,beanie:2,beret:1,straw:3,brim:3,pith:2,scout:3,bucket:3,feather:4,paper:3,bottlecap:3,mushroom:3,hardhat:2,swat:1,courier:2,captain:2,nurse:2,toque:4,turban:2,wrap:1,hijab:1,hood:1,headband:0,bow:2,boppers:6,visor:0,goggles:1,veil:2};
 /** Hats that hide the hair on top (the mask is clipped below this skull row), or all of it */
-const HAT_CLIP={cap:3,capback:2,beanie:4,beret:2,straw:2,brim:2,pith:3,scout:2,bucket:2,feather:2,mushroom:2,hardhat:4,swat:9,courier:3,captain:3,toque:2,turban:3,wrap:99,hijab:99,hood:4,veil:1,paper:0};
+const HAT_CLIP={rain:3,cap:3,capback:2,beanie:4,beret:2,straw:2,brim:2,pith:3,scout:2,bucket:2,feather:2,mushroom:2,hardhat:4,swat:9,courier:3,captain:3,toque:2,turban:3,wrap:99,hijab:99,hood:4,veil:1,paper:0};
 
 /** Paint one view (0 down, 1 left, 2 up) of a text mask. pal maps letters to ramps. clipRow drops lines above that skull row. */
 function owMask(p,rows,view,pal,x,y,up,o={}){
@@ -572,6 +582,8 @@ function owFace(p,S,q){
   const g=S.glasses,gc=S.glassesC||'#1c1824';
   if(g==='square'){for(const i of f?[3,9]:[2]){const w=4;p.rect(x+i,hy+4,w,3,gc);p.set(x+i+1,hy+5,'#98a4cc');}if(f)p.rect(x+7,hy+4,2,1,gc);else p.rect(x+6,hy+4,3,1,gc);}
   if(g==='round'||g==='small'){for(const i of f?[4,9]:[3]){p.rect(x+i,hy+4,3,1,gc);p.set(x+i+(i===4||!f?0:2),hy+5,'#d8f0ff');p.set(x+i+(i===4||!f?2:0),hy+5,'#d8f0ff');p.rect(x+i,hy+7,3,1,mixHex(gc,s[2],.35));}if(f)p.rect(x+7,hy+4,2,1,gc);else p.rect(x+6,hy+4,3,1,gc);}
+  if(g==='big'){ // as big as saucers, and her eyes with them
+    for(const i of f?[3,9]:[2]){const w=4;p.rect(x+i,hy+3,w,1,gc);p.rect(x+i,hy+7,w,1,mixHex(gc,s[2],.3));for(let j=4;j<7;j++){p.set(x+i-1,hy+j,gc);p.set(x+i+w,hy+j,gc);p.rect(x+i,hy+j,w,1,j===4?'#eefaff':'#cfeaf6');}const e=x+i+(f?(i<8?2:1):1);p.rect(e,hy+5,1,2,dark);p.set(e,hy+4,dark);p.set(e+(f&&i>8?1:-1),hy+4,'#ffffff');}if(!f)p.rect(x+7,hy+4,2,1,gc);}
   if(g==='shades'){for(const i of f?[4,9]:[2]){p.rect(x+i,hy+5,3,2,gc);p.set(x+i,hy+5,'#7080a8');}if(f)p.rect(x+7,hy+5,2,1,gc);else p.rect(x+5,hy+5,4,1,gc);}
   if(S.paint)for(const i of f?[4,5,10,11]:[3,4])p.set(x+i,hy+7,S.paint);
 }
@@ -787,7 +799,7 @@ const HATS_BY_GEAR={
   capcap:{hat:'mushroom',hatC:'#c0703a',hatC2:'#e8c890',hatC3:'#fbf0d8'},antennae:{hat:'boppers',hatC:'#f05a98',hatC2:'#8a58c8'},
   beeveil:{hat:'veil',hatC:'#f4e6b8',hatC2:'#b08040',veilDown:true},luchador:{mask:true,maskC:'#2f68d8',mask2C:'#f8c838'},
   swathelm:{hat:'swat',hatC:'#f4d020',hatC2:'#343444',hatC3:'#90b8e0'},antcap:{hat:'hardhat',hatC:'#e87828',hatC2:'#fbf0d0',antennae:true},
-  alien:{hat:'courier',hatC:'#2c3f80',hatC2:'#f0c040'},crown:{hat:'bottlecap',hatC:'#c8d0dc',hatC2:'#d8403c'},
+  alien:{hat:'courier',hatC:'#2c3f80',hatC2:'#f0c040'},bucket:{hat:'bucket',hatC:'#f0e2bc',hatC2:'#3f8fb0'},crown:{hat:'bottlecap',hatC:'#c8d0dc',hatC2:'#d8403c'},
 };
 const TOPS_BY_GEAR={
   red:{top:'jacket',topC:'#e0402f',topC2:'#f4ead8',innerC:'#fbf8f0'},vest:{top:'vest',topC:'#b89858',innerC:'#e8f0e8',sleeveC:'#e8f0e8',sleeve:'short'},
@@ -925,7 +937,7 @@ topknot:{back(c,r){const m=c.blobs([[34,3,7,6]]);c.paint(m,r);c.line([[30,3],[34
 
 // ── hats, in portrait space. a = main ramp, b = second, w = third (usually white) ──
 /** Hair above this line is hidden by the hat (portrait y). Missing = the hat sits on top of the hair. */
-const HAT_CUT={cap:23,capback:23,beanie:24,beret:19,straw:21,brim:21,pith:23,scout:21,bucket:21,feather:21,mushroom:22,hardhat:22,swat:21,courier:22,captain:22,toque:19,turban:22,wrap:99,hijab:99,hood:26,veil:21,nurse:-9};
+const HAT_CUT={rain:22,cap:23,capback:23,beanie:24,beret:19,straw:21,brim:21,pith:23,scout:21,bucket:21,feather:21,mushroom:22,hardhat:22,swat:21,courier:22,captain:22,toque:19,turban:22,wrap:99,hijab:99,hood:26,veil:21,nurse:-9};
 const HATS={
 cap(c,a,b){const m=c.shape([[17,28,1],[16,17],[24,7],[37,3],[50,6],[58,15],[60,26,1],[48,24],[34,25]],a,{sh:4});c.shape([[36,25,1],[33,15],[38,5,1],[48,6],[56,13],[59,25,1],[48,23]],b,{in:m,sh:3});c.line([[37,4],[31,14],[33,25]],a[1],{in:m});c.dot(38,3,3,1.6,a[3],{ink:inkOf(a)});c.shine([[22,16],[27,10],[31,8],[28,14],[25,20]],a,m,4);
   c.shape([[32,26,1],[44,21],[58,22],[69,28,1],[68,33],[56,30],[44,29],[34,32,1]],a,{sh:3});c.line([[36,30],[46,28],[57,29],[67,32]],a[0]);},
@@ -942,6 +954,8 @@ scout(c,a,b){const m=c.shape([[22,21,1],[21,10],[28,0],[37,3],[44,-1],[53,8],[55
   c.shape([[1,25],[10,20],[26,19],[40,18],[56,19],[69,21],[76,26],[66,29],[50,28],[38,27],[20,28],[8,29]],a,{sh:3});c.dot(46,17,3,3,'#f0c840',{ink:'#6a4818'});},
 bucket(c,a,b){const m=c.shape([[20,20,1],[22,7],[29,2],[45,2],[53,7],[56,20,1]],a,{sh:4});c.line([[24,8],[38,6],[52,8]],a[1],{in:m});c.shine([[25,14],[28,7],[33,6],[31,12],[28,17]],a,m,4);c.shape([[19,21,1],[20,15],[38,13],[55,15],[57,21,1]],b,{sh:2});
   c.shape([[9,31],[13,23],[22,19],[38,18],[55,19],[64,23],[69,32],[56,29],[38,26],[21,29]],a,{sh:3});c.line([[15,26],[24,23],[38,22],[54,23],[64,27]],a[1]);},
+rain(c,a,b){const m=c.shape([[18,20,1],[18,8],[26,0],[38,-3],[50,0],[57,8],[58,20,1]],a,{sh:5});for(const l of[[[38,-2],[37,15]],[[37,-2],[27,5],[24,15]],[[39,-2],[49,5],[52,15]]])c.line(l,a[1],{in:m});c.shine([[21,12],[25,5],[31,1],[29,7],[25,15]],a,m,4);c.shape([[17,20,1],[18,14],[38,11],[57,14],[59,20,1]],b,{sh:2});
+  const k=c.shape([[3,40],[5,29],[14,19],[26,16],[38,15],[52,16],[63,20],[72,30],[74,41],[66,34],[56,25],[38,22],[21,25],[11,34]],a,{sh:3});c.line([[9,31],[18,23],[38,19],[56,22],[67,31]],a[1],{in:k});c.line([[16,20],[26,17],[36,16]],a[4],{in:k});},
 feather(c,a,b,w){c.shape([[50,17,1],[52,6],[58,-3],[66,-6,1],[66,4],[60,13]],w,{sh:2});c.line([[53,16],[58,6],[64,-3]],w[0]);c.shape([[19,22,1],[18,12],[26,3],[37,6],[46,2],[55,10],[57,22,1]],a,{sh:4});c.line([[27,5],[35,10],[45,4]],a[1]);c.shape([[18,22,1],[18,15],[38,13],[56,15],[58,22,1]],b,{sh:2});
   c.shape([[3,29],[9,21],[24,19],[40,18],[56,19],[69,21],[73,29],[60,28],[40,26],[20,28]],a,{sh:3});},
 paper(c,a,b,w){const m=c.shape([[17,24,1],[13,4,1],[23,12,1],[27,-1,1],[35,10,1],[42,-3,1],[47,10,1],[57,-1,1],[57,12,1],[64,4,1],[59,24,1],[38,20]],a,{sh:4});c.line([[17,21],[38,17],[59,21]],a[1],{in:m});c.line([[27,0],[28,19]],a[1],{in:m});c.line([[42,-2],[43,18]],a[1],{in:m});c.dot(23,16,2.2,2.2,b[2],{ink:b[0]});c.dot(37,14,2.6,2.6,w[2],{ink:w[0]});c.dot(51,15,2.2,2.2,b[2],{ink:b[0]});},
@@ -1047,7 +1061,7 @@ function bigMouth(p,mx,my,S,mood,o){
   if(mood==='worried'){if(o.talk)open(3,3);else for(let x=-4;x<=4;x++)p.set(mx+x,my+[0,1,0,1][(x+8)&3],ln);return;}
   if(mood==='sleepy'){if(o.talk)open(2,4);else{row(1,-2,2,ln);p.set(mx+4,my+2,'#a8d8f0');p.set(mx+4,my+3,'#a8d8f0');}return;}
   if(o.talk){open(S.lips?3:4,4,true);return;}
-  row(0,-3,3,ln);p.set(mx-4,my-1,ln);p.set(mx+4,my-1,ln);if(S.smirk||S.eyes==='sharp'){p.set(mx+5,my-2,ln);}lips();if(!S.lips)row(2,-1,1,s[1]);
+  row(0,-3,3,ln);p.set(mx-4,my-1,ln);p.set(mx+4,my-1,ln);if(S.smirk==='sly'){row(0,-3,3,s[3]);p.set(mx-4,my-1,s[3]);row(0,-3,1,ln);p.set(mx-4,my-1,ln);p.set(mx+2,my-1,ln);p.set(mx+3,my-1,ln);p.set(mx+4,my-2,ln);p.set(mx+5,my-3,ln);p.set(mx+6,my-3,s[1]);row(2,-2,0,s[1]);return;}if(S.smirk||S.eyes==='sharp'){p.set(mx+5,my-2,ln);}lips();if(!S.lips)row(2,-1,1,s[1]);
 }
 /** Neck, head, ear, features. Everything between the back hair and the fringe. */
 function bigHead(c,S,mood,o){
@@ -1095,12 +1109,13 @@ function bigGlasses(c,S,mood){const g=S.glasses,k=S.glassesC||'#1c1824',p=c.p;if
     c.line([[40,32],[43,32]],k,{w:2});c.line([[21,33],[16,34]],k,{w:2});return;}
   const lens=(x,y,rx,ry)=>{const m=c.blobs([[x,y,rx,ry]]);for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)if(m[j*p.w+i]){const e=!m[j*p.w+i-1]||!m[j*p.w+i+1]||!m[(j-1)*p.w+i]||!m[(j+1)*p.w+i];if(e)p.set(i,j,k);else if(g==='shades')p.set(i,j,'#262234');else if((i+j)%(rx*2|0)<2&&i<x+1)p.set(i,j,'#ffffff90');}};
   if(g==='shades'){for(const[x,w]of[[24,15],[42,13]]){c.shape([[x,32,1],[x+w,32,1],[x+w-1,39],[x+w/2,42],[x+1,39]],ramp('#2a2638'),{sh:0,hi:1,ink:k});c.line([[x+3,34],[x+6,34]],'#98a0d0');}c.line([[39,33],[42,33]],k,{w:2});c.line([[24,33],[18,35]],k);return;}
+  if(g==='big'){lens(31.5,33.5,8.5,7);lens(48,33.5,7.5,7);c.line([[39,32],[41,32]],k,{w:2});c.line([[23,32],[17,31]],k);return;}
   const small=g==='small',ry=small?5:6.5;lens(32,37+ey+(small?1:0),small?6:7.5,ry);lens(47,37+ey+(small?1:0),small?5:6.5,ry);c.line([[39,36+ey],[41,36+ey]],k);c.line([[25,36+ey],[18,35+ey]],k);
 }
 
 // ═════════════ 2. PORTRAITS ═════════════
 /** Shoulder line per build: [half width at the bottom, shoulder y, neck half width, head shift y] */
-const BUST={kid:[25,66,6,6],slim:[30,63,7,0],normal:[33,62,8,0],tall:[31,63,8,-1],wide:[39,61,10,1],round:[39,61,9,2],huge:[46,68,13,12],old:[30,64,7,3]};
+const BUST={kid:[25,66,6,6],slim:[30,63,7,0],normal:[33,62,8,0],tall:[31,63,8,-1],wide:[39,61,10,1],round:[39,61,9,2],huge:[46,68,13,12],old:[30,64,7,3],tiny:[28,67,6,6]};
 /** Backdrops: a flat colour, a paler disc behind the head, and a small motif that says who this is */
 function backdrop(p,S){
   const[col,mot]=Array.isArray(S.backdrop)?S.backdrop:['#90b8d8','plain'],r=ramp(col,{contrast:.55}),lo=r[1],mid=r[2],hi=r[3],c=new Cel(p);
@@ -1269,6 +1284,7 @@ const BODY={
   huge:{chin:34,sh:37,hip:58,sw:17,ww:12.5,hw:12,leg:5.8,arm:4.7,hs:.46,al:1},
   kid:{chin:45,sh:47,hip:61,sw:8,ww:7.5,hw:7.5,leg:3,arm:2.3,hs:.5,al:.72},
   old:{chin:34,sh:36,hip:55,sw:10,ww:9.5,hw:9.5,leg:3.6,arm:2.7,hs:.47,al:.94},
+  tiny:{chin:44,sh:46,hip:60,sw:9,ww:9,hw:9,leg:3.2,arm:2.4,hs:.5,al:.75},
 };
 /** Arms as elbow and hand offsets from the shoulder. n = near arm (screen right), f = far arm (screen left). cross: far arm also in front. */
 const POSES={
@@ -1765,6 +1781,20 @@ function swingSprite(id,dir,k,o){
     const c=makeCanvas(72,72),g=c.getContext('2d'),put=()=>{g.drawImage(w.canvas(),0,0);g.drawImage(n.canvas(),0,0);};
     if(v===2)put();g.drawImage(body.canvas(),dx-OW.X,dy);if(v!==2)put();return c;});}
 
+// ═════════════ HOLDING THE CRUMB ROD ═════════════
+/** Where the stick points per direction (degrees; the picture's own axes) for k: 0 drawn back, 1 out over the water, 2 pulled up. Right is left, flipped. */
+const ROD={down:[-62,64,-74],left:[-48,-158,-112],up:[52,-72,-100]},ROD_LEN=19;
+const rodPose=(dir,k)=>{const v=VIEW[dir],a=ROD[dir==='right'?'left':dir][k]*Math.PI/180,dx=28,dy=60-OW.G,sx=dx+(v===1?7:12),sy=dy+OW.G-9;return{v,a,dx,dy,sx,sy,at:r=>[sx+Math.cos(a)*r,sy+Math.sin(a)*r]};};
+/** Somebody with the rod in one hand. Feet centre at 36,62 of 72×72, like the net swing. The line itself is drawn by world/fishing.js, from rodTip(). */
+function rodSprite(id,dir,k,o){
+  if(dir==='right')return memo('r|'+lookKey(id,o)+'|right'+k,()=>flipCanvas(rodSprite(id,'left',k,o)));
+  return memo('r|'+lookKey(id,o)+'|'+dir+k,()=>{
+    const S0=specOf(id,o.gear),S=Object.assign({},S0,{extra:S0.extra.filter(e=>!['net','jar','magnifier','rake','rod'].includes(Array.isArray(e)?e[0]:e))}),q=rodPose(dir,k),body=new Px(OW.W,OW.H);
+    owPerson(body,S,q.v,0,{oneArm:q.v!==1});body.outline();
+    const n=new Px(72,72),a=q.at(3),b=q.at(ROD_LEN),m=q.at(ROD_LEN*.55);n.line(a[0],a[1],m[0],m[1],'#8a5a30',2);n.line(m[0],m[1],b[0],b[1],'#b88448',1);n.line(a[0],a[1],m[0],m[1],'#c08a50',1);
+    n.limb([[q.sx,q.sy],q.at(2.5),q.at(5)],1.3,1.1,S.sleeveR);const h=q.at(5.5);n.rect(Math.round(h[0]),Math.round(h[1]),2,2,(S.gloveR||S.skinR)[3]);n.outline();
+    const c=makeCanvas(72,72),g=c.getContext('2d');if(q.v===2)g.drawImage(n.canvas(),0,0);g.drawImage(body.canvas(),q.dx-OW.X,q.dy);if(q.v!==2)g.drawImage(n.canvas(),0,0);return c;});}
+
 // ═════════════ PUBLIC API ═════════════
 const _cache=new Map(),VIEW={down:0,left:1,right:1,up:2};
 const memo=(k,fn)=>{let c=_cache.get(k);if(!c){if(_cache.size>4000)_cache.clear();c=fn();_cache.set(k,c);}return c;};
@@ -1787,6 +1817,10 @@ return{
     if(c&&c.glow)c.glow(g,x,y,o.t||0);
     const lift=c&&c.float?Math.round(Math.sin((o.t||0)*.05)*2)/2-1:0;
     g.drawImage(owSprite(id,dir,fr,o),x-OW.W/2,y-OW.G-2+lift);},
+  /** With the crumb rod out: k 0 drawn back, 1 over the water, 2 pulling. x,y = feet, as in draw() */
+  rod(g,id,x,y,dir,k,o={}){const im=rodSprite(id,dir,k,o);g.drawImage(im,Math.round(x*2)/2-im.width/2,Math.round(y*2)/2-im.height+10);},
+  /** The end of the stick, seen from the feet */
+  rodTip(dir,k){const[x,y]=rodPose(dir,k).at(ROD_LEN);return[(x-36)*(dir==='right'?-1:1),y-62];},
   portrait(id,o={}){return memo('p|'+lookKey(id,o)+'|'+(o.mood||'')+(o.talk?'t':'')+(o.blink?'b':''),()=>portraitCanvas(id,o));},
   battler(id,o={}){return memo('b|'+lookKey(id,o),()=>battlerCanvas(id,o));},
   battlerBack(id='player',o={}){return memo('k|'+lookKey(id,o),()=>backCanvas(id,o));},
@@ -1871,6 +1905,7 @@ P('musician',{skin:'#9a6040',hair:'#38242c',hairStyle:'locs',hat:'beret',hatC:'#
 // ── everybody else ──
 P('hiker',{skin:'#e8b088',hair:'#5a3a28',hairStyle:'short',beard:'full',hat:'bucket',hatC:'#d8b060',hatC2:'#8a5a34',top:'vest',topC:'#a8603c',innerC:'#e8dcc0',sleeveC:'#e8dcc0',bottom:'shorts',bottomC:'#6a7048',shoes:'#6a4028',boots:true,build:'round',eyeC:'#4a5a38',extra:[['pack','#c85040','#4a80b0']],backdrop:['#88b068','leaves'],pose:'hip'});
 P('camper',{skin:'#a06844',hair:'#2a2028',hairStyle:'curly',hat:'capback',hatC:'#48a068',hatC2:'#f8f0d8',top:'hoodie',topC:'#e89038',topC2:'#f8e0b0',bottom:'shorts',bottomC:'#5a6848',shoes:'#48a068',eyeC:'#4a2c1c',extra:[['backpack','#4a80b0','#2a4a70']],backdrop:['#78b888','leaves'],pose:'hip'});
+P('plunk',{skin:'#f8d8c0',hair:'#d4d0d8',hairStyle:'curly',hat:'rain',hatC:'#f8c828',hatC2:'#e8a420',glasses:'big',glassesC:'#7a3a20',eyes:'round',lash:true,smirk:'sly',age:2,top:'raincoat',topC:'#f8c828',topC2:'#3f9a58',bottomC:'#5a6a88',shoes:'#3f9a58',boots:true,build:'tiny',eyeC:'#3a8a78',blush:'#f0a898',extra:[['rod']],backdrop:['#58a8b8','waves'],pose:'staff'});
 P('fisher',{skin:'#f0c098',hair:'#a8a4a8',hairStyle:'short',beard:'stubble',hat:'bucket',hatC:'#7a9a58',hatC2:'#e8a040',top:'vest',topC:'#8a8a50',innerC:'#c85848',sleeveC:'#c85848',bottomC:'#5a7a70',shoes:'#4a6a58',boots:true,build:'wide',eyes:'sleepy',age:1,eyeC:'#4a7888',extra:[['rod']],backdrop:['#60b0c0','waves'],pose:'staff'});
 P('man1',{skin:'#f4c49c',hair:'#a86430',hairStyle:'side',top:'shirt',topC:'#78b0d8',bottomC:'#6a5a48',shoes:'#4a3428',eyeC:'#4a7a48',backdrop:['#a0c8a0','plain']});
 P('man2',{skin:'#7c4a2e',hair:'#241c24',hairStyle:'flat',top:'sweater',topC:'#c85a40',topC2:'#f0d8a0',bottomC:'#3a4a68',shoes:'#4a3024',eyeC:'#3a2018',beard:'stache',backdrop:['#e0a870','plain']});

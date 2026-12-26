@@ -54,7 +54,7 @@ const Page={
   item(id,cx,cy,k=1){const w=24*k;X.drawImage(ItemArt.get(id),Math.round(cx-w/2),Math.round(cy-w/2),w,w);},
   /** Where a species lives, as the name of a painted battle backdrop. Grown-up bugs live where they grew up. */
   HOMES:[[/Woods|Fruit/,'forest'],[/Pond|Lily|sea/i,'pond'],[/Hollow/,'hollow'],[/High/,'sky'],[/The Hive/,'hive'],[/Wreck|Joad/,'desert'],[/Pit/,'pit'],[/Mushi/,'city'],[/Neon/,'neon'],[/SWATCO/,'tower'],[/Dome/,'dome'],[/Formica/,'ant'],[/Undergrass/,'grass'],[/Underroot|Fungus Farm/,'root'],[/Ship|I\.G\./,'ship'],[/Quiet/,'quiet'],[/Depot/,'depot'],[/Moon/,'moon'],[/Returns/,'hearing']],
-  homeOf(id){const h=this.HOMES.find(r=>r[0].test(BUGS[id].home));if(h)return h[1];const from=DEX.find(o=>BUGS[o].evo&&BUGS[o].evo[1]===id);return from?this.homeOf(from):'meadow';},
+  homeOf(id){if(/on a line/.test(BUGS[id].home)&&BUGS[id].type==='AQUATIC')return'pond';const h=this.HOMES.find(r=>r[0].test(BUGS[id].home));if(h)return h[1];const from=DEX.find(o=>BUGS[o].evo&&BUGS[o].evo[1]===id);return from?this.homeOf(from):'meadow';},
   /** A window onto where the species lives, with `foot` as ground level in the middle. */
   view(id,x,y,w,h,foot){X.save();X.beginPath();X.rect(x,y,w,h);X.clip();
     // centred on the wild bug's patch of ground, but never past the edge of the painting
@@ -258,8 +258,8 @@ Scenes.register('bag',{
   update(){if(this.fizz)this.fizz--;if(Page.busy(this)||this.working)return;if(Input.pressed('b')){Sfx('back');Scenes.pop();return;}
     const d=Page.swipe()||(Input.repeat('right')||Input.repeat('r')?1:Input.repeat('left')||Input.repeat('l')?-1:0);if(d){this.open(this.tab+d);Sfx('paper');}},
   /** '' when Use would do something here and now */
-  why(e){return e.hatch?'Keep walking and it will hatch.':e.id==='bugnet'?'Free, and it never runs out.':ItemUse.why(e.id,this.bug);},
-  async use(e){const it=ITEMS[e.id],here=it.repel||it.lure;if(this.why(e)){Sfx('deny');return;}
+  why(e){return e.id==='crumbrod'?'':e.hatch?'Keep walking and it will hatch.':e.id==='bugnet'?'Free, and it never runs out.':e.id==='goldcrumb'?'It works by itself whenever you fish.':ItemUse.why(e.id,this.bug);},
+  async use(e){const it=ITEMS[e.id],here=it.repel||it.lure;if(this.why(e)){Sfx('deny');return;}if(e.id==='crumbrod'){await Scenes.push('fishlog');return;}
     if(!here&&!this.bug){await Scenes.push('party',{item:e.id});return;}
     const r=ItemUse.apply(e.id,this.bug);this.fizz=60;Sfx('heal');if(r.msg)UI.toast(r.msg,{life:180});if(here)return;
     this.working=true;await Script.wait(30);await ItemUse.settle(this.bug,r);this.working=false;},
@@ -272,7 +272,7 @@ Scenes.register('bag',{
       Page.item(e.id,x+26,m+(on?Math.round(Math.sin(UI.t*.12)*2):0),1.5);
       let right='×'+(G.bag[e.id]||0);if(k==='key')right='';if(e.id==='bugnet')right='free';if(e.hatch){right='';UI.bar(x+w-58,m-4,46,8,e.hatch.steps/e.hatch.need,'#f0b030');}
       T(right,x+w-10,m+7,22,INK,'right','bold');Page.fit(it.name,x+50,m+7,w-(e.hatch?118:right?64+textW(right,22,'bold'):60),20);if(on)UI.cursor(x-1,m);},{rowH:44});
-    if(list.length){const e=list[sel];if(this.detail(e,tint)||(hit>=0&&Page.again(this,this.lid+':'+hit)))this.use(list[hit>=0?hit:sel]);UI.footer([...(this.why(e)?[]:[['a','Use']]),['b','Back']]);}else UI.footer([['b','Back']]);
+    if(list.length){const e=list[sel];if(this.detail(e,tint)||(hit>=0&&Page.again(this,this.lid+':'+hit)))this.use(list[hit>=0?hit:sel]);UI.footer([...(this.why(e)?[]:[['a',e.id==='crumbrod'?'Fishing log':'Use']]),['b','Back']]);}else UI.footer([['b','Back']]);
     if(go!==null)this.open(go);Page.end(this);},
   /** Right-hand page: the thing itself, what it does, and a Use button or the reason there isn't one. */
   detail(e,tint){const it=ITEMS[e.id],cx=376,why=this.why(e);cutRect(cx-48,98,96,92,'#3b3040',4);cutRect(cx-46,100,92,88,mixHex(tint,'#ffffff',.6),3);Page.tape(cx-18,92);
@@ -281,6 +281,6 @@ Scenes.register('bag',{
     const nm=wrap(it.name,176,20,'bold');nm.forEach((l,i)=>T(l,cx,214+i*21,20,INK,'center','bold'));let y=214+nm.length*21+4;for(const l of wrap(it.desc,176,20)){T(l,cx,y,20,INK,'center');y+=21;}
     if(e.id==='berry'&&hasPerk('berry'))T(`Straw hat: heals ${ItemUse.power(e.id)}!`,cx,y,20,Page.GREEN,'center');
     if(e.hatch)T(`${e.hatch.need-e.hatch.steps} steps to go`,cx,346,20,Page.RED,'center');
-    if(!why)return UI.btn('use',cx-80,346,160,42,'Use',{color:'#a8dc98',size:22,nofocus:true});
+    if(!why)return UI.btn('use',cx-80,346,160,42,e.id==='crumbrod'?'Fishing log':'Use',{color:'#a8dc98',size:22,nofocus:true});
     const ls=wrap(why,176,20);ls.forEach((l,i)=>T(l,cx,388-(ls.length-1-i)*21,20,Page.PEN,'center'));return false;},
 });

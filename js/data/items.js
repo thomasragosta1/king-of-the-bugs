@@ -31,6 +31,8 @@ const ITEMS={
   igbean:{name:'JUMPING BEAN',kind:'egg',species:'beanmoth',need:240,desc:'Intergalactic. It hops when you aren\'t looking.'},
   // key items
   bugnet:{name:'YOUR OLD NET',kind:'key',desc:'Ten years in a museum and still perfectly good.'},
+  crumbrod:{name:'CRUMB ROD',kind:'key',desc:'A stick, a string and a cookie crumb. No hook. Stand at any water and cast.'},
+  goldcrumb:{name:'GOLDEN CRUMB',kind:'key',desc:'It goes on your string next to the other one. Golden bugs can smell it.'},
   slip:{name:'"SORRY WE MISSED YOU"',kind:'key',desc:'Delivery slips. You keep finding them. Who are they FROM?'},
   lakerake:{name:'LAKE WEED RAKE',kind:'key',desc:'Rakes things out of ponds. Face the weeds and press A.'},
   lakeweed:{name:'LAKE WEED',kind:'key',desc:'Damp. The mosquito larvae love it.'},
@@ -59,6 +61,7 @@ const GEAR={
     capcap:{name:'MUSHROOM CAP',perk:'hum',perkText:'HUM meter fills faster'},antennae:{name:'DEELY BOPPERS',perk:'golden',perkText:'More golden bugs'},
     beeveil:{name:'BEEKEEPER VEIL',perk:'def',perkText:'Tougher against VENOM'},luchador:{name:'LUCHADOR MASK',perk:'crit',perkText:'More critical hits'},
     swathelm:{name:'SWATCO HELMET',perk:'quiet',perkText:'Wild bugs notice you less'},antcap:{name:'FORMICA HARD HAT',perk:'xp',perkText:'More XP'},
+    bucket:{name:'BUCKET HAT',perk:'bite',perkText:'Bugs bite sooner'},
     alien:{name:'COURIER CAP',perk:'speed',perkText:'You run faster'},crown:{name:'THE BOTTLECAP',perk:'all',perkText:'A bit of everything'},
   },
   jacket:{red:{name:'RED JACKET'},vest:{name:'POCKET VEST',price:300},raincoat:{name:'RAINCOAT',price:300},field:{name:'FIELD COAT',price:350},

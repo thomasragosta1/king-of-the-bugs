@@ -1,11 +1,12 @@
 // tools/logic.js — does the game make sense? Checks the rules a player would notice being wrong.
 //   node tools/logic.js          prints every rule with ok / WRONG and the numbers behind it; exit code 1 if any rule fails
+// The Bugdex here is the first hundred plus the twelve you catch on a line (WATER_BUGS). The late eight in chapters/post.js are not loaded.
 // Uses the real data and the real battle rules. Run it after touching bugs.js, moves.js, items.js or rules.js.
 const vm=require('vm'),fs=require('fs'),path=require('path');
 const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout});
 for(const f of['core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});
 vm.runInContext(`(${async function(){
-  Math.random=seeded(7);let wrong=0;
+  Math.random=seeded(7);let wrong=0;for(const id of WATER_BUGS)if(!DEX.includes(id))DEX.push(id);
   const rule=(ok,text,why='')=>{if(!ok)wrong++;console.log((ok?'  ok     ':'  WRONG  ')+text+(why&&(!ok||why.length<110)?'  ('+why+')':''));},head=s=>console.log('\n'+s),pct=x=>Math.round(100*x)+'%';
   const T=Object.keys(TYPES),beats=(a,b)=>TYPES[a].strong.includes(b),tot=id=>{const b=BUGS[id].base;return b.hp+b.atk+b.def+b.spd;},st=()=>{const g=freshState();g.flags.humTold=true;return g;};G=st();
 

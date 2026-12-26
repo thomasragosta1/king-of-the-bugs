@@ -106,6 +106,35 @@ defHappening('snail',{maps:['mosswick'],weight:10,again:false,if:()=>true,name,n
 ```
 A happening never takes the controls away: the player can always walk past it. `h.seen` marks it as done. A find's `at` is the tile to use or step on; `quest`/`flags` on it give the state to test it in, `tryIt:async n=>{}` replaces the test's own try. `node tools/finds.js [--only a,b] [--map id] [--shots dir]` tries every one of them and must say 0 wrong.
 
+## Fishing (`world/fishing.js`, content in `chapters/fishing*.js`, the log in `menus/fishlog.js`)
+A stick, a string and a cookie crumb. **No hook**: a bug grabs the crumb and won't let go. Everything needs the key item `crumbrod` (`Fish.has()`). Miss Plunk hands it over in Mossy Woods (`c1_fish`); a save that is already past her gets it by parcel.
+Standing at water and looking at it, the A button says *Cast*. A tap on water walks to the nearest bank and casts. Then: shadow, nibbles, one big splash, and A (or a tap) in time. Big ones have to be pulled, again and again.
+```js
+defWater('murkypond',{lv:[9,12],bg:'pond',                 // bg: battle backdrop, 'pond' if you leave it out
+  bugs:[['strider',8],['diver',3,'c2_done'],['waterscorpion',2,()=>flag('x'),[11,14]]],   // [species, weight, condition, own levels]. A weight under 3 is rare, and comes more often after a few catches in a row
+  things:[['boot',4],['crown',1,'!hasCrown']],             // [thing, weight, condition]
+  items:[['berry',5,2]],                                   // [item, weight, how many]
+  if:()=>true,                                             // no casting at all while this is false
+  special:()=>flag('bigOne')?Fish.bug('horseshoe',30,{big:true,need:12}):null,   // comes before everything else
+  still:'Nothing lives in here.'});                        // with no bugs: the reason to give, after a wait
+defThing('boot',{name:'A LEFT BOOT',text:'It is full of water. It was full of water when you bought it, too.',   // "You pulled out *A LEFT BOOT*." It is also the title in the log
+  art(p){...24×24...},                                     // becomes the icon 'thing_boot'
+  again:'Another one. Also a left one.',                   // from the second time on. text and again: a string, pages, or n=>...
+  money:50,item:['berry',2],                               // money every time, the item only the first time
+  heavy:true,once:true,then:async(s,n)=>{}});              // heavy: has to be pulled. once: never comes up again
+GRABS.waterscorpion='has the crumb in both arms, and it won\'t let go';     // "A *WATER SCORPION*, 19 mm! It ..."
+```
+- **How often:** about 1 cast in 8 brings up a thing, 1 in 14 an item, the rest are bugs. The very first cast is always a bug. Somebody you have never caught bites a bit more often than somebody you know.
+- **Things** are counted in the log (`G.fish.things`) and never go in the bag. The log shows every one of them as a splash until you have it, so `defThing` only what can really be found.
+- **Holes in sand:** the prop `fi_hole` on the map, and a water with `dry:true`, which the open water of a map never uses. The hole's `talk` calls `Fish.cast({x:o.x,y:o.y,d:World.player.dir},{dry:true,water:WATERS.name})`. If the water isn't called after its map, start its name with the map's id or give it `map:'antlionpit'`, so that the log can say where it is.
+- **In a story:** `const r=await s.fish({d:'right',what:Fish.bug('glassworm',5),must:true,teach:true,line:'It is out!',again:async s=>{},fight:{must:true,sure:true}})`. The player has to stand at the water. `must` casts again until it works, `again` runs after a miss, `teach` shows the line of help, `quick` shortens the wait. Returns `{k:'bug'|'thing'|'item',id,r}` or null; for a bug `r` is `caught`, `win`, `ran` or `back` (put back).
+- **`Fish.bug(id,lv,{big,need,gold,u})`**: `u` is the size from 0 to 1, `big` a giant shadow, `need` how many pulls. `Fish.range(id)` reads smallest and biggest from `size` on the Bugdex page, `Fish.mm(v)` writes a size. `Fish.kinds()` counts the species you have had on the line.
+- **Save:** `G.fish={casts,got:{species:{n,best}},things:{id:n},maps:{id:n},row}`, best in millimeters, row = catches in a row. Read it through `Fish.log()`, which also mends an old save.
+- **What makes it better:** the hat perk `bite` (they come twice as fast and wait longer), the key item `goldcrumb` (golden ones twice as often), and sugar water, as everywhere.
+- **The log** (`Scenes.push('fishlog',{tab})`, from MENU, Quest and from the rod in the bag) builds its two lists from WATERS and THINGS, so a new water or thing needs no work there. It only names places the player has been to. `FishLog.where(id)`, `FishLog.mapOf(water)` and `FishLog.name(mapId)` are there for people who want to give a hint.
+- **Bugdex:** the twelve you can't get without the rod (ten bite, two grow from those) are `WATER_BUGS` in `data/bugs.js`, No. 101 to 112. They are not in `DEX` until the rod is in the bag. `DEX_EXTRA.push({ids,when:()=>bool})` adds pages like that, `dexSync()` puts them in or takes them out (it runs on every new map, after every catch on a line, and when the menu or the Bugdex opens). So the length of the Bugdex is `DEX.length`: 100, twelve more with the rod, and eight more after the end (`gameDone` and `po_on`). Never write the number down.
+- **Testing:** with `Test.fast` every cast succeeds at once. `node tools/snap.js out.png '{"map":"murkypond","x":..,"y":..,"party":[["stag",9]],"items":{"crumbrod":1}}' 'Fish.cast();await Test.run(200)'` shows one, and `G.fish.got.strider={n:3,best:14};Scenes.push("fishlog");await Test.run(20)` shows the log. After changing a water, run `node tools/lint.js`, and `node tools/logic.js` after changing one of the bugs.
+
 ## Battles (full contract: docs/BATTLE.md)
 ```js
 await s.battle({ name:'HIKER MARGO', sprite:'margo', team:[['stag',9],['ambush',11,{moves:['Ambush','Bite']}]],

@@ -1,6 +1,6 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
-// bugs.js — the 100-species Bugdex, types, levels and bug instances.
+// bugs.js — the 100-species Bugdex (and its extra pages), types, levels and bug instances.
 // Every species is a real animal except the COSMIC ones.
 // Art lives in js/art/bugs*.js, moves and learnsets in js/data/moves.js.
 // ─────────────────────────────────────────────────────────────
@@ -122,7 +122,28 @@ const _D={
   king:['KING OF THE BUGS','BEETLE',130,130,150,80,{home:'He was with you all along',rare:3}],
 };
 const BUGS={};const DEX=Object.keys(_D);
-DEX.forEach((id,i)=>{const[name,type,hp,atk,def,spd,o]=_D[id];BUGS[id]=Object.assign({id,no:i+1,name,type,base:{hp,atk,def,spd}},o);});
+const _addBug=(id,no,[name,type,hp,atk,def,spd,o])=>{BUGS[id]=Object.assign({id,no,name,type,base:{hp,atk,def,spd}},o);};
+DEX.forEach((id,i)=>_addBug(id,i+1,_D[id]));
+/** Extra pages at the back of the Bugdex. They stay out of the count until `when()` says so: [{ids,when}], see dexSync(). */
+const DEX_EXTRA=[];
+/** The twelve you can only get with a crumb on a line (world/fishing.js). They join the Bugdex with the rod. */
+const _W={
+  waterscorpion:['WATER SCORPION','AQUATIC',65,75,65,45,{home:'Murky Pond, on a line'}],
+  glassworm:['GLASSWORM','AQUATIC',60,70,50,90,{home:'Mossy Woods, on a line'}],
+  bellspider:['DIVING BELL SPIDER','VENOM',65,85,70,75,{home:'Lilyport, on a line',rare:1}],
+  hellgrammite:['HELLGRAMMITE','AQUATIC',60,70,65,30,{home:'Lilyport, on a line',evo:[24,'dobsonfly']}],
+  dobsonfly:['DOBSONFLY','FLYING',75,95,65,70,{home:'Grows from a hellgrammite'}],
+  rattail:['RAT-TAILED MAGGOT','MOLD',60,40,60,30,{home:'Mushi City, on a line',evo:[36,'dronefly']}],
+  dronefly:['DRONE FLY','FLYING',65,80,60,105,{home:'Grows from a rat-tailed maggot'}],
+  moneyspider:['MONEY SPIDER','FLYING',55,75,55,115,{home:'High, High, High, on a line'}],
+  tigerbeetle:['TIGER BEETLE','BEETLE',60,100,50,135,{home:'Antlion Pit, on a line',rare:1}],
+  fairyshrimp:['FAIRY SHRIMP','AQUATIC',60,75,55,100,{home:"Joad's Rest, on a line"}],
+  waterflea:['WATER FLEA','AQUATIC',65,65,60,105,{home:'The Undergrass, on a line'}],
+  horseshoe:['HORSESHOE CRAB','AQUATIC',105,70,120,20,{home:'Lilyport. It was here first',rare:2}],
+};
+const WATER_BUGS=Object.keys(_W);WATER_BUGS.forEach((id,i)=>_addBug(id,DEX.length+1+i,_W[id]));
+/** Put exactly the pages in the Bugdex that belong there now, in order of number. Cheap: call it whenever something may have changed. */
+function dexSync(){for(const g of DEX_EXTRA){const on=g.when();for(const id of g.ids){const i=DEX.indexOf(id);if(on&&i<0){let k=DEX.length;while(k>0&&BUGS[DEX[k-1]].no>BUGS[id].no)k--;DEX.splice(k,0,id);}else if(!on&&i>=0)DEX.splice(i,1);}}}
 
 const MAX_LV=100,PARTY_MAX=6;
 const xpNext=lv=>Math.round(6+lv*lv*.62+lv*4);                 // XP from lv to lv+1
