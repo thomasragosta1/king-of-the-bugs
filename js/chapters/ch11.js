@@ -788,7 +788,7 @@ defMap('underroot',{
   objects:[
     ['spore_lamp',18,4,{}],['glow_cap',29,4,{c:'mint'}],['glow_cap',15,9,{c:'pink'}],['root_pillar',13,9,{}],['root_pillar',31,2,{}],['log',29,8,{text:'A twig. From down here it\'s a *fallen tree*.'}],
     ['campfire',19,6,{text:'It isn\'t a fire. It\'s a mushroom doing its *best*.',label:'Warm up',talk:async s=>{await s.read('It isn\'t a fire. It\'s a mushroom doing its best. It\'s nice and warm.');s.heal();s.rest('underroot',20,6,'down');await s.read('Everybody feels better.');}}],
-    ['ch11_slip',27,24,{talk:async s=>{await s.read(['Every cave has one. This one is *stone*.','*"SORRY WE MISSED YOU. We called on: A TUESDAY. Nobody was in. It was mostly LICHEN."*','*"Your parcel has been left: WHEREVER IT LANDED."*']);if(!flag('c11_slip')){setFlag('c11_slip');await s.read('It has been here for *four hundred million years*. You\'re the first to read it.');}}}],
+    ['ch11_slip',27,24,{talk:async s=>{await s.read(['Every cave has one. This one is *stone*.','*"SORRY WE MISSED YOU. We came by on: A TUESDAY. Nobody was in. It was mostly LICHEN."*','*"We left your package: WHEREVER IT LANDED."*']);if(!flag('c11_slip')){setFlag('c11_slip');await s.read('It has been here for *four hundred million years*. You\'re the first to read it.');}}}],
     ['root_pillar',15,22,{}],['root_pillar',30,22,{}],['spore_lamp',20,29,{c:'mint'}],['bones',17,25,{text:'A very old trilobite. It has a *pen* in its mouth.'}],
     // three stones on the road
     ['echo_stone',6,36,{id:'st_pip',bug:'worm',label:'Listen',talk:stonePip}],['echo_stone',39,36,{id:'st_duo',bug:'cockroach',label:'Listen',talk:stoneDuo}],['echo_stone',22,53,{id:'st_rey',bug:'hercules',label:'Listen',talk:stoneRey}],

@@ -971,7 +971,7 @@ async function coat(s){
   setFlag('beat12_coat');await s.say('ch12_coat',["(He's *nice*.) (Show him the *cake*.)",'It\'s our *mom\'s* birthday. She\'s in line. She doesn\'t know we\'re *behind* her.'],{pic:null});
 }
 async function slip(s){
-  await s.read(['A frame on the wall. A *trilobite*, and next to it, very small, some writing.','*SORRY WE MISSED YOU.*','*We called at: THE SEA. We have left your item with: A NEIGHBOR.*']);
+  await s.read(['A frame on the wall. A *trilobite*, and next to it, very small, some writing.','*SORRY WE MISSED YOU.*','*We came to: THE SEA. We left your package with: A NEIGHBOR.*']);
   if(!flag('c12_slip')){setFlag('c12_slip');await s.wait(30);await s.read(['The trilobite is holding the pen.','It looks like it was *just* about to sign.']);await s.give('slip',1,{desc:false});}
 }
 async function view(s){await s.read('You sit down, and look at the pigeonholes. They go on until they turn into *weather*.');s.bars(true);await s.pan(56,36,60);await s.wait(100);await s.camBack(40);s.bars(false);}

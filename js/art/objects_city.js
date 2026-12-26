@@ -307,7 +307,7 @@ function curtain(p,x,y,w,h,cw,ch,L,seed,tint){
 /** office: glass slab with a service core and a canopy */
 city('office',{w:7,h:4,doorX:3,size:[120,186],variants:3,
   light:[{x:36,y:-172,r:36,c:'#a0e0ff',a:.8},{x:56,y:2,r:48,c:'#d8ecff'},{x:28,y:-70,r:54,c:'#a8b8c8',a:.6},{x:78,y:-70,r:54,c:'#a8b8c8',a:.6},{x:60,y:-126,r:50,c:'#a8b8c8',a:.5}],
-  art(p,o,s,f,L){s%=3;const T=o.color||['#4a90d0','#38a0a0','#7080d0'][s],r=W(o.trim||['#d8dce8','#e0dcd8','#c8cce0'][s]),b=184,nm=o.sign||['PUPA CO','ANT & SONS','EXO PLC'][s];
+  art(p,o,s,f,L){s%=3;const T=o.color||['#4a90d0','#38a0a0','#7080d0'][s],r=W(o.trim||['#d8dce8','#e0dcd8','#c8cce0'][s]),b=184,nm=o.sign||['PUPA CO','ANT & SONS','EXO INC'][s];
     const nw=txtW(nm,BOLD)+12;for(const u of[6,nw-8])p.rect(12+u,18,2,14,'#6c6480');box(p,12,6,nw,15,ramp('#38406c')); // rooftop name
     mass(p,4,44,112,112,r,{d:22,fl:W('#8c90a8')});acUnit(p,78,40,14);acUnit(p,95,40,14);vent(p,68,38);
     curtain(p,6,50,84,104,10,13,L,s+2,T);

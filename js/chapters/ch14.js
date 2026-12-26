@@ -116,7 +116,7 @@ const HINT14={moss:'The first box asks if anybody *lives* there. Ring for somebo
 
 // ══ QUESTS: THE HEARING ═══════════════════════════════════════
 defQuest('c14',{text:'Stand on the little X, in front of the lectern. Not the one on the form.',map:'courtroom',at:[12,14]});
-EVE.forEach((id,i)=>{defQuest('c14_b'+(i+1),{text:`Box ${i+1} of 8. At the lectern, ring the Crest of whoever can answer it`,map:'courtroom',at:'lectern'});if(i===3)defQuest('c14_recess',{text:'Tea break. The two from Returns want a word',map:'courtroom',at:'ret_l'});});
+EVE.forEach((id,i)=>{defQuest('c14_b'+(i+1),{text:`Box ${i+1} of 8. At the lectern, ring the Crest of whoever can answer it`,map:'courtroom',at:'lectern'});if(i===3)defQuest('c14_recess',{text:'Break time. The two from Returns want to talk',map:'courtroom',at:'ret_l'});});
 defQuest('c14_doc',{text:'DOC has something written down',map:'courtroom',at:'docc'});
 defQuest('c14_sign',{text:'All eight boxes. Take King to the dotted line, on the big form',map:'courtroom',at:[12,19]});
 defQuest('c14_force',{text:'It is taking the planet *anyway*. Stop the Auditor, at the lectern',map:'courtroom',at:'lectern'});
