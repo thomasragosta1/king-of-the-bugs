@@ -411,7 +411,7 @@ defBug('monarch',{draw(p,f){
     '.t.kkkkkkkkkk','t.ekkkkkOoook','.wqkkkkkoOkook','.qqk.kkkkookck','......t.kokkk','.....t...kk'],
     {o:'#f58a1c',O:'#ffc060',k:'#2c2430',c:'#ffffff',q:'#0e0a14',w:'#ffffff',e:'#5a4a60',t:'#1c1626'},'t',f&&{0:'.',1:'..........kkk',2:'..kkk..kkkOock',3:'.kOook.kOOkook',4:'t.kOokkOOkooko',5:'.tkkkkkkkkkkk',6:'..ekkkkkOokook',7:'.wqkkkkkkoOook',8:'.qqk.kkkkkookk',9:'.....t..kookck',10:'....t....kkkk'});},
   latin:'Danaus plexippus',size:'wingspan 9–10 cm',
-  fact:'Flies thousands of kilometres to a few Mexican mountaintops it has never seen. The last one to go was its great-grandparent.'});
+  fact:'Flies thousands of miles to a few Mexican mountaintops it has never seen. The last one to go was its great-grandparent.'});
 
 // ── silkworm: professional eater ─────────────────────────────
 defBug('silkworm',{draw(p,f){
@@ -460,7 +460,7 @@ defBug('silkcocoon',{draw(p,f){
     '.CdwkdCCCsCcs','.CdkkdCCCsCcss','.ccdddCCsCccs','..cccCCsCcss','...ssccccss.l','.....ssss...l'],
     {c:'#f4ecd8',C:'#ffffff',s:'#cfc0b4',d:'#4a3848',l:'#8a6040',g:'#5aa844',G:'#88d060',k:'#16101c',w:'#ffffff'},'',f&&{6:'.CdkkdCCCsCcs'});},
   latin:'Bombyx mori',size:'30–40 mm',
-  fact:'One single thread, up to about a kilometre long, spun in roughly three days by somebody with no hands.'});
+  fact:'One single thread, more than half a mile long, spun in roughly three days by somebody with no hands.'});
 
 // ── silk moth: a pom-pom with feelings ───────────────────────
 defBug('silkmoth',{draw(p,f){
@@ -584,7 +584,7 @@ defBug('backswim',{draw(p,f){
     '.wkyooooooooo','.kkyiilsiiiss','.yyyilbbiss','..LLlLbbs','.LlLL','.LL'],
     {b:'#54483c',B:'#8a7a64',i:'#f0ece0',s:'#b4bcd4',o:'#c07038',l:'#b89050',L:'#f0e0b0',y:'#d0b070',k:'#6a1826',w:'#ffffff',t:'#4a3820'},'t',f&&{0:'.',1:'..t.t......LL',2:'..t..t...lLlL',3:'...t..t.lLLL',9:'LLLLl.bbs',10:'LllL'});},
   latin:'Notonecta glauca',size:'13–16 mm',
-  fact:'Always swims upside down. Even its colours are upside down: dark tummy, pale back.'});
+  fact:'Always swims upside down. Even its colors are upside down: dark tummy, pale back.'});
 
 // ── dragonfly nymph: the jaw is not a joke ───────────────────
 defBug('larva',{draw(p,f){

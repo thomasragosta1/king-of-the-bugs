@@ -473,7 +473,7 @@ defBug('clothesmoth',{
   mini(p,f){body(p,7,['..hhh...........','.hhhhgg.........','.hwhgggg........','.hehggggg.......','..h...ddgggg....','.........ddg....'],{h:'#e88438',g:'#f0d078',y:'#dcb054',v:'#a8742c',d:'#b07c34',w:'#fff',e:'#1c1014'},f?[5,['.......yyyyy....','......yyyvyyy...','.......yyyyyyy..','.........yyyyy..']]:[1,['..........yyy...','........yyyyy...','.......yyvyyy...','......yyyyyy....','......yyyyy.....','.......yyy......']]);
     wire(p,'#8c4c20',[[3,7],[2,4],[0,3+f]],[[4,7],[5,4],[4,2+f]]);wire(p,'#e03050',[[4,11],[4,13],[7,14-f],[9,13]]);},
   latin:'Tineola bisselliella',size:'9–16 mm wingspan',
-  fact:'Do not blame the moth, which has no working mouth and never eats at all. It was the children who ate your jumper.'});
+  fact:'Do not blame the moth, which has no working mouth and never eats at all. It was the children who ate your sweater.'});
 
 // Bed bug: flat, rusty, up past everyone's bedtime.
 defBug('bedbug',{
@@ -523,7 +523,7 @@ defBug('drainfly',{
     p.sprite(0,1+f,['......gggg......','....gglllgg.....','...gglddlggg....','...glddlgggl....','...gddgggg......'],pal);p.sprite(0,9-f,['...bdddggg......','...gddlgggg.....','...ggddlgggl....','....gglddggg....','......gggg......'],pal);
     body(p,6,['..bbhhbg........','.wbhhbbbg.......','.ebbbbbg........','..bb............'],pal);wire(p,'#6c6478',[[3,5],[1,3+f],[2,1+f]],[[1,6],[0,4+f]],[[3,11],[1,12-f]]);},
   latin:'Clogmia albipunctata',size:'3–5 mm',
-  fact:'Its fur sheds water so well that it is almost impossible to wash down the plughole. It just floats there, dry, looking at you.'});
+  fact:'Its fur sheds water so well that it is almost impossible to wash down the drain. It just floats there, dry, looking at you.'});
 
 // Japanese rhinoceros beetle: lacquered chestnut, and a horn like a small tree.
 defBug('rhino',{

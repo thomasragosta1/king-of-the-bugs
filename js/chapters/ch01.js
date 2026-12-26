@@ -238,7 +238,7 @@ async function readEyes(s){
 }
 async function fernTalk(s){
   if(!flag('gotStarter')){await s.say('fern',["Welcome back. Ignore about half of what he says. I've never figured out which half.",{c1:"Go on over to him. He's the one in the *sunglasses*.",c1_eyes:"The eye chart's on the wall, behind his desk.",c1_pick:"Your bug's on the *tray*, in the middle of the room. Go pick one."}[G.quest]].filter(Boolean));return;}
-  const way={c1_out:"Your house is on the *east* side of the village, over the bridge. Out the door. Shoo.",c1_home:"Your house is on the *east* side of the village, over the bridge. Shoo.",c1_north:"Mossy Woods? That's the road *north*, past the school. Take a bug with you."}[G.quest];if(way)return s.say('fern',way);
+  const way={c1_out:"Your house is on the *east* side of the village, over the bridge. Out the door. Shoo.",c1_home:"Your house is on the *east* side of the village, over the bridge. Shoo.",c1_north:"Mossy Woods? That's the road *north*, past the school. Take a bug with you.",c5:"*Jesse* is right outside the front door. They've been *not* waiting for you since four o'clock."}[G.quest];if(way)return s.say('fern',way);
   await s.say('fern',flag('gameDone')?["For nine years I told that man to take off his sunglasses indoors.",'Nine *years*.']:hasCrest('cloud')?"You came back in through the *roof*. I'm not going to ask. I'm going to write it down, though.":hasCrest('moss')?pick(['I can hear the band from in here. All of it. *Every note.*','He asked me what a hug was. I showed him on the wheelchair.',"If your bugs are tired, use the machine. If you're tired, tough. You've had your turn."]):pick(["If your bugs are tired, use the machine. If you're tired, tough. You've had your turn.","He's a good doctor. He once sat up four nights with a sick *roly-poly*. He just doesn't know what elbows are for."]));
 }
 async function restHere(s){
@@ -356,7 +356,7 @@ defMap('mosswick',{
     // the green
     ['bandstand',21,19,{text:'The Mosswick Silver Band. Ten years of Tuesday rehearsals, and nobody has heard a single note.'}],['bigtree',32,20,{text:'The Green Oak. Someone has tied a tiny scarf around every branch that used to creak.'}],
     ['statue_kid',27,21,{label:'Rub nose',talk:rubNose}],['bench',24,24,{}],['bench',31,24,{}],['lamp',20,24,{}],['lamp',36,24,{}],['lamp',26,17,{}],['lamp',30,17,{}],['tulip',26,23,{}],['tulip',29,23,{}],['tulip',26,20,{}],['tulip',29,20,{}],
-    ['signpost',32,15,{left:true,right:true,up:true,text:['*NORTH* Mossy Woods','*EAST* The Sleeper\'s House (now a museum)','*WEST* The Hive (road closed)','*SOUTH* Pond. Do not feed it.']}],
+    ['signpost',32,15,{left:true,right:true,up:true,text:()=>['*NORTH* Mossy Woods','*EAST* The Sleeper\'s House (now a museum)','*WEST* The Hive'+(flag('c5_open')?'':' (road closed)'),'*SOUTH* Pond. Do not feed it.']}],
     // school
     ['school',32,7,{door:{to:'school',at:'door',dir:'up'}}],['ch01_chalk',37,11,{}],...[31,32,33].map(x=>['ch01_veg',x,11,{}]),['ch01_veg',31,10,{v:2}],['picketfence',30,11,{v:1}],['picketfence',30,10,{v:1}],
     // your house, and next door
@@ -459,7 +459,7 @@ async function meetPip(s){
 async function raceEnd(s){
   s.face('pip','player');s.face('player','pip');await s.jump('pip');await s.jump('pip');
   await s.say('pip',["I WON! I went through Mr. Wendell's *HOUSE!*","Second prize is a BERRY! It's for your BUG, not for you!"]);
-  await s.give('berry',1);await s.say('pip',[Opts.help?`${c1_menu()}, then BAG, then feed them! That's how I do it! Every TEN MINUTES!`:"It's in your BAG now! Feed it to them when they're HURT! I feed mine every TEN MINUTES!","Now go IN! It's the house with the ROPE outside!"]);
+  await s.give('berry',1);await s.say('pip',[`${c1_menu()}, then BAG, then feed them! That's how I do it! Every TEN MINUTES!`,"Now go IN! It's the house with the ROPE outside!"]);
 }
 async function paparazzi(s){
   s.face('villager_a','player');s.face('c1_wife','player');await s.emote('c1_wife','!');
@@ -484,6 +484,7 @@ async function pipTalk(s){
 async function wendellTalk(s){
   if(flag('bunsAsked')&&!flag('bunWendell')){setFlag('bunWendell');await s.say('wendell',['Is that a Napper? For me?','(He squeezes the bun and listens to it.) Oh, that\'s a good one. It still *sighs*.']);await bunDone(s);return;}
   if(flag('gameDone'))return s.say('wendell',"I bowed to a pillbug this morning. I *think* he bowed back. It's hard to tell.");
+  if(G.quest==='c5_west')return s.say('wendell',['Two *beekeepers* just ran past me. Suits and everything.','They went *west*, down the road past the shop. I\'ve never seen a beekeeper run.']);
   await s.say('wendell',flag('museumDone')?['You used to be shorter.','And asleep.']:"You look just like that *statue*. It's the nose.");
   if(!flag('museumDone')&&flag('raceDone'))await s.say('wendell','Did a small person just run through *your* house? One ran through mine.');
   if(G.quest==='c1_home')await s.say('wendell',"Your house? *East*, over the bridge. You can't miss it. It has a *gift shop*.");

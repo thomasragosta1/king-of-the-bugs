@@ -686,7 +686,7 @@ defBug('treehopper',{
   mini(p,f){const d=f?1:0,g=['#4a7a20','#86b02c','#c0dc3c','#eaf46c','#fcffc4'];for(const x of[5,8,11])p.line(x,12,x-1+d,14,'#c8502c');p.gpoly([[2,11],[5,7],[8,0],[10,0],[11,6],[15,12],[8,13]],g,{from:[3,4],to:[13,14]});p.path([[4,11],[7,6],[9,1]],'#e0442c');p.path([[9,12],[10,7],[9,2]],'#e0442c');
     p.ball(4,11.5,2.4,1.8,'#cce470');p.rect(2,11,2,1,'#e8442c');p.set(2,11,'#1c1220');p.set(5,11,'#1c1220');p.outline();},
   latin:'Umbonia crassicornis',size:'10–12 mm',
-  fact:'Mum guards the nursery. If a wasp comes near, all the babies shake the branch at once and she storms over to deal with it.',
+  fact:'Mom guards the nursery. If a wasp comes near, all the babies shake the branch at once and she storms over to deal with it.',
 });
 
 // ═════════════════════════════ HIVE MEADOW ═════════════════════════════

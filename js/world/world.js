@@ -105,12 +105,19 @@ const World={
   // ── things you can use ──
   targetAt(x,y){const e=this.ents.find(e=>!e.gone&&e.x===x&&e.y===y&&(e.kind==='bug'||(e.def&&(e.def.talk||e.def.trainer||e.def.text))));if(e)return{x,y,ent:e,label:e.kind==='bug'?'Net':e.def.label||'Talk'};
     for(const o of this.objs){if(x<o.x||y<o.y||x>=o.x+o.w||y>=o.y+o.h)continue;const t=o.o.talk||o.o.text||o.def.talk;if(t||o.o.item){if(o.o.usable!==undefined&&!cond(o.o.usable))continue;return{x,y,obj:o,label:o.o.label||o.def.label||(o.o.item?'Take':o.o.text?'Read':'Look')};}if(o.def.counter||o.o.counter)return{x,y,counter:true};}return null;},
-  /** The bug behind you, if that is what you are looking at. It always has an idea of where to go. */
-  petAt(x,y){const f=(this.tail||[]).find(f=>f.kind==='follower'&&f.id==='follower');return f&&!f.hidden&&f.x===x&&f.y===y?f:null;},
-  async askPet(s,f){const b=G.party.find(b=>b.hp>0);if(!b)return;const p=this.player,n=bugName(b),g=this.guideTarget();f.dir=dirTo(f.x,f.y,p.x,p.y);f.vz=2;f.z=.01;Sfx('chirp');await s.wait(18);
+  /** Your bug or the friend walking behind you, if that is who you are looking at. They always have an idea of where to go. */
+  petAt(x,y){return(this.tail||[]).find(f=>(f.id==='follower'||f.id==='companion')&&!f.hidden&&f.x===x&&f.y===y)||null;},
+  async askPet(s,f){if(f.id==='companion')return this.askFriend(s,f);const b=G.party.find(b=>b.hp>0);if(!b)return;const p=this.player,n=bugName(b),g=this.guideTarget();f.dir=dirTo(f.x,f.y,p.x,p.y);f.vz=2;f.z=.01;Sfx('chirp');await s.wait(18);
     if(!g||G.flags.gameDone){this.burst(f.px+8,f.py+2,'heart',5);await s.read(`*${n}* looks very happy to be out with you.`);return;}
-    const dx=g.x-p.x,dy=g.y-p.y,ns=Math.abs(dy)*2>Math.abs(dx)?dy<0?'north':'south':'',ew=Math.abs(dx)*2>Math.abs(dy)?dx<0?'west':'east':'';f.dir=dirTo(f.x,f.y,g.x,g.y);await s.wait(12);
-    await s.read(Math.abs(dx)+Math.abs(dy)<4?`*${n}* is excited about something *right here*.`:`*${n}* turns and looks *${ns}${ew}*. It wants to go that way.`);},
+    const w=this.wayTo(g.x-p.x,g.y-p.y);f.dir=dirTo(f.x,f.y,g.x,g.y);await s.wait(12);await s.read(w?`*${n}* turns and looks *${w}*. It wants to go that way.`:`*${n}* is excited about something *right here*.`);},
+  /** What a friend says when you turn around and ask. (w: north, southwest... or null when it is right here) */
+  FRIENDS:{jesse:['jesse',w=>w?`I think it's *${w}* of here.`:"It's right around *here*. Look closer."],jesse_kid:['jkid',w=>w?`*${w[0].toUpperCase()+w.slice(1)}!* Come on!`:'*Here!* Right here!'],pig:['pig',w=>w?`*${w[0].toUpperCase()+w.slice(1)}.* My nose is never wrong.`:'Here. I can *smell* it.'],
+    iris:['iris',w=>w?`According to my notes, *${w}*.`:'It should be right *here*. Have a look around.'],camel:[null,w=>w?`Steinbeck chews. Then he looks *${w}*.`:'Steinbeck stares at something *right here*.'],'big:centipede':[null,w=>w?`It points *${w}*, with about forty feet.`:'It taps the ground *right here*, with all of its feet.'],
+    frog:[null,w=>w?`The Lord Chancellor looks *${w}*. He says nothing.`:'The Lord Chancellor looks at something *right here*.']},
+  async askFriend(s,f){const p=this.player,g=this.guideTarget(),F=this.FRIENDS[G.companion];if(!F)return;f.dir=dirTo(f.x,f.y,p.x,p.y);await s.wait(10);if(!g||G.flags.gameDone){f.emote={k:'heart',t:40};Sfx('pop');return;}
+    const w=this.wayTo(g.x-p.x,g.y-p.y);if(!F[0])f.dir=dirTo(f.x,f.y,g.x,g.y);await s.say(F[0],F[1](w));},
+  /** 'north', 'southwest'... or null when it is only a few steps away */
+  wayTo(dx,dy){if(Math.abs(dx)+Math.abs(dy)<4)return null;return(Math.abs(dy)*2>Math.abs(dx)?dy<0?'north':'south':'')+(Math.abs(dx)*2>Math.abs(dy)?dx<0?'west':'east':'');},
   /** A pressed one step too soon, while still walking up to somebody: take that step, then talk. */
   earlyA(p){const[dx,dy]=DIRS[p.dir],t=this.targetAt(p.x+dx*2,p.y+dy*2);if(!t||t.counter||t.ent&&t.ent.kind==='bug'||!this.free(p.x+dx,p.y+dy,p,p.dir)||this.exitAt(p.x+dx,p.y+dy))return false;this.tapTo({x:t.x,y:t.y});this.aim=p.dir;return true;},
   /** What A would do now: faced tile first, then across counters, then any neighbour. */

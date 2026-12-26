@@ -1062,7 +1062,7 @@ async function c5Queen(s){const Q='queenbee',E='queen';
   const hop=async(id,x,y,i)=>{const e=s.spawn({id:'q_'+id,sprite:'x',bugSprite:id,x,y:15,dir:x<9?'right':'left'});e.solid=false;await s.wait(i*6);await s.walk('q_'+id,[x,y],{speed:5,ghost:true});s.face('q_'+id,'player');};
   s.sfx('buzz');await s.all(...C5_KIDS.map(([id],i)=>hop(id,[6,12,7,11,8][i],[9,9,10,10,11][i],i)));
   await s.say(Q,'My five have asked to carry you around. I said you were *heavy*. They said they\'d *noticed*.');
-  await s.say('ch05_keith',['*Ahem*. Welcome aboard THE BEE LINE. I\'m Keith, and I\'ll be doing *all* of the talking.','We go anywhere you\'ve been. Open your *map*, pick a place, and keep your knees *inside* the bee.']);setFlag('fastTravel');s.sfx('crest');await s.read(['*THE BEE LINE is running!*',...(Opts.help===false?[]:['Open the menu, pick MAP, and choose any place you\'ve been. The five of them will take you.'])]);
+  await s.say('ch05_keith',['*Ahem*. Welcome aboard THE BEE LINE. I\'m Keith, and I\'ll be doing *all* of the talking.','We go anywhere you\'ve been. Open your *map*, pick a place, and keep your knees *inside* the bee.']);setFlag('fastTravel');s.sfx('crest');await s.read(['*THE BEE LINE is running!*','Open the menu, pick MAP, and choose any place you\'ve been. The five of them will take you.']);
   s.music('memory');await s.wait(20);
   await s.say(Q,['Sit. Not there, dear, that\'s a *footstool*.','...He says he doesn\'t mind.']);await s.wait(20);
   await s.say(Q,['You\'ve heard parts of this story already. The frogs know some. The mushrooms know some.','We\'ve got the *pictures*.']);

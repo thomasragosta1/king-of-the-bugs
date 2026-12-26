@@ -223,7 +223,7 @@ defObj('ch10_plaza',{w:15,h:11,flat:true,solid:false,size:[256,196],art(p){const
 }
 
 // ── Formica: the city ──
-/** The Leafcutter Office: a filing cabinet eleven storeys high, and somebody works in every drawer. */
+/** The Leafcutter Office: a filing cabinet eleven stories high, and somebody works in every drawer. */
 defObj('ch10_office',{w:8,h:3,doorX:3,frames:2,fps:.8,size:[136,150],light:[{x:56,y:-20,r:36,c:'#ffc870'},{x:30,y:-80,r:26,c:'#ffd890'},{x:96,y:-80,r:26,c:'#ffd890'}],art(p,o,s,f){const G=['#2c4438','#406450','#5c8c6c','#84b48c','#b8dcb4'],K=['#6a4028','#946038','#bc8450','#dcaa70','#f4d0a0'],x0=8,w=118;
   p.gpoly([[x0,22],[x0+w,22],[x0+w,144],[x0,144]],G,{from:[x0,20],to:[x0+w,144],dither:.3});p.rect(x0,22,w,3,G[4]);p.rect(x0+w-4,22,4,122,G[0]);
   for(let r=0;r<7;r++)for(let c=0;c<4;c++){const x=x0+5+c*28,y=29+r*15,open=(r*4+c*7+f*3)%6===0&&r<6;if(r>4&&c>0&&c<3)continue;p.rect(x,y,25,12,G[1]);p.rect(x+1,y+1,23,10,G[2]);p.rect(x+1,y+1,23,1,G[4]);p.rect(x+4,y+3,10,5,'#f8f0d8');p.rect(x+5,y+4,7,1,'#8890a0');p.rect(x+5,y+6,5,1,'#8890a0');p.rect(x+16,y+5,6,2,'#d8b048');

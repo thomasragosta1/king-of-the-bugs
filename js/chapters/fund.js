@@ -204,7 +204,7 @@ extendMap('mosswick',{objects:O});
 // ═════════════ MONEY ═════════════
 /** One step: the coins leave your pocket, the project counts them, the game is saved. Nothing can happen in between. */
 function pay(id,n){n=Math.floor(Math.min(n,G.money,rem(id)));if(!(n>0)||paid(id))return 0;G.money-=n;G.flags['fund_p_'+id]=pot(id)+n;if(pot(id)>=BY[id].price){G.flags['fund_'+id]=1;G.flags.fund_open=id;}Save.write();return n;}
-Object.assign(CAST,{fund_jarman:{name:'A JAR WITH LEGS',sprite:'fund_jarman',v:.8},fund_lad:{name:'THE DELIVERY LAD',sprite:'man3',v:1.1},fund_small:{name:'SMALL CHILD',sprite:'kid2',v:1.7},fund_smaller:{name:'SMALLER CHILD',sprite:'kid4',v:1.9}});
+Object.assign(CAST,{fund_jarman:{name:'A JAR WITH LEGS',sprite:'fund_jarman',v:.8},fund_lad:{name:'THE DELIVERY GUY',sprite:'man3',v:1.1},fund_small:{name:'SMALL CHILD',sprite:'kid2',v:1.7},fund_smaller:{name:'SMALLER CHILD',sprite:'kid4',v:1.9}});
 { const CD=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){if(id!=='fund_jarman'){const r=CD.call(this,g,id,x,y,dir,fr,o);if(F.hat&&o&&o.ent&&o.ent.id==='fund_plum')put(g,cosy(),x,y-3);return r;}
     CD.call(this,g,'man5',x,y,dir,fr,o);const b=fr?1:0;put(g,pix('jar0f',34,42,p=>jarArt(p,0)),x,y-3-b);}; }
 const HUMS=[()=>'The jar. It had *pickles* in it for ten years, and it still smells like it.',()=>'You can see your own face in it. You look *generous*.'];
@@ -289,7 +289,7 @@ const OPEN={
     await s.say('fund_plum','And your ice cream man, back from a career in *mime:* the Delivery Lad!');
     await s.jump('fund_lad',2);await s.wait(30);await s.read(['He mimes a ribbon. He mimes some scissors. He *cuts* it.','It\'s very good.']);await s.wait(20);await s.emote('fund_plum','?',44);
     await s.say('fund_plum',"...Is it open? I can't *tell*.");cut(s);s.sfx('bell');await s.wait(30);
-    s.face('fund_lad','right');await s.read('The lad hands you a cone. There is nothing in it.');await s.wait(50);s.sfx('bite');await s.wait(40);await s.emote('player','!',34);await s.read('It\'s *strawberry*.');s.heal();}},
+    s.face('fund_lad','right');await s.read('The delivery guy hands you a cone. There is nothing in it.');await s.wait(50);s.sfx('bite');await s.wait(40);await s.emote('player','!',34);await s.read('It\'s *strawberry*.');s.heal();}},
   play:{at:[29,38,'up'],plum:[27,37],a:[25,36],b:[25,37],rib:[29,37,3],pan:[30,36],async run(s){
     await s.say('fund_plum',"I now declare this... how long have you *been* on that?");await s.say('fund_small','SINCE IT WAS A *HOLE!*');
     await s.say('fund_plum','I shall test the slide. For *safety*.');s.hide('fund_plum');s.sfx('step');await s.wait(16);s.sfx('step');await s.wait(16);s.place('fund_plum',29,36,'left');const e=s.ent('fund_plum');if(e){e.z=26;e.zoff=40;}s.hide('fund_plum',false);await s.wait(40);
@@ -411,7 +411,7 @@ async function hotelTalk(s){
 async function duckTalk(s){
   if(!has('fund_sailed')){setFlag('fund_sailed');await s.read(['*The Duck* looks you over. It moves up, about an inch.','You\'re allowed to *pedal*.']);}
   F.boat=false;const r=await s.scene('fund_boat');F.boat=true;
-  if(r&&r.all&&!has('fund_lost')){setFlag('fund_lost');s.sfx('honk',{r:1.6});await s.read(['Ten years of lost property. The Duck keeps the *left* shoes.','It lets you have what was in the *bottle*.']);await s.give('jelly',1);}
+  if(r&&r.all&&!has('fund_lost')){setFlag('fund_lost');s.sfx('honk',{r:1.6});await s.read(['Ten years of lost things. The Duck keeps the *left* shoes.','It lets you have what was in the *bottle*.']);await s.give('jelly',1);}
 }
 // ── the clock ──
 async function clockTalk(s){

@@ -231,7 +231,7 @@ Scenes.register('ch13_eyes',{
     g.globalAlpha=.9*ease.out(clamp(f/40,0,1));g.drawImage(F,0,0,GW,GH);g.globalAlpha=1;
     // what he says
     UI.panel(8,GH-88,GW-16,80,'box');const nw=textW('DR. MARSHALL',18,'bold')+24;cutRect(22,GH-101,nw,24,'#262a3c',4);T('DR. MARSHALL',22+nw/2,GH-83,18,'#fff','center','bold');Dialog.rich([this.say],30,GH-46,Math.floor((f-this.st)*1.2),f);
-    if(Opts.help&&!this.moved&&f>50&&(f>>4)%4)T(Input.mode==='touch'?'Slide a finger to look around':'Arrow keys look around',GW/2,24,20,'#4a4e5a','center');
+    if(!this.moved&&f>50&&(f>>4)%4)T(Input.mode==='touch'?'Slide a finger to look around':'Arrow keys look around',GW/2,24,20,'#4a4e5a','center');
   }});
 
 // ══ THE BLOTS ═════════════════════════════════════════════════
@@ -268,7 +268,7 @@ Scenes.register('ch13_type',{
     T('PAGE FORTY-ONE.  MOSSWICK.  EVENING.',x+20,y+30,18,'#a09a90');for(let i=0;i<3;i++){const yy=y+64+i*32,L=this.L[i],w=textW(LEAD[i],22);T(LEAD[i],x+20,yy,22,ink);if(L===null){g.fillStyle='#c8bca4';for(let q=0;q<20;q++)g.fillRect(x+20+w+q*8,yy+1,5,2);}else{T(L,x+20+w,yy,i===2?20:22,'#c8372c');if(this.res&&i===this.i&&this.n<this.txt.length&&(t>>3)&1){g.fillStyle='#c8372c';g.fillRect(x+22+w+textW(L,i===2?20:22),yy-15,9,17);}}}
     g.imageSmoothingEnabled=false;const my=240+(this.k>3?2:0),im=machArt();g.drawImage(im,0,my,480,192);
     if(this.k>0){g.strokeStyle='#e8ecf4';g.lineWidth=4;g.beginPath();g.moveTo(240+(this.hit%13-6)*4,my+66);g.lineTo(240,my-14);g.stroke();const[kx,ky]=KEYAT(this.hit/10|0,this.hit%10);g.fillStyle='#f8d048';g.beginPath();g.ellipse(kx*2,ky*2+my+3,11,9,0,0,TAU);g.fill();g.fillStyle='#5a5468';g.fillRect(kx*2-3,ky*2+my-1,6,6);}
-    if(Opts.help&&this.res&&this.n<this.txt.length){const s='Hammer the keys!';if((t>>4)%4){UI.panel(150,GH-46,180,38,'dark');T(s,240,GH-21,20,'#fff','center');}}
+    if(this.res&&this.n<this.txt.length){const s='Hammer the keys!';if((t>>4)%4){UI.panel(150,GH-46,180,38,'dark');T(s,240,GH-21,20,'#fff','center');}}
   }});
 const DROP=[],dropArt=k=>DROP[k]||(DROP[k]=pxCanvas(k===2?7:15,k===2?7:13,p=>{
   if(k===1){p.ball(7,7,5.4,4,ramp('#d08838'));p.ell(5.6,5,2.4,1.2,'#f8d890');p.line(6,8,10,6,'#8a4c20');p.outline('auto');}

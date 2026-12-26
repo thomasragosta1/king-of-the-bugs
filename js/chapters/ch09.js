@@ -187,7 +187,7 @@ async function caught9(s){const id=G.map,n=(flag('c9_woke')||0)+1;setFlag('c9_wo
   if(n>=3){await gordon9(s);return;}
   const ran=held9()||C9.ran;await s.say('hush9',WOKE[(n-1+id.length)%WOKE.length]);if(n===2)await s.say('hush9',ran?'(And don\'t *run*. Running is *loud*.)':'(And step around the loose bits of floor. They *squeak*.)');C9.bang=null;
   await s.fadeOut(12,'#0c0c20','iris');const d=C9.door||World.map.start;s.place('player',d[0],d[1],d[2]||'up');await s.wait(16);await s.fadeIn(12,'iris');
-  if(n===1)await s.read('He walks you back to the door. He is asleep again before he sits down.');else if(n===2&&Opts.help)s.toast(ran?'Let go of the run button in here':'The loose tiles stick up a little',{life:200});}
+  if(n===1)await s.read('He walks you back to the door. He is asleep again before he sits down.');else if(n===2)s.toast(ran?'Let go of the run button in here':'The loose tiles stick up a little',{life:200});}
 function draw9(X,cx,cy,t){
   for(const r of C9.rings){const k=r.t/26;X.globalAlpha=(1-k)*.8;X.strokeStyle='#fff4c0';X.lineWidth=1.5;X.beginPath();X.ellipse(r.x,r.y,4+r.r*k,2+r.r*k*.62,0,0,7);X.stroke();}X.globalAlpha=1;
   const g=C9.bang||(C9.v>.2&&C9.who);if(!g)return;const x=g.x*TS+8,y=g.y*TS-24;drawBubble(X,x,y,C9.bang?'!':C9.v>.66?'?':'...',t);
@@ -354,7 +354,7 @@ defMap('swatlobby',{
     s.sfx('tick');s.burst([20,15],'spark',3,{c:'#f8d050'});await s.wait(40);await s.read('Somewhere, a pencil rolls off a clipboard.');C9.who=World.objs.find(o=>o.type==='sleeping_guard_chair'&&o.x===20);C9.bang=null;C9.v=.8;await s.wait(80);C9.v=0;
     await s.say('hush9','(...is that you, *Gordon?*)');await s.wait(50);await s.read('Nobody here is Gordon. He goes back to sleep.');
     await s.camBack(40);s.music('sneaking');
-    await s.read(['A sign by the door: *NO RUNNING. NO SHOUTING. NO SHOES. NO EXCEPTIONS.*',(Opts.help?'You *tiptoe* in here. Holding the run button is *loud*':'You *tiptoe* in here. Running is *loud*')+', and so are the tiles that stick up.']);
+    await s.read(['A sign by the door: *NO RUNNING. NO SHOUTING. NO SHOES. NO EXCEPTIONS.*','You *tiptoe* in here. Holding the run button is *loud*'+', and so are the tiles that stick up.']);
     setFlag('c9_in');s.bars(false);door9(11,24,'up');
   },
 });
@@ -471,7 +471,7 @@ async function djTalk(s){
 }
 async function derek(s){
   if(flag('c9_derek')){await s.say('derek9','I was never here. *You* were never here. Lovely song.');return;}
-  s.bars(true);await s.say('derek9',['You didn\'t see me. I wrote the *contract*. "Eyes shut by nine."','I wrote it at *half past ten*.']);if(!await s.yes('derek9','We could settle this *out of court*. With bugs?','Settle it','Not now')){s.bars(false);return;}s.bars(false);
+  s.bars(true);await s.say('derek9',['You didn\'t see me. I wrote the *contract*. "Eyes shut by nine."','I wrote it at *ten-thirty*.']);if(!await s.yes('derek9','We could settle this *out of court*. With bugs?','Settle it','Not now')){s.bars(false);return;}s.bars(false);
   await s.battle({name:'DEREK, LEGAL',sprite:'ch09_derek',who:'derek9',team:[['silkmoth',38],['centipede',39]],bg:'ch09_club',money:1100,intro:'See you in *court!*',lose:'I\'ll allow it.'});setFlag('c9_derek');
   await s.say('derek9',['There\'s *one* contract I didn\'t write. The boss\'s. It came by fax, all in capital letters.','I told her not to sign it. She said nobody else had ever offered to *help*.']);await s.give('growjelly',1);
 }
