@@ -33,6 +33,13 @@ const FILES=[
   'chapters/ch14',
   'chapters/fund',
   'chapters/post',
+  'chapters/finds_moss',
+  'chapters/finds_water',
+  'chapters/finds_spore',
+  'chapters/finds_dust',
+  'chapters/finds_city',
+  'chapters/finds_deep',
+  'chapters/finds_far',
   'chapters/finds_random',
   'core/main',
 ];
