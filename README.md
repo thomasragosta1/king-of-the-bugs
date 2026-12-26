@@ -20,6 +20,8 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 
 A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
 
+Not everything is part of the story. There are odd things tucked away all over the world, and some that happen when you aren't looking for them. Nobody will tell you where. The ones you find go in your notebook, under **MENU → Quest → Odd things**.
+
 The guide, text speed, running, left-handed buttons, sound and more are under **MENU → Options**.
 
 ## Running it yourself
