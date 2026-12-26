@@ -122,6 +122,7 @@ const CH4=(()=>{
   W.drawPrompt=function(){const p=this.promptAt,o=p&&p.obj;if(!CH4.rot||!p)return prm.call(this);about(p.x*TS+8,o?(o.y+o.h)*TS-Math.min(o.def.missing?16:objArt(o.def,o,this.t).height,44)-6:p.y*TS-16,-CH4.rot,()=>prm.call(this));};
   W.guide=function(cx,cy){if(!over())return guide.call(this,cx,cy);about(GW/2,GH/2,Math.PI,()=>guide.call(this,cx,cy));};
   W.tileAt=function(p){return tile.call(this,over()?{x:GW-p.x,y:GH-p.y}:p);};
+  Fish.over=over;Fish.turn=(x,y,f)=>CH4.rot?about(x,y,-CH4.rot,f):f();   // the rod, the catch and the words about it are as upright as you are
   W.remember=function(){rem.call(this);const d=this.later.dir;if(d&&!d.f){d.f=1;if(over())d.d=OPP[d.d];}};
   Input.dir=function(){const d=dir.call(this);return d&&over()&&Scenes.is('world')&&!Dialog.active?OPP[d]:d;};
 }

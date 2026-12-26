@@ -4,7 +4,7 @@
 // They belong together, whatever order they come in:
 //   boot_left + boot_right   a pair, and Margo's. They go back in the boot pile in her cabin (and there is lunch in it for you)
 //   bottle_letter 1 to 5     Ida and Percy, who both think the pond is a sea. After the fifth they have lunch at Murky Pond,
-//   glasses, tooth_mug       and would like these back
+//   glasses, tooth_mug       and would like these back (honey from Ida, silk nets from Percy)
 //   key_rusty + chest        the chest you and Jesse sank when you were eight. It opens without the key, too
 //   spoon                    your real one. The one in the museum is somebody else's
 //   coin_wish 1 to 6         wishes of people you know. Some of them have come true
@@ -113,7 +113,7 @@ async function pair(s){
   await s.say('margo',['ARE THOSE MY *BOOTS?!*','I took \'em off so they wouldn\'t get *WET!* Then I *dropped* \'em in!'],M);
   await s.say('margo',cabinOpen()?[`Put 'em back on the *boot pile!* It's in my *CABIN*, ${near?'right over there':'up in *Mossy Woods*'}!`,'And look *IN* the pile! There\'s something in there for you!']:['Hang on to \'em! My *CABIN\'s* locked! When it\'s open, go in and put \'em on the *boot pile!*','And look *IN* the pile! There\'s something in there for you!'],M);
 }
-defThing('boot_left',{name:'A LEFT BOOT',once:true,text:bootText('LEFT','right','A big old hiking boot. It\'s full of *pond*.'),then:pair});
+defThing('boot_left',{name:'A LEFT BOOT',once:true,text:bootText('LEFT','right','A big old hiking boot. It\'s full to the top with *water*, so at least it doesn\'t leak.'),then:pair});
 defThing('boot_right',{name:'A RIGHT BOOT',once:true,text:bootText('RIGHT','left','A big old hiking boot. A *snail* has moved in. You help it move out.'),then:pair});
 async function bootPile(s){
   if(!flag('fish_boots'))return s.read(['Margo\'s boots, all in a heap.','There\'s an empty spot in front. It\'s just big enough for one more *pair*.']);
@@ -139,23 +139,23 @@ const LETTERS=[
   ['"Dear Ida, it\'s raining here, *too!* What a small world."','"I\'d shout hello, but I dropped my *teeth* in the sea. - Percy"'],
   ['"Dear Percy, I can\'t see your country from here. I dropped my *glasses* in the sea."','"And on Sunday, a *goose* flew off with my cheese sandwich. - Ida"'],
   ['"Dear Ida, on Sunday, a *goose* dropped a sandwich on my porch. It was *cheese*. It was very good."','"How *big* is your sea, exactly? - Percy"'],
-  ['"Dear Percy, I got new *glasses* today. It\'s not a sea. It\'s a *pond*."','"There\'s a man on the other side, throwing in a bottle. I\'m *waving* at him."','"Come over for lunch! It\'s *soup*. You won\'t need your teeth. - Ida"'],
+  ['"Dear Percy, I got new *glasses* today, and I can read the sign. It\'s not a sea. It\'s *Murky Pond*."','"There\'s a man on the other side, throwing in a bottle. I\'m *waving* at him."','"Come over for lunch, on the *east* side! It\'s *soup*. You won\'t need your teeth. - Ida"'],
 ],MORE=[
   ['"To anybody: we have too much *soup*. We\'re at Murky Pond, on the *east* side. Come and sit down! - Ida and Percy"'],
   ['"To anybody: please *don\'t* feed the goose. - Percy"','"Please *do*. - Ida"'],
   ['"Dear Percy, please pass the *salt*. - Ida"','"Dear Ida, here it comes. - Percy"','They still do it this way. They like it.'],
 ],SHORT=['Ida: "It\'s raining here."','Percy: "Here, too!"','Ida: "A goose took my sandwich."','Percy: "A goose brought me one."','Ida: "It\'s not a sea. It\'s a pond!"'];
-defThing('bottle_letter',{name:'A LETTER IN A BOTTLE',parts:LETTERS.length,
+defThing('bottle_letter',{name:'A LETTER IN A BOTTLE',
   text:n=>{if(inLog()){const k=got('bottle_letter');return['Letters between *Ida* and *Percy*:',...SHORT.slice(0,k),...(k>4?['They have lunch at Murky Pond now, on the east side.']:[])].join('\n');}return LETTERS[n-1]||MORE[(n-LETTERS.length-1)%MORE.length];},
   then:async(s,n)=>{if(n!==LETTERS.length)return;await s.read('You throw this one back in *fast*. Percy has to read it!');s.sfx('splash');const p=World.player;s.burst('player','drop',8,{c:'#a8e0ff'});await s.wait(20);if(World.map.id!=='murkypond'||Math.abs(p.x-TABLE[0])>11||Math.abs(p.y-TABLE[1])>10)setFlag('fish_lunch');}});
-defThing('glasses',{name:'A PAIR OF GLASSES',once:true,text:()=>['There\'s a name on the frame: *IDA*.',got('bottle_letter')>2?'So *that\'s* why she thinks the pond is a sea.':'Ida can\'t be seeing very much right now.']});
-defThing('tooth_mug',{name:'A MUG FULL OF TEETH',once:true,text:()=>['Don\'t worry. They\'re *false* teeth.',`There's a name on the mug: *PERCY*. ${got('bottle_letter')>1?'So *that\'s* why he can\'t shout.':'He must be eating a lot of *soup*.'}`]});
+defThing('glasses',{name:'A PAIR OF GLASSES',once:true,text:()=>['There\'s a name on the frame: *IDA*.',flag('fish_specs')?'You gave them back to her.':flag('fish_lunch')?'She\'s having lunch at *Murky Pond*, on the *east* side. She might like these back.':got('bottle_letter')>2?'So *that\'s* why she thinks the pond is a sea.':'Ida can\'t be seeing very much right now.']});
+defThing('tooth_mug',{name:'A MUG FULL OF TEETH',once:true,text:()=>['Don\'t worry. They\'re *false* teeth.',`There's a name on the mug: *PERCY*. ${teethBack()?'You gave them back to him.':got('bottle_letter')>1?'So *that\'s* why he can\'t shout.':'He must be eating a lot of *soup*.'}`,...(flag('fish_lunch')&&!teethBack()?['He\'s having lunch with Ida at *Murky Pond*, on the *east* side. He might like these back.']:[])]});
 
 const TABLE=[47,34],teethBack=()=>!!flag('fish_teeth');
 async function idaTalk(s){
   const I='fish_ida';if(!flag('fish_idaMet')){setFlag('fish_idaMet');await s.say(I,['You\'re the one who kept throwing our bottles *back in!* Thank you, dear.','I\'ve lived across from Percy for *thirty years*. I thought he was a *tree*.']);if(!got('glasses'))return;}
-  if(got('glasses')&&!flag('fish_specs')){setFlag('fish_specs');await s.read('You give Ida her old *glasses*. She puts them on, on top of her new ones.');await s.emote(I,'heart',40);await s.say(I,'Oh! Now I can see all the way to *Tuesday!* Here, dear. This is from my own bees.');await s.give('honey',2);return;}
-  await s.say(I,pick(['Now that I can see him, he\'s very handsome. For a *tree*.','We still send each other letters. He throws them in on *that* side of the table.','Sit down, dear. There\'s *plenty* of soup.']));
+  if(got('glasses')&&!flag('fish_specs')){setFlag('fish_specs');await s.read('You give Ida her old *glasses*. She puts them on, on top of her new ones.');await s.emote(I,'heart',40);await s.say(I,['Oh! Now I can see *everything!* Percy, there\'s *soup* in your beard.','Here, dear. This is for you. It\'s from my own bees.']);await s.give('honey',2);return;}
+  await s.say(I,pick(['Now that I can see him, he\'s very handsome. For a *tree*.','We still send each other letters. He throws them in over *there*, and they wash up over *here*.','Sit down, dear. There\'s *plenty* of soup.']));
 }
 async function percyTalk(s){
   const P='fish_percy';if(got('tooth_mug')&&!flag('fish_teeth')){
@@ -184,21 +184,21 @@ extendMap('murkypond',{
 defThing('key_rusty',{name:'A RUSTY KEY',once:true,text:()=>got('chest')?[flag('fish_key')?'It opened the *treasure chest*. Good key.':'It fits the *treasure chest*. You got into that without it.']:['It\'s the right size for a small *treasure chest*.','You keep it, just in case there *is* one.']});
 defThing('chest',{name:'A TREASURE CHEST',heavy:true,once:true,
   text:()=>[(inLog()?flag('fish_key'):got('key_rusty'))?'It\'s locked. You try the *rusty key*. *Click!*':'It\'s locked. Then the lock falls off. It was mostly *rust*.','There\'s crayon on the lid: *"TREASURE! KEEP OUT! {name} + JESSE. Guard: K."*','You two sank it when you were *eight*, so that nobody would ever find it. Then *you* couldn\'t find it, either.'],
-  then:async s=>{if(got('chest')>1)return;if(got('key_rusty'))setFlag('fish_key');s.sfx('open');await s.read('Inside is a jar, with a note on it: *"For when we want to be TALLER."*');await s.give('growjelly',1);await s.give('shinyrock',2,{text:'And the best two rocks from your *rock collection!* You got 2× *SHINY ROCK*!'});}});
+  then:async s=>{if(got('chest')>1)return;if(got('key_rusty'))setFlag('fish_key');s.sfx('open');await s.read('Inside is a jar, with a note on it: *"For when we want to be TALLER."*');await s.give('growjelly',1);await s.give('shinyrock',2,{text:'And the two *best rocks* you ever found! You got 2× *SHINY ROCK*!'});}});
 defThing('spoon',{name:'A SPOON',once:true,text:['There\'s a name scratched on the handle: *{name}*. This is *your* spoon!','So whose spoon is in the *museum?* You decide not to tell Mr. Pettibone.']});
 {const o=MAPS.museum.objects.find(o=>o[3]&&o[3].id==='ex_spoon'),old=o&&o[3].talk;if(old)o[3].talk=async(s,e)=>{await old(s,e);if(got('spoon'))await s.read('You know where your *real* spoon is. You say nothing.');};}
 
 // ── wishes ──────────────────────────────────────────────────
 const WISHES=[
-  {w:'"I wish for a *pony*. A small one is fine."',s:'a pony. A small one is fine.'},
-  {w:'"I WISH I WAS *LOUDER!* - PIP"',s:'to be LOUDER. (Pip)',yes:()=>'This one came *true*. The whole village knows.'},
-  {w:'"I wish somebody would come and *visit* me. - Sal"',s:'visitors. (Sal)',yes:()=>flag('c2_done')&&'This one came *true*. There were *sandwiches*.'},
-  {w:['"I wish *{name}* would wake up. - J."','It says *"No. 10"* in the corner. So there are *nine* more of these down there.'],s:'for {name} to wake up. (J.)',yes:()=>'This one came *true*. It just took a while.'},
-  {w:'"I wish for *badge number forty-two*. - Scout Tomi"',s:'badge number forty-two. (Tomi)'},
-  {w:'"I wish I knew who keeps *taking my coins*."',s:'to know who takes the coins.',keep:'You put it in your pocket, very *quietly*.'},
-],LAST={w:'"I wish for *more wishes*."',s:'more wishes.'},wish=n=>WISHES[n-1]||LAST;
-defThing('coin_wish',{name:'A WISHING COIN',parts:WISHES.length,
-  text:n=>{if(inLog()){const k=got('coin_wish');return['People wished for:',...[...WISHES,LAST].slice(0,k).map(q=>q.s)].join('\n');}return[n===1?'Somebody threw it in and made a *wish*. The wish is taped to the coin, so there\'s no mistake.':'There\'s a *wish* taped to this one, too.',...[].concat(wish(n).w)];},
+  {w:'"I wish for a *pony*. A small one is fine."',s:'A pony. A small one is fine.'},
+  {w:'"I WISH I WAS *LOUDER!* - PIP"',s:'To be LOUDER. (Pip)',yes:()=>'This one came *true*. The whole village knows.'},
+  {w:'"I wish somebody would come and *visit* me. - Sal"',s:'Visitors. (Sal)',yes:()=>flag('c2_done')&&'This one came *true*. There were *sandwiches*.'},
+  {w:['"I wish *{name}* would wake up. - J."','It says *"No. 10"* in the corner. So there are *nine* more of these down there.'],s:'For {name} to wake up. (J.)',yes:()=>'This one came *true*. It just took a while.'},
+  {w:'"I wish for *badge number forty-two*. - Scout Tomi"',s:'Badge number forty-two. (Tomi)'},
+  {w:'"I wish I knew who keeps *taking my coins*."',s:'To know who takes the coins.',keep:'You put it in your pocket, very *quietly*.'},
+],LAST={w:'"I wish for *more wishes*."',s:'More wishes.'},wish=n=>WISHES[n-1]||LAST;
+defThing('coin_wish',{name:'A WISHING COIN',
+  text:n=>{if(inLog()){const k=got('coin_wish');return['Wishes so far:',...[...WISHES,LAST].slice(0,k).map(q=>q.s+(q.yes&&q.yes()?' It came true!':''))].join('\n');}return[n===1?'Somebody threw it in and made a *wish*. The wish is taped to the coin, so there\'s no mistake.':'There\'s a *wish* taped to this one, too.',...[].concat(wish(n).w)];},
   then:async(s,n)=>{const q=wish(n),yes=q.yes&&q.yes();
     if(yes){await s.read([yes,'The wish is all used up, so you can keep the *coin*.']);await s.money(50);return;}
     if(await s.choose(null,'This one hasn\'t come true *yet*.',['Throw it back in','Keep the coin'],{pic:'item:thing_coin_wish'})){if(q.keep)await s.read(q.keep);await s.money(50);return;}

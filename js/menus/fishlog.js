@@ -15,14 +15,16 @@ const FishLog={
   mapOf(w){return MAPS[w.map]?w.map:MAPS[w.id]?w.id:Object.keys(MAPS).filter(m=>w.id.startsWith(m)).sort((a,b)=>b.length-a.length)[0];},
   /** 'JOAD'S REST' → "Joad's Rest" */
   name:id=>MenuKit.place(id).toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()),
+  /** Where on that map, if it isn't the open water: a hole in the sand, or the edge of a cloud. A water can say it in its own words: {at:'by the big rock'} */
+  spot:w=>w.at||(w.dry?w.bg==='sky'?'at the edge':'in the sand':''),
   /** Where a species bites, best place first: names of places you have been to, and '???' last if there are more */
-  where(id){const L=[];let more=false;const ok=c=>{try{return cond(c);}catch(e){return false;}};
+  where(id){const best={};let more=false;const ok=c=>{try{return cond(c);}catch(e){return false;}};
     for(const w of Object.values(WATERS)){const m=this.mapOf(w),q=w.bugs.filter(q=>q[0]===id);if(!m||!q.length&&!(id==='horseshoe'&&m==='lilyport'))continue;
       if(!G.visited[m]||q.length&&!(ok(w.if)&&q.some(q=>ok(q[2])))){more=true;continue;}
-      L.push([this.name(m)+(w.dry?' (in the sand)':''),q.reduce((n,q)=>n+q[1],0)/Math.max(1,w.bugs.reduce((n,q)=>n+q[1],0))]);}
-    const out=[...new Set(L.sort((a,b)=>b[1]-a[1]).map(l=>l[0]))];if(more||!out.length)out.push('???');return out;},
+      const at=this.spot(w),k=q.reduce((n,q)=>n+q[1],0)/Math.max(1,w.bugs.reduce((n,q)=>n+q[1],0));if(!best[m]||k>best[m][1])best[m]=[this.name(m)+(at?` (${at})`:''),k];}   // one line for each map, the better half of it
+    const out=[...new Set(Object.values(best).sort((a,b)=>b[1]-a[1]).map(l=>l[0]))];if(more||!out.length)out.push('???');return out;},
   /** As many of those as fit on one line */
-  tryLine(id,w){const L=this.where(id);let n=L.length;const s=()=>L.slice(0,n).join(' · ')+(n<L.length?` · +${L.length-n}`:'');while(n>1&&textW(s(),18)>w)n--;return s();},
+  tryLine(id,w){const L=this.where(id);let n=L.length;const s=()=>L.slice(0,n).join(' · ')+(n<L.length?` · ${L.length-n} more`:'');while(n>1&&textW(s(),18)>w)n--;return s();},
   /** What you thought of a thing, as it was the first time */
   text(id){const t=THINGS[id].text;let v='';try{v=typeof t==='function'?t(1):t;}catch(e){}return plain([].concat(v||'').join(' ')).replace(/\{name\}/g,G.name);},
   /** Ruler from the smallest to the biggest they get, filled up to yours */

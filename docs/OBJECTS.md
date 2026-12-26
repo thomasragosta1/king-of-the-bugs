@@ -131,18 +131,224 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `desk_winks` | 4×2 | gives light · animated |
 | `pill_bottle_pile` | 1×1 |  |
 | `coffee_mountain` | 1×1 | animated |
+| `saf_stage` | 11×1 | gives light · animated |
+| `saf_deck` | 11×3 | walk-through · flat on the ground |
+| `saf_podium` | 3×1 |  |
+| `saf_cup` | 1×1 | gives light · options: bare, bee, lift |
+| `saf_book` | 1×1 | gives light |
+| `saf_win` | 1×1 | walk-through · options: c, odd, b |
+| `saf_board` | 3×1 | gives light |
+| `saf_poster` | 1×1 |  |
+| `saf_stone` | 1×1 | walk-through · flat on the ground · 3 variants |
+| `saf_steps` | 2×2 | walk-through · flat on the ground |
+| `saf_rail` | 3×1 |  |
+| `saf_tent` | 3×2 | options: c, k |
+| `saf_willow` | 2×1 | animated |
+| `saf_slab` | 4×2 |  |
+| `saf_loghole` | 9×1 | walk-through · flat on the ground |
+| `saf_log` | 9×3 | solid ["#########",".........","#########"] |
+| `saf_glass_in` | 11×10 | solid ["###########","#.........#","#.........#","#.........#","#.........#","...........","#.........#","#.........#","#.........#","#####.#####"] · flat on the ground |
+| `saf_glass` | 11×10 | walk-through · gives light |
+| `saf_jungle` | 2×1 | 3 variants |
+| `saf_drift` | 3×2 | walk-through · flat on the ground · 18 variants · options: c |
+| `saf_easel` | 1×1 |  |
+| `saf_buffet` | 3×1 |  |
+| `saf_card` | 1×1 | walk-through |
+| `saf_hut` | 3×1 | gives light |
+| `saf_turn` | 1×1 |  |
+| `saf_bell` | 2×1 | gives light |
+| `saf_speaker` | 1×1 |  |
+| `saf_season` | 1×1 | gives light |
+| `saf_spotter` | 1×1 | walk-through · gives light |
+| `saf_ring` | 1×1 | walk-through · flat on the ground · options: r |
+| `saf_doors` | 2×1 | walk-through · gives light |
+| `saf_cushion` | 1×1 | walk-through · flat on the ground · 4 variants |
+| `fund_jar` | 1×1 | gives light |
+| `fund_lantern` | 1×1 | gives light · options: n |
+| `fund_string` | 1×1 | walk-through · gives light · animated · options: len, sag, n |
+| `fund_cart` | 2×1 | gives light · animated |
+| `fund_swings` | 3×1 |  |
+| `fund_slide` | 2×2 |  |
+| `fund_snail` | 1×1 | animated |
+| `fund_hotel` | 2×2 | gives light |
+| `fund_duck` | 2×1 |  |
+| `fund_clock` | 1×1 | walk-through · gives light |
+| `fund_winder` | 1×1 |  |
+| `fund_statue` | 2×2 | gives light |
+| `fund_wheel` | 6×2 | gives light |
+| `fund_ribbon` | 3×1 | walk-through · options: len |
+| `po_plinth` | 1×1 |  |
+| `po_ninth` | 1×1 |  |
+| `po_slipwall` | 4×1 |  |
+| `po_scores` | 4×1 |  |
+| `po_photo` | 3×1 | options: full |
+| `po_case` | 1×1 |  |
+| `po_dummy` | 1×1 |  |
+| `po_lamp` | 1×1 | options: lit |
+| `po_dish` | 1×1 | options: wet |
+| `po_station` | 1×1 | options: late |
+| `po_poster` | 1×1 | options: age |
+| `po_mound` | 2×2 |  |
+| `po_sack` | 2×2 |  |
+| `po_bigparcel` | 2×2 |  |
+| `po_clocksea` | 2×2 | animated · options: off |
+| `po_note` | 1×1 | walk-through · flat on the ground |
+| `po_cake` | 2×1 |  |
+| `po_slide` | 3×2 | door 1 |
+| `po_shoutshelf` | 3×1 |  |
+| `po_chalk` | 1×1 |  |
+| `po_sofa` | 1×1 |  |
+| `po_bedmite` | 1×1 | walk-through |
+| `fi_hole` | 1×1 | walk-through · flat on the ground · animated |
+| `fi_hole2` | 2×2 | walk-through · flat on the ground · animated |
+| `fi_threads` | 1×1 |  |
+| `fish_boots` | 1×1 |  |
+| `fish_goose` | 1×1 | animated |
+| `fish_lunch` | 2×1 | animated |
+| `plunk_bucket` | 1×1 | animated |
+| `fi_seesaw` | 3×1 |  |
+| `fi_stump` | 2×1 |  |
+| `fi_mitfence` | 2×1 |  |
+| `fi_mug` | 1×1 | animated |
+| `fi_log` | 1×1 | walk-through · flat on the ground · options: n |
+| `fi_heap` | 2×1 |  |
+| `fi_dogbed` | 2×1 | walk-through · flat on the ground |
+| `fi_kitetree` | 1×1 | walk-through |
+| `fi_treegap` | 2×1 | walk-through |
+| `fi_paws` | 2×2 | walk-through · flat on the ground |
+| `fi_gapball` | 1×1 | walk-through |
+| `fi_sticks` | 2×1 |  |
+| `fi_puddle` | 2×1 | flat on the ground · animated |
+| `fi_button` | 1×1 |  |
+| `fi_wormstage` | 1×1 |  |
+| `fi_breadcat` | 1×1 |  |
+| `fi_caps` | 1×1 |  |
+| `fi_smallsea` | 8×6 | solid [".######.","########","########","########","########",".######."] · animated |
+| `fi_frogs` | 8×1 |  |
+| `fi_sp_piano` | 3×1 |  |
+| `fi_sp_post` | 1×1 | walk-through |
+| `fi_sp_gary` | 1×1 |  |
+| `fi_sp_gap` | 1×1 | walk-through · gives light |
+| `fi_sp_stage` | 5×1 | gives light |
+| `fi_sp_lamp` | 1×1 | gives light |
+| `fi_sp_stool` | 1×1 | walk-through · 3 variants |
+| `fi_sp_scope` | 1×1 |  |
+| `fi_sp_limbo` | 3×3 | solid ["...","...","###"] |
+| `fi_sp_dancers` | 3×1 |  |
+| `fi_sp_lid` | 1×1 |  |
+| `fi_sp_morty` | 2×1 |  |
+| `fi_sp_track` | 7×4 | walk-through · flat on the ground |
+| `fi_sp_train` | 4×1 | gives light |
+| `fi_sp_box` | 3×1 |  |
+| `fi_sp_seat` | 1×1 | walk-through · flat on the ground |
+| `fi_car` | 2×1 |  |
+| `fi_sheet` | 6×1 | gives light |
+| `fi_projector` | 1×1 | gives light |
+| `fi_corn` | 1×1 | walk-through · flat on the ground · 4 variants |
+| `fi_cornbox` | 2×1 |  |
+| `fi_gap` | 1×1 |  |
+| `fi_drip` | 1×1 |  |
+| `fi_dripseat` | 1×1 | walk-through |
+| `fi_cakeant` | 1×1 | walk-through · options: n, dir |
+| `fi_party` | 2×1 | walk-through · gives light |
+| `fi_radiobox` | 1×1 | gives light |
+| `fi_wrap` | 1×1 | walk-through · flat on the ground · options: e |
+| `fi_wraproll` | 1×2 |  |
+| `fi_stone` | 1×1 | options: i |
+| `fi_trail` | 1×1 | walk-through · flat on the ground · options: s |
+| `fi_rockwife` | 2×1 |  |
+| `fi_ride` | 2×1 |  |
+| `fi_glass` | 2×1 | gives light |
+| `fi_saguaro` | 1×1 |  |
+| `fi_tunnel` | 1×1 |  |
+| `fi_paintpot` | 1×1 | walk-through |
+| `fi_rink` | 1×1 | walk-through · flat on the ground |
+| `fi_judges` | 4×1 |  |
+| `fi_capseat` | 1×1 | walk-through · flat on the ground |
+| `fi_mirage` | 2×1 | walk-through · options: st |
+| `fi_lemonade` | 1×1 | walk-through |
+| `fi_daisies` | 1×1 | walk-through · flat on the ground · animated · 3 variants |
+| `fi_flutter` | 1×1 | walk-through |
+| `fi_swing` | 1×1 |  |
+| `fi_keepon` | 1×1 |  |
+| `fi_fridge` | 1×1 |  |
+| `fi_pipes` | 3×1 | animated |
+| `fi_booth` | 2×1 | gives light · animated |
+| `fi_hatdoor` | 1×1 | gives light · options: open |
+| `fi_hatlamp` | 1×1 | gives light |
+| `fi_hatfish` | 1×1 | animated |
+| `fi_hatplant` | 1×1 |  |
+| `fi_hatsign` | 2×1 |  |
+| `fi_thread` | 1×1 | walk-through · flat on the ground · options: pts, _px |
+| `fi_nail` | 1×1 | walk-through |
+| `fi_counting` | 1×1 | walk-through |
+| `fi_shoes` | 1×1 | walk-through · flat on the ground · options: c, leg |
+| `fi_coats` | 2×1 | animated · options: shoes |
+| `fi_bubbles` | 1×1 | walk-through · flat on the ground |
+| `fi_whale` | 46×6 | walk-through · flat on the ground |
+| `fi_lift` | 1×1 | options: st |
+| `fi_statue` | 1×1 | options: _d |
+| `fi_clock` | 1×1 | animated · options: gone |
+| `fi_basket` | 1×1 | walk-through |
+| `fi_mbox` | 3×1 | gives light · animated |
+| `fi_mbroom` | 15×14 | solid ["###############","###############","###############","###############","##...........##","##...........##","##...........##","#.............#","#.............#","#.............#","#.............#","#.............#","#.............#","#######.#######"] · flat on the ground |
+| `fi_mbdrum` | 13×2 | walk-through · flat on the ground |
+| `fi_mbcomb` | 11×4 | walk-through · flat on the ground |
+| `fi_mbcrank` | 2×2 |  |
+| `fi_mbdancer` | 1×1 |  |
+| `fi_cog` | 1×1 | walk-through · flat on the ground |
+| `fi_spring` | 1×1 | walk-through · flat on the ground |
+| `fi_dandelion` | 1×1 |  |
+| `fi_flower` | 1×1 | options: me |
+| `fi_sling` | 5×1 | solid ["#####"] |
+| `fi_house` | 1×1 | gives light |
+| `fi_dominoes` | 8×4 | walk-through · flat on the ground |
+| `fi_bed` | 2×1 | walk-through · flat on the ground |
+| `fi_plane` | 1×1 | walk-through |
+| `fi_playdesk` | 2×1 | gives light · animated |
+| `fi_jar` | 1×1 |  |
+| `fi_pipe` | 1×1 |  |
+| `fi_box` | 1×1 |  |
+| `fi_disco` | 1×1 | walk-through |
+| `fi_fern` | 1×1 |  |
+| `fi_hammock` | 3×1 | solid ["###"] |
+| `fi_crumb` | 1×1 | walk-through |
+| `fi_far_golf` | 2×1 |  |
+| `fi_far_chess` | 1×1 | options: crate, end |
+| `fi_far_glowhole` | 3×2 | solid ["...",".#."] · flat on the ground · gives light |
+| `fi_far_organ` | 8×1 |  |
+| `fi_far_ladder` | 1×1 | walk-through · gives light |
+| `fi_far_shards` | 2×1 | options: v |
+| `fi_far_card` | 1×1 | walk-through · flat on the ground |
+| `fi_far_tube` | 1×1 |  |
+| `fi_far_globe` | 1×1 | gives light |
+| `fi_far_snail` | 2×1 | walk-through · flat on the ground · options: k, hat |
+| `fi_far_wet` | 3×1 |  |
+| `fi_far_flat` | 2×2 | walk-through · flat on the ground |
+| `fi_far_gap` | 1×1 |  |
+| `fi_far_rod` | 1×1 | walk-through · options: shut |
+| `fi_far_lunch` | 3×1 |  |
+| `fi_far_wires` | 6×1 | solid "#....#" |
+| `fi_r_none` | 1×1 | walk-through · flat on the ground |
+| `fi_r_puff` | 1×1 | walk-through |
+| `fi_r_plank` | 1×1 | walk-through · flat on the ground |
+| `fi_r_floor` | 1×1 | walk-through · flat on the ground |
+| `fi_r_crash` | 3×1 | walk-through |
+| `fi_r_dirt` | 1×1 | walk-through · flat on the ground · options: st |
+| `fi_r_tub` | 1×1 | walk-through |
+| `fi_r_tubdry` | 3×1 |  |
 
 ## Objects: nature
 | id | size | details |
 |---|---|---|
 | `tree` | 1×1 | 4 variants |
-| `bigtree` | 3×2 | options: swing |
+| `bigtree` | 3×2 |  |
 | `pine` | 1×1 | 3 variants |
-| `fruittree` | 2×1 | 2 variants · options: fruit, cocoon |
+| `fruittree` | 2×1 | 2 variants |
 | `stump` | 1×1 | 3 variants |
 | `log` | 3×1 |  |
 | `log_mossy` | 3×1 |  |
-| `bush` | 1×1 | 3 variants · options: berry |
+| `bush` | 1×1 | 3 variants |
 | `rock` | 1×1 | 3 variants |
 | `boulder` | 2×2 | 2 variants |
 | `reeds` | 1×1 | animated · 3 variants |
@@ -409,31 +615,31 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `champion_belt` | 1×1 | gives light · animated |
 
 ## Characters (sprite ids)
-pig · camel · auditor · mother · cat · dog · pigeon · frog · player · player_kid · jesse · jesse_kid · doctor · doc · doctor_human · nurse · pip · margo · jessekin · pettibone · clyde · barb · sal · tomi · iris · spore1 · spore2 · nora · august · alien_cmd · alien_nav · alien_eng · nav_taxi · eng_repair · cmd_post · clerk · rax · zara · joad · nomad1 · nomad2 · felix · deet · nella · winks · elrey · guard · scientist · punk · business · chef · shopkeep · wrestler1 · wrestler2 · musician · hiker · camper · fisher · man1 · man2 · man3 · man4 · man5 · woman1 · woman2 · woman3 · woman4 · woman5 · kid1 · kid2 · kid3 · kid4 · old1 · old2 · ch08_fuzz · ch08_rivet · ch08_proudfoot · ch08_shopgirl · ch08_crisp
+pig · camel · auditor · mother · cat · dog · pigeon · frog · player · player_kid · jesse · jesse_kid · doctor · doc · doctor_human · nurse · pip · margo · jessekin · pettibone · clyde · barb · sal · tomi · iris · spore1 · spore2 · nora · august · alien_cmd · alien_nav · alien_eng · nav_taxi · eng_repair · cmd_post · clerk · rax · zara · joad · nomad1 · nomad2 · felix · deet · nella · winks · elrey · guard · scientist · punk · business · chef · shopkeep · wrestler1 · wrestler2 · musician · hiker · camper · plunk · fisher · man1 · man2 · man3 · man4 · man5 · woman1 · woman2 · woman3 · woman4 · woman5 · kid1 · kid2 · kid3 · kid4 · old1 · old2 · ch03_morel · ch03_cep · ch03_puff · ch03_twill · saf_steward · saf_judge · ch08_fuzz · ch08_rivet · ch08_proudfoot · ch08_shopgirl · ch08_crisp · ch08_teen · ch08_mac · ch08_suit · ch08_porter · ch08b_dolores · ch08b_barry · ch08b_maureen · ch08b_dentist · ch08b_nan · ch08b_mgmt · ch08b_keith · ch08b_doug · ch08b_norbert · ch08b_boy · ch08b_unseen · ch08b_tango · ch08b_mo · ch08b_otto · ch08b_writer · ch08b_ines · ch08b_walt · ch08b_granny · ch08b_teen · ch09_recep · ch09_tess · ch09_dj · ch09_derek · ch09_osbert · ch09_lull · ch09_polly · ch09_pym · ch09_low · ch12_kit · ch12_docship · ch12_quib · ch12_mum · ch12_q1 · ch12_q2 · ch12_q3 · ch12_q4 · ch12_dad · ch12_tot · ch12_agent · ch12_hist · ch12_urn · ch12_shop · ch12_late · ch12_a · ch12_b · ch12_c · ch12_perf · ch12_heft · ch12_squint · ch12_slot · ch12_ret · ch12_round · ch13_pip · ch13_wen · ch13_agn · ch13_plum · ch13_baker · ch13_dot · ch13_miss · ch13_ned · ch13_ott · ch13_fig · ch13_pet · ch13_fern · ch13_w1 · ch13_w2 · ch13_horn · ch13_typ · fi_leo · fi_edna · fi_boothman · fi_prez · fi_hat1 · fi_hat2 · fi_hat3 · fi_ralph · fi_walt · fi_ed · fi_gold · fi_gold2 · fi_rumor · fi_far_dot · fi_far_walt · fi_far_packer · fi_far_diver · fi_r_mover
 
 ## Items
-`berry` WILD BERRY (heal) · `honey` HONEY JAR (heal) · `nectar` ROYAL NECTAR (heal) · `jelly` ROYAL JELLY (heal) · `leafwrap` LEAF WRAP (heal) · `picnic` PICNIC BASKET (heal) · `silknet` SILK NET (net) · `honeynet` HONEY NET (net) · `coffee` FERN'S COFFEE (boost) · `thornoil` THORN OIL (boost) · `waxcoat` WAX COAT (boost) · `citronella` CITRONELLA (field) · `growjelly` GROW JELLY (field) · `sugarwater` SUGAR WATER (field) · `scrap` SCRAP METAL (field) · `shinyrock` SHINY ROCK (field) · `chrysalis` CHRYSALIS (egg) · `silkpod` SILK POD (egg) · `igbean` JUMPING BEAN (egg) · `bugnet` YOUR OLD NET (key) · `slip` "SORRY WE MISSED YOU" (key) · `lakerake` LAKE WEED RAKE (key) · `lakeweed` LAKE WEED (key) · `larvaplate` LARVA AU GRATIN (key) · `truffle` MYSTERY TRUFFLE (key) · `madhoney` MAD HONEY (key) · `digscroll` DIG SCROLL (key) · `metal` STRANGE METAL (key) · `wire` SALVAGE WIRE (key) · `orb` STRANGE ORB (key) · `gravcore` ANTI-GRAV CORE (key) · `shrinkcap` SMALLER SIDE (key) · `exampass` ROLLING LICENCE (key) · `blessing` MOTHER'S PERMISSION (key) · `ticket` TICKET 419,000,001 (key) · `bottlecap` BOTTLECAP (key)
+`berry` WILD BERRY (heal) · `honey` HONEY JAR (heal) · `nectar` ROYAL NECTAR (heal) · `jelly` ROYAL JELLY (heal) · `leafwrap` LEAF WRAP (heal) · `picnic` PICNIC BASKET (heal) · `silknet` SILK NET (net) · `honeynet` HONEY NET (net) · `coffee` FERN'S COFFEE (boost) · `thornoil` THORN OIL (boost) · `waxcoat` WAX COAT (boost) · `citronella` CITRONELLA (field) · `growjelly` GROW JELLY (field) · `sugarwater` SUGAR WATER (field) · `scrap` SCRAP METAL (field) · `shinyrock` SHINY ROCK (field) · `chrysalis` CHRYSALIS (egg) · `silkpod` SILK POD (egg) · `igbean` JUMPING BEAN (egg) · `bugnet` YOUR OLD NET (key) · `crumbrod` CRUMB ROD (key) · `goldcrumb` GOLDEN CRUMB (key) · `slip` "SORRY WE MISSED YOU" (key) · `lakerake` LAKE WEED RAKE (key) · `lakeweed` LAKE WEED (key) · `larvaplate` LARVA AU GRATIN (key) · `truffle` MYSTERY TRUFFLE (key) · `madhoney` MAD HONEY (key) · `digscroll` DIG SCROLL (key) · `metal` STRANGE METAL (key) · `wire` SALVAGE WIRE (key) · `orb` STRANGE ORB (key) · `gravcore` ANTI-GRAV CORE (key) · `shrinkcap` SMALLER SIDE (key) · `exampass` ROLLING LICENSE (key) · `blessing` MOTHER'S PERMISSION (key) · `ticket` TICKET 419,000,001 (key) · `bottlecap` BOTTLECAP (key) · `parknet` PARK NET (net) · `saf_number` NUMBER 31 (key) · `ch09_piece` PIECE OF FOG (key) · `po_list` THE KING'S LIST (key) · `po_vote` LATE VOTE (key) · `po_yesnet` YES NET (net) · `po_dust` VERY OLD DUST (key) · `po_scroll` ROYAL SCROLL (key) · `po_parcel` THE SECOND PARCEL (key) · `po_notes` PIP'S CLIPBOARD (key) · `po_gum` EMERGENCY TOFFEE (key) · `po_slips` THE WHOLE SET (key)
 
 ## Gear
-**hat**: cap, none, safari, straw, beanie, papercrown, capcap, antennae, beeveil, luchador, swathelm, antcap, alien, crown
+**hat**: cap, none, safari, straw, beanie, papercrown, capcap, antennae, beeveil, luchador, swathelm, antcap, bucket, alien, crown, saf_spotter, saf_duck, bedhead, fi_acorn, fi_cowboy, fi_napkin, fi_goldhat, fi_thimble, fi_far_knit, fi_far_swimcap
 
-**jacket**: red, vest, raincoat, field, bee, poncho, neon, courier, royal
+**jacket**: red, vest, raincoat, field, bee, poncho, neon, courier, royal, ch05_brenda, fi_sweater
 
 **pants**: jeans, khaki, brown, black, pajama
 
 **tool**: backpack, net, jar, magnifier, rake, guitar
 
 ## Bugs
-`ambush` AMBUSH BUG BEETLE · `firefly` FIREFLY FLYING · `strider` WATER STRIDER AQUATIC · `stag` STAG BEETLE BEETLE · `bee` BUMBLEBEE FLYING · `stinkbug` STINK BUG BEETLE · `worm` EARTHWORM MOLD · `cricket` FIELD CRICKET FLYING · `ladylarva` LADYBUG LARVA BEETLE · `ladybug` LADYBUG BEETLE · `cocoon` CHRYSALIS MOLD · `monarch` MONARCH FLYING · `silkworm` SILKWORM MOLD · `silkcocoon` SILK COCOON MOLD · `silkmoth` SILK MOTH FLYING · `pillbug` PILLBUG BEETLE · `waterbug` GIANT WATER BUG AQUATIC · `backswim` BACKSWIMMER AQUATIC · `larva` DRAGONFLY NYMPH AQUATIC · `dragonfly` GREEN DARNER FLYING · `mosquito` MOSQUITO LARVA AQUATIC · `mosquitoad` MOSQUITO VENOM · `boatman` WATER BOATMAN AQUATIC · `diver` DIVING BEETLE AQUATIC · `whirligig` WHIRLIGIG BEETLE AQUATIC · `raft` RAFT SPIDER AQUATIC · `caddis` CADDISFLY LARVA AQUATIC · `carrion` CARRION BEETLE BEETLE · `slug` GARDEN SLUG MOLD · `shroomfly` FUNGUS GNAT MOLD · `fungus` FUNGUS BEETLE MOLD · `mayfly` MAYFLY FLYING · `millipede` MILLIPEDE MOLD · `grub` BEETLE GRUB BEETLE · `hercules` HERCULES BEETLE BEETLE · `glowworm` GLOWWORM MOLD · `cicada` CICADA FLYING · `tentcat` TENT CATERPILLAR MOLD · `elephant` ELEPHANT BEETLE BEETLE · `luna` LUNA MOTH FLYING · `atlas` ATLAS MOTH FLYING · `orchid` ORCHID MANTIS MOLD · `treehopper` THORN TREEHOPPER BEETLE · `honeybee` HONEYBEE FLYING · `yellowjacket` YELLOW JACKET VENOM · `hornet` HORNET VENOM · `queenbee` QUEEN BEE FLYING · `crabspider` CRAB SPIDER VENOM · `hawkmoth` HAWK MOTH FLYING · `dlocust` DESERT LOCUST FLYING · `velvetant` VELVET ANT VENOM · `darkbeetle` DARKLING BEETLE BEETLE · `desertant` DESERT ANT VENOM · `antlion` ANTLION MOLD · `antlionfly` ANTLION LACEWING FLYING · `scorpion` DESERT SCORPION VENOM · `scarab` DUNG BEETLE BEETLE · `camelspider` CAMEL SPIDER VENOM · `jewel` JEWEL BEETLE BEETLE · `cockroach` COCKROACH BEETLE · `silverfish` SILVERFISH MOLD · `housefly` HOUSE FLY FLYING · `jumper` JUMPING SPIDER VENOM · `termite` TERMITE MOLD · `clothesmoth` CLOTHES MOTH FLYING · `bedbug` BED BUG VENOM · `drainfly` DRAIN FLY AQUATIC · `rhino` RHINOCEROS BEETLE BEETLE · `centipede` HOUSE CENTIPEDE VENOM · `leafcutter` LEAFCUTTER ANT MOLD · `armyant` ARMY ANT VENOM · `bullet` BULLET ANT VENOM · `weaver` WEAVER ANT BEETLE · `antqueen` ANT QUEEN BEETLE · `aphid` APHID MOLD · `lacewing` GREEN LACEWING FLYING · `springtail` SPRINGTAIL MOLD · `stickbug` WALKING STICK MOLD · `mantis` PRAYING MANTIS BEETLE · `weevil` GIRAFFE WEEVIL BEETLE · `bombardier` BOMBARDIER BEETLE VENOM · `watchbeetle` DEATHWATCH BEETLE BEETLE · `trapdoor` TRAPDOOR SPIDER VENOM · `molecricket` MOLE CRICKET BEETLE · `velvetworm` VELVET WORM MOLD · `isopod` GIANT ISOPOD AQUATIC · `tardigrade` WATER BEAR AQUATIC · `radiocockroach` RADIO COCKROACH COSMIC · `cyberant` CYBER ANT COSMIC · `fruitfly` VOID FRUIT FLY COSMIC · `igbean` I.G. BEAN COSMIC · `beanmoth` BEAN MOTH COSMIC · `quietmite` QUIET MITE COSMIC · `nullmoth` NULL MOTH COSMIC · `stamptick` POSTAGE TICK COSMIC · `mimic` PARCEL MIMIC COSMIC · `cometfly` COMET FLY COSMIC · `holebeetle` BLACK HOLE BEETLE COSMIC · `redtape` RED TAPEWORM COSMIC · `king` KING OF THE BUGS BEETLE
+`ambush` AMBUSH BUG BEETLE · `firefly` FIREFLY FLYING · `strider` WATER STRIDER AQUATIC · `stag` STAG BEETLE BEETLE · `bee` BUMBLEBEE FLYING · `stinkbug` STINK BUG BEETLE · `worm` EARTHWORM MOLD · `cricket` FIELD CRICKET FLYING · `ladylarva` LADYBUG LARVA BEETLE · `ladybug` LADYBUG BEETLE · `cocoon` CHRYSALIS MOLD · `monarch` MONARCH FLYING · `silkworm` SILKWORM MOLD · `silkcocoon` SILK COCOON MOLD · `silkmoth` SILK MOTH FLYING · `pillbug` PILLBUG BEETLE · `waterbug` GIANT WATER BUG AQUATIC · `backswim` BACKSWIMMER AQUATIC · `larva` DRAGONFLY NYMPH AQUATIC · `dragonfly` GREEN DARNER FLYING · `mosquito` MOSQUITO LARVA AQUATIC · `mosquitoad` MOSQUITO VENOM · `boatman` WATER BOATMAN AQUATIC · `diver` DIVING BEETLE AQUATIC · `whirligig` WHIRLIGIG BEETLE AQUATIC · `raft` RAFT SPIDER AQUATIC · `caddis` CADDISFLY LARVA AQUATIC · `carrion` CARRION BEETLE BEETLE · `slug` GARDEN SLUG MOLD · `shroomfly` FUNGUS GNAT MOLD · `fungus` FUNGUS BEETLE MOLD · `mayfly` MAYFLY FLYING · `millipede` MILLIPEDE MOLD · `grub` BEETLE GRUB BEETLE · `hercules` HERCULES BEETLE BEETLE · `glowworm` GLOWWORM MOLD · `cicada` CICADA FLYING · `tentcat` TENT CATERPILLAR MOLD · `elephant` ELEPHANT BEETLE BEETLE · `luna` LUNA MOTH FLYING · `atlas` ATLAS MOTH FLYING · `orchid` ORCHID MANTIS MOLD · `treehopper` THORN TREEHOPPER BEETLE · `honeybee` HONEYBEE FLYING · `yellowjacket` YELLOW JACKET VENOM · `hornet` HORNET VENOM · `queenbee` QUEEN BEE FLYING · `crabspider` CRAB SPIDER VENOM · `hawkmoth` HAWK MOTH FLYING · `dlocust` DESERT LOCUST FLYING · `velvetant` VELVET ANT VENOM · `darkbeetle` DARKLING BEETLE BEETLE · `desertant` DESERT ANT VENOM · `antlion` ANTLION MOLD · `antlionfly` ANTLION LACEWING FLYING · `scorpion` DESERT SCORPION VENOM · `scarab` DUNG BEETLE BEETLE · `camelspider` CAMEL SPIDER VENOM · `jewel` JEWEL BEETLE BEETLE · `cockroach` COCKROACH BEETLE · `silverfish` SILVERFISH MOLD · `housefly` HOUSE FLY FLYING · `jumper` JUMPING SPIDER VENOM · `termite` TERMITE MOLD · `clothesmoth` CLOTHES MOTH FLYING · `bedbug` BED BUG VENOM · `drainfly` DRAIN FLY AQUATIC · `rhino` RHINOCEROS BEETLE BEETLE · `centipede` HOUSE CENTIPEDE VENOM · `leafcutter` LEAFCUTTER ANT MOLD · `armyant` ARMY ANT VENOM · `bullet` BULLET ANT VENOM · `weaver` WEAVER ANT BEETLE · `antqueen` ANT QUEEN BEETLE · `aphid` APHID MOLD · `lacewing` GREEN LACEWING FLYING · `springtail` SPRINGTAIL MOLD · `stickbug` WALKING STICK MOLD · `mantis` PRAYING MANTIS BEETLE · `weevil` GIRAFFE WEEVIL BEETLE · `bombardier` BOMBARDIER BEETLE VENOM · `watchbeetle` DEATHWATCH BEETLE BEETLE · `trapdoor` TRAPDOOR SPIDER VENOM · `molecricket` MOLE CRICKET BEETLE · `velvetworm` VELVET WORM MOLD · `isopod` GIANT ISOPOD AQUATIC · `tardigrade` WATER BEAR AQUATIC · `radiocockroach` RADIO COCKROACH COSMIC · `cyberant` CYBER ANT COSMIC · `fruitfly` VOID FRUIT FLY COSMIC · `igbean` I.G. BEAN COSMIC · `beanmoth` BEAN MOTH COSMIC · `quietmite` QUIET MITE COSMIC · `nullmoth` NULL MOTH COSMIC · `stamptick` POSTAGE TICK COSMIC · `mimic` PARCEL MIMIC COSMIC · `cometfly` COMET FLY COSMIC · `holebeetle` BLACK HOLE BEETLE COSMIC · `redtape` RED TAPEWORM COSMIC · `king` KING OF THE BUGS BEETLE · `waterscorpion` WATER SCORPION AQUATIC · `glassworm` GLASSWORM AQUATIC · `bellspider` DIVING BELL SPIDER VENOM · `hellgrammite` HELLGRAMMITE AQUATIC · `dobsonfly` DOBSONFLY FLYING · `rattail` RAT-TAILED MAGGOT MOLD · `dronefly` DRONE FLY FLYING · `moneyspider` MONEY SPIDER FLYING · `tigerbeetle` TIGER BEETLE BEETLE · `fairyshrimp` FAIRY SHRIMP AQUATIC · `waterflea` WATER FLEA AQUATIC · `horseshoe` HORSESHOE CRAB AQUATIC · `titan` TITAN BEETLE BEETLE · `triops` TRIOPS AQUATIC · `railworm` RAILROAD WORM MOLD · `deathhawk` DEATH'S-HEAD MOTH FLYING · `giantbee` WALLACE'S GIANT BEE FLYING · `tarhawk` TARANTULA HAWK VENOM · `hisser` HISSING COCKROACH BEETLE · `antmimic` ANT-MIMIC SPIDER COSMIC
 
 ## Map themes
-meadow · forest · pond · spore · sky · honey · desert · city · neon · micro · ant · root · moon · ship · lab · home · depot · tower · ch02_lily · ch02_palace · ch02_hut · ch03_in · ch03_sty · ch04_sky · ch04_under · ch06_hold · ch06_bunks · oasis · dust · tent · ch08_lab · ch08_store · ch08_toys · ch08_hotel · ch08_cab · ch08_toast · ch08_roof
+meadow · forest · pond · spore · sky · honey · desert · city · neon · micro · ant · root · moon · ship · lab · home · depot · tower · ch02_lily · ch02_palace · ch02_hut · ch03_in · ch03_sty · ch04_sky · ch04_under · saf_park · saf_lodge · ch05_gold · ch05_house · ch05_jarin · ch05_hive · ch06_hold · ch06_bunks · oasis · dust · tent · ch08_lab · ch08_store · ch08_toys · ch08_hotel · ch08_cab · ch08_toast · ch08_roof · ch08b_foyer · ch08b_arena · ch08b_locker · ch08b_hall · ch08b_arcade · ch08b_cafe · ch09_lobby · ch09_disco · ch09_office · ch09_lab · ch09_top · ch09_roof · ch10_lawn · ch10_city · ch10_camp · ch10_stone · ch10_shoe · ch10_office · ch10_court · ch11_well · ch12_hall · ch12_sort · ch12_dead · ch13_fine · ch13_ward · ch13_home · ch13_away · ch14_court · ch14_paper · po_hall · fi_sea · fi_club
 
 ## Scenes
-world · credits · battle · learnmove · evolve · crest · title · slots · naming · prologue · welcome · confirm · saved · menu · questlog · travel · party · summary · bag · dex · dexentry · wardrobe · shop · hotel · options · runner · cicada · strider · sudoku · dungball · dragonfly · flight · sorting · starter · ch03plate · ch04_window · ch04_fall · ch06_slides · ch06_cert · ch06_crane · ch06_process · ch06_fall · ch07_stone · ch07_tea · ch07_drive
+world · credits · notebook · battle · learnmove · evolve · crest · title · guidance · slots · savecode · naming · prologue · welcome · confirm · saved · menu · questlog · travel · party · summary · bag · dex · dexentry · wardrobe · shop · hotel · options · fishlog · runner · cicada · strider · sudoku · dungball · dragonfly · flight · sorting · starter · ch01_chart · ch03box · ch03float · ch03plate · ch04_window · ch04_below · ch04_fall · saf_net · saf_keep · saf_judge · saf_rank · saf_sum · saf_spot · saf_wall · saf_page · ch05_tale · ch05_trip · ch06_slides · ch06_cert · ch06_crane · ch06_process · ch06_fall · ch07_stone · ch07_tea · ch07_drive · ch08b_bow · ch08b_wool · ch08b_scores · ch10_shrink · ch10_ride · ch10_post · ch10_eight · ch11_tag · ch11_crown · ch11_star · ch11_hands · ch11_gut · ch11_scrap · ch12_tube · ch12_glasses · ch12_night · ch12_sit · ch13_page · ch13_sheet · ch13_eyes · ch13_blot · ch13_type · ch14_present · ch14_names · ch14_vote · ch14_page2 · ch14_hum · ch14_sign · ch14_post · ch14_frameview · ch14_shout · fund_give · fund_swing · fund_boat · fund_ride · po_list · po_ride · fi_up · fi_sky · fi_play · fi_show · fi_skip · fi_choir · fi_shade · fi_glass · fi_warp · fi_sp_piano · fi_sp_down · fi_sp_date · fi_sp_stare · fi_sp_ride · fi_look · fi_radio · fi_citystage · fi_swing · fi_drain · fi_far_globe · fi_far_stars · fi_far_stack
 
 ## Songs
-mosswick · dept · woods · pond · lilyport · hollow · sporeham · high · hive · shop · battle · trainer · boss · champion · rival · victory · spotted · quiet · sad · night · memory · ~fanfare · ~caught · ~levelup · ~heal · ~crest · ~evolve · ~bloom · ~hum · city · desert · ship · underroot · mother · finalboss · finalking · ending · dome · winks · formica · moon · depot · credits · oasis · neon · lab · swatco · sneaking · aliens · swatbattle · armyants · dragonfly · launch · flight · small · sorting · deadletters · ward · hearing · finalquiet · runner · dream · regatta · cicada · party · arcade · title2 · prologue · dungball · sudoku · hum
+mosswick · dept · woods · pond · lilyport · hollow · sporeham · high · hive · shop · battle · trainer · boss · champion · rival · victory · spotted · quiet · sad · night · memory · ~fanfare · ~caught · ~levelup · ~heal · ~chapter · ~crest · ~evolve · ~bloom · ~hum · city · desert · ship · underroot · mother · finalboss · finalking · ending · dome · winks · formica · moon · depot · credits · oasis · neon · lab · swatco · sneaking · aliens · swatbattle · armyants · dragonfly · launch · flight · small · sorting · deadletters · ward · hearing · finalquiet · runner · dream · regatta · cicada · party · arcade · title2 · prologue · dungball · sudoku · hum · ~ch11_n0 · ~ch11_n1 · ~ch11_n2 · ~ch11_n3 · ~ch11_n4 · ch13_fine · ~c13_h0 · ~c13_h1 · ~c13_h2 · ~c13_h3 · ~c13_h4 · ~ch14_n5 · ~fi_frog0 · ~fi_frog1 · ~fi_frog2 · ~fi_frog3 · ~fi_frog4 · ~fi_frog5 · ~fi_frog6 · ~fi_frog7 · ~fi_fish
 
 ## Sounds
-tick · select · back · open · close · deny · blip · next · pop · type · save · count · go · win · lose · star · bump · hop · land · step · grass · splash · door · squeak · dig · roll · bounce · drop · drip · crunch · eat · coin · item · quest · xp · gotcha · net · swing · wobble · escape · emote · spot · heart · snore · heartbeat · hit · crit · weak · super · faint · burst · timing_good · timing_perfect · guard · buff · debuff · poison · sleep · bite · slash · horn · slam · sting · spray · web · gust · whoosh · spores · bubble · beam · laser · orbit · quake · rumble · roar · buzz · chirp · light · shield · drain · swarm · dash · meteor · blackhole · song · hail · boost · lower · stamp · paper · glass · jar · phone · bell · ding · alarm · siren · engine · powerup · powerdown · click · lever · honk · zap · static · warp · shrink · grow · thunder · explode · wind · fire · crowd · applause · rustle · knock · thud · clang · crash · fall · whistle · chomp · chatter · chime · get · quiet · spotted · fanfare · caught · levelup · heal · crest · evolve · bloom · hum
+tick · select · back · open · close · deny · blip · next · pop · type · save · count · go · win · lose · star · bump · hop · land · step · grass · splash · door · squeak · dig · roll · bounce · drop · drip · crunch · eat · coin · item · quest · xp · gotcha · net · swing · wobble · escape · emote · spot · heart · snore · heartbeat · hit · crit · weak · super · faint · burst · timing_good · timing_perfect · guard · buff · debuff · poison · sleep · bite · slash · horn · slam · sting · spray · web · gust · whoosh · spores · bubble · beam · laser · orbit · quake · rumble · roar · buzz · chirp · light · shield · drain · swarm · dash · meteor · blackhole · song · hail · boost · lower · stamp · paper · glass · jar · phone · bell · ding · alarm · siren · engine · powerup · powerdown · click · lever · honk · zap · static · warp · shrink · grow · thunder · explode · wind · fire · crowd · applause · rustle · knock · thud · clang · crash · fall · whistle · chomp · chatter · chime · get · quiet · spotted · fanfare · caught · levelup · heal · chapter · crest · evolve · bloom · hum · ch11_n0 · ch11_n1 · ch11_n2 · ch11_n3 · ch11_n4 · c13_h0 · c13_h1 · c13_h2 · c13_h3 · c13_h4 · ch14_n5 · fi_frog0 · fi_frog1 · fi_frog2 · fi_frog3 · fi_frog4 · fi_frog5 · fi_frog6 · fi_frog7 · fi_fish

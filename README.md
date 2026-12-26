@@ -61,6 +61,7 @@ Checks worth running after a change:
 ```
 node tools/lint.js                        # names that don't exist, things defined twice
 node tools/logic.js                       # what beats what, levels, catching, money
+node tools/fishing.js                     # casts at every water in the game, in every way
 node tools/story.js --from c5 --until c6  # a bot plays a chapter; --play fights for real, --reload saves and reopens
 node tools/mapview.js out.png mosswick 2  # a picture of a whole map, with layout problems listed
 ```

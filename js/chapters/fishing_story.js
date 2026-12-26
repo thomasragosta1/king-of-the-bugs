@@ -37,21 +37,21 @@ async function plunkLesson(s){
   if(!again){
     await plunkSay(s,['This is a *stick*. This is a *string*. And on the end is a *cookie crumb*.','There\'s no hook. Hooks are *rude*.','A bug grabs the crumb and doesn\'t let go. Would *you* let go of a cookie?','So up it comes, and you say *hello*. That\'s all there is to it. I made one for you.']);
     await s.give('crumbrod',1,{desc:false});}
-  await plunkSay(s,['Now watch the *float*. That\'s the little red thing on the water.',`Small nibbles don't count. Wait for the *big splash*. Then press *${a}*, quick!`]);
+  await plunkSay(s,['We throw it in, and you watch the *float*. That\'s the little red thing on the string.',`Small nibbles don't count. Wait for the *big splash*. Then press *${a}*, quick!`]);
   s.face('plunk','right');
-  let miss=0;const KIND=['It took the crumb and went home. That\'s all right. I have a *whole cookie*.','Almost. The little ones are only saying *hello*. Wait for the *big splash*.','No hurry, dear. I once sat here for a *week*. It was a lovely week.'];
+  let miss=0;const KIND=['It took the crumb and went home. That\'s all right. I have a *whole cookie*.','Almost. The little nibbles are only *hello*. Wait for the *big splash*.','No hurry, dear. I once sat here for a *week*. It was a lovely week.'];
   const r=await s.fish({d:'right',must:true,teach:true,quick:true,what:Fish.bug('glassworm',5,{gold:false}),
     intro:async s=>{await s.read('The string comes up. There\'s *nothing* on it.');s.face('plunk','left');await plunkSay(s,'Look *again*.');},
     line:['There *is* something there. You can see right *through* it.','It\'s a *GLASSWORM!* It has the crumb, and it won\'t let go.'],
     again:async s=>{s.face('plunk','left');await plunkSay(s,KIND[Math.min(miss++,2)]);s.face('plunk','right');},
     fight:{must:true,sure:true,hello:'The Glassworm is still holding on to the crumb!'}});
   s.mapMusic();await s.wait(20);s.face('plunk','left');
-  if(r&&r.r==='caught')await plunkSay(s,['There. Nobody got hurt, and somebody got a *cookie*.']);
+  if(r&&r.r==='caught')await plunkSay(s,['There. Nobody got *poked*, and somebody got a *cookie*.']);
   else{
     await s.read(['The glassworm lets go and drops back into the pond. *Plip*.','Then the water by your shoes moves. Something you can\'t quite see is climbing up your *net*.']);
     await s.bug('glassworm',5,{met:'It came back for the cookie'});await plunkSay(s,'It came back for the rest of the *cookie*. They do that. Very sensible.');}
   setFlag('plunk_done');
-  await plunkSay(s,['It works at *any* water. Just stand at the edge and *cast*. Ponds. The sea. Even *holes in the sand*.','Every place has its own bugs. And the *rare* ones only come to a crumb. You\'ll never find them in the grass.','There\'s a tiny *notebook* on the handle. Everybody you meet gets written *down*.','Come and tell me about them. I\'m always *here*.']);
+  await plunkSay(s,[`It works at *any* water. Ponds. The sea. Even *holes in the sand*. Stand at the edge and press *${a}*.`,'Every place has its own bugs. And the *rare* ones only come to a crumb. You\'ll never find them in the grass.','There\'s a tiny *notebook* on the handle. Everybody you meet gets written down. It\'s in your *bag*, with the rod.','Come back when you\'ve met *five* different bugs. I\'ll have something for you. I\'m always *here*.']);
   await s.wait(20);await plunkSay(s,['Now, shh. *Listen*.','Birds. Crickets. The wind. That\'s the whole woods, having a *nice day*.']);
   await afterPlunk(s);
 }
@@ -61,7 +61,7 @@ async function plunkLate(s){
   setFlag('plunk_met');setFlag('plunk_done');
   await plunkSay(s,['Shh. Hello. I\'m *Miss Plunk*. We haven\'t met. You kept *running past*.','I made you something. It\'s a *stick*, a *string* and a *cookie crumb*. There\'s no hook. Hooks are *rude*.']);
   await s.give('crumbrod',1,{desc:false});
-  await plunkSay(s,[`Stand at any water and cast. Small nibbles don't count. Wait for the *big splash*, then press *${Input.label('a')}*.`,'The *rare* ones only come to a crumb. Tell me who you meet. I\'m always *here*.']);
+  await plunkSay(s,[`Stand at any water, look at it and press *${Input.label('a')}*. Wait for the *big splash*. Then press *${Input.label('a')}* again.`,'The *rare* ones only come to a crumb. Tell me who you meet. I\'m always *here*.']);
 }
 
 // ── afterwards: how many, what for, and where next ──────────
@@ -70,21 +70,24 @@ const plunkBugs=()=>Fish.kinds(),plunkThings=()=>Object.keys(Fish.log().things).
 const PLUNK_BUGS=[
   ['plunk_b5',5,'my other *hat*',async s=>{await plunkSay(s,['*Five* different bugs. Oh, that\'s lovely.','This is my other hat. Bugs *trust* it. I don\'t know why. It\'s only a hat.']);await s.gear('hat','bucket',false);}],
   ['plunk_b10',10,'some *nets*, and a jar of coins',async s=>{await plunkSay(s,['*Ten!* I nearly said that out *loud*.','You\'ll need more nets. And I found these coins in a boot. I put the *boot* back.']);await s.give('silknet',5);await s.money(600);}],
-  ['plunk_b16',16,'the *best* thing I have',async s=>{await plunkSay(s,['*Sixteen*. I have to sit down. I *am* sitting down. I\'m just very short.','This jelly is for one of your bugs. And this is a crumb from the *best cookie* I ever had.','*Golden* bugs can smell it. Tie it on next to the other one.']);await s.give('growjelly',1);if(!hasItem('goldcrumb'))await s.give('goldcrumb');}],
+  ['plunk_b16',16,'the *best* thing I have',async s=>{const had=hasItem('goldcrumb');
+    await plunkSay(s,['*Sixteen*. I have to sit down. I *am* sitting down. I\'m just very short.',...(had?['This jelly is for one of your bugs. And I had a *golden crumb* for you. But you *have* one!','Then take *these*. Golden bugs can smell them, too.']:['This jelly is for one of your bugs. And this is a crumb from the *best cookie* I ever had.','*Golden* bugs can smell it. Tie it on next to the other one.'])]);await s.give('growjelly',1);if(had)await s.give('sugarwater',2);else await s.give('goldcrumb');}],
 ];
 const PLUNK_THINGS=[
   ['plunk_t6',6,'a jar of *honey*',async s=>{await plunkSay(s,['*Six* different things that don\'t belong in the water. And you took them *out*.','The ponds are cleaner because of you. The bugs noticed. Have some honey.']);await s.give('honey',3);}],
-  ['plunk_t12',12,'something *sweet*',async s=>{await plunkSay(s,['*Twelve!* I can see the *bottom* now. There\'s a small town down there.','The water has never been this clean. It wanted me to give you *this*.']);await s.give('nectar',3);await s.money(800);}],
+  ['plunk_t12',12,'something *sweet*',async s=>{await plunkSay(s,['*Twelve!* I can see all the way down now. It turns out this pond has a *bottom*.','It\'s never been this clean. The bugs and I want you to have *this*.']);await s.give('nectar',3);await s.money(800);}],
 ];
 const plunkNext=(L,n)=>L.find(q=>q[1]>n);
-/** One bug you haven't had on the string, in a water you have been to, where it really bites right now. The easy ones first, and the same one until you have met it. */
+/** Maps you have been to and can get back to: on foot from here, or from any place the bees fly to */
+function plunkReach(){const seen=new Set(),q=[World.map.id,...Object.keys(MAPS).filter(m=>MAPS[m].fastTravel)];while(q.length){const m=q.pop();if(seen.has(m)||!MAPS[m]||!G.visited[m])continue;seen.add(m);for(const e of MAPS[m].exits)if(typeof e.to==='string')q.push(e.to);}return seen;}
+/** One bug you haven't had on the string, and the best place for it that you know, where it really bites right now. The first waters first, and the same bug until you have met it. */
 function plunkHint(){
-  const got=Fish.log().got,ok=c=>{try{return cond(c);}catch(e){return false;}};let more=false;
-  for(const w of Object.values(WATERS)){const m=FishLog.mapOf(w);if(!m)continue;const L=w.bugs.filter(q=>BUGS[q[0]]&&!got[q[0]]).sort((a,b)=>b[1]-a[1]);if(!L.length)continue;
-    const q=G.visited[m]&&ok(w.if)&&L.find(q=>ok(q[2]));if(!q){more=true;continue;}
-    const n=BUGS[q[0]].name,an=/^[AEIOU]/i.test(n)?'an':'a';
-    return[`Try ${m===World.map.id?'*right here*':`*${FishLog.name(m)}*`}${w.dry?', at a little *hole in the sand*':''}. There's ${an} *${n}* you haven't met.`,...(q[1]<3?['It\'s very *shy*. Take the big cookie.']:[])];}
-  return more?['The others live in waters you haven\'t *been* to yet. Keep going. I\'ll wait.']:['And that\'s *everybody*. You\'ve met everybody. I feel like I have, too.'];
+  const got=Fish.log().got,near=plunkReach(),ok=c=>{try{return cond(c);}catch(e){return false;}},tried=new Set();let far=false,left=false;
+  const spots=id=>Object.values(WATERS).map(w=>{const m=FishLog.mapOf(w),q=near.has(m)&&ok(w.if)&&w.bugs.find(q=>q[0]===id&&ok(q[2]));return q&&{w,m,n:q[1],k:q[1]/w.bugs.reduce((n,q)=>n+q[1],0)};}).filter(Boolean).sort((a,b)=>b.k-a.k);
+  for(const w of Object.values(WATERS))for(const[id]of[...w.bugs].sort((a,b)=>b[1]-a[1])){if(!BUGS[id]||got[id]||tried.has(id))continue;tried.add(id);left=true;
+    const c=spots(id)[0];if(!c){if(!G.visited[FishLog.mapOf(w)])far=true;continue;}
+    const n=BUGS[id].name;return[`Try ${c.m===World.map.id?'*right here*':`*${FishLog.name(c.m)}*`}${c.w.dry&&c.m!=='high'?', at a little *hole in the sand*':''}. There's ${/^[AEIOU]/i.test(n)?'an':'a'} *${n}* you haven't met.`,...(c.n<3?['It\'s very *shy*. It could take a lot of casts.']:[])];}
+  return far?['The others live in waters you haven\'t *been* to yet. Keep going. I\'ll wait.']:left?['The others are a long way *off*. Somebody will take you, one day.']:['And that\'s *everybody*. You\'ve met everybody. I feel like I have, too.'];
 }
 /** Things she only says once */
 async function plunkOnce(s){
@@ -107,8 +110,8 @@ async function plunkLog(s){
   for(const[n,L]of[[plunkBugs(),PLUNK_BUGS],[plunkThings(),PLUNK_THINGS]])for(const[f,k,,give]of L)if(n>=k&&!flag(f)){setFlag(f);await give(s);gave=true;}
   if(!gave&&await plunkOnce(s))return;
   const n=plunkBugs(),t=plunkThings(),a=plunkNext(PLUNK_BUGS,n),b=plunkNext(PLUNK_THINGS,t),out=[];
-  if(!n)out.push(`Nobody on the string yet? They're only *shy*. When you've met *${numw(a[1])}* different bugs, I have ${a[2]} for you.`);
-  else out.push(`You've met *${numw(n)}* different ${n>1?'bugs':'bug'} on the string. ${a?`At *${numw(a[1])}*, I have ${a[2]} for you.`:'That\'s more than *me*. Don\'t tell the pond.'}`);
+  if(!n)out.push(`Nobody on the string yet? They're only *shy*. When you've met *${numw(a[1])}* different bugs, you get ${a[2]}.`);
+  else out.push(`${n>1?`You've met *${numw(n)}* different bugs on the string.`:'You\'ve met *one* bug on the string. That\'s how it *starts*.'} ${a?`At *${numw(a[1])}*, you get ${a[2]}.`:'That\'s more than *me*. Don\'t tell the pond.'}`);
   if(t)out.push(`And you pulled out *${numw(t)}* other ${t>1?'things':'thing'}. ${b?`At *${numw(b[1])}*, there's ${b[2]} in it for you.`:'You can stop now, if you like. You won\'t.'}`);
   await plunkSay(s,out.concat(plunkHint()));
 }
@@ -153,5 +156,6 @@ async function plunkParcel(s){
     await s.read(['"Dear {name}. We haven\'t met. I\'m the one in the *yellow hat*. This is a *crumb rod*."','"It\'s a stick, a string and a cookie crumb. There\'s no hook. Hooks are *rude*."']);
   }finally{W.objs=W.objs.filter(q=>q!==o);}
   await s.give('crumbrod',1,{desc:false});setFlag('plunk_parcel');setFlag('plunk_done');
-  await s.read([`"Stand at any water and cast. Wait for the *big splash*, then press *${Input.label('a')}*."`,W.map.id==='mossywoods'?'"I\'m over by the pond. I could have *shouted*, but I don\'t."':'"Come and tell me who you *meet*. I\'m always here."']);
+  {const w=[p.dir,...DIRN].find(d=>Fish.line(p.x,p.y,d).length);if(w)s.face('player',w);}   // the button says Cast right away
+  await s.read([`"Stand at any water, look at it and press *${Input.label('a')}*. Wait for the *big splash*. Then press *${Input.label('a')}* again."`,W.map.id==='mossywoods'?'"I\'m right over there, by the pond. I would have called you, but I don\'t *shout*."':'"Come and tell me who you *meet*. I\'m always at the pond, in *Mossy Woods*."']);
 }

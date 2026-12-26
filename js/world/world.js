@@ -13,7 +13,7 @@ const World={
     const m=MAPS[id];if(!m)throw new Error('No map '+id);
     // Painted ground takes a quarter to a whole megabyte a piece: keep the last few places, hand the rest back
     const kept=this._kept=[...(this._kept||[]).filter(q=>q!==m),m];while(kept.length>1&&(kept.length>6||kept.reduce((n,q)=>n+q.chunks.size,0)>70))Terrain.free(kept.shift());
-    this.map=m;m._ex=null;Fish.now=Fish.float=null;dexSync();this.parts=[];this.path=null;this.prompt='';this.wildT=30;this.floats=[];
+    this.map=m;m._ex=null;Fish.leave();dexSync();this.parts=[];this.path=null;this.prompt='';this.wildT=30;this.floats=[];
     if(x===undefined){[x,y]=m.start||[Math.floor(m.w/2),Math.floor(m.h/2)];}
     this.player=this.mk({id:'player',kind:'player',sprite:G.sprite||'player',x,y,dir:dir||m.startDir||'down'});G.map=id;G.x=x;G.y=y;G.visited[id]=true;
     this.ents=[];this._placed={};Happen.leave();this.refresh();this.spawnFollower();this.quietTo=this.quiet=(m.quiet&&cond(m.quiet))?1:m.quietZone?m.quietZone(x,y):0;
@@ -95,7 +95,7 @@ const World={
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
     const pet=cont?null:this.petAt(wx,wy),on=pet&&this.targetAt(wx,wy);if(pet&&(!on||this.floor(on))&&Math.abs(wx-p.x)+Math.abs(wy-p.y)===1){this.path=null;this.pathDo=null;this.ask(pet);return;}
     let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
-    const f=steer||tgt?null:Fish.aim(wx,wy);if(f){this.path=f.path;this.pathDo=()=>Fish.cast(f);this.ping(wx,wy);return;}   // water: walk to the bank and cast
+    const f=cont||tgt?null:Fish.aim(wx,wy);if(f){this.path=f.path;f.tap=true;this.pathDo=()=>Fish.cast(f);this.ping(wx,wy);return;}   // water: walk to the bank and cast
     const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
   ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
   /** The way in, when you tap anywhere on a building that has one */
