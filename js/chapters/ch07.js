@@ -283,7 +283,7 @@ async function mount(s){
   if(c){const d=World.free(p.x-1,p.y,p)?-1:1;World.place(c,p.x+d*(World.free(p.x+d*2,p.y,p)?2:1),p.y);s.face('camel','player');s.face('player','camel');}
   await s.wait(20);await s.read('Steinbeck looks at the desert. He looks at your *legs*. He looks at the desert.');await s.emote('camel','...',50);
   s.sfx('chomp');s.shake(2,6);p.vz=5.4;p.z=.01;p.dir='down';await s.wait(26);setFlag('c7_ride');rideUpdate();p.z=0;p.vz=0;s.sfx('bounce');s.burst('player','dust',14,{c:'#f0d090',v:1.6});await s.wait(30);
-  await s.read('He puts you on his back, like a bag of *groceries*.');await s.emote('player','!',30);s.toast(Opts.help?`He is FAST. You still have the horn: ${Input.label('a')}`:'He is FAST. And you still have the horn.',{life:240});
+  await s.read('He puts you on his back, like a bag of *groceries*.');await s.emote('player','!',30);s.toast(`He is FAST. You still have the horn: ${Input.label('a')}`,{life:240});
 }
 // ── a camel, kneeling: the sprite sinks and its legs fold ──
 const Knee={on:null,k:0,to:0,c:null};
@@ -399,7 +399,7 @@ async function teachDig(s){
   if(c){World.place(c,p.x-7,p.y);await s.walk('camel','r6',{speed:9});s.face('camel','player');}s.mapMusic();
   await s.say('zara',["That's Joad's camel. He can smell metal through ten feet of sand.","Four parts fell close around the ship. Walk around it and *watch his face*."]);
   await s.say('rax',['Blue lights, you are cold. *Red* lights, you are hot.',"If he sticks his tongue out, you're standing right on it. *Dig!*"]);
-  if(Opts.help)await s.read(`When all five lights are on, press *${Input.label('a')}* to dig.`);
+  await s.read(`When all five lights are on, press *${Input.label('a')}* to dig.`);
   Hunt.since=0;s.quest('c7_dig');
 }
 async function felixArrives(s){
@@ -1352,7 +1352,7 @@ async function driveOff(s){
 async function theDrive(s){
   const done=Scenes.push('ch07_drive',{});const D=Scenes.top;await s.fadeIn(50);s.music('desert');await s.wait(120);
   await s.say('felix',["I packed sandwiches! I packed them *eleven years ago*.",'...I packed *new* ones.']);await s.wait(60);
-  if(Opts.help)s.toast(`Press ${Input.label('a')} to honk`,{life:160});await s.wait(130);
+  s.toast(`Press ${Input.label('a')} to honk`,{life:160});await s.wait(130);
   D.signs=1;await s.wait(Test.fast?2:760);
   await s.say('felix',["Those signs. They went up last year. All the way to the city.","I used to get *moths* on this windshield."]);await s.wait(80);
   D.camel=1;await s.wait(110);await s.say('felix',['Is that...',"Is that camel *passing* us? I'm doing *fifty!*"]);await s.wait(130);
