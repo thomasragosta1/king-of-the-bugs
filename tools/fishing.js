@@ -2,12 +2,15 @@
 //   the lists   every water, thing, species, level and condition makes sense, and everything can really be had somewhere you can walk to
 //   the casts   at one spot of every water, frame by frame: in time, too late, too early, B, walking off, put it back, taps only;
 //               and afterwards nothing may be stuck: you can walk, open the menu, and leave the map
+//   the shallows   wild bugs that swim are only ever in shallow water, the others never
 //   the pull    a big one comes out by holding A, tapping A, tapping the picture and holding a finger on it
 //   the coins   what a cast is worth on average (nobody should get rich, nobody should get nothing)
 //   node tools/fishing.js [--only murkypond,high_edge] [--coins] [--shots dir]      exit code 1 if anything is wrong
 //     --coins prints what bites where, --shots saves a picture of every spot with the crumb in the water
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const A={};process.argv.slice(2).forEach((a,i,l)=>{if(a.startsWith('--'))A[a.slice(2)]=l[i+1]&&!l[i+1].startsWith('--')?l[i+1]:true;});
 /** Maps with water you can reach, but no water table, and why that is right */
+/** Maps with wild bugs that swim and no shallow water for them, and why that is right */
+const NO_SHALLOWS={moon:'tardigrades, and there is no water up there'};
 const NO_TABLE={hollow_past:'a memory: you are six, and nobody has invented the crumb rod yet',everywhere:'you are the pillbug here'};
 /** What is only there while the story needs it: the state to look at a map in, first one that lets you fish. */
 const STAGES=[['after the end',{flags:{gameDone:1,chapter:14,c2_done:1,c2_raced:1,contest_done:1,po_pc_done:1}}],['chapter 10',{quest:'c10',flags:{chapter:10,c2_done:1,c2_raced:1}}],['chapter 7',{quest:'c7',flags:{chapter:7,c2_done:1,c2_raced:1}}],['chapter 2',{quest:'c2',flags:{chapter:2}}]];
@@ -116,6 +119,11 @@ function helpers([STAGES]){
 
   const p0=await open();head('THE LISTS');const R=await lists(p0),was=bad;const stop=async()=>{await b.close();console.log(`\n${bad} wrong, and nothing else tried`);process.exit(1);};if(!R.waters)await stop();if(!bad)ok(`${R.waters.length} waters on ${R.maps.length} maps with water, ${R.species} species, ${R.things} things`);if(A.v||A.coins)R.lineOnly.forEach(t=>console.log('         '+t));
   head('THE COINS');const C=await coins(p0),v=C.map(c=>c[1]);if(bad===was)ok(`a cast is worth ${Math.min(...v).toFixed(1)} to ${Math.max(...v).toFixed(1)} coins`);if(A.coins)C.forEach(c=>console.log(`         ${c[0].padEnd(15)} ${c[1].toFixed(1).padStart(5)} coins   ${Math.round(c[2]*100)}% bugs, ${Math.round(c[3]*100)}% things, ${Math.round(c[4]*100)}% items   ${c[5]}`));
+
+  head('THE SHALLOWS');const wet=await p0.evaluate(async dry=>{const out=[],bad=[];for(const id in MAPS){const w=MAPS[id].wild,swim=w?w.list.map(l=>l[0]).filter(b=>BUGS[b].type==='AQUATIC'):[];if(!swim.length)continue;
+      await F_.start(id,0);const W=World;if(!W.map.kind.includes(KI.shallow)){if(!dry[id])bad.push([id,'has swimming bugs ('+swim.join(', ')+') and no shallow water']);continue;}W.quietTo=0;W.map.wild=Object.assign({},W.map.wild,{n:99,if:null});const R=F_.reach(),near=R.filter(([x,y])=>W.kind(x,y)==='shallow'),n={};let k=0;if(!near.length)bad.push([id,'nobody can get to its shallow water']);
+      for(let i=0;i<1500&&near.length;i++){const p=(i%2?near:R)[Math.floor(Math.random()*(i%2?near:R).length)];W.place(W.player,p[0],p[1]);W.ents=W.ents.filter(e=>e.kind!=='bug');W.spawnWild(true);const e=W.ents.find(e=>e.kind==='bug');if(!e)continue;const s=BUGS[e.bug].type==='AQUATIC',q=W.kind(e.x,e.y);k++;n[e.bug]=1;if(s!==(q==='shallow'))bad.push([id,e.bug+' turned up in '+q]);}
+      for(const l of w.list)if(cond(l[4])&&!n[l[0]])bad.push([id,l[0]+' never turned up']);out.push(id+' '+k);}return{out,bad};},NO_SHALLOWS);wet.bad.forEach(q=>wrong(...q));if(!wet.bad.length)ok(wet.out.join(', ')+' bugs, all where they belong');
 
   // ── the casts ──
   head('THE CASTS');const todo=R.waters.filter(w=>R.spots[w]&&(!A.only||A.only.split(',').includes(w)));

@@ -88,14 +88,15 @@ const Terrain={
   has(m,cx,cy){return m.chunks.has(cx+','+cy);},
   /** Forget a map's pictures. Shrinking them first gives the memory back now; iPhones otherwise wait until they run out. */
   free(m){for(const c of m.chunks.values())for(const k of[c.c,...(c.foam||[])])k.width=k.height=0;m.chunks.clear();m.job=null;},
-  _ramps(th){if(th._r)return th._r;const R={};for(const k of['tall','path','sand','mud','moss','myc','water','goo','pave','road','planks','floor','floor2','rug','metal'])if(th[k])R[k]=ramp(th[k]);R.ground=ramp(th.ground[1]);R.shallow=ramp(mixHex(th.water,'#ffffff',.38));R.ctop=ramp(th.cliff[0]);R.cface=ramp(th.cliff[1]);R.wtop=ramp(th.wall[1]);R.wface=ramp(th.wall[0]);th._r=R;return R;},
+  _ramps(th){if(th._r)return th._r;const R={};for(const k of['tall','path','sand','mud','moss','myc','water','goo','pave','road','planks','floor','floor2','rug','metal'])if(th[k])R[k]=ramp(th[k]);R.ground=ramp(th.ground[1]);R.shallow=ramp(mixHex(mixHex(th.water,'#b8fff4',.4),th.sand||'#e8d8a8',.06));R.ctop=ramp(th.cliff[0]);R.cface=ramp(th.cliff[1]);R.wtop=ramp(th.wall[1]);R.wface=ramp(th.wall[0]);th._r=R;return R;},
   paint(m,cx,cy){const j=this.job(m,cx,cy);while(!j.step());return j.out;},
   /** One piece of ground as a list of short steps. Every pixel looks at its neighbours, so this is the slowest drawing in the game:
    *  numbers instead of names, flat arrays, and nothing worked out twice. M is wide enough that no look-up can leave the array. */
   job(m,cx,cy){
     const CT=this.CT,M=this.M,P=CT*TS,S=P+2*M,x0=cx*P-M,y0=cy*P-M,th=THEMES[m.theme]||THEMES.meadow,R=this._ramps(th);
     const L=new Uint8Array(S*S),self=this,K=KI,base=K.grass,ORD=this.ORDER.map(k=>K[k]);
-    const isK=(k,tx,ty)=>{const v=self.kindAt(m,tx,ty);if(v===k)return 1;if(v===K.planks&&(k===K.water||k===K.shallow||k===K.goo)){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(self.kindAt(m,tx+i,ty+j)===k)return 1;}if(k===K.water&&v===K.shallow)return .5;return 0;};
+    // (deep water lies on top of the shallows, so there is never a gap between the two)
+    const isK=(k,tx,ty)=>{const v=self.kindAt(m,tx,ty);if(v===k)return 1;if(v===K.planks&&(k===K.water||k===K.shallow||k===K.goo)){for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(self.kindAt(m,tx+i,ty+j)===k)return 1;}if(k===K.shallow&&v===K.water)return 1;return 0;};
     const t0x=Math.floor(x0/TS)-1,t1x=Math.floor((x0+S)/TS)+1,t0y=Math.floor(y0/TS)-1,t1y=Math.floor((y0+S)/TS)+1;
     // pass 1: which kind owns each pixel (with rounded organic edges), one row of tiles at a time
     const own=ty=>{const py0=Math.max(ty*TS,y0),py1=Math.min((ty+1)*TS,y0+S);if(py0>=py1)return;
@@ -181,6 +182,8 @@ const Terrain={
     let near=99;if(!calm){const dry=q=>!LIQ[q]&&q!==K.void&&q!==K.planks;for(let d=1;d<=7;d++){const e=d*.7|0,f=e*S,g=d*S;if(dry(L[i+d])||dry(L[i-d])||dry(L[i+g])||dry(L[i-g])||dry(L[i+e+f])||dry(L[i-e+f])||dry(L[i+e-f])||dry(L[i-e-f])){near=d;break;}}
       for(let f=0;f<3;f++)if((near===2+f||(near===5&&f===1))&&vnoise(wx/6+f*3,wy/6,12)>.42)foam[f].d[p]=c32(k===K.goo?r[4]:'#f0fbff');}
     if(near<=1)return r[3];if(near<=6)return mix32(r[2],r[3],.5);
+    if(k===K.water&&(L[i-1]===K.shallow||L[i+1]===K.shallow||L[i-S]===K.shallow||L[i+S]===K.shallow||L[i-2]===K.shallow||L[i-2*S]===K.shallow))return mix32(r[2],r[1],.7);   // where it gets deep
+    if(k===K.shallow){const v=vnoise(wx/9,wy/5,15);if(v>.7)return mix32(r[2],R.sand?R.sand[2]:r[3],.2);if(v>.47&&v<.5)return mix32(r[2],r[4],.45);}   // the sandy bottom, and the light on it
     const n=vnoise(wx/34,wy/20,4),q=((wy%16)+16)%16,row=Math.floor(wy/16);const u=(wx+row*13+Math.floor(hash2(row,Math.floor((wx+row*13)/32),3)*14))%32;
     if(q===5&&u>=4&&u<10)return r[3];if(q===6&&(u===3||u===10))return r[3];return n>.6?mix32(r[2],r[1],.3):r[2];
   },
@@ -188,10 +191,16 @@ const Terrain={
   _plants(m,cx,cy,out,th,R,o){const CT=this.CT,P=CT*TS,K=KI,tall=R.tall||R.ground;
     for(let ty=cy*CT-1;ty<=(cy+1)*CT;ty++)for(let tx=cx*CT-1;tx<=(cx+1)*CT;tx++){if(tx<0||ty<0||tx>=m.w||ty>=m.h)continue;const k=m.kind[ty*m.w+tx],px=tx*TS-cx*P,py=ty*TS-cy*P;out.at(px,py);
       if(k===K.tall){const is=(x,y)=>x<0||y<0||x>=m.w||y>=m.h||m.kind[y*m.w+x]===K.tall;this.tuft(out,0,0,tall,tx,ty,{l:is(tx-1,ty),r:is(tx+1,ty),u:is(tx,ty-1),d:is(tx,ty+1),dry:/sand|dust/.test(th.ground[0])});}
+      else if(k===K.shallow)this.shoal(out,tx,ty,R,tall);
       else if(k===K.flowers)for(let i=0;i<4;i++){const h=hash2(tx,ty,20+i),fx=2+(i&1)*8+Math.floor(h*4),fy=2+(i>>1)*8+Math.floor(hash2(ty,tx,i)*4),c=th.flower[Math.floor(hash2(tx,ty,40+i)*th.flower.length)];this.flower(out,fx,fy,c,R.ground);}
       else if(k===K.ledge){const g=R.ground,e=R.cface;for(let x=0;x<16;x++){const w=vnoise((tx*16+x)/5,1,3)>.5?1:0;out.set(x,6+w,g[4]);out.set(x,7+w,g[3]);out.set(x,8+w,g[1]);for(let y=9+w;y<13;y++)out.set(x,y,y<11?e[2]:e[1]);out.set(x,13,e[0]);out.set(x,14,mix32(g[2],'#201838',.3));}}
       else if(k===K.grass&&th.scatter&&!(m.plain)){const h=hash2(tx,ty,77);if(h<.03*th.scatter)this.flower(out,4+Math.floor(h*200)%8,5+Math.floor(h*900)%7,th.flower[Math.floor(hash2(ty,tx,5)*th.flower.length)],R.ground);else if(h>1-.02*th.scatter){const e=R.cface||R.mud;out.rect(6,9,4,2,e[3]);out.rect(5,10,6,2,e[2]);out.rect(5,12,6,1,e[0]);out.set(7,9,e[4]);}}
     }out.at(0,0);},
+  /** What stands and lies about in shallow water: that is how you can tell that you can walk in it */
+  shoal(p,tx,ty,R,tall){const h=hash2(tx,ty,61),u=hash2(ty,tx,62),x=2+Math.floor(u*9),y=4+Math.floor(hash2(tx,ty,63)*8),s=R.shallow;
+    if(h<.3){p.rect(x-1,y+2,6,1,s[3]);p.set(x-2,y+1,s[4]);p.set(x+5,y+1,s[4]);for(const[i,n,c]of[[0,4,2],[1,7,3],[2,5,1],[3,8,3],[4,5,2]])for(let j=0;j<n;j++)p.set(x+i+(i===0&&j>2?-1:i===4&&j>3?1:0),y+1-j,j===n-1?tall[4]:j<1?tall[0]:tall[c]);}
+    else if(h<.5){const e=R.mud||R.path;for(const[i,j,w]of[[0,0,3],[5,2,2],[2,4,2]]){p.rect(x+i,y+j,w,1,mix32(e[3],s[2],.35));p.rect(x+i,y+j+1,w,1,mix32(e[1],s[2],.45));}}
+    else if(h<.6){p.rect(x,y,5,1,tall[3]);p.rect(x-1,y+1,7,2,tall[2]);p.rect(x,y+3,5,1,tall[1]);p.set(x+3,y+1,s[2]);p.set(x+4,y,s[2]);p.rect(x-1,y+4,7,1,s[1]);}},
   flower(p,x,y,c,g){const r=ramp(c);p.set(x+1,y+3,g[0]);p.set(x+1,y+4,g[1]);p.set(x+2,y+4,g[1]);p.set(x+1,y,r[3]);p.set(x,y+1,r[2]);p.set(x+2,y+1,r[2]);p.set(x+1,y+2,r[1]);p.set(x+1,y+1,c==='#f8d048'||c==='#f8e060'?'#e08030':'#f8d048');},
   /** Dry country: tall grass grows as fans of blades with bare ground between them. */
   clumps(p,x,y,r,tx,ty){for(let c=0;c<4;c++){const h=hash2(tx*2+(c&1),ty*2+(c>>1),13),cx=x+4+(c&1)*8+(c>1?-2:1)+Math.floor(h*3)-1,by=y+7+(c>>1)*8+Math.floor(h*10)%2,b=h>.5?1:0;

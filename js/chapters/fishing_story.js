@@ -51,7 +51,7 @@ async function plunkLesson(s){
     await s.read(['The glassworm lets go and drops back into the pond. *Plip*.','Then the water by your shoes moves. Something you can\'t quite see is climbing up your *net*.']);
     await s.bug('glassworm',5,{met:'It came back for the cookie'});await plunkSay(s,'It came back for the rest of the *cookie*. They do that. Very sensible.');}
   setFlag('plunk_done');
-  await plunkSay(s,[`It works at *any* water. Ponds. The sea. Even *holes in the sand*. Stand at the edge and press *${a}*.`,'Every place has its own bugs. And the *rare* ones only come to a crumb. You\'ll never find them in the grass.','Everybody you meet gets written down in your *notebook*. Open the menu, pick *Notebook*, then *Fishing log*.','Come back when you\'ve met *five* different bugs. I\'ll have something for you. I\'m always *here*.']);
+  await plunkSay(s,[`It works at *any* water. Ponds. The sea. Even *holes in the sand*. Stand at the edge and press *${a}*.`,'Every place has its own bugs. And the *rare* ones only come to a crumb. You\'ll never meet *those* just walking around.','Everybody you meet gets written down in your *notebook*. Open the menu, pick *Notebook*, then *Fishing log*.','Come back when you\'ve met *five* different bugs. I\'ll have something for you. I\'m always *here*.']);
   await s.wait(20);await plunkSay(s,['Now, shh. *Listen*.','Birds. Crickets. The wind. That\'s the whole woods, having a *nice day*.']);
   await afterPlunk(s);
 }

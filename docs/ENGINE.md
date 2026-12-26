@@ -49,7 +49,7 @@ defMap('mosswick',{
   npcs:[ {id:'pip',x:5,y:9,dir:'down',move:'wander'|'look',range:2,if:()=>!flag('pipGone'),talk:async s=>{...}} ],
   exits:[ {x:0,y:10,w:1,h:3,to:'mossywoods',at:[38,12],dir:'left',need:'gotNet',no:'Pip is standing in the road. *"You need a net first!"*'} ],
   triggers:[ {x:9,y:3,w:3,h:1,once:'sawPond',if:()=>questReached('findPond'),run:async s=>{...}} ],
-  wild:{n:5,terrain:'tall'|'water'|'any',list:[['stag',3,5,10],['ladybug',4,6,5,()=>flag('x')]]},     // [species,min,max,weight,condition]
+  wild:{n:5,terrain:'tall'|'water'|'any',list:[['stag',3,5,10],['ladybug',4,6,5,()=>flag('x')]]},     // [species,min,max,weight,condition]   Bugs of type AQUATIC only turn up in `:` shallow water if the map has any, everything else only in `terrain` (tall)
   onEnter:async s=>{...},                      // every time you arrive
   onLoad(){...},                               // after Continue on the title screen (onEnter does not run then): put back anything that only lives in memory
   quiet:()=>!flag('woodsQuietBeaten'),         // colour and music drained
@@ -57,7 +57,7 @@ defMap('mosswick',{
   drawUnder(X,cx,cy,t){}, drawOver(X,cx,cy,t){} // world space
 });
 ```
-Terrain characters: `.` ground `,` tall grass (wild bugs) `*` flowers `=` path `s` sand `m` mud `g` moss `i` mycelium `~` water (solid) `:` shallow `%` goo `b` planks (walk over water) `-` paving `r` road `_` floor `"` second floor `c` rug `e` metal `^` cliff/raised rock (solid, gets a front face at its bottom edge) `#` interior wall (solid; the bottom ~26px show as a wall face, so make back walls 2 rows thick) `v` ledge (jump down only) ` ` void. Objects: `T` tree `t` bush `o` rock `f` fence `h` hedge.
+Terrain characters: `.` ground `,` tall grass (wild bugs) `*` flowers `=` path `s` sand `m` mud `g` moss `i` mycelium `~` water (solid) `:` shallow (you can walk in it: the player gets waders, swimming bugs live here) `%` goo `b` planks (walk over water) `-` paving `r` road `_` floor `"` second floor `c` rug `e` metal `^` cliff/raised rock (solid, gets a front face at its bottom edge) `#` interior wall (solid; the bottom ~26px show as a wall face, so make back walls 2 rows thick) `v` ledge (jump down only) ` ` void. Objects: `T` tree `t` bush `o` rock `f` fence `h` hedge.
 Conditions (`if`, `need`, `usable`): a function, `'flag'` or `'!flag'`.
 Natural ground gets rounded edges automatically. Make paths at least 2 wide and avoid staircase diagonals.
 Anything with `text` or `talk` can be used with A. `item:{id,n,flag}` on an object makes it a pickup (add `if:'!flag'`).

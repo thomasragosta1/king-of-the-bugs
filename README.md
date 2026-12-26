@@ -2,7 +2,7 @@
 
 You wake from a ten-year nap with somebody else's bug.
 
-A bug-catching adventure for the browser, in the spirit of the old handheld games: walk through towns and tall grass, catch bugs, fish for them with a cookie crumb, raise a team, win eight Crests. Then it goes somewhere else entirely.
+A bug-catching adventure for the browser, in the spirit of the old handheld games: walk through towns and tall grass, wade into ponds, catch bugs, fish for them with a cookie crumb, raise a team, win eight Crests. Then it goes somewhere else entirely.
 
 **Play:** https://thomasragosta1.github.io/king-of-the-bugs/
 

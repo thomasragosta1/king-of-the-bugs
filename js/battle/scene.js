@@ -185,7 +185,7 @@
       const o=this.o,kind=this.quietLv>.5?'quiet':o.boss?'boss':F.trainer?'trainer':'wild',foe=this.sp.foe,mine=this.sp.mine;
       Music(this.quietLv>.5&&!o.music?'quiet':this.song);Sfx('spot');this.seat(foe,F.d);this.seat(mine,F.a);foe.known=F.d.known;
       if(!fast()){this.wipe={kind,t:0,n:34};await this.w(34);this.snap=null;}
-      const you={img:Chars.battlerBack('player',{gear:G.gear}),x:560,y:304,s:3};this.people.push(you);const enter=this.tw(you,{x:126},30);
+      const you={img:Chars.battlerBack('player',{gear:this.o.wade?World.waders():G.gear}),x:560,y:304,s:3};this.people.push(you);const enter=this.tw(you,{x:126},30);
       if(F.trainer&&o.sprite){
         // They walk on, their name goes up in lights, they say their piece, they throw.
         const them=[o.sprite,o.sprite2].filter(Boolean).map((id,i,a)=>({img:this.portraitOf(id),x:-120-i*70,to:a.length>1?300+i*96:352,y:180,s:2,foe:true}));this.people.push(...them);

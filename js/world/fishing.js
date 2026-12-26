@@ -28,7 +28,7 @@ const Fish={
   /** Open water that a crumb can land in */
   wet(x,y){const W=World,m=W.map,at=x+','+y;if(!W.inside(x,y))return false;const k=W.kind(x,y);return(k==='water'||k==='goo')&&!(m.open&&m.open.has(at))&&!W.block.has(at)&&!W.exitAt(x,y)&&!W.targetAt(x,y);},   // the ground first: this runs every frame, and the rest goes through every door and object (Lilyport's doors stand in the water)
   /** The water in front of somebody at x,y looking at d: up to three tiles. You can cast over one lily pad or a bunch of reeds. */
-  line(x,y,d){const[dx,dy]=DIRS[d],W=World,out=[];for(let i=1;i<5&&out.length<3;i++){const a=x+dx*i,b=y+dy*i;if(this.wet(a,b))out.push([a,b]);else{const k=W.inside(a,b)&&KIND[W.kind(a,b)];if(!(i===1&&k&&k.solid&&k.liquid&&W.block.has(a+','+b)&&!W.targetAt(a,b)))break;}}return out;},
+  line(x,y,d){const[dx,dy]=DIRS[d],W=World,out=[];for(let i=1;i<5&&out.length<3;i++){const a=x+dx*i,b=y+dy*i;if(this.wet(a,b))out.push([a,b]);else{const k=W.inside(a,b)&&KIND[W.kind(a,b)];if(!(k&&k.liquid&&(!k.solid||i===1&&W.block.has(a+','+b)&&!W.targetAt(a,b))))break;}}return out;},
   /** Where the crumb would land now: {x,y,d}, or null */
   spot(d=World.player.dir){if(!this.has()||this.now||!this.here())return null;const p=World.player,l=this.line(p.x,p.y,d);return l.length?{x:l[l.length-1][0],y:l[l.length-1][1],d}:null;},
   /** A tap on water: the closest bank you can walk to with that water straight ahead. {path,x,y,d}. Banks from where the crumb lands on that very tile come first, then those it only flies toward. */
@@ -120,7 +120,7 @@ const Fish={
 
   // ── drawing, in world pixels ──
   /** The person with the rod, in place of the usual picture. True if it was drawn. */
-  drawPlayer(e){const n=this.now;if(!n||n.st==='done'||n.st==='up'&&n.t>20)return false;Chars.rod(X,e.sprite,e.px+8,e.py+15,this.over()?OPP[n.d]:n.d,n.k,{});return true;},
+  drawPlayer(e){const n=this.now;if(!n||n.st==='done'||n.st==='up'&&n.t>20)return false;Chars.rod(X,e.sprite,e.px+8,e.py+15,this.over()?OPP[n.d]:n.d,n.k,{gear:World.kind(e.x,e.y)==='shallow'?World.waders():undefined});return true;},
   drawUnder(){const n=this.now;if(!n||!n.what||!(n.sha>0)||n.dry)return;const w=n.what;X.save();X.globalAlpha=.42*n.sha;X.imageSmoothingEnabled=false;
     if(w.k==='bug'){const im=BugArt.mini(w.id,n.shx>n.x+1?'left':'right',(n.t>>3)&1,{sil:'#0c2440'}),z=(w.big?2.6:1)*(.75+w.u*.5);X.drawImage(im,n.shx-8*z,n.shy-7*z,16*z,14*z);}else{X.fillStyle='#0c2440';X.beginPath();X.ellipse(n.shx,n.shy,7,4,0,0,7);X.fill();}X.restore();
     if(w.gold&&World.t%7===0)World.parts.push({k:'spark',x:n.shx+rnd(-7,7),y:n.shy+rnd(-5,3),t:0,life:20,c:'#ffe860'});},

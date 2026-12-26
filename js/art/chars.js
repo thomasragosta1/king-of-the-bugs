@@ -767,11 +767,15 @@ function owMaskHead(p,S,q){const{hy,view}=q,x=q.lean,r=S.maskR,r2=S.mask2R;
     if(view===2)p.limb([[x+7.5,hy+1],[x+7.5,hy-3]],1.6,1,h);}
 }
 /** Put a person together, facing 0 down | 1 left | 2 up, and outline them. */
+/** The top of a pair of waders: up to the chest, with a strap over each shoulder. Long coats and ponchos go over them. */
+function owWaders(p,S,q){if(['poncho','robe','raincoat','coat'].includes(S.top))return;const{b,ty,hip,view}=q,r=S.bottomR,s=view===1,x0=s?5-(b>1?1:0):5-b,x1=s?10+(b>0?1:0):10+b;p.at(OW.X+(s?q.lean:0),0);
+  for(let y=hip-4;y<hip;y++)for(let x=x0;x<=x1;x++)p.set(x,y,y===hip-4?r[4]:r[x===x0?3:x===x1?1:2]);
+  for(const x of s?[7]:[x0+1,x1-1])for(let y=ty;y<hip-4;y++)p.set(x,y,r[1]);if(view===0){p.set(x0+1,hip-4,'#f0d070');p.set(x1-1,hip-4,'#f0d070');}p.at(OW.X,0);}
 function owPerson(p,S,view,fr,o={}){
   p.at(OW.X,0);const q=owPose(S,view,fr,o);const hair=HAIR_OW[S.hairStyle]||HAIR_OW.short,hup=HAIR_UP[S.hairStyle]||1;
   owExtras(p,S,q,'back');
   if(view===1){const ox=q.lean;p.at(OW.X+ox,0);if(S.top!=='poncho')owArmSide(p,S,q,false);p.at(OW.X,0);owLegs(p,S,q);p.at(OW.X+ox,0);}else owLegs(p,S,q);
-  owTorso(p,S,q);
+  owTorso(p,S,q);if(S.waders)owWaders(p,S,q);
   owExtras(p,S,q,'body');
   if(S.top!=='poncho'){if(view===1)owArmSide(p,S,q,true);else if(!o.noarms){owArmFB(p,S,q,-1);if(!o.oneArm)owArmFB(p,S,q,1);}}
   else if(view!==1){const c=S.skinR;p.set(4,q.hip-1+(fr===2?0:0),c[3]);p.set(11,q.hip-1,c[2]);}
@@ -809,11 +813,13 @@ const TOPS_BY_GEAR={
   royal:{top:'robe',topC:'#7a3cb0',topC2:'#fbf4e8',beltC:'#f0c040'},
 };
 const PANTS_BY_GEAR={jeans:{bottom:'pants',bottomC:'#3f6cc0'},khaki:{bottom:'pants',bottomC:'#c4a468',cargo:true},brown:{bottom:'pants',bottomC:'#85502c'},black:{bottom:'pants',bottomC:'#3a3648'},pajama:{bottom:'pjs',bottomC:'#8ecfc8'}};
+/** Pulled on over everything when you step into shallow water (gear.wade; World.waders()) */
+const WADERS={bottom:'pants',bottomC:'#7f8a4a',cargo:false,boots:true,shoes:'#4a5236',waders:true};
 const TOOLS_BY_GEAR={backpack:['backpack','#e0a83c','#7a4a28'],net:['net'],jar:['jar'],magnifier:['magnifier'],rake:['rake'],guitar:['guitar','#d06a2c']};
 /** The player's look: a base body plus whatever gear is worn. New clothes: add the item to GEAR and its look to Chars.looks.hat/jacket/pants/tool. */
 function playerSpec(gear){const g=Object.assign({hat:'cap',jacket:'red',pants:'jeans',tool:'backpack'},gear||(typeof G!=='undefined'&&G.gear)||{}),base=CHARS.player;
-  return Object.assign({},base,HATS_BY_GEAR[g.hat]||{},TOPS_BY_GEAR[g.jacket]||TOPS_BY_GEAR.red,PANTS_BY_GEAR[g.pants]||PANTS_BY_GEAR.jeans,{extra:TOOLS_BY_GEAR[g.tool]?[TOOLS_BY_GEAR[g.tool]]:[],gear:g});}
-const gearKey=g=>{g=g||(typeof G!=='undefined'&&G.gear)||{};return[g.hat,g.jacket,g.pants,g.tool].join('.');};
+  return Object.assign({},base,HATS_BY_GEAR[g.hat]||{},TOPS_BY_GEAR[g.jacket]||TOPS_BY_GEAR.red,PANTS_BY_GEAR[g.pants]||PANTS_BY_GEAR.jeans,g.wade?WADERS:null,{extra:TOOLS_BY_GEAR[g.tool]?[TOOLS_BY_GEAR[g.tool]]:[],gear:g});}
+const gearKey=g=>{g=g||(typeof G!=='undefined'&&G.gear)||{};return[g.hat,g.jacket,g.wade?'waders':g.pants,g.tool].join('.');};
 
 /** Fill in defaults and build the colour ramps every painter uses. */
 function resolve(d){
