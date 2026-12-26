@@ -196,7 +196,7 @@ async function wakeUp(s){
   await s.say('marshall',old?'But the one you were *holding*... There has been a small mix-up.':'There has been... a small mix-up with your belongings.');
   s.bars(false);s.quest('c1');await s.wait(30);
   await s.say('marshall','Please walk to me. One foot, and then the other foot. I am told there are two.');
-  s.toast(Input.mode==='touch'?`Tap where to go, or slide your ${Opts.lefty?'right':'left'} thumb. A talks.`:Input.mode==='pad'?'Stick or d-pad to walk. A talks.':`Arrow keys walk. ${Input.label('a')} talks.`,{life:Input.mode==='touch'?420:260});
+  if(Opts.help)s.toast(Input.mode==='touch'?`Tap where to go, or slide your ${Opts.lefty?'right':'left'} thumb. A talks.`:Input.mode==='pad'?'Stick or d-pad to walk. A talks.':`Arrow keys walk. ${Input.label('a')} talks.`,{life:Input.mode==='touch'?420:260});
 }
 
 async function marshallTalk(s){
@@ -761,7 +761,7 @@ Scenes.register('ch01_chart',{
 defMap('mossywoods',{
   name:'MOSSY WOODS',theme:'forest',music:'woods',bg:'forest',weather:'rays leaves',start:[27,45],startDir:'up',
   gates:{south:[27,46],east:[54,27],cabin:[36,11]},
-  quietZone:(x,y)=>!flag('woodsBack')&&x<18&&y<17?1:0,
+  quietZone:(x,y)=>!flag('woodsBack')&&x<18&&y<(questReached('c1_quiet')?17:14)?1:0,
   rows:[
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -845,7 +845,7 @@ defMap('mossywoods',{
     {x:20,y:43,w:16,h:1,once:'firstCatch',if:'hasNet',run:firstCatch},
     {x:9,y:15,w:4,h:2,once:'enteredQuiet',if:()=>questReached('c1_quiet'),run:enterQuiet},
     {x:6,y:11,w:9,h:2,if:()=>G.quest==='c1_quiet'&&!flag('woodsBack'),run:quietFight},
-    {x:9,y:17,w:4,h:1,if:()=>!questReached('c1_quiet'),run:async s=>{await s.read('Up ahead it goes grey, like a *photo* of a wood. Your bug won\'t take another step.');await s.walk('player','d2');}},
+    {x:9,y:17,w:4,h:1,if:()=>!questReached('c1_quiet'),run:async s=>{await s.read(['The woods up ahead have turned *gray*, and there isn\'t a sound. Your bug won\'t go any closer.',questReached('c1_shake')?'Better help *Margo* first. She\'s the warden. She\'ll want to know about this.':'Somebody should tell the *warden*. Her steps are over to the *east*.']);await s.walk('player','d2');}},
   ],
   wild:{n:8,if:()=>flag('firstCatch'),list:[['bee',5,7,30,()=>World.player.y<17],['stag',4,7,5],['bee',4,7,8],['stinkbug',4,6,9],['worm',3,6,9],['cricket',3,6,9],['ladylarva',4,6,10],['ladybug',9,10,3,()=>hasCrest('moss')],['ambush',5,7,2],['firefly',5,7,2],['silkworm',4,6,2,()=>flag('hatched_monarch')]]},
 });
@@ -939,7 +939,7 @@ async function plantSign(s,id,line){
 }
 async function quietBegins(s){
   await s.wait(20);s.music(null);await s.emote('player','...',60);
-  await s.read(['Then, all at once, every bird stops.','Up in the north-west, a patch of the woods has gone the colour of ash.']);
+  await s.read(['Then, all at once, every bird goes quiet.','Up in the *northwest*, the color is draining out of the woods.']);
 }
 async function enterQuiet(s){
   await s.wait(30);await s.read(['No birds. No leaves. Your own footsteps don\'t make a sound.','There\'s a cricket on a stone. It rubs its legs together, over and over. Nothing comes out.']);
@@ -964,6 +964,10 @@ async function margoCrest(s){
   await s.say('margo',['I\'ve walked that clearing every day for thirty years. This morning I couldn\'t make my legs go in.','And you just *strolled* up and thumped it. Fresh out of bed!']);
   await s.say('margo',"Right then. The *Moss Crest* isn't a badge. You don't earn it. The woods say yes to you, or they don't. Let's ask 'em. *LOUDLY!*");await s.say('margo','But eat something first. I\'m loud, I\'m not a *monster*.');setFlag('c1_bout');}
   s.heal();s.burst('player','heart',6);await s.wait(24);
+  if(!flag('humTold')){
+    await s.hum(45);await s.say('margo',['Hold on. Hear that? Your bugs are *humming!*','That\'s what bugs do when they\'re fired up. Every hit you land makes it louder. So does every hit you take.']);
+    await s.say('margo',['There\'s a *HUM* meter in your battles now. When it\'s *full*, press it. You get *one giant attack*, and it never misses.','You\'re most of the way there already. Go on. Try it on *me!*']);
+    setFlag('humTold');G.hum=Math.max(G.hum||0,75);}
   await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',team:c1_fit([['worm',6],['ladybug',7],['stag',9]],[['worm',6],['ladybug',7],['stag',8]],[['worm',4],['ladybug',6],['stag',7]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *lovely!*',
     events:[{when:'hp',index:2,below:.5,once:true,do:async ui=>{await ui.say('margo','OH, NOW HE\'S CROSS! I love it when he\'s cross!');ui.shake(4,20);}}]});
   await s.crest('moss');

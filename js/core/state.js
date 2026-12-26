@@ -4,7 +4,9 @@
 // Everything that must survive a reload lives in G and is plain JSON.
 // ─────────────────────────────────────────────────────────────
 const SAVE_KEY='kotb3_slot_',OPT_KEY='kotb3_opts',LEGACY_KEY='kotb_v1_slot_',SAVE_V=3,SLOTS=3;
-const Opts={music:.7,sfx:.8,textSpeed:1,run:'auto',frame:0,shake:true,flash:true,timing:true,lefty:false,arrows:true,follower:true,haptics:true};
+const Opts={music:.7,sfx:.8,textSpeed:1,run:'auto',frame:0,shake:true,flash:true,timing:true,lefty:false,arrows:true,follower:true,haptics:true,
+  help:true,        // the tutorials: the goal at the top, the arrow and every tip. Off: people in the game are the only guide
+  helpSet:false};   // has the player been asked yet?
 // A device set to "reduce motion" starts without shaking and bright flashes. The options screen has the last word.
 if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)Opts.shake=Opts.flash=false;
 try{const o=JSON.parse(localStorage.getItem(OPT_KEY)||'{}');for(const k in Opts)if(typeof o[k]===typeof Opts[k])Opts[k]=o[k];}catch(e){}

@@ -160,7 +160,7 @@ const chapterNow=()=>clamp(flag('chapter')||1,1,STORY.length);
 const isDone=n=>!!(flag('c'+n+'_done')||flag('gameDone'));
 /** One friendly line about where to go for the current objective */
 function whereTo(){const q=QUESTS[G.quest];if(!q)return '';if(q.hint)return typeof q.hint==='function'?q.hint():q.hint;
-  const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';const arrow=Opts.arrows?' Follow the yellow arrow.':'';if(map===G.map)return "It's right here."+arrow;
+  const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';const arrow=Opts.help&&Opts.arrows?' Follow the yellow arrow.':'';if(map===G.map)return "It's right here."+arrow;
   const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`.replace('..','.'):`That's in ${there}.`.replace('..','.')+arrow;}
 Scenes.register('questlog',{
   enter(){const now=chapterNow();this.page=null;this.rows=[];for(let n=now;n>=1;n--)this.rows.push(n);UI._lists.story=null;delete UI._lists.story;UI.setFocus('story:0','questlog');},

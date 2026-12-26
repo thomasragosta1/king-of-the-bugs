@@ -145,8 +145,8 @@
       }
       this.rest=w?0:Math.min(20,Math.floor((performance.now()-t0)/3));
     },
-    /** The button pressed this frame, or null. Disabled ones just complain. */
-    take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis||id==='hum'&&(G.hum||0)<100){Sfx('deny');return null;}Sfx('select');Input.buzz();return id;},
+    /** The button pressed this frame, or null. Disabled ones just complain; a HUM meter that isn't full says what it is. */
+    take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis){Sfx('deny');return null;}if(id==='hum'&&(G.hum||0)<100){this.humNote=UI.t+300;Sfx('select');return null;}Sfx('select');Input.buzz();return id;},
     /** Open a menu and wait for the answer. o.focus = the button to start on, o.back = the answer B gives. */
     ask(kind,o={}){return new Promise(res=>{this.menu=Object.assign({kind,res,t:0},o);UI.items=[];if(o.focus)UI.setFocus(o.focus,'battle');});},
     answer(v){const m=this.menu;this.menu=null;UI.items=[];UI.fire=null;m.res(v);},
@@ -223,12 +223,13 @@
     // ── the player's turn ──
     async choose(F){
       if(fast()){await new Promise(r=>Script.waits.push({n:1,res:r}));   // one real frame per turn keeps the page alive
-        return Test.winAll||F.turn>200?{k:'win'}:G.hum>=100?{k:'burst'}:{k:'move',m:Rules.best(F.a,F.d)};}
-      this.msg=null;
+        return Test.winAll||F.turn>200?{k:'win'}:Fight.hums&&G.hum>=100?{k:'burst'}:{k:'move',m:Rules.best(F.a,F.d)};}
+      if(Fight.hums&&G.hum>=100&&!F.humSaid){F.humSaid=true;Sfx('buff');await this.say(`The HUM meter is full! ${F.a.name} can use its giant attack.`);}
+      this.msg=null;this.humNote=0;
       for(;;){
         const c=await this.ask('cmd',{focus:this.cmd});this.cmd=c;   // backing out lands on the button you came from
         if(c==='fight'){const i=await this.ask('moves',{focus:'m'+(F.a.last||0),back:null});if(i===null)continue;setFlag('tipType');F.a.last=i;return{k:'move',m:F.a.moves[i]};}
-        if(c==='hum'){this.cmd='fight';return{k:'burst'};}
+        if(c==='hum'){if(await this.ask('hum',{focus:'use',back:null})!=='use')continue;this.cmd='fight';F.humSaid=false;return{k:'burst'};}
         if(c==='run')return{k:'run'};
         if(c==='bugs'){const f=await this.pickBug({title:'WHO GOES IN?',ok:f=>f.usable&&f!==F.a});if(f){this.cmd='fight';return{k:'switch',f};}}
         if(c==='net'){const n=await this.pickNet(F);if(n!==null){setFlag('tipNet');return{k:'net',item:n};}}
@@ -263,7 +264,7 @@
     /** Play an attack up to the blow. Resolves with the timing grade: 'good' | 'perfect' | null. */
     async strike({u,t,mv,ally}){
       const F=this.F,mine=u.side==='mine',ring=Opts.timing&&!ally&&!fast();this.show(`${F.label(u)} used ${mv.name}!`);if(fast())return'good';
-      if(ring&&mine&&!flag('tipRing')){await this.w(10);await this.showCard({kind:'tip'});setFlag('tipRing');}
+      if(Opts.help&&ring&&mine&&!flag('tipRing')){await this.w(10);await this.showCard({kind:'tip'});setFlag('tipRing');}
       const run=MoveFx.play(mv.fx,this.shot(u,t,mv));
       const hit=Math.max(run.hit+10,ring?(this.slow?LEAD_SLOW:LEAD):0),a=this.atk={t:0,hit,start:hit-run.hit,run,u,s:this.sprite(u),mv,ring,mine,grade:ring||ally?null:'good',to:this.mid(t)};
       if(ring)this.ring=a;
@@ -475,27 +476,34 @@
     },
     menu_cmd(){
       // Two rows sharing the same columns, so the d-pad always moves the way you'd expect.
-      const F=this.F,wild=F.canCatch,three=wild||!(F.trainer||F.o.noRun),y1=308,h1=58,y2=373,h2=50,hum=G.hum||0,L=14,W=452,cw=three?145.5:222,cx=i=>Math.round(L+i*(cw+8)),w=Math.round(cw),big={size:24,font:'bold'};
-      UI.btn('fight',cx(0),y1,wild||!three?w:cx(1)+w-L,h1,'FIGHT',{color:'#f07860',text:'#fff8e8',size:30,font:'bold'});
-      if(wild){UI.btn('net',cx(1),y1,w,h1,'',{color:'#78c8e8'});X.drawImage(ItemArt.get('bugnet'),cx(1)+8,y1+2,34,34);T('NET',cx(1)+w/2+12,y1+30,28,INK,'center','bold');T(Rules.odds(F.catchChance())+' odds',cx(1)+w/2,y1+49,18,'#20405a','center');}
-      this.humBtn(L+W-w,y1,w,h1,hum,hum>=100);
+      const F=this.F,wild=F.canCatch,three=wild||!(F.trainer||F.o.noRun),hums=Fight.hums,y1=308,h1=58,y2=373,h2=50,hum=G.hum||0,L=14,W=452,cw=three?145.5:222,cx=i=>Math.round(L+i*(cw+8)),w=Math.round(cw),big={size:24,font:'bold'};
+      UI.btn('fight',cx(0),y1,!hums?wild?cx(1)+w-L:W:wild||!three?w:cx(1)+w-L,h1,'FIGHT',{color:'#f07860',text:'#fff8e8',size:30,font:'bold'});
+      const nx=cx(hums?1:2);if(wild){UI.btn('net',nx,y1,w,h1,'',{color:'#78c8e8'});X.drawImage(ItemArt.get('bugnet'),nx+8,y1+2,34,34);T('NET',nx+w/2+12,y1+30,28,INK,'center','bold');T(Rules.odds(F.catchChance())+' odds',nx+w/2,y1+49,18,'#20405a','center');}
+      if(hums)this.humBtn(L+W-w,y1,w,h1,hum,hum>=100);
       UI.btn('bag',cx(0),y2,w,h2,'BAG',Object.assign({color:'#f0c868',disabled:!!F.o.noItems,icon:(x,y)=>X.drawImage(ItemArt.get('picnic'),x-10,y-14,28,28)},big));
       UI.btn('bugs',cx(1),y2,w,h2,'BUGS',Object.assign({color:'#a0d888',disabled:!F.canSwitch||!F.bench.length,icon:(x,y)=>X.drawImage(BugArt.mini(F.a.id,'right',(UI.t>>4)&1,{gold:F.a.bug.gold}),x-10,y-16,32,32)},big));
       if(three)UI.btn('run',cx(2),y2,w,h2,'RUN',Object.assign({color:'#c8c4dc',disabled:!F.canRun},big));
-      if(wild&&!flag('tipNet')&&F.d.hp<F.d.max*.75)this.tip('Tired bugs are easier to catch. Your net is free. Swing away!',cx(1)+w/2,y1);
+      if(Opts.help&&wild&&!flag('tipNet')&&F.d.hp<F.d.max*.75)this.tip('Tired bugs are easier to catch. Your net is free. Swing away!',nx+w/2,y1);
     },
-    /** The HUM meter doubles as the HUM BURST button. */
+    /** The HUM meter, and the button for the giant attack once it is full. */
     humBtn(x,y,w,h,hum,full){
       const t=UI.t;if(full){const g=Math.sin(t*.12)*.5+.5;X.globalAlpha=.35+g*.4;cutRect(x-6,y-6,w+12,h+13,pick2(t),8);X.globalAlpha=1;}
-      UI.btn('hum',x,y,w,h,'',{color:full?pick2(t):'#46507a'});if(!full){cutRect(x+2,y+2,w-4,h-4,UI.isFocus('hum')?'#4c5a8c':'#3a4468',3);if(UI.isFocus('hum'))this.tip('The HUM fills up as you fight. When it is full, let it out!',0,y);}
+      UI.btn('hum',x,y,w,h,'',{color:full?pick2(t):'#46507a'});if(!full){cutRect(x+2,y+2,w-4,h-4,UI.isFocus('hum')?'#4c5a8c':'#3a4468',3);if(UI.t<(this.humNote||0))this.tip('Hits fill the HUM meter: yours and theirs. When it is full, you get one giant attack.',0,y);}
       const bx=x+12,by=y+h-20,bw=w-24;cutRect(bx-2,by-2,bw+4,12,'#1c2030',3);const n=Math.round(bw*hum/100);for(let i=0;i<n;i+=2){X.fillStyle=hslHex((i*2.2+t*2)%360,.75,.66);X.fillRect(bx+i,by+(full?Math.round(Math.sin(t*.2+i*.15)):0),2,8);}
-      if(full)TO('HUM BURST!',x+w/2,y+30,26,'#fff','center','bold');else T('HUM',x+w/2,y+29,24,'#c8d0f0','center','bold');
+      if(full)TO('HUM FULL!',x+w/2,y+30,26,'#fff','center','bold');else{T('HUM',bx,y+29,24,'#c8d0f0','left','bold');T(Math.floor(hum)+'%',x+w-12,y+29,22,'#c8d0f0','right');}
+    },
+    /** What the giant attack is, before you spend the meter on it. */
+    menu_hum(){
+      const F=this.F,m=Fight.burstOf(F.a),k=F.d.known?typeMult(m.t,F.d.type):1;let z=16;while(z>10&&textW(m.name,z,'head')>440)z--;H(m.name,GW/2,330,z,'#fff8d0','center');
+      const words=`Power ${m.p}. Never misses. Empties the meter.`,w=textW(words,20),x=Math.round((GW-w-92)/2);chip(x,340,m.t,typeCol(m.t),82);T(words,x+92,357,20,'#e8ecff');
+      const g=Math.sin(UI.t*.12)*.5+.5;X.globalAlpha=.35+g*.4;cutRect(104,370,250,56,pick2(UI.t),8);X.globalAlpha=1;UI.btn('use',110,374,238,46,'USE IT!',{size:26,font:'bold',color:pick2(UI.t)});if(k!==1)arrow(326,397,k>1,10);
+      UI.btn('back',376,374,90,46,'BACK',{size:22,font:'bold',color:'#c8c4dc'});
     },
     menu_moves(m){
       const F=this.F,ms=F.a.moves,foc=ms.findIndex((_,i)=>UI.isFocus('m'+i)),cur=ms[foc]||ms[0];X.fillStyle='#1c2340';X.fillRect(-20,302,GW+40,24);T(cur.desc,16,320,textW(cur.desc,19)>456?18:19,'#f0f0ff');if(cur.acc<100)T(`Hits ${cur.acc}%`,GW-14,320,18,'#f8d870','right');
       ms.forEach((mv,i)=>moveBtn('m'+i,14+(i%2)*202,330+(i>>1)*51,195,47,mv,{foe:F.d}));
       UI.btn('back',420,330,52,98,'BACK',{size:19,font:'bold',color:'#c8c4dc',nofocus:true});
-      if(!flag('tipType')&&F.d.known&&ms.some(mv=>mv.p&&typeMult(mv.t,F.d.type)!==1))this.tip('Green arrow: hits hard.\nRed arrow: barely tickles.',0,314);
+      if(Opts.help&&!flag('tipType')&&F.d.known&&ms.some(mv=>mv.p&&typeMult(mv.t,F.d.type)!==1))this.tip('Green arrow: hits hard.\nRed arrow: barely tickles.',0,314);
     },
     menu_nets(m){
       const F=this.F,w=404/m.nets.length;T('Which net?',16,321,20,'#f0f0ff');
@@ -564,7 +572,7 @@
       }
     },
     nextMark(x,y,on){if(on){X.fillStyle='#e8483c';tri(x,y,false,7);}},
-    /** The cut-in before a HUM BURST: a slash across the screen and a very determined pair of eyes. */
+    /** The cut-in before the giant attack: a slash across the screen and a very determined pair of eyes. */
     drawCut(c){
       const t=c.t,open=smooth(t/.14)*(1-smooth((t-.9)/.1)),h=Math.round(140*open),y=Math.round(150-h/2),col=typeCol(c.m.t);shade(.55*open);if(h<4)return;
       X.save();X.beginPath();X.moveTo(-10,y+18);X.lineTo(GW+10,y-18);X.lineTo(GW+10,y+h-18);X.lineTo(-10,y+h+18);X.clip();X.fillStyle=mixHex(col,'#100818',.55);X.fillRect(0,0,GW,300);

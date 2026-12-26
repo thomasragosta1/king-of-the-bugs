@@ -123,7 +123,9 @@ class Fight{
   get canCatch(){return !this.trainer&&!this.o.noCatch&&!this.o.nocatch;}
   get bench(){return this.mine.filter(f=>f!==this.a&&f.usable);}
   catchChance(net){return this.o.sure?1:Rules.catchChance(this.d,{net:net&&ITEMS[net]?ITEMS[net].rate:1,misses:this.nets});}
-  addHum(n){G.hum=clamp((G.hum||0)+n*(n>0&&hasPerk('hum')?1.4:1),0,100);}
+  /** Nobody has a HUM meter until Margo explains it (or, in older saves, once she has been beaten). */
+  static get hums(){return!!(G.flags.humTold||G.flags.gameDone||questPast('c1_crest'));}
+  addHum(n){if(!Fight.hums)return;G.hum=clamp((G.hum||0)+n*(n>0&&hasPerk('hum')?1.4:1),0,100);}
 
   // ── the loop ──
   async run(view){
@@ -212,8 +214,8 @@ class Fight{
     }
     if(t.side==='foe')t.known=true;
     if(!o.burst){
-      if(mine)this.addHum(({good:5,perfect:9}[o.grade]||0)+(last.mult>1?4:0)+(last.crit?3:0));
-      else if(t.side==='mine')this.addHum(14*total/t.max+(guard?3:0));
+      if(mine)this.addHum(({good:7,perfect:12}[o.grade]||4)+(last.mult>1?5:0)+(last.crit?4:0));
+      else if(t.side==='mine')this.addHum(20*total/t.max+(guard?4:0));
     }
     await this.v.landed({u,t,mv,out:last,n:i,total});
     if(f.drain&&u.hp<u.max&&u.side!=='ally')await this.heal(u,total*f.drain/u.max,{small:true});

@@ -65,8 +65,8 @@ const S={
   setTile:(x,y,k)=>Terrain.set(World.map,x,y,k),
   // ── progress ──
   flag:(k,v)=>setFlag(k,v),has:k=>!!G.flags[k],
-  /** Move the main story on. Shows the new objective. */
-  quest(id){if(!QUESTS[id]){console.warn('unknown quest',id);return;}if(G.quest===id)return;G.quest=id;if(typeof Test!=='undefined'&&Test.reached)Test.reached.add(id);Sfx('quest');const q=QUESTS[id],t=typeof q.text==='function'?q.text():q.text;UI.toast(t,{life:200,color:'#3a4a80'});World.refresh&&World.map&&World.refresh();},
+  /** Move the main story on. With tutorials on it also shows the new objective. */
+  quest(id){if(!QUESTS[id]){console.warn('unknown quest',id);return;}if(G.quest===id)return;G.quest=id;if(typeof Test!=='undefined'&&Test.reached)Test.reached.add(id);if(Opts.help){Sfx('quest');const q=QUESTS[id],t=typeof q.text==='function'?q.text():q.text;UI.toast(t,{life:200,color:'#3a4a80'});}World.refresh&&World.map&&World.refresh();},
   /** Chapter card. s.chapter(2,'WEEDS') or s.chapter(6,'SORRY WE MISSED YOU','ACT TWO - THE DELIVERY') */
   async chapter(n,title,act){setFlag('chapter',n);if(n!==13)Sfx('chapter');await Fx.title([],{hold:220,draw:t=>chapterCard(t,n,title,act)});},
   /** Someone walks behind you from now on (character id), or null to stop */

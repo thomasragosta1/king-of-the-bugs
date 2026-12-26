@@ -1,6 +1,6 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
-// moves.js — every move, every learnset, and the six HUM BURSTs.
+// moves.js — every move, every learnset, and the giant attack of each type (HUM meter).
 //
 // MOVES[name] = {t:type, p:power (0 = pure effect), acc:% to land, fx:animation id, fxt:side effects, desc}
 // fxt may combine:

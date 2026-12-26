@@ -93,6 +93,7 @@ const World={
   /** Tap-to-walk: go to a tile, or walk up to a thing and use it. */
   tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont){this.path=null;this.pathDo=null;this.interact();}return;}
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
+    const pet=cont?null:this.petAt(wx,wy);if(pet&&!this.targetAt(wx,wy)&&Math.abs(wx-p.x)+Math.abs(wy-p.y)===1){this.path=null;this.pathDo=null;p.dir=dirTo(p.x,p.y,wx,wy);this.interact();return;}
     let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
     const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
   ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
@@ -104,12 +105,18 @@ const World={
   // ── things you can use ──
   targetAt(x,y){const e=this.ents.find(e=>!e.gone&&e.x===x&&e.y===y&&(e.kind==='bug'||(e.def&&(e.def.talk||e.def.trainer||e.def.text))));if(e)return{x,y,ent:e,label:e.kind==='bug'?'Net':e.def.label||'Talk'};
     for(const o of this.objs){if(x<o.x||y<o.y||x>=o.x+o.w||y>=o.y+o.h)continue;const t=o.o.talk||o.o.text||o.def.talk;if(t||o.o.item){if(o.o.usable!==undefined&&!cond(o.o.usable))continue;return{x,y,obj:o,label:o.o.label||o.def.label||(o.o.item?'Take':o.o.text?'Read':'Look')};}if(o.def.counter||o.o.counter)return{x,y,counter:true};}return null;},
+  /** The bug behind you, if that is what you are looking at. It always has an idea of where to go. */
+  petAt(x,y){const f=(this.tail||[]).find(f=>f.kind==='follower'&&f.id==='follower');return f&&!f.hidden&&f.x===x&&f.y===y?f:null;},
+  async askPet(s,f){const b=G.party.find(b=>b.hp>0);if(!b)return;const p=this.player,n=bugName(b),g=this.guideTarget();f.dir=dirTo(f.x,f.y,p.x,p.y);f.vz=2;f.z=.01;Sfx('chirp');await s.wait(18);
+    if(!g||G.flags.gameDone){this.burst(f.px+8,f.py+2,'heart',5);await s.read(`*${n}* looks very happy to be out with you.`);return;}
+    const dx=g.x-p.x,dy=g.y-p.y,ns=Math.abs(dy)*2>Math.abs(dx)?dy<0?'north':'south':'',ew=Math.abs(dx)*2>Math.abs(dy)?dx<0?'west':'east':'';f.dir=dirTo(f.x,f.y,g.x,g.y);await s.wait(12);
+    await s.read(Math.abs(dx)+Math.abs(dy)<4?`*${n}* is excited about something *right here*.`:`*${n}* turns and looks *${ns}${ew}*. It wants to go that way.`);},
   /** A pressed one step too soon, while still walking up to somebody: take that step, then talk. */
   earlyA(p){const[dx,dy]=DIRS[p.dir],t=this.targetAt(p.x+dx*2,p.y+dy*2);if(!t||t.counter||t.ent&&t.ent.kind==='bug'||!this.free(p.x+dx,p.y+dy,p,p.dir)||this.exitAt(p.x+dx,p.y+dy))return false;this.tapTo({x:t.x,y:t.y});this.aim=p.dir;return true;},
   /** What A would do now: faced tile first, then across counters, then any neighbour. */
   findTarget(){const p=this.player,[dx,dy]=DIRS[p.dir];let t=this.targetAt(p.x+dx,p.y+dy);if(t&&t.counter)t=this.targetAt(p.x+dx*2,p.y+dy*2);if(t&&!t.counter)return t;const here=this.targetAt(p.x,p.y);if(here&&!here.counter)return here;for(const d of DIRN){const[a,b]=DIRS[d];t=this.targetAt(p.x+a,p.y+b);if(t&&t.counter)t=this.targetAt(p.x+a*2,p.y+b*2);if(t&&!t.counter)return Object.assign(t,{turn:d});}return null;},
   findPrompt(){const t=this.findTarget();this.promptAt=t;return t?t.label:'';},
-  interact(){const t=this.findTarget();if(!t)return false;const p=this.player;if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
+  interact(){const t=this.findTarget(),p=this.player;if(!t||t.turn){const f=this.petAt(p.x+DIRS[p.dir][0],p.y+DIRS[p.dir][1]);if(f){Script.run(s=>this.askPet(s,f));return true;}}if(!t)return false;if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
     const o=t.obj,ob=o.o;if(ob.item&&typeof ob.item==='object'){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else{const w=typeof ob.text==='function'?ob.text():ob.text;if(w)Script.run(s=>s.read(w));}return true;},
   talkTo(e){const d=e.def;Script.run(async s=>{if(d.trainer&&!G.flags['beat_'+e.id]&&!d.talkFirst)await this.trainerFight(s,e);else if(typeof d.talk==='function')await d.talk(s,e);else if(d.trainer&&d.trainer.after)await s.say(e.id,d.trainer.after);else if(d.text||d.talk)await s.say(e.id,d.text||d.talk);});},
   async trainerFight(s,e){const t=e.def.trainer;if(t.before)await s.say(e.id,t.before);await s.battle(Object.assign({name:e.def.name||(CAST[e.id]&&CAST[e.id].name),sprite:e.sprite,who:e.id},t));setFlag('beat_'+e.id);if(t.won)await s.say(e.id,t.won);if(t.reward)await t.reward(s,e);},
@@ -159,7 +166,7 @@ const World={
     list.sort((a,b)=>a[0]-b[0]);for(const[,k,v]of list)k?this.drawEnt(v):this.drawObj(v);
     for(const o of this.objs){const f=o.o.over||o.def.over;if(typeof f==='function')f(X,o.x*TS,o.y*TS,t,o);}
     this.drawParts();if(m.drawOver)m.drawOver(X,cx,cy,t);for(const e of[...this.ents,this.player])if(e.emote)this.drawEmote(e);this.drawPrompt();
-    X.restore();this.drawLight(cx,cy);if(this.quiet>0){X.save();X.globalCompositeOperation='saturation';X.globalAlpha=this.quiet;X.fillStyle='#808080';X.fillRect(0,0,GW,GH);X.globalCompositeOperation='source-over';X.globalAlpha=this.quiet*.16;X.fillStyle='#606878';X.fillRect(0,0,GW,GH);X.restore();}
+    X.restore();this.drawLight(cx,cy);if(m.quietZone&&this.quiet<1)this.drawZone(m,cx,cy);if(this.quiet>0){X.save();X.globalCompositeOperation='saturation';X.globalAlpha=this.quiet;X.fillStyle='#808080';X.fillRect(0,0,GW,GH);X.globalCompositeOperation='source-over';X.globalAlpha=this.quiet*.16;X.fillStyle='#606878';X.fillRect(0,0,GW,GH);X.restore();}
     if(typeof Weather!=='undefined')Weather.draw(m,cx,cy,t);if(!this.nohud)this.hud(cx,cy);
   },
   drawObj(o){const d=o.def,x=o.x*TS,y=(o.y+o.h)*TS;if(d.missing){X.fillStyle='#f0f';X.fillRect(x,y-o.h*TS,o.w*TS,o.h*TS);return;}if(d.draw){d.draw(X,x,y,this.t,o);return;}const im=objArt(d,o,this.t);const a=o.hurt?Math.sin(this.t)*2:0;X.drawImage(im,Math.round(x+(o.w*TS-im.width)/2+(d.ox||0)+a),Math.round(y-im.height+(d.oy||0)));},
@@ -184,8 +191,12 @@ const World={
     for(const o of this.objs){const li=o.o.light||o.def.light;if(!li)continue;const f=li.flicker?.88+Math.sin(this.t*.21+o.seed)*.06+Math.sin(this.t*.13)*.06:1;for(const q of Array.isArray(li)?li:[li])glow(o.x*TS+(q.x===undefined?o.w*8:q.x),(o.y+o.h)*TS+(q.y===undefined?-12:q.y),(q.r||40)*f,q.c||'#ffd890',q.a||.9);}
     const p=this.player;if(l!=='dusk'&&l!=='dream'&&m.lantern!==0)glow(p.px+8,p.py+6,m.lantern||44,'#c8b890',.75);for(const e of this.ents)if(e.def&&e.def.light)glow(e.px+8,e.py+4,e.def.light.r||40,e.def.light.c||'#ffd890');if(m.lights)m.lights(glow,this.t);
     X.save();X.globalCompositeOperation='multiply';X.imageSmoothingEnabled=true;X.drawImage(this._lc,0,0,GW,GH);X.restore();},
+  /** A quiet patch looks grey from outside too: one soft-edged dot of grey per tile, over the finished picture. */
+  drawZone(m,cx,cy){const w=(VW/TS|0)+3,h=(VH/TS|0)+3,x0=Math.floor(cx/TS)-1,y0=Math.floor(cy/TS)-1,z=this._zone||(this._zone={c:makeCanvas(w+1,h+1),k:''}),k=m.id+x0+','+y0+','+(this.t>>4);
+    if(z.k!==k){z.k=k;const g=z.c.getContext('2d');g.clearRect(0,0,w+1,h+1);z.any=0;for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){const q=m.quietZone(x0+x,y0+y);if(q>0){z.any=1;g.fillStyle=`rgba(128,128,128,${q})`;g.fillRect(x,y,1,1);}}}
+    if(!z.any)return;X.save();X.imageSmoothingEnabled=true;X.globalAlpha=1-this.quiet;X.globalCompositeOperation='saturation';const a=(x0*TS-cx)*2,b=(y0*TS-cy)*2,W=(w+1)*TS*2,H=(h+1)*TS*2;X.drawImage(z.c,a,b,W,H);X.globalCompositeOperation='multiply';X.globalAlpha=.3*(1-this.quiet);X.drawImage(z.c,a,b,W,H);X.restore();},
   // ── heads-up display ──
-  hud(cx,cy){const q=QUESTS[G.quest];
+  hud(cx,cy){const q=Opts.help&&QUESTS[G.quest];
     if(this.banner){const b=this.banner,k=b.t<18?ease.out(b.t/18):b.t>150?1-ease.in((b.t-150)/20):1,w=textW(b.text,16,'head')+44,y=Math.round(-40+k*50+Fx.barsNow()*34);UI.panel(14,y,w,36,'dark');H(b.text,14+w/2,y+25,14,'#fff','center');}
     if(Script.running||Dialog.active)return;const show=!this.banner&&!UI.toasts.length;if(q&&show){let txt=plain(typeof q.text==='function'?q.text():q.text);const far=this.farAway(),fit=(t,z)=>textW(t,z)<=GW-96;if(far)txt+=fit(txt+' (too far to walk: use the MAP)',18)?' (too far to walk: use the MAP)':' (use the MAP)';const z=fit(txt,18)?18:16,w=Math.min(GW-56,textW(txt,z)+40);UI.panel(8,8,w,28,'glass');X.fillStyle='#f8d048';X.fillRect(18,16,4,8);X.fillRect(18,26,4,3);T(txt,30,28,z,'#fff');}
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
@@ -198,7 +209,7 @@ const World={
     const key=this.map.id+'>'+map;if(!this._rt||this._rt.key!==key||this.t-this._rt.t>120){const r=routeMaps(this.map.id,map)||routeMaps(this.map.id,map,true);this._rt={key,t:this.t,e:r&&r[0]};}const e=this._rt.e;return e?{x:e.x+((e.w||1)>>1),y:e.y+((e.h||1)>>1),exit:e}:null;},
   /** The quest is somewhere no road leads to from here, but the Bee Line does. */
   farAway(){const q=QUESTS[G.quest],m=q&&(typeof q.map==='function'?q.map():q.map);return!!(m&&m!==this.map.id&&!this.guideTarget()&&G.flags.fastTravel&&!G.flags.noTravel);},
-  guide(cx,cy){if(!Opts.arrows)return;const g=this.guideTarget();if(!g)return;const sx=(g.x*TS+8-cx)*2,sy=(g.y*TS+8-cy)*2,b=Math.sin(this.t*.1)*4;if(sx>10&&sx<GW-10&&sy>10&&sy<GH-10){if(this.promptAt&&this.prompt&&this.promptAt.x===g.x&&this.promptAt.y===g.y)return;const y=sy-50+b-(g.exit?-10:0);X.fillStyle='#1c2030';X.beginPath();X.moveTo(sx-13,y-10);X.lineTo(sx+13,y-10);X.lineTo(sx,y+8);X.fill();X.fillStyle='#f8d048';X.beginPath();X.moveTo(sx-8,y-7);X.lineTo(sx+8,y-7);X.lineTo(sx,y+4);X.fill();return;}
+  guide(cx,cy){if(!Opts.help||!Opts.arrows)return;const g=this.guideTarget();if(!g)return;const sx=(g.x*TS+8-cx)*2,sy=(g.y*TS+8-cy)*2,b=Math.sin(this.t*.1)*4;if(sx>10&&sx<GW-10&&sy>10&&sy<GH-10){if(this.promptAt&&this.prompt&&this.promptAt.x===g.x&&this.promptAt.y===g.y)return;const y=sy-50+b-(g.exit?-10:0);X.fillStyle='#1c2030';X.beginPath();X.moveTo(sx-13,y-10);X.lineTo(sx+13,y-10);X.lineTo(sx,y+8);X.fill();X.fillStyle='#f8d048';X.beginPath();X.moveTo(sx-8,y-7);X.lineTo(sx+8,y-7);X.lineTo(sx,y+4);X.fill();return;}
     const px=(this.player.px+8-cx)*2,py=(this.player.py+4-cy)*2,a=Math.atan2(sy-py,sx-px),R=62+b;X.save();X.globalAlpha=.9;X.translate(px+Math.cos(a)*R,py+Math.sin(a)*R);X.rotate(a);X.fillStyle='#1c2030';X.beginPath();X.moveTo(-14,-13);X.lineTo(19,0);X.lineTo(-14,13);X.lineTo(-6,0);X.fill();X.fillStyle='#f8d048';X.beginPath();X.moveTo(-9,-8);X.lineTo(13,0);X.lineTo(-9,8);X.lineTo(-2,0);X.fill();X.restore();},
 };
 const dirTo=(ax,ay,bx,by)=>Math.abs(bx-ax)>Math.abs(by-ay)?(bx>ax?'right':'left'):(by>ay?'down':'up');

@@ -373,7 +373,7 @@ const MoveFx=(()=>{
   /** Three fat arrows climbing (d=-1) or sinking (d=1) past the bug */
   function chevrons(g,f,t,d,c){for(let i=0;i<3;i++){const u=seg(t,i*6,i*6+28);if(u<=0||u>=1)continue;const y=f.ty-d*f.R*.8+d*f.R*1.7*ease.out(u),w=f.R*.62,z=u<.15?u/.15:u>.75?(1-u)*4:1,k=(o,h,q)=>[[f.tx-w*z-o,y-d*(w*z*.6)-d*o],[f.tx,y+d*o],[f.tx+w*z+o,y-d*(w*z*.6)-d*o],[f.tx+w*z+o,y-d*(w*z*.6+h)+d*q],[f.tx,y-d*h+d*q],[f.tx-w*z-o,y-d*(w*z*.6+h)+d*q]];Ras.poly(g,k(2,11,-1),c[2]);Ras.poly(g,k(0,8,0),c[1]);Ras.poly(g,k(-1,3,0),c[0]);}}
 
-  // ── HUM BURSTS ──
+  // ── GIANT ATTACKS (HUM meter) ──
   // Staged as if you attack from the left; the whole picture is mirrored when the foe does it.
   // Everyone's burst starts with the same second of gathering light, then the world changes.
   /** Bug silhouettes facing the way the attack goes. s must be .5, 1, 2… to stay on the pixel grid. */
@@ -516,7 +516,7 @@ const MoveFx=(()=>{
 
   // ── getting ready ──
   // Drawing something for the first time costs a few milliseconds, and an effect can need a hundred new sprites.
-  // warm(fx,o) is called once per frame while nothing much happens (menus, the drum roll before a HUM BURST).
+  // warm(fx,o) is called once per frame while nothing much happens (menus, the drum roll before a giant attack).
   // It takes the same o as play() and does one small job per call: first the crowd, one bug at a time; then it
   // rehearses the effect in the dark, a few frames per call, to learn which sprites it needs; then it makes those.
   const CROWD={burst_BEETLE:()=>HORNED.flatMap(id=>[0,1].map(frame=>[id,frame])),burst_king:()=>paraders().map(id=>[id,0])};
