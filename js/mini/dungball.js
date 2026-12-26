@@ -123,7 +123,7 @@ const Rolling=(()=>{
 
   Scenes.register('dungball',{
     // mode: 'howto' → 'play' → 'pass' (room finished) → 'play' … → 'licence'
-    enter(a){Object.assign(this,{stars:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
+    enter(a){Object.assign(this,{stars:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');if(a.noCard){this.setMode('play');this.say(ROOMS[this.k].open);}},
     leave(){if(World.map)S.mapMusic();},
     setMode(m){this.mode=m;this.mt=0;},
     load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.reset();this.setMode('play');
@@ -257,7 +257,7 @@ const Rolling=(()=>{
       UI.btn('go',GW/2-80,y+h-66,160,46,'Start',{color:'#a8e0a0',size:24});},
     drawLicence(){const t=this.mt,k=ease.back(t/18),max=ROOMS.length*3,grade=this.stars>=max-2?'DISTINCTION':this.stars>=max*.55?'MERIT':'WOBBLY BUT TRUE';X.fillStyle='rgba(20,8,20,.6)';X.fillRect(0,0,GW,GH);X.save();X.translate(GW/2,196);X.scale(k,k);X.translate(-GW/2,-196);
       const x=50,y=52,w=380,h=288;cutRect(x-4,y,w+8,h+8,'#160c18',6);cutRect(x,y,w,h,'#c89040',6);cutRect(x+5,y+5,w-10,h-10,'#fff4d8',5);for(const[a,b,c,d]of[[x+12,y+12,w-24,2],[x+12,y+h-14,w-24,2],[x+12,y+12,2,h-24],[x+w-14,y+12,2,h-24]]){X.fillStyle='#d8a858';X.fillRect(a,b,c,d);}
-      H('ROLLING LICENCE',GW/2,y+48,16,'#6a3a1c','center');T('The City of Formica permits',GW/2,y+80,20,'#6a5a50','center');T(G.name||'YOU',GW/2,y+112,30,'#c8372c','center','bold');T('to roll dung in a public place.',GW/2,y+138,20,'#6a5a50','center');
+      H('ROLLING LICENSE',GW/2,y+48,16,'#6a3a1c','center');T('The City of Formica permits',GW/2,y+80,20,'#6a5a50','center');T(G.name||'YOU',GW/2,y+112,30,'#c8372c','center','bold');T('to roll dung in a public place.',GW/2,y+138,20,'#6a5a50','center');
       X.drawImage(beetleArt('left',Math.floor(t/12)%2),x+52,y+158,44,44);X.drawImage(this.licenceBall||(this.licenceBall=ballArt(turn(UNIT,1,0,1),9)),x+94,y+156,44,44);
       T('Grade',x+246,y+170,20,'#6a5a50','center');T(grade,x+246,y+198,24,'#2f7a3c','center','bold');for(let i=0;i<3;i++)drawStar(x+206+i*40,y+226,this.stars>=[1,max*.55,max-2][i],1);
       X.restore();if(t>20){const s=t<28?3-ease.out((t-20)/8)*2:1;X.save();X.translate(x+92,y+246);X.rotate(-.16);X.scale(s,s);cutRect(-60,-17,120,34,'#c8302c',4);cutRect(-57,-14,114,28,'#fff4d8',3);H('LEGAL',0,8,16,'#c8302c','center');X.restore();}},

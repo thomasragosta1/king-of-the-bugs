@@ -26,15 +26,15 @@
     ['cloud','One cloud. Do not bend.'],
     ['worm','A very long worm. Parcel 1 of 9.'],
     ['small','Nothing. Insured for nine million.'],
-    ['box','The colour beige.'],
-    ['crate','Gravity, 2 kilos. Lift with your knees.'],
+    ['box','The color beige.'],
+    ['crate','Gravity, 5 pounds. Lift with your knees.'],
     ['sack','Dust. Premium.'],
     ['envelope','An apology, 4,000 years late.','Aww.'],
-    ['envelope','Your homework. Still not marked.'],
+    ['envelope','Your homework. Still not graded.'],
     ['tube','The horizon. Rolled up.'],
     ['box','This parcel. It contains itself.'],
     ['crate','A slightly used volcano.'],
-    ['small','The last biscuit.','Crunch.'],
+    ['small','The last cookie.','Crunch.'],
     ['box','Somebody\'s good mood. Handle with care.'],
     ['tube','A shortcut. It is quite long.'],
     ['sack','One ant\'s luggage: a crumb.'],
@@ -43,7 +43,7 @@
     ['small','The missing puzzle piece. Everyone\'s.'],
     ['crate','A spare moon, in case.'],
     ['box','Left shoes for a centipede, 1 of 50.'],
-    ['sack','Ice cream. Posted in 1974.','Drip.'],
+    ['sack','Ice cream. Mailed in 1974.','Drip.'],
     ['mimic','This one bites. Be quick.','Ow.'],
     ['mimic','Definitely a normal box.','Ow!'],
     ['small','Three wishes. Two used.'],
@@ -190,7 +190,7 @@
       if(p.ok){Sfx('coin',{v:.7,r:1+Math.min(.6,this.streak*.04)});this.parts.burst(x,y,14,1.8,{c:[STAMPS[this.at[p.d]][0],'#ffffff'],k:'spark',life:24});this.word(p.d,p.bye||(p.t<p.limit*.35?'QUICK!':'SORTED'),p.bye?'#ffffff':p.t<p.limit*.35?'#ffe070':'#a0f8c0');
         if(p.tick){Fx.shake(4,10);Sfx('explode',{v:.35,r:1.4});this.parts.burst(120,24,26,2.2,{c:['#f8c040','#f06030','#8a88a0'],life:30,s:2});}
         if(this.streak&&this.streak%10===0){this.pops.push({w:'EMPLOYEE OF',x:104,y:276,c:'#ffe070',t:-30,big:1},{w:'THE MINUTE',x:104,y:296,c:'#ffe070',t:-30,big:1});Sfx('buff');for(let i=0;i<30;i++)this.confetti();
-          if(this.bad){this.bad--;this.pops.push({w:'One complaint got lost in the post.',x:240,y:72,c:'#a0f8c0',t:-60});this.parts.burst(58+this.bad*7,13,18,1.6,{c:['#ffffff','#f0e0c8'],k:'bit',g:.04,life:40});}}}      // ten in a row and he loses one of them on purpose
+          if(this.bad){this.bad--;this.pops.push({w:'One complaint got lost in the mail.',x:240,y:72,c:'#a0f8c0',t:-60});this.parts.burst(58+this.bad*7,13,18,1.6,{c:['#ffffff','#f0e0c8'],k:'bit',g:.04,life:40});}}}      // ten in a row and he loses one of them on purpose
       else{const boom=p.tick;this.fail(p.d,boom?'BOOM.':pick(['WRONG HOLE','OH DEAR','THEY NOTICED','NOT THERE']));if(boom){Sfx('explode');Fx.shake(8,24);this.parts.burst(clamp(PATH[p.d][0],16,224),clamp(PATH[p.d][1],20,160),40,3,{c:['#f8c040','#f06030','#ffffff','#6a6880'],life:36,s:2});}}},
     tooSlow(){const c=this.cur;this.cur=null;this.wait=16;this.gone.push(Object.assign(c,{d:'off',n:0,ok:false}));this.fail('down',c.tick?'BOOM.':'TOO SLOW');if(c.tick){Sfx('explode');Fx.shake(8,24);this.parts.burst(PX,PY-14,40,3,{c:['#f8c040','#f06030','#ffffff','#6a6880'],life:36,s:2});}},
     fail(d,w){this.bad++;this.streak=0;Sfx('deny');Fx.shake(4,10);Input.buzz(40);this.word(d,w,'#ff9090');
@@ -203,7 +203,7 @@
       if(F.st==='come'){if(F.n===110){F.st='wait';F.n=0;Sfx('light');this.flash.down=60;}return;}
       if(F.st==='wait'){if(F.n%300===200)hum();if(F.nudge&&--F.nudge.t<=0)F.nudge=null;let d=this.wanted();if(Input.pressed('a'))d='down';
         if(!d||F.nudge)return;if(d!=='down'){F.nudge={d,t:30};Sfx('hop',{v:.4});this.pops.push({w:'It does not want to go there.',x:240,y:176,c:'#c8fff0',t:0});return;}
-        F.st='go';F.n=0;this.swing=14;this.say='Posted 419,000,000 years ago. Please forward.';hum();Sfx('shield');return;}
+        F.st='go';F.n=0;this.swing=14;this.say='Mailed 419,000,000 years ago. Please forward.';hum();Sfx('shield');return;}
       if(F.n%4===0)this.parts.add(rnd(W),rnd(70,170),{vy:-rnd(.2,.7),life:80,k:'spark',c:pick(['#a0fff0','#ffe890','#ffffff'])});
       if(F.n===150)Fx.flash('#d8fff4',40);if(F.n===170){this.over={win:true,n:0};Sfx('light');}},
     ending(){const o=this.over;o.n++;if(o.win&&o.n%3===0)this.parts.add(rnd(W),rnd(60,170),{vy:-rnd(.2,.8),life:80,k:'spark',c:pick(['#a0fff0','#ffe890','#ffffff'])});if(o.n<(o.win?50:150))return;

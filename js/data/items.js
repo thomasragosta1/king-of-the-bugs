@@ -18,7 +18,7 @@ const ITEMS={
   // battle boosts
   coffee:{name:'FERN\'S COFFEE',kind:'boost',boost:'spd',price:80,desc:'One bug moves very, very fast this battle.'},
   thornoil:{name:'THORN OIL',kind:'boost',boost:'atk',price:80,desc:'Raises Attack for this battle.'},
-  waxcoat:{name:'WAX COAT',kind:'boost',boost:'def',price:80,desc:'Raises Defence for this battle.'},
+  waxcoat:{name:'WAX COAT',kind:'boost',boost:'def',price:80,desc:'Raises Defense for this battle.'},
   // field
   citronella:{name:'CITRONELLA',kind:'field',repel:200,price:90,desc:'Wild bugs avoid you for 200 steps.'},
   growjelly:{name:'GROW JELLY',kind:'field',level:1,price:1200,desc:'One bug grows one level.'},
@@ -42,11 +42,11 @@ const ITEMS={
   wire:{name:'SALVAGE WIRE',kind:'key',desc:'It coils itself up when you put it down.'},
   orb:{name:'STRANGE ORB',kind:'key',desc:'It is looking at you.'},
   gravcore:{name:'ANTI-GRAV CORE',kind:'key',desc:'Do not let go of it. It will leave.'},
-  shrinkcap:{name:'SMALLER SIDE',kind:'key',desc:'One side of a mushroom. Iris labelled it so you would not mix them up.'},
-  exampass:{name:'ROLLING LICENCE',kind:'key',desc:'You are legally allowed to roll dung in Formica.'},
+  shrinkcap:{name:'SMALLER SIDE',kind:'key',desc:'One side of a mushroom. Eat it to shrink. Iris labeled it.'},
+  exampass:{name:'ROLLING LICENSE',kind:'key',desc:'You are legally allowed to roll dung in Formica.'},
   blessing:{name:"MOTHER'S PERMISSION",kind:'key',desc:'A spore that glows when you are going the right way.'},
   ticket:{name:'TICKET 419,000,001',kind:'key',desc:'Now serving: 7.'},
-  bottlecap:{name:'BOTTLECAP',kind:'key',desc:'Bent on one side, where small hands made it into a crown.'},
+  bottlecap:{name:'BOTTLECAP',kind:'key',desc:'Somebody bent it into a tiny crown.'},
 };
 Object.keys(ITEMS).forEach(id=>{ITEMS[id].id=id;});
 
@@ -56,14 +56,14 @@ const GEAR={
     cap:{name:'RED CAP'},none:{name:'BARE-HEADED'},
     safari:{name:'PITH HELMET',price:400,perk:'catch',perkText:'Easier catches'},straw:{name:'STRAW HAT',price:250,perk:'berry',perkText:'Berries heal more'},
     beanie:{name:'BEANIE',price:200},papercrown:{name:"SAL'S PAPER CROWN",perk:'money',perkText:'More prize money'},
-    capcap:{name:'MUSHROOM CAP',perk:'hum',perkText:'Hum fills faster'},antennae:{name:'DEELY BOPPERS',perk:'golden',perkText:'More golden bugs'},
+    capcap:{name:'MUSHROOM CAP',perk:'hum',perkText:'HUM meter fills faster'},antennae:{name:'DEELY BOPPERS',perk:'golden',perkText:'More golden bugs'},
     beeveil:{name:'BEEKEEPER VEIL',perk:'def',perkText:'Tougher against VENOM'},luchador:{name:'LUCHADOR MASK',perk:'crit',perkText:'More critical hits'},
     swathelm:{name:'SWATCO HELMET',perk:'quiet',perkText:'Wild bugs notice you less'},antcap:{name:'FORMICA HARD HAT',perk:'xp',perkText:'More XP'},
     alien:{name:'COURIER CAP',perk:'speed',perkText:'You run faster'},crown:{name:'THE BOTTLECAP',perk:'all',perkText:'A bit of everything'},
   },
   jacket:{red:{name:'RED JACKET'},vest:{name:'POCKET VEST',price:300},raincoat:{name:'RAINCOAT',price:300},field:{name:'FIELD COAT',price:350},
     bee:{name:'BEE STRIPES'},poncho:{name:'DESERT PONCHO'},neon:{name:'NEON BOMBER',price:900},courier:{name:'COURIER JACKET'},royal:{name:'ROYAL ROBE'}},
-  pants:{jeans:{name:'BLUE JEANS'},khaki:{name:'KHAKI CARGO',price:150},brown:{name:'BROWN TROUSERS',price:150},black:{name:'CITY BLACKS',price:300},pajama:{name:'HOSPITAL PYJAMAS'}},
+  pants:{jeans:{name:'BLUE JEANS'},khaki:{name:'KHAKI CARGO',price:150},brown:{name:'BROWN PANTS',price:150},black:{name:'CITY BLACKS',price:300},pajama:{name:'HOSPITAL PAJAMAS'}},
   tool:{backpack:{name:'BACKPACK'},net:{name:'BUG NET'},jar:{name:'SPECIMEN JAR',price:200},magnifier:{name:'MAGNIFIER',price:200},rake:{name:'THE RAKE'},guitar:{name:"SEVENTEEN'S GUITAR"}},
 };
 const hasPerk=p=>{const g=GEAR.hat[G.gear.hat];return !!g&&(g.perk===p||g.perk==='all');};

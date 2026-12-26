@@ -22,17 +22,17 @@ const MOVES={},LEARN={};
     ['Bite',40,100,'bite',null,'A good honest chomp.'],
     ['Ambush',40,100,'dash',{first:true},'Goes first. It has been waiting all day.'],
     ['Headbutt',50,100,'slam',maybe('stun',.15),'Helmet provided at birth. May stun.'],
-    ['Roll Out',55,100,'dash',up({def:1},{chance:.3}),'Round is a perfectly good shape. May raise Defence.'],
-    ['Curl Up',0,100,'shield',up({def:2}),'Raises Defence a lot. Nobody home.'],
-    ['Wing Case',0,100,'shield',up({def:1},{shield:true,first:true}),'Blocks the next hit. Raises Defence.'],
+    ['Roll Out',55,100,'dash',up({def:1},{chance:.3}),'Round is a perfectly good shape. May raise Defense.'],
+    ['Curl Up',0,100,'shield',up({def:2}),'Raises Defense a lot. Nobody home.'],
+    ['Wing Case',0,100,'shield',up({def:1},{shield:true,first:true}),'Blocks the next hit. Raises Defense.'],
     ['Jaw Lock',60,100,'bite',maybe('sticky',.3),"Grabs on and won't discuss it. May pin the foe."],
-    ['Horn Toss',65,95,'horn',maybe('stun',.2),'Up you go. Mind the landing. May stun.'],
+    ['Horn Toss',65,95,'horn',maybe('stun',.2),'Up you go! Watch the landing. May stun.'],
     ['Snip Snap',23,100,'slash',{multi:[2,4]},'Snips two to four times.'],
     ['Mighty Lift',0,100,'boost',up({atk:2}),'Raises Attack a lot. Lifts with its legs. All six.'],
     ['Dung Ball',70,95,'slam',maybe('sticky',.3),"You know what it is. May make the foe sticky."],
-    ['Knock Knock',70,100,'quake',maybe('dizzy',.25),"Who's there? A headache. May dizzy."],
-    ['Jewel Flash',70,100,'light',maybe('dizzy',.25),'Dazzlingly well dressed. May dizzy.'],
-    ['Shell Slam',75,95,'slam',null,'Armour first, questions later.'],
+    ['Knock Knock',70,100,'quake',maybe('dizzy',.25),"Who's there? A headache. May make the foe dizzy."],
+    ['Jewel Flash',70,100,'light',maybe('dizzy',.25),'Dazzlingly well dressed. May make the foe dizzy.'],
+    ['Shell Slam',75,95,'slam',null,'Shell first, questions later.'],
     ['Ground Pound',80,95,'quake',null,'The worms complain about the noise.'],
     ['Raptor Strike',85,95,'slash',{crit:.25},'Too fast to see. Often critical.'],
     ['Champion Throw',90,90,'horn',null,'A hundred times its own weight, over the shoulder.'],
@@ -43,11 +43,11 @@ const MOVES={},LEARN={};
   ]);
   def('FLYING',[
     ['Gust',40,100,'gust',null,'A small weather event.'],
-    ['Flicker',45,100,'light',maybe('dizzy',.15),"Now you see it. Now you don't. May dizzy."],
+    ['Flicker',45,100,'light',maybe('dizzy',.15),"Now you see it. Now you don't. May make the foe dizzy."],
     ['Swift Dart',45,100,'dash',{first:true},'Goes first. Already gone.'],
     ['Pollen Puff',50,100,'spores',down({spd:-1},.5),'Bless you. May slow the foe.'],
-    ['Wing Buffet',55,100,'gust',down({def:-1},.25),'All you can eat. May lower Defence.'],
-    ['Scale Dust',55,100,'spores',maybe('dizzy',.25),'Glitter. It gets everywhere. May dizzy.'],
+    ['Wing Buffet',55,100,'gust',down({def:-1},.25),'All you can eat. May lower Defense.'],
+    ['Scale Dust',55,100,'spores',maybe('dizzy',.25),'Glitter. It gets everywhere. May make the foe dizzy.'],
     ['Lullaby',0,80,'song',maybe('sleep',1),'Puts the foe to sleep. Sweet dreams.'],
     ['Waggle Dance',0,100,'boost',up({atk:1,spd:1}),'Raises Attack and Speed. Also gives directions.'],
     ['Tailwind',0,100,'gust',up({spd:2},{shield:true}),'Raises Speed a lot and dodges the next hit.'],
@@ -57,19 +57,19 @@ const MOVES={},LEARN={};
     ['Moonbeam',75,100,'light',null,'Borrowed from the moon. Will be returned.'],
     ['Dive Bomb',80,90,'dash',null,'Wings in. Eyes shut. Good luck.'],
     ['Interceptor',80,100,'dash',null,'Catches 95 out of 100. The best hunter alive.'],
-    ['Loud Hour',85,95,'song',maybe('dizzy',.2),'Once every seventeen years. May dizzy.'],
+    ['Loud Hour',85,95,'song',maybe('dizzy',.2),'Once every seventeen years. May make the foe dizzy.'],
     ['In Sync',90,95,'light',null,'Ten thousand lights, one blink.'],
-    ['Royal Decree',90,100,'swarm',down({def:-1},.3),'Her Majesty has opinions. May lower Defence.'],
+    ['Royal Decree',90,100,'swarm',down({def:-1},.3),'Her Majesty has opinions. May lower Defense.'],
     ['Hurricane',100,85,'gust',null,'A large weather event.'],
     ['One Day Only',115,100,'light',{recoil:.4},"A mayfly gets one day. Spend it. Hurts the user."],
   ]);
   def('AQUATIC',[
-    ['Splash',40,100,'splash',null,'Cold. Rude. Effective.'],
+    ['Splash',40,100,'splash',null,'Cold, rude, and it works.'],
     ['Surface Skate',45,100,'dash',{first:true},'Goes first. Never got its feet wet.'],
     ['Ripple',50,100,'splash',down({spd:-1},.5),'It spreads. May slow the foe.'],
-    ['Dizzy Whirl',50,100,'splash',maybe('dizzy',.25),'Round and round and round. May dizzy.'],
+    ['Dizzy Whirl',50,100,'splash',maybe('dizzy',.25),'Round and round and round. May make the foe dizzy.'],
     ['Air Bubble',0,100,'bubble',{shield:true,heal:.2,first:true},'Blocks the next hit and catches a breath.'],
-    ['Pebble Armour',0,100,'shield',up({def:2}),'Raises Defence a lot. Handmade.'],
+    ['Pebble Armor',0,100,'shield',up({def:2}),'Raises Defense a lot. Handmade.'],
     ['Drain Gurgle',60,100,'spray',maybe('poison',.2),"Don't ask what's in it. May poison."],
     ['Rowing Kick',60,100,'splash',{crit:.15},'Oars for legs. Often critical.'],
     ['Toe Biter',65,95,'bite',maybe('stun',.2),'What swimmers call it. May stun.'],
@@ -78,27 +78,27 @@ const MOVES={},LEARN={};
     ['Gone Fishing',75,100,'splash',{crit:.15},'Sits. Waits. Gets a bite. Often critical.'],
     ['Tun Mode',0,100,'heal',{heal:.5},'Shrivels up until things improve. Restores HP.'],
     ['Tidal Slam',85,90,'splash',null,'Bring a towel.'],
-    ['Deep Pressure',95,90,'quake',down({def:-1},.3),'Two miles of sea, all at once. May lower Defence.'],
+    ['Deep Pressure',95,90,'quake',down({def:-1},.3),'Two miles of sea, all at once. May lower Defense.'],
     ['Monsoon',150,100,'hail',{charge:true},'Clouds gather for a turn. Then all of it.'],
   ]);
   def('MOLD',[
-    ['Spore Puff',40,100,'spores',null,'Technically a hello.'],
+    ['Spore Puff',40,100,'spores',null,'It is how mushrooms say hello.'],
     ['Silk Shot',40,100,'web',maybe('sticky',.4),'Often makes the foe sticky.'],
     ['Furcula Flip',45,100,'dash',{first:true},'Goes first. Its tail is a catapult.'],
-    ['Slime Trail',50,100,'spray',maybe('sticky',.3),'It was here. May make the foe sticky.'],
+    ['Slime Trail',50,100,'spray',maybe('sticky',.3),'Watch your step. May make the foe sticky.'],
     ['Sleepy Spores',0,80,'spores',maybe('sleep',1),'Puts the foe to sleep. Smells of Sunday.'],
     ['Compost',0,100,'heal',{heal:.5},'Eats what it can find. Restores HP.'],
-    ['Cocoon',0,100,'shield',up({def:2}),'Raises Defence a lot. Do not disturb.'],
-    ['Blend In',0,100,'boost',up({atk:1,def:1}),"It's a stick. Nothing to see. Raises Attack and Defence."],
+    ['Cocoon',0,100,'shield',up({def:2}),'Raises Defense a lot. Do not disturb.'],
+    ['Blend In',0,100,'boost',up({atk:1,def:1}),"It's a stick. Nothing to see. Raises Attack and Defense."],
     ['Root Drain',55,100,'drain',{drain:.4},'Sips through a very long straw. Restores HP.'],
     ['Dig',65,100,'dig',{crit:.15},'Down, along, surprise. Often critical.'],
     ['Leaf Cutter',65,100,'slash',{crit:.2},'Neat little half circles. Often critical.'],
     ['Hundred Feet',19,100,'quake',{multi:[3,5]},'Kicks three to five times. Has spares.'],
-    ['Sand Trap',75,95,'quake',maybe('sticky',.3),'The floor is leaving. May pin the foe.'],
+    ['Sand Trap',75,95,'quake',maybe('sticky',.3),'The ground opens up. May pin the foe.'],
     ['Fungal Bloom',75,100,'spores',maybe('poison',.25),'Pretty, then not. May poison.'],
     ['Glue Cannon',80,95,'web',maybe('sticky',.4),'Two nozzles, one very stuck foe.'],
     ['Flower Trap',85,95,'slash',{crit:.2},'Smells lovely. Has arms. Often critical.'],
-    ['Zombie Spores',90,95,'spores',maybe('dizzy',.25),'You feel like climbing something. May dizzy.'],
+    ['Zombie Spores',90,95,'spores',maybe('dizzy',.25),'You feel like climbing something. May make the foe dizzy.'],
     ['Landslide',100,85,'quake',null,'Mostly soil. Some opinions.'],
   ]);
   def('VENOM',[
@@ -108,9 +108,9 @@ const MOVES={},LEARN={};
     ['Numbing Jab',45,100,'sting',maybe('stun',.35),"You won't feel a thing. May stun."],
     ['Pounce',50,100,'dash',{first:true},'Goes first. Thirty body lengths, one hop.'],
     ['Blood Sip',55,100,'drain',{drain:.4},'Just a little one. Restores HP.'],
-    ['Itch',0,100,'lower',down({atk:-1,def:-1}),'Lowers Attack and Defence. Stop scratching.'],
+    ['Itch',0,100,'lower',down({atk:-1,def:-1}),'Lowers Attack and Defense. Stop scratching.'],
     ['Cyanide Curl',60,100,'spray',maybe('poison',.3),'Smells of almonds. Run. May poison.'],
-    ['Pincer Snap',65,100,'bite',{crit:.15},'Click. Often critical.'],
+    ['Pincer Snap',65,100,'bite',{crit:.15},'One quick click. Often critical.'],
     ['Burning March',20,100,'swarm',{multi:[2,5]},'Two to five columns of ants.'],
     ['Barbed Tail',70,100,'sting',maybe('poison',.25),'Goes in easy. Comes out later. May poison.'],
     ['Bad Mood',0,100,'boost',up({atk:2}),"Raises Attack a lot. It wasn't you. It was you."],
@@ -118,28 +118,28 @@ const MOVES={},LEARN={};
     ['Trapdoor',65,100,'dig',{first:true},'Goes first. Nobody home. Then somebody home.'],
     ['Fang Rush',80,95,'bite',null,'All fangs, no brakes.'],
     ['Deep Sting',85,90,'sting',maybe('poison',.2),'All the way in. May poison.'],
-    ['Boiling Spray',90,90,'spray',down({def:-1},.3),'A hundred degrees, from the back. May lower Defence.'],
+    ['Boiling Spray',90,90,'spray',down({def:-1},.3),'A hundred degrees, from the back. May lower Defense.'],
     ['Cow Killer',95,90,'sting',null,'The cow is fine. The name stuck.'],
-    ['Last Nerve',100,85,'sting',null,'You are on it.'],
-    ['Twenty-Four Hours',125,95,'sting',{recharge:true},'The worst sting on Earth. Then it needs a sit down.'],
+    ['Last Nerve',100,85,'sting',null,'You are getting on it.'],
+    ['Twenty-Four Hours',125,95,'sting',{recharge:true},'The worst sting on Earth. Then it needs a rest.'],
   ]);
   def('COSMIC',[
-    ['Static',40,100,'buzz',null,'Between two stations, something is listening.'],
+    ['Static',40,100,'buzz',null,'Crackles like a radio between stations.'],
     ['Paper Cut',19,100,'paper',{multi:[2,4]},'Cuts two to four times. In triplicate.'],
-    ['Bean Hop',45,100,'dash',{first:true},'Goes first. Not even it knows where.'],
-    ['Zero Gravity',50,100,'orbit',maybe('dizzy',.2),'Down is a local custom. May dizzy.'],
-    ['Radio Hiss',55,100,'buzz',maybe('dizzy',.25),'All frequencies, no music. May dizzy.'],
+    ['Bean Hop',45,100,'dash',{first:true},'Goes first. Even the bean is surprised.'],
+    ['Zero Gravity',50,100,'orbit',maybe('dizzy',.2),'Which way is down? May make the foe dizzy.'],
+    ['Radio Hiss',55,100,'buzz',maybe('dizzy',.25),'All frequencies, no music. May make the foe dizzy.'],
     ['Hush',0,100,'lower',down({atk:-1,spd:-1}),'Lowers Attack and Speed. Shh.'],
     ['Please Hold',0,80,'song',maybe('sleep',1),'Hold music. Puts the foe to sleep.'],
     ['Overclock',0,100,'boost',up({atk:1,spd:1}),'Raises Attack and Speed. Voids the warranty.'],
     ['Tractor Beam',60,100,'beam',maybe('sticky',.3),"Please don't struggle. May pin the foe."],
-    ['Half-Life',60,100,'orbit',{drain:.4},'You had the other half. Restores HP.'],
+    ['Half-Life',60,100,'orbit',{drain:.4},'Takes half and keeps it. Restores HP.'],
     ['Meteor Flick',65,100,'meteor',null,'A small one. For them.'],
     ['Return Stamp',70,100,'stamp',maybe('stun',.2),'NOT KNOWN AT THIS ADDRESS. May stun.'],
     ['Express Delivery',70,100,'dash',{first:true},'Goes first. Same day. Same second.'],
     ['Red Tape',75,100,'paper',maybe('sticky',.4),'Form 1-A requires form 1-A. Often sticky.'],
     ['Surprise Inside',75,100,'bite',{crit:.15},'You should not have opened it. Often critical.'],
-    ['Comet Tail',80,100,'meteor',null,'Back in seventy-six years to do it again.'],
+    ['Comet Tail',80,100,'meteor',null,'Comes back every seventy-six years.'],
     ['Death Ray (Mild)',85,95,'beam',null,'Set to mild. Mostly.'],
     ['Deafening Quiet',90,95,'lower',down({atk:-1},.3),"You can't hear it. May lower Attack."],
     ['Black Hole',130,95,'blackhole',{recharge:true},"Don't touch the edge. Then it needs a rest."],
@@ -175,7 +175,7 @@ const MOVES={},LEARN={};
   learn('diver','1 Splash|5 Bite|10 Air Bubble|15 Jet Stream|21 Jaw Lock|27 Undertow|35 Tidal Slam|44 Deep Pressure');
   learn('whirligig','1 Splash|4 Dizzy Whirl|9 Surface Skate|14 Stink Cloud|20 Jet Stream|28 Undertow|36 Tidal Slam|44 Monsoon');
   learn('raft','1 Splash|4 Surface Skate|9 Silk Shot|14 Ripple|21 Gone Fishing|28 Fang Rush|36 Tidal Slam|44 Monsoon');
-  learn('caddis','1 Splash|4 Pebble Armour|9 Silk Shot|14 Ripple|20 Shell Slam|27 Undertow|35 Tidal Slam|43 Deep Pressure');
+  learn('caddis','1 Splash|4 Pebble Armor|9 Silk Shot|14 Ripple|20 Shell Slam|27 Undertow|35 Tidal Slam|43 Deep Pressure');
   // Mushroom Hollow
   learn('carrion','1 Bite|5 Stink Cloud|10 Compost|15 Jaw Lock|21 Shell Slam|28 Root Drain|36 Ground Pound|44 Titan Press');
   learn('slug','1 Spore Puff|4 Slime Trail|9 Compost|15 Root Drain|21 Venom Spit|27 Fungal Bloom|35 Glue Cannon|43 Landslide');
@@ -242,7 +242,7 @@ const MOVES={},LEARN={};
   learn('molecricket','1 Bite|4 Headbutt|10 Lullaby|15 Dig|22 Shell Slam|30 Ground Pound|37 Landslide|46 Titan Press');
   learn('velvetworm','1 Spore Puff|4 Slime Trail|9 Silk Shot|16 Root Drain|23 Pincer Snap|30 Glue Cannon|41 Landslide');
   learn('isopod','1 Splash|5 Curl Up|11 Ripple|18 Roll Out|25 Undertow|32 Shell Slam|39 Deep Pressure|48 Monsoon');
-  learn('tardigrade','1 Splash|5 Tun Mode|11 Ripple|18 Pebble Armour|25 Zero Gravity|32 Undertow|40 Meteor Flick|46 Deep Pressure');
+  learn('tardigrade','1 Splash|5 Tun Mode|11 Ripple|18 Pebble Armor|25 Zero Gravity|32 Undertow|40 Meteor Flick|46 Deep Pressure');
   // Not from around here
   learn('radiocockroach','1 Static|5 Bite|11 Radio Hiss|18 Tractor Beam|24 Overclock|31 Comet Tail|39 Death Ray (Mild)|48 Black Hole');
   learn('cyberant','1 Static|5 Sting|11 Overclock|15 Tractor Beam|25 Meteor Flick|32 Pincer Snap|39 Death Ray (Mild)|47 Black Hole');

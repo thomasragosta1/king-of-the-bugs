@@ -7,13 +7,13 @@
 // ─────────────────────────────────────────────────────────────
 Scenes.register('shop',{
   enter(a){this.stock=(a.stock||[]).map(e=>typeof e==='string'?{id:e}:e);this.title=(a.title||'SHOP').toUpperCase();const c=CAST[a.keeper];this.face=c?c.sprite:a.keeper;
-    this.thanks=a.thanks||['Pleasure doing business.','Good choice. My favourite, that.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=100;this.say(a.hi||'Take your time. Have a look around.');UI.select('buy',0,'shop');},
+    this.thanks=a.thanks||['Pleasure doing business.','Good choice. That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=100;this.say(a.hi||'Take your time. Have a look around.');UI.select('buy',0,'shop');},
   say(t,hush){this.line={t,lines:wrap(t,this.face?344:432,22).slice(0,3),n:0};if(hush)this.hush=hush;},
   /** One thing on the shelf: {id|gear, name, price, have, icon} */
   look(e){if(e.gear){const[s,id]=e.gear,g=GEAR[s][id];return{gear:e.gear,name:g.name,price:e.price||g.price||0,mine:!!G.gearOwned[id],desc:g.perkText?`Something to wear. ${g.perkText}!`:'Something to wear. Very you.'};}
     const it=ITEMS[e.id];return{id:e.id,name:it.name,price:this.mode==='sell'?it.sell||Math.floor((it.price||0)/2):e.price||it.price||0,have:G.bag[e.id]||0,desc:it.desc};},
   shelf(){return this.mode==='buy'?this.stock:Object.keys(ITEMS).filter(id=>G.bag[id]&&!/key|egg/.test(ITEMS[id].kind)&&(ITEMS[id].sell||ITEMS[id].price)).map(id=>({id}));},
-  swap(m){if(m===this.mode)return;this.mode=m;Sfx('paper');UI.select(m,UI.sel(m),'shop');this.seen=null;this.say(m==='sell'?'What have you got for me, then?':'Anything else catch your eye?',70);},
+  swap(m){if(m===this.mode)return;this.mode=m;Sfx('paper');UI.select(m,UI.sel(m),'shop');this.seen=null;this.say(m==='sell'?'So, what have you got for me?':'Anything else catch your eye?',70);},
   // ── how many? ──
   MINUS:[92,262,56,52],PLUS:[332,262,56,52],
   step(d){const q=this.qty,n=clamp(q.n+d,1,q.max);if(n!==q.n){q.n=n;Sfx('tick',{r:.8+n/60});}else if(Math.abs(d)===1)Sfx('deny');},
@@ -31,7 +31,7 @@ Scenes.register('shop',{
     if(buy&&v.price>G.money){this.say(`That's ${v.price} coins. You're ${v.price-G.money} short, I'm afraid.`,110);Sfx('deny');return;}
     const max=v.gear?1:buy?Math.min(99,Math.floor(G.money/Math.max(1,v.price))):v.have;UI.setFocus('ok','shop');UI.items=[];Sfx('pop');this.qty={v,n:1,max,t:0};},
   async deal(){const{v,n}=this.qty,buy=this.mode==='buy',cost=v.price*n;this.close();Sfx('coin');
-    if(!buy){addItem(v.id,-n);G.money+=cost;this.sum.earned+=cost;this.say(`${cost} coins for you. Lovely stuff.`,120);return;}
+    if(!buy){addItem(v.id,-n);G.money+=cost;this.sum.earned+=cost;this.say(`${cost} coins for you. Nice doing business.`,120);return;}
     G.money-=cost;this.sum.spent+=cost;this.say(pick(this.thanks),120);if(!v.gear){addItem(v.id,n);return;}
     const[s,id]=v.gear;giveGear(s,id);if(await Page.ask(this,`Wear the ${v.name} now?`,['Wear it','Not yet'])===0){G.gear[s]=id;Sfx('whoosh');}},
   /** What the thing looks like: an item, or you wearing it */

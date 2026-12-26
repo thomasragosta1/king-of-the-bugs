@@ -357,7 +357,7 @@ Scenes.register('slots',{
 Scenes.register('savecode',{
   enter(a){this.copying=a.n!==undefined;this.got=undefined;const el=this.el=document.createElement('div');el.id='code';el.innerHTML='<p></p><textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button></button><button>Back</button></div>';
     [this.words,this.box]=el.children;[this.go,this.no]=el.lastChild.children;el.style.fontSize=SCREEN.clientWidth/GW*22+'px';
-    if(this.copying){this.words.textContent='This is your whole adventure. Keep it somewhere safe, like a note, and paste it here to carry on. It works on any phone or computer.';this.box.readOnly=true;this.box.value=Save.code(a.n);this.go.textContent='Copy it';}
+    if(this.copying){this.words.textContent='This is your whole adventure. Keep it somewhere safe, like a note, and paste it here to keep playing. It works on any phone or computer.';this.box.readOnly=true;this.box.value=Save.code(a.n);this.go.textContent='Copy it';}
     else{this.words.textContent='Paste the whole code in here. It starts with KOTB3.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
     // the tap that opened this screen arrives a second time as a click, on whatever is under it by then
     this.go.onclick=()=>{if(this.t>20)this.act();};this.no.onclick=()=>{if(this.t>20)this.got=null;};
@@ -498,7 +498,7 @@ const PROLOGUE=[
   ['grass','…and the whole dark hums.'],
   ['hollow','Ten years ago, two kids walked into Mushroom Hollow with a jar.'],
   ['hollow','Then the sky went white.'],
-  ['window','You slept. The seasons went round, and round again.'],
+  ['window','You slept. The seasons went around, and around again.'],
   ['window','After a while everybody stopped waiting. Nearly everybody.'],
   [null,'…wake up.'],
 ];

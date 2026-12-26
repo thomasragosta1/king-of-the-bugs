@@ -59,7 +59,7 @@ const MiniFrame=(()=>{
   function define(name,game){
     const easyNow=()=>!!losses[name];
     Scenes.register(name,{
-      enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');
+      enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh(a.noCard?'play':'how');
         this._hide=()=>{if(document.hidden&&this.st==='play')this.to('pause');};document.addEventListener('visibilitychange',this._hide);},   // a phone call pauses the game
       leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
       /** Start over, on the how-to page or straight into play */
@@ -337,7 +337,7 @@ const MiniFrame=(()=>{
     how:[
       {name:'Play the notes',note:'Hit each one as it lands on its ring.',keys:LANES,touch:'tap the lanes',pic(g,t){g.drawImage(sky(1),-60,-50);g.drawImage(road(0),-95,-158);const k=(t%50)/50;for(const[l,o]of[[1,0],[2,.5]]){const z=(k+o)%1;g.drawImage(target(l,z>.84?2:0),4+(l-1)*20-10,14);if(z<.84)g.drawImage(gem(l,Math.round(4+z*9),''),4+(l-1)*20-8+(1-z)*(l===1?8:-6),-14+z*32);}}},
       {name:'Hold the long ones',note:'Free points for as long as they ring.',keys:[],touch:'Keep holding while it glows.',pic(g,t){g.fillStyle='#241a44';g.fillRect(0,0,50,32);const w=6+Math.round(Math.sin(t*.3));g.fillStyle='#8a5a10';g.fillRect(20,0,12,20);g.fillStyle='#f8c038';g.fillRect(26-w/2,0,w,20);g.fillStyle='#fff';g.fillRect(25,0,2,20);g.drawImage(target(3,2),4,10);}},
-      {name:'Star power',note:'Full bar? Let it out for double points.',keys:['a'],touch:'tap the star',pic(g,t){g.drawImage(sky(2),-20,-40);g.drawImage(seventeen(t%40<20?2:1),-5,-4+(t%40<20?-2:0));}},
+      {name:'Star power',note:'Full bar? Use it for double points.',keys:['a'],touch:'tap the star',pic(g,t){g.drawImage(sky(2),-20,-40);g.drawImage(seventeen(t%40<20?2:1),-5,-4+(t%40<20?-2:0));}},
     ],
     reset(){
       this.f=-70;this.clock=this.clock||0;this.notes=buildNotes(this.easy);this.next=0;this.pops=[];this.parts=new MiniFrame.Parts();

@@ -27,7 +27,7 @@
   const HUM='The blue thing is humming. Do NOT touch the blue thing.';
   const TOUCHED=['YOU TOUCHED THE BLUE THING!','AGAIN with the blue thing!','Nobody tell CMD about this.','…Fine. It likes you.'];
   const EARLY=['I SAW that. Hands off.','It is not even humming yet!','That is the blue thing. We discussed the blue thing.'];
-  const DENTS=['Mind the PAINT!','That was our good side!','We are not insured for that!'];
+  const DENTS=['Watch the PAINT!','That was our good side!','We are not insured for that!'];
 
   // ── the route ─────────────────────────────────────────────
   const ROUTE=(()=>{let d=0;const it=[],from=[];PHASE.forEach(s=>{from.push(d);for(const w of s.lay.split(' ')){if(w[0]==='_')d+=+w.slice(1);else it.push({d,k:w[0],c:+w[1]||0,r:+w[2]||0});}});return{it,from,end:d};})();
@@ -46,7 +46,7 @@
     else if(n===1){p.ball(29,30,16,16,f('#e84830',.5));for(const[x,y,r]of[[24,26,4],[35,33,5],[27,38,2]])p.ell(x,y,r,r*.8,f('#902818',.45));}
     else if(n===2){p.ball(29,34,17,17,f('#40a0a0',.5));for(let y=22;y<48;y+=5)p.rect(12,y,34,2,f('#d0f0d8',.6));}
     else{p.line(12,50,44,16,f('#f8ecd0',.5),3);p.ball(43,17,7,7,f('#f0b030',.4));p.line(20,54,40,30,f('#f8ecd0',.65),1);}p.unclip();
-    glyphs(['25C','4D','1M','99P'][n]).forEach((r,y)=>r.forEach((v,x)=>v&&p.set(9+x,56+y,f('#f8ecd0',.35))));teeth(p,1,1,56,70,4);teeth(p,2,2,54,68,4);});
+    glyphs(['25C','4D','1M','99C'][n]).forEach((r,y)=>r.forEach((v,x)=>v&&p.set(9+x,56+y,f('#f8ecd0',.35))));teeth(p,1,1,56,70,4);teeth(p,2,2,54,68,4);});
   /** The top of the Earth, filling the bottom of the picture at lift-off. */
   const limb=()=>art('limb',PW,170,p=>{const R=420,cy=R+18,land=ramp('#5ca850'),sea=ramp('#2c70bc'),cl=ramp('#e8f4f8');for(let y=0;y<170;y++)for(let x=0;x<PW;x++){const e=R-Math.hypot(x-120,y-cy),b=BAYER[(y&3)*4+(x&3)];if(e<0){const a=-e/17;if(a<1&&b>a)p.d[y*PW+x]=c32(a<.35?'#c8f4f8':a<.7?'#70c8e8':'#3880c0');continue;}
       const u=x*.02,v=e*.035,q=clamp(e/34+b*.8,0,3.9)|0,s=4-q,n=vnoise(u*1.6,v*1.4,5)*.7+vnoise(u*5,v*4,6)*.3,c=vnoise(u*2.2+4,v*3.2,8)*.65+vnoise(u*7,v*8,9)*.35;p.d[y*PW+x]=c32((c>.6?cl:n>.54?land:sea)[clamp(s,0,4)]);}});

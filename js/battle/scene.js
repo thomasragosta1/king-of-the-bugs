@@ -359,7 +359,7 @@
           await this.showCard({kind:'level',f:me.f,lv:lv+1,old,now});
         }
         Sfx('xp');await this.tw(s,{xp:me.f.bug.xp/xpNext(me.f.lv)},22,k=>k);
-        if(me.r.moult){Sfx('powerup');for(let i=0;i<3;i++){s.white=6;await this.tw(s,{sx:1.08,sy:1.08},7);await this.tw(s,{sx:1,sy:1},7);}await this.say(`${me.f.name} moulted! It came out bigger and stronger all over.`,60);}
+        if(me.r.moult){Sfx('powerup');for(let i=0;i<3;i++){s.white=6;await this.tw(s,{sx:1.08,sy:1.08},7);await this.tw(s,{sx:1,sy:1},7);}await this.say(`${me.f.name} molted! It came out bigger and stronger all over.`,60);}
         await this.w(6);
       }else await this.say(`The team gained ${list.length?list[0].n:0} XP!`,12);
       if(rest.length){Sfx('levelup');await this.showCard({kind:'team',list:rest});}
@@ -553,7 +553,7 @@
     drawCard(c){
       const a=ease.back(Math.min(1,c.t/10)),more=c.t>14&&(c.t>>4)&1;
       if(c.kind==='level'){
-        const w=208,x=264,y=Math.round(lerp(-180,20,a)),S=[['HP','hp'],['ATTACK','atk'],['DEFENCE','def'],['SPEED','spd']];UI.panel(x,y,w,164,'box');T(`LEVEL ${c.lv}!`,x+w/2,y+36,28,'#d85020','center','bold');
+        const w=208,x=264,y=Math.round(lerp(-180,20,a)),S=[['HP','hp'],['ATTACK','atk'],['DEFENSE','def'],['SPEED','spd']];UI.panel(x,y,w,164,'box');T(`LEVEL ${c.lv}!`,x+w/2,y+36,28,'#d85020','center','bold');
         S.forEach(([l,k],i)=>{const yy=y+64+i*25;T(l,x+20,yy,20,'#5a5e72');T(c.now[k],x+w-62,yy,22,INK,'right','bold');if(c.t>10+i*5)T('+'+(c.now[k]-c.old[k]),x+w-20,yy,20,STRONG,'right','bold');});this.nextMark(x+w-22,y+148,more);
       }else if(c.kind==='team'){
         const L=c.list,h=64+L.length*38,w=330,x=75,y=Math.round(lerp(-h,Math.max(12,(SCENE_H-h)/2),a));UI.panel(x,y,w,h,'box');T('The team grew too!',x+w/2,y+32,24,'#d85020','center','bold');

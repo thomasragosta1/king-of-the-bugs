@@ -177,7 +177,7 @@
     hud(){
       const n=this.swarm.length;X.imageSmoothingEnabled=false;TO('×'+n,426,54,22,'#fff','right','bold');X.drawImage(bugling(0,this.clk>>3&1),424-textW('×'+n,22,'bold')-34,36,30,22);
       if(this.mode!=='play')return;const[sx,sy]=this.screen(this.px,this.py),r=this.cool/54;if(r>0&&!this.boost){X.fillStyle='#12141f';X.fillRect(sx*2-20,sy*2+50,40,6);X.fillStyle='#90e8ff';X.fillRect(sx*2-19,sy*2+51,38*(1-r),4);}
-      if(!this.rolled&&this.sec>0&&(this.warn||this.nets.some(n=>n.z<300))){const y=Math.min(GH-24,sy*2+78);if(Input.mode==='touch')TO('Quick tap: roll!',sx*2,y+6,22,'#90e8ff','center','bold');else{const w=Arcade.cap(sx*2-34,y,'a');TO('Roll!',sx*2-30+w,y+6,22,'#90e8ff','left','bold');}}
+      if(Opts.help&&!this.rolled&&this.sec>0&&(this.warn||this.nets.some(n=>n.z<300))){const y=Math.min(GH-24,sy*2+78);if(Input.mode==='touch')TO('Quick tap: roll!',sx*2,y+6,22,'#90e8ff','center','bold');else{const w=Arcade.cap(sx*2-34,y,'a');TO('Roll!',sx*2-30+w,y+6,22,'#90e8ff','left','bold');}}
       if(this.warn&&(this.clk>>2)&1){H('!',sx*2,sy*2-58,24,'#1a1c2c','center');H('!',sx*2-2,sy*2-60,24,'#ff5058','center');}
     },
     outro(n){

@@ -91,7 +91,7 @@ Scenes.register('saved',{
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=ease.out(t/40)*150;if(t<40){X.globalAlpha=1-t/40;X.fillStyle=['#f8d048','#f06080','#70d0f8','#90e060'][i%4];X.fillRect(Math.round(GW/2+Math.cos(a)*r)-3,Math.round(y+44+Math.sin(a)*r*.6)-3,6,6);X.globalAlpha=1;}}
     MenuKit.saveCard('card',40,y+72,400,96,this.info,{label:'SLOT '+(this.slot+1),nofocus:true});
     if(FORGETS){UI.panel(24,y+266,432,62,'dark');T('Safari can forget a game you leave alone for a week.',GW/2,y+291,20,'#f8f6e8','center');T('Keep a save code: title screen, then Load.',GW/2,y+314,20,'#f8d048','center');}
-    if(UI.btn('ok',GW/2-80,y+188,160,46,'Lovely',{size:24,color:'#a8e0a0'}))Scenes.pop();},
+    if(UI.btn('ok',GW/2-80,y+188,160,46,'Great',{size:24,color:'#a8e0a0'}))Scenes.pop();},
 });
 
 // ═════════ SCENE: MENU ═════════
@@ -147,14 +147,14 @@ const STORY=[
   {title:'HIGH, HIGH, HIGH',crest:'cloud',bugs:['tentcat','cicada','elephant'],text:'You ate the truffle and climbed to a country in the treetops, where you played a show with Old Seventeen, the best napper in the world. For one second, in the last chorus, you heard everything hum.'},
   {title:'LONG LIVE THE QUEEN',crest:'honey',bugs:['honeybee','hornet','honeybee'],text:'Five bees were missing and you found them all, even the dramatic one. The Queen told you an old story about a parcel and a bargain. You ate Mad Honey. Something with very large eyes came down to say hello.'},
   {title:'SORRY WE MISSED YOU',bugs:['radiocockroach','cyberant','fruitfly'],text:'They were not gods. They were couriers, 419 million years late, and they need a signature from whoever is in charge of Earth. You filled in the form. The ship was so surprised that it fell out of the sky.'},
-  {title:'DUST',crest:'dune',bugs:['scorpion','antlion','velvetant'],text:'A camel mended your arm. You dug a spaceship out of the sand, piece by piece, argued with an Old Antlion about the last one, and drove into the sunset with a very happy scientist.'},
+  {title:'DUST',crest:'dune',bugs:['scorpion','antlion','velvetant'],text:'A camel fixed your arm. You dug a spaceship out of the sand, piece by piece, argued with an Old Antlion about the last one, and drove into the sunset with a very happy scientist.'},
   {title:'MUSHI CITY',crest:'neon',bugs:['cockroach','rhino','jumper'],text:'A great big city without one butterfly in it. You found the crew hiding in plain sight, beat El Rey in the Bug Dome, and came back to a missing door. They took the core. They took the pillbug, too.'},
   {title:'FORTY WINKS',bugs:['bedbug','dragonfly','centipede'],text:'You tiptoed up SWATCO Tower and opened every jar on the way. At the top was a woman who had not slept for ten years. A very small friend hummed her to sleep, and you flew home on a dragonfly.'},
   {title:'SMALL',crest:'colony',bugs:['leafcutter','scarab','armyant'],text:'One nibble of mushroom and the village green was a jungle. You passed an exam in dung, held a bridge against an army, and the Ant Queen gave you the last of the eight crests.'},
   {title:'THE HEART',bugs:['glowworm','pillbug','velvetworm'],text:'You went down to the heart of everything, and she knew you at once. You saw that night again, all of it. Jesse came to say sorry. And the pillbug has a name. His name is King.'},
   {title:'DELIVERY DAY',bugs:['cometfly','tardigrade','stamptick'],text:'You touched the blue thing. You flew to the Moon, took a ticket, and found your parcel among everything that was ever lost. The doctor took off his glasses. Then the lights went out.'},
   {title:'WAKE UP',bugs:['quietmite','pillbug','nullmoth'],text:'Everything was tidy and nobody hummed. They asked you, very kindly, to stay. Something small went walking along the bottom of the credits, and would not hear of it.'},
-  {title:'KING OF THE BUGS',bugs:['bee','king','monarch'],text:'The Courts of all the bugs stood up, one by one, for a crustacean in a bottlecap. The parcel was signed for. The whole world came back in colour. Long live the King.'},
+  {title:'KING OF THE BUGS',bugs:['bee','king','monarch'],text:'The Courts of all the bugs stood up, one by one, for a crustacean in a bottlecap. The parcel was signed for. The whole world came back in color. Long live the King.'},
 ];
 const chapterNow=()=>clamp(flag('chapter')||1,1,STORY.length);
 const isDone=n=>!!(flag('c'+n+'_done')||flag('gameDone'));
@@ -257,7 +257,7 @@ function nearestPlace(id){if(PLACES[id])return id;let best=null,n=99;for(const p
 Scenes.register('travel',{
   enter(){chart=chart||paintMap();this.here=nearestPlace(G.map);this.fly=null;
     this.stops=Object.keys(PLACES).filter(id=>MAPS[id]&&MAPS[id].fastTravel&&been(id));
-    this.why=flag('noTravel')?'No Bee Line from here. Finish this first.':flag('fastTravel')?'':'It is a lovely map. For now, you walk.';
+    this.why=flag('noTravel')?'No Bee Line from here. Finish this first.':flag('fastTravel')?'':'You can\'t fly yet. For now, you walk.';
     this.sel=this.stops.includes(this.here)?this.here:this.stops[0]||null;if(this.sel)UI.setFocus('pin_'+this.sel,'travel');},
   update(){
     if(this.fly){if(++this.fly.t>=64)this.land();return;}

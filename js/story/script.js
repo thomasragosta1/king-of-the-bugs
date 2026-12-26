@@ -103,10 +103,24 @@ const S={
   async tryAgain(){Fx.cover=0;const i=await Dialog.choose(null,['Your bugs are worn out.','You find a quiet spot and share a snack with them. Everyone feels better.'],['Try again','Come back later'],{});healParty();return i===0;},
   async goRest(){healParty();const r=G.rest||{map:'dept',x:MAPS.dept?MAPS.dept.start[0]:1,y:MAPS.dept?MAPS.dept.start[1]:1};Fx.cover=0;World.quietTo=0;await S.warp(r.map,r.x,r.y,r.dir||'down','fade');await Dialog.say(null,'You hurried back to somewhere safe. Everyone is rested.');},
   /** Minigame. Returns its result object, e.g. {win:true,score:120}. o.must repeats until won (with a skip after 2 tries). */
-  async mini(name,o={}){let tries=0;for(;;){const p=Scenes.push(name,o);if(Fx.cover>0)Fx.to(0,Test.fast?1:14,Fx.coverC,Fx.mode);const r=await p||{win:false,score:0};const k=name+(o.level||'');if((r.score||0)>(G.stats.scores[k]||0))G.stats.scores[k]=r.score;if(r.win||!o.must)return r;if(++tries<2){await Dialog.say(null,'So close! Shake out your hands. Once more!');continue;}if(await Dialog.choose(null,'So close! Try again, or call that good enough?',['Try again','Good enough'],{}))return Object.assign(r,{win:true,skipped:true});}},
+  async mini(name,o={}){let tries=0;const r=!Opts.help&&!flag('told_'+name)&&RULES[name];
+    if(r){await Dialog.say(r[0],r[1](Input.mode==='touch'));setFlag('told_'+name);}
+    for(;;){const p=Scenes.push(name,Opts.help?o:Object.assign({noCard:true},o));if(Fx.cover>0)Fx.to(0,Test.fast?1:14,Fx.coverC,Fx.mode);const r=await p||{win:false,score:0};const k=name+(o.level||'');if((r.score||0)>(G.stats.scores[k]||0))G.stats.scores[k]=r.score;if(r.win||!o.must)return r;if(++tries<2){await Dialog.say(null,'So close! Shake out your hands. Once more!');continue;}if(await Dialog.choose(null,'So close! Try again, or call that good enough?',['Try again','Good enough'],{}))return Object.assign(r,{win:true,skipped:true});}},
   shop:(stock,o={})=>Scenes.push('shop',Object.assign({stock},o)),
   scene:(name,args)=>Scenes.push(name,args),
   save:()=>Save.write(),
+};
+/** With the tutorials off there is no how-to page: somebody who is there explains the game instead, once. [who, touch → what they say] */
+const RULES={
+  strider:['tomi',t=>[`Rings spread out from your strider. When one touches the *white circle*, ${t?'tap the lake':`press *${Input.label('a')}*`}. That's one stroke!`,t?'Tap up or down the lake to *steer*. Lily pads make you *jump*. Tap in the air to do a *trick!*':`Up and down *steer*. Lily pads make you *jump*. Press *${Input.label('a')}* in the air to do a *trick!*`]],
+  runner:['pig',t=>[t?'*Tap* to jump, dreamer. *Hold* your finger down to jump higher.':`*${Input.label('a')}* to jump, dreamer. *Hold* it to jump higher.`,t?'*Swipe down* to slide under things. And do land on the *beds*. They bounce.':'Press *down* to slide under things. And do land on the *beds*. They bounce.']],
+  cicada:['seventeen',t=>[`The notes come down the road at you. When one lands on its *ring*, ${t?'tap that *ring*':'press *that button*'}. If it's a long one, *hold on*.`,`When the *star* fills up, ${t?'tap it':`press *${Input.label('a')}*`}. Everything counts *double*.`]],
+  sudoku:['nav',t=>['It\'s a grid of little *symbols*. Each symbol goes *once* in every row, *once* in every column and *once* in every box.',`${t?'Tap an empty square, then tap a *stamp*':'Pick an empty square, then pick a *stamp*'}. If you get stuck, ask me for a *hint*. I have time.`]],
+  dragonfly:[null,t=>[`She goes where you lean. ${t?'Hold and drag to *steer*':'*Steer* with the arrows'}, and fly through the *rings*. Every ring sets a bug free.`,`${t?'A quick *tap*':`*${Input.label('a')}*`} makes her *roll*. Nothing can touch you while she rolls.`]],
+  dungball:['barrel',t=>['Push every ball into a *hole*. You can *push* a ball, but you can\'t *pull* one, so don\'t get it stuck in a corner!',`${t?'Swipe, or tap where you want to go':'Just walk into it'}. If you mess up, you can *undo*. I do. All the time.`]],
+  flight:['eng',t=>[`*${t?'Hold and drag':'Use the arrows'}* to steer. Don't hit the rocks. Pick up the *stamps*. They charge the blue thing.`,`When the blue thing *hums*, ${t?'tap it':`press *${Input.label('a')}*`}. It clears the way. We don't know why.`]],
+  sorting:['ch12_slot',t=>[`Each parcel has a *stamp* on it. Send it to the chute with the *same shape*. ${t?'Just tap the chute.':'Use the arrows.'}`,'If it\'s *ticking*, send it *up*. I don\'t care what the stamp says. Five mistakes and you\'re out.']],
+  po_ride:[null,t=>`${t?'Hold and drag':'Use left and right'} to *steer* on the way down.`],
 };
 const lostKey=(who,team)=>'lost_'+(who||'')+'_'+[].concat(...(team||[]).slice(0,1)).slice(0,2).join('');
 /** Colour and bug of each chapter's card */

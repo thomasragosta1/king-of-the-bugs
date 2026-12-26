@@ -8,12 +8,12 @@
  *  The three starters make a loop: AQUATIC > FLYING > BEETLE > AQUATIC. Strong attacks do ×1.5, attacks into your own weakness ×0.7.
  *  tools/logic.js checks all of this. */
 const TYPES={
-  BEETLE:{col:'#b0703a',blurb:'armour, jaws and stubbornness',why:{AQUATIC:'Waterproof. Splash it all you like.',MOLD:'Beetles eat mushrooms for breakfast.'}},
-  FLYING:{col:'#6f94e0',blurb:'wings, wind and light',why:{BEETLE:"Armour can't hit what it can't reach.",COSMIC:"There's no wind in space. They hate wind."}},
+  BEETLE:{col:'#b0703a',blurb:'armor, jaws and stubbornness',why:{AQUATIC:'Waterproof. Splash it all you like.',MOLD:'Beetles eat mushrooms for breakfast.'}},
+  FLYING:{col:'#6f94e0',blurb:'wings, wind and light',why:{BEETLE:"Armor can't hit what it can't reach.",COSMIC:"There's no wind in space. They hate wind."}},
   AQUATIC:{col:'#2f86c8',blurb:'anything that lives on or under water',why:{FLYING:"Wet wings don't work.",VENOM:'Venom washes right off.'}},
   MOLD:{col:'#8c5aa8',blurb:'soil, silk, slime and pretending to be a plant',why:{AQUATIC:'Mold loves the damp.',COSMIC:'Nobody from space is ready for Earth germs.'}},
   VENOM:{col:'#b8485a',blurb:'stings, fangs and bad moods',why:{FLYING:'Thin wings, sharp stings.',MOLD:'Poison kills mold. Ask any bathroom.'}},
-  COSMIC:{col:'#3aa894',blurb:'not from around here',why:{BEETLE:"Armour doesn't stop a laser.",VENOM:"You can't poison something with no blood."}},
+  COSMIC:{col:'#3aa894',blurb:'not from around here',why:{BEETLE:"Armor doesn't stop a laser.",VENOM:"You can't poison something with no blood."}},
 };
 for(const t in TYPES){TYPES[t].strong=Object.keys(TYPES[t].why);TYPES[t].weak=Object.keys(TYPES).filter(a=>t in TYPES[a].why);}
 function typeMult(atk,def){if(!atk||!TYPES[atk]||!TYPES[def])return 1;if(TYPES[atk].strong.includes(def))return 1.5;if(TYPES[def].strong.includes(atk))return .7;return 1;}

@@ -41,7 +41,7 @@ const Arcade=(()=>{
   const Shell={
     per:12,capBox:[30,420],
     // ── life of a run ──
-    enter(a){this.kept=0;this.best=G.stats.scores[this.name+(a.level||'')]||0;this._fresh(a);this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);
+    enter(a){this.kept=0;this.best=G.stats.scores[this.name+(a.level||'')]||0;this._fresh(a);this.jobs=this.warm?this.warm():[];UI.setFocus('go',this.name);Music(this.music);if(a.noCard){this.mode='play';Sfx('go');this.start();}
       this._hide=()=>{if(document.hidden)this.pause(true);};document.addEventListener('visibilitychange',this._hide);
     },
     _fresh(a){
@@ -197,7 +197,7 @@ const Arcade=(()=>{
     '“Shall I compare thee to a summer’s ham? Poor choice. Withdrawn.”',
     '“Do not go gentle into that good soup.”',
     '“Hope is the thing with trotters.”',
-    'Bravo! Mind the altitude, dear.',
+    'Bravo! Don’t look down, dear.',
   ];
   // Each stretch: name, line under it, speed, colours, and its layout.
   // Layout words: _n move on n px · oN row of spores · b bed · c clock · s spoon · m bouncy cap · gN gap ·
@@ -209,7 +209,7 @@ const Arcade=(()=>{
     {name:'PILLOW WEATHER',sub:'Duck the cutlery. Bounce on the mushrooms.',v:2,
       sky:['#ff86b8','#ff9cba','#ffb4b8','#ffccb4','#ffe0b4','#fff0c4','#fffbe0'],far:'#f58cb0',cap:'#f8643c',spot:'#ffffff',stem:'#ffe8d0',turf:'#fff4f8',body:'#e07ab0',glow:'#fff27a',moon:'smile',
       lay:'_110 o4 _40 s _140 b* _130 m _170 s _120 c* _110 mR _170 s _130 b* _120 s _120 g44* _120 m _160 o4 _40'},
-    {name:'THE OTHER WAY UP',sub:'Down has been moved. We apologise.',v:2.1,
+    {name:'THE OTHER WAY UP',sub:'Down has been moved. We apologize.',v:2.1,
       sky:['#062e3c','#08484c','#0c685c','#1c8a64','#58b060','#a4d458','#e8f470'],far:'#0c5a58',cap:'#f8d83c',spot:'#2a7a58',stem:'#d8f4a8',turf:'#ff70d4',body:'#5a2480',glow:'#ffffff',moon:'odd',
       lay:'_70 F _190 o5 _50 b* _130 c* _120 s _130 p1 o7 _40 m _165 s _100 b*E _140 g50* _120 c _66 c* _110 F _170'},
     {name:'SOUP',sub:'It is always soup in the end.',v:2.3,
@@ -223,7 +223,7 @@ const Arcade=(()=>{
 
   // ── pictures ──────────────────────────────────────────────
   const PJ=ramp('#7cb8ec'),SKIN=ramp('#f2c096'),HAIR=ramp('#6a4226'),HAT=ramp('#4a70c8');
-  /** The dreamer: hospital pyjamas, nightcap, bunny slippers. 34×38, feet at y=35, facing right. */
+  /** The dreamer: hospital pajamas, nightcap, bunny slippers. 34×38, feet at y=35, facing right. */
   const kid=pose=>art('kid_'+pose,34,38,p=>{
     const slipper=(x,y,a=0)=>{p.ball(x+1,y,3.2,2,'#fff0f4');p.set(x-1,y-2-(a?1:0),'#ff9ab8');p.set(x-1,y-3-(a?1:0),'#fff');p.set(x+3,y-1,'#402838');};
     const leg=(hx,hy,kx,ky,fx,fy)=>{p.limb([[hx,hy],[kx,ky],[fx,fy-1]],2.6,1.9,PJ);slipper(fx,fy);};
@@ -338,7 +338,7 @@ const Arcade=(()=>{
       this.x-=90;for(let i=0;i<15&&busy();i++)this.x-=12;this.x=Math.max(from,this.x);this.stand();
       for(const o of this.items){o.bumped=false;if(o.k==='flip')o.done=o.x<this.x;}
       this.flip=this.flipTo=this.items.filter(o=>o.k==='flip'&&o.x<this.x).length%2;},
-    lost:{title:'YOU WOKE UP',who:'pig',lines:['“To sleep, perchance to dream. Perchance to trip over a bed.”','“Once more unto the breach, dear friend. Mind the breach.”','“If at first you don’t succeed, have a biscuit.”']},
+    lost:{title:'YOU WOKE UP',who:'pig',lines:['“To sleep, perchance to dream. Perchance to trip over a bed.”','“Once more unto the breach, dear friend. Mind the breach.”','“If at first you don’t succeed, have a cookie.”']},
     sect(){return this.climb?'THE ENDLESS TREE':STRETCH[this.zone].name;},
     again(){if(this.climb){this.climb.d=0;this.retry();return;}this.x=MAP.zones[this.zone].from;this.stand();for(const o of this.items){o.bumped=false;if(o.k==='flip')o.done=o.x<this.x;}this.flip=this.flipTo=0;this.zoneT=0;},
     progress(){return this.climb?.78+.22*this.climb.d/(CLIMB.length*ROW):.78*this.x/MAP.end;},
@@ -350,7 +350,7 @@ const Arcade=(()=>{
       const tip=(b,l)=>{const w=Arcade.cap(PX*2-34,this.yAt(46)*2,b);TO(l,PX*2-30+w,this.yAt(46)*2+6,20,'#fff');};
       if(this.climb){if(this.climb.d<330){const x=PW-(this.climb.side>0?150:-80);TO('Hop!',x+34,CY*2-40,20,'#fff','center');Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}return;}
       const near=k=>this.items.find(o=>o.k===k&&o.x>this.x&&o.x<this.x+130);
-      if(this.zone===0&&this.x<620&&near('bed'))tip('a','Jump');if(this.zone===1&&!this.sliding&&this.zoneT<560&&near('spoon'))tip('down','Slide');
+      if(!Opts.help)return;if(this.zone===0&&this.x<620&&near('bed'))tip('a','Jump');if(this.zone===1&&!this.sliding&&this.zoneT<560&&near('spoon'))tip('down','Slide');
     },
     // ── running ──
     step(){

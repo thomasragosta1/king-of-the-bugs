@@ -250,7 +250,7 @@ class Fight{
   }
   cure(t){t.status=null;t.left=0;}
   async shift(t,stage){
-    for(const k in stage){const was=t.stage[k];t.stage[k]=clamp(was+stage[k],-3,3);const d=t.stage[k]-was,word={atk:'Attack',def:'Defence',spd:'Speed'}[k];
+    for(const k in stage){const was=t.stage[k];t.stage[k]=clamp(was+stage[k],-3,3);const d=t.stage[k]-was,word={atk:'Attack',def:'Defense',spd:'Speed'}[k];
       await this.v.shift(t,k,d,d?`${this.label(t)}'s ${word} ${d>0?(d>1?'shot up!':'went up!'):(d<-1?'plummeted!':'went down!')}`:`${this.label(t)}'s ${word} won't go any ${stage[k]>0?'higher':'lower'}.`);}
   }
   async endRound(){

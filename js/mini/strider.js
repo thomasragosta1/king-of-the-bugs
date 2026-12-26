@@ -152,7 +152,7 @@
   const MOUNT={mine:{art:f=>strider('#c04838',f),seat:-8},royal:{art:f=>strider('#8a58c0',f),seat:-8},bug:{art:waterbug,seat:-10},boatman:{art:boatman,seat:-9},row:{art:rowboat,seat:-5},motor:{art:(f,c)=>motorboat(c>>2&1),seat:-9},wade:{art:null,seat:9}};
   const dotCol={player:'#f04838',sal:'#f8d048',barb:'#f078a8',tomi:'#68b858'};
   const NTH=['','1st','2nd','3rd','4th'];
-  const LINES={barb:['Mind your elbows, dear!','Coming through, sweetheart!','I brought sandwiches!'],tomi:['I am obeying ALL the buoys!','Rule 12: no cheating!','This counts for a badge!']};
+  const LINES={barb:['Watch your elbows, dear!','Coming through, sweetheart!','I brought sandwiches!'],tomi:['I am obeying ALL the buoys!','Rule 12: no cheating!','This counts for a badge!']};
 
   // the how-to pictures: 100×64 pixels, half the size of the others so that a whole racer fits in
   const scene=(g,m)=>{g.scale(.5,.5);g.drawImage(waterArt(m),0,0,100,70,0,0,100,70);};
@@ -162,7 +162,7 @@
     title:'THE REGATTA',sub:'Any bug may enter. Any bug at all.',easyNote:'Easy mode: slower rivals, fewer things in the way.',
     how:[
       {name:'Row on the ripple',note:'Press when it touches the ring.',keys:['a'],touch:'tap the lake',pic(g,t){scene(g,0);const n=t%CYCLE;racer(g,48,42,n<4?1:n<20?2:0,'right',n<6?1:n/CYCLE);}},
-      {name:'Steer',note:'Round logs, fish and beetles.',keys:['up','down'],touch:'tap where to go',pic(g,t){scene(g,1);for(let i=0;i<3;i++)g.drawImage(whirligig(t>>2&1),Math.round(76+Math.cos(t*.12+i*2.1)*11)-9,Math.round(46+Math.sin(t*.12+i*2.1)*5)-8);racer(g,40,Math.round(38+Math.sin(t*.05)*10),2,'right');}},
+      {name:'Steer',note:'Around logs, fish and beetles.',keys:['up','down'],touch:'tap where to go',pic(g,t){scene(g,1);for(let i=0;i<3;i++)g.drawImage(whirligig(t>>2&1),Math.round(76+Math.cos(t*.12+i*2.1)*11)-9,Math.round(46+Math.sin(t*.12+i*2.1)*5)-8);racer(g,40,Math.round(38+Math.sin(t*.05)*10),2,'right');}},
       {name:'Fly',note:'Pads and ramps. Press for a trick!',keys:['a'],touch:'tap in the air',pic(g,t){scene(g,3);g.drawImage(pad(1),4,38);const n=t%64,z=Math.sin(Math.min(1,n/46)*Math.PI)*22;disc(g,30+n*.6,56,18-z*.3,4,'rgba(16,40,72,.4)');racer(g,30+n*.6,Math.round(54-z),2,['right','down','left','up'][n>10&&n<38?(n>>2)&3:0]);}},
     ],
     reset(){
@@ -233,7 +233,7 @@
       const act=(n,mount,line,t)=>{this.act=n;r.mount=mount;this.talk(r,line,t);this.poof(r);};
       if(this.act===0&&at>.2)act(1,'row','ROYAL DECREE! Boats are bugs!',170);
       if(this.act===1&&at>.5&&r.x<p.x+10){act(2,'motor','SO ARE MOTORBOATS!',160);Sfx('engine');Fx.shake(5,20);r.v=5.2;}
-      if(this.act===2&&at>.8){this.act=3;this.fuel=0;this.talk(r,'...Who drank the petrol?',120);Sfx('powerdown');}
+      if(this.act===2&&at>.8){this.act=3;this.fuel=0;this.talk(r,'...Who drank the gas?',120);Sfx('powerdown');}
       if(this.act===3&&++this.fuel===130){act(4,'wade','Fine! THE KING SHALL WALK!',150);}
       let v=r.base;if(this.act<2)v+=clamp((p.x+(this.act?-10:40)-r.x)/200,-1,1)*.8;if(this.act===2){v=clamp(p.v+(p.x+118-r.x)*.03,2,5.6);if(f%50===0)Sfx('engine',{v:.35});for(let i=0;i<2;i++)this.parts.add(r.x-44,r.y+rnd(-4,8),{vx:-rnd(.5,2),vy:-rnd(.6,2.4),g:.1,life:30,k:'drop',c:pick(['#ffffff','#d8fff8'])});}
       if(this.act===3){v=1.9;if(f%9===0)this.parts.add(r.x-44,r.y-14,{vy:-.6,vx:rnd(-.3,.1),life:50,s:3,c:pick(['#6a6878','#8a88a0'])});}if(this.act===4){v=1.55;r.st=0;}
@@ -328,7 +328,7 @@
       if(f<0){const k=Math.ceil(-f/CYCLE);if(k<=3){const u=1-((-f)%CYCLE||CYCLE)/CYCLE;TO(k,GW/2,150,Math.round(40+20*(1-ease.out(u*2))),'#fff','center','head');}if(f>-CYCLE*2.2&&f<-20)TO('Row when the frog says so!',GW/2,404,20,'#fff4c0','center');}
       // the first few strokes, and the first jump, are spelled out next to the ring
       if(!this.over&&!p.hurt&&f>-CYCLE*.6){const x=Math.round((p.x-this.cam)*2),n=((f%CYCLE)+CYCLE)%CYCLE,hot=n<7||n>CYCLE-7,touch=Input.mode==='touch';
-        if(p.z>4?this.tricks<1:this.strokes<4&&f<CYCLE*14){const y=p.z>4?Math.round((p.y-p.z)*2)-92:Math.round(p.y*2)+58,up=hot||p.z>4?4:0;if(touch)TO('TAP',x,y+6-up,up?26:22,up?'#ffe070':'#fff','center','bold');else MiniFrame.cap(x-10,y-up,'a');if(up&&!touch)TO(p.z>4?'Trick!':'Row!',x+18,y+6-up,22,'#ffe070','left','bold');}}
+        if(Opts.help&&(p.z>4?this.tricks<1:this.strokes<4&&f<CYCLE*14)){const y=p.z>4?Math.round((p.y-p.z)*2)-92:Math.round(p.y*2)+58,up=hot||p.z>4?4:0;if(touch)TO('TAP',x,y+6-up,up?26:22,up?'#ffe070':'#fff','center','bold');else MiniFrame.cap(x-10,y-up,'a');if(up&&!touch)TO(p.z>4?'Trick!':'Row!',x+18,y+6-up,22,'#ffe070','left','bold');}}
       for(const q of this.pops){const a=q.t<5?ease.back(q.t/5):1;X.globalAlpha=clamp((36-q.t)/10,0,1);TO(q.w,clamp(q.x,70,GW-70),q.y-ease.out(q.t/36)*(q.big?10:24),Math.max(1,Math.round((q.big===1?18:q.big?26:20)*a)),q.c,'center',q.big===1?'head':'bold');X.globalAlpha=1;}
       if(this.say){const r=this.say.r,ls=wrap(this.say.t,220,20),bw=Math.max(...ls.map(l=>textW(l,20)))+24,bh=12+ls.length*22,rx=clamp((r.x-this.cam)*2,24,GW-24),bx=clamp(rx-bw/2,8,GW-8-bw),py=(p.y-p.z)*2,busy=r!==p&&Math.abs(bx+bw/2-(p.x-this.cam)*2)<bw/2+70;let by=clamp((r.y-r.z)*2-86-bh,48,300);if(busy&&by+bh>py-122&&by<py-40)by=Math.max(48,py-122-bh); // leave room for the word over your own head
         UI.panel(bx,by,bw,bh,'card');X.fillStyle=INK;X.fillRect(rx-7,by+bh-2,14,4);X.fillRect(rx-4,by+bh+2,8,3);X.fillStyle=PAPER;X.fillRect(rx-5,by+bh-4,10,5);X.fillRect(rx-2,by+bh+1,4,2);TW_(ls,bx+bw/2,by+22,22,20,INK,'center');}},

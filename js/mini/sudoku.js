@@ -56,8 +56,8 @@ const Customs=(()=>{
 (()=>{
   const{SYMS,PAGES}=Customs,SCOPE='sudoku';
   const SHEET=[8,6,302,310],COL=318,COLW=154,HINT_WAIT=1800; // HINT_WAIT: frames between NAV's free hints
-  const HINTS=['Recalculating… it\'s a *#*.','I am lost, but I know this one. *#*.','In two hundred metres, *#*.','Left at the star. No, right. It\'s a *#*.','I asked for directions. They said *#*.'];
-  const GRUMBLES=['',' It *beeped*. We all heard it.','',' It bounced off. It does that.','',' The form is very old and very sure.'];
+  const HINTS=['Recalculating… it\'s a *#*.','I am lost, but I know this one. *#*.','In two hundred feet, *#*.','Left at the star. No, right. It\'s a *#*.','I asked for directions. They said *#*.'];
+  const GRUMBLES=['',' It *beeped*. We all heard it.','',' It bounced off. It does that.','',' The form does not want it there.'];
   const INKY='#2c3a5c';
 
   // ── art ── symbols are 18×18, shown ×2
@@ -80,8 +80,8 @@ const Customs=(()=>{
 
   Scenes.register('sudoku',{
     // mode: 'howto' → 'print' (page slides in) → 'play' ⇄ 'pick' (d-pad is on the stamps) → 'done' → 'tear' → 'print' …
-    enter(){Object.assign(this,{score:0,hintAt:0,hintsUsed:0,cap:null,queue:[],lastStamp:0,flash:null,hop:0,wrong:0,pageHints:0,idle:0});
-      this.load(0);this.setMode('howto');UI.setFocus('go',SCOPE);Music('sudoku');},
+    enter(a={}){Object.assign(this,{score:0,hintAt:0,hintsUsed:0,cap:null,queue:[],lastStamp:0,flash:null,hop:0,wrong:0,pageHints:0,idle:0});
+      this.load(0);this.setMode(a.noCard?'print':'howto');UI.setFocus('go',SCOPE);Music('sudoku');},
     leave(){if(World.map)S.mapMusic();},
     load(k){this.k=k;this.p=Customs.load(k);this.born=this.p.g.map(()=>-99);this.filled=0;this.sel=this.p.g.indexOf(-1);this.wrong=this.pageHints=0;},
     setMode(m){this.mode=m;this.mt=0;},
@@ -103,7 +103,7 @@ const Customs=(()=>{
     place(i,v){const p=this.p;p.g[i]=v;this.born[i]=this.t;this.filled++;this.idle=0;Sfx('stamp');Input.buzz(18);
       if(this.filled===p.blanks){this.setMode('done');this.hop=70;this.score+=Math.max(20,100-this.wrong*4-this.pageHints*6);this.say(p.d.done);}
       else if(p.d.at[this.filled])this.say(p.d.at[this.filled]);},
-    hint(){if(this.hintAt>this.t){Sfx('deny');this.say([['nav','One moment. I appear to be in a *cupboard*.']]);return;}
+    hint(){if(this.hintAt>this.t){Sfx('deny');this.say([['nav','One moment. I seem to be in a *closet*.']]);return;}
       const p=this.p,i=p.g[this.sel]<0?this.sel:Customs.tightest(p,p.g)[0],v=p.sol[i];this.pageHints++;this.hintAt=this.t+HINT_WAIT;this.select(i);
       this.say([['nav',HINTS[this.hintsUsed++%HINTS.length].replace('#',SYMS[v].name)]]);const said=this.cap;this.place(i,v);
       if(this.cap!==said){this.queue.unshift([this.cap.who,this.cap.lines.join(' ')]);this.cap=said;}}, // NAV first, then whatever the stamp set off
