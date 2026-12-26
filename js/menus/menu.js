@@ -163,9 +163,9 @@ function whereTo(){const q=QUESTS[G.quest];if(!q)return '';if(q.hint)return type
   const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';const arrow=Opts.help&&Opts.arrows?' Follow the yellow arrow.':'';if(map===G.map)return "It's right here."+arrow;
   const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`.replace('..','.'):`That's in ${there}.`.replace('..','.')+arrow;}
 Scenes.register('questlog',{
-  enter(){const now=chapterNow();this.page=null;this.rows=[];for(let n=now;n>=1;n--)this.rows.push(n);UI._lists.story=null;delete UI._lists.story;UI.setFocus('story:0','questlog');},
+  enter(){const now=chapterNow();this.page=null;this.rows=[];if(G.finds.length)this.rows.push('odd');for(let n=now;n>=1;n--)this.rows.push(n);UI._lists.story=null;delete UI._lists.story;UI.setFocus('story:0','questlog');},
   /** Chapters that can be opened, oldest first */
-  get told(){return this.rows.filter(isDone).reverse();},
+  get told(){return this.rows.filter(n=>n!=='odd'&&isDone(n)).reverse();},
   update(){const L=this.told;
     if(this.page!==null){const i=L.indexOf(this.page);if(Input.pressed('b')||Input.pressed('a')){Sfx('close');Input.eat('a');this.page=null;}else for(const[d,b]of[[-1,'left'],[1,'right']])if(Input.repeat(b)&&L[i+d])this.turn(L[i+d]);return;}
     if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
@@ -176,10 +176,10 @@ Scenes.register('questlog',{
     let sz=28,ls;while((ls=wrap(objective(),400,sz)).length>2&&sz>20)sz--;const low=(ls.length-1)*28;UI.panel(12,48,456,120+low,'box');T('Right now',34,82,20,'#c8372c','left','bold');ls.forEach((l,i)=>T(l,34,110+i*28,sz,INK));
     wrap(whereTo(),410,20).slice(0,2).forEach((l,i)=>T(l,34,136+low+i*20,20,'#5a6078'));
     T('The story so far',16,194+low,22,'#f8e8c8','left','bold');
-    const i=UI.list('story',18,204+low,432,194-low,this.rows.length,(i,x,y,w,h,f)=>{const n=this.rows[i],s=STORY[n-1],d=isDone(n);cutRect(x,y,w,h,f?'#f8c838':'#2b2018',4);cutRect(x+2,y+2,w-4,h-4,d?'#f4e4bc':'#d8c8a0',3);
+    const i=UI.list('story',18,204+low,432,194-low,this.rows.length,(i,x,y,w,h,f)=>{const n=this.rows[i],s=STORY[n-1],d=isDone(n);cutRect(x,y,w,h,f?'#f8c838':'#2b2018',4);if(n==='odd'){cutRect(x+2,y+2,w-4,h-4,'#cfe0c4',3);cutRect(x+8,y+7,30,h-14,'#3c5a4c',3);T('?',x+23,y+29,22,'#fff','center','bold');T('ODD THINGS',x+48,y+29,24,INK);T(String(G.finds.length),x+w-14,y+28,20,'#3c6a4c','right','bold');if(f)UI.cursor(x-1,y+h/2);return;}cutRect(x+2,y+2,w-4,h-4,d?'#f4e4bc':'#d8c8a0',3);
       cutRect(x+8,y+7,30,h-14,d?'#b8583c':'#8a7a5c',3);T(n,x+23,y+29,22,'#fff','center','bold');T(s.title,x+48,y+29,MenuKit.fit(s.title,w-190,24),INK);if(d&&s.crest)X.drawImage(CrestArt.get(s.crest),x+w-120,y+5);T(d?'Read':'Now',x+w-14,y+28,20,d?'#8a5a28':'#c8372c','right','bold');if(f)UI.cursor(x-1,y+h/2);},{rowH:42,gap:5});
-    if(i>=0){if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast("You're still in the middle of that one.");}
-    UI.footer([...(isDone(this.rows[UI.sel('story')])?[['a','Read']]:[]),['b','Back']]);},
+    if(i>=0){if(this.rows[i]==='odd'){Sfx('open');Scenes.push('notebook');}else if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast("You're still in the middle of that one.");}
+    UI.footer([...(this.rows[UI.sel('story')]==='odd'||isDone(this.rows[UI.sel('story')])?[['a','Read']]:[]),['b','Back']]);},
   drawPage(n){const s=STORY[n-1],L=this.told,i=L.indexOf(n),k=ease.out((this.t-this.pt)/12),off=Math.round((1-k)*24);
     UI.backdrop('#5a4630','#523f2b');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#6a3a24',7);cutRect(24,20,432,374,'#e0c890',5);cutRect(28,20,424,370,'#f8ecc8',5);
     X.globalAlpha=k;H('CHAPTER '+n,GW/2,54,12,'#a8623c','center');H(s.title,GW/2,80,textW(s.title,16,'head')>390?12:16,'#4a2c20','center');

@@ -16,18 +16,18 @@ const World={
     this.map=m;m._ex=null;this.parts=[];this.path=null;this.prompt='';this.wildT=30;this.floats=[];
     if(x===undefined){[x,y]=m.start||[Math.floor(m.w/2),Math.floor(m.h/2)];}
     this.player=this.mk({id:'player',kind:'player',sprite:G.sprite||'player',x,y,dir:dir||m.startDir||'down'});G.map=id;G.x=x;G.y=y;G.visited[id]=true;
-    this.ents=[];this._placed={};this.refresh();this.spawnFollower();this.quietTo=this.quiet=(m.quiet&&cond(m.quiet))?1:m.quietZone?m.quietZone(x,y):0;
+    this.ents=[];this._placed={};Happen.leave();this.refresh();this.spawnFollower();this.quietTo=this.quiet=(m.quiet&&cond(m.quiet))?1:m.quietZone?m.quietZone(x,y):0;
     this.cam.follow=true;this.cam.ox=this.cam.oy=0;this.snapCam();const n=typeof m.name==='function'?m.name():m.name;if(n&&n!==this._lastName)this.banner={text:n,t:0};this._lastName=n;
     const mu=typeof m.music==='function'?m.music():m.music;if(mu!==undefined)Music(this.quiet>.5?'quiet':mu);for(let i=0;i<(m.wild?6:0);i++)this.spawnWild(true);
   },
   mk(o){return Object.assign({dir:'down',px:o.x*TS,py:o.y*TS,step:0,dur:0,fx:o.x,fy:o.y,moving:false,anim:0,z:0,vz:0,bob:hash2(o.x,o.y)*60|0,solid:true},o);},
   /** Re-check every `if` on NPCs, objects and items. Runs after scripts and flag changes. */
   refresh(){
-    const m=this.map;if(!m)return;const keep=new Map(this.ents.filter(e=>e.def).map(e=>[e.def,e]));const rest=this.ents.filter(e=>!e.def);
+    const m=this.map;if(!m)return;const keep=new Map(this.ents.filter(e=>e.def).map(e=>[e.def,e]));const rest=this.ents.filter(e=>!e.def||e.guest);
     const out=[];for(const d of m.npcs){if(!cond(d.if))continue;const old=keep.get(d);if(old){out.push(old);continue;}const x=typeof d.x==='function'?d.x():d.x,y=typeof d.y==='function'?d.y():d.y;out.push(this.mk({id:d.id,kind:'npc',def:d,sprite:d.sprite||(CAST[d.id]&&CAST[d.id].sprite)||d.id,bugSprite:d.bugSprite,gold:d.gold,x,y,hx:x,hy:y,dir:d.dir||'down',solid:d.solid!==false,mv:d.move,wait:60+(hash2(x,y)*90|0)}));}
     this.ents=[...out,...rest];
     this.objs=[];const add=(o,auto)=>{const[type,x,y,opt={}]=o;if(!cond(opt.if))return;const def=OBJ[type]||(typeof opt.art==='function'?(opt._def||(opt._def=Object.assign({w:1,h:1},opt))):null);if(!def){if(!this._warned)this._warned={};if(!this._warned[type]){this._warned[type]=1;console.warn('unknown object',type,'on',m.id);}}this.objs.push({type,def:def||{w:1,h:1,missing:true},x,y,o:opt,w:opt.w||(def&&def.w)||1,h:opt.h||(def&&def.h)||1,seed:opt.seed===undefined?Math.floor(hash2(x,y,m.w)*1000):opt.seed});};
-    m.auto.forEach(o=>add(o));m.objects.forEach(o=>add(o));
+    m.auto.forEach(o=>add(o));m.objects.forEach(o=>add(o));Happen.things.forEach(o=>add(o));
     this.block=new Map();for(const o of this.objs){const s=o.o.solid!==undefined?o.o.solid:o.def.solid;if(s===false)continue;for(let j=0;j<o.h;j++)for(let i=0;i<o.w;i++){if(Array.isArray(s)&&(s[j]===undefined||s[j][i]!=='#'))continue;this.block.set((o.x+i)+','+(o.y+j),o);}}
     for(const e of exitsOf(m))if(e.isDoor&&cond(e.if))this.block.delete(e.x+','+e.y);
   },
@@ -60,7 +60,7 @@ const World={
     if(this.moveEnt(p))this.arrived(p);this.updFollower();
     for(const e of this.ents){if(this.moveEnt(e)){if(e.onArrive)e.onArrive();}else if(!e.moving&&free)this.think(e);if(e.emote&&--e.emote.t<=0)e.emote=null;}
     if(p.emote&&--p.emote.t<=0)p.emote=null;this.ents=this.ents.filter(e=>!e.gone);
-    if(free&&this.map.wild&&--this.wildT<=0){this.wildT=90;this.spawnWild();}
+    if(free)Happen.update();if(free&&this.map.wild&&--this.wildT<=0){this.wildT=90;this.spawnWild();}
     this.updCam();this.updParts();this.quiet+=clamp(this.quietTo-this.quiet,-.02,.02);
     this.prompt=free&&!p.moving||free?this.findPrompt():'';if(this.map.update)this.map.update(this);
     if(free&&this.t%3600===0)Save.auto();
@@ -116,7 +116,7 @@ const World={
   /** What A would do now: faced tile first, then across counters, then any neighbour. */
   findTarget(){const p=this.player,[dx,dy]=DIRS[p.dir];let t=this.targetAt(p.x+dx,p.y+dy);if(t&&t.counter)t=this.targetAt(p.x+dx*2,p.y+dy*2);if(t&&!t.counter)return t;const here=this.targetAt(p.x,p.y);if(here&&!here.counter)return here;for(const d of DIRN){const[a,b]=DIRS[d];t=this.targetAt(p.x+a,p.y+b);if(t&&t.counter)t=this.targetAt(p.x+a*2,p.y+b*2);if(t&&!t.counter)return Object.assign(t,{turn:d});}return null;},
   findPrompt(){const t=this.findTarget();this.promptAt=t;return t?t.label:'';},
-  interact(){const t=this.findTarget(),p=this.player;if(!t||t.turn){const f=this.petAt(p.x+DIRS[p.dir][0],p.y+DIRS[p.dir][1]);if(f){Script.run(s=>this.askPet(s,f));return true;}}if(!t)return false;if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
+  interact(){const t=this.findTarget(),p=this.player;if(!t||t.turn){const f=this.petAt(p.x+DIRS[p.dir][0],p.y+DIRS[p.dir][1]);if(f){Script.run(s=>this.askPet(s,f));return true;}}if(!t)return Happen.press();if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
     const o=t.obj,ob=o.o;if(ob.item&&typeof ob.item==='object'){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else{const w=typeof ob.text==='function'?ob.text():ob.text;if(w)Script.run(s=>s.read(w));}return true;},
   talkTo(e){const d=e.def;Script.run(async s=>{if(d.trainer&&!G.flags['beat_'+e.id]&&!d.talkFirst)await this.trainerFight(s,e);else if(typeof d.talk==='function')await d.talk(s,e);else if(d.trainer&&d.trainer.after)await s.say(e.id,d.trainer.after);else if(d.text||d.talk)await s.say(e.id,d.text||d.talk);});},
   async trainerFight(s,e){const t=e.def.trainer;if(t.before)await s.say(e.id,t.before);await s.battle(Object.assign({name:e.def.name||(CAST[e.id]&&CAST[e.id].name),sprite:e.sprite,who:e.id},t));setFlag('beat_'+e.id);if(t.won)await s.say(e.id,t.won);if(t.reward)await t.reward(s,e);},
@@ -127,12 +127,12 @@ const World={
   arrived(p){G.x=p.x;G.y=p.y;if(this.map.quietZone){const q=this.map.quietZone(p.x,p.y);if((q>.5)!==(this.quietTo>.5)){const mu=this.map.music;Music(q>.5?'quiet':typeof mu==='function'?mu():mu);}this.quietTo=q;}G.stats.steps++;this.stepsSince++;if(this.map.onStep)this.map.onStep(p.x,p.y);
     const k=this.kind(p.x,p.y);if(k==='tall'){Sfx('grass');for(let i=0;i<3;i++)this.parts.push({k:'leaf',x:p.px+4+rnd(8),y:p.py+12,vx:rnd(-.6,.6),vy:rnd(-1,-.4),t:0,life:22,c:THEMES[this.map.theme].tall});}else if(p.run&&(k==='path'||k==='sand'||k==='mud'))this.parts.push({k:'puff',x:p.px+8,y:p.py+14,t:0,life:14});else if(k==='shallow'){Sfx('splash',{v:.4});this.parts.push({k:'ring',x:p.px+8,y:p.py+13,t:0,life:20});}
     if(!Script.running){if(this.stepHooks())return;const e=this.exitAt(p.x,p.y);if(e){this.useExit(e);return;}for(const t of this.map.triggers){if(t.once&&G.flags[t.once])continue;const w=t.w||1,h=t.h||1;if(p.x<t.x||p.y<t.y||p.x>=t.x+w||p.y>=t.y+h||!cond(t.if))continue;this.path=null;Script.run(async s=>{await t.run(s);if(t.once)setFlag(t.once);});return;}
-      const b=this.ents.find(e=>e.kind==='bug'&&e.x===p.x&&e.y===p.y);if(b){this.wildFight(b,false);return;}this.checkSight();}},
+      const b=this.ents.find(e=>e.kind==='bug'&&e.x===p.x&&e.y===p.y);if(b){this.wildFight(b,false);return;}if(!this.checkSight())Happen.step();}},
   /** Things that count steps: repel, hatching */
   stepHooks(){if(G.repel>0&&--G.repel===0)UI.toast('The citronella wore off.');if(G.lure>0&&--G.lure===0)UI.toast('The sugar water is all gone.');for(const h of G.hatching){h.steps++;if(h.steps>=h.need&&!this.map.nohatch){G.hatching=G.hatching.filter(x=>x!==h);Script.run(s=>s.hatch(h));return true;}}return false;},
   checkSight(){const p=this.player;for(const e of this.ents){const t=e.def&&e.def.trainer;if(!t||!t.sight||G.flags['beat_'+e.id]||e.moving||!cond(t.if))continue;const[dx,dy]=DIRS[e.dir];for(let i=1;i<=t.sight;i++){const x=e.x+dx*i,y=e.y+dy*i;if(p.x===x&&p.y===y){this.path=null;Script.run(async s=>{Sfx('spot');Music('spotted');await s.emote(e.id,'!');for(let j=1;j<i;j++){this.tryStep(e,e.dir,8,true);await s.wait(9);}p.dir=OPP[e.dir];await this.trainerFight(s,e);});return true;}if(!this.ground(x,y))break;}}return false;},
   // ── NPC and wild bug behaviour ──
-  think(e){if(e.kind==='bug')return this.thinkBug(e);if(!e.mv||--e.wait>0)return;if(Math.abs(e.x-this.player.x)+Math.abs(e.y-this.player.y)===1&&this.promptAt&&this.promptAt.ent===e){e.wait=20;return;}e.wait=50+rint(0,110);const d=pick(DIRN);if(e.mv==='look'){e.dir=d;return;}const r=e.def.range||2,[dx,dy]=DIRS[d];if(Math.abs(e.x+dx-e.hx)>r||Math.abs(e.y+dy-e.hy)>r||this.exitAt(e.x+dx,e.y+dy)){e.dir=d;return;}this.tryStep(e,d,18);},
+  think(e){if(e.brain)return e.brain(e);if(e.kind==='bug')return this.thinkBug(e);if(!e.mv||--e.wait>0)return;if(Math.abs(e.x-this.player.x)+Math.abs(e.y-this.player.y)===1&&this.promptAt&&this.promptAt.ent===e){e.wait=20;return;}e.wait=50+rint(0,110);const d=pick(DIRN);if(e.mv==='look'){e.dir=d;return;}const r=e.def.range||2,[dx,dy]=DIRS[d];if(Math.abs(e.x+dx-e.hx)>r||Math.abs(e.y+dy-e.hy)>r||this.exitAt(e.x+dx,e.y+dy)){e.dir=d;return;}this.tryStep(e,d,18);},
   spawnWild(initial){const w=this.map.wild,m=this.map;if(!w||!cond(w.if)||G.repel>0||this.quietTo>.5&&!w.inQuiet)return;const n=this.ents.filter(e=>e.kind==='bug').length;if(n>=(w.n||5))return;const terr=w.terrain||'tall',p=this.player;
     for(let i=0;i<24;i++){const x=p.x+rint(-9,9),y=p.y+rint(-8,8);if(!this.inside(x,y)||(terr==='any'?!this.ground(x,y):this.kind(x,y)!==terr)||!this.free(x,y)||this.exitAt(x,y))continue;const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d<(initial?3:4))continue;const list=w.list.filter(l=>cond(l[4]));if(!list.length)return;const e=wpick(list.map(l=>[l,l[3]||10])),lv=rint(e[1],e[2]);
       const gold=chance((G.lure>0?1/14:1/90)*(hasPerk('golden')?2:1));const b=this.mk({id:'wild'+this.t+i,kind:'bug',bug:e[0],lv,gold,x,y,dir:pick(DIRN),wait:rint(10,60),life:1500+rint(0,900),mood:pick(['idle','idle','shy','bold']),pop:14});this.ents.push(b);markSeenOnce(e[0]);return b;}},
@@ -167,7 +167,7 @@ const World={
     for(const o of this.objs){const f=o.o.over||o.def.over;if(typeof f==='function')f(X,o.x*TS,o.y*TS,t,o);}
     this.drawParts();if(m.drawOver)m.drawOver(X,cx,cy,t);for(const e of[...this.ents,this.player])if(e.emote)this.drawEmote(e);this.drawPrompt();
     X.restore();this.drawLight(cx,cy);if(m.quietZone&&this.quiet<1)this.drawZone(m,cx,cy);if(this.quiet>0){X.save();X.globalCompositeOperation='saturation';X.globalAlpha=this.quiet;X.fillStyle='#808080';X.fillRect(0,0,GW,GH);X.globalCompositeOperation='source-over';X.globalAlpha=this.quiet*.16;X.fillStyle='#606878';X.fillRect(0,0,GW,GH);X.restore();}
-    if(typeof Weather!=='undefined')Weather.draw(m,cx,cy,t);if(!this.nohud)this.hud(cx,cy);
+    if(typeof Weather!=='undefined')Weather.draw(m,cx,cy,t);Happen.draw();if(!this.nohud)this.hud(cx,cy);
   },
   drawObj(o){const d=o.def,x=o.x*TS,y=(o.y+o.h)*TS;if(d.missing){X.fillStyle='#f0f';X.fillRect(x,y-o.h*TS,o.w*TS,o.h*TS);return;}if(d.draw){d.draw(X,x,y,this.t,o);return;}const im=objArt(d,o,this.t);const a=o.hurt?Math.sin(this.t)*2:0;X.drawImage(im,Math.round(x+(o.w*TS-im.width)/2+(d.ox||0)+a),Math.round(y-im.height+(d.oy||0)));},
   drawEnt(e){const y=e.py-(e.z||0)-(e.arc||0),t=this.t;

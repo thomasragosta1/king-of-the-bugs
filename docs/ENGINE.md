@@ -90,6 +90,22 @@ Nothing on the main road may depend on luck.
 
 **The guide can be switched off** (`Opts.guide`: on · goals · off). Then there is no arrow and no goal on screen, so the words have to carry it: the last thing somebody says before a step starts names what to do and where (a true compass direction or a landmark), asking them again repeats it, and whatever blocks the way says who or what opens it. `node tools/clues.js --from c5 --until c6 --talk --out dir` plays with the guide off and writes down every line per step: read `blind.txt`, say where you would go, then compare with `goals.txt`.
 
+## Odd things (`world/finds.js`, content in `chapters/finds_*.js`)
+Things to discover that have nothing to do with the story. Nobody sends you to them, no arrow points at them, and nothing says how many there are. Found ones are written in the notebook (MENU, Quest, ODD THINGS).
+```js
+// a FIND waits in one place: put the prop, person or trigger on the map, and describe the page it earns
+const PICNIC=findArt('picnic',32,24,p=>{ p.rect(...) });           // or use a prop from the art library
+extendMap('mossywoods',{objects:[[null,12,30,{art:PICNIC,w:2,h:1,label:'Look',talk:async s=>{ ...; await s.found('picnic'); }}]]});
+defFind('picnic',{map:'mossywoods',at:[12,30],name:'AN UPSIDE-DOWN PICNIC',note:'What you wrote about it afterwards.',pic:PICNIC});
+// a HAPPENING turns up by chance while you walk and leaves by itself. With name + note it earns a page too
+defHappening('snail',{maps:['mosswick'],weight:10,again:false,if:()=>true,name,note,pic,run(h){
+  const a=h.spot({min:4,max:7,open:true,off:false,kind:'tall'}); if(!a)return false;      // a free tile you can walk to. false: not here, not now
+  h.guest({id,bugSprite|sprite,name,x:a[0],y:a[1],go:'cross'|'wander'|'follow'|'flee',speed:30,life:2400,talk:async(s,e)=>{ ...; await h.seen(s,'snail'); }});
+  // or h.thing(type|null,x,y,{art,label,talk}) · h.unthing(t) · h.show({life,draw(g,t,k){},wish:async s=>{}}) for the sky: A while it is up runs wish
+}});
+```
+A happening never takes the controls away: the player can always walk past it. `h.seen` marks it as done. A find's `at` is the tile to use or step on; `quest`/`flags` on it give the state to test it in, `tryIt:async n=>{}` replaces the test's own try. `node tools/finds.js [--only a,b] [--map id] [--shots dir]` tries every one of them and must say 0 wrong.
+
 ## Battles (full contract: docs/BATTLE.md)
 ```js
 await s.battle({ name:'HIKER MARGO', sprite:'margo', team:[['stag',9],['ambush',11,{moves:['Ambush','Bite']}]],

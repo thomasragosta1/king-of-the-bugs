@@ -30,6 +30,7 @@ function freshState(){return{
   repel:0,lure:0,             // steps left of citronella and sugar water
   goldDex:{},                 // species id → true once you have had a golden one
   hatching:[],                // [{item,species,steps,need}]
+  finds:[],                   // odd things in the notebook, oldest first: [{id,map}], see world/finds.js
   stats:{steps:0,battles:0,wins:0,catches:0,golden:0,perfect:0,time:0,swats:0,scores:{}},
   uid:1,
 };}
@@ -63,7 +64,7 @@ const Save={
   /** Quiet autosave: safe to call any time; ignored during cutscenes and tests. */
   auto(){if(currentSlot===null||(typeof Script!=='undefined'&&Script.running)||(typeof Test!=='undefined'&&Test.on))return;this.write();},
   load(n){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY+n));if(!d)return false;
-      const f=freshState();G=Object.assign(f,d);G.stats=Object.assign(freshState().stats,d.stats||{});G.gear=Object.assign(freshState().gear,d.gear||{});G.v=SAVE_V;
+      const f=freshState();G=Object.assign(f,d);G.stats=Object.assign(freshState().stats,d.stats||{});G.gear=Object.assign(freshState().gear,d.gear||{});G.v=SAVE_V;if(!Array.isArray(G.finds))G.finds=[];
       const ok=b=>b&&BUGS[b.id];G.party=(Array.isArray(G.party)?G.party:[]).filter(ok);G.box=(Array.isArray(G.box)?G.box:[]).filter(ok);
       [...G.party,...G.box].forEach(b=>{b.lv=clamp(Math.floor(+b.lv)||1,1,MAX_LV);b.moves=(b.moves||[]).map(m=>m==='Pebble Armour'?'Pebble Armor':m).filter(m=>MOVES[m]);if(!b.moves.length)b.moves=movesAt(b.id,b.lv);const s=statsOf(b);b.hp=clamp(b.hp===undefined?s.hp:b.hp,0,s.hp);});
       currentSlot=n;return true;}
