@@ -24,6 +24,8 @@ Not everything is part of the story. There are odd things tucked away all over t
 
 The guide, text speed, running, left-handed buttons, sound and more are under **MENU → Options**.
 
+On an iPhone or iPad you hear the game even when the device is on silent. If you'd rather keep it quiet, or keep music from another app playing, change **On silent** in Options.
+
 ## Running it yourself
 
 There is no build step. Download the repository and open `index.html`, or serve the folder with any web server.

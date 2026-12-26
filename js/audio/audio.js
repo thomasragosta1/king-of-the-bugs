@@ -417,16 +417,22 @@ const Tape={src:'assets/title.mp3',level:.62,on:false,buf:null,el:null,node:null
 };
 
 // ═════════════ live playback ═════════════
-let rig=null,enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='';
+let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='';
 const frameNow=()=>typeof Main!=='undefined'?Main.frame:0;
 const running=()=>!!rig&&rig.ctx.state==='running';
+/** iPhones can say the sound is running while its clock stands still (after a call, or another app). Nothing is heard then. */
+const stuck=()=>running()&&rig.ctx.currentTime===clock.t&&performance.now()-clock.at>1500;
+/** Throw the sound system away. The next wake() makes a new one and the song starts again. */
+function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;if(Tape.node){try{Tape.node.n.stop();}catch(e){}Tape.node=null;}rig=cur=null;old=[];voices=[];places={};lastSfx={};duckEnd=0;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
+/** iPhone: 'playback' is heard with the phone on silent, but stops music from other apps. 'ambient' follows the silent switch and mixes. */
+function session(){try{const s=navigator.audioSession,k=Opts.onSilent&&(Opts.music>0||Opts.sfx>0)?'playback':'ambient';if(s&&s.type!==k)s.type=k;}catch(e){}}
 /** Create or wake the audio context. Browsers only allow it from a real tap or key press, so this is called on every one. */
-function wake(){if(!enabled||document.hidden)return;
+function wake(){if(!enabled||document.hidden)return;if(stuck())drop();
   if(!rig){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}     // iPhone: respect the mute switch, mix with other apps
-    rig=makeRig(new AC({latencyHint:'interactive'}));volumes();setInterval(tick,60);
+    session();
+    rig=makeRig(new AC({latencyHint:'interactive'}));volumes();timer=setInterval(tick,60);
     const c=rig.ctx,b=c.createBufferSource();b.buffer=c.createBuffer(1,1,c.sampleRate);b.connect(c.destination);b.start();   // the silent sample older iPhones insist on
-    c.onstatechange=()=>{if(running()){begin();prepare();}};}
+    c.onstatechange=()=>{clock.at=performance.now();if(running()){begin();prepare();}};}
   if(!running()&&rig.ctx.state!=='closed')rig.ctx.resume().catch(()=>{});
   if(Tape.on&&Tape.el&&Tape.el.paused)Tape.play();
   begin();}
@@ -442,10 +448,11 @@ function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))ret
   try{cur.player=new Player(rig,want,{at:now+(was&&!cut?Math.min(.5,fade*.6):.03),from});}catch(e){console.error(e);}
   tick();}
 /** Runs about 16 times a second and always works half a second ahead, so a slow frame can't be heard. */
-function tick(){if(!running())return;const now=rig.ctx.currentTime;if(vols!==Opts.music+'|'+Opts.sfx)volumes();
+function tick(){if(!running()){clock.at=performance.now();return;}const now=rig.ctx.currentTime;if(now!==clock.t)clock={t:now,at:performance.now()};if(vols!==volKey())volumes();
   if(cur&&cur.player&&Opts.music>0)cur.player.schedule(now+.5);
   old=old.filter(p=>{const end=p.gone===undefined?p.done===undefined?Infinity:p.done+2:p.gone+.3;if(now>end){p.free();return false;}p.schedule(Math.min(now+.5,p.gone===undefined?Infinity:p.gone));return true;});}
-function volumes(){vols=Opts.music+'|'+Opts.sfx;if(rig){const t=rig.ctx.currentTime;rig.music.gain.setTargetAtTime(gainOf(Opts.music)*LOUD.music,t,.03);rig.sfx.gain.setTargetAtTime(gainOf(Opts.sfx)*LOUD.sfx,t,.03);}Tape.loud();}
+const volKey=()=>Opts.music+'|'+Opts.sfx+'|'+Opts.onSilent;
+function volumes(){vols=volKey();if(rig){session();const t=rig.ctx.currentTime;rig.music.gain.setTargetAtTime(gainOf(Opts.music)*LOUD.music,t,.03);rig.sfx.gain.setTargetAtTime(gainOf(Opts.sfx)*LOUD.sfx,t,.03);}Tape.loud();}
 /** Music steps back for a jingle, then returns. Overlapping jingles extend it. */
 function duck(sec){const g=rig.duck.gain,t=rig.ctx.currentTime;if(t+sec<duckEnd)return;duckEnd=t+sec;g.cancelScheduledValues(t);g.setTargetAtTime(.16,t,.03);g.setTargetAtTime(1,t+sec,.22);}
 
@@ -462,8 +469,8 @@ function beat(){if(running()&&cur&&cur.player&&cur.name===want){const x=rig.ctx;
 if(!inTest){
   // Phones only count some events as a real gesture, and which ones differ, so listen to them all. Kept for good:
   // a phone call or another app can put the sound back to sleep at any time.
-  for(const ev of['pointerdown','pointerup','touchend','mousedown','click','keydown'])window.addEventListener(ev,()=>{if(!running()||(Tape.on&&Tape.el&&Tape.el.paused))wake();},{capture:true,passive:true});
-  const sleep=()=>{if(running())rig.ctx.suspend().catch(()=>{});if(Tape.el)Tape.el.pause();};
+  for(const ev of['pointerdown','pointerup','touchend','mousedown','click','keydown'])window.addEventListener(ev,()=>{if(!running()||stuck()||(Tape.on&&Tape.el&&Tape.el.paused))wake();},{capture:true,passive:true});
+  const sleep=()=>{if(running())rig.ctx.suspend().then(()=>{if(!document.hidden&&rig)wake();},()=>{});if(Tape.el)Tape.el.pause();};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep();else if(rig)wake();});
   window.addEventListener('pagehide',sleep);window.addEventListener('pageshow',()=>{if(rig)wake();});
 }

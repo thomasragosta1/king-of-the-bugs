@@ -3,7 +3,7 @@
 // manifest.js — the load order. Add new files here and nowhere else.
 // Plain <script> tags, no build step: open index.html and it runs.
 // ─────────────────────────────────────────────────────────────
-const VERSION='2.1.0';
+const VERSION='2.1.1';
 const FILES=[
   'core/util','core/px','core/state','core/input','core/ui','core/scenes','core/fx',
   'data/bugs','data/moves','data/items',

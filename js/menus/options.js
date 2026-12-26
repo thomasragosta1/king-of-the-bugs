@@ -11,6 +11,7 @@ const ROWS=[
   {k:'guide',label:'Guide',help:()=>({on:'An arrow shows the way and the top says what to do.',goals:'The top of the screen says what to do. No arrow.',off:'No arrow, no goals. Talk to people to find out.'})[Opts.guide],vals:['on','goals','off'],names:['On','Goals only','Off']},
   volume('music','Music','How loud the music is.'),
   volume('sfx','Sounds','Chirps, thumps and the noise of coins.'),
+  ...(navigator.audioSession?[{k:'onSilent',label:'On silent',help:()=>Opts.onSilent?'You hear the game even when your phone is on silent.':'Quiet when your phone is on silent. Other apps keep playing.',vals:[true,false],names:['Play','Stay quiet']}]:[]),   // iPhone and iPad only
   {k:'textSpeed',label:'Text speed',help:'How fast people talk.',vals:[0,1,2],names:['Calm','Normal','Zippy']},
   {k:'frame',label:'Frame color',help:'The border around every text box.',vals:FRAMES.map((_,i)=>i),names:['Dusk','Ladybug','Moss','Truffle','Honey','Midnight']},
   {k:'run',label:'Running',help:()=>({auto:`Starts by itself after a few steps, or hold ${Input.label('run')}.`,hold:`Hold ${Input.label('run')} to run.`,always:`Always run. Hold ${Input.label('run')} to walk.`})[Opts.run],vals:['auto','hold','always'],names:['Auto','Hold','Always']},

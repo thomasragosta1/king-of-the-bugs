@@ -123,6 +123,7 @@ Must: show a one-screen how-to with the right button names before starting, work
 
 ## Sound
 `Music('name')` crossfades (same name = no restart), `Music(null)` silence. `Sfx('name',{v,r})`. Names in `audio/`. Unknown names are ignored.
+iPhones: the game plays even when the phone is on silent (`navigator.audioSession` type `playback`), unless `Opts.onSilent` is off or both volumes are at zero. If the sound clock stands still (after a call), the next tap builds a new sound system.
 
 ## Testing
 ```
