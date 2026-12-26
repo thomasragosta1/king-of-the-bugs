@@ -53,7 +53,7 @@ const World={
     if(!e.moving)return false;e.step++;const k=Math.min(1,e.step/e.dur);e.px=lerp(e.fx,e.x,k)*TS;e.py=lerp(e.fy,e.y,k)*TS;e.anim+=1/e.dur*2;e.arc=e.jump?Math.sin(k*Math.PI)*e.jump:0;if(k>=1){e.moving=false;e.px=e.x*TS;e.py=e.y*TS;e.arc=0;e.jump=0;return true;}return false;},
   // ── main update ──
   update(){
-    this.t++;const p=this.player;if(!p)return;if(Fish.now)Fish.update();const free=!Script.running&&this.lock<=0;
+    this.t++;const p=this.player;if(!p)return;School.update();if(Fish.now)Fish.update();const free=!Script.running&&this.lock<=0;
     // a finger that stays down leads the way, moving or not. Letting go of it after a while isn't another tap.
     if(Input.hold)this._press=(this._press||0)+1;else{if(this._press>32)Input.tap=null;this._press=0;}if(this.lock>0)this.lock--;
     this._ask=false;if(!free){this.path=null;this.later={};this._idle=0;}else if(p.moving){this._idle=0;this.remember();}else this.control();
@@ -69,7 +69,7 @@ const World={
   later:{},
   remember(){const l=this.later,at=this.t;if(Input.pressed('a'))l.a=at;if(Input.pressed('start')||Input.pressed('esc'))l.start=at;
     if(Input.tap&&!this.hudTap(Input.tap)&&Input.tap)l.tap=Object.assign({at},this.tileAt(Input.tap));for(const d of DIRN)if(Input.pressed(d))l.dir={d,at};},
-  tileAt(pt){return{x:Math.floor((pt.x/2+this.cam.x)/TS),y:Math.floor((pt.y/2+this.cam.y)/TS)};},
+  tileAt(pt){const px=pt.x/2+this.cam.x,py=pt.y/2+this.cam.y;return{x:Math.floor(px/TS),y:Math.floor(py/TS),px,py};},
   control(){
     const p=this.player,l=this.later,recent=at=>at!==undefined&&this.t-at<16;this.later={};
     if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return;}
@@ -95,7 +95,7 @@ const World={
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
     const pet=cont?null:this.petAt(wx,wy),on=pet&&this.targetAt(wx,wy);if(pet&&(!on||this.floor(on))&&Math.abs(wx-p.x)+Math.abs(wy-p.y)===1){this.path=null;this.pathDo=null;this.ask(pet);return;}
     let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
-    const f=cont||tgt?null:Fish.aim(wx,wy);if(f){this.path=f.path;f.tap=true;this.pathDo=()=>Fish.cast(f);this.ping(wx,wy);return;}   // water: walk to the bank and cast
+    const f=cont||tgt?null:Fish.aim(wx,wy,tile);if(f){this.path=f.path;f.tap=true;this.pathDo=()=>Fish.cast(f);this.ping(wx,wy);return;}   // water: walk to the bank and cast
     const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
   ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
   /** The way in, when you tap anywhere on a building that has one */
@@ -131,7 +131,7 @@ const World={
   /** What A would do now: faced tile first, then across counters, then any neighbour. */
   findTarget(){const p=this.player;let low=null;const at=d=>{let t=this.targetAt(p.x+DIRS[d][0],p.y+DIRS[d][1]);if(t&&t.counter)t=this.targetAt(p.x+DIRS[d][0]*2,p.y+DIRS[d][1]*2);return t&&!t.counter?t:null;},use=t=>{if(!t||t.counter)return false;if(!this.floor(t))return true;low=low||t;return false;};
     let t=at(p.dir);if(use(t))return t;t=this.targetAt(p.x,p.y);if(use(t))return t;for(const d of DIRN){t=at(d);if(t)t.turn=d;if(use(t))return t;}return low;},
-  findPrompt(){const t=this.findTarget();if(!t&&!this.player.moving){const c=Fish.spot();if(c){this.promptAt=Object.assign(c,{cast:true});return'Cast';}}this.promptAt=t;return t?t.label:'';},
+  findPrompt(){const t=this.findTarget();if(!t&&!this.player.moving){const c=Fish.spot();if(c){this.promptAt=Object.assign(c,{cast:true});return Fish.boils()?'Frenzy!':'Cast';}}this.promptAt=t;return t?t.label:'';},
   interact(){const t=this.findTarget(),p=this.player;if(!t||this.floor(t)){const f=this.petAt(p.x+DIRS[p.dir][0],p.y+DIRS[p.dir][1]);if(f){this.ask(f);return true;}}if(!t)return Happen.press()||Fish.cast();if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
     const o=t.obj,ob=o.o;if(ob.item&&typeof ob.item==='object'){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else{const w=typeof ob.text==='function'?ob.text():ob.text;if(w)Script.run(s=>s.read(w));}return true;},
   talkTo(e){const d=e.def;Script.run(async s=>{if(d.trainer&&!G.flags['beat_'+e.id]&&!d.talkFirst)await this.trainerFight(s,e);else if(typeof d.talk==='function')await d.talk(s,e);else if(d.trainer&&d.trainer.after)await s.say(e.id,d.trainer.after);else if(d.text||d.talk)await s.say(e.id,d.text||d.talk);});},

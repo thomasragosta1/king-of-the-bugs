@@ -108,7 +108,7 @@ class Fight{
     this.o=o;this.trainer=o.kind!=='wild';this.boss=!!o.boss;this.turn=0;this.over=null;this.nets=0;this.done=new Set();
     this.mine=G.party.map((b,i)=>new Fighter(b,'mine',i));
     const scale=1-.1*Math.min(3,o.tries||0);
-    this.foes=o.team.map(([id,lv,p],i)=>{const b=newBug(id,lv,p||{});if(this.boss)b.iv={hp:9,atk:9,def:9,spd:9};const f=new Fighter(b,'foe',i,{scale,look:p||{}});f.hp=f.max;if(o.first)f.hp=f.max*.85;return f;});
+    this.foes=o.team.map(([id,lv,p],i)=>{const b=newBug(id,lv,p||{});if(this.boss)b.iv={hp:9,atk:9,def:9,spd:9};const f=new Fighter(b,'foe',i,{scale,look:p||{}});f.hp=f.max;if(o.first)f.hp=Math.max(1,Math.round(f.max*(o.hp||.85)));return f;});
     this.a=this.mine.find(f=>f.hp>0)||this.mine[0];this.d=this.foes[0];this.a.fought=true;
     this.skipFoe=!!o.first;this.snacks=o.snacks!==undefined?o.snacks:this.boss?1:0;
     this.ally=o.ally?new Fighter(newBug(o.ally.bug[0],o.ally.bug[1],o.ally.bug[2]||{}),'ally',0):null;
