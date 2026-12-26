@@ -45,14 +45,14 @@ defQuest('c7_truck',{text:"Meet Felix at his truck on the road",map:'wreckage',a
 // Eleven parts under the sand. The first four are close to the hull, the rest are all over the place.
 const SPOTS=[[25,26],[41,24],[22,19],[30,31], [9,28],[24,11],[43,11],[51,21],[47,37],[25,35],[36,39]];
 /** Where each one came down, the way somebody who watched it fall would put it. Same order as SPOTS */
-const FELL=['just west of the ship','just east of the ship','by the broken engine, west of the ship','just south of the ship','far out west of the ship','by the big skull, northwest of the ship','northeast of the ship, past the north road','in the cactus garden, out east','southeast, by the line of bones','halfway between the ship and the camp','south of the ship, near the big road'];
+const FELL=['just west of the ship','just east of the ship','by the broken engine, west of the ship','just south of the ship','far out west of the ship','by the big skull, northwest of the ship','northeast of the ship, past the north road','east of the ship, in the cactus garden','southeast of the ship, by the line of bones','halfway between the ship and the camp','south of the ship, near the big road'];
 const NUM=['None','One','Two','Three','Four','Five','Six','Seven','Eight'],COMP=['east','southeast','south','southwest','west','northwest','north','northeast'];
 const found=()=>SPOTS.filter((q,i)=>flag('c7_p'+i)).length;
 const wave=()=>Q('c7_dig')?[0,1,2,3]:Q('c7_dig2')?[4,5,6,7,8,9,10]:[];
 const left=()=>wave().filter(i=>!flag('c7_p'+i));
-const Hunt={t:0,since:0,band:0,heat:0,ping:0,pulse:0,last:0,ask:0};
-/** Ask again and you hear about another one */
-const fell=()=>{const L=left();return L.length?FELL[L[Hunt.ask++%L.length]]:'around here';},togo=()=>NUM[(Q('c7_dig')?4:12)-found()]||'Some';
+const Hunt={t:0,since:0,band:0,heat:0,ping:0,pulse:0,last:0};
+/** Whoever you ask names the part nearest to you, the same one the camel is making a face about. Ask again and the answer is the same. */
+const fell=()=>{const n=nearest();return n?FELL[n[0]]:'around here';},togo=()=>NUM[(Q('c7_dig')?4:12)-found()]||'Some';
 /** The nearest part still in the ground: [index, distance in tiles] */
 function nearest(){const p=World.player;let b=null,bd=1e9;for(const i of left()){const d=Math.hypot(p.x-SPOTS[i][0],p.y-SPOTS[i][1]);if(d<bd){bd=d;b=i;}}return b===null?null:[b,bd];}
 /** No arrow at first: it's a game of hot and cold. Steinbeck gives in after a while (the test bot is told at once). */
@@ -243,7 +243,7 @@ const PIECES=[
     await s.say('cmd','Leave it. Hats on. We find the *King*, he signs, we all go *home*.',{pic:null});await s.say('eng','And if *Returns* gets here first?',{pic:null});await s.wait(40);
     await s.say('cmd',['Walk *normally*.','People here walk normally. I have read about it.'],{pic:null});
     s.sfx('static');await s.wait(50);s.shake(2,20);
-    await s.say(null,['*THE GRACE PERIOD FOR THIS PARCEL HAS ENDED.*','*A COLLECTION HAS BEEN ARRANGED.*','*PLEASE DO NOT GET UP.*']);
+    await s.say(null,['*YOU ARE LATE RETURNING THIS PARCEL.*','*SOMEBODY IS COMING TO PICK IT UP.*','*PLEASE DO NOT GET UP.*']);
     s.sfx('click');await s.wait(50);await s.read('That last voice was not anybody from the ship.');
     await got(s,'orb','You got the *black box*! It is warm on one side.');
   },
@@ -283,7 +283,7 @@ async function mount(s){
   if(c){const d=World.free(p.x-1,p.y,p)?-1:1;World.place(c,p.x+d*(World.free(p.x+d*2,p.y,p)?2:1),p.y);s.face('camel','player');s.face('player','camel');}
   await s.wait(20);await s.read('Steinbeck looks at the desert. He looks at your *legs*. He looks at the desert.');await s.emote('camel','...',50);
   s.sfx('chomp');s.shake(2,6);p.vz=5.4;p.z=.01;p.dir='down';await s.wait(26);setFlag('c7_ride');rideUpdate();p.z=0;p.vz=0;s.sfx('bounce');s.burst('player','dust',14,{c:'#f0d090',v:1.6});await s.wait(30);
-  await s.read('He puts you on his back, like a bag of *groceries*.');await s.emote('player','!',30);s.toast(`He is FAST. You still have the horn: ${Input.label('a')}`,{life:240});
+  await s.read('He puts you on his back, like a bag of *groceries*.');await s.emote('player','!',30);s.toast(`He is FAST. Press ${Input.label('a')} to honk.`,{life:240});
 }
 // ── a camel, kneeling: the sprite sinks and its legs fold ──
 const Knee={on:null,k:0,to:0,c:null};
@@ -299,11 +299,11 @@ async function getUp(s){Knee.to=0;await s.wait(36);if(Test.fast&&Knee.on){Knee.o
 // ═════════════ scenes at the wreck ═════════════
 async function wake(s){
   setFlag('noTravel');s.rest('wreckage',14,43,'down');await s.fadeOut(0);s.bars(true);s.music(null);await s.wait(50);
-  await s.read(['...','Something is chewing.','It is quite close.']);await s.wait(30);await s.read('It is your *sleeve*.');
+  await s.read(['...','Something is chewing.','It is very close.']);await s.wait(30);await s.read('It is your *sleeve*.');
   await s.chapter(7,'DUST');
   s.place('player',14,43,'left');s.place('steinbeck',12,43,'right');s.face('joad','down');
   await s.pan(33,21,1);await s.fadeIn(90);s.sfx('wind');await s.wait(90);s.mapMusic();await s.pan(14,43,150);World.cam.follow=true;await s.wait(20);await s.emote('player','!');await s.emote('steinbeck','...');
-  s.bars(false);setFlag('c7_woke');await s.say('joad','Hey. Over here. By the fire.');s.face('player','joad');
+  s.bars(false);setFlag('c7_woke');await s.say('joad','Hey. *North* of you. By the fire.');s.face('player','joad');
 }
 async function joadTalk(s){
   if(Q('c7')){
@@ -317,15 +317,15 @@ async function joadTalk(s){
     // the kneel
     s.music(null);const p=World.player;await s.wait(20);await s.walk('steinbeck',[p.x-2,p.y]);s.face('steinbeck','right');s.face('player','steinbeck');await s.emote('steinbeck','?',30);
     s.sfx('pop');const k=s.spawn({id:'kingbug',sprite:null,bugSprite:'pillbug',x:p.x-1,y:p.y,dir:'left'});k.vz=2;k.z=.01;await s.wait(40);
-    await s.read(['The *pillbug* has climbed out of your bag to see who is snuffling.','Steinbeck looks at him. He looks at Steinbeck.']);await s.wait(50);
+    await s.read(['The *pillbug* climbs out of your bag to see who keeps sniffing.','The camel looks at the pillbug. The pillbug looks at the camel.']);await s.wait(50);
     await kneel(s,'steinbeck');s.sfx('hum');await s.wait(80);await s.read('The camel *kneels*.');s.face('player','joad');await s.wait(40);await s.say('joad','Huh.');
-    await s.say('joad',['Never does that.','Not for me. Not for the mayor. Not for *soup*.']);
+    await s.say('joad',['*Steinbeck* never does that.','Not for me. Not for the mayor. Not for *soup*.']);
     await getUp(s);s.sfx('pop');s.despawn('kingbug');s.mapMusic();
-    await s.say('joad',"Rest here any time. Kettle's on.");s.heal();
+    await s.say('joad',"Rest here anytime. Kettle's on.");s.heal();
     await s.say('joad',['Two people up at your big silver ship. Pulling pieces off it.','*Northeast*. Follow the path up.']);s.quest('c7_wreck');return;
   }
   if(Q('c7_wreck')||Q('c7_learn')){const c=await s.choose('joad',"Those two are still at your ship. *Northeast*, up the path. Tea first?",['Yes please','Not now']);if(c===0){s.sfx('eat');s.heal();await s.say('joad','Good for bugs too.');}else await s.say('joad','Hm.');return;}
-  if(Q('c7_dig')||Q('c7_dig2')){const c=await s.choose('joad',`Saw one land *${fell()}*. Camel's face tells you when you're close.`,['Rest a while','Back to it']);if(c===0){s.sfx('eat');s.heal();await s.say('joad','There.');}return;}
+  if(Q('c7_dig')||Q('c7_dig2')){const c=await s.choose('joad',`Saw one come down *${fell()}*. Camel's face tells you when you're close.`,['Rest a while','Back to it']);if(c===0){s.sfx('eat');s.heal();await s.say('joad','There.');}return;}
   if(flag('gameDone')){await s.say('joad',['Heard you were on the moon.','How was it?']);await s.say('joad','Hm. Quiet, I bet.');return;}
   if(Q('c7_truck'))return s.say('joad',['Felix is on the big road with his truck. *East* of here.','He waved. Both arms.']);
   await s.say('joad','Hm.');
@@ -336,9 +336,9 @@ async function wreckTalk(s,e){
   if(Q('c7'))return s.say(e.id,e.id==='rax'?["Shh. I'm selling a *door*.","If you're lost, ask Joad. He's by the fire, *southwest* of here."]:["Kid, what happened to your *arm?*","Go see Joad. He's by the fire, *southwest* of here. We'll be here a while."]);
   if(Q('c7_wreck'))return raxZara(s);
   if(Q('c7_learn'))return e.id==='rax'?teachDig(s):s.say('zara',['Go on, tell Rax which bug should learn to dig.','Rax tried to learn it himself. It was a long week.']);
-  if(e.id==='rax')return s.say('rax',[pick(["I found a spring! It's mine till you say it isn't.","If it's shiny it's yours. If it's shiny and *small*, let's talk.","That camel is better than any machine."]),'Walk around and watch his face. *Red* lights mean dig!']);
-  await s.say('zara',`${togo()} to go. I saw one land *${fell()}*.`);
-  const c=await s.choose('zara','Bugs look tired. Juice?',['Yes please','No thanks']);if(c===0){s.heal();await s.say('zara','There. On the house. The house fell out of the sky.');}
+  if(e.id==='rax')return s.say('rax',[pick(["I found a spring! It's mine till you say it isn't.","If it's shiny it's yours. If it's shiny and *small*, let's talk.","That camel is better than any machine."]),"Walk around and watch the camel's face. *Red* lights mean dig!"]);
+  await s.say('zara',`${togo()} to go. I saw one come down *${fell()}*.`);
+  const c=await s.choose('zara','Your bugs look tired. Juice?',['Yes please','No thanks']);if(c===0){s.heal();await s.say('zara','There. No charge. You fell out of the *sky*.');}
 }
 async function dentTalk(s,e){
   if(e.id==='zara'){const c=await s.choose('zara',flag('gameDone')?["He's opened a *second* dent. He dug it himself. It's not the same."]:["Forty people yesterday. To look at a *hole*.","He's unbearable. Juice?"],['Yes please','No thanks']);if(c===0){s.heal();await s.say('zara','On the house. We could *buy* a house.');}return;}
@@ -359,7 +359,7 @@ async function raxZara(s){
     await s.say('rax',"It's a door to four hundred coins, Zara.");
     await s.camBack();await s.emote('rax','!');s.face('rax','player');s.face('zara','player');
     await s.say('rax',['Oh, look. A customer.']);
-    await s.say('rax',["Finders keepers. That's the whole law out here.",'It was a short meeting.']);
+    await s.say('rax',["Finders keepers. That's the only law out here.",'We had one meeting. It was *short*.']);
     const c=await s.choose('zara','Can we help you?',['That is my ship.','I fell out of that.','I want the door.']);
     if(c===0)await s.say('zara','Got a receipt? Nobody ever has a receipt.');
     if(c===1)await s.say('rax','Then finders keepers, we found *you*.'),await s.say('zara',"No, Rax. We have nowhere to put a *kid*.");
@@ -371,14 +371,14 @@ async function raxZara(s){
     await s.battle({name:'WANDERER RAX',sprite:'rax',who:'rax',team:[['darkbeetle',29],['dlocust',29],['desertant',30]],bg:'desert',money:420,intro:'Finders keepers!',lose:'Losers... weepers.'});
     setFlag('c7_rax');await s.say('rax',"Huh. Zara, this kid's got *technique*.");
   }
-  s.face('zara','player');await s.say('zara',['Hold still, everybody. Juice.',"I don't fight tired bugs. It's rude, and it's over too fast."]);s.heal();
+  s.face('zara','player');await s.say('zara',['Time out, everybody. Your bugs look tired. *Juice*.',"I don't fight tired bugs. It's rude, and it's over too fast."]);s.heal();
   if(!flag('c7_zara')){
     await s.battle({name:'DUNE SCOUT ZARA',sprite:'zara',who:'zara',team:[['velvetant',30],['camelspider',30],['scorpion',30]],bg:'desert',money:460,intro:'Now we can do this right.',lose:'That was *lovely*.'});
     setFlag('c7_zara');
   }
   s.heal();s.mapMusic();
   await s.say('zara',"All right. It's your ship. We'll put the door back.");s.face('rax','zara');await s.say('rax',"But I took it off so *nicely*.");s.face('rax','player');
-  await s.say('zara',['Parts flew off it when it hit. They went in *deep*.','Twelve of them, we figure. And a shovel just makes the sand laugh.']);
+  await s.say('zara',['Parts flew off it when it hit. They went in *deep*.','Twelve of them, we figure. A shovel is no good. The sand slides right back in.']);
   await s.say('rax','You need a bug that can really *dig*. Here. This scroll was wrapped around a sandwich.');
   if(!hasItem('digscroll'))await s.give('digscroll');
   s.quest('c7_learn');await teachDig(s);
@@ -387,7 +387,7 @@ async function teachDig(s){
   if(!Q('c7_learn'))return;const known=G.party.find(b=>b.moves.includes('Dig'));let b=known;
   if(!known){const i=await s.choose('rax','So. Which bug learns to *dig*?',G.party.map(b=>bugName(b)),{});b=G.party[Math.max(0,i)];
     if(await ItemUse.learn(b,'Dig'))await s.read(`*${bugName(b)}* learned *DIG*!`);
-    else await s.read(`*${bugName(b)}* read the scroll, and would rather not use it in a fight. It will dig, though.`);}
+    else await s.read(`*${bugName(b)}* won't use *DIG* in a battle. But it will dig out here any time you ask.`);}
   setFlag('taughtDig');
   // a first go, right here
   await s.say('zara','Try it. Anywhere. Well. Not under *me*.');
@@ -397,8 +397,8 @@ async function teachDig(s){
   // enter Steinbeck
   s.music(null);await s.wait(10);const p=World.player;s.hide('steinbeck');s.companion('camel');s.sfx('grass');const c=World.ent('camel');
   if(c){World.place(c,p.x-7,p.y);await s.walk('camel','r6',{speed:9});s.face('camel','player');}s.mapMusic();
-  await s.say('zara',["That's Joad's camel. He can smell metal through ten feet of sand.","Four parts fell close around the ship. Walk around it and *watch his face*."]);
-  await s.say('rax',['Blue lights, you are cold. *Red* lights, you are hot.',"If he sticks his tongue out, you're standing right on it. *Dig!*"]);
+  await s.say('zara',["That's *Steinbeck*, Joad's camel. He can smell metal through ten feet of sand.","Four parts fell close around the ship. Walk around it and *watch his face*."]);
+  await s.say('rax',['Five lights, next to his face. *Blue* means you are cold. *Red* means you are hot.',"All five lit up, and his tongue out? You're standing right on it. *Dig!*"]);
   await s.read(`When all five lights are on, press *${Input.label('a')}* to dig.`);
   Hunt.since=0;s.quest('c7_dig');
 }
@@ -410,7 +410,7 @@ async function felixArrives(s){
   s.spawn({id:'felix',sprite:'felix',x:p.x+side*far,y:p.y,dir:side>0?'left':'right'});if(far>1)await s.walk('felix',(side>0?'l':'r')+(far-1),{speed:5});
   s.sfx('squeak');s.shake(2,8);await s.jump('felix',3);s.face('player','felix');
   await s.say('felix',['*I SAW IT!*','I saw it! I saw it come *down!*']);
-  await s.say('felix',["I've pointed a telescope at the sky for eleven years. *Eleven.* Do you know what I'd seen?",'A trash bag.']);
+  await s.say('felix',["I've pointed a telescope at the sky for eleven years. *Eleven.* Do you know what I saw?",'A trash bag.']);
   await s.wait(30);await s.say('felix','And last night, a *SPACESHIP!* I was brushing my TEETH!',{mood:'happy'});
   s.sfx('squeak');await s.emote('felix','sweat',40);await s.read('He is crying so hard his glasses have come off. He is *beaming*.');
   s.face('camel','felix');await s.emote('camel','heart',40);await s.read('Steinbeck licks his face, once, all the way up.');
@@ -524,7 +524,7 @@ defMap('wreckage',{
   ],
   npcs:[
     {id:'joad',sprite:'joad',x:14,y:41,dir:'down',if:()=>!R('c7_rest')||R('c7_truck')&&!DONE(),talk:joadTalk},
-    {id:'steinbeck',sprite:'camel',x:11,y:44,dir:'right',if:()=>G.companion!=='camel'&&!R('c7_dig'),talk:s=>s.say('steinbeck',pick(['He chews. He considers you. He chews.','He smells of hay, and somehow of soap.']),{name:'STEINBECK'})},
+    {id:'steinbeck',sprite:'camel',x:11,y:44,dir:'right',if:()=>G.companion!=='camel'&&!R('c7_dig'),talk:s=>s.read(pick(['The camel chews. He thinks about you. He chews some more.','The camel smells like hay, and somehow like soap.']))},
     {id:'rax',x:()=>DONE()?31:31,y:()=>DONE()?24:26,dir:()=>DONE()?'down':'up',if:()=>!R('c7_rest')||dentOpen(),talk:wreckTalk},{id:'zara',x:35,y:()=>DONE()?24:26,dir:()=>DONE()?'left':'up',if:()=>!R('c7_rest')||dentOpen(),talk:wreckTalk},
     {id:'felix',x:()=>R('c7_truck')?49:28,y:()=>R('c7_truck')?47:22,dir:()=>R('c7_truck')?'left':'down',if:()=>flag('c7_felix')&&(!R('c7_rest')||Q('c7_truck')),talk:felixTalk},
     {id:'gus7',x:29,y:7,dir:'right',if:()=>R('c7_rest')||DONE(),trainer:{sight:5,bg:'desert',money:380,if:()=>R('c7_rest'),team:[['camelspider',31],['scorpion',31]],before:['I guard the *desert*. All of it.','I count it every morning. So far it\'s all *there*.'],won:'Pass, friend. You haven\'t *taken* any.'},talk:s=>s.say('gus7',Q('c7_rest')?["Looking for Joad's Rest? Keep going *north*, right up this road.",'Shake your shoes out first.']:Q('c7_pit')?['The pit? *East* of the ship. Follow the bones.',"Don't bring any of it back. It's been *counted*."]:Q('c7_truck')?["There's a truck running on the big road, way down *south*.","It's shaking my sand."]:['If there\'s sand in your shoes, I\'ll need it *back*.','There are a lot of us Guses. One guards mushrooms. One guards a *roof*. I got the desert.'])},
@@ -546,7 +546,7 @@ defMap('wreckage',{
 async function campRest(s){s.sfx('heal');s.heal();await s.read('You sit by the fire for a while. Everybody feels better.');}
 async function felixTalk(s){
   if(Q('c7_truck'))return driveOff(s);
-  await s.say('felix',[pick(["I'm not hugging it. I'm *measuring* it. With my arms.",'It has cup holders! I never drew any *cup holders!*','Do you hear that hum? No? It is mostly me.']),`${togo()} parts to go! Zara says one fell *${fell()}*.`]);
+  await s.say('felix',[pick(["I'm not hugging it. I'm *measuring* it. With my arms.",'It has cup holders! I never drew any *cup holders!*','Do you hear that hum? No? It is mostly me.']),`${togo()} parts to go! I did the math. One fell *${fell()}*.`]);
 }
 /** What's left of the inside: four seats, one of them missing its cushion */
 /** The bridge, one crash later: sand coming in at one side, sky coming in at the top */
@@ -703,7 +703,7 @@ defMap('joadsrest',{
   ],
   npcs:[
     {id:'joad',sprite:'joad',x:29,y:36,dir:'left',if:()=>!R('c7_truck')||DONE(),talk:restJoad,light:{r:30}},
-    {id:'steinbeck',sprite:'camel',x:31,y:39,dir:'left',if:()=>G.companion!=='camel'&&(R('c7_bed')||DONE()),talk:s=>s.say('steinbeck',flag('gameDone')?'He looks at the pillbug. He kneels. Then he goes back to his hay.':'He chews. It sounds like approval.',{name:'STEINBECK'})},
+    {id:'steinbeck',sprite:'camel',x:31,y:39,dir:'left',if:()=>G.companion!=='camel'&&(R('c7_bed')||DONE()),talk:s=>s.read(flag('gameDone')?'Steinbeck looks at the pillbug. He kneels. Then he goes back to his hay.':'Steinbeck chews. It sounds like a yes.')},
     {id:'judge',x:44,y:22,dir:'right',if:awake,talk:pageant},
     {id:'felix',x:32,y:3,dir:'left',if:()=>!R('c7_truck'),talk:s=>s.say('felix',R('c7_pit')?"I haven't slept. I drew a new fin. I drew it on my *arm*.":["There's so much *sky* here. They're just leaving it out!",Q('c7_rest')?"Joad's at the big fire, just south of the lake. He's waiting for you!":Q('c7_bed')?"Get some *sleep!* Joad's big tent, on the north side of the lake.":Q('c7_fire')?"Is it supper? Joad's fire is just south of the lake. I'll follow the smell.":flag('c7_sweet')?"I saw the camel show from up here. I'm *still* crying.":"Go and see the camel show! *East* side of the lake. I'd come, but I'm crying again."])},
     {id:'rax',x:24,y:36,dir:'right',if:()=>Q('c7_rest')||Q('c7_bring')||Q('c7_fire')||Q('c7_bed'),talk:s=>s.say('rax',Q('c7_rest')?["Smells good, huh? Joad's right there by the fire.",'Talk to him first. He has *rules* about supper.']:Q('c7_fire')?'You got all three? Tell *Joad!* I can hear my stomach.':Q('c7_bed')?["Bed's the big tent, on the *north* side of the lake.",'I call the good cushion.']:["I brought something true. It's a bill.","He won't take it."])},
@@ -799,7 +799,7 @@ async function pageant(s){
   await s.say('nella',"...Moo?");await s.wait(40);
   s.sfx('hop');await s.all(s.walk('deet','d2 r5',{speed:5}),s.walk('nella','d3 r4',{speed:5}));s.despawn('deet');s.despawn('nella');
   s.mapMusic();setFlag('c7_sweet');await s.camBack(30);
-  await s.say('judge',['First prize, *Steinbeck!* Second prize, Trevor.','He did have lovely legs. All *eight*.']);
+  await s.say('judge',['First prize, *Steinbeck!* Second prize, Trevor.','Trevor did have nice legs. All four, in matching *boots*.']);
   s.sfx('fanfare');await s.read(['The honeyed dates are yours. Steinbeck has already eaten one.',`You got *something sweet*! (${brought()} of 3)`]);
   if(brought()===3)s.quest('c7_fire');await whatsNext(s,'judge');
 }
@@ -831,14 +831,14 @@ Scenes.register('ch07_stone',{
 });
 async function tablet(s){
   if(flag('c7_true'))return s.read('A clean square on the floor where a doorstop used to be.');
-  await s.read('The doorstop. A flat gray stone. There are lines and boxes pressed into it, like a *form*.');
+  await s.read(['A flat gray stone is holding the door open. It is Abel\'s old *doorstop*.','There are lines and boxes pressed into it, like a *form*.']);
   if(!Q('c7_bring'))return;setFlag('c7_abel');
   s.music(null);await s.wait(20);const done=Scenes.push('ch07_stone',{}),D=Scenes.top;await s.wait(50);await s.read('The *pillbug* climbs out of your bag, walks down your arm, and sits on the stone.');await s.wait(40);
   await s.say('abel',"That? That's not for sale. I dug it up when I put in the *toilet*.");
   for(let i=0;i<4;i++){s.sfx('dig',{v:.5});for(let k=0;k<12;k++){D.clean=Math.min(1,D.clean+1/48);await s.wait(1);}await s.wait(10);}D.clean=1;s.sfx('stamp');await s.wait(70);
   D.lines=1;s.sfx('stamp',{v:.5});await s.wait(60);D.lines=2;s.sfx('stamp');await s.wait(80);await s.say('abel',['...','One of the *boxes* is checked.']);await s.read('*NOT EVOLVED YET.*');await s.wait(30);
   if(Scenes.top===D)Scenes.pop();await done;
-  await s.emote('abel','!',40);await s.say('abel',["It's a trick. It's a *fish* playing a trick.","...That's four hundred million years old. That's the only true thing I've ever *sold*."]);
+  await s.emote('abel','!',40);await s.say('abel',["It's a fake. Somebody *made* this. I would know. I make all the others.","...No. It's four hundred million years old. It's the only true thing I've ever *sold*."]);
   await s.say('abel',"I'm not even selling it.");await s.give('slip',1,{desc:false,text:'You got a "SORRY WE MISSED YOU", in stone!'});
   setFlag('c7_true');s.sfx('fanfare');await s.read(`You got *something true*! (${brought()} of 3)`);s.mapMusic();if(brought()===3)s.quest('c7_fire');await whatsNext(s,'abel');
 }
@@ -855,7 +855,7 @@ const tent=(id,name,o)=>defMap(id,Object.assign({name,theme:'tent',music:'desert
 tent('teatent',"CLOVE'S TEA TENT",{back:[12,21],objects:[...seats,...lamps(3,5,7,9),...[4,5,6,7].map(x=>['ch07_table',x,3,{e:x===4?0:x===7?2:1}]),['pottery',1,2,{}],['pottery',11,2,{v:1}],['rug_market',2,7,{flat:true,solid:false}]],
   npcs:[{id:'clove',x:6,y:2,dir:'down',talk:teaTalk},{id:'tea_man',name:'REGULAR',sprite:'fisher',x:2,y:5,dir:'right',talk:chat("Forty years I have come here. I don't even *like* tea.","She smiled at me this morning. Or it was steam.",'We are getting married. I had to ask from the *roof*.')}]});
 tent('abeltent',"HONEST ABEL'S",{back:[6,28],objects:[...lamps(3,9),['ch07_table',4,3,{e:1}],['ch07_table',8,3,{e:1}],
-    ['pottery',1,2,{label:'Look',talk:fake('An urn. *2000 B.C.* is written on the bottom. In pen.','They knew it was B.C.! Very *organised* people.')}],
+    ['pottery',1,2,{label:'Look',talk:fake('An urn. *2000 B.C.* is written on the bottom. In pen.','They knew it was B.C.! Very *organized* people.')}],
     ['ch07_parsnip',10,3,{label:'Look',talk:fake('Tooth of the *Terrible Lizard*. It is a parsnip.','It was a *vegetarian* lizard.')}],
     ['pottery',10,6,{v:2,label:'Look',talk:fake(['*CROWN OF THE KING OF THE BUGS.*',"It's a napkin ring. It is very small.","The pillbug tries it on. It nearly fits."],'Tiny king. Tiny crown. It all *adds up*.')}],
     ['ch07_cheese',9,8,{label:'Look',talk:fake('The *first wheel ever made*. It is a cheese.','And it still *rolls!*')}],
@@ -874,7 +874,7 @@ tent('oomtent',"MADAME OOM SEES",{back:[12,28],light:()=>'#9a88c8',objects:[...s
 tent('dunetent','DUNE GENERAL',{back:[6,21],objects:[...lamps(4,8),['crate_stack',1,4,{}],['haystack',9,7,{}],['rug_market',2,7,{flat:true,solid:false,v:1}],...[4,5,6,7].map(x=>['ch07_table',x,3,{e:x===4?0:x===7?2:1}]),['shelf_shop',1,2,{}],['shelf_shop',9,2,{}],['pottery',1,6,{}]],
   npcs:[{id:'dune_keep',x:6,y:2,dir:'down',talk:async s=>{await s.say('dune_keep',flag('gameDone')?"I've put sand on the menu. As a *joke*. It outsells hats.":'Hats, honey, hope. Everything but sand.');await s.shop(['honey','nectar','jelly','leafwrap','silknet','thornoil','waxcoat','citronella','sugarwater','coffee',{gear:['hat','safari']},{gear:['hat','straw']}],{title:'DUNE GENERAL',keeper:'dune_keep'});}}]});
 tent('joadtent',"JOAD'S BIG TENT",{back:[18,13],objects:[...lamps(5,8),['ch07_seat',9,7,{c:1}],['ch07_seat',8,7,{c:0}],['pottery',1,5,{v:1}],['ch07_cushions',4,3,{id:'cushions',label:()=>'Sleep',talk:sleepHere}],['bug_hotel',1,2,{label:'Open',talk:s=>s.scene('hotel')}],['pottery',11,2,{}],['rug_market',2,7,{flat:true,solid:false,v:2}]],
-  npcs:[{id:'inn_guest',name:'GUEST',sprite:'business',x:10,y:4,dir:'left',talk:chat('I came for one night. In the spring. I sell *umbrellas*.','Sold one! She is using it as a boat.','I live here now. I have never been so poor or so *tan*.')}]});
+  npcs:[{id:'inn_guest',name:'GUEST',sprite:'business',x:10,y:4,dir:'left',talk:chat('I came for one night. In the spring. I sell *umbrellas*.','I finally sold an *umbrella!* The lady is using it as a boat.','I live here now. I have never been so poor or so *tan*.')}]});
 defObj('ch07_cushions',{w:3,h:2,size:[48,34],art(p){const cs=['#d86048','#3f9c94','#e8b840','#7a58b0','#e8e0d0'];p.ell(24,24,22,8,'#8a3c4c');p.ell(24,22,21,7,'#b85060');[[10,18,2],[20,13,0],[31,14,1],[39,19,3],[25,21,4]].forEach(([x,y,c])=>{p.ell(x,y,7,5,cs[c]);p.ell(x-1,y-2,4,1.6,mixHex(cs[c],'#ffffff',.35));p.set(x,y,mixHex(cs[c],'#000000',.35));});p.outline('auto');}});
 
 async function sleepHere(s){
@@ -935,10 +935,10 @@ async function campfire(s){
   s.place('joad',29,36,'left');s.spawn({id:'felix2',sprite:'felix',name:'DR. FELIX',x:30,y:38,dir:'left'});await s.wait(20);s.bars(true);await s.pan(27,37,1);await s.fadeIn(50);s.music('night');await s.wait(40);
   if(!flag('c7_supper')){
     await s.read('The tea goes around. The dates go around. The stone goes around, and nobody laughs at it.');
-    await s.say('rax',"Four hundred million years, and *you were out*.");await s.say('felix',"I'm not crying. It's the smoke. The smoke is *very moving*.");
-    await s.say('zara',"Joad. You haven't put one in. Something true.");await s.wait(70);await s.emote('joad','...',50);await s.say('joad','Hm.');await s.wait(60);
+    await s.say('rax',"Four hundred million years ago somebody came to the door, and nobody was *home*.");await s.say('felix',"I'm not crying. It's the smoke. The smoke is *very moving*.");
+    await s.say('zara',"Joad, it's your turn. Tell us something *true*.");await s.wait(70);await s.emote('joad','...',50);await s.say('joad','Hm.');await s.wait(60);
     await s.say('joad',['Ten years ago I walked a different road.','Up north. Past a place they call the *Hollow*.']);
-    await s.wait(30);s.sfx('hum',{v:.4});await s.say('joad','One night I was on it, headed *east*.');setFlag('c7_supper');
+    await s.wait(30);s.sfx('hum',{v:.4});await s.say('joad',['One night I was on it.',"I'll show you. You be me. Walk *east*."]);setFlag('c7_supper');
   }
   s.bars(false);await s.fadeOut(60,'#0c1030');s.quest('c7_white');await s.warp('whitenight','start','right',undefined,'none');
 }
@@ -1044,13 +1044,13 @@ async function kidDigs(s){
   await s.wait(30);await s.emote('joad','...',50);
   if(c<2){await s.say('joad','Hm.');await s.wait(40);await s.say('joad',["Then you tell 'em from me.","They dig all right."]);}
   else{await s.wait(30);await s.say('joad','Yep.');}
-  await s.wait(30);s.music('night');await s.say('rax',["...","Well, *I'm* not going after that. All I have is a bill."]);s.bars(false);
+  await s.wait(30);s.music('night');await s.say('rax',["...","Well, I can't top *that*. All I brought is a bill."]);s.bars(false);
   await s.say('joad',"Bed. The big tent, *north* side of the lake. We'll find your hole in the morning.");s.despawn('felix2');await s.camBack();s.mapMusic();
 }
 
 // ═════════════ the pit ═════════════
 // A funnel: the rim (A), a ring cut in two (B west, C east), and the bowl (D), joined by slides of running sand.
-// Stamping on a drum stone gives the Old Antlion hiccups, and every slide in the pit turns round.
+// Stomping on a drum stone gives the Old Antlion hiccups, and every slide in the pit turns round.
 const CH=[{x:12,y:9,w:2,h:4,d:'down'},{x:20,y:33,w:5,h:2,d:'left'},{x:28,y:17,w:2,h:6,d:'down'},{x:32,y:11,w:2,h:4,d:'down'}];
 const inChute=(x,y)=>CH.find(c=>x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h);
 const calm=()=>flag('c7_calm'),flow=c=>flag('c7_up')?OPP[c.d]:c.d;
@@ -1077,6 +1077,18 @@ async function stamp(s){
   for(let k=0;k<3;k++){await s.jump('player',1.6);s.sfx('drop',{pitch:.6+k*.1});await s.wait(4);}
   if(!flag('c7_stamped')){setFlag('c7_stamped');await s.wait(30);await s.pan(22,22,50);await hiccup(s);await s.wait(20);await s.read('*Hic.*');await s.wait(16);await s.camBack(40);await s.read(['The sand on all the slides stops. It thinks about it.','Then it starts running *backward*.']);}
   else{await hiccup(s);s.toast(flag('c7_up')?'Hic! The sand runs UP.':'Hic! The sand runs DOWN.');}
+  await pitCall(s);
+}
+/** Zara can see the whole pit from the rim, so she yells down what comes next: whenever you land, and whenever the sand turns around. */
+const pitWay=(x,y)=>COMP[(Math.round(Math.atan2(y-World.player.y,x-World.player.x)/(Math.PI/4))+8)%8];
+async function pitCall(s){
+  const p=World.player;if(!Q('c7_bottom')||calm()||inChute(p.x,p.y))return;const t=shelf(p.x,p.y),up=!!flag('c7_up'),yell=a=>s.say('zara',a,{name:'ZARA, YELLING'});
+  if(t==='D')return s.say('oldant',`*Hic.* Over here. Just *${pitWay(22,24)}* of you.`,{name:'OLD ANTLION'});
+  const q={A:[12,9],B:[20,33],C:[28,17],E:[32,11]}[t],to=pitWay(...q),stone=pitWay(...DRUM[t]),far=Math.hypot(p.x-DRUM[t][0],p.y-DRUM[t][1])>7;
+  if(up===(t==='B'))return yell({A:`Now it runs *down!* The first slide is *${to}* of you!`,B:`Yes! They all turned around! Now take that slide, just *${to}* of you!`,C:`Now it runs *down!* The last slide is just *${to}* of you!`,E:`Now it runs *down!* Ride it back, just *${to}* of you!`}[t]);
+  if(t==='E')return yell([`That slide only goes to a ledge! *Stomp* on the round stone, just *${stone}* of you.`,'Then ride the slide back *down!*']);
+  if(far)return yell([`${t==='C'?'One more slide!':'The next slide is'} ${t==='C'?'Far':'far'} *${stone}* of you, next to a round stone!`,'It runs the *wrong way*. So *stomp* on the stone first!']);
+  return yell(`That slide runs the wrong way! *Stomp* on the round stone, just *${stone}* of you!`);
 }
 async function slide(s){
   const p=World.player;let c=inChute(p.x,p.y);if(!c||calm())return;const d=flow(c);s.sfx('wind',{v:.6});let i=0;
@@ -1084,6 +1096,7 @@ async function slide(s){
   p.dir=d;G.x=p.x;G.y=p.y;if(i>1){s.sfx('drop');World.burst(p.px+8,p.py+14,'dust',8,{c:'#f8dca0'});}
   else if(!flag('c7_pushed')){setFlag('c7_pushed');await s.read('The sand is running the wrong way. It carries you right back, very politely.');}
   if(!flag('c7_shade')&&Q('c7_bottom')&&!inChute(p.x,p.y)&&shelf(p.x,p.y)==='B')await shade(s);
+  await pitCall(s);
 }
 /** Camel spiders really do this. They are not chasing you. They want the shade. */
 async function shade(s){
@@ -1145,7 +1158,7 @@ defMap('antlionpit',{
     '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
   ],/*end*/
   objects:[
-    ...Object.keys(DRUM).map(k=>['ch07_drum',DRUM[k][0],DRUM[k][1],{id:'drum'+k,label:'Stamp',talk:stamp}]),
+    ...Object.keys(DRUM).map(k=>['ch07_drum',DRUM[k][0],DRUM[k][1],{id:'drum'+k,label:'Stomp',talk:stamp}]),
     ['antlion_pit',19,21,{}],['ch07_float',21,23,{id:'float',if:()=>!flag('gameDone')}],['dungball',22,23,{if:'gameDone',text:['A ball of sand and silk, the size of a soccer ball. It is snoring.','A note: *BACK IN SPRING. WITH WINGS.*']}],
     ['sand_skull',12,24,{text:'The Old Antlion keeps the ones he liked.'}],['bones',35,33,{}],['bones',25,26,{}],['bones',17,20,{seed:2}],['bones',7,27,{seed:1}],['bones',38,29,{seed:3}],['boulder',29,8,{}],['boulder',13,16,{}],['boulder',30,36,{}],['cactus',26,5,{}],['cactus',5,20,{}],['cactus',40,25,{}],['cactus_flower',10,28,{}],['cactus',35,20,{}],['tumbleweed',19,41,{}],['tumbleweed',27,18,{}],['rock',31,40,{}],['dune_grass',9,34,{}],['dune_grass',33,16,{}],['dune_grass',36,37,{}],
     ['sign',25,3,{text:['*PIT.*','Under it, in smaller writing: "TOLD YOU."']}],
@@ -1153,7 +1166,7 @@ defMap('antlionpit',{
   ],
   npcs:[
     {id:'zara',x:20,y:6,dir:'down',if:()=>R('c7_pit')&&!R('c7_truck'),talk:pitTalk},{id:'rax',x:23,y:6,dir:'down',if:()=>R('c7_pit')&&!R('c7_truck'),talk:pitTalk},
-    {id:'steinbeck',sprite:'camel',x:18,y:6,dir:'down',if:()=>R('c7_pit')&&!R('c7_truck'),talk:s=>s.say('steinbeck','He has looked down the hole. He has decided to help from *up here*.',{name:'STEINBECK'})},
+    {id:'steinbeck',sprite:'camel',x:18,y:6,dir:'down',if:()=>R('c7_pit')&&!R('c7_truck'),talk:s=>s.read('Steinbeck looked down the hole. He has decided to help from *up here*.')},
     {id:'grand1',sprite:null,bugSprite:'antlion',x:34,y:24,dir:'down',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},{id:'grand2',sprite:null,bugSprite:'antlion',x:35,y:24,dir:'down',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},
     {id:'oldant',sprite:null,bugSprite:'antlion',x:22,y:24,dir:'down',if:()=>calm()&&!flag('gameDone')||Q('c7_bottom'),talk:oldAnt},
   ],
@@ -1174,7 +1187,7 @@ function chuteDraw(X,cx,cy,t){
     if(!still)for(let k=0;k*32<W;k++){const sy=Math.round(wrap(k*32+o));X.globalAlpha=.6;X.fillStyle='#a8642c';for(let j=0;j<4;j++){X.fillRect(w/2-1-j*2,sy-j*dir,2,2);X.fillRect(w/2-1+j*2,sy-j*dir,2,2);}X.globalAlpha=1;}
     X.restore();}
 }
-const WAYDOWN=['Three sand slides. One just *southwest* of here, one at the far *south*, the last on the *east* side.','If a slide runs the wrong way, *stamp* on a round stone. He hiccups, and they all turn around.'];
+const WAYDOWN=['Three sand slides take you down. The first is just *southwest* of here.','The next is at the far *south*. The last is on the *east* side.','There is a round stone near each one. If a slide runs the wrong way, *stomp* on the stone.','He hiccups, and they all turn around.'];
 async function pitTalk(s,e){
   if(Q('c7_pit')){
     s.rest('antlionpit',22,3,'down');await s.say('zara',"There's your hole. Don't lean.");await s.say('rax',"I *leaned*.");
@@ -1186,14 +1199,14 @@ async function pitTalk(s,e){
     if(c===2)await s.say('rax',"It's a good pamphlet. It has a *diagram*.");
     await s.say('zara',["Somebody has to go down and talk to him. *You're* the smallest.",...WAYDOWN]);s.mapMusic();s.quest('c7_bottom');return;
   }
-  if(Q('c7_bottom'))await s.say(e?e.id:'zara',e&&e.id==='rax'?['Sand going the wrong way? *Stamp* on a round stone.','He hiccups, and every slide turns around. He *hates* it.']:WAYDOWN);
+  if(Q('c7_bottom'))await s.say(e?e.id:'zara',e&&e.id==='rax'?['The first slide is just *southwest* of here. It runs *down*. Hop on!','Sand going the wrong way? *Stomp* on the round stone near the slide. He hiccups, and they all turn around.']:WAYDOWN);
   const c=await s.choose(e?e.id:'zara','Juice?',['Yes please','Not now']);if(c===0){s.heal();await s.say(e?e.id:'zara','Watch the edge. It moves.');}
 }
 async function grandsons(s){
   if(flag('c7_grand')||!Q('c7_bottom'))return;s.face('player','grand1');await s.emote('grand1','!',26);
   await s.say('grand1',['Halt. Grandpa is not seeing visitors.']);await s.say('grand2','Grandpa is seeing *everything*. He is really high up.');await s.say('grand1','*Derek.*');
   await s.battle({name:'THE GRANDSONS',sprite:'bug:antlion',who:'grand1',team:[['antlion',32],['antlion',32]],bg:'pit',money:300,intro:'We will tell on you.',lose:'We will tell on you *slightly later*.'});
-  await s.say('grand2',"Is it about the thing he ate? He *told* us not to eat things.");await s.say('grand1',['The slide down to him is *northwest* of here. Be nice. He is *sensitive*.','If it runs up, stamp on the round stone beside it.']);
+  await s.say('grand2',"Is it about the thing he ate? He *told* us not to eat things.");await s.say('grand1',['The slide down to him is *northwest* of here. Be nice. He is *sensitive*.','If it runs up, *stomp* on the round stone next to it.']);
   setFlag('c7_grand');World.refresh();
 }
 async function oldAnt(s){
@@ -1356,11 +1369,11 @@ async function theDrive(s){
   D.signs=1;await s.wait(Test.fast?2:760);
   await s.say('felix',["Those signs. They went up last year. All the way to the city.","I used to get *moths* on this windshield."]);await s.wait(80);
   D.camel=1;await s.wait(110);await s.say('felix',['Is that...',"Is that camel *passing* us? I'm doing *fifty!*"]);await s.wait(130);
-  D.camel=2;await s.wait(110);await s.read('At the top of the last dune he stops. He watches you go. Then, very slowly, he *kneels*.');await s.wait(60);
+  D.camel=2;await s.wait(110);await s.read(['At the top of the last dune, *Steinbeck* stops. He watches you go.','Then, very slowly, he *kneels*.']);await s.wait(60);
   D.night=1;await s.wait(200);
   const c=await s.choose('felix','Can I ask you something? What were you all delivering?',['A parcel. To the wrong planet.',"I don't know yet.",'Can I have a sandwich?']);
   if(c===0)await s.say('felix',["...Ha! They cross the whole *sky*, and it still goes to the wrong house!","*Sorry.* That's the best thing I have ever heard."]);
-  if(c===1)await s.say('felix',"Good. *Good*. I'd hate it to be over.");if(c===2)await s.say('felix','Egg or older egg?');
+  if(c===1)await s.say('felix',"Good. *Good*. I'd hate for it to be over.");if(c===2)await s.say('felix','Egg or older egg?');
   D.city=1;await s.wait(240);await s.say('felix','There she is.');await s.wait(40);await s.read('*MUSHI CITY.* Eight million lights.');await s.wait(60);
   await s.say('felix',["Funny. Nine at night, and you can't hear a single *cricket*."]);await s.wait(110);
   await s.fadeOut(50);while(Scenes.top!==D&&Scenes.has('ch07_drive'))Scenes.pop();if(Scenes.top===D)Scenes.pop({win:true});await done;

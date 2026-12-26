@@ -338,7 +338,7 @@ defMap('ship',{name:'THE SHIP',theme:'ship',weather:'none',start:[16,14],startDi
     ['reactor',28,10,{text:["The engine. There's a sticker on it: *IF THIS STOPS, SO DO WE*.","It's humming the same note as your pillbug. Probably a coincidence."]}],['blue_thing',26,13,{id:'ch06_blue',label:'Touch it',talk:blueThing}],['console',23,9,{solid:false,if:()=>false}],
     ['cable',27,12,{}],['cable',27,13,{seed:1}],['cable',29,14,{seed:2}],['crate',30,15,{}],
     ['bench',14,21,{label:'Sit',talk:viewBench}],['bench',17,21,{label:'Sit',talk:viewBench}],['plant_pot',12,21,{}],['plant_pot',20,21,{}],
-    ['parcel',9,16,{v:4,size:'s',text:['*TO: THE MOON. PLEASE KNOCK.*','Nobody has. There is a note underneath: "we did not like to".']}],
+    ['parcel',9,16,{v:4,size:'s',text:['*TO: THE MOON. PLEASE KNOCK.*','Nobody has. There is a note underneath: *"It felt rude."*']}],
     ['pickup',30,17,{item:{id:'nectar',n:1,flag:'ch06_pk1'},if:'!ch06_pk1'}],['pickup',2,17,{item:{id:'honeynet',n:2,flag:'ch06_pk2'},if:'!ch06_pk2'}],
     ['ch06_clip',16,12,{if:'ch06_clip'}],
   ],
@@ -585,11 +585,11 @@ async function arrive(s){
   setFlag('ch06_lights');s.bars(false);s.flash('#ffffff',14);Sfx('open');World.refresh();s.mapMusic();
   await s.wait(50);s.face('cmd','down');s.face('eng','left');await s.wait(16);await s.emote('cmd','note');
   await s.say('cmd',['Hi! *Hello!* Thank you so much for waiting.',"I'm *CMD*. I'll be your courier today."]);
-  await s.say('nav',"*NAV!* I do the driving. Quick question. Are we over the sea?");
+  await s.say('nav',"*NAV!* I do the driving. Quick question. Are we over the *ocean?*");
   await s.say('eng',"*ENG.* Don't touch the blue thing.");
-  await s.say('cmd',['We have a parcel for you. For *Earth*, really.',"It's running a *tiny* bit late."]);
+  await s.say('cmd',['We have a package for you. We call it *the parcel*. It\'s for all of *Earth*, really.',"It's running a *tiny* bit late."]);
   const c=await s.choose('cmd','Any questions so far?',['How late?','What parcel?','What blue thing?']);
-  if(c===0){await s.emote('cmd','...',40);await s.say('cmd',['What year is it now?']);await s.wait(30);await s.say('cmd','*Four hundred and nineteen million* years.');await s.say('eng','Give or take a *Tuesday*.');}
+  if(c===0){await s.emote('cmd','...',40);await s.say('cmd',['Let me see. What year is it now?']);await s.wait(30);await s.say('cmd','...Okay. Then it\'s *four hundred and nineteen million* years late.');await s.say('eng','Give or take a *weekend*.');}
   if(c===1){await s.say('cmd',"*The* parcel. We've only ever had the one.");await s.say('eng','We had two. We do not know where the other one is.');}
   if(c===2){await s.say('eng','There is no blue thing.');await s.pan(26,12,36);await s.wait(60);await s.camBack(24);await s.say('eng',"Don't touch it.");}
   await s.say('nav',"There's a *presentation!*");
@@ -597,7 +597,7 @@ async function arrive(s){
   await s.say('cmd',"It's up on the *bridge*. That's the big door, straight *north*. Follow us!");
   setFlag('ch06_clip',0);World.refresh();
   s.walk('eng',[16,4],{speed:9});await s.walk('cmd',[17,4],{speed:9});Sfx('door');s.hide('cmd');s.hide('eng');
-  await s.walk('nav',[8,12],{speed:10});await s.wait(30);await s.emote('nav','?');await s.say('eng','*Other* way.',{pic:null});await s.walk('nav',[16,4],{speed:7});Sfx('door');s.hide('nav');
+  await s.walk('nav',[8,12],{speed:10});await s.wait(30);await s.emote('nav','?');await s.read('NAV goes *west*. He looks very *sure* about it.');await s.say('eng','North, NAV. *North*.',{pic:null});await s.walk('nav',[16,4],{speed:7});Sfx('door');s.hide('nav');
   setFlag('ch06_in');await s.quest('c6_bridge');
 }
 
@@ -672,8 +672,8 @@ async function slides(s){
   if(c===1){await s.say('nav','That was more or less what the T. rex said.');await s.say('eng','It was more of a *roar*.');}
   if(c===2){await s.wait(20);await s.emote('eng','?');await s.say('eng',"*That?* That's a very small *shrimp*.");await s.say('cmd',"Technically, yes. I'll put *undecided*.");}
   await s.say('cmd',['We have been asking for a King of the Bugs ever since. And today somebody finally *came up*.']);
-  await s.say('eng','A cow came up.');
-  await s.say('nav','A cow came up *once*.');
+  await s.say('eng','A cow came up *once*.');
+  await s.say('nav','She was a very good *listener*.');
   await s.say('cmd',['Until the King turns up, somebody has to *speak for Earth*. It could be you!',"There's a certificate. Three stamps, one from each of us. Then a short *interview*."]);
   await s.say('eng','*I* do the interview.');
   await Scenes.push('ch06_cert',{n:0});CH.sit=false;Sfx('hop');s.place('player',11,12,'up');await s.wait(10);
@@ -719,7 +719,7 @@ async function desk(s){
   Sfx('open');World.refresh();
   await s.say('nav',["Okay! I'll go tell CMD how well it went."]);
   await s.walk('nav',[13,5]);await s.walk('nav',[14,5]);await s.walk('nav',[14,9]);await s.walk('nav','d3');await s.wait(16);await s.emote('nav','?');await s.walk('nav',[21,10],{speed:9});await s.walk('nav',[24,9],{speed:9});Sfx('door');s.hide('nav');
-  await s.wait(20);await s.read('That was not the bridge. That was the *hold*. And ENG is in there.');
+  await s.wait(20);await s.read(['NAV marches off to the bridge, through the *east* door.','That isn\'t the bridge. That\'s the *hold*. ENG is in there, so that\'s where *you\'re* going, too.']);
   await s.quest('c6_hold');
 }
 
@@ -902,7 +902,7 @@ async function docDesk(s){
       else if(c===1)await s.read("*COWS*. Somebody has written that in very hard, and somebody else has written *ONCE.*");
       else if(c===2)break;else return;}
     await s.wait(16);Sfx('open');setFlag('ch06_drawer');await s.read(['You say *"rain"* out loud. The drawer pops open.','Inside is a list, in very neat writing. *THINGS I WOULD LIKE TO TRY.*']);
-    await s.read(['1. *Coffee.* Four ticks.','2. *Rain.* No tick.','3. A coat with *pockets*. No tick.','4. Talking to one of the small gray ones that roll up. *They seem so polite.*']);
+    await s.read(['1. *Coffee.* Four check marks.','2. *Rain.* No check mark.','3. A coat with *pockets*. No check mark.','4. Talking to one of the small gray ones that roll up. *They seem so polite.*']);
     await s.give('coffee',2);await s.give('growjelly',1);
   }else if(!want){await s.read('Four mugs, one crossword, one drawer. *RAIN* fits perfectly.');return;}
   if(!want)return;
@@ -964,7 +964,7 @@ async function shift(s){
   await s.read(['She breathes on it. The form goes *soft*.','She looks at you for a long time. It *was*.','She nods. Nobody has ever written it down *right* before.'][b]);
   await s.read('*QUESTION TWO.* How many times has this happened to you?');await s.wait(20);
   const w=World.ent('ch06_cow');for(let i=0;i<9;i++){if(w)w.vz=1;Sfx('click');await s.wait(i<6?15:i<8?30:44);}
-  await s.wait(20);await s.say('eng','*NINE?*',off);
+  await s.wait(20);await s.read('She *stomps*. Nine times.');await s.say('eng','*NINE?* It was *ONCE!*',off);
   await s.read('*QUESTION THREE.* How would you rate your...');await s.wait(16);for(let i=0;i<3;i++){Sfx('chomp');if(w)w.vz=.8;await s.wait(26);}await s.wait(20);
   await s.read('She has eaten question three.');await s.say('nav',"That's a *FIVE!*",off);
   await s.read('Now there is nothing left to *stamp*.');await s.wait(40);await s.emote('player','bulb');
@@ -1026,8 +1026,8 @@ async function consoleTalk(s){
   if(step('c6_home')){await s.read('*DELIVERY IN PROGRESS.* The *PLEASE STAND BACK* light is on. It looks brand new.');return;}
   if(!step('c6_form')){await s.read(pick([['The big screen. A little dot for the ship, a big dot for Earth, and a clock that says *LATE: 419M*.'],["A ship's wheel, from a much older kind of ship. NAV says it *helps*."]]));return;}
   await s.say('cmd',["Form *419-M*. It wants to know what's in the parcel.","I did my *name*. That took a while. There's a box for it, but it's a very *small* box."]);
-  const late=[];if(!flag('ch06_dotdone'))late.push(flag('ch06_dot')?"The lady in the hold is still asking about a red *suitcase*, by the way.":"There's a lady in the hold who would love a *chat*, by the way.");if(!flag('ch06_comet'))late.push('And the fisherman says you can *try his rod*.');
-  if(late.length&&!flag('ch06_sure')){setFlag('ch06_sure');await s.say('cmd',['When a form goes in, things sort of... *happen*. I read about it.',...late]);}
+  const late=[];if(!flag('ch06_dotdone'))late.push(flag('ch06_dot')?"The lady in there is still asking about a red *suitcase*.":"There's a *lady* in there who would love a chat.");if(!flag('ch06_comet'))late.push('And the fisherman says you can *try his rod*.');
+  if(late.length&&!flag('ch06_sure')){setFlag('ch06_sure');await s.say('cmd',['Once this form goes in, things start to *happen*. There\'s no coming back.','So if you still want to talk to anybody in the *hold*, go now. I\'ll hold your pen.',...late]);}
   const c=await s.choose('cmd','Should I get you a *pen?*',['Give me the pen','In a minute'],{cancel:1});if(c)return;
   await s.mini('sudoku',{must:true});
   s.music(null);await s.wait(50);await s.say('ch06_ship','FORM ACCEPTED.',{pic:null});await s.wait(70);await s.say('ch06_ship','...*REALLY?*',{pic:null});

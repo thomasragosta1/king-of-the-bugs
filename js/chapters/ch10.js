@@ -730,7 +730,7 @@ const inGreen=()=>Q('c10')||Q('c10_hole');
 /** The way back from small to large and back again, once the story allows it */
 async function mushroomChoice(s){
   if(!DONE()||small())return;
-  if(!await s.yes('iris11','Iris put me in charge of the *nibbling*. Want another bite? It\'s a great time of year to be *four millimeters* tall.','Nibble','Not today'))return;
+  if(!await s.yes('iris11','Iris put me in charge of the *nibbling*. Want another bite? It\'s a great time of year to be smaller than a *pea*.','Nibble','Not today'))return;
   await shrinkScene(s);setFlag('noTravel');await s.warp('undergrass','start','down','white');
 }
 async function shrinkScene(s){s.music(null);s.bars(true);await Scenes.push('ch10_shrink',{});s.bars(false);}
@@ -786,7 +786,7 @@ async function irisTalk(s){
   s.bars(true);s.face('player',34>World.player.x?'right':'left');
   await s.say('iris',['*Mother*. She\'s one giant mushroom, under the whole world. Every little one you ever stepped over is a *fingertip*.','So you have to go down there and ask her nicely. And the only door is...']);
   await s.pan(33,27,24);await s.say('pip','I PUT MY FINGER IN IT!');s.sfx('squeak');await s.emote('pip10','!',30);await s.say('pip','Something *shook hands* with me!');
-  await s.read('It\'s an ant hole. It is *four millimeters* across.');await s.camBack();
+  await s.read('It\'s an ant hole. You could plug it with a *pea*.');await s.camBack();
   await s.say('iris','And you, I\'m afraid, are *enormous*.');
   s.sfx('chime');await s.read('She holds out a mushroom. It\'s red on one side. On the other side it is *also* red.');
   for(;;){const c=await s.choose('iris','One side makes you smaller.',['And the other side?','Is it safe?','What about my bugs?','(eat it)']);
@@ -853,14 +853,14 @@ defMap('undergrass',{
     ['pickup',70,31,{item:{id:'honey',n:2,flag:'it_ug1'},if:'!it_ug1'}],['pickup',6,46,{item:{id:'jelly',n:1,flag:'it_ug2'},if:'!it_ug2'}],['pickup',35,12,{item:{id:'silknet',n:2,flag:'it_ug3'},if:'!it_ug3'}],['pickup',72,50,{item:{id:'nectar',n:1,flag:'it_ug4'},if:'!it_ug4'}],['pickup',74,13,{item:{id:'shinyrock',n:1,flag:'it_ug5'},if:'!it_ug5'}],['pickup',40,46,{item:{money:350,flag:'it_ug6'},if:'!it_ug6'}],
   ],
   npcs:[
-    {id:'tuesday',sprite:'c10:ladybug:bonnet',x:33,y:28,dir:'right',move:'look',talk:s=>s.say('tuesday',L(['Everyone\'s talking about the *new giant*. It came down in the pond, dear. With a kettle.',Q('c10_shoe')?'Mr. Tenpenny? He lives in the big *red shoe*, south of here. Take the road down, then turn right.':Q('c10_gnome')?'The gnome? He\'s far away to the *west*. Take the road past the lady with the long legs, then go north.':bussed()?'Off to Formica? It\'s inside the big *hill*, to the northeast.':'If you want the ants, take the *Number 9 bus*. She\'s stopped just east of the plaza. She\'s lovely. She\'s *all* legs.'],armyOut()?['That army\'s been going past for eleven days, off to the *east*. I always wave.','They never wave back. They\'re too busy following *each other*.']:'They went past in a *straight line* today, dear! Behind *you!* And one of them waved *back!*',['I heard you had dinner with the *Queen!* Was it crumbs?','It\'s always crumbs, isn\'t it? Even at the top.'],['I saw your face go by in the sky last week. Big as a barn.','I told everybody, "That\'s *my friend* up there! That\'s the left nostril!"']))},
+    {id:'tuesday',sprite:'c10:ladybug:bonnet',x:33,y:28,dir:'right',move:'look',talk:s=>s.say('tuesday',L(['Everyone\'s talking about the *new giant*. It came down in the pond, dear. With a kettle.',Q('c10_shoe')?'Mr. Tenpenny? He lives in the big *red shoe*, south of here. Take the road *south*, all the way down, then go *west*.':Q('c10_gnome')?'The gnome? He\'s far away to the *west*. Take the road past the lady with the long legs, then go north.':bussed()?'Off to Formica? It\'s inside the big *hill*, to the northeast.':'If you want the ants, take the *Number 9 bus*. She\'s stopped just *east* of the plaza. She\'s very nice. She\'s *all* legs.'],armyOut()?['That army\'s been going past for eleven days, off to the *east*. I always wave.','They never wave back. They\'re too busy following *each other*.']:'They went past in a *straight line* today, dear! Behind *you!* And one of them waved *back!*',['I heard you had dinner with the *Queen!* Was it crumbs?','It\'s always crumbs, isn\'t it? Even at the top.'],['I saw your face go by in the sky last week. Big as a barn.','I told everybody, "That\'s *my friend* up there! That\'s the left nostril!"']))},
     {id:'lawnshop',sprite:'c10:weevil:cap',name:'SHOPKEEPER',x:32,y:26,dir:'down',noturn:true,talk:async s=>{await s.say('lawnshop',L('Everything at this stand *fell from the sky!* Every crumb of it! It comes in fresh every day!','Get your *army snacks!* Half price if the army goes home.','Same stand. Same sky. New prices.','Something enormous dropped a *whole french fry* on Sunday. We had to call a meeting.'));await s.shop(lawnStock(),{title:'FELL FROM THE SKY',keeper:'weevil'});}},
     {id:'tourist10',sprite:'c10:termite:visor',x:43,y:34,dir:'up',noturn:true,talk:s=>termites(s)},{id:'tourist11',sprite:'c10:termite:cap',x:43,y:32,dir:'left',noturn:true,talk:s=>termites(s)},
     {id:'conductor',sprite:'c10:weevil:police',x:47,y:25,dir:'up',noturn:true,if:()=>!bussed(),talk:s=>conductorTalk(s)},{id:'conductor2',sprite:'c10:weevil:police',name:'CONDUCTOR',x:59,y:13,dir:'down',if:bussed,talk:s=>s.say('conductor',L('*Next bus in four minutes!* It\'s this one. She\'s taking a rest. It takes her four minutes to *sit down*.',armyOut()?'No buses *east!* There\'s an *army* on the road!':'That\'s *some* line you\'ve got behind you! Do they all have *shoes?*','New bus times! The army\'s gone! We go *east* again!','She\'s got a new boot. It\'s *blue*. We don\'t talk about it.'))},
     {id:'deckchair',sprite:'c10:stinkbug',x:68,y:31,dir:'down',noturn:true,talk:s=>sunnyTalk(s)},
     {id:'snout',sprite:'c10:weevil:top',x:51,y:40,dir:'down',talk:s=>snoutTalk(s)},
     {id:'smallkid',sprite:'c10:ladybug',name:'LADYBUG GRUB',x:7,y:30,dir:'right',move:'wander',range:2,talk:s=>s.say('smallkid',L([...Q('c10_grass')?['The ants live in the big *hill*, way over that way! Take the road *east*, between the two tall trees!']:[],'I\'m playing hopscotch on the *letters!* You can\'t step on the *O*. It\'s a *hole*.'],'My mom says giants can\'t see us. So I make *faces* at them.','I stuck my tongue out at a giant, and it had a *magnifying glass!*','I\'ve got spots now! Two! I had *none* when you met me!'))},
-    {id:'columnfan',sprite:'c10:ladybug:flower',name:'MRS. DOT',x:67,y:17,dir:'right',noturn:true,if:armyOut,talk:s=>s.say('columnfan',L(['Isn\'t it lovely? A *parade*. Eleven days without a break.','But that one with the *bandage on his knee* has gone past four times since breakfast.'],['You\'re going *in* there? The army camp is just past me, at the *east* end of the road. Duck under them, dear.','Say hello to the one with the bandage. I knitted him something.']))},
+    {id:'columnfan',sprite:'c10:ladybug:flower',name:'MRS. DOT',x:67,y:17,dir:'right',noturn:true,if:armyOut,talk:s=>s.say('columnfan',L(['I do love a *parade*. Eleven days without a break!','But that one with the *bandage on his knee* has gone past four times since breakfast.'],['You\'re going *in* there? The army camp is just past me, at the *east* end of the road. Duck under them, dear.','Say hello to the one with the bandage. I knitted him something.']))},
     {id:'hillqueue1',sprite:'c10:leafcutter:leaf',name:'LEAFCUTTER',x:51,y:14,dir:'right',move:'look',talk:s=>s.say('hillqueue1',L(['Can\'t stop. Got a leaf. *Can\'t stop!* (She has stopped.)',...Q('c10_gate')?['You\'re new? The door\'s right here, in the hill. Ask for the Gate *Sergeant*. Bye! (She has not left.)']:[]],'I\'m going *around the back* until the army leaves.','You carried one! I heard! *All the way!* Show me your arms!'))},
     {id:'hillqueue2',sprite:'c10:leafcutter:leaf',name:'ANOTHER LEAFCUTTER',x:50,y:15,dir:'right',noturn:true,talk:s=>s.say('hillqueue2','Is she stopping? She *can\'t* stop. If she stops, *I* have to stop. (She has stopped, too.)')},
   ],
@@ -905,7 +905,7 @@ function lawnOver(X,cx,cy,t){leafOver(X);const b=C10.boot;if(!b)return;const im=
 async function bootMove(s,to,n){const b=C10.boot,a=b.up;for(let i=1;i<=(Test.fast?1:n);i++){const k=i/(Test.fast?1:n);b.up=lerp(a,to,to<a?k*k:smooth(k));b.k=clamp(1-b.up/300,.12,1);await s.wait(1);}}
 async function lawnArrive(s){
   s.flag('c10_lawn',true);s.music(null);s.bars(true);await s.wait(50);await s.emote('player','!',40);
-  await s.pan(11,8,170);s.mapMusic();await s.wait(40);await s.title(['MOSSWICK','from four millimeters up'],{hold:140,bg:'rgba(10,26,18,.5)'});
+  await s.pan(11,8,170);s.mapMusic();await s.wait(40);await s.title(['MOSSWICK','as seen by an ant'],{hold:140,bg:'rgba(10,26,18,.5)'});
   await s.camBack(70);await s.wait(30);
   // the neighbors
   C10.boot={x:17*16+4,y:35*16+2,up:300,k:0};s.sfx('rumble');s.shake(2,60);for(let i=1;i<=30;i++){C10.boot.k=i/30*.5;await s.wait(1);}await s.emote('player','?',24);
@@ -932,19 +932,19 @@ async function mantisScene(s){
   s.bars(true);await s.pan(24,20,130);await s.wait(70);
   await s.say('verdigris','Don\'t run, dear. I only eat things that *run*.');await s.wait(30);await s.say('verdigris','And things that stand still. That\'s most things, when you add it up.');
   const c=await s.choose('verdigris','What are you, exactly?',['I\'m usually taller','I\'m a courier','Please don\'t']);
-  await s.say('verdigris',[['They *all* say that. The last one was an aphid.'],['Oh, *lovely*. My lunch just delivered itself.'],['So polite. I do love a polite one. They sit so nicely on the fork.']][c]);
-  await s.say('verdigris','Let us say grace. *For what I am about to receive...*');
+  await s.say('verdigris',[['They *all* say that. The last one was an aphid.'],['Oh, *good*. My lunch just delivered itself.'],['So polite. I do love a polite one. They sit so nicely on the fork.']][c]);
+  await s.say('verdigris','Time to say *grace*. Thank you for this lunch...');
   await s.camBack(20);s.bars(false);
   await s.battle({name:'MISS VERDIGRIS',sprite:'bug:mantis',who:'verdigris',team:[['stickbug',42],['lacewing',42],['orchid',42],['mantis',44]],bg:'grass',music:'boss',money:900,intro:'Elbows off the table.',lose:'Well! *That\'s* not on the menu.'});
   s.flag('c10_mantis',true);s.quest('c10_cap');s.bars(true);await s.pan(24,20,40);
-  await s.say('verdigris',['I seem to have received *you*. In the face.','No lunch, then. Go on. Between my legs. Everybody does.']);
+  await s.say('verdigris',['I said thank you too *soon*. My lunch hit me in the *face*.','Go on, then. Walk between my legs. Everybody does.']);
   await s.say('verdigris',['The ants live inside the big hill, past the wall. You\'ll want the *Number 9 bus*.','She\'s stopped just past the plaza. Follow this road *east*. You can\'t miss her. She\'s *very* long.']);
   await s.camBack(30);s.bars(false);s.mapMusic();s.save();
 }
 async function mantisTalk(s){if(!has('c10_mantis')){await mantisScene(s);return;}
   await s.pan(24,20,40);await s.say('verdigris',L([Q('c10_cap')?'The *Number 9 bus* is just past the plaza, dear. Follow the road *east*.':'I\'m being two trees. Don\'t spoil it.','That Ant Queen has never been beaten by anything that *walks*. Bring something that *flies*, dear. I would.'],['Armies are far too crunchy. I ate one once. I was up all night.'],['Eight of those shiny things! Do they come in a *box?*'],['I\'ve given up eating visitors. Now I just eat the visitors\' *sandwiches*.']));await s.camBack(24);}
 // ── the Number 9 ──
-async function conductorTalk(s){if(!R('c10_cap')||Q('c10_cap')||Q('c10_boot')){await busTalk(s);return;}await s.say('conductor',Q('c10_shoe')?['Mr. Tenpenny! He lives in the big *red shoe*, south of the plaza! Take the road down!','Rule one: *every foot needs a boot!* Rule two: *there is no rule two!*']:'The boot\'s in the *gnome?* Way out *west!* Take the road past the lady with the *legs*, then go north!');}
+async function conductorTalk(s){if(!R('c10_cap')||Q('c10_cap')||Q('c10_boot')){await busTalk(s);return;}await s.say('conductor',Q('c10_shoe')?['Mr. Tenpenny! He lives in the big *red shoe!* Back *west* to the plaza, then take the road *south!*','Rule one: *every foot needs a boot!* Rule two: *there is no rule two!*']:'The boot\'s in the *gnome?* Way out *west!* Take the road past the lady with the *legs*, then go north!');}
 async function busTalk(s){
   if(Q('c10_boot')){await bootBack(s);return;}
   if(!R('c10_cap')){await s.say('conductor','Ticket holders only! There aren\'t any tickets!');return;}
@@ -956,7 +956,7 @@ async function busTalk(s){
   await s.say('millicent',['Left. *Eighty-one.*','I took it off to scratch Eighty. I put it down for *one second*.']);
   await s.say('conductor','Rule one! *EVERY FOOT NEEDS A BOOT!* Rule two!');await s.wait(40);await s.say('conductor','*There is no rule two!*');
   await s.say('conductor','We are sorry for the delay! *One hard candy per passenger!*');s.heal();s.sfx('heal');s.burst('player','heart',10);await s.read('It\'s bigger than your *head*. Your bugs take turns. Everybody feels better, and a little *sticky*.');
-  await s.say('millicent',['There\'s a fellow who collects shoes. *Mr. Tenpenny*. He even lives in one. Maybe he\'s seen my boot.','It\'s the big *red shoe*, south of the plaza. Take the road down. Tell him I\'m not *mad*.']);
+  await s.say('millicent',['There\'s a fellow who collects shoes. *Mr. Tenpenny*. He even lives in one. Maybe he\'s seen my boot.','It\'s the big *red shoe*. Go back *west* to the plaza, then take the road *south*.','And tell him I\'m not *mad*.']);
   await s.camBack(24);s.bars(false);s.quest('c10_shoe');
 }
 async function bootBack(s){
@@ -1132,7 +1132,7 @@ async function gateScene(s){
   await s.battle({name:'GATE SERGEANT',sprite:'bug:weaver',who:'sergeant',team:[['leafcutter',42],['weaver',41],['weaver',43]],bg:'ant',money:800,intro:'Please hold *still*.',lose:'...Passed.'});
   s.flag('c10_pass',true);s.quest('c10_work');World.refresh();s.sfx('stamp');
   await s.say('sergeant',['Everything is in order.','Everybody in Formica *works*. Report to the *Leafcutter Office*. It looks like a filing cabinet.','Go *north* over the bridge, then turn *west*.']);
-  await s.say('census','Be nice to the bridge. It\'s got a *bad back*. Quite a few, in fact.');s.save();
+  await s.say('census','Be nice to the bridge. It\'s made of *ants*. That\'s four hundred bad *backs*.');s.save();
 }
 async function censusTalk(s){
   if(!passed()){await s.say('census',['Next. *Next.* It\'s just you, hon. Go see the *Sergeant*. Straight north, by the ropes.']);return;}
@@ -1141,14 +1141,14 @@ async function censusTalk(s){
 async function crumbTalk(s){
   await s.read(['*THE GREAT CRUMB.* Fell from the pocket of a *running giant*, ten years ago, on the shortest night.','It\'s a cookie crumb. *Oatmeal raisin*.']);
   if(has('c10_crumb')){await s.read('It still smells like your coat.');return;}
-  const c=await s.choose(null,'Hundreds of ants are looking at it with their hats off.',['"That\'s mine."','"It\'s lovely."','(say nothing)']);s.flag('c10_crumb',true);
+  const c=await s.choose(null,'Hundreds of ants are looking at it with their hats off.',['"That\'s mine."','"It\'s beautiful."','(say nothing)']);s.flag('c10_crumb',true);
   if(c===0){await s.wait(40);await s.emote('guide10','...',50);await s.say('guide10',['Everybody says that, on the tour.','What *kind* of cookie was it?']);await s.read('You tell her. You even remember who *made* it.');await s.wait(40);await s.say('guide10','...I\'m going to need a bigger *plaque*.');}
   else if(c===1)await s.say('guide10','It *is*, isn\'t it? I cry on Thursdays.');else await s.read('You had two of these in your pocket. You were saving one for the way *home*.');
 }
 async function gapView(s){s.face('player','down');await s.pan(38,47,60);await s.wait(60);await s.read(L(['The bench looks out over the gap. There are lights all the way *down*.','You try to count the windows. One of them *waves*.'],'Half the lights are out. Everybody\'s in the kitchen, being *brave*.',['A few of the lights at the very bottom are a different color. They\'re *green*.','They weren\'t on this morning.'],'It\'s your bench. They\'ve put your *number* on it.'));await s.camBack(40);}
 async function wardenTalk(s){
   if(has('beat_warden')){await s.say('poet',L('*Left feet first!* All SIX of them!','All traffic is *cancelled*. I don\'t know what to do with my *arms*.','You *look* like somebody who\'s going somewhere. Good! Keep moving!','I retired. I direct *raindrops* now. Nobody listens.'));return;}
-  await s.say('poet',['*You!* You were going at walking pace! On HIGHWAY ONE!','That\'s a fine. Or a *fight*. The fight\'s quicker.']);
+  await s.say('poet',['*You!* You were *WALKING!* On HIGHWAY ONE!','That\'s a fine. Or a *fight*. The fight\'s quicker.']);
   if(!await s.yes('poet','Fight or fine?','Fight','Neither!'))return;
   await s.battle({name:'TRAFFIC COP',sprite:'bug:weaver',who:'poet',team:[['weaver',43],['bombardier',43],['lacewing',43]],bg:'ant',money:850,intro:'*PULL OVER!*',lose:'I\'ll let you off with a *trophy*.'});
   s.flag('beat_warden',true);await s.give('coffee',2);await s.say('poet','I drink *nine* of those a day. It\'s why I\'m good at this.');
@@ -1179,7 +1179,7 @@ async function larvaTalk(s){await s.read('A small, grumpy jelly bean. He rolled 
 async function palaceNo(s){if(Q('c10_palace')){await palaceTalk(s);return;}await s.say('palaceguard',R('c10_exam')?(siege()?'Nobody goes in! *Nobody goes out!* Everybody to the *bridge!* Straight south of here!':R('c10_army')?['The Queen can\'t see you. She has twenty thousand *army ants* outside.','Go and find their *General*. South, out of the gate, then follow the road *east*.']:'You need a rolling license first. The *Rolling School* is on Dung Street, *southeast* of here.'):Q('c10_carry')||Q('c10_farm')?'You can\'t come in yet. You have a *leaf* to deliver. The Fungus Farm is at the *west* end of the highway.':['You can\'t just walk in and see the *Queen*. You need a *job* first.','Go to the *Leafcutter Office*. It\'s southwest of here, across the highway.']);}
 async function palaceTalk(s){
   if(!Q('c10_palace')){if(has('c10_led')||has('c10_crest'))await s.say('palaceguard',L('In you go. *Wipe your feet.*','In you go. All of you. *Wipe your feet.*',Q('c10_deep')?'The *Deep Stair?* It\'s right next to the palace, just *east* of here.':'She\'s still talking about it. She\'s *all* still talking about it.','You\'re on the *guest list*. You\'re the only one on it. It\'s a *long* list with one name.'));else await palaceNo(s);return;}
-  s.bars(true);await s.say('palaceguard','*Time card.* Hat. One leaf, on time, not nibbled. That\'s *very good*.');s.sfx('stamp');await s.wait(30);
+  s.bars(true);await s.say('palaceguard','*Time card.* Hat. One leaf, ten minutes late, not nibbled. That\'s *very good*.');s.sfx('stamp');await s.wait(30);
   await s.say('palaceguard','Here\'s your *pay*. It\'s jelly. Everybody gets paid in jelly.');await s.give('growjelly',2);
   await s.say('palaceguard','Now show me your *rolling license*.');await s.wait(40);await s.emote('player','...',40);
   await s.say('guard2','There isn\'t one. I looked in the *hat*.');await s.say('palaceguard',['That\'s a problem. The Queen has *rules*. Everybody she meets must know how to roll a *sphere*.','A big one. *Backwards*. You\'ll have to pass the test.']);
@@ -1202,8 +1202,8 @@ async function examTalk(s){
 // ── hold the bridge ──
 const FOES=[
   {id:'scout10',sp:'armyant',flag:'c10_b1',b:{name:'ARMY SCOUT',sprite:'bug:armyant',team:[['armyant',43],['armyant',43],['armyant',44]],money:600,intro:'FORWARD!',lose:'...Backward.'}},
-  {id:'major10',sp:'bullet',flag:'c10_b2',b:{name:'THE FLANK',sprite:'bug:bullet',team:[['bombardier',44],['armyant',44],['bullet',45]],money:700,intro:'I am the LEFT flank AND the RIGHT flank.',lose:'I am the *back*.'}},
-  {id:'van10',sp:'armyant',flag:'c10_b3',b:{name:'THE VANGUARD',sprite:'bug:armyant',team:[['armyant',44],['bullet',45],['armyant',45],['armyant',46]],money:1000,boss:true,intro:'We go FORWARD. It is the ONLY ONE WE KNOW.',lose:'Sorry. Which way were you all... *going?*'}},
+  {id:'major10',sp:'bullet',flag:'c10_b2',b:{name:'THE FLANK',sprite:'bug:bullet',team:[['bombardier',44],['armyant',44],['bullet',45]],money:700,intro:'I attack from the LEFT! I ALSO attack from the RIGHT!',lose:'You *surrounded* me. By yourself. That\'s OUR move!'}},
+  {id:'van10',sp:'armyant',flag:'c10_b3',b:{name:'THE VANGUARD',sprite:'bug:armyant',team:[['armyant',44],['bullet',45],['armyant',45],['armyant',46]],money:1000,boss:true,intro:'We go FORWARD! It\'s the ONLY WAY WE KNOW!',lose:'...Is there *another* way?'}},
 ];
 CAST.van10={name:'THE VANGUARD',sprite:'bug:armyant',v:.6};
 async function bridgeScene(s){
@@ -1451,7 +1451,7 @@ async function oldOne(s){
 }
 async function farmerTalk(s){
   if(Q('c10_carry')){
-    s.bars(true);await s.say('farmer10',['Is that the four o\'clock leaf? It\'s *ten past*.','...You carried it with your *arms?* You funny thing. Put it on the pile.']);
+    s.bars(true);await s.say('farmer10',['Is that the four o\'clock leaf? It\'s *4:10*.','...You carried it with your *arms?* You funny thing. Put it on the pile.']);
     s.flag('c10_leaf',false);s.sfx('rustle');s.burst([30,13],'leaf',18);await s.wait(30);
     await s.say('farmer10','We\'ve kept this garden going for fifty million years. My mom had it. *Her* mom had it. And that\'s only since *Christmas*.');
     await s.pan(8,17,100);await s.wait(60);await s.say('farmer10',['Then last week it started turning *gray*, from the *west* end. That end, over there.','We feed it, and it doesn\'t eat. We *sing* to it, and we forget the words halfway.']);await s.camBack(50);
@@ -1503,15 +1503,15 @@ inn('antoffice','LEAFCUTTER OFFICE','ch10_office',{music:()=>siege()?'armyants':
 async function workTalk(s){
   if(!Q('c10_work')){
     if(!R('c10_work')){await s.say('clerk10','Have you talked to the *Gate Sergeant?* Go talk to the Gate Sergeant.');return;}
-    await s.say('clerk10',Q('c10_carry')?['That leaf goes to the *Fungus Farm*. Go up to Highway One, and take it *west* to the very end.','Keep right. If the traffic carries you along, *let it*.']:L('Your forms are in the system. We don\'t know *where* in the system.','If an army attacks, please *stay in line*.',['You\'ve got the crest! Lovely. Could you sign for it?','And here. And here. And *here*.'],'Form *Two Hundred!* "Application to Come Back!" You\'re the first one to need it. We printed it *years* ago.'));return;}
-  s.bars(true);await s.say('clerk10',['A new worker! Lovely. Here\'s *Form One*.','It\'s the *application for Form Two*.']);
-  let c=await s.choose('clerk10','Number of legs?',['Two','Six','It varies']);await s.say('clerk10',['Two. *Two.* And do you... manage?','You *drew some on*. That\'s fine. I like the effort.','It *varies*. I\'ll put *"see bag"*.'][c]);
+    await s.say('clerk10',Q('c10_carry')?['That leaf goes to the *Fungus Farm*. Go up to Highway One, and take it *west* to the very end.','Keep right. If the traffic carries you along, *let it*.']:L('Your forms are in the system. We don\'t know *where* in the system.','If an army attacks, please *stay in line*.',['You\'ve got the crest! *Great*. Could you sign for it?','And here. And here. And *here*.'],'Form *Two Hundred!* "Application to Come Back!" You\'re the first one to need it. We printed it *years* ago.'));return;}
+  s.bars(true);await s.say('clerk10',['A new worker! Wonderful. Here\'s *Form One*.','It\'s the *application for Form Two*.']);
+  let c=await s.choose('clerk10','Number of legs?',['Two','Six','It varies']);await s.say('clerk10',['Two. *Just* two. And you don\'t... fall over?','You *drew some on*. That\'s fine. I like the effort.','It *varies*. I\'ll put *"see bag"*.'][c]);
   c=await s.choose('clerk10','Do you agree to be asked this question?',['Yes','No']);await s.say('clerk10',c?'That\'s *not one of the answers*. I checked "yes" for you.':'Good, because I\'d *already asked*.');
   s.sfx('stamp');s.shake(2,6);await s.wait(16);
   await s.pan(17,4,50);await s.wait(20);await s.say('clerk10',['We\'re very proud of our forms. That one is the *first*. A stranger left a card, and one of us *filled it out*.','That was ninety-nine million years ago. We\'re the only ones who ever *answered*.']);await s.camBack(30);
   await s.say('clerk10','Okay! *Hat.*');await s.gear('hat','antcap',true);
   await s.say('clerk10','*Leaf.*');s.flag('c10_leaf',true);s.sfx('rustle');s.burst('player','leaf',14);await s.wait(30);await s.read('You got a *leaf*. It\'s about the size of a *garage door*. You\'re holding it over your head, like everybody else.');
-  await s.say('clerk10',['That leaf is due at the *Fungus Farm* at four o\'clock.','Go up to Highway One, and take it *west*, all the way to the end. Keep right!']);await s.say('clerkb','It\'s *five past* four.');
+  await s.say('clerk10',['That leaf is due at the *Fungus Farm* at four o\'clock.','Go up to Highway One, and take it *west*, all the way to the end. Keep right!']);await s.say('clerkb','It\'s *4:05*.');
   s.bars(false);s.quest('c10_carry');s.save();
 }
 async function amberTalk(s){
@@ -1655,7 +1655,7 @@ async function millScene(s){
   await s.read('The line goes all the way *around*. It ends right behind the General. It *starts* right in front of him.');await s.wait(60);
   await s.say('general','Eleven days. We must be *nearly there*.');await s.wait(70);await s.say('general','That *rock*. I\'ve seen that rock before. I *saluted* it.');await s.wait(50);await s.say('general','I have saluted that rock *four hundred times*. We\'re going in a *circle*.');await s.wait(40);
   s.music(null);C10.halt=true;s.shake(3,12);for(let i=0;i<9;i++){s.sfx('bump',{r:1-i*.05,v:1-i*.1});await s.wait(Math.max(4,13-i));}
-  await s.wait(70);await s.read('It takes a while for twenty thousand ants to stop. Then it\'s so quiet, you can hear the *chairs* breathing.');await s.wait(40);
+  await s.wait(70);await s.read('It takes a while for twenty thousand ants to stop. Then it\'s so quiet, you can hear twenty thousand *stomachs* growl.');await s.wait(40);
   await s.say('general',['The truth is, we were running *away*. It came up behind us in the night. Everything went *gray*, and very *quiet*.','I shouted "FOLLOW ME!" I turned around, to see if they were coming. And when I turned back...']);await s.wait(50);
   await s.say('general','...there was somebody *in front* of me.');await s.wait(40);await s.say('general','I can\'t tell you how *nice* it was.');await s.wait(80);
   c=await s.choose('general','Somebody has to go in front. I don\'t think I remember *how*.',['Follow me','I don\'t know the way either']);

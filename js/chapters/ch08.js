@@ -474,12 +474,12 @@ defMap('mushicity',{
     {id:'co4',sprite:'man4',name:'TURNIP MAN',x:18,y:42,dir:'down',talk:s=>s.say('co4',L4(['No bees, no strawberries. No bees, no apples, no *cherries*.','You know what doesn\'t mind? *Turnips.* I have never felt so popular. I have never felt so *alone*.'],'I couldn\'t sleep. I came out to check on them. They\'re fine. They\'re *turnips*.',['*One strawberry!* Look! It was on the balcony, with a bee sitting on it!','It\'s not for *sale*. I just want to show people.']))},
     {id:'co5',sprite:'old1',name:'HONEY SELLER',x:26,y:47,dir:'down',talk:s=>s.say('co5',L4(['That\'s the last jar of honey in the city. I don\'t sell it. I just *stand* next to it.'],'I\'m staying up to guard the jar. You hear things about those *vans*.',['A bee came by. It looked at the jar. It looked at *me*.','I think I owe it some money.']))},
     {id:'co2',sprite:'woman1',name:'BAKER JOSÉPHINE',x:17,y:38,dir:'down',talk:s=>s.say('co2',L4(['It won\'t *rise*. Same flour, same oven, forty years. The yeast just sits there.','Yeast is alive, you know. People *forget*. I think it\'s sulking.'],'I\'ve left a loaf out for whoever\'s up. It\'s flat, but it\'s *warm*.',['Three feet *tall!* I had to take the shelf out! Then I had to take the *oven* out!'],'I named a loaf after you. It\'s round, and it\'s mostly *crust*.'))},
-    {id:'co3',sprite:'kid4',name:'LITTLE GIRL',x:21,y:46,dir:'left',talk:s=>s.say('co3',L4(['Mom says when she was little there were things that went *cri-cri-cri*.','She does it for me at bedtime. She\'s not very good at it.'],'Mom forgot to do the cri-cri tonight. She said she couldn\'t remember how it *went*.',['There\'s a real one! It\'s behind the *bath!* It does it *all night!*']))},
+    {id:'co3',sprite:'kid4',name:'LITTLE GIRL',x:21,y:46,dir:'left',talk:s=>s.say('co3',L4(['Mom says when she was little there were things that went *cri-cri-cri*.','She does it for me at bedtime. She\'s not very good at it.'],'Mom forgot to do the cri-cri tonight. She said she couldn\'t remember how it *went*.',['There\'s a real one! It\'s behind the *bathtub!* It does it *all night!*']))},
     
     {id:'cc1',sprite:'chef',name:'NOODLE CHEF',x:39,y:35,dir:'down',talk:s=>s.say('cc1',L4('No flies in my kitchen for a *year*. The inspector was thrilled. I don\'t like it. What do the *flies* know?','Kitchen\'s closed. The *steam* went quiet. I didn\'t know steam could.','Four drain flies! In the sink! I gave them a *bowl!*'))},
     {id:'geoff',x:43,y:51,dir:'right',if:()=>flag('c8_call1'),talk:s=>s.say('geoff',L4(['You\'re Jesse\'s friend? I\'m *Geoff*. I only picked up the phone to ask what time it was.','My wedding\'s on Sunday. There was some trouble with a *taxi*, but we\'re keeping the duck.'],'I\'ve been standing by this phone all night. Now it\'s the one up by the *tower* that\'s ringing.',['Jesse came to the wedding! They danced with the *duck!*']))},
     {id:'cp1',sprite:'pigeon',name:'PIGEON',x:52,y:52,dir:'left',move:'wander',range:2,solid:false,talk:s=>s.read('The pigeon walks around you once, like someone buying a car.')},{id:'cp2',sprite:'pigeon',name:'PIGEON',x:47,y:48,dir:'right',move:'wander',range:2,solid:false,talk:s=>s.read('*Coo.* It sounds like an *insult*.')},{id:'cp3',sprite:'pigeon',name:'PIGEON',x:75,y:37,dir:'right',move:'wander',range:2,solid:false,talk:s=>s.read('It looks hungry. It looks like it has always been hungry.')},
-    {id:'ct1',sprite:'hiker',name:'TOURIST',x:52,y:50,dir:'left',talk:s=>s.say('ct1',callWaiting()?'That *pay phone* over there won\'t stop ringing. Somebody should get it. I\'m on *vacation*.':sneezed()?['I got a *photo* of it! Look. That\'s the fountain. That\'s a pigeon, leaving. That blur is *you*.']:L4(['I came to see the *King of Bugs!* It\'s bigger than on the postcard.','Is there a *smaller* one?'],'I got soaked, and I can\'t find my hotel, and I\'ve taken nine hundred pictures of a *beetle*.','I went to see the museum in Mosswick! There\'s a *bed* in it!'))},
+    {id:'ct1',sprite:'hiker',name:'TOURIST',x:52,y:50,dir:'left',talk:s=>s.say('ct1',callWaiting()?'That *pay phone* over there won\'t stop ringing. Somebody should get it. I\'m on *vacation*.':sneezed()?['I got a *photo* of it! Look. That\'s the fountain. That\'s a pigeon, leaving. That blur is *you*.']:L4(['I came to see the *King of Bugs!* The statue is *bigger* than on the postcard.','Is there a *smaller* one?'],'I got soaked, and I can\'t find my hotel, and I\'ve taken nine hundred pictures of a *beetle*.','I went to see the museum in Mosswick! There\'s a *bed* in it!'))},
     {id:'cj1',sprite:'man3',name:'JOGGER',x:88,y:35,dir:'left',trainer:{sight:4,team:[['housefly',33],['cockroach',33],['jewel',34]],bg:'city',money:520,before:'Can\'t stop! Can\'t stop! ...Can\'t *start*, actually. *Battle?*',won:'Oh, thank goodness. I get to *sit down*.',after:'Eleven laps. The ducks have started giving me *numbers*.'}},
     {id:'cg1',sprite:'woman3',name:'TEACHER, CLASS 2B',x:63,y:36,dir:'left',talk:s=>s.say('cg1',flag('c8_l2')?L4(['Someone *read* it to them? For real? Out *loud?*','I have to go tell Class 2B. I have to go *sit down*.'],'2B is making a banner. It says *"SHH, BUT IN A NICE WAY"*.','The butterflies are back! We\'re doing a *project!* It\'s mostly glitter!'):['We come every Friday. We bring crayons.','They ask when the butterflies are coming back. I say *"when it\'s warmer"*. It *is* warmer.'])},
     {id:'cf1',sprite:'fisher',name:'PIER FISHERMAN',x:50,y:66,dir:'down',talk:s=>s.say('cf1',L4(['Nothing\'s biting. There\'s nothing for the *fish* to bite, see. No flies.','First the flies go, then the fish. Then the *fishermen*.'],'The fish have gone to the bottom and turned their backs. I\'ve never seen a fish *sulk*.','They\'re *jumping!* I don\'t even have my rod! I only came to *watch!*'))},
@@ -544,7 +544,7 @@ async function arrive(s){
   await s.fadeIn(40);await s.wait(20);
   if(!Test.fast){PARKED=T;carsReset();for(let i=CARS.length-1;i>=0;i--)if(CARS[i].y===57&&(CARS[i].x<22||CARS[i].x>60))CARS.splice(i,1);LIVE=true;for(const[x,y,n]of[[50,54,6],[50,38,5],[50,24,2]])crowdAt(x,y,n);}
   await s.pan(50,50,170);await s.wait(50);await s.pan(50,34,110);await s.pan(50,14,140);await s.wait(70);await s.camBack(60);LIVE=false;
-  await s.say('felix',['Sorry about that. *One* wrong turn. Four *days*. And you could see it the whole time!','*Nine million people!* Eleven bridges! One very good dumpling place!','I grew up on this street. No. *That* street. No.']);
+  await s.say('felix',['Sorry about that! I took *one* wrong turn, and we were lost for four *days*.','And we could see the city the whole time!','*Nine million people!* Eleven bridges! One very good dumpling place!','I grew up on this street. No. *That* street. No.']);
   await s.jump('felix');await s.say('felix','My lab is at the far *east* end of this street. It\'s yellow, with a rocket on the roof. Do *not* lean on the rocket.');
   s.face('felix','down');s.music(null);await s.wait(50);
   await s.say('felix',['Listen, though.']);await s.wait(110);
@@ -594,7 +594,7 @@ async function labIntro(s){
 async function pinboard(s,first){
   if(!first&&!flag('c8_felix')){await s.read('Three newspaper clippings, joined up with red yarn. The yarn also goes around the kettle.');return;}
   if(first){await s.walk('felix',[5,3],{speed:9});s.face('felix','up');await s.pan(5,4,20);}
-  await s.read(['*DRIVER "STILL NEARLY THERE" AFTER SIX DAYS*','"He drove me to a *mountain*," says customer. "Five stars."']);
+  await s.read(['*TAXI DRIVER "ALMOST THERE" AFTER SIX DAYS*','"He drove me to a *mountain*," says customer. "Five stars."']);
   await s.read(['*NEON ROW SHOP FIXES 340 TOASTERS*','"The repair person did not blink," says customer. "Not *once*."']);
   await s.read(['*POST OFFICE CLEARS THIRTY-YEAR BACKLOG*','New guy "Colin" is Employee of the Month. He started on *Tuesday*.']);
   if(first)await s.camBack(20);
@@ -612,7 +612,7 @@ async function felixTalk(s){
 async function crewMeets(s){
   s.bars(true);await s.walk('player',[12,10]);s.face('player','up');
   await s.wait(20);await s.say('cmd8','You are *late*.');s.face('nav8','cmd8');
-  await s.say('nav8','I\'m *nearly here!*');await s.say('eng8','I was here first. I have already fixed the kettle. It was not broken. Now it is *very* fixed.');
+  await s.say('nav8','I\'m *almost here!*');await s.say('eng8','I was here first. I have already fixed the kettle. It was not broken. Now it is *very* fixed.');
   await s.say('cmd8',['Six days. One planet. *Report.*']);
   await s.say('eng8','They drop toasters in the *bathtub*. They do it *themselves*. I have seen the paperwork.');
   await s.say('cmd8','A woman thanked me for a gas bill.');await s.wait(40);
@@ -650,13 +650,13 @@ async function cabRide(s,who){
   if(c<0||c>5)return;s.sfx('door');await s.fadeOut(14);s.sfx('engine');await s.wait(40);s.place('player',P[c][2],P[c][3],'down');s.sfx('honk');await s.fadeIn(14);
 }
 async function margeTalk(s){
-  if(flag('c8_nav')){await s.say('marge',G.quest==='c8_crew'?whereNext():L4(['I hung a picture over the hole. It\'s a picture of a *wall*.','Nine still calls me on the radio, bless him. I still say "warmer".'],'There\'s a strange *van* on our radio channel. All it says is *"shh"*.','You can hear *owls* on channel four. I didn\'t know we *had* a channel four.',['Nine sent a postcard. It says *"NEARLY THERE"*.','It\'s got a picture of Saturn on it. I taped it up by the radio.']));return;}
+  if(flag('c8_nav')){await s.say('marge',G.quest==='c8_crew'?whereNext():L4(['I hung a picture over the hole. It\'s a picture of a *wall*.','Nine still calls me on the radio, bless him. I still say "warmer".'],'There\'s a strange *van* on our radio channel. All it says is *"shh"*.','You can hear *owls* on channel four. I didn\'t know we *had* a channel four.',['Nine sent a postcard. It says *"ALMOST THERE"*.','It\'s got a picture of Saturn on it. I taped it up by the radio.']));return;}
   s.bars(true);await s.walk('player',[5,5]);s.face('player','up');
   await s.say('marge',['Dispatch. Hold on, hon. *Nine? Nine, what can you see?*']);s.sfx('static');await s.say('navradio','A tree.');
   await s.say('marge',['*Which* tree, Nine?']);s.sfx('static');await s.say('navradio','It is green.');
   await s.say('marge',['Six days I\'ve been trying to get him home. People ask for the *bank* and end up on a *mountain*. They love it.','My voice is gone. You want him? You bring him home.']);
   s.sfx('click');await s.read('Marge hands you the microphone and picks up her tea with both hands.');
-  let c=await s.choose('navradio','Car Nine to base. I am at a corner. It has several directions.',['Turn left','Turn right','Straight on']);
+  let c=await s.choose('navradio','Car Nine to base. I am at a corner. It has several directions.',['Turn left','Turn right','Go straight']);
   s.sfx('engine');await s.wait(30);s.sfx('splash');await s.wait(20);
   await s.say('navradio',['I have done that.','There are *ducks* here. They are looking in at the window.']);
   c=await s.choose('marge','He\'s in the canal. He\'s always in the canal. Tell him to come *out*.',['Reverse, Nine!','Drive OUT of the ducks','Say hello to the ducks']);
@@ -679,7 +679,7 @@ async function margeTalk(s){
   await s.say('marge',['He told us on the first day, hon. He told *everybody*.','I don\'t care if he\'s from *Venus*. He\'s got five stars.']);
   await s.say('cabnav','*Nobody* is from Venus. It is horrible there.');
   const d=await s.choose('cabnav','Why have you come?',['Felix is rebuilding the ship','We need a navigator','I need a ride']);
-  await s.say('cabnav',[d===1?'And you thought of *me?*':d===2?'I can do that. I can *nearly* do that.':'The ship. She has a chair that goes *around*.','Get in. I know *exactly* where his laboratory is.']);
+  await s.say('cabnav',[d===1?'And you thought of *me?*':d===2?'I can do that. I can *almost* do that.':'The ship. She has a chair that goes *around*.','Get in. I know *exactly* where his laboratory is.']);
   await taxiTrip(s);
   await s.wait(30);s.sfx('click');s.face('player','right');await s.wait(24);await s.read('Behind you, the drink machine is still shaking from that *bang*.');
   s.sfx('rumble');s.shake(2,24);for(let i=0;i<4;i++){s.burst([11,4],'dust',10,{c:'#8a5a3c',v:2});await s.wait(8);}
@@ -718,7 +718,7 @@ async function engTalk(s){
     await s.read('There is a toaster-shaped gap on the shelf, and an empty chip bag.');
     await s.say('toasteng',['I put a *sign* on it. It said DO NOT TOUCH. Somebody has *touched*.','It was the *Earwigs*. The loud band at the *east* end of the Row. They think it is an *ordinary* toaster.']);
     const d=await s.choose('toasteng','I do not leave without it.',['What does it do?','I\'ll get it back']);
-    if(d===0){await s.say('toasteng','It makes toast.');await s.wait(30);await s.say('toasteng','It has not made it *yet*.');}
+    if(d===0){await s.say('toasteng','It makes toast.');await s.wait(30);await s.say('toasteng','It makes it a little *early*. About one day.');}
     await s.say('toasteng','Out the door, then *east*, to the end of the Row. Follow the *noise*.');
     setFlag('c8_blue');s.bars(false);s.refresh();return;}
   if(!flag('c8_gotToaster')){await s.say('toasteng',['The *Earwigs* have the blue toaster. Out the door, then *east*, to the end of the Row.','Hold it *level*. If it dings, look away.']);return;}
@@ -784,7 +784,7 @@ async function postTalk(s){
   await s.say('proudfoot','I\'ll fight you for him. I\'ve got a form for it and everything.');s.bars(false);
   await s.battle({name:'MR. PROUDFOOT',sprite:'ch08_proudfoot',who:'proudfoot',team:[['silverfish',35],['termite',34],['housefly',35],['clothesmoth',35]].filter(t=>BUGS[t[0]]),bg:'city',money:980,intro:'Please take a number and wait to be *defeated!*',lose:'Stamped, sealed, and *defeated*. I\'ve been beaten *first class*.'});
   s.bars(true);await s.say('proudfoot',['Oh, let him go. I\'d go. I had a *boat*, once.','You\'ll come back for the Christmas rush, though, Colin? ...Colin?']);
-  await s.say('postcmd',['Mr. Proudfoot. It has been an honor to be *okayest*.']);
+  await s.read('Colin picks up his mug. It says *WORLD\'S OKAYEST MAILMAN*.');await s.say('postcmd',['Mr. Proudfoot. It has been an honor to be your *okayest* mailman.']);
   await s.read('They shake hands. Neither of them knows when to stop.');await s.wait(20);
   await s.say('proudfoot',['And take this one. It\'s been in the back for nine years. No address. It doesn\'t even say who it\'s *for*.']);
   s.sfx('paper');await s.read(['A postcard of a duck pond.','*"To anyone still looking: I am quite well. The coffee is good. Please don\'t come. - D."*']);
@@ -796,7 +796,7 @@ async function postTalk(s){
 async function tullyTalk(s){
   if(flag('c8_l1')){await s.say('tully',delivering()?lettersNext():L4(['3C came over. We had *cake*. She\'s got a mantis in her linen closet!'],['My bugs have all gone quiet tonight. Something\'s *wrong* out there.'],'I\'ve opened the window. All fourteen went out for a look, and all fourteen came *home*.','They let me do the crickets for the block party. I *conducted*.'));return;}
   if(flag('c8_window')){await crispScene(s);return;}
-  s.bars(true);await s.say('tully',['There are no bugs in here.']);await s.wait(24);s.sfx('chirp');await s.wait(24);await s.say('tully','That was *me*.');s.sfx('chirp');s.sfx('buzz');await s.wait(20);await s.say('tully',['I\'m not *well*.']);
+  s.bars(true);await s.say('tully',['There are no bugs in here.']);await s.wait(24);s.sfx('chirp');await s.wait(24);await s.read('Something goes *cri-cri*.');await s.say('tully','That was *me*. I have a cough.');s.sfx('chirp');s.sfx('buzz');await s.wait(20);await s.read('Something goes *cri-cri-bzzz*.');await s.say('tully',['It\'s a very *bad* cough.']);
   const c=await s.choose('tully','You\'re from SWATCO. You\'ve got the *shoes*.',['Mail!','(show her your bug)','What\'s in the boxes?']);
   if(c===1){await s.read('Your bug waves. Fourteen shoeboxes go very quiet, and then very loud.');await s.say('tully','Oh! Oh, you\'ve got *one of them!* On *purpose!*');}
   else if(c===2)await s.say('tully','*Shoes.* I have a lot of *feet*.');
@@ -804,7 +804,7 @@ async function tullyTalk(s){
   s.sfx('paper');await s.read(['She opens it with a hatpin. It\'s from next door.','*"Dear 3B. Your cricket is out of tune. We noticed, because on Sunday it STOPPED."*','*"Please ask it to start again. We got used to it. - 3C."*']);
   await s.wait(60);await s.say('tully','...For a whole *year* I\'ve kept a pillow over that box.');await s.wait(30);
   await s.walk('tully',[7,3],{speed:16});s.face('tully','up');s.sfx('open');setFlag('c8_window');s.refresh();await s.wait(30);s.sfx('chirp');await s.wait(20);s.sfx('chirp');await s.wait(26);await s.hum(40);
-  await s.read('It *is* out of tune. Somewhere down in the courtyard, somebody claps.');
+  await s.read('It *is* out of tune. Down in the courtyard, somebody claps anyway.');
   await s.walk('tully',[7,6],{speed:14});s.face('tully','player');await crispScene(s);
 }
 /** The landlord. Starts again from the knock if you lose to him. */
@@ -812,7 +812,7 @@ async function crispScene(s){
   s.bars(true);
   if(!flag('c8_crisp')){
     const x=World.player.x===6?8:6;s.sfx('door');s.shake(2,8);await s.wait(20);s.sfx('door');s.shake(2,8);await s.emote('tully','!');
-    await s.say('tully','That\'s Mr. *Crisp!* The landlord! Sit on a box! Look like a *lamp!*');
+    await s.say('tully','That knock! It\'s Mr. *Crisp*, the landlord! Sit on a box! Look like a *lamp!*');
     s.spawn({id:'crisp',sprite:'ch08_crisp',x,y:9,dir:'up',solid:false});s.sfx('door');await s.walk('crisp',[x,7],{ghost:true,speed:14});s.face('crisp','player');s.face('player','crisp');
     await s.say('crisp',['*Inspection.* I heard a cricket.','NO BUGS IN THIS BUILDING. It\'s in the lease. Clause *fourteen*. It\'s in *capitals*.']);
     s.spawn({id:'cm1',bugSprite:'clothesmoth',x,y:7,dir:'left',solid:false});s.sfx('chirp');await s.walk('cm1',x===6?'u2 l2':'u2 r2',{ghost:true,speed:16});await s.wait(50);
@@ -820,7 +820,7 @@ async function crispScene(s){
     s.spawn({id:'cm2',bugSprite:'clothesmoth',x,y:7,dir:'right',solid:false});await s.walk('cm2',x===6?'u3':'u3 r1',{ghost:true,speed:12});await s.wait(40);await s.say('crisp','That\'s *also* dust.');
     await s.choose(null,'It\'s very quiet. The dust is walking around.',['Nice dust','Clause fourteen, you say?','Does the dust have a name?']);
     await s.say('crisp',['...Nobody saw that. *You* didn\'t see that.','Right. *Battle!* Outside! ...No. These are my *good shoes*. In here.']);s.bars(false);
-    await s.battle({name:'MR. CRISP',sprite:'ch08_crisp',who:'crisp',team:[['silverfish',34],['clothesmoth',34],['bedbug',35],['clothesmoth',35]],bg:'city',money:860,intro:'It\'s all in the *small print!*',lose:'My coat! They\'re all coming *out!*'});
+    await s.battle({name:'MR. CRISP',sprite:'ch08_crisp',who:'crisp',team:[['silverfish',34],['clothesmoth',34],['bedbug',35],['clothesmoth',35]],bg:'city',money:860,intro:'It\'s all in the *fine print!*',lose:'My coat! They\'re all coming *out!*'});
     setFlag('c8_crisp');s.bars(true);
     await s.say('crisp',['Thirty years I\'ve had them. My wife thinks it\'s *dandruff*.','The big one\'s *Susan*.']);await s.wait(30);
     await s.say('tully','...Would Susan like a *shoebox?*');await s.wait(50);await s.emote('crisp','heart');
@@ -836,7 +836,7 @@ async function crispScene(s){
 }
 async function ollerTalk(s){
   if(flag('c8_l2')){await s.say('oller',delivering()?lettersNext():L4(['Children still come to the glass. They wave. I don\'t have the heart to tell them it\'s empty, so I wave *back*.'],['I heard a van go past. Then I didn\'t hear anything.'],['A butterfly came in this morning. A small white one. Nothing special. I sat down and *watched it for an hour*.'],['Four hundred and six species. I\'ve stopped counting. They keep *landing* on the pencil.']));return;}
-  if(!flag('c8_letters')){await s.say('oller',['Butterfly House. Watch your step. There\'s nothing in there, I\'m afraid.','We had four hundred kinds. Then one morning in the spring, they were gone. I still do the *watering*.']);return;}
+  if(!flag('c8_letters')){await s.say('oller',['Butterfly House. Watch your step. There\'s nothing in there now.','We had four hundred kinds. Then one morning in the spring, they were gone. I still do the *watering*.']);return;}
   s.bars(true);s.face('oller','player');await s.say('oller','For the *Butterflies?* ...Yes. I suppose that\'s me, now.');s.sfx('paper');s.music(null);await s.wait(20);
   await s.read(['It\'s in crayon.','*"Dear Butterflies. We are sorry we ran at you. Mr. Oller said not to and we did."*','*"We have stopped running. You can come back now. From Class 2B."*']);
   await s.wait(90);await s.say('oller',['That\'s the forty-first letter this year.']);await s.wait(30);
@@ -851,7 +851,7 @@ async function ollerTalk(s){
   await s.read(['Nobody says anything. A man in a suit has put his phone *down*.','A very small girl whispers: "*Don\'t run.*" Nobody runs.']);await s.wait(60);
   await s.walk('flut',[65,36],{speed:16,ghost:true});s.despawn('flut');if(World.follower)World.follower.hidden=false;await s.emote('player','heart');
   await s.read(`Then ${nm} comes back down and lands on you, because that is where it lives.`);
-  await s.say('oller',['Forty years I told them it was the *glass* that kept them in.','Here. This was in the warm room, right at the back, under a leaf. I\'d swept past it for *months*.']);
+  await s.say('oller',['For forty years I told the kids it was the *glass* that kept the butterflies in.','I had it wrong. They just *liked* it here.','Here. This was in the warm room, way in the back, under a leaf. I\'d swept past it for *months*.']);
   await s.give('silkpod');await s.say('oller','I\'ll sign for the letter. I\'ll tell Class 2B it\'s been *read*.');
   await s.fadeOut(16);for(const c of crowd)s.despawn(c[0]);s.mapMusic();await s.fadeIn(16);
   setFlag('c8_l2');await s.say('oller',lettersNext());s.bars(false);s.refresh();
@@ -863,7 +863,7 @@ async function gusTalk(s){
   if(!flag('c8_pigeon')){
     await s.say('gus8','Mail? For the *Roof?* We got a flyer, once. Give it he- ');
     s.place('pig8',17,11,'left');s.sfx('gust');await s.walk('pig8',[15,10],{ghost:true,speed:3});s.jump('pig8');s.burst('player','dust',8,{c:'#c8ccdc'});s.sfx('paper');s.face('player','pig8');s.face('gus8','pig8');await s.emote('player','!');
-    await s.read('A pigeon has your letter.');await s.say('gus8',['That\'s *Norman*. He thinks he runs this roof.','...He does, a bit.']);
+    await s.read('A pigeon has your letter.');await s.say('gus8',['That\'s *Norman*. He thinks he runs this roof.','...He does, a little.']);
     await s.choose('pig8','*Coo.*',['That\'s registered mail!','Coo.','(hold out your hand)'],{name:'NORMAN'});
     s.face('pig8','player');await s.wait(40);await s.read(['Norman looks at your bugs. Norman gets out his lunchbox.','His *lunch* climbs out, and lines up.']);s.bars(false);
     await s.battle({name:'NORMAN',sprite:'pigeon',who:'pig8',team:[['termite',34],['housefly',35],['silverfish',35],['jewel',36]],bg:'city',money:12,intro:'*Coo.*',lose:'*...Coo.*'});

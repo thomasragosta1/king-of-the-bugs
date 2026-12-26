@@ -254,9 +254,9 @@ defQuest('c4_sleep',{text:'Lie down on the bed-shaped cloud',map:'highstage',at:
 const c4At=q=>flag('c4_done')||questReached(q),c4On=(a,b)=>()=>c4At(a)&&!(b&&c4At(b)),c4Home=()=>!questReached('c4_seat')||flag('c4_done');
 /** Where to go next, for the friends who stay in town and get asked */
 const c4Where=()=>({c4_tiny:flag('c4_t2')?'TINY? There was a crash by the *clothesline,* in the *southeast* corner.':flag('c4_t1')?'TINY? He\'s behind the lantern, in the *southwest* corner. Mostly.':'TINY\'s hiding *west,* over the bridge, by the lake.',
-  c4_rollo:'*Rollo\'s* over the *east* bridge, in one of those rolled-up leaves. Knock on all of them.',c4_luna:'*Luna\'s* outside the *blue house,* on the *east* side of town.',c4_window:'Luna\'s triangle is in the *blue house,* on the *east* side. Under the bed.',c4_bed:'Luna\'s triangle is in the *blue house,* on the *east* side. Under the bed.',c4_under:'Luna\'s triangle is in the *blue house,* on the *east* side. Under the bed.',
+  c4_rollo:'*Rollo\'s* over the *east* bridge, in one of those rolled-up leaves. Knock on all of them.',c4_luna:'*Luna\'s* outside the *blue house,* on the *east* side of town.',c4_window:'The blue house, on the *east* side? There\'s a light in the *window* in there. Go look out of it first.',c4_bed:'Luna\'s triangle is in the *blue house,* on the *east* side. Under the bed.',c4_under:'Luna\'s triangle is in the *blue house,* on the *east* side. Under the bed.',
   c4_ting:'*Luna* wants that triangle. She\'s outside the *blue house,* on the *east* side.',c4_boys:'Hear that screaming? It\'s right by the *fountain.*',c4_king:'The King? Go *north,* all the way up the steps.',c4_ceil:'*Mr. Ceiling?* *North,* up the steps, at the *east* end of the pink path.',
-  c4_door:'The *pink door?* *North,* up the steps, at the *west* end of the pink path.',c4_down:'The *pink door* again, *bottom* handle. Then go *down* the steps to the King.'}[G.quest]);
+  c4_door:'The *pink door?* *North,* up the steps, at the *west* end of the pink path.',c4_down:CH4.over()?'The King? *North* is *down* now. So go down the steps.':'The *pink door* again, *bottom* handle. Then go *down* the steps to the King.'}[G.quest]);
 const c4Tag=async(s,who)=>{const w=c4Where();if(w)await s.say(who,w);};
 /** Bugs up here are big. One tile to stand on, one either side that you can also talk to. */
 const C4N=[],C4O=[];
@@ -298,7 +298,7 @@ async function seventeenTalk(s){
     await s.say('seventeen',['*Longest*? Ha! Not even close.','I was in the ground seventeen years, and somebody else was already down there. Right underneath me. Snoring.','That\'s where I got the tune.']);
     await s.say('seventeen','Here. Send them a picture. That\'s my good side. They\'re all my good side.');setFlag('c4_photo');s.sfx('item');await s.read('You got a *signed photo* for the museum. He signed it right across his face.');}
   const q=G.quest;
-  await s.say('seventeen',q==='c4_tiny'?(flag('c4_t2')?'I heard a crash by the *clothesline*, *southeast* of here. That\'s him being sneaky.':flag('c4_t1')?'Tiny just tiptoed right past me. Try the lantern in the *southwest* corner.':'Tiny\'s the size of a couch. He\'ll be behind something the size of a *cup*. Go *west*, over the bridge, by the lake.'):q==='c4_rollo'?'Rollo\'s over the *east* bridge, in one of the leaves. Knock. Keep knocking.':q==='c4_luna'?'Luna\'s by the *blue house*, just *east* of here. Somebody\'s house. It\'s been empty since they *left*.':/window|bed|under/.test(q)?'It\'s under the bed? In the *blue house*? I\'ve been under things for seventeen years. You won\'t catch *me* looking under a bed.':q==='c4_ting'?'You\'ve got it? Don\'t give it to me. Give it to *Luna*, by the *blue house*. I\'m not allowed to hold it.':q==='c4_boys'?'Hear that? They\'re right by the *fountain*. I can hear their *hair*.':q==='c4_ceil'?['The King said no? Go ask *Mr. Ceiling*. *North*, up the steps, at the *east* end of the pink path.','He sees things differently.']:/door|down/.test(q)?['Go *down* the *up* steps? I\'ve known drummers who\'d think of that. *Never* a singer.','You want the *pink door*. *North*, up the steps, at the *west* end of the path. *Bottom* handle.']:'The stage is *north*, all the way up the steps. Some guy up there calls himself a king. In my day they came with a *horse*.');
+  await s.say('seventeen',q==='c4_tiny'?(flag('c4_t2')?'I heard a crash by the *clothesline*, *southeast* of here. That\'s him being sneaky.':flag('c4_t1')?'Tiny just tiptoed right past me. Try the lantern in the *southwest* corner.':'Tiny\'s the size of a couch. He\'ll be behind something the size of a *cup*. Go *west*, over the bridge, by the lake.'):q==='c4_rollo'?'Rollo\'s over the *east* bridge, in one of the leaves. Knock. Keep knocking.':q==='c4_luna'?'Luna\'s by the *blue house*, just *east* of here. Somebody\'s house. It\'s been empty since they *left*.':q==='c4_window'?'The blue house, just *east* of here? I can hear voices at the *window* in there. Look out of it first. Then the bed.':/bed|under/.test(q)?'It\'s under the bed? In the *blue house*? I\'ve been under things for seventeen years. You won\'t catch *me* looking under a bed.':q==='c4_ting'?'You\'ve got it? Don\'t give it to me. Give it to *Luna*, by the *blue house*. I\'m not allowed to hold it.':q==='c4_boys'?'Hear that? They\'re right by the *fountain*. It\'s a boy band. You\'ll see the *hair* first.':q==='c4_ceil'?['The King said no? Go ask *Mr. Ceiling*. *North*, up the steps, at the *east* end of the pink path.','He sees things differently.']:/door|down/.test(q)?['Go *down* the *up* steps? I\'ve known drummers who\'d think of that. *Never* a singer.','You want the *pink door*. *North*, up the steps, at the *west* end of the path. *Bottom* handle.']:'The stage is *north*, all the way up the steps. Some guy up there calls himself a king. In my day they came with a *horse*.');
 }
 
 async function tinyTalk(s){
@@ -312,7 +312,7 @@ async function tinyTalk(s){
     await s.emote('tiny','sweat');await s.say('tiny','Excuse me. I just remembered I\'m supposed to be somewhere else.');
     await c4Sneak(s,'r3 u1 r2');setFlag('c4_t1');s.refresh();await s.read(['He tiptoes back *east* over the bridge. The bridge does not enjoy it.','Across the gap, in the corner of town, something huge squeezes in behind a *lantern*.']);return;}
   if(!flag('c4_t2')){
-    await s.read('He is standing behind a lantern. The lantern is on. He is lit up like a museum.');
+    await s.read('He is standing behind a lantern. The lantern is *on*. He is lit up like a birthday cake.');
     const c=await s.choose('tiny','Is it the horn? It\'s the horn that gives me away, isn\'t it.',['It\'s the horn','It\'s all of you']);
     await s.say('tiny',c?'...All of me. That\'s most of me.':'I *knew* it. I tried putting a hat on it. Then it just looked like I\'d caught a hat.');
     await s.say('tiny','Let me try again. Count to ten. Do it *slowly*. There\'s a lot of me to move.');
@@ -360,8 +360,8 @@ async function lunaTalk(s){
     await s.choose(null,'It\'s a small blue house with a star on the roof. You\'ve never seen it before.',['Whose house is it?','I\'ll knock']);
     await s.face('lunam','player');await s.wait(40);await card('"..."');await s.read('She goes through the whole stack looking for the right card.');
     await card('"HAPPY BIRTHDAY, UNCLE KEN."');await s.emote('lunam','sweat');await card('"IT IS YOUR HOUSE, DEAR."');
-    s.quest('c4_window');await s.read('The mailbox has your name on it. It\'s in *your* handwriting.');await card('"GO ON IN. MY TRIANGLE IS UNDER YOUR BED."');return;}
-  if(!questReached('c4_ting')){await card('"GO ON IN. IT IS YOUR DOOR."');await card('"MY TRIANGLE IS UNDER THE BED. WATCH OUT FOR THE MONSTER."');return;}
+    s.quest('c4_window');await s.read('The mailbox has your name on it. It\'s in *your* handwriting.');await card('"GO ON IN. MY TRIANGLE IS UNDER YOUR BED."');await card('"BUT LOOK OUT THE *WINDOW* FIRST. I CAN HEAR VOICES IN IT."');return;}
+  if(!questReached('c4_ting')){await card('"GO ON IN. IT IS YOUR DOOR."');await card('"MY TRIANGLE IS UNDER THE BED. WATCH OUT FOR THE MONSTER."');if(G.quest==='c4_window')await card('"BUT LOOK OUT THE *WINDOW* FIRST. I CAN HEAR VOICES IN IT."');return;}
   if(!questPast('c4_ting')){
     await s.read('You hold out the triangle. It\'s the size of a cookie.');await s.wait(20);
     await s.emote('lunam','heart',50);s.music(null);await s.wait(50);
@@ -405,7 +405,7 @@ async function leafTalk(s,i){
   else if(n===1){await s.wait(30);await s.read(['No answer. You peek in at the end.','It\'s a *sandwich*. It has its own room.','There\'s a note. *"ROLLO\'S. HANDS OFF."*']);await s.choose(null,'Nobody is looking.',['Take a bite','Take a polite bite']);await s.give('leafwrap',2);setFlag('c4_l'+i,2);await c4Leaves(s);}
   else if(n===2){await s.say('crabby','I\'m *CHANGING!*');const c=await s.choose(null,'It\'s a crab spider. They change color. It takes about three days.',['Sorry!','Into what?']);await s.say('crabby',c?'Into someone who *hits people*!':'You\'re *still looking*!');
     await s.battle({name:'SOMEBODY CHANGING',sprite:'bug:crabspider',team:[['crabspider',19],['crabspider',18]],bg:'sky',music:'trainer',money:200,intro:'I was *halfway to yellow*!',lose:'Shut the leaf. It\'s *cold* out there.'});
-    setFlag('c4_l'+i,3);await s.say('crabby',['Sorry. I get like this between colors.','If you ever battle that *singer*, catch one of us in the tall grass first. Thin wings hate a *sting*.']);await c4Leaves(s);}
+    setFlag('c4_l'+i,3);await s.say('crabby',['Sorry. I get like this between colors.','If you ever battle that *singer*, catch one of us in the tall grass first. His wings are thin, and we *sting*.']);await c4Leaves(s);}
   else{await s.say('rollo','There\'s nobody in here.');const c=await s.choose(null,'It\'s a very low voice.',['Then who said that?','OK, nobody']);await s.wait(30);await s.say('rollo',c?['...','You\'re the first one to take that well.']:['...','Nobody. He\'s a friend of mine.']);setFlag('c4_who',i);setFlag('c4_l'+i,4);s.refresh();await rolloTalk(s);}
 }
 /** Your bug keeps count of the leaves you still have to knock on */
@@ -418,8 +418,8 @@ async function rolloTalk(s){const i=flag('c4_who')||4,L=C4_LEAF[i-1];
   const c=await s.choose('rollo','Did you come out *you*?',['I don\'t know yet','Mostly. Taller','I still know the songs']);
   await s.wait(40);
   await s.say('rollo',c===0?['...','That\'s the first true thing anyone\'s said to me through this leaf.']:c===1?['*Taller*.','I wouldn\'t mind taller.']:['Which one?','...No. Don\'t tell me. Hum it.']);
-  await s.wait(20);s.sfx('hum');await s.wait(50);await s.say('rollo',['I know that one.','I *do* know that one.','Okay. I\'m coming out.']);
-  s.shake(3,20);await s.wait(30);s.shake(4,24);await s.wait(30);await s.say('rollo',['I\'m stuck.','Give me a push, would you? A *small* o']);
+  await s.wait(20);await s.read(c===2?'So you *hum* it.':'You don\'t know what to say. So you *hum* a little.');s.sfx('hum');await s.wait(50);await s.say('rollo',['I know that song.','I *still* know that song!','Okay. I\'m coming out.']);
+  s.shake(3,20);await s.wait(30);s.shake(4,24);await s.wait(30);await s.say('rollo',['I\'m stuck.','Give me a push, would you? A *small* o-']);
   // One of the great entrances.
   await s.wait(8);s.sfx('dash');setFlag('c4_push',1);const ex=L[0]+2,ey=L[1]+1;s.spawn({id:'roll',sprite:'ch04:roll',x:L[0]+1,y:L[1],dir:'right',solid:false});CH4.gone=i;s.refresh();s.sfx('roll');
   s.pan(62,L[1],30);await s.walk('roll',[...Array(65-ex)].map(()=>'r1').join(' ')||'r1',{speed:4,ghost:true});
@@ -467,18 +467,18 @@ async function kingTalk(s){
     await s.wait(20);await s.say('ceiling','*Psst!* You! Up there, on the *ceiling*.',{pic:null});await s.face('player','right');await s.pan(43,11,40);await s.wait(20);await s.say('ceiling',['Over here! At the *east* end of the pink path!','I go right past him every *morning*.']);await s.camBack(24);s.quest('c4_ceil');return;}
   if(!flag('c4_king1')){
     if(!flag('c4_flip')){await s.say('kingthorn',['*HALT*. Nobody goes *up*. I know the order by *heart*.',questReached('c4_door')?'And stay away from that *pink door*, off to the *west*. It gives people *ideas*.':'And don\'t listen to that *fly*, over on the *east* side. He\'s got everything *upside down*.']);return;}
-    await s.say('kingthorn','*HALT!* Nobody goes u');s.music(null);await s.wait(50);await s.emote('kingthorn','?',50);
+    await s.say('kingthorn','*HALT!* Nobody goes u-');s.music(null);await s.wait(50);await s.emote('kingthorn','?',50);
     await s.say('kingthorn','You\'re going *down*.');await s.read('He gets the order out and reads it. He turns it over. He holds it up to the light.');
     const c=await s.choose('kingthorn','It doesn\'t say anything about *down*.',['Can I go by?','Nice crown']);await s.wait(30);await s.say('kingthorn',c?['It is, isn\'t it.','...I\'m not going to *cry*. Kings don\'t.']:['Who goes *down* to a show? It was *airtight*!']);
     await s.wait(40);await s.say('kingthorn',['Well, I already *said* no. In front of people. Now we have to battle about it.']);setFlag('c4_king1');}
   else await s.say('kingthorn','Did you come back to kneel? No? Then we battle.');
   await s.battle({name:'KING THORN',sprite:'bug:treehopper',team:[['treehopper',20],['atlas',20],['treehopper',21]],bg:'sky',music:'boss',money:420,boss:true,intro:'For the *steps!*',lose:'The crown is itchy, if you must know.'});
   setFlag('c4_king');s.music(null);await s.wait(20);
-  if(flag('c4_flip')){await s.say('kingthorn',['Fine. Good. That was very nicely done.','Now would you get *down* from there? Up. You know what I mean.']);await c4Turn(s,false);await s.wait(20);await s.say('kingthorn','Better. I hereby *quit* being king. I\'m going to go sit d');}
-  else await s.say('kingthorn','Fine. Good. That was nicely done. I hereby *quit* being king. I\'m going to go sit d');
+  if(flag('c4_flip')){await s.say('kingthorn',['Fine. Good. That was very nicely done.','Now would you get *down* from there? Up. You know what I mean.']);await c4Turn(s,false);await s.wait(20);await s.say('kingthorn','Better. I hereby *quit* being king. I\'m going to go sit d-');}
+  else await s.say('kingthorn','Fine. Good. That was nicely done. I hereby *quit* being king. I\'m going to go sit d-');
   await s.wait(20);await s.emote('kingthorn','!',60);await s.wait(20);
   if(ch4Bag()){await s.read('He isn\'t looking at you. He\'s looking at your *bag*.');s.sfx('heartbeat');await s.wait(60);{const e=World.ent('kingthorn');if(e)e.kneel=1;}s.sfx('thud');await s.wait(30);await s.read('The King of the Steps gets down on *all six* knees.');await s.wait(40);
-    const c=await s.choose('kingthorn','Why didn\'t you *say*?',['Say what?','Are you okay?']);await s.say('kingthorn',['Nothing. Nobody. It\'s a very nice bag.','Those signs all over town, sir. I am *so* sorry about the signs.']);if(c===0)await s.say('kingthorn','He\'s asleep. *Good*. Let\'s not wake him. Let\'s all just walk backward.');}
+    const c=await s.choose('kingthorn','Why didn\'t you *say*?',['Say what?','Are you okay?']);await s.say('kingthorn',['Nothing. Nobody. It\'s a very nice bag.','(to your *bag*) Those NO SLEEPING signs all over town, sir? That was me. I am *so* sorry.']);if(c===0)await s.say('kingthorn','He\'s asleep. *Good*. Let\'s not wake him. Let\'s all just walk backward.');}
   else await s.say('kingthorn','Sorry. I thought I saw somebody I should kneel to. It just happens sometimes.');
   await s.say('kingthorn',['I\'ll take the *tickets*. Go on in. It\'s *north*, right up the path. Everyone else is already there.','Your seat\'s in the front row. It\'s the *gold* one.']);{const e=World.ent('kingthorn');if(e)e.kneel=0;}await s.walk('kingthorn',[28,6],{ghost:true,speed:12});s.face('kingthorn','right');s.mapMusic();s.quest('c4_seat');s.refresh();
 }
@@ -489,15 +489,15 @@ async function ceilingTalk(s){
     await s.choose(null,'He is standing on his head. Or else you are.',['Down the UP steps?','Which of us is upside down?']);
     await s.say('ceiling',['They\'re only *up* if you\'re on the ceiling. And you, I\'m sorry to say, are on the *ceiling*.','Go through the *pink door*. Straight *west* along this path. Use the *bottom* handle. And hold on to your hat.']);
     s.quest('c4_door');setFlag('c4_up');return;}
-  if(flag('c4_flip')){await s.say('ceiling',flag('c4_c_ceiling')?'Now go *down* the steps to the King. Walk up to him like you *own* a floor.':['*There* you are! Look at you. On the floor, like a person.','You have no idea how worried I was. Now go *down* those steps and see the King.']);setFlag('c4_c_ceiling');return;}
+  if(flag('c4_flip')){await s.say('ceiling',flag('c4_c_ceiling')?'The King\'s just *down* the path from here. Walk up to him like you *own* a floor.':['*There* you are! Look at you. On the floor, like a person.','You have no idea how worried I was. Now keep going *down* the path, and see the King.']);setFlag('c4_c_ceiling');return;}
   await s.say('ceiling',flag('gameDone')?['I hear you stood up for everybody.','The right way *up*, I hope.']:flag('c4_done')?['Your band was very good. It would\'ve been better the right way up, but you did your best.']:flag('c4_king')?'And now you\'re right back up on the *ceiling*. After all that.':flag('c4_up')&&/door|down/.test(G.quest)?['Please get *down* from there. It\'s the *pink door*, straight *west* along this path.','The *bottom* handle. The top one doesn\'t do anything interesting.']:flag('c4_up')?'I asked you nicely to get *down* from there.':['What do you mean, "upside down"?','*I\'m* standing on the floor. *You\'re* the one on the ceiling. It\'s very worrying.']);setFlag('c4_up');
 }
 /** What the town says to somebody walking about over its head. */
-const C4_OVER={seventeen:['You\'re on the ceiling, kid. I\'m not judging. I\'ve played *festivals*.','Now the steps go *down*, right? So go down them and see that King.'],tiny:'If you fall, yell, and I\'ll get underneath you. There\'s a lot of me to land on.',rollo:'I\'ve been around like that. Don\'t look for the *floor*. It\'s never where you left it.',
+const C4_OVER={seventeen:['You\'re on the ceiling, kid. I\'m not judging. I\'ve played *festivals*.','So *north* is *down* now, right? Then the steps go down. Go down them and see that King.'],tiny:'If you fall, yell, and I\'ll get underneath you. There\'s a lot of me to land on.',rollo:'I\'ve been around like that. Don\'t look for the *floor*. It\'s never where you left it.',
   dawn:'*Whoa!* Is that what happens when you get *OLD?*',noon:'I\'m going to do that! After *lunch!* No. We\'ve *had* lunch.',dusk:'Everybody ends up there in the end. ...Sorry. It\'s nearly *six*.',
   nan:'*Feet!* Off my clean sky!',holes:'You should sew your pockets shut. I can\'t *sew*. I can only do the other thing.',fan:'HOW are you DOING that? Can I do that? I\'m going to do that.',worry:'*DON\'T LET GO!*',critic:'*Gimmicky*. One star.',lampy:'Don\'t step on the stars. They\'re *under* you now.',
-  doorman:'You used the bottom handle. We\'ve asked them to take that one *off*.',atlasm:['Oh, for goodness\' sake. Now I\'m the wrong way *up*.','The King? For you, he\'s *down* the steps. Don\'t ask me how to draw that.'],moorer:'The moon says hello. The moon says, are you *okay*?'};
-const c4Over=(id,old)=>async(s,e)=>{if(!CH4.over())return old(s,e);if(id==='lunam'){await s.read('Luna turns her card *upside down*, so that you can read it.');await s.say('lunam','"HELLO, DEAR."');return;}if(C4_OVER[id])await s.say(id,C4_OVER[id]);if(id==='nan'||!C4_OVER[id])return old(s,e);};
+  doorman:'You used the bottom handle. We\'ve asked them to take that one *off*.',atlasm:['Oh, for goodness\' sake. Now I\'m the wrong way *up*.','The King? For you, *north* is *down* now. So go down the steps. Don\'t ask me how to draw that.'],moorer:'The moon says hello. The moon says, are you *okay*?'};
+const c4Over=(id,old)=>async(s,e)=>{if(!CH4.over())return old(s,e);if(id==='lunam'){await s.read('Luna turns her card *upside down*, so that you can read it.');await s.say('lunam','"HELLO, DEAR."');return;}if(C4_OVER[id])await s.say(id,C4_OVER[id]);if(/tiny|rollo/.test(id)&&G.quest==='c4_down')await c4Tag(s,id);if(id==='nan'||!C4_OVER[id])return old(s,e);};
 
 // ══ HIGH ══════════════════════════════════════════════════════
 const c4Two=(a,b,c)=>flag('gameDone')&&c?c:flag('c4_done')?b:a;
@@ -509,7 +509,7 @@ const C4_TOWN=[
   {id:'ceiling',sprite:'mini:housefly',x:43,y:12,dir:'down',talk:ceilingTalk},
   {id:'critic',sprite:'mini:cricket',x:38,y:36,dir:'left',talk:async s=>{await s.say('critic',flag('c4_done')?['I wrote the review before the show. *"Loud. Sticky. Two stars."*','Then I went to the show.','Now I\'m giving it *every* star in the sky. I asked them to put up some *more*.']:['I\'m reviewing tonight. I\'ve already written it.','*"Loud. Sticky. Two stars."* Saves time.']);}},
   {id:'larva',name:'SMALL FAN',sprite:'mini:ladylarva',x:28,y:34,dir:'up',move:'wander',range:3,talk:async s=>{await s.say('fan',c4Two(flag('c4_boys')?'I love the One-Day Wonders! I\'ve loved them my *whole life!* Since *ten o\'clock!*':'I\'m going to be a drummer. I\'ve got the legs for it. I\'ve got *six*.',['TINY gave me his STICK! I\'m going to sleep on it! I did! It *hurt!*']));}},
-  {id:'worry',name:'WORRIED GNAT',sprite:'mini:shroomfly',x:48,y:33,dir:'right',talk:async s=>{await s.say('worry',c4Two(['Don\'t look down. I looked down. There\'s *nothing holding us up*.','I asked somebody and they said "Don\'t bring it up." *Up!*'],['I looked down again. During the show.','There was a *lot* holding us up.']));}},
+  {id:'worry',name:'WORRIED GNAT',sprite:'mini:shroomfly',x:48,y:33,dir:'right',talk:async s=>{await s.say('worry',c4Two(['Don\'t look down. I looked down. There\'s *nothing holding us up*.','I asked what *is* holding us up. They said, *"Shh! Don\'t tell the town!"*'],['I looked down again. During the show.','There was a *lot* holding us up.']));}},
   {id:'doorman',name:'DOORMAN',sprite:'mini:watchbeetle',x:20,y:9,dir:'right',talk:async s=>{if(G.quest==='c4_door'||G.quest==='c4_down')return s.say('doorman','The *pink door*? It\'s right here. It has *two* handles. Don\'t touch the *bottom* one. Things get silly.');await s.say('doorman',c4Two(['They\'re just doors. The houses are still on *order*.','Try any door you like. Not the gold one. It isn\'t *ready*.'],['One of them got *mail* once. For a house that isn\'t there. A *hundred years* ago.','I think about that a lot.']));}},
 ];
 _c4('fan','SMALL FAN','ladylarva',1.6);_c4('worry','WORRIED GNAT','shroomfly',1.5);_c4('doorman','DOORMAN','watchbeetle',.75);
@@ -522,7 +522,7 @@ for(const n of C4_TOWN){const i=n.if;n.if=()=>c4Home()&&cond(i);}
 for(const n of[...C4N,...C4_TOWN])if(!/kingthorn|ceiling/.test(n.id))n.talk=c4Over({larva:'fan'}[n.id]||n.id,n.talk);
 
 async function nanTalk(s){
-  if(!flag('c4_nan')){setFlag('c4_nan');await s.say('nan',['There you are! Your bed\'s gone stone *cold*.','*I\'m a bed bug*. I run the beds. People are so rude about it, until they want a *bed*.']);}
+  if(!flag('c4_nan')){setFlag('c4_nan');await s.say('nan',['There you are! I kept your bed warm for *weeks*. Then I gave up.','*I\'m a bed bug*. I run the beds. People are so rude about it, until they want a *bed*.']);}
   const c=await s.choose('nan',World.map.id==='highstage'?'I brought a pillow. I *always* bring a pillow. '+(flag('c4_after')?'Or try that cloud, *southeast* of the seats. It\'s shaped like a *bed*.':'Quick nap before the big show?'):c4Two('Lie down, sweetie. All of you. Shoes off, however many you have.','Back for a real sleep? Best beds in the sky.'),['Have a nap','Read the guest book','No thanks'],{cancel:1});
   if(c===0){await s.fadeOut(20);s.heal();World.map.id==='high'?s.rest('high',19,27,'down'):s.rest('highstage',14,29,'up');await s.wait(50);await s.fadeIn(20);await s.say('nan',pick(['You talk in your sleep. You said *"toast."*','There. I gave you the pillow with *two* cold sides.','Off you go. Don\'t tell anyone I tucked you in.']));}
   else if(c===1){await s.read(['*THE NAP. Guest book.*','*"J. Couldn\'t sleep. Came anyway."* The same line, every night, for pages and pages.','*"Dr. M."* Made a reservation every night for years. Never once showed up. Nan wrote *"Does he SLEEP?"*']);await s.read('*"C. Winks."* Every single night, until ten years ago. Then *"checked out,"* and a pressed flower.');setFlag('c4_guest');}
@@ -534,7 +534,7 @@ async function holesTalk(s){
 }
 async function atlasTalk(s){
   const inside='Inside the *blue house*, on the *east* side of town. I don\'t do *insides*.';
-  const where={c4_old:'The big one by the *fountain*? Just *north* of here. He\'s a deep sleeper. Give him a poke.',c4_tiny:'The drummer? '+(flag('c4_t2')?'*Southeast* corner. Behind the *laundry*.':flag('c4_t1')?'He\'s behind that *lantern*, right next to me. You didn\'t hear it from me.':'*West*, over the bridge, by the lake. He\'s behind a tulip, poor thing.'),c4_rollo:'Rollo? Over the *east* bridge. Then knock on leaves. There are *four*.',c4_luna:'Luna? The *blue house*, on the *east* side of town. She\'s the green one.',c4_window:inside,c4_bed:inside,c4_under:inside,c4_ting:'Luna? The *blue house*, on the *east* side. She\'s the green one.',c4_boys:'The screaming? By the *fountain*. Just follow the hair.',c4_king:'The King? *North*. Up the steps, until somebody yells at you.',c4_ceil:'MR. CEILING? *North*, up the steps, at the *east* end of the pink path. You\'ll have to turn your *head* over.',c4_door:'The *pink door*? *North*, up the steps, at the *west* end of the pink path. *Bottom* handle? That\'s not on my map.',c4_down:'The *pink door* again, up *north*. Then *down* the steps. After that, I\'m no use to anybody.'}[G.quest];
+  const where={c4_old:'The big one by the *fountain*? Just *north* of here. He\'s a deep sleeper. Give him a poke.',c4_tiny:'The drummer? '+(flag('c4_t2')?'*Southeast* corner. Behind the *laundry*.':flag('c4_t1')?'He\'s behind that *lantern*, right next to me. You didn\'t hear it from me.':'*West*, over the bridge, by the lake. He\'s behind a tulip, poor thing.'),c4_rollo:'Rollo? Over the *east* bridge. Then knock on leaves. There are *four*.',c4_luna:'Luna? The *blue house*, on the *east* side of town. She\'s the green one.',c4_window:'Inside the blue house, on the *east* side of town. Look out the *window* first. Then the bed. I don\'t do insides.',c4_bed:inside,c4_under:inside,c4_ting:'Luna? The *blue house*, on the *east* side. She\'s the green one.',c4_boys:'The screaming? By the *fountain*. It\'s a boy band. You can\'t miss the *hair*.',c4_king:'The King? *North*. Up the steps, until somebody yells at you.',c4_ceil:'MR. CEILING? *North*, up the steps, at the *east* end of the pink path. You\'ll have to turn your *head* over.',c4_door:'The *pink door*? *North*, up the steps, at the *west* end of the pink path. *Bottom* handle? That\'s not on my map.',c4_down:'The *pink door* again, up *north*. Then *down* the steps. After that, I\'m no use to anybody.'}[G.quest];
   if(!flag('c4_atlas')){setFlag('c4_atlas');await s.say('atlasm',['I am an *ATLAS* moth. My wings are a map. Go on, look.','*You are here*.']);await s.say('atlasm','*West*, the lake. *East*, the leaves. *North*, a king. *Down*... we don\'t do down.');if(where)await s.say('atlasm',where);return;}
   if(!flag('beat_atlasm')&&await s.yes('atlasm','I\'m a map. Nobody can ever fold me back up. Want to *try*?','Try it','Not now')){
     await s.battle({name:'ATLAS',sprite:'bug:atlas',team:[['atlas',20],['luna',19]],bg:'sky',music:'trainer',money:320,intro:'Watch the *creases*.',lose:'Folded! And along the wrong *lines!*'});setFlag('beat_atlasm');
@@ -546,8 +546,8 @@ const ch4Stars=()=>[1,2,3].filter(i=>flag('c4_star'+i)).length;
 async function lampTalk(s){
   if(flag('c4_lamp')){await s.say('lampy',c4Two('All present and *twinkling*.','They stayed lit the whole show. I saw three of them *clap*.'));return;}
   const n=ch4Stars();
-  if(!flag('c4_lamp0')){setFlag('c4_lamp0');await s.say('lampy',['I put the stars up. Every night, one at a time, with a *ladder*.','Three of them blew down in the wind. If you see one, just pick it up. They don\'t *bite*.','One of them nips. One of them is *shy*.']);}
-  if(n<3){const l=['*southeast*, past the rainbow','*west*, by the lake','*east*, by the big leaves'].filter((_,i)=>!flag('c4_star'+(i+1)));await s.say('lampy',[n?`That's ${n}. ${3-n} to go.`:'Three of them. About so big. *Pointy*.',l.length>1?l.map(d=>`One fell ${d}.`).join(' '):`The last one fell ${l[0]}.`]);return;}
+  if(!flag('c4_lamp0')){setFlag('c4_lamp0');await s.say('lampy',['I put the stars up. Every night, one at a time, with a *ladder*.','*Three* of my stars blew down in the wind. If you see one, just pick it up. They don\'t bite.','Well. One of them *nips*. And one of them is *shy*.']);}
+  if(n<3){const l=['*southeast*, past the rainbow','*west*, by the lake','*east*, by the big leaves'].filter((_,i)=>!flag('c4_star'+(i+1)));await s.say('lampy',[n?`That's ${n}. ${3-n} to go.`:'Three *stars*. About so big. Pointy.',l.length>1?l.map(d=>`One fell ${d}.`).join(' '):`The last one fell ${l[0]}.`]);return;}
   await s.say('lampy',['One. Two. ...*Three*. You found the shy one.','Here. Wear these. They wobble. They\'re not stars, but the kids think they are.']);setFlag('c4_lamp');await s.gear('hat','antennae');await s.say('lampy','The bugs you meet look *shinier* when you wear those. I never figured out why.');
 }
 async function starTake(s,i){setFlag('c4_star'+i);s.sfx('get');s.sfx('chime');s.burst('player','star',14);s.refresh();await s.read([['The star is warm. It buzzes a little, like a phone.'],['This is the star that nips. *Ow*.'],['This star was hiding in the tall grass. It looks relieved.']][i-1][0]);await s.read(ch4Stars()<3?`That's *${ch4Stars()} of 3* fallen stars.`:'That\'s all three. The *Lamplighter* is in the *southwest* corner of town.');}
@@ -558,7 +558,7 @@ async function doorTalk(s,k){
   if(k==='pink'){
     const lower=questReached('c4_door')||flag('c4_done')?G.quest==='c4_door'?0:await s.choose(null,'The pink door has two handles.',['The bottom one','The top one','Neither'],{cancel:2}):1;if(lower===2)return;
     if(lower===0){const on=!flag('c4_flip'),first=G.quest==='c4_door';if(first){await s.read(['The door has *two* handles. One at the top, and one way down by the step.','You use the *bottom* one.']);}
-      s.sfx('door');if(first){await s.warp('high','home','down','white');await s.wait(50);await s.say('ch04_me','We came out our own *front door*. Is that all?');await s.wait(40);await c4Turn(s,true);await s.say('ch04_me',['...I\'d like to go back to my *hedge*.','Hey, wait. Those big steps go *down* now! Let\'s go *down* them and see that King.']);s.quest('c4_down');return;}
+      s.sfx('door');if(first){await s.warp('high','home','down','white');await s.wait(50);await s.say('ch04_me','We came out our own *front door*. Is that all?');await s.wait(40);await c4Turn(s,true);await s.say('ch04_me',['...I\'d like to go back to my *hedge*.','Hey, wait. We\'re upside down! So *north* is *down* now!','And those big steps to the King go *DOWN!* Let\'s go down them!']);s.quest('c4_down');return;}
       await s.warp('high',25,8,'down','white');await c4Turn(s,on);return;}
     s.sfx('door');await s.warp('high',25,8,'down','door');if(!flag('c4_d1')){setFlag('c4_d1');await s.read('You came out of the *mint green* door, right next to it.');await s.say('doorman','They\'re *neighbors*.');}return;}
   if(k==='mint'){s.sfx('door');await s.warp('high',21,8,'down','door');return;}
@@ -700,7 +700,7 @@ async function ch4Arrive(s){
   const c=await s.choose('ch04_me','That\'s the list.',['You can talk?','Good job']);
   if(c===0)await s.say('ch04_me','I never stopped! You just heard *"bzz"*!');
   else{await s.wait(50);await s.emote('ch04me','heart',50);await s.say('ch04_me','...I have something in my eye. Which one? I have about a *thousand*.');}
-  const kb=ch4Bag();if(kb&&kb!==m){await s.wait(10);await s.say('ch04_me',['Oh, and four. This is the *big* one.','It\'s about the little round guy. The pillb']);}else await s.say('ch04_me','Oh, and four. This is the *big* one. It\'s ab');
+  const kb=ch4Bag();if(kb&&kb!==m){await s.wait(10);await s.say('ch04_me',['Oh, and four. This is the *big* one.','It\'s about the little round guy. The pillb-']);}else await s.say('ch04_me','Oh, and four. This is the *big* one. It\'s ab-');
   s.sfx('horn');s.shake(2,14);await s.wait(20);await s.say('thorn1','*HALT!* WHO GOES THERE?',{pic:null});await s.wait(20);await s.say('thorn2','We\'re *thorns*. Thorns don\'t say "halt."',{pic:null});
   await s.emote('ch04me','sweat');await s.say('ch04_me','I\'ll tell you later. That came from the *north*, by the rainbow. Let\'s go see.');s.despawn('ch04me');World.tail.forEach(e=>e.hidden=false);s.quest('c4_bridge');s.save();
 }
@@ -824,8 +824,8 @@ defMap('highunder',{name:'UNDER THE BED',theme:'ch04_under',music:()=>flag('c4_t
   wild:{n:3,terrain:'tall',list:[['silverfish',17,19,4],['clothesmoth',16,18,3],['bedbug',17,18,2]]},
   npcs:[{id:'monster',sprite:'big:centipede',x:18,y:10,dir:'left',noturn:true,if:()=>!flag('c4_boo')||flag('c4_tri'),talk:monsterTalk}],
   exits:[{x:16,y:3,w:4,h:1,to:'highroom',at:'bed',dir:'left',fixed:true}],
-  triggers:[{x:12,y:18,w:14,h:1,if:()=>flag('c4_boo')&&!flag('c4_grey'),run:async s=>{setFlag('c4_grey');await s.wait(20);await s.say('monster',['There it is. The gray. Your triangle\'s right in the middle, straight *south*. I\'ll be behind you. *Way* behind you.','The *silver* bugs in the dust aren\'t scared of it. Nothing sticks to a silverfish.']);}}],
-  onEnter:async s=>{const f=flag('c4_boo')&&!flag('c4_tri');if(f!==!!G.companion)s.companion(f?'big:centipede':null);if(!flag('c4_boo')){s.music(null);await s.wait(40);s.sfx('step');await s.wait(16);for(let i=0;i<9;i++){s.sfx('step');await s.wait(4);}await s.read('That was a *lot* of feet. They stopped just *south* of you.');s.mapMusic();}},
+  triggers:[{x:12,y:18,w:14,h:1,if:()=>flag('c4_boo')&&!flag('c4_grey'),run:async s=>{setFlag('c4_grey');await s.wait(20);await s.say('monster',['There it is. The gray. Your triangle\'s right in the middle, straight *south*. I\'ll be behind you. *Way* behind you.','See those *silver* bugs in the dust? Catch one! The gray slides right off a *silverfish*.']);}}],
+  onEnter:async s=>{const f=flag('c4_boo')&&!flag('c4_tri');if(f!==!!G.companion)s.companion(f?'big:centipede':null);if(!flag('c4_boo')){s.music(null);await s.wait(40);s.sfx('step');await s.wait(16);for(let i=0;i<9;i++){s.sfx('step');await s.wait(4);}await s.read('Something runs past you in the dark. It has a *lot* of feet. They stop just *south* of you.');s.mapMusic();}},
 });
 async function monsterTalk(s){
   if(flag('c4_tri')){await s.say('monster',flag('c4_roar')?pick(['*RAAAR!* ...Still got it.','I did the hand yesterday. You know, the *hand*. Out of the side. *Classic*.','Leaving? I\'ll be here. That\'s kind of my whole *thing*.']):'You go on up. I\'m going to stay down here and be *terrible*.');setFlag('c4_roar');if(G.quest==='c4_ting')await s.say('monster','Take that triangle to *Luna*! The way out is *north*, where you came in.');return;}
@@ -845,7 +845,7 @@ async function triTalk(s){
   if(!flag('c4_boo')){await s.read('Something behind you clears its throat.');return;}
   s.music(null);await s.wait(20);await s.read(['The triangle is gray. Now your hand is too.','You tap the triangle, very gently. It doesn\'t make a *sound*.']);
   await s.wait(30);s.shake(2,30);await s.wait(20);s.spawn({id:'null1',sprite:'big:nullmoth',x:18,y:25,dir:'down',solid:false});s.sfx('quiet');await s.emote('player','!',30);
-  await s.battle({name:'THE NOTHING',sprite:'bug:nullmoth',team:[['quietmite',18],['quietmite',18],['nullmoth',19]],bg:'quiet',music:'boss',boss:true,money:0,intro:'...',lose:'...',events:[{when:'faint',once:true,do:async ui=>{await ui.say('monster','Go *on!* I\'m right behind you! I\'m quite *far* behind you!');}}]});
+  await s.battle({name:'THE NOTHING',sprite:'bug:nullmoth',team:[['quietmite',18],['quietmite',18],['nullmoth',19]],bg:'quiet',music:'boss',boss:true,money:0,intro:'...',lose:'...',events:[{when:'faint',once:true,do:async ui=>{await ui.say('monster','Go *on!* I\'m right behind you! Well. *Far* behind you!');}}]});
   s.despawn('null1');s.companion(null);setFlag('c4_tri');await s.bloom();s.refresh();await s.wait(20);s.sfx('glass');s.burst([18,26],'star',16);await s.read('*Ting.*');
   await s.wait(40);const e=World.ent('monster');if(e)s.place('monster',21,24,'left');await s.say('monster',['Oh. Oh, wait. My growl! It\'s coming *back*! Look out!','Hhh. Hhhhh.']);
   s.music(null);await s.wait(30);s.sfx('roar');s.shake(12,60);s.flash('#fff',10);for(let i=0;i<4;i++){s.burst([12+i*4,23],'dust',12);await s.wait(6);}await s.say('monster','^RAAAAAAAAAAR!^');await s.wait(50);
@@ -953,7 +953,7 @@ async function stageTalk(s){
     if(!await s.yes('seventeen','Come on. *Encore*. You and me, one last battle.','Encore','Give me a minute')){await s.say('seventeen','Take two minutes. Not three. Then come see me.');return;}
     s.rest('highstage',14,15,'up');
     await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',team:[['luna',21],['tentcat',21],['elephant',22],['cicada',23]],bg:'sky',music:'champion',money:800,boss:true,intro:'From the *top!*',lose:'*HA!* Oh, that was worth getting up for.',
-      events:[{when:'start',do:async ui=>{await ui.say('seventeen','Luna! Rollo! Tiny! *With* me!');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('seventeen',['That\'s the band down.','*Solo.*']);ui.flash('#ffe890');ui.shake(6,20);}},{when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('seventeen','Seventeen years I saved this note!');ui.flash('#fff');ui.shake(10,30);if(ui.stage)await ui.stage('foe',{atk:1});}}]});
+      events:[{when:'start',do:async ui=>{await ui.say('seventeen','Luna! Rollo! Tiny! *With* me!');}},{when:'faint',index:2,once:true,do:async ui=>{await ui.say('seventeen',['You beat my whole *band*. So now it\'s just me.','*Solo.*']);ui.flash('#ffe890');ui.shake(6,20);}},{when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('seventeen','Seventeen years I saved this note!');ui.flash('#fff');ui.shake(10,30);if(ui.stage)await ui.stage('foe',{atk:1});}}]});
     setFlag('c4_won');s.save();}
   if(!hasCrest('cloud')){
     s.place('player',14,14,'up');await s.pan(14,13,1);
@@ -961,7 +961,7 @@ async function stageTalk(s){
     await s.say('seventeen',['I figured it out, you know. Where I\'ve seen you. It\'s the *eyes*. I\'d only ever seen them shut.']);
     await s.wait(40);await s.say('seventeen',['Kid. You weren\'t asleep.','You were *listening*.']);await s.wait(50);await s.crest('cloud');}
   World.cam.follow=true;
-  if(!G.gearOwned.guitar){await s.say('seventeen',['And you\'d better hang on to Marjorie. Where I\'m going, there\'s no *room*.']);await s.gear('tool','guitar');}
+  if(!G.gearOwned.guitar){await s.say('seventeen',['And you\'d better hang on to Marjorie. Where I\'m going, there\'s no *room*.']);G.gearOwned.guitar=1;s.sfx('fanfare');await s.read(['You got *OLD SEVENTEEN\'S GUITAR*!','It fits right on your back. Change clothes in the menu.']);}
   if(G.quest==='c4_last'){
     await s.say('seventeen',['I\'ll be going back down at sunrise. *Seventeen years*. Don\'t be late for the next one.','Now go get some sleep. See that cloud shaped like a *bed*? *Southeast*, past the seats. I was saving it.']);s.quest('c4_sleep');return;}
   await s.say('seventeen',['If you ever hear somebody humming down there, hum back. It\'s only *polite*.','Now go lie down. It\'s the cloud shaped like a *bed*, *southeast*, past the seats.']);
@@ -1035,7 +1035,7 @@ async function sleepTalk(s){
   if(!await s.yes(null,'It\'s the softest thing in the world. Lie down?','Lie down','Not yet'))return;
   const m=ch4Mine();s.music('memory');s.spawn({id:'ch04me',sprite:'mini:'+m.id,x:21,y:24,dir:'right'});World.tail.forEach(e=>e.hidden=true);
   await s.say('ch04_me',['Scoot over.','...','That was good. *You* were good. Good job.']);await s.wait(40);await s.fadeOut(70);await s.wait(40);
-  await s.say('ch04_me','You\'re waking up, aren\'t you. You\'re going see-through.',{pic:null});await s.say('ch04_me','*Quick*. Listen. It\'s important. The round one. Ask him his n',{pic:null});
+  await s.say('ch04_me','You\'re waking up, aren\'t you. You\'re going see-through.',{pic:null});await s.say('ch04_me','*Quick*. Listen. It\'s important. The round one. Ask him his n-',{pic:null});
   await s.wait(30);await s.scene('ch04_fall',{});s.despawn('ch04me');await ch4Wake(s);
 }
 /** Down, past everything. */
@@ -1053,7 +1053,7 @@ Scenes.register('ch04_fall',{
 async function ch4Wake(s){
   setFlag('c4_done');setFlag('sawHum');if(!hasCrest('cloud'))G.crests.push('cloud');
   await s.fadeOut(8,'#fff');await s.warp('dept','bed',undefined,'down','none');s.place('marshall',8,5,'left');s.place('fern',6,8,'up');s.rest('dept',4,6,'down');s.music(null);await s.fadeIn(50);s.bars(true);s.shake(6,20);s.sfx('thud');s.burst([4,5],'dust',20);s.burst([4,4],'leaf',14);await s.wait(80);
-  await s.say('fern','...That was the *roof*.');await s.wait(30);await s.say('marshall','What a vivid dream.');await s.wait(20);await s.say('marshall','You ate some cheese. You\'ve been asleep in this bed the whole time.');
+  await s.say('fern','...That was the *roof*.');await s.wait(30);await s.say('marshall','What a vivid dream.');await s.wait(20);await s.say('marshall',['You ate *cheese* before bed. Cheese gives people like us strange dreams.','You have been in this bed the *whole* time.']);
   await s.say('fern',['Doctor. They weren\'t *in* this bed. There\'s a *hole*.','The hole has little *arms*.']);await s.wait(40);
   await s.read('Something is digging into your palm. You open your hand.');s.sfx('crest');s.burst('player','star',16);await s.read('It\'s the *CLOUD CREST*.');await s.wait(50);
   await s.emote('marshall','!',40);s.shake(1,40);s.sfx('squeak');await s.read('Dr. Marshall\'s coffee cup is shaking. The rest of him is perfectly still.');await s.say('marshall','...Vivid.');await s.wait(20);

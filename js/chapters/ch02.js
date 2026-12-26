@@ -476,7 +476,7 @@ place('lilyport',{
     ['pickup',49,52,{item:{gear:['tool','magnifier'],flag:'it_l5'},if:'!it_l5'}],
   ],
   npcs:[
-    {id:'c2_rod',x:45,y:()=>flag('beat_c2_rod')?23:24,dir:'left',if:()=>questReached('c2_ropes'),trainer:{sight:3,if:()=>questReached('c2_ropes'),team:[['diver',10],['raft',10]],bg:'pond',money:150,before:["That rope? That rope is in *my* spot. I've stood in this spot since before it *was* one.","I met my wife in this spot. She told me to move."],won:"Fine. Pull it. But I'm standing *near* my spot.",reward:async s=>{if(World.player.x===45&&World.player.y===23){await s.walk('player','l1');s.face('player','c2_rod');}await s.walk('c2_rod',[45,23]);s.face('c2_rod','down');},after:["I've heard those frogs every night for nine years. Then, one night last month: *nothing*.",'And then they all started up again, like somebody told them it was *okay*.']}},
+    {id:'c2_rod',x:45,y:()=>flag('beat_c2_rod')?23:24,dir:'left',if:()=>questReached('c2_ropes'),trainer:{sight:3,if:()=>questReached('c2_ropes'),team:[['diver',10],['raft',10]],bg:'pond',money:150,before:["That rope? That rope is in *my* spot. I've stood in this spot since before it was a *spot*.","I met my wife in this spot. She told me to move."],won:"Fine. Pull it. But I'm standing *near* my spot.",reward:async s=>{if(World.player.x===45&&World.player.y===23){await s.walk('player','l1');s.face('player','c2_rod');}await s.walk('c2_rod',[45,23]);s.face('c2_rod','down');},after:["I've heard those frogs every night for nine years. Then, one night last month: *nothing*.",'And then they all started up again, like somebody told them it was *okay*.']}},
     {id:'tomi',x:36,y:21,dir:'down',move:'look',if:()=>questReached('c2_invite')&&!party(),talk:tomiTalk},
     {id:'c2_gill',x:45,y:22,dir:'down',talk:async s=>s.say('c2_gill',after()?'A royal order! Forty fish! The King came *himself*. He shook my hand. He tried to shake the *fish\'s* hand.':G.quest==='c2_ropes'&&!flag('c2_rope3')?"Barb's rope? It's right off the end of my barge. But you'll have to get past *Rod*. He's *next* to it.":["Fresh fish! Don't look at the cat. The cat is an *employee*.",'She works nights.'])},
     {id:'c2_cat',name:'CAT',sprite:'cat',x:41,y:22,dir:'right',talk:async s=>{await s.emote('c2_cat','note');await s.read('The cat is on her break.');}},
@@ -678,7 +678,7 @@ async function meetSal(s){
   await s.wait(30);await s.say('sal','You can come *back*. But you have to go away first.');
   await s.all(s.walk('sal','r8',{speed:9}),(async()=>{await s.wait(40);await s.walk('c2_frog','r7',{speed:9});})(),s.pan(17,22,70));
   s.despawn('sal');s.despawn('c2_frog');await s.pan(35,20,110);await s.wait(20);await s.read('The King lives out there, all by himself. One light is on, in one window.');await s.camBack(50);s.bars(false);
-  await s.read('You need a way around that chain. Maybe somebody in *Lilyport* can help. The path to the ferry goes *south*.');
+  await s.read(['There\'s a *chain* across the boardwalk. You can\'t get to him from here.','Maybe somebody in *Lilyport* knows another way. The path to the ferry goes *south*.']);
   s.quest('c2_ferry');
 }
 async function clydeTalk(s){
@@ -714,7 +714,7 @@ async function rideIn(s){
     await s.say('clyde',c===2?["Ask *BARB?* Then she'd know I forgot!",'No. No, *you* ask her.']:["No... I've got a funny feeling about it in my *toe*.",'My wife would know. Could you go and ask *Barb* for me?']);})());
   await s.say('clyde',"Don't tell her I sent you. Be *casual*.");
   Ferry.free=true;await s.all(s.pan(27,29,150),sail(s,[[19,8.4]],.04));await s.wait(30);
-  await s.say('clyde','There she is. *Lilyport*. Two hundred people, forty-one houses, no ground.',{pic:'clyde'});await s.wait(20);
+  await s.say('clyde','And that\'s *Lilyport!* Two hundred people, forty-one houses, and no *ground*.',{pic:'clyde'});await s.wait(20);
   await s.all(s.pan(22,13,90),sail(s,[[22,10],[23.4,13.6]],.05));Ferry.free=false;s.sfx('bump');await s.wait(16);
   hideAll(false);s.place('player',25,13,'right');Ferry.who=['clyde'];await s.jump('player');s.bars(false);
   World.cam.follow=true;await s.say('clyde',["Barb's house has a *pink roof*. It's on the *west* side of town. Ask her what day it is.","And remember: *you don't know me.*"]);
@@ -780,8 +780,8 @@ async function rake(s,id,v){
 async function theCircle(s){
   s.bars(true);s.music(null);await s.walk('player',[32,10]);s.face('player','down');await s.wait(50);
   await s.read('Every reed is bent at exactly the same height. Not one of them is broken.');
-  await s.walk('player',[29,10]);await s.walk('player','r6');await s.wait(20);await s.read('Seven steps across.');
-  await s.walk('player',[32,7]);await s.walk('player','d6');await s.wait(20);await s.read('Seven steps the other way.');
+  await s.walk('player',[29,10]);await s.walk('player','r6');await s.wait(20);await s.read('You walk across it. *Seven* steps.');
+  await s.walk('player',[32,7]);await s.walk('player','d6');await s.wait(20);await s.read('You walk across it the other way. *Seven* steps. It\'s a perfect *circle*.');
   const f=World.follower;if(f){s.face('player','up');await s.walk(f.id,[32,10],{speed:14});for(const d of['left','up','right','down','left','up','right','down']){f.dir=d;await s.wait(9);}await s.jump(f.id,1.6);await s.wait(30);await s.read('Your bug sits down in the exact middle, as if somebody had asked it to *wait here*.');}
   await s.read('The ground is warm.');await s.wait(50);
   s.sfx('honk');await s.emote('player','!');s.face('player','down');s.mapMusic();
@@ -796,7 +796,7 @@ async function enidTalk(s){
   if(!flag('c2_enid')){
     await s.say('c2_enid',["Shh. I'm watching for something. Not birds, hon. *Circles*.","The one in the reeds is the third this month. *Somebody* lands at night, squashes everything flat, and leaves a *card*."]);
     await s.say('c2_enid',["I have a whole drawer full of those cards. They all say sorry. My *grandmother* got one.",'What are they so *sorry* about? That\'s what I want to know.']);
-    setFlag('c2_enid');await s.give('sugarwater',1,{text:"She presses a bottle into your hand. *SUGAR WATER*. \"For the ones that shine.\""});return;
+    setFlag('c2_enid');await s.give('sugarwater',1,{text:"She presses a bottle into your hand. *SUGAR WATER*. \"It's for *golden* bugs, hon. They go nuts for it.\""});return;
   }
   await s.say('c2_enid',"They always come at night, and they always go the wrong way first. I think the driver's *new*.");
 }
@@ -816,12 +816,12 @@ async function barbTalk(s){
   }
   if(q==='c2_ropes')return s.say('barb',[`${many(ROPES)} more, hon: ${left(ROPES)}.`,'Watch your toes. I mean it. They *measure* you.']);
   if(q==='c2_bucket')return dinner(s);
-  if(q==='c2_rake')return s.say('barb',"The weeds are back on the *pond* side, up the west shore. Clyde's boat is at the *north* pier. Put some elbow into it!");
+  if(q==='c2_rake')return s.say('barb',["The weeds are back on the *pond* side, up the west shore. Clyde's boat is at the *north* pier.","And use some elbow grease!"]);
   if(q==='c2_invite'&&!flag('c2_inv_barb')){
     await s.read('You hand her an envelope with a wax seal. The seal is a potato print.');
     await s.say('barb',['A *royal* invitation? From little Sal, on the island?','We thought he wanted to be left alone. He put up a *chain*.']);
     await s.wait(30);const c=await s.choose('barb','How many people is he expecting?',['Everybody',"He didn't say","I think he was scared to count"]);
-    await s.wait(30);await s.say('barb',c===0?"Then everybody's what he'll *get*.":"Well, all right. Then I'm making sandwiches for *two hundred*.");
+    await s.wait(30);await s.say('barb',c===0?"Well then, he's getting *everybody*.":"Well, all right. Then I'm making sandwiches for *two hundred*.");
     await s.say('barb',"And I'm racing. Don't look at me like that. I've got *elbows*.");
     if(await frogOut(s)){s.face('c2_frog','barb');await s.say('barb','Good evening, Your Lordship. Would you like some *ham?*');await s.wait(20);await s.say('c2_frog','Ribbit.');await s.jump('c2_frog');await s.say('barb',"Somebody raised him *right*.");frogIn(s);}
     setFlag('c2_inv_barb');await invited(s);return;
@@ -840,8 +840,8 @@ async function dinner(s){
   await s.wait(20);await s.say('clyde',["I got you something! It's... it's outside. It's in the boat.","It's the *boat*."]);
   s.sfx('caught');await s.emote('barb','heart',60);s.burst('barb','heart',10);await s.wait(20);
   await s.say('barb',['*Twenty-six* times. It never gets old.',"And *you*, hon. This is for you. It was a wedding present, from his mother."]);
-  G.gearOwned.rake=1;G.gear.tool='rake';await s.give('lakerake');
-  await s.say('barb',"It's a rake. I said thank you until it got *dark*.");
+  G.gearOwned.rake=1;G.gear.tool='rake';await s.give('lakerake',1,{desc:false});await s.read(`It rakes things out of ponds. Face the weeds and press *${Input.label('a')}*.`);
+  await s.say('barb',"It's a rake. For my *wedding*. I smiled so hard my face hurt.");
   await s.say('clyde',["You could clear out the *pond weeds* with that! Then you could walk around *behind* the King's chain!",'Take my boat back, from the *north* pier. The weeds start on the *west* shore, just north of his chain.']);
   setFlag('c2_dinnerDone');s.heal();s.rest('barbs',11,8,'left');s.bars(false);for(const id of['clyde','c2_g1','c2_g2'])s.despawn(id);s.quest('c2_rake');s.refresh();
 }
@@ -888,7 +888,7 @@ async function pruTalk(s){
     if(flag('c2_stamp'))await s.say('c2_pru',"It's *damp*. That's how you know it's official.");
     await s.say('c2_pru',["Somebody cleared out the *weeds?*","I still paint the race buoys, every spring. Nine springs in a row. My husband says, *Pru, what are you painting those for?*"]);
     await s.say('c2_pru',["Now, the house rule. Nobody races from my dock till I've seen them get *splashed*."]);
-    if(await frogOut(s)){s.face('c2_pru','c2_frog');await s.wait(30);await s.say('c2_pru',"He's fine. He came *pre-splashed*.");s.face('c2_pru','player');frogIn(s);}
+    if(await frogOut(s)){s.face('c2_pru','c2_frog');await s.wait(30);await s.say('c2_pru',"The *frog's* fine. He came pre-splashed.");s.face('c2_pru','player');frogIn(s);}
     await s.say('c2_pru','Bugs out!');
     await s.battle({name:'HARBORMASTER PRU',sprite:'woman4',who:'c2_pru',team:[['diver',13],['raft',13]],bg:'pond',money:260,lose:'You pass. You\'re *soaked*, but you pass.'});
     await s.say('c2_pru',["The race is at *dawn*, then. I'll ring the bell. The bell's *rusty*. I'll yell.",'Any bug can enter. That\'s the rule. You wouldn\'t believe what my *grandma* tried to race.']);
@@ -1016,7 +1016,7 @@ async function duckTalk(s){
 }
 async function sleepOver(s){
   await s.say('c2_duck',["You're here for the *race!* We're FULL. We've never been full before. I had to look up what to *say*."]);
-  if(await frogOut(s)){s.face('c2_frog','c2_duck');await s.say('c2_frog','Ribbit.');await s.say('c2_duck',"And one for *you*, sir. Of course, sir.");frogIn(s);}
+  if(await frogOut(s)){s.face('c2_frog','c2_duck');await s.say('c2_frog','Ribbit.');await s.say('c2_duck',"And a wet *towel* for you, sir. Right away, sir.");frogIn(s);}
   await s.say('c2_duck',["There's *one* bed left. The same person takes it every year, this same week. They never miss it.",'But this time, they sent a note. *"Not this year. My friend woke up."*']);
   await s.wait(40);await s.emote('player','...',50);
   await s.say('c2_duck',"Isn't that nice? I don't even know what it *means*. Sign the book, hon. Everybody signs the book.");
@@ -1031,7 +1031,7 @@ async function sleepOver(s){
   await s.read('It goes *right*.');await s.wait(40);Night.on=Night.go=false;await s.emote('player','?',50);if(frog)await s.say('c2_frog','...Ribbit.');s.sfx('chirp');await s.wait(20);await s.read('The frogs start up again, as if nothing had happened.');Night.up=false;
   await s.fadeOut(50);if(frog)s.companion(null);hideAll(false);setFlag('c2_night',0);setFlag('c2_morning');s.heal();s.rest('lily_inn',9,6,'up');s.place('player',9,6,'up');s.refresh();s.music('lilyport');await s.wait(40);await s.fadeIn(50);
   s.quest('c2_race');s.sfx('crowd');
-  if(frog)await s.say('c2_duck',"Your friend went on ahead. He made his own *bed*. Then he made *yours*. You were still in it.");
+  if(frog)await s.say('c2_duck',"The *frog* went on ahead, hon. He made his own bed. Then he made *yours*. You were still in it.");
   await s.say('c2_duck',["Did you sleep? Nobody else did. There are *forty boats* out there, and every one of them has a *horn*.",'Here\'s breakfast. It\'s only a little wet. The race starts at the *dock*: go out the door and head *east*, all the way to the end!']);await s.give('honey',2);
 }
 const Night={on:false,go:false,up:false,t:0,x:20,a:0};
@@ -1056,8 +1056,8 @@ async function regatta(s){
   await s.say('tomi','I have studied the map twice. I have *also* packed a lunch.');
   s.music(null);s.sfx('engine');await s.wait(50);await s.emote('barb','?',30);await s.pan(48,58,30);
   Object.assign(Ferry,{on:true,x:57,y:58.4,flip:true,who:['sal','frog'],c:'#8c3aa8',free:true});s.music('lilyport');await s.all(sail(s,[[50,58.4]],.05),(async()=>{for(let i=0;i<3;i++){s.sfx('engine');await s.wait(45);}})());
-  await s.say('sal','MAKE WAY! Make way for the *KING!*',{pic:'sal'});await s.say('tomi','His strider has a *motor* on it.');
-  await s.say('sal',"It's a *royal* strider. It is shy, and it has an engine.",{pic:'sal'});
+  await s.say('sal','MAKE WAY! Make way for the *KING!*',{pic:'sal'});await s.say('tomi','We are all riding *water striders*. That is a *motorboat*.');
+  await s.say('sal',"It's a *royal* strider! The royal ones have *engines*.",{pic:'sal'});
   s.sfx('crowd');await s.pan(42,53,50);await s.wait(30);await s.pan(48,58,40);
   await s.wait(30);await s.say('sal',"...There are a *lot* of you.",{pic:'sal'});await s.say('barb',"Morning, Sal! We brought *sandwiches!*");await s.wait(40);
   await s.say('sal',"Okay. Yes. Um. *RACE!*",{pic:'sal'});await s.say('c2_frog','Ribbit.',{pic:'frog'});
@@ -1128,9 +1128,9 @@ async function kingFight(s){
   await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['boatman',13],['whirligig',13],['raft',14],['waterbug',15]],bg:'pond',music:'champion',money:600,boss:true,snacks:0,lose:'That was... that was *amazing!* Is it always like that?',
     events:[{when:'start',once:true,do:async ui=>{await ui.say('sal','BEHOLD! ...I have always wanted to say *behold*.');}},
       {when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('c2_frog','Ribbit.');await ui.say('sal','The Lord Chancellor calls a *ROYAL SNACK BREAK!*');await ui.heal('foe',.4);await ui.wait(20);}}]});
-  await s.say('sal',"The pond says *yes* to you. It doesn't say that to me very much. It says it *very* quietly. Listen.");
+  await s.say('sal',["The pond says *yes* to you! It doesn't say that to me very often.","It says it very *quietly*. Listen."]);
   await s.crest('ripple');
-  await s.say('sal','And you should have one of *these*. I\'d like somebody else to have one.');await s.gear('hat','papercrown',false);
+  await s.say('sal','And you should have one of *these*. I\'d like somebody else to have one.');G.gearOwned.papercrown=1;s.sfx('fanfare');await s.read(["You got *SAL'S PAPER CROWN*!",'Wear it, and you win *more prize money*. Change clothes in the menu.']);
   await s.wait(20);s.sfx('paper');await s.read('He opens a drawer, takes out another paper crown, and puts it on.');await s.say('sal','I made *forty*. There were a lot of evenings.');
   await s.wait(30);await s.say('sal',"You weren't my first visitor, you know. Somebody came last month.");s.music(null);
   await s.say('sal',["It was the middle of the night. There was a great big *light* in the reeds. And a man with a *clipboard*.",'He said, *"Are you a king?"* I said YES. I said it really *loud*.']);

@@ -33,10 +33,12 @@ const Happen={
   spot(o={}){const W=World,p=W.player,min=o.min||3,max=o.max||9,q=[[p.x,p.y,0]],seen=new Set([p.x+','+p.y]),out=[],g=W.guideTarget(),kinds=o.kind&&[].concat(o.kind);
     while(q.length){const[x,y,n]=q.shift();if(n>=min&&this.good(x,y,o,kinds,g))out.push([x,y]);if(n>=max)continue;for(const d of DIRN){const nx=x+DIRS[d][0],ny=y+DIRS[d][1],k=nx+','+ny;if(seen.has(k)||!W.free(nx,ny,p,d)||W.exitAt(nx,ny))continue;seen.add(k);q.push([nx,ny,n+1]);}}
     return out.length?pick(out):null;},
-  good(x,y,o,kinds,g){const W=World;if(W.kind(x,y)==='ledge'||DIRN.some(d=>W.exitAt(x+DIRS[d][0],y+DIRS[d][1]))||kinds&&!kinds.includes(W.kind(x,y))||g&&Math.abs(x-g.x)+Math.abs(y-g.y)<3)return false;
+  good(x,y,o,kinds,g){const W=World;if(W.kind(x,y)==='ledge'||W.targetAt(x,y)||DIRN.some(d=>W.exitAt(x+DIRS[d][0],y+DIRS[d][1]))||(kinds?!kinds.includes(W.kind(x,y)):W.kind(x,y)==='tall')||g&&Math.abs(x-g.x)+Math.abs(y-g.y)<3)return false;
     if(o.off){const px=x*TS+8-W.cam.x,py=y*TS+8-W.cam.y;if(px>-8&&py>-8&&px<VW+8&&py<VH+20)return false;}
     if(W.map.triggers.some(t=>x>=t.x-1&&y>=t.y-1&&x<=t.x+(t.w||1)&&y<=t.y+(t.h||1)&&!(t.once&&G.flags[t.once])&&cond(t.if)))return false;
-    if(o.open)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&!W.ground(x+i,y+j))return false;return!o.ok||o.ok(x,y);},
+    if(o.open)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if((i||j)&&!W.ground(x+i,y+j))return false;return!this.hidden(x,y)&&(!o.ok||o.ok(x,y));},
+  /** Behind a house or a treetop, where nobody would see it */
+  hidden(x,y){return World.objs.some(o=>{const b=o.y+o.h-1;if(b<=y||b>y+14||Math.abs(o.x+o.w/2-x-.5)>o.w/2+3||o.o.flat||o.def.flat||o.def.missing)return false;const im=objArt(o.def,o,0),l=o.x*TS+(o.w*TS-im.width)/2+(o.def.ox||0),t=(b+1)*TS-im.height+(o.def.oy||0),px=x*TS+8,py=y*TS+7;return px>l+2&&px<l+im.width-2&&py>t+3;});},
   // ── who and what ──
   /** Somebody or something passing through. d:{id,sprite|bugSprite,x,y,name,talk:async(s,e)=>{},go:'wander'|'cross'|'follow'|'flee'|undefined,to:[x,y],life:frames,speed,solid}
    *  'cross' walks to `to` (or away out of the picture) and is gone. Everybody leaves in the end by themselves. */
@@ -86,6 +88,6 @@ Scenes.register('notebook',{
     if(i>=0)this.turn(i);UI.footer([['a','Read'],['b','Back']]);},
   drawPage(){const L=this.rows,i=this.page,q=L[i],d=FINDS[q.id],k=ease.out((this.t-this.pt)/12);UI.backdrop('#3c5a4c','#345044');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#2c4438',7);cutRect(24,20,432,374,'#e0d4a8',5);cutRect(28,20,424,370,'#fbf4dc',5);X.fillStyle='#c8d8e0';for(let y=232;y<350;y+=26)X.fillRect(44,y,392,1);
     X.globalAlpha=k;let z=16;while(textW(d.name,z,'head')>384&&z>9)z--;H(d.name,GW/2,58,z,'#4a2c20','center');T(this.place(q),GW/2,82,18,'#8a7a5c','center');
-    cutRect(GW/2-46,96,92,92,'#fff',2);cutRect(GW/2-40,102,80,80,'#262a3c',3);if(typeof d.pic==='function'){const c=d.pic(),z=Math.max(c.width,c.height),k=z>76?76/z:Math.floor(76/z);X.fillStyle='#cfe6b8';X.fillRect(GW/2-38,104,76,76);X.drawImage(c,Math.round(GW/2-c.width*k/2),Math.round(142-c.height*k/2),c.width*k,c.height*k);}else Dialog.pic(d.pic||'item:shinyrock',GW/2-38,104,{t:this.t,n:0});X.fillStyle='rgba(248,216,120,.8)';X.fillRect(GW/2-16,90,32,12);
+    cutRect(GW/2-46,96,92,92,'#fff',2);cutRect(GW/2-40,102,80,80,'#262a3c',3);if(typeof d.pic==='function'){const c=d.pic(),z=Math.max(c.width,c.height),k=z>76?76/z:Math.floor(76/z);X.fillStyle='#cfe6b8';X.fillRect(GW/2-38,104,76,76);X.drawImage(c,Math.round(GW/2-c.width*k/2),Math.round(142-c.height*k/2),c.width*k,c.height*k);}else Dialog.pic(d.pic||'item:shinyrock',GW/2-38,104,{t:this.t,n:0,pages:[],i:0});X.fillStyle='rgba(248,216,120,.8)';X.fillRect(GW/2-16,90,32,12);
     TW_(wrap(d.note,376,22),52,226,26,22,'#3c3a50');X.globalAlpha=1;if(L[i-1]&&UI.btn('prev',34,352,92,40,'Newer',{nofocus:true}))this.turn(i-1);if(L[i+1]&&UI.btn('next',354,352,92,40,'Older',{nofocus:true}))this.turn(i+1);UI.footer([['b','Close']]);},
 });
