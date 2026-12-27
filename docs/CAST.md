@@ -2,7 +2,7 @@
 
 Everybody with a name or a job, and what the others call them. Jesse is he. **You** are whoever you picked: write `{he|she}` (see TALK.md).
 
-How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 171 he, 145 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
+How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 171 he, 144 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
 
 People with only a job (a tourist, a shopper, a guard) are what they are drawn as.
 
@@ -109,7 +109,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Grandma Bedbug | she | The dream under the bed |
 | Miss Holes (clothes moth) | she | The dream under the bed |
 | Moon Parker (water bear) | she * | The dream under the bed |
-| The Lamplighter (glowworm (the ones that glow are females)) | she * | The dream under the bed |
+| The Lamplighter (glowworm; the ones that glow are females) | she * | The dream under the bed |
 | Marjorie (an instrument) | she | The dream under the bed |
 | Beekeeper August | he | Hive Meadow |
 | Barry (drone) | he | Hive Meadow |
@@ -189,7 +189,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Campeón (his beetle) | he | The Bug Dome |
 | Barry Boom (announcer) | he | The Bug Dome |
 | The Dentist | he | The Bug Dome |
-| The Management | he | The Bug Dome |
+| The Management (who is just Keith) | he | The Bug Dome |
 | Doug (referee) | he | The Bug Dome |
 | Norbert, 8 | he | The Bug Dome |
 | Croissant (cat) | he | The Bug Dome |
@@ -207,7 +207,6 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | La Capa (his moth) | she | The Bug Dome |
 | Mo (arcade) | she | The Bug Dome |
 | Ines | she | The Bug Dome |
-| Just Keith | she | The Bug Dome |
 | Tango (lights and smoke) | she | The Bug Dome |
 | The Novelist | she * | The Bug Dome |
 | The Unseen | she * | The Bug Dome |
