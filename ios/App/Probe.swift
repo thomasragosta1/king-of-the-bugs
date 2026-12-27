@@ -55,7 +55,7 @@ import os
         document.addEventListener('visibilitychange',()=>{say('VISIBILITY');if(document.hidden)hidden();else shown();},true);
         for(const e of['pagehide','pageshow','blur','focus'])window.addEventListener(e,()=>say(e));
         try{navigator.audioSession.addEventListener('statechange',()=>say('SESSION'));}catch(e){}
-        setInterval(()=>say('tick'),500);
+        let had='';setInterval(()=>{const c=E.ctx,k=(c?c.state:'-')+document.visibilityState,now=Date.now();if(k!==had||now-E.at>2900||c&&c.state==='suspended'&&c.currentTime!==E.clock)say('tick');had=k;E.clock=c?c.currentTime:0;E.at=E.at&&now-E.at<2900?E.at:now;},500);
         if(HOW==='quiet'){const i=setInterval(()=>{if(typeof Opts!=='undefined'){Opts.onSilent=false;}},50);setTimeout(()=>clearInterval(i),15000);}
         })();
         """
