@@ -38,7 +38,7 @@ tint('ch09_top','tower',{floor:'#564c78',floor2:'#3c3460',rug:'#8c4468',wall:['#
 tint('ch09_roof','tower',{pave:'#7a86ac',floor:'#98a4c4',ground:['tile','#7a86ac']});}
 
 // ═════════════ art ═════════════
-const C9={v:0,who:null,bang:null,map:null,door:null,tries:{},rings:[],dark:0,memo:new Map(),once(k,f){let v=this.memo.get(k);if(!v)this.memo.set(k,v=f());return v;}};
+const C9={v:0,who:null,bang:null,map:null,door:null,rings:[],dark:0,memo:new Map(),once(k,f){let v=this.memo.get(k);if(!v)this.memo.set(k,v=f());return v;}};
 const C9SH='#14204048';
 /** Forty tons of somebody asking you to keep it down. */
 defObj('ch09_hush',{w:4,h:2,size:[70,100],light:[{x:32,y:-60,r:60,c:'#c8dcff',a:.7}],art(p){const m=ramp('#d4dae8'),b=ramp('#8494b8');
@@ -150,24 +150,32 @@ defObj('ch09_duchess',{w:2,h:1,frames:2,fps:10,size:[44,46],light:{x:30,y:-12,r:
 }
 
 // ═════════════ shhh ═════════════
-// Walking is silent. Holding the run button is loud, and so are the tiles that
-// sit a hair too high. Every noise near a sleeper wakes them a little; every
-// quiet step lets them drift off again. Being caught costs one walk back to
-// the last door, and each time it happens they sleep a little deeper.
+// Walking is silent. Holding the run button is loud. A tile that sits a hair too
+// high squeaks, and there are places nobody gets past without one: the snoring
+// covers it. While the nearest sleeper breathes out (OUT9 frames, the Zs climb)
+// nobody hears a thing. While they breathe in (IN9, the Zs sink back) it is loud.
+// The guard by the elevator holds every third breath (HOLD9) and mutters.
+// One loud tile stirs them, two in a row wake them. Quiet steps and standing
+// still calm them down. Being caught costs one walk back to the last door.
+const OUT9=80,IN9=70,HOLD9=60;
+/** How sleeper g is breathing now: {out, k: 0..1 how far through it, hold} */
+function breath9(g){const L=OUT9+IN9,c=(C9.bt||0)+(g.o.beat||0),t=g.o.hold?c%(L*3+HOLD9):c%L;if(t>=L*3)return{out:false,k:1,hold:true};const u=t%L;return u<OUT9?{out:true,k:u/OUT9}:{out:false,k:(u-OUT9)/IN9};}
 const held9=()=>!!(Input.down.run||Input.down.b);
 const HUSH=['swatlobby','swatoffice','swatlabs'],slip9=()=>!!flag('c9_slip'),deep9=()=>(G.map==='swatlabs'&&flag('c9_jar_cricket'))||!!flag('winksAsleep');
 const sleepers9=()=>World.objs.filter(o=>o.type==='sleeping_guard_chair');
 function near9(x,y,r=6.5){let b=null,d=r;for(const o of sleepers9()){const k=Math.hypot(o.x-x,o.y-y);if(k<d){d=k;b=o;}}return b;}
-function noise9(x,y,n,r){if(slip9()){n*=.4;r*=.7;}C9.rings.push({x:x*TS+8,y:y*TS+10,r,t:0});if(deep9())return;const g=near9(x,y);if(!g)return;C9.v+=n*[1,1,.7,.5,.34][Math.min(4,C9.tries[G.map]||0)];C9.who=g;}
+function noise9(x,y,n,r){if(slip9()){n*=.4;r*=.7;}C9.rings.push({x:x*TS+8,y:y*TS+10,r,t:0});if(deep9())return;const g=near9(x,y);if(!g)return;C9.v+=n;C9.who=g;}
 function step9(x,y){if(Script.running)return;const b=World.objs.find(o=>o.type==='squeaky_board'&&o.x===x&&o.y===y),run=World.player.run;
-  if(b){Sfx('squeak');b.hurt=true;C9.jig=[b,8];noise9(x,y,.36,34);}if(run&&slip9())World.parts.push({k:'puff',x:x*TS+8,y:y*TS+14,t:0,life:14});else if(run){C9.ran=1;Sfx('step');noise9(x,y,.17,24);}if(!b&&(!run||slip9()))C9.v=Math.max(0,C9.v-.13);}
-function update9(){const p=World.player;if(!p)return;if(C9.map!==World.map.id){C9.map=World.map.id;C9.door=[p.x,p.y,p.dir];C9.v=0;C9.rings=[];C9.bang=null;}
+  if(C9.fresh){C9.fresh=false;C9.bt=0;} // everybody's breathing counts from your first step
+  if(b){const g=near9(x,y),snored=!!g&&breath9(g).out;Sfx('squeak',snored?{v:.25,r:1.15}:{});b.hurt=true;C9.jig=[b,8];if(snored)C9.rings.push({x:x*TS+8,y:y*TS+10,r:9,t:8});else noise9(x,y,.55,34);}if(run&&slip9())World.parts.push({k:'puff',x:x*TS+8,y:y*TS+14,t:0,life:14});else if(run){C9.ran=World.t;Sfx('step');noise9(x,y,.17,24);}if(!b&&(!run||slip9()))C9.v=Math.max(0,C9.v-.05);}
+function update9(){const p=World.player;if(!p)return;if(C9.map!==World.map.id){C9.map=World.map.id;C9.door=[p.x,p.y,p.dir];C9.v=0;C9.rings=[];C9.bang=null;C9.fresh=true;}
+  C9.bt=(C9.bt||0)+1;for(const o of sleepers9()){const b=breath9(o),was=o.was;o.was=b.out;o.seed=(((b.out?b.k<.3?1:2:0)-Math.floor(World.t/30))%4+4)%4;if(b.out&&was===false&&!deep9()){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<8)Sfx('snore',{v:clamp(1-d/9,.15,.8),r:.8+(o.x%3)*.12});}} // the seed picks the frame in which the picture breathes along
   if(G.sprite==='ch09:ride'&&!Script.running)S.playAs(null);
   if(C9.jig&&--C9.jig[1]<=0){C9.jig[0].hurt=false;C9.jig=null;}
   C9.v=Math.max(0,C9.v-.0016);for(const r of C9.rings)r.t++;C9.rings=C9.rings.filter(r=>r.t<26);if(C9.v>=1&&!Script.running&&Scenes.top.name==='world'){C9.v=0;World.path=null;Script.run(caught9);}}
-const door9=(x,y,d)=>{C9.map=World.map.id;C9.door=[x,y,d];};
-const WOKE=['(Excuse me. It is *after nine*. Visitors must be *asleep*.)','(Were you *running?* In *shoes?*)','(I was having such a nice dream. There was a *horse*.)','(Back to the door, please. On your *toes*.)','(Mom? ...You\'re not Mom.)','(Halt! Who goes... who goes... Sorry. I forgot how it *ends*.)','(I\'m going to have to *report* this. In the morning. If I remember.)'];
-/** The third time they catch you, one of them decides you must be Gordon. From then on your feet are clouds. */
+const door9=(x,y,d)=>{C9.map=World.map.id;C9.door=[x,y,d];C9.fresh=true;};
+const WOKE=['(Excuse me. It is *after nine*. Visitors must be *asleep*.)','(I was having such a nice dream. There was a *horse*.)','(Back to the door, please. On your *toes*.)','(Mom? ...You\'re not Mom.)','(Halt! Who goes... who goes... Sorry. I forgot how it *ends*.)','(I\'m going to have to *report* this. In the morning. If I remember.)'];
+/** The fifth time they catch you, one of them decides you must be Gordon. From then on your feet are clouds. */
 async function gordon9(s){
   const p=World.player,g=C9.who,at=g?[g.x,g.y]:[p.x,p.y+3],near=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[p.x+d[0],p.y+d[1]]).filter(q=>World.free(q[0],q[1]))[0]||[p.x,p.y+1];
   s.bars(true);C9.bang=null;s.music(null);await s.wait(20);await s.say('hush9','(*Gordon?* What have we said about *shoes?*)');
@@ -182,12 +190,17 @@ async function gordon9(s){
   s.mapMusic();s.bars(false);
 }
 const GORDON=['(Oh. It\'s only *Gordon*.)','(Evening, Gordon.)','(Is it *four* already, Gordon?)'];
-async function caught9(s){const id=G.map,n=(flag('c9_woke')||0)+1;setFlag('c9_woke',n);C9.tries[id]=(C9.tries[id]||0)+1;C9.bang=C9.who;s.sfx('spot');await s.wait(30);
+async function caught9(s){const id=G.map,n=(flag('c9_woke')||0)+1;setFlag('c9_woke',n);C9.bang=C9.who;s.sfx('spot');await s.wait(30);
   if(slip9()){await s.say('hush9',GORDON[n%GORDON.length]);C9.bang=null;return;}
-  if(n>=3){await gordon9(s);return;}
-  await s.say('hush9',n===2?(held9()||C9.ran?'(And don\'t *run*. Running is *loud*.)':'(And step around the loose bits of floor. They *squeak*.)'):WOKE[(n-1+id.length)%WOKE.length]);C9.bang=null;
-  await s.fadeOut(12,'#0c0c20','iris');const d=C9.door||World.map.start;s.place('player',d[0],d[1],d[2]||'up');await s.wait(10);await s.fadeIn(12,'iris');}
+  if(n>=5){await gordon9(s);return;}
+  await s.say('hush9',World.t-(C9.ran||-999)<150?'(Were you *running?* In *shoes?*)':WOKE[(n-1+id.length)%WOKE.length]);C9.bang=null;
+  await s.fadeOut(12,'#0c0c20','iris');const d=C9.door||World.map.start;s.place('player',d[0],d[1],d[2]||'up');C9.fresh=true;await s.wait(10);await s.fadeIn(12,'iris');}
+/** Three Zs: they climb while the sleeper breathes out, and sink back to the nose while he breathes in. */
+function zs9(X,o){const b=breath9(o),x0=o.x*TS+15,y0=o.y*TS-15;for(let i=2;i>=0;i--){const u=b.hold?(i?0:.12):(b.out?b.k*1.35:(1-b.k)*1.2)-i*.3;if(u<=0)continue;const v=Math.min(1,u),n=3+Math.round(v*5),x=Math.round(x0+v*11+Math.sin(v*7)*2+(b.hold?Math.sin(C9.bt)*.9:0)),y=Math.round(y0-v*24);
+  const Z=(e,c)=>{X.fillStyle=c;X.fillRect(x-e,y-e,n+e*2,1+e*2);X.fillRect(x-e,y+n-1-e,n+e*2,1+e*2);for(let k=1;k<n-1;k++)X.fillRect(x+n-1-k-e,y+k-e,1+e*2,1+e*2);};Z(1,'#1c2038');Z(0,b.out?'#fffbe0':'#8c9cd0');}
+  if(b.hold)drawBubble(X,o.x*TS+8,o.y*TS-24,'...',C9.bt);}
 function draw9(X,cx,cy,t){
+  if(!deep9())for(const o of sleepers9())if(o!==C9.bang&&Math.abs(o.x*TS-cx-120)<150&&Math.abs(o.y*TS-cy-108)<140)zs9(X,o);
   for(const r of C9.rings){const k=r.t/26;X.globalAlpha=(1-k)*.8;X.strokeStyle='#fff4c0';X.lineWidth=1.5;X.beginPath();X.ellipse(r.x,r.y,4+r.r*k,2+r.r*k*.62,0,0,7);X.stroke();}X.globalAlpha=1;
   const g=C9.bang||(C9.v>.2&&C9.who);if(!g)return;const x=g.x*TS+8,y=g.y*TS-24;drawBubble(X,x,y,C9.bang?'!':C9.v>.66?'?':'...',t);
   if(!C9.bang){for(let i=0;i<3;i++){X.fillStyle='#1c2030';X.fillRect(x-8+i*6,y+4,5,4);X.fillStyle=C9.v>i/3+.02?['#90e070','#f8d048','#f86060'][i]:'#58607c';X.fillRect(x-7+i*6,y+5,3,2);}}
@@ -327,9 +340,11 @@ defMap('swatlobby',{
     ['lamp_floor',1,10],['lamp_floor',22,10],['lamp_floor',1,2],['lamp_floor',22,2],['plant_corp',7,2],['plant_corp',16,2],['plant_corp',9,25],['plant_corp',14,25],['plant_corp',1,18],['plant_corp',22,18],
     ['sofa_corp',3,22],['sofa_corp',6,22,{color:'#48587c'}],['sofa_corp',16,22],['sofa_corp',19,22],['vending_coffee',1,24,{text:'*SWATCO DECAF.* There is a button for sugar, and a button for *less*.'}],['vending',22,24,{text:'Every snack is *soft*. Bananas. Marshmallows. A bowl of cold soup.'}],
     ['velvet_rope',2,6],['velvet_rope',19,6],['statue_beetle',3,3,{text:'A beetle in bronze. The label has been changed from *"THE WORKER"* to *"PEST, LARGE"*.'}],['telescope',19,4,{text:'It\'s pointed at a noisy party, three blocks away.'}],
-    sg(3,14,'He\'s asleep. His badge says *ALERT*.'),sg(20,15,'He is asleep with his eyes open. That\'s *training*.',{color:'#4c6cb0',skin:'#a86c48'}),sg(8,10,'She\'s asleep. *"9 p.m. to 7 a.m. All quiet."* She filled it out *before* her shift.',{skin:'#e0a878'}),
-    bd(5,13),bd(6,14),bd(4,15),bd(5,16),bd(2,12),bd(3,18),bd(6,18),bd(5,11),bd(18,13),bd(17,14),bd(19,16),bd(18,17),bd(21,13),bd(17,11),bd(19,12),
-    bd(10,10),bd(11,10),bd(13,9),bd(10,8),bd(11,8),
+    sg(3,14,'He\'s asleep. His badge says *ALERT*.',{beat:105}),sg(20,15,'He is asleep with his eyes open. That\'s *training*.',{color:'#4c6cb0',skin:'#a86c48',beat:105}),sg(8,10,'She\'s asleep. *"9 p.m. to 7 a.m. All quiet."* She filled it out *before* her shift.',{skin:'#e0a878',beat:100,hold:true}),
+    // a line of loose tiles across each aisle, a gap beside each guard, and the doorway to the elevator
+    bd(2,18),bd(3,19),bd(4,18),bd(5,18),bd(6,19),bd(7,18),['velvet_rope',1,14],['velvet_rope',6,14],bd(4,14),bd(5,14),bd(4,13),bd(5,13),
+    bd(16,19),bd(17,18),bd(18,19),bd(19,18),bd(20,19),bd(21,19),['velvet_rope',16,15],['velvet_rope',21,15],bd(18,15),bd(19,15),bd(18,14),bd(19,14),
+    ['plant_corp',10,9],['plant_corp',13,9],bd(11,9),bd(12,9),bd(11,8),bd(12,8),
     ['pickup',2,15,{item:{id:'coffee',n:2,flag:'c9_it1'},if:'!c9_it1'}],['pickup',22,13,{item:{id:'nectar',n:2,flag:'c9_it2'},if:'!c9_it2'}],
   ],
   npcs:[
@@ -342,9 +357,7 @@ defMap('swatlobby',{
   lights(glow){glow(12*TS,23*TS,70,'#b0c4f0',.6);glow(9*TS+8,2*TS,40,'#e0f0ff',.8);},
   onEnter:async s=>{
     if(!flag('gameDone'))setFlag('noTravel');s.rest('swatlobby',11,24,'up');if(flag('c9_in'))return;
-    s.bars(true);s.music(null);await s.walk('player','u1');await s.read('*NO RUNNING. NO SHOUTING.* You *tiptoe*. Some of these tiles *squeak*.');
-    await s.pan(18,16,34);s.sfx('tick');s.burst([20,15],'spark',3,{c:'#f8d050'});C9.who=World.objs.find(o=>o.type==='sleeping_guard_chair'&&o.x===20);C9.bang=null;C9.v=.8;await s.wait(36);C9.v=0;
-    await s.say('hush9','(...is that you, *Gordon?*)');await s.wait(16);await s.camBack(26);s.music('sneaking');
+    s.bars(true);s.music(null);await s.walk('player','u1');await s.read('*NO RUNNING. NO SHOUTING.*');s.music('sneaking');
     setFlag('c9_in');s.bars(false);door9(11,24,'up');
   },
 });
@@ -493,7 +506,7 @@ defMap('swatoffice',{
     ['water_cooler',30,12,{if:()=>!!OBJ.water_cooler}],
     // the archive
     ['ch09_drawers',12,2,{w9:true,seed:0,talk:s=>drawerW(s)}],['ch09_drawers',15,2,{seed:1,text:'Drawer *N*. "Neighbors." It has its own *second* drawer.'}],
-    sg(15,6,'He\'s asleep, with a rubber stamp in each hand. They both say *NOTED*.',{skin:'#7c4c34'}),bd(17,4),bd(15,3),bd(16,5),bd(13,4),bd(17,2),bd(14,5),['lamp_floor',18,6],['crate_stack',12,6],
+    sg(15,6,'He\'s asleep, with a rubber stamp in each hand. They both say *NOTED*.',{skin:'#7c4c34'}),bd(19,4),bd(15,3),bd(15,4),bd(15,5),bd(14,3),bd(14,4),bd(14,5),['lamp_floor',18,6],['crate_stack',12,6],
     // the tea room
     ['fridge',12,14,{talk:s=>fridge(s)}],['kitchen_counter',13,14,{text:'A kettle with a *sock* over the spout.'}],['sink',15,14,{text:'*"Your mother doesn\'t work here."* Underneath: *"Mine does. Floor 13."*'}],['stove',16,14],['ch09_pod',16,19,{talk:s=>pod9(s)}],['table_round',14,17,{text:'The lid of a puzzle box. *FOG (1,000 PIECES)*.'}],['vending_coffee',17,15,{text:'It\'s out of decaf. Someone has drawn a small, happy *face* on it.'}],
     ['pickup',12,20,{if:()=>flag('c9_lift')&&!G.bag.ch09_piece&&!flag('c9_fog'),item:{id:'ch09_piece',flag:'c9_piece'}}],
