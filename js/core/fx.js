@@ -5,7 +5,8 @@
 // ─────────────────────────────────────────────────────────────
 const Fx={
   shakeT:0,shakeM:0,flashT:0,flashN:1,flashC:'#fff',cover:0,coverC:'#000',mode:'fade',tw:null,bars:0,barsTo:0,card:null,cx:GW/2,cy:GH/2,
-  shake(mag=4,n=20){if(!Opts.shake)return;this.shakeM=Math.max(this.shakeT>0?this.shakeM:0,mag);this.shakeT=Math.max(this.shakeT,n);this.shakeN=this.shakeT;Input.buzz(20);},
+  /** Shakes the picture, and the phone with it. Each has its own switch in Options. */
+  shake(mag=4,n=20){Input.buzz(20);if(!Opts.shake)return;this.shakeM=Math.max(this.shakeT>0?this.shakeM:0,mag);this.shakeT=Math.max(this.shakeT,n);this.shakeN=this.shakeT;},
   flash(c='#fff',n=14){this.flashC=c;this.flashT=this.flashN=Opts.flash?n:Math.max(n,24);},
   /** Animate the cover to v (1 = fully hidden). mode: 'fade' | 'iris' | 'bars' | 'pixel' */
   to(v,n=20,c='#000',mode='fade'){this.coverC=c;this.mode=mode;return new Promise(res=>{if(this.tw)this.tw.res();if(n<=0){this.cover=v;this.tw=null;res();return;}this.tw={a:this.cover,b:v,t:0,n,res};});},

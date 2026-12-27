@@ -151,7 +151,10 @@ const Cloud={
   begin(){if(this.t0)return;this.t0=performance.now();this.heard=!!this.all&&Object.keys(this.all).length>0;this.last=Math.max(...this.slots().map(n=>(this.mine(n)||{at:0}).at));this.remember();},
   _look(now){this.begin();if(!this.sure)this.recall();
     const play=App.playing(),go=now||performance.now()>=this.next,was=this.news,came=[],went=[];this.due=false;this.left={};this.adopt(play);
-    for(let n=0,again=0;n<SLOTS;n++){const m=this.mine(n);if(!m)continue;const what=this.decide(m,this.read(m.aid),this.base[m.aid],n===play);
+    const dead=Object.keys(this.all).filter(k=>k.startsWith('adv_')).map(k=>this.read(k.slice(4))).filter(t=>t.kind==='gone').map(t=>t.trail);
+    for(let n=0,again=0;n<SLOTS;n++){const m=this.mine(n);if(!m)continue;const busy=n===play||n===App.hold;   // a new game is about to go there: what the player said yes to losing stays as it was, and what came after it stays in iCloud
+      let what=this.decide(m,this.read(m.aid),this.base[m.aid],busy);
+      if(!busy&&/same|none|up/.test(what)&&dead.some(t=>Trail.has(t,Trail.head(m.trail))))what='erase';   // it was traded on another phone, so it has a new name there, and then erased
       if(what==='same'){if(!this.flying['adv_'+m.aid])this.agree(m.aid,Trail.head(m.trail));}   // not before iCloud has said yes to it
       else if(what==='up'){if(go)this.up(n);else this.due=true;}
       else if(what==='down'){this.take(n,m.aid);this.news++;}
@@ -187,7 +190,7 @@ const Cloud={
       if(n===play){G.aid=d.aid;G.trail=d.trail;this.sit=this.mark='';}Store.setItem(SAVE_KEY+n,JSON.stringify(d));}},
   /** Played on two phones: ours becomes an adventure of its own and stays where it is, and theirs keeps the name. The new name comes from
    *  where ours stood, so every phone that sorts out the same two saves gets the same answer, and they don't multiply. */
-  part(m,play){this.rename(m,play);this.offer={aid:m.aid,n:m.n};},
+  part(m,play){this.rename(m,play);this.offer={aid:m.aid,n:m.n,ours:this.mine(m.n).aid};},
   rename(m,play){const d=JSON.parse(m.text);let aid=this.kin(m.aid+' '+Trail.head(m.trail));if(this.slots().some(n=>(this.mine(n)||{}).aid===aid))aid=App.id(10);
     d.aid=aid;if(m.n===play)G.aid=aid;Store.setItem(SAVE_KEY+m.n,JSON.stringify(d));delete this.base[m.aid];},
   kin(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
@@ -209,12 +212,13 @@ const Cloud={
   /** The phone says iCloud has changed. `all` is the whole of it again. */
   hear(o){if(!this.all||!o||!o.all||typeof o.all!=='object')return;const all=Object.create(null);for(const k in o.all)if(typeof o.all[k]==='string')all[k]=o.all[k];this.all=all;this.heard=true;
     if(o.why==='account')this.gone={};     // what was erased for one Apple Account says nothing about another one
+    if(o.why==='first'||o.why==='server'){this.sure=false;for(const id in this.base)if(!('adv_'+id in all)&&!this.flying['adv_'+id])delete this.base[id];}   // sent, but iCloud doesn't have it: it may throw away what was written just before its news came. So it goes up again
     const full=o.why==='full';if(full&&!this.full&&this.on)UI.toast('Your iCloud has no room. Your game is safe on this iPhone.',{life:300});this.full=full;this.look();},
   /** A new phone: the first download takes a few seconds. True only while there is something to hope for. */
   looking(){return this.on&&!this.heard&&(!this.t0||performance.now()-this.t0<8000)&&!Save.any();},
-  /** One true line about where a save is */
+  /** One true line about where a save is. The phone doesn't tell us whether anybody is signed in to iCloud, so the line has to be true either way. */
   where(n){if(!this.all)return'It is on this iPhone.';if(!this.on)return'It is on this iPhone. iCloud is off in Options.';const m=this.mine(n);
-    return!this.trouble&&!this.full&&m&&this.decide(m,this.read(m.aid))==='same'?'It is on this iPhone, and a copy goes to your iCloud.':'It is on this iPhone. Your iCloud has no copy of it yet.';},
+    return!this.trouble&&!this.full&&m&&this.decide(m,this.read(m.aid))==='same'?'It is on this iPhone. If you are signed in to iCloud, a copy goes there too.':'It is on this iPhone. Your iCloud has no copy of it yet.';},
   /** Which adventure is in slot n, and how far along? A question on the screen is about this and nothing else. */
   tag(n){const m=App.on?this.mine(n):null;return m?m.aid+' '+Trail.head(m.trail):'';},
 
@@ -226,7 +230,7 @@ const Cloud={
   quiet(){return Scenes.is('world')&&App.playing()!==null&&!Script.running&&!Dialog.active&&!(World.lock>0)&&!Fish.now&&!Fx.tw&&!Fx.cover&&!Fx.card&&!!World.player&&!World.player.moving&&!World.path&&!Input.order.length&&!Input.hold;},
   at:s=>`*${FishLog.name(s.map)}*, ${MenuKit.clock(s.time)}`,
   two(name,there,here){return`*${name}* was also played on another device.\nThere: ${this.at(there)}\nHere: ${this.at(here)}\n`;},
-  async ask(){const n=App.playing(),m=this.mine(n);if(!m)return;const look=()=>{const q=this.mine(n);return q&&q.aid===m.aid?this.decide(q,this.read(m.aid),this.base[m.aid],true):'';},what=look(),offer=this.offer;
+  async ask(){const n=App.playing(),m=this.mine(n);if(!m)return;const look=()=>{const q=this.mine(n);return q&&q.aid===m.aid?this.decide(q,this.read(m.aid),this.base[m.aid],true):'';},what=look(),offer=this.offer&&this.offer.ours===m.aid?this.offer:null;   // the question is about the one being played, or it waits
     if(what!=='ask'&&what!=='askErase'&&!offer)return;const here={map:World.map.id,time:G.stats.time},put=(title,text,yes,no,danger)=>Scenes.push('confirm',{title,text,yes,no,danger});this.asking=true;
     try{
       if(what==='askErase'){const y=await put('ERASE IT HERE TOO?',`You erased *${m.name}* on another device. It is still here, because you were playing.`,'Erase it','Keep it',true);if(look()!==what)return;
@@ -246,17 +250,26 @@ const Cloud={
   async move(aid){const n=App.playing();Save.write(n);let s=this.slots().find(i=>(this.mine(i)||{}).aid===aid);
     if(s===undefined){if(!await this.trade(n,aid)){UI.toast('That did not work. Nothing has changed.',{life:240});return;}s=n;}currentSlot=null;App.play(s);},
   /** The title asks when no slot was free for the second one */
-  async choose(){const o=this.offer;this.offer=null;const s=o&&this.waiting.find(w=>w.aid===o.aid),h=o&&Save.info(o.n);if(!s||!h)return;
+  async choose(){const o=this.offer;this.offer=null;const s=o&&this.waiting.find(w=>w.aid===o.aid),h=o&&Save.info(o.n);if(!s||!h||this.mine(o.n).aid!==o.ours)return;
     if(await Scenes.push('confirm',{title:'WHICH ONE HERE?',text:this.two(this.name(h),s.info,h)+'No slot is free, so one of them has to wait in your iCloud.',yes:'The other',no:'This one'}))await this.swap(o.n,o.aid);},
   async swap(n,aid){const ok=await this.trade(n,aid);UI.toast(ok?`${(this.mine(n)||{}).name} is in slot ${n+1} now.`:'That did not work. Nothing has changed.',{life:240});return ok;},
   /** Slot n goes to wait in iCloud and `aid` comes out of it. Nothing leaves the slot before iCloud has it, and it gets a name that no other
-   *  phone writes to, because from now on iCloud holds the only one. A copy stays here until the next start shows that iCloud really kept it. */
+   *  phone writes to, because from now on iCloud holds the only one. A copy stays here for the day iCloud has lost it, see recall(). */
   async trade(n,aid){let m=this.mine(n);if(!m||!this.on)return false;this.rename(m,App.playing());m=this.mine(n);if(!await this.up(n))return false;
     const q=this.mine(n);if(!q||q.text!==m.text||this.read(aid).kind!=='save'||!this.on)return false;
-    Store.setItem(this.AWAY,JSON.stringify([...this.away().filter(a=>a.aid!==m.aid),{aid:m.aid,trail:m.trail,at:m.at,save:m.text}].slice(-3)));
-    if(App.playing()===n)currentSlot=null;this.take(n,aid);this.news++;this.keep();this.look();return true;},
+    Store.setItem(this.AWAY,JSON.stringify([...this.away().filter(a=>a.aid!==m.aid&&!Trail.has(m.trail,Trail.head(a.trail))),{aid:m.aid,trail:m.trail,at:m.at,save:m.text}].slice(-8)));   // eight, because somebody may look through all that waits before iCloud has answered once
+    if(App.playing()===n)currentSlot=null;this.take(n,aid);this.tidy(m);this.news++;this.keep();this.look();return true;},
+  /** Every trade gives an adventure a new name, and what iCloud has under the old one is an earlier state of it. Without this iCloud is full after
+   *  enough trades. Never in look(): a phone that still has it in a slot sends it again, and then the two would go on like that for good. No gone mark, because nobody erased it. */
+  tidy(m){const here=this.slots().map(n=>(this.mine(n)||{}).aid);for(const k in this.all){const aid=k.startsWith('adv_')?k.slice(4):'';if(!this.ID.test(aid)||aid===m.aid||here.includes(aid))continue;
+      const t=this.read(aid);if(t.kind==='save'&&Trail.has(m.trail,Trail.head(t.trail))){delete this.all[k];App.send({do:'cloudDel',k});}}},
   away(){try{const a=JSON.parse(Store.getItem(this.AWAY));return Array.isArray(a)?a.filter(o=>o&&this.ID.test(o.aid)&&Trail.ok(o.trail)&&typeof o.save==='string'):[];}catch(e){return[];}},
-  /** Once after every start: does iCloud still know the ones that were sent there to wait? */
-  recall(){this.sure=true;const a=this.away();if(!a.length)return;const lost=a.filter(o=>!Trail.has(this.gone[o.aid],Trail.head(o.trail))&&this.decide(o,this.read(o.aid),undefined,false)==='up');
-    for(const o of lost)this.put('adv_'+o.aid,JSON.stringify({v:1,at:o.at,slot:0,save:o.save}));if(lost.length<a.length)Store.setItem(this.AWAY,JSON.stringify(lost));},
+  /** Does iCloud still know the ones that were sent there to wait? Asked after every start and whenever it has news, because it may throw away what it
+   *  had taken. The copy here goes when it isn't needed any more: the adventure is in a slot again, somebody has played on in it, or it was erased. The
+   *  same state under its old name is not enough, because other phones may write over that one. */
+  recall(){this.sure=true;const a=this.away();if(!a.length)return;
+    const near=[...this.slots().map(n=>(this.mine(n)||{}).trail),...Object.values(this.gone)],far=Object.keys(this.all).filter(k=>k.startsWith('adv_')).map(k=>this.read(k.slice(4)));
+    const need=a.filter(o=>{const h=Trail.head(o.trail);return!near.some(t=>Trail.has(t,h))&&!far.some(t=>Trail.has(t.trail,h)&&(t.kind==='gone'||!Trail.has(o.trail,Trail.head(t.trail))));});
+    for(const o of need)if(!this.flying['adv_'+o.aid]&&this.decide(o,this.read(o.aid),undefined,false)==='up')this.put('adv_'+o.aid,JSON.stringify({v:1,at:o.at,slot:0,save:o.save}));
+    if(need.length<a.length)Store.setItem(this.AWAY,JSON.stringify(need));},
 };

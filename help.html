@@ -70,11 +70,11 @@ footer{margin-top:18px;color:#b8bedc}
 <section>
 <h2>iCloud, in the app</h2>
 <p>This part is only for people who have the iPhone app.</p>
-<p>The app copies your saves to your own iCloud. Open the game on another iPhone with the same Apple Account and they turn up there. It can take a few minutes, and both phones need the internet for it.</p>
+<p>If your iPhone is signed in to iCloud, the app copies your saves there. Open the game on another iPhone with the same Apple Account and they turn up on that one, too. It can take a few minutes, and both phones need the internet for it.</p>
 <ul>
 <li>You can switch it off with <b>Options, iCloud</b>. Then this phone sends nothing and gets nothing. What is already in iCloud stays there.</li>
 <li>Played the same game on two phones without internet? Nothing is lost. You get both.</li>
-<li>No saves turning up? Check that both phones use the same Apple Account and that iCloud is on in both games.</li>
+<li>No saves turning up? Look in the iPhone's Settings first: are both phones signed in to iCloud, with the same Apple Account? Then check that iCloud is on in both games.</li>
 <li>Erasing a save erases it in iCloud and on your other iPhones too.</li>
 </ul>
 </section>
@@ -86,7 +86,7 @@ footer{margin-top:18px;color:#b8bedc}
 <li>On the website, go to the title screen and choose <b>Load</b>, then <b>Get a save code</b>. Pick your game if it asks.</li>
 <li>Do you play the website on this same iPhone? Choose <b>Copy</b>. On another device, choose <b>Send to Notes</b> or <b>Share it</b>, get the text to your iPhone, and copy all of it there, right down to the end.</li>
 <li>In the app, choose <b>Load</b>, then <b>Use a save code</b>, then <b>Paste</b>. If your iPhone asks, allow it.</li>
-<li>Pick a slot. That's it!</li>
+<li>If the app asks, pick a slot. Then tap your game to play it. That's it!</li>
 </ol>
 <p>It works the other way round too. A code is your game at that moment, so get a new one if you play on.</p>
 </section>
@@ -107,13 +107,16 @@ footer{margin-top:18px;color:#b8bedc}
 <p>In <b>Options</b> you can slow the text down, soften the flashes, stop the screen from shaking, turn off vibration and timing hits, and swap the buttons for your left hand.</p>
 </section>
 
-<section>
-<h2>Report a problem</h2>
-<p>Write to us on <a href="https://github.com/thomasragosta1/king-of-the-bugs/issues">the game's Issues page</a>. You need a free GitHub account for that. Say what you did, what happened, and which phone you have. A screenshot helps a lot.</p>
-<p>Everyone can read that page, so please leave out anything private. A save code has the name you typed in it.</p>
+<section id="contact">
+<h2>Questions and problems</h2>
+<p>Is something broken? Say what you did, what happened, and which phone you have. A screenshot helps a lot.</p>
+<!-- EMAIL: put the line with the game's address here. docs/app-store.md, step 1, has it -->
+<p>You can tell us on <a href="https://github.com/thomasragosta1/king-of-the-bugs/issues">the game's Issues page</a>. You need a free GitHub account for that, and everyone can read it, so please leave out anything private. A save code has the name you typed in it.</p>
 </section>
 </main>
-<nav><a href="index.html" onclick="if(window.opener&&!window.opener.closed){window.close();return!window.closed}">Play the game</a><a href="privacy.html">Privacy</a></nav>
+<nav><a href="index.html" hidden onclick="if(window.opener&&!window.opener.closed){window.close();return!window.closed}">Play the game</a><a href="privacy.html">Privacy</a></nav>
+<!-- The way back to the game, only for those who came from the game on this website. In the app the game is somewhere else, with other saves. -->
+<script>if(window.opener)document.querySelector('nav a').hidden=false</script>
 <footer>The letters are the fonts Jersey 10, Jersey 15 and Press Start 2P, used under the <a href="licenses.txt">SIL Open Font License</a>.</footer>
 </body>
 </html>

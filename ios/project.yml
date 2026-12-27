@@ -10,7 +10,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.0"   # raise it once Apple has approved this version (1.0, then 1.1): an approved one takes no more builds
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
@@ -51,7 +51,7 @@ targets:
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
-        # The build pipeline sets this to false when Apple would not sign the app with iCloud. The game then hides everything about iCloud.
+        # The build pipeline sets this to false when Apple would not sign the app with iCloud and somebody allowed it to go out without. The game then hides everything about iCloud.
         KBCloudAvailable: true
         # Where the privacy policy and the help page are. The build pipeline fills in the address of the website.
         KBSite: $(KB_SITE)
@@ -64,6 +64,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: App/Resources/KingOfTheBugs.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO
+        # These two are only for Xcode. Whether the store offers the app for Macs and Apple Vision Pro is set in App Store Connect
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
 

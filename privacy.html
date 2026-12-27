@@ -54,7 +54,7 @@ footer{margin-top:18px;color:#b8bedc}
 <ul>
 <li><b>On the website:</b> in your browser's storage, on the device you play on. It isn't sent anywhere.</li>
 <li><b>In the iPhone app:</b> in files on your iPhone. If you back up your iPhone, they are part of that backup.</li>
-<li><b>In iCloud, app only:</b> while <b>Options, iCloud</b> is on, the app also copies your saves (not your settings) to your own iCloud, so they turn up on your other iPhones. It is on when you first install the app, and you can switch it off at any time. The copy belongs to your Apple Account. You can get at it, and we can't. Apple stores it for you under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>.</li>
+<li><b>In iCloud, app only:</b> while <b>Options, iCloud</b> is on and your iPhone is signed in to iCloud, the app also copies your saves (not your settings) to your own iCloud, so they turn up on your other iPhones. It is on when you first install the app, and you can switch it off at any time. The copy belongs to your Apple Account. You can get at it, and we can't. Apple stores it for you under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>.</li>
 </ul>
 <p>We have no server, so there is nothing for us to read, share, sell or lose.</p>
 <p>Apple runs the App Store, and it tells every developer things like how many people downloaded an app. If your iPhone is set to share analytics with app developers, Apple also passes on crash reports and how much the app is used, without telling us who you are. You can turn that off in your iPhone's Settings.</p>
@@ -90,10 +90,13 @@ footer{margin-top:18px;color:#b8bedc}
 <section>
 <h2>Changes and questions</h2>
 <p>If this changes, the new version will be on this page with a new date.</p>
-<p>Questions? Ask on <a href="https://github.com/thomasragosta1/king-of-the-bugs/issues">the game's Issues page</a>. Everyone can read what is written there, so please leave out anything private.</p>
+<!-- EMAIL: put the line with the game's address here. docs/app-store.md, step 1, has it -->
+<p>You can ask questions on <a href="https://github.com/thomasragosta1/king-of-the-bugs/issues">the game's Issues page</a>. Everyone can read what is written there, so please leave out anything private.</p>
 <p>Last changed: December 27, 2026</p>
 </section>
 </main>
-<nav><a href="index.html" onclick="if(window.opener&&!window.opener.closed){window.close();return!window.closed}">Play the game</a><a href="help.html">Help</a></nav>
+<nav><a href="index.html" hidden onclick="if(window.opener&&!window.opener.closed){window.close();return!window.closed}">Play the game</a><a href="help.html">Help</a></nav>
+<!-- The way back to the game, only for those who came from the game on this website. In the app the game is somewhere else, with other saves. -->
+<script>if(window.opener)document.querySelector('nav a').hidden=false</script>
 </body>
 </html>

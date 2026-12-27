@@ -231,7 +231,7 @@ Scenes.register('ch13_eyes',{
     g.globalAlpha=.9*ease.out(clamp(f/40,0,1));g.drawImage(F,0,0,GW,GH);g.globalAlpha=1;
     // what he says
     UI.panel(8,GH-88,GW-16,80,'box');const nw=textW('DR. MARSHALL',18,'bold')+24;cutRect(22,GH-101,nw,24,'#262a3c',4);T('DR. MARSHALL',22+nw/2,GH-83,18,'#fff','center','bold');Dialog.rich([this.say],30,GH-46,Math.floor((f-this.st)*1.2),f);
-    if(!this.moved&&f>50&&(f>>4)%4)T(Input.mode==='touch'?'Slide a finger to look around':'Arrow keys look around',GW/2,24,20,'#4a4e5a','center');
+    if(!this.moved&&f>50&&(f>>4)%4)T(Input.mode==='touch'?'Slide a finger to look around':Input.mode==='pad'?'Stick or d-pad to look around':'Arrow keys look around',GW/2,24,20,'#4a4e5a','center');
   }});
 
 // ══ THE BLOTS ═════════════════════════════════════════════════

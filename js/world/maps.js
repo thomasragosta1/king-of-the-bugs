@@ -4,7 +4,7 @@
 // between maps (used by the guide arrow, fast travel and the test bot).
 // See docs/ENGINE.md for every field.
 // ─────────────────────────────────────────────────────────────
-const MAPS={},OBJ={},QUESTS={},QUEST_ORDER=[];
+const MAPS=Object.create(null),OBJ={},QUESTS={},QUEST_ORDER=[];
 function defMap(id,d){d.id=id;d.objects=d.objects||[];d.npcs=d.npcs||[];d.exits=d.exits||[];d.triggers=d.triggers||[];
   d.gates=d.gates||{};d.enter=[];if(d.onEnter)d.enter.push({run:d.onEnter});
   /* everything that wants to happen on arrival, in order */

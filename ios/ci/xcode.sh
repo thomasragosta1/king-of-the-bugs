@@ -1,7 +1,8 @@
 #!/bin/bash
-# The newest Xcode on this Mac that isn't a beta, and the project made from project.yml
+# The newest Xcode on this Mac that isn't a beta or a candidate, and the project made from project.yml
 set -euo pipefail
-XC=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -v -i -E 'beta|rc' | sort -V | tail -1 || true)
+# Real folders only: a candidate also has a link with a name like a finished one
+XC=$(find /Applications -maxdepth 1 -type d -name 'Xcode_[0-9]*.app' | grep -v -i -E 'beta|rc|candidate' | sort -V | tail -1 || true)
 [ -n "$XC" ] || XC=/Applications/Xcode.app
 sudo xcode-select -s "$XC/Contents/Developer"
 xcodebuild -version

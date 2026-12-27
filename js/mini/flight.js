@@ -63,7 +63,7 @@
   /** Lost post. size 0 small, 1 medium, 2 big, 3 first aid. */
   const parcel=(size,n)=>art('parcel'+size+n,[20,30,48,24][size],[18,27,43,22][size],p=>{const W=[20,30,48,24][size],Hh=[18,27,43,22][size],c=size===3?'#f8f4ec':KRAFT[n%4],top=mixHex(c,'#fff4d8',.4),dk=mixHex(c,'#402010',.45),lid=Math.round(Hh*.24);
     p.grect(1,lid,W-2,Hh-lid-1,c);p.rect(1,1,W-2,lid,top);p.rect(1,lid,W-2,1,dk);
-    if(size===3){p.rect(W/2-2,8,4,11,'#e84048');p.rect(W/2-6,11,12,4,'#e84048');}
+    if(size===3){p.rect(W/2-2,8,4,11,'#3a9c78');p.rect(W/2-6,11,12,4,'#3a9c78');}
     else{const s=n%2?'#e84830':'#e8dcc0',tw=size===2?5:size?4:2;p.rect(W/2-tw/2,1,tw,Hh-2,s);if(n%3===0&&size)p.rect(1,Hh*.6,W-2,tw-1,s);p.rect(W/2-tw/2,lid,tw,1,dk);
       const lw=[6,9,14][size],lh=[4,7,9][size];p.rect(W-lw-2,Hh-lh-3,lw,lh,'#f8f0dc');p.rect(W-4,Hh-lh-2,2,Math.max(2,lh-4),'#2858a8');for(let y=Hh-lh-1;y<Hh-4;y+=2)p.rect(W-lw-1,y,lw-4,1,'#8a7a68');
       if(size===2){glyphs('UP').forEach((r,y)=>r.forEach((v,x)=>v&&p.set(4+x,Hh-6-y,'#902818')));p.ell(8,17,4,4,'#902818');p.ell(8,17,2.6,2.6,c);}

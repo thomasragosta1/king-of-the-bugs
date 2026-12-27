@@ -78,9 +78,10 @@ const Pull={
     if(f.s>.02){const k=Math.min(1,f.s);for(let i=0;i<5;i++)cutRect(x+w-66+i*11,y+14,9,14,i/5<k?k>.75?'#ff5a40':'#ffb040':'#00000055',2);}
     const bx=x+66,bw=w-82,k=clamp(f.p,0,1);cutRect(bx,y+42,bw,12,'#0c0e16',4);if(run&&f.hi-f.p>.004){const a=bx+2+(bw-4)*k,b=bx+2+(bw-4)*Math.min(1,f.hi);X.fillStyle='#8a2c24';X.fillRect(a,y+44,b-a,8);X.fillStyle='#ffb0a0';for(let u=b-4-(f.t*1.2)%9;u>a+1;u-=9)for(let i=0;i<4;i++)X.fillRect(Math.round(u)+Math.abs(i-1.5)-.5,y+44+i*2,2,2);}cutRect(bx+2,y+44,Math.max(5,(bw-4)*k),8,run?'#ff8a70':'#8af060',3);
     if(bug){const im=BugArt.mini(n.what.id,'right',(f.t>>3)&1,{gold:n.what.gold});X.drawImage(im,Math.round(clamp(bx+bw*k-15,bx-8,bx+bw-20)),y+33,28,25);}else{X.fillStyle='#fff8d8';X.beginPath();X.arc(bx+bw*k,y+48,6,0,7);X.fill();}},
-  /** A hand on a button: down, lifted, or just coming down */
+  /** A hand on a button: down, lifted, or just coming down. It comes from above, and the finger points down */
   hand(x,y,cue,t){const A=this._h||(this._h={}),k=cue==='down'?0:cue==='up'?1:(t>>3)&1,im=A[k]||(A[k]=pxCanvas(24,24,p=>{const s=['#8a4a3a','#e8a888','#ffd0b0','#fff0e0'],o=k?0:5;
       p.rect(3,19,18,4,'#12141f');p.rect(4,k?17:19,16,k?5:3,'#d83a34');p.rect(4,k?17:19,16,1,'#ff8a70');
-      p.rect(10,2+o,5,12,s[2]);p.rect(10,2+o,2,12,s[3]);p.rect(15,7+o,4,7,s[2]);p.rect(6,8+o,4,6,s[1]);p.rect(7,12+o,11,2,s[1]);
-      if(k){p.rect(4,4,2,1,'#fff');p.rect(4,7,2,1,'#fff');p.rect(19,3,2,1,'#fff');p.rect(19,6,2,1,'#fff');}p.outline();}));X.imageSmoothingEnabled=false;X.drawImage(im,x,y,48,48);},
+      p.rect(10,1+o,10,2,'#3a78b8');p.rect(10,1+o,10,1,'#78b0e8');p.rect(9,3+o,11,5,s[2]);p.rect(9,3+o,11,1,s[3]);p.rect(7,5+o,2,4,s[1]);   // a sleeve, the back of the hand, the thumb
+      for(let i=0;i<3;i++){const h=i<2?4:3;p.rect(14+i*2,7+o,1,h,s[2]);p.rect(15+i*2,7+o,1,h,s[1]);}p.rect(10,8+o,4,6,s[2]);p.rect(10,5+o,1,9,s[3]);p.rect(13,8+o,1,6,s[1]);   // three fingers folded in, one out
+      p.outline();}));X.imageSmoothingEnabled=false;X.drawImage(im,x,y,48,48);},
 };

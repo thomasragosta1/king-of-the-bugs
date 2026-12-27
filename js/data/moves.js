@@ -13,7 +13,7 @@
 // LEARN[id] = [[level,name],…]  a new bug knows the last four it would have learned.
 // Rule of thumb for power by level: 40 at 1, 50s by 10, 60s by 16, 70s by 24, 80s by 33, 100+ after 42.
 // ─────────────────────────────────────────────────────────────
-const MOVES={},LEARN={};
+const MOVES=Object.create(null),LEARN={};
 (function(){
   const def=(t,rows)=>{for(const[name,p,acc,fx,fxt,desc]of rows)MOVES[name]={name,t,p,acc,fx,fxt:fxt||{},desc};};
   const up=(stage,o)=>Object.assign({stage,side:'self'},o),down=(stage,chance=1)=>({stage,side:'foe',chance}),maybe=(status,chance)=>({status,chance});

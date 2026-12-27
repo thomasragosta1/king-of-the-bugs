@@ -6,13 +6,15 @@
 // so the view is 240×216 world pixels, about 15×13.5 tiles.
 // ─────────────────────────────────────────────────────────────
 const VW=GW/2,VH=GH/2,WALK=12,RUN=7;
+/** Every painted object hangs here. What nobody has drawn for the last KEEP places is let go, and painted again when somebody needs it. */
+const Shelf={n:0,KEEP:8,all:new Set(),tidy(){this.n++;for(const C of this.all){for(const[k,im]of C)if(this.n-im.at>this.KEEP)C.delete(k);if(!C.size)this.all.delete(C);}}};
 const World={
   map:null,player:null,ents:[],objs:[],parts:[],cam:{x:0,y:0,tx:null,ty:null},t:0,prompt:'',banner:null,quiet:0,quietTo:0,path:null,lock:0,wildT:60,follower:null,light:null,arrow:null,stepsSince:0,_idle:0,
   // ── loading a map ──
   load(id,x,y,dir){
     const m=MAPS[id];if(!m)throw new Error('No map '+id);
     // Painted ground takes a quarter to a whole megabyte a piece: keep the last few places, hand the rest back
-    const kept=this._kept=[...(this._kept||[]).filter(q=>q!==m),m];while(kept.length>1&&(kept.length>6||kept.reduce((n,q)=>n+q.chunks.size,0)>70))Terrain.free(kept.shift());
+    const kept=this._kept=[...(this._kept||[]).filter(q=>q!==m),m];while(kept.length>1&&(kept.length>6||kept.reduce((n,q)=>n+q.chunks.size,0)>70))Terrain.free(kept.shift());Shelf.tidy();
     this.map=m;m._ex=null;Fish.leave();dexSync();this.parts=[];this.path=null;this.prompt='';this.wildT=30;this.floats=[];
     if(x===undefined){[x,y]=m.start||[Math.floor(m.w/2),Math.floor(m.h/2)];}
     this.player=this.mk({id:'player',kind:'player',sprite:G.sprite||'player',x,y,dir:dir||m.startDir||'down'});G.map=id;G.x=x;G.y=y;G.visited[id]=true;
@@ -245,7 +247,7 @@ const World={
 const dirTo=(ax,ay,bx,by)=>Math.abs(bx-ax)>Math.abs(by-ay)?(bx>ax?'right':'left'):(by>ay?'down':'up');
 const markSeenOnce=id=>{if(!G.seen[id])G.seen[id]=1;};
 /** Cached art for an object instance */
-function objArt(d,o,t){const n=d.frames||1,f=n>1?Math.floor(t/(60/(d.fps||4))+o.seed)%n:0,v=d.variants?o.seed%d.variants:0;const key=v+'|'+f+'|'+(o._ok||(o._ok=JSON.stringify(o.o,(k,x)=>typeof x==='function'?undefined:(k==='door'||k==='text'||k==='if'||k==='talk')?undefined:x)))+(d.byTheme?World.map.theme:'');const C=d._c||(d._c=new Map());let im=C.get(key);if(!im){const s=typeof d.size==='function'?d.size(o.o):d.size||[d.w*TS,d.h*TS];const p=new Px(s[0],s[1]);if(d.art)d.art(p,o.o,d.variants?v:o.seed,f);im=p.canvas();C.set(key,im);}return im;}
+function objArt(d,o,t){const n=d.frames||1,f=n>1?Math.floor(t/(60/(d.fps||4))+o.seed)%n:0,v=d.variants?o.seed%d.variants:0;const key=v+'|'+f+'|'+(o._ok||(o._ok=JSON.stringify(o.o,(k,x)=>typeof x==='function'?undefined:(k==='door'||k==='text'||k==='if'||k==='talk')?undefined:x)))+(d.byTheme?World.map.theme:'');const C=d._c||(d._c=new Map());let im=C.get(key);if(!im){const s=typeof d.size==='function'?d.size(o.o):d.size||[d.w*TS,d.h*TS];const p=new Px(s[0],s[1]);if(d.art)d.art(p,o.o,d.variants?v:o.seed,f);im=p.canvas();C.set(key,im);Shelf.all.add(C);}im.at=Shelf.n;return im;}
 const _tf={};
 function tuftFront(theme){if(_tf[theme])return _tf[theme];const th=THEMES[theme]||THEMES.meadow,p=new Px(16,16);Terrain.tuft(p,0,0,ramp(th.tall),1,1,{l:1,r:1,u:1,d:1,dry:/sand|dust/.test(th.ground[0])});const q=new Px(16,8);for(let y=0;y<8;y++)for(let x=0;x<16;x++){const v=p.d[(y+8)*16+x];if(y>1||((x*7)%4)<2)q.d[y*16+x]=v;}return _tf[theme]=q.canvas();}
 /** Emote bubbles: ! ? ... heart note zzz anger sweat bulb star skull */

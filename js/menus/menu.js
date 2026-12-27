@@ -182,11 +182,11 @@ Scenes.register('questlog',{
   draw(){
     if(this.page!==null)return this.drawPage(this.page);
     UI.backdrop('#5a4630','#523f2b');UI.header('NOTEBOOK');
-    let sz=28,ls;while((ls=wrap(this.hide?ASK_AROUND:objective(),400,sz)).length>2&&sz>20)sz--;const low=(ls.length-1)*28;UI.panel(12,48,456,120+low,'box');T('What to do',34,82,20,'#c8372c','left','bold');ls.forEach((l,i)=>T(l,34,110+i*28,sz,INK));
+    let sz=28,ls;while((ls=wrap(this.hide?ASK_AROUND:objective(),400,sz)).length>2&&sz>20)sz--;const low=(ls.length-1)*28,foot=this.hide?8:0;UI.panel(12,48,456,120+low+foot,'box');T('What to do',34,82,20,'#c8372c','left','bold');ls.forEach((l,i)=>T(l,34,110+i*28,sz,INK));
     if(this.hide){if(UI.btn('tell',34,120+low,270,42,"I'm stuck. Tell me the goal.",{size:20,color:'#f8e0a0',sfx:'paper'})){this.hide=false;UI.setFocus('story:0','questlog');}}
     else wrap(whereTo(),410,20).slice(0,2).forEach((l,i)=>T(l,34,136+low+i*20,20,'#5a6078'));
     // the other pages: odd things, fishing, and the King's list once there is one
-    let y=178+low;const B=this.books,w=(456-(B.length-1)*8)/Math.max(1,B.length)|0;let open=null;
+    let y=178+low+foot;const B=this.books,w=(456-(B.length-1)*8)/Math.max(1,B.length)|0;let open=null;
     B.forEach(([id,label,n,c,scene],i)=>{const x=12+i*(w+8),f=UI.isFocus(id);cutRect(x,y+3,w,45,'#161a28',4);cutRect(x,y,w,46,f?'#f8c838':'#2b2018',4);cutRect(x+2,y+2,w-4,42,c,3);cutRect(x+8,y+8,30,30,'#3b4a4c',3);
       if(id==='odd')T('?',x+23,y+31,22,'#fff','center','bold');else if(id==='fish')Page.item('crumbrod',x+23,y+23,1);else T('!',x+23,y+31,22,'#fff','center','bold');
       const nw=n===''?0:textW(String(n),20,'bold')+8;T(label,x+46,y+30,MenuKit.fit(label,w-58-nw,24),INK);if(nw)T(String(n),x+w-10,y+30,20,'#4a5a58','right','bold');if(Notebook.fresh(id))Scenes.defs.menu.badge(x+w,y-7);if(f)UI.cursor(x-1,y+23);if(UI.hit(id,x,y,w,46,{sfx:'open'}))open=scene;});

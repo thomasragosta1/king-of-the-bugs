@@ -13,6 +13,15 @@ on:
         description: Upload to TestFlight
         type: boolean
         default: true
+      allow_without_icloud:
+        description: "If Apple refuses iCloud: send a build without it"
+        type: boolean
+        default: false
+      runner:
+        description: "The Mac to use: macos-26 has Xcode 26, xcode-27 has Xcode 27"
+        type: choice
+        options: [macos-26, xcode-27]
+        default: macos-26
 
 permissions:
   contents: read
@@ -91,7 +100,7 @@ jobs:
   release:
     name: Release build and TestFlight
     needs: test
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 60
     env:
       SHIP: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || (github.event_name == 'workflow_dispatch' && inputs.upload) }}
@@ -121,6 +130,7 @@ jobs:
           for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do [ -n "${!v}" ] || MISSING="$MISSING $v"; done
           if [ -n "$MISSING" ]; then
             echo "::warning title=Not sent to TestFlight::The app is fine, but these secrets are missing (Settings, Secrets and variables, Actions):$MISSING"
+            [ "$GITHUB_EVENT_NAME" = push ] || exit 1   # somebody who asked for it to be sent must not find a green check
             exit 0
           fi
           KEY_ID=$(clean "$ASC_KEY_ID"); ISSUER_ID=$(clean "$ASC_ISSUER_ID"); TEAM_ID=$(clean "$APPLE_TEAM_ID")
@@ -148,22 +158,27 @@ jobs:
       - name: Look into the build
         run: ios/ci/check-app.sh "$RUNNER_TEMP/King.xcarchive/Products/Applications/KingOfTheBugs.app"
 
+      - name: Rehearse the signing
+        # With a made-up team, so it works on every branch and with no secret at all
+        run: TEAM_ID=ABCDE12345 ios/ci/export.sh "$RUNNER_TEMP/King.xcarchive" --rehearse
+
       - name: Is there an app for it in App Store Connect?
         if: steps.keys.outputs.ready == 'true'
         id: record
         run: |
-          python3 ios/ci/asc.py app-id || echo "::warning::Could not look after the bundle ID. The export may still work."
           set +e
-          python3 ios/ci/asc.py record
+          python3 ios/ci/asc.py
           case $? in
             0) echo "there=true" >> "$GITHUB_OUTPUT";;
             3) echo "::warning title=Not sent to TestFlight::Everything is ready, but App Store Connect has no app yet, and only the account's owner can make it: appstoreconnect.apple.com, Apps, +, New App, iOS, King of the Bugs, and pick the bundle ID from the list. Then run this again."
                [ "$GITHUB_EVENT_NAME" = push ] || exit 1;;
-            *) exit 1;;
+            *) exit 1;;   # asc.py has said why, and what to do
           esac
 
       - name: Sign
         if: steps.record.outputs.there == 'true'
+        env:
+          ALLOW_WITHOUT_ICLOUD: ${{ inputs.allow_without_icloud }}
         run: ios/ci/export.sh "$RUNNER_TEMP/King.xcarchive" "$RUNNER_TEMP/export"
 
       - name: Upload
@@ -173,6 +188,10 @@ jobs:
           xcrun altool --upload-app --type ios --file "$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" --output-format normal > "$RUNNER_TEMP/upload.log" 2>&1
           STATUS=$?
           grep -iE "error|succe|warn" "$RUNNER_TEMP/upload.log" | head -20 | sed -E -f ios/ci/hush.sed
+          if grep -qiE "closed for new build submissions|higher version than that of the previously approved" "$RUNNER_TEMP/upload.log"; then
+            echo "::warning title=Not sent to TestFlight::The app is fine, but this version is already approved, and Apple takes no more builds for it. Raise MARKETING_VERSION in ios/project.yml, from 1.0 to 1.1 for example. The next build goes out again."
+            [ "$GITHUB_EVENT_NAME" = push ] && exit 0; exit 1
+          fi
           if [ "$STATUS" != 0 ] || ! grep -qE "No errors uploading|UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"; then echo "::error::The upload did not work"; exit 1; fi
           echo "::notice title=TestFlight::Build ${{ github.run_number }} is on its way. Apple needs 10 to 30 minutes before it shows up in TestFlight."
 

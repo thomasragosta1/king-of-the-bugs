@@ -2,9 +2,14 @@
 //   node tools/logic.js          prints every rule with ok / WRONG and the numbers behind it; exit code 1 if any rule fails
 // The Bugdex here is the first hundred plus the twelve you catch on a line (WATER_BUGS). The late eight in chapters/post.js are not loaded.
 // Uses the real data and the real battle rules. Run it after touching bugs.js, moves.js, items.js or rules.js.
+// SAVES: tools/savelist.json has every bug and move that a save of this SAVE_V can hold. A new one without a new SAVE_V would be thrown out of the save by an older app on another phone.
 const vm=require('vm'),fs=require('fs'),path=require('path');
-const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout,location:{protocol:'https:'},navigator:{},document:{addEventListener(){}},addEventListener(){}});ctx.window=ctx;
-for(const f of['core/app','core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});
+const game=files=>{const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout,location:{protocol:'https:'},navigator:{},document:{addEventListener(){}},addEventListener(){}});ctx.window=ctx;
+  for(const f of files)vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});return ctx;};
+const ctx=game(['core/app','core/util','core/state','data/bugs','data/moves','data/items','battle/rules']);
+// the same once more with the late eight. The rest of post.js needs the whole game, so it stops somewhere after them
+const full=game(['core/app','core/util','core/state','data/bugs','data/moves']);vm.runInContext('var CAST={}',full);try{vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/chapters/post.js'),'utf8'),full);}catch(e){}
+ctx.LIST=require('./savelist.json');ctx.HAVE=vm.runInContext('({bugs:Object.keys(BUGS),moves:Object.keys(MOVES)})',full);
 vm.runInContext(`(${async function(){
   Math.random=seeded(7);let wrong=0;for(const id of WATER_BUGS)if(!DEX.includes(id))DEX.push(id);
   const rule=(ok,text,why='')=>{if(!ok)wrong++;console.log((ok?'  ok     ':'  WRONG  ')+text+(why&&(!ok||why.length<110)?'  ('+why+')':''));},head=s=>console.log('\n'+s),pct=x=>Math.round(100*x)+'%';
@@ -77,5 +82,10 @@ vm.runInContext(`(${async function(){
   const potions=['berry','honey','nectar'].map(i=>ITEMS[i]);rule(potions.every((p,i)=>!i||p.price>potions[i-1].price&&p.heal>potions[i-1].heal),'better healing costs more and heals more');
   const band=[[5,9],[9,14],[14,19],[19,22],[22,26],[26,29],[29,33],[33,38],[38,42],[42,46],[46,49],[49,53],[53,56]],earned=band.reduce((a,[p,q])=>a+7*12*(p+q)/2+400,0),clothes=Object.values(GEAR).flatMap(s=>Object.values(s)).reduce((a,g)=>a+(g.price||0),0);
   rule(clothes<earned*.45,'a normal player can afford every piece of clothing',`about ${Math.round(earned)} coins from trainers, clothes cost ${clothes}`);
+  head('SAVES');
+  const but=(a,b)=>[...a.bugs.filter(i=>!b.bugs.includes(i)),...a.moves.filter(i=>!b.moves.includes(i))],fresh=but(HAVE,LIST),gone=but(LIST,HAVE);
+  const which=fresh.slice(0,8).join(', '),raised=SAVE_V>LIST.v;rule(!fresh.length||raised,'a new bug or move comes with a new SAVE_V',raised||!fresh.length?'':'raise SAVE_V, then update tools/savelist.json: '+which);
+  rule(SAVE_V===LIST.v,'tools/savelist.json is up to date',`SAVE_V is ${SAVE_V}, the list is for ${LIST.v}`+(raised&&fresh.length?'. New: '+which:''));
+  rule(!gone.length,'no bug or move has disappeared, because old saves have them',gone.slice(0,8).join(', '));
   console.log(wrong?`\n${wrong} rule(s) broken.`:'\nEverything makes sense.');return wrong;
 }})()`,ctx).then(n=>process.exit(n?1:0),e=>{console.error(e);process.exit(2);});

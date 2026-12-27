@@ -202,9 +202,11 @@ function layerSamples(L,out,sr){
     if(L.bits)y=Math.round(y*L.bits)/L.bits;
     let g=t<a?t/a:t<a+h?1:Math.pow(1-(t-a-h)/d,2.2);if(L.trem)g*=1-L.trem[1]*(.5+.5*Math.sin(TAU*L.trem[0]*t));
     out[i0+i]+=y*g*v;}}
-function sfxSamples(def,sr){const layers=[];for(const L of def.l){if(L.n)L.n.split(/\s+/).forEach((p,i)=>{if(p!=='.')layers.push(Object.assign({},L,{at:(L.at||0)+i*L.st,f:hz(pitch(p))}));});else layers.push(L);}
-  const len=Math.max(...layers.map(L=>(L.at||0)+(L.a||.002)+(L.h||0)+(L.d||.1)))+.01,out=new Float32Array(Math.ceil(len*sr));for(const L of layers)layerSamples(L,out,sr);
+/** One effect, a layer at a time: the longest one takes a phone several pictures. */
+function* sfxLayers(def,sr){const layers=[];for(const L of def.l){if(L.n)L.n.split(/\s+/).forEach((p,i)=>{if(p!=='.')layers.push(Object.assign({},L,{at:(L.at||0)+i*L.st,f:hz(pitch(p))}));});else layers.push(L);}
+  const len=Math.max(...layers.map(L=>(L.at||0)+(L.a||.002)+(L.h||0)+(L.d||.1)))+.01,out=new Float32Array(Math.ceil(len*sr));for(const L of layers){layerSamples(L,out,sr);yield;}
   let pk=0;for(const y of out)pk=Math.max(pk,Math.abs(y));for(let i=0;i<out.length;i++)out[i]/=pk||1;return out;}
+function sfxSamples(def,sr){const g=sfxLayers(def,sr);let q;do q=g.next();while(!q.done);return q.value;}
 
 Object.assign(SFX,{
   // ── menus and talking ──
@@ -430,8 +432,10 @@ function wake(){if(!enabled||document.hidden)return;if(stuck())drop();
   if(!running()&&rig.ctx.state!=='closed')rig.ctx.resume().catch(()=>{});
   begin();}
 const sfxBuffer=(r,k)=>r.buffer('sfx:'+k,sr=>sfxSamples(SFX[k],sr));
-/** Work out the effects one at a time in the background, so the first hit doesn't stutter. */
-function prepare(){const todo=Object.keys(SFX).filter(k=>SFX[k].l&&!rig.buffers['sfx:'+k]),next=()=>{const k=todo.shift();if(!k||!running())return;sfxBuffer(rig,k);setTimeout(next,25);};setTimeout(next,400);}
+/** Work out the effects in the background, a layer at a time, so neither the first hit nor the working out stutters. */
+function prepare(){const r=rig,todo=Object.keys(SFX).filter(k=>SFX[k].l&&!r.buffers['sfx:'+k]);let k,g=null;
+  const next=()=>{if(rig!==r||!running())return;if(!g){do k=todo.shift();while(k&&r.buffers['sfx:'+k]);if(!k)return;g=sfxLayers(SFX[k],r.ctx.sampleRate);}
+    const q=g.next();if(q.done){r.buffer('sfx:'+k,()=>q.value);g=null;}setTimeout(next,q.done?25:8);};setTimeout(next,400);}
 /** Is the song we want also the one playing? If not (and sound is awake), start it. */
 function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))return;
   const now=rig.ctx.currentTime,was=cur,song=SONGS[want],cut=song&&song.cut,fade=o.fade===undefined?(cut?.08:want===null?.8:.6):o.fade;

@@ -121,7 +121,8 @@ const _D={
   redtape:['RED TAPEWORM','COSMIC',120,90,90,60,{home:'The Returns Department',rare:2}],
   king:['KING OF THE BUGS','BEETLE',130,130,150,80,{home:'He was with you all along',rare:3}],
 };
-const BUGS={};const DEX=Object.keys(_D);
+const BUGS=Object.create(null);   // nothing is in it but bugs: a made-up one called 'constructor' in a save code has to be unknown
+const DEX=Object.keys(_D);
 const _addBug=(id,no,[name,type,hp,atk,def,spd,o])=>{BUGS[id]=Object.assign({id,no,name,type,base:{hp,atk,def,spd}},o);};
 DEX.forEach((id,i)=>_addBug(id,i+1,_D[id]));
 /** Extra pages at the back of the Bugdex. They stay out of the count until `when()` says so: [{ids,when}], see dexSync(). */

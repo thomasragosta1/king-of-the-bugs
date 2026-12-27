@@ -691,7 +691,7 @@ fit('exhibit_bed',{w:3,h:2,size:[56,54],frames:6,fps:3,light:{x:20,y:-20,r:40,c:
   for(let i=0;i<6;i++)for(let j=0;j<4;j++)if((i+j)&1)p.rect(24+i*4,20+j*4,4,4,j<1?c[3]:j<2?c[2]:c[1]);
   for(const[a,b]of[[28,21],[36,21],[44,21],[32,25],[40,25],[28,29],[36,29],[44,29]])p.rect(a+1,b,2,2,'#f8e8a8');p.rect(22,36,26,2,c[1]);p.rect(22,20,3,17,'#ffffff');p.rect(24,20,1,17,'#d8d0e4');
   // the dummy: plastic skin, painted-on lashes, mouth open
-  const k=['#a86850','#d89878','#f4c49c','#ffdcb8','#fff0d8'],S={s:k[3],d:k[1],h:'#7a4424',H:'#a86838',o:'#58301c',p:'#f8a898',m:'#a03848',r:'#e03c30',R:'#f47860',q:'#a82830',w:'#fbf6ec'};
+  const k=['#a86850','#d89878','#f4c49c','#ffdcb8','#fff0d8'],S={s:k[3],d:k[1],h:'#7a4424',H:'#a86838',o:'#58301c',p:'#f8a898',m:'#a03848',r:'#e03c30',R:'#f47860',q:'#a82830',w:'#f0a424'};
   const head=cap?['...rRRRrrr...','..rRRRrrrrrq.','.rRRwwwwrrrqq','.rRwwwwwwrrqq','qqrrwwwwrrrqq','.qqqqqqqqqqqq']:['..h..hhhh..h.','..hhHHhhhhhh.','.hHHHHhhhhhhh','.hHHhhhhhhhhh','hhhHhhhhhhhhh','.hhshhshhhshh'];
   p.sprite(8,11,[...head,'.hsssssssssh.','.hsosossososh','.hssossssossh','..ppssssssppd','..sssmmmsssd.','...ssmmmssd..','....ddddddd..'],S);
   // a jointed arm hangs out of the covers, price tag still on
@@ -707,7 +707,7 @@ fit('exhibit_photo',{w:2,h:1,wall:true,size:[36,26],light:{x:16,y:-18,r:20,c:'#f
   p.rect(1,3,34,18,GOLD[2]);p.rect(1,3,34,1,GOLD[4]);p.rect(1,3,1,18,GOLD[4]);p.rect(34,4,1,17,GOLD[1]);p.rect(1,20,34,1,GOLD[1]);for(const[x,y]of[[2,4],[32,4],[2,18],[32,18]]){p.rect(x-1,y-1,4,4,GOLD[3]);p.set(x,y,'#ffffff');p.set(x+1,y+1,GOLD[1]);}for(let x=7;x<30;x+=3){p.set(x,4,GOLD[1]);p.set(x,19,GOLD[1]);}
   p.rect(4,6,28,12,GOLD[0]);p.rect(5,7,26,11,'#b8e0ec');p.rect(5,7,26,3,'#d8f0f0');p.rect(5,14,26,4,'#8cc070');p.rect(24,7,3,2,'#ffffff');p.poly([[5,14],[9,11],[13,14]],'#78a878');p.poly([[22,14],[27,10],[31,14]],'#78a878');
   // you: red cap, enormous grin
-  p.sprite(6,7,['..rrrr...','.rrwwrr..','.rrrrrrr.','.hssssh..','.hsoso...','..sssss..','..sWWs...','.tttttt..','stwtwtts.','.tttttt..','.tttttt..'],{r:'#e03c30',w:'#fff8ec',h:'#7a4424',s:'#f6c8a0',o:'#302038',W:'#ffffff',t:'#e87060'});
+  p.sprite(6,7,['..rrrr...','.rrwwrr..','.rrrrrrr.','.hssssh..','.hsoso...','..sssss..','..sWWs...','.tttttt..','stwtwtts.','.tttttt..','.tttttt..'],{r:'#e03c30',w:'#f0a424',h:'#7a4424',s:'#f6c8a0',o:'#302038',W:'#ffffff',t:'#e87060'});
   // Jesse: bowl cut, one eye shut, tongue out
   p.sprite(21,7,['..hhhhh..','.hhhhhhh.','.hhhhhhh.','.hssssshh','.hsossdh.','..sssss..','..ssPs...','.tttttt..','sttyyttts','.tttttt..','.tttttt..'],{h:'#2c2438',s:'#c88a5c',o:'#1c1420',d:'#6c4030',P:'#f07898',t:'#2cb0a4',y:'#f8d048'});
   // the jar between them, held up by both, with a small round somebody in a yellow hat

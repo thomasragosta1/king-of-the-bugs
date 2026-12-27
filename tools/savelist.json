@@ -1,0 +1,38 @@
+{
+  "v": 3,
+  "bugs": [
+    "ambush", "firefly", "strider", "stag", "bee", "stinkbug", "worm", "cricket", "ladylarva", "ladybug",
+    "cocoon", "monarch", "silkworm", "silkcocoon", "silkmoth", "pillbug", "waterbug", "backswim", "larva", "dragonfly",
+    "mosquito", "mosquitoad", "boatman", "diver", "whirligig", "raft", "caddis", "carrion", "slug", "shroomfly",
+    "fungus", "mayfly", "millipede", "grub", "hercules", "glowworm", "cicada", "tentcat", "elephant", "luna",
+    "atlas", "orchid", "treehopper", "honeybee", "yellowjacket", "hornet", "queenbee", "crabspider", "hawkmoth", "dlocust",
+    "velvetant", "darkbeetle", "desertant", "antlion", "antlionfly", "scorpion", "scarab", "camelspider", "jewel", "cockroach",
+    "silverfish", "housefly", "jumper", "termite", "clothesmoth", "bedbug", "drainfly", "rhino", "centipede", "leafcutter",
+    "armyant", "bullet", "weaver", "antqueen", "aphid", "lacewing", "springtail", "stickbug", "mantis", "weevil",
+    "bombardier", "watchbeetle", "trapdoor", "molecricket", "velvetworm", "isopod", "tardigrade", "radiocockroach", "cyberant", "fruitfly",
+    "igbean", "beanmoth", "quietmite", "nullmoth", "stamptick", "mimic", "cometfly", "holebeetle", "redtape", "king",
+    "waterscorpion", "glassworm", "bellspider", "hellgrammite", "dobsonfly", "rattail", "dronefly", "moneyspider", "tigerbeetle", "fairyshrimp",
+    "waterflea", "horseshoe", "titan", "triops", "railworm", "deathhawk", "giantbee", "tarhawk", "hisser", "antmimic"
+  ],
+  "moves": [
+    "Bite", "Ambush", "Headbutt", "Roll Out", "Curl Up", "Wing Case",
+    "Jaw Lock", "Horn Toss", "Snip Snap", "Mighty Lift", "Dung Ball", "Knock Knock",
+    "Jewel Flash", "Shell Slam", "Ground Pound", "Raptor Strike", "Champion Throw", "Trample",
+    "Lose Your Head", "Titan Press", "All Hail", "Gust", "Flicker", "Swift Dart",
+    "Pollen Puff", "Wing Buffet", "Scale Dust", "Lullaby", "Waggle Dance", "Tailwind",
+    "Buzz Saw", "Swarm Call", "Long Migration", "Moonbeam", "Dive Bomb", "Interceptor",
+    "Loud Hour", "In Sync", "Royal Decree", "Hurricane", "One Day Only", "Splash",
+    "Surface Skate", "Ripple", "Dizzy Whirl", "Air Bubble", "Pebble Armor", "Drain Gurgle",
+    "Rowing Kick", "Toe Biter", "Jet Stream", "Undertow", "Gone Fishing", "Tun Mode",
+    "Tidal Slam", "Deep Pressure", "Monsoon", "Spore Puff", "Silk Shot", "Furcula Flip",
+    "Slime Trail", "Sleepy Spores", "Compost", "Cocoon", "Blend In", "Root Drain",
+    "Dig", "Leaf Cutter", "Hundred Feet", "Sand Trap", "Fungal Bloom", "Glue Cannon",
+    "Flower Trap", "Zombie Spores", "Landslide", "Sting", "Venom Spit", "Stink Cloud",
+    "Numbing Jab", "Pounce", "Blood Sip", "Itch", "Cyanide Curl", "Pincer Snap",
+    "Burning March", "Barbed Tail", "Bad Mood", "Toxin", "Trapdoor", "Fang Rush",
+    "Deep Sting", "Boiling Spray", "Cow Killer", "Last Nerve", "Twenty-Four Hours", "Static",
+    "Paper Cut", "Bean Hop", "Zero Gravity", "Radio Hiss", "Hush", "Please Hold",
+    "Overclock", "Tractor Beam", "Half-Life", "Meteor Flick", "Return Stamp", "Express Delivery",
+    "Red Tape", "Surprise Inside", "Comet Tail", "Death Ray (Mild)", "Deafening Quiet", "Black Hole"
+  ]
+}

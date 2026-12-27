@@ -21,7 +21,7 @@ const ROWS=[
   onOff('flash','Flashing','Reduced makes every flash soft and slow.','Full','Reduced'),
   onOff('lefty','Left-handed','Swaps the sides of the on-screen buttons.'),
   onOff('haptics','Vibration',App.on?'A tiny buzz with each press.':'A tiny buzz with each press, on phones that can.'),
-  ...(App.cloud?[onOff('icloud','iCloud','Your adventures are copied to your own iCloud, so a new iPhone has them too.')]:[]),
+  ...(App.cloud?[onOff('icloud','iCloud',()=>Opts.icloud?'Signed in to iCloud? Then your adventures are copied there, and a new iPhone has them too.':'What you play now stays on this iPhone only.')]:[]),
   {label:'About',help:'The version, your privacy, and help.',go:'about'},   // a button, not a setting
 ];
 const SAMPLE='People will talk to you like this.';

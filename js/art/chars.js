@@ -797,7 +797,7 @@ function owPerson(p,S,view,fr,o={}){
 
 // ═════════════ LOOKS ═════════════
 const HATS_BY_GEAR={
-  cap:{hat:'cap',hatC:'#e03c30',hatC2:'#fbf6ec'},none:{},
+  cap:{hat:'cap',hatC:'#e03c30',hatC2:'#f0a424'},none:{},
   safari:{hat:'pith',hatC:'#e6d6a8',hatC2:'#8a5a34'},straw:{hat:'straw',hatC:'#f2d06a',hatC2:'#d8483c'},
   beanie:{hat:'beanie',hatC:'#3f7fd0',hatC2:'#f0e8d8'},papercrown:{hat:'paper',hatC:'#f8d440',hatC2:'#e04838',hatC3:'#4890e0'},
   capcap:{hat:'mushroom',hatC:'#c0703a',hatC2:'#e8c890',hatC3:'#fbf0d8'},antennae:{hat:'boppers',hatC:'#f05a98',hatC2:'#8a58c8'},
@@ -1847,7 +1847,7 @@ const P=(id,d)=>defChar(id,d);
 
 // ── you and your friend ──
 P('player',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',shoes:'#d8402f',shoesC2:'#fff',eyeC:'#7a4a28',backdrop:['#f0785a','burst'],pose:'player'});
-P('player_kid',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',hat:'cap',hatC:'#e03c30',hatC2:'#fbf6ec',top:'stripes',topC:'#fbf4e4',topC2:'#e05040',sleeve:'short',bottom:'shorts',bottomC:'#3f6cc0',shoes:'#d8402f',build:'kid',eyeC:'#7a4a28',extra:[['jar']],backdrop:['#5868b8','stars'],pose:'kid'});
+P('player_kid',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',hat:'cap',hatC:'#e03c30',hatC2:'#f0a424',top:'stripes',topC:'#fbf4e4',topC2:'#e05040',sleeve:'short',bottom:'shorts',bottomC:'#3f6cc0',shoes:'#d8402f',build:'kid',eyeC:'#7a4a28',extra:[['jar']],backdrop:['#5868b8','stars'],pose:'kid'});
 P('jesse',{skin:'#c88a5c',hair:'#2c2438',hairStyle:'under',streak:'#28c0b0',top:'hoodie',topC:'#2c9c94',topC2:'#f0b040',bottomC:'#3a3448',shoes:'#f0b040',eyeC:'#3a6a50',eyes:'sharp',extra:[['earring','#f8d048']],backdrop:['#38a890','leaves'],pose:'pockets'});
 P('jesse_kid',{skin:'#c88a5c',hair:'#2c2438',hairStyle:'bowl',top:'tee',topC:'#2cb0a4',print:'#f8d048',sleeve:'short',bottom:'shorts',bottomC:'#6a4a8a',shoes:'#f0b040',build:'kid',eyeC:'#3a6a50',plaster:true,backdrop:['#5868b8','stars'],pose:'kid'});
 
@@ -1855,7 +1855,7 @@ P('jesse_kid',{skin:'#c88a5c',hair:'#2c2438',hairStyle:'bowl',top:'tee',topC:'#2
 P('doctor',{skin:'#ead0b0',hair:'#4a4654',hairStyle:'side',glasses:'square',glassesC:'#16121c',top:'coat',topC:'#f2f4f8',innerC:'#a8d0e8',tieC:'#c83a5a',tieWrong:true,bottomC:'#4a5068',shoes:'#3a2c30',extra:[['stetho']],build:'tall',backdrop:['#78b8d0','hex'],pose:'clasp'});
 P('doc',{skin:'#ccd2b4',hair:'#4a4654',hairStyle:'side',eyes:'alien',eyeDark:'#1c1830',top:'coat',topC:'#f2f4f8',innerC:'#2c3f80',tieC:'#f0c040',courier:true,bottomC:'#2c3f80',shoes:'#3a2c30',build:'tall',backdrop:['#4858a0','stars'],pose:'clasp'});
 P('doctor_human',{skin:'#f2ceae',hair:'#4a4654',hairStyle:'side',eyeC:'#3a78d8',top:'coat',topC:'#f2f4f8',innerC:'#dce4ec',tieC:'#6a7a98',bottomC:'#5a6070',shoes:'#3a3438',build:'tall',backdrop:['#c4ccd4','plain'],pose:'clasp'});
-P('nurse',{skin:'#a86c48',hair:'#3a2830',hairStyle:'bun',greying:true,hat:'nurse',hatC:'#fbfbf8',hatC2:'#e05058',top:'dress',topC:'#6cc4b4',topC2:'#fbfbf8',bottom:'skirt',bottomC:'#6cc4b4',sleeve:'short',shoes:'#f4f4f0',eyes:'dry',lash:true,eyeC:'#5a3420',extra:[['cup']],backdrop:['#8ad0b8','hex'],pose:'hip'});
+P('nurse',{skin:'#a86c48',hair:'#3a2830',hairStyle:'bun',greying:true,hat:'nurse',hatC:'#fbfbf8',hatC2:'#3a9c78',top:'dress',topC:'#6cc4b4',topC2:'#fbfbf8',bottom:'skirt',bottomC:'#6cc4b4',sleeve:'short',shoes:'#f4f4f0',eyes:'dry',lash:true,eyeC:'#5a3420',extra:[['cup']],backdrop:['#8ad0b8','hex'],pose:'hip'});
 P('pip',{skin:'#fcd4b4',hair:'#f08030',hairStyle:'messy',hat:'straw',hatC:'#f4d470',hatC2:'#48a048',top:'tee',topC:'#5cb848',print:'#e84838',sleeve:'short',bottom:'shorts',bottomC:'#4a70c0',shoes:'#e85848',build:'kid',freckles:true,eyes:'round',eyeC:'#3a8a40',grin:true,extra:[['net']],backdrop:['#f8c840','burst'],pose:'kid'});
 P('margo',{skin:'#eeb48c',hair:'#b04a24',hairStyle:'braids',hat:'feather',hatC:'#4f8a48',hatC2:'#7a4a28',hatC3:'#f8d048',top:'plaid',topC:'#d8503c',topC2:'#7a2a30',bottom:'shorts',bottomC:'#a88850',shoes:'#7a4826',boots:true,build:'wide',freckles:true,eyeC:'#3a7a48',grin:true,age:1,extra:[['pack','#5a9050','#e0a040']],backdrop:['#5aa858','leaves'],pose:'hip'});
 P('jessekin',{skin:'#c88a5c',hair:'#4a3a48',hairStyle:'waves',top:'sweater',topC:'#c05a70',topC2:'#f0d8b0',bottomC:'#5a5070',shoes:'#6a4a3a',lash:true,age:1,backdrop:['#e0a878','plain']});

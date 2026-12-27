@@ -10,14 +10,14 @@ const Main={
     // held sideways, the picture stops short of the bottom edge: a thumb there would pull up the phone's own bar instead
     const low=touch&&land?Math.max(12,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--home'))||0):0;css.setProperty('--low',low+'px');
     document.body.classList.toggle('touch',touch);document.body.classList.toggle('land',land);document.body.classList.toggle('lefty',!!Opts.lefty);
-    if(touch&&!land){const pad=Math.max(190,Math.min(300,vh*.34));cw=Math.min(vw,(vh-pad)*GW/GH);}else if(touch){cw=Math.min(vw-2*Math.min(150,vw*.17),(vh-low)*GW/GH);}else cw=Math.min(vw,vh*GW/GH);
+    if(touch&&!land){const pad=Math.max(190,Math.min(300,vh*.34));cw=Math.min(vw,(vh-pad)*GW/GH);}else if(touch){/* 16: the pad stands 8 in from the edge and feels a thumb 8 further than it looks */cw=Math.min(vw-2*(Math.min(150,vw*.17)+16),(vh-low)*GW/GH);}else cw=Math.min(vw,vh*GW/GH);
     cw=Math.floor(cw);ch=Math.floor(cw*GH/GW);
     const dpr=window.devicePixelRatio||1;this.k=clamp(Math.round(cw*dpr/GW+.25),1,4);
     if(SCREEN.width!==GW*this.k){SCREEN.width=GW*this.k;SCREEN.height=GH*this.k;}
     SCREEN.style.width=cw+'px';SCREEN.style.height=ch+'px';this.W.style.width=cw+'px';this.W.style.height=ch+'px';
     SCREEN.style.imageRendering=(cw*dpr)%GW===0?'pixelated':'auto';
   },
-  step(){const s=Scenes.top;G.stats.time+=1/60;UI.update();if(typeof Dialog!=='undefined'&&Dialog.active)Dialog.update();else if(s&&s.update){s.t++;s.update();}if(typeof Script!=='undefined')Script.tick();if(typeof Fx!=='undefined')Fx.update();if(App.on)Cloud.tick();Input.endFrame();this.frame++;},
+  step(){const s=Scenes.top;G.stats.time+=1/60;UI.update();if(typeof Dialog!=='undefined'&&Dialog.active)Dialog.update();else if(s&&s.update){s.t++;s.update();}if(typeof Script!=='undefined')Script.tick();if(typeof Fx!=='undefined')Fx.update();if(App.on)Cloud.tick();else Canary.tick();Input.endFrame();this.frame++;},
   draw(){X.setTransform(this.k,0,0,this.k,0,0);X.imageSmoothingEnabled=false;X.globalAlpha=1;X.globalCompositeOperation='source-over';
     let i=Scenes.stack.length-1;while(i>0&&Scenes.stack[i].modal)i--;X.fillStyle='#000';X.fillRect(0,0,GW,GH);
     X.save();if(typeof Fx!=='undefined')Fx.pre();let s;for(;i<Scenes.stack.length&&i>=0;i++){s=Scenes.stack[i];UI.under=s!==Scenes.top;UI.begin(s.name);X.save();s.draw&&s.draw();X.restore();}if(s!==Scenes.top)UI.items=[];   // it closed while drawing: the buttons it still put down are nobody's
@@ -36,6 +36,25 @@ const Main={
     try{await Promise.race([Promise.all(['20px "Jersey 10"','20px "Jersey 15"','8px "Press Start 2P"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
     document.getElementById('boot')?.remove();if(Test.on)await Test.boot();else if(/[?&]edit/.test(location.search))this.playEdit();else Scenes.push('title');requestAnimationFrame(t=>this.loop(t));},
 };
+// ── are the pictures still there? ──
+/** The website's guard (the app has its own, docs/APP.md). A phone may end the process that draws for the page, mostly while another app is in front.
+ *  The game runs on, but everything it has ever painted is empty and nobody says so. So a small white picture hangs among the others. When it has gone,
+ *  the game waits for a quiet moment, saves and starts again: at most once in ten minutes, and never when that can't be remembered. */
+const Canary={bird:null,n:0,gone:false,still:0,KEY:'kotb3_again',
+  paint(){const c=makeCanvas(64,64),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);return c;},
+  white(c){const g=makeCanvas(1,1).getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,1,1);return g.getImageData(0,0,1,1).data.every(v=>v>200);},
+  /** Some browsers don't let anyone read pixels, or answer with made-up ones. There a fresh white picture isn't white either, and we know nothing. */
+  dead(){try{return!this.white(this.bird)&&this.white(this.paint())&&this.white(this.paint());}catch(e){return false;}},
+  /** Would starting again cost the player anything? Not on the bare title, and not standing about in the world. A visit to the safari park isn't saved until it is over. */
+  quiet(){return Scenes.stack.length===1&&(Scenes.is('title')?!Scenes.top.busy&&!Fx.tw&&!Fx.cover:Cloud.quiet()&&!flag('saf_on'));},
+  tick(){if(App.on||Test.on)return;if(!this.bird){this.bird=this.paint();return;}
+    if(!this.gone){if(++this.n<600)return;this.n=0;this.gone=this.dead();this.still=0;return;}
+    this.still=this.quiet()?this.still+1:0;if(this.still>45){this.still=0;this.again();}},
+  again(){try{const now=Date.now();if(now-(+sessionStorage.getItem(this.KEY)||0)<600000)return;
+      if(!Scenes.is('title')&&!Save.write()){this.gone=false;this.n=-36000;return;}   // it can't be saved, and the player has been told why: leave everything as it is, look again in ten minutes
+      sessionStorage.setItem(this.KEY,now);if(+sessionStorage.getItem(this.KEY)===now)location.reload();}catch(e){}this.gone=false;this.n=-36000;},
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Canary.n>=0)Canary.n=570;});   // back from another app: look in half a second
 // ── soft glow around the screen that follows the game's colours ──
 const Ambient={el:document.getElementById('amb'),g:null,n:0,update(){if(!this.el||Touch.on||this.n++%12)return;if(!this.g){this.el.width=20;this.el.height=18;this.g=this.el.getContext('2d');}this.g.globalAlpha=.25;this.g.drawImage(SCREEN,0,0,20,18);}};
 

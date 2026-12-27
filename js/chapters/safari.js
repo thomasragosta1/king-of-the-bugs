@@ -542,10 +542,10 @@ const BELLS={
 /** So few steps, and no net thrown, that the ticket still counts as new */
 const HARDLY=20,asNew=g=>!g.qual&&!g.got&&!g.belled&&!g.net&&(g.used||0)<HARDLY,keep=()=>{if(currentSlot!==null&&!Test.on)Save.write();},ticketBack=cup=>{const t=Object.assign({},flag('saf_tk'));t[cup]=(t[cup]||0)+1;setFlag('saf_tk',t);};
 const PRIZE={sprout:[['parknet',3],['parknet',2],['parknet',1],['berry',1]],silver:[['parknet',4],['parknet',3],['parknet',2],['honey',1]],kings:[['growjelly',1],['parknet',4],['parknet',2],['honey',1]]};
-ITEMS.parknet={name:'PARK NET',kind:'net',rate:3,desc:'The good kind, with the long handle. It says PROPERTY OF THE PARK, so no shop will buy it.'};
+ITEMS.parknet={name:'LONG NET',kind:'net',rate:3,desc:'The good kind, with the long handle. It says PROPERTY OF THE PARK, so no shop will buy it.'};
 /** On the way up the Spotter's Card */
 const REWARDS=[
-  {n:8,what:'3 PARK NETS',say:n=>n>8?'That\'s *eight* stamps and then some! Here, new nets. Off the *good* hook.':'*Eight* stamps! Here, new nets. Off the *good* hook.',give:s=>s.give('parknet',3)},
+  {n:8,what:'3 LONG NETS',say:n=>n>8?'That\'s *eight* stamps and then some! Here, new nets. Off the *good* hook.':'*Eight* stamps! Here, new nets. Off the *good* hook.',give:s=>s.give('parknet',3)},
   {n:18,what:'GROW JELLY',say:n=>(n>18?'Past *eighteen!*':'*Eighteen!*')+' This is the jelly the buffet doesn\'t know about.',give:s=>s.give('growjelly',1)},
   {n:30,what:"SPOTTER'S HAT",say:n=>(n>30?'Past *thirty* kinds!':'*Thirty* kinds!')+' That gets you the *hat*. It is mostly leaves. A robin tried to move in.',give:s=>s.gear('hat','saf_spotter',true)},
   {n:DAYPAGE.length,page:DAYPAGE,what:'2 ROYAL JELLIES',say:'That is *everything* a day ticket can show you. I had to sit down. I sat on my *mustache*.',give:s=>s.give('jelly',2)},
@@ -1105,7 +1105,7 @@ async function keepIt(s,b){const V=BO.saf,g=newBug(b.id,b.lv,{gold:!!b.gold}),wh
   if(fresh){S.st[b.id]=1;setFlag('saf_sp',S);const n=CARD.filter(id=>S.st[id]).length;if(!V.bell)BO.news(`New stamp! *${n}* of ${CARD.length}`);Sfx('stamp');}
   if(b.gold)BO.big={s:'GOLDEN!',sub:'It is yours to keep.'};
   if(V.qual&&!BO.bell){const J=BO.riv.find(e=>e.rid==='jesse');if(J)BO.bub(J,V.got.length===1?'One.':'Show-off.',110);}
-  if(V.qual&&!V.bell&&V.got.length===1){s.sfx('ding');await loud(s,'*Ding-dong.* Number *thirty-one* has a bug! *One* more, please. Any bug. They\'re all over the park.');}}
+  if(V.qual&&!V.bell&&V.got.length===1){s.sfx('ding');await loud(s,'*Ahem.* Number *thirty-one* has a bug! *One* more, please. Any bug. They\'re all over the park.');}}
 /** The golden bug of the day can wander in without a ticket. On safari nobody fights it: it is netted like the rest, and it waits if you miss */
 async function goldenGuest(s,e,id){const V=BO.saf;if(!SP[id])return'ran';if(V.bell||BO.nets<=0){BO.news(V.bell?'It can wait. The *bell* can\'t.':'Out of nets! Enjoy the view.');return null;}
   const b=mkBug(id,{gold:true,sz:.85,cond:5}),r=await s.scene('saf_net',{e:{b,hab:'glass',x:e.x,y:e.y,rare:true},b,hab:'glass',ran:World.player.run,practice:0,calm:46,first:'It has *no* ticket. It is not sorry.'});
@@ -1151,10 +1151,10 @@ async function goSafari(s,cup,o={}){
   await s.fadeOut(14);s.sfx('door');BO.sweep();BO.G=G;BO.prep=true;BO.newVisit(cup,o);setFlag('saf_on','safari');setFlag('saf_go',{cup,qual:!!o.qual,got:0});setFlag('noTravel',1);
   await s.warp('safaripark',30,45,'up','none');BO.openPark();BO.prep=false;BO.turn=40;World.snapCam();await s.fadeIn(14);s.sfx('ding');
   const Q=BO.saf.season;BO.big=o.qual?{s:'SAFARI!',sub:'Two bugs. Any two.'}:{s:'SAFARI!',sub:`Today: ${Q.name} ${WHERE[Q.h]}`};BO.loud=150;const e=BO.riv[0];if(e)BO.line(e,'idle');}// on the first one nobody says a word until you have a bug
-const BYE={steps:['*Ding-dong.* Your ticket is out of *steps*. Please stop walking. We will come *get* you.','*Ding-dong.* That was your last *step*. It was a good one. Everybody *saw*.'],nets:['*Ding-dong.* That was the last *net*. Please do not use your *hat*.','*Ding-dong.* Out of *nets*. The bugs would like to thank you for *coming*.'],gate:['*Ding-dong.* One guest is leaving *early*. Big plans, I bet.']};
+const BYE={steps:['*Ahem.* Your ticket is out of *steps*. Please stop walking. We will come *get* you.','*Ahem.* That was your last *step*. It was a good one. Everybody *saw*.'],nets:['*Ahem.* That was the last *net*. Please do not use your *hat*.','*Ahem.* Out of *nets*. The bugs would like to thank you for *coming*.'],gate:['*Ahem.* One guest is leaving *early*. Big plans, I bet.']};
 async function goHome(s,why){const V=BO.saf;if(!V)return;why=typeof why==='string'?why:V.steps<=0?'steps':'nets';if(why==='gate'&&asNew(flag('saf_go')||{net:1}))return turnBack(s,V);const S=stamps(),fresh=V.got.filter(b=>b.fresh).length;
   if(!V.qual){S.n++;S.dry=fresh?0:(S.dry||0)+1;S.total=(S.total||0)+V.got.length;setFlag('saf_sp',S);}else setFlag('saf_qual');setFlag('saf_on',0);setFlag('saf_go',0);setFlag('noTravel',0);
-  s.sfx('ding');await loud(s,V.qual?`*Ding-dong.* Number *thirty-one* to the lodge, please. You are now a *competitor*.`:pick(BYE[why]));
+  s.sfx('ding');await loud(s,V.qual?`*Ahem.* Number *thirty-one* to the lodge, please. You are now a *competitor*.`:pick(BYE[why]));
   await s.fadeOut(16);BO.wipe();BO.big=null;
   if(!V.qual){const q=s.scene('saf_sum',{got:V.got,cup:V.cup,fresh,place:V.place,team:V.got.filter(b=>b.where==='party').length,hotel:V.got.filter(b=>b.where!=='party').length,stamps:CARD.filter(id=>S.st[id]).length});await s.fadeIn(12);await q;await s.fadeOut(12);}
   await s.warp('safarilodge',12,10,'up','none');World.banner=null;World.refresh();await s.fadeIn(16);
