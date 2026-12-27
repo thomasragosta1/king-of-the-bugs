@@ -933,7 +933,7 @@ const PIT={W:45,at:[],SAND,DRUM,NEST,
     else{const u=x+DIRS[m][0],v=y+DIRS[m][1];if(!World.ground(u,v)||u===NEST[0]&&v===NEST[1]-1)return null;x=u;y=v;n=1;}
     for(let d;(d=this.carries(x,y,up))&&n<400;n++){x+=DIRS[d][0];y+=DIRS[d][1];}if(x===NEST[0]&&y===NEST[1]&&m==='down')up=false;return[x,y,up,n];},   // stepping off his doorstep against the sand: see landed
   /** What players are shown: on firm ground where the next sand starts, and in the sand nothing at all */
-  guide(){const{x,y}=World.player;if(fieldAt(x,y))return null;if(x<12&&y>21)return[9,28];if(x>18&&x<35&&y>8&&y<38)return flag('c7_grand')||y<34?'oldant':'grand1';return flag('c7_grand')?[31,9]:[7,11];},
+  guide(){const{x,y}=World.player;if(fieldAt(x,y))return null;if(x<12&&y>21)return[9,28];if(x>18&&x<35&&y>8&&y<38)return flag('c7_grand')||y<34?[26,12]:'grand1';return flag('c7_grand')?[31,9]:[7,11];},
   /** For the test bot only: what to touch or step on next */
   way(){const p=World.player,up=!!flag('c7_up'),key=[p.x,p.y,up,!!flag('c7_grand')].join();if(this._k===key)return this._w;const at=(x,y,u)=>(y*this.W+x)*2+(u?1:0),from=new Map([[at(p.x,p.y,up),0]]),q=[[p.x,p.y,up]];let w='oldant';
     for(let i=0;i<q.length;i++){const[x,y,u]=q[i];if(x===NEST[0]&&y===NEST[1]){let k=at(x,y,u),b;while((b=from.get(k))){w=b[1]==='stomp'?DRUM.find(d=>Math.abs(d[0]-b[2])+Math.abs(d[1]-b[3])===1):[b[2]+DIRS[b[1]][0],b[3]+DIRS[b[1]][1]];k=b[0];}break;}
