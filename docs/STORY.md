@@ -151,7 +151,7 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 1. Very solemn aliens. Very solemn prophecy. Then CMD's clipboard slips and it's a **delivery form**. The whole mystical act is a customer service script.
 2. The reveal, played as a sales meeting: 419 million years, one parcel, wrong planet. Crop circles. "Who is in charge down there?" There is a fourth chair, dusty, labelled DOC. "We don't talk about DOC."
 3. Prove you can speak for Earth: fight the **ALIEN TRIO** → **INTERGALACTIC JUMPING BEAN**.
-4. Fill in the customs form (symbol sudoku). No one has ever completed it. The ship is so surprised it processes it at once: *DELIVERY IN PROGRESS*. It falls out of the sky.
+4. Fill in the customs form (symbol sudoku, three pages). The paper is thin: every wrong stamp rips it further, the third one tears the page in two (on page three the second), and the page starts again with other symbols. NAV stamps a box after each torn page, and after three he asks to finish it. No one has ever completed it. The ship is so surprised it processes it at once: *DELIVERY IN PROGRESS*. It falls out of the sky.
 
 **Ch 7 · DUST** (29–33) — maps: `wreckage`, `joadsrest`, `antlionpit`
 1. Joad and Steinbeck the camel find you. The camel has already fixed your arm.
@@ -169,8 +169,8 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 4. Back at the lab: the door's off. DEET & NELLA have taken the anti-grav core **and the pillbug**. "The detector went nuts for the roly-poly. Boss said grab it." Why on earth would anybody want the pillbug?
 
 **Ch 9 · FORTY WINKS** (38–42) — maps: `swatlobby`, `swatlabs`, `swattop`; minigame `dragonfly`
-1. SWATCO Tower. Noise is forbidden. Creep past sleeping guards over squeaky floors (hold B to run = loud; walking = quiet).
-2. Free the jars. Every bug you free joins the swarm behind you.
+1. SWATCO Tower. Noise is forbidden. Creep past sleeping guards over squeaky floors (hold B to run = loud; walking = quiet). There is no way around the loose tiles: they are quiet while the nearest guard breathes out and the Zs climb, and loud while he breathes in. The one by the elevator holds every third breath. One loud tile stirs a guard, two in a row wake him. The fifth time you're caught you are Gordon, and get his slippers.
+2. Free the jars. Every bug you free joins the swarm behind you. The labels say who is loud: opened before the cricket sings the guards to sleep, the cicada, the honeybee and the deathwatch beetle wake the floor, and the lid goes back on.
 3. DEET & NELLA, final double battle. They quit.
 4. The penthouse. Rain, neon, no bed. **CORDELIA WINKS.** "Ten years. You had all of it. You had *mine*." Battle.
 5. The Quiet she bought turns on her tower. King rolls out of his box and hums, very small. She falls asleep mid-sentence, for the first time in ten years. Nobody has the heart to wake her.
