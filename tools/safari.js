@@ -39,7 +39,7 @@ function helpers(){
     /** The close-up: wait for the ring, then press */
     async ring(){const s=Scenes.top;if(s.name!=='saf_net')return;if(s.st==='ring'&&(this.slip?s.pt===8&&Opts.timing:Math.abs(s.ringR()-56)<8))await this.ok();else await this.step();},
     /** A step or two along the way to b. A finger never lands on somebody who stands there: that would be a talk */
-    async walk(b,r){const e=B.me,p=B.path(e.x,e.y,(x,y)=>Math.hypot(x-b.x,y-b.y)<=r+.01)||[],o=p.map(c=>[c%B.W,c/B.W|0]);for(const[x,y]of[o[1],o[0],o[2],o[3]].filter(Boolean))if(!B.riv.some(q=>Math.abs(q.px/16-x)<1&&y-q.py/16>-2&&y-q.py/16<1)&&await this.tapAt(x*16+8,y*16+9))return;if(o.length&&Math.random()<.2){const p=W.player,d=pick(DIRN),x=p.x+DIRS[d][0]*2,y=p.y+DIRS[d][1]*2;if(B.ok(x,y)&&await this.tapAt(x*16+8,y*16+9))return;}await this.step(2);},
+    async walk(b,r){const e=B.me,p=B.path(e.x,e.y,(x,y)=>Math.hypot(x-b.x,y-b.y)<=r+.01)||[],o=p.map(c=>[c%B.W,c/B.W|0]);for(const[x,y]of[o[1],o[0],o[2],o[3]].filter(Boolean))if(!W.ents.some(q=>q!==W.player&&!q.b&&Math.abs(q.px/16-x)<1&&y-q.py/16>-2&&y-q.py/16<1)&&await this.tapAt(x*16+8,y*16+9))return;if(o.length&&Math.random()<.2){const p=W.player,d=pick(DIRN),x=p.x+DIRS[d][0]*2,y=p.y+DIRS[d][1]*2;if(B.ok(x,y)&&await this.tapAt(x*16+8,y*16+9))return;}await this.step(2);},
     halt(){for(const d of DIRN)Input.release(d);},
     // ── a head ──
     /** The way to it: tiles from which it can be reached, and the first step */
