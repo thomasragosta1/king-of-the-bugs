@@ -583,6 +583,7 @@ function owFace(p,S,q){
   if(S.blush)for(const i of f?[4,11]:[5])p.set(x+i,hy+7,S.blush);
   if(S.freckles)for(const i of f?[4,11]:[3])p.set(x+i,hy+7,s[1]);
   for(const i of ex){
+    if(S.shut){const o=x+i+(f&&i>7?1:-1);p.set(x+i,hy+6,dark);p.set(o,hy+6,dark);p.set(x+i,hy+5,s[2]);p.set(o,hy+5,s[3]);continue;}   // asleep
     if(e==='alien'){const w=f?(i<8?[3,4,5]:[10,11,12]):[2,3,4];w.forEach((k,n)=>{p.set(x+k,hy+4+(n===(i<8?0:2)?0:1)-1,dark);p.set(x+k,hy+4,dark);p.set(x+k,hy+5,dark);if(!(n===(i<8?2:0)&&f))p.set(x+k,hy+6,dark);});p.set(x+w[0]+(f&&i>8?1:0),hy+4,'#cfe8f0');continue;}
     if(e==='alienhappy'){const c=i-(f&&i<8?1:0)+(f&&i>8?1:0);p.set(x+c,hy+4,dark);p.set(x+c-1,hy+5,dark);p.set(x+c+1,hy+5,dark);p.set(x+c-1,hy+6,dark);p.set(x+c+1,hy+6,dark);continue;}
     if(e==='aliensleepy'){const c=i-(f&&i<8?1:0)+(f&&i>8?1:0);p.rect(x+c-1,hy+5,3,1,s[1]);p.rect(x+c-1,hy+6,3,1,dark);p.set(x+c-1,hy+6,'#8898b8');continue;}
@@ -1853,11 +1854,11 @@ function flipCanvas(c){const q=makeCanvas(c.width,c.height),g=q.getContext('2d')
 const lookKey=(id,o)=>id==='player'?whoIs(o&&o.who)+':'+gearKey(o&&o.gear):CHARS[id]&&CHARS[id].girl?id+'.'+whoIs(o&&o.who):id;
 /** Overworld canvas for one pose. OW.X+8 is the feet centre, OW.G+2 the ground. */
 function owSprite(id,dir,fr,o){
-  const run=o.run&&fr?1:0;
-  return memo('o|'+lookKey(id,o)+'|'+dir+fr+(run?'r':''),()=>{
+  const run=o.run&&fr?1:0,shut=!!o.shut;
+  return memo('o|'+lookKey(id,o)+'|'+dir+fr+(run?'r':'')+(shut?'z':''),()=>{
     const c=CUSTOM[id],p=new Px(OW.W,OW.H);
     if(c&&c.ow){p.at(OW.X,0);c.ow(p,VIEW[dir],fr);p.at(0,0);if(!c.noOutline)p.outline();}
-    else{owPerson(p,specOf(id,o.gear,o.who),VIEW[dir],fr,{run});p.outline();}
+    else{const S=specOf(id,o.gear,o.who);owPerson(p,shut?Object.assign({},S,{shut}):S,VIEW[dir],fr,{run});p.outline();}
     const im=p.canvas();return dir==='right'?flipCanvas(im):im;});}
 return{whoIs,
   /** What each piece of gear looks like when worn; chapters may add to these. */
@@ -1896,7 +1897,7 @@ const P=(id,d)=>defChar(id,d);
 P('player',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',shoes:'#d8402f',shoesC2:'#fff',eyeC:'#7a4a28',backdrop:['#f0785a','burst'],pose:'player',
   girl:{skin:'#ecb68c',hair:'#383a66',hairStyle:'sidetail',bandC:'#f8c838',shoes:'#ece6dc',eyeC:'#3a8058',face:'heart',backdrop:['#48a0c8','burst']}});
 P('player_kid',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',hat:'cap',hatC:'#e03c30',hatC2:'#f0a424',top:'stripes',topC:'#fbf4e4',topC2:'#e05040',sleeve:'short',bottom:'shorts',bottomC:'#3f6cc0',shoes:'#d8402f',build:'kid',eyeC:'#7a4a28',extra:[['jar']],backdrop:['#5868b8','stars'],pose:'kid',
-  girl:{skin:'#ecb68c',hair:'#383a66',hairStyle:'sidetail',bandC:'#f8c838',shoes:'#ece6dc',eyeC:'#3a8058'}});
+  girl:{skin:'#ecb68c',hair:'#383a66',hairStyle:'sidetail',bandC:'#f8c838',shoes:'#d8402f',eyeC:'#3a8058'}});
 P('jesse',{skin:'#c88a5c',hair:'#2c2438',hairStyle:'under',streak:'#28c0b0',top:'hoodie',topC:'#2c9c94',topC2:'#f0b040',bottomC:'#3a3448',shoes:'#f0b040',eyeC:'#3a6a50',eyes:'sharp',extra:[['earring','#f8d048']],backdrop:['#38a890','leaves'],pose:'pockets'});
 P('jesse_kid',{skin:'#c88a5c',hair:'#2c2438',hairStyle:'bowl',top:'tee',topC:'#2cb0a4',print:'#f8d048',sleeve:'short',bottom:'shorts',bottomC:'#6a4a8a',shoes:'#f0b040',build:'kid',eyeC:'#3a6a50',plaster:true,backdrop:['#5868b8','stars'],pose:'kid'});
 

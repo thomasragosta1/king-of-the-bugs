@@ -691,8 +691,10 @@ fit('exhibit_bed',{w:3,h:2,size:[56,54],frames:6,fps:3,light:{x:20,y:-20,r:40,c:
   for(let i=0;i<6;i++)for(let j=0;j<4;j++)if((i+j)&1)p.rect(24+i*4,20+j*4,4,4,j<1?c[3]:j<2?c[2]:c[1]);
   for(const[a,b]of[[28,21],[36,21],[44,21],[32,25],[40,25],[28,29],[36,29],[44,29]])p.rect(a+1,b,2,2,'#f8e8a8');p.rect(22,36,26,2,c[1]);p.rect(22,20,3,17,'#ffffff');p.rect(24,20,1,17,'#d8d0e4');
   // the dummy: plastic skin, painted-on lashes, mouth open
-  const k=['#a86850','#d89878','#f4c49c','#ffdcb8','#fff0d8'],S={s:k[3],d:k[1],h:'#7a4424',H:'#a86838',o:'#58301c',p:'#f8a898',m:'#a03848',r:'#e03c30',R:'#f47860',q:'#a82830',w:'#f0a424'};
+  const her=Chars.whoIs()==='girl',k=['#a86850','#d89878','#f4c49c','#ffdcb8','#fff0d8'],S={s:k[3],d:k[1],h:her?'#383a66':'#7a4424',H:her?'#5c60a0':'#a86838',o:her?'#24264a':'#58301c',p:'#f8a898',m:'#a03848',r:'#e03c30',R:'#f47860',q:'#a82830',w:'#f0a424'};
   const head=cap?['...rRRRrrr...','..rRRRrrrrrq.','.rRRwwwwrrrqq','.rRwwwwwwrrqq','qqrrwwwwrrrqq','.qqqqqqqqqqqq']:['..h..hhhh..h.','..hhHHhhhhhh.','.hHHHHhhhhhhh','.hHHhhhhhhhhh','hhhHhhhhhhhhh','.hhshhshhhshh'];
+  if(her){head.splice(0,head.length,...(cap?head:['....hhhhhh...','..hhHHHhhhhh.','.hHHHHhhhhhhh','.hHHhhhhhhhhh','.hhHhhhhhhhhh','.hhhhhhhssshh']));   // the tail lies on the pillow, with its yellow band
+    p.limb([[9,20],[7.5,22.5],[7,27],[8,32],[7,36]],2.3,1,['#24264a','#2e3058','#383a66','#4a4e88','#5c60a0']);p.rect(5.5,22,4,2,'#f8c838');p.set(6,22,'#fff0a0');}
   p.sprite(8,11,[...head,'.hsssssssssh.','.hsosossososh','.hssossssossh','..ppssssssppd','..sssmmmsssd.','...ssmmmssd..','....ddddddd..'],S);
   // a jointed arm hangs out of the covers, price tag still on
   p.limb([[25,28],[24,33],[25,38]],1.8,1.5,k);p.rect(23,33,3,1,k[0]);p.rect(24,30,3,1,'#fbf4e4');p.ball(25,40,1.8,1.8,k);p.rect(28,38,6,4,'#fff8e0');p.line(26,38,28,39,'#c04848');p.rect(29,40,4,1,'#d04840');
@@ -707,11 +709,13 @@ fit('exhibit_photo',{w:2,h:1,wall:true,size:[36,26],light:{x:16,y:-18,r:20,c:'#f
   p.rect(1,3,34,18,GOLD[2]);p.rect(1,3,34,1,GOLD[4]);p.rect(1,3,1,18,GOLD[4]);p.rect(34,4,1,17,GOLD[1]);p.rect(1,20,34,1,GOLD[1]);for(const[x,y]of[[2,4],[32,4],[2,18],[32,18]]){p.rect(x-1,y-1,4,4,GOLD[3]);p.set(x,y,'#ffffff');p.set(x+1,y+1,GOLD[1]);}for(let x=7;x<30;x+=3){p.set(x,4,GOLD[1]);p.set(x,19,GOLD[1]);}
   p.rect(4,6,28,12,GOLD[0]);p.rect(5,7,26,11,'#b8e0ec');p.rect(5,7,26,3,'#d8f0f0');p.rect(5,14,26,4,'#8cc070');p.rect(24,7,3,2,'#ffffff');p.poly([[5,14],[9,11],[13,14]],'#78a878');p.poly([[22,14],[27,10],[31,14]],'#78a878');
   // you: red cap, enormous grin
-  p.sprite(6,7,['..rrrr...','.rrwwrr..','.rrrrrrr.','.hssssh..','.hsoso...','..sssss..','..sWWs...','.tttttt..','stwtwtts.','.tttttt..','.tttttt..'],{r:'#e03c30',w:'#f0a424',h:'#7a4424',s:'#f6c8a0',o:'#302038',W:'#ffffff',t:'#e87060'});
+  const her=Chars.whoIs()==='girl',skin=her?'#ecb68c':'#f6c8a0';
+  if(her)p.sprite(5,7,['...rrrr...','..rrwwrr..','..rrrrrrr.','yhhssssh..','hhhsoso...','hh.sssss..','hh.sWWs...','h.tttttt..','.stwtwtts.','..tttttt..','..tttttt..'],{r:'#e03c30',w:'#f0a424',h:'#383a66',y:'#f8c838',s:skin,o:'#302038',W:'#ffffff',t:'#e87060'});
+  else p.sprite(6,7,['..rrrr...','.rrwwrr..','.rrrrrrr.','.hssssh..','.hsoso...','..sssss..','..sWWs...','.tttttt..','stwtwtts.','.tttttt..','.tttttt..'],{r:'#e03c30',w:'#f0a424',h:'#7a4424',s:skin,o:'#302038',W:'#ffffff',t:'#e87060'});
   // Jesse: bowl cut, one eye shut, tongue out
   p.sprite(21,7,['..hhhhh..','.hhhhhhh.','.hhhhhhh.','.hssssshh','.hsossdh.','..sssss..','..ssPs...','.tttttt..','sttyyttts','.tttttt..','.tttttt..'],{h:'#2c2438',s:'#c88a5c',o:'#1c1420',d:'#6c4030',P:'#f07898',t:'#2cb0a4',y:'#f8d048'});
   // the jar between them, held up by both, with a small round somebody in a yellow hat
-  rr(p,15,10,6,8,'#e4f8fc');p.rect(15,9,6,1,'#c89048');p.ell(17.6,16,1.8,1.3,'#7888a8');p.set(17,15,'#a8b8d0');p.rect(17,13,2,1,'#f8d030');p.set(16,12,'#f8d030');p.set(18,12,'#f8d030');p.set(15,11,'#ffffff');p.rect(14,15,1,2,'#f6c8a0');p.rect(21,15,1,2,'#c88a5c');
+  rr(p,15,10,6,8,'#e4f8fc');p.rect(15,9,6,1,'#c89048');p.ell(17.6,16,1.8,1.3,'#7888a8');p.set(17,15,'#a8b8d0');p.rect(17,13,2,1,'#f8d030');p.set(16,12,'#f8d030');p.set(18,12,'#f8d030');p.set(15,11,'#ffffff');p.rect(14,15,1,2,skin);p.rect(21,15,1,2,'#c88a5c');
   // picture light and brass caption
   p.rect(16,1,4,2,GOLD[1]);p.rect(12,0,12,2,GOLD[2]);p.rect(12,0,12,1,GOLD[4]);p.rect(11,21,14,4,GOLD[3]);p.rect(11,21,14,1,GOLD[4]);p.rect(11,24,14,1,GOLD[1]);p.rect(13,22,10,1,'#7a4a18');},
   shine(p){for(let j=0;j<8;j++)p.rect(11-j,3+j,14+j*2,1,'#fff8c016');glint(p,6,8,24,9,'#ffffff58',.55);}});
@@ -734,9 +738,9 @@ fit('ticket_booth',{w:2,h:2,size:[42,64],frames:8,fps:4,light:{x:16,y:-34,r:34,c
   shine(p,o,s,f){for(let j=0;j<10;j++)p.rect(17-j,31+j,7+j*2,1,'#fff0a020');p.line(9,38,16,24,'#ffffff40');p.line(11,38,18,24,'#ffffff40');}});
 
 /** Spinning gift rack: postcards, mugs and tea towels, all with your sleeping face on. */
-fit('gift_rack',{w:1,h:1,size:[28,50],frames:6,fps:3,paint(p,o,s,f){
+fit('gift_rack',{w:1,h:1,size:[28,50],frames:6,fps:3,paint(p,o,s,f){const her=Chars.whoIs()==='girl';
   p.ell(13.5,45,8,3,IRON[1]);p.ell(13,44.2,7.6,2.6,IRON[2]);p.ell(12,43.6,5,1.4,IRON[4]);p.rect(13,6,2,38,STEEL[2]);p.rect(13,6,1,38,STEEL[4]);
-  const face=(x,y,W,bg)=>{if(W<3){p.rect(x,y,W,9,mix(bg,'#483060',.35));return;}p.rect(x,y,W,9,'#fffaf0');p.rect(x+1,y+1,W-2,7,bg);if(W>5){p.ell(x+W/2-.5,y+4.6,2,1.8,'#f6c8a0');p.rect(x+W/2-2,y+2,4,1,'#e03c30');p.set(x+W/2-2,y+5,'#503020');p.set(x+W/2+1,y+5,'#503020');p.set(x+W/2+1,y+6,'#88d0f0');}},
+  const face=(x,y,W,bg)=>{if(W<3){p.rect(x,y,W,9,mix(bg,'#483060',.35));return;}p.rect(x,y,W,9,'#fffaf0');p.rect(x+1,y+1,W-2,7,bg);if(W>5){p.ell(x+W/2-.5,y+4.6,2,1.8,her?'#ecb68c':'#f6c8a0');p.rect(x+W/2-2,y+2,4,1,'#e03c30');if(her)p.rect(x+W/2-3,y+4,1,3,'#383a66');p.set(x+W/2-2,y+5,'#503020');p.set(x+W/2+1,y+5,'#503020');p.set(x+W/2+1,y+6,'#88d0f0');}},
     cup=(x,y,W,c)=>{const r=R(c);p.rect(x,y+1,Math.max(2,W-2),7,r[2]);p.rect(x,y+1,1,7,r[4]);p.rect(x,y+1,Math.max(2,W-2),1,r[4]);if(W>5){p.rect(x+W-2,y+3,2,1,r[1]);p.rect(x+W-1,y+4,1,2,r[1]);p.rect(x+W-2,y+6,2,1,r[1]);p.rect(x+1,y+3,3,3,'#fff4e0');}};
   const tier=(y,k)=>{const L=[];for(let i=0;i<6;i++){const a=(i+k*.5)/6*Math.PI*2+f/6*(Math.PI*2/3);L.push([Math.cos(a),Math.sin(a),i&1]);}L.sort((a,b)=>a[0]-b[0]);
     for(const[z,x,q]of L){const W=Math.max(2,Math.round(8*Math.abs(z)*.95)),cx=13.5+x*8.4-W/2,yy=y+z*1.4;if(z<0){p.rect(cx,yy,W,9,q?'#8878a0':'#a08c98');continue;}(k===1?cup:face)(cx,yy,W,k===1?(q?'#58a8d8':'#e8b048'):k===0?(q?'#88c8f0':'#f8d878'):(q?'#a8dca0':'#f0a8b8'));}
