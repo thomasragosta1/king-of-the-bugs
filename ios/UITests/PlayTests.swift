@@ -227,6 +227,35 @@ import XCTest
         try returned("the game again") { $0.scene == "about" }
     }
 
+    func testLeaveManyTimes() throws {   // TEMPORARY
+        try start()
+        Thread.sleep(forTimeInterval: 3)
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        var gone = 0
+        for n in 1...16 {
+            if look()?.scene != "about" {
+                try tapPicture(240, 216)
+                Thread.sleep(forTimeInterval: 1.5)
+                try press("options")
+                let l = try until("the options", within: 60) { $0.scene == "options" && $0.t > listens }
+                point(l.pad[0] + l.pad[2] / 2, l.pad[1] + l.pad[3] * 0.14).tap()
+                Thread.sleep(forTimeInterval: 0.8)
+                tap(l.a)
+                try until("about", within: 30) { $0.scene == "about" }
+                Thread.sleep(forTimeInterval: 0.6)
+            }
+            let old = look()?.n ?? 0, away = n % 4 == 0 ? 20.0 : 5.0
+            if n % 2 == 0 { XCUIDevice.shared.press(.home) } else { try press("privacy"); _ = safari.wait(for: .runningForeground, timeout: 60) }
+            Thread.sleep(forTimeInterval: away)
+            app.activate()
+            let t = Date(), l = try until("the game", within: 90) { $0.n != old && ($0.scene == "about" || $0.scene == "title") && $0.focus }
+            if l.scene == "title" { gone += 1 }
+            print("PROBE leave \(n) \(n % 2 == 0 ? "home" : "safari") for \(Int(away)) s: \(l.scene), slot \(l.slot), after \(String(format: "%.1f", Date().timeIntervalSince(t))) s")
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        print("PROBE leave: the page was gone \(gone) of 16 times")
+    }
+
     /// The one real text box in the game brings up the keyboard. When it goes away, the picture has to be where it was.
     func testTheKeyboardLeavesNothingBehind() throws {
         try start()

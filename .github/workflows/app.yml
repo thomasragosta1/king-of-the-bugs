@@ -63,7 +63,7 @@ jobs:
       - name: Wait until the Mac is calm
         run: |
           xcrun simctl bootstatus "$(python3 ios/ci/simulator.py "${{ matrix.size }}")" -b >/dev/null
-          ios/ci/calm.sh
+          uptime
 
       - name: Tests
         run: |
@@ -71,10 +71,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pictures"
           set +e
           TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test-without-building \
-            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" \
+            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" -only-testing:KingUITests/PlayTests/testLeaveManyTimes \
             -derivedDataPath "$RUNNER_TEMP/build" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" 2>&1 | tee "$RUNNER_TEMP/test.log" \
             | grep --line-buffered -E "(error|warning): |PROBE|STORY|Test [Cc]ase .*(passed|failed|skipped)|Restarting after|Terminating app|TEST (EXECUTE )?(SUCCEEDED|FAILED)"
           STATUS=${PIPESTATUS[0]}
+          echo "---- WHY"; ios/ci/why.sh "$UDID"; echo "---- WHY END"
           echo "PROBE the Mac after the tests: $(uptime | sed 's/.*load/load/')"
           if [ "$STATUS" != 0 ]; then
             echo "---- crash reports ----"
