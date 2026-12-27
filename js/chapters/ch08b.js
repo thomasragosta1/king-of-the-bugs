@@ -678,7 +678,7 @@ async function theBow(s,live){
   s.music('dome');HYPE.to=1;RING.conf=300;RING.flames=80;wave();s.sfx('crowd');await s.wait(24);
   await s.fadeOut(30);resetRing();s.quest('c8_lab');await s.warp('bugdome',13,12,'down','none');World.banner=null;s.spawn({id:'c8bcamel',sprite:'camel',x:15,y:13,dir:'left'});s.bars(true);await s.fadeIn(24);
   s.sfx('whistle',{v:.4});await s.jump('c8bcamel',2);await s.walk('c8bcamel','l1 d3',{ghost:true});s.sfx('door');s.despawn('c8bcamel');s.face('player','down');
-  await s.say('d_dolores','Go tell your friends at the *lab*, hon! *East* end of the street.');s.bars(false);s.save();
+  await s.say('d_dolores','*Bing bong.* Go tell your friends at the *lab*, hon! *East* end of the street.');s.bars(false);s.save();
 }
 async function elreyTalk(s){
   s.face('player',ER);await s.say(ER,flag('gameDone')?'EL REY has *DREAMS* now! Last night El Rey was a *door*. It was very *restful*.':lateNight()?'They took your *little one?* El Rey can lift a *van*. *Say the word*.':afterTower()?'El Rey slept. In the *ring*. In his boots. Mamá put a *blanket* on him.':'Is El Rey sad? No. El Rey is going to take a *bath*. With the *duck*.');
@@ -792,7 +792,7 @@ async function chessTalk(s,who){
   const from=flag('c8b_from')===1;// true if Ines started it
   if(n<4&&(n%2===1)===(from===w))return say(n===1?'Well? Go tell *them*. It\'s only the other side of the *table*.':'I\'m not *speaking* to them. You do it.');
   if(n===1){setFlag('c8b_chess',2);return say(from?'*My* move? She took my *king!* You tell her I want it *back*.':'*My* move? He lost my *king!* You tell him I want an *apology*.');}
-  setFlag('c8b_chess',4);await say(w?'*I* never touched it! There\'s a *salt shaker* where the king should be. Go *look*.':'*I* never touched it! There\'s a *salt shaker* where the king should be. Go *look*.');
+  setFlag('c8b_chess',4);await say('*I* never touched it! There\'s a *salt shaker* where the king should be. Go *look*.');
 }
 async function chessBoard(s){
   const n=flag('c8b_chess')||0;if(n>=5)return s.read(lateNight()?'The salt shaker\'s back on the king\'s square. Somebody has put a tiny *scarf* on it.':L4('There\'s a pillbug-shaped dent on the king\'s square. They\'re keeping it *free* for him.','','There\'s a little brass plate on the king\'s square now. *RESERVED*.','The king\'s square says *RESERVED*. There\'s a crumb of cheese on it.'));
