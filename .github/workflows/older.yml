@@ -1,0 +1,70 @@
+# The same app and the same tests on the older iPhones it is made for. app.yml only has the newest iOS.
+# Nothing is sent anywhere, and no secret is used. The logs are public, like those of app.yml.
+name: App on older iPhones
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/older.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: older-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+  KB_SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
+jobs:
+  test:
+    name: iOS ${{ matrix.ios }}, ${{ matrix.size }} iPhone
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: "18", size: large, mac: macos-15 }
+          - { ios: "17.5", size: notch, mac: macos-15 }
+          - { ios: "17.0", size: small, mac: macos-15 }
+          - { ios: "17.5", size: large, mac: macos-26 }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Xcode and the project
+        run: ios/ci/xcode.sh
+
+      - name: This iOS
+        run: |
+          df -h / | tail -1; xcrun simctl list runtimes
+          if ! python3 ios/ci/simulator.py ${{ matrix.size }} ${{ matrix.ios }}; then
+            time xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.ios }} 2>&1 | tr '\r' '\n' | awk 'NR < 20 || NR % 200 == 0 { print } { last = $0 } END { print last }'
+            df -h / | tail -1; xcrun simctl runtime list; xcrun simctl list runtimes
+            python3 ios/ci/simulator.py ${{ matrix.size }} ${{ matrix.ios }}
+          fi
+
+      - name: Build the app and its tests
+        run: ios/ci/build.sh "$(python3 ios/ci/simulator.py ${{ matrix.size }} ${{ matrix.ios }})"
+
+      - name: Wait until the Mac is calm
+        run: |
+          xcrun simctl bootstatus "$(python3 ios/ci/simulator.py ${{ matrix.size }} ${{ matrix.ios }})" -b >/dev/null
+          ios/ci/calm.sh
+
+      - name: Tests
+        run: ios/ci/test.sh "$(python3 ios/ci/simulator.py ${{ matrix.size }} ${{ matrix.ios }})"
+
+      - name: Film the launch
+        if: always()
+        run: ios/ci/launch.sh "$(python3 ios/ci/simulator.py ${{ matrix.size }} ${{ matrix.ios }})" "$RUNNER_TEMP/pictures"
+
+      - name: Pictures, as text
+        if: always()
+        run: ios/ci/pictures.sh "$RUNNER_TEMP/pictures" "ios${{ matrix.ios }}-${{ matrix.size }}"
