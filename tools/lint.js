@@ -2,7 +2,8 @@
 //   the same function, person, map, quest, prop, clothes or pickup flag defined by two files;
 //   sounds, songs, maps, gates, quests, people, items and bugs that don't exist;
 //   talk and gifts without await in front of them;
-//   em dashes, and *marks* where they aren't understood.
+//   em dashes, and *marks* where they aren't understood;
+//   text smaller than 18, and closed ways that let you through.
 //   node tools/lint.js            exit code 1 if anything is wrong
 const {chromium}=require('playwright');const vm=require('vm'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js',f+'.js'),'utf8');
@@ -36,6 +37,17 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
   // talk that nobody waits for is wiped off the screen by the next line. A pop-up lost that way was never seen
   for(const f of files)src[f].split('\n').forEach((l,i)=>{for(const m of l.matchAll(/(?:^|[;{})]|\belse)\s*(s\.(?:say|read|choose|yes|give|gear|show|money|bug|crest|battle|wild|mini)\([^;]*)/g))if(!/quiet:true|^\s*s\.money\(-/.test(m[1])&&!/^\s*(\/\/|\*|\/\*)/.test(l))say('NOBODY WAITS FOR THIS',f+':'+(i+1)+' '+m[1].slice(0,50));});
   for(const f of files)src[f].split('\n').forEach((l,i)=>{const c=l.replace(/\/\/.*$|\/\*.*?\*\/|^\s*\*.*$/g,'');if(/—/.test(c)&&!/^\s*(\/\/|\/\*|\*)/.test(l))say('EM DASH',f+':'+(i+1));});
+  // The smallest text is 18. (Under 13 it is in map pixels, which are twice as big. The chunky head font starts at 12.) Letters that are part of a picture, and the caps of keys, may be smaller
+  const PICTURE=/^('z'|'REAL STATUE'|k)$/;for(const[f,m]of all(/(?<![\w.$])TO?\(/g)){const s=src[f],a=[];let i=m.index+m[0].length,st=i,d=0,q=null;for(;i<s.length;i++){const c=s[i];if(q){if(c==='\\')i++;else if(c===q)q=null;}else if(c==="'"||c==='"'||c==='`')q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c)){if(!d--)break;}else if(c===','&&!d){a.push(s.slice(st,i).trim());st=i+1;}}a.push(s.slice(st,i).trim());
+    const z=/^(\d+)$|\?(\d+):(\d+)$/.exec(a[3]||'');if(z&&a[6]!=="'head'"&&!PICTURE.test(a[0])&&z.slice(1).some(n=>n>12&&n<18))say('TEXT SMALLER THAN 18',f+':'+s.slice(0,m.index).split('\n').length+' '+a[0].slice(0,50));}
+  // Every way out at the edge of a map, shut: hold the button towards it for two seconds and say A to the words. You have to end up in front of it
+  for(const w of await p.evaluate(async()=>{const bad=[];let n=0;Input.mode='keys';for(const id in MAPS)for(const[k,{x,y,dir,to,need,isDoor}]of exitsOf(MAPS[id]).entries())if(need&&!isDoor&&dir){
+      const[dx,dy]=DIRS[dir];await Test.start({map:id,x:x-dx,y:y-dy,dir,flags:{woke:1,gotStarter:1,dressed:1},party:[['stag',9]]});Test.fast=false;
+      const W=World,p=W.player,e=exitsOf(MAPS[id])[k];if(W.exitAt(x,y)!==e||!W.free(x-dx,y-dy,p))continue;   // another way is open here, or nobody can stand in front of it
+      n++;const was=[e.need,e.no];e.need=()=>false;e.no='No.';
+      for(let i=0;i<200;i++){if(Dialog.active){Input.release(dir);if(i%4)Input.release('a');else Input.press('a','keys');}else if(i<120)Input.press(dir,'keys');else{Input.release(dir);Input.release('a');}await Test.run(1,false);}
+      if(W.map.id!==id||(p.x-x)*dx+(p.y-y)*dy>=0)bad.push(id+' '+x+','+y+' to '+to+': at '+[W.map.id,p.x,p.y]);[e.need,e.no]=was;}
+    return n<15?[...bad,'only '+n+' ways tried']:bad;}))say('A CLOSED WAY LETS YOU THROUGH',w);
   await b.close();const by={};for(const[k,t]of notes)(by[k]=by[k]||new Set()).add(t);for(const k in by){console.log(k);for(const t of by[k])console.log('   '+t);}
   console.log(files.length+' files, '+notes.length+' notes');process.exit(notes.length?1:0);
 })();

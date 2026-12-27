@@ -60,7 +60,7 @@ const UI={
     const dy=on?-1+Math.round(Math.sin(this.t*.12)):0;
     cutRect(x,y+3,w,h-1,'#161a28',4);cutRect(x,y+dy,w,h,on?'#f8c838':'#2b3044',4);cutRect(x+2,y+2+dy,w-4,h-4,base,3);X.fillStyle='rgba(255,255,255,'+(hov||on?.55:.3)+')';X.fillRect(x+5,y+3+dy,w-10,3);X.fillStyle='rgba(0,0,0,.1)';X.fillRect(x+4,y+h-6+dy,w-8,3);
     const sz=o.size||20,al=o.align||'center',ix=o.icon?24:0;if(o.icon)o.icon(x+(al==='left'?18:16),y+h/2+dy);
-    const tx=al==='left'?x+12+ix:x+w/2+ix/2;T(label,tx,y+h/2+dy+sz*.32-(o.sub?6:0),sz,txt,al,o.font||'body');if(o.sub)T(o.sub,tx,y+h/2+dy+13,15,o.disabled?txt:'#6a6e80',al);
+    const tx=al==='left'?x+12+ix:x+w/2+ix/2;T(label,tx,y+h/2+dy+sz*.32-(o.sub?6:0),sz,txt,al,o.font||'body');if(o.sub)T(o.sub,tx,y+h/2+dy+15,18,o.disabled?txt:'#6a6e80',al);
     if(on)this.cursor(x-3,y+h/2+dy);
     return this.hit(id,x,y,w,h,o);
   },

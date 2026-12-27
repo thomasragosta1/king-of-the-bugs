@@ -1101,7 +1101,7 @@ Scenes.register('ch03plate',{
     let y=344;this.stack.forEach((l,j)=>{const im=l.k==='larva'?this.art.larva:this.art[l.k],h=im.height*2;y-=l.h;this.drawPiece(l.k,l.x+Math.sin(this.t*.3+j)*this.wob*(j+1)*.5,y-6+(l.k==='larva'&&this.state==='end'?-Math.abs(Math.sin(this.end*.15))*14:0),true);});
     if(this.state==='go'||this.state==='fall'){const L=this.LAYERS[this.i];if(L){X.globalAlpha=.18;X.fillStyle='#402030';X.beginPath();X.ellipse(this.x,this.top()-2,L[2]*.8,5,0,0,7);X.fill();X.globalAlpha=1;this.drawPiece(L[0],this.x,this.y,true);}}
     for(const p of this.parts){X.globalAlpha=Math.min(1,p.l/20);X.fillStyle=p.c;X.fillRect(p.x|0,p.y|0,4,4);}X.globalAlpha=1;
-    UI.panel(10,8,150,104,'card');T('ORDER 001',85,28,11,'#8c5c58','center','head');this.LAYERS.forEach((l,j)=>{const d=j<this.i;T((d?'- ':'  ')+l[1],22,50+j*17,16,d?'#b8a898':INK);if(d){X.fillStyle='#d8483c';X.fillRect(20,45+j*17,textW(l[1],16)+14,2);}});
+    UI.panel(10,8,150,104,'card');T('ORDER 001',85,28,11,'#8c5c58','center','head');this.LAYERS.forEach((l,j)=>{const d=j<this.i;T((d?'- ':'  ')+l[1],22,50+j*17,18,d?'#b8a898':INK);if(d){X.fillStyle='#d8483c';X.fillRect(20,45+j*17,textW(l[1],18)+14,2);}});
     if(this.msgT>0&&this.state!=='end')TO(this.msg,240,210,20,this.msg==='PERFECT!'?'#ffe070':'#fff','center','head');
     if(this.state==='end'){UI.panel(60,60,360,92,'box');T(this.score>=11?'IT STANDS UP ON ITS OWN!':'IT IS LEANING. IT IS ART.',240,96,12,ACCENT,'center','head');T('Stacked '+this.score+' out of 12. The larva is waving.',240,126,20,INK,'center');}
     else{UI.panel(100,384,280,40,'dark');T(`${Input.label('a')}: drop the ${this.LAYERS[Math.min(this.i,3)][1].toLowerCase().replace(/^the /,'')}`,240,410,20,'#fff','center');}

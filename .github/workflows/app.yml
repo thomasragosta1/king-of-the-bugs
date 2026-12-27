@@ -205,7 +205,7 @@ jobs:
             echo "::warning title=Not sent to TestFlight::The app is fine, but this version is already approved, and Apple takes no more builds for it. Raise MARKETING_VERSION in ios/project.yml, from 1.0 to 1.1 for example. The next build goes out again."
             [ "$GITHUB_EVENT_NAME" = push ] && exit 0; exit 1
           fi
-          if [ "$STATUS" != 0 ] || ! grep -qE "No errors uploading|UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"; then echo "::error::The upload did not work"; exit 1; fi
+          if [ "$STATUS" != 0 ] || ! grep -qE "No errors uploading|UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"; then echo "::error::The upload did not work. The lines above say why. Look in TestFlight first, the build may be there anyway. If it isn't, start a new run: Actions, App, Run workflow. Not Re-run jobs, because that sends the same build number again."; exit 1; fi
           echo "::notice title=TestFlight::Build ${{ github.run_number }} is on its way. Apple needs 10 to 30 minutes before it shows up in TestFlight."
 
       - name: Take the key away

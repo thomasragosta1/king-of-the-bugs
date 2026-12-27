@@ -61,7 +61,7 @@ Everything you see and everything you hear is made by code, the title song inclu
 Checks worth running after a change:
 
 ```
-node tools/lint.js                        # names that don't exist, things defined twice
+node tools/lint.js                        # names that don't exist, things defined twice, small text, closed ways
 node tools/logic.js                       # what beats what, levels, catching, money
 node tools/fishing.js                     # casts at every water in the game, in every way
 node tools/story.js --from c5 --until c6  # a bot plays a chapter; --play fights for real, --reload saves and reopens

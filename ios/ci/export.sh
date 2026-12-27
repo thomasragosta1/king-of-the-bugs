@@ -50,7 +50,7 @@ WITH=true
 with_icloud
 if ! export_it && ! { echo "Once more in half a minute."; sleep 30; export_it; }; then
   if [ "${ALLOW_WITHOUT_ICLOUD:-}" != true ]; then
-    echo "::error title=Nothing was uploaded::Apple did not sign the app. The lines above say why. If it was the connection, just run this again. If they name iCloud: developer.apple.com/account, Identifiers, King of the Bugs, tick iCloud, Save, and run this again. To go without iCloud, start it by hand with the box allow_without_icloud ticked."
+    echo "::error title=Nothing was uploaded::Apple did not sign the app. The lines above say why. If it was the connection, just run this again. If they name iCloud: developer.apple.com/account, Identifiers, King of the Bugs, tick iCloud, Save, and run this again. If they say 'Cloud signing permission error', the key needs Admin access: make a new team key with Admin and put it into ASC_KEY_ID and ASC_KEY_P8. To go without iCloud, start it by hand with the box allow_without_icloud ticked."
     exit 1
   fi
   WITH=false

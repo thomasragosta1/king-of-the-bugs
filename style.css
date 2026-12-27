@@ -60,4 +60,6 @@ body.touch.land.lefty #pad{left:auto;right:max(8px,env(safe-area-inset-right))}b
 /* the smallest screens, like the 320×480 an iPad can give an iPhone app: everything a little closer together, MENU under the rest and nothing over the picture */
 @media (max-width:340px) and (max-height:570px){#pad{left:12px;width:132px}body.lefty #pad{right:12px}#ab{right:10px;width:140px}body.lefty #ab{left:10px}#alabel{max-width:84px}}
 @media (max-width:340px) and (max-height:530px){#pad{width:128px}#pad,#ab{top:calc(50% - 22px);transform:translateY(-50%)}#mid{bottom:calc(4px + env(safe-area-inset-bottom))}}
-@media (max-width:570px) and (orientation:landscape){body.touch.land #mid{width:72px;right:8px}body.touch.land.lefty #mid{right:auto;left:8px}#mid button{padding:0 16px}#alabel{left:auto;right:0;top:auto;bottom:106%;transform:none;max-width:80px;text-align:right}}
+@media (max-width:570px) and (orientation:landscape){body.touch.land #mid{width:72px;right:8px}body.touch.land.lefty #mid{right:auto;left:8px}#mid button{padding:0 16px}#alabel{max-width:80px}}
+/* sideways, B lies half under A: the word goes above A, where nothing else is */
+@media (orientation:landscape){#alabel{left:auto;right:0;top:auto;bottom:106%;transform:none;text-align:right}}

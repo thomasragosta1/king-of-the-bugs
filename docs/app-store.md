@@ -61,6 +61,7 @@ All of it works on a phone, from top to bottom. When something needs somebody wh
 Everything to paste is further down. Each of these steps says where.
 
 12. **[App Information](#app-information):** subtitle, categories and content rights.
+    - If the page also shows **Digital Goods and Services in Your Apps**, tap **Get Started**. The game sells nothing, so **No** fits, but read the explanation on the form first: the answer for Europe can't be changed for 12 months. If it isn't there, there is nothing to do. ([Apple](https://developer.apple.com/help/app-store-connect/manage-app-information/complete-the-digital-goods-and-services-questionnaire/))
 13. **[Age rating](#age-rating),** on the same page: **Set Up Age Ratings**, then answer with the table. Under **Age Categories and Override** choose **Not Applicable**. Check that it says **13+** at the end, then **Save**.
 14. **[App Privacy](#app-privacy):** **Get Started** → "No, we do not collect data from this app" → **Save**. Next to **Privacy Policy** tap **Edit** and paste the [address](#privacy-policy-url-typed-in-on-the-app-privacy-page). Then **Publish**.
 15. **Pricing and Availability:**

@@ -74,7 +74,7 @@ const World={
   tileAt(pt){const px=pt.x/2+this.cam.x,py=pt.y/2+this.cam.y;return{x:Math.floor(px/TS),y:Math.floor(py/TS),px,py};},
   control(){
     const p=this.player,l=this.later,recent=at=>at!==undefined&&this.t-at<16;this.later={};
-    if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return;}
+    if(Input.pressed('start')||Input.pressed('esc')||recent(l.start)){Input.eat('b');Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);Save.auto();});return;}
     if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact()||(l.a!==undefined||p.streak>0)&&this.earlyA(p))return;if(this._idle>20)this._ask=true;this._idle=0;}
     let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(!this.path||d&&d!==this.aim)this.aim=null;else if(this.aim)d=null;if(d){this.path=null;this._idle=0;}   // aim: earlyA is taking the last step; still holding that way must not cancel it
     if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
@@ -140,7 +140,11 @@ const World={
   async trainerFight(s,e){const t=e.def.trainer;if(t.before)await s.say(e.id,t.before);await s.battle(Object.assign({name:e.def.name||(CAST[e.id]&&CAST[e.id].name),sprite:e.sprite,who:e.id},t));setFlag('beat_'+e.id);if(t.won)await s.say(e.id,t.won);if(t.reward)await t.reward(s,e);},
   exitAt(x,y){return exitsOf(this.map).find(e=>x>=e.x&&y>=e.y&&x<e.x+e.w&&y<e.y+e.h&&cond(e.if));},
   tryExit(x,y){const e=this.exitAt(x,y);if(e){this.useExit(e);return true;}return false;},
-  useExit(e){const p=this.player;if(!cond(e.need)){if(this._gate===e&&this.t-this._gateT<40)return;this._gate=e;const back=OPP[p.dir];Script.run(async s=>{if(typeof e.no==='function')await e.no(s);else await s.say(e.who||null,e.no||"You can't go this way yet.");if(p.x===e.x&&p.y===e.y||this.exitAt(p.x,p.y)===e){const[dx,dy]=DIRS[back];if(this.free(p.x+dx,p.y+dy,p,back)){this.tryStep(p,back,WALK);await s.wait(WALK+2);}}this._gateT=this.t;});return;}
+  useExit(e){const p=this.player;if(!cond(e.need)){
+      // Nobody stays on a closed gate, or the next step would lead through it. Back is where the way comes from, for somebody behind it too (not for a door: its `dir` is how you stand on the other side)
+      const back=OPP[!e.isDoor&&e.dir||p.dir],off=()=>(p.x===e.x&&p.y===e.y||this.exitAt(p.x,p.y)===e)&&this.free(p.x+DIRS[back][0],p.y+DIRS[back][1],p,back)&&this.tryStep(p,back,WALK);
+      if(this._gate===e&&this.t-this._gateT<40){off();return;}   // it has only just said why
+      this._gate=e;Script.run(async s=>{if(typeof e.no==='function')await e.no(s);else await s.say(e.who||null,e.no||"You can't go this way yet.");if(off())await s.wait(WALK+2);this._gateT=this.t;});return;}
     if(e.run){Script.run(s=>e.run(s));return;}let[tx,ty]=arrival(e.to,e.at);if(e.w>1&&!e.fixed)tx+=p.x-e.x;if(e.h>1&&!e.fixed)ty+=p.y-e.y;Script.run(s=>s.warp(e.to,tx,ty,e.dir||p.dir,e.isDoor?'door':'fade'));},
   arrived(p){G.x=p.x;G.y=p.y;if(this.map.quietZone){const q=this.map.quietZone(p.x,p.y);if((q>.5)!==(this.quietTo>.5)){const mu=this.map.music;Music(q>.5?'quiet':typeof mu==='function'?mu():mu);}this.quietTo=q;}G.stats.steps++;this.stepsSince++;if(this.map.onStep)this.map.onStep(p.x,p.y);
     const k=this.kind(p.x,p.y);if(k==='tall'){Sfx('grass');for(let i=0;i<3;i++)this.parts.push({k:'leaf',x:p.px+4+rnd(8),y:p.py+12,vx:rnd(-.6,.6),vy:rnd(-1,-.4),t:0,life:22,c:THEMES[this.map.theme].tall});}else if(p.run&&(k==='path'||k==='sand'||k==='mud'))this.parts.push({k:'puff',x:p.px+8,y:p.py+14,t:0,life:14});else if(k==='shallow'){const u=Fish.over()?-1:1;Sfx('splash',{v:.4});this.parts.push({k:'ring',low:1,x:p.px+8,y:p.py+6+7*u,t:0,life:20});for(let i=0;i<(p.run?5:2);i++)this.parts.push({k:'drop',x:p.px+4+rnd(8),y:p.py+6+5*u,vx:rnd(-.7,.7),vy:rnd(-1.1,-.5)*u,g:.09*u,t:0,life:16,s:1,c:'#e8fbff'});if(!G.flags.waded&&p.sprite==='player'){G.flags.waded=1;UI.toast('Waders on! You can walk in shallow water.');}}
@@ -234,7 +238,7 @@ const World={
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
     this.guide(cx,cy);},
   hudTap(p){if(Input.mode==='touch'&&Touch.on)return false; // no menu button in the picture then, there is one below it
-    if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);});return true;}return false;},
+    if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);Save.auto();});return true;}return false;},
   /** Where the current quest wants you: {x,y} on this map (target, or the exit that leads there). */
   guideTarget(){const q=QUESTS[G.quest];if(!q)return null;const map=typeof q.map==='function'?q.map():q.map;if(!map)return null;
     if(map===this.map.id){let a=typeof q.at==='function'?q.at():q.at;if(!a)return null;if(typeof a==='string'){const e=this.ent(a);if(e)return{x:e.x,y:e.y,ent:e};const o=this.objs.find(o=>o.o.id===a);if(o)return{x:o.x+(o.w>>1),y:o.y+o.h-1,obj:o};const g=this.map.gates&&this.map.gates[a];return g?{x:g[0],y:g[1]}:null;}return{x:a[0],y:a[1]};}

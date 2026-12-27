@@ -1,8 +1,8 @@
-// node tools/app.js [seed] [runs]  → tests of js/core/app.js, the page's side of the iPhone app (docs/APP.md), with pretend iPhones. About 50 s.
+// node tools/app.js [seed] [runs]  → tests of js/core/app.js, the page's side of the iPhone app (docs/APP.md), with pretend iPhones. About 70 s.
 //   1. every case of Cloud.decide(), and Trail
 //   2. two pretend phones and a pretend iCloud in Node: the cases worth thinking about, one by one, then hundreds of random steps.
 //      What is checked in the end: nothing somebody played has vanished without the player saying yes to it
-//   3. the real game in Chromium with a pretend iPhone behind it: screens, words, buttons, being killed and started again
+//   3. the real game in Chromium with a pretend iPhone behind it: screens, words, buttons, being killed and started again, also at the wrong moment
 //   4. the website: nobody can switch the app on by an address, and storage behaves as it always did
 // APP_SHOTS=folder also takes a picture of every screen that is different in the app.
 const fs=require('fs'),path=require('path'),vm=require('vm'),http=require('http'),{webcrypto}=require('crypto');
@@ -349,7 +349,22 @@ async function pages(){
     await p.waitForFunction(()=>__sound.some(c=>!c.dud&&c.state==='running'),0,{timeout:9000}).catch(()=>{});await p.waitForTimeout(300);
     same(await p.evaluate(()=>[__sound.filter(c=>c.dud).map(c=>c.state),__sound.filter(c=>!c.dud).map(c=>c.state)]),[['closed','closed','closed'],['running']],'without sound: it asks again until there is one, by itself, and leaves none behind');
     await D.menu();await p.hit('new');same(D.bad,[],'without sound: no errors');await p.context().close();};
-  await Promise.all([playing(),others().then(deaf)]);
+  /** Closed at the wrong moment: iOS says 'sleep' and may end the app after that. Whatever was going on, it has to be there again, or not to have happened at all */
+  const closed=async()=>{const C=await phone('C'),p=C.p,again=async at=>{await C.start();await C.menu();await p.evaluate(()=>{Opts.helpSet=true;});await p.hit('continue');await p.at(at||'world');await p.waitForTimeout(500);};
+    await C.start();C.files.kotb3_slot_0=await write(p,{name:'ROBIN',aid:'robin00001',savedAt:1e12,dir:'x',bag:{growjelly:1},had:{growjelly:1},party:[await p.evaluate(()=>newBug('stag',24)),await p.evaluate(()=>newBug('bee',9))]});
+    await again();same([await p.evaluate(()=>World.player.dir),C.bad],['down',[]],'a save that looks in a direction nobody knows');
+    await p.key('start');await p.at('menu');await p.evaluate(()=>{G.party.reverse();});await p.waitForTimeout(300);await p.key('b');await p.at('world');await p.evaluate(()=>{Script.run(s=>s.say(null,'Hm.'));});await p.waitForTimeout(200);await C.tell('sleep');
+    await again();same(await p.evaluate(()=>G.party.map(b=>b.id)),['bee','stag'],'what was changed in the menu is kept, even if the app is closed in a talk right after');
+    await p.key('start');await p.at('menu');await p.evaluate(()=>{Scenes.push('party',{item:'growjelly'});});await p.at('party');await p.waitForTimeout(300);await p.hit('c'+await p.evaluate(()=>G.party.findIndex(b=>b.id==='stag')));await p.at('learnmove');await C.tell('sleep');
+    await again();same(await p.evaluate(()=>{const b=G.party.find(b=>b.id==='stag');return[b.lv,b.moves.length,G.bag.growjelly];}),[24,4,1],'closed at the question which move to forget: the jelly is still there, so the question comes again');
+    {const d=C.slot(0);Object.assign(d,{map:'safaripark',x:30,y:41});Object.assign(d.flags,{saf_on:'safari',saf_go:{cup:'sprout',used:139,net:1},saf_tk:{sprout:0},contest_done:1,c5_open:1,c5_done:1,saf_qual:1});C.files.kotb3_slot_0=JSON.stringify(d);}
+    await again();for(let i=0;i<60&&!await p.evaluate(()=>Dialog.active&&Dialog.active.choices);i++)await p.key('a');same(await p.evaluate(()=>[G.flags.saf_tk,Dialog.active&&Dialog.active.choices[0]]),[{sprout:1},'Safari (free ticket)'],'closed on safari before the first bug: the ticket is still good, and offered');
+    same(C.bad,[],'closed at the wrong moment: no errors');
+    // signing with nothing but taps, and the word above A with the phone on its side
+    await C.start();await p.evaluate(()=>{window.__r=0;Scenes.push('ch14_sign',{}).then(r=>window.__r=r&&r.sig?r.sig.length:-1);});await p.at('ch14_sign');for(const[x,y]of[[90,240],[90,360],[140,300],[200,260],[230,350],[290,250],[330,350],[390,280],[452,330]]){await p.spot(x,y);await p.waitForTimeout(1000);}await p.waitForFunction(()=>window.__r,0,{timeout:5000}).catch(()=>{});ok(await p.evaluate(()=>window.__r)>5,'the form can be signed with taps');
+    for(const[width,height]of[[571,320],[667,375],[844,390]]){await p.setViewportSize({width,height});await p.waitForTimeout(200);same(await p.evaluate(()=>{const L=document.getElementById('alabel'),was=L.textContent,over=[];for(const left of[false,true])for(const t of['Look inside','Put it back','Take a number','Look, 1 coin']){document.body.classList.toggle('lefty',left);L.textContent=t;const g=document.createRange();g.selectNodeContents(L);for(const r of g.getClientRects()){if(r.left<0||r.right>innerWidth||r.top<0)over.push(t+': edge');for(const q of['#c','#ab .b','#mid button']){const o=document.querySelector(q).getBoundingClientRect();if(Math.min(r.right,o.right)-Math.max(r.left,o.left)>1&&Math.min(r.bottom,o.bottom)-Math.max(r.top,o.top)>1&&(q!=='#ab .b'||Math.hypot(Math.max(r.left-(o.left+o.right)/2,0,(o.left+o.right)/2-r.right),Math.max(r.top-(o.top+o.bottom)/2,0,(o.top+o.bottom)/2-r.bottom))<o.width/2-1))over.push(t+': '+q);}}}document.body.classList.remove('lefty');L.textContent=was;return over;}),[],`the word above A is on nothing else at ${width}x${height}`);}
+    await p.context().close();};
+  await Promise.all([playing(),others().then(deaf).then(closed)]);
   const got=Object.values(phones).flatMap(p=>p.got),wrong=got.filter(m=>!allowed(m));same(wrong.map(m=>JSON.stringify(m).slice(0,120)),[],'nothing was asked that is not in the contract');
   same(Object.keys(MESSAGES).filter(k=>!got.some(m=>m.do===k)),[],'and everything in the contract was asked at least once');
   await browser.close();srv.close();}
