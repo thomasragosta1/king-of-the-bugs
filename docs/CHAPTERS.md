@@ -15,7 +15,7 @@ Story beats, tone and gags are in `STORY.md`; this file is how the pieces lock t
 - Townsfolk are people with something going on, not signposts. One of them in each town says something that turns out to matter later.
 - Sets flags `chapter` (via s.chapter) and `cN_done` at its end.
 - After its chapter, each place must still make sense when revisited (NPCs moved on, new lines). `flag('gameDone')` gets its own lines for main characters.
-- Everything that talks about the player's best friend Jesse uses they/them.
+- Jesse, the player's best friend, is he/him. Everybody who talks about the player uses `{he|she}` (docs/TALK.md).
 
 ## World map and gates
 | map | file | gates (arrival tiles) | exits onward |

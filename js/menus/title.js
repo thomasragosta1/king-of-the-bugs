@@ -341,7 +341,7 @@ Scenes.register('hero',{
       const o={who:w,gear:this.gear,pose:g>3?'joy':undefined,face},im0=Chars.standing(o),im=out?shade(im0,.42):im0,x=Math.round(cx-48*k),y=Math.round((foot-94*k-hop)/2)*2,cut=60,b=!hop&&(t%104)<52?k:0;
       X.save();if(!i){X.translate(cx*2,0);X.scale(-1,1);}   // they look at each other
       X.drawImage(im,0,cut,96,96-cut,x,y+cut*k,96*k,(96-cut)*k);X.drawImage(im,0,0,96,cut,x,y+b,96*k,cut*k);X.restore();
-      if(me&&!g){const ay=52+Math.round(Math.sin(clock*.1)*2)*2;for(const[c,d]of[['#1c2030',0],['#f8d048',3]]){X.fillStyle=c;X.beginPath();X.moveTo(cx-17+d*1.6,ay-2+d);X.lineTo(cx+17-d*1.6,ay-2+d);X.lineTo(cx,ay+18-d*1.4);X.fill();}}
+      if(me&&!g){const ay=88+Math.round(Math.sin(clock*.1)*2)*2;for(const[c,d]of[['#1c2030',0],['#f8d048',3]]){X.fillStyle=c;X.beginPath();X.moveTo(cx-17+d*1.6,ay-2+d);X.lineTo(cx+17-d*1.6,ay-2+d);X.lineTo(cx,ay+18-d*1.4);X.fill();}}
       if(g)for(let j=0;j<16;j++){const a=j/16*TAU+.2,q=ease.out(Math.min(1,g/34)),r=60+q*(80+hash2(j,33)*50),s=g>40?2:j%3?6:8;if(g>50&&j%2)continue;X.fillStyle=['#ffe860','#ffffff','#80ffe0','#ffa0c0'][j%4];X.fillRect(Math.round((cx+Math.cos(a)*r)/2)*2,Math.round((foot-170+Math.sin(a)*r*1.1+q*q*18)/2)*2,s,s);}
       if(UI.hit(w,i?244:8,44,228,358,{nofocus:true,sfx:' '}))this.choose(w);});
     UI.header('WHO ARE YOU?');UI.footer([['a','Choose'],['b','Back']]);},
@@ -488,7 +488,7 @@ const _pic={};
 /** Paint once, keep. name → canvas(es). A picture with you in it is painted for the one you are: pic('room'+me(),…) */
 const pic=(name,fn)=>_pic[name]||(_pic[name]=fn()),me=()=>Chars.whoIs(),girl=()=>me()==='girl';
 /** Her ponytail in the light of these nights: pts from the tie to the tip */
-function nightTail(p,pts,r0,r1){p.limb(pts,r0,r1,'#2c2e58');p.limb(pts.map(([x,y])=>[x-.4,y-.9]),r0*.5,r1*.4,'#4c5088');p.ball(pts[0][0],pts[0][1],1.6,1.9,'#d8a838');}
+function nightTail(p,pts,r0,r1){p.limb(pts,r0,r1,'#383b72');p.limb(pts.map(([x,y])=>[x-.4,y-1]),r0*.4,r1*.4,'#5c60a0');p.rect(pts[0][0]-.5,pts[0][1]-2,2,4,'#d8a838');}
 function nightSky(p,h,moon){const n=NIGHT.length-1;for(let y=0;y<h;y++){const v=y/h*n,i=Math.floor(v),f=v-i;for(let x=0;x<p.w;x++)p.set(x,y,NIGHT[Math.min(n,i+(f>.7||(f>.42&&(x+y)&1)?1:0))]);}
   for(let i=0;i<60;i++)p.set(hash2(i,51)*p.w,hash2(i,52)*h*.7,i%4?'#8aa0d8':'#ffffff');
   if(moon){const[x,y,r]=moon;p.ell(x,y,r+5,r+5,'#5a78b0');p.ell(x,y,r+2,r+2,'#8fa8cc');p.ell(x,y,r,r,'#fdf6d8');p.ell(x-r*.3,y-r*.2,r*.22,r*.2,'#e4dcc0');p.ell(x+r*.35,y+r*.3,r*.28,r*.24,'#e4dcc0');p.ell(x+r*.1,y-r*.5,r*.14,r*.12,'#e4dcc0');}}
@@ -507,7 +507,7 @@ const VIGNETTE={
         hill(p,x=>118-Math.sin(x/240*Math.PI)*5,['#6aa8a0','#2c5c70','#224a62','#1a3a54'],{lip:2,body:10});
         // the kid: hat, face to the sky, jacket, knees up
         p.limb([[92,113],[110,111],[128,112]],6,6.5,'#8a3848');p.limb([[128,112],[142,99],[150,115]],4.4,3.6,'#34508c');p.limb([[126,114],[138,104],[143,116]],4,3.4,'#2a4478');p.ball(152,115,4,2.6,'#5a4458');p.ball(143,117,4,2.4,'#4a384c');
-        if(girl())nightTail(p,[[75,115],[68,119],[60,118],[53,122]],3.6,1.6);
+        if(girl())nightTail(p,[[77,115],[74,120],[80,125],[93,126]],4.4,1.8);
         p.limb([[98,112],[108,104],[117,107]],2.6,2.4,'#a04858');p.ball(119,107,2.4,2.2,'#d8a890');p.ball(83,110,8,7.4,'#d8a890');p.ball(77,111,6,7,'#a03c44');p.limb([[80,103],[77,99]],1.5,1.2,'#a03c44');p.set(86,106,'#1c2040');p.set(87,106,'#1c2040');p.set(91,107,'#c08878');p.line(88,112,90,111,'#8a4a50');
         for(let i=0;i<46;i++){const left=i%2,u=r(),x=left?u*u*74:PIC_W-u*u*82,h=46+(1-u)*88*r()+14,b=(left?1:-1)*(10+r()*26),c=['#143048','#1c4458','#265a66'][i%3];for(let k=0;k<=h;k++){const q=k/h,w=(5-u*2)*(1-q);p.rect(Math.round(x+b*q*q-w/2),PIC_H-k,Math.max(1,Math.round(w)),1,c);if(w>2)p.set(Math.round(x+b*q*q-w/2),PIC_H-k,'#4a8c88');}}
         return p.canvas();});
@@ -536,8 +536,7 @@ const VIGNETTE={
 };
 /** A ten-year-old, about 24 px tall, walking right */
 function kid(p,x,y,f,coat,pants,cap,tail){const s=f?2:-1;p.limb([[x-1,y-8],[x-2-s*.6,y]],1.7,1.4,pants);p.limb([[x+1,y-8],[x+2+s*.6,y]],1.7,1.4,pants);p.ball(x,y-11,4.2,5,coat);p.limb([[x+2,y-13],[x+7,y-12]],1.4,1.2,coat);p.ball(x,y-20,5,4.8,'#d8a68c');
-  if(tail){p.rect(x-5,y-22,3,4,'#2c2e58');nightTail(p,[[x-5,y-18],[x-7-s*.4,y-15],[x-7-s,y-11]],2.2,1);}
-  if(cap){p.ball(x-1,y-22,5.2,3.6,'#c8343c');p.rect(x+3,y-22,4,1.4,'#8c2030');p.line(x-5,y-10,x-9,y-25,'#8a6a48');p.ring(x-10,y-26,2.4,2.4,'#c8c8e0');}else{p.ball(x-1,y-22,5.4,3.8,'#4a3040');p.ball(x-5,y-18,2,4,'#4a3040');}p.rect(x+2,y-20,1,2,'#1c1830');}
+  if(cap){p.ball(x-1,y-22,5.2,3.6,'#c8343c');p.rect(x+3,y-22,4,1.4,'#8c2030');p.line(x-5,y-10,x-9,y-25,'#8a6a48');p.ring(x-10,y-26,2.4,2.4,'#c8c8e0');}else{p.ball(x-1,y-22,5.4,3.8,'#4a3040');p.ball(x-5,y-18,2,4,'#4a3040');}p.rect(x+2,y-20,1,2,'#1c1830');if(tail)nightTail(p,[[x-5,y-19],[x-8-s*.3,y-17],[x-9-s*.6,y-11],[x-8-s,y-7]],2.7,1.2);}
 function seasonWindow(s){const p=new Px(PIC_W,PIC_H),sky=[['#8cc8f0','#c8ecf8'],['#58b0f0','#a0dcf8'],['#e8a870','#f8dca8'],['#8c9cc0','#c8d0e4']][s],land=[['#d8f0a0','#90d868','#70c058','#58a850'],['#a8e070','#58b84c','#409c44','#308440'],['#f8d880','#d89840','#c07c38','#a06430'],['#ffffff','#e8f0fa','#ccd8ec','#b0c0dc']][s],leaf=['#f0a0c4','#3c9c48','#d8662c','#c8d4e8'][s];
   for(let y=16;y<98;y++)for(let x=62;x<178;x++)p.set(x,y,y<44||(y<50&&(x+y)&1)?sky[0]:sky[1]);p.ball(s===3?84:152-s*22,s===1?28:36,6,6,s===3?'#e8ecf4':'#fff0a0');
   const q=new Px(PIC_W,PIC_H);hill(q,x=>74+Math.sin(x*.05+1)*5,land,{lip:3,body:12});for(let y=0;y<98;y++)for(let x=62;x<178;x++){const v=q.d[y*PIC_W+x];if(v>>>24)p.d[y*PIC_W+x]=v;}
