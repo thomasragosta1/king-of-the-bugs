@@ -82,7 +82,7 @@ Scenes.register('fi_sp_piano',{modal:true,
     // whoever comes to listen
     this.crowd.forEach((id,i)=>{const k=ease.out((this.n-i*4+(i?0:6))/6),b=Math.max(0,Math.sin((t-Math.max(...this.hit))*.5+i))*(t-Math.max(...this.hit)<20?3:0)+(this.won&&t-this.won<240?Math.abs(Math.sin(t*.16+i))*6:0);if(k<=0)return;const L=[120,92,150,62,180,34,208];X.drawImage(BugArt.mini(id,L[i]<120?'right':'left',(t>>4)+i&1),L[i]-8,Math.round(204-26+26*(1-k)-b)+6,16,16);});
     for(const q of this.ps){if(q.t<0)continue;X.globalAlpha=clamp(2-q.t/(q.life||50)*2,0,1);X.fillStyle=q.c;const x=Math.round(q.x),y=Math.round(q.y);if(q.k==='note'){X.fillRect(x,y-6,1,7);X.fillRect(x-3,y,4,3);X.fillRect(x+1,y-6,3,2);}else X.fillRect(x,y,2,q.k==='conf'&&(q.t>>3)&1?1:2);}
-    X.globalAlpha=1;X.restore();const touch=Input.mode==='touch';UI.footer(touch?[['b','Done']]:[['a','Play'],['b','Done']]);T(touch?'Tap the mushrooms':'Left, right: pick one',GW-12,GH-7,20,'#d8dcec','right');}});
+    X.globalAlpha=1;X.restore();const touch=Input.mode==='touch';UI.footer(touch?[['b','Done']]:[['a','Play'],['b','Done']]);if(!this.n)T(touch?'Tap the mushrooms':'Left, right: pick one',GW-12,GH-7,20,'#d8dcec','right');}});
 const PIANOTALK=async s=>{if(!foundIt('sp_chimes'))await s.read('A drop of water hits one of the mushrooms. *Ding.*');const r=await s.scene('fi_sp_piano')||{};if(!r.n)return;PIANO.fans=World.t;PIANO.off=null;PIANO.wild=!!r.done;
   if(r.done&&!flag('fi_sp_song')){setFlag('fi_sp_song');await s.read('You played the whole song! Somebody throws *money.* It hits you in the head.');await s.money(120);}
   else if(!foundIt('sp_chimes'))await s.read('You look up. There is a crowd. They all act like they were just walking by.');
