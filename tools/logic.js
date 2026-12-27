@@ -1,7 +1,7 @@
 // tools/logic.js — does the game make sense? Checks the rules a player would notice being wrong.
 //   node tools/logic.js          prints every rule with ok / WRONG and the numbers behind it; exit code 1 if any rule fails
 // The Bugdex here is the first hundred plus the twelve you catch on a line (WATER_BUGS). The late eight in chapters/post.js are not loaded.
-// Uses the real data and the real battle rules. Run it after touching bugs.js, moves.js, items.js or rules.js.
+// Uses the real data and the real battle rules. Run it after touching bugs.js, moves.js, items.js or rules.js, or the team of a badge fight (tools/bosses.js reads those out of the chapters).
 // SAVES: tools/savelist.json has every bug and move that a save of this SAVE_V can hold. A new one without a new SAVE_V would be thrown out of the save by an older app on another phone.
 const vm=require('vm'),fs=require('fs'),path=require('path');
 const game=files=>{const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout,location:{protocol:'https:'},navigator:{},document:{addEventListener(){}},addEventListener(){}});ctx.window=ctx;
@@ -9,7 +9,10 @@ const game=files=>{const ctx=vm.createContext({console,localStorage:{getItem:()=
 const ctx=game(['core/app','core/util','core/state','data/bugs','data/moves','data/items','battle/rules']);
 // the same once more with the late eight. The rest of post.js needs the whole game, so it stops somewhere after them
 const full=game(['core/app','core/util','core/state','data/bugs','data/moves']);vm.runInContext('var CAST={}',full);try{vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/chapters/post.js'),'utf8'),full);}catch(e){}
-ctx.LIST=require('./savelist.json');ctx.HAVE=vm.runInContext('({bugs:Object.keys(BUGS),moves:Object.keys(MOVES)})',full);
+ctx.LIST=require('./savelist.json');ctx.BOSS=require('./bosses.js');
+// every line of the game that touches a meter kept in the save
+ctx.SAVEDHUM=[];(function look(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())look(f);else if(/\.js$/.test(e.name)&&/\bG\.hum\b/.test(fs.readFileSync(f,'utf8')))ctx.SAVEDHUM.push(e.name);}})(path.join(__dirname,'../js'));
+ctx.HAVE=vm.runInContext('({bugs:Object.keys(BUGS),moves:Object.keys(MOVES)})',full);
 vm.runInContext(`(${async function(){
   Math.random=seeded(7);let wrong=0;for(const id of WATER_BUGS)if(!DEX.includes(id))DEX.push(id);
   const rule=(ok,text,why='')=>{if(!ok)wrong++;console.log((ok?'  ok     ':'  WRONG  ')+text+(why&&(!ok||why.length<110)?'  ('+why+')':''));},head=s=>console.log('\n'+s),pct=x=>Math.round(100*x)+'%';
@@ -82,6 +85,21 @@ vm.runInContext(`(${async function(){
   const potions=['berry','honey','nectar'].map(i=>ITEMS[i]);rule(potions.every((p,i)=>!i||p.price>potions[i-1].price&&p.heal>potions[i-1].heal),'better healing costs more and heals more');
   const band=[[5,9],[9,14],[14,19],[19,22],[22,26],[26,29],[29,33],[33,38],[38,42],[42,46],[46,49],[49,53],[53,56]],earned=band.reduce((a,[p,q])=>a+7*12*(p+q)/2+400,0),clothes=Object.values(GEAR).flatMap(s=>Object.values(s)).reduce((a,g)=>a+(g.price||0),0);
   rule(clothes<earned*.45,'a normal player can afford every piece of clothing',`about ${Math.round(earned)} coins from trainers, clothes cost ${clothes}`);
+  head('THE HUM METER');
+  {const seen=[],go=async(what,o,v={},me=20)=>{G.party=[newBug('stag',me)];const F=new Fight(o),at=F.hum,how=await F.run(Object.assign(Object.create(view),v));seen.push({what,at,end:F.hum,how});},wild={kind:'wild',team:[['bee',12]]},three={kind:'trainer',team:[['bee',12],['slug',12],['bee',12]]},turns=n=>{let i=0;return{choose:F=>i++<n?{k:'move',m:Rules.best(F.a,F.d)}:{k:'run'}};};
+    G=st();G.hum=88;await go('an old save',wild);await go('a win',three);await go('a win and another trainer',three);await go('losing',{kind:'trainer',team:[['stag',40]]},{},12);await go('a lost fight',wild);await go('running away',{kind:'wild',team:[['isopod',20]]},turns(2));await go('an escape',wild);
+    rule(seen.every(s=>s.at===0),'it is empty at the start of every fight',seen.filter(s=>s.at).map(s=>`after ${s.what}: ${s.at}`).join(', '));rule(seen.filter(s=>s.end>0).length>=5&&seen.some(s=>s.how.lost)&&seen.some(s=>s.how.ran),'and that was tested with something in it, after winning, losing and running away',seen.map(s=>s.what+' '+Math.round(s.end)+(s.how.win?' won':s.how.ran?' ran':' lost')).join(', '));
+    await go('Margo',Object.assign({hum:75},wild));await go('Margo',wild);const[a,b]=seen.slice(-2);rule(a.at===75&&b.at===0,'a story can start one fight with some in it, and only that one');rule(!SAVEDHUM.length,'nothing in the game keeps it in the save',SAVEDHUM.join(', '));}
+  head('THE EIGHT BADGE FIGHTS');
+  {const{BADGES,AGAIN,CHAPTERS}=BOSS,all={},name=i=>BUGS[i]?i:'?'+i;
+    for(const b of BADGES){const text=BOSS.fightOf(b.file,b.name,b.n),ts=BOSS.teams(text);all[b.crest]=ts;
+      rule(ts.every(t=>t.length===b.bugs),`${b.crest}: ${b.name} brings ${b.bugs} bugs`,ts.map(t=>t.length).join(' '));
+      const bad=[];for(const t of ts){if(t.some(e=>!DEX.includes(e[0])))bad.push('nobody knows '+t.map(e=>name(e[0])).join(' '));if(t.some(e=>e[1]>=t[t.length-1][1]&&e!==t[t.length-1]))bad.push('the last is not the best');if(new Set(t.map(e=>BUGS[e[0]].type)).size<3)bad.push('fewer than three types');for(const T0 of T)if(t.every(e=>beats(T0,BUGS[e[0]].type)))bad.push(T0+' beats them all');const m=BOSS.moments(text,t);let at=0;for(const x of b.moments)if(x===m[at])at++;if(at<m.length)bad.push(`its moments belong to ${m.join(' ')}, not ${b.moments.join(' ')}`);}
+      rule(!bad.length,`${b.crest}: the best comes last, no type beats them all, every scripted moment has its bug`,bad.join(', '));}
+    const weak=[];for(const a of AGAIN){const first=all[a.crest][0],lad=a.who?new Function('return '+BOSS.ladder(a.who))().map(i=>[i,60]):BOSS.teams(BOSS.fightOf(a.file,a.name,0),a.l)[0],min=t=>Math.min(...t.map(e=>e[1])),max=t=>Math.max(...t.map(e=>e[1]));if(lad.length<first.length)weak.push(`${a.who||a.name}: ${lad.length} bugs, ${first.length} the first time`);if(min(lad)<min(first)||max(lad)<max(first))weak.push(`${a.who||a.name}: lower level than the first time`);}
+    rule(!weak.length,'whoever comes back brings as many bugs as the first time, and no lower level',weak.join(', '));
+    const known=[...BADGES,...AGAIN.filter(a=>a.file)],lost=[];for(const n of new Set(BADGES.map(b=>b.name)))for(const f of CHAPTERS){const k=BOSS.src(f).split(`s.battle({name:'${n}'`).length-1,w=known.filter(b=>b.file===f&&b.name===n).length;if(k!==w)lost.push(`${n} fights ${k} times in ${f}.js, bosses.js knows ${w}`);}
+    rule(!lost.length,'tools/bosses.js knows every fight against one of the eight',lost.join(', '));}
   head('SAVES');
   const but=(a,b)=>[...a.bugs.filter(i=>!b.bugs.includes(i)),...a.moves.filter(i=>!b.moves.includes(i))],fresh=but(HAVE,LIST),gone=but(LIST,HAVE);
   const which=fresh.slice(0,8).join(', '),raised=SAVE_V>LIST.v;rule(!fresh.length||raised,'a new bug or move comes with a new SAVE_V',raised||!fresh.length?'':'raise SAVE_V, then update tools/savelist.json: '+which);

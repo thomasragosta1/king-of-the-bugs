@@ -1032,8 +1032,8 @@ async function salTalk(s){
   const roly=()=>s.say('sal',["So the real King was the *roly-poly*. The whole time. In your *pocket*.","I'm not mad. I went and looked at the pond for a while, and I'm not mad at *all*."]);
   if(flag('gameDone')&&!flag('c2_roly')){await roly();setFlag('c2_roly');return;}
   if(after()&&flag('c2_rematch')!==flag('chapter')&&flag('chapter')>2){
-    if(await s.yes('sal',"I've been *practicing*. The Lord Chancellor held the stopwatch. Want to battle me again?",'EN GARDE!','Just visiting')){const l=clamp(partyLevel(),16,60);
-      await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['diver',l-2],['raft',l-1],['whirligig',l-1],['waterbug',l]],bg:'pond',music:'champion',money:300+l*10,boss:true,lose:"I almost had you, in the part before I started losing. That was a *good* part."});setFlag('c2_rematch',flag('chapter'));}
+    if(await s.yes('sal',"I've been *practicing*. The Lord Chancellor held the stopwatch. Want to battle me again?",'EN GARDE!','Just visiting')){const l=clamp(partyLevel()+3,18,80);
+      await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['diver',l-2],['mayfly',l-2],['whirligig',l-1],['raft',l-1],['waterbug',l]],bg:'pond',music:'champion',money:300+l*10,boss:true,lose:"I almost had you, in the part before I started losing. That was a *good* part."});setFlag('c2_rematch',flag('chapter'));}
     return;}
   if(flag('gameDone'))return roly();
   if(G.quest==='c3')return s.say('sal','*Mushroom Hollow?* Behind the palace, across the boards, then up the *north* road. Come back and *visit!*');
@@ -1059,9 +1059,9 @@ async function kingFight(s){
   await s.say('sal',"I put that chain up so somebody would ask me to take it *down*.");
   await s.say('c2_frog','Ribbit.');await s.say('sal',"He's right. A king who won't battle is just a man in a *hat*.");
   s.bars(false);
-  await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['boatman',13],['whirligig',13],['raft',14],['waterbug',15]],bg:'pond',music:'champion',money:600,boss:true,snacks:0,lose:'That was *amazing!* And the pond says *yes*. Very *quietly*.',
+  await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['mosquitoad',16],['mayfly',16],['whirligig',16],['raft',16],['waterbug',18]],bg:'pond',music:'champion',money:600,boss:true,snacks:0,lose:'That was *amazing!* And the pond says *yes*. Very *quietly*.',
     events:[{when:'start',once:true,do:async ui=>{await ui.say('sal','BEHOLD! ...I\'ve always wanted to say *behold*.');}},
-      {when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('sal','*ROYAL SNACK BREAK!*');await ui.heal('foe',.4);await ui.wait(20);}}]});
+      {when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.say('sal','*ROYAL SNACK BREAK!*');await ui.heal('foe',.4);await ui.wait(20);}}]});
   await s.crest('ripple');
   await s.gear('hat','papercrown',false,{text:"You got *SAL'S PAPER CROWN*! Wear it for *more prize money*."});
   await s.say('sal','I made *forty*. There were a lot of evenings.');

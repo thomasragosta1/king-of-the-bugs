@@ -883,8 +883,8 @@ async function stageTalk(s){
   if(!flag('c4_won')){
     await s.say('seventeen','Seventeen years, in the ground, I heard that *hum*. It heard me *back!* ...*Encore*, kid!');
     s.rest('highstage',14,15,'up');
-    await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',team:[['luna',21],['tentcat',21],['elephant',22],['cicada',23]],bg:'sky',music:'champion',money:800,boss:true,lose:'*HA!* That was worth getting up for.',
-      events:[{when:'faint',index:2,once:true,do:async ui=>{await ui.say('seventeen','That was my whole *band!* ...Fine. *Solo*.');ui.flash('#ffe890');ui.shake(6,20);}},{when:'hp',index:3,below:.5,once:true,do:async ui=>{ui.flash('#fff');ui.shake(10,30);if(ui.stage)await ui.stage('foe',{atk:1});}}]});
+    await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',team:[['luna',21],['treehopper',22],['tentcat',22],['elephant',23],['cicada',25]],bg:'sky',music:'champion',money:800,boss:true,lose:'*HA!* That was worth getting up for.',
+      events:[{when:'faint',index:3,once:true,do:async ui=>{await ui.say('seventeen','That was my whole *band!* ...Fine. *Solo*.');ui.flash('#ffe890');ui.shake(6,20);}},{when:'hp',index:4,below:.5,once:true,do:async ui=>{ui.flash('#fff');ui.shake(10,30);if(ui.stage)await ui.stage('foe',{atk:1});}}]});
     setFlag('c4_won');s.save();}
   if(!hasCrest('cloud')){
     s.place('player',14,14,'up');await s.pan(14,13,1);

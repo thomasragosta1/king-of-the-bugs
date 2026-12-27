@@ -142,12 +142,12 @@
       else if(this.menu&&F&&F.a&&F.d&&this.sp.mine.f&&this.sp.foe.f){
         if(!this.paints)this.paints=[...F.foes.map(f=>[f,false]),...F.mine.map(f=>[f,true])].flatMap(([f,flip])=>[0,1].flatMap(frame=>[undefined,'#ffffff'].map(sil=>[f.bug.id,{gold:f.bug.gold,flip,frame,sil}])));
         const p=this.paints.shift(),go=(u,t,m)=>MoveFx.warm(m.fx,this.shot(u,t,m,m.p||60));
-        if(p)BugArt.get(...p);else if(!(G.hum>=70&&go(F.a,F.d,Fight.burstOf(F.a))))F.a.moves.some(m=>go(F.a,F.d,m))||F.d.moves.some(m=>go(F.d,F.a,m));
+        if(p)BugArt.get(...p);else if(!(F.hum>=70&&go(F.a,F.d,Fight.burstOf(F.a))))F.a.moves.some(m=>go(F.a,F.d,m))||F.d.moves.some(m=>go(F.d,F.a,m));
       }
       this.rest=w?0:Math.min(20,Math.floor((performance.now()-t0)/3));
     },
     /** The button pressed this frame, or null. Disabled ones just complain; a HUM meter that isn't full says what it is. */
-    take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis){Sfx('deny');return null;}if(id==='hum'&&(G.hum||0)<100){this.humNote=UI.t+300;Sfx('select');return null;}Sfx('select');Input.buzz();return id;},
+    take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis){Sfx('deny');return null;}if(id==='hum'&&this.F.hum<100){this.humNote=UI.t+300;Sfx('select');return null;}Sfx('select');Input.buzz();return id;},
     /** Open a menu and wait for the answer. o.focus = the button to start on, o.back = the answer B gives. */
     ask(kind,o={}){return new Promise(res=>{this.menu=Object.assign({kind,res,t:0},o);UI.items=[];if(o.focus)UI.setFocus(o.focus,'battle');});},
     answer(v){const m=this.menu;this.menu=null;UI.items=[];UI.fire=null;m.res(v);},
@@ -232,8 +232,8 @@
     // ── the player's turn ──
     async choose(F){
       if(fast()){await new Promise(r=>Script.waits.push({n:1,res:r}));   // one real frame per turn keeps the page alive
-        return Test.winAll||F.turn>200?{k:'win'}:Fight.hums&&G.hum>=100?{k:'burst'}:{k:'move',m:Rules.best(F.a,F.d)};}
-      if(!(G.hum>=100))F.humSaid=false;else if(Fight.hums&&!F.humSaid){F.humSaid=true;Sfx('buff');}   // the button is a rainbow now and says HUM FULL!
+        return Test.winAll||F.turn>200?{k:'win'}:Fight.hums&&F.hum>=100?{k:'burst'}:{k:'move',m:Rules.best(F.a,F.d)};}
+      if(!(F.hum>=100))F.humSaid=false;else if(Fight.hums&&!F.humSaid){F.humSaid=true;Sfx('buff');}   // the button is a rainbow now and says HUM FULL!
       this.msg=null;this.humNote=0;
       for(;;){
         const c=await this.ask('cmd',{focus:this.cmd});this.cmd=c;   // backing out lands on the button you came from
@@ -483,7 +483,7 @@
     },
     menu_cmd(){
       // Two rows sharing the same columns, so the d-pad always moves the way you'd expect.
-      const F=this.F,wild=F.canCatch,three=wild||!(F.trainer||F.o.noRun),hums=Fight.hums,y1=308,h1=58,y2=373,h2=50,hum=G.hum||0,L=14,W=452,cw=three?145.5:222,cx=i=>Math.round(L+i*(cw+8)),w=Math.round(cw),big={size:24,font:'bold'};
+      const F=this.F,wild=F.canCatch,three=wild||!(F.trainer||F.o.noRun),hums=Fight.hums,y1=308,h1=58,y2=373,h2=50,hum=F.hum,L=14,W=452,cw=three?145.5:222,cx=i=>Math.round(L+i*(cw+8)),w=Math.round(cw),big={size:24,font:'bold'};
       UI.btn('fight',cx(0),y1,!hums?wild?cx(1)+w-L:W:wild||!three?w:cx(1)+w-L,h1,'FIGHT',{color:'#f07860',text:'#fff8e8',size:30,font:'bold'});
       const nx=cx(hums?1:2);if(wild){UI.btn('net',nx,y1,w,h1,'',{color:'#78c8e8'});X.drawImage(ItemArt.get('bugnet'),nx+8,y1+2,34,34);T('NET',nx+w/2+12,y1+30,28,INK,'center','bold');T(Rules.odds(F.catchChance())+' odds',nx+w/2,y1+49,18,'#20405a','center');}
       if(hums)this.humBtn(L+W-w,y1,w,h1,hum,hum>=100);

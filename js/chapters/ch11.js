@@ -660,7 +660,7 @@ async function stoneRey(s){
 async function stoneSal(s){
   await listen(s);if(flag('c11_sal')){await s.say('e_sal','Then we had a *picnic*. That part really happened.');return;}
   echo11(s,'e_sal','sal',13,51,'down');await s.wait(16);s.face('player','e_sal');await s.say('e_sal','*Kneel!* ...You don\'t have to *kneel*. In my version, I *win*.');
-  await s.battle({name:'KING SAL, AS SAL TELLS IT',sprite:'sal',who:'e_sal',team:[['waterbug',47],['strider',46],['mosquitoad',48,{nick:'THE ROYAL FROG'}]],bg:'pond',money:1200,intro:'',lose:'...That\'s not how I tell it.'});
+  await s.battle({name:'KING SAL, AS SAL TELLS IT',sprite:'sal',who:'e_sal',team:[['whirligig',48],['raft',48],['strider',48],['waterbug',49],['mosquitoad',50,{nick:'THE ROYAL FROG'}]],bg:'pond',money:1200,intro:'',lose:'...That\'s not how I tell it.'});
   await s.say('e_sal','It\'s still my favorite. Somebody *visited*.');setFlag('c11_sal');await echoOut(s,'e_sal');await s.give('nectar',1);
 }
 async function stoneMargo(s){
@@ -702,8 +702,8 @@ async function seventeen11(s){
   if(questPast('c11_old')||flag('c11_oldwon')){await s.say('seventeen',flag('gameDone')?'Sixteen years to go. Keep it *down*.':['c11_four','c11_mother'].includes(G.quest)?'zzz... follow the little *lights*... *south*... zzz...':pick(['...one of you\'s got cold feet...','If it\'s past four o\'clock, tell the kid I said *hi* back.']));return;}
   if(!CH11.snuck){s.sfx('knock');await s.emote('seventeen','!',30);}CH11.snuck=0;
   const c=await s.choose('seventeen','Is it seventeen *years* already?',['It\'s been a month','Almost']);await s.say('seventeen',c?'Don\'t lie to a man in his *bed*. Pillow! *Get* them!':'A *MONTH?* Pillow! *Get* them!');
-  await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',who:'seventeen',team:[['silkcocoon',46,{nick:'HIS PILLOW'}],['velvetworm',47,{nick:'HIS BLANKET'}],['cicada',48,{nick:'HIMSELF'}]],bg:'root',money:1700,boss:true,intro:'',lose:'',
-    events:[{when:'turn',turn:2,once:true,do:async ui=>{await ui.say('seventeen','Who\'s winning? I had my eyes closed.');}},{when:'hp',below:.45,index:2,once:true,do:async ui=>{await ui.say('seventeen','And another... *zzz*');ui.status('foe','sleep');}}]});
+  await s.battle({name:'OLD SEVENTEEN',sprite:'bug:cicada',who:'seventeen',team:[['silkcocoon',49,{nick:'HIS PILLOW'}],['molecricket',50,{nick:'HIS ALARM CLOCK'}],['trapdoor',50,{nick:'HIS NEIGHBOR'}],['velvetworm',50,{nick:'HIS BLANKET'}],['cicada',53,{nick:'HIMSELF'}]],bg:'root',money:1700,boss:true,intro:'',lose:'',
+    events:[{when:'turn',turn:2,once:true,do:async ui=>{await ui.say('seventeen','Who\'s winning? I had my eyes closed.');}},{when:'hp',below:.45,index:4,once:true,do:async ui=>{await ui.say('seventeen','And another... *zzz*');ui.status('foe','sleep');}}]});
   setFlag('c11_oldwon');await s.say('seventeen','Those little lights *talk*, you know. Every day, about four. *"Hi. It\'s me."*');
   await s.say('seventeen','Push my bed over and follow them *south*.');s.sfx('rumble');s.shake(2,40);{const B=World.objs.filter(o=>/^ch11_(bed|quilt)$/.test(o.type)),e=World.ent('seventeen');for(let i=1;i<=40;i++){const k=5*ease.back(i/40);B.forEach(o=>{o.x=20-k;});if(e)e.px=(22-k)*16;await s.wait(1);}}setFlag('c11_moved');World.refresh();await s.give('jelly',2);s.emote('seventeen','zzz',50);s.quest('c11_four');
 }

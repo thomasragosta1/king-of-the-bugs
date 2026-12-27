@@ -88,6 +88,7 @@ Real people don't narrate their feelings. Keep each text box to three short line
 
 ## The eight Crests
 MOSS (Margo) · RIPPLE (Sal) · SPORE (Iris) · CLOUD (Old Seventeen) · HONEY (Queen Bee) · DUNE (the Old Antlion) · NEON (El Rey) · COLONY (Ant Queen)
+They bring 4 · 5 · 5 · 5 · 6 · 6 · 6 · 6 bugs, more than anybody else in their chapter. The best one is last, up to six levels above the end of its chapter.
 
 ## Chapters
 Every numbered beat is **required**: the way onward stays shut until it's done. Fun is the main road, not a side street.
