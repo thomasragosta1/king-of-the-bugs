@@ -34,7 +34,7 @@ jobs:
       - run: |
           UDID=$(python3 ios/ci/simulator.py large); mkdir -p "$RUNNER_TEMP/pictures"
           set +e
-          for t in testPlayback testQuiet; do
+          for t in testPlayback; do
             TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test-without-building -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" \
               -derivedDataPath "$RUNNER_TEMP/build" -only-testing:KingUITests/SoundTests/$t 2>&1 | grep --line-buffered -E "error: |PROBE|Test Case .*(passed|failed)"
             for f in "$RUNNER_TEMP"/pictures/s*.png; do mv "$f" "$RUNNER_TEMP/pictures/$t-$(basename "$f")"; done
@@ -42,9 +42,8 @@ jobs:
             wc -l "$RUNNER_TEMP/$t.log"
             echo "---- $t: who writes"; sed -E 's/^[0-9-]+ [0-9:.]+ +[A-Za-z]+ +([^[]+)\[[^]]*\] *(\([^)]*\) *)?(\[[^]]*\])?.*/\1 \2\3/' "$RUNNER_TEMP/$t.log" | sort | uniq -c | sort -rn | head -45
             echo "---- $t: WebKit about the sound"
-            grep -E "WebKit:(Media|ProcessSuspension|MediaSession|WebAudio)|com.apple.WebKit.*(AudioSession|AudioContext|MediaSession)|clearAudibleActivity|updateThrottleState|processWillSuspend" "$RUNNER_TEMP/$t.log" | grep -v "MobileSafari\|Failed to acquire\|compose failure" | cut -c12-300 | head -150
-            echo "---- $t: sessions"
-            grep -iE "audiosession|setactive|AVAudioSession|cmsession|interrupt|MediaSessionManager|PlatformMediaSession|AudioContext|nowplaying|now playing|category|ears\]|Media Playback|MediaPlayback|prepareToSuspend|processWillSuspend|EnterBackground|ProcessSuspension" "$RUNNER_TEMP/$t.log" | grep -v "app session" | grep -viE "tccd|isPlayingToAuto|MobileSafari" | cut -c12-420 | head -330
+            grep -E "tryToSetActive|tried to set inactive|successfully activated|failed to activate|session not required|AudioSession::setCategory|nterruption|processWillSuspend|processDidResume|clearAudibleActivity|releas.*audio|sessionWill(Begin|End)Playback|isPlaying changed|applicationDidEnterBackground|applicationWillEnterForeground|repareToSuspend|AVAudioSessionImpl_Simulator|setActive" "$RUNNER_TEMP/$t.log" \
+              | grep -v "MobileSafari\|Failed to acquire\|Set volume\|runningboardd" | sed -E 's/WebContent\[[0-9]+\]/WC/; s/\[com.apple.WebKit://' | cut -c12-250 | awk '{ k = $0; sub(/^[^ ]+ /, "", k); if (k != last) print; last = k }' | head -260
             echo "---- $t: what the app heard"; grep "app session" "$RUNNER_TEMP/$t.log" | cut -c12-260 | awk '{k=$0; sub(/^[^ ]+ /, "", k); if (k != last) print; last = k}' | head -40
           done
           exit 0
