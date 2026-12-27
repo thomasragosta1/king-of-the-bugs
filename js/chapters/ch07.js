@@ -1095,9 +1095,9 @@ Scenes.register('ch07_tea',{
     while(this.drops.length&&this.drops[0]>=h){this.drops.shift();this.fill+=1/120;if(this.st%9===0)Sfx('drop',{v:.25,pitch:.7+this.fill});}
     if(this.fill>1.02&&this.state!=='over'){this.state='over';this.st=0;this.drops=[];this.pouring=false;Sfx('splash');Fx.shake(3,10);this.miss++;this.tell(pick(['That was the *rug*.','The table got some, too.','It is a cup. Not a *bath*.']));}
     if(this.state==='fall'&&!this.drops.length){this.st=0;if(this.fill>=this.LO&&this.fill<=this.HI){this.state='good';Sfx('ding');this.tell(['Good. Now from *higher*.','Good. Now from the *ladder*.','*Oh.*'][this.round]);}
-      else{this.state='bad';this.miss++;Sfx('deny');this.tell(this.fill<this.LO?pick(['Is that a cup of tea or a *rumor*?','Joad will think we are *poor*.']):'Too much. Let go *sooner*. It is still in the air.');}}
+      else{this.state='bad';this.miss++;Sfx('deny');this.tell(this.fill<this.LO?pick(['Is that a cup of tea or a *rumor*?','Joad will think we are *poor*.']):'And *more* tea is still on its way down.');}}
     if((this.state==='over'||this.state==='bad')&&this.st>80){if(this.miss>=5){Scenes.pop({win:true,helped:true});return;}this.reset();}
-    if(this.state==='good'&&this.st>80){if(++this.round>=3){Scenes.pop({win:true});return;}this.reset();}
+    if(this.state==='good'&&this.st>80){if(++this.round>=3){Scenes.pop({win:true});return;}this.miss=0;this.reset();}
   },
   tell(t){this.msg=t;this.msgT=150;},
   draw(){
@@ -1122,7 +1122,6 @@ Scenes.register('ch07_tea',{
     const gw=50,gh=70,gx=cx-gw/2,gy=cy-gh;X.fillStyle='rgba(255,255,255,.14)';X.fillRect(gx,gy,gw,gh);
     const f=Math.min(1,this.fill)*(gh-6);X.fillStyle='#b85428';X.fillRect(gx+3,cy-3-f,gw-6,f);X.fillStyle='#e08c48';X.fillRect(gx+3,cy-3-f,gw-6,Math.min(f,5));if(f>4&&this.drops.length)for(let i=0;i<5;i++)X.fillRect(gx+6+((i*17+t)%(gw-14)),cy-6-f-((t+i*3)%5),4,3);
     const ly=v=>cy-3-v*(gh-6);X.fillStyle='#60d878';X.globalAlpha=.35+.15*Math.sin(t*.1);X.fillRect(gx+3,ly(this.HI),gw-6,ly(this.LO)-ly(this.HI));X.globalAlpha=1;X.fillStyle='#f8d048';X.fillRect(gx-8,ly(this.HI),8,3);X.fillRect(gx-8,ly(this.LO),8,3);X.fillRect(gx+gw,ly(this.HI),8,3);X.fillRect(gx+gw,ly(this.LO),8,3);
-    if(this.miss>0&&this.drops.length){const v=Math.min(1.05,this.fill+this.drops.length/120);X.fillStyle=v>this.HI?'#f06050':v>=this.LO?'#80f090':'#fff';for(let i=0;i<gw;i+=8)X.fillRect(gx+i,ly(v),4,2);}
     X.strokeStyle='#e8f4ff';X.lineWidth=2;X.strokeRect(gx+1,gy,gw-2,gh);X.fillStyle='rgba(255,255,255,.7)';X.fillRect(gx+6,gy+6,3,gh-20);
     // the pot
     if(!this.pot){const p=new Px(46,34);p.ell(24,20,13,10,'#a8b4c4');p.ell(22,16,8,4,'#dce4ec');p.ell(24,28,9,3,'#707c90');p.poly([[13,18],[2,8],[1,12],[12,25]],'#a8b4c4');p.ell(24,10,7,3,'#c8d2de');p.ell(24,6,2,2,'#e8b040');p.line(36,14,42,18,'#8c98a8');p.line(42,18,40,25,'#8c98a8');p.line(40,25,35,26,'#8c98a8');p.line(18,20,30,20,'#e8b040');p.outline('auto');this.pot=p.canvas();}
@@ -1130,7 +1129,7 @@ Scenes.register('ch07_tea',{
     // text
     UI.panel(10,10,218,72,'dark');T(['Cup one','Cup two','Cup three'][this.round],22,34,20,'#f8d048','left','bold');T(['from the stool','from the ladder','from the very top'][this.round],22,54,18,'#fff');for(let i=0;i<3;i++){X.fillStyle=i<this.round||(i===this.round&&this.state==='good')?'#60d878':'#4a5068';X.fillRect(22+i*20,62,14,10);}
     if(this.msgT>0){const m=this.msg.replace(/\*/g,''),w=textW(m,20)+28;UI.panel(12,250,w,34,'paper');T(m,12+w/2,273,20,INK,'center');}
-    X.fillStyle='rgba(16,18,30,.85)';X.fillRect(0,GH-26,GW,26);UI.hint(12,GH-13,'a','Hold to pour, let go to stop');UI.hint(360,GH-13,'b','Leave');
+    X.fillStyle='rgba(16,18,30,.85)';X.fillRect(GW-96,GH-26,96,26);UI.hint(GW-86,GH-13,'b','Leave');
   },
 });
 
