@@ -33,14 +33,21 @@ body.touch #ctrl{display:block;position:relative;flex:1;width:100%;z-index:1;min
 #pad[data-d=up] .u,#pad[data-d=down] .d,#pad[data-d=left] .l,#pad[data-d=right] .r{background:#545a80}
 #pad::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;background:#2b2e42} /* the middle of the cross, so that no edges of the arms show around the knob */
 #nub{z-index:1;position:absolute;left:35%;top:35%;width:30%;height:30%;background:#3a3f5a;border-radius:50%;box-shadow:inset 0 2px 0 #6a70a0}
+/* while a line is in the water the pad is the reel: brass with a spool that turns as the string comes in (--a), and the knob is its handle. The rim has the color of the string, and an arm that lights up is the side to lean to */
+#pad.reel{background:radial-gradient(circle,#1b2338 0 57%,#7c4c1c 58% 60%,#f0c060 61% 64%,#c88a34 65% 69%,#7c4c1c 70%)}
+#pad.reel i{opacity:.25;box-shadow:none}
+#pad.reel::after{left:19%;top:19%;width:62%;height:62%;border-radius:50%;transform:rotate(var(--a,0rad));background:radial-gradient(circle,#e0a848 0 13%,#7c4c1c 14% 17%,#0000 18%),repeating-conic-gradient(#e4d4a8 0 6%,#d0bc8c 6% 12.5%);box-shadow:inset 0 0 0 4px #8c7448;opacity:.5}
+#pad.reel{box-shadow:0 0 0 6px #ffffff40}#pad.reel[data-s=w]{box-shadow:0 0 0 7px #fff}#pad.reel[data-s=y]{box-shadow:0 0 0 7px #ffe050,0 0 22px 6px #ffe05080}#pad.reel[data-s=r]{box-shadow:0 0 0 7px #ff4a38,0 0 22px 6px #ff4a3880}
+#pad.reel[data-lean=up] .u,#pad.reel[data-lean=down] .d,#pad.reel[data-lean=left] .l,#pad.reel[data-lean=right] .r{opacity:1;background:#ffe050;box-shadow:0 0 18px #ffe050}
+#pad.reel #nub{left:32%;top:32%;width:36%;height:36%;background:radial-gradient(circle at 40% 34%,#d8f0ff 0 12%,#58a8e8 13% 56%,#2c6cb0 57%);box-shadow:0 0 0 4px #12141f,0 5px 0 4px #0006}
 #ab{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;width:min(46vw,184px);aspect-ratio:1.15;transform:translateY(-54%);pointer-events:none}
 #ab button{pointer-events:auto}
 #ctrl button{position:absolute;border:0;color:#fff;font:26px "Press Start 2P",monospace;touch-action:none;cursor:pointer}
 #ab .a,#ab .b{width:47%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 5px 0 #ffffff40,0 6px 0 #0005}
 #ab .a{right:0;top:4%;background:#f0b428;color:#5a3a00;font-size:24px}#ab .b{left:0;bottom:4%;background:#3a4266;font-size:20px}
 #ab .on,#mid .on{transform:translateY(4px);filter:brightness(1.2);box-shadow:inset 0 3px 0 #ffffff40,0 2px 0 #0005}
-/* while a bug is on the string, the A button is drawn the way your thumb should be: down, up, or a fresh press */
-#ab .a[data-cue=down]{background:#5cc850;color:#0c3a10}#ab .a[data-cue=up]{background:#d8453c;color:#fff;transform:translateY(-4px);box-shadow:inset 0 5px 0 #ffffff40,0 12px 0 #0006}#ab .a[data-cue=hit]{animation:hit .26s steps(2) infinite}#ab .a[data-cue=now]{background:#fff} /* now: the same without the flashing (Options) */
+/* at the big splash, and when a bug on the string has flopped over: press A */
+#ab .a[data-cue=hit]{animation:hit .26s steps(2) infinite}#ab .a[data-cue=now]{background:#fff} /* now: the same without the flashing (Options) */
 @keyframes hit{0%{background:#fff;color:#5a3a00}50%{background:#f0b428}}
 #alabel{position:absolute;left:50%;top:104%;transform:translateX(-50%);font:20px "Jersey 15",monospace;color:#fff;text-shadow:0 2px 0 #0006;width:max-content;max-width:98px;line-height:.85;text-align:center}
 #mid{position:absolute;left:0;right:0;bottom:calc(clamp(10px,(100vh - 560px)*.12,22px) + env(safe-area-inset-bottom));height:46px;pointer-events:none}

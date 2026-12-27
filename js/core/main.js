@@ -61,28 +61,32 @@ const Ambient={el:document.getElementById('amb'),g:null,n:0,update(){if(!this.el
 // ── pointer on the canvas ──
 (function(){
   const pos=e=>{const r=SCREEN.getBoundingClientRect();return{x:(e.clientX-r.left)*GW/r.width,y:(e.clientY-r.top)*GH/r.height};};let d=null;
-  const fingers=[]; // every finger that is down, newest last
-  SCREEN.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'){Input.mode='touch';}else Input.mode='keys';const p=pos(e);d={x0:p.x,y0:p.y,x:p.x,y:p.y,id:e.pointerId,moved:false,at:performance.now()};const k=fingers.findIndex(q=>q.id===e.pointerId);if(k>=0)fingers.splice(k,1);fingers.push(d);Input.hold=p;try{SCREEN.setPointerCapture(e.pointerId);}catch(_){}});
-  SCREEN.addEventListener('pointermove',e=>{const p=pos(e);if(e.pointerType!=='touch')Input.hover=p;const q=fingers.find(q=>q.id===e.pointerId);if(q){q.x=p.x;q.y=p.y;if(q===d)Input.hold={x:p.x,y:p.y,back:q.back};if(!q.moved&&Math.hypot(p.x-q.x0,p.y-q.y0)>9){q.moved=true;if(q===d)Input.drag=q;}}});
-  const up=e=>{const i=fingers.findIndex(q=>q.id===e.pointerId);if(i<0)return;const q=fingers.splice(i,1)[0];if(!q.moved&&e.type==='pointerup')Input.tap={x:q.x0,y:q.y0};if(Input.drag===q)q.done=true;d=fingers[fingers.length-1]||null;if(d)d.back=true;Input.hold=d?{x:d.x,y:d.y,back:true}:null;};
+  let count=0;const fingers=[]; // every finger that is down, newest last. n: which touch it is, so that a new one starts a new circle (Input.crank)
+  SCREEN.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'){Input.mode='touch';}else Input.mode='keys';const p=pos(e);p.n=++count;d={x0:p.x,y0:p.y,x:p.x,y:p.y,n:p.n,id:e.pointerId,moved:false,at:performance.now()};const k=fingers.findIndex(q=>q.id===e.pointerId);if(k>=0)fingers.splice(k,1);fingers.push(d);Input.hold=p;try{SCREEN.setPointerCapture(e.pointerId);}catch(_){}});
+  SCREEN.addEventListener('pointermove',e=>{const p=pos(e);if(e.pointerType!=='touch')Input.hover=p;const q=fingers.find(q=>q.id===e.pointerId);if(q){q.x=p.x;q.y=p.y;if(q===d)Input.hold={x:p.x,y:p.y,n:q.n,back:q.back};if(!q.moved&&Math.hypot(p.x-q.x0,p.y-q.y0)>9){q.moved=true;if(q===d)Input.drag=q;}}});
+  const up=e=>{const i=fingers.findIndex(q=>q.id===e.pointerId);if(i<0)return;const q=fingers.splice(i,1)[0];if(!q.moved&&e.type==='pointerup')Input.tap={x:q.x0,y:q.y0,n:q.n};if(Input.drag===q)q.done=true;d=fingers[fingers.length-1]||null;if(d)d.back=true;Input.hold=d?{x:d.x,y:d.y,n:d.n,back:true}:null;};
   SCREEN.addEventListener('pointerup',up);SCREEN.addEventListener('pointercancel',up);SCREEN.addEventListener('pointerleave',()=>{Input.hover=null;});
   SCREEN.addEventListener('wheel',e=>{e.preventDefault();Input.wheel+=clamp(e.deltaY,-80,80);},{passive:false});SCREEN.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 
 // ── on-screen controls (touch) ──
 const Touch={
-  on:false,ctx:null,
+  on:false,ctx:null,at:null,   // at: where the thumb is on the pad, in pad radii from its middle, and which touch it is
   init(){this.on=matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search);window.addEventListener('touchstart',()=>{if(!this.on){this.on=true;Main.resize();}},{passive:true,once:true});
     window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!this.on){this.on=true;Main.resize();}},{passive:true});
-    const pad=document.getElementById('pad'),nub=document.getElementById('nub');if(!pad)return;let id=null,cur=null;
+    const pad=document.getElementById('pad'),nub=document.getElementById('nub');if(!pad)return;let id=null,cur=null,n=0;
     const set=n=>{if(n===cur)return;if(cur)Input.release(cur);cur=n;pad.dataset.d=n||'';if(n){Input.press(n,'touch');Input.buzz(6);}};
-    this.drop=()=>{cur=null;pad.dataset.d='';};
-    const mv=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),R=r.width/2;const k=Math.min(1,R*.42/Math.max(1,m));nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;
-      if(m<R*.2){set(null);Input.touchRun=false;return;}Input.touchRun=m>R*.98;const hx=Math.abs(dx)*(cur==='left'||cur==='right'?1.35:1),hy=Math.abs(dy)*(cur==='up'||cur==='down'?1.35:1);set(hx>hy?(dx>0?'right':'left'):(dy>0?'down':'up'));};
-    pad.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;pad.setPointerCapture(id);mv(e);});pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});
-    const up=e=>{if(e.pointerId!==id)return;id=null;set(null);Input.touchRun=false;nub.style.transform='';};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+    this.drop=()=>{cur=null;pad.dataset.d='';this.at=null;};
+    const way=(dx,dy)=>{const hx=Math.abs(dx)*(cur==='left'||cur==='right'?1.35:1),hy=Math.abs(dy)*(cur==='up'||cur==='down'?1.35:1);return hx>hy?(dx>0?'right':'left'):(dy>0?'down':'up');};
+    // the pad is a reel now, or a pad again. A thumb that is still there then stands for its direction already, without a press: it steers again when it goes somewhere else
+    this.reel=on=>{pad.classList.toggle('reel',on);if(on){set(null);Input.touchRun=false;}else{const p=this.at;cur=p&&Math.hypot(p.x,p.y)>=.2?way(p.x,p.y):null;pad.dataset.d=cur||'';}if(!this.at)nub.style.transform='';};
+    const mv=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),R=r.width/2,reel=Input.crank.on;this.at={x:dx/R,y:dy/R,n};const k=Math.min(1,R*(reel?.6:.42)/Math.max(1,m));nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;
+      if(reel)return;if(m<R*.2){set(null);Input.touchRun=false;return;}Input.touchRun=m>R*.98;set(way(dx,dy));};
+    pad.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;n++;Input.mode='touch';pad.setPointerCapture(id);mv(e);});pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});
+    const up=e=>{if(e.pointerId!==id)return;id=null;this.at=null;set(null);Input.touchRun=false;nub.style.transform='';};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
     document.querySelectorAll('[data-btn]').forEach(el=>{const b=el.dataset.btn;const dn=e=>{e.preventDefault();el.classList.add('on');el.setPointerCapture&&el.setPointerCapture(e.pointerId);Input.press(b,'touch');Input.buzz(10);},u=()=>{el.classList.remove('on');Input.release(b);};el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('contextmenu',e=>e.preventDefault());});},
   _l:'',sync(){if(!this.on)return;const l=(typeof World!=='undefined'&&Scenes.is('world')&&!Dialog.active&&(Fish.label()||World.prompt))||'';if(l!==this._l){this._l=l;const e=document.getElementById('alabel');if(e)e.textContent=l;}
-    const q=typeof Fish!=='undefined'&&Scenes.is('world')?Fish.cue():'',c=q==='hit'&&!Opts.flash?'now':q;if(c!==this._c){this._c=c;const e=document.querySelector('[data-btn="a"]');if(e)e.dataset.cue=c;}},
+    const q=typeof Fish!=='undefined'&&Scenes.is('world')?Fish.cue():'',c=q!=='hit'?'':Opts.flash?'hit':'now';if(c!==this._c){this._c=c;const e=document.querySelector('[data-btn="a"]');if(e)e.dataset.cue=c;}
+    if(Input.crank.on)Pull.pad(document.getElementById('pad'));},
 };
 window.addEventListener('error',e=>{Main.errs++;});

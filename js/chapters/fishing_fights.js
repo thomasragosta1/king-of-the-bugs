@@ -3,7 +3,7 @@
 // fishing_fights.js — how every animal fights for its crumb, and how it swims before it has seen one. See world/fishfight.js.
 //   way    circle · dive · jet · sleep · row · heavy (WAYS). It swims that way in the open, too, so you can tell them apart before they bite
 //   leap   it jumps right out of the water when it is worn out · float: it can fly, or the wind has it, so the string goes up instead of down
-//   say    what you see on the first run, once for each fight. All of it is what they really do
+//   say    what you see on the first bolt, until you have had one out for the first time. All of it is what they really do
 //   v      how fast it swims about (0.42 if you leave it out)
 // ─────────────────────────────────────────────────────────────
 Object.assign(FIGHTS,{

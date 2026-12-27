@@ -12,19 +12,19 @@
 //   Flags: derby_hint (she said there could be one), derby_told (she explained it), derby_duel (she asked for one herself).
 // ─────────────────────────────────────────────────────────────
 const DERBY_BANK=[30,40],DERBY_TIME=5400,DERBY_CALM=10;
-/** Under the first, a bug (in mm) pulls like a small one. From the second on it pulls like a big one, and it can snap the string */
+/** Under the first, a bug (in mm) fights like a small one and never bolts. From the second on it fights like a big one (DERBY_SIZES) */
 const DERBY_LOAD=[14,24];
 /** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in.
- *  calm: without a clock you only see about fifteen of them, so more of them are long. Lines come out at about 115 mm for somebody who picks big ones, 95 for somebody who takes whoever is closest, 70 for somebody who never lets go. Against her: about 150 with big ones */
-const DERBY_WATER={open:{small:26,caddis:3.3,larva:1,dry:20,most:1},calm:{small:26,caddis:9,larva:2.4,dry:9,most:1},duel:{small:14,caddis:8,larva:2.6,dry:11,most:1},duelcalm:{small:8,caddis:9,larva:8,dry:4,most:3}};
+ *  calm: without a clock you only see about fifteen of them, so more of them are long. Lines come out at about 110 mm for somebody who picks big ones, 95 for somebody who takes whoever is closest, 80 for a beginner, 55 for somebody who never stops turning. Against her: about 150 with big ones */
+const DERBY_WATER={open:{small:26,caddis:3.3,larva:1,dry:20,most:1},calm:{small:26,caddis:9,larva:2.4,dry:9,most:1},duel:{small:14,caddis:8,larva:3.3,dry:11,most:1},duelcalm:{small:8,caddis:9,larva:8,dry:4,most:3}};
 /** Who comes. tot: how long their line gets, in mm (docs/ENGINE.md says how often you should win). loud: everybody else says shh */
 const DERBY_WHO={
-  june:{nm:'June',f:'crumb_june',sprite:'fisher',tot:[77,96],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
-  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[72,91],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
+  june:{nm:'June',f:'crumb_june',sprite:'fisher',tot:[75,93],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
+  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[70,88],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
   pike:{nm:'Pike',f:'crumb_pike',sprite:'derby_pike',tot:[41,44],one:true,c:'#48b0a0',seat:['boat','reeds','log'],say:['Hm? Oh. Hello.','Was I asleep?']},
-  margo:{nm:'Margo',sprite:'margo',tot:[66,86],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT HIM!','HA! YES!','WHAT A BUG!']},
+  margo:{nm:'Margo',sprite:'margo',tot:[64,83],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT HIM!','HA! YES!','WHAT A BUG!']},
   noll:{nm:'Noll',f:'crumb_noll',sprite:'derby_noll',tot:[2.5,2.5],dot:true,c:'#a888d8',seat:['reeds','log','boat'],say:['It waved!','Hello, dot!','Another one!','Four arms!','Tiny! Perfect!']},
-  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[114,142],c:'#e05890',seat:['boat','log','reeds'],say:['It likes it!','Nice snack!','Good morning!','Facing front!']},
+  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[111,138],c:'#e05890',seat:['boat','log','reeds'],say:['It likes it!','Nice snack!','Good morning!','Facing front!']},
   hugo:{nm:'Hugo',sprite:'kid1',tot:[35,55],c:'#e8c030',loud:true,seat:['reeds','log','boat'],say:['MINE!','It licked me!','I\'M SEVEN!','BIG ONE!']},
   plunk:{nm:'Miss Plunk',sprite:'plunk',tot:[150,150],c:'#f0c030',seat:['bank'],say:['Hello, dear.','There you are.','Shh. Welcome.','Oh, a long one.']},
 };
@@ -202,8 +202,8 @@ const Derby={
     if(this.cd>0&&this.cd<=180){const k=Math.ceil(this.cd/60),q=1-(this.cd%60)/60;TO(String(k),W/2+8,268-q*6,64,'#fff','center','bold');}
     if(late&&n&&(n.st==='pull'||n.st==='bite'))TO('Time! You can still land that one.',W/2,76,20,'#ffe890','center','bold');
     this.ruler();},
-  /** What somebody says, over their head. Miss Plunk sits right in front of you, so hers is below her, or it would look like yours. Not while the panel of the pull is in the way: half a word is worse than none */
-  bubble(q){const c=World.cam,n=Fish.now,at=n&&n.st==='pull'&&n.f&&n.f.at,w=textW(q.text,18,'bold')/2+8,up=q.e.derby&&q.e.derby.up,low=q.e.id==='plunk',x=clamp((q.e.px+8-c.x)*2,w,472-w),y=clamp((q.e.py-c.y)*2+(low?52:up?-66:q.e.emote?-50:-30),64,326);if(at&&x+w>at[0]&&x-w<at[0]+244&&y+6>at[1]&&y-16<at[1]+66)return;TO(q.text,x,y,18,q.c,'center','bold');},
+  /** What somebody says, over their head. Miss Plunk sits right in front of you, so hers is below her, or it would look like yours. Not while the reel is in the way: half a word is worse than none */
+  bubble(q){const c=World.cam,n=Fish.now,w=textW(q.text,18,'bold')/2+8,up=q.e.derby&&q.e.derby.up,low=q.e.id==='plunk',x=clamp((q.e.px+8-c.x)*2,w,472-w),y=clamp((q.e.py-c.y)*2+(low?52:up?-66:q.e.emote?-50:-30),64,326);if(Reel.covers(n,x-w,y-16,w*2,22))return;TO(q.text,x,y,18,q.c,'center','bold');},
   /** Your bugs, end to end, and a flag for everybody else */
   ruler(){const y0=340,x0=16,w=448,F=this.five,top=Math.max(this.duel?170:140,this.tot+6,...this.riv.map(R=>R.tot+6)),k=w/top;cutRect(4,y0-6,472,96,'#12141f',7);cutRect(6,y0-4,468,92,'#1d3a56',6);
     const fl=this.flash;if(fl&&--fl.t<=0)this.flash=null;T(this.cd>0?this.calm?`Your ${DERBY_CALM===10?'ten':DERBY_CALM} bugs start now. No clock.`:'Your five longest bugs count.':this.status(),x0,y0+18,20,fl&&(!Opts.flash||fl.t%10<6)?fl.c:'#fff','left','bold');

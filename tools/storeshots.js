@@ -34,11 +34,13 @@ const PICTURES={
     await Test.press('a');Input.mode='touch';await until(()=>Dialog.active&&Dialog.active.n>=Dialog.len(Dialog.active));await Test.run(20);`,
   // a dragonfly. The nymph is from the pond in chapter 2 and grows up at level 26: whoever has one had the other, so the page shows both
   '4-bugdex':`await place({map:'mosswick',x:27,y:25,party:[['ladybug',18]]});for(const id of['larva','dragonfly']){G.seen[id]=3;G.caught[id]=1;}Scenes.push('dexentry',{id:'dragonfly'});await Test.run(60);`,
-  // Lilyport in the evening, chapter 2: a raft spider on the string, and it jumps
+  // Lilyport in the evening, chapter 2: a raft spider on the string, and it flops over
   '5-fishing':`await place({map:'lilyport',x:39,y:27,dir:'left',quest:'c2_ropes',party:[['ladybug',12]],flags:{chapter:2},frames:33});
     School.list=[['raft',36,27,.9],['bellspider',35,29,.7],['whirligig',34,26,.6]].map(([id,x,y,u])=>School.make({k:'bug',id,lv:11,u},x*TS+8,y*TS+8,{a:1,rest:1e9,life:1e9}));School._look=1e9;
-    Object.assign(Fish.log(),{casts:9,pulls:20});Fish.cast();await until(()=>{const n=Fish.now;if(n&&n.st==='bite')Input.press('a','touch');return n&&n.st==='pull';});
-    await until(()=>{if(Pull.cue(Fish.now)==='up')Input.release('a');else Input.press('a','touch');return Fish.now.f.mode==='turn';});Input.press('a','touch');await Test.run(9);`,
+    Object.assign(Fish.log(),{casts:9,pulls:20});Fish.cast();await until(()=>{const n=Fish.now;if(n&&n.st==='bite')Input.press('a','touch');return n&&n.st==='pull';});Input.release('a');
+    // a thumb on the pad: round and round, still while it bolts, and like mad when it flops over
+    let a=0;const R=.3,thumb=v=>{a+=v/60*Math.PI*2;Touch.at={x:Math.cos(a)*R*2,y:Math.sin(a)*R*2,n:1};};
+    await until(()=>{const n=Fish.now,c=Pull.cue(n);if(DIRS[c])Touch.at={x:DIRS[c][0]*.7,y:DIRS[c][1]*.7,n:1};else thumb(n.f.s>.85?1:2.4);return n.f.mode==='flop'&&n.f.ft>4;});for(let i=0;i<9;i++){thumb(2.6);await Test.run(1);}`,
   // the gig, chapter 4. Somebody plays it, and hits every note
   '6-gig':`await place({map:'high',x:11,y:36,party:[['ladybug',18]]});Scenes.push('cicada',{});await Test.run(30);await Test.tap(240,384);const g=Scenes.top.go,L=['left','down','up','right'];
     await until(()=>{const n=g.notes.find(n=>!n.st&&!n.auto&&n.f===g.f+1),e=g.notes.find(n=>n.st===1&&n.f+n.len+3===g.f);if(n)Input.press(L[n.lane],'touch');if(e)Input.release(L[e.lane]);return g.f>=11*112+60;});`,
