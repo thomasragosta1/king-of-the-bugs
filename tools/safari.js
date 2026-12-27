@@ -137,9 +137,7 @@ function helpers(){
       // no nets for the jar: patched ones, again and again, and nobody waits for ever
       await this.start();Script.run(s=>F.start(s,'sprout',F.TH[0]));await this.talk();B.me.lim=0;await this.play({idle:1},()=>B.me.lim>0);if(B.me.lim!==1)this.bad('no patched net');B.me.lim=0;await this.play({idle:1},()=>B.me.lim>0);if(B.me.lim!==1)this.bad('no second patched net');B.me.jar=F.mkBug('bee');B.me.jar.v=50;B.me.lim=0;const t=B.t,w=W.t;await this.play({idle:1},()=>!B.on);if(W.t-w>900)this.bad('nets gone and jar full: '+(W.t-w)+' frames until the horn');await this.free('patched');
       // somebody else's game over the top of a visit
-      await this.start();Script.run(s=>F.goSafari(s,'sprout'));await this.talk();await this.step(60);await Test.start({map:'safaripark',x:30,y:41,flags:{contest_done:1}});await this.step(5);await this.free('another game');
-      // three lost in a row, then easier people
-      const hard=[0,1,2,3,4,5].map(n=>F.BO.cup);void hard;},
+      await this.start();Script.run(s=>F.goSafari(s,'sprout'));await this.talk();await this.step(60);await Test.start({map:'safaripark',x:30,y:41,flags:{contest_done:1}});await this.step(5);await this.free('another game');},
     OLD,
   };
 }
@@ -157,7 +155,7 @@ const {chromium}=require('playwright');
     // the numbers. The limits leave room for the dice: with 60 contests one player is easily 7 points off
     ()=>job('numbers',async p=>{await p.evaluate(()=>S_.start({map:'safaripark',x:30,y:41}));const w=await p.evaluate(()=>S_.lists());if(A.v)lines.push('ways on the card: '+Object.entries(w).map(([k,n])=>k+' '+n).join(', '));
       for(const[kind,cup,n]of[['five','sprout',N*2],['sorts','sprout',N],['jar','sprout',N],['five','kings',N],['off','sprout',N]]){const r={};for(const bot of['careless','normal','good'])r[bot]=await p.evaluate(a=>S_.lab(...a),[kind,cup,bot,n]);if(A.v)lines.push(`${kind} ${cup}: first place careless ${r.careless.first.toFixed(0)}%, normal ${r.normal.first.toFixed(0)}%, good ${r.good.first.toFixed(0)}%`);
-        const hard=cup==='kings';ok(r.careless.first<=25,`${kind} ${cup}: walking up to everything wins ${r.careless.first.toFixed(0)}%`);ok(r.normal.first>=(hard?14:30)&&r.normal.first<=68,`${kind} ${cup}: a normal player wins ${r.normal.first.toFixed(0)}%`);ok(r.good.first>=(hard?42:54),`${kind} ${cup}: a good player only wins ${r.good.first.toFixed(0)}%`);ok(r.good.first>=r.normal.first+4&&r.normal.first>r.careless.first,`${kind} ${cup}: playing well does not pay`);}
+        const hard=cup==='kings';ok(r.careless.first<=24,`${kind} ${cup}: walking up to everything wins ${r.careless.first.toFixed(0)}%`);ok(r.normal.first>=(hard?16:32)&&r.normal.first<=(hard?55:66),`${kind} ${cup}: a normal player wins ${r.normal.first.toFixed(0)}%`);ok(r.good.first>=(hard?48:55),`${kind} ${cup}: a good player only wins ${r.good.first.toFixed(0)}%`);ok(r.good.first>=r.normal.first+4&&r.normal.first>r.careless.first,`${kind} ${cup}: playing well does not pay`);}
       for(const way of await p.evaluate(()=>SAF.PLANS)){const r=await p.evaluate(a=>S_.lab(...a),['five','sprout','good',Math.max(30,N>>1),{fix:way}]);if(A.v)lines.push(`only ${way}: ${r.first.toFixed(0)}%`);ok(r.first<=50,`${way} for everything wins ${r.first.toFixed(0)}%`);}
       const v=await p.evaluate(()=>['careless','normal','good'].map(b=>S_.trip('sprout',b,8)));if(A.v)v.forEach((s,i)=>lines.push('a visit, '+['careless','normal','good'][i]+': '+JSON.stringify(s)));ok(v[0].got<v[1].got&&v[1].got<=v[2].got+3,'visits: '+JSON.stringify(v));}),
     ()=>job('kinds',async p=>{for(const f of[false,true]){const r=await p.evaluate(async f=>{S_.fingers=f;await S_.start();Script.run(s=>SAF.goSafari(s,'kings'));await S_.talk();const o=[];for(const[i,id]of SAF.CARD.entries())if((i%2===1)===f)o.push(await S_.kind(id));return o;},f);if(A.v)lines.push((f?'fingers: ':'keys: ')+r.filter(Boolean).map(q=>q.id+(q.tries>1?' '+q.tries:'')).join(', '));}}),
