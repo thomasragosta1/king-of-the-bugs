@@ -841,7 +841,7 @@ async function c3Show(s){
     s.face('iris','player');s.mapMusic();setFlag('c3_phoned');
     await s.say('iris','It *never* said "oh" before. ...Battle me, dear. I need to know you\'re *tough.*');ch3.pill=null;}
   else await s.say('iris','Again, dear. That dream has *sad* parts. I need to know you\'re tough enough.');
-  await s.battle({name:'MYCOLOGIST IRIS',sprite:'iris',who:'iris',team:[['shroomfly',21],['carrion',21],['mayfly',22],['millipede',21],['fungus',23]],snacks:0,bg:'hollow',music:'boss',money:900,boss:true,lose:'Tough *enough!*',
+  await s.battle({name:'MYCOLOGIST IRIS',sprite:'iris',who:'iris',team:[['shroomfly',18],['carrion',21],['mayfly',21],['millipede',21],['fungus',23]],snacks:0,bg:'hollow',music:'boss',money:900,boss:true,lose:'Tough *enough!*',
     events:[{when:'hp',index:3,below:.45,once:true,do:async ui=>{ui.flash('#c8f0d0',14);ui.sfx('heal');ui.heal('foe',.25);await ui.say('iris','Mushrooms *hold hands* underground, dear. They *share.*');}}]});
   await s.crest('spore');s.heal();
   s.rest('irislab',6,7,'up');s.companion('iris');World.refresh();s.quest('c3_clear');

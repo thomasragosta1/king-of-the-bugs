@@ -1059,7 +1059,7 @@ async function oldAnt(s){
     await s.say('oldant','I cannot come *down*. Something round *rolled in*. I ate it.');setFlag('c7_metant');
   }
   if(!await s.yes('oldant','*Hic.* The only cure is a good *scare*. Would you?','BOO','Give me a minute')){s.mapMusic();return;}
-  await s.battle({name:'THE OLD ANTLION',sprite:'bug:antlion',who:'oldant',team:[['dlocust',34],['desertant',34],['scarab',34],['scorpion',34],['camelspider',35],['antlion',37]],bg:'pit',music:'boss',boss:true,money:1200,lose:'Oh! Oh, there it g',
+  await s.battle({name:'THE OLD ANTLION',sprite:'bug:antlion',who:'oldant',team:[['desertant',32],['darkbeetle',31],['dlocust',31],['scarab',32],['camelspider',33],['antlion',35]],bg:'pit',music:'boss',boss:true,money:1200,lose:'Oh! Oh, there it g',
     events:[{when:'hp',index:5,below:.5,do:async ui=>{ui.sfx('pop',{pitch:.5});ui.shake(8,24);await ui.say('oldant','*Hic.* I do beg your *pardon*.');await ui.heal('foe',.12);}}]});
   // up it comes
   s.music(null);Hic.t=60;s.sfx('pop',{pitch:.4});s.shake(10,30);await s.wait(20);s.sfx('bounce');await s.wait(16);

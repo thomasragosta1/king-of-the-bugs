@@ -1059,7 +1059,7 @@ async function kingFight(s){
   await s.say('sal',"I put that chain up so somebody would ask me to take it *down*.");
   await s.say('c2_frog','Ribbit.');await s.say('sal',"He's right. A king who won't battle is just a man in a *hat*.");
   s.bars(false);
-  await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['mosquitoad',16],['mayfly',16],['whirligig',16],['raft',16],['waterbug',18]],bg:'pond',music:'champion',money:600,boss:true,snacks:0,lose:'That was *amazing!* And the pond says *yes*. Very *quietly*.',
+  await s.battle({name:'POND KING SAL',sprite:'sal',who:'sal',team:[['boatman',13],['mayfly',14],['worm',14],['raft',14],['waterbug',17]],bg:'pond',music:'champion',money:600,boss:true,snacks:0,lose:'That was *amazing!* And the pond says *yes*. Very *quietly*.',
     events:[{when:'start',once:true,do:async ui=>{await ui.say('sal','BEHOLD! ...I\'ve always wanted to say *behold*.');}},
       {when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.say('sal','*ROYAL SNACK BREAK!*');await ui.heal('foe',.4);await ui.wait(20);}}]});
   await s.crest('ripple');

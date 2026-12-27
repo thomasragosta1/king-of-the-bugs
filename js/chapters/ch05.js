@@ -967,7 +967,7 @@ async function c5Queen(s){const Q='queenbee',E='queen';
     await s.say(Q,'He wanted honey to wake somebody *up*. But you weren\'t only asleep, dear. You were *listening*.');await s.wait(36);
     setFlag('c5_q1');s.music(null);await s.say(Q,'Well! I don\'t hand out crests for being *nice*.');}
   else{const q=World.ent(E);if(q){q.y=7;q.fy=7;q.py=7*16;}await s.say(Q,hasCrest('honey')?'Now. Where *were* we, dear?':'Back again? *Good*. I just sat down.');}
-  if(!hasCrest('honey')){await s.battle({name:'THE QUEEN BEE',sprite:'bug:queenbee',who:Q,team:[['honeybee',24],['ladybug',24],['treehopper',24],['aphid',24],['honeybee',24],['queenbee',26]],bg:'sanctum',music:'boss',boss:true,money:1500,lose:'Oh, *well done*, dear.',
+  if(!hasCrest('honey')){await s.battle({name:'THE QUEEN BEE',sprite:'bug:queenbee',who:Q,team:[['honeybee',26],['ladybug',25],['treehopper',24],['aphid',24],['honeybee',24],['queenbee',27]],bg:'sanctum',music:'boss',boss:true,money:1500,lose:'Oh, *well done*, dear.',
     events:[{when:'hp',index:5,below:.62,once:true,do:async ui=>{ui.sfx('heal');ui.burst('foe',['#fff8e0','#f8d048'],30);await ui.heal('foe',.3);await ui.msg('The attendants brought her a little cup of royal jelly!');}},
       {when:'hp',index:5,below:.3,once:true,do:async ui=>{ui.music('hum');ui.flash('#ffd060',14);ui.shake(3,50);await ui.msg('Forty thousand bees begin to hum. You can feel it in your *teeth*.');ui.stage('foe',{atk:1});ui.hum(30);}}]});
   await s.crest('honey');}

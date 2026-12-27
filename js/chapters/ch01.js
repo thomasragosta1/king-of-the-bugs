@@ -856,7 +856,7 @@ async function margoCrest(s){
   if(!flag('humTold')){
     await s.hum(45);await s.say('margo',['Hear that? Your bugs are *HUMMING!* Every hit makes it louder! Yours *and* mine!','When the *HUM* is full, press it! It\'s *one giant attack!* Try it on *ME!*']);
     setFlag('humTold');}
-  await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',hum:75,team:c1_fit([['worm',7],['cricket',8],['ladybug',8],['stag',10]],[['worm',7],['cricket',8],['ladybug',8],['stag',10]],[['worm',7],['cricket',7],['ladybug',8],['stag',10]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *GREAT!*',
+  await s.battle({name:'HIKER MARGO',sprite:'margo',who:'margo2',hum:75,team:c1_fit([['worm',6],['cricket',7],['ladybug',7],['stag',9]],[['worm',6],['cricket',6],['ladybug',6],['stag',8]],[['worm',4],['cricket',5],['ladybug',5],['stag',7]]),bg:'forest',music:'champion',money:400,boss:true,lose:'HAAA! Oh, that was *GREAT!*',
     events:[{when:'hp',index:3,below:.5,once:true,do:async ui=>{await ui.say('margo','OH, NOW YOU MADE MY BIG *STAG* MAD!');ui.shake(4,20);}}]});
   await s.crest('moss');
   await s.say('margo',['That\'s *one!* There are *EIGHT* royal crests! Nobody\'s ever had them all!','Next: *Murky Pond*, *east* over the bridge! The fella there says he\'s a *king*. Don\'t tell him he\'s not!']);

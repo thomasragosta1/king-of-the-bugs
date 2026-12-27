@@ -391,7 +391,7 @@ async function notice(s){
 async function elreyDay(s){
   if(flag('c12_elrey'))return s.say('elrey','EL REY IS NOT CRYING. El Rey is *holding* an onion. On purpose. In case.');
   await s.say('elrey','EL REY IS NOT CRYING. El Rey must hit you with a *beetle*. For luck.');
-  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:'elrey',team:[['stag',51],['jumper',51],['stickbug',51],['atlas',51],['rhino',52],['hercules',55]],bg:'meadow',music:'champion',money:1200,intro:'',lose:''});
+  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:'elrey',team:[['stag',48],['rhino',48],['hercules',50]],bg:'meadow',music:'champion',money:1200,intro:'',lose:''});
   setFlag('c12_elrey');await s.say('elrey','Go. Quickly. El Rey has something in *both* his eyes.');await s.give('jelly',2);
 }
 // ═════════════ 2. THE BRIDGE, AND THE BLUE THING ════════════

@@ -1,6 +1,6 @@
 # Battle contract
 
-Goal: the rhythm of the old handheld classics, half the waiting. A wild fight takes 10–25 seconds, a boss 1–3 minutes, a badge fight at most 3½. Big readable sprites, crunchy hits, a reason to press A at the right moment.
+Goal: the rhythm of the old handheld classics, half the waiting. A wild fight takes 10–25 seconds, a boss 1–3 minutes, a badge fight 2–4. Big readable sprites, crunchy hits, a reason to press A at the right moment.
 
 ## Screen
 480×432. Scene area is the top 480×300, UI the bottom 132. Foe stands with its feet at **(352,176)**, drawn ×2.5 (bosses ×3). Your bug's feet at **(126,292)**, drawn ×3, flipped to face right. `Backdrop.draw(X,name,t)` paints the scene area including the two ground patches under those points.
@@ -19,7 +19,7 @@ Goal: the rhythm of the old handheld classics, half the waiting. A wild fight ta
 - Switching costs a turn. Right after a foe goes down it is free, but the question only comes when somebody on the bench would clearly do better. Fleeing works unless sticky or `noRun`.
 - One attack is one message: what came of it is added underneath. Level, team and caught cards close by themselves; tip cards wait for a press.
 - `first:true` (player swung the net first in the field): foe starts with −15% HP and loses its first move.
-- `tries` (how many times you've lost this one, kept in the flag `lost_…` until you win): foes get −10% HP each, up to −30%, no announcement.
+- `tries` (how many times you've lost this one, kept in the flag `lost_…` until you win): foes get −10% HP each, up to −30%, a boss (`boss:true`) up to −70%, no announcement.
 - `vanish:true` (The Quiet, once): when the foe is beaten it simply isn't there any more. No tumble, no XP, no fanfare, no "You beat…"; the colour comes back and the battle closes.
 - Golden bugs: sparkle, recoloured, +5% stats, always friendly odds.
 - `kind:'trainer'|'wild'`. `team:[[id,lv,{moves,gold,nick}]]`, six at the most. `hum:0..100` = how full the HUM meter is at the start. Result popped: `{win,lost,caught,ran,bug}`.
@@ -27,7 +27,7 @@ Goal: the rhythm of the old handheld classics, half the waiting. A wild fight ta
 - `events:[{when:'start'|'turn'|'hp'|'faint'|'end',below:.5,turn:3,index:0,once:true,do:async ui=>{}}]`. The `ui` handed to events: `say(who,text)`, `wait(n)`, `shake`, `flash`, `quiet(0..1)`, `music(name)`, `sfx`, `bg(name)`, `foe`, `mine`, `heal(side,frac)`, `damage(side,frac)`, `status(side,s)`, `silence(i)` (a party bug forgets how to fight: greyed out, can't be sent), `unsilence()`, `swap(side,id,lv,o)` (replace the bug on that side with a flourish), `hum(n)`, `endWin()`.
 
 ## The eight badge fights
-The hardest fight of its chapter, and one that makes you change bugs. Margo 4 bugs, Sal, Iris and Old Seventeen 5, the Queen Bee, the Old Antlion, El Rey and Her Manyness 6 (`tools/bosses.js`, checked by `node tools/logic.js`). The best one comes last, there are three types or more, and no type beats them all. On the first try, with the team you'd have on the day, a casual player who changes bugs when it helps wins about four of five, one who hardly ever does two or three of four, a sharp one nearly always (`node tools/sim.js badges 600`). Whoever comes back later, in the story or at the Championship, brings no fewer bugs and no lower level. Events count from 0: a new bug in a team moves the `index` of every event after it.
+The hardest fight of its chapter, and one that makes you change bugs. Margo 4 bugs, Sal, Iris and Old Seventeen 5, the Queen Bee, the Old Antlion, El Rey and Her Manyness 6 (`tools/bosses.js`, checked by `node tools/logic.js`). The best one comes last, there are three types or more, and no type beats them all. On the first try, with the team you'd have on the day, a casual player who changes bugs when it helps wins eight or nine of ten, one who never does about seven, a sharp one nearly always (`node tools/sim.js badges 600`). Somebody who never presses at the right moment needs two or three tries, with the help for `tries`. Whoever comes back later, in the story or at the Championship, brings no fewer bugs and no lower level (only El Rey's goodbye in chapter 12 is short). **The first bug and its level stay as they are**: the lost fights are saved under them, and a player who is stuck would lose the help. Events count from 0: a new bug in a team moves the `index` of every event after it.
 
 ## Moves (`data/moves.js`)
 `MOVES['Horn Toss']={t:'BEETLE',p:65,acc:95,fx:'horn',fxt:{status:'stun',chance:.2,side:'foe'},desc:'…'}`

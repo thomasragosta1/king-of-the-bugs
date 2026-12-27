@@ -651,7 +651,7 @@ async function final(s){
   await s.read('You hold out the *lunchbox*.');await s.wait(16);await s.say(ER,'...Not in front of *everybody*.');s.sfx('click');await s.wait(16);
   await s.say(ER,'She cut the *crusts* off.');for(let i=0;i<3;i++){s.sfx('chomp');s.burst(ER,'dust',3);await s.wait(24);}
   s.music('champion');lights(.1);HYPE.to=1;s.sfx('roar');s.shake(10,40);RING.flames=140;wave();await s.jump(ER,5);s.sfx('explode');await s.say(ER,'*NOW EL REY IS READY!!*');vs('elrey','THE FINAL');s.sfx('bell');await s.wait(16);setFlag('c8b_s4');}
-  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:ER,team:[['rhino',39,{nick:'EL PRÍNCIPE'}],['jumper',39,{nick:'EL TRAMPOLÍN'}],['stickbug',39,{nick:'EL PALITO'}],['atlas',39,{nick:'LA CAPA'}],['elephant',40,{nick:'EL GORDO'}],['hercules',43,{nick:'CAMPEÓN'}]],bg:'dome',music:'champion',boss:true,money:2000,lose:'El Rey is... *lying down*.',
+  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:ER,team:[['rhino',38,{nick:'EL PRÍNCIPE'}],['jumper',39,{nick:'EL TRAMPOLÍN'}],['stickbug',39,{nick:'EL PALITO'}],['atlas',39,{nick:'LA CAPA'}],['elephant',40,{nick:'EL GORDO'}],['hercules',43,{nick:'CAMPEÓN'}]],bg:'dome',music:'champion',boss:true,money:2000,lose:'El Rey is... *lying down*.',
     events:[{when:'faint',index:4,once:true,do:async ui=>{ui.music(null);await ui.wait(24);ui.shake(8,40);ui.music('champion');await ui.say(ER,'*CAMPEÓN! IT IS TIME!*');}},
       {when:'hp',index:5,below:.5,do:async ui=>{ui.music(null);await ui.wait(20);await ui.say(NA,'*HÉRCULES! STAND UP STRAIGHT!*',{name:'A VOICE, ROW A'});await ui.wait(20);await ui.say(ER,'...Yes, Mamá.');await ui.heal('foe',.18);ui.music('champion');}}]});
   setFlag('c8b_won');setFlag('beat_elrey');s.save();await theBow(s,true);

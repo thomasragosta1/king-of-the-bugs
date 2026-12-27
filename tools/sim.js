@@ -8,7 +8,7 @@ const vm=require('vm'),fs=require('fs'),path=require('path');
 const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout,location:{protocol:'https:'},navigator:{},document:{addEventListener(){}},addEventListener(){}});ctx.window=ctx;
 for(const f of['core/app','core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});
-const section=process.argv[2]||'all',N=+process.argv[3]||400,{BADGES,fightOf}=require('./bosses.js');ctx.BADGES=BADGES.map(b=>Object.assign({text:fightOf(b.file,b.name,b.n)},b));ctx.ONLY=process.argv[4];
+const section=process.argv[2]||'all',N=+process.argv[3]||400,{BADGES,fightOf,partyOf}=require('./bosses.js');ctx.partyOf=partyOf;ctx.BADGES=BADGES.map(b=>Object.assign({text:fightOf(b.file,b.name,b.n)},b));ctx.ONLY=process.argv[4];
 
 vm.runInContext(`(${async function(section,N){
   // ── repeatable dice ──
@@ -35,7 +35,7 @@ vm.runInContext(`(${async function(section,N){
     return new Proxy(v,{get:(t,k)=>k in t?t[k]:()=>undefined});
   }
   const party=list=>{G=freshState();G.flags.humTold=true;G.party=list.map(([id,lv,p])=>newBug(id,lv,p));};
-  async function fight(mine,o,skill,extra={}){party(mine);const v=player(skill,extra);v.log=extra.log;for(const[k,n]of Object.entries(v.items))addItem(k,n);const lvs=()=>avg(G.party.map(b=>b.lv+b.xp/xpNext(b.lv))),was=lvs(),F=new Fight(o),r=await F.run(v);return{win:!!r.win,turns:F.turn,full:F.filled||0,used:v.used,up:lvs()-was,left:F.mine.filter(f=>f.hp>0).length,F};}
+  async function fight(mine,o,skill,extra={}){if(mine)party(mine);const v=player(skill,extra);v.log=extra.log;for(const[k,n]of Object.entries(v.items))addItem(k,n);const lvs=()=>avg(G.party.map(b=>b.lv+b.xp/xpNext(b.lv))),was=lvs(),F=new Fight(o),r=await F.run(v);return{win:!!r.win,turns:F.turn,full:F.filled||0,used:v.used,up:lvs()-was,left:F.mine.filter(f=>f.hp>0).length,F};}
   async function rate(mine,o,skill,extra){let w=0;const t=[];for(let i=0;i<N;i++){const r=await fight(mine(),o(),skill,extra);if(r.win)w++;t.push(r.turns);}return{win:w/N,turns:avg(t)};}
 
   // ── who you could plausibly have, and whom you'd meet, chapter by chapter ──
@@ -87,17 +87,18 @@ vm.runInContext(`(${async function(section,N){
   const read=t=>new Function('env',`with(env)return (${t})`)(new Proxy({},{has:(_,k)=>typeof k==='string'&&(k in known||!(k in globalThis)&&k!=='BUGS'),get:(_,k)=>known[k]||k}));
   if(section==='all'||section==='badges'){
     head('THE EIGHT BADGE FIGHTS, first try, with the team from tools/bosses.js (each starter once)');
-    out('  best alone = your best single bug against all of them, with the same bag; caught = a team of five or six you could have caught by then, casual / sharp\n');
-    out(' crest   bugs  levels              off  casual  sharp   turns  bugs left  items  HUM full   levels won   each starter     caught       best alone       types that beat most of them');
+    out('  (tries) = how often somebody who never presses has to come back, with the help for every loss; best alone = your best single bug against all of them, with the same bag; caught = a team of five or six you could have caught by then, casual / sharp\n');
+    out(' crest   bugs  levels              off (tries)  casual  sharp   turns  bugs left  items  HUM full   levels won   each starter     caught       best alone       types that beat most of them');
     for(const b of BADGES){if(ONLY&&b.crest!==ONLY)continue;
-      const S=['firefly','ambush','strider'],sum={off:[],casual:[],sharp:[]},per=[],tu=[],le=[],it=[],fu=[],up=[],n=Math.ceil(N/3);let o;
-      for(START of S){o=read(b.text);const mine=()=>b.team.map(([id,lv])=>[id==='START'?START:id,lv]);
+      const S=['firefly','ambush','strider'],sum={off:[],casual:[],sharp:[]},per=[],tu=[],le=[],it=[],fu=[],up=[],tries=[],n=Math.ceil(N/3);let o;
+      for(START of S){o=read(b.text);const mine=()=>partyOf(b,START);
+        for(let i=0;i<n;i++){let k=0;for(;;){const r=await fight(k?null:mine(),Object.assign({kind:'trainer',tries:k},read(b.text)),'off',{bag:k?null:b.bag});k++;if(r.win||k>=12)break;healParty();}tries.push(k);}
         for(const k in sum){let w=0;for(let i=0;i<n;i++){const r=await fight(mine(),Object.assign({kind:'trainer'},read(b.text)),k,{bag:b.bag});if(r.win)w++;if(k==='casual'){tu.push(r.turns);le.push(r.left);it.push(r.used);fu.push(r.full);if(r.win)up.push(r.up);}}sum[k].push(w/n);}
         per.push(sum.casual[sum.casual.length-1]);}
-      START='firefly';o=read(b.text);const c=CH.find(x=>x.n===b.ch),pool=[];for(const k of['casual','sharp']){let w=0;for(let i=0;i<n;i++)if((await fight(team(c,b.team[0][1]),Object.assign({kind:'trainer'},read(b.text)),k,{bag:b.bag})).win)w++;pool.push(w/n);}
-      const lv=b.team[0][1],solo=[];for(const id of new Set(b.team.map(t=>t[0]).concat(b.near||[])))for(const real of id==='START'?S:[id]){let w=0;for(let i=0;i<40;i++)if((await fight([[real,lv]],Object.assign({kind:'trainer'},read(b.text)),'casual',{bag:b.bag})).win)w++;solo.push([real,w/40]);}
+      START='firefly';o=read(b.text);const c=CH.find(x=>x.n===b.ch),pool=[];for(const k of['casual','sharp']){let w=0;for(let i=0;i<n;i++)if((await fight(team(c,partyOf(b,'firefly')[0][1]),Object.assign({kind:'trainer'},read(b.text)),k,{bag:b.bag})).win)w++;pool.push(w/n);}
+      const lv=partyOf(b,'firefly')[0][1],solo=[];for(const real of new Set(S.concat(...S.map(s=>partyOf(b,s).map(t=>t[0]))))){let w=0;for(let i=0;i<40;i++)if((await fight([[real,lv]],Object.assign({kind:'trainer'},read(b.text)),'casual',{bag:b.bag})).win)w++;solo.push([real,w/40]);}
       solo.sort((x,y)=>y[1]-x[1]);const T=Object.keys(TYPES).map(t=>[t,o.team.filter(e=>TYPES[t].strong.includes(BUGS[e[0]].type)).length]).sort((x,y)=>y[1]-x[1]).slice(0,3).map(e=>e.join(' ')).join(', ');
-      out(` ${b.crest.padEnd(8)} ${o.team.length}   ${o.team.map(e=>e[1]).join(' ').padEnd(18)} ${pct(avg(sum.off))}  ${pct(avg(sum.casual))}   ${pct(avg(sum.sharp))}   ${avg(tu).toFixed(1).padStart(4)}   ${avg(le).toFixed(1)} of ${b.team.length}   ${avg(it).toFixed(1)}    ${avg(fu).toFixed(2)}      ${avg(up).toFixed(1)}       ${per.map(pct).join(' ')}   ${pool.map(pct).join(' ')}   ${solo[0][0]} ${pct(solo[0][1])}   ${T}`);
+      out(` ${b.crest.padEnd(8)} ${o.team.length}   ${o.team.map(e=>e[1]).join(' ').padEnd(18)} ${pct(avg(sum.off))} (${avg(tries).toFixed(1)})   ${pct(avg(sum.casual))}   ${pct(avg(sum.sharp))}   ${avg(tu).toFixed(1).padStart(4)}   ${avg(le).toFixed(1)} of ${partyOf(b,'firefly').length}   ${avg(it).toFixed(1)}    ${avg(fu).toFixed(2)}      ${avg(up).toFixed(1)}       ${per.map(pct).join(' ')}   ${pool.map(pct).join(' ')}   ${solo[0][0]} ${pct(solo[0][1])}   ${T}`);
     }
   }
   if(section==='all'||section==='hum'){
@@ -105,7 +106,7 @@ vm.runInContext(`(${async function(section,N){
     out(' ch   wild    trainer with 1 bug   2     3     4    badge fight');
     const all=[[],[],[],[],[],[]];for(const c of CH){const mid=Math.round((c.lv[0]+c.lv[1])/2),r=[],b=BADGES.find(x=>x.ch===c.n);
       for(const k of[0,1,2,3,4]){const f=[];for(let i=0;i<N;i++)f.push((await fight(team(c,mid),{kind:k?'trainer':'wild',team:some(c.foes.concat(c.foes),k||1).map(id=>[id,mid-rint(0,k?2:3)])},'casual')).full);r.push(avg(f));all[k].push(avg(f));}
-      if(b){const f=[];for(let i=0;i<N;i++)f.push((await fight(b.team.map(([id,lv])=>[id==='START'?'firefly':id,lv]),Object.assign({kind:'trainer'},read(b.text)),'casual',{bag:b.bag})).full);r.push(avg(f));all[5].push(avg(f));}
+      if(b){const f=[];for(let i=0;i<N;i++)f.push((await fight(partyOf(b,'firefly'),Object.assign({kind:'trainer'},read(b.text)),'casual',{bag:b.bag})).full);r.push(avg(f));all[5].push(avg(f));}
       out(`${String(c.n).padStart(3)}   ${r.map(x=>x.toFixed(2)).join('    ')}`);}
     out(`all   ${all.map(x=>avg(x).toFixed(2)).join('    ')}`);
   }

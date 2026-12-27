@@ -1595,7 +1595,7 @@ async function queenTalk(s){
   await s.say('antqueen','The door to *Mother*? Then We must *vote*. Somebody has to be *against* you.');
   s.bars(false);
   const nm=['','GARY','MOONLIGHT','NUMBER NINE'][G.flags.c10_antname||0]||'SOMEBODY SMALL';
-  await s.battle({name:'HER MANYNESS',sprite:'bug:antqueen',who:'antqueen',team:[['springtail',49],['leafcutter',49],['weaver',49],['armyant',49],['bullet',50],['antqueen',52]],bg:'ant',music:'boss',boss:true,money:2600,intro:'Nobody? ...*Us*, then.',lose:'The vote is *yes!* Eleven million to *one*.',
+  await s.battle({name:'HER MANYNESS',sprite:'bug:antqueen',who:'antqueen',team:[['leafcutter',45],['springtail',49],['weaver',49],['armyant',49],['bullet',50],['antqueen',52]],bg:'ant',music:'boss',boss:true,money:2600,intro:'Nobody? ...*Us*, then.',lose:'The vote is *yes!* Eleven million to *one*.',
     events:[{when:'hp',index:5,below:.55,once:true,do:async ui=>{ui.sfx('bell');await ui.say('antqueen','ORDER! All in *favor* of the giant?');ui.shake&&ui.shake(4,30);ui.sfx('crowd');await ui.say('cm0','^AYE!^',{name:'ELEVEN MILLION ANTS',pic:null});await ui.say('antqueen','And *against?*');await ui.say('noname','...nay.',{name:'A VERY SMALL VOICE'});}}]});
   s.flag('c10_crest',true);G.quest='c10_deep';World.refresh();s.bars(true);await s.pan(13,6,1);s.sfx('applause');
   s.spawn({id:'nay',sprite:'c10:leafcutter:crumb',x:7,y:12,dir:'right'});await s.walk('nay','r4 u1',{speed:12});s.face('nay','up');await s.wait(20);
