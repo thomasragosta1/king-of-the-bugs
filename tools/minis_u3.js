@@ -106,7 +106,7 @@ function helpers(worse){
   function sort(name,seed){Math.random=die(seed);const h=new Head(name,seed),W=WRONG[name];Scenes.push('sorting',{must:true});const s=Scenes.top;Main.draw();UI.fire='go';Main.draw();
     const out={goes:1,clean:true,t:[],hearts:0,far:[]};let from=0,t=0,cur=null,when=0,ans=null,booms=0,fresh=0,was='';
     for(;t<60*900;t++){const g=s.go;
-      if(s.st==='done'){if(s.n<=1){out.t.push(t-from);if(s.r.win){out.won=true;out.hearts=g.life-g.bad;out.score=s.r.score;out.bad=g.bad;break;}out.clean=false;out.far.push(g.sorted/g.count);}if(s.n>42){if(out.goes>=6)break;out.goes++;from=t;Main.draw();UI.fire=s.args.must&&0?'':'two';Main.draw();if(s.st==='done'){UI.fire='one';Main.draw();}cur=null;booms=0;was='';fresh=0;}step();continue;}
+      if(s.st==='done'){if(s.n<=1){out.t.push(t-from);if(s.r.win){out.won=true;out.hearts=g.life-g.bad;out.score=s.r.score;out.bad=g.bad;break;}out.clean=false;out.far.push(g.sorted/g.count);}if(s.n>42){if(out.goes>=6)break;out.goes++;from=t;Main.draw();UI.fire='one';Main.draw();cur=null;booms=0;was='';fresh=0;}step();continue;}
       if(name==='hammer'){step(t%10===0?'a':null);continue;}
       if(g.fin&&!g.over){step(g.fin.st==='wait'&&g.fin.n%50===49?'down':null);continue;}
       const c=g.cur,at=JSON.stringify(g.at);if(at!==was){if(was&&Object.keys(g.at).length===Object.keys(JSON.parse(was)).length)fresh=3;was=at;}
