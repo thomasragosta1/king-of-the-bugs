@@ -175,7 +175,10 @@ import XCTest
         shot("share-sheet")
         XCTAssertTrue(there, "the share sheet. What is there: \(app.debugDescription.prefix(6000))")
         let close = app.buttons["Close"].firstMatch
-        if close.exists, close.isHittable { close.tap() } else { sheet.swipeDown(velocity: .fast) }
+        print("PROBE sheet \(sheet.frame), close there \(close.exists), can be tapped \(close.exists && close.isHittable) \(close.exists ? "\(close.frame) \(close.identifier)" : "")")
+        print("PROBE sheet buttons: " + app.buttons.allElementsBoundByIndex.map { "\($0.label)/\($0.identifier) \($0.frame) \($0.isHittable)" }.joined(separator: " | "))
+        print("PROBE sheet tree: " + app.debugDescription.replacingOccurrences(of: "\n", with: " ~ ").prefix(9000))
+        if close.exists, close.isHittable { print("PROBE sheet: a tap on Close"); close.tap() } else { print("PROBE sheet: a swipe"); sheet.swipeDown(velocity: .fast) }
         let gone = Date().addingTimeInterval(10)
         while sheet.exists, Date() < gone { Thread.sleep(forTimeInterval: 0.3) }
         // It stayed 2 times out of 69, both times on a Mac that had far too much to do (see ci/calm.sh). If it does that again, this says what was on the screen,
