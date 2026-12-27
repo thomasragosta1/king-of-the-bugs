@@ -546,19 +546,19 @@ async function dentistTalk(s){
 
 // ═══ ROUND TWO: LA TORMENTA ══════════════════════════════════
 /** Hold my wool. Left, right, left, right. She starts at the speed of an old lady and doesn't stay there. */
-const WOOL={n:28,say:[[0,'*Left* hand. Now the *right*.'],[8,'My boy\'s on tonight. He does the *shouting*.'],[19,'...'],[23,'^FASTER, DEAR^']],bg:null,lap:null,cv:null};
-/** Seconds between pulls, more or less */
-const woolBeat=n=>n<15?34:n<19?22:Math.max(5,14-(n-19));
+const WOOL={n:22,storm:13,say:[[0,'*Left* hand. Now the *right*.'],[5,'My boy\'s on tonight. He does the *shouting*.'],[12,'...'],[16,'^FASTER, DEAR^']],bg:null,lap:null,cv:null};
+/** Frames between two pulls: 8 slow ones, 4 quicker ones, and then the storm */
+const woolBeat=n=>n<8?34:n<12?22:Math.max(5,14-(n-12));
 Scenes.register('ch08b_wool',{
   enter(){Object.assign(this,{c:0,n:0,wait:30,idle:0,buf:null,dip:[0,0],zip:null,end:0,r:4,say:0,sayT:0,flash:0});},
-  update(){this.c++;for(const i of[0,1])this.dip[i]*=.84;this.sayT++;if(this.flash>0)this.flash--;if(this.zip&&++this.zip.t>9)this.zip=null;const F=typeof Test!=='undefined'&&Test.fast;
+  update(){const W=WOOL;this.c++;for(const i of[0,1])this.dip[i]*=.84;this.sayT++;if(this.flash>0)this.flash--;if(this.zip&&++this.zip.t>9)this.zip=null;const F=typeof Test!=='undefined'&&Test.fast;
     if(this.end){this.end++;if(this.end===70){this.say=-1;this.sayT=0;Sfx('ding',{v:.5});}if(this.end>(F?72:96)&&(F||this.end>500||Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Sfx('next');Scenes.pop();}return;}
     const want=this.n%2?'right':'left',tap=Input.tap;let d=['left','right'].find(k=>Input.pressed(k))||null;if(tap){d=tap.x<GW/2?'left':'right';Input.tap=null;}if(!d&&Input.pressed('a'))d=want;if(d)this.buf=d;
-    if(this.wait>0){this.wait--;return;}this.idle++;const b=woolBeat(this.n);if(this.buf&&this.buf!==want){this.buf=null;this.dip[want==='left'?1:0]=-3;Sfx('click',{v:.4,r:.7});}if(!this.buf&&this.idle<(F?1:this.n<15?84:this.n<19?40:b))return;
-    const i=want==='left'?0:1;this.buf=null;this.idle=0;this.n++;this.wait=F?0:b;this.dip[i]=9;this.zip={i,t:0};this.r=4+this.n*.62+Math.max(0,this.n-17)*2.7;Sfx('whoosh',{v:.3,r:.8+this.n*.035});if(this.n<20)Sfx('tick',{v:.4,r:.8+this.n*.03});
-    if(this.n>=20){Fx.shake(1+(this.n-20)*.6,8);if(this.n===20||this.n===24){Sfx('thunder',{v:.7});this.flash=10;}}
+    if(this.wait>0){this.wait--;return;}this.idle++;const b=woolBeat(this.n);if(this.buf&&this.buf!==want){this.buf=null;this.dip[want==='left'?1:0]=-3;Sfx('click',{v:.4,r:.7});}if(!this.buf&&this.idle<(F?1:this.n<8?50:this.n<12?25:b))return;
+    const i=want==='left'?0:1;this.buf=null;this.idle=0;this.n++;this.wait=F?0:b;this.dip[i]=9;this.zip={i,t:0};this.r=4+this.n*.7+Math.max(0,this.n-11)*2.75;Sfx('whoosh',{v:.3,r:.8+this.n*.045});if(this.n<W.storm)Sfx('tick',{v:.4,r:.8+this.n*.045});
+    if(this.n>=W.storm){Fx.shake(1+(this.n-W.storm)*.55,8);if(this.n===W.storm||this.n===W.storm+5){Sfx('thunder',{v:.7});this.flash=10;}}
     const k=WOOL.say.findIndex(q=>q[0]===this.n);if(k>=0){this.say=k;this.sayT=0;}if(this.n===WOOL.n){this.end=1;Sfx('thud');Fx.shake(5,16);}},
-  draw(){const W=WOOL,c=this.c,mad=clamp((this.n-18)/8,0,1)*(this.end?clamp(1-this.end/30,0,1):1);
+  draw(){const W=WOOL,c=this.c,mad=clamp((this.n-11)/8,0,1)*(this.end?clamp(1-this.end/30,0,1):1);
     if(!W.bg){W.bg=pxCanvas(240,216,p=>{const w=ramp('#6c84a0'),l=[ramp('#4c98a8'),ramp('#6c70b8'),ramp('#d06850')],b=ramp('#a8683c'),f=ramp('#a4b4bc');p.rect(0,0,240,216,w[2]);for(let j=0;j<7;j++)for(let i=0;i<13;i++)p.rect(i*20-(j%2)*10,j*18,19,17,(i+j)%5?w[2]:w[3]);
         for(let i=0;i<9;i++){const q=l[Math.floor(i/3)%3],x=i*27-1;p.rect(x,-4,26,104,q[1]);p.rect(x+2,-2,22,100,q[2]);p.rect(x+2,-2,1,100,q[3]);for(let k=0;k<4;k++)p.rect(x+7,8+k*3,12,1,q[0]);p.rect(x+6,26,14,8,'#f0e8d0');p.rect(x+8,29,[9,6,8][i%3],1,'#685c70');p.rect(x+20,48,2,8,q[0]);}
         p.rect(0,100,240,116,f[2]);for(let j=0;j<8;j++)for(let i=0;i<9;i++)p.rect(i*30-(j%2)*15,100+j*15,29,14,(i*3+j)%4?f[2]:f[3]);p.rect(0,98,240,3,w[0]);
@@ -577,8 +577,6 @@ Scenes.register('ch08b_wool',{
     for(let k=0;k<rows;k++)yarn(H[0].x+4,H[0].y-10+k*1.5,H[1].x-4,H[1].y-10+k*1.5,16+k*1.3,k);
     if(!this.end){const i=this.zip?this.zip.i:this.n%2,h=H[i];yarn(h.x+(i?-6:6),h.y-26,bx,by-R*.6,this.zip?-10+this.zip.t:-4+Math.sin(c*.1)*2,this.c>>1,2);}
     H.forEach((h,i)=>g.drawImage(W.hand[i],Math.round(h.x-(i?34:70)),Math.round(h.y-34)));
-    // which hand
-    if(this.n<2&&this.wait<=6){const i=this.n%2,h=H[i],x=Math.round(h.x+(i?-1:-1)),y=Math.round(h.y-50+Math.sin(c*.2)*2),dx=i?1:-1;g.fillStyle='#1c1430';g.fillRect(x-9,y-8,18,17);g.fillRect(x-8,y-9,16,19);g.fillStyle='#ffe068';g.fillRect(x-8,y-8,16,15);g.fillStyle='#d89c28';g.fillRect(x-8,y+6,16,2);g.fillStyle='#1c1430';for(let q=0;q<5;q++)g.fillRect(x+dx*(4-q*2)-1,y-1-q,2,1+q*2);}
     X.imageSmoothingEnabled=false;X.drawImage(W.cv,0,0,480,432);if(this.flash>0){X.globalAlpha=this.flash/14;X.fillStyle='#e8d0ff';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
     const t=this.say<0?'There. All *done*, dear.':this.end&&this.end<70?'':W.say[this.say][1];if(t){UI.panel(8,324,464,100,'box');const nw=textW('OLD LADY',18,'bold')+24;cutRect(22,311,nw,24,'#262a3c',4);cutRect(24,313,nw-4,20,(FRAMES[Opts.frame]||FRAMES[0])[0],3);T('OLD LADY',22+nw/2,329,18,'#fff','center','bold');Dialog.rich(wrap(t,420,22),30,366,Math.floor(this.sayT*1.2),c);}
     if(this.c<16){X.globalAlpha=1-this.c/16;X.fillStyle='#0c0818';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}},
