@@ -438,10 +438,10 @@ async function tess(s){
   await s.camBack(20);await s.say('tess9','*BETTER, ISN\'T IT!* Get a stamp from DJ Shh to go *up!*');s.bars(false);if(Opts.help)s.toast(QUESTS.c9_disco.text(),{life:180,color:'#3a4a80'});s.refresh();
 }
 async function djTalk(s){
-  if(!flag('c9_phones')){await s.read('He\'s dancing as hard as he can. He points at your *ears*, and then at the woman with the headphones.');return;}
+  if(!flag('c9_phones')){await s.read('She\'s dancing as hard as she can. She points at your *ears*, and then at the woman with the headphones.');return;}
   if(flag('c9_dj')){await s.say('dj9',G.quest==='c9_office'?'The elevator *up* is over on the right. Show it your stamp!':L4('The boss came down here once. She listened to one whole song. Then she said "don\'t stop", and went back up.','Any requests? I\'ve got *loud*, and I\'ve got *secretly* loud.'));return;}
   await s.battle({name:'DJ SHH',sprite:'ch09_dj',who:'dj9',team:[['cricket',38],['jumper',38],['cicada',39]],bg:'ch09_club',music:'neon',money:900,intro:'You want a stamp? House rules! Last bug *dancing* wins!',lose:'Rewind. *Rewind!*'});
-  setFlag('c9_dj');s.burst('player','note',20,{c:'#ffe060'});s.sfx('stamp');await s.read('He stamps a purple *moon* on your hand.');
+  setFlag('c9_dj');s.burst('player','note',20,{c:'#ffe060'});s.sfx('stamp');await s.read('She stamps a purple *moon* on your hand.');
   await s.say('dj9','Thirty-nine\'s full of singers, in *jars*. Send them *down!* The elevator\'s on the *right!*');await s.quest('c9_office');
 }
 async function derek(s,e){if(flag('c9_derek'))await s.say('derek9','I was never here. *You* were never here. Great song.');else await World.trainerFight(s,e);}

@@ -842,7 +842,7 @@ async function champMatch(s,i,again){
   const L=LADDER[i],lv=LV(i),C=CAST[L.w],spr=C.sprite,n=L.t.length;s.rest('bugdome',4,8,'up');
   await curtainUp(s,5);for(const id of['elrey','ch08b_campeon'])if(World.ent(id))s.despawn(id);RING.vip=0;tron({m:'word',t:again?'BY POPULAR|DEMAND':'MATCH|'+(i+1),k:again?3:5});s.music('dome');HYPE.to=1;await s.fadeIn(16);await s.wait(36);
   s.place('player',15,17,'right');s.hide('player',false);const bug=spr.startsWith('bug:');s.spawn(Object.assign({id:'foe',sprite:spr,x:19,y:17,dir:'left'},bug?{bugSprite:spr.slice(4)}:{}));if(L.s2)s.spawn({id:'foe2',sprite:CAST[L.s2].sprite,x:19,y:18,dir:'left'});
-  RING.flames=90;s.sfx('crowd');wave();tron({m:'vs',a:'player',b:spr,t:L.n});lights(.2);await s.wait(30);await s.pan(17,17,40);await s.say(BA,again?`They're *BACK!* It's *${L.n}!*`:`*${ringName()}!* Against! *${L.n}!*`);if(!again)await talk(s,L.pre);else await s.wait(10);s.sfx('bell');
+  RING.flames=90;s.sfx('crowd');wave();tron({m:'vs',a:'player',b:spr,t:L.n});lights(.2);await s.wait(30);await s.pan(17,17,40);await s.say(BA,again?`*BACK AGAIN!* It's *${L.n}!*`:`*${ringName()}!* Against! *${L.n}!*`);if(!again)await talk(s,L.pre);else await s.wait(10);s.sfx('bell');
   await s.battle({name:L.n,sprite:spr,sprite2:L.s2&&CAST[L.s2].sprite,who:L.w,team:L.t.map((id,j)=>[id,Math.min(75,lv-(j<2?1:0))]),bg:'dome',music:i>14?'champion':i%3===2?'boss':'trainer',boss:i>13,money:1500+i*150,intro:L.i,lose:L.l});
   s.sfx('bell');HYPE.to=1;wave();RING.conf=200;tron({m:'name',b:'player',t:splitName(),c:'#8c2848',d:'#d84868'});await s.wait(40);
   if(!again){setFlag('c8b_ladder',i+1);}
