@@ -358,6 +358,7 @@ Size is the footprint in tiles; art may be taller. `door N` = door is N tiles fr
 | `bigflower` | 1×1 | animated · 4 variants · options: color |
 | `sunflower` | 1×1 | animated · 2 variants · options: color |
 | `tulip` | 1×1 | animated · 4 variants · options: color |
+| `tulip_shy` | 1×1 | animated · options: color, k (0 peeks, 1 has feet, 2 stands out of line) |
 | `flowerbed` | 2×1 | 3 variants · options: color |
 | `mushroom_s` | 1×1 | 4 variants · options: c |
 | `mushroom_m` | 1×1 | 3 variants · options: c, gill |

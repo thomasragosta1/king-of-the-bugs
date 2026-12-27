@@ -511,9 +511,16 @@ defObj('sunflower',{w:1,h:1,variants:2,frames:4,fps:2,size:[24,42],art(p,o,v,f){
   const c=ramp(o.color||'#f8c020'),w=SWAY[f],x=11+w,y=v?13:11;stem(p,11,y,39,w,STEM);daisy(p,x,y,10.5,10,c,'#7a4424',.46);p.set(x-2,y-1,'#c88848');p.set(x,y-2,'#c88848');p.set(x+1,y+1,'#4c2818');p.set(x-1,y+2,'#4c2818');done(p,12,39,7,2);}});
 /** One tulip head. */
 function tulipHead(p,x,y,c){p.poly([[x-3,y-3],[x-1.5,y-1],[x,y-4],[x+2.5,y-1],[x+4,y-3],[x+4,y+2],[x+2,y+4],[x-1,y+4],[x-3,y+2]],c[2]);p.rect(x-3,y-2,1,4,c[3]);p.rect(x-1,y-2,2,5,c[3]);p.set(x-1,y-2,c[4]);p.rect(x+3,y-1,1,3,c[1]);p.rect(x-1,y+3,3,1,c[1]);}
+function tulipPlant(p,u,w,c){p.poly([[7,u+24],[1,u+15],[2,u+11],[6,u+17],[8,u+24]],STEM[2]);p.line(2,u+13,6,u+21,STEM[3]);p.poly([[8,u+24],[13,u+17],[14,u+13],[11,u+18],[8,u+23]],STEM[1]);p.curve(7,u+24,7,u+16,7+w,u+10,STEM[2]);p.curve(8,u+24,8,u+16,8+w,u+10,STEM[1]);tulipHead(p,7+w,u+6,c);}
 /** color:'#hex' */
 defObj('tulip',{w:1,h:1,variants:4,frames:4,fps:2,size:[16,26],art(p,o,v,f){
-  const c=ramp(o.color||['#f05068','#f8c838','#f088c0','#a468e0'][v]);p.poly([[7,24],[1,15],[2,11],[6,17],[8,24]],STEM[2]);p.line(2,13,6,21,STEM[3]);p.poly([[8,24],[13,17],[14,13],[11,18],[8,23]],STEM[1]);p.curve(7,24,7,16,7+SWAY[f],10,STEM[2]);p.curve(8,24,8,16,8+SWAY[f],10,STEM[1]);tulipHead(p,7+SWAY[f],6,c);done(p,8,23,6,1.8);}});
+  tulipPlant(p,0,SWAY[f],ramp(o.color||['#f05068','#f8c838','#f088c0','#a468e0'][v]));done(p,8,23,6,1.8);}});
+/** Somebody hiding as a tulip. For three quarters of a second out of two and a half she gives herself away. k: 0 peeks out of the flower · 1 shifts her feet · 2 only blinks, but stands half a tile out of line. color */
+defObj('tulip_shy',{w:1,h:1,frames:40,fps:4,size:[16,34],art(p,o,v,f){
+  const k=o.k|0,w=SWAY[(f>>1)%4],now=f%10>(k===2?8:6),up=k===2?0:k===1&&now?5:8,x=7+w,y=up+6;tulipPlant(p,up,w,ramp(o.color));
+  if(k===1&&now){const q=f%2;p.rect(5,up+25,1,2+q,'#2a1c18');p.rect(10,up+25,1,3-q,'#2a1c18');p.rect(3,up+26+q,3,1,'#2a1c18');p.rect(10,up+27-q,3,1,'#2a1c18');}
+  if(k!==1&&now)for(const d of[-2,1]){p.rect(x+d,y-2,2,3,'#ffffff');p.rect(x+d+(f%10===8?0:1),y-1,1,2,'#201428');}
+  done(p,8,k===2?23:31,6,1.8);}});
 /** A little stone-edged garden bed. color:'#hex' plants it all one colour. */
 defObj('flowerbed',{w:2,h:1,variants:3,size:[36,24],art(p,o,v){
   const S=ramp('#b8b0a8');p.rect(3,10,30,8,'#7a5238');
