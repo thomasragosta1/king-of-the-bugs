@@ -7,6 +7,7 @@ import WebKit
 final class Probe: UILabel {
     private weak var web: WKWebView?
     private var timer: Timer?
+    private var looks = 0   // while the app is away the last words stay here: the number tells old ones from new ones
 
     init(_ web: WKWebView) {
         self.web = web
@@ -21,12 +22,13 @@ final class Probe: UILabel {
 
     private func look() {
         guard let web, let window = web.window else { return }
+        looks += 1
         web.callAsyncJavaScript("""
         if(typeof Scenes==='undefined'||!Scenes.top)return null;
         const r=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundingClientRect();return[b.left,b.top,b.width,b.height]},p=World.player;
-        return JSON.stringify({scene:Scenes.top.name,busy:!!Dialog.active||Script.running>0,quest:G.quest||'',map:World.map?World.map.id:'',x:p?p.x:-1,y:p?p.y:-1,slot:Save.latest()===null?-1:Save.latest(),
+        return JSON.stringify({n,scene:Scenes.top.name,busy:!!Dialog.active||Script.running>0,quest:G.quest||'',map:World.map?World.map.id:'',x:p?p.x:-1,y:p?p.y:-1,slot:Save.latest()===null?-1:Save.latest(),
           errors:Main.errs,picture:r('#c'),pad:r('#pad'),a:r('#ab .a'),b:r('#ab .b'),menu:r('#mid button'),box:r('#code textarea'),app:typeof App!=='undefined',focus:document.hasFocus(),scroll:[...scr]});
-        """, arguments: ["scr": [web.scrollView.contentOffset.x, web.scrollView.contentOffset.y, window.safeAreaInsets.top, window.safeAreaInsets.bottom]], in: nil, in: .page) { [weak self] r in
+        """, arguments: ["n": looks, "scr": [web.scrollView.contentOffset.x, web.scrollView.contentOffset.y, window.safeAreaInsets.top, window.safeAreaInsets.bottom]], in: nil, in: .page) { [weak self] r in
             if case .success(let v) = r, let t = v as? String { self?.accessibilityLabel = t }
         }
     }

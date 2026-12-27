@@ -7,7 +7,7 @@ import XCTest
 
     /// What App/Probe.swift says about the game
     struct Look: Decodable {
-        var scene: String, busy: Bool, quest: String, map: String, x: Int, y: Int, slot: Int, errors: Int
+        var n: Int, scene: String, busy: Bool, quest: String, map: String, x: Int, y: Int, slot: Int, errors: Int
         var picture: [Double], pad: [Double], a: [Double], b: [Double], menu: [Double], box: [Double]?, app: Bool, focus: Bool, scroll: [Double]
     }
 
@@ -37,6 +37,15 @@ import XCTest
         }
         shot("stuck")
         throw Failed(description: "waited \(Int(seconds)) s for \(what), but it is \(String(describing: last))")
+    }
+
+    /// Back from another app. What the probe says at first can be from before, so this waits for two new looks. Then the game has to be there, with the keys.
+    @discardableResult private func returned(_ what: String, _ ok: (Look) -> Bool) throws -> Look {
+        let old = try until("the probe") { _ in true }.n
+        try until("news from the probe") { $0.n >= old + 2 }
+        let l = try until(what + ", and it hears the keys: without that a keyboard or a game controller does nothing", within: 5) { ok($0) && $0.focus }
+        XCTAssertEqual(l.errors, 0)
+        return l
     }
 
     private func point(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
@@ -115,9 +124,7 @@ import XCTest
         shot("home-screen")
         app.activate()
         XCUIDevice.shared.orientation = .portrait
-        let back = try until("the same place as before") { $0.scene == "world" && $0.picture[0] < 40 && $0.map == there.map }
-        XCTAssertEqual(back.errors, 0)
-        XCTAssertTrue(back.focus, "without this a keyboard or a game controller does nothing")
+        let back = try returned("the same place as before") { $0.scene == "world" && $0.picture[0] < 40 && $0.map == there.map }
         Thread.sleep(forTimeInterval: 1)
         shot("back-again")
         XCTAssertTrue(app.state == .runningForeground)
@@ -201,9 +208,7 @@ import XCTest
         Thread.sleep(forTimeInterval: 5)
         shot("privacy-page")
         app.activate()
-        let back = try until("the game again") { $0.scene == "about" }
-        XCTAssertEqual(back.errors, 0)
-        XCTAssertTrue(back.focus)
+        try returned("the game again") { $0.scene == "about" }
     }
 
     /// The one real text box in the game brings up the keyboard. When it goes away, the picture has to be where it was.

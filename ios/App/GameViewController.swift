@@ -203,12 +203,14 @@ final class GameViewController: UIViewController, BridgeHost {
         guard presentedViewController == nil, viewIfLoaded?.window != nil else { return done("fail") }
         let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
         sheet.completionWithItemsHandler = { [weak self] _, ok, _, error in
-            done(error != nil ? "fail" : ok ? "done" : "cancel")
+            let how = error != nil ? "fail" : ok ? "done" : "cancel"
+            self?.log.log("the share sheet closed: \(how, privacy: .public)")
+            done(how)
             self?.takeKeys()
         }
         sheet.popoverPresentationController?.sourceView = view   // never used on an iPhone, but without it an iPad would crash
         sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
-        present(sheet, animated: true)
+        present(sheet, animated: true) { [weak self] in self?.log.log("the share sheet is open") }
     }
 
     // MARK: coming and going
