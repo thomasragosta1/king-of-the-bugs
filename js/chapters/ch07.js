@@ -958,6 +958,7 @@ function pitTick(){
   if(!calm()){if(Sand.brake>0){Sand.brake--;Sand.v*=.74;}else Sand.v+=clamp(to-Sand.v,-.09,.09);Sand.p+=Sand.v*.9;}
   // a thumb that is still down after a ride doesn't send you off again at once
   const g=Sand.grip;if(g){if(--g.n>0&&(g.d&&Input.dir()===g.d||g.hold&&Input.hold))World.lock=2;else Sand.grip=null;}
+  if(p.push>3&&!calm()&&PIT.flow(p.x,p.y))p.push=3;   // elsewhere, leaning on a wall slides you round its corner. Here that would be a move nobody asked for
   if(!p.moving){const d=PIT.carries(p.x,p.y);
     if(Sand.go){if(d){const n=Sand.n++;World.tryStep(p,d,Test.fast?1:n<2?6:n<6?4:3,true);Sand.d=d;p.dir=DIRN[n%4];p.run=false;if(n%2===0)World.burst(p.px+8,p.py+14,'dust',2,{c:'#fff0c0'});if(n%11===1)Sfx('wind',{v:.5,pitch:1+n*.035});}
       else{const r=Sand.go;Sand.go=null;r();}}

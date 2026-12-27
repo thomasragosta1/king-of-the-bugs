@@ -1,7 +1,7 @@
 // The Old Antlion's pit (js/chapters/ch07.js), taken out of the running game and searched to the last tile. Run it after any change to the map, the drums or the sand.
 //   the search     every tile there is, the sand running either way, the family stairs shut and open: is there a way to him from everywhere, and a way back up?
 //   the puzzle     the shortest way in decisions, and how long people without a plan take: somebody curious, dice, somebody who stomps on everything, somebody who never does
-//   the engine     every single move of a game from the top is made in the real game and has to end where the search says it does
+//   the engine     every single move of a game from the top is made in the real game and has to end where the search says it does. Leaning on a rock does nothing
 //   old saves      a save on every tile of the map, walls too, with the old flags in every mix: does it land somewhere with a way to him?
 //   the fights     lose each of the three: you start again next to it. Leave the pit in the middle and come back. Give me a minute, and up again
 //   after it       nothing runs any more, and every tile, thing and hole can be walked to
@@ -124,6 +124,9 @@ const PICS=(K,K2,K3)=>{const stomp="World.player.dir=P_.turn(World.player.x,Worl
     console.log('\nTHE ENGINE');
     const L=[];for(const[g,o]of[[S,0],[O,1]]){const P=new Set(['top-']);for(const k of P)for(const e of g.N.get(k).out)P.add(e.to);for(const k of P)for(const e of g.N.get(k).out)if(k!=='nest+')L.push([...e.at,k.endsWith('+')?1:0,e.m,...e.end,e.to.endsWith('+')?1:0,o]);}
     const wr=await p.evaluate(replay,L);say(!wr.length,`${L.length} moves made in the real game, all of them end where the search says`+(wr.length?', but '+wr.length+' do not: '+wr.slice(0,6).map(w=>w.join(' ')).join(' | '):''));
+
+    {const H=[];for(const k of S.play){const n=S.N.get(k);if(n.firm)continue;for(const d of DN)if(!n.out.some(e=>e.m===d)&&!X.shut.free[id(n.x+D[d][0],n.y+D[d][1])])H.push([n.x,n.y,n.u,d]);}
+      const w=await p.evaluate(async L=>{const w=[];Test.fast=false;await P_.start(22,3,{c7_shade:1,c7_metant:1,c7_stamped:1},'c7_truck');for(const[x,y,u,d]of L){setFlag('c7_up',!!u);P_.goto(x,y);await Test.run(2,false);Input.press(d,'keys');await Test.run(45,false);Input.release(d);await Test.run(2,false);if(P_.at().join()!==[x,y,u].join())w.push(x+','+y+' '+d+' > '+P_.at());}return w;},H);say(!w.length,`${H.length} times leaning on something that is in the way, and never pushed off to the side`+(w.length?', but '+w.slice(0,6).join(' | '):''));}
 
     console.log('\nOLD SAVES');{const n=W*W,parts=[];for(let i=0;i<n;i+=225)parts.push([i,Math.min(n,i+225)]);const R=[];for(const q of parts)R.push(...await p.evaluate(saves,q));const miss=[],ta=back(S.N,q=>q.k.startsWith('nest')),tb=back(O.N,q=>q.k.startsWith('nest'));
       for(const[x,y,k,ok,m,ax,ay,u,g,c]of R){const G=g?O:S,s=G.land.get(id(ax,ay)*2+u);if(!ok||m!=='antlionpit'||!c&&(!s||!(g?tb:ta).has(s)))miss.push(`${x},${y} (${k}) > ${m} ${ax},${ay}`);}
