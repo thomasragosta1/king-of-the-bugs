@@ -156,7 +156,7 @@ defObj('ch09_duchess',{w:2,h:1,frames:2,fps:10,size:[44,46],light:{x:30,y:-12,r:
 // nobody hears a thing. While they breathe in (IN9, the Zs sink back) it is loud.
 // The guard by the elevator holds every third breath (HOLD9) and mutters.
 // One loud tile stirs them, two in a row wake them. Quiet steps and standing
-// still calm them down. Being caught costs one walk back to the last door.
+// still calm them down. A walk started with a tap stops at a loud tile. Being caught costs one walk back to the last door.
 const OUT9=80,IN9=70,HOLD9=60;
 /** How sleeper g is breathing now: {out, k: 0..1 how far through it, hold} */
 function breath9(g){const L=OUT9+IN9,c=(C9.bt||0)+(g.o.beat||0),t=g.o.hold?c%(L*3+HOLD9):c%L;if(t>=L*3)return{out:false,k:1,hold:true};const u=t%L;return u<OUT9?{out:true,k:u/OUT9}:{out:false,k:(u-OUT9)/IN9};}
@@ -167,7 +167,7 @@ function near9(x,y,r=6.5){let b=null,d=r;for(const o of sleepers9()){const k=Mat
 function noise9(x,y,n,r){if(slip9()){n*=.4;r*=.7;}C9.rings.push({x:x*TS+8,y:y*TS+10,r,t:0});if(deep9())return;const g=near9(x,y);if(!g)return;C9.v+=n;C9.who=g;}
 function step9(x,y){if(Script.running)return;const b=World.objs.find(o=>o.type==='squeaky_board'&&o.x===x&&o.y===y),run=World.player.run;
   if(C9.fresh){C9.fresh=false;C9.bt=0;} // everybody's breathing counts from your first step
-  if(b){const g=near9(x,y),snored=!!g&&breath9(g).out;Sfx('squeak',snored?{v:.25,r:1.15}:{});b.hurt=true;C9.jig=[b,8];if(snored)C9.rings.push({x:x*TS+8,y:y*TS+10,r:9,t:8});else noise9(x,y,.55,34);}if(run&&slip9())World.parts.push({k:'puff',x:x*TS+8,y:y*TS+14,t:0,life:14});else if(run){C9.ran=World.t;Sfx('step');noise9(x,y,.17,24);}if(!b&&(!run||slip9()))C9.v=Math.max(0,C9.v-.05);}
+  if(b){const g=near9(x,y),snored=!!g&&breath9(g).out;Sfx('squeak',snored?{v:.25,r:1.15}:{});b.hurt=true;C9.jig=[b,8];if(snored)C9.rings.push({x:x*TS+8,y:y*TS+10,r:9,t:8});else{noise9(x,y,.55,34);if(!deep9())World.path=null;}}if(run&&slip9())World.parts.push({k:'puff',x:x*TS+8,y:y*TS+14,t:0,life:14});else if(run){C9.ran=World.t;Sfx('step');noise9(x,y,.17,24);}if(!b&&(!run||slip9()))C9.v=Math.max(0,C9.v-.05);}
 function update9(){const p=World.player;if(!p)return;if(C9.map!==World.map.id){C9.map=World.map.id;C9.door=[p.x,p.y,p.dir];C9.v=0;C9.rings=[];C9.bang=null;C9.fresh=true;}
   C9.bt=(C9.bt||0)+1;for(const o of sleepers9()){const b=breath9(o),was=o.was;o.was=b.out;o.seed=(((b.out?b.k<.3?1:2:0)-Math.floor(World.t/30))%4+4)%4;if(b.out&&was===false&&!deep9()){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<8)Sfx('snore',{v:clamp(1-d/9,.15,.8),r:.8+(o.x%3)*.12});}} // the seed picks the frame in which the picture breathes along
   if(G.sprite==='ch09:ride'&&!Script.running)S.playAs(null);
