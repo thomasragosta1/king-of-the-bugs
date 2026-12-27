@@ -729,11 +729,11 @@ defMap('depot',{
 });
 thing('ch12_boxbig',{w:1,h:1,size:[34,34],frames:12,fps:4,paint(p){},live(p,o,f){const r=ramp('#d09c68'),k=f===3||f===4?1:0;box(p,3,6-k,28,8,18+k,r);p.rect(15,6-k,4,26+k,'#f4e0b8');for(const x of[8,12,22,26])p.ell(x,18,1.2,1.2,'#3a2030');if(f===7||f===8){p.rect(8,16,4,3,'#fff');p.rect(22,16,4,3,'#fff');p.rect(10,17,2,2,'#301828');p.rect(23,17,2,2,'#301828');}p.rect(6,23,10,6,'#fbf4e0');txt(p,'YOU',11,23.4,'#5c4858');p.outline('auto',{k:.42});p.behind=true;p.ell(17,31,15,2.4,'#1410324a');p.behind=false;}});
 /** Mailing yourself takes five stops, all over the hall. Anybody who works here can tell you the next one, and which way it is. */
-const ticksOut=()=>{const n={};for(const[id]of TICKS)if(!flag('c12_'+id.slice(5))){const w=way(...tickAt(id));n[w]=(n[w]||0)+1;}return Object.keys(n).map(w=>NUM[n[w]].toLowerCase()+' *'+w+'*').join(', ');};
+const ticksOut=()=>{const n={};for(const[id]of TICKS)if(!flag('c12_'+id.slice(5))){const w=way(...tickAt(id));n[w]=(n[w]||0)+1;}const k=Object.keys(n);return(n[k[0]]>1?'There are ':'There\'s ')+k.map(w=>NUM[n[w]].toLowerCase()+' *'+w+'*').join(', ');};
 const depotHint=()=>{const q=G.quest,L=q==='c12_window'?'*Window One* is open. Straight up the carpet, *'+way(29,8)+'*.':
   q==='c12_box'?'*Mr. Late* has *boxes*, at Lost and Found. He\'s *'+way(21,31)+'* of here.':
   q==='c12_form'?(flag('c12_f_c')?'Forms? Go back to *Desk A*. It\'s *'+way(5,18)+'* of here.':flag('c12_f_b')?'Forms? *Desk C* is next. It\'s *'+way(9,24)+'* of here.':flag('c12_f_a')?'Forms? *Desk B* is next. It\'s *'+way(13,18)+'* of here.':'The *form?* Start with *Desk A*. It\'s *'+way(5,18)+'* of here.'):
-  q==='c12_stamps'?(flag('c12_perf')?'Loose *stamps!* There\'s '+ticksOut()+'.':'*Stamps?* Miss Perf has them. She\'s *'+way(45,16)+'* of here.'):
+  q==='c12_stamps'?(flag('c12_perf')?'Loose *stamps!* '+ticksOut()+'.':'*Stamps?* Miss Perf has them. She\'s *'+way(45,16)+'* of here.'):
   q==='c12_weigh'?'All stamped? See *Mr. Heft*, at Parcels. He\'s *'+way(50,12)+'* of here.':'';return L?[L]:[];};
 async function arrive(s){
   setFlag('c12_hall');withJesse(s);s.rest('depot',29,45,'up');await s.walk('player','u2',{speed:12});
@@ -798,9 +798,9 @@ async function redTape(s){
 async function perf(s){
   if(!R('c12_stamps'))return s.say('ch12_perf',"*Shh!* They're on the *sheet*. Postage Ticks. You don't lick them. They lick *you*.");
   if(P('c12_stamps'))return s.say('ch12_perf',over()?"They've had *babies!* We're doing them as a book of twelve!":Q('c12_weigh')?depotHint()[0]:'You look *great*. Very well stamped.');
-  if(flag('c12_perf'))return s.say('ch12_perf','There\'s '+ticksOut()+'! Just walk up and *grab* them!');
+  if(flag('c12_perf'))return s.say('ch12_perf',ticksOut()+'! Just walk up and *grab* them!');
   await s.say('ch12_perf','*Three* stamps. They\'re *alive*, so whatever you do, don\'t...');await s.emote('player','sweat',24);await s.read('You sneeze.');s.sfx('escape');s.burst([45,15],'spark',10);setFlag('c12_perf');World.refresh();
-  await s.say('ch12_perf','*THE STAMPS!* There\'s '+ticksOut()+'! *Grab* them!');
+  await s.say('ch12_perf','*THE STAMPS!* '+ticksOut()+'! *Grab* them!');
 }
 async function tick(s,id){
   const k='c12_h'+id.slice(6),h=flag(k)||0,big=id==='ch12_t3';s.face(id,'player');await s.emote(id,'!',14);
