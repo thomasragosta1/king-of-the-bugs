@@ -1232,9 +1232,9 @@ defObj('ch10_straw',{w:2,h:1,label:'Look',frames:2,fps:1.5,size:[58,96],light:{x
   let lo=null,tc=null,soil=null;
   Scenes.register('ch10_post',{
     enter(a){this.f=0;this.d=0;this.cx=-100;this.cy=-174;this.a=a||{};Sfx('whoosh');this.next=0;},
-    update(){this.f++;const i=clamp(this.d/3|0,0,P.length-2),dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],lp=i>18&&dx<1.2&&this.d<P.length*3-620;this.sp=lerp(this.sp||2,this.d>P.length*3-240?8:lp||dy<-1?5.8:3.7,.12);this.d+=this.sp;const q=P[clamp(this.d/3|0,0,P.length-1)];this.cx=lerp(this.cx,q[0]-VW*.42,.2);this.cy=lerp(this.cy,q[1]-(190+q[1])*.35-VH/2,.16);
+    update(){this.f++;if(this.f<70)Input.tap=null;const i=clamp(this.d/3|0,0,P.length-2),dx=P[i+1][0]-P[i][0],dy=P[i+1][1]-P[i][1],lp=i>18&&dx<1.2&&this.d<P.length*3-620;this.sp=lerp(this.sp||2,this.d>P.length*3-240?8:lp||dy<-1?5.8:3.7,.12);this.d+=this.sp;const q=P[clamp(this.d/3|0,0,P.length-1)];this.cx=lerp(this.cx,q[0]-VW*.42,.2);this.cy=lerp(this.cy,q[1]-(190+q[1])*.35-VH/2,.16);
       if(this.f>this.next&&lp){Sfx('swing');this.next=this.f+40;}if(this.f===150)Sfx('snore');if(this.f===92)Sfx('song');
-      if(this.d>=P.length*3-6||(Test.fast&&this.f>4)||(this.f>70&&this.a.again&&Input.pressed('a'))){Fx.cover=1;Fx.coverC='#fff8e8';Fx.mode='fade';Scenes.pop();}},
+      if(this.d>=P.length*3-6||(Test.fast&&this.f>4)||(this.f>(this.a.again?70:120)&&(Input.pressed('a')||Input.tap))){Input.tap=null;Fx.cover=1;Fx.coverC='#fff8e8';Fx.mode='fade';Scenes.pop();}},
     draw(){if(!lo){lo=makeCanvas(VW,VH);tc=makeCanvas(VW,VH);soil=pxCanvas(128,128,p=>{p.rect(0,0,128,128,'#744630');for(let j=0;j<128;j++)for(let i=0;i<128;i++){const v=vnoise(i/16,j/11,8)*Math.min(1,Math.min(i,127-i,j,127-j)/10)+.5*(1-Math.min(1,Math.min(i,127-i,j,127-j)/10));if(v>.62)p.set(i,j,'#82523a');else if(v<.36)p.set(i,j,'#663a28');}for(let i=0;i<170;i++)p.rect(hash2(i,1)*124,hash2(i,2)*124,1+(i%3),1+(i%2),i%3?'#5a3222':'#946246');for(let i=0;i<7;i++)p.ball(12+hash2(i,5)*104,12+hash2(i,6)*104,2+hash2(i,7)*4,2+hash2(i,8)*3,ramp('#94786a'));});}
       const t=this.f,g=lo.getContext('2d'),b=tc.getContext('2d'),i=clamp(this.d/3|0,0,P.length-2),[x,y]=P[i],hx=P[i+1][0]-x,hy=P[i+1][1]-y;g.imageSmoothingEnabled=false;
       const cx=Math.round(this.cx),cy=Math.round(this.cy);

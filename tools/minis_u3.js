@@ -17,7 +17,7 @@
 // THE GOALS are at the end of each table: ok or WRONG, and any WRONG makes the exit code 1. They are what docs/ENGINE.md asks of a minigame, for these players.
 //
 // WHAT IS COUNTED     "first go"  won without a single "try again", whatever the game forgave in between
-//                     "clean"     the same without running out of hearts once (flight and po_ride carry on once by themselves, slower and with more hearts)
+//                     "clean"     the same without anything the game forgave. No game here carries on by itself any more, so it is the first go again
 //                     "goes"      how many goes until the first win, at most 6
 //                     "seconds"   of one go
 //                     "close"     what was left at the end of a win, and how far a lost go got
@@ -92,16 +92,17 @@ function helpers(worse){
     held();if(Scenes.top===s)s.finish(true);while(Scenes.top&&Scenes.top.name==='flight')Scenes.pop();return out;}
 
   // ── forty floors ──
-  function ride(name,seed){Math.random=die(seed);const h=new Head(name,seed);Scenes.push('po_ride',{});const s=Scenes.top;UI.fire='go';step();const out={goes:1,clean:true,t:[],hearts:0,far:[]};let from=0,t=0,to=0;
-    for(;t<60*600;t++){
+  function ride(name,seed){Math.random=die(seed);const h=new Head(name,seed);Scenes.push('po_ride',{});const s=Scenes.top;UI.fire='go';step();const out={goes:1,clean:true,t:[],hearts:0,far:[],why:{}};let from=0,t=0,to=0,had=s.hearts;
+    for(;t<60*600;t++){if(s.hearts<had){const o=s.items.filter(o=>o.k==='thing'&&o.hit===1)[0]||s.items.filter(o=>o.k==='thing'&&o.hit).pop()||{},w=o.roll?'rolling':Math.abs(o.u)>15?'one of two':'one';out.why[w]=(out.why[w]||0)+1;}had=s.hearts;
       if(s.mode==='tally'||s.mode==='outro'){out.t.push(t-from);out.hearts=s.hearts;out.won=true;out.score=s.score;break;}
       if(s.mode==='swoon')out.clean=false;
       if(s.mode==='over'){held();if(s.mt===1){out.t.push(t-from);out.far.push(s.progress());}if(s.mt>31){if(out.goes>=6)break;out.goes++;from=t;UI.fire='again';}step();continue;}
       if(name==='hammer'){step(t%10===0?'a':null);continue;}
       if(s.mode!=='play'||s.wait){held();step();continue;}
-      const v=h.see({z:s.z,it:s.items.filter(o=>!o.hit&&o.z>s.z-6&&o.z<s.z+150).map(o=>({o,k:o.k,z:o.z,u:s.ou(o)}))});
+      const v=h.see({z:s.z,it:s.items.filter(o=>!o.hit&&o.z>s.z-6&&o.z<s.z+150).map(o=>{const c=s.clk,u=s.ou(o);s.clk=c-1;const w=u-s.ou(o);s.clk=c;return{o,k:o.k,z:o.z,u,w};})});
       if(h.looks&&h.turn()){const bad=v.it.filter(q=>q.k==='thing').sort((a,b)=>a.z-b.z),z0=bad[0]&&bad[0].z,row=bad.filter(q=>q.z===z0),so=v.it.filter(q=>q.k==='sock'&&q.z>s.z).sort((a,b)=>a.z-b.z)[0];
-        const near=row.length&&z0-s.z<110;if(near){const u=row.map(q=>q.u+h.off(q.o)[0]);let best=0,top=-1e9;for(let c=-18;c<=18;c+=2){const d=Math.min(...u.map(x=>Math.abs(x-c))),k=Math.min(d,18)*3-(so?Math.abs(so.u-c)*.3:0)-Math.abs(c-s.u)*.2;if(k>top){top=k;best=c;}}to=best;}
+        const near=row.length&&z0-s.z<110;if(near){const lead={clumsy:.3,ordinary:.7,good:1}[name],T=Math.max(0,z0-s.z)/3.6;   // one that rolls: how far it will have got by then, as well as he can tell
+          const u=row.map(q=>clamp(q.u+q.w*(T+h.P.late)*lead,-15,15)*(q.w?1:0)+(q.w?0:q.u)+h.off(q.o)[0]);let best=0,top=-1e9;for(let c=-18;c<=18;c+=2){const d=Math.min(...u.map(x=>Math.abs(x-c))),k=Math.min(d,18)*3-(so?Math.abs(so.u-c)*.3:0)-Math.abs(c-s.u)*.2;if(k>top){top=k;best=c;}}to=best;}
         else to=so?so.u+h.off(so.o)[0]:0;}
       if(h.looks){const d=to-s.u;held(d>3?'right':d<-3?'left':'');}else held();
       step();}
@@ -124,7 +125,7 @@ function helpers(worse){
     held();S0.fail=fail;S0.landed=landed;if(Scenes.top===s)s.finish({win:true,score:0,max:1,lines:[],stars:0});while(Scenes.top&&Scenes.top.name==='sorting')Scenes.pop();return out;}
 
   // ── the slow swing ── a go is one jump; won means 25 ducks, the prize
-  function swing(name,seed){Math.random=die(seed);const h=new Head(name,seed);setFlag('fund_swung');G.flags.fund_best=0;Scenes.push('fund_swing',{});const s=Scenes.top,out={goes:0,clean:true,t:[],d:[],far:[]};let from=0,t=0,plan=null,tired=0,let_=0;s.how=false;
+  function swing(name,seed){Math.random=die(seed);const h=new Head(name,seed);setFlag('fund_swung');G.flags.fund_best=0;Scenes.push('fund_swing',{});const s=Scenes.top,out={goes:0,clean:true,t:[],d:[],far:[]};let from=0,t=0,plan=null,tired=0,let_=0;
     for(;t<60*400;t++){
       if(s.st==='land'){if(s.lt===1){out.goes++;out.t.push(t-from);out.d.push(s.d);if(s.d>=25){out.won=true;break;}out.clean=false;if(out.goes>=6)break;}if(s.lt>34){s.reset();from=t;plan=null;let_=0;}else{step();}continue;}
       if(name==='hammer'){step(s.st==='go'&&t%10===0?'a':null);if(t>60*120)break;continue;}
@@ -209,13 +210,13 @@ function helpers(worse){
       const by=g=>R.filter(r=>r.won&&r.goes<=g).length/n,won=R.filter(r=>r.won);
       console.log('  '+who.padEnd(10)+pct(by(1)).padStart(9)+pct(R.filter(r=>r.won&&r.clean).length/n).padStart(8)+pct(by(3)).padStart(13)+pct(by(5)).padStart(13)+f1(won.length?avg(won.map(r=>r.goes)):NaN).padStart(7)+f1(avg(R.flatMap(r=>r.t))/60).padStart(16)+('  '+left(R,won)).padStart(12)+(R.some(r=>r.far.length)?pct(avg(R.flatMap(r=>r.far))):'  -').padStart(15));
       if(A.why&&R[0].why){const w={};for(const r of R)for(const k in r.why)w[k]=(w[k]||0)+r.why[k];console.log('      hit by, a player: '+Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(v/R.length).toFixed(1)).join(' · ')+(R.some(r=>r.score)?'   score '+[.1,.5,.9].map(q=>R.filter(r=>r.score).map(r=>r.score).sort((a,b)=>a-b)).map((l,i)=>l[Math.floor(l.length*[.1,.5,.9][i])]).join(' '):''));}
-      const W=wants&&wants[who],one=Math.round(100*by(1));if(!wants)continue;if(who==='hammer')goal(by(5)<=(W||0)/100,'hammering A never wins ('+Math.round(100*by(5))+'%)');else if(W){goal(one>=W[0]&&one<=(W[1]||100),`${who}: ${W[0]} to ${W[1]||100}% first go (${one}%)`);if(W[2]){const g=who==='clumsy'?5:3;goal(100*by(g)>=W[2],`${who}: ${W[2]}% by go ${g} (${Math.round(100*by(g))}%)`);}}}checks();}
+      const W=wants&&wants[who],one=Math.round(100*by(1));if(!wants)continue;if(who==='hammer'){if(W!==undefined)goal(by(5)<=(W||0)/100,'hammering A never wins ('+Math.round(100*by(5))+'%)');}else if(W){goal(one>=W[0]&&one<=(W[1]||100),`${who}: ${W[0]} to ${W[1]||100}% first go (${one}%)`);if(W[2]){const g=who==='clumsy'?5:3;goal(100*by(g)>=W[2],`${who}: ${W[2]}% by go ${g} (${Math.round(100*by(g))}%)`);}}}checks();}
   const hearts=(R,w)=>f1(avg(w.map(r=>r.hearts)))+' hearts';
   await game('flight','flight','TO THE MOON (flight, chapter 12, on the road)',hearts,{clumsy:[0,40,85],ordinary:[40,70,95],good:[90],hammer:0});
   await game('sorting','sort','THE SORTING FLOOR (sorting, chapter 12, on the road)',(R,w)=>f1(avg(w.map(r=>r.hearts)))+' lives',{clumsy:[5,40,60],ordinary:[35,70,90],good:[90],hammer:0});
   await game('sneak','sneak','PAST SQUINT (the lane on the map sorting, chapter 12, on the road). A go ends when he sees you; the fifth time he goes for a nap',()=>'-',{clumsy:[3,40,30],ordinary:[45,85,90],good:[90],hammer:0});
-  await game('po_ride','ride','FORTY FLOORS (po_ride, after the story)',hearts);
-  await game('swing','swing','THE SLOW SWING (fund_swing, for fun). Won is 25 ducks, the prize',(R)=>f1(med(R.flatMap(r=>r.d||[])))+' ducks');
+  await game('po_ride','ride','FORTY FLOORS (po_ride, after the story, a ride for fun: twenty seconds, and whoever gets stuck goes on a little further up)',hearts,{clumsy:[0,100,90],ordinary:[80,100,95],good:[90]});
+  await game('swing','swing','THE SLOW SWING (fund_swing, for fun). Won is 25 ducks, the prize',(R)=>f1(med(R.flatMap(r=>r.d||[])))+' ducks',{clumsy:[10,40,50],ordinary:[50,80,90],good:[65],hammer:0});
   if(want('dungball')){console.log('\nTHE ROLLING EXAM (dungball, chapter 10, on the road)');console.log('  room                shortest way   pushes   turns   places   pushes that lose   straight for the hole (60 pushes)   and nobody says it is lost   pressing about (5 min)   half of those by');
     const D=await p.evaluate(([s,n])=>M.dung(s,n),[SEED,Math.max(60,N)]);for(const r of D)console.log('  '+r.room.padEnd(20)+(r.steps+(r.steps===r.par?'':' (par '+r.par+')')).padStart(12)+String(r.pushes).padStart(9)+String(r.turns).padStart(8)+String(r.places).padStart(9)+pct(r.dead).padStart(19)+pct(r.straight).padStart(37)+pct(r.blind).padStart(30)+pct(r.random).padStart(25)+(r.secs===null?'-':Math.round(r.secs)+' s').padStart(19));
     goal(D.every(r=>r.steps===r.par),'par is the shortest way');goal(D[0].straight>.9,'the first room lets everybody in');goal(D.slice(1).every(r=>r.straight<=.25),'straight for the hole gets at most 1 in 4 through rooms 2 to 5');goal(D.slice(1).every(r=>r.steps>=12&&r.steps<=30),'12 to 30 steps');checks();}

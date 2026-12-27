@@ -856,7 +856,7 @@ Scenes.register('ch12_tube',{
   enter(){this.n=0;this.x=20;this.z=0;this.vz=0;this.got=0;this.c=TUBE.coins.map(()=>0);this.fx=[];this.end=0;},
   leave(){Fx.cover=1;},
   hit(){return Input.pressed('a')||!!Input.tap;},
-  update(){this.n++;const quick=typeof Test!=='undefined'&&Test.fast,x=this.x,sl=TUBE.y(x+4)-TUBE.y(x-4);if(this.hit()&&this.z<=0){this.vz=3.1;this.z=.01;Sfx('hop');}Input.tap=null;if(this.z>0){this.z+=this.vz;this.vz-=.24;if(this.z>17){this.z=17;this.vz=Math.min(this.vz,-.4);Sfx('bump',{v:.4});}if(this.z<=0){this.z=0;Sfx('land',{v:.4});}}
+  update(){this.n++;const quick=typeof Test!=='undefined'&&Test.fast,x=this.x,sl=TUBE.y(x+4)-TUBE.y(x-4);if(this.hit()&&this.z<=0){this.vz=3.1;this.z=.01;this.hops=1;Sfx('hop');}Input.tap=null;if(this.z>0){this.z+=this.vz;this.vz-=.24;if(this.z>17){this.z=17;this.vz=Math.min(this.vz,-.4);Sfx('bump',{v:.4});}if(this.z<=0){this.z=0;Sfx('land',{v:.4});}}
     this.x+=(clamp(this.n/40,.15,1)*(2.5+clamp(sl*.35,-.9,1.7)))*(quick?14:1);if(this.n%30===0)Sfx('roll',{v:.25});
     TUBE.coins.forEach(([cx,hi],i)=>{if(!this.c[i]&&Math.abs(this.x-cx)<9&&(hi?this.z>6:this.z<9)){this.c[i]=1;this.got++;Sfx('coin');for(let k=0;k<6;k++)this.fx.push({x:cx,y:TUBE.y(cx)-(hi?14:-2),vx:rnd(-1.4,1.4),vy:rnd(-1.6,.4),t:16});}});
     for(const f of this.fx){f.x+=f.vx;f.y+=f.vy;f.t--;}this.fx=this.fx.filter(f=>f.t>0);if(this.x>TUBE.W-90&&!this.end){this.end=1;Sfx('fall');}if(this.end&&this.end++>(quick?2:34))Scenes.pop(this.got);},
@@ -874,7 +874,7 @@ Scenes.register('ch12_tube',{
     for(let k=Math.floor(cx/62);k<=cx/62+5;k++){const x=k*62,y=Math.round(Y(x));PX.rect(x-3,y-27,6,51,'#6c4818');PX.rect(x-2,y-27,4,50,'#d8a030');PX.rect(x-2,y-27,1,50,'#fff0b0');}
     for(const f of this.fx)PX.rect(f.x,f.y,2,2,f.t%4<2?'#fff6c0':'#f8d048');
     X.restore();
-    if(this.got)T('Loose change: '+this.got,GW-16,GH-18,20,'#ffffff','right','bold');if(this.n<260&&!this.got)UI.footer([['a','Hop']]);
+    if(this.got)T('Loose change: '+this.got,GW-16,GH-18,20,'#ffffff','right','bold');if(this.n<260&&!this.hops)UI.footer([['a','Hop']]);
     const fd=this.n<14?1-this.n/14:this.end?clamp((this.end-10)/20,0,1):0;if(fd>0){X.globalAlpha=fd;X.fillStyle='#000';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}}
 });
 // ── round the houses ──
