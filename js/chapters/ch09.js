@@ -38,7 +38,7 @@ tint('ch09_top','tower',{floor:'#564c78',floor2:'#3c3460',rug:'#8c4468',wall:['#
 tint('ch09_roof','tower',{pave:'#7a86ac',floor:'#98a4c4',ground:['tile','#7a86ac']});}
 
 // ═════════════ art ═════════════
-const C9={v:0,who:null,bang:null,map:null,door:null,rings:[],dark:0,memo:new Map(),once(k,f){let v=this.memo.get(k);if(!v)this.memo.set(k,v=f());return v;}};
+const C9={v:0,who:null,bang:null,map:null,door:null,read:{},put:0,rings:[],dark:0,memo:new Map(),once(k,f){let v=this.memo.get(k);if(!v)this.memo.set(k,v=f());return v;}};
 const C9SH='#14204048';
 /** Forty tons of somebody asking you to keep it down. */
 defObj('ch09_hush',{w:4,h:2,size:[70,100],light:[{x:32,y:-60,r:60,c:'#c8dcff',a:.7}],art(p){const m=ramp('#d4dae8'),b=ramp('#8494b8');
@@ -194,15 +194,16 @@ async function caught9(s){const id=G.map,n=(flag('c9_woke')||0)+1;setFlag('c9_wo
   if(slip9()){await s.say('hush9',GORDON[n%GORDON.length]);C9.bang=null;return;}
   if(n>=5){await gordon9(s);return;}
   await s.say('hush9',World.t-(C9.ran||-999)<150?'(Were you *running?* In *shoes?*)':WOKE[(n-1+id.length)%WOKE.length]);C9.bang=null;
-  await s.fadeOut(12,'#0c0c20','iris');const d=C9.door||World.map.start;s.place('player',d[0],d[1],d[2]||'up');C9.fresh=true;await s.wait(10);await s.fadeIn(12,'iris');}
+  await home9(s);}
+async function home9(s){await s.fadeOut(12,'#0c0c20','iris');const d=C9.door||World.map.start;s.place('player',d[0],d[1],d[2]||'up');C9.fresh=true;await s.wait(10);await s.fadeIn(12,'iris');}
 /** Three Zs: they climb while the sleeper breathes out, and sink back to the nose while he breathes in. */
-function zs9(X,o){const b=breath9(o),x0=o.x*TS+15,y0=o.y*TS-15;for(let i=2;i>=0;i--){const u=b.hold?(i?0:.12):(b.out?b.k*1.35:(1-b.k)*1.2)-i*.3;if(u<=0)continue;const v=Math.min(1,u),n=3+Math.round(v*5),x=Math.round(x0+v*11+Math.sin(v*7)*2+(b.hold?Math.sin(C9.bt)*.9:0)),y=Math.round(y0-v*24);
+function zs9(X,o){const b=breath9(o),x0=o.x*TS+15,y0=o.y*TS-15;for(let i=2;i>=0;i--){const u=b.hold?(i?0:.12):(b.out?b.k*1.35:(1-b.k)*1.2)-i*.3;if(u<=0)continue;const v=Math.min(1,u),n=3+Math.round(v*5),x=Math.round(x0+v*11+Math.sin(v*7)*2+(b.hold?Math.sin(C9.bt)*.9:0)),y=Math.round(y0-v*20);
   const Z=(e,c)=>{X.fillStyle=c;X.fillRect(x-e,y-e,n+e*2,1+e*2);X.fillRect(x-e,y+n-1-e,n+e*2,1+e*2);for(let k=1;k<n-1;k++)X.fillRect(x+n-1-k-e,y+k-e,1+e*2,1+e*2);};Z(1,'#1c2038');Z(0,b.out?'#fffbe0':'#8c9cd0');}
-  if(b.hold)drawBubble(X,o.x*TS+8,o.y*TS-24,'...',C9.bt);}
+  if(b.hold&&!(C9.who===o&&C9.v>.2))drawBubble(X,o.x*TS+8,o.y*TS-24,'...',C9.bt);}
 function draw9(X,cx,cy,t){
   if(!deep9())for(const o of sleepers9())if(o!==C9.bang&&Math.abs(o.x*TS-cx-120)<150&&Math.abs(o.y*TS-cy-108)<140)zs9(X,o);
   for(const r of C9.rings){const k=r.t/26;X.globalAlpha=(1-k)*.8;X.strokeStyle='#fff4c0';X.lineWidth=1.5;X.beginPath();X.ellipse(r.x,r.y,4+r.r*k,2+r.r*k*.62,0,0,7);X.stroke();}X.globalAlpha=1;
-  const g=C9.bang||(C9.v>.2&&C9.who);if(!g)return;const x=g.x*TS+8,y=g.y*TS-24;drawBubble(X,x,y,C9.bang?'!':C9.v>.66?'?':'...',t);
+  const g=C9.bang||(C9.v>.2&&C9.who);if(!g)return;const x=g.x*TS+(C9.bang?8:-2),y=g.y*TS-24;drawBubble(X,x,y,C9.bang?'!':C9.v>.66?'?':'...',t);
   if(!C9.bang){for(let i=0;i<3;i++){X.fillStyle='#1c2030';X.fillRect(x-8+i*6,y+4,5,4);X.fillStyle=C9.v>i/3+.02?['#90e070','#f8d048','#f86060'][i]:'#58607c';X.fillRect(x-7+i*6,y+5,3,2);}}
 }
 const quiet9=id=>Object.defineProperty(MAPS[id],'norun',{get:()=>!slip9()&&!held9(),configurable:true,enumerable:true});
@@ -262,9 +263,11 @@ const G9={F:[7,4,6,4,4],L:[4,4,4,4,7],O:[7,5,5,5,7],R:[6,5,6,5,5],B:[6,5,6,5,6],
 };}
 
 // ═════════════ the way up ═════════════
-const JARS=[['cricket',9,3,'FIELD CRICKET. *Charge: singing after nine.*'],['orchid',9,17,'ORCHID MANTIS. *Charge: loitering in a flower.*'],['cicada',16,6,'CICADA. *Charge: none. Do not open for 17 years.*'],['honeybee',25,6,'HONEYBEE. *Charge: humming. Repeat offender.*'],['watchbeetle',16,18,'DEATHWATCH BEETLE. *Charge: tapping. Nobody told it to stop, so it didn\'t.*'],['dragonfly',25,18,'GREEN DARNER. *Charge: too big for the jar. We got a bigger jar.*']];
+// Three of the six are loud (LOUD9), and the labels say so. Whoever opens one of those while the cricket is still in its jar wakes the floor.
+const JARS=[['orchid',9,3,'ORCHID MANTIS. *Charge: loitering in a flower.*'],['cricket',9,17,'FIELD CRICKET. *Charge: singing after nine. Four guards nodded off.*'],['cicada',16,6,'CICADA. *Charge: none. Do not open for 17 years.*'],['honeybee',25,6,'HONEYBEE. *Charge: humming. Repeat offender.*'],['watchbeetle',16,18,'DEATHWATCH BEETLE. *Charge: tapping. Nobody told it to stop, so it didn\'t.*'],['dragonfly',25,18,'GREEN DARNER. *Charge: too big for the jar. We got a bigger jar.*']];
 const nJars=()=>JARS.filter(j=>flag('c9_jar_'+j[0])).length;
-const nextJar=()=>{if(nJars()>=2&&!flag('beat_pym9'))return[12,7];const j=JARS.find(j=>!flag('c9_jar_'+j[0]));return j?[j[1],j[2]+1]:[20,9];};
+/** The arrow knows where jars are, not which one is wise: it goes to the nearest. After a loud one it goes to Dr. Pell, and after her to the cricket. */
+const nextJar=()=>{if(!flag('beat_pym9')&&(nJars()>=2||C9.put))return[12,7];const L=JARS.filter(j=>!flag('c9_jar_'+j[0])),p=World.player||{x:2,y:3},d=j=>Math.abs(j[1]-p.x)+Math.abs(j[2]-p.y);if(!L.length)return[20,9];const j=C9.put&&L.find(j=>j[0]==='cricket')||L.reduce((a,b)=>d(b)<d(a)?b:a);return[j[1],j[2]+1];};
 defQuest('c9',{map:'mushicity',at:[50,18],text:'Talk to ENG at the SWATCO door'});
 defQuest('c9_lobby',{map:'swatlobby',at:[9,2],text:'Tiptoe to the elevator'});
 defQuest('c9_up',{map:'swatdisco',at:()=>flag('c9_phones')?[8,3]:[4,4],text:'Take the elevator to floor 39'});
@@ -340,12 +343,12 @@ defMap('swatlobby',{
     ['lamp_floor',1,10],['lamp_floor',22,10],['lamp_floor',1,2],['lamp_floor',22,2],['plant_corp',7,2],['plant_corp',16,2],['plant_corp',9,25],['plant_corp',14,25],['plant_corp',1,18],['plant_corp',22,18],
     ['sofa_corp',3,22],['sofa_corp',6,22,{color:'#48587c'}],['sofa_corp',16,22],['sofa_corp',19,22],['vending_coffee',1,24,{text:'*SWATCO DECAF.* There is a button for sugar, and a button for *less*.'}],['vending',22,24,{text:'Every snack is *soft*. Bananas. Marshmallows. A bowl of cold soup.'}],
     ['velvet_rope',2,6],['velvet_rope',19,6],['statue_beetle',3,3,{text:'A beetle in bronze. The label has been changed from *"THE WORKER"* to *"PEST, LARGE"*.'}],['telescope',19,4,{text:'It\'s pointed at a noisy party, three blocks away.'}],
-    sg(3,14,'He\'s asleep. His badge says *ALERT*.',{beat:105}),sg(20,15,'He is asleep with his eyes open. That\'s *training*.',{color:'#4c6cb0',skin:'#a86c48',beat:105}),sg(8,10,'She\'s asleep. *"9 p.m. to 7 a.m. All quiet."* She filled it out *before* her shift.',{skin:'#e0a878',beat:100,hold:true}),
-    // a line of loose tiles across each aisle, a gap beside each guard, and the doorway to the elevator
-    bd(2,18),bd(3,19),bd(4,18),bd(5,18),bd(6,19),bd(7,18),['velvet_rope',1,14],['velvet_rope',6,14],bd(4,14),bd(5,14),bd(4,13),bd(5,13),
-    bd(16,19),bd(17,18),bd(18,19),bd(19,18),bd(20,19),bd(21,19),['velvet_rope',16,15],['velvet_rope',21,15],bd(18,15),bd(19,15),bd(18,14),bd(19,14),
+    sg(3,15,'He\'s asleep. His badge says *ALERT*.',{beat:93}),sg(20,15,'He is asleep with his eyes open. That\'s *training*.',{color:'#4c6cb0',skin:'#a86c48',beat:76}),sg(8,10,'She\'s asleep. *"9 p.m. to 7 a.m. All quiet."* She filled it out *before* her shift.',{skin:'#e0a878',beat:100,hold:true}),
+    // a line of loose tiles across each aisle, a gap in the ropes behind each guard, and the doorway to the elevator. From the place where you wait, the Zs have to be in the picture
+    bd(2,17),bd(3,18),bd(4,17),bd(5,17),bd(6,18),bd(7,17),['velvet_rope',1,13,{w:3}],['velvet_rope',6,13],bd(4,13),bd(5,13),bd(4,12),bd(5,12),
+    bd(16,17),bd(17,18),bd(18,17),bd(19,17),bd(20,18),bd(21,17),['velvet_rope',16,13,{w:3}],['velvet_rope',21,13],bd(19,13),bd(20,13),bd(19,12),bd(20,12),
     ['plant_corp',10,9],['plant_corp',13,9],bd(11,9),bd(12,9),bd(11,8),bd(12,8),
-    ['pickup',2,15,{item:{id:'coffee',n:2,flag:'c9_it1'},if:'!c9_it1'}],['pickup',22,13,{item:{id:'nectar',n:2,flag:'c9_it2'},if:'!c9_it2'}],
+    ['pickup',2,15,{item:{id:'coffee',n:2,flag:'c9_it1'},if:'!c9_it1'}],['pickup',22,14,{item:{id:'nectar',n:2,flag:'c9_it2'},if:'!c9_it2'}],
   ],
   npcs:[
     {id:'murmur9',x:9,y:2,dir:'down',if:'!c9_lift',talk:s=>murmurTalk(s)},
@@ -576,13 +579,14 @@ async function liftUp3(s){s.sfx('chime');}
 // ═════════════ floor 39, the jars ═════════════
 /** How many big jars are still shut, and roughly where. */
 function left9(){const shut=k=>!flag('c9_jar_'+k),C={cicada:'northwest',honeybee:'northeast',watchbeetle:'southwest',dragonfly:'southeast'},h=Object.keys(C).filter(shut).map(k=>C[k]),w=[],n=6-nJars(),p=World.player,hall=p.x>12?'*this hall*':'the *big hall*'+(p.y>12?', back *north* and then *east*':', to the *east*');
-  if(shut('cricket'))w.push('one near the first elevator');if(shut('orchid'))w.push('one in the *garden room*, '+(p.x>12?'back *west* and then *south*':'to the *south*'));
+  if(shut('orchid'))w.push('one near the first elevator');if(shut('cricket'))w.push('one in the *garden room*, '+(p.x>12?'back *west* and then *south*':'to the *south*'));
   if(h.length)w.push(h.length===4?(n>4?'four ':'')+'in the corners of '+hall:(n>h.length?h.length+' ':'')+'in '+hall+', in the '+(h.length>1?h.slice(0,-1).join(', ')+' and '+h[h.length-1]+' corners':h[0]+' corner'));
   return['No','One','Two','Three','Four','Five','Six'][n]+(n===1?' big jar left: ':' big jars left: ')+w.join(', and ')+'.';}
 /** The way up to forty, once the lever is pulled. */
 const up39=()=>flag('c9_dn')?'The elevator to forty is at the *north* end of the loading bay.':'The red beams are off. The elevator to forty is out that way, in the *loading bay*, to the east.';
 if(typeof defItemArt==='function')defItemArt('ch09_piece',p=>{const m=ramp('#b8c0cc');p.grect(5,6,13,13,m);p.ball(18,12,3.4,3,m);p.ball(11,5,3,3,m);p.ell(5,12,2.4,2.4,'#00000000');p.rect(6,7,11,1,m[4]);p.curve(6,15,11,11,17,15,m[3],1.6);p.outline();});
-const tube9=([id,x,y,label])=>['jar_big',x,y,{bug:id,color:{cricket:'#90f070',orchid:'#ff90c8',cicada:'#80e8ff',honeybee:'#ffd050',watchbeetle:'#c090ff',dragonfly:'#70f8d0'}[id],if:'!c9_jar_'+id,label:'Free',talk:s=>freeJar(s,id,label)}];
+/** A big jar: the first look reads the label, the second one opens it */
+const tube9=([id,x,y,label])=>[0,1].map(k=>['jar_big',x,y,{bug:id,color:{cricket:'#90f070',orchid:'#ff90c8',cicada:'#80e8ff',honeybee:'#ffd050',watchbeetle:'#c090ff',dragonfly:'#70f8d0'}[id],if:()=>!flag('c9_jar_'+id)&&!!C9.read[id]===!!k,label:k?'Open':'Read',talk:k?s=>freeJar(s,id):async s=>{await s.read(label);C9.read[id]=1;s.refresh();}}]);
 const wall9=(x,y,seed)=>[['glass_jar_wall',x,y,{seed,if:'!c9_lever',text:'Six very small faces. There\'s no lid to turn, only a *wire*. It runs to a big *red lever*, in the middle of the hall.'}],['glass_jar_wall',x,y,{seed,free:true,bugs:'none',if:'c9_lever',text:'Six empty jars. Somebody tiny has breathed on the glass and written *"thank you"*.'}]];
 defMap('swatlabs',{
   name:'FLOOR 39, COLLECTIONS',theme:'ch09_lab',bg:'lab',music:()=>flag('c9_lever')?'hum':'lab',light:()=>flag('c9_lever')?'#a0a4dc':'#5c68b0',lantern:46,start:[2,3],startDir:'down',gates:{lift:[2,3],up:[32,3]},
@@ -621,7 +625,7 @@ defMap('swatlabs',{
     ['computer',1,5,{text:'*"Loudest hum EVER, from one (1) roly-poly. Detector must be broken."* Next line: *"Detector fixed. It is still the roly-poly."*'}],['filing_cabinet',1,4],['lab_bench',1,11,{text:'A row of very small muzzles. Somebody has *knitted* them.'}],['plant_corp',4,12],['shelf_jars',9,11],
     sg(6,6,'She\'s asleep, with a jar in her lap and a *finger* in her ear.'),sg(3,9,'He\'s asleep. He has earplugs. He has a *spare* pair of earplugs.',{skin:'#7c4c34',color:'#4c6cb0'}),
     bd(5,4),bd(6,4),bd(7,5),bd(8,7),bd(5,7),bd(4,8),bd(7,8),bd(9,6),bd(3,7),
-    ...JARS.map(tube9),...JARS.map(([id,x,y])=>['jar_big',x,y,{open:true,if:'c9_jar_'+id,text:'It\'s empty. The label has fallen off.'}]),
+    ...JARS.flatMap(tube9),...JARS.map(([id,x,y])=>['jar_big',x,y,{open:true,if:'c9_jar_'+id,text:'It\'s empty. The label has fallen off.'}]),
     // the glasshouse
     ['terrarium',1,15,{text:'A dozen snails, asleep. *Actually* asleep. This is just what they do.'}],['pipes',9,15],['lamp_floor',11,18,{light:{x:8,y:-30,r:44,c:'#ffd0f0'}}],
     // the hall of jars
@@ -636,7 +640,7 @@ defMap('swatlabs',{
     ['pickup',36,21,{item:{id:'growjelly',n:1,flag:'c9_it6'},if:'!c9_it6'}],['pickup',10,22,{item:{id:'honeynet',n:5,flag:'c9_it7'},if:'!c9_it7'}],
   ],
   npcs:[
-    {id:'pym9',x:12,y:7,dir:'left',if:'!beat_pym9',talk:s=>pym(s)},{id:'pym9',x:11,y:6,dir:'down',if:'beat_pym9',talk:s=>s.say('pym9',flag('c9_lever')?'It\'s so *noisy*. I\'d forgotten. ...I had a pet bee, when I was six.':nJars()<6?left9():'The *red lever*, in the middle of the hall. It opens all the rest.')},
+    {id:'pym9',x:12,y:7,dir:'left',if:'!beat_pym9',talk:s=>pym(s)},{id:'pym9',x:11,y:6,dir:'down',if:'beat_pym9',talk:s=>s.say('pym9',flag('c9_lever')?'It\'s so *noisy*. I\'d forgotten. ...I had a pet bee, when I was six.':nJars()<6?flag('c9_jar_cricket')?left9():'That *cricket* put my whole night shift to sleep. The loud ones only *wake* them.':'The *red lever*, in the middle of the hall. It opens all the rest.')},
     {id:'low9',x:20,y:10,dir:'down',if:'!beat_low9',talk:s=>low(s)},{id:'low9',x:23,y:10,dir:'left',if:'beat_low9',talk:s=>s.say('low9',flag('c9_lever')?/^c9_(bay|winks)$/.test(G.quest)?up39():'10,411 bugs. I counted them *in*. I never got to count them *out* before.':'The lever\'s right there. It\'s the *red* one. *Nobody* knows what the blue one does.')},
     {id:'deet',x:31,y:9,dir:'down',if:()=>flag('c9_lever')&&!flag('c9_dn'),talk:s=>duo9(s)},{id:'nella',x:33,y:9,dir:'down',if:()=>flag('c9_lever')&&!flag('c9_dn'),talk:s=>duo9(s)},
   ],
@@ -645,30 +649,33 @@ defMap('swatlabs',{
   update:update9,onStep:step9,drawOver:draw9,
   lights(glow,t){for(const[id,x,y]of JARS)if(!flag('c9_jar_'+id))glow(x*TS+8,y*TS,60,'#90ffe0',.8);if(flag('c9_lever')){glow(21*TS,9*TS,130+Math.sin(t*.04)*14,'#ffe8a0',.9);}glow(6*TS,19*TS,96,'#c8ffd8',.9);glow(33*TS,8*TS,66,'#ffd8b0',.9);glow(33*TS,2*TS,40,'#e0f0ff',.8);},
   onEnter:async s=>{s.rest('swatlabs',G.x,G.y,'down');if(flag('c9_39'))return;
-    s.bars(true);s.music(null);await s.wait(30);await s.read('Thousands of bugs, and not one *sound*.');
-    await s.say('lift9','(You can open the six *big* ones. Start *east*.)');setFlag('c9_39');s.mapMusic();s.bars(false);if(G.quest!=='c9_jars')await s.quest('c9_jars');},
+    s.bars(true);s.music(null);await s.wait(30);C9.read={};C9.put=0;await s.read('Thousands of bugs, and not one *sound*.');setFlag('c9_39');s.mapMusic();s.bars(false);if(G.quest!=='c9_jars')await s.quest('c9_jars');},
 });
 quiet9('swatlabs');
 // The jar walls are taller than you are: nobody can walk into the gap behind one and vanish.
 {const q=MAPS.swatlabs;q.xsolid=q.xsolid||new Set();for(const y of[14,15,18,19])for(let x=18;x<24;x++)q.xsolid.add(x+','+y);}
+/** The loud ones, being loud */
+const NOISE9={cicada:async s=>{s.shake(4,40);s.sfx('buzz');await s.wait(16);await s.read('*BZZZZZZZZZZZZZZZZZZZ!*');},honeybee:async s=>{s.sfx('buzz',{v:.7,r:1.4});for(let i=0;i<3;i++){s.burst('player','note',6,{c:'#ffd050'});await s.wait(12);}},watchbeetle:async s=>{for(let i=0;i<3;i++){s.sfx('knock');await s.wait(10);}}};
 /** What each of them does with its first minute out of the jar */
 const SAY9={
   cricket:async s=>{s.burst('player','note',10,{c:'#b0ff90'});s.sfx('chirp');await s.wait(24);s.sfx('chirp');for(const o of sleepers9())s.burst([o.x,o.y-1],'note',6,{c:'#b0ff90'});await s.read('It sings something very, *very* boring. Nobody on this floor is waking up *now*.');s.heal();},
   orchid:async s=>{s.burst('player','leaf',8,{c:'#ffc0dc'});},
-  cicada:async s=>{s.shake(4,40);s.sfx('buzz');await s.wait(16);await s.read('*BZZZZZZZZZZZZZZZZZZZ!*');},
-  honeybee:async s=>{s.burst('player','note',8,{c:'#ffd050'});},
-  watchbeetle:async s=>{for(let i=0;i<3;i++){s.sfx('knock');await s.wait(10);}},
+  ...NOISE9,
   dragonfly:async s=>{s.sfx('gust');s.shake(4,30);for(let i=0;i<4;i++)s.burst([25,18],'puff',10,{c:'#c8fff0',v:2});await s.read('She leaves by the air vent. Something big lands on the *roof*, and waits.');},
 };
-async function freeJar(s,id,label){
+/** A loud one, and nobody is singing: the whole floor is up, and the lid goes back on */
+const LOUD9={cicada:'(It says *do not open*. Can nobody here *read?*)',honeybee:'(*Humming*. *Repeat* offender. What did you *expect?*)',watchbeetle:'(It *taps*. That\'s why it\'s in a *jar*.)'};
+async function loud9(s,id){C9.put=1;setFlag('c9_woke',(flag('c9_woke')||0)+1);await s.wait(20);s.sfx('spot');s.flash('#fffbe0',26);s.shake(3,20);await s.emote('player','!',30);await s.say('hush9',LOUD9[id]);s.sfx('pop',{r:.7});await home9(s);}
+async function freeJar(s,id){
   if(flag('c9_jar_'+id))return;const j=JARS.find(k=>k[0]===id);s.face('player',World.player.x<j[1]?'right':World.player.x>j[1]?'left':World.player.y>j[2]?'up':'down');
-  await s.read(label);s.sfx('knock');await s.wait(12);s.sfx('jar');s.flash('#d0fff0',8);s.shake(2,8);s.burst([j[1],j[2]],'spark',22,{c:'#c0ffe8'});setFlag('c9_jar_'+id);if(id!=='dragonfly')s.swarm([...(G.swarm||[]).filter(k=>k!==id),id]);s.refresh();await s.wait(16);
+  s.sfx('knock');await s.wait(12);if(LOUD9[id]&&!deep9()){s.sfx('pop');s.shake(2,8);await s.wait(16);await NOISE9[id](s);return loud9(s,id);}
+  s.sfx('jar');s.flash('#d0fff0',8);s.shake(2,8);s.burst([j[1],j[2]],'spark',22,{c:'#c0ffe8'});setFlag('c9_jar_'+id);if(id!=='dragonfly')s.swarm([...(G.swarm||[]).filter(k=>k!==id),id]);s.refresh();await s.wait(16);
   await SAY9[id](s);const n=nJars();
-  if(n===6){s.heal();await s.read('All six! The red *lever* in the big hall opens all the rest.');await s.quest('c9_lever');}else if(n===1)await s.read(id==='cricket'?'Five to go: one in the *garden room*, *south*, and four in the *big hall*, *east*.':left9());
+  if(n===6){s.heal();await s.read('All six! The red *lever* in the big hall opens all the rest.');await s.quest('c9_lever');}
 }
 async function pym(s){
   if(flag('beat_pym9'))return;s.face('pym9','player');s.face('player','pym9');setFlag('c9_pymmet');
-  await s.say('pym9','Why is there a *'+(BUGS[(G.swarm||['cricket'])[0]]||BUGS.cricket).name+'* behind you? That\'s an *exhibit*.');
+  const w=BUGS[(G.swarm||[])[0]];await s.say('pym9',w?'Why is there a *'+w.name+'* behind you? That\'s an *exhibit*.':'Nobody touches the *exhibits*.');
   await s.battle({name:'DR. PELL',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',38],['orchid',39],['stickbug',40]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
   setFlag('beat_pym9');await s.say('pym9','Ms. Winks asks if it\'s quieter now. I say yes. She says, *"not for me"*.');await s.walk('pym9',[11,6],{ghost:true});s.face('pym9','down');s.refresh();
 }
