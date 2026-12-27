@@ -1,0 +1,106 @@
+# XcodeGen makes the Xcode project from this file: brew install xcodegen, then in this folder: xcodegen generate && open KingOfTheBugs.xcodeproj
+name: KingOfTheBugs
+options:
+  bundleIdPrefix: com.kingofthebugs
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    # copy-game.sh reads the folders next to ios/, which the script sandbox would not allow
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  KingOfTheBugs:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["Info.plist", "Resources/*.entitlements"]
+    postCompileScripts:
+      - path: copy-game.sh
+        name: Copy the game
+        shell: /bin/sh
+        basedOnDependencyAnalysis: false
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: King of the Bugs
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.role-playing-games
+        LSRequiresIPhoneOS: true
+        UIRequiredDeviceCapabilities: [arm64]
+        UILaunchScreen:
+          UIColorName: LaunchColor
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: true
+        UIApplicationSupportsIndirectInputEvents: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Game
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        # The build pipeline sets this to false when Apple would not sign the app with iCloud. The game then hides everything about iCloud.
+        KBCloudAvailable: true
+        # Where the privacy policy and the help page are. The build pipeline fills in the address of the website.
+        KBSite: $(KB_SITE)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kingofthebugs.game
+        PRODUCT_NAME: KingOfTheBugs
+        KB_SITE: ""
+        CODE_SIGN_ENTITLEMENTS: App/Resources/KingOfTheBugs.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+
+  KingTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: KingOfTheBugs
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.kingofthebugs.game.tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/KingOfTheBugs.app/KingOfTheBugs
+        BUNDLE_LOADER: $(TEST_HOST)
+
+  KingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: KingOfTheBugs
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.kingofthebugs.game.uitests
+        TEST_TARGET_NAME: KingOfTheBugs
+
+schemes:
+  KingOfTheBugs:
+    build:
+      targets:
+        KingOfTheBugs: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [KingTests, KingUITests]
+    archive:
+      config: Release

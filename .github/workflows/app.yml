@@ -1,0 +1,173 @@
+# The iPhone app: tests in two simulators, then the real build, and from main on to TestFlight.
+# This repository is public and so are these logs: nothing in here prints a secret, a team or a key ID.
+# The website is not made here. GitHub Pages does that by itself, and this file has no right to write anything.
+name: App
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["ios/**", "js/**", "assets/**", "index.html", "style.css", ".github/workflows/app.yml"]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to TestFlight
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  # A build that is on its way to Apple is not stopped by the next one
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+  # The page about privacy and the help page are on the website
+  KB_SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
+jobs:
+  test:
+    name: Tests, ${{ matrix.size }} iPhone
+    runs-on: macos-26
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [small, large]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Xcode and the project
+        run: ios/ci/xcode.sh
+
+      - name: Tests
+        run: |
+          UDID=$(python3 ios/ci/simulator.py "${{ matrix.size }}")
+          # Without this the simulator thinks it has a real keyboard, and never shows the one on the screen
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b >/dev/null
+          mkdir -p "$RUNNER_TEMP/pictures"
+          set +e
+          TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test \
+            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/build" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            KB_SITE="$KB_SITE" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee "$RUNNER_TEMP/test.log" \
+            | grep --line-buffered -E "(error|warning): |PROBE|STORY|Test [Cc]ase .*(passed|failed|skipped)|Restarting after|Terminating app|TEST (SUCCEEDED|FAILED|BUILD)"
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" != 0 ]; then
+            echo "---- crash reports ----"
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/*KingOfTheBugs* 2>/dev/null | head -2); do echo "== $f"; head -c 20000 "$f"; done
+            echo "---- the end of the log ----"; tail -80 "$RUNNER_TEMP/test.log"
+          fi
+          exit $STATUS
+
+      - name: Pictures, as text
+        if: always()
+        run: ios/ci/pictures.sh "$RUNNER_TEMP/pictures" "${{ matrix.size }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.size }}
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+
+  # The build that people get. It is made on every branch, so that nothing can go wrong here for the first time on main.
+  # Only main, or somebody who starts this by hand, sends it to Apple.
+  release:
+    name: Release build and TestFlight
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      SHIP: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || (github.event_name == 'workflow_dispatch' && inputs.upload) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Xcode and the project
+        run: ios/ci/xcode.sh
+
+      - name: Keys for App Store Connect
+        id: keys
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
+        run: |
+          # Secrets pasted on a phone often carry stray spaces or line breaks. What is left after taking those out is a secret too.
+          clean() { V=$(printf '%s' "$1" | tr -d '[:space:]'); [ -z "$V" ] || echo "::add-mask::$V" >&2; printf '%s' "$V"; }
+          APP=$(clean "$BUNDLE_ID"); echo "APP_BUNDLE_ID=${APP:-com.kingofthebugs.game}" >> "$GITHUB_ENV"
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          if [ "$SHIP" != "true" ]; then echo "Not on main: this build is only checked, not sent."; exit 0; fi
+          MISSING=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do [ -n "${!v}" ] || MISSING="$MISSING $v"; done
+          if [ -n "$MISSING" ]; then
+            echo "::warning title=Not sent to TestFlight::The app is fine, but these secrets are missing (Settings, Secrets and variables, Actions):$MISSING"
+            exit 0
+          fi
+          KEY_ID=$(clean "$ASC_KEY_ID"); ISSUER_ID=$(clean "$ASC_ISSUER_ID"); TEAM_ID=$(clean "$APPLE_TEAM_ID")
+          mkdir -p "$HOME/.appstoreconnect/private_keys"   # altool looks for the key here
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8"
+          # The key itself is one long word between two lines. Whatever the paste did to it, put it back in shape.
+          BODY=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r\n' | sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' | tr -d '[:space:]')
+          (umask 077; { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$KEY_PATH")
+          openssl pkey -in "$KEY_PATH" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 is not a key. Paste the whole .p8 file, from BEGIN to END."; exit 1; }
+          { echo "KEY_ID=$KEY_ID"; echo "ISSUER_ID=$ISSUER_ID"; echo "TEAM_ID=$TEAM_ID"; echo "KEY_PATH=$KEY_PATH"; } >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Archive
+        # Archived without a signature. The export signs it with the certificate Apple keeps in the cloud, so this Mac never makes (and uses up) one.
+        run: |
+          set +e
+          xcodebuild archive -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/King.xcarchive" DEVELOPMENT_TEAM="${TEAM_ID:-}" PRODUCT_BUNDLE_IDENTIFIER="$APP_BUNDLE_ID" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" KB_SITE="$KB_SITE" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > "$RUNNER_TEMP/archive.log" 2>&1
+          STATUS=$?
+          grep -E "(error|warning): |ARCHIVE (SUCCEEDED|FAILED)" "$RUNNER_TEMP/archive.log" | sort -u
+          [ "$STATUS" = 0 ] || { tail -60 "$RUNNER_TEMP/archive.log"; exit 1; }
+
+      - name: Look into the build
+        run: ios/ci/check-app.sh "$RUNNER_TEMP/King.xcarchive/Products/Applications/KingOfTheBugs.app"
+
+      - name: Is there an app for it in App Store Connect?
+        if: steps.keys.outputs.ready == 'true'
+        id: record
+        run: |
+          python3 ios/ci/asc.py app-id || echo "::warning::Could not look after the bundle ID. The export may still work."
+          set +e
+          python3 ios/ci/asc.py record
+          case $? in
+            0) echo "there=true" >> "$GITHUB_OUTPUT";;
+            3) echo "::warning title=Not sent to TestFlight::Everything is ready, but App Store Connect has no app yet, and only the account's owner can make it: appstoreconnect.apple.com, Apps, +, New App, iOS, King of the Bugs, and pick the bundle ID from the list. Then run this again."
+               [ "$GITHUB_EVENT_NAME" = push ] || exit 1;;
+            *) exit 1;;
+          esac
+
+      - name: Sign
+        if: steps.record.outputs.there == 'true'
+        run: ios/ci/export.sh "$RUNNER_TEMP/King.xcarchive" "$RUNNER_TEMP/export"
+
+      - name: Upload
+        if: steps.record.outputs.there == 'true'
+        run: |
+          set +e
+          xcrun altool --upload-app --type ios --file "$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" --output-format normal > "$RUNNER_TEMP/upload.log" 2>&1
+          STATUS=$?
+          grep -iE "error|succe|warn" "$RUNNER_TEMP/upload.log" | head -20
+          if [ "$STATUS" != 0 ] || ! grep -qE "No errors uploading|UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"; then echo "::error::The upload did not work"; exit 1; fi
+          echo "::notice title=TestFlight::Build ${{ github.run_number }} is on its way. Apple needs 10 to 30 minutes before it shows up in TestFlight."
+
+      - name: Take the key away
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect/private_keys"

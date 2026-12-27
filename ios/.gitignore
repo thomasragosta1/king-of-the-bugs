@@ -1,0 +1,3 @@
+# made by xcodegen from project.yml
+*.xcodeproj
+App/Info.plist
