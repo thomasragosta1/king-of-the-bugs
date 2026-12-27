@@ -931,7 +931,7 @@ const PIT={W:45,at:[],SAND,DRUM,NEST,
   /** Where one press leaves you: a direction, or 'stomp' next to a drum. [x,y,up,tiles], or null if nothing happens */
   press(x,y,up,m){let n=0;if(m==='stomp'){if(!DRUM.some(q=>Math.abs(q[0]-x)+Math.abs(q[1]-y)===1))return null;up=!up;}
     else{const u=x+DIRS[m][0],v=y+DIRS[m][1];if(!World.ground(u,v)||u===NEST[0]&&v===NEST[1]-1)return null;x=u;y=v;n=1;}
-    for(let d;(d=this.carries(x,y,up))&&n<400;n++){x+=DIRS[d][0];y+=DIRS[d][1];}return[x,y,up,n];},
+    for(let d;(d=this.carries(x,y,up))&&n<400;n++){x+=DIRS[d][0];y+=DIRS[d][1];}if(x===NEST[0]&&y===NEST[1]&&m==='down')up=false;return[x,y,up,n];},   // stepping off his doorstep against the sand: see landed
   /** For the test bot only: what to touch or step on next. Players are shown the Old Antlion and nothing else. */
   way(){const p=World.player,up=!!flag('c7_up'),key=[p.x,p.y,up,!!flag('c7_grand')].join();if(this._k===key)return this._w;const at=(x,y,u)=>(y*this.W+x)*2+(u?1:0),from=new Map([[at(p.x,p.y,up),0]]),q=[[p.x,p.y,up]];let w='oldant';
     for(let i=0;i<q.length;i++){const[x,y,u]=q[i];if(x===NEST[0]&&y===NEST[1]){let k=at(x,y,u),b;while((b=from.get(k))){w=b[1]==='stomp'?DRUM.find(d=>Math.abs(d[0]-b[2])+Math.abs(d[1]-b[3])===1):[b[2]+DIRS[b[1]][0],b[3]+DIRS[b[1]][1]];k=b[0];}break;}
@@ -949,7 +949,7 @@ defObj('ch07_horn',{w:1,h:1,size:[26,28],solid:true,label:'Shout',art(p){const B
 /** p: how far it has run, v: how fast right now (minus = turned round), brake: frames it is still slowing down, go: a ride is on, n: tiles so far, hit: the drum that was stomped on */
 const Sand={p:0,v:1,brake:0,go:null,n:0,hit:null,who:null,cam:null},Hic={t:0};
 /** The three fields: while you are in one, the camera stands still and shows all of it. [x,y,w,h, the picture's top left corner in tiles] */
-const FIELDS=[[2,11,10,12,0,10],[7,28,15,10,7,25.9],[16,11,13,13,15,11]];
+const FIELDS=[[2,11,8,12,0,10],[10,13,2,10,0,10],[7,28,13,10,7,25.9],[16,11,13,13,15,11]];
 const fieldAt=(x,y)=>FIELDS.find(f=>x>=f[0]&&y>=f[1]&&x<f[0]+f[2]&&y<f[1]+f[3]);
 function pitTick(){
   const p=World.player,to=flag('c7_up')?-1:1;if(Sand.hit&&--Sand.hit.t<=0)Sand.hit=null;if(Hic.t>0)Hic.t--;
@@ -981,7 +981,7 @@ async function landed(s){
   if(!Q('c7_bottom'))return;const{x,y}=World.player;
   if(y>22&&y<30&&x<9){s.rest('antlionpit',6,23,'down');if(!flag('c7_shade'))await shade(s);}
   else if(y>35&&y<38&&x>19&&x<22){s.rest('antlionpit',20,36,'right');await grandsons(s);}
-  else if(x===NEST[0]&&y===NEST[1]){s.rest('antlionpit',x,y,'up');if(!flag('c7_metant'))await oldAnt(s);}
+  else if(x===NEST[0]&&y===NEST[1]){s.rest('antlionpit',x,y,'up');if(!flag('c7_metant')||Sand.n>1)await oldAnt(s);else if(flag('c7_up'))await hiccup(s);}   // thrown back onto his doorstep: he hiccups by himself, so nobody is ever locked in
 }
 /** He hiccups: the sand slows down, stops, and runs back */
 async function hiccup(s){Hic.t=72;s.sfx('pop',{pitch:.5});s.shake(4,14);Sand.brake=15;await s.wait(13);setFlag('c7_up',!flag('c7_up'));s.sfx('wind',{pitch:flag('c7_up')?1.5:.9});await s.wait(8);}
@@ -1078,10 +1078,11 @@ MAPS.antlionpit.pit=PIT;
 const SandArt={
   get all(){return this._||(this._=this.make());},
   make(){
-    const W=PIT.W,A=PIT.at,at=(x,y)=>x<0||y<0||x>=W||y>=W?undefined:A[y*W+x],done=new Set(),patches=[],edges=[],marks=[];
+    const W=PIT.W,A=PIT.at,at=(x,y)=>x<0||y<0||x>=W||y>=W?undefined:A[y*W+x],done=new Set(),patches=[],edges=[],marks=[],seams=[];
     for(let y=0;y<W;y++)for(let x=0;x<W;x++){const d=at(x,y);if(!d)continue;
       if((x+y)%2===0&&!STUCK.some(q=>q[1]===x&&q[2]===y)&&!DRUM.some(q=>q[0]===x&&q[1]===y))marks.push([x,y,d]);
       if(!done.has(y*W+x)){let w=1,h=1;const ok=(i,j)=>at(i,j)===d&&!done.has(j*W+i);while(w<9&&ok(x+w,y))w++;grow:while(h<11){for(let i=0;i<w;i++)if(!ok(x+i,y+h))break grow;h++;}for(let j=0;j<h;j++)for(let i=0;i<w;i++)done.add((y+j)*W+x+i);patches.push([x,y,w,h,d]);}
+      for(const[dx,dy]of[[1,0],[0,1]])if(at(x+dx,y+dy)===OPP[d])seams.push([x*TS+dx*TS-dx,y*TS+dy*TS-dy,dx?2:TS,dy?2:TS]);
       for(const e of DIRN){const[dx,dy]=DIRS[e];if(at(x+dx,y+dy))continue;const prev=dy?at(x-1,y)&&!at(x-1,y+dy):at(x,y-1)&&!at(x+dx,y-1);if(prev)continue;let n=1;while(dy?at(x+n,y)&&!at(x+n,y+dy):at(x,y+n)&&!at(x+dx,y+n))n++;edges.push([x,y,n,e]);}}
     // one square of 64 by 64 that repeats, then laid out big enough for the largest patch wherever it has run to
     const cloth=(side,seed,paint)=>{const c=makeCanvas(64,64),g=c.getContext('2d'),r=seeded(seed),put=(a,b,w,l,col)=>{g.fillStyle=col;for(const i of[0,-64])for(const j of[0,-64])side?g.fillRect(b+i,a+j,l,w):g.fillRect(a+i,b+j,w,l);},n=k=>Math.floor(r()*k);paint(put,n);
@@ -1090,7 +1091,7 @@ const SandArt={
       fast=(put,n)=>{for(let i=0;i<20;i++)put(n(64),n(64),1,6+n(12),'#fff4cc');for(let i=0;i<11;i++)put(n(64),n(64),1,4+n(8),'#cf9550');for(let i=0;i<12;i++)put(n(64),n(64),1,2,'#a86c38');};
     // arrowheads: flat when the sand stands still, open when it runs
     const arrows={};for(const d of DIRN)arrows[d]=[0,.55,1].map(o=>pxCanvas(15,15,p=>{const[dx,dy]=DIRS[d],dot=(a,s,c)=>p.rect(Math.round(7+dx*s+dy*a)-(dy?0:0),Math.round(7+dy*s+dx*a),dy?1:2,dy?2:1,c);for(let j=-5;j<=5;j++){const s=Math.round(2-Math.abs(j)*o);dot(j,s-(dx+dy>0?2:-2),'#ffeab4');dot(j,s,'#a4582a');}}));
-    return{patches,edges,marks,deep:[cloth(0,3,deep),cloth(1,3,deep)],fast:[cloth(0,8,fast),cloth(1,8,fast)],arrows};},
+    return{patches,edges,marks,seams,deep:[cloth(0,3,deep),cloth(1,3,deep)],fast:[cloth(0,8,fast),cloth(1,8,fast)],arrows};},
 };
 /** The running sand, the dark getting darker towards the middle, and the Old Antlion, who hangs over his hole like a balloon somebody let go of */
 function pitDraw(X,cx,cy,t){
@@ -1098,7 +1099,7 @@ function pitDraw(X,cx,cy,t){
   for(const[im,k]of[[A.deep,.55],[A.fast,1]])for(const[x,y,w,h,d]of A.patches){const px=x*TS,py=y*TS;if(!seen(px,py,w*TS,h*TS))continue;const side=DIRS[d][0]?1:0,m=Math.round(Sand.p*k*2)/2*(side?DIRS[d][0]:DIRS[d][1]);X.drawImage(im[side],wrap(px-(side?m:0)),wrap(py-(side?0:m)),w*TS,h*TS,px,py,w*TS,h*TS);}
   for(const[x,y,n,e]of A.edges){const px=x*TS,py=y*TS,l=n*TS,up=e==='up',dn=e==='down';if(!seen(px,py,up||dn?l:TS,up||dn?TS:l))continue;const R=(c,a,k,o)=>{X.fillStyle=c;X.globalAlpha=a;if(up)X.fillRect(px,py+o,l,k);else if(dn)X.fillRect(px,py+TS-o-k,l,k);else if(e==='left')X.fillRect(px+o,py,k,l);else X.fillRect(px+TS-o-k,py,k,l);};
     R('#7c3c24',.85,1,0);if(up){R('#8a4a2c',.42,3,1);R('#8a4a2c',.18,3,4);}else if(e==='left')R('#8a4a2c',.3,2,1);else R('#fff4d0',.55,1,1);}
-  X.globalAlpha=1;
+  X.fillStyle='#9a5a34';X.globalAlpha=.5;for(const[x,y,w,h]of A.seams)if(seen(x,y,w,h))X.fillRect(x,y,w,h);X.globalAlpha=1;   // where two currents run past each other
   if(!calm()){const v=Math.abs(Sand.v),im=v<.25?0:v<.7?1:2,run=Sand.p*.5;for(const[x,y,d]of A.marks){if(!seen(x*TS,y*TS,TS,TS))continue;const f=Sand.v<0?OPP[d]:d,[dx,dy]=DIRS[d],s=(((run+(x*5+y*9)%16)%16)+16)%16-8;X.globalAlpha=Math.min(1,(8-Math.abs(s))/4)*.92;X.drawImage(A.arrows[f][im],x*TS+Math.round(dx*s),y*TS+Math.round(dy*s));}X.globalAlpha=1;}
   X.fillStyle='#5a2850';X.globalAlpha=.042;for(let i=0;i<8;i++){X.beginPath();X.ellipse(22.5*TS,18*TS,(20-i*2)*TS,(17-i*1.8)*TS,0,0,7);X.fill();}X.globalAlpha=1;
   if(flag('gameDone')||!seen(320,190,90,110))return;
@@ -1116,7 +1117,7 @@ function hicDraw(X,cx,cy){
 }
 const WAYDOWN='The *Old Antlion* ate your core. Now he *floats*. The way down to him is *west*.';
 /** Zara has seen where you got stuck. The first time you ask at each field she says a little, after that a little more, and never all of it. */
-const HINT=[['The one in the *middle* has two sides.','Get *under* the middle drum. Then stomp.'],['You are on the *wrong side* of that drum.','Let it throw you back. Then ride the sand *up*.'],['Stop trying to get *down* to him.','He is *up*. Which drum is right *under* him?']];
+const HINT=[['The drum in the *middle* has two sides.','Get *under* the middle drum. Then stomp.'],['The drum on the *ribs?* You need its *other side*.','Let it throw you back. Then ride the sand *up*.'],['Stop trying to get *down* to him.','He is *up*. Which drum is right *under* him?']];
 async function hint(s,i,name){const k='c7_ask'+i,again=flag(k);setFlag(k);await s.say('zara',HINT[i][again?1:0],name?{name}:undefined);}
 async function pitTalk(s,e){
   if(Q('c7_pit')){
