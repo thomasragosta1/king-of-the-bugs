@@ -21,8 +21,9 @@
  *    warm()             optional list of functions that pre-build art, one per frame
  *    sect()             name of the part being played   again()  back to its start after a lost go
  *    lost:{title,who,lines}  what somebody has to say when a go is lost
- *  Fainting once carries on from just before. Fainting twice loses the go: try again from this part
- *  (slower, more hearts), or stop. Nobody touching anything for a while pauses the game. The score card
+ *    strict             true: out of hearts is out of the go, and the next one is exactly as hard. Only "Timing hits" off makes it kinder
+ *  Fainting once carries on from just before. Fainting twice (strict: once) loses the go: try again from
+ *  this part (slower, more hearts; strict: exactly as it was), or stop. Nobody touching anything for a while pauses the game. The score card
  *  offers another go; the win you already have stays won (encore).
  *  and calls  this.hurt() gain() link() burst() pop() say() banner() win(). */
 const Arcade=(()=>{
@@ -45,8 +46,8 @@ const Arcade=(()=>{
       this._hide=()=>{if(document.hidden)this.pause(true);};document.addEventListener('visibilitychange',this._hide);
     },
     _fresh(a){
-      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:Math.min(2,(a.easy?1:0)+(losses[this.name]||0)),overs:0,acts:0,still:0,away:false,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,ptr:{down:false,held:false,up:false,x:0,y:0,x0:0,y0:0,n:0},aim:null});
-      this.cap=this.fails+2;this.heal();this.setup();
+      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:this.strict?+!!(a.easy||!Opts.timing):Math.min(2,(a.easy?1:0)+(losses[this.name]||0)),overs:0,acts:0,still:0,away:false,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,ptr:{down:false,held:false,up:false,x:0,y:0,x0:0,y0:0,n:0},aim:null});
+      this.cap=this.fails+(this.strict?1:2);this.heal();this.setup();
     },
     /** Once more from the top for the missing stars. The win you already have stays won. */
     encore(){this.kept=Math.max(this.kept,this.score,1);this.best=Math.max(this.best,this.score);losses[this.name]=0;this._fresh(this.a);this.mode='play';Sfx('go');this.start();},
@@ -58,8 +59,8 @@ const Arcade=(()=>{
     win(){if(this.mode==='play'){this.mode='outro';this.mt=0;this.inv=0;}},
     finish(win,o){if(win)losses[this.name]=0;Scenes.pop(Object.assign({win:win||!!this.kept,score:win?Math.max(1,this.score,this.kept):this.kept||this.score,max:this.max},o));},
     /** Another go after a lost one: from the start of this part, or from the very beginning if nobody pressed anything. */
-    another(){const asleep=this.acts<4;this.cap=this.fails+2;this.acts=0;this.heal();this.parts=[];this.pops=[];this.line=null;this.ban=null;this.chain=0;if(asleep){this.score=0;this.setup();this.mode='play';this.mt=0;this.start();}
-      else{this.again();this.mode='play';this.mt=0;this.inv=90;this.ready=50;this.banner(this.sect(),'More hearts. Slower world.');}Sfx('go');},
+    another(){const asleep=this.acts<4;if(!this.strict)this.cap=this.fails+2;this.acts=0;this.heal();this.parts=[];this.pops=[];this.line=null;this.ban=null;this.chain=0;if(asleep){this.score=0;this.setup();this.mode='play';this.mt=0;this.start();}
+      else{this.again();this.mode='play';this.mt=0;this.inv=90;this.ready=50;this.banner(this.sect(),this.strict?'':'More hearts. Slower world.');}Sfx('go');},
 
     update(){
       if(typeof Test!=='undefined'&&Test.fast){if(this.t>2)Scenes.pop({win:true,score:1,max:this.max});return;}
@@ -75,7 +76,7 @@ const Arcade=(()=>{
       else if(this.mode==='outro'){let over=this.outro(this.mt);if(this.mt>40&&(Input.held('a')||this.ptr.held))for(let i=0;i<2&&!over;i++)over=this.outro(++this.mt); // hold to hurry the ending along
         if(over){this.mode='tally';this.mt=0;this.stars=Math.min(this.overs?2:3,1+(this.score>=this.good)+(this.score>=this.max));this.record=this.score>this.best;UI.setFocus('done',this.name);Sfx('fanfare');}}
       else if(this.mode==='swoon'){ // out of hearts: the iris closes, we go back a little, everything is kinder
-        if(this.mt===34){this.fails++;if(this.fails>=this.cap){this.mode='over';this.mt=0;this.overs++;losses[this.name]=(losses[this.name]||0)+1;this.quip=this.acts<4?null:this.lost.lines[(losses[this.name]-1)%this.lost.lines.length];this.line=null;UI.setFocus('again',this.name);Sfx('lose');return;}
+        if(this.mt===34){if(this.strict||++this.fails>=this.cap){this.mode='over';this.mt=0;this.overs++;losses[this.name]=(losses[this.name]||0)+1;this.quip=this.acts<4?null:this.lost.lines[(losses[this.name]-1)%this.lost.lines.length];this.line=null;UI.setFocus('again',this.name);Sfx('lose');return;}
           this.heal();this.parts=[];this.retry();this.inv=90;}
         if(this.mt>70){this.mode='play';this.banner('ONCE MORE, GENTLY','More hearts. Slower world.');}}
       else if(this.mode==='tally'){if(this.mt<150&&this.mt%7===0)this.burst(rnd(PW),-4,3,{v:1.2,g:.03,life:160,c:['#f8d048','#f06080','#70d0f8','#90e060'],s:2});
@@ -205,7 +206,7 @@ const Arcade=(()=>{
     {name:'LIGHTS OUT',sub:'Somebody has left the hospital running.',v:1.9,
       sky:['#1a1446','#2a1c66','#44288a','#6a34a0','#9a44b0','#d060b8','#f890b8'],far:'#4a2c8c',cap:'#d83c84',spot:'#ffd8e8',stem:'#b8a4ec',turf:'#46c8b0',body:'#34307c',glow:'#a0fff0',moon:'sleep',
       lay:'_150 o5 _70 b* _150 c* _120 o4 _50 b* _120 c _62 c* _110 p0 o8 _40 b*D _150 c* _60 o5 _50'},
-    {name:'PILLOW WEATHER',sub:'Duck the cutlery. Bounce on the mushrooms.',v:2,
+    {name:'PILLOW WEATHER',sub:'Duck the cutlery.',v:2,
       sky:['#ff86b8','#ff9cba','#ffb4b8','#ffccb4','#ffe0b4','#fff0c4','#fffbe0'],far:'#f58cb0',cap:'#f8643c',spot:'#ffffff',stem:'#ffe8d0',turf:'#fff4f8',body:'#e07ab0',glow:'#fff27a',moon:'smile',
       lay:'_110 o4 _40 s _140 b* _130 m _170 s _120 c* _110 mR _170 s _130 b* _120 s _120 g44* _120 m _160 o4 _40'},
     {name:'THE OTHER WAY UP',sub:'Down has been moved. We apologize.',v:2.1,
@@ -316,19 +317,19 @@ const Arcade=(()=>{
   function demo(g,z){g.drawImage(sky(z),40,70,100,64,0,0,100,64);g.drawImage(turf(z),0,0,100,16,0,46,100,16);g.fillStyle=ramp(STRETCH[z].body)[2];g.fillRect(0,62,100,4);}
 
   Arcade.register('runner',{
-    title:'THE TRUFFLE DREAM',sub:'Run to the tree at the end.',won:'WAY UP HIGH',music:'dream',good:8000,max:15000,
+    title:'THE TRUFFLE DREAM',strict:true,sub:'Run to the tree at the end.',won:'WAY UP HIGH',music:'dream',good:8000,max:15000,
     howto:[
       {name:'Jump',keys:['a'],touch:'tap',pic(g,t){const u=(t%80)/42,h=u<1?Math.sin(u*Math.PI)*24:0;demo(g,0);g.drawImage(bed(),Math.round(92-(t%80)*1.7),26);g.drawImage(kid(h?u<.5?'up':'down':'run'+((t>>2)%6)),18,Math.round(18-h));}},
       {name:'Slide',keys:['down'],touch:'swipe down, or hold low',pic(g,t){const x=Math.round(120-(t%100)*1.5);demo(g,1);g.drawImage(spoon(),x-17,-134);g.drawImage(kid(x<66&&x>8?'slide'+(t>>3&1):'run'+((t>>2)%6)),18,18);}},
     ],
     warm(){const j=[];for(let i=0;i<4;i++)for(const f of[sky,swirl,far,mid,turf])j.push(()=>f(i));j.push(dawn,bark,spoon,()=>puffy('HI','#fff4e0'),()=>puffy('GH','#fff4e0'));return j;},
 
+    HEART:[1,2,4],   // a heart back with the pillows, when down is moved, and at the tree (4). None in the soup
     setup(){this.items=MAP.it.map(o=>Object.assign({},o));this.x=0;this.zone=0;this.old=0;this.bloom=99;this.flip=0;this.flipTo=0;this.letters={};this.snoozed=0;this.got=0;this.climb=null;this.pigT=999;this.stand();},
     start(){this.enterZone(0);},
     /** Back on your feet: everything about the body, nothing about the course. */
     stand(){Object.assign(this,{h:0,vh:0,air:false,coyote:6,buf:0,slide:0,bounced:false,bubble:0,flew:0,holdA:false,diving:false});},
-    enterZone(n){this.old=this.zone;this.zone=n;this.bloom=0;this.zoneT=0;const s=STRETCH[n];if(n)this.hearts=Math.min(this.maxH,this.hearts+1);this.banner(s.name,s.sub);Sfx('bloom');},
-    /** Out of hearts: to the start of this stretch, with everything put back except what you already collected. */
+    enterZone(n){this.old=this.zone;this.zone=n;this.bloom=0;this.zoneT=0;const s=STRETCH[n];if(this.HEART.includes(n))this.hearts=Math.min(this.maxH,this.hearts+1);this.banner(s.name,s.sub);Sfx('bloom');},
     /** Carry on from a clear bit of ground just before the place where you fainted. */
     retry(){
       const c=this.climb;if(c){c.d=Math.max(0,c.d-60);c.hop=1;for(const o of c.rows)if((o.k==='x'||o.k==='s')&&o.d>c.d-40&&o.d<c.d+130)o.hit=true;return;}
@@ -345,7 +346,7 @@ const Arcade=(()=>{
     hud(){
       'DREAM'.split('').forEach((c,i)=>TO(c,197+i*22,46,18,this.letters[c]?'#ffd048':'#6a6488','center','bold','#1a1430',1));
       if(this.mode!=='play'||this.air)return;
-      if(this.climb&&this.climb.d<330){const x=PW-(this.climb.side>0?150:-80);TO('Hop!',x+34,CY*2-40,20,'#fff','center');Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}
+      if(this.climb&&!this.climb.hops){const x=PW-(this.climb.side>0?150:-80);Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}
     },
     // ── running ──
     step(){
@@ -407,13 +408,13 @@ const Arcade=(()=>{
 
     // ── climbing ──
     startClimb(){const rows=[];CLIMB.forEach((r,n)=>{for(const side of[0,1])if(r[side]!=='.')rows.push({k:r[side],side:side?1:-1,d:160+n*ROW,hit:this.climb&&r[side]==='M'&&this.letters.M});});
-      if(!this.climb){this.bloom=0;this.old=3;this.hearts=Math.min(this.maxH,this.hearts+1);this.banner('THE ENDLESS TREE','Hop from side to side.');Sfx('bloom');}
+      if(!this.climb){this.bloom=0;this.old=3;if(this.HEART.includes(4))this.hearts=Math.min(this.maxH,this.hearts+1);this.banner('THE ENDLESS TREE');Sfx('bloom');}
       this.climb={d:0,side:-1,hop:1,rows,words:0};this.flip=this.flipTo=0;this.stand();},
     get cx(){const c=this.climb;return PW/2+c.side*42*(c.hop<1?-Math.cos(smooth(c.hop)*Math.PI):1);},
     stepClimb(){
       const c=this.climb,k=this.slow,p=this.ptr;this.bloom++;const end=CLIMB.length*ROW,v=lerp(1.9,2.9,smooth(c.d/end));c.d+=v*k*(this.inv>70?.5:1);
       let to=0;if(Input.pressed('left'))to=-1;else if(Input.pressed('right'))to=1;else if(Input.pressed('a')||Input.pressed('up'))to=-c.side;else if(p.down)to=p.x<PW/2?-1:1;
-      if(to&&to!==c.side&&c.hop>=1){c.side=to;c.hop=0;Sfx('hop');this.burst(PW/2-to*42,CY,5,{v:1});}if(c.hop<1)c.hop=Math.min(1,c.hop+.1);
+      if(to&&to!==c.side&&c.hop>=1){c.side=to;c.hop=0;c.hops=1;Sfx('hop');this.burst(PW/2-to*42,CY,5,{v:1});}if(c.hop<1)c.hop=Math.min(1,c.hop+.1);
       const n=Math.floor(clamp((c.d/end-.12)/.27,-1,2.99));if(n>=c.words){c.words++;Sfx('grow',{r:1+n*.2});Fx.shake(2,14);}
       for(const o of c.rows){if(o.hit)continue;const y=CY-(o.d-c.d)-6;if(y<CY-30||y>CY+24)continue;const x=PW/2+o.side*42;if(Math.abs(x-this.cx)>26)continue;
         if(o.k==='o'){if(Math.abs(y-CY)<20){o.hit=true;this.got++;this.link();this.gain(10);Sfx('coin',{r:1+Math.min(24,this.chain)*.035});this.burst(x,y,5,{c:['#fff','#ffe890'],v:1.4,life:18,k:'spark'});}}
