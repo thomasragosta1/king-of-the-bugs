@@ -7,7 +7,7 @@ import XCTest
 
     /// What App/Probe.swift says about the game
     struct Look: Decodable {
-        var n: Int, scene: String, busy: Bool, quest: String, map: String, x: Int, y: Int, slot: Int, errors: Int
+        var n: Int, scene: String, t: Int, busy: Bool, quest: String, map: String, x: Int, y: Int, slot: Int, errors: Int
         var picture: [Double], pad: [Double], a: [Double], b: [Double], menu: [Double], box: [Double]?, app: Bool, focus: Bool, scroll: [Double]
         var has: [String: [Double]]
     }
@@ -57,11 +57,13 @@ import XCTest
         point(p[0] + x * p[2] / 480, p[1] + y * p[3] / 432).tap()
     }
 
+    /// For the first third of a second some screens don't listen, so that a hasty tap doesn't skip them. t counts the pictures since a screen opened.
+    private let listens = 25
     /// Taps a button of the game by its name. The game says where it is, twice in a row the same: buttons slide in, and on a busy Mac that takes a while.
     private func press(_ id: String) throws {
         var seen: [Double]?, n = -1
         let l = try until("a button called '\(id)'") { l in
-            guard l.n != n else { return false }
+            guard l.n != n, l.t > listens else { return false }
             defer { n = l.n; seen = l.has[id] }
             return l.has[id] != nil && l.has[id] == seen
         }
@@ -162,7 +164,7 @@ import XCTest
         try until("the saves") { $0.scene == "slots" }
         Thread.sleep(forTimeInterval: 0.5)
         try press("copy")
-        try until("the code") { $0.scene == "savecode" }
+        try until("the code") { $0.scene == "savecode" && $0.t > listens }
         let send = app.buttons["Send to Notes"], sheet = app.otherElements["ActivityListView"]
         XCTAssertTrue(send.waitForExistence(timeout: 10), "the button for the notes")
         Thread.sleep(forTimeInterval: 1)
@@ -188,7 +190,7 @@ import XCTest
         try until("the saves again") { $0.scene == "slots" }
         Thread.sleep(forTimeInterval: 0.6)
         try press("paste")
-        try until("the empty box") { $0.scene == "savecode" }
+        try until("the empty box") { $0.scene == "savecode" && $0.t > listens }
         Thread.sleep(forTimeInterval: 0.8)
         app.buttons["Paste"].firstMatch.tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow Paste"]   // iOS asks when the text comes from another app
@@ -235,7 +237,7 @@ import XCTest
         try until("the saves") { $0.scene == "slots" }
         Thread.sleep(forTimeInterval: 0.5)
         try press("paste")
-        let l = try until("the text box") { $0.box != nil }
+        let l = try until("the text box") { $0.box != nil && $0.t > listens }
         tap(l.box!)
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "a keyboard")
         Thread.sleep(forTimeInterval: 1)
