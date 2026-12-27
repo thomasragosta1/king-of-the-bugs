@@ -3,7 +3,10 @@
 // dungball.js — 'dungball' (chapter 10), THE ROLLING EXAM.
 // Push every ball into a hole. Five small rooms, unlimited undo.
 //   Scenes.push('dungball',{must:true,level:1..5}) → {win,score,max}
-//   level = room to start in; finishing the last room wins.
+//   level = room to start in; finishing the last room wins. With must, leaving keeps your place until the page is closed.
+// From room two on, the ball that lies closest to a hole has to go the other way first: whoever pushes straight for
+// the holes gets through at most one try in four (node tools/minis_u3.js --only dungball, after any change to a board).
+// Nobody says that a ball is lost, that slopes only go down or that dew is slippery: one push shows it.
 // Rolling (the rules, no drawing) is global so tests can solve the rooms.
 // ─────────────────────────────────────────────────────────────
 
@@ -13,14 +16,14 @@ const Rolling=(()=>{
   const ROOMS=[
     {name:'THE EASY ONE',par:7,rows:['#######','#@....#','#.o...#','#.....#','#...u.#','#######'],
       open:'Room one. There will be *eleven million* witnesses.'},
-    {name:'THE CROSSROADS',par:12,rows:['  ####','  #..#','###..##','#u..o.#','#..o..#','##@.###',' #.u#',' ####'],
+    {name:'THE CROSSROADS',par:12,rows:['  ######','###.#u.#','###.o..#','#@o....#','#u....##','####..##','   ####'],
       open:'Two balls, one crossroads. *Somebody* has to go first.'},
     {name:'THE SLOPE',par:17,rows:['########','#...@.u#','#..<<..#','##...o.#','###..###','########'],
-      open:'This slope goes *down*. Everybody tries to go up it.'},
-    {name:'MORNING DEW',par:20,rows:['########','#...@..#','#..~~o.#','#..~~#.#','#..~~..#','###u...#','########'],
-      open:'A ball on dew does not stop. We have *asked* it to.'},
-    {name:'THE FORK',par:35,rows:['########','#..#u..#','#.o.<<<#','#.~~~..#','#.....o#','#...@..#','###u.#.#','########'],
-      open:'A slope, some dew, two balls and *consequences*.'},
+      open:'We built a *hill*. It took nine years. Please say something nice.'},
+    {name:'MORNING DEW',par:20,rows:['########','#...@..#','#...~o.#','#..~~#.#','#..~~..#','###..u.#','########'],
+      open:'It is *wet* in here. We mopped. That made it worse.'},
+    {name:'THE FORK',par:26,rows:['########','##.#...#','#..@..~#','#u^^o~~#','#.^^~o.#','##..u~~#','#####.##','     ###'],
+      open:'The ant who built this room is *still in it*. Somewhere.'},
   ];
   const SLOPE={'<':'left','>':'right','^':'up','v':'down'};
   function parse(rows){const L={w:Math.max(...rows.map(r=>r.length)),h:rows.length,holes:[],balls:[]};
@@ -55,7 +58,8 @@ const Rolling=(()=>{
 
 (()=>{
   const{ROOMS,SLOPE}=Rolling,SCOPE='dungball';
-  const Q=20,YARD=[8,8,336,328],SIDE=350,SIDEW=122,LOOK_AWAY=90*60; // Q: art pixels per tile (shown ×2)
+  const Q=20,YARD=[8,8,336,328],SIDE=350,SIDEW=122,LOOK_AWAY=240*60,GAVE_UP=3; // Q: art pixels per tile (shown ×2). The examiner looks away after that long in one room, or that many fresh starts in it: once in an exam
+  let left=null; // {k,stars,nudged}: where somebody walked out of an exam that has to be passed
   const EARTH=ramp('#8c5c3e'),FACE=ramp('#5e3a2a'),DIRT=ramp('#d9b284'),DUNG=ramp('#a06c3c'),SHELL=ramp('#343c62'),ANT=ramp('#b4583a');
   const REMARK={
     push:['Mm.','Good diameter.','It is getting bigger. So is our respect.','(writes something down)','Smooth. Nobody spilled anything.','We are leaning forward. All of us.'],
@@ -123,23 +127,23 @@ const Rolling=(()=>{
 
   Scenes.register('dungball',{
     // mode: 'howto' → 'play' → 'pass' (room finished) → 'play' … → 'licence'
-    enter(a){Object.assign(this,{stars:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
+    enter(a){const l=a.must&&left;this.must=!!a.must;Object.assign(this,{stars:l?l.stars:0,nudged:!!l&&l.nudged,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(l?l.k:clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
     leave(){if(World.map)S.mapMusic();},
     setMode(m){this.mode=m;this.mt=0;},
-    load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.reset();this.setMode('play');
+    load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.again=0;this.asked=false;this.reset();this.setMode('play');
       // eleven million seats, most of them taken
       const free=(x,y)=>[-1,6,13].every(a=>[-1,6,12,21].every(b=>Rolling.solid(L,Math.floor((x+a-this.ox)/Q),Math.floor((y+b-this.oy)/Q))));this.crowd=[];
       for(let row=0;row*ROW<YARD[3]/2;row++)for(let i=0;i<14;i++){const h=hash2(i,row,k+21),x=Math.round(i*13-(row&1?7:1)+h*3),y=row*ROW-1;if(h<.84&&free(x,y))this.crowd.push({x,y,s:i*7+row*3,c:[0,0,1,0,2,0,3][Math.floor(hash2(row,i,5)*7)]});}},
-    reset(){this.s=Rolling.start(this.L);this.past=[];this.moves=0;this.mv=null;this.face='down';this.queue=[];this.hint=null;this.fallen=[];this.stuck=false;this.skin=this.s.b.map((b,i)=>{const m=turn(UNIT,1,0,i*2+.6);return{m,r:radius(0),im:ballArt(m,radius(0))};});},
+    reset(){this.s=Rolling.start(this.L);this.past=[];this.moves=0;this.mv=null;this.face='down';this.queue=[];this.gaze=null;this.fallen=[];this.skin=this.s.b.map((b,i)=>{const m=turn(UNIT,1,0,i*2+.6);return{m,r:radius(0),im:ballArt(m,radius(0))};});},
     say(text){const s=text.replace(/[*~^]/g,'');this.cap={lines:wrap(text,424,22),n:0,t:0,len:s.length};},
     /** Next remark of a kind, in order, so he never repeats himself back to back */
     remark(kind){const i=this.said[kind]=(this.said[kind]===undefined?0:this.said[kind]+1);this.say(REMARK[kind][i%REMARK[kind].length]);},
-    get lookingAway(){return this.clock>=LOOK_AWAY;},
+    get lookingAway(){return!this.nudged&&(this.clock>=LOOK_AWAY||this.again>=GAVE_UP);},
 
     // ── moving ──
-    step(d){const r=Rolling.move(this.L,this.s,d);this.hint=null;
+    step(d){const r=Rolling.move(this.L,this.s,d);
       if(!r){this.face=d;this.queue=[];if(!this.bump){this.bump={d,t:0};Sfx('bump');if((this.said.bumps=(this.said.bumps||0)+1)===4)this.say('That is a wall. We built it. It is very good.');}return;}
-      this.past.push(this.s);this.moves++;const push=r.ball>=0;
+      this.past.push(this.s);this.moves++;const push=r.ball>=0;if(push)this.gaze=null;
       this.mv={t:0,n:push?12:8,from:this.s,d,ball:r.ball,path:r.path,fell:r.fell,push};this.s=r.s;this.face=push?OPP[d]:d; // dung beetles really do push backwards
       Sfx(push?'roll':'step');if(push){this.said.rolls=(this.said.rolls||0)+1;if(this.said.rolls===2)this.say('He rolls it *backwards*. That is the correct way.');else if(this.said.rolls%6===0&&!r.fell)this.remark('push');}},
     /** Frames the ball needs after the beetle's own step: 5 for each further tile it runs, 16 to drop */
@@ -152,13 +156,12 @@ const Rolling=(()=>{
         const drop=mv.n+(mv.path.length-2)*5;if(mv.fell&&mv.t===drop+8){const[x,y]=mv.path[mv.path.length-1];Sfx('drop');Fx.shake(3,8);this.puff(x,y,12);this.fallen.push([x,y,this.t]);this.cheer=50;}}
       if(mv.t<mv.n+this.settle(mv))return;
       this.mv=null;if(!mv.push)return;if(mv.fell)this.remark('fell');
-      if(Rolling.won(this.L,this.s)){this.pass(this.moves<=ROOMS[this.k].par+3?3:this.moves<=ROOMS[this.k].par*1.8?2:1);return;}
-      const was=this.stuck;this.stuck=!Rolling.solve(this.L,this.s);if(this.stuck&&!was)this.say('Ah. That ball has *retired*.');},
+      if(Rolling.won(this.L,this.s)){this.pass(this.moves<=ROOMS[this.k].par+3?3:this.moves<=ROOMS[this.k].par*1.8?2:1);}},
     puff(x,y,n){for(let i=0;i<n;i++)this.parts.push({x:(x+.5)*Q+rnd(-5,5),y:(y+.5)*Q+rnd(-3,3),vx:rnd(-.5,.5),vy:rnd(-.5,.1),t:0,n:rint(14,26),c:pick(DIRT)});},
-    undo(){if(this.mv)return;if(!this.past.length){Sfx('deny');return;}this.s=this.past.pop();this.moves--;this.queue=[];this.hint=null;this.stuck=false;Sfx('back');
+    undo(){if(this.mv)return;if(!this.past.length){Sfx('deny');return;}this.s=this.past.pop();this.moves--;this.queue=[];this.gaze=null;Sfx('back');
       this.s.b.forEach((b,i)=>{if(!b)return;const sk=this.skin[i];sk.r=radius(b[2]);sk.im=ballArt(sk.m,sk.r);});this.fallen=this.fallen.slice(0,this.s.full.length);
       if((this.said.back=(this.said.back||0)+1)%5===1)this.remark('undo');},
-    pass(stars){this.stars+=stars;this.got=stars;this.setMode('pass');this.cheer=110;this.queue=[];this.hint=null;Sfx('fanfare');this.say(stars?REMARK.pass[this.k]:'Oh! In it went, while we weren\'t looking. *PASS.* We saw nothing.');
+    pass(stars){this.stars+=stars;this.got=stars;this.setMode('pass');this.cheer=110;this.queue=[];this.gaze=null;Sfx('fanfare');this.say(stars?REMARK.pass[this.k]:'Oh! In it went, while we weren\'t looking. *PASS.* We saw nothing.');
       for(let i=0;i<46;i++)this.parts.push({x:rnd(0,this.L.w*Q),y:rnd(-30,20),vx:rnd(-.4,.4),vy:rnd(.2,1),t:0,n:rint(60,110),c:pick(['#f8d048','#f06080','#70d0f8','#90e060','#fff']),flat:true});},
     /** A tap: next to him = one step, anywhere he can walk = go there, otherwise one step that way (which pushes). */
     tapAt(p){const x=Math.floor((p.x-YARD[0])/2/Q-this.ox/Q),y=Math.floor((p.y-YARD[1])/2/Q-this.oy/Q),dx=x-this.s.x,dy=y-this.s.y;if(p.x>YARD[0]+YARD[2]||p.y>YARD[1]+YARD[3]||(!dx&&!dy))return;
@@ -169,13 +172,14 @@ const Rolling=(()=>{
       this.swiped++;this.gx=g.x;this.gy=g.y;if(this.queue.length<3)this.queue.push(d);},
 
     // ── the examiner's desk ──
-    async options(){Sfx('open');const o=['Keep rolling','Ask the crowd','Start this room again','Leave the exam'];if(this.lookingAway)o.splice(1,0,'Nudge it in (he isn\'t looking)');
+    async options(){Sfx('open');const o=['Keep rolling',...(this.asked?[]:['Ask the crowd']),'Start this room again','Leave the exam'];if(this.lookingAway)o.splice(1,0,'Nudge it in (he isn\'t looking)');
       const c=o[await Dialog.choose(null,this.lookingAway?'The examiner is studying the ceiling. *Very* politely.':'The examiner lowers the pencil. "Yes?"',o,{cancel:0})];
-      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){this.reset();this.remark('again');Sfx('back');}else if(c==='Leave the exam')Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});else this.nudge();},
-    nudge(){this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
-    /** Eleven million ants point at the next ball to push, and which way */
-    askCrowd(){const path=Rolling.solve(this.L,this.s);if(!path){this.stuck=true;this.say('The crowd winces. Take back a few.');return;}
-      let s=this.s;for(const d of path){const r=Rolling.move(this.L,s,d);if(r.ball>=0){this.hint={x:r.path[0][0],y:r.path[0][1],d};break;}s=r.s;}this.cheer=60;this.say('Eleven million ants are pointing at *that* ball.');},
+      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){this.reset();Sfx('back');if(++this.again===GAVE_UP&&this.lookingAway)this.away();else this.remark('again');}else if(c==='Leave the exam'){if(this.must)left={k:this.k,stars:this.stars,nudged:this.nudged};Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});}else this.nudge();},
+    away(){this.say('The examiner looks away. *Politely*.');},
+    nudge(){this.nudged=true;this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
+    /** Once in a room, eleven million ants all look at the ball that has to go next. They don't say where to. If it can't be done any more, they look at their feet. */
+    askCrowd(){this.asked=true;const path=Rolling.solve(this.L,this.s);this.cheer=30;if(!path){this.gaze='feet';this.say('Eleven million ants look at their *feet*.');return;}
+      let s=this.s;for(const d of path){const r=Rolling.move(this.L,s,d);if(r.ball>=0){this.gaze=r.path[0];break;}s=r.s;}this.say('Nobody says a *word*. Eleven million ants just *look*.');},
 
     // ── every frame ──  UI.fire is read here rather than in draw(), so no press is lost when two updates share a frame
     update(){
@@ -185,13 +189,13 @@ const Rolling=(()=>{
       for(const q of this.parts){q.t++;q.x+=q.vx;q.y+=q.vy;}this.parts=this.parts.filter(q=>q.t<q.n);if(this.bump&&++this.bump.t>9)this.bump=null;
       if(this.mode==='howto'){if(id==='go'||Input.pressed('b')){Sfx('select');this.setMode('play');this.say(ROOMS[this.k].open);}}
       else if(this.mode==='pass'){if(this.mt>190||(this.mt>50&&go))this.onward();}
-      else if(this.mode==='licence'){if(this.mt===20)Sfx('slam');if(this.mt>50&&go)Scenes.pop({win:true,score:this.stars,max:ROOMS.length*3});}
+      else if(this.mode==='licence'){if(this.mt===20)Sfx('slam');if(this.mt>50&&go){left=null;Scenes.pop({win:true,score:this.stars,max:ROOMS.length*3});}}
       else this.play(id);
     },
     onward(){Input.tap=null;if(this.leaving)return;if(this.k===ROOMS.length-1){this.setMode('licence');Sfx('fanfare');return;}
       this.leaving=true;Fx.irisAt(YARD[0]+YARD[2]/2,YARD[1]+YARD[3]/2);Fx.to(1,14,'#1c0e18','iris').then(()=>{this.leaving=false;this.load(this.k+1);this.say(ROOMS[this.k].open);Fx.to(0,18,'#1c0e18','iris');});},
     play(id){
-      if(++this.clock===LOOK_AWAY)this.say('The examiner looks away. *Politely*.');else if(this.clock===1500&&!this.stuck)this.say('Take your time. We brought snacks.');
+      if(++this.clock===LOOK_AWAY&&this.lookingAway&&this.again<GAVE_UP)this.away();else if(this.clock===1500)this.say('Take your time. We brought snacks.');
       for(const d of DIRN)if(Input.pressed(d)){this.queue=[d];this.heldFrom=this.clock;}
       this.swipe();if(Input.tap){this.tapAt(Input.tap);Input.tap=null;}
       if(this.mv){this.animate();return;}
@@ -214,10 +218,9 @@ const Rolling=(()=>{
       if(Dialog.active)UI.items=[]; // the options question owns A and taps while it is up
     },
     drawYard(){const L=this.L,s=this.s,mv=this.mv,t=this.t,{ox,oy}=this;X.drawImage(yardArt(this.k,L,ox,oy),0,0);
-      const hx=ox+(mv&&mv.t<mv.n?lerp(mv.from.x,s.x,mv.t/mv.n):s.x)*Q+10,hy=oy+s.y*Q+10,won=this.mode==='pass'||this.mode==='licence',pt=this.hint&&[ox+this.hint.x*Q+10,oy+this.hint.y*Q+10];
+      const hx=ox+(mv&&mv.t<mv.n?lerp(mv.from.x,s.x,mv.t/mv.n):s.x)*Q+10,hy=oy+s.y*Q+10,won=this.mode==='pass'||this.mode==='licence',at=this.gaze,feet=at==='feet',gx=at&&!feet?ox+at[0]*Q+10:hx,gy=at&&!feet?oy+at[1]*Q+10:hy; // everybody watches him, unless there is something better to look at
       for(const c of this.crowd){const wave=won?Math.sin(t*.13-c.x*.045+c.y*.01):0,hop=won?Math.max(0,wave)*6:this.cheer>0?Math.abs(Math.sin((this.cheer+c.s*7)*.25))*4:(t+c.s*37)%190<8?1:0,up=won?wave>.2:this.cheer>0&&hop>2,cx=c.x+6,cy=c.y+6;
-        X.drawImage(crowdArt(c.c,up?2:Math.floor((t+c.s*9)/24)%2,hx>cx?1:0,Math.abs(hy-cy)<14?2:hy>cy?1:0),c.x,c.y-Math.round(hop));
-        if(pt){const a=Math.atan2(pt[1]-cy,pt[0]-cx),b=6+(t+c.s*5>>3&1);X.fillStyle='#ffe0a0';for(let i=5;i<=b+2;i++)X.fillRect(Math.round(cx+Math.cos(a)*i),Math.round(cy+3+Math.sin(a)*i),1,1);}} // all of them, pointing
+        X.drawImage(crowdArt(c.c,up?2:at?0:Math.floor((t+c.s*9)/24)%2,gx>cx?1:0,feet?1:Math.abs(gy-cy)<14?2:gy>cy?1:0),c.x,c.y-Math.round(hop));}
       X.translate(ox,oy);
       for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){const c=Rolling.tile(L,x,y),px=x*Q,py=y*Q;
         if(c==='~'){const g=(t+x*23+y*41)%110;if(g<18){X.fillStyle='#fff';const u=px+5+hash2(x,y)*8|0,v=py+5+hash2(y,x)*8|0,k=g>5&&g<13?1:0;X.fillRect(u-k,v,1+k*2,1);X.fillRect(u,v-k,1,1+k*2);}}
@@ -230,7 +233,6 @@ const Rolling=(()=>{
       list.push([by,()=>{const x=bx*Q+nx,y=by*Q+ny,f=walking?Math.floor(mv.t/3)%2:0;X.globalAlpha=.25;X.fillStyle='#2a1020';X.beginPath();X.ellipse(x+10,y+13,8,6,0,0,7);X.fill();X.globalAlpha=1;X.drawImage(beetleArt(this.face,f),Math.round(x-1),Math.round(y-1-(this.mode==='pass'?Math.abs(Math.sin(this.mt*.2))*5:0)));}]);
       list.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
       for(const[x,y,t0]of this.fallen){const k=ease.back(clamp((t-t0-6)/16,0,1));if(k>0)X.drawImage(flagArt(),x*Q+7,Math.round(y*Q+8-14*k));}
-      if(this.hint){const h=this.hint,[dx,dy]=DIRS[h.d],b=Math.sin(t*.15)*2,x=h.x*Q+9.5+dx*(15+b),y=h.y*Q+9.5+dy*(15+b);for(const[c,o]of[['#3a1420',2],['#f8d048',0]]){X.fillStyle=c;for(let k=-5-o;k<=5+o;k++){const l=6+o-Math.abs(k);if(l>0)X.fillRect(Math.round(dx?x+(dx>0?-o/2:o/2-l):x+k),Math.round(dy?y+(dy>0?-o/2:o/2-l):y+k),dx?l:1,dy?l:1);}}}
       for(const q of this.parts){X.globalAlpha=Math.min(1,(1-q.t/q.n)*2);X.fillStyle=q.c;const f=q.flat&&Math.sin(q.t*.3+q.x)>0;X.fillRect(Math.round(q.x),Math.round(q.y),f?1:2,2);}X.globalAlpha=1;
     },
     drawBall(i,x,y,sink=0){const sk=this.skin[i],px=x*Q-1,py=y*Q-1;if(!sink){X.globalAlpha=.28;X.fillStyle='#2a1020';X.beginPath();X.ellipse(px+11,py+11+sk.r*.7,sk.r,sk.r*.5,0,0,7);X.fill();X.globalAlpha=1;}
@@ -239,7 +241,7 @@ const Rolling=(()=>{
       UI.panel(x,4,w,52,'dark');H(`ROOM ${this.k+1}/${ROOMS.length}`,x+w/2,25,12,'#f8d048','center');T(`Moves ${this.moves}`,x+w/2,46,20,'#f8f6e8','center');
       const talking=c&&c.n<c.len,pose=away&&!talking?'away':talking?'talk':'write',f=Math.floor(this.t/(talking?7:18))%2;X.drawImage(examinerArt(pose,f),x+3,62-(this.cheer>0?Math.abs(Math.sin(this.cheer*.2))*6:0),116,144);
       if(pose==='away')TO('♪',x+88+Math.sin(this.t*.05)*6,84-(this.t%60)*.3,24,'#fff');
-      const o={nofocus:true,size:22};UI.btn('undo',x,210,w,away?38:56,'Undo',{...o,color:this.stuck&&Math.floor(this.t/16)%2?'#f8d048':'#b8d8f0',disabled:!play||!this.past.length});UI.btn('opts',x,away?252:274,w,away?38:56,'Options',{...o,disabled:!play});
+      const o={nofocus:true,size:22};UI.btn('undo',x,210,w,away?38:56,'Undo',{...o,color:'#b8d8f0',disabled:!play||!this.past.length});UI.btn('opts',x,away?252:274,w,away?38:56,'Options',{...o,disabled:!play});
       if(away)UI.btn('nudge',x,294,w,40,'Nudge it',{...o,color:Math.floor(this.t/20)%2?'#f8d048':'#f8e8a0'});},
     drawBanner(small,big,k){const a=k<.12?ease.out(k/.12):k>.85?1-ease.in((k-.85)/.15):1,y=YARD[1]+20,w=Math.max(200,textW(big,14,'head')+48),x=YARD[0]+(YARD[2]-w)/2;X.globalAlpha=a;UI.panel(x,y-(1-a)*30,w,56,'dark');T(small,x+w/2,y+23-(1-a)*30,20,'#f8d048','center');H(big,x+w/2,y+44-(1-a)*30,14,'#fff','center');X.globalAlpha=1;},
     drawPass(){const t=this.mt,cx=YARD[0]+YARD[2]/2,cy=YARD[1]+92;if(t<12)return;const k=t<20?3-ease.out((t-12)/8)*2:1;X.save();X.translate(cx,cy);X.rotate(-.1);X.scale(k,k);cutRect(-76,-34,152,68,'#2f7a3c',6);cutRect(-72,-30,144,60,'#f2fbe8',5);cutRect(-69,-27,138,54,'#2f7a3c',4);cutRect(-67,-25,134,50,'#f2fbe8',4);H('PASS',2,16,28,'#2f7a3c','center');X.restore();
@@ -251,8 +253,8 @@ const Rolling=(()=>{
       for(let j=0;j<2;j++)for(let i=0;i<9;i++){X.fillStyle=(i+j)&1?DIRT[2]:DIRT[3];X.fillRect(i*Q,j*Q,Q,Q);}X.translate(6,10);X.drawImage(holeArt(gone),5*Q+Q,0);if(gone)X.drawImage(flagArt(),6*Q+7,-6);
       this.demo=this.demo||{m:UNIT};if(t===0)this.demo.m=UNIT;if(!gone){const at=2+k*4;if(t>20&&t<140)this.demo.m=turn(this.demo.m,1,0,.1);X.drawImage(ballArt(this.demo.m,radius(ball)),Math.round(at*Q)-1,t>140?1:-1);}
       X.drawImage(beetleArt(t<20?'right':'left',t<140?Math.floor(t/4)%2:0),Math.round((t<20?t/20:1+k*4)*Q)-1,-1);X.restore();
-      T('Push every ball into a hole. Nobody can pull.',GW/2,y+184,24,'#c8372c','center');
-      const ty=y+240;if(Input.mode==='touch')T('Swipe, or tap where he should go.',GW/2,ty,22,INK,'center');
+      T('Every ball wants a hole.',GW/2,y+184,24,'#c8372c','center');
+      const ty=y+240;if(Input.mode==='touch')T('Swipe or tap.',GW/2,ty,22,INK,'center');
       else{let hx=x+104;for(const d of['up','down','left','right'])hx+=Arcade.cap(hx,ty-6,d);T('push',hx+4,ty,22,INK);hx+=textW('push',22)+28;hx+=Arcade.cap(hx,ty-6,'b');T('undo',hx+4,ty,22,INK);}
       UI.btn('go',GW/2-80,y+h-66,160,46,'Start',{color:'#a8e0a0',size:24});},
     drawLicence(){const t=this.mt,k=ease.back(t/18),max=ROOMS.length*3,grade=this.stars>=max-2?'DISTINCTION':this.stars>=max*.55?'MERIT':'WOBBLY BUT TRUE';X.fillStyle='rgba(20,8,20,.6)';X.fillRect(0,0,GW,GH);X.save();X.translate(GW/2,196);X.scale(k,k);X.translate(-GW/2,-196);

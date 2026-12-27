@@ -14,6 +14,8 @@
 // heads (a person does that), get its place wrong by the amount above (once per thing), and watch only the few things that are closest.
 // Where a game asks which one and not where (sorting), nobody's thumb decides it. The slips of the mind are numbers I made up: see WRONG below.
 //
+// THE GOALS are at the end of each table: ok or WRONG, and any WRONG makes the exit code 1. They are what docs/ENGINE.md asks of a minigame, for these players.
+//
 // WHAT IS COUNTED     "first go"  won without a single "try again", whatever the game forgave in between
 //                     "clean"     the same without running out of hearts once (flight and po_ride carry on once by themselves, slower and with more hearts)
 //                     "goes"      how many goes until the first win, at most 6
@@ -148,11 +150,12 @@ function helpers(worse){
       const sol=R.solve(L,R.start(L));let s=R.start(L),sp=0,dirs=0,ld='';for(const d of sol){const r=R.move(L,s,d);if(r.ball>=0){sp++;if(ld!==d)dirs++;ld=d;}else ld='';s=r.s;}
       // somebody pressing about: any direction that does something, one every 20 frames; stuck, and it is Undo until it isn't (the game says so), at most 5 minutes
       const r=die(seed+i),tr=[];for(let k=0;k<n;k++){let a=0,m=0;const past=[];while(m<900&&!R.won(L,q[a])){m++;if(!ok[a]&&past.length){a=past.pop();continue;}const l=to[a];if(!l.length)break;past.push(a);a=l[Math.floor(r()*l.length)][0];}tr.push(R.won(L,q[a])?m:null);}
-      // somebody who always pushes a ball nearer to a free hole if there is a way to, and otherwise any: stuck, and it is Undo, three pushes back. 60 pushes
+      // somebody who always pushes a ball nearer to a free hole if there is a way to, and otherwise any. 60 pushes. `told`: knows at once when a ball is lost, and takes three pushes back;
+      // otherwise it takes five more pushes, or nothing left to push, to see that, and then it is six back
       const far=p=>p.b.reduce((n,b)=>n+(b?Math.min(...L.holes.filter((_,i)=>!p.full.includes(i)).map(o=>Math.abs(o[0]-b[0])+Math.abs(o[1]-b[1]))):0),0);
       const reach=new Map(),opts=a=>{let o=reach.get(a);if(o)return o;o=[];const v=new Set([a]),l=[a];for(let i=0;i<l.length;i++)for(const[b,p]of to[l[i]])if(p)o.push(b);else if(!v.has(b)){v.add(b);l.push(b);}reach.set(a,o);return o;};
-      let st8=0;for(let k=0;k<n;k++){let a=0;const past=[];for(let m=0;m<60&&!R.won(L,q[a]);m++){if(!ok[a]){for(let u=0;u<3&&past.length;u++)a=past.pop();continue;}const o=opts(a),d=far(q[a]),nearer=o.filter(b=>far(q[b])<d);const l=nearer.length&&r()<.8?nearer:o;past.push(a);a=l[Math.floor(r()*l.length)];}if(R.won(L,q[a]))st8++;}
-      const w=tr.filter(x=>x!==null).sort((a,b)=>a-b);out.push({room:room.name,steps:sol.length,par:room.par,pushes:sp,turns:dirs,places:q.length,dead:dead/push,straight:st8/n,random:w.length/n,secs:w.length?w[w.length>>1]/3:null});});return out;}
+      const straight=told=>{let w=0;for(let k=0;k<n;k++){let a=0,lost=0;const past=[];for(let m=0;m<60&&!R.won(L,q[a]);m++){const o=opts(a);lost=ok[a]?0:lost+1;if(told?!ok[a]:lost>5||!o.length){if(!past.length)break;for(let u=0;u<(told?3:6)&&past.length;u++)a=past.pop();lost=0;continue;}const d=far(q[a]),nearer=o.filter(b=>far(q[b])<d);const l=nearer.length&&r()<.8?nearer:o;past.push(a);a=l[Math.floor(r()*l.length)];}if(R.won(L,q[a]))w++;}return w/n;};
+      const w=tr.filter(x=>x!==null).sort((a,b)=>a-b);out.push({room:room.name,steps:sol.length,par:room.par,pushes:sp,turns:dirs,places:q.length,dead:dead/push,straight:straight(true),blind:straight(false),random:w.length/n,secs:w.length?w[w.length>>1]/3:null});});return out;}
 
   // ── the door that wants its tune ── three rounds of 2, 3 and 5. A wrong one plays it all again. Played on its rules, not on the map: walking between mushrooms is 1.5 s a time
   function door(who,seed){const r=die(seed*31+7);let secs=0,wrong=0,press=0,told=null;const N=[2,3,5];
@@ -176,24 +179,28 @@ function helpers(worse){
 }
 
 (async()=>{
+  const goals=[],goal=(ok,text)=>goals.push([ok,text]);const say=()=>{for(const[ok,t]of goals.splice(0)){if(!ok)wrong++;console.log((ok?'    ok     ':'    WRONG  ')+t);}};let wrong=0;
   const b=await chromium.launch(),p=await b.newPage({viewport:{width:480,height:640}});let bad=0;p.on('pageerror',e=>{bad++;console.log('PAGEERROR',e.message);});
   await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test&touch');await p.waitForFunction(()=>window.Test&&Test.manual);await p.evaluate(helpers,+A.worse||1);await p.evaluate(()=>M.world());
   const pct=x=>(Math.round(100*x)+'%').padStart(5),avg=l=>l.length?l.reduce((a,c)=>a+c,0)/l.length:NaN,med=l=>{const s=l.slice().sort((a,c)=>a-c);return s.length?s[s.length>>1]:NaN;},f1=x=>isNaN(x)?'  -':x.toFixed(1);
-  async function game(k,fn,head,left){if(!want(k))return;console.log('\n'+head);console.log('             first go   clean   by the 3rd   by the 5th   goes    seconds a go   left over   a lost go got to');
+  // want: {clumsy:[from,to,by the 5th], ordinary:[from,to,by the 3rd], good:[from]} in percent, for the first go; hammer: how often it may win at all, by the 5th go
+  async function game(k,fn,head,left,wants){if(!want(k))return;console.log('\n'+head);console.log('             first go   clean   by the 3rd   by the 5th   goes    seconds a go   left over   a lost go got to');
     for(const who of['clumsy','ordinary','good','hammer']){const R=[],n=who==='hammer'?Math.min(N,10):N;for(let i=0;i<n;i+=5)R.push(...await p.evaluate(async([fn,who,from,to])=>{const o=[];for(let i=from;i<to;i++)o.push(await M[fn](who,i));return o;},[fn,who,SEED*1000+i,SEED*1000+Math.min(n,i+5)]));
       const by=g=>R.filter(r=>r.won&&r.goes<=g).length/n,won=R.filter(r=>r.won);
-      console.log('  '+who.padEnd(10)+pct(by(1)).padStart(9)+pct(R.filter(r=>r.won&&r.clean).length/n).padStart(8)+pct(by(3)).padStart(13)+pct(by(5)).padStart(13)+f1(won.length?avg(won.map(r=>r.goes)):NaN).padStart(7)+f1(avg(R.flatMap(r=>r.t))/60).padStart(16)+('  '+left(R,won)).padStart(12)+(R.some(r=>r.far.length)?pct(avg(R.flatMap(r=>r.far))):'  -').padStart(15));}}
+      console.log('  '+who.padEnd(10)+pct(by(1)).padStart(9)+pct(R.filter(r=>r.won&&r.clean).length/n).padStart(8)+pct(by(3)).padStart(13)+pct(by(5)).padStart(13)+f1(won.length?avg(won.map(r=>r.goes)):NaN).padStart(7)+f1(avg(R.flatMap(r=>r.t))/60).padStart(16)+('  '+left(R,won)).padStart(12)+(R.some(r=>r.far.length)?pct(avg(R.flatMap(r=>r.far))):'  -').padStart(15));
+      const W=wants&&wants[who],one=Math.round(100*by(1));if(!wants)continue;if(who==='hammer')goal(by(5)<=(W||0)/100,'hammering A never wins ('+Math.round(100*by(5))+'%)');else if(W){goal(one>=W[0]&&one<=(W[1]||100),`${who}: ${W[0]} to ${W[1]||100}% first go (${one}%)`);if(W[2]){const g=who==='clumsy'?5:3;goal(100*by(g)>=W[2],`${who}: ${W[2]}% by go ${g} (${Math.round(100*by(g))}%)`);}}}say();}
   const hearts=(R,w)=>f1(avg(w.map(r=>r.hearts)))+' hearts';
   await game('flight','flight','TO THE MOON (flight, chapter 12, on the road)',hearts);
   await game('sorting','sort','THE SORTING FLOOR (sorting, chapter 12, on the road)',(R,w)=>f1(avg(w.map(r=>r.hearts)))+' lives');
   await game('sneak','sneak','PAST SQUINT (the lane on the map sorting, chapter 12, on the road). A go ends when he sees you; the third time he goes for a nap',()=>'-');
   await game('po_ride','ride','FORTY FLOORS (po_ride, after the story)',hearts);
   await game('swing','swing','THE SLOW SWING (fund_swing, for fun). Won is 25 ducks, the prize',(R)=>f1(med(R.flatMap(r=>r.d||[])))+' ducks');
-  if(want('dungball')){console.log('\nTHE ROLLING EXAM (dungball, chapter 10, on the road)');console.log('  room                shortest way   pushes   turns   places   pushes that lose   straight for the hole (60 pushes)   pressing about (5 min)   half of those by');
-    for(const r of await p.evaluate(([s,n])=>M.dung(s,n),[SEED,Math.max(60,N)]))console.log('  '+r.room.padEnd(20)+(r.steps+(r.steps===r.par?'':' (par '+r.par+')')).padStart(12)+String(r.pushes).padStart(9)+String(r.turns).padStart(8)+String(r.places).padStart(9)+pct(r.dead).padStart(19)+pct(r.straight).padStart(37)+pct(r.random).padStart(25)+(r.secs===null?'-':Math.round(r.secs)+' s').padStart(19));}
+  if(want('dungball')){console.log('\nTHE ROLLING EXAM (dungball, chapter 10, on the road)');console.log('  room                shortest way   pushes   turns   places   pushes that lose   straight for the hole (60 pushes)   and nobody says it is lost   pressing about (5 min)   half of those by');
+    const D=await p.evaluate(([s,n])=>M.dung(s,n),[SEED,Math.max(60,N)]);for(const r of D)console.log('  '+r.room.padEnd(20)+(r.steps+(r.steps===r.par?'':' (par '+r.par+')')).padStart(12)+String(r.pushes).padStart(9)+String(r.turns).padStart(8)+String(r.places).padStart(9)+pct(r.dead).padStart(19)+pct(r.straight).padStart(37)+pct(r.blind).padStart(30)+pct(r.random).padStart(25)+(r.secs===null?'-':Math.round(r.secs)+' s').padStart(19));
+    goal(D.every(r=>r.steps===r.par),'par is the shortest way');goal(D[0].straight>.9,'the first room lets everybody in');goal(D.slice(1).every(r=>r.straight<=.25),'straight for the hole gets at most 1 in 4 through rooms 2 to 5');goal(D.slice(1).every(r=>r.steps>=12&&r.steps<=30),'12 to 30 steps');say();}
   if(want('door')){console.log('\nTHE DOOR THAT WANTS ITS TUNE (chapter 11, on the road): 2, 3 and 5 of the same five notes, always in the same order');console.log('             gets through   presses   wrong ones   seconds   had the answer read to them');
     for(const[who,say]of[['watcher','watches which mushroom lights up'],['forgetful','watches, forgets one in five'],['reader','sound off, looks away, reads the line'],['random','presses about, never reads']]){const R=await p.evaluate(([w,n,s])=>Array.from({length:n},(_,i)=>M.door(w,s*1000+i)),[who,Math.max(60,N),SEED]);console.log('  '+who.padEnd(10)+pct(avg(R.map(r=>+r.won))).padStart(12)+f1(med(R.map(r=>r.press))).padStart(11)+f1(avg(R.map(r=>r.wrong))).padStart(12)+f1(med(R.map(r=>r.secs))).padStart(11)+pct(avg(R.map(r=>+!!r.told))).padStart(17)+'      '+say);}}
   if(want('moments')){console.log('\nMOMENTS: seconds they last on their own (the crown with two presses, the boat steered straight), and with somebody hammering A');
     for(const k of await p.evaluate(()=>M.moments)){const r=await p.evaluate(k=>M.moment(k),k);console.log('  '+k.padEnd(14)+(r.secs===null?'as long as the script holds it':r.secs.toFixed(1)+' s'+(r.hammered===null?'':'   hammered '+r.hammered.toFixed(1)+' s')));}}
-  await b.close();process.exit(bad?1:0);
+  await b.close();if(wrong)console.log('\n'+wrong+' goals missed');process.exit(bad||wrong?1:0);
 })().catch(e=>{console.error(e);process.exit(2);});
