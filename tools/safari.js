@@ -31,7 +31,7 @@ function helpers(){
     async tapAt(px,py){const x=(px-W.cam.x)*2,y=(py-W.cam.y)*2;if(x<6||x>GW-6||y<48||y>GH-6||B.onBtn({x,y}))return false;await this.tap(x,y);return true;},
     async key(b,n=1){Input.press(b,'keys');await this.step(n);Input.release(b);await this.step();},
     /** One frame. What people say is written down */
-    async step(n=1){for(let i=0;i<n;i++){await Test.run(1,false);const d=Dialog.active,t=d&&(d.pages[d.i]||[]).join(' ');if(t&&t!==this._t)this.said.push(t);this._t=t;if(this.watch)this.watch();if(Main.errs&&Main.errs.length)this.bad('error: '+JSON.stringify(Main.errs[0]).slice(0,200));}},
+    async step(n=1){for(let i=0;i<n;i++){await Test.run(1,false);if((this.nd=(this.nd||0)+1)%97===0)Main.draw();const d=Dialog.active,t=d&&(d.pages[d.i]||[]).join(' ');if(t&&t!==this._t)this.said.push(t);for(const w of[t!==this._t?t:'',B.big&&B.big.s+' '+(B.big.sub||''),...(B.feed||[]).map(f=>f.txt),...B.riv.map(e=>e.bub&&e.bub.txt)])if(/undefined|NaN|\[object/.test(w||''))this.bad('words: '+w);this._t=t;if(this.watch)this.watch();if(Main.errs&&Main.errs.length)this.bad('error: '+JSON.stringify(Main.errs[0]).slice(0,200));}},
     say(re){return this.said.some(t=>re.test(t.replace(/\*/g,'')));},
     async ok(){if(this.fingers)await this.tap(240,340);else await this.key('a');},
     /** Through everything that is said, and every page that wants a press */

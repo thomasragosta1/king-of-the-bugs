@@ -71,18 +71,47 @@ Fast travel ("the BEE LINE") is granted by the Queen in ch 5 (`flag('fastTravel'
 Provides the global `CONTEST={text(),map(),at()}`: what the guide should say and point at while the first contest is still to be done. Chapter 5's quest for the five missing honeybees uses it for the dramatic bee, which counts as found when `flag('c5_bee_drama')` is set (safari.js sets it at the end of the first contest, whatever place the player came). `flag('contest_done')` = has finished one contest. From then on the park stays open for good.
 
 ### The safari (same file)
-The park has two uses that share one engine (`BO`: bugs that walk about, visitors who catch them, the encounter scene `saf_net`):
-- **THE GREAT BUG-OFF** (`BO.on`): the judged contest. One jar, six rivals, a clock, a judge.
-- **A safari visit** (`BO.saf`): steps and park nets instead of a clock, and everything you net goes through `gainBug`. Three tickets in `TICK`: DAY (600 coins, 180 steps, 10 nets, from the first Bug-Off on), SILVER (1000, 200, 11, after `c9_done`), KING'S (1600, 220, 12, after `gameDone`). `TIER` says which kinds need a dearer ticket. A grown-up form is never met below the level it grows up at (`GROWN`). A free ticket is always the first one on the list.
+One park, one engine (`BO`), three rules: **every bug has one weakness you can see, every throw costs a net, and three people want the same bug.** Nobody explains any of it: the pose of the bug is the whole explanation. If something is hard to read, make the picture clearer, don't add a line.
 
-**The bell** (`BELLS`) rings once a visit, somewhere between a third and half way. Five contests: FIRST TO THREE, THE BIG ONE, ALL SORTS, HOT SPOT, THE GOLDEN ONE. During it steps and nets are free, everybody plays by the same `Meeting` odds, and a zero never wins. `PRIZE` has a small prize for each place. `bellStrip` draws everybody's score, on the grass and across the encounter. What each move costs on the bell's clock is in `BCOST` (nectar and creep 2 seconds, a swing 4) and, for FIRST TO THREE, `RUSH` (nectar free), so the calm way is never the slow way. `BELLSKILL` is how good the visitors are at each contest: tune that first. The golden one gives everybody one swing (`one` on the `Meeting`, where being close counts for more), then it is gone for six seconds and comes back about as far from you as from the nearest visitor (`goldIn`). It gets easier the longer it has been running and harder for whoever has already missed it (`puffed`), for you and for them, and while it is loose the other bugs get out of your way unless you press A at one or tap it.
+- **THE GREAT BUG-OFF** (`BO.on`): the judged contest. One jar, a theme, two minutes, six nets, you and three rivals.
+- **A safari visit** (`BO.saf`): an afternoon (`SUN`, three minutes, the sun over the picture), 10, 11 or 12 nets, and everything you net goes through `gainBug`. Three tickets in `TICK`: DAY (600 coins, from the first Bug-Off on), SILVER (1000, after `c9_done`), KING'S (1600, after `gameDone`). `TIER` says which kinds need a dearer ticket. A grown-up form is never met below the level it grows up at (`GROWN`). A free ticket is always the first one on the list. The sun stands still while anybody talks, in the close-up and in the bell's contest.
 
-**The Spotter's Card** (`CARD`, 54 kinds, scene `saf_spot`) is stamped by catches on safari only. `REWARDS` at 8, 18 and 30 stamps, at every day-ticket kind, and at a full card. The longer you go without a new stamp, the likelier the next one: `luck()`, `lacking()`, `BO.shy()`.
+**The seven ways** (`WAYS`, all numbers in `K`, the same for you and for everybody else):
 
-**Qualifying** in chapter 5 is a safari visit with `qual:true`: free, two bugs, nets that never run out, then FIRST TO THREE. `CONTEST` covers it, so ch05.js knows nothing about it.
+| way | what it does | what you do | the tell |
+|---|---|---|---|
+| `freeze` | looks round every few seconds | stand still while it looks | eyes over it, a circle that grows yellow and turns red |
+| `song` | sings, and listens in the pauses | walk while it sings | notes and waves, then a violet circle |
+| `chase` | jumps away, three times | keep after it until it is out of breath | it sits there panting |
+| `scare` | clings on, and plays dead when somebody runs at it | run at it | on its back, legs up |
+| `wait` | under water or in a hole | stand still next to it | rings on the water, then it is up |
+| `nectar` | never lands | put down a drop | it flies to the drop and drinks |
+| `walk` | curls up when somebody runs near it | walk | a ball |
 
-**Flags:** `saf_on` = `'safari'` during a visit (a cup name during a Bug-Off) · `saf_go` what the visit was and how much of it is used up · `saf_qn` bugs brought in for qualifying · `saf_qual` qualified · `saf_sp` the card and the visit count · `saf_tk` free tickets (once this exists, the first free one has been given: `firstFree`) · `saf_bl` a bell prize not handed over yet · `saf_rw0`… rewards given.
+A bug that is scared flees from whoever scared it and then stares at *them*: for everybody else it is as good as caught (`gift`). Scared twice and it is gone; in the evening once is enough. The chances are in `K` as pairs, for one tile away and two. A bug better than common has to be held on to in the close-up (`saf_net`: one, two or three rings); everybody else goes on meanwhile (`BO.pass`).
 
-**Saves:** a visit is never resumed. A save made in the middle of one wakes in the lodge (`wakeSafari`) with the team and every bug that was in that save, and an offer to go again. The ticket comes back if nothing was caught and the bell hasn't rung yet: an iPhone can close the game by itself, and then nobody should pay for a visit without a bug. At the gate, where the player chooses to go, it only comes back if it was hardly used (`asNew`: under 20 steps, no net thrown, nothing caught, no bell). Quitting to the title and continuing counts as closing the game: `BO.G` remembers which save the park belongs to, and `BO.tick` clears it when that is no longer the one being played.
+**Hands.** The pad walks, B runs (`map.gait`, see ENGINE.md, decides how fast each step is: tiptoe near a watcher). A throws the net at the outlined bug, two tiles away at most, or puts a drop down for one that wants nectar; walking into a bug throws too, unless there is something in the jar to lose. With fingers: tap the grass to walk, tap a bug to walk up to it and again to throw, tap while walking to stop. The two round buttons are the shoe (walk or run) and the drops.
+
+**The others** (`PLAY`): `know` does the right thing for this kind, `hand` stops in time, `ring` holds on, `want` and `open` are their taste. `CUPS` adds to that for the dearer cups; `cap` is what they stop opening a jar for. After two contests in a row that you didn't win, easier people turn up (`EASY3`, `crowdFor`), and nobody says so. To make it harder or easier, change `rest` (the pauses) and `cap` first, then run `tools/safari.js`.
+
+**The bell** (`BELLS`) rings once a visit: at half your nets or half the afternoon, whichever comes first. A minute, five nets each, two drops: FIVE NETS (most bugs), ALL SORTS (most different ones), ONE JAR (the best one). They take turns. What you catch in it is yours, a tie is yours, and first place is worth two nets. `PRIZE` has a small prize for each place.
+
+**The row** (`V.row`): the same kind again and again. Every one is worth a dot, is three points harder to net than the one before, and the fifth is golden.
+
+**The last one:** when the nets are gone or 45 seconds of sun are left, one rare bug turns up as far from you as from one of the others. One net each.
+
+**The Bug-Off's points:** rarity 5/12/20/30, size up to 30, never scared 20 (scared 4), theme 20, golden 10. You always see your jar against the bug in front of you (`46 > 61`). Every 20 seconds a rare one shows up somewhere, and with 45 seconds left ten bugs at once. If your jar is empty and your nets are gone, there is a patched one after five seconds: nobody is ever stuck.
+
+**With "Timing hits" off** nothing needs speed: feet stop by themselves while something looks or listens, every ring counts, a bug that is up, tired or drinking stays that way until you do something, and time only passes while you walk, throw or wait at the water.
+
+**The Spotter's Card** (`CARD`, 54 kinds, scene `saf_spot`) is stamped by catches on safari only. `REWARDS` at 8, 18 and 30 stamps, at every day-ticket kind, and at a full card. The longer you go without a new stamp, the likelier the next one: `luck()`, `lacking()`.
+
+**Qualifying** in chapter 5 is a safari visit with `qual:true`: free, two bugs, no sun, nets that never run out. The first bug is tame, the second one looks round (`BO.school`), and that is all the teaching there is. Then straight into the Bug-Off against Pip, Margo and Jesse. The story goes on whatever place you come in, with an empty jar too. `CONTEST` covers it, so ch05.js knows nothing about it.
+
+**Flags:** `saf_on` = `'safari'` during a visit (a cup name during a Bug-Off) · `saf_go` what the visit was: `{cup,used` (seconds of sun)`,net,got,belled,qual}` · `saf_qn` bugs brought in for qualifying · `saf_qual` qualified · `saf_sp` the card and the visit count, `bad` = bells in a row not won · `saf_rec` the contests, with the same `bad` · `saf_tk` free tickets (once this exists, the first free one has been given: `firstFree`) · `saf_bl` a bell prize not handed over yet · `saf_rw0`… rewards given.
+
+**Saves:** a visit is never resumed. A save made in the middle of one wakes in the lodge (`wakeSafari`) with the team and every bug that was in that save, and an offer to go again. The ticket comes back if nothing was caught and the bell hasn't rung yet: an iPhone can close the game by itself, and then nobody should pay for a visit without a bug. At the gate, where the player chooses to go, it only comes back if it was hardly used (`asNew`: under 20 seconds of sun, no net thrown, nothing caught, no bell). Quitting to the title and continuing counts as closing the game: `BO.G` remembers which save the park belongs to, and `BO.tick` clears it when that is no longer the one being played.
+
+**Testing:** `node tools/safari.js -v` (about a minute). Three players who play with your hands (`ME`, `BO.lab`): careless walks up to everything, normal does the right thing two times out of three, good nearly always. Out of 100 contests careless should win about 10, normal about 45, good about 70, and one way for everything less than 40. Then it plays visits and contests with keys and with fingers, and closes the game in the middle. Run it after every change to a number.
 
 If you put something in the park that is met by walking up to it, check `BO.saf`: nobody fights on safari. The golden bug of the day (post.js) is netted there instead of battled, see `goldenGuest`.
