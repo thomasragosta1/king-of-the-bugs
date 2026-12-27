@@ -250,7 +250,7 @@ async function booth(s){
   await s.fadeOut(8);st.close();await s.fadeIn(8);setFlag('fi_photos',v+1);
   if(!v){await s.read('There\'s nobody behind the curtain. The stool is *warm*.');await s.found('fi_booth');}}
 const photoArt=q=>{if(q.c)return q.c;const c=q.c=makeCanvas(80,68),g=c.getContext('2d');g.fillStyle='#1c1828';g.fillRect(0,0,80,68);photo(g,2,4,q);return c;};
-defFind('fi_booth',{map:'arcade',at:[22,8],name:'THE MAN IN PICTURE THREE',note:'You took four pictures in the photo booth at the arcade. There was a man in the third one. There was no man in the booth.',pic:()=>findArt.fi_boothpic||(findArt.fi_boothpic=(()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,76,76);photo(g,0,8,{n:2,mood:'happy',man:1});g.fillStyle='#fff';g.fillRect(0,0,4,76);g.fillRect(72,0,4,76);return c;})())});
+defFind('fi_booth',{map:'arcade',at:[22,8],name:'THE MAN IN PICTURE THREE',note:'You took four pictures in the photo booth at the arcade. There was a man in the third one. There was no man in the booth.',pic:()=>findArt['fi_boothpic'+Chars.whoIs()]||(findArt['fi_boothpic'+Chars.whoIs()]=(()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,76,76);photo(g,0,8,{n:2,mood:'happy',man:1});g.fillStyle='#fff';g.fillRect(0,0,4,76);g.fillRect(72,0,4,76);return c;})())});
 
 // ═════════════ 5. THE HAT CLUB ═════════════
 // Neon Row, the alley next to the toaster shop. A cap does not count.

@@ -1183,7 +1183,7 @@ const hullPic=()=>art('nighthull',200,96,p=>{
   for(let a=.28;a<2.9;a+=.13){const x=80+Math.cos(a)*103,y=7+Math.sin(a)*49;p.ell(x,y,2.2,1.8,'#e0b040');p.set(x-1,y-1,'#fff0b0');}
   p.ell(126,48,16,8,'#4c5880');p.ell(126,47,14,6.4,'#7c8cb8');p.ell(126,49,9,4,'#58f0c8');p.ell(126,48.4,6,2.4,'#d8fff0');
   p.outline('auto',{k:.42});});
-const tinyKid=(x,y,cap,up)=>{const r=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x+a),Math.round(y+b),w,h);};r(-3,-8,6,4,'#f0c090');r(-3,-10,6,3,cap);if(cap==='#d84038')r(-4,-8,8,1,'#a82c2c');r(-2,-4,5,3,cap==='#d84038'?'#e8e0d0':'#58a870');r(-2,-1,2,1,'#38405c');r(1,-1,2,1,'#38405c');if(up){r(-4,-7,1,3,'#f0c090');r(3,-7,1,3,'#f0c090');}};
+const tinyKid=(x,y,cap,up)=>{const r=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x+a),Math.round(y+b),w,h);},her=cap==='#d84038'&&Chars.whoIs()==='girl';if(her){r(3,-9,2,2,'#484c8c');r(4,-8,2,6,'#484c8c');r(5,-7,1,4,'#7478c0');r(3,-9,1,1,'#f8c838');}r(-3,-8,6,4,her?'#ecb68c':'#f0c090');r(-3,-10,6,3,cap);if(cap==='#d84038')r(-4,-8,8,1,'#a82c2c');r(-2,-4,5,3,cap==='#d84038'?'#e8e0d0':'#58a870');r(-2,-1,2,1,'#38405c');r(1,-1,2,1,'#38405c');if(up){r(-4,-7,1,3,her?'#ecb68c':'#f0c090');r(3,-7,1,3,her?'#ecb68c':'#f0c090');}};
 Scenes.register('ch12_night',{
   enter(){this.n=0;this.s=0;this.k0=-1;CONF.k=0;},
   update(){this.n++;if(CONF.k!==this.k0){this.k0=CONF.k;this.s=0;}this.s++;if(this.k0===9){if(this.s>18||typeof Test!=='undefined'&&Test.fast)Scenes.pop();}},
