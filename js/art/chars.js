@@ -1360,6 +1360,7 @@ function smallHead(c,S){
   bigBeard(c,S,m,{},'');
   for(const[ex,near]of[[31,1],[47,0]]){const x=X(ex),y=Y(S.build==='kid'?39:alien?34:37);
     if(alien){const w=near?4:3;if(e==='alienhappy'){p.line(x-2,y+1,x,y-1,ink);p.line(x,y-1,x+2,y+1,ink);continue;}p.ell(x,y,w/2+.6,3.4,ink);if(S.eyes==='aliensleepy')p.rect(x-3,y-4,6,3,s[2]);if(S.brow==='angry'){p.line(x-3,y-(near?3:1),x+3,y-(near?1:3)-(near?0:0),s[0]);}p.set(x-1,y-2,'#ffffff');p.set(x-1,y-1,'#c8d8f0');p.set(x+1,y+2,'#5a6ab0');continue;}
+    if(S.now){const q=near?1:0;if(S.now==='glad'){p.rect(x-1,y,2+q,1,ink);p.set(x-2,y+1,ink);p.set(x+1+q,y+1,ink);}else p.rect(x-2+(near?0:1),y+1,3+q,1,ink);const k=HAIR_INK(S);for(let i=0;i<3+q;i++)p.set(x-2+i,y-(S.now==='glad'?5:4)+(i===0||i===3?1:0),k);if(S.now==='glad')p.rect(x-1,y+4,2+q,1,mixHex(s[3],'#f05860',.4));continue;}
     const w=near?3:2;if(e==='mask'){p.rect(x-2,y-1,near?5:4,3,'#fbf8f4');}
     const lid=e==='sleepy'||e==='tired'||e==='dry'?1:0;
     for(let i=0;i<w;i++)p.set(x-1+i,y-1+lid,ink);p.set(x-1,y+lid,'#ffffff');p.set(x,y+lid,ink);if(near)p.set(x+1,y+lid,ink);p.set(x-1,y+1+lid*0,lid?s[1]:'#f0e8f0');p.set(x,y+1,lid?s[1]:iris);if(near&&!lid)p.set(x+1,y+1,iris);
@@ -1368,7 +1369,8 @@ function smallHead(c,S){
     if(S.blush||S.build==='kid')p.set(x+(near?1:-1),y+3,mixHex(s[3],'#f05860',.35));if(S.freckles){p.set(x,y+3,s[1]);p.set(x+1,y+3,s[1]);}}
   if(!alien&&!S.mask)p.set(X(43),Y(43),s[1]);
   const mx=X(41),my=Y(alien?50:49),ln=S.lips||mixHex(s[0],'#5a1c28',.3);
-  if(S.beard!=='bigstache'&&S.beard!=='stache'||S.grin){if(S.grin||S.mask){p.rect(mx-2,my,5,1,'#fffaf4');p.rect(mx-1,my+1,3,1,'#8a2c38');p.set(mx-3,my,ln);p.set(mx+3,my,ln);}else{p.rect(mx-1,my,3,1,ln);if(S.eyes==='sharp')p.set(mx+2,my-1,ln);}}
+  if(S.now==='glad'){p.rect(mx-3,my-1,7,1,ln);p.rect(mx-2,my,5,1,'#fffaf4');p.rect(mx-2,my+1,5,1,'#8a2c38');p.rect(mx-1,my+2,3,1,'#d86a60');}
+  else if(S.beard!=='bigstache'&&S.beard!=='stache'||S.grin){if(S.grin||S.mask){p.rect(mx-2,my,5,1,'#fffaf4');p.rect(mx-1,my+1,3,1,'#8a2c38');p.set(mx-3,my,ln);p.set(mx+3,my,ln);}else{p.rect(mx-1,my,3,1,ln);if(S.eyes==='sharp')p.set(mx+2,my-1,ln);}}
   return m;
 }
 /** Hair, hat and glasses around smallHead. back=true paints only what is behind the body. */
@@ -1508,6 +1510,8 @@ function battlerCanvas(id,o={}){const p=new Px(64,80),cu=CUSTOM[id];
 const WARDROBE_BODY={chin:37,sh:40,hip:58,sw:11,ww:9,hw:9,leg:3.6,arm:2.8,hs:.45,al:.95};
 /** 60×74 wardrobe figure in any outfit, with room for nets and antennae */
 function previewCanvas(gear){const p=new Px(60,74),S=Object.assign({id:'player'},specOf('player',gear,gear&&gear.who),{pose:'preview'});figure(p,S,{cx:29,foot:72,body:WARDROBE_BODY});return p.canvas();}
+/** 96×96, feet at 48,94, as they stand there to be chosen. o:{who,gear,pose: any of POSES,face:'glad'|'blink'} */
+function standingCanvas(o){const p=new Px(96,96),S=Object.assign({id:'player'},specOf('player',o.gear,o.who),{pose:o.pose||'preview',now:o.face});figure(p,S,{cx:48,foot:94,body:WARDROBE_BODY});return p.canvas();}
 
 // ═════════════ NOT EXACTLY PEOPLE ═════════════
 // CUSTOM[id] = {ow(p,view,frame), portrait(p,mood,o), battler(p), backdrop, glow(g,x,y,t), float, noOutline}
@@ -1871,6 +1875,8 @@ return{whoIs,
   battlerBack(id='player',o={}){return memo('k|'+lookKey(id,o),()=>backCanvas(id,o));},
   /** The hero in full, in these clothes. gear.who picks one of the two; otherwise it is the one you are */
   preview(gear){return memo('w|'+whoIs(gear&&gear.who)+':'+gearKey(gear),()=>previewCanvas(gear));},
+  /** The hero in full, moving: o:{who,gear,pose,face}. 96×96, feet at 48,94 */
+  standing(o={}){return memo('s|'+lookKey('player',o)+'|'+(o.pose||'')+'|'+(o.face||''),()=>standingCanvas(o));},
   /** Whether this id has art of its own */
   has:id=>!!CHARS[id],
   _cache,

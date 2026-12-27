@@ -2,7 +2,7 @@
 // ─────────────────────────────────────────────────────────────
 // test.js — only active with ?test in the URL. Lets a headless browser
 // drive the game quickly and deterministically. See docs/ENGINE.md.
-//   await Test.start({map:'mosswick',x:5,y:6,party:[['stag',9]],flags:{},quest:'id'})
+//   await Test.start({map:'mosswick',x:5,y:6,party:[['stag',9]],flags:{},quest:'id',who:'girl'})
 //   await Test.run(120)          step 120 frames and draw
 //   await Test.press('a')        tap a button
 //   await Test.story({until:id}) bot plays the main quest by following the guide
@@ -14,7 +14,7 @@ const Test={
   async run(n=1,draw=true){for(let i=0;i<n;i++){Main.step();await this.flush();}if(draw)Main.draw();},
   async press(b,hold=2){Input.press(b,'keys');await this.run(hold,false);Input.release(b);await this.run(2);},
   async tap(x,y){Input.tap={x,y};await this.run(2);},
-  async start(o={}){Scenes.stack=[];Script.running=0;Script.waits=[];Dialog.active=null;Fx.cover=0;Fx.card=null;Fx.tw=null;Fx.bars=Fx.barsTo=0;UI.toasts=[];if(!o.keep){G=freshState();G.name=o.name||'ROBIN';}
+  async start(o={}){Scenes.stack=[];Script.running=0;Script.waits=[];Dialog.active=null;Fx.cover=0;Fx.card=null;Fx.tw=null;Fx.bars=Fx.barsTo=0;UI.toasts=[];if(!o.keep){G=freshState();G.name=o.name||'ROBIN';if(o.who)G.who=o.who;}
     for(const[id,lv,p]of o.party||[])G.party.push(newBug(id,lv,p));if(o.flags)Object.assign(G.flags,o.flags);if(o.items)for(const k in o.items)addItem(k,o.items[k]);if(o.quest)G.quest=o.quest;if(o.crests)G.crests=o.crests;World.nohud=!!o.nohud;Scenes.push('world',{map:o.map,x:o.x,y:o.y,dir:o.dir});if(!o.banner)World.banner=null;await this.run(o.frames||3);if(o.enter&&MAPS[o.map].onEnter){Script.run(MAPS[o.map].onEnter);}},
   /** Which choice the bot picks: queue with Test.picks.push(index); otherwise the first, then the next one each time the same question comes round again. */
   asked:{},pick(a){if(this.picks.length)return Math.min(this.picks.shift(),a.choices.length-1);const k=a.choices.map(c=>c.t||c).join('|')+(a.who||'');const n=this.asked[k]=(this.asked[k]||0)+1;return(n-1)%a.choices.length;},
