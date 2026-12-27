@@ -31,7 +31,7 @@ What isn't needed for the road may move to people and things you can choose to t
 
 ## He and she
 - People talk about the hero (you) as he or she with `{he|she}`, `{him|her}`, `{sir|ma'am}`: first the guy, then the girl. Never "they", never a "boy" without a `{boy|girl}`.
-- Jesse is **he**. Everybody else is he or she by how they are drawn. "They" is only for more than one.
+- Jesse is **he**. Everybody else is he or she by how they are drawn: the list is in [CAST.md](CAST.md). "They" is only for more than one, or for somebody nobody has seen.
 
 ## What a cut looks like
 Before, 12 boxes and a question:
