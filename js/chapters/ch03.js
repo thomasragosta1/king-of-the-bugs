@@ -868,7 +868,7 @@ async function c3Pig(s){
     await s.say('pig',G.stats.scores.ch03plate>=11?'One is weeping. One has not wept since the *soufflé.*':'It is *leaning.* And yet it stands. As do we all.');
     s.take('larvaplate');await s.read('The larva takes a bow, and hops back in your bag.');
     s.companion('pig');ch3.lan=0;s.quest('c3_dig1');await s.fadeOut(20);s.sfx('squeak');await s.wait(30);s.sfx('roll');await s.wait(30);s.sfx('drop');s.shake(3,14);
-    await s.warp('hollow','sporeham',undefined,'right');await s.say('pig','We shall never speak of the *bucket.* (sniff) First hole: *south* of the pond, in a ring of mushrooms.');return;}
+    await s.warp('hollow','sporeham',undefined,'right');await s.say('pig','We came down in a *bucket.* We shall never speak of it.');await s.say('pig','(sniff) First hole: *south* of the pond, in a ring of mushrooms.');return;}
   if(questReached('c3_dig1')&&!questPast('c3_dig3')){s.companion('pig');World.refresh();return s.say('pig','You *left* me. I have been standing here, being *magnificent,* to nobody. The *Hollow!*');}
   await s.say('pig',c3Line('pig',questPast('c3_dig3')?'You are going to the clearing tonight. I shall be *passing by.*':'I smell... an *absence* of gratin.'));
 }

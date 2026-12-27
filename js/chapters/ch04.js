@@ -316,9 +316,9 @@ async function tinyTalk(s){
       setFlag('c4_t3');}
     await s.say('tiny','Can I hit something now? *Politely*.');
     await s.battle({name:'TINY',sprite:'bug:elephant',team:[['elephant',20]],bg:'sky',music:'boss',money:260,boss:true,lose:'That was *wonderful*. Thank you.'});
-    setFlag('c4_tdone');s.refresh();await s.wait(10);
+    setFlag('c4_tdone');
     await s.say('tiny','I\'ll play! Drums are *huge*. I can hide right behind them.');
-    s.quest('c4_rollo');await s.say('tiny','*Rollo\'s* over the *east* bridge, in a rolled-up leaf. Knock on them *all*.');return;}
+    await s.say('tiny','*Rollo\'s* over the *east* bridge, in a rolled-up leaf. Knock on them *all*.');s.quest('c4_rollo');await c4Sneak(s,'l3');s.refresh();return;}
   await s.say('tiny',c4Where()||pick(['Will you be in your seat? You don\'t have to smile. It helps, though.','I\'ve been practicing on the fountain. I apologized to the fountain.','Ba-dum. *Tss*. ...Too loud?']));
 }
 /** Big bugs hide you when you come at them from behind. Walk round to where people can see you. x0..x1 = the tiles it takes up. */
