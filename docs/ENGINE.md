@@ -74,7 +74,7 @@ A door exit sits on the building's bottom row; players arrive one tile below it 
 ## Story scripts (`story/script.js`)
 Plain async functions using `s`:
 `say(who,text|[pages],{mood})` · `read(text)` · `choose(who,text,[..])`→index · `yes(who,text)`→bool · `walk(who,'u3 l2'|[x,y],{speed,run,face})` · `face(who,dir|who2)` · `emote(who,'!'|'?'|'...'|'heart'|'note'|'zzz'|'anger'|'sweat'|'bulb'|'star'|'skull')` · `jump` · `all(...)` · `spawn({id,sprite,x,y,dir,talk})` · `despawn` · `place` · `hide` · `wait(frames)` · `pan(x,y,frames)`/`camBack()` · `shake(mag,n)` · `flash(color,n)` · `fadeOut/fadeIn` · `title([lines],{sub})` · `bars(true)` letterbox · `burst(who|[x,y],kind,n)` · `hum()` · `quiet(on)`/`bloom()` · `music/sfx/mapMusic` · `warp(map,x,y,dir,'door'|'fade'|'white'|'none')` · `setTile(x,y,kind)`.
-Progress: `flag(k,v)` · `has(k)` · `quest(id)` · `give(item,n,{text,quiet})` · `show(art,text)` · `take` · `money(n)` · `gear(slot,id,wear)` · `bug(id,lv,{nick,gold})` · `heal()` · `crest(id)` · `rest(map,x,y,dir)` · `shop([ids])` · `mini(name,{must:true,...})`→result · `battle({...})` · `wild(id,lv,{must})`.
+Progress: `flag(k,v)` · `has(k)` · `quest(id)` (no message: the line at the top drops in and blinks) · `give(item,n,{text,quiet,desc})` (its box says what the thing does, so nobody has to; `desc:false` leaves that out) · `show(art,text)` · `take` · `money(n)` · `gear(slot,id,wear)` · `bug(id,lv,{nick,gold})` · `heal()` · `crest(id)` · `rest(map,x,y,dir)` · `shop([ids])` · `mini(name,{must:true,...})`→result · `battle({...})` · `wild(id,lv,{must})`.
 Whatever you get pops up big in the middle of the screen (`story/reveal.js`): `give` for bag items, `gear` for clothes, `show('gift_fuse','You got the *FUSE*!')` for things the story hands over that never go in the bag (art in `art/gifts_art.js`). The first of its kind gets a NEW! ribbon and says what it does. Use these three, not `read('You got ...')`.
 Text markup: `*key words*` red, `~dreamy~` wavy, `^shaking^`, `{name}`. Box holds 3 lines of about 34 characters beside a portrait; longer text pages automatically. Prefer several short pages.
 
@@ -176,7 +176,8 @@ Types, stats, XP: `data/bugs.js`. Moves: `data/moves.js`. Level targets per chap
 
 ## Minigames
 A scene registered under its name. `enter(a)` gets `{level,must,...}`. End with `Scenes.pop({win,score,max})`.
-Must: show a one-screen how-to with the right button names before starting, work with d-pad+A and with taps, allow B to pause → Resume / Quit (`{win:false}`), be winnable by a ten-year-old on the first or second go, and **auto-win when `Test.fast`** (pop `{win:true,score:1}` within a few frames).
+Must: show a title, **one** line that says what to do and the right buttons on one screen before starting, work with d-pad+A and with taps, allow B to pause → Resume / Quit (`{win:false}`), be winnable by a ten-year-old on the first or second go, and **auto-win when `Test.fast`** (pop `{win:true,score:1}` within a few frames).
+The rest is for finding out: no line that shows where a throw, a beam or a stream will end, no arrow over the right thing, no text at the bottom that explains what one try explains. A control nobody would guess may be said once, in at most four words, until it has been done once. After a long time without getting anywhere, help.
 
 ## Sound
 `Music('name')` crossfades (same name = no restart), `Music(null)` silence. `Sfx('name',{v,r})`. Names in `audio/`. Unknown names are ignored.

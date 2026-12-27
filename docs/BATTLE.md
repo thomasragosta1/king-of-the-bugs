@@ -16,7 +16,8 @@ Goal: the rhythm of the old handheld classics, half the waiting. A wild fight ta
 - Move buttons show ▲ strong / ▼ weak against the current foe once that species has been seen.
 - XP: `foeLevel*baseYield` scaled by `clamp(1+(foeLv-lv)*.2,.25,3)`, full to bugs that fought, 60% to the rest of the party. Trainers ×1.6. A player who fights every required trainer and a few wild bugs should sit on the level targets in STORY.md with no grinding.
 - Catching: `chance = base(rarity) * (1.35 - hp%) * net * status(1.5) * perk`, three wobbles, a gold star at the end. Ordinary nets are free and unlimited. Show the odds in words (Tricky / Fair / Good / Certain). Can't catch trainers' bugs.
-- Switching costs a turn, except right after a foe goes down (free offer). Fleeing works unless sticky or `noRun`.
+- Switching costs a turn. Right after a foe goes down it is free, but the question only comes when somebody on the bench would clearly do better. Fleeing works unless sticky or `noRun`.
+- One attack is one message: what came of it is added underneath. Level, team and caught cards close by themselves; tip cards wait for a press.
 - `first:true` (player swung the net first in the field): foe starts with −15% HP and loses its first move.
 - `tries` (how many times you've lost this one, kept in the flag `lost_…` until you win): foes get −10% HP each, up to −30%, no announcement.
 - `vanish:true` (The Quiet, once): when the foe is beaten it simply isn't there any more. No tumble, no XP, no fanfare, no "You beat…"; the colour comes back and the battle closes.
