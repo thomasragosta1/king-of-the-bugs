@@ -976,7 +976,7 @@ async function c5Queen(s){const Q='queenbee',E='queen';
   const hop=async(id,x,y,i)=>{const e=s.spawn({id:'q_'+id,sprite:'x',bugSprite:id,x,y:14,dir:x<9?'right':'left'});e.solid=false;await s.walk('q_'+id,[x,y],{speed:4,ghost:true});s.face('q_'+id,'player');};
   s.sfx('buzz');await s.all(...C5_KIDS.map(([id],i)=>hop(id,[6,12,7,11,8][i],[9,9,10,10,11][i],i)));
   setFlag('fastTravel');s.sfx('crest');await s.say('ch05_keith','Welcome aboard THE BEE LINE. Pick a place on your *map*. Keep your knees *inside* the bee.');
-  s.music('memory');await s.say(Q,'Now sit. The *frogs* told you a bit of it. We\'ve got the *pictures*.');
+  s.music('memory');await s.say(Q,'Now sit, dear. We keep the *old story*. In *pictures*.');
   await s.scene('ch05_tale',{});s.mapMusic();
   await s.say(Q,'Somebody they\'d *all* follow. There must be a *King*, little one. I am only a *Queen*.');await s.wait(24);
   s.sfx('open');await s.give('madhoney',1,{text:'You got *MAD HONEY*! One taste, and you see who\'s been here *all along*.',desc:false});
