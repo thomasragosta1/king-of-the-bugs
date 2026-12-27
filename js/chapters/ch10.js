@@ -922,7 +922,7 @@ async function growBack(s){
   if(!await s.yes(null,'The other side of the mushroom. Grow back?','Grow','Stay small'))return;s.sfx('grow');setFlag('noTravel',0);await s.warp('mosswick','hole','down','white');
 }
 async function dewTalk(s,where){await s.read('A dewdrop as big as a house. You put your whole face in.');s.heal();s.burst('player','spark',14);await s.read('Everybody has a drink. Your bugs feel *great*.');s.rest('undergrass',where?36:11,where?38:41,'down');s.save();}
-async function benchGnome(s){await s.pan(12,8,80);await s.wait(40);await s.read(OVER()?'From here you can see his whole face. He\'s seen yours, too.':['The bench is a *popsicle stick*. You can see the whole gnome from here.','He looks like he\'s waiting for somebody. You sit with him for a while.']);await s.camBack(50);}
+async function benchGnome(s){await s.pan(12,8,80);await s.wait(40);await s.read(OVER()?'From here you can see his whole face. He\'s seen yours, too.':['The bench is an *ice-pop stick*. You can see the whole gnome from here.','He looks like he\'s waiting for somebody. You sit with him for a while.']);await s.camBack(50);}
 async function armyNo(s){
   await s.say('columnfan',armyOut()?['Oh, I wouldn\'t, dear. It\'s an *army*. You\'d be swept away.','Go into the city first. The door\'s in the big *hill*, back that way, to the west.']:'It\'s very quiet that way.');
 }

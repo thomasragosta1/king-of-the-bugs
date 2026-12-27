@@ -17,21 +17,21 @@ const Main={
     SCREEN.style.width=cw+'px';SCREEN.style.height=ch+'px';this.W.style.width=cw+'px';this.W.style.height=ch+'px';
     SCREEN.style.imageRendering=(cw*dpr)%GW===0?'pixelated':'auto';
   },
-  step(){const s=Scenes.top;G.stats.time+=1/60;UI.update();if(typeof Dialog!=='undefined'&&Dialog.active)Dialog.update();else if(s&&s.update){s.t++;s.update();}if(typeof Script!=='undefined')Script.tick();if(typeof Fx!=='undefined')Fx.update();Input.endFrame();this.frame++;},
+  step(){const s=Scenes.top;G.stats.time+=1/60;UI.update();if(typeof Dialog!=='undefined'&&Dialog.active)Dialog.update();else if(s&&s.update){s.t++;s.update();}if(typeof Script!=='undefined')Script.tick();if(typeof Fx!=='undefined')Fx.update();if(App.on)Cloud.tick();Input.endFrame();this.frame++;},
   draw(){X.setTransform(this.k,0,0,this.k,0,0);X.imageSmoothingEnabled=false;X.globalAlpha=1;X.globalCompositeOperation='source-over';
     let i=Scenes.stack.length-1;while(i>0&&Scenes.stack[i].modal)i--;X.fillStyle='#000';X.fillRect(0,0,GW,GH);
     X.save();if(typeof Fx!=='undefined')Fx.pre();let s;for(;i<Scenes.stack.length&&i>=0;i++){s=Scenes.stack[i];UI.under=s!==Scenes.top;UI.begin(s.name);X.save();s.draw&&s.draw();X.restore();}if(s!==Scenes.top)UI.items=[];   // it closed while drawing: the buttons it still put down are nobody's
     X.restore();Fx.post();/* talk goes on top of fades and film bars, so people can speak over a black screen */Reveal.after();if(Dialog.active&&!Fx.card){X.save();Dialog.draw();X.restore();}UI.under=false;UI.fire=null;UI.drawToasts();},
   loop(now){requestAnimationFrame(t=>Main.loop(t));if(!this.last)this.last=now;let dt=Math.min(100,now-this.last);this.last=now;
     this.fps=lerp(this.fps,1000/Math.max(1,dt),.05);if(typeof Test!=='undefined'&&Test.manual)return;
-    this.acc+=dt;let n=0;try{Input.pollPads();while(this.acc>=1000/60-.5&&n<4){this.step();this.acc-=1000/60;n++;}if(n===4)this.acc=0;if(n){this.draw();this.bad=0;}}
-    catch(e){this.errs++;this.acc=0;console.error(e);Input.endFrame();
+    this.acc+=dt;let n=0;try{Input.pollPads();while(this.acc>=1000/60-.5&&n<4){this.step();this.acc-=1000/60;n++;}if(n===4)this.acc=0;if(n){this.draw();this.bad=0;if(App.on&&Scenes.has('title'))App.ready();}}
+    catch(e){this.errs++;this.acc=0;console.error(e);if(App.on&&this.bad>60&&Input.edge.a)location.reload();Input.endFrame();
       // One bad picture passes. If it keeps failing, say what to do: the words are drawn here, because draw() never gets that far.
-      if(++this.bad===1)UI.toast('Something went wrong. Your last save is safe.');else if(this.bad%240===60)UI.toast('The game is stuck. Please reload the page.',{life:240});
+      if(++this.bad===1)UI.toast('Something went wrong. Your last save is safe.');else if(this.bad%240===60){UI.toast(App.on?'The game is stuck. Tap the screen to start it again.':'The game is stuck. Please reload the page.',{life:240});if(App.on)App.stuck();}
       for(let i=0;i<40;i++)X.restore();try{X.setTransform(this.k,0,0,this.k,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';UI.drawToasts();}catch(_){}}
     Ambient.update();Touch.sync();},
   /** 'Play it' in tools/editor.html: try the map you are editing, without touching any save. */
-  playEdit(){let e=null;try{e=JSON.parse(localStorage.getItem('kotb3_edit'));}catch(_){}const m=e&&MAPS[e.map];if(!m){Scenes.push('title');return;}m.rows=e.rows;m.objects.push(...e.objects.map(o=>[...o,{}]));m._ex=null;Terrain.build(m);currentSlot=null;G=freshState();G.party.push(newBug('stag',30));Scenes.push('world',{map:e.map});},
+  playEdit(){let e=null;try{e=JSON.parse(Store.getItem('kotb3_edit'));}catch(_){}const m=e&&MAPS[e.map];if(!m){Scenes.push('title');return;}m.rows=e.rows;m.objects.push(...e.objects.map(o=>[...o,{}]));m._ex=null;Terrain.build(m);currentSlot=null;G=freshState();G.party.push(newBug('stag',30));Scenes.push('world',{map:e.map});},
   async boot(){Touch.init();this.resize();window.addEventListener('resize',()=>this.resize());
     try{await Promise.race([Promise.all(['20px "Jersey 10"','20px "Jersey 15"','8px "Press Start 2P"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
     document.getElementById('boot')?.remove();if(Test.on)await Test.boot();else if(/[?&]edit/.test(location.search))this.playEdit();else Scenes.push('title');requestAnimationFrame(t=>this.loop(t));},

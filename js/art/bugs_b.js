@@ -438,7 +438,7 @@ defBug('glowworm',{
     const silk='#4a9098';p.behind=true;p.line(0,12,20,33,silk);p.curve(16,31,38,40,63,22,silk);p.line(57,24,63,8,silk);p.behind=false;
     [[4,17,44],[22,34,56],[29,36,48],[36,36,61],[43,35,52],[50,32,58],[57,27,46]].forEach(([x,y0,y1],i)=>{const s=(f&&i%2)?1:0;p.behind=true;p.line(x,y0,x+s,y1,silk);p.behind=false;
       for(let y=y0+5+(i*3%4);y<=y1;y+=6){p.rect(x-1+s,y,2,3,'#7cecdc');p.set(x-1+s,y,'#fff');p.set(x+s,y+2,'#2c8490');p.set(x-1+s,y+3,'#2c8490');}});
-    // lantern light, in dots because this is a Game Boy
+    // lantern light, in dots because the screen is small
     p.behind=true;for(let y=0;y<34;y++)for(let x=38;x<64;x++){const r=Math.hypot(x-55,y-17);if(r<(f?15:13)&&(r<10?(x+y)%2===0:(x%2===0&&y%2===0)))p.set(x,y,'#9cf8e4');}p.behind=false;
   },
   mini(p,f){const d=f?1:0,b=ramp('#b88c6c');for(const[x,y]of[[5,13],[8,14],[11,12]]){p.line(x,9,x,y,'#4a9098');p.set(x,y,'#a4fce4');p.set(x,y-2,'#a4fce4');}

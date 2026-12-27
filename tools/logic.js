@@ -3,8 +3,8 @@
 // The Bugdex here is the first hundred plus the twelve you catch on a line (WATER_BUGS). The late eight in chapters/post.js are not loaded.
 // Uses the real data and the real battle rules. Run it after touching bugs.js, moves.js, items.js or rules.js.
 const vm=require('vm'),fs=require('fs'),path=require('path');
-const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout});
-for(const f of['core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});
+const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout,location:{protocol:'https:'},navigator:{},document:{addEventListener(){}},addEventListener(){}});ctx.window=ctx;
+for(const f of['core/app','core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});
 vm.runInContext(`(${async function(){
   Math.random=seeded(7);let wrong=0;for(const id of WATER_BUGS)if(!DEX.includes(id))DEX.push(id);
   const rule=(ok,text,why='')=>{if(!ok)wrong++;console.log((ok?'  ok     ':'  WRONG  ')+text+(why&&(!ok||why.length<110)?'  ('+why+')':''));},head=s=>console.log('\n'+s),pct=x=>Math.round(100*x)+'%';

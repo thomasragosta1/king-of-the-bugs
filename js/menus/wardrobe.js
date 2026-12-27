@@ -30,7 +30,7 @@ Scenes.register('wardrobe',{
     this.ROWS.forEach(([s,l,c],r)=>{const ids=Object.keys(GEAR[s]),id=this.at[s],y=54+r*60,on=UI.isFocus('r'+r),have=this.owned(id);
       T(l,206,y+15,20,Page.RED);
       // one pip per garment: filled ones are yours
-      ids.forEach((q,i)=>{const k=460-(ids.length-i)*10;cutRect(k,y+(q===id?4:6),q===id?8:6,q===id?10:6,q===id?INK:this.owned(q)?c:'#d8ccaa',2);});
+      ids.forEach((q,i)=>{const k=460-(ids.length-i)*Math.min(10,Math.floor(208/ids.length));cutRect(k,y+(q===id?4:6),q===id?8:6,q===id?10:6,q===id?INK:this.owned(q)?c:'#d8ccaa',2);});
       cutRect(238,y+20,190,36,on?'#2b3044':'#c8bc9c',4);cutRect(239+(on?1:0),y+21+(on?1:0),188-(on?2:0),34-(on?2:0),on?'#fff3b8':'#fffaea',4);
       if(have)Page.fit(GEAR[s][id].name,333,y+45,176,22,INK,'center','bold');else{Page.glyph('lock',300,y+31,'#a89868');T('???',340,y+45,22,'#a89868','center','bold');}
       if(UI.hit('r'+r,238,y+20,190,36,{sfx:'tick'}))this.flip(r,1);

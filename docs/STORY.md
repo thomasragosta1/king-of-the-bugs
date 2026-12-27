@@ -1,6 +1,6 @@
 # KING OF THE BUGS — Story Bible
 
-Tone: a sunny Pokémon road trip that keeps sliding sideways into Douglas Adams, then punches you in the heart.
+Tone: a sunny monster-catching road trip that keeps sliding sideways into Douglas Adams, then punches you in the heart.
 Funny first, always warm, never mean. Every joke can be a clue. Every clue pays off.
 
 ## The secret (what is actually going on)

@@ -16,7 +16,7 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 | Talk, use, confirm | Tap the thing, or **A** | Z, Space or Enter | A |
 | Back | **B** | X or Escape | B |
 | Run | Hold **B**, or tap somewhere further away | Hold Shift | Hold B or a trigger |
-| Fish | Tap the water, then tap again at the big splash | Face the water and press Z, then Z again at the big splash | Face the water and press A, then A again at the big splash |
+| Fish | Tap the water. At the big splash, press and hold. Let go while the string is red | Face the water and press Z. At the big splash, hold Z. Let go while the string is red | The same with A |
 | Menu | **MENU** | M or Tab | Start |
 
 A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
@@ -27,9 +27,11 @@ Not everything is part of the story. There are odd things tucked away all over t
 
 Early on, a very quiet old lady gives you a stick, a string and a cookie crumb. There is no hook: the bugs grab the crumb and won't let go. It works at any water, and at holes in the sand.
 
-Cast, watch the float, ignore the small nibbles and wait for the **big splash**. If it's a big one, keep pressing until it's out. Every place has its own bugs, and some of them never come to anything but a crumb. Now and then it isn't a bug at all.
+The dark shapes in the water are real: throw the crumb right in front of one. Hold the button to choose how far. Ignore the small nibbles and wait for the **big splash**, then press and keep pressing: that pulls. When the string turns **red**, let go until it's white again. When the bug rolls over or leaps, a fresh press is a big heave. Every kind fights in its own way.
 
-What you pull out, and how big it was, goes in your fishing log: **MENU → Notebook → Fishing log**, or the crumb rod in your bag.
+Do it well and you get up to three stars. Keep it up and the water starts to bubble. Every place has its own bugs, and some of them never come to anything but a crumb. Now and then it isn't a bug at all.
+
+What you pull out, how big it was and how many stars you got goes in your fishing log: **MENU → Notebook → Fishing log**, or the crumb rod in your bag.
 
 ## Settings
 
@@ -41,7 +43,7 @@ On an iPhone or iPad you hear the game even when the device is on silent. If you
 
 There is no build step. Download the repository and open `index.html`, or serve the folder with any web server.
 
-Everything you see and nearly everything you hear is made by code. The only picture file is the icon, and the only recorded music is the title song.
+Everything you see and everything you hear is made by code, the title song included. The only picture file is the icon, and there are no sound files at all.
 
 ## For developers
 

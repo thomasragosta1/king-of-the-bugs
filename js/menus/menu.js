@@ -81,16 +81,17 @@ Scenes.register('confirm',{
 
 // ═════════ SCENE: SAVED ═════════
 /** iPhones and iPads clear a website's saves after seven days without a visit, unless it sits on the Home Screen */
-const FORGETS=(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone;
+const FORGETS=(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone&&!App.on;   // the app keeps them in files
 Scenes.register('saved',{
   get modal(){return !this.shot;},
-  enter(a){this.info=Save.info(a.slot);this.slot=a.slot;Sfx('save');UI.setFocus('ok','saved');},
+  enter(a){this.info=Save.info(a.slot);this.slot=a.slot;Sfx('save');UI.setFocus('ok','saved');Pack.warm();},   // the save code is one button away
   update(){if(Input.pressed('b'))Scenes.pop();},
   draw(){MenuKit.freeze(this);MenuKit.photo(this,.6*Math.min(1,this.t/8));const k=ease.back(this.t/14),y=Math.round(84+(1-k)*60),t=this.t;
     UI.panel(24,y,432,258,'box');const w=textW('SAVED!',24,'head');H('SAVED!',GW/2+18,y+52,24,'#2f8a48','center');MenuKit.icon('tick',GW/2-w/2-28,y+20,1.6*Math.min(1,k));
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=ease.out(t/40)*150;if(t<40){X.globalAlpha=1-t/40;X.fillStyle=['#f8d048','#f06080','#70d0f8','#90e060'][i%4];X.fillRect(Math.round(GW/2+Math.cos(a)*r)-3,Math.round(y+44+Math.sin(a)*r*.6)-3,6,6);X.globalAlpha=1;}}
     MenuKit.saveCard('card',40,y+72,400,96,this.info,{label:'SLOT '+(this.slot+1),nofocus:true});
     if(FORGETS){UI.panel(24,y+266,432,62,'dark');const l="Your browser can delete a game you don't open for a week.";T(l,GW/2,y+291,MenuKit.fit(l,408,20),'#f8f6e8','center');T('A new save code in your notes brings it back.',GW/2,y+314,20,'#f8d048','center');}
+    if(App.on){const l=wrap(Cloud.where(this.slot),408,20);UI.panel(24,y+266,432,20+l.length*22,'dark');l.forEach((s,i)=>T(s,GW/2,y+293+i*22,20,'#f8f6e8','center'));}
     if(UI.btn('code',44,y+188,216,46,'Get a save code',{size:24,color:'#a8d0f0'}))Scenes.push('savecode',{n:this.slot});else if(UI.btn('ok',276,y+188,160,46,'Great',{size:24,color:'#a8e0a0'}))Scenes.pop();},
 });
 
@@ -111,10 +112,10 @@ Scenes.register('menu',{
     this.busy=true;await Scenes.push(id,args);this.busy=false;},
   async save(){this.busy=true;let n=currentSlot;if(n===null)n=await Scenes.push('slots',{mode:'save'});
     else if(Save.outdated(n)&&!await Scenes.push('confirm',{title:'SAVE OVER IT?',text:'This adventure went on in *another tab*, and that save is newer. Saving here replaces it.',yes:'Replace it',no:'Keep it',danger:true}))n=null;
-    if(n!==null&&Save.write(n,true))await Scenes.push('saved',{slot:n});this.busy=false;},
+    if(n!==null&&Save.write(n,true)&&(!App.on||await App.stored()))await Scenes.push('saved',{slot:n});this.busy=false;},   // in the app: once the file is really there
   async quit(){this.busy=true;
     if(await Scenes.push('confirm',{title:'BACK TO THE TITLE?',text:'Your adventure will be saved first.',yes:'Save and quit',no:'Keep playing'})&&
-      (Save.write()||await Scenes.push('confirm',{title:'COULD NOT SAVE',text:'If you leave now, everything since your last save is lost.',yes:'Leave anyway',no:'Stay',danger:true}))){await Fx.to(1,18);Scenes.reset('title',{menu:true});Fx.to(0,18);return;}
+      ((Save.write()&&(!App.on||await App.stored()))||await Scenes.push('confirm',{title:'COULD NOT SAVE',text:'If you leave now, everything since your last save is lost.',yes:'Leave anyway',no:'Stay',danger:true}))){await Fx.to(1,18);Scenes.reset('title',{menu:true});Fx.to(0,18);return;}
     this.busy=false;},
   draw(){
     MenuKit.freeze(this);const k=ease.out(this.t/11);

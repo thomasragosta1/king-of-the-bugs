@@ -19,7 +19,7 @@ body.touch #amb{display:none}
 #code button{flex:1 1 auto;padding:0 .4em;min-height:max(44px,2em);border:2px solid #2b3044;border-radius:6px;background:#a8e0a0;color:#2b3044;font:inherit;cursor:pointer}
 #code button+button{background:#a8d0f0}
 #code button:last-child{background:#f0ead6}
-/* ── touch controls: Game Boy below the screen in portrait, thumbs either side in landscape ── */
+/* ── touch controls: below the screen in portrait, thumbs either side in landscape ── */
 #ctrl{display:none}
 body.touch{justify-content:flex-start;background:linear-gradient(#e24b3f 0,#c23a34 60%,#9c2b2b 100%);padding-top:env(safe-area-inset-top)}
 body.touch #game-wrap{box-shadow:0 0 0 6px #23263a,0 8px 0 6px #0004}

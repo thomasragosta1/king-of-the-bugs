@@ -15,7 +15,7 @@
 //   Audio2.measure(name,seconds?)        → Promise<{lufs,peak,seconds,tracks:{name:lufs}}> for balancing a mix
 //   Audio2.notes(name)                   the compiled notes and chords, for checking a tune on paper
 //
-// In ?test nothing is played or loaded unless Audio2.allowInTest() is called; render() always works.
+// In ?test nothing is played unless Audio2.allowInTest() is called; render() always works.
 //
 // ── THE HUM ──────────────────────────────────────────────────
 // Five notes that hide in every song in the game:   1  5  6  3  2     (in C:  C G A E D)
@@ -404,18 +404,6 @@ class Player{
   free(){for(const l of this.lfos)l.stop();this.dry.disconnect();if(this.wet)this.wet.disconnect();}
 }
 
-// ═════════════ the title song (a recording) ═════════════
-// Decoded into memory when served from a website (gapless, volume works on iPhones). Opened straight from
-// disk the browser refuses that, so an <audio> element plays it instead.
-const Tape={src:'assets/title.mp3',level:.62,on:false,buf:null,el:null,node:null,k:1,
-  load(){if(!this.wait)this.wait=(location.protocol==='file:'?Promise.reject():fetch(this.src).then(r=>r.ok?r.arrayBuffer():Promise.reject())).then(b=>new OfflineAudioContext(2,1,44100).decodeAudioData(b)).then(b=>{this.buf=b;},()=>{this.el=new Audio(this.src);this.el.loop=true;});return this.wait;},
-  start(rig){this.stop();this.on=true;this.load().then(()=>{if(!this.on||this.node)return;if(this.buf){const n=rig.ctx.createBufferSource(),g=rig.G(this.level,rig.duck);n.buffer=this.buf;n.loop=true;n.connect(g);n.start();this.node={n,g};}else this.play();});},
-  play(){this.loud(1);const p=this.el.play();if(p)p.catch(()=>{});},     // may be refused until the first touch; wake() tries again
-  loud(k=this.k){this.k=k;if(this.el)this.el.volume=clamp(gainOf(Opts.music)*this.level*LOUD.music*k,0,1);},
-  stop(sec=0){this.on=false;if(this.node){const{n,g}=this.node,t=g.context.currentTime;g.gain.setValueAtTime(this.level,t);g.gain.linearRampToValueAtTime(0,t+sec);n.stop(t+sec+.02);this.node=null;}
-    if(this.el&&!this.el.paused){const el=this.el,t0=performance.now(),id=setInterval(()=>{const k=1-(performance.now()-t0)/(sec*1000+1);if(this.on){clearInterval(id);return;}this.loud(Math.max(0,k));if(k<=0){clearInterval(id);el.pause();el.currentTime=0;}},30);}},
-};
-
 // ═════════════ live playback ═════════════
 let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='';
 const frameNow=()=>typeof Main!=='undefined'?Main.frame:0;
@@ -423,7 +411,7 @@ const running=()=>!!rig&&rig.ctx.state==='running';
 /** iPhones can say the sound is running while its clock stands still (after a call, or another app). Nothing is heard then. */
 const stuck=()=>running()&&rig.ctx.currentTime===clock.t&&performance.now()-clock.at>1500;
 /** Throw the sound system away. The next wake() makes a new one and the song starts again. */
-function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;if(Tape.node){try{Tape.node.n.stop();}catch(e){}Tape.node=null;}rig=cur=null;old=[];voices=[];places={};lastSfx={};duckEnd=0;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
+function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;rig=cur=null;old=[];voices=[];places={};lastSfx={};duckEnd=0;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
 /** iPhone: 'playback' is heard with the phone on silent, but stops music from other apps. 'ambient' follows the silent switch and mixes. */
 function session(){try{const s=navigator.audioSession,k=Opts.onSilent&&(Opts.music>0||Opts.sfx>0)?'playback':'ambient';if(s&&s.type!==k)s.type=k;}catch(e){}}
 /** Create or wake the audio context. Browsers only allow it from a real tap or key press, so this is called on every one. */
@@ -434,7 +422,6 @@ function wake(){if(!enabled||document.hidden)return;if(stuck())drop();
     const c=rig.ctx,b=c.createBufferSource();b.buffer=c.createBuffer(1,1,c.sampleRate);b.connect(c.destination);b.start();   // the silent sample older iPhones insist on
     c.onstatechange=()=>{clock.at=performance.now();if(running()){begin();prepare();}};}
   if(!running()&&rig.ctx.state!=='closed')rig.ctx.resume().catch(()=>{});
-  if(Tape.on&&Tape.el&&Tape.el.paused)Tape.play();
   begin();}
 const sfxBuffer=(r,k)=>r.buffer('sfx:'+k,sr=>sfxSamples(SFX[k],sr));
 /** Work out the effects one at a time in the background, so the first hit doesn't stutter. */
@@ -442,8 +429,8 @@ function prepare(){const todo=Object.keys(SFX).filter(k=>SFX[k].l&&!rig.buffers[
 /** Is the song we want also the one playing? If not (and sound is awake), start it. */
 function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))return;
   const now=rig.ctx.currentTime,was=cur,song=SONGS[want],cut=song&&song.cut,fade=o.fade===undefined?(cut?.08:want===null?.8:.6):o.fade;
-  if(was&&was.player){places[was.name]={at:now,from:was.player.phrase(now)};was.player.fade(now,Math.max(.02,fade));old.push(was.player);}else if(was)Tape.stop(fade);
-  cur=want===null?null:{name:want};if(want==='title')Tape.start(rig);if(!song)return;
+  if(was&&was.player){places[was.name]={at:now,from:was.player.phrase(now)};was.player.fade(now,Math.max(.02,fade));old.push(was.player);}
+  cur=want===null?null:{name:want};if(!song)return;
   const back=places[want],from=back&&!o.restart&&!cut&&now-back.at<180?back.from:0;
   try{cur.player=new Player(rig,want,{at:now+(was&&!cut?Math.min(.5,fade*.6):.03),from});}catch(e){console.error(e);}
   tick();}
@@ -452,11 +439,11 @@ function tick(){if(!running()){clock.at=performance.now();return;}const now=rig.
   if(cur&&cur.player&&Opts.music>0)cur.player.schedule(now+.5);
   old=old.filter(p=>{const end=p.gone===undefined?p.done===undefined?Infinity:p.done+2:p.gone+.3;if(now>end){p.free();return false;}p.schedule(Math.min(now+.5,p.gone===undefined?Infinity:p.gone));return true;});}
 const volKey=()=>Opts.music+'|'+Opts.sfx+'|'+Opts.onSilent;
-function volumes(){vols=volKey();if(rig){session();const t=rig.ctx.currentTime;rig.music.gain.setTargetAtTime(gainOf(Opts.music)*LOUD.music,t,.03);rig.sfx.gain.setTargetAtTime(gainOf(Opts.sfx)*LOUD.sfx,t,.03);}Tape.loud();}
+function volumes(){vols=volKey();if(rig){session();const t=rig.ctx.currentTime;rig.music.gain.setTargetAtTime(gainOf(Opts.music)*LOUD.music,t,.03);rig.sfx.gain.setTargetAtTime(gainOf(Opts.sfx)*LOUD.sfx,t,.03);}}
 /** Music steps back for a jingle, then returns. Overlapping jingles extend it. */
 function duck(sec){const g=rig.duck.gain,t=rig.ctx.currentTime;if(t+sec<duckEnd)return;duckEnd=t+sec;g.cancelScheduledValues(t);g.setTargetAtTime(.16,t,.03);g.setTargetAtTime(1,t+sec,.22);}
 
-function music(name,o={}){name=name||null;if((name===want&&!o.restart)||(name!==null&&name!=='title'&&!SONGS[name]))return;want=name;wantFrame=frameNow();if(!enabled)return;if(name==='title')Tape.load();if(running())begin(o);else wake();}
+function music(name,o={}){name=name||null;if((name===want&&!o.restart)||(name!==null&&!SONGS[name]))return;want=name;wantFrame=frameNow();if(!enabled)return;if(running())begin(o);else wake();}
 function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sfx>0))return;const now=rig.ctx.currentTime,v=o.v===undefined?1:o.v;
   if(now-(lastSfx[name]===undefined?-1:lastSfx[name])<.03)return;lastSfx[name]=now;      // the same sound twice in one frame would only be louder
   if(d.duck)duck(d.duck);
@@ -469,8 +456,8 @@ function beat(){if(running()&&cur&&cur.player&&cur.name===want){const x=rig.ctx;
 if(!inTest){
   // Phones only count some events as a real gesture, and which ones differ, so listen to them all. Kept for good:
   // a phone call or another app can put the sound back to sleep at any time.
-  for(const ev of['pointerdown','pointerup','touchend','mousedown','click','keydown'])window.addEventListener(ev,()=>{if(!running()||stuck()||(Tape.on&&Tape.el&&Tape.el.paused))wake();},{capture:true,passive:true});
-  const sleep=()=>{if(running())rig.ctx.suspend().then(()=>{if(!document.hidden&&rig)wake();},()=>{});if(Tape.el)Tape.el.pause();};
+  for(const ev of['pointerdown','pointerup','touchend','mousedown','click','keydown'])window.addEventListener(ev,()=>{if(!running()||stuck())wake();},{capture:true,passive:true});
+  const sleep=()=>{if(running())rig.ctx.suspend().then(()=>{if(!document.hidden&&rig)wake();},()=>{});};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep();else if(rig)wake();});
   window.addEventListener('pagehide',sleep);window.addEventListener('pageshow',()=>{if(rig)wake();});
 }
@@ -491,7 +478,7 @@ function lufs(buf){const biquad=(x,b,a)=>{const y=new Float32Array(x.length);let
 const peakOf=b=>{let p=0;for(let c=0;c<b.numberOfChannels;c++)for(const y of b.getChannelData(c))p=Math.max(p,Math.abs(y));return p;};
 async function measure(name,seconds){const all=await render(name,seconds),out={lufs:+lufs(all).toFixed(1),peak:+peakOf(all).toFixed(2),seconds:+all.duration.toFixed(1)};if(SONGS[name]){out.tracks={};for(const k in SONGS[name].tracks)out.tracks[k]=+lufs(await render(name,seconds,{solo:k})).toFixed(1);}return out;}
 
-return{music,sfx,volumes,beat,render,measure,
+return{music,sfx,volumes,wake,beat,render,measure,
   notes:name=>compile(name),songs:()=>Object.keys(SONGS),sounds:()=>Object.keys(SFX),
   song(){if(!want||!SONGS[want])return null;const c=compile(want);return{name:want,bpm:SONGS[want].bpm,beats:c.len,bars:c.len/c.bar,loopStart:c.loopFrom,loopBeats:c.loopFrom===null?0:c.len-c.loopFrom};},
   mix(track,v,sec=.1){const c=cur&&cur.player&&cur.player.ch[track];if(c)c.level.gain.setTargetAtTime((c.T.vol===undefined?.5:c.T.vol)*v,rig.ctx.currentTime,Math.max(.005,sec/3));},

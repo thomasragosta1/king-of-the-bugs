@@ -1,6 +1,6 @@
 # Pixel art guide (PixelForge)
 
-Target: **late GBA Pokémon** (FireRed / Emerald / Mystery Dungeon). Bright, clean, rounded, readable. Hard pixels, no blur, no gradients except stepped ramps.
+Target: **the last and best years of 2D handheld games**. Bright, clean, rounded, readable. Hard pixels, no blur, no gradients except stepped ramps.
 
 `Px(w,h)` is a pixel canvas; see `js/core/px.js`. Coordinates may be fractional (they round). Core calls:
 ```js

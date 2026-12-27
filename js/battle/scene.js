@@ -190,14 +190,14 @@
         // They walk on, their name goes up in lights, they say their piece, they throw.
         const them=[o.sprite,o.sprite2].filter(Boolean).map((id,i,a)=>({img:this.portraitOf(id),x:-120-i*70,to:a.length>1?300+i*96:352,y:180,s:2,foe:true}));this.people.push(...them);
         await Promise.all([enter,...them.map((p,i)=>this.tw(p,{x:p.to},34+i*6))]);
-        this.banner={text:o.name2?`${o.name} & ${o.name2}`:o.name||'TRAINER',boss:o.boss,x:-GW};Sfx(o.boss?'roar':'emote');await this.tw(this.banner,{x:0},14);
+        this.banner={text:o.name2?`${o.name} & ${o.name2}`:o.name||'CHALLENGER',boss:o.boss,x:-GW};Sfx(o.boss?'roar':'emote');await this.tw(this.banner,{x:0},14);
         if(o.intro)await this.talk(o,o.intro);else await this.w(34);
         this.tw(this.banner,{x:GW},12,ease.in);for(const p of them)this.tw(p,{x:620},22,ease.in);await this.w(8);this.banner=null;
         await this.send(F.d,'start');this.people=this.people.filter(p=>!p.foe);
       }else{
         foe.on=true;foe.x=-430;foe.dark=true;await Promise.all([enter,this.tw(foe,{x:0},30)]);foe.dark=false;foe.white=6;this.tw(foe,{plate:1},14);
         if(F.d.bug.gold){Sfx('star');this.spark(foe,'#ffe860',14);}
-        await this.say(o.hello?o.hello:o.first?`You caught ${F.label(F.d).replace('Wild','the wild')} by surprise!`:F.d.bug.gold?`A *golden* ${F.d.name}! Look at it shine!`.replace(/\*/g,''):`A wild ${F.d.name} appeared!`);
+        await this.say(o.hello?o.hello:o.first?`You caught ${F.label(F.d).replace('Wild','the wild')} by surprise!`:F.d.bug.gold?`A *golden* ${F.d.name}! Look at it shine!`.replace(/\*/g,''):`Look out! A wild ${F.d.name}!`);
       }
       this.tw(you,{x:-150},18,ease.in);this.thrown={x:120,y:200,t:0};this.tw(this.thrown,{x:126},16).then(()=>{this.thrown=null;});await this.w(16);
       if(F.ally){const s=this.sp.ally;this.seat(s,F.ally);s.on=true;s.x=-160;this.tw(s,{x:0},22);}
@@ -216,7 +216,7 @@
     },
     async recall(old,next,why){
       const s=this.sprite(old);this.tw(s,{plate:0},8);if(old.hp<=0)return;
-      if(why==='swap'){Sfx('hum');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else this.show(`${old.name}, come back!`);
+      if(why==='swap'){Sfx('hum');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else this.show(`Good work, ${old.name}. Take a rest!`);
       s.white=16;Sfx('close');await this.tw(s,{sx:.05,sy:.05,y:-30},10,ease.in);s.on=false;await this.w(4);
     },
 
@@ -295,7 +295,7 @@
     },
     /** After the blow: say what mattered about it. */
     async landed({t,mv,out,n}){
-      if(fast())return;const w=[];if(out.crit)w.push('Critical hit!');if(out.mult>1)w.push("It's super effective!");if(out.mult<1)w.push(`${this.F.label(t)} barely noticed.`);if(n>1)w.push(`Hit ${n} times!`);
+      if(fast())return;const w=[];if(out.crit)w.push('Critical hit!');if(out.mult>1)w.push('It hits extra hard!');if(out.mult<1)w.push(`${this.F.label(t)} barely noticed.`);if(n>1)w.push(`Hit ${n} times!`);
       if(w.length)await this.say(w.join(' '),16+w.length*6);else await this.w(8);
       // The first time each match-up comes up, the game says why. After that you know.
       const why=out.mult>1&&TYPES[mv.t].why[t.type],k='why_'+mv.t+'_'+t.type;if(why&&!flag(k)){setFlag(k);await this.say(why,46);}
@@ -339,7 +339,7 @@
       Sfx('net');Fx.shake(2,6);s.white=20;this.burstParts(p.x,p.y,14,['#fff','#cfe8f8']);await this.tw(s,{sx:.12,sy:.12,y:-s.s*8},10,ease.in);s.on=false;
       Object.assign(n,{bag:true,x:s.x0,y:p.y});await this.tw(n,{y:s.y0},14,ease.bounce);await this.w(12);
       for(let i=0;i<wobbles;i++){Sfx('wobble',{r:1+i*.12});for(const d of[-1,1,0])await this.tw(n,{tilt:d},d?6:5);await this.w(16);}
-      if(ok){this.stop=5;Sfx('caught');n.done=true;Fx.flash('#fff8d8',12);this.burstParts(s.x0,s.y0-30,34,['#ffe860','#fff','#f8a030'],6,{star:true,s:6,life:44});this.pop('GOTCHA!',f,'#ffe860',34,30);await this.w(54);this.trap=null;return;}
+      if(ok){this.stop=5;Sfx('caught');n.done=true;Fx.flash('#fff8d8',12);this.burstParts(s.x0,s.y0-30,34,['#ffe860','#fff','#f8a030'],6,{star:true,s:6,life:44});this.pop('CAUGHT!',f,'#ffe860',34,30);await this.w(54);this.trap=null;return;}
       this.trap=null;Sfx('escape');s.on=true;s.white=10;this.burstParts(p.x,p.y,16,['#fff','#cfe8f8']);await this.tw(s,{sx:1.15,sy:.9,y:0},8);await this.tw(s,{sx:1,sy:1},6);
       await this.say([`${f.name} hopped straight out.`,`So close! ${f.name} wriggled free.`,`Argh! It was nearly yours!`][wobbles]);
     },

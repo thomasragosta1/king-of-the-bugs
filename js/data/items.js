@@ -64,7 +64,7 @@ const GEAR={
     bucket:{name:'BUCKET HAT',perk:'bite',perkText:'Bugs bite sooner'},
     alien:{name:'COURIER CAP',perk:'speed',perkText:'You run faster'},crown:{name:'THE BOTTLECAP',perk:'all',perkText:'A bit of everything'},
   },
-  jacket:{red:{name:'RED JACKET'},vest:{name:'POCKET VEST',price:300},raincoat:{name:'RAINCOAT',price:300},field:{name:'FIELD COAT',price:350},
+  jacket:{red:{name:'YELLOW JACKET'},vest:{name:'POCKET VEST',price:300},raincoat:{name:'RAINCOAT',price:300},field:{name:'FIELD COAT',price:350},
     bee:{name:'BEE STRIPES'},poncho:{name:'DESERT PONCHO'},neon:{name:'NEON BOMBER',price:900},courier:{name:'COURIER JACKET'},royal:{name:'ROYAL ROBE'}},
   pants:{jeans:{name:'BLUE JEANS'},khaki:{name:'KHAKI CARGO',price:150},brown:{name:'BROWN PANTS',price:150},black:{name:'CITY BLACKS',price:300},pajama:{name:'HOSPITAL PAJAMAS'}},
   tool:{backpack:{name:'BACKPACK'},net:{name:'BUG NET'},jar:{name:'SPECIMEN JAR',price:200},magnifier:{name:'MAGNIFIER',price:200},rake:{name:'THE RAKE'},guitar:{name:"SEVENTEEN'S GUITAR"}},

@@ -37,7 +37,7 @@ const Input={
   yes:'Z',   // KEYS goes by place on the board. German boards have Z where Y was (so both count), French ones M beside L (so both count) and Z where W was: that one walks, so there we say W
   /** Human label for a button on the device in use */
   label(b){const L={keys:{a:this.yes,b:'X',start:'M',run:'SHIFT'},touch:{a:'A',b:'B',start:'MENU',run:'B'},pad:{a:'A',b:'B',start:'START',run:'B'}};return(L[this.mode]||L.keys)[b]||b;},
-  buzz(ms=12){if(Opts.haptics&&this.mode==='touch'&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}},
+  buzz(ms=12){if(!Opts.haptics||this.mode!=='touch')return;if(App.on)App.buzz(ms);else if(navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}},
 };
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -51,5 +51,5 @@ if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLay
 window.addEventListener('keyup',e=>{const b=Input.KEYS[e.code];if(b)Input.release(b);});
 window.addEventListener('blur',()=>Input.releaseAll());
 // Putting the phone away or closing the tab saves the game
-document.addEventListener('visibilitychange',()=>{if(document.hidden){Input.releaseAll();if(World.map)Save.auto();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(App.on){App.sleep();return;}Input.releaseAll();if(World.map)Save.auto();}});
 window.addEventListener('pagehide',()=>{if(World.map)Save.auto();});

@@ -15,7 +15,7 @@ Object.assign(CAST,{
   d91:{name:'PAYROLL',sprite:'woman3',v:1.1},d92:{name:'OFFICE SUPPLIES',sprite:'man3',v:.9},d93:{name:'FLOOR 39',sprite:'woman1',v:1},d94:{name:'GORDON',sprite:'guard',v:.7},d95:{name:'SOMEBODY\'S MOM',sprite:'old1',v:1.1},
   d96:{name:'NOBODY KNOWS',sprite:'man5',v:.9},d97:{name:'CATERING',sprite:'chef',v:1},d98:{name:'I.T.',sprite:'man4',v:.9},d99:{name:'THE BOARD',sprite:'old2',v:.8},d9a:{name:'HEALTH & SAFETY',sprite:'woman2',v:1.1},d9b:{name:'WINDOW CLEANER',sprite:'woman5',v:1.1},d9c:{name:'THE MAIL ROOM',sprite:'man1',v:.9},
   osbert9:{name:'OSBERT, FLOORS',sprite:'ch09_osbert',v:1.3},lull9:{name:'NIGHT MANAGER LULL',sprite:'ch09_lull',v:.6},polly9:{name:'POLLY, TEMP',sprite:'ch09_polly',v:1.2},
-  pym9:{name:'DR. PYM',sprite:'ch09_pym',v:.9},low9:{name:'DR. LOW',sprite:'ch09_low',v:.65},
+  pym9:{name:'DR. PELL',sprite:'ch09_pym',v:.9},low9:{name:'DR. LOW',sprite:'ch09_low',v:.65},
   fax9:{name:'THE FAX MACHINE',v:.5},
 });
 defChar('ch09_recep',Object.assign({},CHARS.woman2,{hair:'#3a2a3c',hairStyle:'bun',top:'suit',topC:'#48587c',innerC:'#f0f4f8',bottomC:'#38405c',eyes:'closed'}));
@@ -706,7 +706,7 @@ async function pym(s){
   if(flag('beat_pym9'))return;s.bars(true);s.face('pym9','player');s.face('player','pym9');
   if(!flag('c9_pymmet')){await s.say('pym9',['Oh, thank goodness, you\'re the new *night cleaner*.','...Why is there a *'+(BUGS[(G.swarm||['cricket'])[0]]||BUGS.cricket).name+'* behind you?']);
     const c=await s.choose('pym9','That is an *exhibit*.',['It\'s a friend','It\'s a hat','They want to go home']);await s.say('pym9',c===1?'It\'s... that\'s not... *is* it?':c===2?'They can\'t want things. It says so on the *form*.':'We\'re not allowed to have *friends* on this floor.');setFlag('c9_pymmet');}
-  s.bars(false);await s.battle({name:'DR. PYM',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',38],['orchid',39],['stickbug',40]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
+  s.bars(false);await s.battle({name:'DR. PELL',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',38],['orchid',39],['stickbug',40]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
   setFlag('beat_pym9');s.bars(true);await s.say('pym9',['We\'ve been doing this for ten years. Ms. Winks says "is it quieter now?" and I say "yes, ma\'am".','And she says *"not for me"*.']);await s.say('pym9',['I\'m going to stand over *here* now. I\'m not going to see anything.',...nJars()<6?['The big jars in that hall are in the *corners*. I didn\'t say that.']:[]]);await s.walk('pym9',[11,6],{ghost:true});s.face('pym9','down');s.refresh();s.bars(false);
 }
 async function low(s){

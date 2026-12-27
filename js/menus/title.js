@@ -235,7 +235,7 @@ const Parade={
 /** Chapter one from the top. G must already hold the new state. */
 function beginStory(slot){
   currentSlot=slot;Scenes.reset('world',{map:'dept'});Save.write(slot,true);
-  Fx.cover=1;Fx.to(0,40);Script.run(MAPS.dept.onEnter);
+  App.hold=null;Fx.cover=1;Fx.to(0,40);Script.run(MAPS.dept.onEnter);
 }
 /** Load a slot and step into the world. Saves that never got past the opening (or came from the old game) begin at the beginning. */
 async function playSlot(n){
@@ -250,12 +250,15 @@ async function playSlot(n){
   if(World.map.onLoad)World.map.onLoad();   // onEnter is for arriving on foot; this is for picking up where you left off
   Fx.to(0,26,'#000','iris');
 }
+App.play=playSlot;
 let loading=false;
 async function newGame(){
-  if(!Save.works()&&!await Scenes.push('confirm',{title:'THIS BROWSER CANNOT SAVE',text:'You can play, but nothing will be kept. A *private window* or a full phone does that.',yes:'Play anyway',no:'Back'}))return;
+  if(!Save.works()&&!await Scenes.push('confirm',App.on?{title:'NOTHING CAN BE SAVED',text:'You can play, but nothing will be kept. Your iPhone may be *full.* Make some room, then open the game again.',yes:'Play anyway',no:'Back'}
+    :{title:'THIS BROWSER CANNOT SAVE',text:'You can play, but nothing will be kept. A *private window* or a full phone does that.',yes:'Play anyway',no:'Back'}))return;
   let slot=0;if(Save.any())slot=await Scenes.push('slots',{mode:'new'});if(slot===null||slot===undefined)return;
-  const was=[Opts.help,Opts.arrows,Opts.helpSet];if(!await Scenes.push('guidance'))return;
-  const name=await Scenes.push('naming',{});if(!name){[Opts.help,Opts.arrows,Opts.helpSet]=was;saveOpts();return;}   // no new game after all: the other saves keep the guide they had
+  App.hold=slot;   // nothing from iCloud may move in here while a name is being chosen
+  const was=[Opts.help,Opts.arrows,Opts.helpSet];if(!await Scenes.push('guidance')){App.hold=null;return;}
+  const name=await Scenes.push('naming',{});if(!name){App.hold=null;[Opts.help,Opts.arrows,Opts.helpSet]=was;saveOpts();return;}   // no new game after all: the other saves keep the guide they had
   await Fx.to(1,20);Fx.cover=0;await Scenes.push('prologue');
   G=freshState();G.name=name;beginStory(slot);
 }
@@ -265,20 +268,24 @@ let clock=300;          // shared by every scene that shows the meadow, so it ne
 let awake=false;        // has anybody pressed anything yet? (browsers stay silent until then)
 Scenes.register('title',{
   enter(a){
+    if(App.on){currentSlot=null;Cloud.look(true);this.news=Cloud.news;}   // nobody is playing now, so iCloud may put things right
     this.back=Legacy.run();this.menu=!!a.menu;this.mt=0;this.busy=false;this.refresh();
     if(!Parade.bugs.length)Parade.start(Parade.cast(),this.menu?VIEW_W*.4:64);
-    if(awake)Music('title');if(!this.menu)Input.capture=()=>{this.anyKey=true;return false;};
+    if(awake||App.on)Music('title');if(!this.menu)Input.capture=()=>{this.anyKey=true;return false;};
     UI.focus.title=this.latest===null?'new':'continue';
   },
   leave(){Input.capture=null;},
   refresh(){this.latest=Save.latest();this.info=this.latest===null?null:Save.info(this.latest);},
   update(){
-    clock++;Parade.update();
+    clock++;Parade.update();if(App.on)this.phone();
     if(this.menu){this.mt++;return;}
     if(this.t>10&&(this.anyKey||Input.tap||Object.keys(Input.edge).length)){
       awake=this.menu=true;Input.capture=null;Input.edge={};Input.tap=null;Music('title');Sfx('powerup');Fx.flash('#fff4d0',12);
       if(this.back.length)Scenes.push('welcome',{saves:this.back});
     }},
+  /** The app: a save may arrive from iCloud at any moment. The buttons move then, so a tap that was meant for the old place doesn't count. */
+  phone(){if(this.news!==Cloud.news){this.news=Cloud.news;const had=this.latest;this.refresh();if((had===null)!==(this.latest===null)){this.calm=20;if(!this.busy)UI.setFocus(this.latest===null?'new':'continue','title');}}
+    if(this.calm>0){this.calm--;UI.fire=null;}if(Cloud.offer&&this.menu&&!this.busy&&this.mt>40)this.go(()=>Cloud.choose());},
   /** Run a menu choice; the title stays put and deaf until it comes back */
   async go(fn){if(this.busy)return;this.busy=true;await fn();this.busy=false;this.refresh();if(this.latest===null&&UI.isFocus('continue'))UI.setFocus('new','title');},
   draw(){
@@ -328,27 +335,36 @@ Scenes.register('guidance',{
 
 // ═════════ SCENE: SLOTS ═════════
 // push('slots',{mode}) → slot number or null. 'load' plays one and also holds the save codes · 'new' 'save' 'paste' choose where to write · 'copy' chooses one to read
+// Only in the app: 'cloud' shows what waits in iCloud because no slot is free, 'swap' chooses the slot it trades places with
 Scenes.register('slots',{
-  enter(a){this.mode=a.mode||'load';this.read();const empty=this.info.findIndex(i=>!i),first=this.mode==='new'||this.mode==='paste'?Math.max(0,empty):Save.latest();UI.setFocus(first===null&&this.mode==='load'?'paste':'slot'+(first||0),'slots');},
-  read(){this.info=[0,1,2].map(n=>Save.info(n));},
-  update(){if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}},
-  async pick(n){const s=this.info[n];
+  enter(a){this.mode=a.mode||'load';this.read();if(this.mode==='load')Pack.warm();const empty=this.info.findIndex(i=>!i),first=this.mode==='new'||this.mode==='paste'?Math.max(0,empty):Save.latest();UI.setFocus(first===null&&this.mode==='load'?'paste':'slot'+(first||0),'slots');},
+  read(){this.news=Cloud.news;this.info=[0,1,2].map(n=>this.mode!=='cloud'?Save.info(n):Cloud.waiting[n]?Cloud.waiting[n].info:null);},
+  /** For the questions before a save is lost */
+  gone:()=>Cloud.on?' for good, *on your other devices too*.':' for good.',
+  update(){if(this.news!==Cloud.news)this.read();if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}},
+  async pick(n){const s=this.info[n],tag=Cloud.tag(n);
     if(this.mode==='load'){if(s)playSlot(n);else Sfx('deny');return;}
-    if(this.mode==='copy'){if(s)Scenes.pop(n);else Sfx('deny');return;}
-    if(s&&!await Scenes.push('confirm',{title:this.mode==='new'?'START OVER HERE?':'SAVE OVER THIS?',text:`*${s.name}*'s adventure in slot ${n+1} will be gone for good.`,yes:'Replace it',no:'Keep it',danger:true}))return;
+    if(/copy|cloud|swap/.test(this.mode)){if(s)Scenes.pop(n);else Sfx('deny');return;}
+    if(s&&!await Scenes.push('confirm',{title:this.mode==='new'?'START OVER HERE?':'SAVE OVER THIS?',text:`*${s.name}*'s adventure in slot ${n+1} will be gone${this.gone()}`,yes:'Replace it',no:'Keep it',danger:true}))return;
+    if(Cloud.tag(n)!==tag){Sfx('deny');return;}   // iCloud has put something else there meanwhile: that wasn't the question
     Scenes.pop(n);},
-  async erase(n){const s=this.info[n];if(await Scenes.push('confirm',{title:'ERASE THIS SAVE?',text:`*${s.name}* and ${s.caught} kinds of bug will be gone for good.`,yes:'Erase it',no:'Keep it',danger:true})){Save.erase(n);Sfx('paper');this.read();UI.setFocus('slot'+n,'slots');if(!Save.any())Scenes.pop(null);}},
+  async erase(n){const s=this.info[n],tag=Cloud.tag(n);if(await Scenes.push('confirm',{title:'ERASE THIS SAVE?',text:`*${s.name}* and ${s.caught} kinds of bug will be gone${this.gone()}`,yes:'Erase it',no:'Keep it',danger:true})&&Cloud.tag(n)===tag){Save.erase(n);Sfx('paper');this.read();UI.setFocus('slot'+n,'slots');if(!Save.any())Scenes.pop(null);}},
+  /** One that waits in iCloud changes places with one that is here */
+  async trade(){const i=Cloud.waiting.length>1?await Scenes.push('slots',{mode:'cloud'}):0,one=i===null?null:Cloud.waiting[i],n=one?await Scenes.push('slots',{mode:'swap'}):null;UI.setFocus('more','slots');if(n===null)return;this.read();if(!this.info[n])return;const tag=Cloud.tag(n);
+    if(await Scenes.push('confirm',{title:'TRADE PLACES?',text:`*${Cloud.name(one.info)}* comes to slot ${n+1}. *${Cloud.name(this.info[n])}* waits in your iCloud, until you trade again.`,yes:'Trade',no:'Back'})&&Cloud.tag(n)===tag&&await Cloud.swap(n,one.aid)){Sfx('save');this.read();UI.setFocus('slot'+n,'slots');}},
   /** Out as text, and back in again: the only way to keep a save when a phone clears its browser, or to carry it to another one */
   async copy(){const have=[0,1,2].filter(n=>this.info[n]),n=have.length>1?await Scenes.push('slots',{mode:'copy'}):have[0];if(n!==null&&n!==undefined)await Scenes.push('savecode',{n});UI.setFocus('copy','slots');},
   async paste(){const d=await Scenes.push('savecode',{}),n=!d?null:this.info.some(i=>i)?await Scenes.push('slots',{mode:'paste'}):0;UI.setFocus('paste','slots');if(n===null||n===undefined)return;
-    if(!Save.put(n,d)){UI.toast('Could not save: storage is full or blocked');return;}Sfx('save');UI.toast(`Welcome back, ${d.name||'you'}! You're in slot ${n+1}.`);this.read();UI.setFocus('slot'+n,'slots');},
-  draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?',copy:'CODE FOR WHICH GAME?',paste:'PUT IT WHERE?'}[this.mode]);
-    const load=this.mode==='load',w=load?392:448,[y0,dy,h]=load?[46,101,92]:[54,114,100];
+    if(!Save.put(n,d)||(App.on&&!await App.stored())){if(!App.on)UI.toast('Could not save: storage is full or blocked');return;}Sfx('save');UI.toast(`Welcome back, ${d.name||'you'}! You're in slot ${n+1}.`);this.read();UI.setFocus('slot'+n,'slots');},
+  draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?',copy:'CODE FOR WHICH GAME?',paste:'PUT IT WHERE?',cloud:'IN YOUR ICLOUD',swap:'TRADE WITH WHICH ONE?'}[this.mode]);
+    const load=this.mode==='load',more=load&&Cloud.on&&(Cloud.waiting.length||Cloud.newer),w=load?392:448,by=more?355:349,[y0,dy,h]=more?[42,90,87]:load?[46,101,92]:[54,114,100];
     this.info.forEach((s,n)=>{const y=y0+n*dy;
-      if(MenuKit.saveCard('slot'+n,16,y,w,h,s,{label:'SLOT '+(n+1),empty:{new:'Empty. Start here!',save:'Empty. Save here!',paste:'Empty. Put it here!'}[this.mode]||'Nothing here yet',disabled:(load||this.mode==='copy')&&!s}))this.pick(n);
-      if(load&&s&&UI.btn('del'+n,418,y+20,48,52,'',{color:'#f0a8a0',icon:()=>MenuKit.icon('bin',430,y+34)}))this.erase(n);});
-    if(load){const none=!this.info.some(i=>i);if(UI.btn('copy',16,349,220,46,'Get a save code',{color:'#d8dcf0',size:22,disabled:none,nofocus:none}))this.copy();else if(UI.btn('paste',246,349,220,46,'Use a save code',{color:'#d8dcf0',size:22}))this.paste();}
-    const f=UI.focus.slots;UI.footer([['a',f==='copy'||f==='paste'?'Choose':load?'Play':'Choose'],['b','Back']]);},
+      if(MenuKit.saveCard('slot'+n,16,y,w,h,s,{label:this.mode==='cloud'?'':'SLOT '+(n+1),empty:{new:'Empty. Start here!',save:'Empty. Save here!',paste:'Empty. Put it here!'}[this.mode]||(load&&!n&&Cloud.looking()?'Looking in your iCloud...':'Nothing here yet'),disabled:/load|copy|cloud|swap/.test(this.mode)&&!s}))this.pick(n);
+      if(load&&s&&UI.btn('del'+n,418,y+(h-52)/2,48,52,'',{color:'#f0a8a0',icon:()=>MenuKit.icon('bin',430,y+(h-52)/2+14)}))this.erase(n);});
+    if(more){const l=Cloud.waiting.length;if(!l){UI.panel(16,312,450,40,'dark');T('One in your iCloud needs a newer version of this game.',241,338,20,'#f8d048','center');}
+      else if(UI.btn('more',16,312,450,40,l>1?`${l} more adventures wait in your iCloud`:'One more adventure waits in your iCloud',{color:'#f8e4b4',size:22}))this.trade();}
+    if(load){const none=!this.info.some(i=>i);if(UI.btn('copy',16,by,220,46,'Get a save code',{color:'#d8dcf0',size:22,disabled:none,nofocus:none}))this.copy();else if(UI.btn('paste',246,by,220,46,'Use a save code',{color:'#d8dcf0',size:22}))this.paste();}
+    const f=UI.focus.slots;UI.footer([['a',f==='copy'||f==='paste'||f==='more'?'Choose':load?'Play':'Choose'],['b','Back']]);},
 });
 
 // ═════════ SCENE: SAVE CODE ═════════
@@ -359,8 +375,8 @@ Scenes.register('savecode',{
   APPLE:/iP(hone|ad|od)|Mac/.test(navigator.userAgent),
   enter(a){this.copying=a.n!==undefined;this.got=undefined;const el=this.el=document.createElement('div');el.id='code';el.innerHTML='<p></p><textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button></button><button></button><button>Back</button></div>';
     [this.words,this.box]=el.children;[this.send,this.go,this.no]=el.lastChild.children;
-    if(this.copying){const share=typeof navigator.share==='function',to=this.APPLE?'Send to Notes':'Share it',back='\n\nPlayed more? Get a new one.';this.box.readOnly=true;this.box.value=Save.letter(a.n);this.go.textContent='Copy';this.send.textContent=to;
-      this.words.textContent=(!share?'This code is your game up to now. Copy it and paste it into your notes.':this.APPLE?'This code is your game up to now. Tap Send to Notes, then pick Notes in the list.':'This code is your game up to now. Share it to your notes, or send it to yourself.')+back;
+    if(this.copying){const share=App.on||typeof navigator.share==='function',to=this.APPLE||App.on?'Send to Notes':'Share it',back='\n\nPlayed more? Get a new one.';this.box.readOnly=true;this.box.value=Save.letter(a.n);this.go.textContent='Copy';this.send.textContent=to;
+      this.words.textContent=(!share?'This code is your game up to now. Copy it and paste it into your notes.':this.APPLE||App.on?'This code is your game up to now. Tap Send to Notes, then pick Notes in the list.':'This code is your game up to now. Share it to your notes, or send it to yourself.')+back;
       if(!share)this.send.remove();}
     else{this.send.remove();this.words.textContent='Open the note with your save code and copy all of it. Then come back and tap Paste.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
     // the tap that opened this screen arrives a second time as a click, on whatever is under it by then
@@ -371,13 +387,13 @@ Scenes.register('savecode',{
     SCREEN.parentNode.appendChild(el);if(!this.copying&&Input.mode==='keys')this.box.focus();},
   leave(){document.removeEventListener('click',this.pad);this.el.remove();SCREEN.focus();},
   /** Only ever from the button itself: it has to be a real tap. Closing the list again is not a mistake. */
-  share(){if(this.busy)return;this.busy=true;let p;try{p=navigator.share({text:this.box.value});}catch(e){p=Promise.reject(e);}
+  share(){if(this.busy)return;this.busy=true;let p;try{p=App.on?App.share(this.box.value).then(r=>{if(r!=='done')throw{name:r==='cancel'?'AbortError':r};}):navigator.share({text:this.box.value});}catch(e){p=Promise.reject(e);}
     p.then(()=>{this.busy=false;this.send.textContent='Sent!';Sfx('save');},e=>{this.busy=false;if(e&&e.name==='AbortError')return;Sfx('deny');this.words.textContent='That did not open. Tap Copy instead, then paste it into your notes.';});},
-  act(){const clip=navigator.clipboard,box=this.box;
-    if(this.copying){box.focus();box.select();box.setSelectionRange(0,box.value.length);let ok=false;try{ok=document.execCommand('copy');}catch(e){}
-      const done=y=>{this.go.textContent=y?'Copied!':'Copy';if(y){box.blur();this.words.textContent='Copied. Now paste it into a new note.\n\nTo get your game back: title screen, Load, Use a save code.';}else this.words.textContent='This browser wants you to do it: the code is selected, so choose Copy.';Sfx(y?'save':'deny');};if(clip&&clip.writeText)clip.writeText(box.value).then(()=>done(true),()=>done(ok));else done(ok);return;}
-    if(!box.value.trim()){const no=()=>{Sfx('deny');box.focus();this.words.textContent=Input.mode==='touch'?'This browser wants you to do it: hold your finger on the white box, then choose Paste.':'This browser wants you to do it: click in the white box and paste your code there.';};
-      if(clip&&clip.readText)clip.readText().then(t=>{box.value=t;if(t.trim())this.act();else{Sfx('deny');this.words.textContent='There is nothing to paste yet. Open your note, copy all of it, then come back and tap Paste.';}},no);else no();return;}
+  act(){const clip=App.on?{writeText:t=>App.copy(t).then(ok=>{if(!ok)throw 0;}),readText:App.paste}:navigator.clipboard,box=this.box,own=App.on?'That did not work. ':'This browser wants you to do it: ';
+    if(this.copying){if(!App.on)box.focus();if(!App.on){box.select();box.setSelectionRange(0,box.value.length);}let ok=false;try{ok=!App.on&&document.execCommand('copy');}catch(e){}
+      const done=y=>{this.go.textContent=y?'Copied!':'Copy';if(y){box.blur();this.words.textContent='Copied. Now paste it into a new note.\n\nTo get your game back: title screen, Load, Use a save code.';}else this.words.textContent=own+(App.on?'Hold your finger on the code, then choose Select All and Copy.':'the code is selected, so choose Copy.');Sfx(y?'save':'deny');};if(clip&&clip.writeText)clip.writeText(box.value).then(()=>done(true),()=>done(ok));else done(ok);return;}
+    if(!box.value.trim()){const no=()=>{Sfx('deny');box.focus();this.words.textContent=own+(App.on?'Hold your finger on the white box, then choose Paste.':Input.mode==='touch'?'hold your finger on the white box, then choose Paste.':'click in the white box and paste your code there.');};
+      if(clip&&clip.readText)clip.readText().then(t=>{box.value=t;if(t.trim())this.act();else{Sfx('deny');this.words.textContent=App.on?'Nothing came through. Open your note, copy all of it, then come back and tap Paste. If your iPhone asks, allow it.':'There is nothing to paste yet. Open your note, copy all of it, then come back and tap Paste.';}},no);else no();return;}
     const d=Save.decode(box.value);if(d){this.got=d;return;}Sfx('deny');box.value='';box.oninput();this.words.textContent='That isn\'t a whole save code. Copy the whole note, right down to the end, and try again.';},
   update(){if(this.got!==undefined){if(!this.got)Sfx('back');Scenes.pop(this.got);return;}if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}else if(Input.pressed('a')&&Input.mode!=='touch')this.act();},
   draw(){dusk();UI.header(this.copying?'SAVE CODE':'USE A SAVE CODE');this.el.style.fontSize=SCREEN.clientWidth/GW*22+'px';

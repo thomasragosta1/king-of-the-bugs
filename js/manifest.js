@@ -3,9 +3,9 @@
 // manifest.js — the load order. Add new files here and nowhere else.
 // Plain <script> tags, no build step: open index.html and it runs.
 // ─────────────────────────────────────────────────────────────
-const VERSION='2.5.0';
+const VERSION='2.5.1';
 const FILES=[
-  'core/util','core/px','core/state','core/input','core/ui','core/scenes','core/fx',
+  'core/app','core/util','core/px','core/pack','core/state','core/input','core/ui','core/scenes','core/fx',
   'data/bugs','data/moves','data/items',
   'art/bugart','art/bugs_a','art/bugs_b','art/bugs_c','art/bugs_d','art/bugs_e','art/bugs_f','art/bugs_g','art/chars','art/items_art','art/gifts_art',
   'world/terrain','world/maps','world/weather','world/world',
@@ -38,6 +38,7 @@ const FILES=[
   'chapters/fishing_things',
   'chapters/fishing_story',
   'chapters/fishing_folk',
+  'chapters/fishing_derby',
   'chapters/finds_moss',
   'chapters/finds_water',
   'chapters/finds_spore',
@@ -52,6 +53,7 @@ const FILES=[
   // Written synchronously so the files run in order, before the page finishes loading.
   // After each one the bar on the page moves on. Chapters are much the biggest files, so they count for more.
   const weight=f=>f.startsWith('chapters/')?5:1,all=FILES.reduce((n,f)=>n+weight(f),0);let n=0;
+  if(location.protocol==='kotb:')document.write('<script src="app-state.js"><\/script>');   // the iPhone app: what is stored on the phone, written at the moment we ask. See docs/APP.md
   for(const f of FILES){n+=weight(f);document.write(`<script src="js/${f}.js?v=${VERSION}"><\/script><script>document.getElementById('boot').style.setProperty('--p','${Math.round(n/all*100)}%')<\/script>`);}
   document.write('<script src="js/boot.js?v='+VERSION+'"><\/script>');
 })();

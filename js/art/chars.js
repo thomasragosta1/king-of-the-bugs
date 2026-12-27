@@ -806,7 +806,7 @@ const HATS_BY_GEAR={
   alien:{hat:'courier',hatC:'#2c3f80',hatC2:'#f0c040'},bucket:{hat:'bucket',hatC:'#f0e2bc',hatC2:'#3f8fb0'},crown:{hat:'bottlecap',hatC:'#c8d0dc',hatC2:'#d8403c'},
 };
 const TOPS_BY_GEAR={
-  red:{top:'jacket',topC:'#e0402f',topC2:'#f4ead8',innerC:'#fbf8f0'},vest:{top:'vest',topC:'#b89858',innerC:'#e8f0e8',sleeveC:'#e8f0e8',sleeve:'short'},
+  red:{top:'jacket',topC:'#f0a424',topC2:'#33283a',innerC:'#fbf8f0'},vest:{top:'vest',topC:'#b89858',innerC:'#e8f0e8',sleeveC:'#e8f0e8',sleeve:'short'},
   raincoat:{top:'raincoat',topC:'#f8cc30',topC2:'#3a70b0'},field:{top:'coat',topC:'#6c8048',topC2:'#4a5a34',innerC:'#f0e4c8',beltC:'#5a3a24'},
   bee:{top:'stripes',topC:'#f8c428',topC2:'#33283a'},poncho:{top:'poncho',topC:'#d8683c',topC2:'#38a8a0'},
   neon:{top:'bomber',topC:'#e8409c',topC2:'#38e0d8',innerC:'#2a2440'},courier:{top:'uniform',topC:'#2c3f80',topC2:'#f0c040',beltC:'#f0c040'},
@@ -815,7 +815,7 @@ const TOPS_BY_GEAR={
 const PANTS_BY_GEAR={jeans:{bottom:'pants',bottomC:'#3f6cc0'},khaki:{bottom:'pants',bottomC:'#c4a468',cargo:true},brown:{bottom:'pants',bottomC:'#85502c'},black:{bottom:'pants',bottomC:'#3a3648'},pajama:{bottom:'pjs',bottomC:'#8ecfc8'}};
 /** Pulled on over everything when you step into shallow water (gear.wade; World.waders()) */
 const WADERS={bottom:'pants',bottomC:'#7f8a4a',cargo:false,boots:true,shoes:'#4a5236',waders:true};
-const TOOLS_BY_GEAR={backpack:['backpack','#e0a83c','#7a4a28'],net:['net'],jar:['jar'],magnifier:['magnifier'],rake:['rake'],guitar:['guitar','#d06a2c']};
+const TOOLS_BY_GEAR={backpack:['backpack','#2f9a90','#7a4a28'],net:['net'],jar:['jar'],magnifier:['magnifier'],rake:['rake'],guitar:['guitar','#d06a2c']};
 /** The player's look: a base body plus whatever gear is worn. New clothes: add the item to GEAR and its look to Chars.looks.hat/jacket/pants/tool. */
 function playerSpec(gear){const g=Object.assign({hat:'cap',jacket:'red',pants:'jeans',tool:'backpack'},gear||(typeof G!=='undefined'&&G.gear)||{}),base=CHARS.player;
   return Object.assign({},base,HATS_BY_GEAR[g.hat]||{},TOPS_BY_GEAR[g.jacket]||TOPS_BY_GEAR.red,PANTS_BY_GEAR[g.pants]||PANTS_BY_GEAR.jeans,g.wade?WADERS:null,{extra:TOOLS_BY_GEAR[g.tool]?[TOOLS_BY_GEAR[g.tool]]:[],gear:g});}

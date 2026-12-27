@@ -89,7 +89,7 @@ async function juneScene(s,e){
   await crumbDone(s,'crumb_june');
 }
 const juneAfter=async(s,e)=>{if(G.caught.horseshoe&&!flag('big_said_june')){setFlag('big_said_june');return s.say(e.id,['You caught the *table?* The one in Lilyport?','I\'d have thrown it over my *shoulder*. I\'d have needed a *running start*.']);}
-  return s.say(e.id,inTurn('june',['I went through my old pile of weeds. *Four* of them walked off.','I say hello to every *leaf* now. It takes most of the morning.','You know what bites here? *Everybody*. They were just waiting for the *cookie*.']));};
+  return s.say(e.id,inTurn('june',[...derbyWord('june'),'I went through my old pile of weeds. *Four* of them walked off.','I say hello to every *leaf* now. It takes most of the morning.','You know what bites here? *Everybody*. They were just waiting for the *cookie*.']));};
 anglerTalk('murkypond','c2_june',{flag:'crumb_june',ready:()=>!['c2','c2_ferry','c2_rake'].includes(G.quest),scene:juneScene,after:juneAfter});
 anglerTalk('murkypond','c2_june2',{flag:'crumb_june',scene:juneScene,after:juneAfter});
 
@@ -117,7 +117,7 @@ async function rodScene(s){
   await s.walk(id,'u1');s.face(id,'right');if(gill)s.face('c2_gill','down');await crumbDone(s,'crumb_rod');
 }
 {const n=anglerTalk('lilyport','c2_rod',{flag:'crumb_rod',ready:()=>G.quest!=='c2_ropes'||flag('c2_rope3'),scene:rodScene,
-    after:async s=>s.say('c2_rod',inTurn('rod',[['I have a *new* spot. It\'s one step to the *right* of the old one.','My wife asked me not to make it a *whole thing*.'],'I met my wife in the *old* spot. I\'m keeping it. I just don\'t *stand* in it.',['Three bites this week. All of them *her*.','The spider. Not my wife. My wife doesn\'t bite. She just turns out to be *right*.']]))});
+    after:async s=>s.say('c2_rod',inTurn('rod',[...derbyWord('rod'),['I have a *new* spot. It\'s one step to the *right* of the old one.','My wife asked me not to make it a *whole thing*.'],'I met my wife in the *old* spot. I\'m keeping it. I just don\'t *stand* in it.',['Three bites this week. All of them *her*.','The spider. Not my wife. My wife doesn\'t bite. She just turns out to be *right*.']]))});
   if(n){n.x=()=>flag('crumb_rod')?46:45;Object.defineProperty(n,'dir',{configurable:true,enumerable:true,get:()=>flag('crumb_rod')?'right':'left'});}}
 
 // ═════════════ PIKE: FISHING FOR SLEEP ═════════════
@@ -140,7 +140,7 @@ async function pikeScene(s){
   await say(['I\'ll write Miss Plunk a card. *Before* my nap. No. *After*.',...(more?['She sends them to five of us. June, Rod, me, a man on the *pier* in Mushi City, and *Noll*.',noll?'You found *Noll?* Well! I\'d get up, but look how *comfortable* I am.':'Nobody\'s seen Noll for fourteen years. He went to look for a *higher* pier.']:[])]);
   s.face('pike','right');await crumbDone(s,'crumb_pike');
 }
-anglerTalk('hollow','pike',{flag:'crumb_pike',ready:()=>flag('c3_done'),scene:pikeScene,after:async s=>{await s.say('pike',inTurn('pike',['Shh. I\'m *fishing*.','I catch just as much with my eyes *closed*. And I get eight hours.','If the float only *wiggles*, stay asleep. If it goes *under*, wake up. That\'s all I know. It\'s *plenty*.']));await s.emote('pike','zzz',50);}});
+anglerTalk('hollow','pike',{flag:'crumb_pike',ready:()=>flag('c3_done'),scene:pikeScene,after:async s=>{await s.say('pike',inTurn('pike',[...derbyWord('pike'),'Shh. I\'m *fishing*.','I catch just as much with my eyes *closed*. And I get eight hours.','If the float only *wiggles*, stay asleep. If it goes *under*, wake up. That\'s all I know. It\'s *plenty*.']));await s.emote('pike','zzz',50);}});
 
 // ═════════════ NOLL: FOURTEEN YEARS ═════════════
 /** Still up there: he casts into space. You need better eyes than his to see what bites. */
@@ -251,8 +251,8 @@ const bigGone=()=>{setFlag('big_met');setFlag('big_next',Fish.log().casts+4);};
 const isBig=w=>!!w&&w.k==='bug'&&w.id==='horseshoe'&&!!w.big;
 {const set=Fish.set,play=Fish.play,landed=Fish.landed;
   // The music stops when the shadow comes, and starts again when you pull
-  Fish.set=function(st){const n=this.now,big=isBig(n.what);if(big&&st==='come'&&!n.early){Music(null);this.say('The water goes dark.','#b8d0ff');Fx.shake(1,40);}if(big&&st==='bite')Fx.shake(3,22);if(big&&st==='pull')Music('boss');return set.call(this,st);};
-  Fish.play=async function(at,w,o){const ok=await play.call(this,at,w,o);if(isBig(w)&&!ok){bigGone();S.mapMusic();}return ok;};
+  Fish.set=function(st){const n=this.now,big=isBig(n.what);if(big&&st==='come'&&!n.early){n.saw=true;Music(null);this.say('The water goes dark.','#b8d0ff');Fx.shake(1,40);}if(big&&st==='bite')Fx.shake(3,22);if(big&&st==='pull')Music('boss');return set.call(this,st);};
+  Fish.play=async function(at,w,o){const q=play.call(this,at,w,o),n=this.now,ok=await q;if(isBig(w)&&!ok&&n.saw){bigGone();S.mapMusic();}return ok;};   // you took the line out before it came: then you haven't met it
   Fish.landed=async function(s,w,d,o){if(!isBig(w))return landed.call(this,s,w,d,o);
     if(flag('big_u'))w.u=flag('big_u');else setFlag('big_u',w.u);   // there is only one of it, so it is the same size every time
     const mm=this.mm(this.size(w.id,w.u)),again=flag('big_met');let r;s.shake(3,30);

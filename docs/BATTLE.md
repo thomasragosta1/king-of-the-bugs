@@ -1,6 +1,6 @@
 # Battle contract
 
-Goal: Pokémon's rhythm, half the waiting. A wild fight takes 10–25 seconds, a boss 1–3 minutes. Big readable sprites, crunchy hits, a reason to press A at the right moment.
+Goal: the rhythm of the old handheld classics, half the waiting. A wild fight takes 10–25 seconds, a boss 1–3 minutes. Big readable sprites, crunchy hits, a reason to press A at the right moment.
 
 ## Screen
 480×432. Scene area is the top 480×300, UI the bottom 132. Foe stands with its feet at **(352,176)**, drawn ×2.5 (bosses ×3). Your bug's feet at **(126,292)**, drawn ×3, flipped to face right. `Backdrop.draw(X,name,t)` paints the scene area including the two ground patches under those points.

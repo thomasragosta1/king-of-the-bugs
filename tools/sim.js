@@ -4,8 +4,8 @@
 //   node tools/sim.js fights 2000                    more fights per row
 // Counts the first hundred plus the twelve you catch on a line (WATER_BUGS). "species" lists those twelve on their own, with their place among everybody.
 const vm=require('vm'),fs=require('fs'),path=require('path');
-const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout});
-for(const f of['core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])
+const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout,location:{protocol:'https:'},navigator:{},document:{addEventListener(){}},addEventListener(){}});ctx.window=ctx;
+for(const f of['core/app','core/util','core/state','data/bugs','data/moves','data/items','battle/rules'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});
 const section=process.argv[2]||'all',N=+process.argv[3]||400;
 
