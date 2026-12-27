@@ -617,7 +617,7 @@ const way11=(x,y)=>{const p=World.player,dx=x-p.x,dy=y-p.y,a=Math.abs(dx),b=Math
 const STONES11={pip:[6,36],duo:[39,36],rey:[22,53]},listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 const stonesLeft=()=>listed(['pip','duo','rey'].filter(k=>!flag('c11_e_'+k)).map(k=>'one *'+way11(...STONES11[k])+'*'));
 /** What anybody in the Underroot can tell you about the way, for as long as you still need it. */
-const wayDown=()=>{const q=G.quest;if(q==='c11_door'&&flag('c11_sang'))return'The *root* door, *'+way11(22,60)+'* of here, wants its tune back. Touch the mushrooms: *'+tuneOrder()+'*.';return q==='c11'?'The light runs *south*, down the big root. Follow *that*.':q==='c11_echo'?'Some of the big stones *whisper*. Go listen. There\'s '+stonesLeft()+'.':q==='c11_door'?'All the light runs to a door made of *roots*, *'+way11(22,60)+'* of here.':['c11_old','c11_four','c11_mother'].includes(q)?'Through the root door and on *south*. Somebody *very* big is humming.':'';};
+const wayDown=()=>{const q=G.quest;if(q==='c11_door'&&flag('c11_sang'))return'The *root* door, *'+way11(22,60)+'* of here, wants its *tune* back.'+(CH11.oops>1?' Touch the mushrooms: *'+tuneOrder()+'*.':'');return q==='c11'?'The light runs *south*, down the big root. Follow *that*.':q==='c11_echo'?'Some of the big stones *whisper*. Go listen. There\'s '+stonesLeft()+'.':q==='c11_door'?'All the light runs to a door made of *roots*, *'+way11(22,60)+'* of here.':['c11_old','c11_four','c11_mother'].includes(q)?'Through the root door and on *south*. Somebody *very* big is humming.':'';};
 async function pointOn(s,who){const w=wayDown();if(w)await s.say(who,w);return!!w;}
 CH11.HUM=[0,1,2,3,4];                       // the order they are sung in; where they stand is another matter
 // x, y, which stretch of the ribbon, what it says
@@ -674,14 +674,15 @@ const stoneMarshall=async s=>{await listen(s);const st=(CH11.md=(CH11.md||0)+1)%
 const CAPS11=[[17,57,1],[19,56,3],[24,55,0],[26,57,4],[27,59,2]];   // x, y, which note
 /** The tune in words, by color, and where the new ones stand. All of it is measured from the door, so it's true wherever you are. */
 const tuneOrder=()=>['purple, green','purple, green, gold','purple, green, gold, pink, blue'][clamp(G.flags.c11_round||0,0,2)];
-const tuneSay=s=>s.read(['They want their tune back. Touch the *mushrooms:* purple, then green.','Now *purple, green, gold*.','*Purple, green, gold, pink, blue*.'][clamp(G.flags.c11_round||0,0,2)]);
+/** Said once. The order is only put into words for somebody who has gone wrong twice. */
+const tuneSay=async s=>{if(CH11.oops>1)await s.read('It goes *'+tuneOrder()+'*.');else if(!flag('c11_sang'))await s.read('They want their tune *back*.');};
 async function rootDoorTalk(s){
   if(G.quest!=='c11_door'){await s.read(G.quest==='c11_echo'?'Roots, holding hands across the way. They want the light from the *whispering stones*. There\'s '+stonesLeft()+'.':'Roots, holding hands across the way. They\'re waiting for the *light*.');return;}
   setFlag('c11_doorsaid');await playTune(s);
 }
-async function playTune(s){const r=G.flags.c11_round||0,n=[2,3,5][r]||5;CH11.tuneI=0;CH11.tuneAt=true;await s.wait(10);
-  for(let i=0;i<n;i++){CH11.ringN=i;CH11.ring=20;CH11.note(i);const c=CAPS11.find(c=>c[2]===i);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});await s.wait(16);}
-  CH11.ring=0;setFlag('c11_sang');await tuneSay(s);}
+async function playTune(s){const r=G.flags.c11_round||0,n=[2,3,5][r]||5;CH11.tuneI=0;CH11.tuneAt=true;await s.pan(22,58,14);await s.wait(10);
+  for(let i=0;i<n;i++){CH11.ringN=i;CH11.ring=20;CH11.note(i);const c=CAPS11.find(c=>c[2]===i);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});await s.wait(26);}
+  CH11.ring=0;await tuneSay(s);setFlag('c11_sang');await s.camBack(14);}
 const singTalk=n=>async s=>{CH11.ringN=n;CH11.ring=22;CH11.note(n);const c=CAPS11.find(c=>c[2]===n);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});
   if(G.quest!=='c11_door')return;if(!CH11.tuneAt){await s.wait(20);await rootDoorTalk(s);return;}
   const r=G.flags.c11_round||0,len=[2,3,5][r]||5;
