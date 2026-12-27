@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// The player's own iCloud, as a small box of texts. All the thinking about it is done in js/core/app.js.
 protocol CloudStore: AnyObject {
@@ -34,7 +35,9 @@ final class ICloud: CloudStore {
         watch = NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: store, queue: .main) { [weak self] note in
             self?.changed?(Self.why(note.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int))
         }
+        let t = Date()
         store.synchronize()
+        Logger(subsystem: Bundle.main.bundleIdentifier ?? "game", category: "start").log("iCloud woke in \(Int(-t.timeIntervalSinceNow * 1000)) ms")
     }
     deinit { if let watch { NotificationCenter.default.removeObserver(watch) } }
 

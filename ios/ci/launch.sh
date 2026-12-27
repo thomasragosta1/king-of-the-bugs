@@ -15,5 +15,14 @@ ALIVE=true; kill -0 "$PID" 2>/dev/null || ALIVE=false   # a simulator's apps are
 kill -INT "$CAMERA"; wait "$CAMERA" || true
 xcrun simctl terminate "$S" "$ID" 2>/dev/null || true
 [ "$ALIVE" = true ] || { echo "error: the app is gone 12 seconds after it was opened"; exit 1; }
+# How long did it take, and for what? Once more without the camera, and once without iCloud (--fresh, see KingApp.swift)
+said() { echo "PROBE start: $1"; xcrun simctl spawn "$S" log show --last 25s --style compact --predicate "subsystem == \"$ID\"" 2>/dev/null | grep "$ID" | sed -E 's/^[0-9-]+ ([0-9:.]+).*\[[^]]*\] /PROBE start:   \1 /' || true; }
+said "the one in the film"
+for how in "" --fresh; do
+  sleep 14; echo "PROBE start:   $(date +%T) opening"
+  xcrun simctl launch "$S" "$ID" $how >/dev/null; sleep 11
+  said "again $how"
+  xcrun simctl terminate "$S" "$ID" 2>/dev/null || true
+done
 swift "$HERE/film.swift" "$T/film.mp4" "$OUT"
 rm -rf "$T"

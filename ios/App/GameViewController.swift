@@ -13,6 +13,8 @@ final class GameViewController: UIViewController, BridgeHost {
     private let address: URL
     private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "game", category: "app")
 
+    /// How a start went, for the phone's log: ios/ci/launch.sh reads it
+    private static let started = Logger(subsystem: Bundle.main.bundleIdentifier ?? "game", category: "start")
     private let cover = UIView()
     private var coverLimit: DispatchWorkItem?
     private(set) var isReady = false       // the page has drawn its first picture
@@ -32,8 +34,11 @@ final class GameViewController: UIViewController, BridgeHost {
         bridge = Bridge(vault: vault, cloud: cloud)
         let c = WKWebViewConfiguration(), info = Bundle.main.infoDictionary ?? [:]
         c.websiteDataStore = .nonPersistent()   // nothing is kept in the web view: iOS may throw that away. The saves are files, see Vault
-        c.setURLSchemeHandler(GameFiles { GameFiles.stateScript(store: vault.all(), cloud: cloud?.all(),
-            version: info["CFBundleShortVersionString"] as? String ?? "", build: info["CFBundleVersion"] as? String ?? "") }, forURLScheme: GameFiles.scheme)
+        c.setURLSchemeHandler(GameFiles {
+            let t = Date(), store = vault.all(), files = Int(-t.timeIntervalSinceNow * 1000), all = cloud?.all(), both = Int(-t.timeIntervalSinceNow * 1000)
+            Self.started.log("the page asks what is stored. Files: \(files) ms, iCloud: \(both - files) ms")
+            return GameFiles.stateScript(store: store, cloud: all, version: info["CFBundleShortVersionString"] as? String ?? "", build: info["CFBundleVersion"] as? String ?? "")
+        }, forURLScheme: GameFiles.scheme)
         c.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "app")
         c.mediaTypesRequiringUserActionForPlayback = []
         c.allowsInlineMediaPlayback = true
@@ -117,6 +122,7 @@ final class GameViewController: UIViewController, BridgeHost {
         cover.alpha = 1
         cover.isHidden = false
         coverLimit?.cancel()
+        Self.started.log("asking for the page")
         let limit = DispatchWorkItem { [weak self] in self?.log.error("no 'ready' from the game"); self?.uncover() }   // whatever is wrong, nobody looks at an icon forever
         coverLimit = limit
         DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: limit)
@@ -134,6 +140,7 @@ final class GameViewController: UIViewController, BridgeHost {
 
     func ready() {
         isReady = true
+        Self.started.log("the first picture is there")
         uncover()
         lookAtPictures()
         pictureTimer?.invalidate()
