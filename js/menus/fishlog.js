@@ -78,11 +78,11 @@ Scenes.register('fishlog',{
     const cur=this.bugs[UI.sel('fl')],can=cur&&L.got[cur];if(i>=0&&L.got[this.bugs[i]])this.look(this.bugs[i]);UI.footer([...(can?[['a','Bugdex page']]:[]),['b','Back']]);},
   /** Nothing yet: how it is done */
   first(x,y){cutRect(x+4,y+2,78,92,'#3b3040',3);cutRect(x+6,y+4,74,88,'#fff',2);FishLog.water(x+9,y+7,68,82,true);Page.item('crumbrod',x+43,y+47+Math.round(Math.sin(UI.t*.06)*2),2.5);Page.tape(x+26,y-4);
-    const touch=Input.mode==='touch',a=Input.label('a');T('Nothing on your line yet',x+96,y+24,22,INK,'left','bold');[touch?'Tap any water. You walk up to it and cast.':`Stand in front of any water and press ${a}.`,`Big splash? ${touch?'Tap, and keep your finger there.':'Press '+a+' and hold it.'}`,'Red string? Let go until it is white.'].forEach((l,i)=>T(l,x+96,y+48+i*22,textW(l,20)>348?18:20,Page.PEN));},
+    const touch=Input.mode==='touch',a=Input.label('a');T('Nothing on your line yet',x+96,y+24,22,INK,'left','bold');T(touch?'Tap any water.':`Face any water and press ${a}.`,x+96,y+52,20,Page.PEN);},
   drawThings(L,none,open){const g=this.g,has=this.got,cell=(i,x,y,w,h,on)=>{const id=this.things[i],n=L.things[id];cutRect(x,y,w,h,on?'#2b3044':'#b4c8cc',4);if(on)cutRect(x+1,y+1,w-2,h-2,'#f8c838',4);cutRect(x+(on?3:1),y+(on?3:1),w-(on?6:2),h-(on?6:2),n?'#fff0c8':'#e2eae6',3);
       const hop=on?Math.round(Math.sin(UI.t*.12)*2):0;if(n)Page.item('thing_'+id,x+w/2,y+h/2+hop,2.5);else X.drawImage(FishLog.splash(),x+w/2-24,y+h/2-24+hop,48,48);if(n>1)TO('×'+n,x+w-6,y+h-7,18,'#fff','right','body','#3b3040',1);};
     const act=Page.grid(this,g,cell),k=/^th\d+$/.test(UI.focus.fishlog||'')?this.page*18+ +UI.focus.fishlog.slice(2):0,id=this.things[k],n=id&&L.things[id],pg=Page.pages(g),w=pg>1?290:424;
-    if(id){Page.fit(n?THINGS[id].name:none?'Nothing here yet':'A splash',24,362,w,22,INK,'left','bold');Page.fit(n?(n===1?'Pulled out once.':n===2?'Pulled out twice.':`Pulled out ${n} times.`):none?"Keep casting. It isn't always a bug.":'You have not pulled this one out yet.',24,386,w,20,Page.PEN);}
+    if(id){Page.fit(n?THINGS[id].name:none?'Nothing here yet':'A splash',24,362,w,22,INK,'left','bold');Page.fit(n?(n===1?'Pulled out once.':n===2?'Pulled out twice.':`Pulled out ${n} times.`):none?"Keep casting. It isn't always a bug.":'Not pulled out yet.',24,386,w,20,Page.PEN);}
     if(pg>1){if(Page.arrow('pp',326,352,'left',{w:50,h:38}))Page.flip(this,g,-1,0);T(`${this.page+1} / ${pg}`,396,378,20,INK,'center');if(Page.arrow('pn',416,352,'right',{w:50,h:38}))Page.flip(this,g,1,0);}
     if(act>=0&&L.things[this.things[act]]){Input.eat('a');open(has.indexOf(this.things[act]));}UI.footer([...(n?[['a','Look']]:[]),['b','Back']]);},
   /** One thing on a page of its own, with what you thought of it */

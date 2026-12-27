@@ -111,14 +111,14 @@ const ItemUse={
   why(id,b){const it=ITEMS[id];if(!it||!hasItem(id))return'You have none left.';
     if(it.kind==='net')return'Swing it at a wild bug in battle.';
     if(it.kind==='boost')return'Save it for a battle.';
-    if(it.sell)return`Shops pay ${it.sell} coins for this.`;
+    if(it.sell)return`Shops pay ${it.sell} coins for it.`;
     if(it.repel)return G.repel>0?`Still working: ${G.repel} steps left.`:'';
     if(it.lure)return G.lure>0?`Still working: ${G.lure} steps left.`:'';
     if(it.party)return G.party.some(p=>p.status||p.hp<statsOf(p).hp)?'':'Everybody is already full.';
     if(it.kind==='key'&&!it.teach)return'Keep it safe.';
     if(!b)return'';
     const full=b.hp>=statsOf(b).hp;
-    if(it.teach)return b.moves.includes(it.teach)?`Already knows ${it.teach.toUpperCase()}.`:'';
+    if(it.teach)return b.moves.includes(it.teach)?'Knows it already.':'';
     if(it.level)return b.lv>=MAX_LV?'Already as big as bugs get.':b.hp<=0?'Too worn out to grow.':'';
     if(it.revive)return b.hp<=0?'':'Wide awake already.';
     if(b.hp<=0)return`Worn out. Only ${ITEMS.jelly.name} helps.`;
@@ -127,9 +127,9 @@ const ItemUse={
   can(id,b){return !this.why(id,b);},
   apply(id,b){const no=this.why(id,b);if(no)return{ok:false,msg:no};const it=ITEMS[id],r={ok:true,msg:'',healed:0,learn:[],evo:null};
     if(!it.teach)addItem(id,-1);const n=b?bugName(b):'';                       // a scroll can be read again, so nobody gets stuck without the move
-    if(it.repel){G.repel=it.repel;r.msg=`Wild bugs will keep away for ${it.repel} steps.`;}
+    if(it.repel){G.repel=it.repel;r.msg=`You smell terrible. ${it.repel} steps of peace.`;}
     else if(it.lure){G.lure=it.lure;r.msg='You smell delicious. Golden bugs approve.';}
-    else if(it.party){healParty();r.msg='A feast! Everybody is fully rested.';}
+    else if(it.party){healParty();r.msg='A feast! Everybody is up.';}
     else if(it.teach)r.learn=[it.teach];
     else if(it.level){const x=giveXP(b,xpNext(b.lv)-b.xp);r.learn=x.learned;r.evo=x.evo;r.msg=`${n} is level ${b.lv} now!`;}
     else{const was=b.hp,ill=b.status;b.hp=this.preview(id,b);if(it.cure||it.heal>=9999)b.status=null;r.healed=b.hp-was;r.msg=was<=0?`${n} is back on its feet!`:ill&&!b.status?`${n} feels much better.`:`${n} got back ${r.healed} HP.`;}
@@ -184,7 +184,7 @@ Scenes.register('party',{
     if(!ok){X.globalAlpha=.55;cutRect(x+4,y+4,w-8,h-8,'#8c8894',3);X.globalAlpha=1;}},
   draw(){const n=G.party.length,at=/^c\d$/.test(UI.focus.party)?G.party[+UI.focus.party[1]]:null;let act=-1;
     UI.backdrop('#3c5a48','#365240');UI.header(this.title,this.item?(ITEMS[this.item].teach?'':`×${G.bag[this.item]||0} left`):`${n} of ${PARTY_MAX}`);
-    if(!n){UI.panel(GW/2-170,86,340,240,'card',{bg:'#dcebc8'});Page.bug({id:'pillbug'},GW/2,242,2);["This one is just passing through.",'Yours is out there somewhere!'].forEach((l,i)=>T(l,GW/2,278+i*25,22,INK,'center'));}
+    if(!n){UI.panel(GW/2-170,86,340,240,'card',{bg:'#dcebc8'});Page.bug({id:'pillbug'},GW/2,242,2);['This one is just passing through.'].forEach((l,i)=>T(l,GW/2,278+i*25,22,INK,'center'));}
     for(let i=n;n&&i<PARTY_MAX;i++){const[x,y]=this.slot(i);X.globalAlpha=.25;cutRect(x,y,232,108,'#10201a',5);X.globalAlpha=1;if(i===n)T('room for one more',x+116,y+60,20,'#a8c8b0','center');}
     // whatever is held is drawn last, so it floats over the others
     G.party.map((b,i)=>i).sort((a,b)=>(a===this.held)-(b===this.held)).forEach(i=>this.card(G.party[i],i));
@@ -195,7 +195,7 @@ Scenes.register('party',{
       if(go('use',246,108,'Use item')){drop();Scenes.push('bag',{bug:b});}
       if(go('put',364,104,'Put back'))drop();
     }else{
-      let msg='Choose a bug, then another to swap them.';if(n===1)msg='Just the two of you, then.';if(!n)msg='No bugs yet. The world is full of them.';
+      let msg='Pick two to swap them.';if(n===1)msg='Just the two of you, then.';if(!n)msg='No bugs yet. The world is full of them.';
       if(this.item)msg=(at&&ItemUse.why(this.item,at))||ITEMS[this.item].desc;else if(this.pick)msg=at&&!this.ok(at)?'Not this one.':'Which bug?';
       TO(msg,GW/2,398,20,'#f8f6e8','center','body','#1c3024',1);
       UI.footer([...(n?[['a',this.item?'Use':this.pick?'This one':'Choose']]:[]),...(this.must?[]:[['b',this.item?'Done':'Back']])]);}

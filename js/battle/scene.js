@@ -8,7 +8,8 @@
 // The rules (js/battle/rules.js) run the fight and call the methods in the
 // "WHAT THE RULES ASK FOR" section below; each one plays its little scene and
 // resolves when the fight may go on. Everything is counted in ticks: tick()
-// runs once per update, or several times while B is held.
+// runs once per update, or several times while A, B or a finger is held.
+// Nothing here waits for a press unless there is something to decide: the cards go away by themselves too (`auto`).
 //
 // Menus are immediate-mode UI buttons, but the answers are collected in
 // update() (see take()), so no press is lost when the display runs slower
@@ -25,7 +26,7 @@
   const STAT={atk:'ATK',def:'DEF',spd:'SPD'};
   const STRONG='#2c9a48',WEAK='#c8483c',GOLD='#f8c838';
   /** Letters per tick and how long a finished line hangs around, for the three text speeds in Options. */
-  const PACE=[[1.5,1.7],[2.6,1],[5,.55]],pace=()=>PACE[Opts.textSpeed]||PACE[1];
+  const PACE=[[2,1.6],[4,1],[8,.5]],pace=()=>PACE[Opts.textSpeed]||PACE[1];
   const fast=()=>typeof Test!=='undefined'&&Test.fast;
   const typeCol=t=>TYPES[t].col,soft=t=>mixHex(typeCol(t),'#fff8e8',.62);
   const bugImg=(b,o={})=>BugArt.get(b.id,Object.assign({gold:b.gold,frame:(UI.t>>5)&1},o));
@@ -105,12 +106,12 @@
     w(n){return n<=0||fast()?Promise.resolve():new Promise(res=>this.waits.push({n,res}));},
     tw(obj,to,n,fn=ease.out){if(fast()||n<=0){Object.assign(obj,to);return Promise.resolve();}const from={};for(const k in to)from[k]=obj[k];return new Promise(res=>this.tweens.push({obj,from,to,n,t:0,fn,res}));},
     update(){
-      const m=this.menu;
+      const m=this.menu,grip=Dialog.hold();
       if(m){const id=this.take();if(id)this.menuPick(m,id);else if((this.tappedBack||Input.pressed('b'))&&m.back!==undefined){Sfx('back');this.answer(m.back);}}
-      else if(this.card&&(this.card.t>14)&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;const c=this.card;this.card=null;Sfx('next');c.res();}
+      else if(this.card&&this.card.t>8&&(Input.pressed('a')||Input.pressed('b')||Input.tap||grip>20)){Input.tap=null;this.shut();}
       else if(this.msg&&!this.ring&&(Input.pressed('a')||Input.tap)){Input.tap=null;this.msg.skip=true;}
       if(this.stop>0){this.stop--;return;}
-      const n=!this.menu&&!this.ring&&!this.card&&Input.held('b')?4:1;for(let i=0;i<n;i++)this.tick();
+      const n=!this.menu&&!this.ring&&!this.card&&(Input.held('b')||grip>14)?4:1;for(let i=0;i<n;i++)this.tick();
     },
     tick(){
       this.clock++;
@@ -120,7 +121,7 @@
       const g=this.msg;if(g){g.n+=pace()[0];if(g.n>=g.len||g.skip){if(g.skip)g.n=g.len;g.hold--;if((g.hold<=0||g.skip)&&g.res){const r=g.res;g.res=null;r();}}}
       this.fx=this.fx.filter(f=>{f.update();if(f.cues&&f.cues[f.t]&&!f.played)Sfx(f.cues[f.t]);return !f.done;});
       for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.t++;}this.parts=this.parts.filter(p=>p.t<p.life);
-      if(this.atk)this.tickAttack();if(this.card)this.card.t++;
+      if(this.atk)this.tickAttack();if(this.card&&++this.card.t>this.card.auto)this.shut();
       if(!fast())this.rehearse();
       this.quietLv+=clamp(this.quietTo-this.quietLv,-.03,.03);
       for(const s of[this.sp.mine,this.sp.foe]){
@@ -152,15 +153,22 @@
     answer(v){const m=this.menu;this.menu=null;UI.items=[];UI.fire=null;m.res(v);},
 
     // ── words ──
-    /** Say something in the bottom panel and wait until it's been read. A skips, B hurries. */
+    /** Say something in the bottom panel and wait until it's been read. A skips, B hurries.
+     *  What comes of an attack goes under the line that said who used what (see act), so one attack is one message. */
     async say(text,hold){
       const L=wrap(plain(text),424,24);if(L.length>3){for(let i=0;i<L.length;i+=3)await this.say(L.slice(i,i+3).join('\n'),hold);return;}   // more than the box holds: next page
-      this.show(text);if(fast())return;const g=this.msg;g.hold=(hold===undefined?20+g.len*.35:hold)*pace()[1];await new Promise(res=>{g.res=res;});},
-    /** Same, without waiting. */
+      const g=this.msg,len=L.join('').length;if(g&&g.act&&g.lines.length+L.length<=3){if(g.res){const r=g.res;g.res=null;r();}g.lines.push(...L);g.len+=len;g.skip=false;}else this.show(text);await this.read(hold===undefined?16+len*.32:hold);},
+    /** Wait until what is there has been read */
+    async read(hold){const g=this.msg;if(!g||fast())return;g.hold=hold*pace()[1];await new Promise(res=>{g.res=res;});},
+    /** Say it and go on at once */
     show(text){if(this.msg&&this.msg.res)this.msg.res();const lines=wrap(plain(text),424,24);this.msg={lines,len:lines.join('').length,n:0,hold:0};},
+    /** The first line of something that happens. Whatever is said about it next is added below */
+    act(text){this.show(text);this.msg.act=true;},
     /** A word that pops over a bug. */
     pop(text,at,col='#fff',size=30,dy=0){const p=this.mid(at);if(!fast())this.fx.push(wordFx(text,p.x,p.y+dy,col,size));},
+    /** c.auto: how long it stays when nobody presses anything */
     showCard(c){if(fast())return Promise.resolve();return new Promise(res=>{this.card=Object.assign(c,{t:0,res});});},
+    shut(){const c=this.card;this.card=null;Sfx('next');c.res();},
 
     // ── bodies ──
     sprite(f){return f.side==='foe'?this.sp.foe:f.side==='ally'?this.sp.ally:this.sp.mine;},
@@ -184,22 +192,23 @@
     async intro(F){
       const o=this.o,kind=this.quietLv>.5?'quiet':o.boss?'boss':F.trainer?'trainer':'wild',foe=this.sp.foe,mine=this.sp.mine;
       Music(this.quietLv>.5&&!o.music?'quiet':this.song);Sfx('spot');this.seat(foe,F.d);this.seat(mine,F.a);foe.known=F.d.known;
-      if(!fast()){this.wipe={kind,t:0,n:34};await this.w(34);this.snap=null;}
-      const you={img:Chars.battlerBack('player',{gear:this.o.wade?World.waders():G.gear}),x:560,y:304,s:3};this.people.push(you);const enter=this.tw(you,{x:126},30);
+      if(!fast()){this.wipe={kind,t:0,n:26};await this.w(26);this.snap=null;}
+      const you={img:Chars.battlerBack('player',{gear:this.o.wade?World.waders():G.gear}),x:560,y:304,s:3};this.people.push(you);const enter=this.tw(you,{x:126},24);
       if(F.trainer&&o.sprite){
         // They walk on, their name goes up in lights, they say their piece, they throw.
         const them=[o.sprite,o.sprite2].filter(Boolean).map((id,i,a)=>({img:this.portraitOf(id),x:-120-i*70,to:a.length>1?300+i*96:352,y:180,s:2,foe:true}));this.people.push(...them);
-        await Promise.all([enter,...them.map((p,i)=>this.tw(p,{x:p.to},34+i*6))]);
+        await Promise.all([enter,...them.map((p,i)=>this.tw(p,{x:p.to},26+i*6))]);
         this.banner={text:o.name2?`${o.name} & ${o.name2}`:o.name||'CHALLENGER',boss:o.boss,x:-GW};Sfx(o.boss?'roar':'emote');await this.tw(this.banner,{x:0},14);
-        if(o.intro)await this.talk(o,o.intro);else await this.w(34);
+        if(o.intro)await this.talk(o,o.intro);else await this.w(24);
         this.tw(this.banner,{x:GW},12,ease.in);for(const p of them)this.tw(p,{x:620},22,ease.in);await this.w(8);this.banner=null;
         await this.send(F.d,'start');this.people=this.people.filter(p=>!p.foe);
       }else{
-        foe.on=true;foe.x=-430;foe.dark=true;await Promise.all([enter,this.tw(foe,{x:0},30)]);foe.dark=false;foe.white=6;this.tw(foe,{plate:1},14);
+        this.show(o.hello?o.hello:o.first?`You caught ${F.label(F.d).replace('Wild','the wild')} by surprise!`:F.d.bug.gold?`A *golden* ${F.d.name}! Look at it shine!`:`A wild ${F.d.name}!`);
+        foe.on=true;foe.x=-430;foe.dark=true;await Promise.all([enter,this.tw(foe,{x:0},26)]);foe.dark=false;foe.white=6;this.tw(foe,{plate:1},14);
         if(F.d.bug.gold){Sfx('star');this.spark(foe,'#ffe860',14);}
-        await this.say(o.hello?o.hello:o.first?`You caught ${F.label(F.d).replace('Wild','the wild')} by surprise!`:F.d.bug.gold?`A *golden* ${F.d.name}! Look at it shine!`.replace(/\*/g,''):`Look out! A wild ${F.d.name}!`);
+        await this.read(o.hello||o.first||F.d.bug.gold?34:10);
       }
-      this.tw(you,{x:-150},18,ease.in);this.thrown={x:120,y:200,t:0};this.tw(this.thrown,{x:126},16).then(()=>{this.thrown=null;});await this.w(16);
+      this.tw(you,{x:-150},18,ease.in);this.thrown={x:120,y:200,t:0};this.tw(this.thrown,{x:126},12).then(()=>{this.thrown=null;});await this.w(12);
       if(F.ally){const s=this.sp.ally;this.seat(s,F.ally);s.on=true;s.x=-160;this.tw(s,{x:0},22);}
       await this.send(F.a,'start');this.people=[];
     },
@@ -212,11 +221,11 @@
       const p=this.mid(s);this.burstParts(p.x,p.y+30,big?40:18,['#fff','#ffe890',typeCol(f.type)],big?7:4.5);Sfx(big?'powerup':'pop');if(big){Fx.flash('#fff8d8',16);Fx.shake(4,14);}
       if(f.bug.gold){Sfx('star');this.spark(s,'#ffe860',12);}
       this.show(mine?pick([`Go, ${f.name}!`,`You're up, ${f.name}!`,`${f.name}, show them!`]):this.F.trainer?`${this.o.name||'The foe'} sends out ${f.name}!`:`${f.name} appears!`);
-      await this.tw(s,{sx:1.12,sy:.9},8);await this.tw(s,{sx:1,sy:1},7);this.tw(s,{plate:1},12);await this.w(mine?12:22);
+      await this.tw(s,{sx:1.12,sy:.9},8);await this.tw(s,{sx:1,sy:1},7);this.tw(s,{plate:1},12);await this.w(mine?6:14);
     },
     async recall(old,next,why){
       const s=this.sprite(old);let said;this.tw(s,{plate:0},8);if(old.hp<=0)return;
-      if(why==='swap'){Sfx('hum');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else said=this.say(`Good work, ${old.name}. Take a rest!`,14);
+      if(why==='swap'){Sfx('hum');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else{this.show(`Good work, ${old.name}!`);said=this.read(6);}
       s.white=16;Sfx('close');await this.tw(s,{sx:.05,sy:.05,y:-30},10,ease.in);s.on=false;await said;await this.w(4);
     },
 
@@ -224,11 +233,11 @@
     async choose(F){
       if(fast()){await new Promise(r=>Script.waits.push({n:1,res:r}));   // one real frame per turn keeps the page alive
         return Test.winAll||F.turn>200?{k:'win'}:Fight.hums&&G.hum>=100?{k:'burst'}:{k:'move',m:Rules.best(F.a,F.d)};}
-      if(!(G.hum>=100))F.humSaid=false;else if(Fight.hums&&!F.humSaid){F.humSaid=true;Sfx('buff');await this.say(`The HUM meter is full! ${F.a.name} can use its giant attack.`);}
+      if(!(G.hum>=100))F.humSaid=false;else if(Fight.hums&&!F.humSaid){F.humSaid=true;Sfx('buff');}   // the button is a rainbow now and says HUM FULL!
       this.msg=null;this.humNote=0;
       for(;;){
         const c=await this.ask('cmd',{focus:this.cmd});this.cmd=c;   // backing out lands on the button you came from
-        if(c==='fight'){const i=await this.ask('moves',{focus:'m'+(F.a.last||0),back:null});if(i===null)continue;setFlag('tipType');F.a.last=i;return{k:'move',m:F.a.moves[i]};}
+        if(c==='fight'){const i=await this.ask('moves',{focus:'m'+(F.a.last||0),back:null});if(i===null)continue;F.a.last=i;return{k:'move',m:F.a.moves[i]};}
         if(c==='hum'){if(await this.ask('hum',{focus:'use',back:null})!=='use')continue;this.cmd='fight';return{k:'burst'};}
         if(c==='run')return{k:'run'};
         if(c==='bugs'){const f=await this.pickBug({title:'WHO GOES IN?',ok:f=>f.usable&&f!==F.a});if(f){this.cmd='fight';return{k:'switch',f};}}
@@ -254,16 +263,16 @@
     },
     /** One of yours went down (or went quiet): who's next? */
     async next(F){if(fast())return F.bench.sort((a,b)=>typeMult(b.type,F.d.type)*b.hp-typeMult(a.type,F.d.type)*a.hp)[0];return this.pickBug({title:'WHO GOES IN?',ok:f=>f!==F.a&&f.usable,forced:true});},
-    /** Their next bug is coming: swap for free? */
+    /** Their next bug is coming: swap for free? Only asked when somebody on the bench would clearly do better. */
     async offer(F,next){
-      if(fast())return null;next.known=next.known||!!G.seen[next.id];
+      if(fast())return null;next.known=next.known||!!G.seen[next.id];if(Math.max(...F.bench.map(f=>outlook(f,next)))<outlook(F.a,next)*1.5)return null;
       for(;;){if(await this.ask('offer',{next,focus:'keep',back:'keep'})!=='swap')return null;const f=await this.pickBug({title:'WHO GOES IN?',ok:f=>f!==F.a&&f.usable,foe:next});if(f)return f;}
     },
 
     // ── attacks ──
     /** Play an attack up to the blow. Resolves with the timing grade: 'good' | 'perfect' | null. */
     async strike({u,t,mv,ally}){
-      const F=this.F,mine=u.side==='mine',ring=Opts.timing&&!ally&&!fast();this.show(`${F.label(u)} used ${mv.name}!`);if(fast())return'good';
+      const F=this.F,mine=u.side==='mine',ring=Opts.timing&&!ally&&!fast();this.act(`${F.label(u)} used ${mv.name}!`);if(fast())return'good';
       if(ring&&mine&&!flag('tipRing')){await this.w(10);await this.showCard({kind:'tip'});setFlag('tipRing');}
       const run=MoveFx.play(mv.fx,this.shot(u,t,mv));
       const hit=Math.max(run.hit+10,ring?(this.slow?LEAD_SLOW:LEAD):0),a=this.atk={t:0,hit,start:hit-run.hit,run,u,s:this.sprite(u),mv,ring,mine,grade:ring||ally?null:'good',to:this.mid(t)};
@@ -291,23 +300,22 @@
       this.fx.push(MoveFx.num(p.x+(info.n>1?(info.i%2?28:-28):0),p.y-14,dmg,info.poison?'#d8a0f8':o.crit?'#ffe040':o.mult>1?'#ff9058':'#ffffff',{size:o.crit||info.burst?52:o.mult>1?46:38}));
       const heavy=o.crit||o.mult>1||dmg>t.max*.4;s.white=heavy?8:5;if(info.out)this.stop=info.burst?6:heavy?7:3;
       if(info.out)Fx.shake(info.burst?10:heavy?6:3,info.burst?26:heavy?14:8);if(t.side==='mine'&&dmg>t.max*.25)Fx.flash('#f86050',6);
-      const back=(s.flip?-1:1)*(heavy?20:11);s.x=back;s.sx=.86;s.sy=1.1;this.tw(s,{x:0,sx:1,sy:1},14,ease.back);await this.w(info.n>1?10:15);
+      const back=(s.flip?-1:1)*(heavy?20:11);s.x=back;s.sx=.86;s.sy=1.1;this.tw(s,{x:0,sx:1,sy:1},14,ease.back);await this.w(info.n>1?9:12);
     },
-    /** After the blow: say what mattered about it. */
+    /** After the blow: what mattered about it, under the line that is there already. The first time each match-up comes up, the game says why. After that you know. */
     async landed({t,mv,out,n}){
-      if(fast())return;const w=[];if(out.crit)w.push('Critical hit!');if(out.mult>1)w.push('It hits extra hard!');if(out.mult<1)w.push(`${this.F.label(t)} barely noticed.`);if(n>1)w.push(`Hit ${n} times!`);
-      if(w.length)await this.say(w.join(' '),16+w.length*6);else await this.w(8);
-      // The first time each match-up comes up, the game says why. After that you know.
-      const why=out.mult>1&&TYPES[mv.t].why[t.type],k='why_'+mv.t+'_'+t.type;if(why&&!flag(k)){setFlag(k);await this.say(why,46);}
+      if(fast())return;const w=[],why=out.mult>1&&TYPES[mv.t].why[t.type],k='why_'+mv.t+'_'+t.type,first=why&&!flag(k);
+      if(out.crit)w.push('Critical hit!');if(out.mult>1)w.push(first?'Extra hard! '+why:'It hits extra hard!');if(out.mult<1)w.push(`${this.F.label(t)} barely noticed.`);if(n>1)w.push(`Hit ${n} times!`);if(first)setFlag(k);
+      if(w.length)await this.say(w.join(' '),first?44:10+w.length*5);else await this.w(6);
       while(this.fx.some(f=>f.def&&f.def.burst))await this.w(2);
     },
-    async miss(u,t,text){const s=this.sprite(t);Sfx('whoosh');this.pop('MISS',t,'#d8dce8',28,-20);const d=s.flip?-34:34;await this.tw(s,{x:d},6);await this.tw(s,{x:0},12);await this.say(text,14);},
+    async miss(u,t,text){const s=this.sprite(t);Sfx('whoosh');this.pop('MISS',t,'#d8dce8',28,-20);const d=s.flip?-34:34;await this.tw(s,{x:d},6);await this.tw(s,{x:0},10);await this.say(text,10);},
     async blocked(u,t,text){const p=this.mid(t);if(!fast())this.fx.push(MoveFx.play('shield',{from:p,to:p,type:t.type}));Sfx('guard');Fx.shake(2,8);await this.say(text);},
-    async effect({u,t,mv}){this.show(`${this.F.label(u)} used ${mv.name}!`);if(fast())return;const run=MoveFx.play(mv.fx,this.shot(u,t,mv,60));
+    async effect({u,t,mv}){this.act(`${this.F.label(u)} used ${mv.name}!`);if(fast())return;const run=MoveFx.play(mv.fx,this.shot(u,t,mv,60));
       const s=this.sprite(u);await this.tw(s,{sx:.94,sy:1.08},8);Sfx(mv.fx);this.fx.push(run);this.tw(s,{sx:1,sy:1},10,ease.back);await this.w(run.hit+6);},
-    async charge(u,mv,text){const s=this.sprite(u);Sfx('buff');for(let i=0;i<16;i++)this.burstParts(this.mid(s).x,this.mid(s).y,1,['#fff',typeCol(mv.t)],3,{g:-.06});await this.say(text);},
+    async charge(u,mv,text){const s=this.sprite(u);this.act(text);Sfx('buff');for(let i=0;i<16;i++)this.burstParts(this.mid(s).x,this.mid(s).y,1,['#fff',typeCol(mv.t)],3,{g:-.06});await this.read(14);},
     async shield(u,text){await this.say(text);},
-    async idle(u,why,text){const s=this.sprite(u);if(why==='stun'){Sfx('zap');this.tw(s,{x:5},3).then(()=>this.tw(s,{x:0},5));}else if(why==='sleep')Sfx('sleep');else if(why==='dizzy')this.tw(s,{sx:-1},8).then(()=>this.tw(s,{sx:1},8));await this.say(text,why==='poison'?6:undefined);},
+    async idle(u,why,text){const s=this.sprite(u);this.act(text);if(why==='stun'){Sfx('zap');this.tw(s,{x:5},3).then(()=>this.tw(s,{x:0},5));}else if(why==='sleep')Sfx('sleep');else if(why==='dizzy')this.tw(s,{sx:-1},8).then(()=>this.tw(s,{sx:1},8));await this.read(why==='poison'?6:20);},
     async status(t,s,text){Sfx({poison:'poison',sleep:'sleep',stun:'zap',sticky:'web',dizzy:'debuff'}[s]);this.sprite(t).white=5;await this.say(text);},
     async cured(t,s,text){await this.say(text);},
     async shift(t,k,d,text){
@@ -318,33 +326,33 @@
     async faint(f){
       const s=this.sprite(f);
       // o.vanish: whoever it was just isn't there any more. No tumble, no words, and the colour comes back.
-      if(this.o.vanish&&f.side==='foe'){Music(null);this.msg=null;this.quietTo=0;if(!fast()){await this.w(50);this.tw(s,{plate:0},40);await this.tw(s,{a:0},90,k=>k);Sfx('bell');await this.w(80);}s.on=false;return;}if(!fast()){await this.w(4);Sfx('faint');this.show(`${this.F.label(f)} is worn out!`);this.stop=6;s.white=4;await this.tw(s,{sx:1.08,sy:.9},8);await this.tw(s,{sink:1,sy:.8},18,ease.in);this.burstParts(s.x0,s.y0-6,10,['#e8e0d0','#c8b8a0'],3,{g:-.02});}
-      s.on=false;this.tw(s,{plate:0},10);await this.w(22);
+      if(this.o.vanish&&f.side==='foe'){Music(null);this.msg=null;this.quietTo=0;if(!fast()){await this.w(50);this.tw(s,{plate:0},40);await this.tw(s,{a:0},90,k=>k);Sfx('bell');await this.w(80);}s.on=false;return;}if(!fast()){await this.w(4);Sfx('faint');this.act(`${this.F.label(f)} is worn out!`);this.stop=6;s.white=4;await this.tw(s,{sx:1.08,sy:.9},8);await this.tw(s,{sink:1,sy:.8},18,ease.in);this.burstParts(s.x0,s.y0-6,10,['#e8e0d0','#c8b8a0'],3,{g:-.02});}
+      s.on=false;this.tw(s,{plate:0},10);await this.w(10);
     },
 
     // ── the big one ──
     async burst(u,t,m){
-      if(fast())return;const s=this.sprite(u);this.warming=[m.fx,this.shot(u,t,m)];Sfx('burst');this.show(`${this.F.label(u)} is humming… and it's getting louder!`);
+      if(fast())return;const s=this.sprite(u);this.warming=[m.fx,this.shot(u,t,m)];Sfx('burst');this.act(`${this.F.label(u)} is humming… louder… LOUDER…`);
       for(let i=0;i<4;i++){this.burstParts(s.x0,s.y0-70,8,['#80ffe0','#ffe890','#f0a0ff'],3,{g:-.08});s.white=4;await this.w(7);}
       this.cut={f:u,m,t:0};this.tw(this.cut,{t:1},78,k=>k);await this.w(70);Fx.flash('#fff',14);await this.w(8);this.cut=null;
       const run=MoveFx.play(m.fx,this.shot(u,t,m));this.fx.push(run);await this.w(run.hit);
     },
 
     // ── the bag and the net ──
-    async item(id,f){const n=ITEMS[id].name;Sfx('item');if(f===this.F.a&&!fast()){const p=this.mid(f);this.thrown={x:60,y:300,item:id};await this.tw(this.thrown,{x:p.x,y:p.y-40},14);this.thrown=null;}await this.say(`${G.name||'You'} used ${/'|NECTAR|JELLY|OIL/.test(n)?'':/^[AEIOU]/.test(n)?'an ':'a '}${n}.`,12);},
+    async item(id,f){const n=ITEMS[id].name;Sfx('item');this.msg=null;if(f===this.F.a&&!fast()){const p=this.mid(f);this.thrown={x:60,y:300,item:id};await this.tw(this.thrown,{x:p.x,y:p.y-40},14);this.thrown=null;}await this.say(`${G.name||'You'} used ${/'|NECTAR|JELLY|OIL/.test(n)?'':/^[AEIOU]/.test(n)?'an ':'a '}${n}.`,12);},
     async net({item,ok,wobbles,f}){
-      this.show(`${G.name||'You'} swung the ${item?ITEMS[item].name:'net'}!`);if(fast())return;
+      this.act(`${G.name||'You'} swung the ${item?ITEMS[item].name:'net'}!`);if(fast())return;
       const s=this.sprite(f),p=this.mid(f),n=this.trap={x:60,y:310,k:0,item:item||'bugnet',bag:false,tilt:0};Sfx('swing');
       await this.tw(n,{k:1},26,k=>k);                       // the arc is worked out from k in drawNet()
       Sfx('net');Fx.shake(2,6);s.white=20;this.burstParts(p.x,p.y,14,['#fff','#cfe8f8']);await this.tw(s,{sx:.12,sy:.12,y:-s.s*8},10,ease.in);s.on=false;
       Object.assign(n,{bag:true,x:s.x0,y:p.y});await this.tw(n,{y:s.y0},14,ease.bounce);await this.w(12);
       for(let i=0;i<wobbles;i++){Sfx('wobble',{r:1+i*.12});for(const d of[-1,1,0])await this.tw(n,{tilt:d},d?6:5);await this.w(16);}
-      if(ok){this.stop=5;Sfx('caught');n.done=true;Fx.flash('#fff8d8',12);this.burstParts(s.x0,s.y0-30,34,['#ffe860','#fff','#f8a030'],6,{star:true,s:6,life:44});this.pop('CAUGHT!',f,'#ffe860',34,30);await this.w(54);this.trap=null;return;}
+      if(ok){this.stop=5;Sfx('caught');n.done=true;Fx.flash('#fff8d8',12);this.burstParts(s.x0,s.y0-30,34,['#ffe860','#fff','#f8a030'],6,{star:true,s:6,life:44});await this.w(34);this.trap=null;return;}
       this.trap=null;Sfx('escape');s.on=true;s.white=10;this.burstParts(p.x,p.y,16,['#fff','#cfe8f8']);await this.tw(s,{sx:1.15,sy:.9,y:0},8);await this.tw(s,{sx:1,sy:1},6);
-      await this.say([`${f.name} hopped straight out.`,`So close! ${f.name} wriggled free.`,`Argh! It was nearly yours!`][wobbles]);
+      await this.say([`${f.name} hopped straight out.`,`${f.name} wriggled free!`,'Argh! Nearly!'][wobbles]);
     },
     async caught({f,where,isNew}){
-      Music('victory');await this.showCard({kind:'caught',f,where,isNew});if(fast())return;
+      Music('victory');await this.showCard({kind:'caught',f,where,isNew,auto:isNew||where!=='party'?170:100});this.msg=null;if(fast())return;
     },
     async ran(){Sfx('escape');this.tw(this.sp.mine,{x:-300},18,ease.in);await this.say('You got away!',14);},
 
@@ -352,31 +360,30 @@
     async xp(list,active){
       if(fast())return;const me=list.find(e=>e.f===active&&e.f.hp>0),rest=list.filter(e=>e!==me&&e.r.levels),s=this.sp.mine;
       if(me){
-        this.show(`${me.f.name} gained ${me.n} XP!`);let{lv,xp}=me.before;s.lv=lv;s.xp=xp/xpNext(lv);await this.w(8);
+        this.say(`+${me.n} XP!`,0);let{lv,xp}=me.before;s.lv=lv;s.xp=xp/xpNext(lv);await this.w(8);const old=statsOf(Object.assign({},me.f.bug,{lv}));
         for(;lv<me.f.lv;lv++){
-          Sfx('xp');await this.tw(s,{xp:1},Math.max(8,34*(1-s.xp)),k=>k);const old=statsOf(Object.assign({},me.f.bug,{lv})),now=statsOf(Object.assign({},me.f.bug,{lv:lv+1}));
-          Sfx('levelup');s.lv=lv+1;s.xp=0;s.white=8;s.hpTo=me.f.hp/me.f.max;const p=this.mid(s);this.burstParts(p.x,p.y,18,['#ffe860','#fff','#90e8ff'],5,{star:true,s:6});this.pop('LEVEL UP!',me.f,'#ffe860',28,-50);
-          await this.showCard({kind:'level',f:me.f,lv:lv+1,old,now});
+          Sfx('xp');await this.tw(s,{xp:1},Math.max(8,26*(1-s.xp)),k=>k);
+          Sfx('levelup');s.lv=lv+1;s.xp=0;s.white=8;s.hpTo=me.f.hp/me.f.max;const p=this.mid(s);this.burstParts(p.x,p.y,18,['#ffe860','#fff','#90e8ff'],5,{star:true,s:6});
         }
-        Sfx('xp');await this.tw(s,{xp:me.f.bug.xp/xpNext(me.f.lv)},22,k=>k);
-        if(me.r.moult){Sfx('powerup');for(let i=0;i<3;i++){s.white=6;await this.tw(s,{sx:1.08,sy:1.08},7);await this.tw(s,{sx:1,sy:1},7);}await this.say(`${me.f.name} molted! It came out bigger and stronger all over.`,60);}
+        if(me.r.levels)await this.showCard({kind:'level',f:me.f,lv,old,now:statsOf(me.f.bug),auto:90});
+        Sfx('xp');await this.tw(s,{xp:me.f.bug.xp/xpNext(me.f.lv)},16,k=>k);
+        if(me.r.moult){Sfx('powerup');for(let i=0;i<3;i++){s.white=6;await this.tw(s,{sx:1.08,sy:1.08},6);await this.tw(s,{sx:1,sy:1},6);}this.act(`${me.f.name} molted! A bigger one climbed out.`);await this.read(26);}
         await this.w(6);
-      }else await this.say(`The team gained ${list.length?list[0].n:0} XP!`,12);
-      if(rest.length){Sfx('levelup');await this.showCard({kind:'team',list:rest});}
+      }else await this.say(`The team gained ${list.length?list[0].n:0} XP!`,10);
+      if(rest.length){Sfx('levelup');await this.showCard({kind:'team',list:rest,auto:66+rest.length*12});}
     },
-    async learned(f,m){Sfx('fanfare');await this.say(`${f.name} learned ${m}!`,40);},
-    async learn(bug,m){if(fast())return Test.winAll?-1:bug.moves.map((n,i)=>[MOVES[n].p,i]).sort((a,b)=>a[0]-b[0]).map(e=>MOVES[m].p>e[0]?e[1]:-1)[0];const old=bug.moves.slice(),i=await Scenes.push('learnmove',{bug,move:m,quiet:true});Sfx(i<0?'back':'fanfare');await this.say(i<0?`${bugName(bug)} kept its old moves.`:`${bugName(bug)} forgot ${old[i]} and learned ${m}!`,34);return i;},
+    async learned(f,m){Sfx('fanfare');this.msg=null;await this.say(`${f.name} learned ${m}!`,26);},
+    async learn(bug,m){if(fast())return Test.winAll?-1:bug.moves.map((n,i)=>[MOVES[n].p,i]).sort((a,b)=>a[0]-b[0]).map(e=>MOVES[m].p>e[0]?e[1]:-1)[0];const i=await Scenes.push('learnmove',{bug,move:m,quiet:true});Sfx(i<0?'back':'fanfare');this.msg=null;if(i>=0)await this.say(`${bugName(bug)} learned ${m}!`,16);return i;},
     async evolve(bug,into){Music(null);if(Scenes.defs.evolve)await Scenes.push('evolve',{bug,into});},
     async outro(F){
       const r=F.over,o=this.o;if(r.caught||r.ran||(r.win&&o.vanish))return;
-      if(r.lost){Music(null);await this.say('Everyone is worn out…',30);return;}
+      if(r.lost){Music(null);this.msg=null;await this.say('Everyone is worn out…',30);return;}
       Music('victory');Sfx('win');this.tw(this.sp.mine,{y:-10},8).then(()=>this.tw(this.sp.mine,{y:0},8,ease.bounce));
       if(!F.trainer){await this.w(14);return;}
+      const who=o.name2?`${o.name} & ${o.name2}`:o.name||'the challenger';this.show(`You beat ${who}!${F.prize?` +${F.prize} coins!`:''}`);
       this.sp.foe.on=false;const them=o.sprite?[o.sprite,o.sprite2].filter(Boolean).map((id,i,a)=>({img:this.portraitOf(id),x:620,to:a.length>1?300+i*96:352,y:180,s:2,foe:true})):[];this.people.push(...them);
-      await Promise.all(them.map(p=>this.tw(p,{x:p.to},26)));if(!fast())for(let i=0;i<30;i++)this.parts.push({x:rnd(GW),y:rnd(-60,0),vx:rnd(-.4,.4),vy:rnd(1,2.4),g:.01,t:-i,life:130,s:6,c:pick(['#f8d048','#f06080','#70d0f8','#90e060','#fff'])});
-      this.show(`You beat ${o.name2?`${o.name} & ${o.name2}`:o.name||'the challenger'}!`);
-      if(o.lose)await this.talk(o,o.lose);else await this.w(50);
-      if(F.prize){Sfx('coin');await this.say(`You won ${F.prize} coins!`,36);}
+      await Promise.all(them.map(p=>this.tw(p,{x:p.to},22)));if(F.prize)Sfx('coin');if(!fast())for(let i=0;i<30;i++)this.parts.push({x:rnd(GW),y:rnd(-60,0),vx:rnd(-.4,.4),vy:rnd(1,2.4),g:.01,t:-i,life:130,s:6,c:pick(['#f8d048','#f06080','#70d0f8','#90e060','#fff'])});
+      await this.read(22);if(o.lose)await this.talk(o,o.lose);
     },
 
     // ── scripted moments ──
@@ -483,12 +490,12 @@
       UI.btn('bag',cx(0),y2,w,h2,'BAG',Object.assign({color:'#f0c868',disabled:!!F.o.noItems,icon:(x,y)=>X.drawImage(ItemArt.get('picnic'),x-10,y-14,28,28)},big));
       UI.btn('bugs',cx(1),y2,w,h2,'BUGS',Object.assign({color:'#a0d888',disabled:!F.canSwitch||!F.bench.length,icon:(x,y)=>X.drawImage(BugArt.mini(F.a.id,'right',(UI.t>>4)&1,{gold:F.a.bug.gold}),x-10,y-16,32,32)},big));
       if(three)UI.btn('run',cx(2),y2,w,h2,'RUN',Object.assign({color:'#c8c4dc',disabled:!F.canRun},big));
-      if(wild&&!flag('tipNet')&&F.d.hp<F.d.max*.75)this.tip('Tired bugs are easier to catch. Your net is free. Swing away!',nx+w/2,y1);
+      if(wild&&!flag('tipNet')&&F.d.hp<F.d.max*.75)this.tip('Tired bugs are easier to catch.',nx+w/2,y1);
     },
     /** The HUM meter, and the button for the giant attack once it is full. */
     humBtn(x,y,w,h,hum,full){
       const t=UI.t;if(full){const g=Math.sin(t*.12)*.5+.5;X.globalAlpha=.35+g*.4;cutRect(x-6,y-6,w+12,h+13,pick2(t),8);X.globalAlpha=1;}
-      UI.btn('hum',x,y,w,h,'',{color:full?pick2(t):'#46507a'});if(!full){cutRect(x+2,y+2,w-4,h-4,UI.isFocus('hum')?'#4c5a8c':'#3a4468',3);if(UI.t<(this.humNote||0))this.tip('Hits fill the HUM meter: yours and theirs. When it is full, you get one giant attack.',0,y);}
+      UI.btn('hum',x,y,w,h,'',{color:full?pick2(t):'#46507a'});if(!full){cutRect(x+2,y+2,w-4,h-4,UI.isFocus('hum')?'#4c5a8c':'#3a4468',3);if(UI.t<(this.humNote||0))this.tip('Hits fill it: yours and theirs. Full means one giant attack.',0,y);}
       const bx=x+12,by=y+h-20,bw=w-24;cutRect(bx-2,by-2,bw+4,12,'#1c2030',3);const n=Math.round(bw*hum/100);for(let i=0;i<n;i+=2){X.fillStyle=hslHex((i*2.2+t*2)%360,.75,.66);X.fillRect(bx+i,by+(full?Math.round(Math.sin(t*.2+i*.15)):0),2,8);}
       if(full)TO('HUM FULL!',x+w/2,y+30,26,'#fff','center','bold');else{T('HUM',bx,y+29,24,'#c8d0f0','left','bold');T(Math.floor(hum)+'%',x+w-12,y+29,22,'#c8d0f0','right');}
     },
@@ -503,7 +510,6 @@
       const F=this.F,ms=F.a.moves,foc=ms.findIndex((_,i)=>UI.isFocus('m'+i)),cur=ms[foc]||ms[0];X.fillStyle='#1c2340';X.fillRect(-20,302,GW+40,24);T(cur.desc,16,320,textW(cur.desc,19)>456?18:19,'#f0f0ff');if(cur.acc<100)T(`Hits ${cur.acc}%`,GW-14,320,18,'#f8d870','right');
       ms.forEach((mv,i)=>moveBtn('m'+i,14+(i%2)*202,330+(i>>1)*51,195,47,mv,{foe:F.d}));
       UI.btn('back',420,330,52,98,'BACK',{size:19,font:'bold',color:'#c8c4dc',nofocus:true});
-      if(!flag('tipType')&&F.d.known&&ms.some(mv=>mv.p&&typeMult(mv.t,F.d.type)!==1))this.tip('Green arrow: hits hard.\nRed arrow: barely tickles.',0,314);
     },
     menu_nets(m){
       const F=this.F,w=404/m.nets.length;T('Which net?',16,321,20,'#f0f0ff');
@@ -511,9 +517,9 @@
       UI.btn('back',420,330,52,96,'BACK',{size:19,font:'bold',color:'#c8c4dc',nofocus:true});
     },
     menu_offer(m){
-      const n=m.next,F=this.F;X.drawImage(BugArt.mini(n.id,'left',(UI.t>>4)&1),14,305,36,36);let who=`${F.o.name||'The foe'} is about to send ${n.name}.`;if(textW(who,18)>410)who=`Next up: ${n.name}.`;T(who,60,322,textW(who,22)>410?18:22,'#fff');T('Swap bugs? It costs nothing.',60,344,18,'#b8c4e8');
+      const n=m.next,F=this.F;X.drawImage(BugArt.mini(n.id,'left',(UI.t>>4)&1),14,305,36,36);let who=`${F.o.name||'The foe'} is about to send ${n.name}.`;if(textW(who,18)>410)who=`Next up: ${n.name}.`;T(who,60,332,textW(who,22)>410?18:22,'#fff');
       const k=n.known?matchup(F.a,n):1;UI.btn('keep',14,358,254,66,`Keep ${F.a.name}`,{size:textW(`Keep ${F.a.name}`,22)>200?18:22,font:'bold',color:'#f0c868'});if(k!==1)arrow(248,391,k>1,9);
-      UI.btn('swap',276,358,196,66,'Swap',{size:24,font:'bold',color:'#a0d888'});
+      UI.btn('swap',276,358,196,66,'Swap',{size:24,font:'bold',color:'#a0d888'});   // free, and before it comes
     },
     /** A yellow note pointing at something on the panel (x = 0: just a note). It keeps left of your bug's plate. */
     tip(text,x,y){
@@ -537,9 +543,9 @@
       if(m.back!==undefined)UI.footer([['a','Choose'],['b','Back']]);else UI.footer([['a','Choose']]);
     },
     drawBag(m){
-      UI.backdrop();UI.header('BAG','Pick something to use');
+      UI.backdrop();UI.header('BAG');
       UI.list('bag',18,50,440,350,m.ids.length,(i,x,y,w,h,on)=>{const it=ITEMS[m.ids[i]];cutRect(x,y,w,h,on?GOLD:'#2b3044',5);cutRect(x+2,y+2,w-4,h-4,PAPER,4);X.drawImage(ItemArt.get(m.ids[i]),x+10,y+6,42,42);T(it.name,x+62,y+24,22,INK,'left','bold');T(it.desc,x+62,y+44,18,'#5a5e72');T('×'+G.bag[m.ids[i]],x+w-14,y+25,22,INK,'right');if(on)UI.cursor(x-2,y+h/2);},{rowH:54});
-      if(!m.ids.length){UI.panel(60,150,360,90,'box');T('Nothing in here helps in a fight.',240,188,22,INK,'center');T('Shops sell berries and honey.',240,214,18,'#6a6e80','center');}
+      if(!m.ids.length){UI.panel(60,160,360,64,'box');T('Nothing in here helps in a fight.',240,199,22,INK,'center');}
       UI.footer(m.ids.length?[['a','Use'],['b','Back']]:[['b','Back']]);
     },
 
@@ -556,19 +562,19 @@
         const w=208,x=264,y=Math.round(lerp(-180,20,a)),S=[['HP','hp'],['ATTACK','atk'],['DEFENSE','def'],['SPEED','spd']];UI.panel(x,y,w,164,'box');T(`LEVEL ${c.lv}!`,x+w/2,y+36,28,'#d85020','center','bold');
         S.forEach(([l,k],i)=>{const yy=y+64+i*25;T(l,x+20,yy,20,'#5a5e72');T(c.now[k],x+w-62,yy,22,INK,'right','bold');if(c.t>10+i*5)T('+'+(c.now[k]-c.old[k]),x+w-20,yy,20,STRONG,'right','bold');});this.nextMark(x+w-22,y+148,more);
       }else if(c.kind==='team'){
-        const L=c.list,h=64+L.length*38,w=330,x=75,y=Math.round(lerp(-h,Math.max(12,(SCENE_H-h)/2),a));UI.panel(x,y,w,h,'box');T('The team grew too!',x+w/2,y+32,24,'#d85020','center','bold');
+        const L=c.list,h=64+L.length*38,w=330,x=75,y=Math.round(lerp(-h,Math.max(12,(SCENE_H-h)/2),a));UI.panel(x,y,w,h,'box');T('THE REST GREW TOO',x+w/2,y+32,22,'#d85020','center','bold');
         L.forEach((e,i)=>{const yy=y+46+i*38;X.drawImage(BugArt.mini(e.f.id,'right',(UI.t>>4)&1,{gold:e.f.bug.gold}),x+16,yy,32,32);fitName(e.f.name,x+56,yy+22,170);T('Lv'+e.f.lv,x+w-20,yy+22,22,STRONG,'right','bold');});this.nextMark(x+w-22,y+h-14,more);
       }else if(c.kind==='caught'){
         const w=340,h=226,x=70,y=Math.round(lerp(-240,30,a)),b=c.f.bug;UI.panel(x,y,w,h,'box');
         for(let i=0;i<10;i++){const q=i/10*Math.PI*2+UI.t*.01;X.fillStyle=i&1?'#fff0b0':'#ffe48c';X.beginPath();X.moveTo(x+90,y+112);X.lineTo(x+90+Math.cos(q)*78,y+112+Math.sin(q)*78);X.lineTo(x+90+Math.cos(q+.32)*78,y+112+Math.sin(q+.32)*78);X.fill();}
         X.drawImage(bugImg(b),x+26,y+46,128,128);T('CAUGHT!',x+w/2,y+34,26,'#d85020','center','bold');let z=22;while(z>18&&textW(BUGS[b.id].name,z,'bold')>w-186)z--;const nm=wrap(BUGS[b.id].name,w-184,z,'bold');nm.forEach((l,i)=>T(l,x+168,y+68+i*22,z,INK,'left','bold'));const yy=y+68+nm.length*22;
         chip(x+168,yy-14,BUGS[b.id].type,typeCol(BUGS[b.id].type),78);T('Lv'+b.lv,x+254,yy+3,20,INK);if(c.isNew)chip(x+168,yy+12,'NEW!','#e8483c');if(b.gold)chip(x+(c.isNew?224:168),yy+12,'GOLDEN','#c89018');
-        T(c.where==='party'?'It joined your team.':'Your team is full, so it checked',x+w/2,y+h-(c.where==='party'?24:38),20,'#4a5068','center');if(c.where!=='party')T('into the BUG HOTEL.',x+w/2,y+h-18,20,'#4a5068','center');this.nextMark(x+w-22,y+h-14,more);
+        T(c.where==='party'?'It joined your team.':'Team full. It took a hotel room.',x+w/2,y+h-22,20,'#4a5068','center');this.nextMark(x+w-22,y+h-14,more);
       }else if(c.kind==='tip'){
         const w=384,h=196,x=48,y=Math.round(lerp(-200,48,a)),k=(c.t%80)/60,r=k<1?lerp(62,20,k):20,lit=k>.88;shade(.4);UI.panel(x,y,w,h,'box',{bg:'#fff6cc'});const cx=x+90,cy=y+98;
         for(const[q,lw,col]of[[20,6,'#1c2030'],[20,3,'#fff'],[r,7,'#1c2030'],[r,4,lit?'#58c858':'#ffb030']]){X.lineWidth=lw;X.strokeStyle=col;X.beginPath();X.arc(cx,cy,q,0,Math.PI*2);X.stroke();}
         const L=Input.label('a');cutRect(cx-14,cy-12,28,25,'#12141f',4);cutRect(cx-12,cy-10+(lit?2:0),24,20,lit?'#a8f890':'#fff',3);T(L,cx,cy+7+(lit?2:0),20,INK,'center','bold');
-        T('TIMING!',x+180,y+42,26,'#d85020','left','bold');['When the ring closes,',Input.mode==='touch'?'tap anywhere!':`press ${L}!`,'It hits harder. And when','they attack, it guards.'].forEach((l,i)=>T(l,x+180,y+72+i*26,22,INK));this.nextMark(x+w-22,y+h-14,more);
+        T('TIMING!',x+180,y+42,26,'#d85020','left','bold');[Input.mode==='touch'?'Tap when the':`Press ${L} when the`,'ring closes. Hitting','or getting hit.'].forEach((l,i)=>T(l,x+180,y+78+i*28,22,INK));this.nextMark(x+w-22,y+h-14,more);
       }
     },
     nextMark(x,y,on){if(on){X.fillStyle='#e8483c';tri(x,y,false,7);}},
@@ -601,7 +607,7 @@
       T('Swap it for…',16,184,22,'#fff','left','bold');b.moves.forEach((n,i)=>moveBtn('k'+i,12+(i%2)*232,192+(i>>1)*60,224,54,MOVES[n]));
       const i=b.moves.findIndex((_,i)=>UI.isFocus('k'+i)),old=MOVES[b.moves[i]];UI.panel(10,314,460,46,'dark');
       if(old){T(old.desc,24,343,textW(old.desc,20)>432?18:20,'#e8ecff');}else T(`${bugName(b)} is happy with what it knows.`,24,343,20,'#e8ecff');
-      UI.btn('keep',110,366,260,38,'Keep the old moves',{size:20,color:'#c8c4dc'});UI.footer([['a','Choose'],['b','Keep old moves']]);
+      UI.btn('keep',110,366,260,38,'Keep the old moves',{size:20,color:'#c8c4dc'});UI.footer([['a','Choose'],['b','Keep']]);
     },
     /** Type, power and accuracy in one line. */
     facts(m,x,y){const w=chip(x,y,m.t,typeCol(m.t));let px=x+w+12;if(m.p){T('POWER',px,y+16,18,'#5a5e72');px+=54;for(let i=0;i<5;i++){cutRect(px+i*13,y+4,11,12,'#2b3044',2);X.fillStyle=i<pips(m)?(i>3?'#e8483c':'#f89030'):'#c0b8a8';X.fillRect(px+1+i*13,y+5,9,10);}px+=76;}else{T(effectWord(m),px,y+16,18,'#5a4a78','left','bold');px+=70;}if(m.acc<100)T(`Hits ${m.acc}%`,px,y+16,18,'#5a5e72');else if(m.p)T('Never misses',px,y+16,18,'#5a5e72');},

@@ -12,15 +12,15 @@ const Rolling=(()=>{
   // < > ^ v slope: a ball rolls that way until it is off the slope, and never goes up it. Beetles walk anywhere.
   const ROOMS=[
     {name:'THE EASY ONE',par:7,rows:['#######','#@....#','#.o...#','#.....#','#...u.#','#######'],
-      open:'Room one. Push the ball into the hole. There will be *eleven million* witnesses.'},
+      open:'Room one. There will be *eleven million* witnesses.'},
     {name:'THE CROSSROADS',par:12,rows:['  ####','  #..#','###..##','#u..o.#','#..o..#','##@.###',' #.u#',' ####'],
       open:'Two balls, one crossroads. *Somebody* has to go first.'},
     {name:'THE SLOPE',par:17,rows:['########','#...@.u#','#..<<..#','##...o.#','###..###','########'],
-      open:'This slope goes *down*. Everybody tries to go up it. It still goes down.'},
+      open:'This slope goes *down*. Everybody tries to go up it.'},
     {name:'MORNING DEW',par:20,rows:['########','#...@..#','#..~~o.#','#..~~#.#','#..~~..#','###u...#','########'],
-      open:'That is dew. A ball on dew does not stop. We have *asked* it to.'},
+      open:'A ball on dew does not stop. We have *asked* it to.'},
     {name:'THE FORK',par:35,rows:['########','#..#u..#','#.o.<<<#','#.~~~..#','#.....o#','#...@..#','###u.#.#','########'],
-      open:'The last room. A slope, some dew, two balls and *consequences*.'},
+      open:'A slope, some dew, two balls and *consequences*.'},
   ];
   const SLOPE={'<':'left','>':'right','^':'up','v':'down'};
   function parse(rows){const L={w:Math.max(...rows.map(r=>r.length)),h:rows.length,holes:[],balls:[]};
@@ -153,7 +153,7 @@ const Rolling=(()=>{
       if(mv.t<mv.n+this.settle(mv))return;
       this.mv=null;if(!mv.push)return;if(mv.fell)this.remark('fell');
       if(Rolling.won(this.L,this.s)){this.pass(this.moves<=ROOMS[this.k].par+3?3:this.moves<=ROOMS[this.k].par*1.8?2:1);return;}
-      const was=this.stuck;this.stuck=!Rolling.solve(this.L,this.s);if(this.stuck&&!was)this.say(`Ah. That ball has *retired*. Use *${Input.label('b')}* to take it back.`);},
+      const was=this.stuck;this.stuck=!Rolling.solve(this.L,this.s);if(this.stuck&&!was)this.say('Ah. That ball has *retired*.');},
     puff(x,y,n){for(let i=0;i<n;i++)this.parts.push({x:(x+.5)*Q+rnd(-5,5),y:(y+.5)*Q+rnd(-3,3),vx:rnd(-.5,.5),vy:rnd(-.5,.1),t:0,n:rint(14,26),c:pick(DIRT)});},
     undo(){if(this.mv)return;if(!this.past.length){Sfx('deny');return;}this.s=this.past.pop();this.moves--;this.queue=[];this.hint=null;this.stuck=false;Sfx('back');
       this.s.b.forEach((b,i)=>{if(!b)return;const sk=this.skin[i];sk.r=radius(b[2]);sk.im=ballArt(sk.m,sk.r);});this.fallen=this.fallen.slice(0,this.s.full.length);
@@ -174,7 +174,7 @@ const Rolling=(()=>{
       if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){this.reset();this.remark('again');Sfx('back');}else if(c==='Leave the exam')Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});else this.nudge();},
     nudge(){this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
     /** Eleven million ants point at the next ball to push, and which way */
-    askCrowd(){const path=Rolling.solve(this.L,this.s);if(!path){this.stuck=true;this.say(`The crowd winces. *${Input.label('b')}* takes back a step. Take back a few.`);return;}
+    askCrowd(){const path=Rolling.solve(this.L,this.s);if(!path){this.stuck=true;this.say('The crowd winces. Take back a few.');return;}
       let s=this.s;for(const d of path){const r=Rolling.move(this.L,s,d);if(r.ball>=0){this.hint={x:r.path[0][0],y:r.path[0][1],d};break;}s=r.s;}this.cheer=60;this.say('Eleven million ants are pointing at *that* ball.');},
 
     // ── every frame ──  UI.fire is read here rather than in draw(), so no press is lost when two updates share a frame
@@ -191,7 +191,7 @@ const Rolling=(()=>{
     onward(){Input.tap=null;if(this.leaving)return;if(this.k===ROOMS.length-1){this.setMode('licence');Sfx('fanfare');return;}
       this.leaving=true;Fx.irisAt(YARD[0]+YARD[2]/2,YARD[1]+YARD[3]/2);Fx.to(1,14,'#1c0e18','iris').then(()=>{this.leaving=false;this.load(this.k+1);this.say(ROOMS[this.k].open);Fx.to(0,18,'#1c0e18','iris');});},
     play(id){
-      if(++this.clock===LOOK_AWAY)this.say('The examiner looks away. *Politely*. Something could be nudged.');else if(this.clock===1500&&!this.stuck)this.say('Take your time. There are eleven million of us. We brought snacks.');
+      if(++this.clock===LOOK_AWAY)this.say('The examiner looks away. *Politely*.');else if(this.clock===1500&&!this.stuck)this.say('Take your time. We brought snacks.');
       for(const d of DIRN)if(Input.pressed(d)){this.queue=[d];this.heldFrom=this.clock;}
       this.swipe();if(Input.tap){this.tapAt(Input.tap);Input.tap=null;}
       if(this.mv){this.animate();return;}
@@ -251,9 +251,9 @@ const Rolling=(()=>{
       for(let j=0;j<2;j++)for(let i=0;i<9;i++){X.fillStyle=(i+j)&1?DIRT[2]:DIRT[3];X.fillRect(i*Q,j*Q,Q,Q);}X.translate(6,10);X.drawImage(holeArt(gone),5*Q+Q,0);if(gone)X.drawImage(flagArt(),6*Q+7,-6);
       this.demo=this.demo||{m:UNIT};if(t===0)this.demo.m=UNIT;if(!gone){const at=2+k*4;if(t>20&&t<140)this.demo.m=turn(this.demo.m,1,0,.1);X.drawImage(ballArt(this.demo.m,radius(ball)),Math.round(at*Q)-1,t>140?1:-1);}
       X.drawImage(beetleArt(t<20?'right':'left',t<140?Math.floor(t/4)%2:0),Math.round((t<20?t/20:1+k*4)*Q)-1,-1);X.restore();
-      T('Push every ball into a hole.',GW/2,y+178,24,'#c8372c','center');T('You can push. You can\'t pull. Nobody can.',GW/2,y+204,20,'#5a6080','center');
-      const ty=y+240;if(Input.mode==='touch'){T('Swipe, or tap where he should go.',GW/2,ty,22,INK,'center');T('Undo as often as you like.',GW/2,ty+30,22,INK,'center');}
-      else{let hx=x+104;for(const d of['up','down','left','right'])hx+=Arcade.cap(hx,ty-6,d);T('walk and push',hx+4,ty,22,INK);hx=x+104;hx+=Arcade.cap(hx,ty+26,'b');T('undo, as often as you like',hx+4,ty+32,22,INK);}
+      T('Push every ball into a hole. Nobody can pull.',GW/2,y+184,24,'#c8372c','center');
+      const ty=y+240;if(Input.mode==='touch')T('Swipe, or tap where he should go.',GW/2,ty,22,INK,'center');
+      else{let hx=x+104;for(const d of['up','down','left','right'])hx+=Arcade.cap(hx,ty-6,d);T('push',hx+4,ty,22,INK);hx+=textW('push',22)+28;hx+=Arcade.cap(hx,ty-6,'b');T('undo',hx+4,ty,22,INK);}
       UI.btn('go',GW/2-80,y+h-66,160,46,'Start',{color:'#a8e0a0',size:24});},
     drawLicence(){const t=this.mt,k=ease.back(t/18),max=ROOMS.length*3,grade=this.stars>=max-2?'DISTINCTION':this.stars>=max*.55?'MERIT':'WOBBLY BUT TRUE';X.fillStyle='rgba(20,8,20,.6)';X.fillRect(0,0,GW,GH);X.save();X.translate(GW/2,196);X.scale(k,k);X.translate(-GW/2,-196);
       const x=50,y=52,w=380,h=288;cutRect(x-4,y,w+8,h+8,'#160c18',6);cutRect(x,y,w,h,'#c89040',6);cutRect(x+5,y+5,w-10,h-10,'#fff4d8',5);for(const[a,b,c,d]of[[x+12,y+12,w-24,2],[x+12,y+h-14,w-24,2],[x+12,y+12,2,h-24],[x+w-14,y+12,2,h-24]]){X.fillStyle='#d8a858';X.fillRect(a,b,c,d);}

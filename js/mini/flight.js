@@ -23,10 +23,10 @@
     {name:'COMET CROSSING',sub:'Look both ways.',ink:['#0a1030','#101c48','#1c2e6c','#3a4c94','#8c84b0','#f0d090'],
       lay:'_50 s2 _20 c0 _75 c9 _70 p4 _20 p6 c1 _70 c2 c7 _90 f5 _30 c8 _60 w _110 c1 _32 c5 _32 c9 _80 m3 _20 m6 c0 _60 v4 _30 c8 _40 c0 c9 _50 c4 _60 h5 _40 b2 b7 _40 c5 _60 c3 _28 c6 _28 c2 _28 c7 _28 c0 _28 c9 _110'},
   ];
-  const SAY=['Hands on the wheel. Eyes on the road. There is no road.','Red box means MOVE. Do not stand in the red box.','Comets follow the dotted line. You should not.'];
-  const HUM='The blue thing is humming. Do NOT touch the blue thing.';
+  const SAY=['Hands on the wheel. Eyes on the road. There is no road.','Red box means MOVE.','Comets follow the dotted line. You should not.'];
+  const HUM='It is humming. Do NOT touch it.';
   const TOUCHED=['YOU TOUCHED THE BLUE THING!','AGAIN with the blue thing!','Nobody tell CMD about this.','…Fine. It likes you.'];
-  const EARLY=['I SAW that. Hands off.','It is not even humming yet!','That is the blue thing. We discussed the blue thing.'];
+  const EARLY=['I SAW that. Hands off.','It is not even humming yet!','We discussed the blue thing.'];
   const DENTS=['Watch the PAINT!','That was our good side!','We are not insured for that!'];
 
   // ── the route ─────────────────────────────────────────────
@@ -96,10 +96,9 @@
     for(const[x,y,r]of[[38,38,17],[196,30,13],[92,62,20],[166,66,14],[222,62,18],[14,70,12],[140,28,6],[70,26,5]]){p.ell(x,y,r,r*.34,c[0]);p.ell(x,y+1,r-1.5,r*.34-1,c[3]);p.ell(x+1,y+2.4,r-3.5,r*.34-2,c[2]);}});
 
   Arcade.register('flight',{
-    title:'TO THE MOON',sub:'One careful owner. Several careless ones.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:10500,max:16500,
+    title:'TO THE MOON',sub:'Collect stamps. Do NOT touch the blue thing.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:10500,max:16500,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(sky(0),0,(t>>1)%200,100,64,0,0,100,64);const x=50+Math.sin(t*.045)*24;for(let i=0;i<3;i++)g.drawImage(sticker(),Math.round(x-9),Math.round(28-((t*3+i*18)%54)));g.drawImage(ship(Math.round(Math.cos(t*.045))),Math.round(x-24),24);}},
-      {name:'Collect stamps',keys:[],touch:'They charge the blue thing.',pic(g,t){g.drawImage(sky(1),0,40,100,64,0,0,100,64);const u=t%90;if(u<40)g.drawImage(parcel(1,1),35,16+Math.round(Math.sin(t*.2)*(u>25?2:0)));else for(let i=0;i<5;i++){const a=i*TAU/5-1.2,r=Math.min(24,(u-40)*2);g.drawImage(stamp(i),Math.round(44+Math.cos(a)*r*1.4),Math.round(24+Math.sin(a)*r*.8));}}},
       {name:'Touch the blue thing',keys:['a'],touch:'tap it, when it hums',pic(g,t){g.drawImage(sky(2),0,60,100,64,0,0,100,64);const j=t%50<25?1:0;for(let i=0;i<12;i++){g.fillStyle=['#e84830','#f8ecd0','#40a0f0'][i%3];g.fillRect(hash2(i,3)*100|0,(hash2(i,5)*64+t*5)%84-20|0,1,18);}g.drawImage(orb(2,j),28,10);}},
     ],
     warm(){return[...[0,1,2].map(i=>()=>sky(i)),limb,...[-1,0,1].map(i=>()=>ship(i)),rubber,ink,planet,moonland,Arcade.fullMoon,()=>{for(let s=0;s<3;s++)for(let n=0;n<4;n++)parcel(s,n);},()=>JUNK.forEach((_,i)=>junk(i))];},
@@ -159,7 +158,7 @@
       else if(o.k==='f'||o.k==='v'){const id=this.next;this.sets[id]={left:o.k==='f'?6:5};for(let i=0;i<this.sets[id].left;i++){const c=o.k==='f'?{t:-i*13,sway:1}:{t:-Math.abs(i-2)*11,off:(i-2)*21};this.things.push(Object.assign({k:'fly',x:-99,y:-30,x0:clamp(x,50,PW-50),r:9,hp:1,set:id,hit:0},c));}}
       else if(o.k==='r')this.thuds.push({x:clamp(x,48,PW-48),y:ROWY(o.r),t:0});else if(o.k==='t'){this.thuds.push({x:clamp(this.x,48,PW-48),y:clamp(this.y,60,170),t:0});Sfx('lower');}
       else if(o.k==='c'){const dx=this.x-x,dy=this.y+24,l=Math.hypot(dx,dy)||1;this.comets.push({x,y:-24,ux:dx/l,uy:dy/l,t:0});Sfx('whoosh',{r:.6});}
-      else if(o.k==='w'){this.things.push({k:'bear',x:-30,y:84,vx:.95*v,vy:0,r:22,a:0,va:.012,hp:99,hit:0});this.say('alien_eng','That one is one of ours. They get everywhere. Say hello!',190);}
+      else if(o.k==='w'){this.things.push({k:'bear',x:-30,y:84,vx:.95*v,vy:0,r:22,a:0,va:.012,hp:99,hit:0});this.say('alien_eng','One of ours. They get everywhere.',190);}
       else if(o.k==='s')this.say('alien_eng',SAY[o.c],190);
     },
     move(){

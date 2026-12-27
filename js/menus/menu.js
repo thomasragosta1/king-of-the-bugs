@@ -90,7 +90,7 @@ Scenes.register('saved',{
     UI.panel(24,y,432,258,'box');const w=textW('SAVED!',24,'head');H('SAVED!',GW/2+18,y+52,24,'#2f8a48','center');MenuKit.icon('tick',GW/2-w/2-28,y+20,1.6*Math.min(1,k));
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=ease.out(t/40)*150;if(t<40){X.globalAlpha=1-t/40;X.fillStyle=['#f8d048','#f06080','#70d0f8','#90e060'][i%4];X.fillRect(Math.round(GW/2+Math.cos(a)*r)-3,Math.round(y+44+Math.sin(a)*r*.6)-3,6,6);X.globalAlpha=1;}}
     MenuKit.saveCard('card',40,y+72,400,96,this.info,{label:'SLOT '+(this.slot+1),nofocus:true});
-    if(FORGETS){UI.panel(24,y+266,432,62,'dark');const l="Your browser can delete a game you don't open for a week.";T(l,GW/2,y+291,MenuKit.fit(l,408,20),'#f8f6e8','center');T('A new save code in your notes brings it back.',GW/2,y+314,20,'#f8d048','center');}
+    if(FORGETS){UI.panel(24,y+266,432,62,'dark');const l="Browsers delete a game you don't open for a week.";T(l,GW/2,y+291,MenuKit.fit(l,408,20),'#f8f6e8','center');T('A save code in your notes brings it back.',GW/2,y+314,20,'#f8d048','center');}
     if(App.on){const l=wrap(Cloud.where(this.slot),408,20);UI.panel(24,y+266,432,20+l.length*22,'dark');l.forEach((s,i)=>T(s,GW/2,y+293+i*22,20,'#f8f6e8','center'));}
     if(UI.btn('code',44,y+188,216,46,'Get a save code',{size:24,color:'#a8d0f0'}))Scenes.push('savecode',{n:this.slot});else if(UI.btn('ok',276,y+188,160,46,'Great',{size:24,color:'#a8e0a0'}))Scenes.pop();},
 });
@@ -102,7 +102,7 @@ const TILES=[
   ['questlog','NOTEBOOK','#f8e4b4',()=>'Chapter '+chapterNow()],['save','SAVE','#b4d0f8',()=>currentSlot===null?'Pick a slot':'Slot '+(currentSlot+1)],['options','OPTIONS','#d4d8e4',()=>'Your way'],
 ];
 const money=n=>n.toLocaleString('en-US')+' coins';
-const objective=()=>{const q=QUESTS[G.quest];return q?plain(typeof q.text==='function'?q.text():q.text):G.flags.gameDone?'Go wherever you like. You have earned it.':'See what happens next.';};
+const objective=()=>{const q=QUESTS[G.quest];return q?plain(typeof q.text==='function'?q.text():q.text):G.flags.gameDone?'Go wherever you like.':'See what happens next.';};
 Scenes.register('menu',{
   get modal(){return !this.shot;},
   enter(){dexSync();this.busy=false;UI.setFocus(UI.focus.menu||'party','menu');},
@@ -111,11 +111,11 @@ Scenes.register('menu',{
     if(id==='save')return this.save();if(id==='quit')return this.quit();
     this.busy=true;await Scenes.push(id,args);this.busy=false;},
   async save(){this.busy=true;let n=currentSlot;if(n===null)n=await Scenes.push('slots',{mode:'save'});
-    else if(Save.outdated(n)&&!await Scenes.push('confirm',{title:'SAVE OVER IT?',text:'This adventure went on in *another tab*, and that save is newer. Saving here replaces it.',yes:'Replace it',no:'Keep it',danger:true}))n=null;
+    else if(Save.outdated(n)&&!await Scenes.push('confirm',{title:'SAVE OVER IT?',text:'You played on in *another tab*. That save is newer.',yes:'Replace it',no:'Keep it',danger:true}))n=null;
     if(n!==null&&Save.write(n,true)&&(!App.on||await App.stored()))await Scenes.push('saved',{slot:n});this.busy=false;},   // in the app: once the file is really there
   async quit(){this.busy=true;
-    if(await Scenes.push('confirm',{title:'BACK TO THE TITLE?',text:'Your adventure will be saved first.',yes:'Save and quit',no:'Keep playing'})&&
-      ((Save.write()&&(!App.on||await App.stored()))||await Scenes.push('confirm',{title:'COULD NOT SAVE',text:'If you leave now, everything since your last save is lost.',yes:'Leave anyway',no:'Stay',danger:true}))){await Fx.to(1,18);Scenes.reset('title',{menu:true});Fx.to(0,18);return;}
+    if(await Scenes.push('confirm',{title:'BACK TO THE TITLE?',text:'Your game will be saved first.',yes:'Save and quit',no:'Keep playing'})&&
+      ((Save.write()&&(!App.on||await App.stored()))||await Scenes.push('confirm',{title:'COULD NOT SAVE',text:'Leave now, and everything since your last save is lost.',yes:'Leave anyway',no:'Stay',danger:true}))){await Fx.to(1,18);Scenes.reset('title',{menu:true});Fx.to(0,18);return;}
     this.busy=false;},
   draw(){
     MenuKit.freeze(this);const k=ease.out(this.t/11);
@@ -146,29 +146,29 @@ Scenes.register('menu',{
 // ═════════ SCENE: QUESTLOG ═════════
 // The story so far, one page a chapter. A page appears once its chapter is over (flag cN_done).
 const STORY=[
-  {title:'THE MIX-UP',crest:'moss',bugs:['firefly','monarch','stag'],text:"You slept for ten years and woke up in the Entomology Department, of all places. They gave you somebody else's bug. Your house is a museum about your nap. Then the Quiet came to Mossy Woods, and you sent it packing."},
-  {title:'WEEDS',crest:'ripple',bugs:['strider','waterbug','whirligig'],text:'A man in a paper crown had chained up the boardwalk. You raced water striders for his royal permission, found another card that says SORRY WE MISSED YOU, and learned that being king is mostly lonely.'},
-  {title:'SOMETHING IN THE MUSHROOMS',crest:'spore',bugs:['slug','pillbug','fungus'],text:'A village inside mushrooms, where everybody dreams of the same circle of light. A pig with excellent manners dug up a truffle. Jesse handed you a pillbug and would not say why.'},
-  {title:'WAY UP HIGH',crest:'cloud',bugs:['tentcat','cicada','elephant'],text:'You ate the truffle and climbed to a country in the treetops, where you played a show with Old Seventeen, the best napper in the world. For one second, in the last chorus, you heard everything hum.'},
-  {title:'LONG LIVE THE QUEEN',crest:'honey',bugs:['honeybee','hornet','honeybee'],text:'Five bees were missing and you found them all, even the dramatic one. The Queen told you an old story about a parcel and a bargain. You ate Mad Honey. Something with very large eyes came down to say hello.'},
-  {title:'SORRY WE MISSED YOU',bugs:['radiocockroach','cyberant','fruitfly'],text:'They were not gods. They were couriers, 419 million years late, and they need a signature from whoever is in charge of Earth. You filled in the form. The ship was so surprised that it fell out of the sky.'},
-  {title:'DUST',crest:'dune',bugs:['scorpion','antlion','velvetant'],text:'A camel fixed your arm. You dug a spaceship out of the sand, piece by piece, argued with an Old Antlion about the last one, and drove into the sunset with a very happy scientist.'},
-  {title:'MUSHI CITY',crest:'neon',bugs:['cockroach','rhino','jumper'],text:'A great big city without one butterfly in it. You found the crew hiding in plain sight, beat El Rey in the Bug Dome, and came back to a missing door. They took the core. They took the pillbug, too.'},
-  {title:'FORTY WINKS',bugs:['bedbug','dragonfly','centipede'],text:'You tiptoed up SWATCO Tower and opened every jar on the way. At the top was a woman who had not slept for ten years. A very small friend hummed her to sleep, and you flew home on a dragonfly.'},
-  {title:'SMALL',crest:'colony',bugs:['leafcutter','scarab','armyant'],text:'One nibble of mushroom and the village green was a jungle. You passed an exam in dung, held a bridge against an army, and the Ant Queen gave you the last of the eight crests.'},
-  {title:'THE HEART',bugs:['glowworm','pillbug','velvetworm'],text:'You went down to the heart of everything, and she knew you at once. You saw that night again, all of it. Jesse came to say sorry. And the pillbug has a name. His name is King.'},
-  {title:'DELIVERY DAY',bugs:['cometfly','tardigrade','stamptick'],text:'You touched the blue thing. You flew to the Moon, took a ticket, and found your parcel among everything that was ever lost. The doctor took off his glasses. Then the lights went out.'},
-  {title:'WAKE UP',bugs:['quietmite','pillbug','nullmoth'],text:'Everything was tidy and nobody hummed. They asked you, very kindly, to stay. Something small went walking along the bottom of the credits, and would not hear of it.'},
-  {title:'KING OF THE BUGS',bugs:['bee','king','monarch'],text:'The Courts of all the bugs stood up, one by one, for a crustacean in a bottlecap. The parcel was signed for. The whole world came back in color. Long live the King.'},
+  {title:'THE MIX-UP',crest:'moss',bugs:['firefly','monarch','stag'],text:"You slept for ten years and woke up with somebody else's bug. Your house is a museum about your nap."},
+  {title:'WEEDS',crest:'ripple',bugs:['strider','waterbug','whirligig'],text:'A man in a paper crown had chained up the boardwalk. You raced water striders for his royal permission.'},
+  {title:'SOMETHING IN THE MUSHROOMS',crest:'spore',bugs:['slug','pillbug','fungus'],text:'Everybody in a mushroom village has the same dream. A pig dug up a truffle. Jesse handed you a pillbug.'},
+  {title:'WAY UP HIGH',crest:'cloud',bugs:['tentcat','cicada','elephant'],text:'You ate the truffle and played a show in the treetops. In the last chorus, everything hummed.'},
+  {title:'LONG LIVE THE QUEEN',crest:'honey',bugs:['honeybee','hornet','honeybee'],text:'Five bees were missing. You found them all, even the dramatic one. Then something with very large eyes came down.'},
+  {title:'SORRY WE MISSED YOU',bugs:['radiocockroach','cyberant','fruitfly'],text:'They were not gods. They were couriers, 419 million years late, and somebody has to sign.'},
+  {title:'DUST',crest:'dune',bugs:['scorpion','antlion','velvetant'],text:'A camel fixed your arm. You dug a spaceship out of the sand, piece by piece.'},
+  {title:'MUSHI CITY',crest:'neon',bugs:['cockroach','rhino','jumper'],text:'A big city without one butterfly. You beat El Rey in the Bug Dome and came home to a missing door. They took the pillbug.'},
+  {title:'FORTY WINKS',bugs:['bedbug','dragonfly','centipede'],text:'At the top of SWATCO Tower was a woman who had not slept for ten years. A very small friend hummed her to sleep.'},
+  {title:'SMALL',crest:'colony',bugs:['leafcutter','scarab','armyant'],text:'One nibble of mushroom and the village green was a jungle. You passed an exam in dung.'},
+  {title:'THE HEART',bugs:['glowworm','pillbug','velvetworm'],text:'You saw that night again, all of it. Jesse said sorry. And the pillbug has a name. His name is King.'},
+  {title:'DELIVERY DAY',bugs:['cometfly','tardigrade','stamptick'],text:'You flew to the Moon and took a ticket. The doctor took off his glasses. Then the lights went out.'},
+  {title:'WAKE UP',bugs:['quietmite','pillbug','nullmoth'],text:'Everything was tidy and nobody hummed. They asked you, very kindly, to stay.'},
+  {title:'KING OF THE BUGS',bugs:['bee','king','monarch'],text:'All the bugs stood up for a crustacean in a bottlecap. The parcel was signed for. Long live the King.'},
 ];
 const chapterNow=()=>clamp(flag('chapter')||1,1,STORY.length);
 const isDone=n=>!!(flag('c'+n+'_done')||flag('gameDone'));
 /** With the guide off the menu keeps the goal to itself, until you ask for it in the notebook. */
-const ASK_AROUND='Talk to people. Somebody will know what to do.';
+const ASK_AROUND='Ask around. Somebody always knows.';
 /** One friendly line about where to go for the current objective */
 function whereTo(){const q=QUESTS[G.quest];if(!q)return '';if(q.hint)return typeof q.hint==='function'?q.hint():q.hint;
-  const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';const arrow=Opts.help&&Opts.arrows?' Follow the yellow arrow.':'';if(map===G.map)return "It's right here."+arrow;
-  const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`.replace('..','.'):`That's in ${there}.`.replace('..','.')+arrow;}
+  const map=typeof q.map==='function'?q.map():q.map;if(!map||!MAPS[map])return '';if(map===G.map)return "It's right here.";
+  const g=World.guideTarget(),next=g&&g.exit&&g.exit.to,there=MenuKit.place(map);return next&&next!==map?`That's in ${there}. Head for ${MenuKit.place(next)} first.`.replace('..','.'):`That's in ${there}.`.replace('..','.');}
 Scenes.register('questlog',{
   enter(){const now=chapterNow();this.page=null;this.hide=Opts.guide==='off'&&!G.flags.gameDone;this.rows=[];for(let n=now;n>=1;n--)this.rows.push(n);delete UI._lists.story;
     this.books=[foundAll().length&&['odd','Odd things',foundAll().length,'#cfe0c4','notebook'],Fish.has()&&['fish','Fishing log',Fish.kinds()||'','#c4dfe8','fishlog'],flag('gameDone')&&flag('po_on')&&['king',"King's list",'','#f8ecc8','po_list']].filter(Boolean);
@@ -194,7 +194,7 @@ Scenes.register('questlog',{
     if(B.length)y+=56;T('The story so far',16,y+18,22,'#f8e8c8','left','bold');y+=28;
     const i=UI.list('story',18,y,432,398-y,this.rows.length,(i,x,y,w,h,f)=>{const n=this.rows[i],s=STORY[n-1],d=isDone(n);cutRect(x,y,w,h,f?'#f8c838':'#2b2018',4);cutRect(x+2,y+2,w-4,h-4,d?'#f4e4bc':'#d8c8a0',3);
       cutRect(x+8,y+7,30,h-14,d?'#b8583c':'#8a7a5c',3);T(n,x+23,y+29,22,'#fff','center','bold');T(s.title,x+48,y+29,MenuKit.fit(s.title,w-190,24),INK);if(d&&s.crest)X.drawImage(CrestArt.get(s.crest),x+w-120,y+5);T(d?'Read':'Now',x+w-14,y+28,20,d?'#8a5a28':'#c8372c','right','bold');if(f)UI.cursor(x-1,y+h/2);},{rowH:42,gap:5});
-    if(i>=0){if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast("You're still in the middle of that one.");}
+    if(i>=0){if(isDone(this.rows[i]))this.turn(this.rows[i]);else UI.toast('Nobody has written that one yet.');}
     const f=UI.focus.questlog||'',can=B.some(b=>b[0]===f)?'Open':f==='tell'?'Tell me':f.startsWith('story:')&&isDone(this.rows[UI.sel('story')])?'Read':'';UI.footer([...(can?[['a',can]]:[]),['b','Back']]);},
   drawPage(n){const s=STORY[n-1],L=this.told,i=L.indexOf(n),k=ease.out((this.t-this.pt)/12),off=Math.round((1-k)*24);
     UI.backdrop('#5a4630','#523f2b');X.globalAlpha=.35;cutRect(24,28,440,378,'#000',6);X.globalAlpha=1;cutRect(18,16,444,384,'#6a3a24',7);cutRect(24,20,432,374,'#e0c890',5);cutRect(28,20,424,370,'#f8ecc8',5);
@@ -203,7 +203,7 @@ Scenes.register('questlog',{
     cutRect(56,94,368,104,'#4a2c20',4);cutRect(59,97,362,98,['#a8dcf0','#f8d0a0','#c8b8f0','#f8c8dc'][n%4],3);cutRect(59,160,362,35,['#88c868','#d8a860','#8a78b8','#b0d078'][n%4],3);
     s.bugs.forEach((b,j)=>{const x=GW/2-32+(j-1)*112,y=112+(j===1?14:6);X.globalAlpha=k*.25;X.fillStyle='#202040';X.beginPath();X.ellipse(x+32,y+61,24,5,0,0,7);X.fill();X.globalAlpha=k;X.drawImage(BugArt.get(b,{frame:((this.t>>4)+j)&1,flip:j===0}),x,y+2);});
     if(s.crest)X.drawImage(CrestArt.get(s.crest),GW/2-16,184);
-    TW_(wrap(s.text,376,22),52,238+off,25,22,'#3c2a20');X.globalAlpha=1;
+    TW_(wrap(s.text,376,24),52,244+off,28,24,'#3c2a20');X.globalAlpha=1;
     if(L[i-1]&&UI.btn('prev',34,352,92,40,'Earlier',{nofocus:true}))this.turn(L[i-1]);if(L[i+1]&&UI.btn('next',354,352,92,40,'Later',{nofocus:true}))this.turn(L[i+1]);
     UI.footer([['b','Close the book']]);},
 });
@@ -273,7 +273,7 @@ function nearestPlace(id){if(PLACES[id])return id;let best=null,n=99;for(const p
 Scenes.register('travel',{
   enter(){chart=chart||paintMap();this.here=nearestPlace(G.map);this.fly=null;
     this.stops=Object.keys(PLACES).filter(id=>MAPS[id]&&MAPS[id].fastTravel&&been(id));
-    this.why=flag('noTravel')?'No Bee Line from here. Finish this first.':flag('fastTravel')?'':'You can\'t fly yet. For now, you walk.';
+    this.why=flag('noTravel')?'No Bee Line from here.':flag('fastTravel')?'':'You can\'t fly yet. You have feet.';
     this.sel=this.stops.includes(this.here)?this.here:this.stops[0]||null;if(this.sel)UI.setFocus('pin_'+this.sel,'travel');},
   update(){
     if(this.fly){if(++this.fly.t>=64)this.land();return;}
@@ -306,7 +306,7 @@ Scenes.register('travel',{
     const id=this.sel,here=this.here;UI.panel(8,330,464,70,'box');
     if(id){const nm=MenuKit.place(id);T(nm,28,359,26,INK,'left','bold');const can=!this.why&&!(id===here&&G.map===id);T(this.why||PLACES[id].text,28,382,MenuKit.fit(this.why||PLACES[id].text,can?320:420,20),'#5a6078');
       if(can&&!this.fly&&UI.btn('go',362,341,96,46,'Fly!',{color:'#f8d868',size:24,nofocus:true}))this.go(id);}
-    else{T(here?'You are near '+MenuKit.place(here)+'.':'Nobody is quite sure where you are.',28,359,22,INK);T(this.why||'Visit a town and it will show up here.',28,382,20,'#5a6078');}
+    else{T(here?'You are near '+MenuKit.place(here)+'.':'Nobody is quite sure where you are.',28,359,22,INK);T(this.why||'',28,382,20,'#5a6078');}
     UI.footer(this.why||!id?[['b','Back']]:[['a','Fly there'],['b','Back']]);
   },
 });

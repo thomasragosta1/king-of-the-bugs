@@ -8,21 +8,21 @@
 const onOff=(k,label,help,on='On',off='Off')=>({k,label,help,vals:[true,false],names:[on,off]});
 const volume=(k,label,help)=>({k,label,help,vals:[0,1,2,3,4,5,6,7,8,9,10].map(v=>v/10),bar:true});
 const ROWS=[
-  {k:'guide',label:'Guide',help:()=>({on:'An arrow shows the way and the top says what to do.',goals:'The top of the screen says what to do. No arrow.',off:'No arrow, no goals. Talk to people to find out.'})[Opts.guide],vals:['on','goals','off'],names:['On','Goals only','Off']},
-  volume('music','Music','How loud the music is.'),
-  volume('sfx','Sounds','Chirps, thumps and the noise of coins.'),
-  ...(navigator.audioSession?[{k:'onSilent',label:'On silent',help:()=>Opts.onSilent?'You hear the game even when your phone is on silent.':'Quiet when your phone is on silent. Other apps keep playing.',vals:[true,false],names:['Play','Stay quiet']}]:[]),   // iPhone and iPad only
-  {k:'textSpeed',label:'Text speed',help:'How fast people talk.',vals:[0,1,2],names:['Calm','Normal','Zippy']},
-  {k:'frame',label:'Frame color',help:'The border around every text box.',vals:FRAMES.map((_,i)=>i),names:['Dusk','Ladybug','Moss','Truffle','Honey','Midnight']},
-  {k:'run',label:'Running',help:()=>({auto:`Starts by itself after a few steps, or hold ${Input.label('run')}.`,hold:`Hold ${Input.label('run')} to run.`,always:`Always run. Hold ${Input.label('run')} to walk.`})[Opts.run],vals:['auto','hold','always'],names:['Auto','Hold','Always']},
-  onOff('timing','Timing hits','Press at the right moment to hit harder. Off: every hit counts as Good.'),
-  onOff('follower','Bug follows you','Your first bug walks behind you.'),
-  onOff('shake','Screen shake','Big hits shake the screen.'),
-  onOff('flash','Flashing','Reduced makes every flash soft and slow.','Full','Reduced'),
-  onOff('lefty','Left-handed','Swaps the sides of the on-screen buttons.'),
-  onOff('haptics','Vibration',App.on?'A tiny buzz with each press.':'A tiny buzz with each press, on phones that can.'),
-  ...(App.cloud?[onOff('icloud','iCloud',()=>Opts.icloud?'Signed in to iCloud? Then your adventures are copied there, and a new iPhone has them too.':'What you play now stays on this iPhone only.')]:[]),
-  {label:'About',help:'The version, your privacy, and help.',go:'about'},   // a button, not a setting
+  {k:'guide',label:'Guide',help:()=>({on:'An arrow shows the way.',goals:'No arrow. The top says what to do.',off:'No arrow, no goal. Ask around.'})[Opts.guide],vals:['on','goals','off'],names:['On','Goals only','Off']},
+  volume('music','Music',''),
+  volume('sfx','Sounds','Chirps, thumps, coins.'),
+  ...(navigator.audioSession?[{k:'onSilent',label:'On silent',help:()=>Opts.onSilent?'You hear the game even on silent.':'Quiet on silent. Other apps keep playing.',vals:[true,false],names:['Play','Stay quiet']}]:[]),   // iPhone and iPad only
+  {k:'textSpeed',label:'Text speed',help:'',vals:[0,1,2],names:['Calm','Normal','Zippy']},
+  {k:'frame',label:'Frame color',help:'',vals:FRAMES.map((_,i)=>i),names:['Dusk','Ladybug','Moss','Truffle','Honey','Midnight']},
+  {k:'run',label:'Running',help:()=>({auto:`You break into a run after a few steps, or hold ${Input.label('run')}.`,hold:`Hold ${Input.label('run')} to run.`,always:`Always run. Hold ${Input.label('run')} to walk.`})[Opts.run],vals:['auto','hold','always'],names:['Auto','Hold','Always']},
+  onOff('timing','Timing hits','Off: every hit counts as Good.'),
+  onOff('follower','Bug follows you',''),
+  onOff('shake','Screen shake',''),
+  onOff('flash','Flashing','Reduced: soft and slow.','Full','Reduced'),
+  onOff('lefty','Left-handed','The on-screen buttons swap sides.'),
+  onOff('haptics','Vibration',''),
+  ...(App.cloud?[onOff('icloud','iCloud',()=>Opts.icloud?'Your next iPhone will have your game too.':'Your game stays on this iPhone only.')]:[]),
+  {label:'About',help:'',go:'about'},   // a button, not a setting
 ];
 const SAMPLE='People will talk to you like this.';
 Scenes.register('options',{
@@ -38,7 +38,7 @@ Scenes.register('options',{
   draw(){
     UI.backdrop();UI.header('OPTIONS');
     // live sample
-    UI.panel(12,46,456,60,'box');const n=Math.floor((this.t-this.st)*[.5,1,2.2][Opts.textSpeed]);T(SAMPLE.slice(0,n),34,82,22);if(n>SAMPLE.length+260)this.st=this.t;
+    UI.panel(12,46,456,60,'box');const n=Math.floor((this.t-this.st)*Dialog.speed);T(SAMPLE.slice(0,n),34,82,22);if(n>SAMPLE.length+260)this.st=this.t;
     const F=FRAMES[Opts.frame];if(n>=SAMPLE.length){const b=Math.sin(this.t*.16)*2;X.fillStyle='#e8483c';X.beginPath();X.moveTo(436,76+b);X.lineTo(450,76+b);X.lineTo(443,85+b);X.fill();}
     const spots=[],i=UI.list('opts',16,114,436,246,ROWS.length,(i,x,y,w,h,f)=>{const r=ROWS[i];cutRect(x,y,w,h,f?'#f8c838':'#1c2338',4);cutRect(x+2,y+2,w-4,h-4,f?PAPER:'#e0dccc',3);T(r.label,x+18,y+27,22);if(f)UI.cursor(x,y+h/2);if(r.go){this.arrow(x+w-18,y+h/2,1,f);spots.push([i,x,y,h]);return;}this.arrow(x+206,y+h/2,-1,f);this.arrow(x+w-18,y+h/2,1,f);
       if(r.bar){for(let j=0;j<10;j++){const lit=Opts[r.k]>j/10+.01,hh=8+j*1.6;cutRect(x+226+j*18,Math.round(y+h/2+11-hh),14,Math.round(hh),lit?F[0]:'#b8b4a4',2);}}
@@ -65,9 +65,9 @@ Scenes.register('about',{
     // Or before it: then the tap is still waiting in Input.tap, and the click looks for itself what is under it.
     this.click=()=>{const q=Input.tap&&UI.tapped(Input.tap,UI.items),page=this.want||(q&&/^(help|privacy)$/.test(q.id)?q.id+'.html':null);if(page&&window.open(page))this.want=Input.tap=null;};if(!App.on)document.addEventListener('click',this.click);},
   leave(){document.removeEventListener('click',this.click);},
-  open(page){if(App.on){App.open(page).then(ok=>{if(!ok)UI.toast('That did not open. Try again in a moment.');});return;}
+  open(page){if(App.on){App.open(page).then(ok=>{if(!ok)UI.toast('That did not open.');});return;}
     this.want=window.open(page+'.html')?null:page+'.html';this.since=this.t;},
-  update(){if(this.want&&this.t-this.since>90){this.want=null;UI.toast('Your browser kept that page shut. Tap the button to open it.',{life:240});}
+  update(){if(this.want&&this.t-this.since>90){this.want=null;UI.toast('Your browser kept that page shut. Tap the button.',{life:240});}
     if(Input.pressed('b')){Sfx('back');Scenes.pop();}},
   draw(){UI.backdrop();UI.header('ABOUT');
     const part=(y,h,head,words)=>{UI.panel(12,y,456,h,'box');T(head,30,y+28,22,'#a83c28','left','bold');wrap(words,420,20).forEach((s,i)=>T(s,30,y+51+i*21,20,INK));};
