@@ -726,7 +726,7 @@ Scenes.register('ch14_frameview',{enter(){this.im=null;},update(){if(Test.fast&&
 async function winks14(s){
   if(!Q('c14_winks')){return s.read(flag('c14_seven')||P('c14_winks')?'Still asleep. There\'s a *tenth* butterfly on her now.':'Cordelia Winks, asleep on a bench, in the sun. There are *nine butterflies* on her.');}
   s.bars(true);s.music(null);await s.walk('player',[30,25],{speed:12}).catch(()=>{});s.face('player','right');await s.read('Cordelia Winks. She used to sell *quiet*. Now she\'s just having some.');const c=await s.choose(null,'',['Sit down for a minute.','Count the butterflies.']);if(c)await s.read('*Nine*.');else await s.wait(110);
-  const p=World.player,W={name:'PIP, WHISPERING'};s.spawn({id:'pipx',sprite:'pip',x:27,y:26,dir:'right',solid:false});await s.walk('pipx',[p.x-1,p.y],{speed:14,ghost:true}).catch(()=>{});s.face('pipx','player');s.face('player','pipx');
+  const p=World.player,W={name:'PIP, WHISPERING'},at=World.ent('pip');s.despawn('pip');s.spawn({id:'pipx',sprite:'pip',x:at?at.x:27,y:at?at.y:26,dir:'right',solid:false});await s.walk('pipx',[p.x-1,p.y],{speed:14,ghost:true}).catch(()=>{});s.face('pipx','player');s.face('player','pipx');
   await s.read('Pip tiptoes up, puts nothing at all in your hand, and closes your *fingers* around it.');await s.say('pip','(...it\'s the number *seven*...)',W);s.sfx('item');s.burst('player','star',14,{c:'#f8d048'});setFlag('c14_seven');await s.title(['7'],{hold:60});
   await s.say('pip','(...*Jesse* wants you. The house past yours, *east*...)',W);await s.walk('pipx','l4',{speed:12,ghost:true});s.despawn('pipx');s.bars(false);s.quest('c14_hill');World.refresh();s.mapMusic();
 }
