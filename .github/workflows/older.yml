@@ -59,6 +59,10 @@ jobs:
       - name: Tests
         run: ios/ci/test.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")"
 
+      # The tests leave the Mac with a load of 150, and then the film has no picture of the launch in it
+      - name: Wait until the Mac is calm again
+        run: ios/ci/calm.sh 30
+
       - name: Film the launch
         run: ios/ci/launch.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")" "$RUNNER_TEMP/pictures"
 
