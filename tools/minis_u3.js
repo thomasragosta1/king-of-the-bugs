@@ -29,9 +29,10 @@ function helpers(worse){
   const D={now:null};
   const die=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   const PLAYERS={clumsy:{late:25,aim:12,think:16,eyes:2,plan:22,speed:.25,away:[540,40]},ordinary:{late:15,aim:6,think:10,eyes:3,plan:30,speed:.12,away:[720,30]},good:{late:9,aim:3,think:6,eyes:5,plan:40,speed:.05,away:[1200,20]},hammer:{hammer:true}};
-  /** Slips of the mind when sorting: any parcel · one that ticks, before the first BOOM and after it · the first three after the chutes changed places; and the frames it takes to find the right chute */
-  const WRONG={clumsy:{any:.07,tick:.4,tick2:.2,swap:.35,find:[34,14]},ordinary:{any:.03,tick:.25,tick2:.08,swap:.22,find:[22,9]},good:{any:.01,tick:.08,tick2:.02,swap:.08,find:[14,5]}};
-  for(const k of['clumsy','ordinary','good']){const P=PLAYERS[k],W=WRONG[k];P.late=Math.round(P.late*worse);P.aim*=worse;P.speed*=worse;for(const q of['any','tick','tick2','swap'])W[q]=Math.min(.75,W[q]*worse);W.find=W.find.map(x=>x*worse);}
+  /** Slips of the mind when sorting: any parcel · one that ticks, once there is a bomb-proof chute, before the first BOOM that costs something and after it · the first three after the chutes
+   *  changed places · a chute that moves while the parcel is standing there (less than half as often once it has happened to him); and the frames it takes to find the right chute */
+  const WRONG={clumsy:{any:.05,tick:.6,tick2:.2,swap:.3,live:.6,find:[34,14]},ordinary:{any:.025,tick:.45,tick2:.08,swap:.2,live:.45,find:[22,9]},good:{any:.008,tick:.15,tick2:.02,swap:.06,live:.15,find:[14,5]}};
+  for(const k of['clumsy','ordinary','good']){const P=PLAYERS[k],W=WRONG[k];P.late=Math.round(P.late*worse);P.aim*=worse;P.speed*=worse;for(const q of['any','tick','tick2','swap','live'])W[q]=Math.min(.75,W[q]*worse);W.find=W.find.map(x=>x*worse);}
   const held=(...ds)=>{for(const d of DIRN)if(ds.includes(d)){if(!Input.held(d))Input.press(d,'keys');}else if(Input.held(d))Input.release(d);};
   const step=(b)=>{if(b)Input.press(b,'keys');Main.step();if(b)Input.release(b);};
   /** A player's own dice, eyes and attention */
@@ -108,18 +109,19 @@ function helpers(worse){
 
   // ── the sorting floor ──
   function sort(name,seed){Math.random=die(seed);const h=new Head(name,seed),W=WRONG[name];Scenes.push('sorting',{must:true});const s=Scenes.top;Main.draw();UI.fire='go';Main.draw();
-    const out={goes:1,clean:true,t:[],hearts:0,far:[]};let from=0,t=0,cur=null,when=0,ans=null,booms=0,fresh=0,was='';
+    const out={goes:1,clean:true,t:[],hearts:0,far:[]};out.why={};let from=0,t=0,cur=null,when=0,ans=null,booms=0,fresh=0,was='',swapped=null,note='';let now='',bitten=0;const notes=new Map(),S0=Object.getPrototypeOf(s.go),fail=S0.fail,landed=S0.landed;S0.landed=function(p){now=notes.get(p);if(p.live&&!p.ok)bitten=1;return landed.call(this,p);};S0.fail=function(d,w){const k=w==='TOO SLOW'?w:now||w;out.why[k]=(out.why[k]||0)+1;if(w==='BOOM.')booms++;return fail.call(this,d,w);};
     for(;t<60*900;t++){const g=s.go;
-      if(s.st==='done'){if(s.n<=1){out.t.push(t-from);if(s.r.win){out.won=true;out.hearts=g.life-g.bad;out.score=s.r.score;out.bad=g.bad;break;}out.clean=false;out.far.push(g.sorted/g.count);}if(s.n>42){if(out.goes>=6)break;out.goes++;from=t;Main.draw();UI.fire='one';Main.draw();cur=null;booms=0;was='';fresh=0;}step();continue;}
+      if(s.st==='done'){if(s.n<=1){out.t.push(t-from);if(s.r.win){out.won=true;out.hearts=g.life-g.bad;out.score=s.r.score;out.bad=g.bad;break;}out.clean=false;out.far.push(g.sorted/g.count);}if(s.n>42){if(out.goes>=6)break;out.goes++;from=t;Main.draw();UI.fire='one';Main.draw();cur=null;was='';fresh=0;swapped=null;}step();continue;}
       if(name==='hammer'){step(t%10===0?'a':null);continue;}
       if(g.fin&&!g.over){step(g.fin.st==='wait'&&g.fin.n%50===49?'down':null);continue;}
-      const c=g.cur,at=JSON.stringify(g.at);if(at!==was){if(was&&Object.keys(g.at).length===Object.keys(JSON.parse(was)).length)fresh=3;was=at;}
+      const c=g.cur,at=JSON.stringify(g.at);if(at!==was){const o=was?JSON.parse(was):{};if(was&&Object.keys(g.at).length===Object.keys(o).length){fresh=3;swapped=DIRN.filter(d=>o[d]!==g.at[d]);
+          if(c&&c.live){fresh=2;if(h.r()<W.live*(bitten?.4:1))note='moved under his thumb';else{note='slip';ans=g.answer(c);when=c.n+h.P.late+Math.max(10,W.find[0]*1.4+h.g()*W.find[1]);}}}was=at;}
       if(c&&c!==cur){cur=c;const right=g.answer(c),open=Object.keys(g.at),by=Object.keys(g.at).find(d=>g.at[d]===c.k);let p=W.any;ans=right;
-        if(c.tick&&h.r()<(booms?W.tick2:W.tick)){ans=by;booms++;}else if(!c.tick&&fresh>0&&(by==='left'||by==='right')&&h.r()<W.swap)ans=by==='left'?'right':'left';else if(h.r()<p)ans=open[Math.floor(h.r()*open.length)];
+        note='slip';if(c.tick&&!g.at.up){}else if(c.tick&&h.r()<(booms?W.tick2:W.tick)){ans=by;note='ticked';}else if(!c.tick&&fresh>0&&swapped.includes(by)&&h.r()<W.swap){ans=swapped.find(d=>d!==by);note='old chute';}else if(h.r()<p)ans=open[Math.floor(h.r()*open.length)];
         if(fresh>0)fresh--;when=h.P.late+Math.max(6,W.find[0]+h.g()*W.find[1])*(fresh>0?1.4:1)+(h.r()*100<8?h.P.away[1]:0);}
       let b=null;if(c&&c.n>=when&&c.n>=5&&!g.over){b=ans;when=1e9;}
-      step(b);if(t%240===0)Main.draw();}
-    held();if(Scenes.top===s)s.finish({win:true,score:0,max:1,lines:[],stars:0});while(Scenes.top&&Scenes.top.name==='sorting')Scenes.pop();return out;}
+      if(c)notes.set(c,note);step(b);if(t%240===0)Main.draw();}
+    held();S0.fail=fail;S0.landed=landed;if(Scenes.top===s)s.finish({win:true,score:0,max:1,lines:[],stars:0});while(Scenes.top&&Scenes.top.name==='sorting')Scenes.pop();return out;}
 
   // ── the slow swing ── a go is one jump; won means 25 ducks, the prize
   function swing(name,seed){Math.random=die(seed);const h=new Head(name,seed);setFlag('fund_swung');G.flags.fund_best=0;Scenes.push('fund_swing',{});const s=Scenes.top,out={goes:0,clean:true,t:[],d:[],far:[]};let from=0,t=0,plan=null,tired=0,let_=0;s.how=false;
@@ -202,7 +204,7 @@ function helpers(worse){
       const W=wants&&wants[who],one=Math.round(100*by(1));if(!wants)continue;if(who==='hammer')goal(by(5)<=(W||0)/100,'hammering A never wins ('+Math.round(100*by(5))+'%)');else if(W){goal(one>=W[0]&&one<=(W[1]||100),`${who}: ${W[0]} to ${W[1]||100}% first go (${one}%)`);if(W[2]){const g=who==='clumsy'?5:3;goal(100*by(g)>=W[2],`${who}: ${W[2]}% by go ${g} (${Math.round(100*by(g))}%)`);}}}checks();}
   const hearts=(R,w)=>f1(avg(w.map(r=>r.hearts)))+' hearts';
   await game('flight','flight','TO THE MOON (flight, chapter 12, on the road)',hearts,{clumsy:[0,40,85],ordinary:[40,70,95],good:[90],hammer:0});
-  await game('sorting','sort','THE SORTING FLOOR (sorting, chapter 12, on the road)',(R,w)=>f1(avg(w.map(r=>r.hearts)))+' lives');
+  await game('sorting','sort','THE SORTING FLOOR (sorting, chapter 12, on the road)',(R,w)=>f1(avg(w.map(r=>r.hearts)))+' lives',{clumsy:[5,40,60],ordinary:[35,70,90],good:[90],hammer:0});
   await game('sneak','sneak','PAST SQUINT (the lane on the map sorting, chapter 12, on the road). A go ends when he sees you; the third time he goes for a nap',()=>'-');
   await game('po_ride','ride','FORTY FLOORS (po_ride, after the story)',hearts);
   await game('swing','swing','THE SLOW SWING (fund_swing, for fun). Won is 25 ducks, the prize',(R)=>f1(med(R.flatMap(r=>r.d||[])))+' ducks');

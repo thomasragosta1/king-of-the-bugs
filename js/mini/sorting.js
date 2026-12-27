@@ -4,7 +4,10 @@
 //   Scenes.push('sorting',{must:true}) → {win,score,max}
 //
 // Parcels drop on a plate. Send each one left, right, down or up to the chute with the same stamp
-// (shape and colour always go together, so either is enough). Anything that ticks goes back up.
+// (shape and colour always go together, so either is enough). Thirty-six of them, three complaints, and every shift is
+// like the first (same, in MiniFrame). Nobody says where a parcel that ticks belongs: the first one always goes off in
+// its chute and costs nothing, and the next chute that opens has a bomb-proof door. The chutes are rearranged twice, the
+// second time while a parcel is already standing there. Measured with tools/minis_u3.js --only sorting.
 // Then the belt stops, the lights go down, and your own parcel comes in: a spore, softly humming.
 // Needs MiniFrame (cicada.js) for menus, pause, results and particles.
 // ─────────────────────────────────────────────────────────────
@@ -50,12 +53,14 @@
     ['envelope','A map of where you are now.'],
   ];
   const TICKS=['Tick. Tick. Tick.','It is ticking. It is probably a clock.','A surprise.'];
-  /** The shift. `say` is an announcement: `open` a chute, or `swap` two. Numbers are parcels and the frames you get for each. */
+  /** The shift. `say` is an announcement, and the belt doesn't wait for it: `open` a chute, or `swap` two. Numbers are parcels and the frames you get for each (a few more for the first two after a swap).
+   *  ticks: which of them tick. live: with this one on the plate, two chutes change places; k is what is on it */
   const SHIFT=[
-    {say:'Left. Right. That is the whole job.',open:{left:'dot',right:'tri'},n:190},{parcels:6,limit:170},
-    {say:'DOWN is now open.',open:{down:'box'},n:130},{parcels:7,limit:145},
-    {say:'UP is now open. Anything that TICKS goes up.',open:{up:'star'},n:190},{parcels:8,limit:128,ticks:[2,6]},
-    {say:'Management has rearranged the chutes. Again.',swap:['left','right'],n:140},{say:'Please sort a little faster. We have only been open for four billion years.',n:120,speed:true},{parcels:9,limit:105,ticks:[3,7]}];
+    {say:'Left. Right. That is the whole job.',open:{left:'dot',right:'tri'}},{parcels:5,limit:120},
+    {say:'DOWN is now open.',open:{down:'box'}},{parcels:7,limit:104,ticks:[4]},
+    {say:'UP is now open. That door is bomb-proof.',open:{up:'star'}},{parcels:9,limit:98,ticks:[2,7]},
+    {say:'Management has rearranged the chutes.',swap:['left','right']},{parcels:6,limit:90,ticks:[4]},
+    {say:'Please sort a little faster. We have only been open for four billion years.',speed:true},{parcels:9,limit:82,ticks:[6],live:{at:3,k:'tri',swap:['down','left'],say:'Management has rearranged the chutes. Again.'}}];
 
   // ── sound ── waiting-room music, one jingle per bar, so it can speed up with the belts and stop dead when they do
   const BAR=[124,112,102,92];
@@ -122,6 +127,8 @@
   const mouth=(open,flap)=>once('mouth'+open+flap,()=>pxCanvas(24,56,p=>{const m=ramp('#7a80a0');p.grect(0,2,18,52,m,{horiz:true});p.rect(0,8,12,44,'#0c0a1c');if(open)for(let i=0;i<4;i++)p.gpoly([[i*3,8],[i*3+3,8],[i*3+3-flap*3,40],[i*3-flap*3,40]],ramp(i&1?'#c04848':'#e8d8a0'));else{p.grect(0,8,12,44,ramp('#5a5e78'));for(let y=11;y<52;y+=4)p.rect(0,y,12,1,'#3a3e58');}for(let y=4;y<52;y+=8)p.rect(14,y,3,4,'#f0c040');p.outline();}));
   /** Chute sign: a dark board with light bulbs round it. lit 0 closed · 1,2 bulbs alternate */
   const board=lit=>once('board'+lit,()=>pxCanvas(42,42,p=>{p.grect(1,1,40,40,ramp(lit?'#4a4680':'#3a3a50'));p.rect(4,4,34,34,'#17152c');for(let i=0;i<11;i++){const c=!lit?'#4a4a60':(i+lit)&1?'#ffe890':'#c88838';p.rect(2+i*3.7,1,2,2,c);p.rect(2+i*3.7,39,2,2,c);if(i<10){p.rect(1,4+i*3.7,2,2,c);p.rect(39,4+i*3.7,2,2,c);}}p.outline();}));
+  /** Round the one that opens UP: thick, striped, riveted. It has seen things. */
+  const proof=()=>once('proof',()=>pxCanvas(50,50,p=>{for(let y=1;y<49;y++)for(let x=1;x<49;x++){if(x>4&&x<45&&y>4&&y<45)continue;p.set(x,y,(x+y)%10<5?'#f8c828':'#241c30');}for(const[x,y]of[[1,1],[44,1],[1,44],[44,44]]){p.rect(x,y,5,5,'#9aa0b8');p.set(x+2,y+2,'#e8ecf8');p.set(x+3,y+3,'#4a5070');}p.outline();}));
   const complaint=used=>once('slip'+used,()=>pxCanvas(13,15,p=>{p.grect(1,1,10,12,used?['#e0d4c0','#f4ead8','#fbf4e8','#fbf4e8','#ffffff']:['#23213c','#23213c','#2c2a4a','#2c2a4a','#3a3860']);if(used){p.rect(3,3,6,1,'#a89880');p.line(3,5,8,11,'#e03838',2);p.line(8,5,3,11,'#e03838',2);}p.outline();}));
 
   /** What the spore wakes up: places on the shelves and belts, [x,y] */
@@ -132,17 +139,17 @@
     WAKES.forEach((q,i)=>walk(120+(q[0]-120)*.12,170,Math.atan2(-60,q[0]-120),i%4*.02,q,260,i%3?1:2));return out.sort((a,b)=>a[2]-b[2]);});
 
   MiniFrame.define('sorting',{
-    title:'THE SORTING FLOOR',sub:'Same stamp, same chute.',
+    title:'THE SORTING FLOOR',sub:'Same stamp, same chute.',same:true,patience:3,give:'Good enough. Nobody checks.',
     how:[
       {name:'Send it off',keys:['left','down','up','right'],touch:'tap the chute',pic(g,t){g.scale(.5,.5);g.drawImage(room(),-70,-70);belt(g,0,100,42,12,-t*.5);const go=ease.in((t%80-36)/40),x=Math.round(52-go*80);g.drawImage(board(1+(t>>3&1)),3,3);g.drawImage(stamp('tri',1),11,8);g.drawImage(parcel('small',0),x,7);g.drawImage(stamp('tri',0),x+12,32);}},
     ],
     reset(){
       this.f=0;this.clock=this.clock||0;this.at={};this.jobs=[];this.cur=null;this.gone=[];this.event=null;this.wait=20;this.slide=0;this.say='';this.speed=0;this.bar=0;this.barT=0;this.off=0;
-      this.score=0;this.streak=0;this.best=0;this.bad=0;this.sorted=0;this.quick=0;this.life=this.easy?8:5;this.pops=[];this.parts=new MiniFrame.Parts();this.flash={};this.flap={};this.turn=0;this.fin=null;this.over=null;this.swing=0;this.queued=null;this.finger=false;
+      this.score=0;this.streak=0;this.best=0;this.bad=0;this.sorted=0;this.quick=0;this.life=3;this.pops=[];this.parts=new MiniFrame.Parts();this.flash={};this.flap={};this.turn=0;this.fin=null;this.over=null;this.swing=0;this.queued=null;this.finger=false;
       const r=seeded(rint(1,1e6)),bag=GOODS.map(q=>[r(),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),open=[];let last=null,run=0;
-      for(const s of SHIFT){if(s.say){if(this.easy&&(s.swap||s.speed))continue;this.jobs.push(s);if(s.open)open.push(...Object.values(s.open));continue;}
-        for(let i=0;i<s.parcels;i++){const tick=s.ticks&&s.ticks.includes(i);let k=tick?pick_(r,['dot','tri','box']):i===0?open[open.length-1]:pick_(r,open);if(k===last&&++run>1)k=pick_(r,open.filter(q=>q!==last));if(k!==last){run=0;last=k;}   // a new chute is used at once; never three of the same in a row
-          const g=tick?['tick',pick_(r,TICKS),'(boom)']:bag.pop();this.jobs.push({look:g[0],text:g[1],bye:g[2],k,tick,limit:Math.round(s.limit*(this.easy?1.7:g[0]==='mimic'?.8:1))});}}
+      let moved=0;for(const s of SHIFT){if(s.say){this.jobs.push(s);if(s.swap)moved=2;if(s.open)open.push(...Object.values(s.open));continue;}
+        for(let i=0;i<s.parcels;i++){const tick=s.ticks&&s.ticks.includes(i),live=s.live&&s.live.at===i?s.live:null;if(live)moved=3;let k=live?live.k:tick?pick_(r,['dot','tri','box']):i===0?open[open.length-1]:pick_(r,open);if(!live&&k===last&&++run>1)k=pick_(r,open.filter(q=>q!==last));if(k!==last){run=0;last=k;}   // a new chute is used at once; never three of the same in a row
+          const g=tick?['tick',pick_(r,TICKS),'(boom)']:bag.pop();this.jobs.push({look:g[0],text:g[1],bye:g[2],k,tick,live,limit:Math.round(s.limit*(g[0]==='mimic'?.85:1))+(live?50:moved&&moved-->0?24:0)});}}
       this.count=this.jobs.filter(j=>j.k).length;this.max=this.count*200*2;
     },
     rest(){this.clock++;this.parts.tick();},
@@ -154,11 +161,11 @@
       if(this.over)return this.ending();
       if(this.fin)return this.finale();
       if(--this.barT<=0){this.barT=BAR[this.speed];muzak(this.bar++%8,this.speed);}
-      if(this.event)return this.eventTick();
+      if(this.event)this.eventTick();if(this.moved&&++this.moved.t>=34){this.flash[this.moved.a]=this.flash[this.moved.b]=50;this.moved=null;Sfx('lever');}
       if(!this.cur){if(--this.wait<=0)this.next();return;}
       const c=this.cur,d=this.wanted();c.n++;
       if(c.n<14){if(d&&c.n>4)this.queued=d;return;}              // still falling: remember an early press
-      if(c.n===14){this.parts.burst(PX,PY,6,1,{c:['#b8b0d8','#e8e0f8'],flat:.4,life:16});Sfx('land',{v:.6});}
+      if(c.n===14){this.parts.burst(PX,PY,6,1,{c:['#b8b0d8','#e8e0f8'],flat:.4,life:16});Sfx('land',{v:.6});if(c.live){this.queued=null;this.event=Object.assign({t:0},c.live);this.say=c.live.say;this.swap(...c.live.swap);return;}}
       const go=d||this.queued;this.queued=null;c.t++;
       if(c.tick&&c.t%(c.t>c.limit*.6?12:24)===0)Sfx('click',{v:.9,r:c.t%48<24?1:.8});
       if(go)this.send(go);else if(c.t>=c.limit)this.tooSlow();},
@@ -168,31 +175,34 @@
       for(const d of DIRN){const[x,y]=SIGN[d];if(p.x>=x*2-6&&p.x<=x*2+90&&p.y>=y*2-6&&p.y<=y*2+88)return d;}
       const x=p.x-PX*2,y=p.y-PY*2+16;return Math.abs(x)>Math.abs(y)*1.1?(x<0?'left':'right'):y<0?'up':'down';},
     next(){const j=this.jobs.shift();if(!j){this.fin={n:0,st:'dark'};return;}
-      if(j.say){this.event=Object.assign({t:0},j);this.say=j.say;Sfx('ding');return;}
-      this.cur=Object.assign(j,{n:0,t:0});this.slide=36;this.say='';Sfx('drop',{v:.5,r:1.4});},
+      if(j.say){this.event=Object.assign({t:0},j);this.say=j.say;this.wait=26;Sfx('ding');return;}
+      this.cur=Object.assign(j,{n:0,t:0});this.slide=36;Sfx('drop',{v:.5,r:1.4});},
     eventTick(){const e=this.event;e.t++;
-      if(e.t===30&&e.open)for(const d in e.open){this.at[d]=e.open[d];this.flash[d]=60;Sfx('lever');Sfx('powerup',{v:.5});const[x,y]=SIGN[d];this.parts.burst(x+20,y+20,24,2,{c:['#ffe890','#ffffff'],k:'spark',life:30});}
-      if(e.t===30&&e.swap){this.moved={a:e.swap[0],b:e.swap[1],t:0};Sfx('quake',{v:.7});Fx.shake(4,40);}
-      if(this.moved&&++this.moved.t>=50){const{a,b}=this.moved,k=this.at[a];this.at[a]=this.at[b];this.at[b]=k;this.moved=null;this.flash[a]=this.flash[b]=50;Sfx('lever');}
-      if(e.t>=e.n){if(e.open||e.speed)this.speed=Math.min(3,this.speed+(e.speed||e.open.left?0:1)+(e.speed?1:0));this.event=null;this.wait=6;}},
+      if(e.t===8&&e.open)for(const d in e.open){this.at[d]=e.open[d];this.flash[d]=60;Sfx('lever');Sfx('powerup',{v:.5});const[x,y]=SIGN[d];this.parts.burst(x+20,y+20,24,2,{c:['#ffe890','#ffffff'],k:'spark',life:30});}
+      if(e.t===8&&e.swap&&!this.cur)this.swap(...e.swap);
+      if(e.t===8&&(e.speed||e.open&&!e.open.left))this.speed=Math.min(3,this.speed+1);
+      if(e.t>=110){this.event=null;this.say='';}},
+    /** From now on they are the other way round; the signs need half a second to get there. */
+    swap(a,b){const k=this.at[a];this.at[a]=this.at[b];this.at[b]=k;this.moved={a,b,t:0};Sfx('quake',{v:.7});Fx.shake(4,30);},
 
     // ── sorting ──
-    answer(c){if(c.tick)return'up';for(const d of DIRN)if(this.at[d]===c.k)return d;},
+    answer(c){if(c.tick&&this.at.up)return'up';for(const d of DIRN)if(this.at[d]===c.k)return d;},
     send(d){const c=this.cur;if(!this.at[d]){Sfx('deny');this.word(d,'CLOSED','#c8c8d8');return;}
-      const ok=d===this.answer(c);this.cur=null;this.wait=6;this.swing=14;this.turn=12;this.dir=d;this.flap[d]=24;this.gone.push(Object.assign(c,{d,ok,n:0}));Sfx(d==='up'?'whoosh':'swing',{v:.8});Input.buzz(6);
+      const free=c.tick&&!this.at.up,ok=free||d===this.answer(c);if(free)c.free=true;this.cur=null;this.wait=6;this.swing=14;this.turn=12;this.dir=d;this.flap[d]=24;this.gone.push(Object.assign(c,{d,ok,n:0}));Sfx(d==='up'?'whoosh':'swing',{v:.8});Input.buzz(6);
       if(ok){const fast=c.t<c.limit*.35;this.streak++;this.sorted++;this.best=Math.max(this.best,this.streak);if(fast)this.quick++;this.score+=(100+(fast?100:Math.round(80*(1-c.t/c.limit))))*this.mult;}},
     get mult(){return Math.min(3,1+Math.floor(this.streak/8));},
     word(d,w,c){const[x,y]=SIGN[d];this.pops=this.pops.filter(q=>q.d!==d);this.pops.push({d,w,x:clamp(x*2+42,74,GW-74),y:d==='down'?y*2-6:y*2+106,c,t:0});},
     /** A parcel arrives in its chute */
     landed(p){const[sx,sy]=SIGN[p.d],x=sx+20,y=sy+16;this.flash[p.d]=20;
-      if(p.ok){Sfx('coin',{v:.7,r:1+Math.min(.6,this.streak*.04)});this.parts.burst(x,y,14,1.8,{c:[STAMPS[this.at[p.d]][0],'#ffffff'],k:'spark',life:24});this.word(p.d,p.bye||(p.t<p.limit*.35?'QUICK!':'SORTED'),p.bye?'#ffffff':p.t<p.limit*.35?'#ffe070':'#a0f8c0');
+      if(p.free){this.word(p.d,p.bye,'#ffffff');this.boom(clamp(PATH[p.d][0],16,224),clamp(PATH[p.d][1],20,160));}
+      else if(p.ok){Sfx('coin',{v:.7,r:1+Math.min(.6,this.streak*.04)});this.parts.burst(x,y,14,1.8,{c:[STAMPS[this.at[p.d]][0],'#ffffff'],k:'spark',life:24});this.word(p.d,p.bye||(p.t<p.limit*.35?'QUICK!':'SORTED'),p.bye?'#ffffff':p.t<p.limit*.35?'#ffe070':'#a0f8c0');
         if(p.tick){Fx.shake(4,10);Sfx('explode',{v:.35,r:1.4});this.parts.burst(120,24,26,2.2,{c:['#f8c040','#f06030','#8a88a0'],life:30,s:2});}
-        if(this.streak&&this.streak%10===0){this.pops.push({w:'EMPLOYEE OF',x:104,y:276,c:'#ffe070',t:-30,big:1},{w:'THE MINUTE',x:104,y:296,c:'#ffe070',t:-30,big:1});Sfx('buff');for(let i=0;i<30;i++)this.confetti();
-          if(this.bad){this.bad--;this.pops.push({w:'One complaint got lost in the mail.',x:240,y:72,c:'#a0f8c0',t:-60});this.parts.burst(58+this.bad*7,13,18,1.6,{c:['#ffffff','#f0e0c8'],k:'bit',g:.04,life:40});}}}      // ten in a row and he loses one of them on purpose
-      else{const boom=p.tick;this.fail(p.d,boom?'BOOM.':pick(['WRONG HOLE','OH DEAR','THEY NOTICED','NOT THERE']));if(boom){Sfx('explode');Fx.shake(8,24);this.parts.burst(clamp(PATH[p.d][0],16,224),clamp(PATH[p.d][1],20,160),40,3,{c:['#f8c040','#f06030','#ffffff','#6a6880'],life:36,s:2});}}},
-    tooSlow(){const c=this.cur;this.cur=null;this.wait=16;this.gone.push(Object.assign(c,{d:'off',n:0,ok:false}));this.fail('down',c.tick?'BOOM.':'TOO SLOW');if(c.tick){Sfx('explode');Fx.shake(8,24);this.parts.burst(PX,PY-14,40,3,{c:['#f8c040','#f06030','#ffffff','#6a6880'],life:36,s:2});}},
+        if(this.streak&&this.streak%10===0){this.pops.push({w:'EMPLOYEE OF',x:104,y:276,c:'#ffe070',t:-30,big:1},{w:'THE MINUTE',x:104,y:296,c:'#ffe070',t:-30,big:1});Sfx('buff');this.score+=500;for(let i=0;i<30;i++)this.confetti();}}
+      else{const boom=p.tick;this.fail(p.d,boom?'BOOM.':pick(['WRONG HOLE','OH DEAR','THEY NOTICED','NOT THERE']));if(boom)this.boom(clamp(PATH[p.d][0],16,224),clamp(PATH[p.d][1],20,160));}},
+    boom(x,y){Sfx('explode');Fx.shake(8,24);this.parts.burst(x,y,40,3,{c:['#f8c040','#f06030','#ffffff','#6a6880'],life:36,s:2});},
+    tooSlow(){const c=this.cur;this.cur=null;this.wait=16;this.gone.push(Object.assign(c,{d:'off',n:0,ok:false}));if(c.tick)this.boom(PX,PY-14);if(c.tick&&!this.at.up)this.word('down',c.bye,'#ffffff');else this.fail('down',c.tick?'BOOM.':'TOO SLOW');},
     fail(d,w){this.bad++;this.streak=0;Sfx('deny');Fx.shake(4,10);Input.buzz(40);this.word(d,w,'#ff9090');
-      if(this.bad>=this.life){this.over={win:false,n:0};this.say='You are dismissed. You were never employed. Please take a number.';}},
+      if(this.bad>=this.life){this.over={win:false,n:0};this.event=null;this.say='You are dismissed. You were never employed.';}},
     confetti(){this.parts.add(rnd(W),rnd(-20,10),{vx:rnd(-.5,.5),vy:rnd(.6,1.5),life:110,k:'bit',c:pick(['#f05878','#4aa8f4','#58d070','#f8d048','#ffffff'])});},
 
     /** Your parcel. No clock, no complaints: it simply waits until you let it through. */
@@ -204,8 +214,8 @@
         F.st='go';F.n=0;this.swing=14;this.say='Mailed 419,000,000 years ago. Please forward.';hum();Sfx('shield');return;}
       if(F.n%4===0)this.parts.add(rnd(W),rnd(70,170),{vy:-rnd(.2,.7),life:80,k:'spark',c:pick(['#a0fff0','#ffe890','#ffffff'])});
       if(F.n===150)Fx.flash('#d8fff4',40);if(F.n===170){this.over={win:true,n:0};Sfx('light');}},
-    ending(){const o=this.over;o.n++;if(o.win&&o.n%3===0)this.parts.add(rnd(W),rnd(60,170),{vy:-rnd(.2,.8),life:80,k:'spark',c:pick(['#a0fff0','#ffe890','#ffffff'])});if(o.n<(o.win?50:150))return;
-      const stars=!o.win?0:this.bad<=1?3:this.bad<=3?2:1;
+    ending(){const o=this.over;o.n++;if(o.win&&o.n%3===0)this.parts.add(rnd(W),rnd(60,170),{vy:-rnd(.2,.8),life:80,k:'spark',c:pick(['#a0fff0','#ffe890','#ffffff'])});if(o.n<50)return;
+      const stars=!o.win?0:3-Math.min(2,this.bad);
       this.finish({win:o.win,score:this.score,max:this.max,stars,title:o.win?'SHIFT COMPLETE':'DISMISSED',
         quote:o.win?['','"Several parcels arrived. This is a record."','"Your badge says TRAINEE. Keep it."','"In four billion years, nobody has done that." Silence. "Tea?"'][stars]:'"Do not worry. The last one lasted eleven seconds."',
         lines:[['Sorted',this.sorted+' / '+this.count],['Longest streak',this.best],['Complaints',this.bad]]});},
@@ -223,7 +233,7 @@
       for(const q of this.gone)if(q.d!=='down'&&q.d!=='off')this.paintGone(g,put,q);
       put(tube(1),94,-4);
       // queue, then the parcel in hand
-      this.jobs.filter(j=>j.k).slice(0,4).forEach((j,i)=>this.paintParcel(put,j,78-i*36-this.slide*(this.event?0:1),65));
+      this.jobs.filter(j=>j.k).slice(0,2).forEach((j,i)=>this.paintParcel(put,j,78-i*36-this.slide,65));
       Chars.draw(g,'player',76,166,this.swing?this.dir&&this.dir!=='off'&&DIRS[this.dir]?this.dir:'up':'up',0,{swing:this.swing>0});Chars.draw(g,'clerk',214,166,c%300<40?'down':'left',0,{});
       if(p){const u=clamp(p.n/14,0,1),x=lerp(80,PX,u),y=lerp(65,PY+2,u*u)-Math.sin(u*Math.PI)*12;const j=p.tick&&p.n>14?((c>>1)&1)*(p.t>p.limit*.6?2:1):0,sq=p.n>14&&p.n<20?1:0;this.paintParcel(put,p,x+j,y+sq);}
       for(const q of this.gone)if(q.d==='down'||q.d==='off')this.paintGone(g,put,q);
@@ -237,9 +247,9 @@
     paintSigns(g,put){for(const d of DIRN){const[x,y]=SIGN[d],k=this.at[d],m=this.moved&&(d===this.moved.a||d===this.moved.b);
         if(d==='left')put(mouth(k?1:0,this.flap[d]>8?1:0),0,78);if(d==='right'){g.save();g.scale(-1,1);g.drawImage(mouth(k?1:0,this.flap[d]>8?1:0),-W,78);g.restore();}
         const dead=this.fin&&d==='down'&&this.fin.st!=='dark'&&this.fin.st!=='come';if(this.fin&&!dead){put(board(0),x,y);continue;}
-        put(board(k?1+(this.clock>>(this.flash[d]?2:4)&1):0),x,y);if(!k||m||dead)continue;const s=stamp(k,1);put(s,x+21-s.width/2,y+4);}},
+        put(board(k?1+(this.clock>>(this.flash[d]?2:4)&1):0),x,y);if(k&&d==='up')put(proof(),x-4,y-4);if(!k||m||dead)continue;const s=stamp(k,1);put(s,x+21-s.width/2,y+4);}},
     /** Two stamps trading places through the air */
-    paintSwap(put){const{a,b,t}=this.moved,u=ease.inOut(t/50);for(const[d,to,up]of[[a,b,-1],[b,a,1]]){const s=stamp(this.at[d],1);put(s,lerp(SIGN[d][0],SIGN[to][0],u)+21-s.width/2,SIGN[d][1]+4+Math.sin(u*Math.PI)*up*26);}},
+    paintSwap(put){const{a,b,t}=this.moved,u=ease.inOut(t/34);for(const[d,to,up]of[[a,b,-1],[b,a,1]]){const s=stamp(this.at[to],1);put(s,lerp(SIGN[d][0],SIGN[to][0],u)+21-s.width/2,SIGN[d][1]+4+Math.sin(u*Math.PI)*up*26);}},
     /** The hall in the dark, with one parcel in it that shines */
     paintFinale(g,put){const F=this.fin,c=this.clock;if(F.st==='dark')return;let x=PX,y=PY+2;
       if(F.st==='come'){const u=clamp(F.n/80,0,1),v=clamp((F.n-80)/22,0,1);x=lerp(-20,80,u);y=65;if(v){x=lerp(80,PX,v);y=lerp(65,PY+2,v*v)-Math.sin(v*Math.PI)*12;}}
@@ -257,15 +267,12 @@
     signText(){if(this.fin){if(this.fin.st==='wait'||this.fin.st==='go')TO('DEAD LETTERS',SIGN.down[0]*2+42,SIGN.down[1]*2-6,20,'#b0fff0','center','bold');return;}
       for(const d of DIRN){const[x,y]=SIGN[d],k=this.at[d];if(this.moved&&k&&(d===this.moved.a||d===this.moved.b))continue;T(k?STAMPS[k][1]:'closed',x*2+42,y*2+(k?74:48),18,k?'#fff4c8':'#8a8aa8','center','bold');}},
     hud(){this.signText();const F=this.fin;
-      UI.panel(8,6,180,36,'glass');T('COMPLAINTS',18,30,18,'#f8f6e8','left','bold');const gap=this.life>5?9:15;for(let i=0;i<this.life;i++)X.drawImage(complaint(i<this.bad?1:0),108+i*gap,10,26,30);
+      UI.panel(8,6,180,36,'glass');T('COMPLAINTS',18,30,18,'#f8f6e8','left','bold');for(let i=0;i<this.life;i++)X.drawImage(complaint(i<this.bad?1:0),108+i*24,10,26,30);
       TO(this.score,428,32,24,'#fff','right','bold');if(this.mult>1&&!F)TO('×'+this.mult,416-textW(String(this.score),24,'bold'),32,22,'#ffe070','right','bold');if(this.streak>2&&!F)TO(this.streak+' in a row',472,148,18,this.mult>1?'#ffe070':'#e8e4ff','right','bold');
-      // which way is which, for whoever is new here
-      if(!F&&this.f<1400)for(const d in this.at){const[x,y]=SIGN[d];MiniFrame.cap(d==='left'?x*2+88:d==='right'?x*2-24:x*2+88,y*2+34,d);}
-      if(F&&F.st==='wait'&&this.clock%40<26)MiniFrame.cap(230,300,'down');
       // the label
       const c=this.cur,txt=this.say||(c?c.text:''),talk=!!this.say&&!F;if(txt||!F)UI.panel(8,344,464,82,talk?'dark':'card');
-      if(txt){let x=26;if(c&&!this.say){X.drawImage(stamp(c.k,2),20,349,72,72);x=106;}else if(F&&F.st!=='dark'){X.drawImage(spore(1),22,346,74,74);x=106;}
-        T(talk?'ANNOUNCEMENT':F?'CONTENTS, PROBABLY':c&&c.tick?'CONTENTS: LISTEN':'CONTENTS',x,365,18,talk?'#ffd860':c&&c.tick?'#d83030':'#8a8478','left','bold');TW_(wrap(txt,456-x,22),x,390,24,22,talk?'#f8f6e8':INK);}
+      if(txt){let x=26;if(F&&F.st!=='dark'){X.drawImage(spore(1),22,346,74,74);x=106;}
+        T(talk?'ANNOUNCEMENT':F?'CONTENTS, PROBABLY':'CONTENTS',x,365,18,talk?'#ffd860':'#8a8478','left','bold');TW_(wrap(txt,456-x,22),x,390,24,22,talk?'#f8f6e8':INK);}
       else if(!F)T('Please hold.',GW/2,390,20,'#b8b2a0','center');
       for(const q of this.pops){const t=Math.max(0,q.t+(q.big?30:q.t<0?60:0)),a=t<6?ease.back(t/6):1;X.globalAlpha=clamp((44-q.t)/10,0,1);TO(q.w,q.x,q.y-ease.out(t/40)*12,Math.max(1,Math.round((q.big?16:20)*a)),q.c,'center',q.big?'head':'bold');X.globalAlpha=1;}},
   });
