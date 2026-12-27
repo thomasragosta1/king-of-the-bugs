@@ -691,7 +691,7 @@ async function duo9(s){
     await s.walk('player',[32,12]);s.face('player','up');fan9();await s.emote('nella','!',30);await s.say('nella','Deet. How many *bugs* is that?');setFlag('c9_dnmet');}
   else{await s.walk('player',[32,12]);s.face('player','up');}
   s.face('deet','down');s.face('nella','down');s.bars(false);
-  await s.battle(kept9('c9_tryd',{name:'DEET & NELLA',name2:'DEET & NELLA',sprite:'deet',sprite2:'nella',who:'nella',team:[['mosquitoad',40],['cockroach',40],['bedbug',41],['centipede',41]],bg:'lab',music:'boss',money:1600,boss:true,intro:'If we win this, we get an office with *carpet!*',lose:'We didn\'t *really* want carpet.',
+  await s.battle(kept9('c9_tryd',{name:'DEET & NELLA',sprite:'deet',sprite2:'nella',who:'nella',team:[['mosquitoad',40],['cockroach',40],['bedbug',41],['centipede',41]],bg:'lab',music:'boss',money:1600,boss:true,intro:'If we win this, we get an office with *carpet!*',lose:'We didn\'t *really* want carpet.',
     events:[{when:'faint',index:0,once:true,do:async ui=>{await ui.say('deet','That\'s okay, *Nigel*. You did your best.');await ui.say('nella','You *named* them?');}}]}));
   s.bars(true);s.music(null);s.face('deet','nella');await s.say('deet','Nella? Do you *like* this job?');await s.wait(50);s.face('nella','deet');await s.say('nella','...I wanted to do *picnics*. With a *blanket*. And little forks.');
   await picnic9(s);
