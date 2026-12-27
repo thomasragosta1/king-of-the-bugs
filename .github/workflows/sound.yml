@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, xcode-27]
+        mac: [macos-26]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,13 +34,15 @@ jobs:
       - run: |
           UDID=$(python3 ios/ci/simulator.py large); mkdir -p "$RUNNER_TEMP/pictures"
           set +e
-          for t in testPlayback testQuiet testAuto testClose testNative; do
+          for t in testPlayback testQuiet; do
             TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test-without-building -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" \
               -derivedDataPath "$RUNNER_TEMP/build" -only-testing:KingUITests/SoundTests/$t 2>&1 | grep --line-buffered -E "error: |PROBE|Test Case .*(passed|failed)"
             for f in "$RUNNER_TEMP"/pictures/s*.png; do mv "$f" "$RUNNER_TEMP/pictures/$t-$(basename "$f")"; done
-            xcrun simctl spawn "$UDID" log show --last 90s --style compact --info --predicate '(subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR subsystem CONTAINS[c] "audio" OR process CONTAINS "audiomxd" OR process == "mediaserverd" OR subsystem CONTAINS[c] "mediaremote" OR subsystem == "com.kingofthebugs.game" OR subsystem == "com.apple.WebKit" OR process == "runningboardd")' > "$RUNNER_TEMP/$t.log" 2>/dev/null
+            xcrun simctl spawn "$UDID" log show --last 120s --style compact --info --predicate '(subsystem CONTAINS "coreaudio" OR subsystem CONTAINS "avfaudio" OR subsystem CONTAINS[c] "audio" OR process CONTAINS "audiomxd" OR process == "mediaserverd" OR subsystem CONTAINS[c] "mediaremote" OR subsystem == "com.kingofthebugs.game" OR subsystem == "com.apple.WebKit" OR process == "runningboardd")' > "$RUNNER_TEMP/$t.log" 2>/dev/null
             wc -l "$RUNNER_TEMP/$t.log"
             echo "---- $t: who writes"; sed -E 's/^[0-9-]+ [0-9:.]+ +[A-Za-z]+ +([^[]+)\[[^]]*\] *(\([^)]*\) *)?(\[[^]]*\])?.*/\1 \2\3/' "$RUNNER_TEMP/$t.log" | sort | uniq -c | sort -rn | head -45
+            echo "---- $t: WebKit about the sound"
+            grep -E "WebKit:(Media|ProcessSuspension|MediaSession|WebAudio)|com.apple.WebKit.*(AudioSession|AudioContext|MediaSession)|clearAudibleActivity|updateThrottleState|processWillSuspend" "$RUNNER_TEMP/$t.log" | grep -v "MobileSafari\|Failed to acquire\|compose failure" | cut -c12-300 | head -150
             echo "---- $t: sessions"
             grep -iE "audiosession|setactive|AVAudioSession|cmsession|interrupt|MediaSessionManager|PlatformMediaSession|AudioContext|nowplaying|now playing|category|ears\]|Media Playback|MediaPlayback|prepareToSuspend|processWillSuspend|EnterBackground|ProcessSuspension" "$RUNNER_TEMP/$t.log" | grep -v "app session" | grep -viE "tccd|isPlayingToAuto|MobileSafari" | cut -c12-420 | head -330
             echo "---- $t: what the app heard"; grep "app session" "$RUNNER_TEMP/$t.log" | cut -c12-260 | awk '{k=$0; sub(/^[^ ]+ /, "", k); if (k != last) print; last = k}' | head -40
