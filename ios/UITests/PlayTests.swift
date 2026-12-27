@@ -7,8 +7,9 @@ import XCTest
 
     /// What App/Probe.swift says about the game
     struct Look: Decodable {
-        var n: Int, scene: String, busy: Bool, quest: String, map: String, x: Int, y: Int, slot: Int, errors: Int
+        var n: Int, scene: String, t: Int, busy: Bool, quest: String, map: String, x: Int, y: Int, slot: Int, errors: Int
         var picture: [Double], pad: [Double], a: [Double], b: [Double], menu: [Double], box: [Double]?, app: Bool, focus: Bool, scroll: [Double]
+        var has: [String: [Double]]
     }
 
     override func setUp() async throws {
@@ -56,6 +57,20 @@ import XCTest
         point(p[0] + x * p[2] / 480, p[1] + y * p[3] / 432).tap()
     }
 
+    /// For the first third of a second some screens don't listen, so that a hasty tap doesn't skip them. t counts the pictures since a screen opened.
+    private let listens = 25
+    /// Taps a button of the game by its name. The game says where it is, twice in a row the same: buttons slide in, and on a busy Mac that takes a while.
+    private func press(_ id: String) throws {
+        var seen: [Double]?, n = -1
+        let l = try until("a button called '\(id)'") { l in
+            guard l.n != n, l.t > listens else { return false }
+            defer { n = l.n; seen = l.has[id] }
+            return l.has[id] != nil && l.has[id] == seen
+        }
+        let p = l.picture, b = l.has[id]!
+        point(p[0] + b[0] * p[2] / 480, p[1] + b[1] * p[3] / 432).tap()
+    }
+
     private func shot(_ name: String) {
         shots += 1
         let s = XCUIScreen.main.screenshot(), file = String(format: "%02d-%@", shots, name)
@@ -71,15 +86,15 @@ import XCTest
         try tapPicture(240, 216)
         Thread.sleep(forTimeInterval: 1.5)
         shot("title-menu")
-        try tapPicture(86, 258)
+        try press("new")
         try until("the question about the guide") { $0.scene == "guidance" }
         Thread.sleep(forTimeInterval: 0.6)
         shot("guide")
-        try tapPicture(126, 200)
+        try press("on")
         try until("the name") { $0.scene == "naming" }
         Thread.sleep(forTimeInterval: 0.8)
         shot("name")
-        try tapPicture(390, 353)
+        try press("ok")
         try until("the story before the story") { $0.scene == "prologue" }
         Thread.sleep(forTimeInterval: 1.5)
         shot("prologue")
@@ -145,39 +160,15 @@ import XCTest
 
     /// The share sheet, the clipboard and the browser. Starts on the title screen with one save.
     private func whatOnlyAPhoneHas() throws {
-        try tapPicture(240, 334)   // Load
+        try press("load")
         try until("the saves") { $0.scene == "slots" }
         Thread.sleep(forTimeInterval: 0.5)
-        try tapPicture(126, 372)   // Get a save code
-        try until("the code") { $0.scene == "savecode" }
+        try press("copy")
+        try until("the code") { $0.scene == "savecode" && $0.t > listens }
         let send = app.buttons["Send to Notes"], sheet = app.otherElements["ActivityListView"]
         XCTAssertTrue(send.waitForExistence(timeout: 10), "the button for the notes")
         Thread.sleep(forTimeInterval: 1)
         shot("save-code")
-        for i in 0..<12 {   // TEMPORARY
-            let say = { (t: String) in XCTContext.runActivity(named: "PROBE sheet \(i): \(t)") { _ in } }
-            send.tap()
-            let up = sheet.waitForExistence(timeout: 20)
-            Thread.sleep(forTimeInterval: 1)
-            shot("round-\(i)")
-            let close = app.buttons["Close"].firstMatch, exists = close.exists, can = exists && close.isHittable
-            say("came \(up), \(sheet.exists ? "\(sheet.frame)" : "and is gone"), Close \(exists) \(can) \(exists ? "\(close.frame)" : "")")
-            let t0 = Date()
-            if exists, can { close.tap() } else { sheet.swipeDown(velocity: .fast) }
-            let acted = Date()
-            while sheet.exists, Date() < acted.addingTimeInterval(10) { Thread.sleep(forTimeInterval: 0.3) }
-            let stays = sheet.exists
-            say("the gesture took \(acted.timeIntervalSince(t0)) s, \(stays ? "STAYS \(sheet.frame)" : "gone after \(Date().timeIntervalSince(acted)) s")")
-            if stays {
-                shot("sheet-stays-\(i)")
-                for l in app.debugDescription.split(separator: "\n").prefix(90) { say("  \(l.prefix(220))") }
-                sheet.swipeDown(velocity: .fast)
-                Thread.sleep(forTimeInterval: 4)
-                say("after a second swipe \(sheet.exists ? "STILL THERE" : "gone")"); shot("sheet-second-\(i)")
-                if sheet.exists { point(220, 60).tap(); Thread.sleep(forTimeInterval: 4); say("after a tap beside it \(sheet.exists ? "STILL THERE" : "gone")"); shot("sheet-third-\(i)") }
-            }
-            Thread.sleep(forTimeInterval: 0.8)
-        }
         send.tap()
         let there = sheet.waitForExistence(timeout: 20)
         Thread.sleep(forTimeInterval: 1)
@@ -187,7 +178,8 @@ import XCTest
         if close.exists, close.isHittable { close.tap() } else { sheet.swipeDown(velocity: .fast) }
         let gone = Date().addingTimeInterval(10)
         while sheet.exists, Date() < gone { Thread.sleep(forTimeInterval: 0.3) }
-        // It stayed once, and then 32 times in a row it did not. If it does that again, this says what was on the screen
+        // It stayed 2 times out of 69, both times on a Mac that had far too much to do (see ci/calm.sh). If it does that again, this says what was on the screen,
+        // and the app's own log says whether it heard of the swipe
         if sheet.exists { shot("sheet-stays"); XCTFail("the share sheet goes away. What is there: \(app.debugDescription.prefix(6000))") }
         try until("the game under it") { $0.scene == "savecode" && $0.errors == 0 }
         XCTAssertFalse(app.buttons["Sent!"].exists, "nothing was sent")
@@ -198,8 +190,8 @@ import XCTest
         app.buttons["Back"].firstMatch.tap()
         try until("the saves again") { $0.scene == "slots" }
         Thread.sleep(forTimeInterval: 0.6)
-        try tapPicture(356, 372)   // Use a save code
-        try until("the empty box") { $0.scene == "savecode" }
+        try press("paste")
+        try until("the empty box") { $0.scene == "savecode" && $0.t > listens }
         Thread.sleep(forTimeInterval: 0.8)
         app.buttons["Paste"].firstMatch.tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow Paste"]   // iOS asks when the text comes from another app
@@ -207,7 +199,7 @@ import XCTest
         try until("the question where to put it") { $0.scene == "slots" }
         Thread.sleep(forTimeInterval: 0.6)
         shot("put-it-where")
-        try tapPicture(240, 218)
+        try press("slot1")
         try until("a second save") { $0.slot == 1 && $0.errors == 0 }
         Thread.sleep(forTimeInterval: 0.6)
         shot("two-saves")
@@ -216,7 +208,7 @@ import XCTest
         tap(try until("the buttons") { $0.b.count == 4 }.b)
         try until("the title") { $0.scene == "title" }
         Thread.sleep(forTimeInterval: 0.8)
-        try tapPicture(394, 334)
+        try press("options")
         let l = try until("the options") { $0.scene == "options" }
         Thread.sleep(forTimeInterval: 0.6)
         point(l.pad[0] + l.pad[2] / 2, l.pad[1] + l.pad[3] * 0.14).tap()   // up from the first line is the last one
@@ -226,7 +218,7 @@ import XCTest
         try until("the page about the game") { $0.scene == "about" }
         Thread.sleep(forTimeInterval: 0.6)
         shot("about")
-        try tapPicture(123, 364)
+        try press("privacy")
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 40), "the privacy page opens in the browser")
         Thread.sleep(forTimeInterval: 5)
@@ -242,11 +234,11 @@ import XCTest
         let before = try until("a picture") { $0.picture.count == 4 }
         try tapPicture(240, 216)
         Thread.sleep(forTimeInterval: 1.5)
-        try tapPicture(240, 258)   // Load
+        try press("load")
         try until("the saves") { $0.scene == "slots" }
         Thread.sleep(forTimeInterval: 0.5)
-        try tapPicture(356, 372)   // Use a save code
-        let l = try until("the text box") { $0.box != nil }
+        try press("paste")
+        let l = try until("the text box") { $0.box != nil && $0.t > listens }
         tap(l.box!)
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "a keyboard")
         Thread.sleep(forTimeInterval: 1)
