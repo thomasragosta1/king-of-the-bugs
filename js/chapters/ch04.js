@@ -943,7 +943,7 @@ const C4_BELOW=(()=>{const W=240,HH=216,CX=122,CY=136,memo={};
   const dark=()=>memo.d||(memo.d=paint(false)),lit=()=>memo.l||(memo.l=paint(true)),pulse=()=>memo.p||(memo.p=pxCanvas(W,HH,p=>{for(const[x,y,w]of roots())if(!rimOf().some(e=>Math.hypot((x-e[0])/(e[2]+4),(y-e[1]-3)/(e[2]*.72+4))<1))p.ell(x,y,w*1.3+.3,w*.8+.2,'#ffffff');}));
   return{W,HH,CX,CY,dark,lit,pulse,view:()=>memo.v||(memo.v=makeCanvas(W,HH))};})();
 Scenes.register('ch04_below',{
-  LINES:['All the woods and ponds and towns, lit up from underneath.','It all leads to one clearing. People are standing around it with lanterns.','Somebody is asleep in the middle. It\'s you.','Then, when everybody thinks it\'s over...','Ting.','From a long way down, somebody hums it back.'],NEED:[130,110,110,60,100,130],
+  LINES:['All the woods and ponds and towns, lit up from underneath.','It all leads to one clearing. People are standing around it with lanterns.','Somebody is asleep in the middle. It\'s you.','Then, when everybody thinks it\'s over...','Ting.','From a long way down, somebody hums it back.'],NEED:[100,60,60,60,100,130],
   enter(){this.f=0;this.i=0;this.k=0;this.rad=0;this.w=[];this.up=0;C4_BELOW.dark();},
   wave(o){this.w.push(Object.assign({r:0,v:2.4},o));},
   next(){this.i++;this.k=0;const i=this.i;if(i>=this.LINES.length){Scenes.pop();return;}if(i===3)Sfx('heartbeat');if(i===4){Sfx('glass');this.wave({x:120,y:-10,v:5,c:'#ffffff'});}if(i===5){Sfx('hum');Fx.shake(1,50);this.up=1;for(let n=0;n<3;n++)this.wave({r:-n*34,v:2.2,c:'#ffffff'});}},
