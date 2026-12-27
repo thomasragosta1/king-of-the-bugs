@@ -355,7 +355,7 @@ defBug('molecricket',{latin:'Gryllotalpa gryllotalpa',size:'35–46 mm',
 
 // Velvet worm: blue plush on fifteen pairs of stubby legs. Shoots glue from its face.
 defBug('velvetworm',{latin:'Euperipatoides rowelli',size:'30–50 mm',
-  fact:'It catches dinner by squirting glue from both sides of its face. They hunt in packs, and the bossiest female always eats first.',
+  fact:'It catches dinner by squirting glue from both sides of its face.',
   draw(p,f){
     const b=['#24285c','#38509c','#4c7ccc','#74a8ec','#b0d8fc'],o='#f89c58',a=f?1:0;
     // one stretch of worm: legs first, then the ringed, dotted tube

@@ -202,7 +202,7 @@ async function readEyes(s){
 }
 async function fernTalk(s){
   if(!flag('gotStarter'))return s.say('fern',"Your bug's on the *tray*, in the middle of the room. Ignore about half of what he says.");
-  const way={c1_out:'Your house is *east*, over the bridge. Shoo.',c1_home:'Your house is *east*, over the bridge. Shoo.',c1_north:'Mossy Woods? The road *north*, past the school.',c5:"*Jesse* is right outside the front door. They've been *not* waiting for you since four o'clock."}[G.quest];if(way)return s.say('fern',way);
+  const way={c1_out:'Your house is *east*, over the bridge. Shoo.',c1_home:'Your house is *east*, over the bridge. Shoo.',c1_north:'Mossy Woods? The road *north*, past the school.',c5:"*Jesse* is right outside the front door. He's been *not* waiting for you since four o'clock."}[G.quest];if(way)return s.say('fern',way);
   await s.say('fern',flag('gameDone')?'For nine years I told that man to take off his sunglasses indoors. Nine *years*.':hasCrest('cloud')?"You came back in through the *roof*. I'm not going to ask. I'm going to write it down, though.":pick([hasCrest('moss')?'He asked me what a hug was. I showed him on the wheelchair.':"He's a good doctor. He just doesn't know what elbows are for.","If your bugs are tired, use the machine. If you're tired, tough. You've had your turn.",'He once sat up four nights with a sick *roly-poly*.']));
 }
 async function restHere(s){
@@ -600,7 +600,7 @@ defMap('piphouse',{
   name:"PIP'S HOUSE",theme:'home',music:'mosswick',start:[5,7],startDir:'up',gates:{door:[5,7]},
   rows:['############','############','#__________#','#__________#','#___""""___#','#___""""___#','#__________#','#__________#','#####cc#####'],
   objects:[['stove',2,2,{}],['kitchen_counter',3,2,{}],['fridge',5,2,{text:'A drawing of you asleep. It says "MY HERO". You\'re drooling in it.'}],['window',7,1,{}],['bed',9,2,{text:'Under the pillow: *"The Sleeper: The TRUE Story"*, by Pip. It\'s one page. It ends *"AND THEN"*.'}],['table',5,4,{text:'Five places set for breakfast. Four of them are for worms.'}],['chair',4,4,{}],['chair',7,4,{}],['tv',10,5,{text:'"...and in other news, *SWATCO* stock is up again, as sales of silence..." Click.'}],['plant_pot',10,7,{}],['cupboard',1,6,{text:'Cups. Every one of them has your face on it.'}],['poster_bug',9,1,{text:'"BUGS OF THE WORLD". Pip has written BEST next to every single one.'}],['door_mat',5,8,{flat:true,solid:false}]],
-  npcs:[{id:'pipmum',x:7,y:6,dir:'left',talk:async s=>{await s.say('pipmum',flag('gameDone')?'Pip asked for a pillbug for their birthday. I said, honey, they\'re in the *yard*.':hasCrest('moss')?'Pip acted out the whole battle at dinner. I was the *stag beetle*. I lost. Go on, sit. Your bugs look tired.':'I think I know your sleeping face better than my own. Go on, sit. Your bugs look tired.');s.heal();s.rest('piphouse',5,6,'up');s.toast('Everyone feels better');}}],
+  npcs:[{id:'pipmum',x:7,y:6,dir:'left',talk:async s=>{await s.say('pipmum',flag('gameDone')?'Pip asked for a pillbug for his birthday. I said, honey, they\'re in the *yard*.':hasCrest('moss')?'Pip acted out the whole battle at dinner. I was the *stag beetle*. I lost. Go on, sit. Your bugs look tired.':'I think I know your sleeping face better than my own. Go on, sit. Your bugs look tired.');s.heal();s.rest('piphouse',5,6,'up');s.toast('Everyone feels better');}}],
   exits:[{x:5,y:8,w:2,h:1,to:'mosswick',at:'pip',dir:'down',fixed:true}],
 });
 defMap('shop_moss',{
@@ -648,7 +648,7 @@ async function quiz(s){
     if(c===r){s.face(hit,down);s.face(down,hit);s.sfx('dash');s.jump(hit,2.6);s.burst(down,'star',6,{c:TYPES[a[r]].col});s.shake(3,8);s.jump(down,3.4);await s.say(hit,`I'M *${a[r]}!* ${TYPES[a[r]].why[t].toUpperCase()}`);s.sfx('thud');for(const k of K)s.face(k,'up');break;}
     s.sfx('lose');await s.say(pick(K),pick(['NOOOOO!','THAT ONE GETS *EATEN!*','EVEN THE WORMS KNOW THAT ONE!']));await s.scene('ch01_chart');}}
   await s.say('c1_fig','WHY AM I ALWAYS THE ONE WHO FALLS OVER?');if(flag('schoolPrize'))return;
-  setFlag('schoolPrize');await s.say('c1_miss','A young person named *Jesse* comes every spring and has them draw their *dreams*. There\'s always somebody *small* in them.');
+  setFlag('schoolPrize');await s.say('c1_miss','A young man named *Jesse* comes every spring and has them draw their *dreams*. There\'s always somebody *small* in them.');
   await s.gear('tool','magnifier');await s.give('honey',1);
 }
 /** The chart itself. Always there, always readable. */

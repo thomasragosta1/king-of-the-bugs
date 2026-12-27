@@ -348,12 +348,12 @@ async function playDesk(s){const n=pl();
   if(foundIt('fi_planes')){await s.read('Still asleep. There is a new sheet on the desk. It says *"BEST OF THREE?"*');return;}
   if(n<2){await s.read(n?'Asleep, with a pencil in one hand. You know this *handwriting.*':'Somebody is asleep on a paper plane. It says: *"DEAR ANYBODY, DO YOU WANT TO PLAY?"*');if(n<2&&!n)return;}
   for(let k=n;k<4;k++){if(k===2&&n===2)await s.read('Asleep, with a pencil in one hand. The plane you threw is *right here on the desk.*');const away=await turn(s,k);await away();s.flag('fi_pl',k+1);s.refresh();if(k<3){s.sfx('rustle');await s.wait(20);if(k===n)await s.read('The hand *moves.* It draws an X. The snoring never stops.');}}
-  view((X,t)=>{dim(X);const M=board(4);sheet(X,M.map(([q,m],i)=>[q,m,i===M.length-1?clamp((t-20)/34,0,1):1]),t>70?'TIE!':'');});await s.wait(96);s.sfx('chime');await s.read('*"Good game,"* says somebody, in their sleep. *"Zzz. Good game."*');unview();await s.found('fi_planes');}
+  view((X,t)=>{dim(X);const M=board(4);sheet(X,M.map(([q,m],i)=>[q,m,i===M.length-1?clamp((t-20)/34,0,1):1]),t>70?'TIE!':'');});await s.wait(96);s.sfx('chime');await s.read('*"Good game,"* says somebody up there. *"Zzz. Good game."*');unview();await s.found('fi_planes');}
 extendMap('swatlobby',{objects:[['fi_plane',17,17,{if:()=>!pl(),talk:planeAt(0)}]]});
 extendMap('swatdisco',{objects:[['fi_plane',16,9,{if:()=>pl()===1,talk:planeAt(1)}]]});
 extendMap('swatoffice',{objects:[['fi_playdesk',8,5,{talk:playDesk}]]});
 const TOWER={c9_open:1,c9_lift:1,c9_13:1,c9_phones:1,c9_l13:1,c9_l27d:1,c9_27:1,c9_l27:1,c9_l39:1,c9_39:1};
-defFind('fi_planes',{map:'swatoffice',at:[8,5],times:2,quest:'c9_up',flags:{...TOWER,fi_pl:2},name:'YOUR TURN',pic:()=>icon('plpic','#3c4470',planePic(),1,7,1.4),note:'Somebody in the tower throws paper planes with tic-tac-toe on them. You threw them back. It was a tie. They were asleep the whole time.'});
+defFind('fi_planes',{map:'swatoffice',at:[8,5],times:2,quest:'c9_up',flags:{...TOWER,fi_pl:2},name:'YOUR TURN',pic:()=>icon('plpic','#3c4470',planePic(),1,7,1.4),note:'Somebody in the tower throws paper planes with tic-tac-toe on them. You threw them back. It was a tie. Whoever it was never woke up.'});
 
 // ═════════════ 9. A JAR THAT SAYS EMPTY ═════════════
 // SWATCO labs. The glass fogs up. From the inside.

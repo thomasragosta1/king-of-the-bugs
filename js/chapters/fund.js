@@ -416,7 +416,7 @@ async function clockTalk(s){
   const to=K[c];if(!to||to===now)return;const a=HOUR[now],b=HOUR[to]+(HOUR[to]<a?24:0);
   for(let i=0;i<=40;i++){F.hour=a+(b-a)*ease.inOut(i/40);F.wind=i;if(i%6===0)s.sfx('tick',{r:1+i*.01});await s.wait(1);}
   G.flags.fund_time=to;F.hour=undefined;F.wind=0;s.sfx('bell',{r:.8});F.cuckoo=10;await s.wait(34);
-  await s.read({morning:'*Morning.* Agnes opens her curtains. She was asleep. She\'s *furious*.',midday:'*Noon.* Four hundred peas go into the oven.',dusk:'*Dusk.* The lanterns come on, one by one.',night:'*Night.* Somewhere a very small child shouts that they are not *tired*.'}[to]);F.cuckoo=0;
+  await s.read({morning:'*Morning.* Agnes opens her curtains. She was asleep. She\'s *furious*.',midday:'*Noon.* Four hundred peas go into the oven.',dusk:'*Dusk.* The lanterns come on, one by one.',night:'*Night.* Somewhere a very small child is shouting. *"NOT TIRED!"*'}[to]);F.cuckoo=0;
 }
 // ── the statue ──
 async function statueTalk(s){

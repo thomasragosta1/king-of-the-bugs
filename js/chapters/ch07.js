@@ -891,7 +891,7 @@ async function kidDigs(s){
   if(flag('c7_w5'))return;s.music(null);
   await s.walk('player',[44,10],{speed:12});s.face('player','hailkid');
   await s.read('A kid is digging with *one hand*. The other covers a shirt *pocket*.');
-  await s.say('hailkid',"They're *in there*. Help me.",{pic:null});
+  await s.say('hailkid',"My friend's *in there*. Help me.",{pic:null});
   await s.say('joad','Gave the kid my good *shovel*. I used the *frying pan*.');
   for(let j=0;j<8;j++){s.sfx('dig');s.shake(1,5);s.burst([45,8],'dust',8,{c:'#8a74a8'});if(j&1)s.burst([44,8],'dust',4,{c:'#6a5480'});await s.wait(12);}
   s.sfx('hum');await s.wait(30);
@@ -901,7 +901,7 @@ async function kidDigs(s){
   await s.warp('joadsrest',27,40,'up','none');const cm=World.ent('camel');if(cm){World.place(cm,29,40);cm.dir='left';}s.place('joad',29,36,'left');s.spawn({id:'felix2',sprite:'felix',name:'DR. FELIX',x:30,y:38,dir:'left'});
   s.bars(true);await s.pan(27,37,1);await s.fadeIn(40);await s.wait(30);
   await s.say('joad',"Never got the kid's *name*.");await s.emote('player','...',40);
-  await s.say('joad',"*Jesse*, huh? Tell 'em from me. *They dig all right.*");
+  await s.say('joad',"*Jesse*, huh? Tell him from me. *He digs all right.*");
   s.music('night');s.bars(false);await s.say('joad','Bed. Big tent, *north* side of the lake.');s.despawn('felix2');await s.camBack();s.mapMusic();
 }
 
@@ -1200,7 +1200,7 @@ async function theDrive(s){
   D.camel=1;await s.wait(70);await s.say('felix',"Is that camel *passing* us? I'm doing *fifty!*");
   D.camel=2;await s.wait(130);
   D.night=1;await s.wait(40);
-  D.city=1;await s.wait(100);await s.say('felix','*Mushi City!* Nine at night, and not one *cricket*.');await s.wait(20);
+  D.city=1;await s.wait(100);await s.say('felix','*Mushi City!* Now we only have to find *parking*.');await s.wait(20);
   await s.fadeOut(40);while(Scenes.top!==D&&Scenes.has('ch07_drive'))Scenes.pop();if(Scenes.top===D)Scenes.pop({win:true});await done;
 }
 })();

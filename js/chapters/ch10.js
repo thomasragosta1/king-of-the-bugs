@@ -1186,7 +1186,7 @@ async function deepScene(s){
   // meanwhile, an hour behind you
   await s.wait(20);await s.pan(30,60,1);s.spawn({id:'three',sprite:'jesse',x:30,y:65,dir:'up'});await s.fadeIn(40);await s.walk('three','u3 l6',{speed:14});s.face('three','up');s.sfx('stamp');await s.wait(16);
   await s.say('census','Eleven million, twenty thousand and... *THREE!* SARGE! The sign was *RIGHT!*');
-  await s.say('jesse10','Somebody came through here. About my height. *Usually.*');await s.say('census','They went *down*. Anything to declare?');await s.wait(30);
+  await s.say('jesse10','Somebody came through here. About my height. *Usually.*');await s.say('census','*Down*, then. Anything to declare?');await s.wait(30);
 
   await s.read('One small red shoe. The *left* one.');await s.wait(30);
   await s.fadeOut(40);s.despawn('three');s.hide('player',false);s.bars(false);World.cam.follow=true;
@@ -1472,11 +1472,11 @@ inn('shoehouse','THE BIG SHOE','ch10_shoe',{music:'small',
 async function insoleTalk(s){s.flag('c10_insole',true);await s.read('*"{name}\'s SHOE. IF FOUND, RETURN TO {name}."* And by the heel: *"or JESSE, next door".*');}
 async function shoeTalk(s){
   if(!R('c10_shoe')){await s.say('tenpenny','It\'s not for *sale!* I don\'t care what you heard.');return;}
-  if(has('c10_tenpenny')){await s.say('tenpenny',L(Q('c10_gnome')?'The *boot* went to the *gnome*. He\'s *west* of here. Follow the road, then go *north*.':'If that somebody comes again, tell them I took good *care* of it.','An army? Tell them to *wipe their feet*. That\'s a hundred and twenty thousand feet. Tell them to start *now*.','You have a kind face. I\'ve seen it before. *Upside down*, on the grass.','They *came*. Both of them. They sat on the lawn and laughed, and nobody took the shoe.'));return;}
+  if(has('c10_tenpenny')){await s.say('tenpenny',L(Q('c10_gnome')?'The *boot* went to the *gnome*. He\'s *west* of here. Follow the road, then go *north*.':'If that somebody comes again, tell him I took good *care* of it.','An army? Tell them to *wipe their feet*. That\'s a hundred and twenty thousand feet. Tell them to start *now*.','You have a kind face. I\'ve seen it before. *Upside down*, on the grass.','They *came*. Both of them. They sat on the lawn and laughed, and nobody took the shoe.'));return;}
   s.bars(true);s.music(null);await s.jump('tenpenny');s.bars(false);
   await s.battle({name:'MR. TENPENNY',sprite:'bug:jumper',who:'tenpenny',team:[['jumper',42],['trapdoor',42],['crabspider',42],['jumper',43]],bg:'grass',money:850,intro:'Everybody wants my *shoe!* I\'m *SAVING* it! For SOMEBODY!',lose:'...You wiped your feet. I *noticed* that.'});
   s.flag('c10_tenpenny',true);s.quest('c10_gnome');s.mapMusic();s.bars(true);
-  await s.say('tenpenny','Every *shortest night*, somebody enormous sits by it. They bring the *other shoe*. For company.');await s.wait(40);
+  await s.say('tenpenny','Every *shortest night*, somebody enormous sits by it. He brings the *other shoe*. For company.');await s.wait(40);
   await s.say('tenpenny','A little boot? The *gnome* has it. *West*, and then *north*.');s.bars(false);s.save();
 }
 
@@ -1520,7 +1520,7 @@ function drawMill(X,cx,cy,t){
 defMap('armycamp',{
   name:'ARMY CAMP',theme:'ch10_camp',music:()=>armyOut()?'armyants':'small',bg:'grass',start:[2,20],startDir:'right',gates:{gate:[2,20]},legend:{'G':{t:'grass',obj:'grassblade_giant'}},rows:C10ROWS.armycamp,
   drawUnder:drawMill,
-  objects:[['ch10_anttent',18,15,{id:'t1',if:armyOut,talk:s=>s.read('"We\'re a *tent*," says the tent. "He told us to be a tent. That was *eleven days* ago."')}],['ch10_anttent',29,15,{id:'t2',if:armyOut,talk:s=>s.read('The tent is asleep. Parts of the tent are *talking* in their sleep.')}],['ch10_antchair',23,22,{id:'c1',if:armyOut,talk:s=>s.read('You sit down. *"Ow,"* says the chair.')}],['ch10_antchair',28,22,{id:'c2',if:armyOut,talk:s=>s.read('"This one\'s *taken*," says the chair. "By me. I\'m the chair."')}],['ch10_antflag',26,17,{if:armyOut}],['ch10_stew',24,19,{id:'stew10',if:armyOut,text:'*DAY ELEVEN STEW.* Somebody has carved their name in the crust. It says *COOK*.'}],['ch10_anttable',24,24,{id:'tb1',if:armyOut,talk:s=>s.read('Four bowls, for twenty thousand people. "We\'re *full*," says the table.')}],['ch10_mitten',33,4,{text:'A *mitten*, with forty bunks in it. *THUMB: OFFICERS ONLY.* There\'s a name tag inside. It says *PIP*.'}],['ch10_match',21,18,{if:armyOut}],['ch10_match',31,18,{if:armyOut}],['ch10_antwall',5,16,{if:armyOut}],['ch10_antwall',8,16,{if:armyOut}],
+  objects:[['ch10_anttent',18,15,{id:'t1',if:armyOut,talk:s=>s.read('"We\'re a *tent*," says the tent. "He told us to be a tent. That was *eleven days* ago."')}],['ch10_anttent',29,15,{id:'t2',if:armyOut,talk:s=>s.read('The tent is asleep. Parts of the tent are *talking* in their sleep.')}],['ch10_antchair',23,22,{id:'c1',if:armyOut,talk:s=>s.read('You sit down. *"Ow,"* says the chair.')}],['ch10_antchair',28,22,{id:'c2',if:armyOut,talk:s=>s.read('"This one\'s *taken*," says the chair. "By me. I\'m the chair."')}],['ch10_antflag',26,17,{if:armyOut}],['ch10_stew',24,19,{id:'stew10',if:armyOut,text:'*DAY ELEVEN STEW.* Somebody has carved a name in the crust. It says *COOK*.'}],['ch10_anttable',24,24,{id:'tb1',if:armyOut,talk:s=>s.read('Four bowls, for twenty thousand people. "We\'re *full*," says the table.')}],['ch10_mitten',33,4,{text:'A *mitten*, with forty bunks in it. *THUMB: OFFICERS ONLY.* There\'s a name tag inside. It says *PIP*.'}],['ch10_match',21,18,{if:armyOut}],['ch10_match',31,18,{if:armyOut}],['ch10_antwall',5,16,{if:armyOut}],['ch10_antwall',8,16,{if:armyOut}],
     ['ch10_blades',41,30,{}],['ch10_blades',4,28,{}],['ch10_blades',38,5,{}],['ch10_clover',36,33,{}],['ch10_clover',5,11,{}],['ch10_daisy',33,24,{}],['pebble_giant',20,25,{label:'Look',text:()=>null,talk:s=>s.read('A rock. The path beside it is worn flat. Somebody walks past here *a lot*.')}],
     ['pickup',30,12,{item:{id:'honey',n:2,flag:'it_ac1'},if:'!it_ac1'}],['pickup',35,31,{item:{id:'nectar',n:1,flag:'it_ac2'},if:'!it_ac2'}],['pickup',18,29,{item:{money:500,flag:'it_ac3'},if:'!it_ac3'}]],
   npcs:[

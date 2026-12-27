@@ -477,7 +477,7 @@ defMap('mushicity',{
     {id:'co3',sprite:'kid4',name:'LITTLE GIRL',x:21,y:46,dir:'left',talk:s=>s.say('co3',L4('Mom says there used to be things that went *cri-cri-cri*. She does it for me at bedtime. She\'s not very good at it.','Mom forgot to do the cri-cri tonight. She said she couldn\'t remember how it *went*.','There\'s a real one! It\'s behind the *bathtub!* It does it *all night!*'))},
     
     {id:'cc1',sprite:'chef',name:'NOODLE CHEF',x:39,y:35,dir:'down',talk:s=>s.say('cc1',L4('No flies in my kitchen for a *year*. I don\'t like it. What do the *flies* know?','The *steam* went quiet. I didn\'t know steam could.','Four drain flies! In the sink! I gave them a *bowl!*'))},
-    {id:'geoff',x:43,y:51,dir:'right',if:()=>flag('c8_call1'),talk:s=>s.say('geoff',L4('You\'re Jesse\'s friend? I\'m *Geoff*. I only picked up that phone to ask what *time* it was. We talked for an hour.','I\'ve been standing by this phone all night. Now it\'s the one up by the *tower* that\'s ringing.','Jesse came to my wedding! They danced with a *duck!*'))},
+    {id:'geoff',x:43,y:51,dir:'right',if:()=>flag('c8_call1'),talk:s=>s.say('geoff',L4('You\'re Jesse\'s friend? I\'m *Geoff*. I only picked up that phone to ask what *time* it was. We talked for an hour.','I\'ve been standing by this phone all night. Now it\'s the one up by the *tower* that\'s ringing.','Jesse came to my wedding! He danced with a *duck!*'))},
     {id:'cp1',sprite:'pigeon',name:'PIGEON',x:52,y:52,dir:'left',move:'wander',range:2,solid:false,talk:s=>s.read('The pigeon walks around you once, like someone buying a car.')},{id:'cp2',sprite:'pigeon',name:'PIGEON',x:47,y:48,dir:'right',move:'wander',range:2,solid:false,talk:s=>s.read('*Coo.* It sounds like an *insult*.')},{id:'cp3',sprite:'pigeon',name:'PIGEON',x:75,y:37,dir:'right',move:'wander',range:2,solid:false,talk:s=>s.read('It looks hungry. It looks like it has always been hungry.')},
     {id:'ct1',sprite:'hiker',name:'TOURIST',x:52,y:50,dir:'left',talk:s=>s.say('ct1',callWaiting()?'That *pay phone* won\'t stop ringing. Somebody should get it. I\'m on *vacation*.':sneezed()?'I got a *photo* of it! That\'s a pigeon, leaving. That blur is *you*.':L4('I came to see the *King of Bugs!* Is there a *smaller* one?','I\'m soaked, I can\'t find my hotel, and I\'ve taken nine hundred pictures of a *beetle*.','I went to see the museum in Mosswick! There\'s a *bed* in it!'))},
     {id:'cj1',sprite:'man3',name:'JOGGER',x:88,y:35,dir:'left',trainer:{sight:4,team:[['housefly',33],['cockroach',33],['jewel',34]],bg:'city',money:520,before:'Can\'t stop! Can\'t stop! ...*Battle?*',won:'Oh, thank goodness. I get to *sit down*.',after:'Eleven laps. The ducks have started holding up *scores*. I got a four.'}},
@@ -810,7 +810,7 @@ async function phoneBox(s){
     await s.say('jesse','Felix called. '+whereNext(),J);
     await s.say('jesse','My last coin. Look after the-',J);s.sfx('click');s.bars(false);s.refresh();return;}
   if(flag('c8_robbed')&&!after()){await s.read('You pick it up. You don\'t know what you\'d say.');return;}
-  await s.read(after()?'You dial the only number you know. Somebody picks up on the very first ring. They always do, now.':'You lift the receiver. *"Hello?"* says somebody. *"Is this the wedding?"*');
+  await s.read(after()?'You dial the only number you know. Jesse picks up on the very first ring. He always does, now.':'You lift the receiver. *"Hello?"* says somebody. *"Is this the wedding?"*');
 }
 
 // ── 4 · the door ────────────────────────────────────────────
@@ -828,7 +828,7 @@ async function theft(s){
   setFlag('c8_theftSeen');s.place('deet',13,9,'left');s.place('nella',13,10,'left');s.hide('deet',false);s.hide('nella',false);s.music('spotted');s.face('player','right');
   await s.walk('felix',[9,8],{ghost:true,speed:6});s.face('felix','right');s.face('deet','player');s.face('nella','player');await s.walk('player',[10,10]);s.face('player','right');
   await s.say('deet','We were *just leaving*.');await s.say('nella','For *twenty minutes*. I said *"get the door,"* Deet. Not *"take"* it.');s.bars(false);
-  if(!flag('c8_dnwin')){await s.battle({name:'DEET & NELLA',name2:'DEET & NELLA',sprite:'deet',sprite2:'nella',who:'deet',team:[['cockroach',36],['mosquitoad',36],['centipede',37],['bedbug',37]],bg:'lab',music:'boss',money:1200,boss:true,lose:'Every time. *Every* time.'});setFlag('c8_dnwin');}
+  if(!flag('c8_dnwin')){await s.battle({name:'DEET & NELLA',sprite:'deet',sprite2:'nella',who:'deet',team:[['cockroach',36],['mosquitoad',36],['centipede',37],['bedbug',37]],bg:'lab',music:'boss',money:1200,boss:true,lose:'Every time. *Every* time.'});setFlag('c8_dnwin');}
   s.bars(true);s.music(null);await s.say('nella','Deet. Turn on the *box*.');
   s.sfx('click');setFlag('c8_box');s.refresh();await s.wait(20);s.sfx('powerdown');s.quiet(true);await s.wait(70);
   await s.read('First the color goes. Then the sound of the rain. Then your *bugs* stop, one by one.');

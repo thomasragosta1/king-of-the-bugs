@@ -342,7 +342,7 @@ async function c5Tulip(s,k){
     await s.say('jesse',k?'Now she\'s *west*, by the *canal*.':'She went *east*. Go slower. You\'re all elbows.');
     return;}
   await s.say(T,'You can\'t see me. My eyes are *shut*.',{name:'A TULIP'});
-  await s.wait(20);s.face('jesse','player');await s.wait(16);s.sfx('step');s.face('jesse',World.player.dir);await s.read('Jesse covers their own eyes.');
+  await s.wait(20);s.face('jesse','player');await s.wait(16);s.sfx('step');s.face('jesse',World.player.dir);await s.read('Jesse covers his own eyes.');
   await s.say('jesse','Oh no. Where\'d everybody *go?*');await s.wait(36);
   await s.say(T,'...You\'re really bad at this.',{name:'A TULIP'});s.music('memory');
   setFlag('c5_tulip',3);s.refresh();const e=s.spawn({id:'tul',sprite:'tul',bugSprite:'ch05_east',x,y,dir:'left'});e.solid=false;s.burst([x,y],'leaf',14,{c:'#f05c88'});s.sfx('buzz');await s.wait(20);
@@ -421,12 +421,12 @@ async function c5Giant(s){
     // the only honest thing anybody says all day
     const jj=World.ent('jesse'),me=World.player,jx=jj?jj.x:me.x+1,jy=jj?jj.y:me.y;if(jj){s.pan(13,30,40);await s.walk('jesse',[15,29],{speed:8,ghost:true});}s.face('jesse','up');s.face('player','jesse');await s.wait(20);
     await s.emote('jesse','...',40);
-    await s.read('Jesse has their *back* to you. They\'re *talking*. For a long time.');
-    s.face('jesse','player');await s.wait(16);await s.read('They look back. You point at your *ears*. Jesse *nods*, and keeps going.');
+    await s.read('Jesse has his *back* to you. He\'s *talking*. For a long time.');
+    s.face('jesse','player');await s.wait(16);await s.read('He looks back. You point at your *ears*. Jesse *nods*, and keeps going.');
     s.face('jesse','up');await s.emote('jesse','...',70);
     if(jj)await s.walk('jesse',[jx,jy],{speed:7,ghost:true});await s.camBack(20);s.face('jesse','player');setFlag('c5_unsaid');setFlag('c5_char');}
   s.face('player','jesse');s.face('jesse','player');await s.emote('jesse','!',30);
-  for(let n=0;;n++){await c5Flap(s);const i=await s.choose(null,n?'Jesse flaps *harder*.':'Jesse flaps, and points *past* you. What are they saying?',['There\'s something behind me','You\'d like to be a chicken','I have beautiful ears'],{});if(i===0)break;s.sfx('deny');await s.emote('jesse','anger',26);}
+  for(let n=0;;n++){await c5Flap(s);const i=await s.choose(null,n?'Jesse flaps *harder*.':'Jesse flaps, and points *past* you. What is he saying?',['There\'s something behind me','You\'d like to be a chicken','I have beautiful ears'],{});if(i===0)break;s.sfx('deny');await s.emote('jesse','anger',26);}
   s.face('player','left');const p=World.player;s.shake(1,40);const e=s.spawn({id:'null5',sprite:'x',bugSprite:'nullmoth',x:p.x-3,y:p.y,dir:'right'});e.z=60;for(let i=0;i<40;i++){e.z=60*(1-i/39);await s.wait(1);}await s.emote('player','!',30);
   s.flash('#000',10);
   await s.battle({name:'THE NOTHING',sprite:'bug:nullmoth',team:[['quietmite',21],['quietmite',21],['nullmoth',23]],bg:'quiet',music:'quiet',boss:true,money:0,
@@ -963,8 +963,8 @@ async function c5Queen(s){const Q='queenbee',E='queen';
     s.sfx('hum');for(let i=0;i<=24;i++){if(q)q.z=-ease.inOut(i/24)*9;await s.wait(1);}for(let i=0;i<20;i++){for(const id of['att1','att2','att3','att4']){const a=World.ent(id);if(a)a.z=-Math.min(3,i/5);}await s.wait(1);}
     await s.read('And the Queen of forty thousand bees, very slowly, *bows*.');await s.wait(24);
     await s.say(Q,'Not to *you*, dear.');await s.wait(24);if(q)q.z=0;for(const id of['att1','att2','att3','att4']){const a=World.ent(id);if(a)a.z=0;}
-    s.music('sad');await s.say(Q,'There\'s a young person at my gate. Every summer for ten years, they came up my steps with an empty *jar*.');
-    await s.say(Q,'They wanted honey to wake somebody *up*. But you weren\'t only asleep, dear. You were *listening*.');await s.wait(36);
+    s.music('sad');await s.say(Q,'There\'s a young man at my gate. Every summer for ten years, he came up my steps with an empty *jar*.');
+    await s.say(Q,'He wanted honey to wake somebody *up*. But you weren\'t only asleep, dear. You were *listening*.');await s.wait(36);
     setFlag('c5_q1');s.music(null);await s.say(Q,'Well! I don\'t hand out crests for being *nice*.');}
   else{const q=World.ent(E);if(q){q.y=7;q.fy=7;q.py=7*16;}await s.say(Q,hasCrest('honey')?'Now. Where *were* we, dear?':'Back again? *Good*. I just sat down.');}
   if(!hasCrest('honey')){await s.battle({name:'THE QUEEN BEE',sprite:'bug:queenbee',who:Q,team:[['honeybee',24],['ladybug',24],['treehopper',24],['aphid',24],['honeybee',24],['queenbee',26]],bg:'sanctum',music:'boss',boss:true,money:1500,lose:'Oh, *well done*, dear.',

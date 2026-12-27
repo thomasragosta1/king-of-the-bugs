@@ -203,7 +203,7 @@ defHappening('fi_r_cat',{maps:['neonrow','mushicity','lilyport','mosswick'],agai
 
 // ── very rare: somebody you know well ──
 {let Z={};
-defHappening('fi_r_twin',{maps:['mossywoods','hollow','mushicity','neonrow','wreckage','hivemeadow','murkypond'],weight:1,name:'YOU',pic:'player',note:'You met somebody who looks just like you, and you both said hi at the same time. You wonder what they wrote in their notebook.',
+defHappening('fi_r_twin',{maps:['mossywoods','hollow','mushicity','neonrow','wreckage','hivemeadow','murkypond'],weight:1,name:'YOU',pic:'player',note:'You met somebody who looks just like you, and you both said hi at the same time. You wonder what the other notebook says.',
   run(h){const p=me(),W=World,L=[];for(const d of DIRN)for(const n of[7,6,5]){let ok=true;for(let i=1;i<=n+1&&ok;i++)ok=W.free(p.x+DIRS[d][0]*i,p.y+DIRS[d][1]*i,p,d)&&h.good(p.x+DIRS[d][0]*i,p.y+DIRS[d][1]*i,{},null,null);if(ok){L.push([d,n]);break;}}if(!L.length)return false;const[d,n]=pick(L),x=p.x+DIRS[d][0]*n,y=p.y+DIRS[d][1]*n,b=lead();W.parts.push({k:'puff',x:x*TS+8,y:y*TS+10,t:0,life:14});Sfx('warp',{v:.25});
     const both=(s,t)=>s.say(null,t,{pic:'player',name:'YOU AND YOU'});
     const e=h.guest({id:'fi_r_twin',sprite:p.sprite||'player',name:G.name||'YOU',x,y,solid:true,life:2600,talk:async(s,e)=>{e.dir=OPP[p.dir];const i=await s.choose(null,b?`It is *you*. Even the *${bugName(b)}* is the same.`:'It is *you*. Even the shoes are the same.',['Hi','Who are you?']),a=['Hi!','Who are you?'][i];await both(s,a);await both(s,'I said that *first!*');e.dir=p.dir;p.dir=OPP[e.dir];await s.wait(40);p.dir=e.dir;e.dir=OPP[p.dir];await s.wait(40);await h.seen(s,'fi_r_twin');e.solid=false;leave(e,12);}});

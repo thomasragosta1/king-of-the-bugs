@@ -21,7 +21,7 @@ const Notebook={
   seen(k){const r=G.read||(G.read={});r[k]=this.count(k);delete r.old;},   // old: from before the notebook kept count, see Save.load
 };
 /** await s.found('picnic') writes it in the notebook. True the first time. */
-S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('New in your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});if(!(G.read||{}).odd||G.read.old)UI.toast('To read it: open the menu, then Notebook.',{life:260,color:'#6a4a2c'});return true;};
+S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('New in your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});return true;};
 
 const Happen={
   sky:null,things:[],guests:[],now:null,since:0,old:[],

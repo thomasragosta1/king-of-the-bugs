@@ -882,7 +882,7 @@ async function louTalk(s){
     await s.say('c2_lou',["Somebody stole *one sock* from all forty-one houses. Not a *pair*. I could respect a pair.","They dropped some, going *south* over the lily pads. Follow them for me?"]);
     setFlag('c2_socks',1);s.refresh();return;
   }
-  if(k===1)return s.say('c2_lou','Follow the socks! *South*, over the lily pads. Whoever it is, they\'re *small*, and they\'re *damp*.');
+  if(k===1)return s.say('c2_lou','Follow the socks! *South*, over the lily pads. Whoever it is, he\'s *small*, and he\'s *damp*.');
   if(k===2){
     await s.say('c2_lou',"A *bug?* He sewed them into a *house?* With Derek's golf sock for a *porch?* ...Let him keep them.");
     setFlag('c2_socks',3);await s.gear('jacket','raincoat',false,{text:'You got a *RAINCOAT*! Somebody left it on Lou\'s line, and never came back.'});await s.give('growjelly',1);return;

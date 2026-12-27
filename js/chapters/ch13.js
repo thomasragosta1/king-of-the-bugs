@@ -741,7 +741,7 @@ async function nib(s,f,i){
 }
 async function shutterTalk(s){
   if(!Q('c13_sound'))return s.read(Q('c13_untidy')?'*AWAY.* You can\'t get in on your own. Somebody has to *put* you Away.':'A big metal door. *AWAY.* So this is where things go when you put them away.');
-  s.bars(true);if(s.ent('ch13_wen'))s.face('ch13_wen','player');await s.say('ch13_wen',['You can\'t go in. That\'s *Away*. It\'s for things that are *untidy*.','A *person?* They\'d have to do *four* untidy things. Then I\'d get the wheelbarrow.',...DONT]);
+  s.bars(true);if(s.ent('ch13_wen'))s.face('ch13_wen','player');await s.say('ch13_wen',['You can\'t go in. That\'s *Away*. It\'s for things that are *untidy*.','A *person?* That takes *four* untidy things. Then I\'d get the wheelbarrow.',...DONT]);
   await s.emote('player','bulb',40);for(const f of['c13_n1','c13_n2','c13_n3'])setFlag(f);s.bars(false);s.quest('c13_untidy');
 }
 

@@ -247,16 +247,16 @@ defObj('fi_far_wet',{w:3,h:1,solid:true,label:'Look',size:[48,38],draw(g,x,y,t){
 const wetHome=()=>num('fi_far_walk')===4&&G.stats.steps-num('fi_far_wetat')>=90&&setFlag('fi_far_walk',5);
 extendMap('po_hall',{objects:[['fi_far_wet',10,2,{light:{y:-24,r:30,c:'#fff0c0'},talk:async s=>{let k=num('fi_far_walk');
   if(k===4)return s.read('The picture is *empty.* It is still raining in there.');
-  if(k===5){const f=!num('fi_far_brolly');setFlag('fi_far_brolly');return s.read(f?'The person is back in the picture, walking home. They have an *umbrella* now.':'It is still raining. They are almost *home.*');}
+  if(k===5){const f=!num('fi_far_brolly');setFlag('fi_far_brolly');return s.read(f?'The person is back in the picture, walking home. With an *umbrella*, this time.':'It is still raining. *Almost* home.');}
   let see='It is *raining* in this picture. '+['Far away, somebody is out for a walk.','Somebody in a yellow coat is out for a walk.','Somebody in a yellow coat is looking at you.','Somebody in a yellow coat is waving at you.'][k];
-  for(;;){const i=await s.choose(null,see,['Look away for a second','Keep looking'],{cancel:1});if(i)return s.read(k===3?'They wave. You wave back. It would be *rude* not to.':'You look. Nobody moves. It is a *picture.*');
+  for(;;){const i=await s.choose(null,see,['Look away for a second','Keep looking'],{cancel:1});if(i)return s.read(k===3?'The person waves. You wave back. It would be *rude* not to.':'You look. Nobody moves. It is a *picture.*');
     s.face('player','down');await s.wait(quick()?2:30);
-    if(k<3){for(let n=0;n<3;n++){s.sfx('step',{v:.5});await s.wait(quick()?1:12);}setFlag('fi_far_walk',++k);await s.wait(quick()?1:16);s.face('player','up');await s.wait(quick()?2:20);see=['','They are *closer.* You are pretty sure.','They are a *lot* closer. You can see the buttons on the coat.',''][k];continue;}
+    if(k<3){for(let n=0;n<3;n++){s.sfx('step',{v:.5});await s.wait(quick()?1:12);}setFlag('fi_far_walk',++k);await s.wait(quick()?1:16);s.face('player','up');await s.wait(quick()?2:20);see=['','*Closer.* You are pretty sure.','A *lot* closer. You can see the buttons on the coat.',''][k];continue;}
     s.sfx('splash',{v:.5});setFlag('fi_far_walk',4);setFlag('fi_far_wetat',G.stats.steps);WET.n=0;for(let n=0;n<FEET.length;n++){WET.n=n+1;if(n%2===0)s.sfx('step',{v:.5*(1-n/FEET.length)});if(n===3)World.player.dir='left';await s.wait(quick()?1:n<8?9:5);}
     s.sfx('door',{v:.4});await s.wait(quick()?2:30);s.face('player','up');await s.wait(quick()?2:24);await s.read('The picture is *empty.* The floor is *wet.*');return s.found('fi_far_wet');}}}]]});
 also('po_hall','update',W=>{if(fresh(WET)){WET.n=FEET.length;WET.away=0;wetHome();}if(Script.running)return;if(W.player.dir==='down'){if(++WET.away===110&&num('fi_far_walk')<2)setFlag('fi_far_walk',num('fi_far_walk')+1);}else WET.away=0;});
 also('po_hall','drawUnder',(g,cx,cy)=>{if(num('fi_far_walk')!==4)return;for(let i=0;i<Math.min(WET.n,FEET.length);i++){const[x,y,v]=FEET[i],a=Math.round(x),b=Math.round(y);g.fillStyle='#24447c98';if(v){g.fillRect(a-1,b-2,3,4);g.fillRect(a-1,b-4,3,1);g.fillStyle='#e8f4ffc0';g.fillRect(a-1,b,1,2);}else{g.fillRect(a-2,b-1,4,3);g.fillRect(a+3,b-1,1,3);g.fillStyle='#e8f4ffc0';g.fillRect(a-2,b-1,2,1);}}});
-defFind('fi_far_wet',{map:'po_hall',at:[11,2],flags:{gameDone:1,chapter:14},name:'IT IS RAINING IN THERE',note:'It was raining in a picture, and somebody was walking in it. They got closer when you looked away. Then the picture was empty and the floor was wet.',pic:()=>hills(2,0)});
+defFind('fi_far_wet',{map:'po_hall',at:[11,2],flags:{gameDone:1,chapter:14},name:'IT IS RAINING IN THERE',note:'It was raining in a picture, and somebody was walking in it. Closer, every time you looked away. Then the picture was empty and the floor was wet.',pic:()=>hills(2,0)});
 
 // ── a gap in the trees, a hill, and stars nobody has joined up yet ──
 const STARS=(()=>{const r=seeded(23),L=[];for(let j=0;j<4;j++)for(let i=0;i<7;i++){if(r()<.16&&j)continue;L.push([44+i*65+(r()-.5)*40+(j%2)*10-8,58+j*76+(r()-.5)*44,r()<.3?3:r()<.6?2:1]);}return L;})();

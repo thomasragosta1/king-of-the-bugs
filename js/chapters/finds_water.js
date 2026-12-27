@@ -282,7 +282,7 @@ const fishOver=(g,wx,wy,t)=>{const on=flag('fi_sw'),q=FISH.sing?Main.frame-FISH.
 const switchTalk=async s=>{const on=flag('fi_sw');
   const i=await s.choose(null,on?'The switch from before. It is *on*.':foundIt('fi_switch')?'The switch from before. It is *off*.':'A light switch with tape over it. The tape says: *"WHAT DOES THIS DO?"*',[on?'Turn it off':'Turn it on','Leave it alone'],{cancel:1});if(i===1)return;
   s.sfx('lever');setFlag('fi_sw',on?0:1);s.refresh();await s.wait(24);if(!on){s.sfx('rumble',{v:.5,r:.7});s.shake(1.5,24);for(let x=2;x<11;x+=2)World.burst(x*TS+8,2*TS,'dust',2,{c:'#d8ccb0'});await s.wait(30);}
-  if(on)await s.read('*Click.* Up on the roof, it goes quiet.');else{setFlag('fi_swn',1);await s.read(foundIt('fi_switch')?'*Click.* Up on the roof, somebody clears their throat.':'*Click.* Something very heavy just moved. *Up on the roof.*');}};
+  if(on)await s.read('*Click.* Up on the roof, it goes quiet.');else{setFlag('fi_swn',1);await s.read(foundIt('fi_switch')?'*Click.* Up on the roof, somebody *coughs*.':'*Click.* Something very heavy just moved. *Up on the roof.*');}};
 extendMap('lily_tackle',{objects:[0,1].map(on=>[null,11,1,{id:'fi_switch'+on,if:on?'fi_sw':'!fi_sw',art:SWITCH[on],solid:true,oy:-4,label:'Look',talk:switchTalk}])});
 extendMap('lilyport',{objects:[[null,34,17,{id:'fi_fish',art:findArt('fi_none2',2,2,()=>{}),solid:true,usable:false,over:fishOver}]],
   enter:{if:()=>flag('fi_swn')&&flag('fi_sw')&&Math.abs(World.player.x-36)<5&&Math.abs(World.player.y-20)<4,run:async s=>{setFlag('fi_swn',0);await s.wait(20);FISH.sing=Main.frame;s.sfx('fi_fish');if(foundIt('fi_switch'))return;

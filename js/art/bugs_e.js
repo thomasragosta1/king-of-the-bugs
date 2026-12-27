@@ -73,7 +73,7 @@ defBug('waterscorpion',{draw(p,f){
 },mini(p,f){mini(p,0,0,['..............st','.............st.','..ccl...t...st..','.c..l....t.st...','c...ll...bst....','c....l.bBbb.....','.....BBbdbr.....','....BBbdbb......','...wkbbbbr.t....','...kkbbbb...t...','c...bbll..t.t...','c....ll...t.....','.c..ll....t.....','..ccl...........'],
   {b:'#8c6c4c',B:'#b89468',d:'#5c4034',r:'#e05c30',l:'#d8b068',c:'#943c24',k:'#2a161c',w:'#ffffff',s:'#e0c088',t:'#3a2420'},'tcls',f&&{2:'...cl...t...st..',3:'..c.l....t.st...',4:'.c..ll...bst....',5:'.c...l.bBbb.....',10:'.c..bbll..t.t...',11:'.c...ll...t.....',12:'..c.ll.....t....',13:'...cl...........'});},
   latin:'Nepa cinerea',size:'17–23 mm',
-  fact:'That tail cannot sting. It is a snorkel, made of two half-pipes that fit together, so it can breathe with its head underwater.'});
+  fact:'That tail cannot sting. It is a snorkel.'});
 
 // ── glassworm: mostly water, partly appetite ─────────────────
 defBug('glassworm',{draw(p,f){
@@ -135,7 +135,7 @@ defBug('bellspider',{draw(p,f){
 },mini(p,f){mini(p,0,0,['','.........SSS....','..tt...SWWSSs...','.t..t..SWWSSSs..','.t..t.SWWaaaSs..','t...t.SWaaaaSs..','t....tSaaaaASs..','..BBBBbaaaAAs...','.wkBwkbbAAAss...','.kkBkkbbtsss....','..bbbbt..t.tt...','.t.pp.t..t...t..','.t.p..t...t..t..','t....t....t...t.'],
   {b:'#8a6044',B:'#b88860',a:'#94806c',A:'#6c5850',S:'#c4e6f8',s:'#6ca8d8',W:'#ffffff',p:'#c08452',k:'#1c1626',w:'#ffffff',t:'#4a3028'},'t',f&&{2:'.tt....SWWSSs...',3:'t..tt..SWWSSSs..',4:'t...t.SWWaaaSs..',12:'.t.p..t..t...t..',13:'.t...t...t...t..'});},
   latin:'Argyroneta aquatica',size:'8–15 mm',
-  fact:'The only spider that lives underwater. It carries air home on its hairy belly, one bubble at a time, to fill a bell made of silk.'});
+  fact:'The only spider that lives underwater. It carries air home on its hairy belly, one bubble at a time.'});
 
 // ── hellgrammite: a bad mood in armor ────────────────────────
 defBug('hellgrammite',{draw(p,f){

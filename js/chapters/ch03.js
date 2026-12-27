@@ -725,7 +725,7 @@ async function c3Jesse(s){
   const p=World.player;if(p.y>32||p.y<30||Math.abs(p.x-22)>5){await s.fadeOut(14);s.place('player',22,31,'down');await s.fadeIn(14);}else await s.walk('player',[22,31],{speed:14});
   s.place('jesse',22,35,'down');s.face('player','down');await s.pan(22,34,40);await s.wait(40); // somebody on the path, who hasn't turned round
   await s.say('jesse','Heard you woke up.');await s.wait(30);s.face('jesse','up');await s.wait(20);setFlag('metJesse');
-  await s.read('*Jesse.* Last time, they were nine, and holding the flashlight.');
+  await s.read('*Jesse.* Last time, he was nine, and holding the flashlight.');
   await s.say('jesse','You look *terrible.* I would\'ve visited. I guess I just missed you.');
   await s.say('jesse','What time is it?');await s.read("Almost four o'clock.");await s.wait(50);
   await s.say('jesse',"...I don't have to be anywhere. Okay! *Battle!*");
@@ -743,7 +743,7 @@ async function c3Jesse(s){
   await s.read('A *pillbug,* fast asleep. He has his own *pillow.*');
   await s.say('jesse','He eats potato *peels.* And don\'t put him in a jar. I mean it.');
   if(!flag('gotPillbug')){const b=newBug('pillbug',Math.max(16,partyLevel()-2),{key:'king',met:'A gift from Jesse'}),w=gainBug(b);setFlag('gotPillbug');s.sfx('item');await s.read(w==='box'?'*PILLBUG* joined you! Your team is full. You can swap him in at the *BUG HOTEL.*':'*PILLBUG* joined you!');}
-  await s.read('You ask what his name is. Jesse opens their mouth, and closes it again.');
+  await s.read('You ask what his name is. Jesse opens his mouth, and closes it again.');
   s.face('jesse','right');ch3.hide();await s.walk('jesse','d2',{speed:16});await s.wait(50);
   await s.say('jesse',"It's good. You being up. ...Now go show *Iris* that truffle. It *stinks.*");
   s.face('player','down');await s.walk('jesse','d2 r3 d5',{speed:9});s.hide('jesse');
@@ -930,7 +930,7 @@ defMap('house_button',{
 Object.assign(CAST,{mel:{name:'PAPA MEL',sprite:'man3',v:.75}});
 /** A bedtime story. Every choice is right, and none of them work. */
 async function c3Mel(s){
-  if(c3Done())return s.say('mel',flag('gameDone')?'Button wants to be you when they grow up. I said, pick someone *easier.*':'Button fell asleep at *seven.* I stood in the doorway for an *hour.* ...Thank you.');
+  if(c3Done())return s.say('mel',flag('gameDone')?'Button wants to be *you* one day. I said, pick someone *easier.*':'Button fell asleep at *seven.* I stood in the doorway for an *hour.* ...Thank you.');
   if(flag('c3_story'))return s.say('mel','Best story Button\'s ever had. Still awake, but it\'s a *better* kind of awake.');
   const a=await s.choose('mel','I\'m out of bedtime stories. Last night I read the *tax forms.* You tell one. *Please.*',['A cicada who asked riddles','A frog who was king of a pond',flag('gotPillbug')?'A pillbug in a lunchbox':'A kid who fell asleep'],{});
   await s.say('mel',['A *cicada!* I\'ll do the voices.','A *KING* frog? I\'ll do the voices.',flag('gotPillbug')?'In a *lunchbox?* ...I might cry. I\'ll do the voices.':'Asleep! *Asleep.* ...Say that part again, *slower.*'][a]);

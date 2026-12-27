@@ -987,7 +987,7 @@ async function ch4Wake(s){
   s.sfx('crest');s.burst('player','star',16);await s.read('You open your hand. It\'s the *CLOUD CREST*.');
   await s.emote('marshall','!',40);s.shake(1,40);s.sfx('squeak');await s.read('Dr. Marshall\'s coffee cup is shaking. The rest of him is perfectly still.');
   await s.emote('follower','note',30);await s.say('ch04_me','*Bzz*. ...*Bzz!* Bzz bzz *bzz!*');
-  await s.say('fern','Oh, and *Jesse\'s* outside. They say they\'re *not* waiting for you.');s.bars(false);s.mapMusic();
+  await s.say('fern','Oh, and *Jesse\'s* outside. He says he\'s *not* waiting for you.');s.bars(false);s.mapMusic();
   if(QUESTS.c5)s.quest('c5');else G.quest='c5';s.save();
 }
 
