@@ -340,8 +340,8 @@ async function launchDay(s){
   setFlag('c12_in');s.place('player',32,26,'down');withJesse(s);World.refresh();s.place('jesse',33,26,'down');s.rest('mosswick',32,26,'down');s.music('launch');
   s.place('cmd',31,28,'up');s.place('nav',32,29,'up');s.place('eng',33,28,'up');await s.pan(38,29,1);await s.fadeIn(20);
   await s.say('eng','You parked on a *duck*.');await s.say('nav','The duck *moved!*');await s.camBack(40);await cheer(s,2);
-  await s.say('cmd','Now the King must *sign*. The form is on *Mother\'s* old box, at the *Universal Depot*.');
-  await s.say('cmd','That is the *post office*. It closes *tonight*. Then everything with *spores* goes *back*.');
+  await s.say('cmd','The King must *sign*. The form is on *Mother\'s* old box, at the *Universal Depot*.');
+  await s.say('cmd','It closes *tonight*. Then everything with *spores* goes *back*.');
   await s.say('jesse','What has *spores?*');s.music(null);s.face('cmd','left');s.face('nav','right');s.face('eng','down');await s.wait(60);
   await s.say('cmd','...Nice *weather* today.');s.face('cmd','up');s.music('launch');
   await s.say('cmd','*Never* go to a post office with nothing to mail.');
