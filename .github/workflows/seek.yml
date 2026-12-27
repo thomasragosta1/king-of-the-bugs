@@ -1,0 +1,76 @@
+# TEMPORARY: why did the app go on iOS 17.0?
+name: Seek
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/seek.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: seek-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+  KB_SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+jobs:
+  seek:
+    name: iOS 17.0
+    runs-on: macos-26
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: ios/ci/xcode.sh
+      - name: Get this iOS and start it
+        run: |
+          python3 ios/ci/simulator.py small 17.0 || xcodebuild -downloadPlatform iOS -buildVersion 17.0 | tail -1
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
+          xcrun simctl bootstatus "$(python3 ios/ci/simulator.py small 17.0)" -b | tail -2
+      - run: ios/ci/build.sh "$(python3 ios/ci/simulator.py small 17.0)"
+      - run: ios/ci/calm.sh
+      - name: The page's process ends, five times
+        run: |
+          ID=$(python3 ios/ci/simulator.py small 17.0)
+          cat > "$RUNNER_TEMP/crash.py" <<'PY'
+          import json,sys
+          for f in sys.argv[1:]:
+              t=open(f,errors='replace').read(); a,_,b=t.partition('\n')
+              try: h,d=json.loads(a),json.loads(b)
+              except Exception as e: print('==',f,'not readable',e,t[:1500]); continue
+              print('==',f.split('/')[-1],h.get('timestamp'),h.get('app_name'),h.get('bug_type'))
+              print('  ',json.dumps(d.get('exception')),json.dumps(d.get('termination'))[:600]); print('  ',json.dumps(d.get('asi'))[:900])
+              im=d.get('usedImages',[])
+              for n,t in enumerate(d.get('threads',[])):
+                  if n==d.get('faultingThread') or t.get('triggered'):
+                      print('   thread',n,t.get('queue'),t.get('name'))
+                      for x in t.get('frames',[])[:45]: print('     ',im[x['imageIndex']].get('name') if x.get('imageIndex') is not None else '?',x.get('symbol'),x.get('symbolLocation'),x.get('sourceFile',''),x.get('sourceLine',''))
+              for x in (d.get('lastExceptionBacktrace') or [])[:30]: print('      exc',im[x['imageIndex']].get('name'),x.get('symbol'))
+          PY
+          touch "$RUNNER_TEMP/begin"
+          for n in 1 2 3 4 5; do
+            echo "######## round $n $(date +%T)"; S=$(date "+%Y-%m-%d %H:%M:%S")
+            T=testASaveSurvives; [ $n -gt 3 ] && T=testTheGameSavesThroughTheBridge
+            xcodebuild test-without-building -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/build" \
+              -only-testing:KingTests/GameTests/$T 2>&1 | tee "$RUNNER_TEMP/r$n.log" | grep -E "error: |PROBE|Test Case|Restarting|encountered|TEST (EXECUTE )?(SUCCEEDED|FAILED)" | cut -c1-500
+            if ! grep -q "EXECUTE SUCCEEDED" "$RUNNER_TEMP/r$n.log"; then
+              echo "---- the end of the app"
+              xcrun simctl spawn "$ID" log show --start "$S" --style compact --predicate '(process == "runningboardd" AND eventMessage CONTAINS "kingofthebugs.game" AND NOT eventMessage CONTAINS "WebContent" AND (eventMessage CONTAINS "termination reported" OR eventMessage CONTAINS "exited")) OR (process == "KingOfTheBugs" AND messageType >= 16) OR (process == "ReportCrash") OR (process == "SpringBoard" AND eventMessage CONTAINS "kingofthebugs.game" AND eventMessage CONTAINS[c] "exit")' 2>/dev/null | tail -60 | cut -c1-600
+              echo "---- what xcodebuild saw"; tail -60 "$RUNNER_TEMP/r$n.log" | cut -c1-500
+              sleep 60
+            fi
+          done
+          echo "---- reports"
+          find ~/Library/Logs /Library/Logs "$HOME/Library/Developer/CoreSimulator/Devices/$ID/data/Library/Logs" \( -name "*.ips" -o -name "*.crash" \) -newer "$RUNNER_TEMP/begin" 2>/dev/null | tee "$RUNNER_TEMP/ips.txt"
+          grep -E "King|WebKit" "$RUNNER_TEMP/ips.txt" | head -8 | tr '\n' '\0' | xargs -0 python3 -I "$RUNNER_TEMP/crash.py"
+      - name: All of it but these
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/pictures"; ID=$(python3 ios/ci/simulator.py small 17.0)
+          TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test-without-building -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/build" \
+            -skip-testing:KingUITests/SoundTests -skip-testing:KingTests/GameTests/testASaveSurvives 2>&1 | tee "$RUNNER_TEMP/all.log" | grep -E "error: |PROBE|STORY|Test Case.*(passed|failed)|Restarting|encountered|TEST (EXECUTE )?(SUCCEEDED|FAILED)" | cut -c1-600
+          tail -50 "$RUNNER_TEMP/all.log" | cut -c1-500
+          find ~/Library/Logs "$HOME/Library/Developer/CoreSimulator/Devices/$ID/data/Library/Logs" \( -name "*King*.ips" -o -name "*WebKit*.ips" \) -mmin -25 2>/dev/null | head -5 | tr '\n' '\0' | xargs -0 python3 -I "$RUNNER_TEMP/crash.py"
+      - if: always()
+        run: ios/ci/pictures.sh "$RUNNER_TEMP/pictures" "ios17.0-small"
