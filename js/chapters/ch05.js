@@ -20,7 +20,7 @@ Object.assign(CAST,{
   ch05_forebee:{name:'FOREBEE',sprite:'bug:ch05_forebee',v:1.25},ch05_mabel:{name:'SERGEANT MABEL',sprite:'bug:ch05_mabel',v:.75},
   ch05_matron:{name:'MATRON',sprite:'bug:ch05_matron',v:1.2},ch05_moth:{name:'"BRENDA"',sprite:'bug:ch05_moth',v:.65},
   ch05_brenda:{name:'BRENDA',sprite:'bug:honeybee',v:1.3},c5_que:{name:'A PATIENT BEE',sprite:'bug:honeybee',v:1.15},ch05_grub:{name:'GRUB',sprite:null,v:1.9},ch05_drone:{name:'BARRY',sprite:'bug:ch05_drone',v:.7},ch05_barry:{name:'BARRY',sprite:'bug:ch05_drone',v:.7},
-  ch05_saffron:{name:'SAFFRON',sprite:'woman4',v:1.2},ch05_rye:{name:'FARMER RYE',sprite:'man3',v:.75},ch05_orla:{name:'ORLA',sprite:'old2',v:.9},
+  ch05_saffron:{name:'SAFFRON',sprite:'woman4',v:1.2},ch05_rye:{name:'FARMER RYE',sprite:'man3',v:.75},ch05_orla:{name:'ORLA',sprite:'old1',v:.9},
   ch05_plum:{name:'MRS. PLUM',sprite:'woman1',v:1.15},ch05_des:{name:'UNCLE DES',sprite:'man5',v:.8},ch05_clover:{name:'CLOVER',sprite:'woman5',v:1.05},
   ch05_buzz:{name:'BUZZ',sprite:'kid1',v:1.6},ch05_fennel:{name:'APPRENTICE FENNEL',sprite:'kid4',v:1.35},ch05_perry:{name:'PICKER PERRY',sprite:'man2',v:.9},ch05_wren:{name:'HIKER WREN',sprite:'hiker',v:1},
 });
@@ -648,7 +648,7 @@ defMap('hivemeadow',{
     // anyone for a fight
     {id:'ch05_fennel',x:44,y:14,dir:'left',if:()=>!c5Night(),trainer:{sight:4,bg:'meadow',money:420,if:()=>c5R('c5_bees'),team:[['honeybee',22],['ladybug',22],['honeybee',23]],before:'I\'m going to be a *beekeeper!* I\'ve got the hat! I *borrowed* the bees!',won:'Bees one, me zero. Same as every day.',after:'You lift the lid *slowly*. That\'s all I\'ve learned. It\'s been a year.'}},
     {id:'ch05_perry',x:53,y:17,dir:'right',if:()=>!c5Night(),trainer:{sight:4,bg:'meadow',money:400,if:()=>c5R('c5_bees'),team:[['stinkbug',22],['weevil',23]],get before(){return flag('c5_f_south')?'The spider up there finally stopped crying. Now it\'s *too* quiet. Fight me.':'There\'s a spider up there who\'s been *sobbing* all week. Cheer me up. Fight me.';},won:'That did it. I feel *much* better.',after:'There\'s a worm in every apple this year. I\'ve started *introducing* myself.'}},
-    {id:'ch05_wren',x:17,y:39,dir:'up',if:()=>!c5Night(),trainer:{sight:6,get bg(){return flag(c5Gone)?'meadow':'quiet';},money:440,if:()=>c5R('c5_bees'),team:[['hawkmoth',23],['cicada',23]],get before(){return flag(c5Gone)?'My name is *WREN!* I\'ve been trying to tell people for a *week!*':'(She\'s telling you her name. No sound comes out. She wants to *fight*. That part\'s clear.)';},get won(){return flag(c5Gone)?'I *lost!* And I heard every second of it!':'...!';}},talk:c5Wren},
+    {id:'ch05_wren',x:17,y:39,dir:'up',if:()=>!c5Night(),trainer:{sight:6,get bg(){return flag(c5Gone)?'meadow':'quiet';},money:440,if:()=>c5R('c5_bees'),team:[['hawkmoth',23],['cicada',23]],get before(){return flag(c5Gone)?'My name is *WREN!* I\'ve been trying to tell people for a *week!*':'(He\'s telling you his name. No sound comes out. He wants to *fight*. That part\'s clear.)';},get won(){return flag(c5Gone)?'I *lost!* And I heard every second of it!':'...!';}},talk:c5Wren},
   ],
   exits:[
     {x:63,y:30,w:1,h:3,to:'mosswick',at:'west',dir:'right'},
@@ -696,7 +696,7 @@ async function c5Rye(s){const R='ch05_rye';
   const n=[0,1,2].filter(i=>flag('c5_bit'+i)).length;if(n<3)return s.say(R,n?`${n===1?'One thing':'Two things'}. That's not evidence, that's *litter*. Try the *tall* stuff.`:'Look around the edges. In the *tall* stuff.');
   await s.say(R,'Tape. A badge. A *pen*. ...It\'s the *town council*, isn\'t it.');await s.give('growjelly',1);await s.give('coffee',2);setFlag('c5_rye2');}
 async function c5Scope(s){await s.read(c5Night()?'You look up. Something up there turns its lights *off*, a little too late.':c5Done()?'Stars, one moon, and a gap where something used to be parked.':'There\'s one cloud that never moves. All the others go *around* it.');}
-async function c5Wren(s){if(!flag(c5Gone))return s.say('ch05_wren','She offers you half a cookie. It has no crunch.');if(!flag('c5_wrenok')){setFlag('c5_wrenok');await s.say('ch05_wren','...and THAT was slide *forty*. You\'re a great audience. You didn\'t say a *word*.');await s.give('honey',2);return;}return s.say('ch05_wren',c5Over()?'I added a slide. It\'s of *you*. You\'re a little blurry.':'Now I\'ve lost my place. I\'ll have to start over from slide *one*.');}
+async function c5Wren(s){if(!flag(c5Gone))return s.say('ch05_wren','He offers you half a cookie. It has no crunch.');if(!flag('c5_wrenok')){setFlag('c5_wrenok');await s.say('ch05_wren','...and THAT was slide *forty*. You\'re a great audience. You didn\'t say a *word*.');await s.give('honey',2);return;}return s.say('ch05_wren',c5Over()?'I added a slide. It\'s of *you*. You\'re a little blurry.':'Now I\'ve lost my place. I\'ll have to start over from slide *one*.');}
 /** He's got the suit and everything. */
 async function c5Buzz(s,e){const B='ch05_buzz';
   if(c5Night())return s.say(B,'It\'s past my bedtime. Bees don\'t *have* bedtimes.');
@@ -811,7 +811,7 @@ async function c5Panto(s){
   const f=s.spawn({id:F,sprite:'ch05pf',x:20,y:38,dir:'right'}),b=s.spawn({id:B,sprite:'ch05pb',x:18,y:38,dir:'right'});f.solid=b.solid=false;f.py=b.py=39*16;
   const both=async(n,F,B)=>{const L=[[f,F],[b,B]].filter(q=>q[1]).map(([e,[x,y]])=>({e,x,y,X:e.px,Y:e.py}));for(const q of L)q.e.moving=true;for(let i=1;i<=n;i++){for(const{e,x,y,X,Y}of L){e.px=lerp(X,x*16,i/n);e.py=lerp(Y,y*16,i/n);}if(i%9===0)s.sfx('step',{vol:.6});await s.wait(1);}for(const{e,x,y}of L){e.x=x;e.y=y;e.moving=false;}};
   s.music('swatco');s.face('player','left');s.face(M,'left');await both(56,[20,34],[18,34]);s.sfx('ding');
-  await s.say(F,'Buzz. We are *one* bee.',A);await s.say(M,'Six legs. And look at those *shoulders!* In you go, sir.');
+  await s.say(F,'Buzz. We are *one* bee.',A);await s.say(M,'Six legs. And look at those *shoulders!* In you go, {sir|ma\'am}.');
   World.panTo(20,29,40);await both(44,[20,29],[18,29]);s.music(null);CH5.stare=[19,29];await s.wait(40);
   await s.say(F,'*Bees*, Nella. *All* of them. They\'re *looking*. Go *back!*',A);
   s.jump(F,4);s.jump(B,4);s.music('swatbattle');await s.say(B,'I *AM* the back!',O);

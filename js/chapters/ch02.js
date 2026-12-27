@@ -193,9 +193,9 @@ defObj('ch02_sleeper',{w:1,h:2,draw(X,x,y,t,o){const im=objArt(OBJ.bed,o._q||(o.
 
 // ── people ──────────────────────────────────────────────────
 Object.assign(CAST,{
-  c2_frog:{name:'THE LORD CHANCELLOR',sprite:'frog',v:.45},c2_mo:{name:'SPLASH KID MO',sprite:'kid3',v:1.5},c2_june:{name:'ANGLER JUNE',sprite:'fisher',v:1.05},c2_wyn:{name:'REEDCUTTER WYN',sprite:'man2',v:.85},c2_enid:{name:'ENID',sprite:'old2',v:1.1},
-  c2_dennis:{name:'ROYAL GUARD DENNIS',sprite:'kid1',v:1.45},c2_rod:{name:'ANGLER ROD',sprite:'man5',v:.7},c2_pru:{name:'HARBORMASTER PRU',sprite:'woman4',v:.95},c2_fitz:{name:'KEEPER FITZ',sprite:'old1',v:.65},c2_duck:{name:'MRS. DUCKETT',sprite:'woman3',v:1.05},
-  c2_tess:{name:'BIG TESS',sprite:'woman5',v:.8},c2_lou:{name:'LAUNDRY LOU',sprite:'woman1',v:1.15},c2_hal:{name:'HALF-PRICE HAL',sprite:'man4',v:.95},c2_gill:{name:'GILL',sprite:'chef',v:.9},c2_mei:{name:'MEI',sprite:'woman2',v:1.2},c2_seasick:{name:'TOURIST',sprite:'man3',v:1},c2_squeeze:{name:'ACCORDION BO',sprite:'musician',v:.9},c2_finn:{name:'FINN',sprite:'man1',v:1},c2_briggs:{name:'CAPTAIN BRIGGS',sprite:'old1',v:.6},c2_bea:{name:'PAD-HOPPER BEA',sprite:'kid2',v:1.55},c2_dot:{name:'DIVER NESS',sprite:'woman2',v:1.1},c2_olive:{name:'OLIVE',sprite:'old2',v:1.15},c2_bubs:{name:'BUBS',sprite:'kid4',v:1.6},
+  c2_frog:{name:'THE LORD CHANCELLOR',sprite:'frog',v:.45},c2_mo:{name:'SPLASH KID MO',sprite:'kid3',v:1.5},c2_june:{name:'ANGLER JUNE',sprite:'fisher',v:1.05},c2_wyn:{name:'REEDCUTTER WYN',sprite:'man2',v:.85},c2_enid:{name:'ENID',sprite:'old1',v:1.1},
+  c2_dennis:{name:'ROYAL GUARD DENNIS',sprite:'kid1',v:1.45},c2_rod:{name:'ANGLER ROD',sprite:'man5',v:.7},c2_pru:{name:'HARBORMASTER PRU',sprite:'woman4',v:.95},c2_fitz:{name:'KEEPER FITZ',sprite:'old2',v:.65},c2_duck:{name:'MRS. DUCKETT',sprite:'woman3',v:1.05},
+  c2_tess:{name:'BIG TESS',sprite:'woman5',v:.8},c2_lou:{name:'LAUNDRY LOU',sprite:'woman1',v:1.15},c2_hal:{name:'HALF-PRICE HAL',sprite:'man4',v:.95},c2_gill:{name:'GILL',sprite:'chef',v:.9},c2_mei:{name:'MEI',sprite:'woman2',v:1.2},c2_seasick:{name:'TOURIST',sprite:'man3',v:1},c2_squeeze:{name:'ACCORDION BO',sprite:'musician',v:.9},c2_finn:{name:'FINN',sprite:'man1',v:1},c2_briggs:{name:'CAPTAIN BRIGGS',sprite:'old1',v:.6},c2_bea:{name:'PAD-HOPPER BEA',sprite:'kid2',v:1.55},c2_dot:{name:'DIVER NESS',sprite:'woman2',v:1.1},c2_olive:{name:'OLIVE',sprite:'old1',v:1.15},c2_bubs:{name:'BUBS',sprite:'kid4',v:1.6},
 });
 
 // ── quests ──────────────────────────────────────────────────
@@ -558,7 +558,7 @@ place('lily_tackle',{
   exits:[{x:6,y:9,w:2,h:1,to:'lilyport',at:[36,20],dir:'down',fixed:true}],
 });
 // The night before a regatta there is somebody in every bed.
-const BEDS=[[1,0,'man4','He is asleep with his arms around an *oar*.'],[3,2,'fisher','She brought her own pillow. It\'s made of *pond weeds*.'],[5,3,'kid2','He is wearing his life jacket. In *bed*.'],[14,0,'frog'],[16,1,'player'],[18,2,'woman5','A note on her pillow: *"DO NOT WAKE ME UP BEFORE THE RACE."*']];
+const BEDS=[[1,0,'man4','He is asleep with his arms around an *oar*.'],[3,2,'fisher','She brought her own pillow. It\'s made of *pond weeds*.'],[5,3,'kid2','She is wearing her life jacket. In *bed*.'],[14,0,'frog'],[16,1,'player'],[18,2,'woman5','A note on her pillow: *"DO NOT WAKE ME UP BEFORE THE RACE."*']];
 const abed=who=>who==='player'?!!flag('c2_night'):who==='frog'?!!flag('c2_night')&&chancellor():questReached('c2_inn')&&!isMorning();
 place('lily_inn',{
   name:'THE DRY SOCK INN',theme:'ch02_hut',music:'lilyport',start:[9,12],startDir:'up',gates:{door:[9,12]},nohatch:true,

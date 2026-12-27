@@ -376,7 +376,7 @@ async function liftUp1(s){s.sfx('chime');await s.say('lift9','(Going up. ...Ah. 
 
 // ═════════════ floor 13 ═════════════
 const dancer=(id,sp,x,y,o={})=>Object.assign({id,sprite:'ch09:h-'+sp,x,y,dir:'down',noturn:true,dance:true},o);
-const deaf9=f=>async(s,e)=>{if(!flag('c9_phones')){await s.read('They point at their *headphones*, and then at the woman by the rack of them.');return;}await f(s,e);};
+const deaf9=f=>async(s,e)=>{if(!flag('c9_phones')){await s.read(`${/woman|old1/.test(e.sprite)?'She points at her':'He points at his'} *headphones*, and then at the woman by the rack of them.`);return;}await f(s,e);};
 defMap('swatdisco',{
   name:()=>flag('c9_phones')?'FLOOR 13, "STORAGE"':'FLOOR 13',theme:'ch09_disco',bg:'neon',music:()=>flag('c9_phones')?'neon':null,light:'#8474d0',lantern:40,start:[2,3],startDir:'down',gates:{lift:[2,3],up:[14,3]},norun:false,
   /*ROWS swatdisco*/rows:[

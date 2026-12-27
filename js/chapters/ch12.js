@@ -321,8 +321,8 @@ extendMap('mosswick',{
     {id:'d_stein',name:'STEINBECK',sprite:'camel',x:16,y:31,dir:'right',if:launch,talk:async s=>{if(flag('c12_stein')){await s.say('steinbeck','(It looks at the sack. It looks at you. It *trusts* you. Slightly.)');return;}await s.read('The camel drops an *envelope* into the sack. It has been chewed with great care.');setFlag('c12_stein');}},
     {id:'d_marge',name:'MARGE, DISPATCH',sprite:'woman4',x:32,y:33,dir:'right',if:launch,talk:s=>s.say('d_marge',"Car Nine! You are *double-parked!* On a *DUCK!*")},
     {id:'d_pett',name:'MR. PETTIBONE',sprite:'pettibone',x:33,y:13,dir:'down',if:launch,talk:one('pettibone',"I've put a sign on your bed. *BACK SOON.* I would like that to be historically accurate.")},
-    {id:'d_agnes',name:'AGNES',sprite:'old2',x:13,y:23,dir:'right',if:launch,talk:s=>s.say('d_agnes',"A *spaceship*. In our duck pond. Don't you dare tell anyone I said it was *pretty*.")},
-    {id:'d_wendell',name:'WENDELL',sprite:'old1',x:29,y:22,dir:'left',if:launch,talk:s=>s.say('d_wendell',"Flying saucers. Forty years I've *told* them. Now what do I *do?*")},
+    {id:'d_agnes',name:'AGNES',sprite:'old1',x:13,y:23,dir:'right',if:launch,talk:s=>s.say('d_agnes',"A *spaceship*. In our duck pond. Don't you dare tell anyone I said it was *pretty*.")},
+    {id:'d_wendell',name:'WENDELL',sprite:'old2',x:29,y:22,dir:'left',if:launch,talk:s=>s.say('d_wendell',"Flying saucers. Forty years I've *told* them. Now what do I *do?*")},
     {id:'d_baker',name:'BAKER',sprite:'chef',x:10,y:21,dir:'down',if:launch,talk:gift('d_baker','c12_g4',"Launch buns! It's a Napper, but standing *up*.",'leafwrap',2,"The pointy end's the *front*.")},
     {id:'d_tour',name:'TOURIST',sprite:'man3',x:31,y:35,dir:'right',if:launch,talk:s=>s.say('d_tour',"Best village we've ever been to. *Terrible* parking.")},
     {id:'d_ant',name:'ONE OF US',sprite:'bug:armyant',bugSprite:'armyant',x:19,y:22,dir:'down',if:launch,talk:s=>s.say('d_ant',"We came. *All eleven million* of us. Please look where you are standing.")},
@@ -901,7 +901,7 @@ async function quib(s){
 }
 async function coat(s){
   if(flag('beat12_coat'))return s.say('ch12_coat','I am mailing a normal *thing*. (It\'s a cake, for *mom*. She\'s in line. She doesn\'t know we\'re *behind* her.)',{pic:null});
-  await s.say('ch12_coat','Hello. I am *one* customer. I am tall. (*Ow!*) ...He *knows!* Get him! (*You* get him!)',{pic:null});
+  await s.say('ch12_coat','Hello. I am *one* customer. I am tall. (*Ow!*) ...{He|She} *knows!* Get {him|her}! (*You* get {him|her}!)',{pic:null});
   await s.battle({name:'ONE NORMAL CUSTOMER',sprite:'ch12_agent',team:[['igbean',49],['springtail',50],['radiocockroach',51]],bg:'depot',music:'trainer',money:900,intro:'',lose:'*(I want to go home.)*'});
   setFlag('beat12_coat');
 }

@@ -790,7 +790,7 @@ async function chessTalk(s,who){
   const say=t=>s.say(who,t);
   if(n===0){setFlag('c8b_chess',1);setFlag('c8b_from',w?1:2);return say(w?'We haven\'t spoken in ten years. You tell him it\'s *his move*.':'We haven\'t spoken in ten years. You tell her it\'s *her move*.');}
   const from=flag('c8b_from')===1;// true if Ines started it
-  if(n<4&&(n%2===1)===(from===w))return say(n===1?'Well? Go tell *them*. It\'s only the other side of the *table*.':'I\'m not *speaking* to them. You do it.');
+  if(n<4&&(n%2===1)===(from===w))return say(n===1?`Well? Go tell *${w?'him':'her'}*. It's only the other side of the *table*.`:`I'm not *speaking* to ${w?'him':'her'}. You do it.`);
   if(n===1){setFlag('c8b_chess',2);return say(from?'*My* move? She took my *king!* You tell her I want it *back*.':'*My* move? He lost my *king!* You tell him I want an *apology*.');}
   setFlag('c8b_chess',4);await say('*I* never touched it! There\'s a *salt shaker* where the king should be. Go *look*.');
 }
