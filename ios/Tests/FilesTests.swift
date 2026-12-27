@@ -10,7 +10,7 @@ final class FilesTests: XCTestCase {
         let fm = FileManager.default
         try fm.createDirectory(at: root.appendingPathComponent("js/core"), withIntermediateDirectories: true)
         try fm.createDirectory(at: root.appendingPathComponent("assets"), withIntermediateDirectories: true)
-        for (name, text) in ["index.html": "<p>hi", "style.css": "p{}", "js/core/main.js": "1", "assets/title.mp3": "0123456789", "assets/a.png": "x", "assets/f.woff2": "x",
+        for (name, text) in ["index.html": "<p>hi", "style.css": "p{}", "js/core/main.js": "1", "assets/a.png": "x", "assets/f.woff2": "x",
                              ".hidden": "no", "js/.git": "no", "notes.md": "no", "../secret.txt": "secret"] {
             try Data(text.utf8).write(to: root.appendingPathComponent(name))
         }
@@ -28,7 +28,7 @@ final class FilesTests: XCTestCase {
     }
 
     func testTypesAndHeaders() {
-        for (path, type) in ["index.html": "text/html", "style.css": "text/css", "js/core/main.js": "text/javascript", "assets/title.mp3": "audio/mpeg",
+        for (path, type) in ["index.html": "text/html", "style.css": "text/css", "js/core/main.js": "text/javascript",
                              "assets/a.png": "image/png", "assets/f.woff2": "font/woff2", "app-state.js": "text/javascript"] {
             let t = get("kotb://game/" + path)
             XCTAssertEqual(t.head?.statusCode, 200, path)
@@ -63,21 +63,6 @@ final class FilesTests: XCTestCase {
         var r = URLRequest(url: GameFiles.start)
         r.httpMethod = "POST"
         XCTAssertEqual(files.answer(to: r).status, 405)
-    }
-
-    func testPieces() {
-        func piece(_ range: String) -> (Int?, String, String?) {
-            let t = get("kotb://game/assets/title.mp3", ["Range": range])
-            XCTAssertEqual(t.head?.value(forHTTPHeaderField: "Content-Length"), String(t.body.count), range)
-            return (t.head?.statusCode, String(decoding: t.body, as: UTF8.self), t.head?.value(forHTTPHeaderField: "Content-Range"))
-        }
-        for (range, status, text, says) in [("bytes=0-1", 206, "01", "bytes 0-1/10"), ("bytes=3-", 206, "3456789", "bytes 3-9/10"), ("bytes=-4", 206, "6789", "bytes 6-9/10"),
-                                            ("bytes=8-100", 206, "89", "bytes 8-9/10"), ("bytes=-100", 206, "0123456789", "bytes 0-9/10"), ("bytes=9-9", 206, "9", "bytes 9-9/10")] {
-            let p = piece(range)
-            XCTAssertEqual(p.0, status, range); XCTAssertEqual(p.1, text, range); XCTAssertEqual(p.2, says, range)
-        }
-        for range in ["bytes=10-", "bytes=-0", "bytes=99-100"] { let p = piece(range); XCTAssertEqual(p.0, 416, range); XCTAssertEqual(p.1, ""); XCTAssertEqual(p.2, "bytes */10") }
-        for range in ["bytes=", "bytes=-", "bytes=5-2", "bytes=a-b", "bytes=0-1,3-4", "lines=1-2", "bytes=--1", "bytes=99999999999999999999-", "bytes=+1-2"] { let p = piece(range); XCTAssertEqual(p.0, 200, range); XCTAssertEqual(p.1, "0123456789", range) }
     }
 
     func testAStoppedTaskIsLeftAlone() {

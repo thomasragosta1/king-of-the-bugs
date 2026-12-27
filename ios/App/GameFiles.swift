@@ -10,23 +10,22 @@ final class GameFiles: NSObject, WKURLSchemeHandler {
 
     /// Nothing may be loaded from or sent to anywhere but the app. 'unsafe-inline' is for the small scripts js/manifest.js writes into the page.
     static let policy = ["default-src 'none'", "script-src kotb: 'unsafe-inline'", "style-src kotb: 'unsafe-inline'", "img-src kotb: data: blob:",
-                         "font-src kotb:", "media-src kotb: data: blob:", "connect-src kotb:", "base-uri 'none'", "form-action 'none'",
+                         "font-src kotb:", "connect-src kotb:", "base-uri 'none'", "form-action 'none'",
                          "frame-src 'none'", "object-src 'none'", "worker-src 'none'"].joined(separator: "; ")
 
     /// iOS throws away a style sheet or a script that comes with the wrong type.
     static let types = ["html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8",
                         "json": "application/json; charset=utf-8", "txt": "text/plain; charset=utf-8", "png": "image/png", "jpg": "image/jpeg",
-                        "gif": "image/gif", "svg": "image/svg+xml", "woff2": "font/woff2", "mp3": "audio/mpeg", "m4a": "audio/mp4"]
+                        "gif": "image/gif", "svg": "image/svg+xml", "woff2": "font/woff2"]
 
     struct Answer {
         var status: Int
         var type = "text/plain; charset=utf-8"
         var data = Data()
-        var more: [String: String] = [:]
 
         var headers: [String: String] {
             ["Content-Type": type, "Content-Length": String(data.count), "Content-Security-Policy": GameFiles.policy,
-             "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"].merging(more) { $1 }
+             "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"]
         }
         static func no(_ status: Int, _ text: String) -> Answer { Answer(status: status, data: Data(text.utf8)) }
     }
@@ -46,9 +45,9 @@ final class GameFiles: NSObject, WKURLSchemeHandler {
               url.port == nil, url.user == nil, url.password == nil else { return .no(404, "Not here") }
         let path = url.path(percentEncoded: true)   // the query (?v=2.5.0) is not part of it
         if path == "/app-state.js" { return Answer(status: 200, type: Self.types["js"]!, data: state()) }
-        guard let file = file(path), let type = Self.types[file.pathExtension.lowercased()], let all = try? Data(contentsOf: file, options: .mappedIfSafe)
+        guard let file = file(path), let type = Self.types[file.pathExtension.lowercased()], let data = try? Data(contentsOf: file, options: .mappedIfSafe)
         else { return .no(404, "Not here") }
-        return Self.cut(all, type, request.value(forHTTPHeaderField: "Range"))
+        return Answer(status: 200, type: type, data: data)
     }
 
     /// The file for a path, or nil. The game's own names are plain, so anything else is a trick: percent signs, dots in front, empty steps.
@@ -67,24 +66,6 @@ final class GameFiles: NSObject, WKURLSchemeHandler {
              UInt8(ascii: "."), UInt8(ascii: "-"), UInt8(ascii: "_"): return true
         default: return false
         }
-    }
-
-    /// The whole file, or the piece a player for sound and film asks for ("bytes=0-1"). A Range that makes no sense is ignored, as the web's rules say.
-    static func cut(_ all: Data, _ type: String, _ range: String?) -> Answer {
-        let whole = Answer(status: 200, type: type, data: all, more: ["Accept-Ranges": "bytes"])
-        guard let range, range.hasPrefix("bytes=") else { return whole }
-        let ends = range.dropFirst(6).split(separator: "-", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
-        guard ends.count == 2, ends.allSatisfy({ $0.utf8.allSatisfy { (48...57).contains($0) } && $0.count < 16 }) else { return whole }
-        let from: Int, to: Int
-        switch (Int(ends[0]), Int(ends[1])) {
-        case let (a?, b?): if b < a { return whole }; from = a; to = min(b, all.count - 1)
-        case let (a?, nil): from = a; to = all.count - 1
-        case let (nil, n?): from = n == 0 ? all.count : max(0, all.count - n); to = all.count - 1   // the last n bytes
-        default: return whole
-        }
-        guard from < all.count else { return Answer(status: 416, type: type, more: ["Content-Range": "bytes */\(all.count)"]) }
-        let piece = all.subdata(in: all.startIndex + from ..< all.startIndex + to + 1)
-        return Answer(status: 206, type: type, data: piece, more: ["Accept-Ranges": "bytes", "Content-Range": "bytes \(from)-\(to)/\(all.count)"])
     }
 
     // MARK: WKURLSchemeHandler

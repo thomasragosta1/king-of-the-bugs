@@ -45,7 +45,6 @@ import WebKit
         c.serviceWorker='serviceWorker' in navigator;c.dpr=devicePixelRatio;c.touch=matchMedia('(pointer:coarse)').matches;c.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
         try{localStorage.setItem('t','1');c.localStorage=localStorage.getItem('t');localStorage.removeItem('t');}catch(e){c.localStorage=String(e);}
         const a=new AudioContext();await new Promise(r=>setTimeout(r,500));c.audioWithoutATap=a.state;const t0=a.currentTime;await new Promise(r=>setTimeout(r,300));c.audioClockRuns=a.currentTime>t0;a.close();
-        const m=await fetch('assets/title.mp3');if(m.ok){const b=await m.arrayBuffer();c.mp3Bytes=b.byteLength;const d=await new OfflineAudioContext(2,1,44100).decodeAudioData(b);c.mp3Seconds=Math.round(d.duration);}
         const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n);c.home=g('--home');c.screen=[innerWidth,innerHeight];c.canvas=[SCREEN.width,SCREEN.height,SCREEN.style.width,SCREEN.style.height];c.wasFocused=document.hasFocus();c.agent=navigator.userAgent;
         const f0=Main.frame,p0=performance.now();await new Promise(r=>setTimeout(r,3000));c.fps=Math.round((Main.frame-f0)/(performance.now()-p0)*1000);return JSON.stringify(c);
         """) as? String
@@ -93,6 +92,8 @@ import WebKit
         }
         let long = try await game.js("return [await webkit.messageHandlers.app.postMessage({do:'set',k:'a',v:'x'.repeat(4*1024*1024+1)}),await webkit.messageHandlers.app.postMessage({do:'set',k:'a',v:'x'.repeat(4*1024*1024)})]") as? [Bool]
         XCTAssertEqual(long, [false, true])
+        let how = try await game.js("const o=[];for(const n of[2e4,2e5,4e6]){const v='x'.repeat(n),t=performance.now();await webkit.messageHandlers.app.postMessage({do:'set',k:'b',v});o.push(n/1000+' KB: '+(performance.now()-t).toFixed(0)+' ms');}return o.join(', ')") as? String
+        print("PROBE a save from the page to the disk: \(how ?? "")")
         let exact = try await game.js("return (await webkit.messageHandlers.app.postMessage({do:'buzz',ms:10}))===true")
         XCTAssertEqual(exact as? Bool, true, "true is really true")
         XCTAssertEqual(game.vault.all().keys.filter { $0 == "a" }, ["a"])

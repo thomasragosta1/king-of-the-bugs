@@ -8,7 +8,7 @@ import XCTest
     /// What App/Probe.swift says about the game
     struct Look: Decodable {
         var scene: String, busy: Bool, quest: String, map: String, x: Int, y: Int, slot: Int, errors: Int
-        var picture: [Double], pad: [Double], a: [Double], b: [Double], menu: [Double], box: [Double]?, app: Bool, scroll: [Double]
+        var picture: [Double], pad: [Double], a: [Double], b: [Double], menu: [Double], box: [Double]?, app: Bool, focus: Bool, scroll: [Double]
     }
 
     override func setUp() async throws {
@@ -117,6 +117,7 @@ import XCTest
         XCUIDevice.shared.orientation = .portrait
         let back = try until("the same place as before") { $0.scene == "world" && $0.picture[0] < 40 && $0.map == there.map }
         XCTAssertEqual(back.errors, 0)
+        XCTAssertTrue(back.focus, "without this a keyboard or a game controller does nothing")
         Thread.sleep(forTimeInterval: 1)
         shot("back-again")
         XCTAssertTrue(app.state == .runningForeground)
