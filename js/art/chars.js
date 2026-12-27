@@ -284,6 +284,26 @@ topknot:[
 '................ .......xxxxxxx.. ..xxxxxxxxxxxx..',
 '................ ..........xxxx.. ..xxxxxxxxxxxx..',
 '................ ..........xxx... ...xxxxxxxxxx...'],
+sidetail:[ // the girl you can play: a swept fringe, a lock down each cheek, and all the rest in HAIR_TAIL
+'.....xxxxxx..... .....xxxxxxx.... .....xxxxxx.....',
+'...xxxxxxxxxx... ...xxxxxxxxxx... ...xxxxxxxxxx...',
+'..xxxxxxxxxxxx.. ..xxxxxxxxxxxx.. ..xxxxxxxxxxxx..',
+'..xxxxxxxdxxxx.. ..xxxxdxxxxxxx.. ..xxxxxxxxdxxx..',
+'..xxxxxxd.xxxx.. ..xxxd.xxxddxx.. ..xxxxxxddxxxx..',
+'..xxx......xxx.. ..xx...xxdxxxx.. ..xxxxddxxxxxx..',
+'..xx........xx.. .......xx.xxxx.. ..xddxxxxxxxxx..',
+'..xx........xx.. .......xx..xx... ..xxxxxxxxxxxx..',
+'..xx........xx.. .......xx....... ...xxxxxxxxxx...',
+'...x........x... ........x....... ................'],
+};
+/** Hair that hangs off the head and swings with every step, drawn whatever is on top (even under a wrestling mask). Per view: where its first
+ *  column and row are, seen from the skull; then the rows. b = what holds it together. short = on a small child. */
+const HAIR_TAIL={
+sidetail:{
+  0:[12,4,['.xhh..','bxxhx.','bxxxhx','.xxxhx','..xxhx','..xxhx','..xxxx','..xxxd','..xxd.','..xx..','...x..']],
+  1:[12,3,['.xhh...','bxxxhx.','bxxxxhx','.xxxxhx','..xxxhx','...xxhx','...xxhx','...xxxx','...xxxd','...xxd.','....xd.','....x..']],
+  2:[-2,4,['..hhx.','.hhxxb','hhxxxb','hhxxx.','hhxx..','hxxx..','hxxx..','dxxx..','.dxx..','..xx..','..x...']],
+  short:{0:[12,3,['.xxx..','bxxxx.','bxxxxx','.xxxxx','..xxxd','...xd.']],1:[12,3,['.xxx..','bxxxx.','bxxxxx','.xxxxx','..xxxd','...xd.']],2:[-2,3,['..xxx.','.xxxxb','xxxxxb','xxxxx.','dxxx..','.dx...']]}},
 };
 /** How many rows above the skull each mask starts (default 1) */
 const HAIR_UP={bun:3,mohawk:3,quiff:2,flat:1,topknot:4,afro:2};
@@ -537,6 +557,9 @@ function owMask(p,rows,view,pal,x,y,up,o={}){
       if(o.shine&&t===2&&sk>=1&&sk<=2&&i>=4&&i<=6+(2-sk))t=sk===1?4:3;
       p.set(x+i,y+sk,r[t]);}}
 }
+/** The loose part of a haircut: left behind a little when the head goes down, and out to the side on every other step */
+function owTail(p,S,q){const T=HAIR_TAIL[S.hairStyle];if(!T)return;const[x,y,rows]=(S.build==='kid'?T.short:T)[q.view],v=q.view,dx=q.fr===2?(v===2?-1:1):0,g=['','',''];g[v]=1;
+  owMask(p,rows.map(r=>g.map(k=>k?r:'.').join(' ')),v,{x:S.hairR,d:S.hairR[0],h:S.hairR[3],b:S.bandR[2]},x+dx+q.lean+(q.run&&v===1?1:0),q.hy+y-(q.fr?1:0),0);}
 /** Skull rows as [first col, last col] */
 const SKULL=[[4,11],[3,12],[2,13],[2,13],[2,13],[2,13],[2,13],[3,12],[4,11]];
 
@@ -780,12 +803,13 @@ function owPerson(p,S,view,fr,o={}){
   if(S.top!=='poncho'){if(view===1)owArmSide(p,S,q,true);else if(!o.noarms){owArmFB(p,S,q,-1);if(!o.oneArm)owArmFB(p,S,q,1);}}
   else if(view!==1){const c=S.skinR;p.set(4,q.hip-1+(fr===2?0:0),c[3]);p.set(11,q.hip-1,c[2]);}
   p.at(OW.X,0);
-  if(S.mask){owHead(p,S,q);owMaskHead(p,S,q);}
+  if(S.mask){owHead(p,S,q);owTail(p,S,q);owMaskHead(p,S,q);}
   else{
     owHead(p,S,q);
     const pal={x:S.hairR,d:S.hairR[0],s:mixHex(S.skinR[2],S.hairR[0],.35)},hat=S.hat,clip=hat?HAT_CLIP[hat]:undefined;
     if(clip===undefined||clip<90)owMask(p,hair,view,pal,q.lean,q.hy,hup,{shine:!clip||clip<2,below:clip});
     if(S.streak){const c=ramp(S.streak);if(view===0){p.rect(q.lean+10,q.hy+1,2,1,c[3]);p.rect(q.lean+11,q.hy+2,2,2,c[2]);p.rect(q.lean+12,q.hy+4,2,2,c[2]);}else if(view===1)p.rect(q.lean+3,q.hy+2,3,2,c[2]);else p.rect(q.lean+3,q.hy+2,2,4,c[2]);}
+    owTail(p,S,q);
     if(hat&&HATS_OW[hat]){if(hat==='veil')owVeil(p,q,S.veilDown);
       const dk=S.hatR[0];owMask(p,HATS_OW[hat],view,{a:S.hatR,b:S.hat2R,c:S.hat3R,d:dk},q.lean,q.hy,HAT_UP[hat]);}
     if(S.antennae){const h=q.hy-3,x=q.lean;for(const[i,d]of view===1?[[6,-1],[8,1]]:[[5,-1],[10,1]]){p.set(x+i,h,INKY);p.set(x+i+d,h-1,INKY);p.set(x+i+d*2,h-2,'#f8a048');}}
@@ -817,7 +841,11 @@ const PANTS_BY_GEAR={jeans:{bottom:'pants',bottomC:'#3f6cc0'},khaki:{bottom:'pan
 const WADERS={bottom:'pants',bottomC:'#7f8a4a',cargo:false,boots:true,shoes:'#4a5236',waders:true};
 const TOOLS_BY_GEAR={backpack:['backpack','#2f9a90','#7a4a28'],net:['net'],jar:['jar'],magnifier:['magnifier'],rake:['rake'],guitar:['guitar','#d06a2c']};
 /** The player's look: a base body plus whatever gear is worn. New clothes: add the item to GEAR and its look to Chars.looks.hat/jacket/pants/tool. */
-function playerSpec(gear){const g=Object.assign({hat:'cap',jacket:'red',pants:'jeans',tool:'backpack'},gear||(typeof G!=='undefined'&&G.gear)||{}),base=CHARS.player;
+/** Who the hero is: 'girl', or anybody else is the guy (saves from before there was a choice say nothing) */
+const whoIs=w=>(w||(typeof G!=='undefined'&&G.who))==='girl'?'girl':'guy';
+/** One of the cast as this hero. player and player_kid carry a second look in `girl` */
+const castAs=(id,who)=>{const d=CHARS[id];return d&&d.girl&&whoIs(who)==='girl'?Object.assign({},d,d.girl):d;};
+function playerSpec(gear,who){const g=Object.assign({hat:'cap',jacket:'red',pants:'jeans',tool:'backpack'},gear||(typeof G!=='undefined'&&G.gear)||{}),base=castAs('player',who);
   return Object.assign({},base,HATS_BY_GEAR[g.hat]||{},TOPS_BY_GEAR[g.jacket]||TOPS_BY_GEAR.red,PANTS_BY_GEAR[g.pants]||PANTS_BY_GEAR.jeans,g.wade?WADERS:null,{extra:TOOLS_BY_GEAR[g.tool]?[TOOLS_BY_GEAR[g.tool]]:[],gear:g});}
 const gearKey=g=>{g=g||(typeof G!=='undefined'&&G.gear)||{};return[g.hat,g.jacket,g.wade?'waders':g.pants,g.tool].join('.');};
 
@@ -828,12 +856,12 @@ function resolve(d){
   S.innerR=ramp(S.innerC||'#f0ece0');S.sleeveR=S.sleeveC?ramp(S.sleeveC):S.top==='bare'?S.skinP:S.topR;S.bottomR=ramp(S.bottomC);S.shoesR=ramp(S.shoes);
   S.skirtR=S.skirtC?ramp(S.skirtC):null;S.beardR=ramp(S.beardC||S.hair);S.hatR=ramp(S.hatC||'#d84838');S.hat2R=ramp(S.hatC2||'#f4ead8');S.hat3R=ramp(S.hatC3||'#fbf4e8');
   S.maskR=S.maskC?ramp(S.maskC):null;S.mask2R=S.mask2C?ramp(S.mask2C):null;S.gloveR=S.glove?ramp(S.glove):null;
-  if(S.sash)S.sash=ramp(S.sash);
+  if(S.sash)S.sash=ramp(S.sash);S.bandR=ramp(S.bandC||'#f8c838');
   return S;}
 const _spec=new Map();
-function specOf(id,gear){
-  if(id==='player')return resolve(playerSpec(gear));
-  let s=_spec.get(id);if(s)return s;s=resolve(CHARS[id]||stranger(id));_spec.set(id,s);return s;}
+function specOf(id,gear,who){
+  if(id==='player')return resolve(playerSpec(gear,who));
+  const d=castAs(id,who),k=d&&d!==CHARS[id]?id+'.girl':id;let s=_spec.get(k);if(s)return s;s=resolve(d||stranger(id));_spec.set(k,s);return s;}
 /** Unknown id → a stable, ordinary passer-by, so a typo never shows a hole. */
 function stranger(id){let n=7;for(const c of String(id))n=(n*31+c.charCodeAt(0))&0xffffff;const f=(k,a)=>a[Math.floor(hash2(n,k)*a.length)];
   return{skin:f(1,['#fbdcc4','#f4c49c','#dca070','#a86a42','#6e4228']),hair:f(2,['#2a2030','#5a3824','#a85c28','#d8a850','#8a8a98']),hairStyle:f(3,['short','bob','side','curly','pony','buzz','long']),top:f(4,['jacket','tee','stripes','hoodie','shirt']),topC:f(5,['#d85a48','#4a9a58','#4a78c8','#d89a38','#8a58b0']),bottomC:f(6,['#3a4a78','#6a4a34','#4a4a58','#8a7a58']),backdrop:'plain'};}
@@ -938,6 +966,10 @@ under:{front(c,r,S){const q=S.skinR.map(k=>mixHex(k,r[0],.42));c.shape([[20,40],
 bowl:{back(c,r){c.shape([[17,28],[14,37],[18,42],[56,42],[60,36],[57,26],[46,12],[28,12]],r);},front(c,r){const m=c.shape([[15,40,1],[14,28],[18,17],[26,10],[37,8],[49,10],[57,17],[60,28],[60,39,1],[54,30],[44,28],[33,28],[23,32]],r);c.shine([[20,24],[24,16],[33,12],[44,12],[45,15],[34,16],[28,19],[23,27]],r,m);strands(c,r,m,[[[36,12],[33,20],[33,27]],[[46,14],[47,22],[46,28]],[[26,16],[23,24],[22,31]]]);}},
 sleek:{back(c,r){c.shape([[17,24],[12,40],[14,56,1],[26,52],[48,52],[57,60,1],[62,46],[61,32],[56,20],[46,10],[28,10]],r);},
   front(c,r){const m=c.shape([[19,55,1],[14,44],[15,30],[18,18],[26,9],[38,6],[50,9],[58,18],[61,32],[61,48],[56,59,1],[56,46],[53,34],[46,28],[37,25],[30,19,1],[27,27],[23,34],[22,46]],r);c.shine([[19,30],[22,18],[28,13],[28,17],[24,24],[22,34]],r,m,4);c.shine([[34,13],[43,14],[52,20],[56,30],[51,25],[43,18],[34,16]],r,m,4);strands(c,r,m,[[[30,19],[32,12],[36,8]],[[35,18],[46,24],[55,36]],[[24,16],[18,30],[18,46]]]);}},
+sidetail:{front(c,r){const u=c.s<.7?3:0/* no fringe in the eyes when the eyes are this small */,m=c.shape([[25,50,1],[20,43],[17,44,1],[15,32],[17,19],[24,10],[31,7],[33,2,1],[38,6],[45,5,1],[46,8],[54,11],[59,20],[62,31,1],[60,38],[62,47],[56,58,1],[56,48],[54,38],[53,29],[50,34-u,1],[46,25-u],[42,31-u,1],[38,24-u],[33,28-u,1],[31,18-u,1],[28,27],[25,34],[25,42]],r);
+  c.shine([[20,27],[23,16],[31,11],[41,11],[43,14],[33,15],[26,20],[23,29]],r,m);strands(c,r,m,[[[30,20],[33,13],[38,8]],[[36,24],[39,16],[45,10]],[[45,27],[47,19],[51,13]],[[22,24],[19,32],[18,40]],[[57,26],[58,38],[58,48]]]);},
+  tail(c,r,S){const kid=S.build==='kid',m=c.shape(kid?[[17,38],[9,31],[1,35],[-3,46],[1,58,1],[4,53],[7,62,1],[12,54],[17,47]]:[[17,41],[9,36],[1,40],[-4,52],[-4,66],[1,80],[9,84,1],[12,78],[18,80,1],[19,68],[16,57],[18,48]],r,{sh:4});
+    strands(c,r,m,kid?[[[14,40],[5,42],[2,52]],[[15,44],[8,50],[8,58]]]:[[[13,42],[4,48],[2,62],[6,76]],[[15,46],[10,54],[10,68],[13,76]]]);c.shine(kid?[[9,34],[3,37],[0,44],[4,41]]:[[8,39],[2,43],[-1,53],[-1,62],[3,52]],r,m);c.shape([[15,37],[20,39],[21,46],[17,49],[14,44]],S.bandR,{sh:1});}},
 topknot:{back(c,r){const m=c.blobs([[34,3,7,6]]);c.paint(m,r);c.line([[30,3],[34,0],[38,3]],r[3],{in:m});},front(c,r){const m=hairCap(c,r,'swept');strands(c,r,m,[[[48,24],[41,15],[36,9]],[[25,28],[27,18],[33,10]]]);c.dot(35,9,5,1.6,'#d84848');}},
 };
 
@@ -1249,7 +1281,7 @@ function portraitCanvas(id,o){
   const p=new Px(76,76),cu=CUSTOM[id];
   if(cu&&cu.portrait){backdrop(p,cu);p.at(0,0);cu.portrait(p,o.mood,o);p.at(0,0).unclip();}
   else{
-    const S=Object.assign({id},specOf(id,o.gear)),[,,,hy]=BUST[S.build]||BUST.normal,c0=new Cel(p),c=new Cel(p,1,0,hy),H=HAIR[S.hairStyle]||HAIR.short,hat=S.hat,cut=hat?HAT_CUT[hat]:undefined,[hw,sy,nw]=BUST[S.build]||BUST.normal;
+    const S=Object.assign({id},specOf(id,o.gear,o.who)),[,,,hy]=BUST[S.build]||BUST.normal,c0=new Cel(p),c=new Cel(p,1,0,hy),H=HAIR[S.hairStyle]||HAIR.short,hat=S.hat,cut=hat?HAT_CUT[hat]:undefined,[hw,sy,nw]=BUST[S.build]||BUST.normal;
     backdrop(p,S);const z0={x:38,cy:54+hy,sy,L:38-hw,R:38+hw,nw};
     bustExtras(c0,S,z0,'back');
     if(hat==='veil'&&!S.veilDown)veilCloth(c,false);
@@ -1257,9 +1289,10 @@ function portraitCanvas(id,o){
     if(S.mask){for(const x of[12,15])c.shape([[20,38],[x-2,44],[x-8,56,1],[x+1,54],[x+6,62,1],[24,46]],S.mask2R,{sh:1});}
     const z=bustClothes(c0,S);bustExtras(c0,S,z,'front');
     const m=bigHead(c,S,o.mood,o);
+    if(H.tail&&(S.mask||cut===99))H.tail(c,S.hairR,S);
     if(S.mask){wrestlerMask(c,S);maskFace(c,S,o.mood,o);if(S.horn)beetleHorn(c,S);}
     else{
-      if(cut!==99){if(cut>0)c.minY=cut;(H.front||HAIR.short.front)(c,S.hairR,S);c.minY=-1e9;}
+      if(cut!==99){if(cut>0)c.minY=cut;(H.front||HAIR.short.front)(c,S.hairR,S);c.minY=-1e9;if(H.tail)H.tail(c,S.hairR,S);}
       bigGlasses(c,S,o.mood);
       if(hat&&HATS[hat]){if(hat==='veil'&&S.veilDown)veilCloth(c,true);HATS[hat](c,S.hatR,S.hat2R,S.hat3R);if(S.antennae)antennaePair(c);}
       if(S.hat2)HATS[S.hat2](c,ramp(S.hat2C||'#f8d048'),ramp('#3a3448'),ramp('#a8e8f8'));
@@ -1341,8 +1374,8 @@ function smallHead(c,S){
 /** Hair, hat and glasses around smallHead. back=true paints only what is behind the body. */
 function headGear(c,S,back){const H=HAIR[S.hairStyle]||HAIR.short,hat=S.hat,cut=hat?HAT_CUT[hat]:undefined;
   if(back){if(hat==='veil'&&!S.veilDown)veilCloth(c,false);if(H.back&&!S.mask&&cut!==99)H.back(c,S.hairR,S);if(S.mask)c.shape([[20,38],[8,46],[2,60,1],[14,54],[24,46]],S.mask2R,{sh:1});return;}
-  if(S.mask){if(S.horn)beetleHorn(c,S);return;}
-  if(cut!==99){if(cut>0)c.minY=cut;(H.front||HAIR.short.front)(c,S.hairR,S);c.minY=-1e9;}
+  if(S.mask){if(H.tail)H.tail(c,S.hairR,S);if(S.horn)beetleHorn(c,S);return;}
+  if(cut!==99){if(cut>0)c.minY=cut;(H.front||HAIR.short.front)(c,S.hairR,S);c.minY=-1e9;}if(H.tail)H.tail(c,S.hairR,S);
   bigGlasses(c,S);
   if(hat&&HATS[hat]){if(hat==='veil'&&S.veilDown)veilCloth(c,true);HATS[hat](c,S.hatR,S.hat2R,S.hat3R);if(S.antennae)antennaePair(c);}
   if(S.hat2)HATS[S.hat2](c,ramp(S.hat2C||'#f8d048'),ramp('#3a3448'),ramp('#a8e8f8'));}
@@ -1469,13 +1502,12 @@ function figureProps(c,S,q,phase){
 /** 64×80 battle-intro figure */
 function battlerCanvas(id,o={}){const p=new Px(64,80),cu=CUSTOM[id];
   if(cu){if(cu.battler)cu.battler(p);else{const im=owSprite(id,'left',0,{}),q=makeCanvas(64,80),g=q.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,8,OW.G+2-38,32,38,0,4,64,76);return q;}return p.canvas();}
-  const S=specOf(id,o.gear),B=BODY[S.build]||BODY.normal;
+  const S=specOf(id,o.gear,o.who),B=BODY[S.build]||BODY.normal;
   figure(p,S,S.hairStyle==='mohawk'&&!S.hat?{body:Object.assign({},B,{chin:B.chin+5,sh:B.sh+5,hip:B.hip+2,al:.92})}:{});return p.canvas();}
 /** A little shorter than in battle, so the tallest hat still fits */
 const WARDROBE_BODY={chin:37,sh:40,hip:58,sw:11,ww:9,hw:9,leg:3.6,arm:2.8,hs:.45,al:.95};
 /** 60×74 wardrobe figure in any outfit, with room for nets and antennae */
-function previewCanvas(gear){const p=new Px(60,74),S=Object.assign({id:'player'},playerLook(gear),{pose:'preview'});figure(p,S,{cx:29,foot:72,body:WARDROBE_BODY});return p.canvas();}
-const playerLook=g=>specOf('player',g);
+function previewCanvas(gear){const p=new Px(60,74),S=Object.assign({id:'player'},specOf('player',gear,gear&&gear.who),{pose:'preview'});figure(p,S,{cx:29,foot:72,body:WARDROBE_BODY});return p.canvas();}
 
 // ═════════════ NOT EXACTLY PEOPLE ═════════════
 // CUSTOM[id] = {ow(p,view,frame), portrait(p,mood,o), battler(p), backdrop, glow(g,x,y,t), float, noOutline}
@@ -1713,6 +1745,9 @@ hardhat(c,a,b){const m=c.shape([[16,21,1],[17,11],[23,4],[31,2],[39,4],[45,11],[
 courier(c,a,b){const m=c.shape([[10,12],[18,3],[31,1],[45,2],[53,11],[47,18,1],[31,19],[16,19,1]],a,{sh:4});c.shine([[17,9],[25,5],[33,4],[30,7],[21,12]],a,m,4);c.shape([[16,25,1],[16,17],[31,18],[46,16],[46,23,1],[31,26]],b,{sh:2});},
 bottlecap(c,a,b){const m=c.shape([[21,14,1],[16,4,1],[22,7,1],[25,-1,1],[29,6,1],[33,-1,1],[37,6,1],[42,-1,1],[43,7,1],[48,4,1],[43,14,1],[31,16]],a,{sh:3});for(const x of[24,29,34,39])c.line([[x,8],[x,13]],a[1],{in:m});c.line([[22,6],[24,11]],a[4],{in:m});},
 };
+/** The big tail from behind, flying out over the near shoulder */
+function backTail(c,S){const h=S.hairR,m=c.shape([[20,26],[15,20],[8,19],[3,25],[2,36],[4,48],[8,59,1],[10,52],[14,57,1],[16,46],[15,38],[20,33]],h,{sh:4});
+  strands(c,h,m,[[[16,25],[9,27],[6,38],[8,51]],[[17,29],[12,33],[10,43],[12,52]]]);c.shine([[13,21],[7,22],[4,28],[4,37],[6,29],[9,24]],h,m);c.shape([[17,24],[21,25],[22,32],[18,34],[15,29]],S.bandR,{sh:1});}
 /** The wearer's back, clothes included */
 function backFigure(p,S){
   const D=4/* headroom for tall hats */,c=new Cel(p,1,0,D),r=S.topR,r2=S.top2R,br=S.bottomR,sk=S.skinP,h=S.hairR,sl=S.sleeveR,top=S.top,ext=S.extra.map(e=>Array.isArray(e)?e:[e]),has=k=>ext.find(e=>e[0]===k);
@@ -1757,21 +1792,24 @@ function backFigure(p,S){
   // head: neck, skull, a sliver of cheek and the ear on the far side
   c.paint(c.tube([[31,36],[31,30]],4.4),sk,{sh:2,k:-1});
   c.shape([[43,22],[47,20],[49,24],[47,29],[43,29]],sk,{sh:1});c.line([[46,23],[46,26]],sk[0]);
-  if(S.mask){const a=S.maskR,b=S.mask2R,q=c.shape([[17,20],[20,9],[31,4],[42,8],[46,19],[44,29],[38,34],[31,35],[23,34],[18,29]],a,{sh:5});c.shine([[20,17],[23,10],[29,7],[26,13],[22,20]],a,q,4);c.shape([[27,8,1],[35,8,1],[36,33,1],[26,33,1]],b,{in:q,sh:2});c.line([[31,9],[31,33]],'#1c1424');for(let y=11;y<31;y+=5){c.line([[28,y],[34,y+3]],'#fffaf0');c.line([[34,y],[28,y+3]],'#fffaf0');}c.shape([[27,31,1],[21,33],[17,42,1],[23,40],[28,34]],b,{sh:1});c.shape([[34,31,1],[39,34],[41,43,1],[36,40],[33,34]],b,{sh:1});return;}
-  const m2=c.shape([[17,24],[17,14],[23,6],[31,4],[39,6],[45,13],[46,23],[44,30,1],[41,28],[40,35,1],[36,31],[33,37,1],[29,32],[25,36,1],[23,31],[18,34,1]],h,{sh:4});c.shine([[20,16],[24,9],[31,7],[36,8],[29,11],[23,17]],h,m2);strands(c,h,m2,[[[31,8],[29,18],[28,30]],[[38,10],[39,20],[37,30]],[[24,11],[21,20],[22,31]]]);
-  if(!S.hat){const t=c.shape([[27,8],[24,1,1],[31,4],[36,-1,1],[37,6],[43,4,1],[41,11],[33,12]],h,{sh:1});c.line([[29,5],[31,9]],h[1],{in:t});}
+  if(S.mask){const a=S.maskR,b=S.mask2R,q=c.shape([[17,20],[20,9],[31,4],[42,8],[46,19],[44,29],[38,34],[31,35],[23,34],[18,29]],a,{sh:5});c.shine([[20,17],[23,10],[29,7],[26,13],[22,20]],a,q,4);c.shape([[27,8,1],[35,8,1],[36,33,1],[26,33,1]],b,{in:q,sh:2});c.line([[31,9],[31,33]],'#1c1424');for(let y=11;y<31;y+=5){c.line([[28,y],[34,y+3]],'#fffaf0');c.line([[34,y],[28,y+3]],'#fffaf0');}c.shape([[27,31,1],[21,33],[17,42,1],[23,40],[28,34]],b,{sh:1});c.shape([[34,31,1],[39,34],[41,43,1],[36,40],[33,34]],b,{sh:1});if(S.hairStyle==='sidetail')backTail(c,S);return;}
+  if(S.hairStyle==='sidetail'){ // drawn back tight over the ear, so the neck shows, and off to the side
+    const m=c.shape([[17,25],[16,15],[22,6],[31,3],[40,5],[46,13],[47,23],[46,31,1],[43,28],[39,30],[33,31],[26,31],[20,33]],h,{sh:4});c.shine([[20,16],[24,9],[31,6],[37,7],[29,10],[23,17]],h,m);
+    strands(c,h,m,[[[33,5],[27,14],[19,26]],[[40,8],[34,18],[21,29]],[[45,16],[38,25],[24,31]]]);backTail(c,S);}
+  else{const m2=c.shape([[17,24],[17,14],[23,6],[31,4],[39,6],[45,13],[46,23],[44,30,1],[41,28],[40,35,1],[36,31],[33,37,1],[29,32],[25,36,1],[23,31],[18,34,1]],h,{sh:4});c.shine([[20,16],[24,9],[31,7],[36,8],[29,11],[23,17]],h,m2);strands(c,h,m2,[[[31,8],[29,18],[28,30]],[[38,10],[39,20],[37,30]],[[24,11],[21,20],[22,31]]]);
+  if(!S.hat){const t=c.shape([[27,8],[24,1,1],[31,4],[36,-1,1],[37,6],[43,4,1],[41,11],[33,12]],h,{sh:1});c.line([[29,5],[31,9]],h[1],{in:t});}}
   if(S.hat)(HATS_BACK[S.hat]||HATS_BACK.brimmed)(c,S.hatR,S.hat2R,S.hat3R);
   if(S.antennae)for(const[x0,x1]of[[25,17],[38,46]]){c.line([[x0,5],[lerp(x0,x1,.5),0],[x1,1]],'#2a2030',{w:2});c.dot(x1,1,1.6,1.6,'#e87828',{ink:'#2a2030'});}
 }
 /** 64×70, feet end cut off flat at the bottom edge */
-function backCanvas(id,o={}){const p=new Px(64,70);if(CUSTOM[id]){const im=owSprite(id,'up',0,{}),q=makeCanvas(64,64),g=q.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,8,OW.G+2-32,32,32,0,0,64,64);return q;}backFigure(p,specOf(id,o.gear));return p.canvas();}
+function backCanvas(id,o={}){const p=new Px(64,70);if(CUSTOM[id]){const im=owSprite(id,'up',0,{}),q=makeCanvas(64,64),g=q.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,8,OW.G+2-32,32,32,0,0,64,64);return q;}backFigure(p,specOf(id,o.gear,o.who));return p.canvas();}
 
 // ═════════════ NET SWING ═════════════
 /** One frame (k 0–13) of the net swing: body with one free arm, net on its arc, and a white sweep behind it. Feet centre at 36,62 of 72×72. */
 function swingSprite(id,dir,k,o){
   if(dir==='right')return memo('s|'+lookKey(id,o)+'|right'+k,()=>flipCanvas(swingSprite(id,'left',k,o)));
   return memo('s|'+lookKey(id,o)+'|'+dir+k,()=>{
-    const S0=specOf(id,o.gear),S=Object.assign({},S0,{extra:S0.extra.filter(e=>!['net','jar','magnifier','rake'].includes(Array.isArray(e)?e[0]:e))});
+    const S0=specOf(id,o.gear,o.who),S=Object.assign({},S0,{extra:S0.extra.filter(e=>!['net','jar','magnifier','rake'].includes(Array.isArray(e)?e[0]:e))});
     const v=VIEW[dir],body=new Px(OW.W,OW.H),t=clamp((k-1)/8,0,1),e=1-(1-t)**2.2,A={down:[-50,140],left:[-40,-212],up:[30,-150]}[dir],ang=u=>(A[0]+(A[1]-A[0])*u)*Math.PI/180,a=ang(e);
     const q=owPerson(body,S,v,k<9?1:0,{oneArm:v!==1});body.outline();
     const n=new Px(72,72),dx=28,dy=60-OW.G,sx=dx+(v===1?8:12),sy=dy+q.ty+2,at=(r,b=a)=>[sx+Math.cos(b)*r,sy+Math.sin(b)*r],sg=Math.sign(A[1]-A[0]);
@@ -1796,7 +1834,7 @@ const rodPose=(dir,k)=>{const v=VIEW[dir],a=ROD[dir==='right'?'left':dir][k]*Mat
 function rodSprite(id,dir,k,o){
   if(dir==='right')return memo('r|'+lookKey(id,o)+'|right'+k,()=>flipCanvas(rodSprite(id,'left',k,o)));
   return memo('r|'+lookKey(id,o)+'|'+dir+k,()=>{
-    const S0=specOf(id,o.gear),S=Object.assign({},S0,{extra:S0.extra.filter(e=>!['net','jar','magnifier','rake','rod'].includes(Array.isArray(e)?e[0]:e))}),q=rodPose(dir,k),body=new Px(OW.W,OW.H);
+    const S0=specOf(id,o.gear,o.who),S=Object.assign({},S0,{extra:S0.extra.filter(e=>!['net','jar','magnifier','rake','rod'].includes(Array.isArray(e)?e[0]:e))}),q=rodPose(dir,k),body=new Px(OW.W,OW.H);
     owPerson(body,S,q.v,0,{oneArm:q.v!==1});body.outline();
     const n=new Px(72,72),a=q.at(3),b=q.at(ROD_LEN),m=q.at(ROD_LEN*.55);n.line(a[0],a[1],m[0],m[1],'#8a5a30',2);n.line(m[0],m[1],b[0],b[1],'#b88448',1);n.line(a[0],a[1],m[0],m[1],'#c08a50',1);
     n.limb([[q.sx,q.sy],q.at(2.5),q.at(5)],1.3,1.1,S.sleeveR);const h=q.at(5.5);n.rect(Math.round(h[0]),Math.round(h[1]),2,2,(S.gloveR||S.skinR)[3]);n.outline();
@@ -1806,16 +1844,16 @@ function rodSprite(id,dir,k,o){
 const _cache=new Map(),VIEW={down:0,left:1,right:1,up:2};
 const memo=(k,fn)=>{let c=_cache.get(k);if(!c){if(_cache.size>4000)_cache.clear();c=fn();_cache.set(k,c);}return c;};
 function flipCanvas(c){const q=makeCanvas(c.width,c.height),g=q.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return q;}
-const lookKey=(id,o)=>id==='player'?'player:'+gearKey(o&&o.gear):id;
+const lookKey=(id,o)=>id==='player'?whoIs(o&&o.who)+':'+gearKey(o&&o.gear):CHARS[id]&&CHARS[id].girl?id+'.'+whoIs(o&&o.who):id;
 /** Overworld canvas for one pose. OW.X+8 is the feet centre, OW.G+2 the ground. */
 function owSprite(id,dir,fr,o){
   const run=o.run&&fr?1:0;
   return memo('o|'+lookKey(id,o)+'|'+dir+fr+(run?'r':''),()=>{
     const c=CUSTOM[id],p=new Px(OW.W,OW.H);
     if(c&&c.ow){p.at(OW.X,0);c.ow(p,VIEW[dir],fr);p.at(0,0);if(!c.noOutline)p.outline();}
-    else{owPerson(p,specOf(id,o.gear),VIEW[dir],fr,{run});p.outline();}
+    else{owPerson(p,specOf(id,o.gear,o.who),VIEW[dir],fr,{run});p.outline();}
     const im=p.canvas();return dir==='right'?flipCanvas(im):im;});}
-return{
+return{whoIs,
   /** What each piece of gear looks like when worn; chapters may add to these. */
   looks:{hat:HATS_BY_GEAR,jacket:TOPS_BY_GEAR,pants:PANTS_BY_GEAR,tool:TOOLS_BY_GEAR},
   draw(g,id,x,y,dir='down',fr=0,o={}){
@@ -1831,7 +1869,8 @@ return{
   portrait(id,o={}){return memo('p|'+lookKey(id,o)+'|'+(o.mood||'')+(o.talk?'t':'')+(o.blink?'b':''),()=>portraitCanvas(id,o));},
   battler(id,o={}){return memo('b|'+lookKey(id,o),()=>battlerCanvas(id,o));},
   battlerBack(id='player',o={}){return memo('k|'+lookKey(id,o),()=>backCanvas(id,o));},
-  preview(gear){return memo('w|'+gearKey(gear),()=>previewCanvas(gear));},
+  /** The hero in full, in these clothes. gear.who picks one of the two; otherwise it is the one you are */
+  preview(gear){return memo('w|'+whoIs(gear&&gear.who)+':'+gearKey(gear),()=>previewCanvas(gear));},
   /** Whether this id has art of its own */
   has:id=>!!CHARS[id],
   _cache,
@@ -1846,8 +1885,10 @@ return{
 const P=(id,d)=>defChar(id,d);
 
 // ── you and your friend ──
-P('player',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',shoes:'#d8402f',shoesC2:'#fff',eyeC:'#7a4a28',backdrop:['#f0785a','burst'],pose:'player'});
-P('player_kid',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',hat:'cap',hatC:'#e03c30',hatC2:'#f0a424',top:'stripes',topC:'#fbf4e4',topC2:'#e05040',sleeve:'short',bottom:'shorts',bottomC:'#3f6cc0',shoes:'#d8402f',build:'kid',eyeC:'#7a4a28',extra:[['jar']],backdrop:['#5868b8','stars'],pose:'kid'});
+P('player',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',shoes:'#d8402f',shoesC2:'#fff',eyeC:'#7a4a28',backdrop:['#f0785a','burst'],pose:'player',
+  girl:{skin:'#ecb68c',hair:'#383a66',hairStyle:'sidetail',bandC:'#f8c838',shoes:'#ece6dc',eyeC:'#3a8058',face:'heart',backdrop:['#48a0c8','burst']}});
+P('player_kid',{skin:'#f6c8a0',hair:'#7a4424',hairStyle:'messy',hat:'cap',hatC:'#e03c30',hatC2:'#f0a424',top:'stripes',topC:'#fbf4e4',topC2:'#e05040',sleeve:'short',bottom:'shorts',bottomC:'#3f6cc0',shoes:'#d8402f',build:'kid',eyeC:'#7a4a28',extra:[['jar']],backdrop:['#5868b8','stars'],pose:'kid',
+  girl:{skin:'#ecb68c',hair:'#383a66',hairStyle:'sidetail',bandC:'#f8c838',shoes:'#ece6dc',eyeC:'#3a8058'}});
 P('jesse',{skin:'#c88a5c',hair:'#2c2438',hairStyle:'under',streak:'#28c0b0',top:'hoodie',topC:'#2c9c94',topC2:'#f0b040',bottomC:'#3a3448',shoes:'#f0b040',eyeC:'#3a6a50',eyes:'sharp',extra:[['earring','#f8d048']],backdrop:['#38a890','leaves'],pose:'pockets'});
 P('jesse_kid',{skin:'#c88a5c',hair:'#2c2438',hairStyle:'bowl',top:'tee',topC:'#2cb0a4',print:'#f8d048',sleeve:'short',bottom:'shorts',bottomC:'#6a4a8a',shoes:'#f0b040',build:'kid',eyeC:'#3a6a50',plaster:true,backdrop:['#5868b8','stars'],pose:'kid'});
 
