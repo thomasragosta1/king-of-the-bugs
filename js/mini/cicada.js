@@ -13,12 +13,13 @@
  *   title,sub            strings for the how-to page. sub is the one line that says what to do; the rest is for finding out
  *   music                song while playing (null = silence, the game makes its own)
  *   how                  the buttons, up to 3 rows {pic(g,t),name,keys:[..],touch}; pic paints a 50×32 pixel box
- *   reset(args)          fresh state on `this`; this.easy is already set
+ *   reset(args)          fresh state on `this`; this.easy is already set, and this.again after a lost go (get going quickly)
+ *   strict               true: losing changes nothing. this.easy is then only for whoever switched "Timing hits" off
  *   tick()               one 1/60 s of play. Call this.finish({win,score,max,stars,title,lines,quote}) when over
  *   paint(hud)           draw everything except pause and results; hud is false behind the how-to page and the results
  *   rest()               optional: animation while a menu covers the game
  *   resume()             optional: called when play goes on after a pause (a count-in, for instance)
- *  B or the corner button pauses. After a loss the next go is played with this.easy = true. */
+ *  B or the corner button pauses. Without `strict` the go after a lost one is played with this.easy = true. */
 const MiniFrame=(()=>{
   const W=240,Hh=216,losses={};
   const canvas=makeCanvas(W,Hh),view=canvas.getContext('2d');
@@ -57,13 +58,13 @@ const MiniFrame=(()=>{
   function controls(r,x,y){for(const k of r.keys)x+=cap(x,y-6,k);T((r.keys.length&&r.touch?'or ':'')+(r.touch||''),x+4,y,20,'#3a5a90');}
 
   function define(name,game){
-    const easyNow=()=>!!losses[name];
+    const easyNow=()=>game.strict?!Opts.timing:!!losses[name];
     Scenes.register(name,{
       enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');
         this._hide=()=>{if(document.hidden&&this.st==='play')this.to('pause');};document.addEventListener('visibilitychange',this._hide);},   // a phone call pauses the game
       leave(){document.removeEventListener('visibilitychange',this._hide);if(World.map)S.mapMusic();},
       /** Start over, on the how-to page or straight into play */
-      fresh(st){const go=this.go=Object.create(game);go.easy=easyNow()||!!this.args.easy;go.finish=r=>this.finish(r);go.reset(this.args);this.to(st);if(st==='play'){Sfx('go');Music(game.music||null);}},
+      fresh(st){const go=this.go=Object.create(game);go.easy=easyNow()||!!this.args.easy;go.again=!!losses[name];go.finish=r=>this.finish(r);go.reset(this.args);this.to(st);if(st==='play'){Sfx('go');Music(game.music||null);}},
       to(st){this.st=st;this.n=0;const f={how:'go',pause:'resume',done:'one'}[st];if(f)UI.setFocus(f,name);},
       finish(r){this.r=r;this.record=r.win&&r.score>Math.max(this.best,this.top);this.top=Math.max(this.top,r.score);if(r.win)this.won=true;losses[name]=r.win?0:(losses[name]||0)+1;Sfx(r.win?'win':'lose');this.to('done');},
       resume(){this.to('play');if(this.go.resume)this.go.resume();},
