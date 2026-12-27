@@ -421,7 +421,7 @@ defMap('swatdisco',{
     dancer('d9c','man1',5,11,{talk:deaf9(s=>s.say('d9c',L4('My wife thinks I work nights. I *do* work nights. I just do it to a *beat*.','A card came for the top floor. *"SORRY WE MISSED YOU."* She sent it back. She wrote *"Not as sorry as me"*.')))}),
     // Derek from Legal watches the way to the elevator from the edge of the dance floor. Go around behind him, or have it out.
     {id:'derek9',name:'DEREK, LEGAL',sprite:'ch09:h-ch09_derek',x:12,y:5,dir:'up',noturn:true,talkFirst:true,talk:deaf9((s,e)=>derek(s,e)),
-      trainer:{sight:3,if:()=>flag('c9_dj')&&!flag('c9_derek'),sprite:'ch09_derek',team:[['silkmoth',38],['centipede',39]],bg:'ch09_club',music:'neon',money:1100,before:'You didn\'t *see* me. I wrote the *contract*. "Eyes shut by nine."',won:'The boss signed *one* contract I didn\'t write. It came by *fax*.',reward:async s=>{setFlag('c9_derek');await s.give('growjelly',1);}}},
+      trainer:{sight:3,if:()=>flag('c9_dj')&&!flag('c9_derek'),sprite:'ch09_derek',team:[['silkmoth',36],['centipede',37]],bg:'ch09_club',music:'neon',money:1100,before:'You didn\'t *see* me. I wrote the *contract*. "Eyes shut by nine."',won:'The boss signed *one* contract I didn\'t write. It came by *fax*.',reward:async s=>{setFlag('c9_derek');await s.give('growjelly',1);}}},
   ],
   drawUnder(X,cx,cy,t){const on=flag('c9_phones'),C=['#ff50a8','#40d8ff','#ffd840','#80f070','#a070ff'],b=Math.floor(t/(on?20:46));for(let y=6;y<12;y++)for(let x=4;x<14;x++){const h=hash2(x+b*3,y,b);X.globalAlpha=on?(h<.55?.8:.25):(h<.3?.4:.14);X.fillStyle=C[Math.floor(hash2(x,y+b,7)*5)];X.fillRect(x*TS+1,y*TS+1,14,14);X.globalAlpha*=.5;X.fillStyle='#fff';X.fillRect(x*TS+1,y*TS+1,14,1);X.fillRect(x*TS+1,y*TS+1,1,14);}X.globalAlpha=1;},
   drawOver(X,cx,cy,t){const on=flag('c9_phones');const ball=f=>C9.once('ball'+f,()=>pxCanvas(24,24,p=>{p.ball(12,12,9.4,9.4,['#3c3468','#6c60a8','#a098d0','#d0ccf0','#ffffff']);for(let y=4;y<21;y+=3)for(let x=3;x<22;x+=3){p.set(x,y,'#40386c');if(hash2(x+f*7,y,3)<.24)p.rect(x+1,y+1,2,2,['#ffffff','#ff90d0','#90f0ff'][(x+y)%3]);}for(let y=4;y<21;y+=3)for(let x=4;x<21;x++)if((x-12)**2+(y-12)**2<80)p.set(x,y,'#5c5290');p.rect(10,0,4,3,'#c8c0e0');p.outline();}));
@@ -755,7 +755,7 @@ defMap('swattop',{
   ],
   npcs:[
     {id:'winks',x:12,y:5,dir:'up',noturn:true,if:()=>!flag('c9_beat'),talk:s=>winks9(s)},{id:'winks',x:10,y:10,dir:'left',noturn:true,if:()=>flag('c9_beat')&&!flag('winksAsleep'),talk:s=>quietNight(s)},
-    {id:'winks',x:5,y:10,dir:'down',noturn:true,if:()=>!!flag('winksAsleep')&&!flag('c9_tucked'),talk:s=>s.read('She\'s *asleep*. She didn\'t even get to the end of the word.')},
+    {id:'winks',x:5,y:10,dir:'down',noturn:true,if:()=>!!flag('winksAsleep')&&!flag('c9_tucked'),talk:s=>s.read('She\'s *asleep*, halfway through a word. The ship\'s *core* is still tied to her desk.')},
     {id:'murmur9',x:7,y:10,dir:'left',noturn:true,if:()=>flag('c9_tucked')&&!out9(),talk:s=>s.say('murmur9',G.quest==='c9_roof'?'(The *stairs*, in the northeast corner. Up to the roof. *Tiptoe*.)':L4('(Goodnight.)','(I\'ve never been anywhere this quiet on *purpose*.)'))},
     {id:'lull9',x:2,y:9,dir:'right',noturn:true,if:()=>flag('c9_tucked')&&!out9(),talk:s=>reply9(s)},
     {id:'osbert9',x:7,y:12,dir:'left',noturn:true,if:()=>flag('c9_tucked')&&!out9(),talk:s=>s.say('osbert9',L4('...goodnight.','...i can whisper. nobody ever *asked*.'))},

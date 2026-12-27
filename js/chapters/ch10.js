@@ -837,7 +837,7 @@ defMap('undergrass',{
     {id:'tuesday',sprite:'c10:ladybug:bonnet',x:33,y:28,dir:'right',move:'look',talk:s=>s.say('tuesday',L(Q('c10_shoe')?'Mr. Tenpenny? The big *red shoe*, dear. Take the road *south*, all the way down, then go *west*.':Q('c10_gnome')?'The gnome? Far away to the *west*, past the lady with the long legs. Then go *north*.':bussed()?'Off to Formica? It\'s inside the big *hill*, to the northeast.':'If you want the ants, take the *Number 9 bus*, just *east* of here. She\'s *all* legs.',armyOut()?'That army\'s been going past for eleven days. I always wave. They\'re too busy following *each other*.':'They went past in a *straight line* today, dear! And one of them waved *back!*','I heard you had dinner with the *Queen!* Was it crumbs? It\'s always crumbs.','I saw your face go by, big as a barn. I told everybody, "That\'s *my friend!* That\'s the left nostril!"'))},
     {id:'lawnshop',sprite:'c10:weevil:cap',name:'SHOPKEEPER',x:32,y:26,dir:'down',noturn:true,talk:async s=>{await s.say('lawnshop',L('Everything at this stand *fell from the sky!* Every crumb of it! It comes in fresh every day!','Get your *army snacks!* Half price if the army goes home.','Same stand. Same sky. New prices.','Something enormous dropped a *whole french fry* on Sunday. We had to call a meeting.'));await s.shop(lawnStock(),{title:'FELL FROM THE SKY',keeper:'weevil'});}},
     // They stand by the road to the bus, with a brochure. The far side of the road is out of the camera's reach.
-    {id:'tourist10',sprite:'c10:termite:visor',x:42,y:26,dir:'up',noturn:true,talkFirst:true,talk:termites,trainer:{sight:3,if:()=>!has('beat_termites'),name:'MRS. TERMITE',sprite:'bug:termite',name2:'MR. TERMITE',sprite2:'bug:termite',team:[['termite',41],['termite',42],['weevil',42]],bg:'grass',money:700,before:'EXCUSE me! My husband would like to fight a *local*. It\'s in the *brochure*.',won:'Leonard! We *LOST!* Get a *picture!*',reward:async s=>{s.flag('beat_termites',true);await s.give('picnic',1);}}},{id:'tourist11',sprite:'c10:termite:cap',x:41,y:26,dir:'up',noturn:true,talk:termites},
+    {id:'tourist10',sprite:'c10:termite:visor',x:42,y:26,dir:'up',noturn:true,talkFirst:true,talk:termites,trainer:{sight:3,if:()=>!has('beat_termites'),name:'MRS. TERMITE',sprite:'bug:termite',name2:'MR. TERMITE',sprite2:'bug:termite',team:[['termite',39],['termite',40],['weevil',40]],bg:'grass',money:700,before:'EXCUSE me! My husband would like to fight a *local*. It\'s in the *brochure*.',won:'Leonard! We *LOST!* Get a *picture!*',reward:async s=>{s.flag('beat_termites',true);await s.give('picnic',1);}}},{id:'tourist11',sprite:'c10:termite:cap',x:41,y:26,dir:'up',noturn:true,talk:termites},
     {id:'conductor',sprite:'c10:weevil:police',x:47,y:25,dir:'up',noturn:true,if:()=>!bussed(),talk:s=>conductorTalk(s)},{id:'conductor2',sprite:'c10:weevil:police',name:'CONDUCTOR',x:59,y:13,dir:'down',if:bussed,talk:s=>s.say('conductor',L('*Next bus in four minutes!* It\'s this one. She\'s taking a rest. It takes her four minutes to *sit down*.',armyOut()?'No buses *east!* There\'s an *army* on the road!':'That\'s *some* line you\'ve got behind you! Do they all have *shoes?*','New bus times! The army\'s gone! We go *east* again!','She\'s got a new boot. It\'s *blue*. We don\'t talk about it.'))},
     {id:'deckchair',sprite:'c10:stinkbug',x:68,y:31,dir:'down',noturn:true,talk:s=>sunnyTalk(s)},
     {id:'snout',sprite:'c10:weevil:top',x:51,y:40,dir:'down',talk:s=>snoutTalk(s)},
@@ -948,7 +948,7 @@ async function rideBus(s,again){
   D.pip=1;await s.wait(50);
   if(!again){
     s.sfx('rumble');s.shake(3,30);await s.say('pip','^HELLOOO!^ ^ARE YOU IN THERE?^');
-    const c=await s.choose(null,'',['Wave','Hide']);D.wave=c?0:1;await s.wait(24);if(!c)await s.say('pip','^PIP TO BASE! I SEE A *BUS!*^');D.pip=2;
+    const c=await s.choose(null,'',['Wave','Hide']);D.wave=c?0:1;await s.wait(24);if(!c)await s.say('pip','^PIP TO BASE! I SEE A BUS!^');D.pip=2;
     await s.say('millicent','It\'s only *weather*, dear.');
   }else{await s.say('millicent','There\'s that weather again. It\'s got *jelly* on it today.');D.pip=2;await s.wait(60);}
   await s.fadeOut(24);while(Scenes.top!==D&&Scenes.has('ch10_ride'))Scenes.pop();if(Scenes.top===D)Scenes.pop({win:true});await done;
@@ -1061,7 +1061,7 @@ defMap('formica',{
     {id:'noname',sprite:'c10:leafcutter:crumb',name:'SMALL ANT',x:24,y:37,dir:'right',talk:s=>nameTalk(s)},
     {id:'trader',sprite:'c10:leafcutter:top',x:36,y:39,dir:'up',noturn:true,if:()=>!siege(),talk:async s=>{await s.say('trader',L('Crumbs! Get your crumbs! *Sourdough!* Aged six months! On *purpose!*','','Twenty thousand new customers. I bought a *hat*.','I\'ve got your potato chips. The ones with *ridges*. We use them as roofs.'));await s.shop(['honey','jelly','berry','silknet','honeynet','thornoil','waxcoat','coffee'].filter(i=>ITEMS[i]),{title:'CRUMBS & CO.',keeper:'leafcutter'});}},
     // He is after anybody who walks across Highway One on the way to or from the palace. Keep to the west side and he does not see you.
-    {id:'poet',sprite:'c10:weaver:cap',x:33,y:21,dir:'left',noturn:true,if:()=>!siege(),talkFirst:true,talk:wardenTalk,trainer:{sight:4,if:()=>!has('beat_warden')&&!has('c10_leaf')&&!G.swarm,name:'TRAFFIC COP',sprite:'bug:weaver',team:[['weaver',43],['bombardier',43],['lacewing',43]],bg:'ant',money:850,before:'*YOU!* You were *WALKING!* On HIGHWAY ONE! PULL *OVER!*',won:'I\'ll let you off with a *coffee*.',reward:async s=>{s.flag('beat_warden',true);await s.give('coffee',2);}}},
+    {id:'poet',sprite:'c10:weaver:cap',x:33,y:21,dir:'left',noturn:true,if:()=>!siege(),talkFirst:true,talk:wardenTalk,trainer:{sight:4,if:()=>!has('beat_warden')&&!has('c10_leaf')&&!G.swarm,name:'TRAFFIC COP',sprite:'bug:weaver',team:[['weaver',41],['bombardier',41],['lacewing',42]],bg:'ant',money:850,before:'*YOU!* You were *WALKING!* On HIGHWAY ONE! PULL *OVER!*',won:'I\'ll let you off with a *coffee*.',reward:async s=>{s.flag('beat_warden',true);await s.give('coffee',2);}}},
     {id:'sweeper',sprite:'c10:leafcutter:bonnet',x:22,y:20,dir:'right',move:'wander',range:3,if:()=>!siege(),talk:s=>s.say('sweeper',L('I sweep the road. It\'s made of *dirt*. So that\'s going well.','Twenty thousand ants came to our gate. Do you know how much *dust* that is?','There\'s a *hum* coming up the Deep Stair now. It makes the dust *dance*. Look.','I found the *end* of the dirt. There\'s more dirt.'))},
     {id:'nanny',sprite:'c10:leafcutter:bonnet',x:17,y:18,dir:'down',noturn:true,talk:s=>nannyTalk(s)},
     {id:'palaceguard',sprite:'c10:weaver:helmet',x:27,y:15,dir:'down',noturn:true,talk:s=>palaceTalk(s)},{id:'guard2',sprite:'c10:weaver:helmet',name:'THE OTHER GUARD',x:31,y:15,dir:'down',noturn:true,talk:s=>s.say('guard2',L('I just agree with *him*.','What he said. But *louder*.','I voted for you. So did he. So did *everybody*. It\'s how it works.','We\'ve been told to salute you. I don\'t know *which arm*.'))},
@@ -1164,8 +1164,8 @@ async function bridgeScene(s){
   s.music(null);
   await s.say('van10','Could you ask our *General?* We just follow the ant in *front*.');
   await s.walk('van10','d5',{speed:10});s.despawn('van10');
-  s.bars(false);s.flag('c10_held',true);s.quest('c10_army');World.refresh();s.sfx('applause');await s.jump('sergeant');
-  await s.say('sergeant','YOU *HELD* IT! Go find the *General!* South, out of the gate, then *east!*');
+  s.sfx('applause');await s.jump('sergeant');await s.say('sergeant','YOU *HELD* IT! Go find the *General!* South, out of the gate, then *east!*');
+  s.bars(false);s.flag('c10_held',true);s.quest('c10_army');World.refresh();
   s.heal();s.rest('formica',30,41,'down');s.mapMusic();s.save();
 }
 // ── twenty thousand for dinner ──
@@ -1527,8 +1527,8 @@ defMap('armycamp',{
     {id:'plaster',sprite:'c10:armyant:plaster',x:8,y:18,dir:'right',noturn:true,talk:s=>plasterTalk(s)},
     {id:'general',sprite:'c10:armyant:helmet',x:10,y:16,dir:'right',noturn:true,if:()=>false},
     {id:'cook10',sprite:'c10:armyant:bonnet',name:'ARMY COOK',x:26,y:20,dir:'down',noturn:true,if:armyOut,talk:s=>cookTalk(s)},
-    // He fell out of the parade, onto the path in. The other two lanes of the path are out of his sight.
-    {id:'cadet',sprite:'c10:armyant',name:'DIZZY SOLDIER',x:5,y:22,dir:'up',noturn:true,if:armyOut,trainer:{sight:2,if:()=>R('c10_army'),sprite:'bug:armyant',team:[['armyant',43],['stickbug',43],['armyant',44]],bg:'grass',money:800,before:'I fell out of the *parade*. Now the ground\'s going around. Hold *STILL!*',won:'Oh. It was *me* going around.',after:'I just want to walk in a *straight line* for a minute.'}},
+    // He fell out of the parade, next to the path in. The top lane of the path is out of his sight.
+    {id:'cadet',sprite:'c10:armyant',name:'DIZZY SOLDIER',x:7,y:22,dir:'up',noturn:true,if:armyOut,trainer:{sight:2,if:()=>R('c10_army'),sprite:'bug:armyant',team:[['armyant',41],['stickbug',42],['armyant',42]],bg:'grass',money:800,before:'I fell out of the *parade*. Now the ground\'s going around. Hold *STILL!*',won:'Oh. It was *me* going around.',after:'I just want to walk in a *straight line* for a minute.'}},
   ],
   exits:[{x:0,y:19,w:1,h:3,to:'undergrass',at:'army',fixed:true,dir:'left'}],
   triggers:[{x:9,y:19,w:4,h:3,if:()=>Q('c10_ring'),run:s=>millScene(s)}],
@@ -1602,12 +1602,12 @@ async function queenTalk(s){
   await s.say('noname',(G.flags.c10_antname?`I\'m *${nm[0]+nm.slice(1).toLowerCase()}*. `:'')+'It was me. I just wanted to see if you *could*.',{name:nm});
   await s.wait(40);await s.say('antqueen','Nobody has *ever* said that. ...Say it again.');await s.say('noname','Nay!',{name:nm});await s.say('antqueen','Oh, that\'s *very* good.');
   await s.crest('colony');await s.pan(13,6,1);
-  await s.say('antqueen','Technically, your friend is a *crustacean*. But We let *everyone* in.');await s.wait(30);
+  await s.say('antqueen','Technically, your pillbug is a *crustacean*. But We let *everyone* in.');await s.wait(30);
   s.music(null);await s.hum(30);await Scenes.push('ch10_eight',{});
   await s.say('antqueen','You thought they were *prizes*. They are *v*...');
   s.shake(7,80);s.sfx('rumble');await s.wait(40);for(let i=0;i<6;i++)await s.emote('cg'+i,'!',2);
   await s.fadeOut(6,'#080410');await s.wait(30);await s.fadeIn(50);
-  await s.say('antqueen','She is so *tired*. Go. The *Deep Stair* is just *east* of the palace.');
+  await s.say('antqueen','Mother is so *tired*. Go. The *Deep Stair* is just *east* of the palace.');
   for(let i=0;i<8;i++)s.despawn('aa'+i);s.despawn('gen2');s.despawn('nay');World.refresh();await s.camBack(30);s.heal();s.rest('formica',29,16,'down');s.bars(false);s.mapMusic();Sfx('quest');if(Opts.help)UI.toast(QUESTS.c10_deep.text,{life:200,color:'#3a4a80'});s.save();
 }
 /** Eight crests, one tune. */
