@@ -139,16 +139,13 @@ import XCTest
     func testTheIsland() throws {
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         guard home.frame.height > 800 else { throw XCTSkip("no island on this phone") }
-        for how in ["asitis", "ambient", "auto", "close", "none", "never"] {
+        for (n, how) in ["never", "asitis", "none", "asitis", "ambient", "asitis", "close"].enumerated() {
             try start(["--try", how])
             Thread.sleep(forTimeInterval: 3)
             try tapPicture(240, 216)
-            Thread.sleep(forTimeInterval: 4)
+            Thread.sleep(forTimeInterval: 12)
             XCUIDevice.shared.press(.home)
-            Thread.sleep(forTimeInterval: 3)
-            shot("island-" + how)
-            let lines = home.debugDescription.components(separatedBy: "\n").filter { l in ["playing", "island", "media", "aperture", "king"].contains { l.lowercased().contains($0) } }
-            print("PROBE island \(how): \(lines.map { $0.trimmingCharacters(in: .whitespaces).prefix(160) })")
+            for t in [1, 3] { Thread.sleep(forTimeInterval: Double(t)); shot("island\(n)-\(how)-\(t)") }
             app.terminate()
             Thread.sleep(forTimeInterval: 2)
         }

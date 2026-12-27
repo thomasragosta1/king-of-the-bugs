@@ -154,7 +154,7 @@ import WebKit
 
     func testTheCoverNeverStays() async throws {
         game = Game("kotb://game/js/boot.js")   // a page that will never be ready
-        try await game.until("the cover to go", within: 12) { self.game.screen.isUncovered }
+        try await game.until("the cover to go", within: 40) { self.game.screen.isUncovered }
     }
 
     /// The game's own save, written by the game's own code

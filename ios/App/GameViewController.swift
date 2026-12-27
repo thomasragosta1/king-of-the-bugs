@@ -125,7 +125,9 @@ final class GameViewController: UIViewController, BridgeHost {
     private func uncover() {
         coverLimit?.cancel()
         coverLimit = nil
-        UIView.animate(withDuration: 0.25) { self.cover.alpha = 0 } completion: { done in if done { self.cover.isHidden = true } }
+        UIView.animate(withDuration: 0.25) { self.cover.alpha = 0 } completion: { _ in
+            if self.coverLimit == nil { self.cover.isHidden = true }   // unless the page is loading again by now. A fade that was cut short counts too
+        }
         takeKeys()
     }
 
