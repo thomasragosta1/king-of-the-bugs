@@ -1,10 +1,11 @@
 // ─────────────────────────────────────────────────────────────
 // minis_u2.js — how hard, how long and how dull are the minigames of chapters 6 to 9?
 //   node tools/minis_u2.js                       everything, 60 tries each
-//   node tools/minis_u2.js --only darner,form    some of: darner form tiptoe jars moments
+//   node tools/minis_u2.js --only darner,form    some of: darner form tiptoe moments
 //   node tools/minis_u2.js --n 200               more tries
 //   node tools/minis_u2.js --only darner --rules shield,fair   the darner again with other rules, laid over the game while it
 //                                                runs (nothing in js/ changes). See RULES below for the words.
+//   node tools/minis_u2.js --only tiptoe --rules .6,.03         the same for sneaking: how loud a loose tile is, how much a quiet step calms
 //   node tools/minis_u2.js --only darner --finger              steering with a finger on the picture instead of the pad
 // Four players with fixed dice:
 //   clumsy    reacts after 25 frames, aims 12 pixels wrong, looks away now and then
@@ -16,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────
 const{chromium}=require('playwright'),path=require('path');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1]&&!process.argv[i+1].startsWith('--')?process.argv[i+1]:true;};
-const N=+arg('n',60),ONLY=arg('only','darner,form,tiptoe,jars,moments').split(','),RULES=arg('rules','')||'',FINGER=!!arg('finger',false);
+const N=+arg('n',60),ONLY=arg('only','darner,form,tiptoe,moments').split(','),RULES=arg('rules','')||'',FINGER=!!arg('finger',false);
 
 const WHO={clumsy:{react:25,err:12,away:420,off:45,greedy:.5,roll:.7},ordinary:{react:15,err:6,away:700,off:32,greedy:.25,roll:.85},good:{react:9,err:3,away:0,off:0,greedy:0,roll:.97},hammer:{hammer:true}};
 
@@ -118,17 +119,24 @@ function lib(){
 
   // ═══ tiptoe ═══
   U.settle=async max=>{let n=0;while((Script.running||Dialog.active||Scenes.top.name!=='world')&&n++<max){if(Dialog.active&&n%6===0)Input.press('a','keys');Main.step();if(Input.down.a)Input.release('a');await U.flush();}return n;};
-  /** Across the lobby to the inspector. how: straight (the shortest way, eyes shut), wander, run, boards (looks for the loose ones), drunk. */
-  U.lobby=async(seed,how)=>{const R=U.dice(seed);U.seed(seed);U.up();await Test.start({map:'swatlobby',x:11,y:24,quest:'c9_lobby',flags:{c9_in:1,noTravel:1},nohud:true});await U.settle(200);const p=World.player,start=G.flags.c9_woke||0;let f=0,steps=0,boards=0,top=0,walk=0;
-    const isB=(x,y)=>World.objs.some(o=>o.type==='squeaky_board'&&o.x===x&&o.y===y),goal=(x,y)=>x===9&&y===3;if(how==='run')Input.press('run','keys');C9U();
-    while(f<14000&&!goal(p.x,p.y)){if(Script.running||Dialog.active){f+=await U.settle(3000);if(how==='run'&&!Input.down.run)Input.press('run','keys');continue;}
-      if(!p.moving){const way=World.findPath(p.x,p.y,goal)||[];let d=way[0];
-        if(how==='drunk'||(how==='wander'&&R()<.25)){const L=DIRN.filter(d=>World.free(p.x+DIRS[d][0],p.y+DIRS[d][1],p,d)&&!World.exitAt(p.x+DIRS[d][0],p.y+DIRS[d][1]));d=L[R()*L.length|0];}
-        if(how==='boards'){const t=World.findPath(p.x,p.y,(x,y)=>isB(x,y)&&!(x===p.x&&y===p.y));if(t&&t.length)d=t[0];if(steps>400)break;}
-        if(!d)break;Input.press(d,'keys');Main.step();f++;Input.release(d);if(p.moving){steps++;if(isB(p.x,p.y))boards++;}}
-      Main.step();f++;if(f%20===0)await U.flush();}
-    U.up();if(Input.down.run)Input.release('run');return{there:goal(p.x,p.y),woke:(G.flags.c9_woke||0)-start,frames:f,steps,boards,slippers:!!G.flags.c9_slip};};
-  window.C9U=()=>{};
+  const PLACE={lobby:{map:'swatlobby',from:[11,24],to:[9,3],quest:'c9_lobby'},drawers:{map:'swatoffice',from:[24,5],to:[12,3],quest:'c9_file',flags:{c9_27:1,c9_ride:1,c9_asked:1}},jars:{map:'swatlabs',from:[2,3],to:[8,3],quest:'c9_jars',flags:{c9_39:1}}};
+  const isBoard=(x,y)=>World.objs.some(o=>o.type==='squeaky_board'&&o.x===x&&o.y===y);
+  /** The shortest way that stays off the tiles for which `no` is true. */
+  U.way=(x0,y0,X1,Y1,no=()=>false)=>{const p=World.player,q=[[x0,y0]],from=new Map([[x0+','+y0,null]]);while(q.length){const[x,y]=q.shift();if(x===X1&&y===Y1){const out=[];let k=x+','+y;while(from.get(k)){const f=from.get(k);out.unshift(f[1]);k=f[0];}return out;}
+    for(const d of DIRN){const nx=x+DIRS[d][0],ny=y+DIRS[d][1],k=nx+','+ny;if(from.has(k)||!World.free(nx,ny,p,d)||World.exitAt(nx,ny)||no(nx,ny))continue;from.set(k,[x+','+y,d]);q.push([nx,ny]);}}return null;};
+  /** How much of a puzzle the floor is: the shortest way, the loose tiles on it, and the shortest way without any. */
+  U.floor=async where=>{const W=PLACE[where];await Test.start({map:W.map,x:W.from[0],y:W.from[1],quest:W.quest,flags:Object.assign({c9_in:1,noTravel:1},W.flags),nohud:true});await U.settle(200);const w=U.way(...W.from,...W.to),c=U.way(...W.from,...W.to,isBoard);let[x,y]=W.from,n=0;for(const d of w||[]){x+=DIRS[d][0];y+=DIRS[d][1];if(isBoard(x,y))n++;}return{short:w&&w.length,boards:n,clean:c&&c.length,all:World.objs.filter(o=>o.type==='squeaky_board').length};};
+  /** Across a floor full of sleepers. sees: how many of the loose tiles she notices; slip: how often she puts a foot wrong; how: 'run' holds the run button,
+   *  'drunk' walks about at random. rule {board,calm}: other numbers for a loose tile (.36 today) and for a quiet step (.13), laid over the game. */
+  U.tiptoe=async(seed,o)=>{const W=PLACE[o.where],R=U.dice(seed);U.seed(seed);U.up();C9.tries={};C9.v=0;C9.map=null;await Test.start({map:W.map,x:W.from[0],y:W.from[1],quest:W.quest,flags:Object.assign({c9_in:1,noTravel:1},W.flags),nohud:true});await U.settle(200);
+    const p=World.player,seen=new Map(),sees=(x,y)=>{if(!isBoard(x,y))return false;const k=x+','+y;if(!seen.has(k))seen.set(k,R()<o.sees);return seen.get(k);};let f=0,steps=0,boards=0,top=0,first=0,left=true;const step0=MAPS[W.map].onStep;
+    if(o.rule)World.map.onStep=(x,y)=>{const v=C9.v;step0(x,y);const d=C9.v-v;if(isBoard(x,y)&&d>0)C9.v=v+d*o.rule.board/.36;else if(d<0)C9.v=Math.max(0,v-o.rule.calm);};
+    const there=()=>p.x===W.to[0]&&p.y===W.to[1];if(o.how==='run')Input.press('run','keys');
+    while(f<14000&&!there()){if(Script.running||Dialog.active){if(left){left=false;first=f;}f+=await U.settle(3000);if(o.how==='run'&&!Input.down.run)Input.press('run','keys');continue;}
+      if(!p.moving){let d;if(o.how==='drunk'||R()<o.slip){const L=DIRN.filter(d=>World.free(p.x+DIRS[d][0],p.y+DIRS[d][1],p,d)&&!World.exitAt(p.x+DIRS[d][0],p.y+DIRS[d][1]));d=L[R()*L.length|0];}
+        else d=(U.way(p.x,p.y,...W.to,sees)||U.way(p.x,p.y,...W.to)||[])[0];if(!d)break;Input.press(d,'keys');Main.step();f++;Input.release(d);if(p.moving){steps++;if(isBoard(p.x,p.y))boards++;}}
+      Main.step();f++;top=Math.max(top,C9.v);if(f%10===0)await U.flush();}
+    if(o.rule)World.map.onStep=step0;U.up();if(Input.down.run)Input.release('run');return{there:there(),woke:G.flags.c9_woke||0,frames:f,steps,boards,top,slippers:!!G.flags.c9_slip};};
 
   // ═══ moments ═══
   /** A scene or a piece of story, watched by somebody who reads at 6 frames a letter-group and presses on, or who does nothing (hands='none'), or hammers.
@@ -154,7 +162,10 @@ const pct=(a,b)=>String(Math.round(100*a/Math.max(1,b)))+'%',sec=f=>(f/60).toFix
   if(ONLY.includes('form')){const p=await open(),pg=await p.evaluate(()=>U.pages());await p.close();console.log('\nTHE CUSTOMS FORM');pg.forEach((q,k)=>console.log(`  page ${k+1}: ${q.blanks} empty boxes, ${q.start} of them settled at first sight. On the way: ${q.glance} by a glance at row, column and box, ${q.search} by asking where a stamp can go, ${q.deep} by more. Wrong stamps on offer: ${q.wrong}`));
     for(const[who,P]of[['clumsy',WHO.clumsy],['ordinary',WHO.ordinary],['good',WHO.good],['tryall',null],['random',null],['hammer',null]]){const n=who==='hammer'?3:N,r=await many(n,(i,a)=>U.form(i,a.who,a.P),{who,P});console.log(`  ${who.padEnd(9)} through ${pct(r.filter(q=>q.won).length,n).padStart(4)}  time ${sec(med(r.map(q=>q.frames)))}  taps ${med(r.map(q=>q.taps))}  wrong stamps ${med(r.map(q=>q.bad))}  score ${med(r.map(q=>q.score||0))} of 300  boxes filled ${med(r.map(q=>q.filled))} of 30`);}}
 
-  if(ONLY.includes('tiptoe')){console.log('\nTIPTOE THROUGH THE LOBBY');for(const how of['straight','wander','drunk','run','boards']){const n=how==='straight'?3:how==='boards'?3:N,r=await many(n,(i,a)=>U.lobby(i,a),how);console.log(`  ${how.padEnd(9)} there ${pct(r.filter(q=>q.there).length,n).padStart(4)}  never woke anybody ${pct(r.filter(q=>!q.woke).length,n).padStart(4)}  woke ${avg(r.map(q=>q.woke)).toFixed(1)} times  slippers ${pct(r.filter(q=>q.slippers).length,n)}  steps ${med(r.map(q=>q.steps))}  boards ${med(r.map(q=>q.boards))}  time ${sec(med(r.map(q=>q.frames)))}`);}}
+  if(ONLY.includes('tiptoe')){const rule=RULES?(q=>({board:+q[0],calm:+q[1]}))(String(RULES).split(',')):null;console.log(`\nTIPTOE${rule?`  rules: a loose tile ${rule.board}, a quiet step ${rule.calm}`:''}`);
+    for(const where of['lobby','drawers','jars']){const p=await open(),q=await p.evaluate(w=>U.floor(w),where);await p.close();console.log(`  ${where}: the shortest way is ${q.short} steps with ${q.boards} loose tiles on it, the shortest way without any is ${q.clean} steps; ${q.all} loose tiles on the floor`);
+      for(const[who,o]of[['clumsy',{sees:.3,slip:.12}],['ordinary',{sees:.7,slip:.04}],['good',{sees:.95,slip:0}],['blind',{sees:0,slip:0}],['run',{sees:0,slip:0,how:'run'}],['drunk',{sees:0,slip:0,how:'drunk'}]]){const n=who==='blind'?3:who==='drunk'?Math.min(N,30):N,r=await many(n,(i,a)=>U.tiptoe(i,a),Object.assign({where,rule},o));
+        console.log(`    ${who.padEnd(9)} there ${pct(r.filter(q=>q.there).length,n).padStart(4)}  never woke anybody ${pct(r.filter(q=>q.there&&!q.woke).length,n).padStart(4)}  woke ${avg(r.map(q=>q.woke)).toFixed(1)} times  slippers ${pct(r.filter(q=>q.slippers).length,n).padStart(4)}  loudest ${avg(r.map(q=>q.top)).toFixed(2)} of 1  steps ${med(r.map(q=>q.steps))}  tiles trodden on ${med(r.map(q=>q.boards))}  time ${sec(med(r.map(q=>q.frames)))}`);}}}
 
   if(ONLY.includes('moments')){console.log('\nMOMENTS   (frames; "text" = with words on the screen; "still" = the longest stretch without words to turn)');const p=await open();
     const show=(name,r)=>console.log(`  ${name.padEnd(30)} ${String(r.frames).padStart(5)} frames ${sec(r.frames).padStart(4)}  text ${String(r.text).padStart(4)}  still ${String(r.longest).padStart(4)}${r.over?'':'  NOT OVER'}`);
