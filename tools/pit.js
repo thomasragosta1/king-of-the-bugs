@@ -1,7 +1,9 @@
 // The Old Antlion's pit (js/chapters/ch07.js), taken out of the running game and searched to the last tile. Run it after any change to the map, the drums or the sand.
 //   the search     every tile there is, the sand running either way, the family stairs shut and open: is there a way to him from everywhere, and a way back up?
 //   the puzzle     the shortest way in decisions, and how long people without a plan take: somebody curious, dice, somebody who stomps on everything, somebody who never does
-//   the engine     every single move of a game from the top is made in the real game and has to end where the search says it does. Leaning on a rock does nothing
+//   the engine     every single move of a game from the top is made in the real game and has to end where the search says it does. Leaning on a rock does nothing,
+//                  in the sand or beside it. A tap right above a drum walks there. Casting at a hole leaves you on firm ground. His back says one thing
+//   the guide      the arrow never points through a rock at something you can't walk to, and in the sand there is none
 //   old saves      a save on every tile of the map, walls too, with the old flags in every mix: does it land somewhere with a way to him?
 //   the fights     lose each of the three: you start again next to it. Leave the pit in the middle and come back. Give me a minute, and up again
 //   after it       nothing runs any more, and every tile, thing and hole can be walked to
@@ -10,7 +12,7 @@
 //     --shots: pictures of it all on a phone, and one of the whole pit. --map: prints the pit. --quick: the search and the puzzle, no playing
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');const A={};process.argv.slice(2).forEach((a,i,l)=>{if(a.startsWith('--'))A[a.slice(2)]=l[i+1]&&!l[i+1].startsWith('--')?l[i+1]:true;});
 /** What the puzzle is supposed to be. fields: decisions and stomps on the shortest way, and how many presses half and nine in ten of the curious need */
-const WANT={fields:[['the slope',6,2,[24,48],[50,110]],['the river',8,2,[28,55],[60,125]],['the bowl',9,3,[28,60],[60,125]]],minutes:[3,6,10],stuck:30};
+const WANT={fields:[['the slope',6,2,[24,48],[50,110]],['the river',8,2,[35,70],[75,140]],['the bowl',9,3,[28,60],[60,125]]],minutes:[3,6,10],stuck:30};
 let bad=0;const t0=Date.now(),say=(ok,t)=>{if(!ok)bad++;console.log((ok?'ok     ':'WRONG  ')+t);return ok;},note=t=>console.log('       '+t);
 const W=45,DN=['up','right','down','left'],D={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]},id=(x,y)=>y*W+x;
 
@@ -60,6 +62,7 @@ function search(X){
   F.forEach(([from,goal],i)=>{const[name,d,st,half,most]=WANT.fields[i],b=BOX[i],T=think(S.N,from,goal);if(!say(!!T,name+': there is a way'))return;const L=T.way,s=L.filter(e=>e.m==='stomp').length;way.push(...L);dec+=T.n;mv+=L.reduce((a,e)=>a+secs(e),0);
     say(T.n>=d-1&&T.n<=d+1&&s>=st,`${name}: ${T.n} decisions, ${L.length} presses, ${s} stomps, the longest ride ${Math.max(...L.map(e=>e.L))} tiles`);
     say(!think(S.N,from,goal,(n,e)=>e.m==='stomp'&&!n.firm),name+': nobody gets through without stomping out in the sand');
+    {let k=from,run=0,most=0;const o=[];for(const e of L){const c=S.N.get(k).out.filter(q=>here(S.N.get(k),q,b)).length;o.push(c);run=c<2&&k!==from?run+1:0;most=Math.max(most,run);k=e.to;}say(most<2,`${name}: the sand never plays it for you, never two stops on end with only one way on (${o.join(' ')})`);note(name+': '+L.map(e=>e.at+' '+e.m).join(' > '));}
     {let k=from,ok=false;const seen=new Set();while(!seen.has(k)&&!(ok=goal(S.N.get(k)))){seen.add(k);const n=S.N.get(k),o=n.out.filter(e=>e.m!=='stomp'&&here(n,e,b)).sort((a,c)=>c.L-a.L);if(!o.length)break;k=o[0].to;}say(!ok,name+': always taking the longest ride does not do it');}
     {const r=dice(3),T=[];for(let q=0;q<1500;q++){let k=from,l='',c=0;for(;c<2000;c++){const n=S.N.get(k);if(goal(n))break;const o=n.out.filter(e=>here(n,e,b)),x=o.find(e=>e.m==='stomp'&&!n.firm),z=o.filter(e=>e.m!=='stomp'),e=x&&l!=='stomp'?x:(z.length?z:o)[Math.floor(r()*(z.length||o.length))];l=e.m;k=e.to;}T.push(c);}T.sort((a,z)=>a-z);say(pct(T,.5)>=half[0],`${name}: stomping on every drum you pass is no way out either: half are through after ${pct(T,.5)} presses, nine in ten after ${pct(T,.9)}`);}
     const r=dice(5),c=[...Array(2000)].map(()=>wander(S.N,from,goal,b,r,.25)[0]).sort((a,z)=>a-z),z=[...Array(1500)].map(()=>wander(S.N,from,goal,b,r,1)[0]).sort((a,z)=>a-z),h=pct(c,.5),n=pct(c,.9);
@@ -93,6 +96,32 @@ function helpers(){
 const replay=async L=>{const wrong=[];Test.fast=true;let open=-1;for(const[x,y,u,m,ex,ey,eu,o]of L){if(open!==o){await P_.start(22,3,{c7_grand:o,c7_shade:1,c7_metant:1,c7_stamped:1},'c7_truck');open=o;}
   setFlag('c7_up',!!u);P_.goto(x,y);World.ents=World.ents.filter(e=>e.kind!=='bug'&&e.kind!=='npc');World.lock=0;await Test.run(2,false);if(P_.at().join()!==[x,y,u].join()){wrong.push([x,y,u,'does not stay: '+P_.at()]);await P_.rest();continue;}
   if(m==='stomp'){World.player.dir=P_.turn(x,y);await Test.press('a');}else{Input.press(m,'keys');await Test.run(1,false);Input.release(m);}await P_.rest();if(P_.at().join()!==[ex,ey,eu].join())wrong.push([x,y,u,m,'ends at '+P_.at()+', not '+[ex,ey,eu]]);}return wrong;};
+/** On a phone: taps right above a drum, the holes, and his back */
+const smalls=async()=>{const o=[],P=MAPS.antlionpit.pit,all={c7_stamped:1,c7_shade:1,c7_grand:1};Test.fast=false;
+  const ev=(k,x,y)=>{const r=SCREEN.getBoundingClientRect();SCREEN.dispatchEvent(new PointerEvent(k,{clientX:r.left+x*r.width/GW,clientY:r.top+y*r.height/GH,pointerType:'touch',pointerId:7,cancelable:true}));},
+    finger=async(x,y,part=8)=>{const a=(x*TS+8-World.cam.x)*2,b=(y*TS+part-World.cam.y)*2;ev('pointerdown',a,b);await Test.run(4,false);ev('pointerup',a,b);await Test.run(1,false);};
+  // from two or three steps away on firm ground: the tile above a drum, then the drum itself
+  await P_.start(22,3,all,'c7_truck');const bad=[];let n=0,hit=0;for(const[x,y]of P.DRUM){if(!World.ground(x,y-1)||P.flow(x,y-1))continue;for(const part of[2,8,14]){const from=[[x+2,y-1],[x-2,y-1],[x,y-3],[x-1,y-2],[x+1,y-2]].find(q=>World.ground(...q)&&!P.flow(...q));if(!from){bad.push('nowhere to stand near '+[x,y]);continue;}
+      n++;await P_.start(...from,all,'c7_truck');Input.mode='touch';World.ents=World.ents.filter(e=>e.kind!=='npc');await Test.run(30,false);await finger(x,y-1,part);await Test.run(6,false);await P_.rest(900);if(P_.at().join()!==[x,y-1,0].join())bad.push(`above ${x},${y} at ${part}: ${P_.at()}`);
+      if(part===8){hit++;await finger(x,y);await Test.run(6,false);await P_.rest(900);if(P_.at()[2]!==1)bad.push(`the drum at ${x},${y} does not hear a finger`);}}}
+  o.push([n>=9&&!bad.length,`${n} taps on the tile above a drum walk there, ${hit} on the drum itself stomp`+(bad.length?', but '+bad.join(' | '):'')]);
+  // the holes: standing on one and next to it, every way you can look, sand up and down
+  const wet=[];let c=0;for(const u of[0,1])for(const jar of[0,1]){await P_.start(22,3,Object.assign({c7_up:u,it7_p4:jar},all),'c7_bottom',{items:{crumbrod:1}});const H=World.objs.filter(q=>q.type==='fi_hole').map(q=>[q.x,q.y]);for(const[x,y]of H)for(const dir of DIRN){c++;await P_.start(x,y,Object.assign({c7_up:u,it7_p4:jar},all),'c7_bottom',{items:{crumbrod:1}});World.player.dir=dir;await Test.run(3,false);const t=World.findTarget();if(t&&t.obj&&t.obj.o.item||x===11&&!jar){c--;continue;}   // in the niche the jar lies in front of the hole: first one, then the other
+      Input.press('a','keys');await Test.run(2,false);Input.release('a');for(let i=0;i<400&&!Fish.now;i++)await Test.run(1,false);const p=World.player;if(!Fish.now||P.carries(p.x,p.y))wet.push(`${x},${y} ${dir}${u?'+':'-'}: ${Fish.now?'in the sand at '+[p.x,p.y]:'no cast'}`);
+      for(let i=0;i<40&&Script.running>0;i++){Input.press('b','keys');await Test.run(3,false);Input.release('b');await Test.run(12,false);}}}
+  o.push([c>40&&!wet.length,`${c} casts from on top of a hole, and never standing in running sand`+(wet.length?', but '+wet.slice(0,5).join(' | '):'')]);
+  // his back
+  const says=[];for(const x of[21,22,23])for(const u of[0,1]){await P_.start(x,14,Object.assign({c7_up:u},all));await Test.run(3,false);if(u&&P_.at()[1]!==14){await P_.rest();continue;}World.player.dir='down';const T=[];Input.press('a','keys');await Test.run(2,false);Input.release('a');await P_.rest(900,T);says.push(T.join(' / '));}
+  o.push([says.length>=3&&says.every(t=>t==='Wrong end.'),'on his back: '+[...new Set(says)].join(' | ')]);
+  await P_.start(22,14,Object.assign({c7_calm:1},all),'c7_truck');World.player.dir='down';await Test.run(3,false);o.push([!World.findTarget(),'and nobody to talk to there once he sits in his hole']);return o;};
+/** What the arrow shows from every tile you can stand on */
+const guide=async()=>{const o=[],P=MAPS.antlionpit.pit,W=World;Test.fast=true;
+  for(const g of[0,1]){await P_.start(22,3,{c7_grand:g,c7_shade:1,c7_metant:1,c7_stamped:1});Test.fast=false;const firm=(x,y)=>W.ground(x,y)&&!P.flow(x,y),comp=new Map();let n=0;for(let y=0;y<W.map.h;y++)for(let x=0;x<W.map.w;x++)if(firm(x,y)&&!comp.has(x+','+y)){n++;comp.set(x+','+y,n);const L=[[x,y]];for(const[a,b]of L)for(const d of DIRN){const u=a+DIRS[d][0],v=b+DIRS[d][1];if(firm(u,v)&&!comp.has(u+','+v)){comp.set(u+','+v,n);L.push([u,v]);}}}
+    const bad=[],seen={};let k=0,none=0;for(let y=0;y<W.map.h;y++)for(let x=0;x<W.map.w;x++){if(!W.ground(x,y)||x===P.NEST[0]&&y>=P.NEST[1]-1&&y<=P.NEST[1])continue;W.player.x=x;W.player.y=y;const t=W.guideTarget(),c=comp.get(x+','+y);if(!t){none++;if(c&&y>12&&y!==21&&y!==20&&y!==19&&!(y===28||y===29))bad.push('nothing at '+[x,y]);continue;}k++;if(!c){bad.push('an arrow in the sand at '+[x,y]);continue;}
+      const me=t.ent&&t.ent.id==='oldant',by=[[0,0],...DIRN.map(d=>DIRS[d])].some(d=>comp.get((t.x+d[0])+','+(t.y+d[1]))===c);if(me?c!==comp.get('27,11'):!by)bad.push(`from ${x},${y} to ${t.x},${t.y}`);seen[t.ent?t.ent.id:t.x+','+t.y]=1;}
+    W.place(W.player,22,3);o.push([!bad.length,`stairs ${g?'open':'shut'}: from ${k} tiles the arrow shows something you can walk to from there (${Object.keys(seen).join(' · ')}), on ${none} in and right at the sand there is none`+(bad.length?', but '+bad.length+': '+bad.slice(0,6).join(' | '):'')]);
+    const f=()=>{const t=W.guideTarget();return t?W.wayTo(t.x-W.player.x,t.y-W.player.y):null;};if(!g){const a=f();W.place(W.player,24,41);const b=f();o.push([/west/.test(a)&&/west/.test(b),`from the top your bug looks ${a}, from the dead end in the south ${b}`]);}}
+  Test.fast=true;return o;};
 const saves=async([from,to])=>{const r=[];Test.fast=true;const W=World.map.w;for(let i=from;i<to;i++){const x=i%W,y=i/W|0;for(let k=0;k<4;k++){const f={c7_up:k&1,c7_grand:k>>1,c7_shade:(i+k)&1,c7_stamped:(i>>1)&1,c7_pushed:(i>>2)&1,c7_metant:(i>>3)&1};await P_.start(x,y,f,'c7_bottom',{frames:1});const ok=await P_.rest();const p=World.player;r.push([x,y,k,ok?1:0,World.map.id,...P_.at(),flag('c7_grand')?1:0,flag('c7_calm')?1:0]);}}return r;};
 /** The bot from a handful of odd places, down to the end of the fight */
 const bots=async L=>{const r=[];for(const[x,y,f]of L){await P_.start(x,y,f);const s=await Test.story({until:'c7_truck',max:900});r.push([x,y,JSON.stringify(f),s.ok?'':s.why+' at '+JSON.stringify(s.at)]);}Test.fast=true;return r;};
@@ -126,7 +155,11 @@ const PICS=(K,K2,K3)=>{const stomp="World.player.dir=P_.turn(World.player.x,Worl
     const wr=await p.evaluate(replay,L);say(!wr.length,`${L.length} moves made in the real game, all of them end where the search says`+(wr.length?', but '+wr.length+' do not: '+wr.slice(0,6).map(w=>w.join(' ')).join(' | '):''));
 
     {const H=[];for(const k of S.play){const n=S.N.get(k);if(n.firm)continue;for(const d of DN)if(!n.out.some(e=>e.m===d)&&!X.shut.free[id(n.x+D[d][0],n.y+D[d][1])])H.push([n.x,n.y,n.u,d]);}
-      const w=await p.evaluate(async L=>{const w=[];Test.fast=false;await P_.start(22,3,{c7_shade:1,c7_metant:1,c7_stamped:1},'c7_truck');for(const[x,y,u,d]of L){setFlag('c7_up',!!u);P_.goto(x,y);await Test.run(2,false);Input.press(d,'keys');await Test.run(45,false);Input.release(d);await Test.run(2,false);if(P_.at().join()!==[x,y,u].join())w.push(x+','+y+' '+d+' > '+P_.at());}return w;},H);say(!w.length,`${H.length} times leaning on something that is in the way, and never pushed off to the side`+(w.length?', but '+w.slice(0,6).join(' | '):''));}
+      for(const[x,y,u,c]of X.shut.press)if(!sand[id(x,y)]&&DN.some(d=>sand[id(x+D[d][0],y+D[d][1])]))for(const d of DN)if(!X.shut.free[id(x+D[d][0],y+D[d][1])]&&!(x+D[d][0]===X.nest[0]&&y+D[d][1]===X.nest[1]-1))H.push([x,y,u,d]);
+      const w=await p.evaluate(async L=>{const w=[];Test.fast=false;await P_.start(22,3,{c7_shade:1,c7_metant:1,c7_stamped:1},'c7_truck');for(const[x,y,u,d]of L){setFlag('c7_up',!!u);P_.goto(x,y);await Test.run(2,false);Input.press(d,'keys');await Test.run(45,false);Input.release(d);await Test.run(2,false);if(P_.at().join()!==[x,y,u].join())w.push(x+','+y+' '+d+' > '+P_.at());}return w;},H);say(!w.length,`${H.length} times leaning on something that is in the way, in the sand and beside it, and never pushed off to the side`+(w.length?', but '+w.slice(0,6).join(' | '):''));}
+
+    {const q=await open(phone),r=await q.evaluate(smalls);for(const[ok,t]of r)say(ok,t);await q.close();}
+    console.log('\nTHE GUIDE');for(const[ok,t]of await p.evaluate(guide))say(ok,t);
 
     console.log('\nOLD SAVES');{const n=W*W,parts=[];for(let i=0;i<n;i+=225)parts.push([i,Math.min(n,i+225)]);const R=[];for(const q of parts)R.push(...await p.evaluate(saves,q));const miss=[],ta=back(S.N,q=>q.k.startsWith('nest')),tb=back(O.N,q=>q.k.startsWith('nest'));
       for(const[x,y,k,ok,m,ax,ay,u,g,c]of R){const G=g?O:S,s=G.land.get(id(ax,ay)*2+u);if(!ok||m!=='antlionpit'||!c&&(!s||!(g?tb:ta).has(s)))miss.push(`${x},${y} (${k}) > ${m} ${ax},${ay}`);}

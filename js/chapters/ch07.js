@@ -38,7 +38,7 @@ defQuest('c7_fire',{text:"Sit down at Joad's fire",map:'joadsrest',at:'joad'});
 defQuest('c7_white',{text:'Walk east along the path',map:'whitenight',at:()=>!flag('c7_w1')?[13,9]:!flag('c7_w2')?[20,9]:!flag('c7_w3')?[26,10]:!flag('c7_w4')?[31,9]:[44,10]});
 defQuest('c7_bed',{text:"Sleep in Joad's big tent",map:'joadtent',at:'cushions'});
 defQuest('c7_pit',{text:'Go to the pit, east of the wreck',map:'antlionpit',at:'zara'});
-defQuest('c7_bottom',{text:'Get to the bottom of the pit',map:'antlionpit',at:()=>Test.fast?PIT.way():'oldant'});
+defQuest('c7_bottom',{text:'Get to the bottom of the pit',map:'antlionpit',at:()=>Test.fast?PIT.way():PIT.guide()});
 defQuest('c7_truck',{text:"Meet Felix at his truck on the road",map:'wreckage',at:'felix'});
 
 // ═════════════ the hunt ═════════════
@@ -916,10 +916,10 @@ const SAND=[
   [9,28,9,2,'right'],[18,28,2,2,'down'],[11,30,9,2,'left'],[9,30,2,2,'down'],[9,32,9,2,'right'],[18,32,2,2,'down'],[11,34,9,2,'left'],[9,34,2,2,'down'],[9,36,11,2,'right'],
   [17,13,3,7,'down'],[21,13,3,1,'down'],[20,14,5,1,'down'],[20,19,5,1,'down'],[17,20,5,2,'right'],[22,20,1,4,'down'],[23,20,2,2,'left'],[17,22,5,2,'down'],[23,22,2,2,'down'],[25,13,3,11,'up'],
 ];
-const DRUM=[[10,11],[6,17],[5,21],[9,21],[7,29],[15,36],[19,37],[27,12],[26,22],[22,23]];
+const DRUM=[[10,11],[6,17],[5,21],[9,21],[7,29],[10,36],[15,36],[19,37],[27,12],[26,22],[22,23]];
 /** What sticks out of the sand and stops you, and which picture of it */
 const STUCK=[['bones',3,14,0],['bones',2,16,2],['bones',5,16,2],['bones',7,16,0],['rock',2,18,1],['bones',7,21,1],
-  ['bones',9,29,0],['rock',14,29,0],['bones',19,31,2],['bones',12,34,0],['rock',11,36,1],['bones',13,37,2],['bones',15,37,1],
+  ['bones',9,29,0],['rock',14,29,0],['bones',19,31,2],['rock',11,36,1],['bones',13,37,2],['bones',15,37,1],
   ['rock',26,15,1],['bones',23,19,2],['bones',26,19,0],['rock',23,20,0]];
 const calm=()=>flag('c7_calm'),NEST=[22,18];
 /** The rule itself. The game, the test bot and tools/pit.js all use this one. */
@@ -932,15 +932,19 @@ const PIT={W:45,at:[],SAND,DRUM,NEST,
   press(x,y,up,m){let n=0;if(m==='stomp'){if(!DRUM.some(q=>Math.abs(q[0]-x)+Math.abs(q[1]-y)===1))return null;up=!up;}
     else{const u=x+DIRS[m][0],v=y+DIRS[m][1];if(!World.ground(u,v)||u===NEST[0]&&v===NEST[1]-1)return null;x=u;y=v;n=1;}
     for(let d;(d=this.carries(x,y,up))&&n<400;n++){x+=DIRS[d][0];y+=DIRS[d][1];}if(x===NEST[0]&&y===NEST[1]&&m==='down')up=false;return[x,y,up,n];},   // stepping off his doorstep against the sand: see landed
-  /** For the test bot only: what to touch or step on next. Players are shown the Old Antlion and nothing else. */
+  /** What players are shown: on firm ground where the next sand starts, and in the sand nothing at all */
+  guide(){const{x,y}=World.player;if(fieldAt(x,y))return null;if(x<12&&y>21)return[9,28];if(x>18&&x<35&&y>8&&y<38)return flag('c7_grand')||y<34?'oldant':'grand1';return flag('c7_grand')?[31,9]:[7,11];},
+  /** For the test bot only: what to touch or step on next */
   way(){const p=World.player,up=!!flag('c7_up'),key=[p.x,p.y,up,!!flag('c7_grand')].join();if(this._k===key)return this._w;const at=(x,y,u)=>(y*this.W+x)*2+(u?1:0),from=new Map([[at(p.x,p.y,up),0]]),q=[[p.x,p.y,up]];let w='oldant';
     for(let i=0;i<q.length;i++){const[x,y,u]=q[i];if(x===NEST[0]&&y===NEST[1]){let k=at(x,y,u),b;while((b=from.get(k))){w=b[1]==='stomp'?DRUM.find(d=>Math.abs(d[0]-b[2])+Math.abs(d[1]-b[3])===1):[b[2]+DIRS[b[1]][0],b[3]+DIRS[b[1]][1]];k=b[0];}break;}
       for(const m of[...DIRN,'stomp']){const r=this.press(x,y,u,m);if(!r||from.has(at(...r)))continue;from.set(at(...r),[at(x,y,u),m,x,y]);q.push(r);}}
     this._k=key;return this._w=w;},
 };
-defObj('ch07_drum',{w:1,h:1,size:[18,18],solid:true,label:'Stomp',talk:stomp,
+defObj('ch07_drum',{w:1,h:1,size:[18,18],solid:true,low:true,label:'Stomp',talk:stomp,
   art(p){p.ell(9,11,8,5,'#7a5038');p.ell(9,9,8,5,'#b88858');p.ell(9,8.6,6.4,3.6,'#e8c890');p.ell(9,8.6,3.4,1.8,'#c08850');p.set(6,8,'#fff0c8');p.set(7,7,'#fff0c8');for(const x of[3,9,15])p.set(x,14,'#e8c890');p.outline('auto');},
   draw(g,x,y,t,o){const im=objArt(o.def,o,t),h=Sand.hit,k=h&&h.x===o.x&&h.y===o.y?h.t/16:0,q=Math.round(5*k*Math.abs(Math.cos(k*9)));g.drawImage(im,x-1,y-18+q,18,18-q);}});
+/** His back, from above. Everybody tries this first. */
+defObj('ch07_back',{w:3,h:1,low:true,label:'Talk',draw(){},talk:s=>s.say('oldant','Wrong end.')});
 /** A horn from something large. Whoever shouts into it is heard on the rim. */
 defObj('ch07_horn',{w:1,h:1,size:[26,28],solid:true,label:'Shout',art(p){const B=ramp('#e0cca0');p.ell(12,25,8,2.4,'#8a5a38');p.ball(8,24,4,2.6,'#a87850');p.ball(15,24,4.4,2.8,'#b88858');p.limb([[4,21],[8,23],[13,21],[17,15],[18,9]],1.2,4.4,B);p.clip();for(const[x,y]of[[8,22],[12,21],[15,17]])p.line(x-2,y-3,x+2,y+3,B[1]);p.unclip();p.ell(19,6,6,3.6,B[3]);p.ell(19,5.6,4.4,2.4,'#5a3828');p.ell(19,6.4,3,1.2,'#7a5038');p.outline('auto');},
   talk:async s=>{s.sfx('horn',{pitch:.7});World.burst(World.player.px+8,World.player.py-4,'note',5,{c:'#fff4cc'});await s.wait(24);await hint(s,World.player.x<14?1:2,'ZARA, YELLING');}});
@@ -949,7 +953,7 @@ defObj('ch07_horn',{w:1,h:1,size:[26,28],solid:true,label:'Shout',art(p){const B
 /** p: how far it has run, v: how fast right now (minus = turned round), brake: frames it is still slowing down, go: a ride is on, n: tiles so far, hit: the drum that was stomped on */
 const Sand={p:0,v:1,brake:0,go:null,n:0,hit:null,who:null,cam:null},Hic={t:0};
 /** The three fields: while you are in one, the camera stands still and shows all of it. [x,y,w,h, the picture's top left corner in tiles] */
-const FIELDS=[[2,11,8,12,0,10],[10,13,2,10,0,10],[7,28,13,10,7,25.9],[16,11,13,13,15,11]];
+const FIELDS=[[2,11,8,12,0,9.5],[10,13,2,10,0,9.5],[7,28,13,10,7,25.9],[16,11,13,13,15,10.5]];
 const fieldAt=(x,y)=>FIELDS.find(f=>x>=f[0]&&y>=f[1]&&x<f[0]+f[2]&&y<f[1]+f[3]);
 function pitTick(){
   const p=World.player,to=flag('c7_up')?-1:1;if(Sand.hit&&--Sand.hit.t<=0)Sand.hit=null;if(Hic.t>0)Hic.t--;
@@ -958,7 +962,7 @@ function pitTick(){
   if(!calm()){if(Sand.brake>0){Sand.brake--;Sand.v*=.74;}else Sand.v+=clamp(to-Sand.v,-.09,.09);Sand.p+=Sand.v*.9;}
   // a thumb that is still down after a ride doesn't send you off again at once
   const g=Sand.grip;if(g){if(--g.n>0&&(g.d&&Input.dir()===g.d||g.hold&&Input.hold))World.lock=2;else Sand.grip=null;}
-  if(p.push>3&&!calm()&&PIT.flow(p.x,p.y))p.push=3;   // elsewhere, leaning on a wall slides you round its corner. Here that would be a move nobody asked for
+  if(p.push>3&&!calm()&&[[0,0],...DIRN.map(d=>DIRS[d])].some(d=>PIT.flow(p.x+d[0],p.y+d[1])))p.push=3;   // elsewhere, leaning on a wall slides you round its corner. In the sand, or right beside it, that would be a move nobody asked for
   if(!p.moving){const d=PIT.carries(p.x,p.y);
     if(Sand.go){if(d){const n=Sand.n++;World.tryStep(p,d,Test.fast?1:n<2?6:n<6?4:3,true);Sand.d=d;p.dir=DIRN[n%4];p.run=false;if(n%2===0)World.burst(p.px+8,p.py+14,'dust',2,{c:'#fff0c0'});if(n%11===1)Sfx('wind',{v:.5,pitch:1+n*.035});}
       else{const r=Sand.go;Sand.go=null;r();}}
@@ -1053,7 +1057,7 @@ defMap('antlionpit',{
   objects:[
     ...DRUM.map(([x,y])=>['ch07_drum',x,y,{}]),...STUCK.map(([k,x,y,seed])=>[k,x,y,{seed}]),
     ['dungball',NEST[0],NEST[1]-1,{if:'gameDone',text:'A ball of sand and silk. It is snoring. A note: *BACK IN SPRING. WITH WINGS.*'}],
-    ['ch07_horn',9,24,{}],['ch07_horn',24,11,{}],['boulder',31,9,{if:'!c7_grand',label:'Read',text:'Somebody painted *FAMILY ONLY* on it.'}],
+    ['ch07_horn',9,24,{}],['ch07_horn',24,11,{}],['ch07_back',NEST[0]-1,NEST[1]-3,{if:()=>!calm()&&!flag('gameDone')}],['boulder',31,9,{if:'!c7_grand',label:'Read',text:'Somebody painted *FAMILY ONLY* on it.'}],
     ['sand_skull',31,41,{text:'A skull. The Old Antlion keeps the ones he *liked*.'}],['bones',38,29,{seed:3}],['cactus',26,5,{}],['cactus',40,25,{}],['cactus',34,30,{}],['cactus_flower',1,24,{}],['rock',30,17,{}],['tumbleweed',28,41,{}],['tumbleweed',12,7,{}],['dune_grass',34,15,{}],['dune_grass',24,37,{}],['dune_grass',3,10,{}],['dune_grass',5,28,{}],
     ['sign',25,3,{text:'*PIT.* Under it, smaller: *TOLD YOU*.'}],
     ['pickup',36,9,{item:{id:'growjelly',n:1,flag:'it7_p1'},if:'!it7_p1'}],['pickup',22,41,{item:{id:'honey',n:3,flag:'it7_p2'},if:'!it7_p2'}],['pickup',31,6,{item:{id:'shinyrock',n:2,flag:'it7_p3'},if:'!it7_p3'}],['pickup',11,20,{item:{id:'jelly',n:1,flag:'it7_p4'},if:'!it7_p4'}],
