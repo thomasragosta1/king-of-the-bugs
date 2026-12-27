@@ -6,6 +6,11 @@
 // the street one row at a time, everything else is a scaled sprite. The whole
 // view is painted slightly oversize so it can bank when you turn.
 //
+// Three hearts for the whole flight. What hurts can be flown around; only what
+// was sent after you (nets, searchlights) can be rolled away from. A drone's eye
+// goes red before it throws, and it throws at where you are at that moment.
+// Nothing says what is about to hit. tools/minis_u2.js --only darner measures it.
+//
 // World units: x across the street (walls at ±WALL), y up, z ahead.
 // You fly DP units in front of the camera. alt(z) is the height of the lane.
 // ─────────────────────────────────────────────────────────────
@@ -13,6 +18,8 @@
   const{PW,PH,art,glyphs}=Arcade;
   const BW=272,BH=250,buf=makeCanvas(BW,BH),bg=buf.getContext('2d');
   const WALL=72,DP=60,FAR=960,SPEED=7.4,TAU=Math.PI*2;
+  const CHASE=44,PULL=.65;             // a finger is followed over this many pixels, and with this much of the speed of the pad
+  const GAP=42,TELL=16;               // frames between two nets, and how long before each the drone's eye goes red
   const COL=[-36,-18,0,18,36],ROW=[22,41,60,79],ROOF=310,EDGE=-620;
   // Weather per section: haze the city fades into, sky from top to horizon, neon tubes.
   const SETS=[
@@ -24,13 +31,13 @@
   // Layout words: _n fly on n×10 · rCR ring at column 0–4, row 0–3 · mCR mosquito · L R a board filling the left / right ·
   // T B across the top / bottom · P a sign down the middle · tL tM tH a train low, middle, high · bN searchlight (N = where in its swing) · nN volley of N nets · cN cloud
   const SECTION=[
-    {name:'NEON ROW',sub:'Through the lights. Around the signs.',
+    {name:'NEON ROW',
       lay:'_40 r22 _24 r12 _24 r02 _26 r03 _26 r13 _30 r22 _34 R r11 _34 r21 m31 _34 L r32 _30 r33 _34 T r21 _30 r20 _34 B r12 _28 m02 _30 P r31 _30 r30 _34 P r10 _40'},
-    {name:'THE 11:52 EXPRESS',sub:'Under it or over it. Not into it.',
+    {name:'THE 11:52 EXPRESS',
       lay:'_34 r21 _30 r20 _34 tM r20 _34 r11 _32 r02 _34 tM r13 _34 r23 m33 _34 tL r32 _30 r31 _34 R tH r10 _32 r00 _30 r11 _34 L _30 r41 m42 _34 tM r23 _34 tL r12 _32 r11 _40'},
-    {name:'SWATCO WANTS A WORD',sub:'Lights bad. Nets worse. Roll!',
+    {name:'SWATCO WANTS A WORD',
       lay:'_30 r12 _30 b0 _30 r32 _26 n2 _40 r21 b2 _34 r11 _30 m01 b1 b4 _36 n3 _50 r31 _30 R r12 _34 b0 b3 _30 r22 _26 n3 _44 T r21 _34 r20 m30 _34 b2 b5 _30 L r31 _30 n4 _60'},
-    {name:'UP',sub:'All the way up.',
+    {name:'UP',
       lay:'_26 r21 _26 c0 r22 _26 r12 c1 _26 r13 _26 c2 r03 _24 r13 c3 _24 r23 _24 m33 c4 _22 r32 _22 c5 r22 _22 c6 c7 r12 _20 c8 c9 _20 c1 c2 c3 _20 c4 c5 c6 _40'},
   ];
 
@@ -110,20 +117,25 @@
     title:'THE GREEN DARNER',sub:'Through the rings. Not the signs.',won:'MOONLIGHT',music:'dragonfly',per:5,good:5500,max:10500,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(skyline(0),120,100,100,64,0,0,100,64);const x=50+Math.sin(t*.05)*22,y=34+Math.sin(t*.1)*8;g.save();g.translate(x,y);g.rotate(Math.cos(t*.05)*.35);g.drawImage(darner((t>>1)%3),-37,-25);g.restore();}},
-      {name:'Barrel roll',keys:['a'],touch:'a quick tap',pic(g,t){g.drawImage(skyline(2),120,100,100,64,0,0,100,64);const u=(t%80)/80,n=26+u*40;g.save();g.translate(50,36);g.rotate(u>.45&&u<.85?(u-.45)/.4*TAU:0);g.drawImage(darner((t>>1)%3),-37,-25);g.restore();g.globalAlpha=u<.5?1:.4;g.drawImage(net(),50-n/2,34-n/2,n,n);g.globalAlpha=1;}},
     ],
     warm(){const j=[()=>pickWalls(0)];for(let s=0;s<4;s++){j.push(()=>skyline(s));for(let l=0;l<4;l++)j.push(()=>road(s,l));for(let k=0;k<6;k++)j.push(()=>{for(let l=0;l<6;l++)facade(s,k,l);});}for(let i=0;i<7;i++)j.push(()=>board(i));for(const s of[24,48,96])j.push(()=>ring(s,0),()=>ring(s,1));j.push(carriage,net);return j;},
 
     setup(){
+      if(!this.clk)this.was=this.fails;this.heal();
       Object.assign(this,{z:EDGE-110,sec:0,set:0,px:0,py:60,vx:0,vy:0,bank:0,roll:0,cool:0,boost:0,fov:150,wait:70,ringsGot:0,snacks:0,rolls:0,rolled:false,nets:[],shooter:null,thunder:0,topSwarm:0});
       this.items=COURSE.it.map(o=>Object.assign({},o));this.swarm=[];for(let i=0;i<3;i++)this.join();pickWalls(0);
       this.rain=Array.from({length:70},()=>({x:rnd(-70,70),y:rnd(-50,70),z:rnd(10,320)}));this.cars=Array.from({length:16},(_,i)=>({x:[-34,-14,14,34][i%4],z:i*66+rnd(40),v:i%4<2?-3:4.6}));
     },
+    // Every go is like the first one. Only somebody who has lost two gets another heart and a little more time.
+    get kind(){return this.overs+(this.was||0)>1;},
+    get slow(){return this.kind?.86:1;},
+    heal(){this.hearts=this.maxH=this.kind?4:3;},
+    banner(text,sub){if(sub&&/Slower/.test(sub)&&!this.kind){text=text.replace(', GENTLY','');sub='';}this.ban={text,sub,l:0};},
     start(){this.wait=74;this.banner('HOLD ON','She has never had a passenger.');Sfx('siren');},
     /** Back up to a clear piece of street just before the place where you fainted. */
     retry(){const from=COURSE.from[this.sec]-DP-140,hard=o=>o.k!=='ring'&&o.k!=='mos'&&o.k!=='cloud',busy=()=>this.items.some(o=>hard(o)&&o.z>this.z+DP-20&&o.z<this.z+DP+330);
       this.z-=260;while(this.z>from&&busy())this.z-=40;this.z=Math.max(from,this.z);this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(hard(o)&&o.z>this.z+DP)o.done=false;},
-    lost:{title:'CAUGHT',who:()=>drone2(),lines:['THANK YOU FOR FLYING QUIETLY. PLEASE STOP DOING IT.','YOUR SWARM HAS BEEN FILED UNDER S.','YOU HAVE THE RIGHT TO REMAIN SEATED.']},
+    lost:{title:'CAUGHT',who:()=>drone2(),lines:['THANK YOU FOR FLYING QUIETLY. PLEASE STOP DOING IT.','MY SHIFT ENDS AT MIDNIGHT. I COULD LOOK THE OTHER WAY.','YOU HAVE THE RIGHT TO REMAIN SEATED.']},
     sect(){return SECTION[this.sec].name;},
     again(){this.z=(this.sec?COURSE.from[this.sec]:0)-DP-140;this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(o.z>this.z+DP)o.done=o.lit=false;},
     progress(){return(this.z-EDGE)/(COURSE.end-EDGE);},
@@ -138,7 +150,7 @@
       if(this.z+DP>=COURSE.end){this.win();return;}
       // steer: keys push, a held finger is chased
       let wx=(Input.held('right')?1:0)-(Input.held('left')?1:0),wy=(Input.held('up')?1:0)-(Input.held('down')?1:0);if(wx&&wy){wx*=.8;wy*=.8;}
-      if(this.aim&&(!p.held||p.n>5)){const[sx,sy]=this.screen(this.px,this.py);wx=clamp((this.aim.x-sx)/14,-1,1);wy=clamp((sy-this.aim.y)/14,-1,1);}
+      if(this.aim&&(!p.held||p.n>5)){const[sx,sy]=this.screen(this.px,this.py);wx=clamp((this.aim.x-sx)/CHASE,-PULL,PULL);wy=clamp((sy-this.aim.y)/CHASE,-PULL,PULL);} // she follows a finger a little less eagerly than the pad: a finger never presses too long
       this.vx+=(wx*2.5-this.vx)*.2;this.vy+=(wy*2.2-this.vy)*.2;this.px=clamp(this.px+this.vx,-50,50);this.py=clamp(this.py+this.vy,12,92);
       if((Input.pressed('a')||(p.up&&p.n<=9))&&this.cool<=0){this.roll=26;this.cool=54;this.rolled=true;this.rollDir=this.vx<-.4?-1:1;this.vx+=this.rollDir*(Math.abs(this.vx)>.4?2.2:0);Sfx('swing');}
       if(this.roll>0)this.roll--;if(this.cool>0)this.cool--;if(this.boost>0)this.boost--;
@@ -150,7 +162,7 @@
     /** Things that move whether or not anybody is steering. */
     travel(sp){this.fov+=((this.boost>0?112:150)-this.fov)*.1;if(this.thunder>0)this.thunder--;else if(this.set!==2&&chance(.003)){this.thunder=9;Sfx('thunder',{v:.5});}
       for(const r of this.rain){r.z-=sp+3;r.y-=1.6;if(r.z<6){r.z=rnd(220,330);r.x=rnd(-80,80);r.y=rnd(-40,80);}}for(const c of this.cars){c.z+=c.v-sp;if(c.z<20)c.z+=FAR+60;else if(c.z>FAR+90)c.z=30;}},
-    enterSection(n){this.sec=n;this.set=n;pickWalls(n);this.hearts=Math.min(this.maxH,this.hearts+1);this.thunder=14;Fx.flash('#e8f0ff',16);Sfx('thunder');this.banner(SECTION[n].name,SECTION[n].sub);this.shooter=null;},
+    enterSection(n){this.sec=n;this.set=n;pickWalls(n);this.thunder=14;Fx.flash('#e8f0ff',16);Sfx('thunder');this.banner(SECTION[n].name);this.shooter=null;},
     /** Something has just drawn level with the darner. */
     meet(o){
       o.done=true;const[sx,sy]=this.screen(this.px,this.py),dx=this.px-(o.x||0),dy=this.py-(o.y||0);
@@ -158,26 +170,24 @@
       if(o.k==='mos'){if(Math.hypot(dx,dy)<19){this.boost=62;this.inv=Math.max(this.inv,0);this.snacks++;this.link();this.gain(80,sx,sy-26,'#a0ffb0','CRUNCH!');Sfx('eat');Sfx('boost');this.burst(sx,sy,12,{c:['#a0ffb0','#fff'],v:4,g:0});}return;}
       if(o.k==='cloud')return;
       if(o.k==='beam'){const off=Math.abs(this.px-this.beamX(o));if(off<15)this.struck(sx,sy,'SPOTTED!');else if(off<26)this.close(sx,sy);return;}
-      const inX=this.px+6>o.x0&&this.px-6<o.x1,inY=this.py+4>o.y0&&this.py-4<o.y1;
-      if(inX&&inY)this.struck(sx,sy,o.k==='train'?'MIND THE GAP!':'BZZZT!');else if(this.px+17>o.x0&&this.px-17<o.x1&&this.py+13>o.y0&&this.py-13<o.y1)this.close(sx,sy);
+      const inX=this.px+4>o.x0&&this.px-4<o.x1,inY=this.py+3>o.y0&&this.py-3<o.y1; // her wings may touch it, she may not
+      if(inX&&inY)this.struck(sx,sy,o.k==='train'?'MIND THE GAP!':'BZZZT!',true);else if(this.px+17>o.x0&&this.px-17<o.x1&&this.py+13>o.y0&&this.py-13<o.y1)this.close(sx,sy);
     },
     get safe(){return this.roll>0||this.boost>0;},
-    struck(x,y,word){if(this.safe){if(this.roll>0){this.rolls++;this.link();this.gain(60,x,y-24,'#90e8ff','ROLLED IT!');Sfx('timing_perfect');}return;}if(this.hurt(x,y,word)){Sfx('zap');for(let i=0;i<3&&this.swarm.length>4;i++){const s=this.swarm.pop();this.burst(s.x,s.y,3,{c:[FREED[s.n][0]],v:2,g:0});}}},
+    /** hard: something you can't roll out of the way of, because it isn't after you. It just stands there. */
+    struck(x,y,word,hard){if(hard?this.boost>0:this.safe){if(this.roll>0){this.rolls++;this.link();this.gain(60,x,y-24,'#90e8ff','ROLLED IT!');Sfx('timing_perfect');}return;}if(this.hurt(x,y,word)){this.inv=90;Sfx('zap');for(let i=0;i<3&&this.swarm.length>4;i++){const s=this.swarm.pop();this.burst(s.x,s.y,3,{c:[FREED[s.n][0]],v:2,g:0});}}},
     close(x,y){if(this.inv>0||this.safe)return;this.gain(20,x,y-24,'#c8d8ff','CLOSE!');Sfx('whoosh',{r:1.4});},
     beamX(o){return Math.sin(this.clk*.026*this.slow+o.ph)*42;},
     /** A SWATCO drone hangs ahead and lobs nets at wherever you were. */
     fight(sp){
-      const s=this.shooter;if(s){s.t++;s.x+=(Math.sin(s.t*.03)*34-s.x)*.05;if(s.t>34&&(s.t-34)%Math.round(42/this.slow)===0&&s.n>0){s.n--;this.nets.push({x:s.x,y:s.y,tx:this.px,ty:this.py,z:420,z0:420});Sfx('net');}if(s.n<=0&&s.t%34===33)s.off=true;if(s.off){s.y+=2;if(s.y>190)this.shooter=null;}}
+      const s=this.shooter;if(s){s.t++;s.x+=(Math.sin(s.t*.03)*34-s.x)*.05;const gap=Math.round(GAP/this.slow),to=s.n>0?s.t<=34?gap+34-s.t:gap-(s.t-34)%gap:99;s.eye=to<=TELL?1-to/TELL:0;if(to===TELL)Sfx('spot',{v:.5});if(s.t>34&&(s.t-34)%gap===0&&s.n>0){s.n--;this.nets.push({x:s.x,y:s.y,tx:this.px,ty:this.py,z:420,z0:420});Sfx('net');}if(s.n<=0&&s.t%34===33)s.off=true;if(s.off){s.y+=2;if(s.y>190)this.shooter=null;}}
       for(const n of this.nets){n.z-=sp*.8+1.4*this.slow;const u=clamp((n.z0-n.z)/(n.z0-DP),0,1);n.cx=lerp(n.x,n.tx,u);n.cy=lerp(n.y,n.ty,u)+Math.sin(u*Math.PI)*10;if(!n.done&&n.z<=DP){n.done=true;const[sx,sy]=this.screen(this.px,this.py),d=Math.hypot(this.px-n.tx,(this.py-n.ty)*1.1);if(d<15)this.struck(sx,sy,'NETTED!');else if(d<27)this.close(sx,sy);}}
       this.nets=this.nets.filter(n=>n.z>12);
     },
-    /** Would the darner hit this if nothing changed? Used for the warning flash. */
-    threat(o,d){if(d>470||d<DP||this.safe)return false;if(o.k==='beam')return Math.abs(this.px-this.beamX(o))<16;return this.px+6>o.x0&&this.px-6<o.x1&&this.py+4>o.y0&&this.py-4<o.y1;},
     hud(){
       const n=this.swarm.length;X.imageSmoothingEnabled=false;TO('×'+n,426,54,22,'#fff','right','bold');X.drawImage(bugling(0,this.clk>>3&1),424-textW('×'+n,22,'bold')-34,36,30,22);
       if(this.mode!=='play')return;const[sx,sy]=this.screen(this.px,this.py),r=this.cool/54;if(r>0&&!this.boost){X.fillStyle='#12141f';X.fillRect(sx*2-20,sy*2+50,40,6);X.fillStyle='#90e8ff';X.fillRect(sx*2-19,sy*2+51,38*(1-r),4);}
-      if(!this.rolled&&this.sec>0&&(this.warn||this.nets.some(n=>n.z<300))){const y=Math.min(GH-24,sy*2+78);if(Input.mode==='touch')TO('Quick tap: roll!',sx*2,y+6,22,'#90e8ff','center','bold');else{const w=Arcade.cap(sx*2-34,y,'a');TO('Roll!',sx*2-30+w,y+6,22,'#90e8ff','left','bold');}}
-      if(this.warn&&(this.clk>>2)&1){H('!',sx*2,sy*2-58,24,'#1a1c2c','center');H('!',sx*2-2,sy*2-60,24,'#ff5058','center');}
+      if(!this.rolled&&(this.nets.length||this.shooter&&this.shooter.n>0)){const y=Math.min(GH-24,sy*2+78);if(Input.mode==='touch')TO('Quick tap: roll!',sx*2,y+6,22,'#90e8ff','center','bold');else{const w=Arcade.cap(sx*2-34,y,'a');TO('Roll!',sx*2-30+w,y+6,22,'#90e8ff','left','bold');}}
     },
     outro(n){
       this.moonT=n;if(n===1){Fx.flash('#ffffff',34);Sfx('bloom');}if(n===8)this.banner('NOBODY FOLLOWED','Nobody could.');
@@ -195,11 +205,12 @@
       b.drawImage(skyline(this.set),Math.round(V.cx-170-V.x*.3),Math.round(V.hy-190));
       this.paintRoad(b,V);this.paintCars(b,V);for(const s of[0,1])this.paintWalls(b,V,s);
       if(z<EDGE+60)this.paintRoof(b,V);
-      const seen=this.items.filter(o=>!(o.k==='mos'&&o.done)&&o.z-z<FAR&&o.z-z>14);this.warn=false;
+      const seen=this.items.filter(o=>!(o.k==='mos'&&o.done)&&o.z-z<FAR&&o.z-z>14);
       for(let i=seen.length-1;i>=0;i--)if(seen[i].z-z>=DP)this.paintThing(b,seen[i],V);
-      if(this.shooter){const s=this.shooter;this.spr(b,drone(this.clk>>1&1),s.x,s.y+Math.sin(this.clk*.1)*2,330,42,V);}
+      if(this.shooter){const s=this.shooter;this.spr(b,drone(this.clk>>1&1),s.x,s.y+Math.sin(this.clk*.1)*2,330,42,V);
+        if(s.eye>0){const k=f/330,x=Math.round(V.cx+(s.x-V.x)*k),y=Math.round(V.hy-(s.y-V.y)*k),r=2+s.eye*7;b.fillStyle='#ff3040';b.globalAlpha=.45;b.beginPath();b.arc(x,y,r*1.5,0,7);b.fill();b.globalAlpha=1;b.beginPath();b.arc(x,y,r*.7,0,7);b.fill();b.fillStyle='#fff';b.fillRect(x-1,y-1,2,2);}}
       for(const n of this.nets)if(n.z>=DP)this.paintNet(b,n,V);
-      if(this.mode==='play'&&this.wait<=0&&lane<200){const k=f/230,x=Math.round(V.cx+(this.px-V.x)*k),y=Math.round(V.hy-(this.py+lane-V.y)*k),q=7;b.fillStyle=this.warn?'#ff5058':'#b0ffe0';for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){b.fillRect(x+sx*q-(sx>0?2:0),y+sy*q,3,1);b.fillRect(x+sx*q,y+sy*q-(sy>0?2:0),1,3);}} // where you are heading
+      if(this.mode==='play'&&this.wait<=0&&lane<200){const k=f/230,x=Math.round(V.cx+(this.px-V.x)*k),y=Math.round(V.hy-(this.py+lane-V.y)*k),q=7;b.fillStyle='#b0ffe0';for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){b.fillRect(x+sx*q-(sx>0?2:0),y+sy*q,3,1);b.fillRect(x+sx*q,y+sy*q-(sy>0?2:0),1,3);}} // where you are heading
       if(this.thunder>6){b.globalAlpha=.35;b.fillStyle='#e8f0ff';b.fillRect(0,0,BW,V.hy);b.globalAlpha=1;}
       this.paintRain(b,V);
       const tilt=()=>{g.translate(PW/2,PH/2);g.rotate(this.bank);g.translate(-BW/2,-BH/2);};
@@ -231,17 +242,15 @@
       if(o.k==='ring'){if(o.lit){c.globalAlpha=1;return;}const px=32*k,im=ring(px<20?24:px<44?48:96,(this.clk>>3)%4===0?1:0);this.spr(c,im,o.x,y,d,38,V);}
       else if(o.k==='mos')this.spr(c,BugArt.mini('mosquitoad','left',this.clk>>1&1),o.x+Math.sin(this.clk*.1)*3,y+Math.sin(this.clk*.17)*3,d,19,V);
       else if(o.k==='cloud')this.spr(c,puff((o.z|0)%2),o.x,y-10,d,110,V);
-      else if(o.k==='beam'){const x=this.beamX(o),hot=this.threat(o,d);if(hot)this.warn=true;const at=(xx,yy)=>[V.cx+(xx-V.x)*k,V.hy-(yy-V.y)*k],[ax,ay]=at(x*.55,118),[lx,by]=at(x-15,0),[rx]=at(x+15,0);c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=hot?.5:.34;c.fillStyle='#fff0b0';c.beginPath();c.moveTo(ax-3*k,ay);c.lineTo(ax+3*k,ay);c.lineTo(rx,by);c.lineTo(lx,by);c.fill();c.globalAlpha*=.8;c.beginPath();c.moveTo(ax-k,ay);c.lineTo(ax+k,ay);c.lineTo((rx*2+lx)/3+3*k,by);c.lineTo((lx*2+rx)/3-3*k,by);c.fill();c.restore();this.spr(c,drone(this.clk>>1&1),x*.55,122,d,40,V);}
+      else if(o.k==='beam'){const x=this.beamX(o),at=(xx,yy)=>[V.cx+(xx-V.x)*k,V.hy-(yy-V.y)*k],[ax,ay]=at(x*.55,118),[lx,by]=at(x-15,0),[rx]=at(x+15,0);c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.42;c.fillStyle='#fff0b0';c.beginPath();c.moveTo(ax-3*k,ay);c.lineTo(ax+3*k,ay);c.lineTo(rx,by);c.lineTo(lx,by);c.fill();c.globalAlpha*=.8;c.beginPath();c.moveTo(ax-k,ay);c.lineTo(ax+k,ay);c.lineTo((rx*2+lx)/3+3*k,by);c.lineTo((lx*2+rx)/3-3*k,by);c.fill();c.restore();this.spr(c,drone(this.clk>>1&1),x*.55,122,d,40,V);}
       else if(o.k==='sign'||o.k==='train'){
-        const x0=Math.round(V.cx+(o.x0-V.x)*k),x1=Math.round(V.cx+(o.x1-V.x)*k),y0=Math.round(V.hy-(o.y1+ly-V.y)*k),y1=Math.round(V.hy-(o.y0+ly-V.y)*k),w=x1-x0,h=y1-y0,hot=this.threat(o,d);if(hot)this.warn=true;
+        const x0=Math.round(V.cx+(o.x0-V.x)*k),x1=Math.round(V.cx+(o.x1-V.x)*k),y0=Math.round(V.hy-(o.y1+ly-V.y)*k),y1=Math.round(V.hy-(o.y0+ly-V.y)*k),w=x1-x0,h=y1-y0;
         if(o.k==='train'){c.fillStyle='#2a2a44';for(const x of[-58,58]){const q=V.cx+(x-V.x)*k;c.fillRect(Math.round(q-4*k),y1,Math.round(8*k),Math.round((o.y0+ly)*k));}
           c.save();c.beginPath();c.rect(x0,y0-2,w,h+4);c.clip();const cw=88*k,off=((this.clk*2.6)%88)*k;for(let x=x0-cw+off;x<x1;x+=cw)c.drawImage(carriage(),Math.round(x),y0,Math.ceil(cw),Math.round(h*.94));c.restore();c.fillStyle='#4a4a6c';c.fillRect(x0,y1-Math.ceil(2*k),w,Math.ceil(5*k));c.fillStyle='#8890b8';c.fillRect(x0,y1-Math.ceil(2*k),w,Math.ceil(k));}
-        else{c.fillStyle='#3a3a58';if(o.x1-o.x0<40)c.fillRect(Math.round((x0+x1)/2-k),y0-Math.round(60*k),Math.max(1,Math.round(2*k)),Math.round(60*k));c.drawImage(board(o.art),x0,y0,w,h);if((this.clk+(o.z|0))%97<5){c.globalAlpha=.4;c.fillStyle='#0e0e20';c.fillRect(x0,y0,w,h);}}
-        if(hot&&(this.clk>>2)&1){c.globalAlpha=1;c.fillStyle='#ff4050';const t=Math.max(1,Math.round(k*1.6));c.fillRect(x0,y0,w,t);c.fillRect(x0,y1-t,w,t);c.fillRect(x0,y0,t,h);c.fillRect(x1-t,y0,t,h);}}
+        else{c.fillStyle='#3a3a58';if(o.x1-o.x0<40)c.fillRect(Math.round((x0+x1)/2-k),y0-Math.round(60*k),Math.max(1,Math.round(2*k)),Math.round(60*k));c.drawImage(board(o.art),x0,y0,w,h);if((this.clk+(o.z|0))%97<5){c.globalAlpha=.4;c.fillStyle='#0e0e20';c.fillRect(x0,y0,w,h);}}}
       c.globalAlpha=1;
     },
-    paintNet(c,n,V){const u=clamp((n.z0-n.z)/(n.z0-DP),0,1),ly=alt(V.z+DP);if(n.z>DP&&!this.safe){const k=V.f/DP,x=V.cx+(n.tx-V.x)*k,y=V.hy-(n.ty+ly-V.y)*k,r=(26-u*12)*(1+.08*Math.sin(this.clk*.5));c.fillStyle=(this.clk>>2)&1?'#ff5058':'#ffd0d0';for(let i=0;i<4;i++){const a=this.clk*.06+i*TAU/4;for(let j=0;j<6;j++)c.fillRect(Math.round(x+Math.cos(a+j*.1)*r),Math.round(y+Math.sin(a+j*.1)*r),2,2);}}
-      this.spr(c,net(),n.cx,n.cy+ly,n.z,14+u*16,V);},
+    paintNet(c,n,V){const u=clamp((n.z0-n.z)/(n.z0-DP),0,1);this.spr(c,net(),n.cx,n.cy+alt(V.z+DP),n.z,14+u*16,V);},
     paintRain(b,V){if(V.y>560)return;b.fillStyle=this.set===2?'#ffc8c0':'#a8c8ff';b.globalAlpha=.75;const fast=this.boost>0?30:16;for(const r of this.rain){const k=V.f/r.z,q=V.f/(r.z+fast),x=V.cx+r.x*k,y=V.hy-r.y*k;pline(b,x,y,V.cx+r.x*q,V.hy-(r.y+3)*q);}b.globalAlpha=1;},
     paintSelf(g){
       const t=this.clk,still=this.mode==='howto'||this.wait>0,[x,y]=this.screen(this.px,this.py);
