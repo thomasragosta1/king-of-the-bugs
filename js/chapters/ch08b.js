@@ -578,7 +578,7 @@ Scenes.register('ch08b_wool',{
     if(!this.end){const i=this.zip?this.zip.i:this.n%2,h=H[i];yarn(h.x+(i?-6:6),h.y-26,bx,by-R*.6,this.zip?-10+this.zip.t:-4+Math.sin(c*.1)*2,this.c>>1,2);}
     H.forEach((h,i)=>g.drawImage(W.hand[i],Math.round(h.x-(i?34:70)),Math.round(h.y-34)));
     // which hand
-    if(!this.end&&this.wait<=6){const i=this.n%2,h=H[i],x=Math.round(h.x+(i?-1:-1)),y=Math.round(h.y-50+Math.sin(c*.2)*2),dx=i?1:-1;g.fillStyle='#1c1430';g.fillRect(x-9,y-8,18,17);g.fillRect(x-8,y-9,16,19);g.fillStyle='#ffe068';g.fillRect(x-8,y-8,16,15);g.fillStyle='#d89c28';g.fillRect(x-8,y+6,16,2);g.fillStyle='#1c1430';for(let q=0;q<5;q++)g.fillRect(x+dx*(4-q*2)-1,y-1-q,2,1+q*2);}
+    if(this.n<2&&this.wait<=6){const i=this.n%2,h=H[i],x=Math.round(h.x+(i?-1:-1)),y=Math.round(h.y-50+Math.sin(c*.2)*2),dx=i?1:-1;g.fillStyle='#1c1430';g.fillRect(x-9,y-8,18,17);g.fillRect(x-8,y-9,16,19);g.fillStyle='#ffe068';g.fillRect(x-8,y-8,16,15);g.fillStyle='#d89c28';g.fillRect(x-8,y+6,16,2);g.fillStyle='#1c1430';for(let q=0;q<5;q++)g.fillRect(x+dx*(4-q*2)-1,y-1-q,2,1+q*2);}
     X.imageSmoothingEnabled=false;X.drawImage(W.cv,0,0,480,432);if(this.flash>0){X.globalAlpha=this.flash/14;X.fillStyle='#e8d0ff';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
     const t=this.say<0?'There. All *done*, dear.':this.end&&this.end<70?'':W.say[this.say][1];if(t){UI.panel(8,324,464,100,'box');const nw=textW('OLD LADY',18,'bold')+24;cutRect(22,311,nw,24,'#262a3c',4);cutRect(24,313,nw-4,20,(FRAMES[Opts.frame]||FRAMES[0])[0],3);T('OLD LADY',22+nw/2,329,18,'#fff','center','bold');Dialog.rich(wrap(t,420,22),30,366,Math.floor(this.sayT*1.2),c);}
     if(this.c<16){X.globalAlpha=1-this.c/16;X.fillStyle='#0c0818';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}},

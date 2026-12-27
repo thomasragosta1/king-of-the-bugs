@@ -43,14 +43,14 @@ const PILE=findArt('fi_stones',24,20,p=>{const g=ramp('#a8a8b0'),b=ramp('#8a9cb0
   p.set(3,18,'#c8c0b0');p.set(21,18,'#8a9cb0');});
 const FLAT=frames(4,9,6,(p,f)=>{p.ball(4,2.6,[3.4,3,2.6,3][f],1.6,ramp('#b0b0bc'));p.set(f===1?5:3,2,'#ffffff');p.outline();});
 /** One throw. Press A (or tap) each time the stone touches the water. o.back: n = the pond throws one to you. Gives back how often it skipped. */
-const SKIPHOW=()=>Input.mode==='touch'?'Tap each time the stone touches the water':`Press ${Input.label('a')} each time the stone touches the water`;
+const SKIPHOW=()=>(Input.mode==='touch'?'Tap':Input.label('a'))+' at each splash';
 Scenes.register('fi_skip',{modal:true,
   enter(a){const p=World.player;this.home=[p.px+14,p.py+11];this.n=0;this.rings=[];this.back=a.back||0;this.best=a.best||0;World.cam.follow=false;this.hops=[];this.done=0;this.far=false;this.msg='';
     let[x,y]=this.home;const len=i=>i?Math.max(11,30*Math.pow(.955,i)):58;
     for(let i=0;i<40;i++){const L=len(i),q=[x+L,y+L*(i?.05:.1)];this.hops.push({a:[x,y],b:q,d:Math.max(13,Math.round((i?25:(flag('fi_stn')||0)<3?42:30)*Math.pow(.955,i))),h:Math.max(5,(i?13:10)*Math.pow(.94,i))});[x,y]=q;}
     this.k=0;this.i=0;this.ok=null;if(this.back){this.i=this.back;Sfx('splash',{v:.3});}else Sfx('swing');},
   /** How early you may press, in frames. It gets harder. */
-  room(){return Math.max(4,9-this.n*.35)+(Input.mode==='touch'?2:0);},
+  room(){return Math.max(5,11-this.n*.4)+(Input.mode==='touch'?2:0);},
   at(){if(!this.hops[this.i])return[...this.home,0];const h=this.hops[this.i],u=Math.min(1,this.k/h.d),v=this.back?1-u:u;return[lerp(h.a[0],h.b[0],v),lerp(h.a[1],h.b[1],v),Math.sin(v*Math.PI)*h.h+(this.i||this.back?0:(1-v)*9)];},
   touch(x,y,big){this.rings.push({x,y,t:0,big});World.burst(x,y,'drop',big?12:6,{c:'#d8f4ff',v:big?1:.7,g:.12});},
   update(){World.update();for(const r of this.rings)r.t++;this.rings=this.rings.filter(r=>r.t<46);const c=World.cam,[x,y]=this.at();
@@ -67,12 +67,10 @@ Scenes.register('fi_skip',{modal:true,
   draw(){const[x,y,z]=this.at(),h=this.hops[this.i];inWorld(g=>{
       for(const r of this.rings)for(const q of r.big?[0,10]:[0]){const t=r.t-q;if(t<0||t>34)continue;g.globalAlpha=(1-t/34)*.9;g.strokeStyle='#e8fbff';g.lineWidth=1;g.beginPath();g.ellipse(r.x,r.y,2+t*.42,1+t*.19,0,0,7);g.stroke();}g.globalAlpha=1;
       if(!this.sunk&&!(this.back&&this.done)){g.fillStyle='rgba(16,40,80,.35)';g.beginPath();g.ellipse(x,y,3.4,1.4,0,0,7);g.fill();
-        // where it comes down, and when: the ring closes as it falls
-        if(!this.back&&!this.done&&this.ok!==false){const u=clamp((h.d-this.k)/h.d,0,1),near=h.d-this.k<=this.room();g.globalAlpha=near?1:.6;g.strokeStyle=near?'#fff080':'#d8f4ff';g.beginPath();g.ellipse(h.b[0],h.b[1],3+u*13,1.5+u*6.5,0,0,7);g.stroke();g.globalAlpha=1;}
         put(g,FLAT(this.t/3),x-4,y-z-4);}});
     const c=World.cam,sx=(x-c.x)*2,sy=(y-c.y)*2;if(this.n&&!this.sunk||this.done&&this.n){const k=clamp((this.pop||0)/8,0,1),s=Math.round(34-10*k);TO(String(this.n),this.back&&this.done?(this.home[0]-c.x)*2+20:sx,sy-34,s,'#fff8d0','center','bold');}
     if(this.done&&this.msg)TO(this.msg,sx,sy-(this.n?64:30),22,'#ffd8a0','center');
-    if(!this.back&&!this.done&&this.n<3)tip(SKIPHOW(),GH-14);}});
+    if(!this.back&&!this.done&&this.n<1)tip(SKIPHOW(),GH-14);}});
 /** As far as the pond goes */
 const FAR=14;
 const skipSay=(n,far)=>n<1?'*Plop.* Straight down.':far?'It gets *all the way* across the pond. It hits the pier. *Tok.*':n===1?'One skip. The first one is the hardest.':n<5?`*${n} skips.* The frogs look up.`:n<9?`*${n} skips.* Your arm is getting good at this.`:`*${n} skips!* You look around to see if anybody saw that.`;
@@ -254,7 +252,7 @@ Scenes.register('fi_choir',{modal:true,
       if(on&&!touch&&i===this.i){const Y=y+15+Math.sin(t*.12)*2;X.fillStyle='#1a1c2c';X.beginPath();X.moveTo(x-12,Y+15);X.lineTo(x+12,Y+15);X.lineTo(x,Y-2);X.fill();X.fillStyle='#ffe070';X.beginPath();X.moveTo(x-7,Y+12);X.lineTo(x+7,Y+12);X.lineTo(x,Y+3);X.fill();}}
     // four notes, and how many of them you have
     const lit=!on?4:show?clamp(Math.floor(this.demo/22)+1,0,4):this.ok;for(let j=0;j<4;j++){const x=GW/2-51+j*28;cutRect(x,134,18,18,'#142c40',4);cutRect(x+3,137,12,12,j<lit?show?'#ffffff':'#ffd850':'#4a7e8c',3);}
-    X.globalAlpha=1;if(on)tip(show?'Listen...':touch?'Now you. Tap the same four frogs.':`Now you. Left, right, then ${Input.label('a')}.`,104);
+    X.globalAlpha=1;if(on)tip(show?'Listen...':'Now you.',104);
     UI.footer(!on?[['b','Skip']]:touch?[['b','Stop']]:[['a','Sing'],['b','Stop']]);}});
 extendMap('lilyport',{objects:[['fi_frogs',FX0,FY,{id:'fi_frogs',label:'Frogs',talk:async s=>{const old=foundIt('fi_frogs');
   const i=await s.choose(null,old?'The *frogs* sit up straight. They know you.':'Eight *frogs* in a row, from big to small. All of them look at you.',[old?'Sing with them':'Say hello','Not now'],{cancel:1});if(i===1)return;
@@ -429,7 +427,7 @@ Scenes.register('fi_glass',{
     put(X,FISHY(t%170<7?1:0),498,58+Math.sin(t*.025)*3);
     for(let i=0;i<12;i++){const u=((t*.5+i*37)%150)/150,x=(i*53+20)%PW+Math.sin(u*9+i)*3;X.globalAlpha=.7;X.strokeStyle='#c8f0f8';X.beginPath();X.arc(x,120-u*120,1.5+i%3,0,7);X.stroke();}X.globalAlpha=1;
     X.restore();X.drawImage(RIM(),0,0);X.globalAlpha=.16;X.fillStyle='#ffffff';X.beginPath();X.ellipse(88,42,30,12,-.7,0,7);X.fill();X.globalAlpha=1;X.restore();
-    if(!Dialog.active){if(this.x>86)TO('<',24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(this.x<PW-84)TO('>',GW-24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(o)TO(o===THINGS[4]&&this.leaf?'Not a leaf':o.n,GW/2,372,24,'#fff8d0','center');UI.footer(o?[['a','Look'],['b','Stop']]:[['b','Stop']]);T(Input.mode==='touch'?'Hold < or > to move':'Left, right: move',GW-12,GH-7,20,'#d8dcec','right');}}});
+    if(!Dialog.active){if(this.x>86)TO('<',24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(this.x<PW-84)TO('>',GW-24,176+Math.sin(t*.1)*2,40,'#fff8d0','center');if(o)TO(o===THINGS[4]&&this.leaf?'Not a leaf':o.n,GW/2,372,24,'#fff8d0','center');UI.footer(o?[['a','Look'],['b','Stop']]:[['b','Stop']]);}}});
 extendMap('lily_boats',{objects:[[null,9,8,{id:'fi_bucket',art:BUCKET,solid:false,label:'Look',talk:async s=>{
   const i=await s.choose(null,foundIt('fi_bucket')?'The bucket with the *window* in it.':'A bucket with a hole in the bottom. Somebody put *glass* in the hole.',['Look through it','Leave it'],{cancel:1});if(i===1)return;
   s.sfx('splash',{r:.8,v:.6});await s.fadeOut(12);const p=s.scene('fi_glass',{});await s.fadeIn(12);const n=await p;s.refresh();

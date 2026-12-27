@@ -345,10 +345,7 @@ const Arcade=(()=>{
     hud(){
       'DREAM'.split('').forEach((c,i)=>TO(c,197+i*22,46,18,this.letters[c]?'#ffd048':'#6a6488','center','bold','#1a1430',1));
       if(this.mode!=='play'||this.air)return;
-      const tip=(b,l)=>{const w=Arcade.cap(PX*2-34,this.yAt(46)*2,b);TO(l,PX*2-30+w,this.yAt(46)*2+6,20,'#fff');};
-      if(this.climb){if(this.climb.d<330){const x=PW-(this.climb.side>0?150:-80);TO('Hop!',x+34,CY*2-40,20,'#fff','center');Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}return;}
-      const near=k=>this.items.find(o=>o.k===k&&o.x>this.x&&o.x<this.x+130);
-      if(this.zone===0&&this.x<620&&near('bed'))tip('a','Jump');if(this.zone===1&&!this.sliding&&this.zoneT<560&&near('spoon'))tip('down','Slide');
+      if(this.climb&&this.climb.d<330){const x=PW-(this.climb.side>0?150:-80);TO('Hop!',x+34,CY*2-40,20,'#fff','center');Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}
     },
     // ── running ──
     step(){

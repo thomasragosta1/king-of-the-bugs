@@ -52,9 +52,9 @@
   const TICKS=['Tick. Tick. Tick.','It is ticking. It is probably a clock.','A surprise.'];
   /** The shift. `say` is an announcement: `open` a chute, or `swap` two. Numbers are parcels and the frames you get for each. */
   const SHIFT=[
-    {say:'Circles go left. Triangles go right. That is the whole job.',open:{left:'dot',right:'tri'},n:190},{parcels:6,limit:170},
-    {say:'DOWN is now open. Squares live there.',open:{down:'box'},n:130},{parcels:7,limit:145},
-    {say:'UP is now open. Stars go up. So does anything that TICKS.',open:{up:'star'},n:190},{parcels:8,limit:128,ticks:[2,6]},
+    {say:'Left. Right. That is the whole job.',open:{left:'dot',right:'tri'},n:190},{parcels:6,limit:170},
+    {say:'DOWN is now open.',open:{down:'box'},n:130},{parcels:7,limit:145},
+    {say:'UP is now open. Anything that TICKS goes up.',open:{up:'star'},n:190},{parcels:8,limit:128,ticks:[2,6]},
     {say:'Management has rearranged the chutes. Again.',swap:['left','right'],n:140},{say:'Please sort a little faster. We have only been open for four billion years.',n:120,speed:true},{parcels:9,limit:105,ticks:[3,7]}];
 
   // ── sound ── waiting-room music, one jingle per bar, so it can speed up with the belts and stop dead when they do

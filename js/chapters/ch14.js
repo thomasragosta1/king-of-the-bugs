@@ -573,7 +573,7 @@ Scenes.register('ch14_sign',{
     X.fillStyle='#28285c';for(let i=1;i<this.pts.length;i++){const[a,b]=this.pts[i-1],[c,d]=this.pts[i],n=Math.ceil(Math.hypot(c-a,d-b)/3);for(let j=0;j<=n;j++){const x=lerp(a,c,j/n),y=lerp(b,d,j/n),w=6+((i*7+j)%3);X.fillRect(Math.round((x-w/2)/2)*2,Math.round((y-w/2)/2)*2,w,w);}}
     if(!this.stamp)H14.rollKscale(X,this.x,this.y+10,this.a);
     if(this.stamp){const k=clamp(this.stamp/7,0,1),z=lerp(3.4,1,k);X.save();X.translate(250,290);X.rotate(-.12);X.scale(z,z);X.globalAlpha=k;X.strokeStyle='#d02838';X.lineWidth=6;X.strokeRect(-172,-40,344,80);X.lineWidth=2;X.strokeRect(-162,-31,324,62);H('DELIVERED',0,14,32,'#d02838','center');X.restore();}
-    if(!this.done){if(this.len<20)TO('Roll him along the line. Any way you like.',GW/2,402,22,'#fff','center');if(this.len>140)UI.hint(GW-150,402,'a','That\'ll do');}}});
+    if(!this.done){if(this.len<20)TO('Roll him along it.',GW/2,402,22,'#fff','center');if(this.len>140)UI.hint(GW-150,402,'a','That\'ll do');}}});
 H14.rollKscale=(g,x,y,a)=>{g.save();g.scale(2,2);H14.rollK(g,x/2,y/2,a,1.5);g.restore();};
 async function sign14(s){
   if(!H14.inky&&!testing()){await s.read('He needs to be *inky* first. The ink\'s just *up* the hill, behind him.');await s.walk('player','u2');return;}

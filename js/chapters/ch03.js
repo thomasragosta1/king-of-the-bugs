@@ -290,7 +290,7 @@ async function c3Leap(s,o,x,y){
     update(){this.t++;if(Test.fast){if(this.t>2)Scenes.pop({win:true,score:24});return;}
       for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l--;}this.parts=this.parts.filter(p=>p.l>0);if(this.pop>0)this.pop--;for(const c of this.caps)c.q*=.93;
       if(this.down){this.down++;if(this.down>24&&this.down<56&&(Input.pressed('a')||Input.tap))this.down=56;if(this.down===56)Fx.to(1,14,'#443a80');if(this.down>71)Scenes.pop({win:true,score:this.got});return;}
-      let a=0;if(Input.held('left'))a--;if(Input.held('right'))a++;const h=Input.hold;if(h&&!a){const d=h.x/2-this.x;if(Math.abs(d)>7)a=Math.sign(d);}
+      let a=0;if(Input.held('left'))a--;if(Input.held('right'))a++;const h=Input.hold;if(h&&!a){const d=h.x/2-this.x;if(Math.abs(d)>7)a=Math.sign(d);}if(a)this.led=1;
       this.vx=clamp(this.vx+a*.085,-2.1,2.1)*(a?.99:.955);this.x+=this.vx;if(this.x<34||this.x>206){this.x=clamp(this.x,34,206);this.vx*=-.5;}
       const want=Input.held('down')?2.3:1.3;this.vy+=clamp(want-this.vy,-.05,.05);this.y+=this.vy;
       for(const c of this.caps)if(this.vy>0&&this.y>c.y-16&&this.y<c.y&&Math.abs(this.x-c.x)<43){this.vy=-2.5;this.vx=-c.d*1.9;c.q=1;Sfx('bounce');Input.buzz(20);for(let i=0;i<5;i++)this.sp.push({x:120-c.d*(i*9-16),y:c.y-30+i*15});this.puff(this.x,c.y-14,'#ffb0c8',10);}
@@ -312,7 +312,7 @@ async function c3Leap(s,o,x,y){
       for(const q of this.parts){g.globalAlpha=Math.min(1,q.l/16);g.fillStyle=q.c;g.fillRect(q.x,q.y-cam,1.5,1.5);}g.globalAlpha=1;g.restore();
       {const y=(1130-cam)*2;if(y>30&&y<400){UI.panel(188,y-26,96,30,'box');T('Evening.',236,y-6,18,INK,'center');}}
       UI.panel(10,10,92,34,'dark');X.fillStyle='#ffe070';X.fillRect(22,20,12,14);X.fillRect(20,23,16,8);T('x '+this.got,46,34,this.pop?24:20,'#fff');
-      if(this.t<230)UI.panel(110,386,260,36,'dark'),T(Input.mode==='touch'?'Hold LEFT or RIGHT to steer':'LEFT and RIGHT: steer',240,410,20,'#fff','center');}
+      if(!this.led)UI.panel(140,386,200,36,'dark'),T(Input.mode==='touch'?'Hold left or right':'Left or right',240,410,20,'#fff','center');}
   });
 }
 /** Off the edge of the shop. It is quicker. It is a great deal quicker. */
@@ -970,12 +970,12 @@ Scenes.register('ch03plate',{
   drawPiece(k,x,y,f){const im=k==='larva'?((this.t>>3)&1&&f?this.larva2:this.art.larva):this.art[k];X.drawImage(im,Math.round(x-im.width),Math.round(y),im.width*2,im.height*2);},
   draw(){X.imageSmoothingEnabled=false;X.drawImage(this.bg,0,0,480,432);
     let y=344;this.stack.forEach((l,j)=>{const im=l.k==='larva'?this.art.larva:this.art[l.k],h=im.height*2;y-=l.h;this.drawPiece(l.k,l.x+Math.sin(this.t*.3+j)*this.wob*(j+1)*.5,y-6+(l.k==='larva'&&this.state==='end'?-Math.abs(Math.sin(this.end*.15))*14:0),true);});
-    if(this.state==='go'||this.state==='fall'){const L=this.LAYERS[this.i];if(L){X.globalAlpha=.18;X.fillStyle='#402030';X.beginPath();X.ellipse(this.x,this.top()-2,L[2]*.8,5,0,0,7);X.fill();X.globalAlpha=1;this.drawPiece(L[0],this.x,this.y,true);}}
+    if(this.state==='go'||this.state==='fall'){const L=this.LAYERS[this.i];if(L){if(this.state==='fall'){X.globalAlpha=.18;X.fillStyle='#402030';X.beginPath();X.ellipse(this.x,this.top()-2,L[2]*.8,5,0,0,7);X.fill();X.globalAlpha=1;}this.drawPiece(L[0],this.x,this.y,true);}}
     for(const p of this.parts){X.globalAlpha=Math.min(1,p.l/20);X.fillStyle=p.c;X.fillRect(p.x|0,p.y|0,4,4);}X.globalAlpha=1;
     UI.panel(10,8,150,104,'card');T('ORDER 001',85,28,11,'#8c5c58','center','head');this.LAYERS.forEach((l,j)=>{const d=j<this.i;T((d?'- ':'  ')+l[1],22,50+j*17,18,d?'#b8a898':INK);if(d){X.fillStyle='#d8483c';X.fillRect(20,45+j*17,textW(l[1],18)+14,2);}});
     if(this.msgT>0&&this.state!=='end')TO(this.msg,240,210,20,this.msg==='PERFECT!'?'#ffe070':'#fff','center','head');
     if(this.state==='end'){UI.panel(60,60,360,92,'box');T(this.score>=11?'IT STANDS UP ON ITS OWN!':'IT IS LEANING. IT IS ART.',240,96,12,ACCENT,'center','head');T('Stacked '+this.score+' out of 12. The larva is waving.',240,126,20,INK,'center');}
-    else{UI.panel(100,384,280,40,'dark');T(`${Input.label('a')}: drop the ${this.LAYERS[Math.min(this.i,3)][1].toLowerCase().replace(/^the /,'')}`,240,410,20,'#fff','center');}
+    else if(!this.i&&!this.miss&&this.state==='go'){UI.panel(190,384,100,40,'dark');T(`${Input.label('a')}: drop`,240,410,20,'#fff','center');}
   },
 });
 // People whose sprite has a different name from their id

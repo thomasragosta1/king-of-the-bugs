@@ -19,11 +19,11 @@
     {name:'LOW ORBIT',sub:'Stickers are automatic. Steering is not.',ink:['#101638','#16244e','#1c3c68','#22607c','#4a9490','#a8cca8'],
       lay:'_40 s0 _30 f3 _100 p2 _18 p5 _18 p8 _60 f6 _95 m4 _30 p7 _24 p1 _70 v5 _100 b5 _90 p2 _14 p4 _14 p6 _14 p8 _60 h3 _30 f7 _110'},
     {name:'RETURN TO SENDER',sub:'The Returns Department has noticed you.',ink:['#1c0e34','#321448','#541c54','#842a50','#c04a48','#f09058'],
-      lay:'_50 s1 _20 r52 _95 p2 _20 p7 _50 t _70 t _80 f4 _40 t _50 r23 r73 _50 p5 _45 b3 _45 t _40 t _60 v5 _45 t _30 m7 _20 m2 _60 r13 r43 r73 _50 p3 p6 _60 h6 _30 f5 _50 t _42 t _42 t _42 t _95 b6 _40 t _40 p2 _80'},
+      lay:'_70 r52 _95 p2 _20 p7 _50 t _70 t _80 f4 _40 t _50 r23 r73 _50 p5 _45 b3 _45 t _40 t _60 v5 _45 t _30 m7 _20 m2 _60 r13 r43 r73 _50 p3 p6 _60 h6 _30 f5 _50 t _42 t _42 t _42 t _95 b6 _40 t _40 p2 _80'},
     {name:'COMET CROSSING',sub:'Look both ways.',ink:['#0a1030','#101c48','#1c2e6c','#3a4c94','#8c84b0','#f0d090'],
-      lay:'_50 s2 _20 c0 _75 c9 _70 p4 _20 p6 c1 _70 c2 c7 _90 f5 _30 c8 _60 w _110 c1 _32 c5 _32 c9 _80 m3 _20 m6 c0 _60 v4 _30 c8 _40 c0 c9 _50 c4 _60 h5 _40 b2 b7 _40 c5 _60 c3 _28 c6 _28 c2 _28 c7 _28 c0 _28 c9 _110'},
+      lay:'_70 c0 _75 c9 _70 p4 _20 p6 c1 _70 c2 c7 _90 f5 _30 c8 _60 w _110 c1 _32 c5 _32 c9 _80 m3 _20 m6 c0 _60 v4 _30 c8 _40 c0 c9 _50 c4 _60 h5 _40 b2 b7 _40 c5 _60 c3 _28 c6 _28 c2 _28 c7 _28 c0 _28 c9 _110'},
   ];
-  const SAY=['Hands on the wheel. Eyes on the road. There is no road.','Red box means MOVE.','Comets follow the dotted line. You should not.'];
+  const SAY=['Hands on the wheel. Eyes on the road. There is no road.'];
   const HUM='It is humming. Do NOT touch it.';
   const TOUCHED=['YOU TOUCHED THE BLUE THING!','AGAIN with the blue thing!','Nobody tell CMD about this.','…Fine. It likes you.'];
   const EARLY=['I SAW that. Hands off.','It is not even humming yet!','We discussed the blue thing.'];

@@ -518,7 +518,7 @@ Scenes.register('fund_boat',{
     Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]());for(let i=0;i<14;i++){const x=i<7?16+i*9:404+(i-7)*9,y=GH-52-(i*37)%34;X.fillStyle='#3c7c3c';X.fillRect(x,y-22,3,40);X.fillStyle='#8a5830';X.fillRect(x-1,y-34,5,14);}
     UI.header('LOST AND FOUND',this.n+' of '+LOST.length);
     if(this.mt>0){const w=Math.min(456,textW(this.msg,22)+36);UI.panel((GW-w)/2,342,w,44,'box');T(this.msg,GW/2,371,22,INK,'center');}
-    if(this.how){UI.panel(50,116,380,196,'box');H('THE DUCK BOAT',240,152,14,INK,'center');wrap((Input.mode==='touch'?'Tap where you want to go.':Input.mode==='pad'?'Steer with the stick or the d-pad.':'Steer with the arrow keys, or click where you want to go.')+' Ten years of lost things are out there.',330,22).forEach((l,i)=>T(l,76,184+i*26,22));if(UI.btn('go',150,254,180,44,'Cast off',{color:'#b0e4a0'})){this.how=false;Sfx('honk',{r:1.6});}}
+    if(this.how){UI.panel(50,116,380,196,'box');H('THE DUCK BOAT',240,152,14,INK,'center');wrap('Ten years of lost things are out there. '+(Input.mode==='touch'?'Tap to steer.':Input.mode==='pad'?'The stick steers.':'Arrow keys steer.'),330,22).forEach((l,i)=>T(l,76,184+i*26,22));if(UI.btn('go',150,254,180,44,'Cast off',{color:'#b0e4a0'})){this.how=false;Sfx('honk',{r:1.6});}}
     UI.footer(this.how?[['a','Cast off'],['b','Get out']]:[['b','Get out']]);}});
 
 /** Once round. Everywhere you have been comes up over the trees. */
