@@ -46,7 +46,7 @@ const Arcade=(()=>{
       this._hide=()=>{if(document.hidden)this.pause(true);};document.addEventListener('visibilitychange',this._hide);
     },
     _fresh(a){
-      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:this.strict?+!!(a.easy||!Opts.timing):Math.min(2,(a.easy?1:0)+(losses[this.name]||0)),overs:0,acts:0,still:0,away:false,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,ptr:{down:false,held:false,up:false,x:0,y:0,x0:0,y0:0,n:0},aim:null});
+      Object.assign(this,{a,mode:'howto',mt:0,clk:0,fails:this.strict?+!!(a.easy||Opts.timing===false):Math.min(2,(a.easy?1:0)+(losses[this.name]||0)),overs:0,acts:0,still:0,away:false,score:0,shown:0,chain:0,topChain:0,inv:0,ready:0,paused:false,parts:[],pops:[],ban:null,line:null,ptr:{down:false,held:false,up:false,x:0,y:0,x0:0,y0:0,n:0},aim:null});
       this.cap=this.fails+(this.strict?1:2);this.heal();this.setup();
     },
     /** Once more from the top for the missing stars. The win you already have stays won. */
@@ -324,7 +324,7 @@ const Arcade=(()=>{
     ],
     warm(){const j=[];for(let i=0;i<4;i++)for(const f of[sky,swirl,far,mid,turf])j.push(()=>f(i));j.push(dawn,bark,spoon,()=>puffy('HI','#fff4e0'),()=>puffy('GH','#fff4e0'));return j;},
 
-    HEART:[1,2,4],   // a heart back with the pillows, when down is moved, and at the tree (4). None in the soup
+    HEART:[2,3,4],   // a heart back when down is moved, in the soup, and at the tree (4). None with the pillows
     setup(){this.items=MAP.it.map(o=>Object.assign({},o));this.x=0;this.zone=0;this.old=0;this.bloom=99;this.flip=0;this.flipTo=0;this.letters={};this.snoozed=0;this.got=0;this.climb=null;this.pigT=999;this.stand();},
     start(){this.enterZone(0);},
     /** Back on your feet: everything about the body, nothing about the course. */

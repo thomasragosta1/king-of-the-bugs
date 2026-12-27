@@ -58,7 +58,7 @@ const MiniFrame=(()=>{
   function controls(r,x,y){for(const k of r.keys)x+=cap(x,y-6,k);T((r.keys.length&&r.touch?'or ':'')+(r.touch||''),x+4,y,20,'#3a5a90');}
 
   function define(name,game){
-    const easyNow=()=>game.strict?!Opts.timing:!!losses[name];
+    const easyNow=()=>game.strict?Opts.timing===false:!!losses[name];
     Scenes.register(name,{
       enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');
         this._hide=()=>{if(document.hidden&&this.st==='play')this.to('pause');};document.addEventListener('visibilitychange',this._hide);},   // a phone call pauses the game
