@@ -673,9 +673,7 @@ async function meetSal(s){
   await s.say('sal','That\'s me! Defender of the Ducks! There *are* no ducks. That\'s how *good* I am.');
   s.face('sal','c2_frog');await s.say('c2_frog','Ribbit.');s.face('sal','left');
   await s.say('sal','He says you aren\'t *noble* enough. Go away! The *ferry\'s* at the *south* pier.');
-  await s.all(s.walk('sal','r3',{speed:9}),s.walk('c2_frog','r3',{speed:9}));s.face('sal','left');
-  await s.say('sal','You can come *back*. But you have to go away first.');
-  await s.all(s.walk('sal','r6',{speed:7}),s.walk('c2_frog','r6',{speed:7}));
+  await s.all(s.walk('sal','r9',{speed:7}),s.walk('c2_frog','r9',{speed:7}));
   s.despawn('sal');s.despawn('c2_frog');await s.camBack(20);s.bars(false);
   s.quest('c2_ferry');
 }
