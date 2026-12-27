@@ -428,7 +428,9 @@ function wake(){if(!enabled||document.hidden)return;if(stuck())drop();
     session();const s=system(AC);if(!s)return;
     rig=makeRig(s);volumes();timer=setInterval(tick,60);
     const c=rig.ctx,b=c.createBufferSource();b.buffer=c.createBuffer(1,1,c.sampleRate);b.connect(c.destination);b.start();   // the silent sample older iPhones insist on
-    c.onstatechange=()=>{clock.at=performance.now();if(running()){begin();prepare();}};}
+    // Asked once more when it runs: WebKit only notes that it holds the iPhone's sound for a context that plays already. Without the note it doesn't hand the
+    // sound back the next time the game is left, and music from another app never hears that it may go on.
+    c.onstatechange=()=>{clock.at=performance.now();if(running()){if(!document.hidden)c.resume().catch(()=>{});begin();prepare();}};}
   if(!running()&&rig.ctx.state!=='closed')rig.ctx.resume().catch(()=>{});
   begin();}
 const sfxBuffer=(r,k)=>r.buffer('sfx:'+k,sr=>sfxSamples(SFX[k],sr));
