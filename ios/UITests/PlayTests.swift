@@ -154,30 +154,6 @@ import XCTest
         XCTAssertTrue(send.waitForExistence(timeout: 10), "the button for the notes")
         Thread.sleep(forTimeInterval: 1)
         shot("save-code")
-        for i in 0..<12 {   // TEMPORARY
-            let say = { (t: String) in XCTContext.runActivity(named: "PROBE sheet \(i): \(t)") { _ in } }
-            send.tap()
-            let up = sheet.waitForExistence(timeout: 20)
-            Thread.sleep(forTimeInterval: 1)
-            shot("round-\(i)")
-            let close = app.buttons["Close"].firstMatch, exists = close.exists, can = exists && close.isHittable
-            say("came \(up), \(sheet.exists ? "\(sheet.frame)" : "and is gone"), Close \(exists) \(can) \(exists ? "\(close.frame)" : "")")
-            let t0 = Date()
-            if exists, can { close.tap() } else { sheet.swipeDown(velocity: .fast) }
-            let acted = Date()
-            while sheet.exists, Date() < acted.addingTimeInterval(10) { Thread.sleep(forTimeInterval: 0.3) }
-            let stays = sheet.exists
-            say("the gesture took \(acted.timeIntervalSince(t0)) s, \(stays ? "STAYS \(sheet.frame)" : "gone after \(Date().timeIntervalSince(acted)) s")")
-            if stays {
-                shot("sheet-stays-\(i)")
-                for l in app.debugDescription.split(separator: "\n").prefix(90) { say("  \(l.prefix(220))") }
-                sheet.swipeDown(velocity: .fast)
-                Thread.sleep(forTimeInterval: 4)
-                say("after a second swipe \(sheet.exists ? "STILL THERE" : "gone")"); shot("sheet-second-\(i)")
-                if sheet.exists { point(220, 60).tap(); Thread.sleep(forTimeInterval: 4); say("after a tap beside it \(sheet.exists ? "STILL THERE" : "gone")"); shot("sheet-third-\(i)") }
-            }
-            Thread.sleep(forTimeInterval: 0.8)
-        }
         send.tap()
         let there = sheet.waitForExistence(timeout: 20)
         Thread.sleep(forTimeInterval: 1)
@@ -187,7 +163,7 @@ import XCTest
         if close.exists, close.isHittable { close.tap() } else { sheet.swipeDown(velocity: .fast) }
         let gone = Date().addingTimeInterval(10)
         while sheet.exists, Date() < gone { Thread.sleep(forTimeInterval: 0.3) }
-        // It stayed once, and then 32 times in a row it did not. If it does that again, this says what was on the screen
+        // It stayed 2 times out of 69, and nobody knows why. If it does that again, this says what was on the screen, and the app's own log says whether it heard of the swipe
         if sheet.exists { shot("sheet-stays"); XCTFail("the share sheet goes away. What is there: \(app.debugDescription.prefix(6000))") }
         try until("the game under it") { $0.scene == "savecode" && $0.errors == 0 }
         XCTAssertFalse(app.buttons["Sent!"].exists, "nothing was sent")
