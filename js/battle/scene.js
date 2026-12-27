@@ -595,19 +595,33 @@
 
   // ═════════════════════════════════════════════════════════════
   // "Which move goes?" Used after battles, and by the bag for scrolls and Grow Jelly.
+  // A move that is gone is gone, and people press A quickly through the end of a battle. So nothing here happens by a press:
+  // A, or a finger on the button, has to stay down for HOLD frames, and one that was already down when this opened doesn't count.
+  const HOLD=42;
   Scenes.register('learnmove',{
-    enter(a){this.quiet=!!a.quiet;this.bug=a.bug;this.mv=MOVES[a.move];UI.setFocus('k0','learnmove');Sfx('emote');if(fast())Scenes.pop(-1);},
+    enter(a){this.quiet=!!a.quiet;this.bug=a.bug;this.mv=MOVES[a.move];Object.assign(this,{at:null,n:0,armed:false,got:null,end:0,nudge:0});UI.setFocus('k0','learnmove');Sfx('emote');if(fast())Scenes.pop(-1);},
     update(){
-      const id=UI.fire;UI.fire=null;if(id&&id[0]==='k'){Sfx('select');Input.buzz();this.done(id==='keep'?-1:+id.slice(1));}else if(id==='_f_b'||Input.pressed('b')){Sfx('back');if(UI.isFocus('keep'))this.done(-1);else UI.setFocus('keep','learnmove');}
+      const id=UI.fire,down=Input.held('a')||!!Input.hold;UI.fire=null;
+      if(this.got!==null){Input.tap=null;this.end++;if(this.end>26&&(!down||this.end>150))this.done(this.got);return;}   // the finger comes up here, not in the next screen
+      if(id==='_f_b'||Input.pressed('b')){Sfx('back');UI.setFocus('keep','learnmove');}
+      if(this.nudge)this.nudge--;if(!down)this.armed=true;let at=null;
+      if(this.armed&&Input.hold){const b=UI.tapped(Input.hold,UI.items);if(b&&!b.nofocus){at=b.id;UI.setFocus(at,'learnmove');}}
+      else if(this.armed&&down)at=['k0','k1','k2','k3','keep'].find(k=>UI.isFocus(k))||null;
+      if(at&&at!==this.at){this.at=at;this.n=0;}
+      if(!at){if(this.n>0&&!this.nudge)this.nudge=40;this.n=Math.max(0,this.n-5);if(!this.n)this.at=null;return;}
+      if(this.n%7===0)Sfx('tick',{pitch:.8+this.n/HOLD*.8});
+      if(++this.n>=HOLD){this.got=at==='keep'?-1:+at.slice(1);Sfx(at==='keep'?'select':'stamp');Input.buzz(30);}
     },
     done(i){if(this.quiet)return Scenes.pop(i);if(i>=0)Sfx('fanfare');UI.toast(i<0?`${bugName(this.bug)} kept its old moves.`:`${bugName(this.bug)} forgot ${this.bug.moves[i]} and learned ${this.mv.name}!`);Scenes.pop(i);},
     draw(){
       const b=this.bug,m=this.mv;UI.backdrop('#3a3560','#332e58');UI.header('NEW MOVE',`${bugName(b)}  Lv${b.lv}`);
       UI.panel(10,46,460,112,'box');X.drawImage(bugImg(b),18,56,92,92);T(m.name,116,80,28,'#d85020','left','bold');this.facts(m,116,92,344);T(m.desc,116,144,textW(m.desc,20)>344?18:20,INK);
-      T('Swap it for…',16,184,22,'#fff','left','bold');b.moves.forEach((n,i)=>moveBtn('k'+i,12+(i%2)*232,192+(i>>1)*60,224,54,MOVES[n]));
-      const i=b.moves.findIndex((_,i)=>UI.isFocus('k'+i)),old=MOVES[b.moves[i]];UI.panel(10,314,460,46,'dark');
+      T(this.got===null?'Hold down the one to forget':this.got<0?'Nothing changes':'Learned!',16,184,22,this.nudge>>2&1?'#f8d048':'#fff','left','bold');
+      const fill=(k,x,y,w,h)=>{if(this.at!==k||!this.n)return;const u=Math.min(1,this.n/HOLD);X.globalAlpha=.42;X.fillStyle=k==='keep'?'#4a78d8':'#e8483c';X.fillRect(x+3,y+3,Math.round((w-6)*u),h-6);X.globalAlpha=1;X.fillRect(x+3,y+h-8,Math.round((w-6)*u),5);};
+      b.moves.forEach((n,i)=>{const x=12+(i%2)*232,y=192+(i>>1)*60,mine=this.got===i,sh=this.at==='k'+i&&this.n>HOLD*.5&&!mine?(this.n>>1&1)*2-1:0;moveBtn('k'+i,x+sh,y,224,54,mine?m:MOVES[n]);if(!mine)fill('k'+i,x+sh,y,224,54);else if(this.end<12){X.globalAlpha=1-this.end/12;X.fillStyle='#fff';X.fillRect(x+2,y+2,220,50);X.globalAlpha=1;}});
+      const i=b.moves.findIndex((_,i)=>UI.isFocus('k'+i)),old=i>=0&&this.got===i?m:MOVES[b.moves[i]];UI.panel(10,314,460,46,'dark');
       if(old){T(old.desc,24,343,textW(old.desc,20)>432?18:20,'#e8ecff');}else T(`${bugName(b)} is happy with what it knows.`,24,343,20,'#e8ecff');
-      UI.btn('keep',110,366,260,38,'Keep the old moves',{size:20,color:'#c8c4dc'});UI.footer([['a','Choose'],['b','Keep']]);
+      UI.btn('keep',110,364,260,40,'Keep the old moves',{size:20,color:'#c8c4dc'});fill('keep',110,364,260,40);UI.footer([['a',UI.isFocus('keep')?'Hold to keep':'Hold to swap'],['b','Keep']]);
     },
     /** Type, power and accuracy in one line. */
     facts(m,x,y){const w=chip(x,y,m.t,typeCol(m.t));let px=x+w+12;if(m.p){T('POWER',px,y+16,18,'#5a5e72');px+=54;for(let i=0;i<5;i++){cutRect(px+i*13,y+4,11,12,'#2b3044',2);X.fillStyle=i<pips(m)?(i>3?'#e8483c':'#f89030'):'#c0b8a8';X.fillRect(px+1+i*13,y+5,9,10);}px+=76;}else{T(effectWord(m),px,y+16,18,'#5a4a78','left','bold');px+=70;}if(m.acc<100)T(`Hits ${m.acc}%`,px,y+16,18,'#5a5e72');else if(m.p)T('Never misses',px,y+16,18,'#5a5e72');},
