@@ -176,7 +176,7 @@ Types, stats, XP: `data/bugs.js`. Moves: `data/moves.js`. Level targets per chap
 
 ## Minigames
 A scene registered under its name. `enter(a)` gets `{level,must,...}`. End with `Scenes.pop({win,score,max})`.
-Must: show a title, **one** line that says what to do and the right buttons on one screen before starting, work with d-pad+A and with taps, allow B to pause → Resume / Quit (`{win:false}`), be winnable by a ten-year-old on the first or second go, and **auto-win when `Test.fast`** (pop `{win:true,score:1}` within a few frames).
+Must: show a title, **one** line that says what to do and the right buttons on one screen before starting, work with d-pad+A and with taps, allow B to pause → Resume / Quit (`{win:false}`), be a challenge (on the road somebody ordinary wins about every second first try and nearly always by the third, somebody good nearly always, somebody who only hammers a button never), and **auto-win when `Test.fast`** (pop `{win:true,score:1}` within a few frames).
 The rest is for finding out: no line that shows where a throw, a beam or a stream will end, no arrow over the right thing, no text at the bottom that explains what one try explains. A control nobody would guess may be said once, in at most four words, until it has been done once. After a long time without getting anywhere, help.
 
 ## Sound
