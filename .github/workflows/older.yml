@@ -1,0 +1,78 @@
+# The iPhone app on the older iOS it still allows: 17.5, the oldest, and 18. app.yml only has the newest one.
+# An Xcode that Apple takes, the same build and the same tests as there. Nothing is sent to Apple, and no secret is used.
+# It can take an hour, so it only runs when somebody starts it by hand, or changes this file on a branch.
+name: App on older iPhones
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/older.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: older-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+  KB_SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
+jobs:
+  test:
+    name: iOS ${{ matrix.ios }}, ${{ matrix.size }} iPhone
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: "18.6", size: notch, mac: macos-15 }   # it is on this Mac. On macos-26 it has to be downloaded, and then the Mac was busy with it for an hour
+          - { ios: "17.5", size: small, mac: macos-26 }   # the oldest that project.yml allows, and the last iOS 17 for the simulator
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Xcode and the project
+        run: ios/ci/xcode.sh
+
+      # What isn't on the Mac, Apple still gives out: seven gigabytes, a few minutes.
+      # The first start of a new iOS can take long, and until it is over Xcode says that there is no such iPhone.
+      - name: Get this iOS and start it
+        timeout-minutes: 40
+        run: |
+          python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}" ||
+            xcodebuild -downloadPlatform iOS -buildVersion "${{ matrix.ios }}" | tail -1
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO   # build.sh says why
+          xcrun simctl bootstatus "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")" -b
+
+      - name: Build the app and its tests
+        run: ios/ci/build.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")"
+
+      - name: Wait until the Mac is calm
+        run: ios/ci/calm.sh 120
+
+      - name: Tests
+        run: ios/ci/test.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")"
+
+      # The tests leave the Mac with a load of 150, and then the film has no picture of the launch in it
+      - name: Wait until the Mac is calm again
+        run: ios/ci/calm.sh 30
+
+      - name: Film the launch
+        run: ios/ci/launch.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")" "$RUNNER_TEMP/pictures"
+
+      - name: Pictures, as text
+        if: always()
+        run: ios/ci/pictures.sh "$RUNNER_TEMP/pictures" "ios${{ matrix.ios }}-${{ matrix.size }}"
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pictures-ios${{ matrix.ios }}-${{ matrix.size }}
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore

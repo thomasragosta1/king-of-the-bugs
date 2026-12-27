@@ -181,7 +181,7 @@ The rest is for finding out: no line that shows where a throw, a beam or a strea
 
 ## Sound
 `Music('name')` crossfades (same name = no restart), `Music(null)` silence. `Sfx('name',{v,r})`. Names in `audio/`. Unknown names are ignored.
-iPhones: the game plays even when the phone is on silent (`navigator.audioSession` type `playback`), unless `Opts.onSilent` is off or both volumes are at zero. If the sound clock stands still (after a call), the next tap builds a new sound system.
+iPhones: the game plays even when the phone is on silent (`navigator.audioSession` type `playback`), unless `Opts.onSilent` is off or both volumes are at zero. When the game is left it is silent at once and gives the phone's sound back, so that music from another app can go on (`wake()` has to ask twice for that). If the sound clock stands still (after a call), the next tap builds a new sound system.
 
 ## Testing
 ```
