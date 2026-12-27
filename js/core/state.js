@@ -18,7 +18,9 @@ try{const o=JSON.parse(Store.getItem(OPT_KEY)||'{}');for(const k in Opts)if(type
 function saveOpts(){try{Store.setItem(OPT_KEY,JSON.stringify(Opts));}catch(e){}}
 
 function freshState(){return{
-  v:SAVE_V,name:'',map:'dept',x:0,y:0,dir:'down',
+  v:SAVE_V,name:'',
+  who:'guy',                  // 'guy' or 'girl', chosen at the start and in Options. Saves from before there was a choice have none: they stay the guy
+  map:'dept',x:0,y:0,dir:'down',
   party:[],box:[],            // bug instances, see newBug() in data/bugs.js
   seen:{},caught:{},          // species id → count
   bag:{},                     // item id → count
@@ -55,7 +57,7 @@ const Save={
   info(n){try{const d=JSON.parse(Store.getItem(SAVE_KEY+n));return d?this.card(d):null;}
     catch(e){try{const s=Store.getItem(SAVE_KEY+n),k='kotb3_bad_'+n;if(s&&Store.getItem(k)===null)Store.setItem(k,s);}catch(_){}return null;}},   // unreadable: the slot looks empty and may be played over, so keep what was in it
   /** What a save card shows of a save */
-  card(d){return{name:d.name||'???',map:d.map,time:d.stats?d.stats.time:0,crests:(d.crests||[]).length,caught:Object.keys(d.caught||{}).length,quest:d.quest,at:d.savedAt,party:(Array.isArray(d.party)?d.party:[]).filter(b=>b&&b.id).map(b=>({id:b.id,lv:b.lv,gold:b.gold})),imported:d.imported,gear:d.gear,done:!!(d.flags&&d.flags.gameDone)};},
+  card(d){return{name:d.name||'???',map:d.map,time:d.stats?d.stats.time:0,crests:(d.crests||[]).length,caught:Object.keys(d.caught||{}).length,quest:d.quest,at:d.savedAt,party:(Array.isArray(d.party)?d.party:[]).filter(b=>b&&b.id).map(b=>({id:b.id,lv:b.lv,gold:b.gold})),imported:d.imported,gear:d.gear,who:d.who==='girl'?'girl':'guy',nobody:!d.who&&!d.quest&&!(d.flags&&d.flags.gameDone)/* nobody was ever asked, and nothing has happened yet */,done:!!(d.flags&&d.flags.gameDone)};},
   any(){for(let i=0;i<SLOTS;i++)if(this.info(i))return true;return false;},
   /** Most recently written slot, or null */
   latest(){let b=null,bt=0;for(let i=0;i<SLOTS;i++){const s=this.info(i);if(s&&(s.at||0)>=bt){bt=s.at||0;b=i;}}return b;},
