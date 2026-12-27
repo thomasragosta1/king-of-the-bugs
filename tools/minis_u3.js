@@ -1,5 +1,5 @@
 // How hard are the minigames of chapters 10 to 14 and after the story? Four players with fixed dice try each of them.
-//   node tools/minis_u3.js [--only flight,sorting] [--n 60] [--seed 1] [--worse 1.5]     --worse: everybody that much later, further off and more forgetful
+//   node tools/minis_u3.js [--only flight,sorting] [--n 60] [--seed 1] [--worse 1.5] [--why]     --worse: everybody that much later, further off and more forgetful
 //     games:   flight  sorting  po_ride  swing  sneak
 //     puzzles: dungball  door
 //     moments: how long each one lasts, and what a finger can do in it
@@ -50,35 +50,37 @@ function helpers(worse){
 
   // ── flight ──
   const last=new WeakMap();
-  const skyNow=s=>({me:[s.x,s.y,s.vx,s.vy],full:s.charge>=18,wall:s.wall?s.wall.y:null,
-    th:s.things.filter(o=>o.y>-8&&o.x>-20).map(o=>{const q=last.get(o)||[o.x,o.y];const v=[o.x-q[0],o.y-q[1]];last.set(o,[o.x,o.y]);return{o,x:o.x,y:o.y,vx:v[0],vy:v[1],r:o.r,bear:o.k==='bear'};}),
-    du:s.thuds.filter(o=>!o.down).map(o=>({o,x:o.x,y:o.y,left:66/s.slow-o.t})),
-    co:s.comets.map(o=>({o,x:o.x,y:o.y,ux:o.ux,uy:o.uy,left:54/s.slow-o.t,v:6.4*s.slow})),
+  const skyNow=s=>({me:[s.x,s.y,s.vx,s.vy],full:s.charge>=26,wall:s.wall?s.wall.y:null,
+    th:s.things.filter(o=>o.y>-8&&o.x>-20).map(o=>{const q=last.get(o)||[o.x,o.y];const v=[o.x-q[0],o.y-q[1]];last.set(o,[o.x,o.y]);return{o,x:o.x,y:o.y,vx:v[0],vy:v[1],r:o.r,bear:o.k==='bear',crate:!!o.crate};}),
+    du:s.thuds.filter(o=>!o.down).map(o=>({o,x:o.x,y:o.y,left:54/s.slow-o.t})),
+    co:s.comets.map(o=>({o,x:o.x,y:o.y,ux:o.ux,uy:o.uy,left:40/s.slow-o.t,v:6.4*s.slow})),
     pi:s.picks.map(o=>({x:o.x,y:o.y}))});
   function fly(s,h){const now=skyNow(s),v=h.see(now);if(!h.looks||!h.turn())return null;const L=h.P.late,me=now.me,T=[];
     // what is coming, soonest first; only as many as this player can keep in mind
-    for(const q of v.th)if(!q.bear){const[a,b,f]=h.off(q.o);const x=q.x+q.vx*L*f+a,y=q.y+q.vy*L*f+b;T.push({k:'t',x,y,vx:q.vx*f,vy:q.vy*f,r:q.r+9,when:Math.hypot(x-me[0],y-me[1])/3});}
+    // the row of crates is one thing to look at. While it is whole he waits under it; when there is a hole he wants to be in it
+    const row=v.th.filter(q=>q.crate&&q.y<me[1]+30),wallY=row.length?row[0].y+row[0].vy*L:0,X5=row.map(q=>q.x);let gap=null;if(row.length&&row.length<5){let m=1e9;for(let x=30;x<=210;x+=6)if(X5.every(a=>Math.abs(a-x)>29)&&Math.abs(x-me[0])<m){m=Math.abs(x-me[0]);gap=x;}if(gap!==null)gap+=h.off(row[0].o)[0];}
+    for(const q of v.th)if(!q.bear&&!q.crate){const[a,b,f]=h.off(q.o);const x=q.x+q.vx*L*f+a,y=q.y+q.vy*L*f+b;T.push({k:'t',x,y,vx:q.vx*f,vy:q.vy*f,r:q.r+9,when:Math.hypot(x-me[0],y-me[1])/3});}
     for(const q of v.du){const[a]=h.off(q.o);T.push({k:'d',x:q.x+a*.5,y:q.y,left:q.left-L,when:q.left-L});}
     for(const q of v.co){const[a,b]=h.off(q.o);T.push({k:'c',x:q.x+a+(q.left<0?q.ux*q.v*L:0),y:q.y+b+(q.left<0?q.uy*q.v*L:0),ux:q.ux,uy:q.uy,left:Math.max(0,q.left-L),v:q.v,when:q.left-L});}
     const eye=T.sort((a,b)=>a.when-b.when).slice(0,h.P.eyes);
     // where it would like to be: under something to stamp, or on a stamp close by, or home
-    const pick=v.pi.map(q=>[Math.hypot(q.x-me[0],q.y-me[1]),q]).filter(q=>q[0]<70).sort((a,b)=>a[0]-b[0])[0],aim=v.th.filter(q=>!q.bear&&q.y<me[1]-36).sort((a,b)=>b.y-a.y)[0];
-    const want=pick?[pick[1].x,pick[1].y]:aim?[clamp(aim.x+h.off(aim.o)[0],20,220),150]:[120,150];
+    const pick=v.pi.map(q=>[Math.hypot(q.x-me[0],q.y-me[1]),q]).filter(q=>q[0]<70).sort((a,b)=>a[0]-b[0])[0],aim=v.th.filter(q=>!q.bear&&!q.crate&&q.y<me[1]-36).sort((a,b)=>b.y-a.y)[0];
+    const want=gap!==null?[gap,150]:pick?[pick[1].x,pick[1].y]:aim?[clamp(aim.x+h.off(aim.o)[0],20,220),150]:[120,150];
     let best=null,low=1e9;for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])for(const n of dx||dy?[8,22]:[8]){let x=me[0],y=me[1],vx=me[2],vy=me[3],c=0;
       for(let i=1;i<=h.P.plan;i++){const on=i<=n;const k=dx&&dy?.8:1;vx+=((on?dx*3.1*k:0)-vx)*.24;vy+=((on?dy*2.7*k:0)-vy)*.24;x=clamp(x+vx,16,224);y=clamp(y+vy,44,166);
         for(const q of eye){if(q.k==='t'){const d=Math.hypot(q.x+q.vx*i-x,q.y+q.vy*i-y+2)-q.r;if(d<0)c+=26;else if(d<8)c+=1.5;}
-          else if(q.k==='d'){if(i>=q.left-3&&i<=q.left+4&&Math.abs(x-q.x)<56&&Math.abs(y-q.y)<34)c+=40;}
-          else{const t=i-q.left;if(t>=0){const d=Math.hypot(q.x+q.ux*q.v*t-x,q.y+q.uy*q.v*t-y);if(d<21)c+=40;}else{const px=x-q.x,py=y-q.y,al=px*q.ux+py*q.uy,d=Math.abs(px*q.uy-py*q.ux);if(al>0&&d<22)c+=.6;}}}
-        if(q0(v,x,y))c+=3;}
+          else if(q.k==='d'){if(i>=q.left-3&&i<=q.left+4&&Math.abs(x-q.x)<53&&Math.abs(y-q.y)<31)c+=40;}
+          else{const t=i-q.left;if(t>=0){const d=Math.hypot(q.x+q.ux*q.v*t-x,q.y+q.uy*q.v*t-y);if(d<21)c+=40;}else{const px=x-q.x,py=y-q.y,al=px*q.ux+py*q.uy,d=Math.abs(px*q.uy-py*q.ux);if(al>0&&d<22)c+=1.4;}}}
+        if(q0(v,x,y))c+=3;if(row.length){const wy=wallY+row[0].vy*i;if(Math.abs(wy-y+4)<28&&X5.some(a=>Math.abs(a-x)<28))c+=26;else if(y<wy+42)c+=1;}}
       // a stamp that lands later than we can plan for: get going now
-      for(const q of eye)if(q.k==='d'&&q.left>h.P.plan&&Math.abs(x-q.x)<56&&Math.abs(y-q.y)<34)c+=14;
+      for(const q of eye)if(q.k==='d'&&q.left>h.P.plan&&Math.abs(x-q.x)<53&&Math.abs(y-q.y)<31)c+=14;
       c+=Math.hypot(x-want[0],(y-want[1])*.7)*.12+(dx||dy?.6:0);if(c<low){low=c;best=[dx,dy,n];}}
     return best;}
   const q0=(v,x,y)=>v.wall!==null&&y<v.wall+60;
   function flight(name,seed){Math.random=die(seed);const h=new Head(name,seed);Scenes.push('flight',{must:true});const s=Scenes.top;UI.fire='go';step();
-    const out={goes:1,clean:true,t:[],hearts:0,far:[]};let from=0,t=0,move=null,left=0,wait=0,faint=0;
+    const out={goes:1,clean:true,t:[],hearts:0,far:[],why:{}};let from=0,t=0,move=null,left=0,wait=0,faint=0;const hurt=s.hurt;s.hurt=function(x,y,w){const o=hurt.call(this,x,y,w);if(o){const k=(this.phase+1)+' '+w+(w==='BONK!'?this.wall?' wall':this.things.some(q=>q.crate&&Math.abs(q.y-y)<40)?' crate':'':'');out.why[k]=(out.why[k]||0)+1;}return o;};
     for(;t<60*900;t++){
-      if(s.mode==='tally'||s.mode==='outro'){out.t.push(t-from);out.hearts=s.hearts;out.won=true;out.score=s.score;break;}
+      if(s.mode==='tally'||s.mode==='outro'){out.t.push(t-from);out.hearts=s.hearts;out.won=true;out.score=s.score;out.touched=s.touched;break;}
       if(s.mode==='swoon'&&!faint){faint=1;out.clean=false;}if(s.mode==='play')faint=0;
       if(s.mode==='over'){held();if(s.mt===1){out.t.push(t-from);out.far.push(s.progress());}if(s.mt>31){if(out.goes>=6)break;out.goes++;from=t;UI.fire='again';}step();continue;}
       if(name==='hammer'){step(t%10===0?'a':null);continue;}
@@ -196,9 +198,10 @@ function helpers(worse){
     for(const who of['clumsy','ordinary','good','hammer']){const R=[],n=who==='hammer'?Math.min(N,10):N;for(let i=0;i<n;i+=5)R.push(...await p.evaluate(async([fn,who,from,to])=>{const o=[];for(let i=from;i<to;i++)o.push(await M[fn](who,i));return o;},[fn,who,SEED*1000+i,SEED*1000+Math.min(n,i+5)]));
       const by=g=>R.filter(r=>r.won&&r.goes<=g).length/n,won=R.filter(r=>r.won);
       console.log('  '+who.padEnd(10)+pct(by(1)).padStart(9)+pct(R.filter(r=>r.won&&r.clean).length/n).padStart(8)+pct(by(3)).padStart(13)+pct(by(5)).padStart(13)+f1(won.length?avg(won.map(r=>r.goes)):NaN).padStart(7)+f1(avg(R.flatMap(r=>r.t))/60).padStart(16)+('  '+left(R,won)).padStart(12)+(R.some(r=>r.far.length)?pct(avg(R.flatMap(r=>r.far))):'  -').padStart(15));
+      if(A.why&&R[0].why){const w={};for(const r of R)for(const k in r.why)w[k]=(w[k]||0)+r.why[k];console.log('      hit by, a player: '+Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(v/R.length).toFixed(1)).join(' · ')+(R.some(r=>r.score)?'   score '+[.1,.5,.9].map(q=>R.filter(r=>r.score).map(r=>r.score).sort((a,b)=>a-b)).map((l,i)=>l[Math.floor(l.length*[.1,.5,.9][i])]).join(' '):''));}
       const W=wants&&wants[who],one=Math.round(100*by(1));if(!wants)continue;if(who==='hammer')goal(by(5)<=(W||0)/100,'hammering A never wins ('+Math.round(100*by(5))+'%)');else if(W){goal(one>=W[0]&&one<=(W[1]||100),`${who}: ${W[0]} to ${W[1]||100}% first go (${one}%)`);if(W[2]){const g=who==='clumsy'?5:3;goal(100*by(g)>=W[2],`${who}: ${W[2]}% by go ${g} (${Math.round(100*by(g))}%)`);}}}checks();}
   const hearts=(R,w)=>f1(avg(w.map(r=>r.hearts)))+' hearts';
-  await game('flight','flight','TO THE MOON (flight, chapter 12, on the road)',hearts);
+  await game('flight','flight','TO THE MOON (flight, chapter 12, on the road)',hearts,{clumsy:[0,40,85],ordinary:[40,70,95],good:[90],hammer:0});
   await game('sorting','sort','THE SORTING FLOOR (sorting, chapter 12, on the road)',(R,w)=>f1(avg(w.map(r=>r.hearts)))+' lives');
   await game('sneak','sneak','PAST SQUINT (the lane on the map sorting, chapter 12, on the road). A go ends when he sees you; the third time he goes for a nap',()=>'-');
   await game('po_ride','ride','FORTY FLOORS (po_ride, after the story)',hearts);
