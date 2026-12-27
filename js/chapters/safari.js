@@ -512,7 +512,7 @@ const BO={
     const b=e.tgt;if(!b)return this.stroll(e);if(this.f-e.t0>(e.you?900:700))return this.quit(e,900);
     const d=hyp(e,b),g=this.gift(b,e),wet=b.mv==='swim',r=wet||b.way==='wait'?2.1:e.rr,plan=g?'grab':e.plan,wait=(n=4)=>{e.w=n-1;e.still++;e.pat+=n;};
     if(b.st==='fly'){if(plan==='chase'&&b.way==='chase')return this.toward(e,{x:b.to[0],y:b.to[1]},1.5,true);wait();return;}
-    if(d<=r+.01){const st=b.st,now=g||plan==='walk'||plan==='chase'||plan==='scare'||(plan==='freeze'?b.way==='freeze'?st==='calm':b.way==='song'?st!=='hush':b.way==='wait'?st==='up':true:plan==='song'?b.way!=='song'||st!=='hush':plan==='wait'?b.way==='wait'?st==='up':e.pat>200:b.way!=='nectar');
+    if(d<=r+.01){const st=b.st,now=g||plan==='chase'||plan==='scare'||(plan==='walk'?st!=='curl'||!!p.plan:plan==='freeze'?b.way==='freeze'?st==='calm':b.way==='song'?st!=='hush':b.way==='wait'?st==='up':true:plan==='song'?b.way!=='song'||st!=='hush':plan==='wait'?b.way==='wait'?st==='up':e.pat>200:b.way!=='nectar');
       if(now)return this.swing(e,b);if(b.way==='freeze'&&(st==='cue'||st==='look')&&!e.slip&&!chance(e.hand)){e.slip=1;return this.swing(e,b);}
       wait();if(e.pat>(b.way==='wait'&&plan!=='wait'?80:420)){if(b.way==='wait'&&plan!=='wait'&&chance(.5))return this.swing(e,b);this.quit(e,900);}return;}
     e.slip=0;if(plan==='grab')return this.toward(e,b,r,true);
@@ -556,7 +556,7 @@ Object.assign(BO,{
   /** In the net */
   caught(e,b,m){const V=this.saf;if(e.you&&V&&m==='visit'){const R=V.row;if(R&&R.id===b.b.id)R.n++;else V.row={id:b.b.id,n:1};}if(m==='last'&&b.lastone)V.last.won=e.rid;
     if(this.mute)return;e.hold={b:b.b,t:e.you?52:40};if(this.ff)return;
-    if(e.you){Sfx('net');Sfx(b.b.gold||SP[b.b.id][0]>1?'gotcha':'caught',{v:.7});Input.buzz(26);World.burst(b.px+8,b.py+6,'star',b.b.gold?18:11);if(V)keepIt(b.b);if(V&&m==='visit'&&V.row.n>1){Sfx('add9',{v:.6});V.rowT=30;if(V.row.n>=5){Sfx('fanfare');Input.buzz(60);this.big={s:'FIVE IN A ROW!'};V.row=null;}}}
+    if(e.you){Sfx('net');Sfx(b.b.gold||SP[b.b.id][0]>1?'gotcha':'caught',{v:.7});Input.buzz(26);World.burst(b.px+8,b.py+6,'star',b.b.gold?18:11);if(V)keepIt(b.b);if(V&&m==='visit'&&V.row.n>1){Sfx('ding',{v:.5,r:1+V.row.n*.12});V.rowT=30;if(V.row.n>=5){Sfx('fanfare');Input.buzz(60);this.big={s:'FIVE IN A ROW!'};V.row=null;}}}
     else{Sfx('net',{v:this.view(b)?.4:.12});World.burst(b.px+8,b.py+6,'star',8);e.vz=2.4;e.z=.1;this.line(e,this.want===b?'mine':'got');
       if(this.jars()){const top=this.all().every(q=>q===e||this.score(q)<=this.score(e));if(top)this.news(`${sName(e.rid)} leads with ${an((b.b.gold?'GOLDEN ':'')+nameOf(b.b))}`,e.rid);}
       else if(V&&!this.bell&&(b.b.gold||SP[b.b.id][0]>1))this.news(`${sName(e.rid)} has ${an((b.b.gold?'GOLDEN ':'')+nameOf(b.b))}`,e.rid);}},
@@ -655,7 +655,7 @@ Object.assign(BO,{
   luck(id,w){const V=this.saf;if(!V||this.mute)return w;const S=stamps();if(V.qual)return SP[id][0]?0:w;let k=S.st[id]?.6:2+Math.min(6,S.dry||0);if(id===V.season.id)k*=3;return w*k;},
   // ── the bell ──
   setBell(kind){const V=this.saf,p=World.player,B=V.bell={kind,t:0,total:BELLS[kind].secs*60,live:false,over:false,keep:{lim:this.me.lim,drops:this.me.drops,theme:this.theme}};if(kind==='jar')this.theme=NOTH;
-    const T=this.mute?[]:this.near(8,13,true);for(const e of this.all()){if(e.tgt&&e.tgt.held===e)e.tgt.held=null;if(e.b)e.b.held=null;Object.assign(e,{act:0,b:null,jar:null,old:null,got:[],v:0,at:1e9,drops:2,lim:5,tgt:null,path:null,pb:null,stop:0,shy:new Map(),sorts:new Set(),w:e.you?0:rint(14,60),patch:0,hold:null});
+    const T=this.mute?[]:this.near(8,13,true);for(const e of this.all()){if(e.tgt&&e.tgt.held===e)e.tgt.held=null;if(e.b)e.b.held=null;Object.assign(e,{act:0,b:null,jar:null,old:null,got:[],v:0,at:1e9,drops:2,lim:5,tgt:null,path:null,pb:null,stop:0,shy:new Map(),sorts:new Set(),w:e.you?0:rint(70,150),patch:0,hold:null});
       if(!e.you&&!this.view(e)&&T.length){const[x,y]=T.splice(Math.floor(Math.random()*T.length),1)[0];Object.assign(e,{x,y,px:x*16,py:y*16,fx:x,fy:y,moving:false,dir:dirTo(x,y,p.x,p.y)});}}
     this.patched=0;for(let i=0;i<4;i++)this.spawn(this.around(),{near:true});return B;},
   /** Best first. A tie is yours */
@@ -1430,7 +1430,7 @@ const ME={
   normal:{know:.67,wrong:WRONG,hand:.82,ring:.85,far:.35,runs:1,gifts:15,want:(e,b,g)=>wantIn(e,b,g)-near(e,b,2),open:(e,b,g)=>est(b.b,g.theme)>e.jar.v+(chance(.5)?4:14)&&g.prog()<.9,
     roam:(e,g)=>!g.jars()?pick(['meadow','wood','rocks']):g.hot&&chance(.3)?g.hot.h:chance(.6)?bestHabs(g)[0]:pick(['meadow','wood','pond','rocks','glass'])},
   good:{know:.95,wrong:WRONG,hand:.95,ring:.93,far:.1,runs:1,gifts:25,saves:(e,b,g)=>g.mode()!=='visit'||SP[b.b.id][0]>0||e.drops>1,
-    want:(e,b,g)=>{const jm=g.jars();let v=wantIn(e,b,g)*(jm?1.35:1)-near(e,b,2)+COSTW[b.way]-(g.riv.some(q=>q.tgt===b&&man(q,b)<man(e,b)-2)?14:0);if(b.way==='nectar'&&!e.drops)v-=40;if(jm&&e.jar&&est(b.b,g.theme)<=best(e,g))v-=50;return v;},
+    want:(e,b,g)=>{const jm=g.jars();let v=wantIn(e,b,g)*(jm?1.35:1)-near(e,b,2)+COSTW[b.way]-(g.riv.some(q=>q.tgt===b&&man(q,b)<man(e,b)-2)?14:0);if(b.way==='nectar'&&!e.drops)v-=40;if(g.mode()==='five'||g.mode()==='sorts')v-=SP[b.b.id][0]*12;if(jm&&e.jar&&est(b.b,g.theme)<=best(e,g))v-=50;return v;},
     open:(e,b,g)=>{const top=best(e,g),v=est(b.b,g.theme),left=(1-g.prog())*(g.on?7200:3600);return e.jar.v>=top?v>e.jar.v+5&&left>600:v>top||v>e.jar.v+5&&left>600;},
     roam:(e,g)=>!g.jars()?pick(['meadow','wood','rocks']):g.hot&&g.f-g.hot.t<1200&&(!e.jar||e.jar.v<60)?g.hot.h:chance(.8)?bestHabs(g)[0]:bestHabs(g)[1]},
 };
