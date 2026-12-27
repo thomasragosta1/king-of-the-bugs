@@ -235,22 +235,24 @@ Scenes.register('ch06_crane',{
 });
 
 // ── a form gets processed for the first time in the history of forms ──
-const WORK=['READING THE FORM','READING IT AGAIN','ASKING THE MANUAL','THERE IS NO PAGE FOR THIS','FINDING THE BIG STAMP','DUSTING THE BIG STAMP','INFLATING BALLOONS','READY'];
+const WORK=['READING THE FORM','THERE IS NO PAGE FOR THIS','DUSTING THE BIG STAMP','READY'],WORKT=170; // WORKT: frames the bar takes. The big stamp hangs there from 190 on, until a press brings it down
+/** The big stamp itself: a wooden handle on a red slab */
+const bigStamp=()=>art('bigstamp',120,62,p=>{p.ball(60,11,14,11,'#b8743c',{spec:true});p.grect(53,18,14,22,'#a8642c');p.rect(53,18,3,22,'#cc8c50');p.ell(60,40,20,5,'#8a4c20');p.grect(8,40,104,13,'#c08048');p.rect(8,40,104,2,'#e8b880');p.rect(8,51,104,2,'#8a4c20');p.rect(12,53,96,6,'#d83848');p.rect(12,57,96,2,'#941c30');p.outline();});
 Scenes.register('ch06_process',{
   enter(){this.bits=[];this.v=0;this.stamp=0;},
-  update(){if(Test.fast&&this.t>3){Scenes.pop();return;}const k=this.t<330?this.t/330:1;this.v=Math.floor(k*WORK.length)/WORK.length*.7+k*.3;if(this.t%41===0&&this.t<330)Sfx('type');if(this.t===250)Music('victory');
-    if(this.t>250&&this.t%3===0&&this.bits.length<160)this.bits.push({x:rnd(0,GW),y:-10,vx:rnd(-.6,.6),vy:rnd(1.4,3.2),c:pick(['#f05870','#f8d048','#58d8b8','#68a8f8','#f0f4ff']),w:rint(4,9),s:rnd(0,6)});for(const b of this.bits){b.x+=b.vx+Math.sin(this.t*.05+b.s)*.6;b.y+=b.vy;if(b.y>GH)b.y=-10;}
-    if(this.t===360){this.stamp=1;Sfx('stamp');Sfx('slam');Fx.shake(9,20);Sfx('fanfare');}
-    if(this.t>470&&(Input.pressed('a')||Input.tap)||this.t>620)Scenes.pop();},
-  draw(){const t=this.t;X.fillStyle='#141c48';X.fillRect(0,0,GW,GH);if(t>250){X.save();X.translate(GW/2,210);for(let i=0;i<12;i++){X.rotate(TAU/12);X.fillStyle=i%2?'#1c285c':'#24347c';X.beginPath();X.moveTo(0,0);X.lineTo(-90,-420);X.lineTo(90,-420);X.fill();}X.restore();}
+  update(){if(Test.fast&&this.t>3){Scenes.pop();return;}const k=Math.min(1,this.t/WORKT),go=Input.pressed('a')||Input.tap;this.v=Math.floor(k*WORK.length)/WORK.length*.7+k*.3;if(this.t%42===1&&this.t<WORKT)Sfx('type');if(this.t===130)Music('victory');if(this.t===190)Sfx('swing');
+    if(this.t>130&&this.t%3===0&&this.bits.length<160)this.bits.push({x:rnd(0,GW),y:-10,vx:rnd(-.6,.6),vy:rnd(1.4,3.2),c:pick(['#f05870','#f8d048','#58d8b8','#68a8f8','#f0f4ff']),w:rint(4,9),s:rnd(0,6)});for(const b of this.bits){b.x+=b.vx+Math.sin(this.t*.05+b.s)*.6;b.y+=b.vy;if(b.y>GH)b.y=-10;}
+    if(!this.stamp){if(this.t>=190&&go||this.t>=280){this.stamp=this.t;Sfx('stamp');Sfx('slam');Fx.shake(9,20);Input.buzz(40);Sfx('fanfare');}}
+    else if(this.t>this.stamp+60&&go||this.t>this.stamp+200)Scenes.pop();},
+  draw(){const t=this.t;X.fillStyle='#141c48';X.fillRect(0,0,GW,GH);if(t>130){X.save();X.translate(GW/2,210);for(let i=0;i<12;i++){X.rotate(TAU/12);X.fillStyle=i%2?'#1c285c':'#24347c';X.beginPath();X.moveTo(0,0);X.lineTo(-90,-420);X.lineTo(90,-420);X.fill();}X.restore();}
     cutRect(36,44,408,196,'#0a1030',5);cutRect(42,50,396,184,'#0e2c48',4);cutRect(46,54,388,176,'#0c1c40',3);
-    H('PROCESSING',240,96,24,'#70f0d8','center');const i=Math.min(WORK.length-1,Math.floor(Math.min(1,t/330)*WORK.length));T(WORK[i]+'.'.repeat((t>>4)%4),240,130,20,'#a8d8f0','center');
-    UI.bar(76,150,328,22,this.v,'#58e0b8','#1c2c58');T(Math.floor(this.v*100)+'%',240,167,18,'#fff','center','bold');T(t<330?'Forms processed so far: 0':'Forms processed so far: 1',240,204,20,'#8098c8','center');
+    H('PROCESSING',240,96,24,'#70f0d8','center');const i=Math.min(WORK.length-1,Math.floor(Math.min(1,t/WORKT)*WORK.length));T(WORK[i]+'.'.repeat((t>>4)%4),240,130,20,'#a8d8f0','center');
+    UI.bar(76,150,328,22,this.v,'#58e0b8','#1c2c58');T(Math.floor(this.v*100)+'%',240,167,18,'#fff','center','bold');T(this.stamp?'Forms processed so far: 1':'Forms processed so far: 0',240,204,20,'#8098c8','center');
     // the crew, who have never danced
-    X.save();X.scale(2,2);['alien_cmd','alien_nav','player','alien_eng'].forEach((id,k)=>{const x=54+k*44,go=t>250,h=go?Math.abs(Math.sin(t*.13+k*.8))*9:0,d=go?['down','left','down','right'][((t>>4)+k)%4]:'up';X.fillStyle='rgba(6,8,24,.4)';X.beginPath();X.ellipse(x,186,9,3,0,0,TAU);X.fill();Chars.draw(X,id,x,184-h,d,go?((t>>3)+k)%2+1:0,{t});});X.restore();
+    X.save();X.scale(2,2);['alien_cmd','alien_nav','player','alien_eng'].forEach((id,k)=>{const x=54+k*44,go=t>130,h=go?Math.abs(Math.sin(t*.13+k*.8))*9:0,d=go?['down','left','down','right'][((t>>4)+k)%4]:'up';X.fillStyle='rgba(6,8,24,.4)';X.beginPath();X.ellipse(x,186,9,3,0,0,TAU);X.fill();Chars.draw(X,id,x,184-h,d,go?((t>>3)+k)%2+1:0,{t});});X.restore();
     for(const b of this.bits){X.fillStyle=b.c;X.fillRect(b.x,b.y,b.w,Math.abs(Math.sin(t*.1+b.s))*6+2);}
-    if(this.stamp){const u=clamp((t-360)/8,0,1),k=2.2-1.2*u;X.save();X.translate(240,140);X.scale(k,k);X.rotate(-.09);X.fillStyle='rgba(12,16,40,.82)';X.fillRect(-196,-38,392,76);X.strokeStyle='#f04858';X.lineWidth=5;X.strokeRect(-190,-32,380,64);H('DELIVERY',0,-6,16,'#f04858','center');H('IN PROGRESS',0,20,24,'#f04858','center');X.restore();}
-    if(t>470)UI.hint(204,GH-18,'a','Hooray');},
+    if(this.stamp){const u=clamp((t-this.stamp)/8,0,1),k=2.2-1.2*u;X.save();X.translate(240,140);X.scale(k,k);X.rotate(-.09);X.fillStyle='rgba(12,16,40,.82)';X.fillRect(-196,-38,392,76);X.strokeStyle='#f04858';X.lineWidth=5;X.strokeRect(-190,-32,380,64);H('DELIVERY',0,-6,16,'#f04858','center');H('IN PROGRESS',0,20,24,'#f04858','center');X.restore();}
+    const up=this.stamp?-ease.in(clamp((t-this.stamp-10)/16,0,1))*260:t<190?0:1;if(t>=190&&up>-250){const f=this.stamp?1:ease.out((t-190)/14),hang=this.stamp?0:1;lo2(bigStamp(),Math.round(240-120+(hang?Math.sin(t*1.7)*2.5:0)),Math.round((this.stamp?62+up:-130+118*f)+(hang?Math.sin(t*1.1)*1.5:0)));}},
 });
 
 // ── down ──
