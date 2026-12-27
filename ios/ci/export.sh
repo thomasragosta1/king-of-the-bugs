@@ -12,7 +12,7 @@ export_it() {
   rm -rf "$OUT"
   xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$T/options.plist" -exportPath "$OUT" -allowProvisioningUpdates \
     -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" > "$T/log" 2>&1 && return 0
-  grep -E "error:|EXPORT FAILED" "$T/log" | sort -u | head -20; return 1
+  grep -E "error:|EXPORT FAILED" "$T/log" | sort -u | head -20 | sed -E -f "$HERE/ci/hush.sed"; return 1
 }
 sed -e "s/\$(TeamIdentifierPrefix)/$TEAM_ID./g" -e "s/\$(CFBundleIdentifier)/$APP_BUNDLE_ID/g" "$HERE/App/Resources/KingOfTheBugs.entitlements" > "$T/cloud.plist"
 if grep -q '\$(' "$T/cloud.plist"; then echo "::error::Something in the entitlements was not filled in"; exit 1; fi

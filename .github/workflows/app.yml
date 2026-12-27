@@ -164,7 +164,7 @@ jobs:
           set +e
           xcrun altool --upload-app --type ios --file "$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" --output-format normal > "$RUNNER_TEMP/upload.log" 2>&1
           STATUS=$?
-          grep -iE "error|succe|warn" "$RUNNER_TEMP/upload.log" | head -20
+          grep -iE "error|succe|warn" "$RUNNER_TEMP/upload.log" | head -20 | sed -E -f ios/ci/hush.sed
           if [ "$STATUS" != 0 ] || ! grep -qE "No errors uploading|UPLOAD SUCCEEDED" "$RUNNER_TEMP/upload.log"; then echo "::error::The upload did not work"; exit 1; fi
           echo "::notice title=TestFlight::Build ${{ github.run_number }} is on its way. Apple needs 10 to 30 minutes before it shows up in TestFlight."
 
