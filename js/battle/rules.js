@@ -174,7 +174,7 @@ class Fight{
     switch(act.k){
       case'move':return this.useMove(u,act.m);
       case'burst':{const m=Fight.burstOf(u);G.hum=0;this.cure(u);await this.v.burst(u,this.other(u),m);return this.land(u,this.other(u),m,{grade:'good',burst:true});}
-      case'rest':u.rest=false;return this.v.say(`${this.label(u)} needs a moment to recover.`);
+      case'rest':u.rest=false;return this.v.say(`${this.label(u)} is out of breath.`);
       case'snack':this.snacks--;await this.v.say(this.o.name?`${this.o.name} hands over a honey sandwich!`:`${this.label(u)} pulls itself back together.`);return this.heal(u,.45);
       case'switch':return this.switchTo(act.f);
       case'item':return this.useItem(act.item,act.f);
@@ -189,7 +189,7 @@ class Fight{
     const t=this.other(u),me=this.label(u);
     if(u.status==='sleep'){if(u.left-->0)return this.v.idle(u,'sleep',`${me} is fast asleep.`);this.cure(u);u.awake=3;await this.v.say(`${me} woke up!`);}
     if(u.status==='stun'&&chance(.3)){u.charge=null;return this.v.idle(u,'stun',`${me} is stunned and can't move!`);}
-    if(u.status==='dizzy'&&chance(.3)){u.charge=null;await this.v.idle(u,'dizzy',`${me} is so dizzy it walked into itself!`);const o=Rules.damage(u,u,{t:null,p:40,fxt:{}});return this.hurt(u,o.dmg,{self:true});}
+    if(u.status==='dizzy'&&chance(.3)){u.charge=null;await this.v.idle(u,'dizzy',`${me} is so dizzy it walks into itself!`);const o=Rules.damage(u,u,{t:null,p:40,fxt:{}});return this.hurt(u,o.dmg,{self:true});}
     if(mv.fxt.charge&&!u.charge){u.charge=mv;await this.v.charge(u,mv,`${me} is winding up ${mv.name}…`);return this.shift(u,{def:1});}
     u.charge=null;if(mv.fxt.recharge)u.rest=true;
     // Hiding only works if you come out in between, or nobody could ever lose.

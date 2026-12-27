@@ -159,11 +159,10 @@
   const racer=(g,x,y,fr,dir,ripple)=>{if(ripple){ring(g,x,y+4,38,14.5,'#ffd048');ring(g,x,y+4,38*ripple,14.5*ripple,'#fff');}g.save();g.translate(x,y);if(dir==='left'||dir==='up')g.scale(-1,1);g.drawImage(strider('#c04838',fr),-40,-28);g.restore();Chars.draw(g,'player',x-2,y-8,dir,0,{});};
 
   MiniFrame.define('strider',{
-    title:'THE REGATTA',sub:'Any bug may enter. Any bug at all.',easyNote:'Easy mode: slower rivals, fewer things in the way.',
+    title:'THE REGATTA',sub:'Row when the ripple touches the ring.',
     how:[
-      {name:'Row on the ripple',note:'Press when it touches the ring.',keys:['a'],touch:'tap the lake',pic(g,t){scene(g,0);const n=t%CYCLE;racer(g,48,42,n<4?1:n<20?2:0,'right',n<6?1:n/CYCLE);}},
-      {name:'Steer',note:'Around logs, fish and beetles.',keys:['up','down'],touch:'tap where to go',pic(g,t){scene(g,1);for(let i=0;i<3;i++)g.drawImage(whirligig(t>>2&1),Math.round(76+Math.cos(t*.12+i*2.1)*11)-9,Math.round(46+Math.sin(t*.12+i*2.1)*5)-8);racer(g,40,Math.round(38+Math.sin(t*.05)*10),2,'right');}},
-      {name:'Fly',note:'Pads and ramps. Press for a trick!',keys:['a'],touch:'tap in the air',pic(g,t){scene(g,3);g.drawImage(pad(1),4,38);const n=t%64,z=Math.sin(Math.min(1,n/46)*Math.PI)*22;disc(g,30+n*.6,56,18-z*.3,4,'rgba(16,40,72,.4)');racer(g,30+n*.6,Math.round(54-z),2,['right','down','left','up'][n>10&&n<38?(n>>2)&3:0]);}},
+      {name:'Row',keys:['a'],touch:'tap the lake',pic(g,t){scene(g,0);const n=t%CYCLE;racer(g,48,42,n<4?1:n<20?2:0,'right',n<6?1:n/CYCLE);}},
+      {name:'Steer',keys:['up','down'],touch:'tap where to go',pic(g,t){scene(g,1);for(let i=0;i<3;i++)g.drawImage(whirligig(t>>2&1),Math.round(76+Math.cos(t*.12+i*2.1)*11)-9,Math.round(46+Math.sin(t*.12+i*2.1)*5)-8);racer(g,40,Math.round(38+Math.sin(t*.05)*10),2,'right');}},
     ],
     reset(){
       this.f=-3*CYCLE-20;this.clock=this.clock||0;this.obs=buildCourse(this.easy);this.first=0;this.parts=new MiniFrame.Parts(500);this.pops=[];this.say=null;this.over=null;this.cam=-70;this.shown=0;

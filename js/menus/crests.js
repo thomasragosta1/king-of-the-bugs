@@ -15,9 +15,9 @@ Scenes.register('crests',{
     const d=Page.swipe()||(Input.repeat('right')?1:Input.repeat('left')?-1:0);if(d)this.go(this.i+d);else if(Input.pressed('a'))this.spin();},
   draw(){const id=this.id,c=CRESTS[id],have=hasCrest(id),n=this.ids.filter(hasCrest).length;
     UI.backdrop();UI.header('CRESTS',`${n} of ${this.ids.length}`);
-    this.stage(id,c,have);UI.panel(200,44,268,204,'box');if(have)this.giver(id,c);else{T('Not won yet',334,132,26,INK,'center','bold');T('Win it to find out more.',334,160,20,'#5a6078','center');}
+    this.stage(id,c,have);UI.panel(200,44,268,204,'box');if(have)this.giver(id,c);else{T('Not won yet',334,132,26,INK,'center','bold');}
     UI.panel(12,253,456,101,'box');T(have?c.name:'???',28,277,22,'#c8372c','left','bold');if(have)T(c.court,452,277,20,'#5a6078','right');
-    wrap(have?c.text:'There are eight crests, one from each royal bug family. You get one by winning a big battle.',424,22).slice(0,3).forEach((l,i)=>T(l,28,300+i*20,22,INK));
+    wrap(have?c.text:'Eight royal bug families. Eight crests.',424,22).slice(0,3).forEach((l,i)=>T(l,28,300+i*20,22,INK));
     // all eight, to tap
     let to=null;this.ids.forEach((q,i)=>{const x=12+i*57.5|0,on=i===this.i;cutRect(x,362,54,42,'#161a28',4);cutRect(x,360,54,42,on?'#f8c838':'#2b3044',4);cutRect(x+2,362,50,38,on?'#3c4a70':'#23283a',3);X.drawImage(hasCrest(q)?CrestArt.get(q):CrestArt.tint(q,on?'#6a78a4':'#3c4460'),x+11,365);if(UI.hit('c'+i,x,358,54,46,{nofocus:true,sfx:'paper'}))to=i;});
     if(UI.hit('spin',12,44,180,204,{nofocus:true,sfx:'tick'}))this.spin();if(to!==null)this.go(to);
