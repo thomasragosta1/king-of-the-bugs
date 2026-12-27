@@ -140,7 +140,7 @@ Every push runs the tests on a small and a large iPhone in the simulator: the st
 - **Vibration.** Does it feel right, and is it too much after ten minutes of walking?
 - **iCloud between two iPhones** with the same Apple Account: an adventure arrives, goes on there, comes back. Both played without internet: both are kept. Erased on one: gone on the other. And an iPhone that isn't signed in to iCloud at all.
 - **Sound:** the switch on the side, with Options → On silent both ways. A phone call and an alarm in the middle of a song. Headphones in and out. Music from another app.
-- **An old iPhone** (XS, XR, SE): is it smooth in the city and in battles, does it get warm, does it start again by itself after an hour with other apps in between?
+- **An old iPhone** (XS, XR, SE): how long is the icon there when it starts, is it smooth in the city and in battles, does it get warm, does it start again by itself after an hour with other apps in between?
 - **Thumbs:** walking near the bottom edge without leaving the game by accident, and in landscape with the island on either side.
 - **Save codes:** Send to Notes really makes a note, and iOS asks before it lets the game read the clipboard when the code comes from Notes.
 - **A game controller,** and the screen staying on while somebody plays with one.

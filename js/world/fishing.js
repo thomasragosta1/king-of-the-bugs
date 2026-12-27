@@ -98,7 +98,7 @@ const Fish={
   leave(){const n=this.now;this.now=this.float=null;if(n){n.res(null);if(n.cres)n.cres(0);}},
   cast(at=this.spot(),o={}){const W=World,p=W.player,m=W.map;if(!at||this.now||!at.tap&&W.t-this.last<6)return false;const[x,y]=[p.x,p.y];this.goTo=null;
     if(at.sh&&School.list.includes(at.sh))for(const d of[at.d,...DIRN]){const b=this.line(x,y,d).length&&this.beside(at.sh,x,y,d);if(b){at=Object.assign({},at,b,{d});break;}}   // it swam on while you walked
-    p.dir=at.d;Script.run(async s=>{let r=null;try{r=await(this.boils()?this.frenzy(s,at):this.go(s,at,Object.assign({tap:at.tap,mine:true},o)));}finally{this.now=null;this.last=W.t;if(W.map===m&&p.x===x&&p.y===y){p.dir=at.d;if(!r&&this.goTo)W.tapTo(this.goTo);}}});return true;},   // back to the water afterwards, so the next cast is one press away
+    p.dir=at.d;Script.run(async s=>{let r=null;try{r=await(this.boils(at)?this.frenzy(s,at):this.go(s,at,Object.assign({tap:at.tap,mine:true},o)));}finally{this.now=null;this.last=W.t;if(W.map===m&&p.x===x&&p.y===y){p.dir=at.d;if(!r&&this.goTo)W.tapTo(this.goTo);}}});return true;},   // back to the water afterwards, so the next cast is one press away
   last:-99,goTo:null,   // where you tapped while the line was in (sh: on whom, and it waits): you reel in, and go there
   /** What A does while the line is in the water, for the word under the button on a phone */
   label(){const n=this.now,c=this.cue();return!n?'':n.st==='aim'?'Throw':n.st==='wait'||n.st==='come'?n.o.still||n.o.rush?'':'Wiggle':n.st==='near'?'Wait':n.st==='bite'?'NOW!':n.st==='pull'?c==='up'?'LET GO':'Pull':n.st==='card'?n.what.k!=='bug'?'OK':n.sel?'Catch it':'Put it back':'';},
@@ -122,7 +122,7 @@ const Fish={
   wants(s){const n=this.now;return s.held||s.gone||s.st==='flee'||!School.list.includes(s)?-1:Math.hypot(s.x-n.x,s.y-n.y)<100&&School.open(s.x,s.y,n.x,n.y)?1:0;},
   set(st){this.now.st=st;this.now.t=0;},
   end(v){const n=this.now;this.set('done');n.res(v);},
-  ring(x=this.now.bx,y=this.now.by,life=26){if(this.now.dry)World.burst(x,y,'dust',4,{c:this.now.o.dust||'#e8cf98',v:.7});else World.parts.push({k:'ring',x,y,t:0,life});},
+  ring(x=this.now.bx,y=this.now.by,life=26){if(this.now.dry)World.burst(x,y,'dust',4,{c:this.now.o.dust||'#e8cf98',v:.7});else World.parts.push({k:'ring',low:1,x,y,t:0,life});},   // low: it lies on the water, so whoever sits in front of it covers it
   drops(n,v=1){const q=this.now;if(q.dry)World.burst(q.bx,q.by,'dust',n,{c:q.o.dust||'#e8cf98',v});else World.burst(q.bx,q.by,'drop',n,{c:pick(['#e0f8ff','#a8e0ff']),v});},
   /** Where a finger came down: at the crumb, on other water, or on dry land */
   where(pt){const n=this.now,W=World,q=W.tileAt(pt);if(Math.hypot(q.px-n.bx,q.py-n.by)<26)return'here';if(n.o.derby&&n.o.derby.who(q))return'water';if(this.wet(q.x,q.y))return n.o.what||n.o.derby&&!this.beside({x:q.px,y:q.py,st:'lie'},W.player.x,W.player.y,n.d)?'here':'water';return q.x===W.player.x&&q.y===W.player.y||KIND[W.kind(q.x,q.y)]&&KIND[W.kind(q.x,q.y)].liquid?'here':'ground';},
@@ -130,7 +130,7 @@ const Fish={
     // a finger counts when it comes down, not when it goes up again: then the one that strikes is already pulling. It belongs to the line until it comes up (_press), or the tap that closes the card would walk or cast as well
     const h=!!Input.hold,down=h&&!n.h;n.h=h;if(h)W._press=-1e9;let pt=down?Input.hold:null;if(down)n.td=true;if(Input.tap){if(n.td)n.td=false;else pt=Input.tap;Input.tap=null;}
     const hit=!!Input.eat('a')||!!pt,held=Input.held('a')||h,b=Input.eat('b'),stop=b||DIRN.some(d=>Input.pressed(d))&&!o.derby&&!o.rush;if(o.derby)o.derby.tick();
-    if(o.rush&&!Dialog.active){o.rush.left--;if(n.st!=='done'&&(b||pt&&this.onStop(pt))){o.rush.quit=true;Sfx('tick');World.player.emote=null;if(/^(cast|wait|come|near|bite)$/.test(n.st))this.reel();return;}}   // it asks first (frenzy)
+    if(o.rush&&!Dialog.active){if(!o.rush.calm)o.rush.left--;if(n.st!=='done'&&(b||pt&&this.onStop(pt))){o.rush.quit=true;Sfx('tick');World.player.emote=null;if(/^(cast|wait|come|near|bite)$/.test(n.st))this.reel();return;}}   // it asks first (frenzy)
     /** Before the splash: B, a direction or a tap on the ground (not in the first lesson, and not in a contest) takes the line out, a tap on other water puts it there. True if that happened */
     const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!((o.derby||o.teach)&&w==='ground')){const q=this.goTo=W.tileAt(pt);q.sh=o.derby?o.derby.who(q):this.under(q);if(q.sh)q.sh.hail=40;this.reel();return true;}}if(stop||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
     switch(n.st){
@@ -192,18 +192,19 @@ const Fish={
   // ── the frenzy ──
   /** Every catch fills the meter, a perfect one twice, and it never goes down. When it's full, the water boils, and the next cast is one */
   need(){return this.log().fzn?30:10;},
-  boils(){const L=this.log();if(L.fz<this.need()||World.map.nofrenzy)return false;const w=School.on();return !!w&&this.known(w).length>0;},
+  /** at: where this cast goes. If it's for a golden one, that comes first, and the frenzy waits for the next cast */
+  boils(at){const L=this.log(),q=at&&at.sh;if(L.fz<this.need()||World.map.nofrenzy||q&&q.w.gold&&School.list.includes(q))return false;const w=School.on();return !!w&&this.known(w).length>0;},
   /** Who lives here and has been on your string before. In water where you know nobody there is no frenzy: it waits until you have met the first one */
   known(w){const L=this.log();return w.bugs.filter(q=>L.got[q[0]]&&BUGS[q[0]]&&cond(q[2]));},
-  /** Twenty seconds, one press for each bug, and the string throws itself back in. Only bugs you know: nobody new is thrown back by accident. B, or the button at the top, asks if you want to stop; the clock waits for the answer */
-  async frenzy(s,at){const L=this.log(),w=this.here(),R=this.rush={left:1200,all:1200,n:0,ids:[],best:null},p=World.player,B=this.known(w);L.fz=0;L.fzn++;let early=false;
+  /** Twenty seconds, one press for each bug, and the string throws itself back in. Only bugs you know: nobody new is thrown back by accident. B, or the button at the top, asks if you want to stop; the clock waits for the answer. Without "Timing hits" there is no clock: it's over after fifteen bugs, about as many as a quick thumb gets in twenty seconds */
+  async frenzy(s,at){const L=this.log(),w=this.here(),calm=!Opts.timing,all=calm?15:1200,R=this.rush={calm,left:all,all,n:0,ids:[],best:null},p=World.player,B=this.known(w);L.fz=0;L.fzn++;let early=false;
     School.most=9;this.say('FRENZY!','#ffe050');Sfx('fanfare');
     try{while(R.left>0){if(R.quit){R.quit=false;if(await s.choose(null,'Stop the frenzy here?',['Keep going','Stop here'],{cancel:0})===1){early=true;break;}if(World.map!==School.map)return null;continue;}
         const id=wpick(B),what=this.bug(id,w.lv[0],{gold:false}),l=this.line(p.x,p.y,at.d,3),to=R.n?pick(l):[at.x,at.y];p.dir=at.d;const ok=await this.play({x:to[0]+rnd(-.2,.2),y:to[1]+rnd(-.15,.15),d:at.d},what,{rush:R});
-        if(!this.now&&World.map!==School.map)return null;if(!ok)continue;const mm=this.size(id,what.u),g=L.got[id]||(L.got[id]={n:0,best:0});g.n++;g.best=Math.max(g.best||0,mm);markSeen(id);R.n++;R.ids.push(id);if(!R.best||mm>R.best.mm)R.best={id,mm};Sfx('pop',{r:.8+Math.min(1.2,R.n*.05)});this.say(this.mm(mm),'#c8f8ff');}
+        if(!this.now&&World.map!==School.map)return null;if(!ok)continue;const mm=this.size(id,what.u),g=L.got[id]||(L.got[id]={n:0,best:0});g.n++;g.best=Math.max(g.best||0,mm);markSeen(id);R.n++;if(calm)R.left--;R.ids.push(id);if(!R.best||mm>R.best.mm)R.best={id,mm};Sfx('pop',{r:.8+Math.min(1.2,R.n*.05)});this.say(this.mm(mm),'#c8f8ff');}
     }finally{School.most=5;this.rush=null;}
     dexSync();L.jar+=R.n*3;const rec=R.n>L.fzb;if(rec)L.fzb=R.n;this.wish=true;this.now=null;p.dir='down';Sfx('applause',{v:.5});
-    await s.read([R.n?`*FRENZY!* You pulled out *${R.n} ${R.n===1?'bug':'bugs'}*${early?'':' in twenty seconds'}.${rec&&L.fzn>1?' That\'s your *record!*':''}`:'The water goes quiet again.',...(R.best?[`The biggest was a *${BUGS[R.best.id].name}*, ${this.mm(R.best.mm)}. They all went home with a crumb.`]:[])]);return{k:'frenzy',n:R.n};},
+    await s.read([R.n?`*FRENZY!* You pulled out *${R.n} ${R.n===1?'bug':'bugs'}*${early||calm?'':' in twenty seconds'}.${rec&&L.fzn>1?' That\'s your *record!*':''}`:'The water goes quiet again.',...(R.best?[`The biggest was a *${BUGS[R.best.id].name}*, ${this.mm(R.best.mm)}. They all went home with a crumb.`]:[])]);return{k:'frenzy',n:R.n};},
   rush:null,
   /** The way out, in the corner of a contest or a frenzy: {x,y,w,h} on the screen */
   STOP:{x:396,y:8,w:76,h:42},
@@ -271,8 +272,8 @@ const Fish={
     let u=o?GW-x:x,v=Math.max(26,(o?GH-y:y)-56-Math.min(20,f.t));if(at){u=at[0]+122;v=at[1]>36?at[1]-10:at[1]+90;}   // the pull has a panel of its own there: right above it, or below
     X.save();X.globalAlpha=clamp((76-f.t)/16,0,1);TO(f.text,clamp(u,w,GW-w),v,22,f.c,'center','bold');X.restore();},
   /** The last catches, side by side, while you haven't missed one */
-  rowHud(n){const L=this.log();if(L.row<3||n.o.what||n.st==='pull')return;const I=L.line,w=I.length*26+58;cutRect(8,8,w,32,'#12141f',6);cutRect(10,10,w-4,28,'#1d3a56',5);X.imageSmoothingEnabled=false;I.forEach((id,i)=>{const hop=i===I.length-1&&n.t<20?Math.round(Math.sin(n.t/20*Math.PI)*8):0;if(BUGS[id]){const im=BugArt.mini(id,'left',0);X.drawImage(im,14+i*26,10-hop,28,25);}else X.drawImage(ItemArt.get(id),15+i*26,11-hop,24,24);});T('×'+L.row,I.length*26+20,31,22,'#ffe890','left','bold');},
-  rushHud(n){const R=n.o.rush,w=300,x=GW/2-w/2-6,k=clamp(R.left/R.all,0,1);cutRect(x,8,w,50,'#12141f',7);cutRect(x+2,10,w-4,46,'#8a2c50',6);T('FRENZY!',x+14,34,24,World.t%16<8?'#ffe050':'#fff','left','bold');T(String(R.n),x+w-14,36,28,'#fff','right','bold');cutRect(x+12,40,w-24,10,'#12141f',4);cutRect(x+14,42,Math.max(4,(w-28)*k),6,k<.2?'#ff6048':'#ffe050',3);this.stopButton(R.quit);
+  rowHud(n){const L=this.log();if(L.row<3||n.o.what||n.st==='pull'||World.banner||UI.toasts.length)return;const I=L.line,w=I.length*26+58;cutRect(8,8,w,32,'#12141f',6);cutRect(10,10,w-4,28,'#1d3a56',5);X.imageSmoothingEnabled=false;I.forEach((id,i)=>{const hop=i===I.length-1&&n.t<20?Math.round(Math.sin(n.t/20*Math.PI)*8):0;if(BUGS[id]){const im=BugArt.mini(id,'left',0);X.drawImage(im,14+i*26,10-hop,28,25);}else X.drawImage(ItemArt.get(id),15+i*26,11-hop,24,24);});T('×'+L.row,I.length*26+20,31,22,'#ffe890','left','bold');},
+  rushHud(n){const R=n.o.rush,w=300,x=GW/2-w/2-6,k=clamp(R.left/R.all,0,1);cutRect(x,8,w,50,'#12141f',7);cutRect(x+2,10,w-4,46,'#8a2c50',6);T('FRENZY!',x+14,34,24,!Opts.flash||World.t%16<8?'#ffe050':'#fff','left','bold');T(String(R.n),x+w-14,36,28,'#fff','right','bold');cutRect(x+12,40,w-24,10,'#12141f',4);cutRect(x+14,42,Math.max(4,(w-28)*k),6,k<.2&&!R.calm?'#ff6048':'#ffe050',3);this.stopButton(R.quit);
     const I=R.ids.slice(-15);X.imageSmoothingEnabled=false;I.forEach((id,i)=>{const im=BugArt.mini(id,i%2?'left':'right',(World.t>>3)+i&1),hop=i===I.length-1?Math.max(0,Math.sin(Math.min(1,n.t/14)*Math.PI))*10:0;X.drawImage(im,GW/2-I.length*15+i*30,GH-42-hop,32,28);});
     if(n.st==='bite'&&R.n<3){const a=Input.mode==='touch'?'NOW! Tap!':`NOW! Press ${Input.label('a')}!`,tw=textW(a,24,'bold')+44;UI.panel(GW/2-tw/2,GH-96,tw,42,'box');T(a,GW/2,GH-67,24,'#c8372c','center','bold');}},
   help(){const n=this.now,L=this.log();if(!n||n.o.rush||n.o.derby)return;const tap=Input.mode==='touch'&&n.o.tap,a=tap?'Tap':`Press ${Input.label('a')}`,new_=L.pulls<3||n.o.teach,py=World.player.py,up=this.over()?(Math.min(n.y,py)-World.cam.y)*2<104:(Math.max(n.y,py)-World.cam.y)*2>GH-104;   // up: the float is at the bottom of the picture, so the help goes to the top

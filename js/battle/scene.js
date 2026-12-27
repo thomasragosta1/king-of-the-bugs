@@ -215,9 +215,9 @@
       await this.tw(s,{sx:1.12,sy:.9},8);await this.tw(s,{sx:1,sy:1},7);this.tw(s,{plate:1},12);await this.w(mine?12:22);
     },
     async recall(old,next,why){
-      const s=this.sprite(old);this.tw(s,{plate:0},8);if(old.hp<=0)return;
-      if(why==='swap'){Sfx('hum');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else this.show(`Good work, ${old.name}. Take a rest!`);
-      s.white=16;Sfx('close');await this.tw(s,{sx:.05,sy:.05,y:-30},10,ease.in);s.on=false;await this.w(4);
+      const s=this.sprite(old);let said;this.tw(s,{plate:0},8);if(old.hp<=0)return;
+      if(why==='swap'){Sfx('hum');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else said=this.say(`Good work, ${old.name}. Take a rest!`,14);
+      s.white=16;Sfx('close');await this.tw(s,{sx:.05,sy:.05,y:-30},10,ease.in);s.on=false;await said;await this.w(4);
     },
 
     // ── the player's turn ──
@@ -346,7 +346,7 @@
     async caught({f,where,isNew}){
       Music('victory');await this.showCard({kind:'caught',f,where,isNew});if(fast())return;
     },
-    async ran(){Sfx('escape');this.tw(this.sp.mine,{x:-300},18,ease.in);await this.say('Got away safely!',14);},
+    async ran(){Sfx('escape');this.tw(this.sp.mine,{x:-300},18,ease.in);await this.say('You got away!',14);},
 
     // ── growing ──
     async xp(list,active){
@@ -374,7 +374,7 @@
       if(!F.trainer){await this.w(14);return;}
       this.sp.foe.on=false;const them=o.sprite?[o.sprite,o.sprite2].filter(Boolean).map((id,i,a)=>({img:this.portraitOf(id),x:620,to:a.length>1?300+i*96:352,y:180,s:2,foe:true})):[];this.people.push(...them);
       await Promise.all(them.map(p=>this.tw(p,{x:p.to},26)));if(!fast())for(let i=0;i<30;i++)this.parts.push({x:rnd(GW),y:rnd(-60,0),vx:rnd(-.4,.4),vy:rnd(1,2.4),g:.01,t:-i,life:130,s:6,c:pick(['#f8d048','#f06080','#70d0f8','#90e060','#fff'])});
-      this.show(`You beat ${o.name2?`${o.name} & ${o.name2}`:o.name||'the trainer'}!`);
+      this.show(`You beat ${o.name2?`${o.name} & ${o.name2}`:o.name||'the challenger'}!`);
       if(o.lose)await this.talk(o,o.lose);else await this.w(50);
       if(F.prize){Sfx('coin');await this.say(`You won ${F.prize} coins!`,36);}
     },

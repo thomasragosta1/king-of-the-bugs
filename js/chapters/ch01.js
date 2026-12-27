@@ -258,7 +258,7 @@ async function chooseStarter(s){
   if(c===0)await s.say('marshall','Good! I mean, how sad. How sad, and good.');
   else{await s.say('marshall','No, there was not.');await s.say('fern','Doctor, your coffee is shaking.');}
   await s.say('fern',["Here. Your pants, and a jacket. The jacket's new. You've grown."]);
-  s.sfx('item');G.gear.pants='jeans';G.gearOwned.pajama=1;setFlag('dressed');s.burst('player','star',10);await s.wait(30);await Dialog.say(null,'You got your *BLUE JEANS* and a new *RED JACKET*!',{big:{gear:['jacket','red'],nw:true}});
+  s.sfx('item');G.gear.pants='jeans';G.gearOwned.pajama=1;setFlag('dressed');s.burst('player','star',10);await s.wait(30);await Dialog.say(null,`You got your *${GEAR.pants.jeans.name}* and a new *${GEAR.jacket.red.name}*!`,{big:{gear:['jacket','red'],nw:true}});
   if(c1_old())await s.say('fern',"Your old things are in the *menu*, washed and folded. So are your old bugs. Not folded.");
   setFlag('fernToast');await s.say('fern',["And toast, for the road. It has jam on it, so it's *technically* fruit."]);await s.give('berry',3);
   await s.say('fern','And be nice to the village. They\'ve been *whispering* for ten years, so you could sleep. They\'re about to pop.');

@@ -69,10 +69,10 @@ const Pull={
   /** What your finger should be doing: 'down', 'up' or 'hit' (a fresh press). The A button on a phone plays along */
   cue(n){const f=n.f;return f.mode==='run'?'up':f.mode==='turn'&&f.hot?'hit':'down';},
   /** The string: [color, width in world pixels] */
-  line(n){const f=n.f;return f.mode==='run'?['#ff4a38',1.5]:f.mode==='tell'?[f.t%8<4?'#ffe050':'#fff',1]:['#fff',1];},
+  line(n){const f=n.f;return f.mode==='run'?['#ff4a38',1.5]:f.mode==='tell'?[!Opts.flash||f.t%8<4?'#ffe050':'#fff',1]:['#fff',1];},
   /** Beside the bug and never on top of it. Worked out once, when the pull starts, so that it doesn't jump around */
   place(n){const c=World.cam,p=World.player,o=Fish.over(),X_=v=>o?GW-v:v,Y_=v=>o?GH-v:v,py=Y_((p.py+8-c.y)*2),by=Y_((n.y-c.y)*2),x=(X_((n.x-c.x)*2)+X_((p.px+8-c.x)*2))/2,top=Math.min(py,by)-128,low=Math.max(py,by)+44;n.f.at=[clamp(Math.round(x-122),6,GW-250),top>=6?top:Math.min(low,GH-72)];return n.f.at;},
-  hud(n){const f=n.f,cue=this.cue(n),run=cue==='up',bug=n.what.k==='bug',[x0,y]=f.at||this.place(n),shake=run&&f.s>.45?Math.round(Math.sin(f.t*1.7)*(f.s>.75?4:2)):0,x=x0+shake,w=244,h=66,blink=cue==='hit'&&f.t%8<4;
+  hud(n){const f=n.f,cue=this.cue(n),run=cue==='up',bug=n.what.k==='bug',[x0,y]=f.at||this.place(n),shake=run&&f.s>.45?Math.round(Math.sin(f.t*1.7)*(f.s>.75?4:2)):0,x=x0+shake,w=244,h=66,blink=cue==='hit'&&(!Opts.flash||f.t%8<4);
     cutRect(x,y,w,h,'#12141f',7);cutRect(x+2,y+2,w-4,h-4,run?'#b02a24':blink?'#e8a818':'#2c6a48',6);cutRect(x+4,y+4,w-8,h-8,run?'#7a1c20':blink?'#a86c10':'#1d4a36',5);
     this.hand(x+10,y+8,cue,f.t);T(run?'LET GO!':'PULL!',x+66,y+31,28,run?'#ffd0c0':blink?'#fff':'#c8ffb0','left','bold');
     if(f.s>.02){const k=Math.min(1,f.s);for(let i=0;i<5;i++)cutRect(x+w-66+i*11,y+14,9,14,i/5<k?k>.75?'#ff5a40':'#ffb040':'#00000055',2);}

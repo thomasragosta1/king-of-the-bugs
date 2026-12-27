@@ -9,7 +9,7 @@ const ITEMS={
   berry:{name:'WILD BERRY',kind:'heal',heal:40,price:60,desc:'Restores 40 HP. Slightly squashed.'},
   honey:{name:'HONEY JAR',kind:'heal',heal:100,price:160,desc:'Restores 100 HP. Bugs go wild for it.'},
   nectar:{name:'ROYAL NECTAR',kind:'heal',heal:9999,price:420,desc:'Fully restores one bug.'},
-  jelly:{name:'ROYAL JELLY',kind:'heal',revive:true,heal:9999,price:500,desc:'Wakes a fainted bug at full health.'},
+  jelly:{name:'ROYAL JELLY',kind:'heal',revive:true,heal:9999,price:500,desc:'Wakes up a worn-out bug at full health.'},
   leafwrap:{name:'LEAF WRAP',kind:'heal',cure:true,heal:15,price:70,desc:'Cures poison, sleep, stun and sticky feet.'},
   picnic:{name:'PICNIC BASKET',kind:'heal',party:true,heal:9999,price:900,desc:'A feast. Restores the whole party.'},
   // nets (the ordinary net is free and unlimited)

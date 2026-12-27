@@ -3,7 +3,7 @@
 // fishing_story.js — Miss Plunk at the pond in Mossy Woods: the crumb rod, the first catch, the parcel for older saves, and what she gives you for more.
 //   The story step is c1_fish (ch01.js), between the trail signs and the chrysalis.
 //   Flags: plunk_met, plunk_done (the first catch), plunk_parcel (it came by parcel), plunk_b5 b10 b16 (bugs), plunk_t6 t12 (things),
-//   plunk_big, plunk_gold, plunk_king (said once), plunk_c2, plunk_jar (coins for the ones you put back: Fish.log().jar).
+//   plunk_big, plunk_gold, plunk_king, plunk_stars (said once), plunk_c2, plunk_jar (coins for the ones you put back: Fish.log().jar).
 // ─────────────────────────────────────────────────────────────
 CAST.plunk={name:'MISS PLUNK',sprite:'plunk',v:1.3};
 {const W=Scenes.defs.wardrobe;if(W&&W.HINTS)W.HINTS.bucket='For anyone who has met five bugs on a string.';}
@@ -66,9 +66,11 @@ async function plunkLate(s){
 
 // ── afterwards: how many, what for, and where next ──────────
 const plunkBugs=()=>Fish.kinds(),plunkThings=()=>Object.keys(Fish.log().things).length;
+/** What the stars in the log are for. With the hat, or the next time for whoever has the hat already */
+const plunkStars=s=>{setFlag('plunk_stars');return plunkSay(s,['See the *stars* in your *fishing log?* You can get *three* for every bug.','One for getting it *out*. One for being *quick* at the big splash.','And one for letting *go* when the string is *red*. Then it\'s nice and *tired*.']);};
 /** [flag, how many, what is waiting, giving it] */
 const PLUNK_BUGS=[
-  ['plunk_b5',5,'my other *hat*',async s=>{await plunkSay(s,['*Five* different bugs. Oh, that\'s lovely.','This is my other hat. Bugs *trust* it. I don\'t know why. It\'s only a hat.']);await s.gear('hat','bucket',false);}],
+  ['plunk_b5',5,'my other *hat*',async s=>{await plunkSay(s,['*Five* different bugs. Oh, that\'s lovely.','This is my other hat. Bugs *trust* it. I don\'t know why. It\'s only a hat.']);await s.gear('hat','bucket',false);await plunkStars(s);}],
   ['plunk_b10',10,'some *nets*, and a jar of coins',async s=>{await plunkSay(s,['*Ten!* I nearly said that out *loud*.','You\'ll need more nets. And I found these coins in a boot. I put the *boot* back.']);await s.give('silknet',5);await s.money(600);}],
   ['plunk_b16',16,'the *best* thing I have',async s=>{const had=hasItem('goldcrumb');
     await plunkSay(s,['*Sixteen*. I have to sit down. I *am* sitting down. I\'m just very short.',...(had?['This jelly is for one of your bugs. And I had a *golden crumb* for you. But you *have* one!','Then take *these*. Golden bugs can smell them, too.']:['This jelly is for one of your bugs. And this is a crumb from the *best cookie* I ever had.','*Golden* bugs can smell it. Tie it on next to the other one.'])]);await s.give('growjelly',1);if(had)await s.give('sugarwater',2);else await s.give('goldcrumb');}],
@@ -102,6 +104,7 @@ async function plunkOnce(s){
   if(g&&!flag('plunk_gold')){setFlag('plunk_gold');await plunkSay(s,[`A *golden ${BUGS[g].name}?* And it let you *hold* it?`,'I\'ve been sitting here for forty years, and I\'ve seen *one*. It winked at me. I\'ve never told anybody.']);return true;}
   const b=Object.keys(L.got).find(id=>BUGS[id]&&L.got[id].best>=Fish.range(id)[1]*.97);
   if(b&&!flag('plunk_big')){setFlag('plunk_big');await plunkSay(s,[`Your biggest *${BUGS[b].name}* was *${Fish.mm(L.got[b].best)}?* They don't come any *bigger*.`,'Did you hold it up to a ruler? I hope you *asked* first.']);return true;}
+  if(flag('plunk_b5')&&!flag('plunk_stars')&&Fish.stars()){await plunkStars(s);return true;}
   return false;
 }
 async function plunkLog(s){

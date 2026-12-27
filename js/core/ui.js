@@ -73,7 +73,10 @@ const UI={
     if(Input.drag&&Input.drag.x0>=x&&Input.drag.x0<x+w&&Input.drag.y0>=y&&Input.drag.y0<y+h){if(L.dg!==Input.drag){L.dg=Input.drag;L.ds=L.ts;}L.ts=L.ds-(Input.drag.y-Input.drag.y0);L.free=30;}
     if(Input.wheel&&(!Input.hover||(Input.hover.x>=x&&Input.hover.x<x+w))){L.ts+=Input.wheel;L.free=30;}
     if(!L.free&&n){const ty=L.i*(rh+gap);if(ty<L.ts+2)L.ts=ty-(L.i?gap:0);if(ty+rh>L.ts+h-2)L.ts=ty+rh-h+(L.i<n-1?gap:0);}else if(L.free)L.free--;
-    L.ts=clamp(L.ts,0,max);L.s+= (L.ts-L.s)*.4;if(L.jump||Math.abs(L.ts-L.s)<.5)L.s=L.ts;L.jump=false;
+    L.ts=clamp(L.ts,0,max);
+    // Scrolled with a finger or a wheel: the chosen row comes along at the edge. If it stayed behind, the list would spring back to it half a second later
+    if(L.free&&n&&!this.under){const p=rh+gap,lo=Math.min(n-1,Math.ceil((L.ts-2)/p)),hi=Math.max(lo,Math.floor((L.ts+h-rh+2)/p)),k=clamp(L.i,lo,hi);if(k!==L.i){if(this.focus[this.scope]===fid)this.focus[this.scope]=id+':'+k;L.i=k;}}
+    L.s+= (L.ts-L.s)*.4;if(L.jump||Math.abs(L.ts-L.s)<.5)L.s=L.ts;L.jump=false;
     X.save();X.beginPath();X.rect(x-14,y-2,w+18,h+4);X.clip();
     for(let i=0;i<n;i++){const ry=Math.round(y+i*(rh+gap)-L.s);if(ry+rh<y-4||ry>y+h+4)continue;const f=this.focus[this.scope]===id+':'+i;row(i,x,ry,w,rh,f);
       const vy=Math.max(ry,y),vh=Math.min(ry+rh,y+h)-vy;if(vh>4&&!this.under)this.items.push({id:id+':'+i,x,y:vy,w,h:vh,list:id,i,n});if(this.fire===id+':'+i&&!this.under){this.fire=null;L.i=i;L.free=0;out=i;Sfx('select');Input.buzz();}if(f&&L.i!==i){L.i=i;}}
@@ -108,7 +111,9 @@ const UI={
     return b;},
   // ── toasts ── in: the scene it belongs to. While another one is on top it waits.
   toast(msg,o={}){this.toasts.push({msg:plain(msg),t:0,life:o.life||150,icon:o.icon,color:o.color,in:o.in});if(this.toasts.length>3)this.toasts.shift();},
-  drawToasts(){if(typeof Dialog!=='undefined'&&Dialog.active&&Dialog.active.big)return;let y=10+Math.round(Fx.barsNow()*34);if(typeof World!=='undefined'&&World.banner&&Scenes.is('world'))y=Math.max(y,56);for(const t of this.toasts){if(t.in&&!Scenes.is(t.in))continue;t.t++;const a=t.t<10?ease.out(t.t/10):t.t>t.life-14?clamp((t.life-t.t)/14,0,1):1,w=Math.min(440,textW(t.msg,20)+(t.icon?52:32)),x=(GW-w)/2,yy=y-(1-a)*30;X.globalAlpha=a;this.panel(x,yy,w,32,'dark',{bg:t.color});if(t.icon)t.icon(x+20,yy+16);T(t.msg,x+w/2+(t.icon?10:0),yy+22,20,'#f8f6e8','center');X.globalAlpha=1;y+=36*a;}this.toasts=this.toasts.filter(t=>t.t<t.life);},
+  /** Long ones get a second line (and time to be read), split near the middle so that no word is left alone */
+  toastLines(t,w){let ls=wrap(t.msg,w,20);if(ls.length<2)return ls;t.life=Math.max(t.life,60+t.msg.length*3);for(let k=Math.ceil(textW(t.msg,20)/ls.length);k<w;k+=8){const q=wrap(t.msg,k,20);if(q.length===ls.length)return q;}return ls;},
+  drawToasts(){if(typeof Dialog!=='undefined'&&Dialog.active&&Dialog.active.big)return;let y=10+Math.round(Fx.barsNow()*34);if(typeof World!=='undefined'&&World.banner&&Scenes.is('world'))y=Math.max(y,56);for(const t of this.toasts){if(t.in&&!Scenes.is(t.in))continue;t.t++;const a=t.t<10?ease.out(t.t/10):t.t>t.life-14?clamp((t.life-t.t)/14,0,1):1,pad=t.icon?52:32,ls=t.lines||(t.lines=this.toastLines(t,440-pad)),w=Math.min(440,Math.max(...ls.map(l=>textW(l,20)))+pad),h=10+22*ls.length,x=(GW-w)/2,yy=y-(1-a)*(h-2);X.globalAlpha=a;this.panel(x,yy,w,h,'dark',{bg:t.color});if(t.icon)t.icon(x+20,yy+h/2);ls.forEach((l,i)=>T(l,x+w/2+(t.icon?10:0),yy+22+i*22,20,'#f8f6e8','center'));X.globalAlpha=1;y+=(h+4)*a;}this.toasts=this.toasts.filter(t=>t.t<t.life);},
   /** Little key-cap hint, e.g. UI.hint(x,y,'a','Talk') → returns width */
   hint(x,y,b,label,col='#f8f6e8'){const k=Input.label(b),kw=Math.max(18,textW(k,15,'bold')+10);cutRect(x,y-9,kw,18,'#12141f',3);cutRect(x+1,y-8,kw-2,15,'#f8f6e8',3);T(k,x+kw/2,y+4,15,INK,'center','bold');if(label)TO(label,x+kw+5,y+5,18,col,'left','body','#1a1c2c',1);return kw+8+(label?textW(label,18):0);},
   /** Full-screen menu backdrop: slow drifting diagonal pattern */

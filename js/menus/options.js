@@ -61,8 +61,9 @@ Scenes.register('about',{
   WORDS:'This game collects nothing about you. '+(App.on?App.cloud?'Your saves stay on your iPhone and in your own iCloud.':'Your saves stay on your iPhone.':'Your saves stay in this browser, on this device.'),
   FONTS:'Jersey 10 and Jersey 15 by the Soft Type Project Authors. Press Start 2P by the Press Start 2P Project Authors. All under the SIL Open Font License.',
   enter(){UI.setFocus('help','about');this.want=null;
-    // Browsers open a page only for a real click. The game hears of a press on the A button before the finger is up, and that is too early.
-    this.click=()=>{if(this.want&&window.open(this.want))this.want=null;};if(!App.on)document.addEventListener('click',this.click);},
+    // Browsers open a page only for a real click. It can come after the picture in which the game heard of the press (always with the A button): then open() has left word in `want`.
+    // Or before it: then the tap is still waiting in Input.tap, and the click looks for itself what is under it.
+    this.click=()=>{const q=Input.tap&&UI.tapped(Input.tap,UI.items),page=this.want||(q&&/^(help|privacy)$/.test(q.id)?q.id+'.html':null);if(page&&window.open(page))this.want=Input.tap=null;};if(!App.on)document.addEventListener('click',this.click);},
   leave(){document.removeEventListener('click',this.click);},
   open(page){if(App.on){App.open(page).then(ok=>{if(!ok)UI.toast('That did not open. Try again in a moment.');});return;}
     this.want=window.open(page+'.html')?null:page+'.html';this.since=this.t;},

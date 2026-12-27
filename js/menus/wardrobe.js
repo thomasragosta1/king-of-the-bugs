@@ -10,7 +10,8 @@ Scenes.register('wardrobe',{
   /** Where to look for things that no shop sells */
   HINTS:{papercrown:'A king is wearing it at the moment.',capcap:'Ask where the houses are mushrooms.',antennae:'Someone will swap it for a favor.',beeveil:'The beekeepers might have a spare.',luchador:'Win it at the Bug Dome.',swathelm:'Standard issue at SWATCO Tower.',antcap:'They hand these out in Formica.',alien:'Part of a uniform. Not a local one.',crown:'Small, round and bent on one side.',bedhead:'The doctor is keeping it for a collector.',
     bee:'All the rage near the Hive.',poncho:'The desert gets cold at night.',courier:'Goes with the cap. Very far away.',ch05_brenda:'Sewn for somebody small, at the Hive.',royal:'For whoever ends up in charge.',pajama:'You wore these for ten years.',net:'Behind glass, in a museum.',rake:'Somebody in Lilyport has one.',guitar:'Belongs to a band. High, high up.'},
-  enter(){this.at={};for(const[s]of this.ROWS)this.at[s]=G.gear[s];this.puff=0;this.walk=0;UI.setFocus('r0','wardrobe');},
+  /** A save can wear something this version doesn't have. It keeps it on until you choose something else */
+  enter(){this.at={};for(const[s]of this.ROWS)this.at[s]=GEAR[s][G.gear[s]]?G.gear[s]:freshState().gear[s];this.puff=0;this.walk=0;UI.setFocus('r0','wardrobe');},
   owned:id=>!!G.gearOwned[id],
   flip(r,d){const s=this.ROWS[r][0],ids=Object.keys(GEAR[s]),id=this.at[s]=ids[(ids.indexOf(this.at[s])+d+ids.length)%ids.length];UI.setFocus('r'+r,'wardrobe');if(this.owned(id)){if(G.gear[s]!==id)this.puff=14;G.gear[s]=id;Sfx('whoosh');}else Sfx('tick');},
   shuffle(){for(const[s]of this.ROWS){const own=Object.keys(GEAR[s]).filter(this.owned);G.gear[s]=this.at[s]=pick(own);}this.puff=14;Sfx('whoosh');},
@@ -35,7 +36,7 @@ Scenes.register('wardrobe',{
       if(have)Page.fit(GEAR[s][id].name,333,y+45,176,22,INK,'center','bold');else{Page.glyph('lock',300,y+31,'#a89868');T('???',340,y+45,22,'#a89868','center','bold');}
       if(UI.hit('r'+r,238,y+20,190,36,{sfx:'tick'}))this.flip(r,1);
       if(Page.arrow('l'+r,202,y+18,'left',{w:34,h:38,color:on?'#f8c838':'#e4d8b8'}))this.flip(r,-1);if(Page.arrow('g'+r,430,y+18,'right',{w:34,h:38,color:on?'#f8c838':'#e4d8b8'}))this.flip(r,1);});
-    const[s]=this.ROWS[Math.min(f,3)],id=this.at[s],g=GEAR[s][id],perk=GEAR.hat[G.gear.hat].perkText;let msg=perk?`Hat perk: ${perk}`:'Some hats come with a little perk.',col=perk?Page.GREEN:Page.PEN;
+    const[s]=this.ROWS[Math.min(f,3)],id=this.at[s],g=GEAR[s][id],perk=(GEAR.hat[G.gear.hat]||{}).perkText;let msg=perk?`Hat perk: ${perk}`:'Some hats come with a little perk.',col=perk?Page.GREEN:Page.PEN;
     if(!this.owned(id)){msg=g.price?`Some shop sells this for ${g.price} coins.`:this.HINTS[id]||'Out there somewhere.';col=Page.PEN;if(g.perkText)msg+=` (${g.perkText})`;}
     const ls=wrap(msg,258,20);ls.slice(0,2).forEach((l,i)=>T(l,333,(ls.length>1?312:322)+i*21,20,col,'center'));
     if(UI.btn('any',238,346,190,42,'Surprise me',{color:'#d8b8f0',size:22}))this.shuffle();

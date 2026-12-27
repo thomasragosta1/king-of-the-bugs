@@ -1,2 +1,2 @@
 'use strict';
-Main.boot();
+if(!lost.n)Main.boot();   // js/manifest.js

@@ -72,13 +72,13 @@ const Save={
     catch(e){console.warn('save failed',e);if(typeof UI!=='undefined')UI.toast(App.on?'Could not save. Close the app and open it again.':'Could not save: storage is full or blocked');return false;}},
   /** Quiet autosave: safe to call any time; ignored during cutscenes and tests. */
   auto(){if(currentSlot===null||(typeof Script!=='undefined'&&Script.running)||(typeof Test!=='undefined'&&Test.on))return;this.write();},
-  load(n){try{const d=JSON.parse(Store.getItem(SAVE_KEY+n));if(!d)return false;
+  load(n){const was=G;try{const d=JSON.parse(Store.getItem(SAVE_KEY+n));if(!d)return false;
       const f=freshState();G=Object.assign(f,d);G.stats=Object.assign(freshState().stats,d.stats||{});G.gear=Object.assign(freshState().gear,d.gear||{});G.v=SAVE_V;G.finds=(Array.isArray(G.finds)?G.finds:[]).filter(f=>f&&f.id);if(!d.had)for(const[id,f]of[['berry','fernToast'],['silknet','pipNets'],['honey','c2_morning']])if(G.flags[f])G.had[id]=1;   // saves from before 2.5 have no list, but the story gave everybody these
       if(!d.read)G.read={odd:Notebook.count('odd'),fish:Notebook.count('fish'),old:1};   // what was in the book before 2.3 is not news
       const ok=b=>b&&BUGS[b.id];G.party=(Array.isArray(G.party)?G.party:[]).filter(ok);G.box=(Array.isArray(G.box)?G.box:[]).filter(ok);
       [...G.party,...G.box].forEach(b=>{b.lv=clamp(Math.floor(+b.lv)||1,1,MAX_LV);b.moves=(b.moves||[]).map(m=>({'Pebble Armour':'Pebble Armor',Stampede:'Trample'})[m]||m).filter(m=>MOVES[m]);if(!b.moves.length)b.moves=movesAt(b.id,b.lv);const s=statsOf(b);b.hp=clamp(b.hp===undefined?s.hp:b.hp,0,s.hp);});
       currentSlot=n;if(App.on)Cloud.sat(G);return true;}
-    catch(e){console.warn('load failed',e);return false;}},
+    catch(e){console.warn('load failed',e);G=was;return false;}},   // half a save must not stay in G, or it could be written into another slot
   erase(n){Cloud.forget(n);Store.removeItem(SAVE_KEY+n);Store.removeItem('kotb3_bad_'+n);if(currentSlot===n)currentSlot=null;Cloud.look(true);},
   // ── save codes: a whole save as text, to keep in a note or carry to another phone ──
   code(n){let s=Store.getItem(SAVE_KEY+n);if(!s)return'';

@@ -49,11 +49,13 @@ const FILES=[
   'chapters/finds_random',
   'core/main',
 ];
+/** A file didn't arrive. Without it things would go missing from the save, so the game doesn't start (js/boot.js) */
+function lost(){lost.n=1;document.getElementById('boot').textContent='Part of the game didn\'t load.\nTap to try again.';for(const e of['pointerdown','keydown'])window.addEventListener(e,()=>location.reload(),{once:true});}
 (function(){
   // Written synchronously so the files run in order, before the page finishes loading.
   // After each one the bar on the page moves on. Chapters are much the biggest files, so they count for more.
   const weight=f=>f.startsWith('chapters/')?5:1,all=FILES.reduce((n,f)=>n+weight(f),0);let n=0;
   if(location.protocol==='kotb:')document.write('<script src="app-state.js"><\/script>');   // the iPhone app: what is stored on the phone, written at the moment we ask. See docs/APP.md
-  for(const f of FILES){n+=weight(f);document.write(`<script src="js/${f}.js?v=${VERSION}"><\/script><script>document.getElementById('boot').style.setProperty('--p','${Math.round(n/all*100)}%')<\/script>`);}
-  document.write('<script src="js/boot.js?v='+VERSION+'"><\/script>');
+  for(const f of FILES){n+=weight(f);document.write(`<script src="js/${f}.js?v=${VERSION}" onerror="lost()"><\/script><script>document.getElementById('boot').style.setProperty('--p','${Math.round(n/all*100)}%')<\/script>`);}
+  document.write('<script src="js/boot.js?v='+VERSION+'" onerror="lost()"><\/script>');
 })();

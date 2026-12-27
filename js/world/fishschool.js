@@ -38,13 +38,13 @@ const School={
     this.boil();for(const s of L)if(!s.held)this.swim(s);this.list=this.list.filter(s=>!s.gone);},
   /** Bubbles all over the water when a frenzy is close, and a lot of them when the next cast is one */
   boil(){const L=Fish.log(),k=L.fz/Fish.need(),T=this.tiles;if(k<.7||!T.length||Fish.rush||this.near){this.hot=false;return;}const full=Fish.boils();if(full&&!this.hot&&!Script.running){this.hot=true;Fish.say('The water is bubbling!','#ffe890');Sfx('bubble');}
-    if(World.t%(full?4:16)===0){const[x,y]=pick(T),u=x*TS+rnd(2,14),v=y*TS+rnd(3,14);World.parts.push({k:'ring',x:u,y:v,t:0,life:full?16:22});if(full)World.burst(u,v,'drop',2,{c:'#e0f8ff',v:.8});}},
+    if(World.t%(full?4:16)===0){const[x,y]=pick(T),u=x*TS+rnd(2,14),v=y*TS+rnd(3,14);World.parts.push({k:'ring',low:1,x:u,y:v,t:0,life:full?16:22});if(full)World.burst(u,v,'drop',2,{c:'#e0f8ff',v:.8});}},
   /** From tile to tile, with a rest here and there, each in its own way */
   swim(s){s.t++;if(s.st==='lie'){s.a=Math.min(1,s.a+.03);if(--s.life<0&&!Fish.now)s.gone=true;return;}
     if(s.st==='flee'){s.x+=s.vx;s.y+=s.vy;s.a-=.03;if(s.a<=0||!this.open(s.x,s.y,s.x,s.y))s.gone=true;return;}
     if(this.eyes(s))return;
     if(s.keen>0)s.keen--;else if(--s.life<0){s.a-=.02;if(s.a<=0)s.gone=true;return;}
-    const w=s.F.way;s.dip+=((w==='dive'&&!s.keen&&s.t%420>250?1:0)-s.dip)*.06;if(w==='dive'&&s.t%420===5&&s.a>.5)World.parts.push({k:'ring',x:s.x,y:s.y-4,t:0,life:18});
+    const w=s.F.way;s.dip+=((w==='dive'&&!s.keen&&s.t%420>250?1:0)-s.dip)*.06;if(w==='dive'&&s.t%420===5&&s.a>.5)World.parts.push({k:'ring',low:1,x:s.x,y:s.y-4,t:0,life:18});
     s.a=Math.min(1,s.a+.025);if(s.rest>0){s.rest--;return;}
     if(!s.to){const x=Math.floor(s.x/TS),y=Math.floor(s.y/TS),D=DIRN.filter(d=>Fish.wet(x+DIRS[d][0],y+DIRS[d][1]));if(!D.length){s.rest=60;return;}
       const turn=w==='circle'?{up:'right',right:'down',down:'left',left:'up'}[s.d]:null,on=D.filter(d=>d!==OPP[s.d]),d=turn&&D.includes(turn)&&chance(.85)?turn:D.includes(s.d)&&chance(.68)?s.d:pick(on.length?on:D);s.d=d;const j=w==='circle'?1:4;s.to=[(x+DIRS[d][0])*TS+8+rnd(-j,j),(y+DIRS[d][1])*TS+9+rnd(-j,j)];}

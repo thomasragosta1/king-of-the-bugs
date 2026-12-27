@@ -268,7 +268,8 @@ let clock=300;          // shared by every scene that shows the meadow, so it ne
 let awake=false;        // has anybody pressed anything yet? (browsers stay silent until then)
 Scenes.register('title',{
   enter(a){
-    if(App.on){currentSlot=null;Cloud.look(true);this.news=Cloud.news;}   // nobody is playing now, so iCloud may put things right
+    currentSlot=null;   // nobody is playing now. Closing the page here must not save the last game again, or Continue would offer that one
+    if(App.on){Cloud.look(true);this.news=Cloud.news;}   // and iCloud may put things right
     this.back=Legacy.run();this.menu=!!a.menu;this.mt=0;this.busy=false;this.refresh();
     if(!Parade.bugs.length)Parade.start(Parade.cast(),this.menu?VIEW_W*.4:64);
     if(awake||App.on)Music('title');if(!this.menu)Input.capture=()=>{this.anyKey=true;return false;};
@@ -334,7 +335,7 @@ Scenes.register('guidance',{
 });
 
 // ═════════ SCENE: SLOTS ═════════
-// push('slots',{mode}) → slot number or null. 'load' plays one and also holds the save codes · 'new' 'save' 'paste' choose where to write · 'copy' chooses one to read
+// push('slots',{mode}) → slot number or null. 'load' plays one and also holds the save codes · 'new' 'save' 'paste' choose where to write · 'copy' chooses one to read. card: what is in the code ('paste')
 // Only in the app: 'cloud' shows what waits in iCloud because no slot is free, 'swap' chooses the slot it trades places with
 Scenes.register('slots',{
   enter(a){this.mode=a.mode||'load';this.read();if(this.mode==='load')Pack.warm();const empty=this.info.findIndex(i=>!i),first=this.mode==='new'||this.mode==='paste'?Math.max(0,empty):Save.latest();UI.setFocus(first===null&&this.mode==='load'?'paste':'slot'+(first||0),'slots');},
@@ -342,10 +343,10 @@ Scenes.register('slots',{
   /** For the questions before a save is lost */
   gone:()=>Cloud.on?' for good, *on your other devices too*.':' for good.',
   update(){if(this.news!==Cloud.news)this.read();if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}},
-  async pick(n){const s=this.info[n],tag=Cloud.tag(n);
+  async pick(n){const s=this.info[n],tag=Cloud.tag(n),c=this._args&&this._args.card;
     if(this.mode==='load'){if(s)playSlot(n);else Sfx('deny');return;}
     if(/copy|cloud|swap/.test(this.mode)){if(s)Scenes.pop(n);else Sfx('deny');return;}
-    if(s&&!await Scenes.push('confirm',{title:this.mode==='new'?'START OVER HERE?':'SAVE OVER THIS?',text:`*${s.name}*'s adventure in slot ${n+1} will be gone${this.gone()}`,yes:'Replace it',no:'Keep it',danger:true}))return;
+    if(s&&!await Scenes.push('confirm',{title:this.mode==='new'?'START OVER HERE?':'SAVE OVER THIS?',text:c?`The code: *${c.name}*, ${MenuKit.clock(c.time)}. In slot ${n+1}: *${s.name}*, ${MenuKit.clock(s.time)}. The one in the slot will be gone${this.gone()}`:`*${s.name}*'s adventure in slot ${n+1} will be gone${this.gone()}`,yes:'Replace it',no:'Keep it',danger:true}))return;
     if(Cloud.tag(n)!==tag){Sfx('deny');return;}   // iCloud has put something else there meanwhile: that wasn't the question
     Scenes.pop(n);},
   async erase(n){const s=this.info[n],tag=Cloud.tag(n);if(await Scenes.push('confirm',{title:'ERASE THIS SAVE?',text:`*${s.name}* and ${s.caught} kinds of bug will be gone${this.gone()}`,yes:'Erase it',no:'Keep it',danger:true})&&Cloud.tag(n)===tag){Save.erase(n);Sfx('paper');this.read();UI.setFocus('slot'+n,'slots');if(!Save.any())Scenes.pop(null);}},
@@ -354,7 +355,7 @@ Scenes.register('slots',{
     if(await Scenes.push('confirm',{title:'TRADE PLACES?',text:`*${Cloud.name(one.info)}* comes to slot ${n+1}. *${Cloud.name(this.info[n])}* waits in your iCloud, until you trade again.`,yes:'Trade',no:'Back'})&&Cloud.tag(n)===tag&&await Cloud.swap(n,one.aid)){Sfx('save');this.read();UI.setFocus('slot'+n,'slots');}},
   /** Out as text, and back in again: the only way to keep a save when a phone clears its browser, or to carry it to another one */
   async copy(){const have=[0,1,2].filter(n=>this.info[n]),n=have.length>1?await Scenes.push('slots',{mode:'copy'}):have[0];if(n!==null&&n!==undefined)await Scenes.push('savecode',{n});UI.setFocus('copy','slots');},
-  async paste(){const d=await Scenes.push('savecode',{}),n=!d?null:this.info.some(i=>i)?await Scenes.push('slots',{mode:'paste'}):0;UI.setFocus('paste','slots');if(n===null||n===undefined)return;
+  async paste(){const d=await Scenes.push('savecode',{}),n=!d?null:this.info.some(i=>i)?await Scenes.push('slots',{mode:'paste',card:Save.card(d)}):0;UI.setFocus('paste','slots');if(n===null||n===undefined)return;
     if(!Save.put(n,d)||(App.on&&!await App.stored())){if(!App.on)UI.toast('Could not save: storage is full or blocked');return;}Sfx('save');UI.toast(`Welcome back, ${d.name||'you'}! You're in slot ${n+1}.`);this.read();UI.setFocus('slot'+n,'slots');},
   draw(){dusk();UI.header({load:'LOAD GAME',new:'CHOOSE A SLOT',save:'SAVE WHERE?',copy:'CODE FOR WHICH GAME?',paste:'PUT IT WHERE?',cloud:'IN YOUR ICLOUD',swap:'TRADE WITH WHICH ONE?'}[this.mode]);
     const load=this.mode==='load',more=load&&Cloud.on&&(Cloud.waiting.length||Cloud.newer),w=load?392:448,by=more?355:349,[y0,dy,h]=more?[42,90,87]:load?[46,101,92]:[54,114,100];

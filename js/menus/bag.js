@@ -26,7 +26,7 @@ const Page={
   /** Coloured label, 20 tall. Returns its width. */
   tag(str,x,y,col){const w=Math.ceil(textW(str,18))+12;cutRect(x,y,w,20,mixHex(col,'#101020',.5),3);cutRect(x+1,y+1,w-2,18,mixHex(col,'#101020',.14),2);T(str,x+w/2,y+15,18,'#fff','center');return w;},
   type(t,x,y){return this.tag(t,x,y,TYPES[t].col);},
-  STATUS:{poison:['POISON','#8a48b0'],sleep:['ASLEEP','#5868a8'],stun:['STUN','#c08010'],sticky:['STICKY','#b07028'],dizzy:['DIZZY','#c05890'],faint:['FAINTED','#6a6470']},
+  STATUS:{poison:['POISON','#8a48b0'],sleep:['ASLEEP','#5868a8'],stun:['STUN','#c08010'],sticky:['STICKY','#b07028'],dizzy:['DIZZY','#c05890'],faint:['WORN OUT','#6a6470']},
   /** Status label, or nothing when the bug is well. Returns its width. */
   status(b,x,y){const s=b.hp<=0?'faint':b.status;return s&&this.STATUS[s]?this.tag(this.STATUS[s][0],x,y,this.STATUS[s][1]):0;},
   coins:n=>`${Math.round(n).toLocaleString('en-GB')} coins`,
@@ -121,7 +121,7 @@ const ItemUse={
     if(it.teach)return b.moves.includes(it.teach)?`Already knows ${it.teach.toUpperCase()}.`:'';
     if(it.level)return b.lv>=MAX_LV?'Already as big as bugs get.':b.hp<=0?'Too worn out to grow.':'';
     if(it.revive)return b.hp<=0?'':'Wide awake already.';
-    if(b.hp<=0)return`Fainted. Only ${ITEMS.jelly.name} helps.`;
+    if(b.hp<=0)return`Worn out. Only ${ITEMS.jelly.name} helps.`;
     if(it.cure||it.heal>=9999)return b.status||!full?'':'Feeling fine already.';
     return full?'Already at full health.':'';},
   can(id,b){return !this.why(id,b);},
@@ -131,7 +131,7 @@ const ItemUse={
     else if(it.lure){G.lure=it.lure;r.msg='You smell delicious. Golden bugs approve.';}
     else if(it.party){healParty();r.msg='A feast! Everybody is fully rested.';}
     else if(it.teach)r.learn=[it.teach];
-    else if(it.level){const x=giveXP(b,xpNext(b.lv)-b.xp);r.learn=x.learned;r.evo=x.evo;r.msg=`${n} grew to level ${b.lv}!`;}
+    else if(it.level){const x=giveXP(b,xpNext(b.lv)-b.xp);r.learn=x.learned;r.evo=x.evo;r.msg=`${n} is level ${b.lv} now!`;}
     else{const was=b.hp,ill=b.status;b.hp=this.preview(id,b);if(it.cure||it.heal>=9999)b.status=null;r.healed=b.hp-was;r.msg=was<=0?`${n} is back on its feet!`:ill&&!b.status?`${n} feels much better.`:`${n} got back ${r.healed} HP.`;}
     return r;},
   /** Teach a move. With four already, 'learnmove' (battle/scene.js) asks which to forget and announces it. Resolves true if it was learned. */
