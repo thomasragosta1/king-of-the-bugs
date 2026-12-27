@@ -55,7 +55,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pictures"
           set +e
           TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test \
-            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" -only-testing:KingUITests/PlayTests/testTheFirstMinutes \
+            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" \
             -derivedDataPath "$RUNNER_TEMP/build" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             KB_SITE="$KB_SITE" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee "$RUNNER_TEMP/test.log" \
             | grep --line-buffered -E "(error|warning): |PROBE|STORY|Test [Cc]ase .*(passed|failed|skipped)|Restarting after|Terminating app|TEST (SUCCEEDED|FAILED|BUILD)"
