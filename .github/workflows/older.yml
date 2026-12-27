@@ -1,4 +1,4 @@
-# The iPhone app on the older iOS it still allows. app.yml only has the newest one.
+# The iPhone app on the older iOS it still allows: 17.5, the oldest, and 18. app.yml only has the newest one.
 # An Xcode that Apple takes, the same build and the same tests as there. Nothing is sent to Apple, and no secret is used.
 # It can take an hour, so it only runs when somebody starts it by hand, or changes this file on a branch.
 name: App on older iPhones
@@ -31,7 +31,7 @@ jobs:
       matrix:
         include:
           - { ios: "18.6", size: notch, mac: macos-15 }   # it is on this Mac. On macos-26 it has to be downloaded, and then the Mac was busy with it for an hour
-          - { ios: "17.5", size: small, mac: macos-26 }   # the last iOS 17 for the simulator
+          - { ios: "17.5", size: small, mac: macos-26 }   # the oldest that project.yml allows, and the last iOS 17 for the simulator
     steps:
       - uses: actions/checkout@v5
         with:
