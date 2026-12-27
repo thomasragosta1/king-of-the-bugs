@@ -1039,8 +1039,8 @@ defSong('arcade',{bpm:150,key:'C',vol:.82,echo:{t:.75,fb:.22,lp:4000},
     drums:{k:'x...x...x...x...',s:'....x.......x..x|%|%|%|%|%|x.x.x.x.x.x.x.x.|x...x...x...x...',h:'x.xxx.xxx.xxx.xx'}},
   form:['A','B','A','C']});
 
-// A gentle one for the menu, after the tape has stopped. A guitar on a porch, crickets, no hurry whatever. Take the first
-// note of every bar of the tune and you have the Hum: G, D, E, B, A.
+// A gentle one for the menu, for when the big title march needs a sit-down. A guitar on a porch, crickets, no hurry
+// whatever. Take the first note of every bar of the tune and you have the Hum: G, D, E, B, A.
 defSong('title2',{bpm:84,key:'G',vol:1.05,echo:{t:.75,fb:.3,lp:2400},
   tracks:{
     tune:{inst:'soft',vol:.4,pan:-.06,echo:.18,verb:.28},

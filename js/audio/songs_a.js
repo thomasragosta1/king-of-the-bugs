@@ -1,8 +1,89 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
-// songs_a.js — the music of acts one and two: places, battles and moods, plus the short jingles.
+// songs_a.js — the title song, then the music of acts one and two: places, battles and moods, plus the short jingles.
 // The format is explained at the top of audio.js. Every song says where it hides THE HUM (1 5 6 3 2).
 // ─────────────────────────────────────────────────────────────
+
+// ═════════════ the title ═════════════
+
+// THE TITLE, the first thing anybody hears. Two bands call to each other across a field, and what they call is the Hum at
+// the double (Bb F G D C), while the music box plays it plain and the crickets answer whoever holds a note. The march
+// borrows those five notes for its first bar and then goes looking for adventure. Halfway the trio hums it upside down
+// (1 4 3 6 7), the bands stare each other down, and the tune comes back a step higher with everybody along. After the
+// last tutti the music box has the Hum once more, unanswered, as it should be on page one. Then round again from the march.
+defSong('title',{bpm:138,key:'Bb',vol:.8,echo:{t:.75,fb:.25,lp:3000},
+  tracks:{
+    lead:{inst:'lead',vol:.36,pan:-.05,chorus:.25,echo:.2,verb:.14},
+    alto:{inst:'pulse50',vol:.18,pan:.28,echo:.12,verb:.12},
+    left:{inst:'brass',vol:.26,pan:-.45,step:16,echo:.12,verb:.2},
+    right:{inst:'reed',vol:.25,pan:.45,step:16,echo:.12,verb:.2},
+    chip:{inst:'pulse12',vol:.2,pan:.14,at:'D4',arp:27,step:16,echo:.1},
+    bell:{inst:'box',vol:.2,pan:.4,verb:.35,echo:.2},
+    bug:{inst:'pulse12',vol:.11,pan:-.6,step:16,echo:.3,verb:.3},
+    pad:{inst:'strings',vol:.12,pan:.1,at:'F3',verb:.3},
+    bass:{inst:'bass',vol:.44,step:16},
+    drums:{kit:1,vol:.31},
+  },
+  I:{bars:6,ch:'Bb | Bb | Gb | Ab | F7sus4 | F7',vol:{lead:.95,left:.88,right:1.1,alto:1,chip:.8,bass:.85,drums:.9,bell:1.4},
+    lead:'@16 Bb4:2 F5 G5 D5:3 C5 F5:8 | -:4 .:12 | Bb4:2 Gb5 Ab5 Eb5:3 Db5 Gb5:8 | C5:2 Ab5 Bb5 F5:4 Ab5:8 | Bb5:2 .:4 Bb5:2 .:4 C6:4 | -:8 .:4 F4:2 A4:2',
+    left:'Bb4:2 F5 G5 D5:3 C5 F5:8 | -:4 .:12 | Bb4:2 Gb5 Ab5 Eb5:3 Db5 Gb5:8 | C5:2 Ab5 Bb5 F5:4 Ab5:8 | Bb4:2 .:4 Bb4:2 .:4 Bb4:4 | A4:8 .:8',
+    right:'.:16 | D5:2 Bb5 C6 G5:3 F5 Bb5:8 | .:8 Gb4:2 Db5 Eb5 Bb4:4 | .:8 Ab4:2 Eb5 F5 C5:4 | F5:2 .:4 F5:2 .:4 F5:4 | Eb5:8 .:8',
+    alto:'@16 .:16 | D4:2 Bb4 C5 G4:3 F4 Bb4:8 | .:8 Db5:8 | .:8 Eb5:8 | Eb5:2 .:4 Eb5:2 .:4 Eb5:4 | C5:8 .:8',
+    bell:'Bb5 - F6 - G6 - D6 - | C6:8 | .:8 *4',
+    bug:'.:8 F6 G6 F6 G6 F6 .:3 | .:8 F6 G6 F6 G6 F6 .:3 | .:16 *4',
+    chip:'x:2 x x x:3 x x:8 *4 | x:2 .:4 x:2 .:4 x:4 | x:8 .:8',
+    bass:'[Bb2 Bb3]:12 F3:4 | [Bb2 Bb3]:8 Bb3:2 Bb Bb F3:2 Ab3 Bb3 | Gb2:2 Gb Gb Bb2:2 Gb2 Gb Db3:2 Bb2 Gb2 Db3:2 Gb3 Db3 | Ab2:2 Ab Ab C3:2 Ab2 Ab Eb3:2 C3 Ab2 Eb3:2 G3 Gb3 | [F2 F3]:2 .:4 [F2 F3]:2 .:4 [F2 F3]:4 | [F2 F3]:4 .:4 F3:2 F F A3:2 A A',
+    drums:{g:32,C:'x...............................|................................|x...............................|................................|x...............................|................................',
+      k:'o...............................*2|x.......x.......x.......x.......*2|o...........o...........o.......|x...............................',
+      z:'x...............................*4|x...........x...........x.......|x...............................',
+      s:'................oooooooooooooooo|................ooooooooxxxxxxxx|x...o.o.x...o...x...o.o.x...o...|x...o.o.x...o...ooooooooxxxxxxxx|x...oooooooox...oooooooox.......|x.......oooooooooooooooox.x.x.x.'}},
+  A:{bars:8,ch:'Bb | F/A | Gm7 | Dm7/F | Eb | Bb/D | Cm7 | F7',vol:{lead:1.05,chip:1.55},
+    lead:'Bb4! - F5 G5 D5:3 C5 | F5:6 . . | Bb4! - F5 G5 Bb5:3 A5 | F5 - D5 - C5:4 | Eb5! - Bb5 C6 G5:3 F5 | D5 - F5 - Bb5:4 | G5:3 F5 Eb5 - D5 - | F5 A5 C6:4 C5 A4',
+    left:'v.6 Bb3:16 | C4:4 v1 F4:2 C5 D5 A4:3 G4 C5:4 | v.6 Bb3:16 | C4:16 | Bb3:16 | D4:16 | Eb4:8 G4:8 | A4:16',
+    right:'.:16 *3 | .:8 F4:2 C5 D5 A4:4 | .:16 | .:8 Bb4:2 F5 G5 D5:4 | .:16 | .:4 F4:2 C5 D5 A4:4 .:4',
+    chip:'. . x:2 . . x:2 . . x:2 . . x:2',
+    bass:'Bb2:2 Bb Bb D3:2 Bb2 Bb F3:2 D3 Bb2 F2:2 C3 Bb2 | A2:2 A A C3:2 A2 A F3:2 C3 A2 F2:2 Bb2 A2 | G2:2 G G Bb2:2 G2 G D3:2 Bb2 G2 D3:2 A2 G2 | F2:2 F F A2:2 F2 F D3:2 A2 F2 A2:2 C3 D3 | Eb3:2 Eb Eb G3:2 Eb3 Eb Bb3:2 G3 Eb3 Bb2:2 F3 Eb3 | D3:2 D D F3:2 D3 D Bb3:2 F3 D3 Bb2:2 Eb3 D3 | C3:2 C C Eb3:2 C3 C G3:2 Eb3 C3 G2:2 A2 G2 | F2:2 F F A2:2 F2 F C3:2 A2 F2 Eb3:2 D3 C3',
+    drums:{C:'x...............|................*7',k:'x.......x.x.....',s:'o.oox.o.o.oox.oo|%|%|o.oox.o.x.oxx.xx|o.oox.o.o.oox.oo|%|%|x.xxo.oox.xx....',t:'................*7|............oo..',m:'................*7|..............o.',l:'................*7|...............x',h:'x.x.x.x.x.x.x.x.'}},
+  A2:{like:'A',ch:'Bb | F/A | Gm7 | Dm7/F | Eb | Bb/D | Gb Ab | Bb',vol:{alto:1.35,chip:.95},
+    lead:'Bb4! - F5 G5 D5:3 C5 | F5:6 . . | Bb4! - F5 G5 Bb5:3 A5 | F5 - D5 - C5:4 | Eb5! - Bb5 C6 G5:3 F5 | D5:3 F5 Bb5:4 | Bb5 - Gb5 Ab5 C6:3 Bb5 | D6:7 .',
+    alto:'F4 - D5 Eb5 Bb4:3 A4 | C5:6 . . | G4 - D5 Eb5 G5:3 F5 | A4 - F4 - .:4 | Bb4 - G5 Ab5 Eb5:3 D5 | Bb4:3 D5 F5:4 | Gb5 - Eb5 F5 Ab5:3 Gb5 | Bb5:7 .',
+    left:'v.6 Bb3:16 | C4:4 v1 F4:2 C5 D5 A4:3 G4 C5:4 | v.6 Bb3:16 | C4:16 | Bb3:16 | D4:16 | Gb4:8 Ab4:8 | v1 Bb4:2 F5 G5 D5:3 C5 F5:8',
+    right:'.:16 *3 | .:8 F4:2 C5 D5 A4:4 | .:16 | .:8 Bb4:2 F5 G5 D5:4 | v.8 Db5:8 Eb5:8 | F4:16',
+    chip:'x4 x3 x2 x4 x3 x2 x4 x3 x2 x4 x3 x2 x4 x3 x4 x5',
+    bass:'Bb2:2 Bb Bb D3:2 Bb2 Bb F3:2 D3 Bb2 F2:2 C3 Bb2 | A2:2 A A C3:2 A2 A F3:2 C3 A2 F2:2 Bb2 A2 | G2:2 G G Bb2:2 G2 G D3:2 Bb2 G2 D3:2 A2 G2 | F2:2 F F A2:2 F2 F D3:2 A2 F2 A2:2 C3 D3 | Eb3:2 Eb Eb G3:2 Eb3 Eb Bb3:2 G3 Eb3 Bb2:2 F3 Eb3 | D3:2 D D F3:2 D3 D Bb3:2 F3 D3 Bb2:2 Eb3 D3 | Gb2:2 Gb Gb Db3:2 Gb2 Gb Ab2:2 Ab Ab Eb3:2 C3 Ab2 | Bb2:2 Bb Bb D3:2 Bb2 Bb F3:2 D3 Bb2 F2:2 C3 D3',
+    drums:{C:'x...............|................*6|x...............',k:'x.....x.x.x.....',s:'o.oox.o.o.oox.oo|%|%|o.oox.o.x.oxx.xx|o.oox.o.o.oox.oo|%|x.xxx.x.x.xxx.x.|x...o...x.x.xxxx',h:'x.x.x.x.x.x.x.x.',j:'....x.......x...'}},
+  B:{bars:8,ch:'Eb | F | Gm | Cm7 | Ab | Gm/Bb | Cm7 | D7',inst:{lead:'pulse50',alto:'soft'},vol:{lead:1.22,alto:1.5,chip:.85,bell:1},chip:'x:16',
+    lead:'Bb4:4 (Eb5 D5 G5):4 | A5:3 G5 F5 - C5 - | D5:4 (G5 F5 Bb5):4 | C6:3 Bb5 G5 - Eb5 - | Eb5:4 (Ab5 G5 C6):4 | D6:3 Bb5 G5 - D5 - | Eb5:4 (G5 Bb5 C6):4 | A5:4 (F#5 A5 C6):4',
+    alto:'G4:4 Bb4:4 | C5:6 A4 - | Bb4:4 D5:4 | Eb5:4 Bb4:4 | C5:4 Eb5:4 | G5:4 D5:4 | C5:4 Eb5:4 | F#5:4 D5:4',
+    bell:'.:8 | .:4 . C6 F6 - | .:8 | .:4 . Bb5 Eb6 - | .:8 | .:4 . D6 G6 - | .:8 | .:8',
+    bug:'.:16 | .:8 F6 G6 F6 G6 F6 .:3 | .:16 *5 | .:16',
+    bass:'Eb3:12 Bb2:4 | F3:12 C3:4 | G3:12 D3:4 | C3:12 G2:4 | Ab2:12 Eb3:4 | Bb2:12 D3:4 | C3:12 Bb2:4 | D3:2 D D D:2 D D D:2 D D D:2 D D',
+    drums:{k:'x.........x.....',i:'....x.......x...',r:'x...x...x...x...',s:'................*3|............o.oo|................*2|........o.o.o.oo|o.o.x.x.xxxxxxxx'}},
+  C:{bars:6,ch:'Gm | Gm | Ab | Bdim7/D | G7sus4 | G7',vol:{left:1.15,right:1.2},
+    lead:"v.6 .:8 | .:8 | Ab5:3 Ab5:3 C6:2 | B5:3 B5:3 D6:2 | v1 C6 . . C6 . . D6 - | B5:4 . . G4 B4",
+    left:'G4:2 D5 Eb5 Bb4:3 A4 D5:8 | -:4 .:12 | Ab4:2 Eb5 F5 C5:4 .:8 | D5:2 Ab5 B5 F5:4 .:8 | G4:2 .:4 C5:2 .:4 D5:4 | D5:8 .:8',
+    right:'.:16 | Bb4:2 G5 A5 Eb5:3 D5 G5:8 | .:8 C5:2 Ab5 Bb5 Eb5:4 | .:8 F5:2 B5 D6 Ab5:4 | D5:2 .:4 G5:2 .:4 G5:4 | G5:8 .:8',
+    bug:'.:8 D6 Eb6 D6 Eb6 D6 .:3 | .:8 D6 Eb6 D6 Eb6 D6 .:3 | .:16 *4',
+    chip:'x:2 .:6 x:2 .:6 *2 | x:2 x x x:4 x:2 x x x:4 *2 | x:2 .:4 x:2 .:4 x:4 | x:8 .:8',
+    bass:'G2:2 G G G:2 G G G:2 G G G:2 G G | % | Ab2:2 Ab Ab Ab:2 Ab Ab C3:2 C3 Ab2 Eb3:2 Eb Eb | D3:2 D D D:2 D D D:2 D D D:2 D D | G2:2 .:4 G2:2 .:4 G2:4 | G2:2 G G G:2 G G A2:2 A A B2:2 B B',
+    drums:{g:32,C:'x...............................|................................|x...............................|................................*3',
+      k:'x.......x.......x.......x.......*4|o...........o...........o.......|x.......x.......x...x...x.x.x.x.',
+      s:'x...............oooooooooooooooo|x...............ooooooooxxxxxxxx|x...o.o.x...o...x...o.o.x...o...|%|x...oooooooox...oooooooox.......|x.......ooooooooxxxxxxxxx.x.x.x.'}},
+  A3:{like:'A2',vol:{lead:1.08,alto:1.45,chip:.92,bass:1.03},pad:'x:8',
+    left:'Bb3:4 F4:2 G4:2 D4:6 C4:2 | F4:4 F4:2 C5 D5 A4:3 G4 C5:4 | Bb3:4 F4:2 G4:2 Bb4:6 A4:2 | F4:4 D4:4 C4:8 | Eb4:4 Bb4:2 C5:2 G4:6 F4:2 | D4:6 F4:2 Bb4:8 | Bb4:4 Gb4:2 Ab4:2 C5:6 Bb4:2 | Bb4:2 F5 G5 D5:3 C5 F5:8',
+    right:'v.7 F4:4 D4:2 Eb4:2 Bb3:6 A3:2 | .:16 | G3:4 D4:2 Eb4:2 G4:6 F4:2 | .:8 v1 F4:2 C5 D5 A4:4 | v.7 Bb3:4 G4:2 Ab4:2 Eb4:6 D4:2 | .:8 v1 Bb4:2 F5 G5 D5:4 | v.8 Db5:8 Eb5:8 | v1 .:8 D5:2 Bb5 C6 F5:4',
+    bell:'.:8 *7 | .:4 F6 Bb6 D7 -',
+    drums:{C:'x...............|................|x...............|................|x...............|................|................|x...............',k:'x...x...x...x...',s:'o.oox.o.o.oox.oo|%|%|o.oox.o.x.oxx.xx|o.oox.o.o.oox.oo|%|x.xxx.x.x.xxx.x.|x...o...x.x.xxxx',h:'x.x.x.x.x.x.x.x.',H:'..o...o...o...o.',j:'o...x...o...x...'}},
+  T:{bars:8,ch:'C | G/B | Am7 | Em7/G | Dm7/F | Dm7/F | Eb/F | F7',vol:{lead:1.08,alto:1.4,left:1.05,chip:.95,bell:2},pad:'x:8 *8',
+    lead:'E6:8 | D6:4 G5 - B5 - | C6:8 | B5:4 E5 - G5 - | A5:6 . . | D5! - A5 Bb5 F5:3 E5 | Eb5! - Bb5 C6 G5:3 F5 | F5! - C6 D6 A5 - F4 A4',
+    bell:'C6:8 | G6:8 | A6:8 | E6:8 | D6:8 | .:8 *3',
+    alto:'C5:4 G5:4 | B4:4 D5:4 | E5:8 | G4:4 B4:4 | F5:4 D5:4 | A4 - F5 G5 D5:3 C5 | Bb4 - G5 Ab5 Eb5:3 D5 | C5 - A5 Bb5 F5 - .:2',
+    left:'C4:4 G4:2 A4:2 E4:6 D4:2 | G4:12 .:4 | A3:4 E4:2 F4:2 C4:6 B3:2 | E4:12 .:4 | D4:4 A4:2 Bb4:2 F4:6 E4:2 | F4:16 | Eb4:4 Bb4:2 C5:2 G4:6 F4:2 | F4:4 C5:2 D5:2 A4:4 .:4',
+    right:'.:16 | .:4 G4:2 D5 E5 B4:3 A4 D5:4 | .:16 | .:4 G4:2 D5 E5 B4:3 A4 D5:4 | .:16 *4',
+    chip:'x4 x3 x2 x4 x3 x2 x4 x3 x2 x4 x3 x2 x4 x3 x4 x5',
+    bass:'C3:2 C C E3:2 C3 C G3:2 E3 C3 G2:2 D3 C3 | B2:2 B B D3:2 B2 B G3:2 D3 B2 G2:2 C3 B2 | A2:2 A A C3:2 A2 A E3:2 C3 A2 E3:2 B2 A2 | G2:2 G G B2:2 G2 G E3:2 B2 G2 B2:2 A2 G2 | F2:2 F F A2:2 F2 F D3:2 A2 F2 D3:2 A2 G2 | F2:2 F F F:2 F F F:2 F F F:2 F F *2 | F2:2 F F A2:2 F2 F C3:2 A2 F2 Eb3:2 D3 C3',
+    drums:{C:'x...............|................|x...............|................|x...............|................*3',K:'x.....x...x.....*5|x...............*2|x...x...x...x...',S:'....x.......x...*5|................*3',H:'..o...o...o...o.',j:'o.o.x.o.o.o.x.o.',s:'..oo..oo..oo..oo*5|o.oox.o.o.oox.oo|x.oox.oox.oox.oo|x.xxo.oox.xx....',t:'................*7|............oo..',m:'................*7|..............o.',l:'................*7|...............x'}},
+  form:['I','A','A2','B','C','A3+2','T'],loop:1});
 
 // ═════════════ places ═════════════
 
@@ -236,7 +317,7 @@ defSong('shop',{bpm:122,key:'C',vol:1,echo:{t:.75,fb:.22,lp:3000},
 
 // ═════════════ battles ═════════════
 
-// A wild bug! Zigzag panic, then a gallop. In section C the bass line drops to long notes: A E F C B, the Hum.
+// A wild bug! Something scuttles past in threes, then a gallop. In section C the bass line drops to long notes: A E F C B, the Hum.
 defSong('battle',{bpm:176,key:'A harmonic',cut:true,vol:.8,echo:{t:.75,fb:.25,lp:2600},
   tracks:{
     lead:{inst:'lead',vol:.34,echo:.18,verb:.08},
@@ -247,8 +328,8 @@ defSong('battle',{bpm:176,key:'A harmonic',cut:true,vol:.8,echo:{t:.75,fb:.25,lp
     drums:{kit:1,vol:.42,pat:{k:'x..x..x...x.x...',s:'....x.......x..o',h:'x.x.x.x.x.x.x.x.'}},
   },
   I:{bars:4,ch:'Am | G#dim7 | Am | E7',arp:'',stab:'',
-    lead:'@16 A5 E5 G#5 E5 G5 E5 F#5 E5 F5 E5 F#5 E5 G5 E5 G#5 E5 | G#5 D5 G5 D5 F#5 D5 F5 D5 E5 D5 F5 D5 F#5 D5 G5 D5 | A4 C5 E5 A5 C5 E5 A5 C6 E5 A5 C6 E6 C6 A5 E5 C5 | @8 E5\' . E5\' E5\' . E5 G#5 B5',
-    alto:'@16 C5 A4 C5 A4 C5 A4 C5 A4 C5 A4 C5 A4 C5 A4 C5 A4 | B4 G#4 B4 G#4 B4 G#4 B4 G#4 B4 G#4 B4 G#4 B4 G#4 B4 G#4 | .:16 | .:16',bass:"b . . . b . . . | b . . . b . . . | b b b b b b b b | b' . b' b' . b b b",
+    lead:'@16 A5 C6 B5 A5 C6 E6 D6 C6 B5 C6 A5 E5 G#5 B5 A5 E5 | G#5 B5 A5 G#5 B5 D6 C6 B5 A5 B5 G#5 D5 F5 G#5 B5 D6 | A4 C5 E5 A5 C5 E5 A5 C6 E5 A5 C6 E6 C6 A5 E5 C5 | @8 E5\' . E5\' E5\' . E5 G#5 B5',
+    alto:'@16 C5 A4 E4 C5 A4 E4 C5 A4 E4 C5 A4 E4 C5 A4 C5 A4 | B4 G#4 D4 B4 G#4 D4 B4 G#4 D4 B4 G#4 D4 B4 G#4 B4 G#4 | .:16 | .:16',bass:"b . . . b . . . | b . . . b . . . | b b b b b b b b | b' . b' b' . b b b",
     drums:{C:'x...............|................|x...............|................',k:'x...............|x...............|x...x...x...x...|x...x.x...x.x.x.',s:'................|................|x.x.x.x.x.x.x.x.|x...x.x...xxxxxx'}},
   A:{bars:8,ch:'Am | G | F | E7 | Am | G | F G | Am',
     lead:'A4 - C5 E5:3 D5 C5 | D5 - B4 G4:3 B4 D5 | C5 - A4 F5:3 E5 C5 | B4 - G#4 E5:4 (D5 C5) | A4 - C5 E5:3 G5 E5 | D5 - G5 B5:3 A5 G5 | A5 - F5 C6:2 B5:2 G5 | A5:6 . .',
@@ -502,9 +583,9 @@ defJingle('caught',{bpm:138,key:'F',vol:.95,echo:{t:.5,fb:.25},tracks:kit(),
 defJingle('levelup',{bpm:160,key:'G',vol:.95,echo:{t:.5,fb:.2},tracks:kit(),
   A:{bars:2,lead:"D5' D5' D5' G5 - F#5 G5 A5 | B5:5 . . .",alto:"B4' B4' B4' D5 - C5 D5 F#5 | G5:5 . . .",bass:"G2 . G2 C3 - D3 - D3 | G2:5 . . .",bell:'.:8 | G5 B5 D6 G6:2 . . .',drums:{k:'x...x.x...x.....|x...............',s:'x.x.x.......xxxx|x...............',C:'................|x...............'}},form:['A']},{duck:2});
 
-// Good as new: five sleepy notes going up instead of down.
+// Good as new: up a fifth, a small sigh, and home again.
 defJingle('heal',{bpm:126,key:'C',vol:1.05,echo:{t:.75,fb:.3},tracks:kit({lead:{inst:'box',vol:.5,echo:.25,verb:.35},bell:{inst:'bell',vol:.2,verb:.45}}),
-  A:{bars:2,lead:'E5 - E5 - E5 - C5 E5 | G5:3 A5 C6:2 . .',alto:'C5 - C5 - C5 - G4 C5 | E5:3 F5 E5:2 . .',bass:'C3:4 A2:4 | F2:2 G2:2 C3:2 . .',bell:'.:8 | .:4 G6 C7 - .'},form:['A']},{duck:3.2});
+  A:{bars:2,lead:'C5 - G5 - F5 A5 - G5 | E5 D5 - B5 C6:2 . .',alto:'E4 - C5 - A4 C5 - C5 | G4 A4 - F5 E5:2 . .',bass:'C3:4 F2:4 | G2:4 C3:2 . .',bell:'.:8 | .:4 G6 C7 - .'},form:['A']},{duck:3.2});
 
 // The start of a chapter: a page turns, and the Hum's five notes go by in a hurry.
 defJingle('chapter',{bpm:132,key:'C',vol:.95,echo:{t:.75,fb:.3},tracks:kit({harp:{inst:'harp',vol:.34,pan:-.25,step:16,at:'G3',verb:.4,echo:.2},brass:{inst:'brass',vol:.24,pan:-.15,verb:.4},pad:{inst:'strings',vol:.24,at:'E3',verb:.5}}),

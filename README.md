@@ -41,7 +41,7 @@ On an iPhone or iPad you hear the game even when the device is on silent. If you
 
 There is no build step. Download the repository and open `index.html`, or serve the folder with any web server.
 
-Everything you see and nearly everything you hear is made by code. The only picture file is the icon, and the only recorded music is the title song.
+Everything you see and everything you hear is made by code, the title song included. The only picture file is the icon, and there are no sound files at all.
 
 ## For developers
 

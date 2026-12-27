@@ -26,7 +26,7 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
     flags:Object.values(MAPS).flatMap(m=>(m.objects||[]).filter(o=>o[3]&&o[3].item).map(o=>[o[3].item.flag,m.id])),fighters:Object.values(MAPS).flatMap(m=>(m.npcs||[]).filter(n=>n.trainer).map(n=>['beat_'+n.id,m.id])),
     exits:Object.values(MAPS).flatMap(m=>exitsOf(m).filter(e=>e.to).map(e=>[m.id,e.to,e.at]))}));
   for(const[f,m]of all(/\b(?:s\.sfx|Sfx)\('(\w+)'\s*[,)]/g))if(!have.sfx.includes(m[1]))say('NO SUCH SOUND',m[1]+' in '+f);
-  for(const[f,m]of all(/(?:\b(?:s\.music|Music)\(|\bmusic:)'(\w+)'(?!\s*\+)/g))if(!have.songs.includes(m[1])&&m[1]!=='title')say('NO SUCH SONG',m[1]+' in '+f);
+  for(const[f,m]of all(/(?:\b(?:s\.music|Music)\(|\bmusic:)'(\w+)'(?!\s*\+)/g))if(!have.songs.includes(m[1]))say('NO SUCH SONG',m[1]+' in '+f);
   for(const[f,m]of all(/\bs\.quest\('(\w+)'/g))if(!have.quests.includes(m[1]))say('NO SUCH QUEST',m[1]+' in '+f);
   for(const[f,m]of all(/\bs\.warp\('(\w+)'(?:,'(\w+)')?/g,chap)){if(!have.maps[m[1]])say('NO SUCH MAP',m[1]+' in '+f);else if(m[2]&&!have.maps[m[1]].includes(m[2]))say('NO SUCH GATE',m[1]+' '+m[2]+' in '+f);}
   const seen={};for(const[k,m]of[...have.flags,...have.fighters]){if(!k)say('PICKUP WITHOUT A FLAG',m);else if(seen[k])say('SAME FLAG FOR TWO THINGS',k+' on '+seen[k]+' and '+m);seen[k]=m;}
