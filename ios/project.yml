@@ -14,7 +14,6 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
-    TARGETED_DEVICE_FAMILY: "1"
     # copy-game.sh reads the folders next to ios/, which the script sandbox would not allow
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 
@@ -61,6 +60,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kingofthebugs.game
         PRODUCT_NAME: KingOfTheBugs
         KB_SITE: ""
+        TARGETED_DEVICE_FAMILY: "1"   # iPhone only. It has to be said here: further up XcodeGen's own "1,2" would win
         CODE_SIGN_ENTITLEMENTS: App/Resources/KingOfTheBugs.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO

@@ -135,6 +135,25 @@ import XCTest
         shot("continue")
     }
 
+    /// iOS shows whatever played sound last in the island and on the lock screen. A game has no business there.
+    func testTheIsland() throws {
+        guard UIScreen.main.bounds.height > 800 else { throw XCTSkip("no island on this phone") }
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for how in ["asitis", "ambient", "auto", "close", "none", "never"] {
+            try start(["--try", how])
+            Thread.sleep(forTimeInterval: 3)
+            try tapPicture(240, 216)
+            Thread.sleep(forTimeInterval: 4)
+            XCUIDevice.shared.press(.home)
+            Thread.sleep(forTimeInterval: 3)
+            shot("island-" + how)
+            let lines = home.debugDescription.components(separatedBy: "\n").filter { l in ["playing", "island", "media", "aperture", "king"].contains { l.lowercased().contains($0) } }
+            print("PROBE island \(how): \(lines.map { $0.trimmingCharacters(in: .whitespaces).prefix(160) })")
+            app.terminate()
+            Thread.sleep(forTimeInterval: 2)
+        }
+    }
+
     /// The one real text box in the game brings up the keyboard. When it goes away, the picture has to be where it was.
     func testTheKeyboardLeavesNothingBehind() throws {
         try start()
