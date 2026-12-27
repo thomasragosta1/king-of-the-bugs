@@ -107,7 +107,14 @@ struct Failed: Error, CustomStringConvertible { let description: String; init(_ 
     func post(_ message: String) async throws -> Any? { try await js("return await webkit.messageHandlers.app.postMessage(\(message))") }
 
     func kill() throws {   // not a pretend one: the process that runs the page is shot, as iOS does when memory is short
-        guard let pid = (screen.webView.value(forKey: "_webProcessIdentifier") as? NSNumber)?.int32Value, pid > 0 else { throw Failed("no web process") }
+        guard let pid = process("_webProcessIdentifier") else { throw Failed("no web process") }
         XCTAssertEqual(Darwin.kill(pid, SIGKILL), 0)
+    }
+
+    /// The process that draws for the page and keeps its pictures
+    var drawer: Int32? { process("_gpuProcessIdentifier") }
+    private func process(_ name: String) -> Int32? {
+        guard screen.webView.responds(to: NSSelectorFromString(name)), let pid = (screen.webView.value(forKey: name) as? NSNumber)?.int32Value, pid > 0 else { return nil }
+        return pid
     }
 }

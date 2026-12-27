@@ -22,6 +22,7 @@ final class GameViewController: UIViewController, BridgeHost {
     private var deaths: [Date] = []
     private var keyboardUp = false
     private var nap: UIBackgroundTaskIdentifier = .invalid
+    private var pictureTimer: Timer?
     private var padTimer: Timer?, padLast: TimeInterval = 0, padQuiet = 0
 
     init(vault: Vault = Vault(), cloud: CloudStore? = ICloud.ifAllowed(), address: URL = GameFiles.start) {
@@ -134,6 +135,9 @@ final class GameViewController: UIViewController, BridgeHost {
     func ready() {
         isReady = true
         uncover()
+        lookAtPictures()
+        pictureTimer?.invalidate()
+        pictureTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in self?.lookAtPictures() }
         if let why = cloudWaits { cloudWaits = nil; cloudChanged(why) }
     }
 
@@ -141,6 +145,35 @@ final class GameViewController: UIViewController, BridgeHost {
     private func takeKeys() {
         guard presentedViewController == nil, !webView.isFirstResponder, viewIfLoaded?.window != nil else { return }
         webView.becomeFirstResponder()
+    }
+
+    // MARK: are the pictures still there?
+    // The game draws every picture once and keeps it. What it keeps is not in the page but in the process that draws for it, and iOS may end that one
+    // when memory is short, mostly while another app is in front. The page itself runs on and nobody tells it: from then on its pictures are empty.
+    // So we keep a small white picture of our own next to them. Has it gone? Then so have the others, and only starting again brings them back.
+
+    private static let ours = WKContentWorld.world(name: "app")   // the same page, but the game can't see what we put there
+    private func lookAtPictures() {
+        guard isReady, UIApplication.shared.applicationState != .background else { return }
+        webView.callAsyncJavaScript("""
+        let m=window.mark;const first=!m;
+        try{
+          if(first){m=window.mark=document.createElement('canvas');m.width=m.height=64;const g=m.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);}
+          const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0,1,1);
+          return first||g.getImageData(0,0,1,1).data[0]>200;
+        }catch(e){return first;}
+        """, arguments: [:], in: nil, in: Self.ours) { [weak self] r in
+            guard let self, self.isReady, case .success(let v) = r, v as? Bool == false else { return }
+            self.log.error("the pictures are gone")
+            self.isReady = false   // once is enough
+            self.tell("sleep") { [weak self] _ in self?.again() }   // the game saves first
+        }
+    }
+
+    /// Start the game again after something died under it. If that happens again and again, take a breath in between.
+    private func again() {
+        deaths = deaths.filter { $0.timeIntervalSinceNow > -60 } + [Date()]
+        if deaths.count < 3 { load() } else { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.load() } }
     }
 
     // MARK: talking to the page
@@ -197,6 +230,7 @@ final class GameViewController: UIViewController, BridgeHost {
         settle()
         takeKeys()
         tell("wake")
+        lookAtPictures()
     }
 
     private func listen() {
@@ -225,6 +259,7 @@ final class GameViewController: UIViewController, BridgeHost {
     deinit {
         watches.forEach(NotificationCenter.default.removeObserver)
         padTimer?.invalidate()
+        pictureTimer?.invalidate()
     }
 
     /// A keyboard pushes the page up and sometimes forgets to put it back.
@@ -280,8 +315,7 @@ extension GameViewController: WKNavigationDelegate {
         isReady = false
         endNap()
         if UIApplication.shared.applicationState == .background { loadLater = true; return }
-        deaths = deaths.filter { $0.timeIntervalSinceNow > -60 } + [Date()]
-        if deaths.count < 3 { load() } else { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.load() } }   // again and again: take a breath in between
+        again()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {

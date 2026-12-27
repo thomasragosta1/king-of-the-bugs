@@ -121,6 +121,7 @@ If a write comes back `false`, the player is told, once.
 - The picture and the red buttons fill the screen; `env(safe-area-inset-*)` keeps things out of the way of the island and the home bar. The web view never scrolls, zooms, bounces, selects text or shows link previews.
 - Swipes from the bottom edge need two goes (`preferredScreenEdgesDeferringSystemGestures`), because that's where thumbs are.
 - Launch screen: `#0c0d16`, then the icon in the middle until `ready`.
+- iOS may end the page's process, or only the one that draws for it (then every picture the game has kept is empty and nobody tells the page). The app notices both and starts the game again. In the second case it sends `sleep` first, so the game saves.
 - Words: the app never says browser, page, tab, reload or website about itself.
 
 ## Safety

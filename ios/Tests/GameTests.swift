@@ -170,6 +170,36 @@ import WebKit
         XCTAssertEqual(bad, [])
     }
 
+    /// iOS ends the process that draws. The page doesn't notice, but every picture it kept is empty. The app has to notice, and start the game again.
+    func testThePicturesComeBack() async throws {
+        game = Game()
+        try await game.started()
+        try await needsTheBridge()
+        try await game.until("'ready'", within: 7) { self.game.screen.isReady }
+        let full = "(()=>{const d=BugArt.get('stag').getContext('2d').getImageData(0,0,64,64).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n})()"
+        let before = try await game.js("return \(full)") as? Int ?? 0
+        XCTAssertGreaterThan(before, 300, "a bug")
+        _ = try await game.js("""
+        window.__old=1;window.__lost=[];G=freshState();G.name='MAX';G.party.push(newBug('stag',9));if(!Save.write(1))throw new Error('no');
+        window.__try={};for(const[n,s,o]of[['tiny',4],['small',64],['big',900],['read often',64,{willReadFrequently:true}]]){const c=makeCanvas(s,s),g=c.getContext('2d',o);g.fillStyle='#fff';g.fillRect(0,0,s,s);g.getImageData(0,0,1,1);
+          for(const e of['contextlost','contextrestored'])c.addEventListener(e,()=>__lost.push(n+' '+e));__try[n]=g;}
+        """)
+        guard let pid = game.drawer else { throw XCTSkip("this iOS draws in the page's own process") }
+        XCTAssertEqual(Darwin.kill(pid, SIGKILL), 0)
+        for wait in [300, 1500] {
+            try await Task.sleep(nanoseconds: UInt64(wait) * 1_000_000)
+            let now = try? await game.js("const o={};if(!window.__old)return 'started again already';for(const k in __try){try{o[k]=__try[k].getImageData(0,0,1,1).data[0]===255?'there':'EMPTY';}catch(e){o[k]=e.name;}}try{o.stag=\(full)+' of \(before)';}catch(e){o.stag=e.name;}o.events=__lost.join();return JSON.stringify(o)") as? String
+            print("PROBE \(wait) ms after the drawing process died: \(now ?? "no answer")")
+        }
+        game.screen.wake()   // back from another app
+        let t = Date()
+        try await game.until("the game to start again", within: 60, js: "!window.__old&&typeof Scenes!=='undefined'&&Scenes.top&&Scenes.top.name==='title'")
+        try await game.until("'ready' again", within: 10) { self.game.screen.isReady && self.game.screen.isUncovered }
+        print("PROBE back \(String(format: "%.1f", Date().timeIntervalSince(t))) s after that")
+        let after = try await game.js("return [\(full),Save.info(1)&&Save.info(1).name]") as? [Any]
+        XCTAssertEqual(after?.first as? Int, before, "the bug is there again"); XCTAssertEqual(after?.last as? String, "MAX", "and so is the save")
+    }
+
     func testICloudReachesTheGame() async throws {
         game = Game()
         game.cloud?.changed?("server")   // before the page is there: kept until it is

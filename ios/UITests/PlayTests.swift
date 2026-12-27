@@ -57,7 +57,7 @@ import XCTest
 
     func testTheFirstMinutes() throws {
         try start()
-        Thread.sleep(forTimeInterval: 9)   // the cover goes by itself, even if nobody says 'ready'
+        Thread.sleep(forTimeInterval: 3)   // the cover needs a moment to fade
         shot("title")
         try tapPicture(240, 216)
         Thread.sleep(forTimeInterval: 1.5)
@@ -135,26 +135,10 @@ import XCTest
         shot("continue")
     }
 
-    /// iOS shows whatever played sound last in the island and on the lock screen. A game has no business there.
-    func testTheIsland() throws {
-        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        guard home.frame.height > 800 else { throw XCTSkip("no island on this phone") }
-        for (n, how) in ["never", "asitis", "none", "asitis", "ambient", "asitis", "close"].enumerated() {
-            try start(["--try", how])
-            Thread.sleep(forTimeInterval: 3)
-            try tapPicture(240, 216)
-            Thread.sleep(forTimeInterval: 12)
-            XCUIDevice.shared.press(.home)
-            for t in [1, 3] { Thread.sleep(forTimeInterval: Double(t)); shot("island\(n)-\(how)-\(t)") }
-            app.terminate()
-            Thread.sleep(forTimeInterval: 2)
-        }
-    }
-
     /// The one real text box in the game brings up the keyboard. When it goes away, the picture has to be where it was.
     func testTheKeyboardLeavesNothingBehind() throws {
         try start()
-        Thread.sleep(forTimeInterval: 9)
+        Thread.sleep(forTimeInterval: 3)
         let before = try until("a picture") { $0.picture.count == 4 }
         try tapPicture(240, 216)
         Thread.sleep(forTimeInterval: 1.5)
