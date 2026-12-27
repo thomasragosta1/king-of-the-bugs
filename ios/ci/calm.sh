@@ -5,7 +5,7 @@
 CORES=$(sysctl -n hw.ncpu)
 for i in $(seq 0 60); do
   LOAD=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
-  [ "$LOAD" -le $((CORES * 3)) ] && break
+  [ "$LOAD" -le $((CORES * 8)) ] && break
   if [ $((i % 6)) = 0 ]; then echo "load $LOAD on $CORES cores. The busiest: $(ps -Aro pcpu,comm | sed -n 2,6p | awk '{ n = split($0, a, "/"); print $1 "% " a[n] }' | paste -sd , -)"; fi
   sleep 10
 done

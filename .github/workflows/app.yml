@@ -78,9 +78,10 @@ jobs:
           echo "PROBE the Mac after the tests: $(uptime | sed 's/.*load/load/')"
           if [ "$STATUS" != 0 ]; then
             echo "---- crash reports ----"
-            for f in $(ls -t ~/Library/Logs/DiagnosticReports/*KingOfTheBugs* 2>/dev/null | head -2); do echo "== $f"; head -c 20000 "$f"; done
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/*{KingOfTheBugs,WebKit}* 2>/dev/null | head -3); do echo "== $f"; head -c 20000 "$f"; done
             echo "---- what the app wrote ----"
             xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'subsystem BEGINSWITH "com.kingofthebugs"' 2>/dev/null | grep "\[com.kingofthebugs" | tail -60 | cut -c1-400
+            echo "---- why a page ended ----"; ios/ci/why.sh "$UDID"
             echo "---- the end of the log ----"; tail -80 "$RUNNER_TEMP/test.log"
           fi
           exit $STATUS
