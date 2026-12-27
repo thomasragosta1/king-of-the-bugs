@@ -222,8 +222,8 @@ defObj('fi_booth',{w:2,h:1,size:[38,48],frames:2,fps:1,light:{y:-34,r:26,c:'#ffe
 /** The portrait of the talk box without its background: the colours of the backdrop are let go, from the edges inwards */
 const CUTS=new Map();
 function cutout(id,o){const im=Chars.portrait(id,o);let c=CUTS.get(im);if(c)return c;c=makeCanvas(76,76);const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,76,76),a=new Uint32Array(d.data.buffer),q=[],seen=new Uint8Array(5776);
-  const d0=CHARS[id],r=ramp(((d0.girl&&Chars.whoIs()==='girl'?d0.girl:d0).backdrop||['#90b8d8'])[0],{contrast:.55}),bg=new Set([r[1],r[2],r[3],mixHex(r[2],r[3],.55),mixHex(r[3],'#ffffff',.3)].map(c32));
-  for(let i=0;i<76;i++)q.push(i,5700+i,i*76,i*76+75);for(const i of q)seen[i]=1;
+  const her=CHARS[id].girl&&Chars.whoIs()==='girl',r=ramp(((her?CHARS[id].girl:CHARS[id]).backdrop||['#90b8d8'])[0],{contrast:.55}),bg=new Set([r[1],r[2],r[3],mixHex(r[2],r[3],.55),mixHex(r[3],'#ffffff',.3)].map(c32));
+  for(let i=0;i<76;i++)q.push(i,5700+i,i*76,i*76+75);if(her)for(let i=0;i<5776;i++)if(bg.has(a[i]))q.push(i); /* and what her ponytail shuts in */ for(const i of q)seen[i]=1;
   while(q.length){const i=q.pop();if(a[i]>>>24&&!bg.has(a[i]))continue;a[i]=0;const x=i%76;for(const j of[x?i-1:-1,x<75?i+1:-1,i-76,i+76])if(j>=0&&j<5776&&!seen[j]){seen[j]=1;q.push(j);}}
   g.putImageData(d,0,0);CUTS.set(im,c);return c;}
 /** One picture of the strip, 76×60 */
