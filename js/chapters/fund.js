@@ -207,10 +207,10 @@ function pay(id,n){n=Math.floor(Math.min(n,G.money,rem(id)));if(!(n>0)||paid(id)
 Object.assign(CAST,{fund_jarman:{name:'A JAR WITH LEGS',sprite:'fund_jarman',v:.8},fund_lad:{name:'THE DELIVERY GUY',sprite:'man3',v:1.1},fund_small:{name:'SMALL CHILD',sprite:'kid2',v:1.7},fund_smaller:{name:'SMALLER CHILD',sprite:'kid4',v:1.9}});
 { const CD=Chars.draw;Chars.draw=function(g,id,x,y,dir,fr,o){if(id!=='fund_jarman'){const r=CD.call(this,g,id,x,y,dir,fr,o);if(F.hat&&o&&o.ent&&o.ent.id==='fund_plum')put(g,cosy(),x,y-3);return r;}
     CD.call(this,g,'man5',x,y,dir,fr,o);const b=fr?1:0;put(g,pix('jar0f',34,42,p=>jarArt(p,0)),x,y-3-b);}; }
-const HUMS=[()=>'The jar. It had *pickles* in it for ten years, and it still smells like it.',()=>'You can see your own face in it. You look *generous*.'];
+const HUMS=[()=>'The jar. Ten years of *pickles*. You can still smell them.',()=>'You can see your own face in it. You look *generous*.'];
 async function jarTalk(s){
   if(!has('fund_on'))return meet(s);
-  if(allDone()){await s.read(['The jar is full of *pickles* again.','They look settled.']);return firework(s);}
+  if(allDone()){await s.read(['The jar is full of *pickles* again. They look settled.']);return firework(s);}
   await s.read(pick(HUMS)());return giving(s);
 }
 /** Pick a project, pick an amount. Anything that gets paid off is opened there and then. */
@@ -226,7 +226,7 @@ async function plumTalkFund(s,was){
   if(G.flags.fund_open)return opening(s,G.flags.fund_open);
   if(!has('fund_on'))return meet(s,true);
   s.face('c1_plum','player');
-  const L=offers(),hi=allDone()?'There\'s nothing left on the List. I\'ve had to start a new one. So far it says *cookies*.':canPay()?'I\'ve been to every house in town. I think we can *afford* one.':pick(['The List is coming along. One, two, three, *four*.','Careful with the jar. It\'s glass. It\'s *all* glass.']);
+  const L=offers(),hi=allDone()?'The List is *done*. I\'ve had to start a new one. So far it says *cookies*.':canPay()?'I\'ve been to every house in town. I think we can *afford* one.':pick(['The List is coming along. One, two, three, *four*.','Careful with the jar. It\'s glass. It\'s *all* glass.']);
   const opt=[L.length?'The List':'Fireworks','Play us something',"How's the band?",'Bye'],c=await s.choose('c1_plum',hi,opt,{cancel:3});
   if(c===0)return L.length?giving(s):firework(s);
   if(c===1)return request(s);
@@ -244,7 +244,7 @@ async function request(s){
 // ── fireworks, for when there is nothing left to buy ──
 const SHOW=500;
 async function firework(s){
-  if(!(await s.yes('c1_plum',`We could always do *fireworks*. They're ${SHOW} coins. They last about a minute, and then they're *gone*.`,`Light them (${SHOW})`,'Not tonight')))return;
+  if(!(await s.yes('c1_plum',`We could do *fireworks*. They're ${SHOW} coins. They last a minute, and then they're *gone*.`,`Light them (${SHOW})`,'Not tonight')))return;
   if(G.money<SHOW)return s.say('c1_plum','You don\'t have enough. I\'ll do one with my *mouth*. Pfffffft. ...Pop.');
   G.money-=SHOW;Save.write();const song=Audio2.song()&&Audio2.song().name;
   await s.fadeOut(24);F.sky='night';s.music(null);await s.fadeIn(24);s.bars(true);await s.pan(26,19,60);
@@ -267,10 +267,10 @@ async function meet(s,here){
     const e=s.ent('fund_jarman');if(e){e.sprite='man5';e.dir='left';}s.sfx('thud');await s.wait(24);
   }
   setFlag('fund_on');s.refresh();
-  await s.say('c1_plum',['The *Village Fund!* It\'s for all the things we never bought.','We thought the *cash register* might wake you.']);
-  const L=BY.lanterns,c=await s.choose('c1_plum',`First on the List is *lanterns*. ${L.price} coins, and then it's lit.`,G.money>=L.price?[`Put in ${L.price}`,'Not now']:['I\'ll come back'],{cancel:1});
+  await s.say('c1_plum',['The *Village Fund!* It\'s for all the things we never bought. We thought the *cash register* might wake you.']);
+  const L=BY.lanterns,c=await s.choose('c1_plum',`First on the List is *lanterns*. ${L.price} coins, and it's lit.`,G.money>=L.price?[`Put in ${L.price}`,'Not now']:['I\'ll come back'],{cancel:1});
   if(G.money>=L.price&&c===0&&pay('lanterns',L.price)){await opening(s,'lanterns');}
-  else await s.say('c1_plum','It\'ll be on the *green*. The jar, I mean. I\'ll be right next to it, as usual.');
+  else await s.say('c1_plum','The jar\'ll be on the *green*. I\'ll be right next to it, as usual.');
   if(!here){s.despawn('fund_jarman');s.hide('c1_plum',false);}
 }
 
@@ -283,11 +283,11 @@ const OPEN={
     // five lights come out of the woods
     for(let i=0;i<5;i++){const x=9+i*3;World.burst(x*TS,13*TS,'spark',8,{v:.7,c:'#f8f080',g:-.01,life:60});s.sfx('chime',{r:TUNE[i]});await s.wait(22);}
     F.show='lanterns';s.refresh();cut(s);for(const[x,y]of[...POSTS.slice(0,2),[13,12],[15,12]])World.burst(x*TS+8,(y-1)*TS,'spark',10,{c:'#ffe890'});s.sfx('light');await s.wait(80);
-    await s.read(['There\'s a *firefly* in every one.','Nobody lit them. They\'ve *moved in*. One of them has brought a suitcase.']);
+    await s.read(['There\'s a *firefly* in every one. They\'ve *moved in*. One of them has brought a suitcase.']);
     await s.say('fund_plum','...One, two, three, *four*. There we are.');}},
   ice:{at:[32,34,'up'],plum:[30,34],a:[34,34],b:[35,34],rib:[32,33,2],pan:[32,32],async run(s){
     await s.say('fund_plum','And your ice cream man, back from a career in *mime:* the Delivery Guy!');
-    await s.jump('fund_lad',2);await s.wait(30);await s.read(['He mimes a ribbon. He mimes some scissors. He *cuts* it.','It\'s very good.']);await s.wait(20);await s.emote('fund_plum','?',44);
+    await s.jump('fund_lad',2);await s.wait(30);await s.read(['He mimes a ribbon. He mimes some scissors. He *cuts* it.']);await s.wait(20);await s.emote('fund_plum','?',44);
     await s.say('fund_plum',"...Is it open? I can't *tell*.");cut(s);s.sfx('bell');await s.wait(30);
     s.face('fund_lad','right');await s.read('The delivery guy hands you a cone. There is nothing in it.');await s.wait(50);s.sfx('bite');await s.wait(40);await s.emote('player','!',34);await s.read('It\'s *strawberry*.');s.heal();}},
   play:{at:[29,38,'up'],plum:[27,37],a:[25,36],b:[25,37],rib:[29,37,3],pan:[30,36],async run(s){
@@ -297,7 +297,7 @@ const OPEN={
     await s.say('fund_plum','I appear to be *load-bearing*.');s.jump('fund_smaller',3);await s.wait(20);s.sfx('pop');if(e){e.z=0;e.zoff=0;World.place(e,27,37);}s.sfx('bounce');cut(s);await s.jump('fund_plum',4);
     await s.say('fund_smaller','AGAIN! DO THE *MAN* AGAIN!');}},
   hotel:{at:[25,36,'up'],plum:[27,36],a:[28,35],b:[29,35],rib:[24,36,3],pan:[26,33],async run(s){
-    await s.say('fund_plum','Twelve rooms, a *lobby*, and a pine cone. Before I cut the ribbon, has anybody seen the ribbon?');
+    await s.say('fund_plum','Twelve rooms, a *lobby*, and a pine cone. Has anybody seen the *ribbon?*');
     F.rib=null;s.refresh();s.spawn({id:'fund_bee',bugSprite:'leafcutter',x:27,y:34,dir:'left',solid:false});s.sfx('buzz');await s.wait(16);await s.walk('fund_bee',[25,34],{speed:10,ghost:true});s.despawn('fund_bee');s.sfx('door');await s.wait(30);
     await s.read('A *leafcutter* has taken it. She\'s redecorating Room 4.');await s.wait(16);s.sfx('ding');setFlag('fund_full');await s.wait(30);await s.read('A tiny sign turns over in the window. *NO VACANCIES.*');
     await s.emote('fund_plum','!',40);await s.say('fund_plum','It\'s *full?* I hadn\'t finished my *speech!*');}},
@@ -305,26 +305,26 @@ const OPEN={
     await s.say('fund_plum','I name this duck... *Duck*.');s.sfx('glass');s.shake(2,8);cut(s);await s.wait(30);
     // it goes without you
     const N=70;s.sfx('splash');for(let i=0;i<N&&!Test.fast;i++){F.drift=-ease.inOut(i/N)*54;await s.wait(1);}F.drift=-54;await s.wait(30);await s.say('fund_plum','It\'s *leaving*.');await s.wait(20);
-    s.sfx('honk',{r:1.6});await s.read(['Something small and white gets out of the reeds and has a *word* with it.','It turns around. It comes back.']);F.noCap=false;for(let i=0;i<N&&!Test.fast;i++){F.drift=-54+ease.inOut(i/N)*54;await s.wait(1);}F.drift=0;
-    await s.read('*The Duck* has made itself captain. Nobody asked it to. Nobody is going to ask it to stop.');}},
+    s.sfx('honk',{r:1.6});await s.read(['Something small and white gets out of the reeds and has a *word* with it.']);F.noCap=false;for(let i=0;i<N&&!Test.fast;i++){F.drift=-54+ease.inOut(i/N)*54;await s.wait(1);}F.drift=0;
+    await s.read('*The Duck* has made itself captain. Nobody is going to ask it to stop.');}},
   clock:{at:[35,11,'up'],plum:[37,11],a:[33,12],b:[34,12],rib:null,pan:[35,8],async run(s){
-    await s.say('fund_plum',['That clock\'s said *four o\'clock* for ten years. It ticked, so we knitted it a hat.','I\'ll just give this a *tug*...']);
+    await s.say('fund_plum',['That clock\'s said *four o\'clock* for ten years. I\'ll just give this a *tug*...']);
     s.sfx('rustle');for(let i=0;i<=24;i++){F.cosy=i/24*1.1;await s.wait(1);}F.cosy=2;F.show='clock';F.hour=16;F.hat=true;s.refresh();s.sfx('thud');s.jump('fund_plum',1.4);await s.wait(40);
     await s.say('fund_plum','It\'s gone *dark*.');await s.wait(30);s.sfx('tick');await s.wait(30);s.sfx('tick');await s.wait(30);s.sfx('tick');await s.wait(40);
     F.hour=18;for(let i=0;i<6;i++){s.sfx('bell',{r:.7});s.shake(1,8);await s.wait(26);if(i===3)await s.say('fund_plum','One. Two. Three. *Four!* Exactly right!');}
     await s.wait(20);await s.say('fund_plum','...One. Two.');F.hat=false;F.cuckoo=1;for(let i=0;i<12;i++){F.cuckoo=i;await s.wait(1);}s.sfx('chirp',{r:.8});await s.wait(16);s.sfx('chirp',{r:.6});await s.wait(30);
-    await s.read(['A little door opens and a *cuckoo wasp* comes out.','They\'re real, and they really are that color. This one\'s been waiting ten years to say that.']);F.hour=undefined;F.cuckoo=0;}},
+    await s.read(['A little door opens and a *cuckoo wasp* comes out. It\'s been waiting ten years to say that.']);F.hour=undefined;F.cuckoo=0;}},
   statue:{at:[31,11,'up'],plum:[29,11],a:[28,12],b:[29,13],rib:null,pan:[31,8],async run(s){
     F.sheet=true;F.show='statue';s.refresh();await s.wait(20);
     const L=FACES.filter(f=>f[2]()),c=await s.choose('fund_plum','The sculptor has one question before we pull the sheet off. *Who is it?*',L.map(f=>f[1]),{cancel:0});G.flags.fund_face=(L[c]||L[0])[0];
     await s.wait(10);await s.read('There is some very fast *tapping* under the sheet.');for(let i=0;i<7;i++){s.sfx('click',{r:1+i%3*.1});await s.wait(6);}
     F.spin=Math.PI;F.sheet=false;s.sfx('whoosh');s.burst([31,7],'spark',16);await s.wait(70);await s.say('fund_plum','It\'s looking the *other way*.');
-    await s.say('fund_plum','There\'s a handle. I\'ll give it some *turns*. One. Two. Three. *Four*.');
+    await s.say('fund_plum','There\'s a handle. One. Two. Three. *Four*.');
     for(let i=0;i<4;i++){s.sfx('squeak');for(let k=0;k<12;k++){F.spin=Math.PI+(i+k/12)*Math.PI/2;await s.wait(1);}await s.wait(10);}F.spin=Math.PI;await s.wait(50);await s.emote('fund_plum','?',40);
     await s.say('fund_b','Try *two*.');s.sfx('squeak');for(let k=0;k<=24;k++){F.spin=Math.PI+k/24*Math.PI;await s.wait(1);}F.spin=0;s.sfx('star');s.burst([31,7],'spark',14,{c:'#f8d458'});await s.wait(40);}},
   wheel:{at:[52,9,'up'],plum:[51,9],a:[56,9],b:[57,10],rib:[51,8,3],pan:[53,6],async run(s){
     F.show='wheel';F.noEngine=true;F.empty=true;F.turn=.2;s.refresh();
-    await s.say('fund_plum','The *last* thing on the List. It was the first thing, until we saw the price.');cut(s);s.sfx('fanfare');await s.wait(90);await s.wait(60);
+    await s.say('fund_plum','The *last* thing on the List. It was the first thing, until we saw the price.');cut(s);s.sfx('fanfare');await s.wait(90);
     await s.say('fund_plum','...The engine was *extra*.');await s.wait(50);s.sfx('roll');s.spawn({id:'fund_dung',bugSprite:'scarab',x:57,y:9,dir:'left',solid:false});await s.walk('fund_dung',[56,8],{speed:22,ghost:true});await s.wait(16);
     await s.read('A *dung beetle*. It looks at the wheel. It looks at the *top* of the wheel.');await s.wait(40);await s.emote('fund_dung','heart',60);s.despawn('fund_dung');F.noEngine=false;s.sfx('engine');
     for(let i=0;i<60;i++){F.turn=.2+i*i*.00006;await s.wait(1);}F.turn=undefined;F.empty=false;s.sfx('crowd');s.burst([53,5],'star',18);await s.wait(30);
@@ -372,17 +372,17 @@ async function tapLantern(s,n){
   s.sfx('chime',{r:TUNE[n]});const q=POSTS[n];World.burst(q[0]*TS+14,q[1]*TS-22,'spark',9,{c:'#ffe890',v:.8});await s.wait(16);
   F.tune=[...(F.tune||[]),n].slice(-5);
   if(F.tune.join('')==='01234'&&!has('fund_hum')){
-    await s.wait(40);for(let i=0;i<5;i++){s.sfx('chime',{r:TUNE[i]});await s.wait(16);}await s.wait(50);s.sfx('hum');await s.read(['All the lanterns blink at once.','You know that tune. So do *they*.']);setFlag('fund_hum');await s.give('honeynet',1,{text:'Something is let down on a thread. It\'s a *HONEY NET*. It\'s been *patched*.'});F.tune=[];return;}
-  if(!has('fund_tap')){setFlag('fund_tap');await s.read(['The firefly inside rings back. It only knows *one note*.','There are five of these, from here to the bridge.']);}
+    await s.wait(40);for(let i=0;i<5;i++){s.sfx('chime',{r:TUNE[i]});await s.wait(16);}await s.wait(50);s.sfx('hum');await s.read(['All the lanterns blink at once. You know that tune. So do *they*.']);setFlag('fund_hum');await s.give('honeynet',1,{text:'Something is let down on a thread. It\'s a *HONEY NET*, with a *patch* on it.'});F.tune=[];return;}
+  if(!has('fund_tap')){setFlag('fund_tap');await s.read(['The firefly inside rings back. It only knows *one note*. There are *five* of them, from here to the bridge.']);}
   else if(has('fund_hum')&&Math.random()<.3)await s.read(pick(['There\'s a tiny rug in there now.','It has put up a tiny shelf.','It\'s reading. You\'ve lost its *page*.']));
 }
 // ── ice cream ──
-const CONES=[['STRAWBERRY','He mimes a strawberry. He mimes *being* a strawberry.'],['PLAIN','He shrugs. It\'s the best plain you\'ve ever had.'],['BARLEY','It has lumps in it. The lumps have *legs*. No. No, they\'re barley.'],['TOOTHPASTE','He\'s very sorry. He got the tubes mixed up.'],['HONEY','Four bees come with it. They\'re the *topping*.'],['PICKLE','He points at the jar on the green, and then he winks.']];
+const CONES=[['STRAWBERRY','He mimes a strawberry. He mimes *being* a strawberry.'],['PLAIN','He shrugs. It\'s the best plain you\'ve ever had.'],['BARLEY','It has lumps in it. The lumps have *legs*. No. They\'re barley.'],['TOOTHPASTE','He\'s very sorry. He got the tubes mixed up.'],['HONEY','Four bees come with it. They\'re the *topping*.'],['PICKLE','He points at the jar on the green, and then he winks.']];
 async function iceTalk(s){
   s.face('fund_lad','player');const day=Math.floor((G.stats&&G.stats.steps||0)/250),fresh=G.flags.fund_cone===undefined||day!==G.flags.fund_cone;
-  if(!fresh){await s.jump('fund_lad',1.4);await s.read(pick(['He taps his wrist. He mimes *walking*. Then he mimes being hungry again.','He\'s stuck in an invisible freezer. You leave him to it.','He is pulling a rope. You look. There really *is* a rope.']));s.face('fund_lad','right');return;}
+  if(!fresh){await s.jump('fund_lad',1.4);await s.read(pick(['He taps his wrist. He mimes being *hungry again*.','He\'s stuck in an invisible freezer. You leave him to it.','He is pulling a rope. You look. There really *is* a rope.']));s.face('fund_lad','right');return;}
   s.sfx('bell');await s.jump('fund_lad',1.6);const n=num('fund_cones')%CONES.length,c=CONES[n];G.flags.fund_cone=day;G.flags.fund_cones=num('fund_cones')+1;
-  await s.read([`*${c[0]}.* He won't take any money.`,c[1]]);s.sfx('bite');await s.wait(20);s.heal();s.burst('player','heart',6);await s.read('Everybody gets a lick. Everybody feels *better*.');s.face('fund_lad','right');
+  await s.read(`*${c[0]}.* ${c[1]}`);s.sfx('bite');await s.wait(20);s.heal();s.burst('player','heart',6);await s.read('Everybody gets a lick. Everybody feels *better*.');s.face('fund_lad','right');
 }
 // ── playground ──
 async function kidTalk(s){await s.jump('fund_smaller',2);await s.say('fund_smaller',num('fund_best')>=40?'YOU WENT *OVER THE SHED!* WE DON\'T EVEN *HAVE* A SHED!':pick(['I\'M NEXT. I\'VE BEEN NEXT SINCE *BREAKFAST*.','IF YOU LET GO AT THE TOP YOU *FLY*. MOM SAYS YOU DON\'T. *YOU DO*.','THE SNAIL\'S NAME IS *GEOFF*.']));}
@@ -401,22 +401,22 @@ async function slideTalk(s){
 async function snailTalk(s){for(let i=0;i<4;i++){s.sfx('bounce',{r:1+i*.08});await s.jump('player',2);}await s.read(has('fund_geoff')?'*Geoff* has no further questions.':'The snail is on a spring. It looks *exactly* as pleased as you are.');setFlag('fund_geoff');}
 // ── bug hotel ──
 async function hotelTalk(s){
-  const n=(G.box||[]).length;if(!has('fund_checkin')){setFlag('fund_checkin');await s.read(['A bell the size of a pea. You press it with a *fingernail*.','The bugs you aren\'t carrying have had the good rooms since *before* it opened.']);}
+  const n=(G.box||[]).length;if(!has('fund_checkin')){setFlag('fund_checkin');await s.read(['A bell the size of a pea. You press it with a *fingernail*.']);}
   s.sfx('ding');const b=n?G.box[Math.floor(Math.random()*n)]:null;
   const c=await s.choose(null,b?pick([`*${bugName(b)}* is in the lobby, reading the fire safety sign.`,`*${bugName(b)}* has asked for a *smaller* pillow.`,`Somebody has hung a towel out. It's *${bugName(b)}'s*.`]):'All your bugs are with you. The rooms are full of *other people\'s*.',['See your bugs','Read the guest book','Leave'],{cancel:2});
   if(c===0)return s.scene('hotel');
-  if(c===1)await s.read(pick([['*"Great stay. Ate the headboard."*','*Four stars.*'],['*"Asked for a room with a view. It was a view of a BIRD."*','*One star.*'],['*"I came for the night. I live for a day. I have been here MOST OF MY LIFE."*','*Five stars.*'],['*"Hundred of us in Room 9. Very friendly."*','*Signed, Room 8.*']]));
+  if(c===1)await s.read(pick([['*"Great stay. Ate the headboard."* Four stars.'],['*"Asked for a room with a view. It was a view of a BIRD."* One star.'],['*"I live for a day. I have been here MOST OF MY LIFE."* Five stars.'],['*"A hundred of us in Room 9. Very friendly."* Signed, Room 8.']]));
 }
 // ── duck boat ──
 async function duckTalk(s){
-  if(!has('fund_sailed')){setFlag('fund_sailed');await s.read(['*The Duck* looks you over. It moves up, about an inch.','You\'re allowed to *pedal*.']);}
+  if(!has('fund_sailed')){setFlag('fund_sailed');await s.read(['*The Duck* looks you over. It moves up, about an inch.']);}
   F.boat=false;const r=await s.scene('fund_boat');F.boat=true;
-  if(r&&r.all&&!has('fund_lost')){setFlag('fund_lost');s.sfx('honk',{r:1.6});await s.read(['Ten years of lost things. The Duck keeps the *left* shoes.','It lets you have what was in the *bottle*.']);await s.give('jelly',1);}
+  if(r&&r.all&&!has('fund_lost')){setFlag('fund_lost');s.sfx('honk',{r:1.6});await s.read(['*The Duck* keeps the *left* shoes. It lets you have what was in the *bottle*.']);await s.give('jelly',1);}
 }
 // ── the clock ──
 async function clockTalk(s){
   const K=['morning','midday','dusk','night'],now=G.flags.fund_time||'midday';
-  const c=await s.choose(null,has('fund_wound')?'What time is it?':['A handle. It winds the school clock.','Mosswick always did what that clock *said*. It\'s said four o\'clock for ten years. What time is it?'],['Morning','Noon','Dusk','Night'],{cancel:K.indexOf(now)});setFlag('fund_wound');
+  const c=await s.choose(null,has('fund_wound')?'What time is it?':['It winds the school clock. Mosswick does what that clock *says*. What time is it?'],['Morning','Noon','Dusk','Night'],{cancel:K.indexOf(now)});setFlag('fund_wound');
   const to=K[c];if(!to||to===now)return;const a=HOUR[now],b=HOUR[to]+(HOUR[to]<a?24:0);
   for(let i=0;i<=40;i++){F.hour=a+(b-a)*ease.inOut(i/40);F.wind=i;if(i%6===0)s.sfx('tick',{r:1+i*.01});await s.wait(1);}
   G.flags.fund_time=to;F.hour=undefined;F.wind=0;s.sfx('bell',{r:.8});F.cuckoo=10;await s.wait(34);
@@ -424,7 +424,7 @@ async function clockTalk(s){
 }
 // ── the statue ──
 async function statueTalk(s){
-  const id=G.flags.fund_face||'you';await s.read({you:['*AWAKE.*','"The nose is the same. We had it left over."'],pig:['*THE PIG.*','"It would like it known that it did not *sit* for this."'],keith:['*KEITH.*','"Actual size was considered."'],duck:['*THE DUCK.*','"By order of The Duck."']}[id]);
+  const id=G.flags.fund_face||'you';await s.read({you:'*AWAKE.* "The nose is the same. We had it left over."',pig:'*THE PIG.* "It would like it known that it did not *sit* for this."',keith:'*KEITH.* "Actual size was considered."',duck:'*THE DUCK.* "By order of The Duck."'}[id]);
   const L=FACES.filter(f=>f[2]()),c=await s.choose(null,'There\'s a handle on the side.',[...L.map(f=>'Turn it to '+f[1]),'Leave it'],{cancel:L.length});if(!L[c]||L[c][0]===id)return;
   for(let k=0;k<=36;k++){F.spin=k/36*Math.PI*2;if(k===18)F.face=L[c][0];if(k%9===0)s.sfx('squeak');await s.wait(1);}F.spin=0;F.face=null;G.flags.fund_face=L[c][0];s.sfx('star');s.burst([31,7],'spark',12,{c:'#f8d458'});
 }
@@ -434,8 +434,8 @@ async function wheelTalk(s,first){
   const c=await s.choose(first?'fund_plum':null,first?'Go on. You first. You paid for *nearly all of it*.':'The dung beetle sees you coming and *cracks its knees*.',[...W.map(w=>'Ride with '+w[1]),'Just me',...(first?[]:['Leave it'])],{cancel:first?W.length:W.length+1});if(c>W.length)return;
   await s.scene('fund_ride',{who:c<W.length?W[c][0]:null});
   if(!first)return;
-  await s.say('fund_plum','Well, that\'s it. That\'s the *List*. You should have it.');s.sfx('paper');await s.wait(20);
-  await s.read(['Eight things, in eight different pens. Every one of them crossed out.','There\'s a line above all of them. It was crossed out *first*.','*"Somebody to wake up."*']);await s.wait(40);await s.say('fund_plum','We got that one *free*.');
+  await s.say('fund_plum','That\'s it. That\'s the whole *List*. You should have it.');s.sfx('paper');await s.wait(20);
+  await s.read(['Eight things, all crossed out. There\'s a line above them. It was crossed out *first*.','*"Somebody to wake up."*']);await s.wait(40);await s.say('fund_plum','We got that one *free*.');
 }
 
 // ═════════════ SCREENS ═════════════
