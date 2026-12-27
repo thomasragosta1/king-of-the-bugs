@@ -48,16 +48,18 @@ function lib(){
     const FAR=560,DP=60,R=U.dice(seed);U.seed(seed);U.up();await Test.start({map:'swatroof',x:12,y:12,nohud:true});Input.mode=o.finger?'touch':'keys';
     let res;Scenes.push('dragonfly',{must:true}).then(r=>{res=r||{};});const D=Scenes.top;Main.step();U.rules(D,o.rules);Main.draw();const by={},hu=D.hurt;D.hurt=function(x,y,w){const r=hu.call(this,x,y,w);if(r)by[w]=(by[w]||0)+1;return r;};
     const out={faints:0,overs:0,first:0,frames:0,hits:[],hurt:0,rolls:0,sec:-1,where:[],firstFrames:0};
-    let q=[],keys={},plan=null,look=0,awayT=0,nextAway=P.away?P.away*(.5+R()):1e9,rollAt=-1,rollFor=null,f=0,was='',hp=D.hearts,asked=new Set(),aim=null,liftT=0;
-    const at=(t,fn)=>q.push([t,fn]),key=(k,on)=>{if(!!keys[k]===on)return;keys[k]=on;on?Input.press(k,'keys'):Input.release(k);};
-    /** Where to be for what is coming: [x,y] in the darner's plane */
-    const want=()=>{const see=D.items.filter(i=>!i.done&&i.z-D.z>DP+8&&i.z-D.z<FAR),hard=see.find(i=>i.k==='sign'||i.k==='train'),snack=see.find(i=>(i.k==='ring'||i.k==='mos')),T=i=>(i.z-D.z-DP)/7.4;
-      const free=(i,x,y,m)=>x+6+m<i.x0||x-6-m>i.x1||y+4+m<i.y0||y-4-m>i.y1;
-      const esc=(i,x,y)=>{const m=9,c=[];if(i.x1<40)c.push([Math.max(x,i.x1+6+m),y]);if(i.x0>-40)c.push([Math.min(x,i.x0-6-m),y]);if(i.y1<82)c.push([x,Math.max(y,Math.min(90,i.y1+4+m))]);if(i.y0>26)c.push([x,Math.min(y,Math.max(14,i.y0-4-m))]);return c.sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y))[0]||[x,y];};
+    let q=[],keys={},plan=null,look=0,awayT=0,nextAway=P.away?P.away*(.5+R()):1e9,rollAt=-1,rollFor=null,f=0,was='',hp=D.hearts,aim=null,liftT=0,since=0;
+    const at=(t,fn,move)=>q.push([t,fn,move]),key=(k,on)=>{if(!!keys[k]===on)return;keys[k]=on;on?Input.press(k,'keys'):Input.release(k);};
+    /** Where to be for what is coming: [x,y,what] in the darner's plane */
+    const want=()=>{const v=7.4*D.slow*(D.boost>8?1.75:1),T=i=>(i.z-D.z-DP)/v,see=D.items.filter(i=>!i.done&&i.z-D.z>DP+8&&i.z-D.z<FAR),hard=see.find(i=>i.k==='sign'||i.k==='train');
+      const need=(x,y,x0=D.px,y0=D.py)=>Math.max(Math.abs(x-x0)/2.5,Math.abs(y-y0)/2.2),lag=P.react*.5+5;
+      const snack=see.find(i=>(i.k==='ring'||i.k==='mos')&&need(i.x,i.y)-6<T(i)),free=(i,x,y,m)=>x+6+m<i.x0||x-6-m>i.x1||y+4+m<i.y0||y-4-m>i.y1;
+      // the ways past a sign or a train, seen from where she wants to be
+      const ways=(i,x,y)=>{const m=8,c=[];if(free(i,x,y,m))c.push([x,y]);if(i.x1<40)c.push([Math.max(x,i.x1+6+m),y]);if(i.x0>-40)c.push([Math.min(x,i.x0-6-m),y]);if(i.y1<82)c.push([x,Math.max(y,Math.min(90,i.y1+4+m))]);if(i.y0>26)c.push([x,Math.min(y,Math.max(14,i.y0-4-m))]);return c.sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y));};
       let t=snack?[snack.x,snack.y,snack]:[D.px,D.py,null];
-      if(hard){const first=!snack||snack.z>=hard.z-20;
-        if(first){if(!free(hard,t[0],t[1],7)||!snack){const e=esc(hard,snack?snack.x:D.px,snack?snack.y:D.py);t=free(hard,t[0],t[1],7)?t:[e[0],e[1],hard];}}
-        else{const e=esc(hard,snack.x,snack.y),need=Math.max(Math.abs(e[0]-snack.x)/2.5,Math.abs(e[1]-snack.y)/2.2)+P.react*.6+6;if(T(hard)-T(snack)<need&&!(asked.has(snack)?snack._g:(asked.add(snack),snack._g=R()<P.greedy)))t=[e[0],e[1],hard];}}
+      if(hard){
+        if(snack&&snack.z<hard.z-20){const w=ways(hard,snack.x,snack.y),ok=w.some(q=>need(q[0],q[1],snack.x,snack.y)+lag<T(hard)-T(snack));if(!ok){if(snack._g===undefined)snack._g=R()<P.greedy;if(!snack._g){const q=ways(hard,D.px,D.py)[0];t=[q[0],q[1],hard];}}}
+        else{const x=snack?snack.x:D.px,y=snack?snack.y:D.py,w=ways(hard,x,y),q=w.find(q=>need(q[0],q[1])+(plan&&plan.t===hard?0:lag)<T(hard))||ways(hard,D.px,D.py)[0];t=[q[0],q[1],hard];}}
       // a searchlight: where it seems to be going
       const b=see.find(i=>i.k==='beam'&&T(i)<44);if(b){const x0=D.beamX(b),v=Math.cos(D.clk*.026*D.slow+b.ph)*42*.026*D.slow,x=x0+v*T(b)*.7;if(Math.abs(t[0]-x)<22)t=[x>0?Math.max(-46,x-30):Math.min(46,x+30),t[1],b];}
       // a net that is on its way: anywhere but here
@@ -77,10 +79,11 @@ function lib(){
           if(awayT>0)awayT--;else if(--nextAway<0){awayT=P.off*(.6+.8*R());nextAway=P.away*(.5+R());}
           if(awayT<=0){
             const g=danger();if(g&&rollFor!==g[1]&&D.cool<=0&&(o.rules.includes('shield')?g[1].k!=='sign'&&g[1].k!=='train':true)){const lead=11+U.bell(R)*P.react*.35;if(g[0]<=Math.max(P.react+4,lead+2)||g[0]<P.react+lead){rollFor=g[1];if(R()<P.roll)at(f+Math.max(P.react,Math.round(g[0]-lead)),()=>{rollAt=f;out.rolls++;});}}
-            if(f>=look){const t=want(),same=plan&&plan.t===t[2]&&Math.hypot(plan.x-t[0],plan.y-t[1])<5;if(!same)plan={t:t[2],x:t[0],y:t[1],ex:U.bell(R)*P.err/2.1,ey:U.bell(R)*P.err/2};
-              const X=Math.max(-49,Math.min(49,plan.x+plan.ex)),Y=Math.max(13,Math.min(91,plan.y+plan.ey)),dx=X-D.px,dy=Y-D.py,delay=same?Math.round(P.react*.5):P.react;
+            const t=want(),same=plan&&plan.t===t[2]&&Math.hypot(plan.x-t[0],plan.y-t[1])<12;if(f>=look||(!same&&f>=since)){if(!same)since=f+P.react;if(!same)plan={t:t[2],x:t[0],y:t[1],ex:U.bell(R)*P.err/2.1,ey:U.bell(R)*P.err/2};
+              const X=Math.max(-49,Math.min(49,plan.x+plan.ex)),Y=Math.max(13,Math.min(91,plan.y+plan.ey)),delay=same?Math.round(P.react*.5):P.react,drift=(k,l,v)=>v*(keys[k]||keys[l]?delay:4),dx=X-D.px-drift('left','right',D.vx),dy=Y-D.py-drift('up','down',D.vy); // she knows which way she is moving
               if(o.finger){const s=D.screen(X,Y);at(f+delay,()=>{aim={x:s[0]*2,y:s[1]*2};});look=f+delay+4;}
-              else{const go=(d,k1,k2,v)=>{if(Math.abs(d)<5)return 0;const n=Math.max(2,Math.round(Math.abs(d)/v+U.bell(R)*P.react*.12)),k=d>0?k1:k2;at(f+delay,()=>key(k,true));at(f+delay+n,()=>key(k,false));return n;};
+              else{const go=(d,k1,k2,v)=>{if(Math.abs(d)<5)return 0;const n=Math.max(2,Math.round(Math.abs(d)/v+U.bell(R)*P.react*.12)),k=d>0?k1:k2;at(f+delay,()=>key(k,true),1);at(f+delay+n,()=>key(k,false),1);return n;};
+                const at0=f+delay;q=q.filter(e=>!e[2]||e[0]<at0);at(at0,()=>{for(const k of DIRN)key(k,false);});
                 look=f+delay+Math.max(go(dx,'right','left',2.5),go(dy,'up','down',2.2))+4;}}}
           q=q.filter(e=>e[0]>f||(e[1](),false));
           if(o.finger){if(rollAt===f){Input.hold=null;liftT=2;}if(liftT>0){liftT--;if(liftT===0&&aim)Input.tap={x:aim.x,y:aim.y};}else Input.hold=aim;}
