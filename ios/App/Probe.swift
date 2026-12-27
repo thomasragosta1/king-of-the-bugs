@@ -35,4 +35,48 @@ final class Probe: UILabel {
         }
     }
 }
+
+import AVFoundation
+import os
+
+/// For measuring only.
+@MainActor enum Ears {
+    static var how = "", label = UILabel(), timer: Timer?
+    static let log = Logger(subsystem: "com.kingofthebugs.game", category: "ears")
+    static func on(_ g: GameViewController, how: String) {
+        self.how = how
+        let script = """
+        (()=>{const E=window.__ears={ctx:null,log:[]},AC=window.AudioContext,HOW='\(how)',t0=Date.now();
+        const say=w=>{const c=E.ctx,d=new Date();let s='-';try{s=navigator.audioSession.type+'/'+navigator.audioSession.state;}catch(e){s='no session';}
+          E.log.push(d.toISOString().slice(11,23)+' '+w+' '+(c?c.state+' '+c.currentTime.toFixed(2):'no ctx')+' '+s+' '+document.visibilityState);};
+        window.AudioContext=class extends AC{constructor(...a){super(...a);E.ctx=this;say('NEW');this.addEventListener('statechange',()=>say('STATE'));}};
+        const hidden=async()=>{if(HOW==='auto'||HOW==='close'){const c=E.ctx;try{await c.suspend();if(HOW==='close')await c.close();navigator.audioSession.type='auto';say('DONE '+HOW);}catch(e){say('OOPS '+e);}}};
+        const shown=()=>{if(HOW==='auto'||HOW==='close')navigator.audioSession.type='playback';};
+        document.addEventListener('visibilitychange',()=>{say('VISIBILITY');if(document.hidden)hidden();else shown();},true);
+        for(const e of['pagehide','pageshow','blur','focus'])window.addEventListener(e,()=>say(e));
+        try{navigator.audioSession.addEventListener('statechange',()=>say('SESSION'));}catch(e){}
+        setInterval(()=>say('tick'),500);
+        if(HOW==='quiet'){const i=setInterval(()=>{if(typeof Opts!=='undefined'){Opts.onSilent=false;}},50);setTimeout(()=>clearInterval(i),15000);}
+        })();
+        """
+        g.webView.configuration.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        g.loadViewIfNeeded()
+        label.frame = CGRect(x: 4, y: 0, width: 2, height: 2); label.isAccessibilityElement = true; label.accessibilityIdentifier = "ears"; label.textColor = .clear
+        g.view.addSubview(label)
+        for n in [AVAudioSession.interruptionNotification, AVAudioSession.routeChangeNotification, AVAudioSession.silenceSecondaryAudioHintNotification] {
+            NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { note in log.log("app hears \(n.rawValue, privacy: .public) \(String(describing: note.userInfo), privacy: .public)") }
+        }
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak g] _ in
+            let s = AVAudioSession.sharedInstance()
+            log.log("app session: \(s.category.rawValue, privacy: .public) other plays \(s.isOtherAudioPlaying), silence \(s.secondaryAudioShouldBeSilencedHint), state \(UIApplication.shared.applicationState.rawValue)")
+            g?.webView.callAsyncJavaScript("const E=window.__ears;return E?E.log.slice(-90).join('|'):''", arguments: [:], in: nil, in: .page) { r in if case .success(let v) = r, let t = v as? String { label.accessibilityLabel = t } }
+        }
+    }
+    static func left() {
+        guard how == "native" else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            do { try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation); log.log("setActive(false) worked") } catch { log.log("setActive(false): \(error.localizedDescription, privacy: .public)") }
+        }
+    }
+}
 #endif
