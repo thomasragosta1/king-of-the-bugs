@@ -137,8 +137,8 @@ import XCTest
 
     /// iOS shows whatever played sound last in the island and on the lock screen. A game has no business there.
     func testTheIsland() throws {
-        guard UIScreen.main.bounds.height > 800 else { throw XCTSkip("no island on this phone") }
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        guard home.frame.height > 800 else { throw XCTSkip("no island on this phone") }
         for how in ["asitis", "ambient", "auto", "close", "none", "never"] {
             try start(["--try", how])
             Thread.sleep(forTimeInterval: 3)
