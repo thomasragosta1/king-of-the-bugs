@@ -19,7 +19,7 @@ Object.assign(CAST,{
   ch05_douglas:{name:'DOUGLAS',sprite:'bug:crabspider',v:.8},ch05_pauline:{name:'BIG PAULINE',sprite:'bug:hornet',v:.7},
   ch05_forebee:{name:'FOREBEE',sprite:'bug:ch05_forebee',v:1.25},ch05_mabel:{name:'SERGEANT MABEL',sprite:'bug:ch05_mabel',v:.75},
   ch05_matron:{name:'MATRON',sprite:'bug:ch05_matron',v:1.2},ch05_moth:{name:'"BRENDA"',sprite:'bug:ch05_moth',v:.65},
-  ch05_brenda:{name:'BRENDA',sprite:'bug:honeybee',v:1.3},c5_que:{name:'A PATIENT BEE',sprite:'bug:honeybee',v:1.15},ch05_grub:{name:'GRUB',sprite:null,v:1.9},ch05_drone:{name:'BARRY',sprite:'bug:ch05_drone',v:.7},
+  ch05_brenda:{name:'BRENDA',sprite:'bug:honeybee',v:1.3},c5_que:{name:'A PATIENT BEE',sprite:'bug:honeybee',v:1.15},ch05_grub:{name:'GRUB',sprite:null,v:1.9},ch05_drone:{name:'BARRY',sprite:'bug:ch05_drone',v:.7},ch05_barry:{name:'BARRY',sprite:'bug:ch05_drone',v:.7},
   ch05_saffron:{name:'SAFFRON',sprite:'woman4',v:1.2},ch05_rye:{name:'FARMER RYE',sprite:'man3',v:.75},ch05_orla:{name:'ORLA',sprite:'old2',v:.9},
   ch05_plum:{name:'MRS. PLUM',sprite:'woman1',v:1.15},ch05_des:{name:'UNCLE DES',sprite:'man5',v:.8},ch05_clover:{name:'CLOVER',sprite:'woman5',v:1.05},
   ch05_buzz:{name:'BUZZ',sprite:'kid1',v:1.6},ch05_fennel:{name:'APPRENTICE FENNEL',sprite:'kid4',v:1.35},ch05_perry:{name:'PICKER PERRY',sprite:'man2',v:.9},ch05_wren:{name:'HIKER WREN',sprite:'hiker',v:1},
