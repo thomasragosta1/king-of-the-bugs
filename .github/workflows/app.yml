@@ -30,15 +30,13 @@ env:
 
 jobs:
   test:
-    name: Tests, ${{ matrix.size }} iPhone ${{ matrix.part }}
+    name: Tests, ${{ matrix.size }} iPhone
     runs-on: macos-26
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { size: small, part: KingTests/GameTests/testKillManyTimes }
-          - { size: large, part: KingUITests }
+        size: [small, large]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -47,37 +45,37 @@ jobs:
       - name: Xcode and the project
         run: ios/ci/xcode.sh
 
-      - name: Tests
+      - name: Build the app and its tests
         run: |
           UDID=$(python3 ios/ci/simulator.py "${{ matrix.size }}")
           # Without this the simulator thinks it has a real keyboard, and never shows the one on the screen
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
           xcrun simctl boot "$UDID" 2>/dev/null || true
-          xcrun simctl bootstatus "$UDID" -b >/dev/null
+          set +e
+          xcodebuild build-for-testing \
+            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/build" \
+            KB_SITE="$KB_SITE" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee "$RUNNER_TEMP/build.log" \
+            | grep --line-buffered -E "(error|warning): |TEST BUILD"
+          STATUS=${PIPESTATUS[0]}
+          [ "$STATUS" = 0 ] || tail -80 "$RUNNER_TEMP/build.log"
+          exit $STATUS
+
+      - name: Wait until the Mac is calm
+        run: |
+          xcrun simctl bootstatus "$(python3 ios/ci/simulator.py "${{ matrix.size }}")" -b >/dev/null
+          ios/ci/calm.sh
+
+      - name: Tests
+        run: |
+          UDID=$(python3 ios/ci/simulator.py "${{ matrix.size }}")
           mkdir -p "$RUNNER_TEMP/pictures"
           set +e
-          F="$RUNNER_TEMP/pictures/killed"; W="$RUNNER_TEMP/stall.txt"; touch "$W"
-          ( while sleep 2; do
-              [ -f "$F" ] || continue
-              M=$(stat -f %m "$F" 2>/dev/null) || continue
-              AGE=$(( $(date +%s) - M ))
-              [ $AGE -ge 10 ] || continue
-              [ -f "$RUNNER_TEMP/seen-$M-$(( AGE / 25 ))" ] && continue
-              touch "$RUNNER_TEMP/seen-$M-$(( AGE / 25 ))"
-              { echo "######## $(date -u +%T) away for $AGE s. $(cat "$F")"
-                ps axo pid,ppid,etime,pcpu,state,command | grep -E "WebKit|KingOfTheBugs.app|coreaudiod|mediaserverd|audiomxd" | grep -v grep | cut -c1-230
-                uptime
-                for p in $(pgrep -f "com.apple.WebKit|KingOfTheBugs.app/KingOfTheBugs"); do echo "=== $p $(ps -o command= -p $p | sed 's/.*\///' | cut -c1-80)"; sudo sample $p 1 -mayDie 2>/dev/null | sed -n '/Call graph/,/Total number/p' | head -90; done
-              } >> "$W" 2>&1
-            done ) &
-          WATCH=$!
-          TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test \
-            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" -only-testing:${{ matrix.part }} \
-            -derivedDataPath "$RUNNER_TEMP/build" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
-            KB_SITE="$KB_SITE" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee "$RUNNER_TEMP/test.log" \
-            | grep --line-buffered -E "(error|warning): |PROBE|STORY|Test [Cc]ase .*(passed|failed|skipped)|Restarting after|Terminating app|TEST (SUCCEEDED|FAILED|BUILD)"
+          TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test-without-building \
+            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/build" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" 2>&1 | tee "$RUNNER_TEMP/test.log" \
+            | grep --line-buffered -E "(error|warning): |PROBE|STORY|Test [Cc]ase .*(passed|failed|skipped)|Restarting after|Terminating app|TEST (EXECUTE )?(SUCCEEDED|FAILED)"
           STATUS=${PIPESTATUS[0]}
-          kill $WATCH; echo "---- WATCH"; head -c 600000 "$W"; echo "---- WATCH END"
+          echo "PROBE the Mac after the tests: $(uptime | sed 's/.*load/load/')"
           if [ "$STATUS" != 0 ]; then
             echo "---- crash reports ----"
             for f in $(ls -t ~/Library/Logs/DiagnosticReports/*KingOfTheBugs* 2>/dev/null | head -2); do echo "== $f"; head -c 20000 "$f"; done
@@ -97,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: pictures-${{ matrix.size }}-${{ strategy.job-index }}
+          name: pictures-${{ matrix.size }}
           path: ${{ runner.temp }}/pictures
           if-no-files-found: ignore
 

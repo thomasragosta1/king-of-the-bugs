@@ -178,7 +178,8 @@ import XCTest
         if close.exists, close.isHittable { close.tap() } else { sheet.swipeDown(velocity: .fast) }
         let gone = Date().addingTimeInterval(10)
         while sheet.exists, Date() < gone { Thread.sleep(forTimeInterval: 0.3) }
-        // It stayed 2 times out of 69, and nobody knows why. If it does that again, this says what was on the screen, and the app's own log says whether it heard of the swipe
+        // It stayed 2 times out of 69, both times on a Mac that had far too much to do (see ci/calm.sh). If it does that again, this says what was on the screen,
+        // and the app's own log says whether it heard of the swipe
         if sheet.exists { shot("sheet-stays"); XCTFail("the share sheet goes away. What is there: \(app.debugDescription.prefix(6000))") }
         try until("the game under it") { $0.scene == "savecode" && $0.errors == 0 }
         XCTAssertFalse(app.buttons["Sent!"].exists, "nothing was sent")

@@ -141,27 +141,6 @@ import WebKit
         XCTAssertEqual((a["store"] as? [String: String])?["test_save"], save, "in a new app"); XCTAssertTrue(a["cloud"] is NSNull)
     }
 
-    func testKillManyTimes() async throws {   // TEMPORARY
-        let folder = ProcessInfo.processInfo.environment["SHOTS"].map { URL(fileURLWithPath: $0) }
-        print("PROBE kill: the folder is \(folder?.path ?? "missing")")
-        game = Game()
-        try await game.started()
-        for n in 1...24 {
-            let quiet = n % 2 == 0
-            _ = try await game.js("window.__old=1;if(q)dispatchEvent(new Event('pagehide'));return 1", ["q": quiet])
-            try await Task.sleep(nanoseconds: 900_000_000)
-            let before = "web \(game.screen.webView.value(forKey: "_webProcessIdentifier") ?? "?"), drawer \(game.drawer ?? 0)"
-            let mark = folder?.appendingPathComponent("killed")
-            if let mark { do { try before.write(to: mark, atomically: true, encoding: .utf8) } catch { print("PROBE kill: no mark: \(error)") } }
-            let t = Date()
-            try game.kill()
-            try await game.until("the game to come back", within: 900, js: "!window.__old&&typeof Scenes!=='undefined'&&Scenes.top&&Scenes.top.name==='title'")
-            if let mark { try? FileManager.default.removeItem(at: mark) }
-            let sound = try? await game.js("const c=new AudioContext(),r=[c.sampleRate,c.currentTime,c.state].join();c.close();return r") as? String
-            print("PROBE kill \(n) \(quiet ? "asleep" : "playing"): back after \(String(format: "%.1f", Date().timeIntervalSince(t))) s. Before: \(before). Now: web \(game.screen.webView.value(forKey: "_webProcessIdentifier") ?? "?"), drawer \(game.drawer ?? 0). Sound: \(sound ?? "?")")
-        }
-    }
-
     func testReadyTakesTheCoverAway() async throws {
         game = Game()
         XCTAssertFalse(game.screen.isUncovered)
