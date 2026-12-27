@@ -984,18 +984,18 @@ async function landed(s){
   else if(x===NEST[0]&&y===NEST[1]){s.rest('antlionpit',x,y,'up');if(!flag('c7_metant')||Sand.n>1)await oldAnt(s);else if(flag('c7_up'))await hiccup(s);}   // thrown back onto his doorstep: he hiccups by himself, so nobody is ever locked in
 }
 /** He hiccups: the sand slows down, stops, and runs back */
-async function hiccup(s){Hic.t=72;s.sfx('pop',{pitch:.5});s.shake(4,14);Sand.brake=15;await s.wait(13);setFlag('c7_up',!flag('c7_up'));s.sfx('wind',{pitch:flag('c7_up')?1.5:.9});await s.wait(8);}
+async function hiccup(s){Hic.t=72;s.sfx('pop',{pitch:.5});s.shake(4,14);Sand.brake=14;await s.wait(12);setFlag('c7_up',!flag('c7_up'));s.sfx('wind',{pitch:flag('c7_up')?1.5:.9});await s.wait(4);}
 async function stomp(s,o){
   if(calm())return s.read('It is just a rock now. It looks a little *proud*.');const first=!flag('c7_stamped');
   await s.jump('player',2);Sand.hit={x:o.x,y:o.y,t:16};s.sfx('thud',{pitch:1.3});World.burst(o.x*TS+8,o.y*TS+6,'dust',8,{c:'#fff0c0'});
-  if(first){await s.wait(24);await s.pan(NEST[0],16,34);}
+  if(first){await s.wait(12);await s.pan(NEST[0],16,34);}
   await hiccup(s);
-  if(first){setFlag('c7_stamped');await s.wait(44);const p=World.player,f=fieldAt(p.x,p.y);if(f)await s.pan(f[4]+7,f[5]+6.25,34);else await s.camBack(34);World.cam.follow=true;}
+  if(first){setFlag('c7_stamped');await s.wait(36);const p=World.player,f=fieldAt(p.x,p.y);if(f)await s.pan(f[4]+7,f[5]+6.25,34);else await s.camBack(34);World.cam.follow=true;}
 }
 /** Camel spiders really do this. They are not chasing you. They want the shade. */
 async function shade(s){
   const p=World.player,d=World.free(p.x,p.y+1)?[0,1,'down','up']:World.free(p.x+1,p.y)?[1,0,'right','left']:[-1,0,'left','right'];
-  await s.wait(20);const e=s.spawn({id:'shadeSpider',sprite:null,bugSprite:'camelspider',x:p.x+d[0],y:p.y+d[1],dir:d[3]});s.sfx('rustle');s.face('player',OPP[d[2]]);await s.wait(30);
+  await s.wait(8);const e=s.spawn({id:'shadeSpider',sprite:null,bugSprite:'camelspider',x:p.x+d[0],y:p.y+d[1],dir:d[3]});s.sfx('rustle');s.face('player',OPP[d[2]]);await s.wait(20);
   s.face('player',d[2]);await s.read('A *camel spider*. It does not want *you*. It wants your *shade*.');
   await s.wild('camelspider',32,{noRun:true,bg:'pit'});setFlag('c7_shade');s.despawn('shadeSpider');s.mapMusic();
 }
@@ -1132,7 +1132,7 @@ async function grandsons(s){
   await s.say('grand1','Grandpa is not seeing visitors.');await s.say('grand2','Grandpa is seeing *everything*. He is really high up.');
   await s.battle({name:'THE GRANDSONS',sprite:'bug:antlion',who:'grand1',team:[['antlion',32],['antlion',32]],bg:'pit',money:300});
   await s.say('grand1','Next time take *our* stairs. And be nice. He is *sensitive*.');
-  await s.pan(31,9,30);await s.wait(10);s.sfx('rumble');s.shake(3,14);s.burst([31,9],'dust',12,{c:'#f8dca0'});s.burst([32,10],'dust',12,{c:'#f8dca0'});setFlag('c7_grand');World.refresh();await s.wait(26);await s.camBack(30);
+  await s.pan(31,9,30);s.sfx('rumble');s.shake(3,14);s.burst([31,9],'dust',12,{c:'#f8dca0'});s.burst([32,10],'dust',12,{c:'#f8dca0'});setFlag('c7_grand');World.refresh();await s.wait(18);await s.camBack(30);
 }
 async function oldAnt(s){
   if(!Q('c7_bottom'))return s.say('oldant','Ah. The one with the *small* friend. Watch the edge. I made it myself.');
@@ -1144,8 +1144,8 @@ async function oldAnt(s){
   await s.battle({name:'THE OLD ANTLION',sprite:'bug:antlion',who:'oldant',team:[['desertant',32],['camelspider',33],['antlion',35]],bg:'pit',music:'boss',boss:true,money:1200,lose:'Oh! Oh, there it g',
     events:[{when:'hp',index:2,below:.5,do:async ui=>{ui.sfx('pop',{pitch:.5});ui.shake(8,24);await ui.say('oldant','*Hic.* I do beg your *pardon*.');await ui.heal('foe',.12);}}]});
   // up it comes
-  s.music(null);Hic.t=72;s.sfx('pop',{pitch:.4});s.shake(10,30);await s.wait(20);s.sfx('bounce');await s.wait(16);
-  await s.fadeOut(12,'#fff8e0');setFlag('c7_up',false);setFlag('c7_calm');World.refresh();s.place('player',...NEST,'up');await s.fadeIn(20);s.sfx('slam');s.shake(8,20);s.burst([22,17],'dust',30,{c:'#f8dca0',v:2.4});await s.wait(30);
+  s.music(null);Hic.t=72;s.sfx('pop',{pitch:.4});s.shake(10,30);await s.wait(16);s.sfx('bounce');await s.wait(10);
+  await s.fadeOut(12,'#fff8e0');setFlag('c7_up',false);setFlag('c7_calm');World.refresh();s.place('player',...NEST,'up');await s.fadeIn(20);s.sfx('slam');s.shake(8,20);s.burst([22,17],'dust',30,{c:'#f8dca0',v:2.4});await s.wait(16);
   await s.say('oldant','Ah. *Down*. I had forgotten about *down*.');
   await s.pan(18,6,50);const st=World.ent('steinbeck');s.sfx('ding');if(st)await s.jump('steinbeck',4);s.sfx('chomp');
   if(st){for(let k=0;k<24;k++){st.z=k*.8;st.vz=0;await s.wait(1);}}await s.read('Steinbeck caught the *core*. He seems *fine* with it.');await s.camBack(40);
