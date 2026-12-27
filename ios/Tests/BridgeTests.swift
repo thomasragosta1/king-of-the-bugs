@@ -79,7 +79,7 @@ import WebKit
     func testOnlyTheGameIsAnswered() async throws {
         let c = WKWebViewConfiguration(); c.websiteDataStore = .nonPersistent()
         c.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "app")
-        for base in ["https://game/index.html", "http://localhost/", "kotbx://game/"] {
+        for base in ["https://game/index.html", "http://localhost/", "file:///game/index.html"] {
             let w = WKWebView(frame: CGRect(x: 0, y: 0, width: 100, height: 100), configuration: c)
             w.loadHTMLString("<p id=p>hi", baseURL: URL(string: base))
             var said: Any?

@@ -266,7 +266,10 @@ extension GameViewController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
-        decisionHandler(response.canShowMIMEType && (response.response as? HTTPURLResponse)?.statusCode == 200 ? .allow : .cancel)
+        // For a scheme of our own WebKit doesn't pass the 200 or 404 on to us here. But only the page itself is HTML: every "Not here" is plain text.
+        let ok = response.response.mimeType == "text/html"
+        if !ok { log.error("the answer is not a page") }
+        decisionHandler(ok ? .allow : .cancel)
     }
 
     /// iOS took the page's memory, or it crashed. The save is on the disk, so start the game again.

@@ -1,5 +1,6 @@
 import XCTest
 import WebKit
+import OSLog
 @testable import KingOfTheBugs
 
 /// iCloud, as it would be with nobody at the other end
@@ -84,10 +85,16 @@ struct Failed: Error, CustomStringConvertible { let description: String; init(_ 
             if (try? await ok()) == true { return }
             try await Task.sleep(nanoseconds: 200_000_000)
         }
-        throw Failed("waited \(Int(seconds)) s for: \(what). Page says: \((try? await bad()) ?? [])")
+        throw Failed("waited \(Int(seconds)) s for: \(what). Page at \(screen.webView.url?.absoluteString ?? "nowhere") says: \((try? await bad()) ?? []). App says: \(Self.log())")
     }
     func until(_ what: String, within seconds: Double = 30, js test: String) async throws {
         try await until(what, within: seconds) { try await self.js("return !!(\(test))") as? Bool == true }
+    }
+
+    /// What the app wrote into the phone's log in the last minute
+    static func log() -> [String] {
+        guard let s = try? OSLogStore(scope: .currentProcessIdentifier), let all = try? s.getEntries(at: s.position(date: Date().addingTimeInterval(-70))) else { return [] }
+        return all.compactMap { $0 as? OSLogEntryLog }.filter { $0.subsystem == Bundle.main.bundleIdentifier }.map(\.composedMessage).suffix(20)
     }
 
     /// The title screen is up
