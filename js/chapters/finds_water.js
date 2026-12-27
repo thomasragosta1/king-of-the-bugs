@@ -76,16 +76,15 @@ Scenes.register('fi_skip',{modal:true,
 /** As far as the pond goes */
 const FAR=14;
 const skipSay=(n,far)=>n<1?'*Plop.* Straight down.':far?'It gets *all the way* across the pond. It hits the pier. *Tok.*':n===1?'One skip. The first one is the hardest.':n<5?`*${n} skips.* The frogs look up.`:n<9?`*${n} skips.* Your arm is getting good at this.`:`*${n} skips!* You look around to see if anybody saw that.`;
-async function skipStones(s){const old=flag('fi_stn')||0;let i=await s.choose(null,old?`There are still a lot of *flat stones*. Your best throw so far: *${flag('fi_stb')||0}* skip${flag('fi_stb')===1?'':'s'}.`:['A little pile of stones in the shallow water. All of them are *flat*.','Somebody spent a whole afternoon picking out the good ones.'],['Skip one','Leave them'],{cancel:1});if(i===1)return;
-  if(!old)await s.read(SKIPHOW()+'.');World.player.dir='right';
-  for(;;){const n=await s.scene('fi_skip',{});await s.wait(4);await s.camBack(18);setFlag('fi_stn',(flag('fi_stn')||0)+1);if(n>(flag('fi_stb')||0))setFlag('fi_stb',n);const tries=flag('fi_stn'),pond=flag('fi_stp')||0;
+async function skipStones(s){const old=flag('fi_stn')||0;let i=await s.choose(null,old?`*Flat stones.* Your best throw so far: *${flag('fi_stb')||0}* skip${flag('fi_stb')===1?'':'s'}.`:'A pile of *flat* stones. Somebody spent a whole afternoon picking out the good ones.',['Skip one','Leave them'],{cancel:1});if(i===1)return;
+  World.player.dir='right';
+  for(;;){const n=await s.scene('fi_skip',{});await s.wait(4);await s.camBack(18);setFlag('fi_stn',(flag('fi_stn')||0)+1);if(n>(flag('fi_stb')||0))setFlag('fi_stb',n);const tries=flag('fi_stn'),pond=flag('fi_stp')||0;let how=skipSay(n,n>=FAR);
     // the third throw, and every time you beat the pond after that, it answers
-    if(pond&&n>=FAR&&pond<99){await s.read(skipSay(n,true));await s.wait(40);s.sfx('applause',{v:.5});for(let k=0;k<3;k++){World.burst(World.player.px+60+k*24,World.player.py+8+k*9,'drop',12,{c:'#d8f4ff',g:.12});await s.wait(14);}setFlag('fi_stp',99);await s.read('The little waves go *clap, clap, clap*. The pond gives up. You are the best at this.');}
-    else if(!pond&&tries>=3||pond&&n>pond){const m=pond?n+1:9;if(!pond)await s.read(skipSay(n,n>=FAR));await s.wait(50);await s.emote('player','?',50);await s.scene('fi_skip',{back:m});await s.camBack(18);setFlag('fi_stp',m);
-      if(!pond){await s.read(['A stone comes skipping *back*. Nine skips. It stops right next to your shoe.','You look out over the pond for a long time. There is *nobody there*.','It is a very good stone. You put it in your pocket.']);await s.give('shinyrock',1);await s.found('fi_stones');return;}
-      await s.read([`You: *${n}*. The pond: *${m}*.`,'It always does exactly one more than you.']);}
-    else await s.read(skipSay(n,n>=FAR));
-    i=await s.choose(null,'Another one?',['One more','Enough'],{cancel:1});if(i===1)return;}}
+    if(pond&&n>=FAR&&pond<99){s.sfx('applause',{v:.5});for(let k=0;k<3;k++){World.burst(World.player.px+60+k*24,World.player.py+8+k*9,'drop',12,{c:'#d8f4ff',g:.12});await s.wait(14);}setFlag('fi_stp',99);how='The little waves go *clap, clap, clap.* The pond gives up. You are the best at this.';}
+    else if(!pond&&tries>=3||pond&&n>pond){const m=pond?n+1:9;await s.wait(30);await s.emote('player','?',40);await s.scene('fi_skip',{back:m});await s.camBack(18);setFlag('fi_stp',m);
+      if(!pond){await s.give('shinyrock',1,{text:'*Nine* skips. The stone stops next to your shoe. You look out over the pond. There is *nobody there.*',desc:false});await s.found('fi_stones');return;}
+      how=`You: *${n}.* The pond: *${m}.* It always does exactly *one more* than you.`;}
+    i=await s.choose(null,how,['One more','Enough'],{cancel:1});if(i===1)return;}}
 defFind('fi_stones',{map:'murkypond',at:[11,33],times:3,name:'THE POND SKIPS BACK',pic:PILE,note:'You skipped stones at Murky Pond. After the third one, the pond skipped one back. It was better at it than you.'});
 extendMap('murkypond',{objects:[[null,12,33,{id:'fi_stones',art:PILE,solid:true,label:'Look',talk:skipStones}]]});
 
@@ -170,11 +169,10 @@ defMap('fi_seaside',{name:'THE SMALLEST SEA',region:'murkypond',theme:'fi_sea',m
 'TTTTTTTTTTTTTTTTT'],
   exits:[{x:0,y:7,to:'murkypond',at:'fi_gap',dir:'left'}],
   objects:[['fi_smallsea',4,4,{id:'fi_smallsea',label:'Look',talk:toeDip}]]});
-async function toeDip(s){if(foundIt('fi_sea')){const i=await s.choose(null,castleUp()?'The sea. It is still here, and it is still *very small*.':'They are building a new *sand castle*. You watch your feet.',castleUp()?['Dip a toe','Just look']:['Good idea'],{cancel:1});if(i||!castleUp())return;}
-  else{await s.read(['It is the *sea*. All of it. You can walk around it.','It has waves, a pier, a lighthouse and three beach houses. All of it is just the right size for *bugs*.']);
-    const i=await s.choose(null,'Take off a shoe and dip a toe in?',['Dip a toe','Better not'],{cancel:1});if(i===1){await s.read('Two water striders wait for a good wave. You sit and watch for a while. It is the *best beach* you have ever been to.');await s.found('fi_sea');return;}}
+async function toeDip(s){if(foundIt('fi_sea')){if(!castleUp()){await s.read('They are building a new *sand castle.* You watch your feet.');return;}const i=await s.choose(null,'The sea. It is still here, and it is still *very small.*',['Dip a toe','Just look'],{cancel:1});if(i)return;}
+  else{const i=await s.choose(null,'It is the *sea.* All of it. You can walk around it.',['Dip a toe','Just look'],{cancel:1});if(i===1){await s.read('Two water striders wait for a good wave. It is the *best beach* you have ever been to.');await s.found('fi_sea');return;}}
   s.sfx('splash',{r:1.4});World.burst(World.player.px+8,World.player.py-4,'drop',8,{c:'#d8f8ff',g:.12});await s.wait(26);SEA.tide=Main.frame;s.sfx('whoosh',{v:.6,r:.8});await s.wait(44);s.sfx('splash');const had=castleUp();setFlag('fi_cas',steps());setFlag('fi_roll',!flag('fi_roll'));await s.wait(70);
-  if(!foundIt('fi_sea')){await s.read(['One toe, and the *tide comes in*.','It goes right over the sand castle.']);s.sfx('whistle',{r:2,v:.5});await s.wait(30);await s.read(['Somewhere down there, a very small *whistle* blows.','A pillbug looks at you. Then it turns over, to get a *tan* on the other side.']);await s.found('fi_sea');}
+  if(!foundIt('fi_sea')){await s.read('One toe, and the *tide comes in.* It goes right over the sand castle.');s.sfx('whistle',{r:2,v:.5});await s.wait(30);await s.read('A very small *whistle* blows. A pillbug looks at you. Then it turns over, to get a *tan* on the other side.');await s.found('fi_sea');}
   else{s.sfx('whistle',{r:2,v:.5});await s.wait(24);await s.read('The tide comes in, and the very small *whistle* blows. You say sorry.');}}
 defFind('fi_sea',{map:'fi_seaside',at:[8,10],name:'THE SMALLEST SEA',pic:()=>SEAPIC(),note:'You found a sea so small that you can walk around it. Watch your feet!'});
 const SEAPIC=()=>SEAPIC.c||(SEAPIC.c=(()=>{const k=makeCanvas(76,76),g=k.getContext('2d'),d=OBJ.fi_smallsea,p=new Px(SW,SEAH);d.art(p,{},0,2);g.drawImage(p.canvas(),-62,2);g.drawImage(p.canvas(),-62,2);return k;})());
@@ -197,18 +195,17 @@ function drawBoat(g,X0,Y0,t){const n=flag('fi_bn')||0,u=boatAt();if(n>=3){const 
   put(g,BOAT(0),X0+x-10,Y0+y-13+bob);}
 const CARDMINI=findArt('fi_cardmini',12,10,p=>{p.rect(1,1,10,8,'#fffdf4');p.rect(2,2,5,6,'#8ad8e4');p.rect(2,6,5,2,'#ecd9a0');p.rect(8,2,2,2,'#e04848');p.outline();});
 async function boatTalk(s){const n=flag('fi_bn')||0,u=boatAt();
-  if(n>=3){await s.read('*THE UNSINKABLE*, back from three trips around the world. It is a very small world.');return;}
-  if(u===null){if(!n)await s.read(['A *paper boat*. It is folded out of a math test. Somebody got a D.','On the side it says *THE UNSINKABLE*.']);
-    const i=await s.choose(null,n?'THE UNSINKABLE is ready to sail again.':'Give it a push?',['Push it off','Leave it here'],{cancel:1});if(i===1)return;
-    setFlag('fi_bs',steps());s.sfx('splash',{r:1.6,v:.6});World.burst(World.player.px+22,World.player.py+8,'drop',6,{c:'#d8f8ff',g:.12});await s.wait(20);
-    await s.read(n===2?'Off it goes, on its *longest trip* yet. This could take a while. You could go for a walk.':n?'Off it goes. It knows the way now. You could go for a *walk* until it comes back.':'Off it goes, very slowly. This will take a while. You could go for a *walk* and come back later.');return;}
-  if(u<1){await s.read(u<.45?'THE UNSINKABLE is out at sea. It is *very slow*. You could go for a walk.':u<.6?'THE UNSINKABLE has reached the *other side*. You can see it from here. You can see everything from here.':'THE UNSINKABLE is *on its way back*.');return;}
-  setFlag('fi_bs',null);
-  if(n===0){setFlag('fi_bn',1);await s.read(['THE UNSINKABLE is *back*. There is something in it.','It is a berry. It is bigger than the boat. Nobody knows how it got in there.']);await s.give('berry',1);}
-  else if(n===1){setFlag('fi_bn',2);await s.read('THE UNSINKABLE is *back*. This time it brings a very small *postcard*.');await show(s,bigPic(CARD(),3,150),()=>s.read('"THE OTHER SIDE IS NICE. WE HAVE SAND."'));}
-  else{setFlag('fi_bn',3);s.sfx('chirp');await s.read(['THE UNSINKABLE is *back*. And this time somebody is in it.','It is a *water boatman*. In a boat. Well, that makes sense.','He looks at the sea. He looks at you. You are the biggest thing he has ever seen. He wants to come with you.']);await s.bug('boatman',clamp(partyLevel()-4,12,40));await s.found('fi_boat');}}
-defFind('fi_boat',{map:'fi_seaside',at:[4,8],name:'THE UNSINKABLE',pic:()=>BOAT(0),note:'There is a paper boat on the smallest sea. You pushed it off three times. The third time it came back with a bug in it, a water boatman.',
-  tryIt:async()=>{for(let i=0;i<3;i++){World.place(World.player,3,8);World.player.dir='right';Test.picks=[0];World.interact();await Test.settle();G.stats.steps+=150;World.interact();await Test.settle();G.stats.steps+=200;World.interact();await Test.settle();}}});
+  if(n>=3){await s.read('*THE UNSINKABLE,* back from three trips around the world. It is a very small world.');return;}
+  if(u===null){const i=await s.choose(null,n?'*THE UNSINKABLE* is ready to sail again.':'A paper boat, folded out of a math test. Somebody got a D. It is called *THE UNSINKABLE.*',['Push it off','Leave it here'],{cancel:1});if(i===1)return;
+    setFlag('fi_bs',steps());s.sfx('splash',{r:1.6,v:.6});World.burst(World.player.px+22,World.player.py+8,'drop',6,{c:'#d8f8ff',g:.12});return;}
+  if(u<1){await s.read(u<.45?'*THE UNSINKABLE* is out at sea. It is *very slow.* You could go for a walk.':u<.6?'It has reached the *other side* of the world. You can see it from here. You can see everything from here.':'*THE UNSINKABLE* is on its way back.');return;}
+  // it brings something, and sails off again by itself
+  setFlag('fi_bs',n<2?steps():null);
+  if(n===0){setFlag('fi_bn',1);await s.give('berry',1,{text:'It is *back,* with a berry that is bigger than the boat. Nobody knows how it got in there.',desc:false});}
+  else if(n===1){setFlag('fi_bn',2);s.sfx('paper');await show(s,bigPic(CARD(),3,150),()=>s.read('"THE OTHER SIDE IS NICE. WE HAVE SAND."'));}
+  else{setFlag('fi_bn',3);s.sfx('chirp');await s.bug('boatman',clamp(partyLevel()-4,12,40),{text:'There is a *water boatman* in it. In a boat. Well, that makes sense. He wants to come with *you.*'});await s.found('fi_boat');}}
+defFind('fi_boat',{map:'fi_seaside',at:[4,8],name:'THE UNSINKABLE',pic:()=>BOAT(0),note:'There is a paper boat on the smallest sea. It went around the world three times. The third time it came back with a bug in it, a water boatman.',
+  tryIt:async()=>{World.place(World.player,3,8);World.player.dir='right';Test.picks=[0];World.interact();await Test.settle();for(let i=0;i<2;i++){G.stats.steps+=150;World.interact();await Test.settle();G.stats.steps+=200;World.interact();await Test.settle();}}});
 {const M=MAPS.fi_seaside;M.objects.unshift([null,4,8,{id:'fi_boat',w:2,art:findArt('fi_none',2,2,()=>{}),solid:true,label:'Look',talk:boatTalk}]);const o=OBJ.fi_smallsea.over;OBJ.fi_smallsea.over=function(g,wx,wy,t,ob){o.call(this,g,wx,wy,t,ob);drawBoat(g,wx-8,wy+6*TS-SEAH+4,t);};}
 
 // ═════════════ 4. THE FROG PIANO ═════════════
@@ -263,7 +260,7 @@ extendMap('lilyport',{objects:[['fi_frogs',FX0,FY,{id:'fi_frogs',label:'Frogs',t
   const i=await s.choose(null,old?'The *frogs* sit up straight. They know you.':'Eight *frogs* in a row, from big to small. All of them look at you.',[old?'Sing with them':'Say hello','Not now'],{cancel:1});if(i===1)return;
   const r=await s.scene('fi_choir',{});await s.camBack(16);if(!r){if(!old)await s.read('You stop. The smallest frog looks *disappointed*.');return;}
   s.sfx('applause',{v:.6});World.burst(World.player.px+8,World.player.py,'heart',5,{});await s.wait(40);
-  if(!old){await s.read(['You get the first four notes right, and the frogs sing the *rest of the song*.','Behind you, somebody in a window claps.','The frogs look very proud. The smallest one falls off its leaf.']);s.sfx('splash',{r:1.8});World.burst((FX0+7)*TS+8,FY*TS+8,'drop',10,{c:'#d8f4ff',g:.12});await s.wait(20);await s.found('fi_frogs');}}}]]});
+  if(!old){await s.read('The frogs sing the *rest of the song.* The smallest one is so proud that it falls off its leaf.');s.sfx('splash',{r:1.8});World.burst((FX0+7)*TS+8,FY*TS+8,'drop',10,{c:'#d8f4ff',g:.12});await s.wait(20);await s.found('fi_frogs');}}}]]});
 defFind('fi_frogs',{map:'lilyport',at:[33,38],name:'EIGHT FROGS',pic:()=>FROG[0](2),note:'There are eight frogs in the water, and every one is a note. You played four notes on them. They knew the rest of the song.',tryIt:async()=>{World.place(World.player,33,38);World.player.dir='down';await Test.run(2);Test.picks=[0];World.interact();await Test.settle();}});
 
 // ═════════════ 5. THE SWITCH ═════════════
@@ -283,13 +280,13 @@ const fishOver=(g,wx,wy,t)=>{const on=flag('fi_sw'),q=FISH.sing?Main.frame-FISH.
   if(on)for(let i=0;i<(sing?7:3);i++){const n=sing?70:120,k=((t+i*(n/(sing?7:3)))%n)/n,x=mx-5-k*12+Math.sin(k*10+i*2)*3,y=my-3-k*36,r=1.2+(i%3)*.8;if(k>.93){px(g,x-3,y,1,1,'#e8fbff');px(g,x+3,y,1,1,'#e8fbff');px(g,x,y-3,1,1,'#e8fbff');continue;}g.strokeStyle='#d8f4ff';g.lineWidth=1;g.beginPath();g.arc(x,y,r+1,0,7);g.stroke();px(g,x-r*.5,y-r*.5,1,1,'#ffffff');}
   if(sing&&t%22===0&&World.parts.length<60)World.parts.push({k:'note',x:mx-6,y:my-6,vx:-.35,vy:-.6,t:0,life:50});};
 const switchTalk=async s=>{const on=flag('fi_sw');
-  const i=await s.choose(null,on?'The switch from before. It is *on*.':foundIt('fi_switch')?'The switch from before. It is *off*.':['A light switch with *tape* over it.','Somebody wrote on the tape: WHAT DOES THIS DO?'],[on?'Turn it off':'Turn it on','Leave it alone'],{cancel:1});if(i===1)return;
+  const i=await s.choose(null,on?'The switch from before. It is *on*.':foundIt('fi_switch')?'The switch from before. It is *off*.':'A light switch with tape over it. The tape says: *"WHAT DOES THIS DO?"*',[on?'Turn it off':'Turn it on','Leave it alone'],{cancel:1});if(i===1)return;
   s.sfx('lever');setFlag('fi_sw',on?0:1);s.refresh();await s.wait(24);if(!on){s.sfx('rumble',{v:.5,r:.7});s.shake(1.5,24);for(let x=2;x<11;x+=2)World.burst(x*TS+8,2*TS,'dust',2,{c:'#d8ccb0'});await s.wait(30);}
-  if(on)await s.read('*Click.* Up on the roof, it goes quiet.');else{setFlag('fi_swn',1);await s.read(foundIt('fi_switch')?'*Click.* Up on the roof, somebody clears their throat.':['*Click.* The light in here stays the same.','But something very heavy just moved. *Up on the roof.*']);}};
+  if(on)await s.read('*Click.* Up on the roof, it goes quiet.');else{setFlag('fi_swn',1);await s.read(foundIt('fi_switch')?'*Click.* Up on the roof, somebody clears their throat.':'*Click.* Something very heavy just moved. *Up on the roof.*');}};
 extendMap('lily_tackle',{objects:[0,1].map(on=>[null,11,1,{id:'fi_switch'+on,if:on?'fi_sw':'!fi_sw',art:SWITCH[on],solid:true,oy:-4,label:'Look',talk:switchTalk}])});
 extendMap('lilyport',{objects:[[null,34,17,{id:'fi_fish',art:findArt('fi_none2',2,2,()=>{}),solid:true,usable:false,over:fishOver}]],
   enter:{if:()=>flag('fi_swn')&&flag('fi_sw')&&Math.abs(World.player.x-36)<5&&Math.abs(World.player.y-20)<4,run:async s=>{setFlag('fi_swn',0);await s.wait(20);FISH.sing=Main.frame;s.sfx('fi_fish');if(foundIt('fi_switch'))return;
-    s.face('player','up');await s.emote('player','?',30);await s.pan(36,14,50);await s.wait(330);await s.read(['The big fish on the roof is *singing*. It only knows one song.','Nobody in town looks up. So this has happened before.']);await s.camBack(30);await s.found('fi_switch');}}});
+    s.face('player','up');await s.emote('player','?',30);await s.pan(36,14,50);await s.wait(200);await s.read('The big fish on the roof is *singing.* Nobody in town looks up. So this has happened before.');await s.camBack(30);await s.found('fi_switch');}}});
 defFind('fi_switch',{map:'lily_tackle',at:[11,2],name:'WHAT DOES THIS DO?',pic:()=>SWITCH[0](),note:'You found a light switch in the tackle shop. It makes the fish on the roof sing.',
   tryIt:async()=>{World.place(World.player,11,2);World.player.dir='up';Test.picks=[0];World.interact();await Test.settle();Script.run(s=>s.warp('lilyport',36,20,'down'));await Test.settle();await Test.settle();}});
 
@@ -345,10 +342,10 @@ Scenes.register('fi_shade',{
     if(w<0){TO('<',26,150+Math.sin(t*.1)*2,40,'#fff8d0','center');TO('>',GW-26,150+Math.sin(t*.1)*2,40,'#fff8d0','center');TO(SHADES[this.i].n,GW/2,302,26,'#fff8d0','center');}
     UI.footer([['a',this.i===5?'Wave':'Move it'],['b','Stop']]);}});
 extendMap('lily_light',{objects:[[null,8,8,{id:'fi_shadow',art:STOOL,flat:true,solid:false,label:'Look',over(g,x,y){put(g,HOWTO(),x+12,y+4);},talk:async s=>{
-  if(lilySky()==='day'){await s.read(['A small stool, with two feet painted on it, right in front of the big light.','It is too *bright* outside for this. Come back in the *evening*.']);return;}
-  const i=await s.choose(null,foundIt('fi_shadow')?'The stool in front of the big light. Your *hands* are ready.':['A small *stool*, right in front of the big light. Two feet are painted on it.','Next to it is a drawing: how to make a rabbit with your hands.'],['Step up','Not now'],{cancel:1});if(i===1)return;
+  if(lilySky()==='day'){await s.read('A stool in front of the big light. It is too *bright* outside for this. Come back in the *evening.*');return;}
+  const i=await s.choose(null,foundIt('fi_shadow')?'The stool in front of the big light. Your *hands* are ready.':'A *stool* in front of the big light, and a drawing: how to make a *rabbit* with your hands.',['Step up','Not now'],{cancel:1});if(i===1)return;
   s.sfx('hop');await s.fadeOut(12);const p=s.scene('fi_shade',{});await s.fadeIn(12);const n=await p;s.refresh();
-  if(!foundIt('fi_shadow')){if(n<2){await s.read('You step down. You can make *more animals* than that.');return;}await s.read(['Down in town, everybody is still *looking up* at the clouds.','Somebody shouts: "Do the *rabbit* again!"']);await s.found('fi_shadow');}}}]]});
+  if(!foundIt('fi_shadow')){if(!n)return;await s.read('Down in town, somebody shouts: "Do the *rabbit* again!"');await s.found('fi_shadow');}}}]]});
 defFind('fi_shadow',{map:'lily_light',at:[8,8],name:'A RABBIT AS BIG AS A HILL',pic:()=>SHADES[0].art(0),note:'You made animals out of shadows, with your hands in front of the big light. The whole town saw them on the clouds.'});
 
 // ═════════════ 7. A TALE OF A HAT ═════════════
@@ -367,7 +364,7 @@ const BIGPOST=[0,1].map(f=>findArt('fi_bigpost'+f,96,110,p=>{const h=ramp('#9a6a
   if(f){p.ball(48,66,22,14,h,{dither:.4});p.rect(20,46,56,8,null);p.rect(20,46,56,7,'#fffbe8');p.ell(48,55,29,5,h[3]);p.ell(48,55,22,3.4,h[0]);for(const[x,y]of[[30,40],[62,36],[48,47],[72,48]]){p.ball(x,y,5,4,ramp('#f8c830'));p.rect(x-1,y-4,2,8,'#2a2430');p.rect(x+3,y-3,1,6,'#2a2430');p.ell(x-2,y-6,2.6,2.6,'#dcecf8');p.ell(x+2,y-6.4,2.6,2.6,'#dcecf8');}}
   else{p.ell(48,65,31,6,h[1]);p.ball(48,54,20,16,h,{dither:.5});p.ell(48,65,31,5,h[3]);p.ell(48,63,20,4,h[2]);p.rect(28,55,41,6,'#5a3a28');p.poly([[62,46],[72,30],[68,50]],'#d84848');p.line(64,48,71,33,'#f08880');}
   const t='#8a7a5c';for(const[y,w]of[[82,60],[89,68],[96,44]])for(let x=0;x<w;x++)if((x*5+y)%8>1)p.rect(48-w/2+x,y,1,2,t);p.outline();}));
-const posterTalk=async s=>{const f=foundIt('fi_hat')?1:0;if(!f)setFlag('fi_hp1',1);s.sfx('paper');await show(s,g=>{bigPic(BIGPOST[f](),2,150)(g);if(g>10){H(f?'FOUND':'LOST',GW/2,82,30,f?'#3a8a4c':'#c03838','center');}},()=>s.read(f?['FOUND: *MY HAT*. It has bees in it now.','It is their house. Please *knock*. Thank you. LEOPOLD']:['LOST: *MY HAT*. Brown. Warm. A good listener.','I had it at the pond. If you find it, tell LEOPOLD at the *inn*.']));};
+const posterTalk=async s=>{const f=foundIt('fi_hat')?1:0;if(!f)setFlag('fi_hp1',1);s.sfx('paper');await show(s,g=>{bigPic(BIGPOST[f](),2,150)(g);if(g>10){H(f?'FOUND':'LOST',GW/2,82,30,f?'#3a8a4c':'#c03838','center');}},()=>s.read(f?'FOUND: *MY HAT.* It is a house for bees now. Please *knock.* LEOPOLD':'LOST AT THE POND: *MY HAT.* Brown. Warm. A good listener. LEOPOLD, at the *inn*'));};
 extendMap('lilyport',{objects:[0,1].map(f=>[null,15,44,{id:'fi_poster'+f,if:()=>!!foundIt('fi_hat')===!!f,art:POSTER[f],solid:true,label:'Read',talk:posterTalk}])});
 // the hat
 const HATNEST=[0,1].map(f=>findArt('fi_hatnest'+f,26,24,p=>{const h=ramp('#9a6a40');p.ell(13,20,10,2.6,SH);p.ball(13,14.5,8,6.4,h,{dither:.4});p.rect(3,5,20,4,null);p.ell(13,10,11,3,h[3]);p.ell(13,10,8,2,h[0]);p.line(5,15,21,15,'#5a3a28',2);p.poly([[19,14],[24,7],[22,15]],'#d84848');p.ell(11,9.6,2,1.4,'#f8c830');p.set(11,9,'#2a2430');
@@ -375,21 +372,18 @@ const HATNEST=[0,1].map(f=>findArt('fi_hatnest'+f,26,24,p=>{const h=ramp('#9a6a4
 const BUZZ={t:-999};
 const nestOver=(g,wx,wy,t)=>{const q=Main.frame-BUZZ.t,out=q>=0&&q<170,n=out?26:4;for(let i=0;i<n;i++){const a=t*(.05+(i%5)*.011)+i*2.3,k=out?Math.min(1,q/24)*(q>130?(170-q)/40:1):1,r=out?6+(i%6)*7*k:5+i*2.4,x=wx+8+Math.cos(a)*r,y=wy+(out?-4:1)+Math.sin(a*1.3+i)*r*.55-(out?k*8:3);px(g,x-1,y,3,2,'#f8c830');px(g,x,y,1,2,'#2a2430');if((t+i)&2)px(g,x-1,y-1,2,1,'#f0f8ff');else px(g,x,y-2,1,2,'#f0f8ff');}};
 extendMap('murkypond',{objects:[0,1].map(f=>[null,24,7,{id:'fi_hatnest'+f,if:()=>!!foundIt('fi_hat')===!!f,art:HATNEST[f],over:nestOver,solid:true,label:'Look',talk:async s=>{
-  if(f){await s.read('There is a tiny sign now. It says: *PLEASE KNOCK*.');const i=await s.choose(null,'Knock?',['Knock','Tiptoe away'],{cancel:1});if(i===0){s.sfx('knock',{r:1.5});await s.wait(40);s.sfx('buzz',{v:.5});await s.read('Bzz. That was a *friendly* one.');}return;}
-  setFlag('fi_hp2',1);await s.read(['A brown *hat*, upside down in the grass. It is full of *bumblebees*.','One of them looks up at you, like you forgot to knock.']);
-  const i=await s.choose(null,'Pick up the hat?',['Pick it up','Leave it'],{cancel:1});if(i===1)return;
-  s.sfx('swarm');BUZZ.t=Main.frame;await s.wait(90);await s.emote('player','!',30);await s.wait(40);await s.read('You put it back. *Very* gently. They go inside again.');}}])});
+  if(f){const i=await s.choose(null,'There is a tiny sign now. It says: *PLEASE KNOCK.*',['Knock','Tiptoe away'],{cancel:1});if(i===0){s.sfx('knock',{r:1.5});await s.wait(40);s.sfx('buzz',{v:.5});await s.read('Bzz. That was a *friendly* one.');}return;}
+  setFlag('fi_hp2',1);const i=await s.choose(null,'A brown *hat,* upside down in the grass. It is full of *bumblebees.*',['Pick it up','Leave it'],{cancel:1});if(i===1)return;
+  s.sfx('swarm');BUZZ.t=Main.frame;await s.wait(90);await s.emote('player','!',30);await s.wait(40);}}])});
 // and the man
-const leoTalk=async s=>{const L='fi_leo';if(foundIt('fi_hat')){await s.say(L,pick(["I went to visit them. I knocked. They let me look inside. It's *much* neater in there than when it was mine.",'Last night somebody turned me *off*, to save power. I don\'t mind. It\'s a good lamp.','I sent them a card. They *ate* it.']));return;}
-  if(!flag('fi_hp2')){await s.say(L,flag('fi_leo1')?'No news of my *hat*? Okay. I\'ll be here, next to the good chair.':['I lost my *hat*. It blew off, over at the pond.',"This? This isn't my hat. This is a *lamp*."]);setFlag('fi_leo1',1);return;}
-  await s.say(L,flag('fi_leo1')||flag('fi_hp1')?'You have a face like somebody who *found a hat*.':['I lost my hat, over at the pond. A brown one. This is just a *lamp*.','Wait. You have a face like somebody who *found* it.']);
-  const i=await s.choose(L,'Is my hat *okay?*',["It's full of bees",'I didn\'t find it'],{cancel:1});if(i===1){await s.say(L,'Ah. My mistake. You just have *that kind* of face.');return;}
-  await s.emote(L,'!',40);await s.say(L,'*Bees?* In my hat?');await s.wait(50);const k=await s.choose(L,'...Do they look happy?',['Very happy','They look busy'],{cancel:0});
-  await s.say(L,[k?'Busy is how a bee looks *when* it is happy.':'Good. That is good. It was always a happy hat.',"Then it's *their* hat. I couldn't just throw somebody out of a hat.",'Here, take my *honey*. I was going to put it on toast. Now it would feel like stealing from the neighbors.']);
-  await s.give('honey',1);await s.found('fi_hat');s.refresh();};
+const leoTalk=async s=>{const L='fi_leo';if(foundIt('fi_hat')){await s.say(L,pick(["I went to visit. I knocked. It's *much* neater in there than when it was mine.",'Last night somebody turned me *off*, to save power. I don\'t mind. It\'s a good lamp.','I sent them a card. They *ate* it.']));return;}
+  if(!flag('fi_hp2')){await s.say(L,flag('fi_leo1')?'No news of my *hat*? Okay. I\'ll be here, next to the good chair.':"I lost my *hat,* over at the pond. This? This isn't my hat. This is a *lamp.*");setFlag('fi_leo1',1);return;}
+  const i=await s.choose(L,'I lost my hat. And you have a face like somebody who *found a hat.*',["It's full of bees",'I didn\'t find it'],{cancel:1});if(i===1){await s.say(L,'Ah. You just have *that kind* of face.');return;}
+  await s.emote(L,'!',40);await s.say(L,"*Bees?* Then it's *their* hat. I couldn't just throw somebody out of a hat.");
+  await s.give('honey',1,{text:'He gives you his *honey.* From now on it would feel like stealing from the neighbors.',desc:false});await s.found('fi_hat');s.refresh();};
 extendMap('lily_inn',{npcs:[{id:'fi_leo',x:13,y:4,dir:'right',noturn:false,if:()=>!flag('c2_night')&&G.quest!=='c2_inn',talk:leoTalk}]});
 defFind('fi_hat',{map:'lily_inn',at:[13,5],name:'THE HAPPY HAT',pic:HATNEST[0],note:'You found Leopold\'s lost hat at the pond. Bumblebees live in it now. He let them keep it.',
-  tryIt:async()=>{Script.run(s=>s.warp('lilyport',15,43,'down'));await Test.settle();World.player.dir='down';World.interact();await Test.settle();Script.run(s=>s.warp('murkypond',24,8,'up'));await Test.settle();World.player.dir='up';Test.picks=[0];World.interact();await Test.settle();Script.run(s=>s.warp('lily_inn',13,5,'up'));await Test.settle();World.player.dir='up';Test.picks=[0,0];World.interact();await Test.settle();}});
+  tryIt:async()=>{Script.run(s=>s.warp('lilyport',15,43,'down'));await Test.settle();World.player.dir='down';World.interact();await Test.settle();Script.run(s=>s.warp('murkypond',24,8,'up'));await Test.settle();World.player.dir='up';Test.picks=[0];World.interact();await Test.settle();Script.run(s=>s.warp('lily_inn',13,5,'up'));await Test.settle();World.player.dir='up';Test.picks=[0];World.interact();await Test.settle();}});
 
 // ═════════════ 8. THE BUCKET WITH A WINDOW ═════════════
 const BUCKET=findArt('fi_bucket',22,24,p=>{const c=ramp('#8a9cb4');p.ell(11,21,9,2.2,SH);p.poly([[3,8],[19,8],[16,21],[6,21]],c[2]);p.poly([[3,8],[7,8],[8,21],[6,21]],c[3]);p.poly([[16,8],[19,8],[16,21],[14,21]],c[1]);p.line(4,13,18,13,c[1]);p.ell(11,8,8,3,c[4]);p.ell(11,8,6.6,2.2,'#3a78a0');p.ell(10,7.6,3.4,1,'#8ad8e8');p.path([[3,8],[5,1],[17,1],[19,8]],c[1]);p.rect(8,0,6,2,'#a86c40');p.outline();});
@@ -410,16 +404,16 @@ const RIM=findArt('fi_rim',240,216,p=>{const w=ramp('#7a4e38'),c=ramp('#8a9cb4')
   for(let y=0;y<216;y++)for(let x=0;x<240;x++){const d=Math.hypot(x-120,y-82);if(d<76)p.set(x,y,null);else if(d<92){const a=Math.atan2(y-82,x-120),l=Math.cos(a+2.3),k=clamp(Math.round(2+l*1.8),0,4);p.set(x,y,d<77.4?c[0]:d>90.6?'#20242c':d>87?c[Math.min(4,k+1)]:d<80?c[Math.max(0,k-1)]:c[k]);}else if(d<98)p.set(x,y,w[0]);}
   for(let i=0;i<12;i++){const a=i/12*TAU;p.ell(120+Math.cos(a)*84,82+Math.sin(a)*84,1.6,1.6,c[4]);}});
 const THINGS=[
-  {x:88,n:'A small house',say:['A *caddisfly larva*. It builds its house out of anything it can find.','This one found seven *buttons* and a key.']},
-  {x:190,n:'A teacup',say:['A *diving beetle* lives in the teacup. It brings its own air, in a bubble.','You wonder who dropped the tea.']},
+  {x:88,n:'A small house',say:['A *caddisfly larva.* It built its house out of seven *buttons* and a key.']},
+  {x:190,n:'A teacup',say:['A *diving beetle* lives in the teacup. It brings its own air, in a *bubble.*']},
   {x:258,n:'Something shiny',coin:1},
-  {x:372,n:'A strong swimmer',say:['A *backswimmer*. It swims on its back, all its life.','It must think that *you* are upside down.']},
-  {x:458,n:'A dead leaf',say:['An old brown leaf. Nothing special.','...The leaf is *looking* at you. It is a giant water bug.']},
-  {x:540,n:'A fish',say:['A fish looks up at you. It has been looking at you *the whole time*.','To the fish, you are the one in the bucket.']}];
+  {x:372,n:'A strong swimmer',say:['A *backswimmer.* It thinks that *you* are upside down.']},
+  {x:458,n:'A dead leaf',say:['An old brown leaf. Nothing special.','The leaf is *looking* at you. It is a giant water bug.']},
+  {x:540,n:'A fish',say:['A fish. To the fish, *you* are the one in the bucket.']}];
 Scenes.register('fi_glass',{
   enter(){this.x=20+75;this.seen=new Set();this.leaf=0;this.f0=Main.frame;this.busy=false;},
   near(){const o=THINGS.find(o=>Math.abs(o.x-this.x)<26&&!(o.coin&&flag('fi_coins')));return o||null;},
-  look(){const o=this.near();if(!o||this.busy)return;this.busy=true;Script.run(async s=>{if(o.coin){const i=await s.choose(null,'Something down there is *shiny*.',['Reach in','Leave it'],{cancel:1});if(i===0){s.sfx('splash');setFlag('fi_coins',1);await s.read('Your sleeve is wet, all the way up to your shoulder.');await s.money(60);}}else{Sfx('bubble');if(o===THINGS[4]&&this.leaf)await s.read('It is still looking at you. You are *still* looking at it.');else if(o===THINGS[4]){await s.read(o.say[0]);this.leaf=1;Sfx('pop',{r:.7});await s.read(o.say[1]);}else await s.read(o.say);}this.seen.add(o.x);this.busy=false;});},
+  look(){const o=this.near();if(!o||this.busy)return;this.busy=true;Script.run(async s=>{if(o.coin){const i=await s.choose(null,'Something down there is *shiny*.',['Reach in','Leave it'],{cancel:1});if(i===0){s.sfx('splash');setFlag('fi_coins',1);await s.money(60);}}else{Sfx('bubble');if(o===THINGS[4]&&this.leaf)await s.read('It is still looking at you. You are *still* looking at it.');else if(o===THINGS[4]){await s.read(o.say[0]);this.leaf=1;Sfx('pop',{r:.7});await s.read(o.say[1]);}else await s.read(o.say);}this.seen.add(o.x);this.busy=false;});},
   update(){if(Test.fast){if(this.t>3)Scenes.pop(9);return;}if(this.busy)return;if(Input.pressed('b')){Scenes.pop(this.seen.size);return;}
     const h=Input.hold,l=Input.held('left')||h&&h.x<150&&h.y<GH-30,r=Input.held('right')||h&&h.x>330&&h.y<GH-30;if(l||r){this.x=clamp(this.x+(r?1.7:-1.7),84,PW-82);if(this.t%26===0)Sfx('drip',{v:.3,r:.7});}
     if(Input.pressed('a')||Input.tap&&Input.tap.y<GH-30&&Input.tap.x>=150&&Input.tap.x<=330){Input.tap=null;this.look();}},
@@ -439,7 +433,7 @@ Scenes.register('fi_glass',{
 extendMap('lily_boats',{objects:[[null,9,8,{id:'fi_bucket',art:BUCKET,solid:false,label:'Look',talk:async s=>{
   const i=await s.choose(null,foundIt('fi_bucket')?'The bucket with the *window* in it.':'A bucket with a hole in the bottom. Somebody put *glass* in the hole.',['Look through it','Leave it'],{cancel:1});if(i===1)return;
   s.sfx('splash',{r:.8,v:.6});await s.fadeOut(12);const p=s.scene('fi_glass',{});await s.fadeIn(12);const n=await p;s.refresh();
-  if(!foundIt('fi_bucket')){if(n<3){await s.read('You pull the bucket out. There was *more* down there.');return;}await s.read('Your face has a round red mark from the bucket. It was *worth it*.');await s.found('fi_bucket');}}}]]});
+  if(!foundIt('fi_bucket')){if(!n)return;await s.read('Your face has a round red mark from the bucket. It was *worth it.*');await s.found('fi_bucket');}}}]]});
 defFind('fi_bucket',{map:'lily_boats',at:[9,8],name:'A BUCKET WITH A WINDOW',pic:BUCKET,note:'The bucket in the boathouse has a glass bottom. You looked at the harbor through it. Everybody down there was busy, except the fish.'});
 
 // ═════════════ 9. THE ORANGE TREE ═════════════
@@ -458,10 +452,10 @@ const treeOver=(g,wx,wy,t)=>{const q=Main.frame-FLY.t,X0=wx-24,Y0=wy-46,fly=q>=0
   else for(const[x,y,i]of PERCH){if(i%2)continue;const w=hash2(i,70)*40,up=ease.inOut(clamp((q-w)/70,0,1))*(1-ease.inOut(clamp((q-330-w)/70,0,1))),a=i*2.399+q*(.018+hash2(i,71)*.014)*(i%4?1:-1),R=26+hash2(i,72)*92,ox=32+Math.cos(a)*R,oy=14+Math.sin(a)*R*.62+Math.sin(q*.07+i)*6;put(g,MON(up<.02?2:[0,1,0,1,2,1][((q>>2)+i)%6]),X0+lerp(x,ox,up)-5,Y0+lerp(y,oy,up)-3);}
   if(FLY.head>=0){const p=World.player;if(steps()-FLY.head>14||World.map.id!=='safaripark'){FLY.head=-1;for(let i=0;i<4;i++)World.burst(p.px+8,p.py-8,'spark',1,{c:'#f8a848'});}else put(g,MON(t%90<20?1:t%90<30?2:0),p.px+3,p.py-13-(p.z||0));}};
 extendMap('safaripark',{objects:[[null,18,45,{id:'fi_orange',if:parkFree,art:BARE,over:treeOver,solid:true,label:'Look',talk:async s=>{if(Main.frame-FLY.t<FLYT)return;const old=foundIt('fi_orange');
-  const i=await s.choose(null,old?'The orange tree. The leaves are *breathing*.':['A tree with *orange* leaves.','The leaves are breathing.'],['Clap your hands','Stand very still','Walk on'],{cancel:2});if(i===2)return;
-  if(i===0){s.sfx('knock',{r:1.8});await s.wait(12);FLY.t=Main.frame;s.sfx('rustle');s.sfx('whoosh',{v:.7});await s.wait(110);s.sfx('swarm',{v:.35});if(!old)await s.read('They are not leaves. They are *monarch butterflies*. All of them.');await s.wait(300);s.sfx('rustle',{v:.6});await s.wait(26);}
-  else{await s.wait(120);if(!old)await s.read('You stand very still. One leaf opens. It is a *butterfly*. They all are.');await s.wait(60);}
-  FLY.head=steps();s.sfx('land',{r:1.6,v:.5});await s.wait(24);if(!old){await s.read(i===0?'They come back and sit down again. One of them picks *your head*.':'One of them flies over and sits down on *your head*. It thinks you are a tree. You are proud.');await s.found('fi_orange');}}}]]});
+  const i=await s.choose(null,old?'The orange tree. The leaves are *breathing*.':'A tree with *orange* leaves. The leaves are *breathing.*',['Clap your hands','Stand very still','Walk on'],{cancel:2});if(i===2)return;
+  if(i===0){s.sfx('knock',{r:1.8});await s.wait(12);FLY.t=Main.frame;s.sfx('rustle');s.sfx('whoosh',{v:.7});await s.wait(110);s.sfx('swarm',{v:.35});if(!old)await s.read('They are not leaves. They are *monarch butterflies.* All of them.');await s.wait(Math.max(0,FLY.t+410-Main.frame));s.sfx('rustle',{v:.6});await s.wait(26);}
+  else{await s.wait(120);if(!old)await s.read('One leaf opens. It is a *butterfly.* They *all* are.');await s.wait(60);}
+  FLY.head=steps();s.sfx('land',{r:1.6,v:.5});await s.wait(24);if(!old){await s.read(i===0?'They all come back. One of them picks *your head.*':'One of them sits down on *your head.* It thinks you are a tree. You are proud.');await s.found('fi_orange');}}}]]});
 defFind('fi_orange',{map:'safaripark',at:[18,46],name:'THE ORANGE TREE',pic:()=>TREEPIC(),note:'You found a tree full of orange leaves in the safari park. The leaves were butterflies.'});
 
 // ═════════════ 10. THE SNAIL BUSH ═════════════
@@ -482,11 +476,11 @@ SPOTS.forEach(([x,y],i)=>{const here=()=>parkFree()&&spotNow()===i;extendMap('sa
   [null,x,y,{id:'fi_snail'+i,if:here,w:2,size:[48,37],art:p=>SNAIL(p,0),draw:(g,x,y,t)=>{const q=Main.frame-SHY.t;put(g,SNAILF(q>=0&&q<70?2:t%170<9||t%170>20&&t%170<27?1:0),x-8,y-36);},solid:true,label:'Look',talk:snailTalk}]]});});
 async function snailTalk(s){let n=flag('fi_sn')||0;if(!flag('fi_ss')){n++;setFlag('fi_sn',n);setFlag('fi_ss',1);}
   if(foundIt('fi_hedge')){await s.read(pick(['The bush looks away. It is trying very hard to be a *bush*.','The bush is standing here today. It was *not here* before.']));return;}
-  if(n<2){await s.read(['A bush, cut into the shape of a *snail*. It has two flowers for eyes.','Somebody here is very good with scissors.']);return;}
-  if(n===2){await s.read(['The snail bush. Wasn\'t it *somewhere else* last time?','The grass behind it is very short. In a line.']);return;}
-  s.sfx('crunch');await s.wait(30);const i=await s.choose(null,['*Crunch.* That was the bush.','It is eating the lawn. There is no gardener.'],['Pat it','Let it eat'],{cancel:1});if(i===1)return;
+  if(n<2){await s.read('A bush in the shape of a *snail.* Somebody here is very good with scissors.');return;}
+  if(n===2){await s.read('The snail bush. Wasn\'t it *somewhere else* last time?');return;}
+  s.sfx('crunch');await s.wait(30);const i=await s.choose(null,'*Crunch.* The bush is eating the lawn. There is *no gardener.*',['Pat it','Let it eat'],{cancel:1});if(i===1)return;
   s.sfx('rustle');World.burst(World.player.px+8,World.player.py-4,'leaf',8,{});SHY.t=Main.frame;await s.wait(80);
-  await s.read(['It pulls in its eyes. Then, very slowly, it puts them out again.','It shakes itself, and some *leaves* fall off. You think they are for you.']);await s.give('leafwrap',2);await s.found('fi_hedge');}
+  await s.give('leafwrap',2,{text:'It pulls in its eyes. Then it puts them out again. Some *leaves* fall off. You think they are for you.',desc:false});await s.found('fi_hedge');}
 extendMap('safaripark',{enter:{if:()=>flag('fi_ss'),run:async s=>{setFlag('fi_ss',0);setFlag('fi_sp',(spotNow()+1+(steps()%3))%SPOTS.length);s.refresh();}}});
 defFind('fi_hedge',{map:'safaripark',at:[34,11],name:'THE BUSH THAT EATS',pic:findArt('fi_snailpic',48,37,p=>SNAIL(p,0)),note:'There is a bush in the park that is never where you left it. You patted it, and it gave you some leaves.',
   tryIt:async()=>{for(let i=0;i<3;i++){const[x,y]=SPOTS[spotNow()];World.place(World.player,x,y+1);World.player.dir='up';Test.picks=[0];World.interact();await Test.settle();if(i<2){Script.run(s=>s.warp('safaripark',30,46,'up'));await Test.settle();await Test.settle();}}}});
@@ -513,13 +507,13 @@ Scenes.register('fi_warp',{modal:true,
     X.drawImage(BIGFRAME(),0,0);for(let i=0;i<11;i++)for(const x of[53,185]){const on=((t>>3)+i)%3===0;px(X,x,34+i*14,3,3,on?'#fffbe0':'#e8a848');}X.restore();
     TO('<',46,206+Math.sin(t*.1)*2,40,'#fff8d0','center');TO('>',GW-46,206+Math.sin(t*.1)*2,40,'#fff8d0','center');const s=WARPS[w];cutRect(GW/2-90,364,180,34,'#fff6d8',4);T(s,GW/2,388,24,'#5a2030','center');UI.footer([['a',w===6?'Look':'Jump'],['b','Stop']]);}});
 extendMap('salpalace',{objects:[[null,3,14,{id:'fi_mirror',w:2,art:MIRROR,over:mirrorOver,solid:true,label:'Look',talk:async s=>{const old=foundIt('fi_mirror');
-  const i=await s.choose(null,old?'The funny mirror. It has a *knob* on the side.':['A mirror from a *carnival*. Something is wrong with you in it.','There is a *knob* on the side.'],['Turn the knob','Walk away'],{cancel:1});if(i===1)return;
-  const n=await s.scene('fi_warp',{});if(old)return;if(n<4){await s.read('The knob can turn *more* than that.');return;}
-  await s.read(n>=9?['The last one was just you. Then the you in the mirror *jumped*.','You did not jump.']:'You check your arms and your legs. All of them are *normal* again. Probably.');await s.found('fi_mirror');}}]]});
+  const i=await s.choose(null,old?'The funny mirror. It has a *knob* on the side.':'A mirror from a *carnival.* There is a *knob* on the side.',['Turn the knob','Walk away'],{cancel:1});if(i===1)return;
+  const n=await s.scene('fi_warp',{});if(old)return;if(!n)return;
+  await s.read(n>=9?'The last one was just you. Then the you in the mirror *jumped.* You did not jump.':'You check your arms and your legs. All of them are *normal* again. Probably.');await s.found('fi_mirror');}}]]});
 defFind('fi_mirror',{map:'salpalace',at:[3,15],name:'TOO MANY YOUS',pic:MIRROR,note:'There is a carnival mirror in the palace. You turned the knob on it. After that, you counted your arms and legs.'});
 
 // ═════════════ SOMEBODY WHO HEARD SOMETHING ═════════════
-extendMap('lilyport',{npcs:[{id:'fi_sis',sprite:'woman1',name:'MARLA',x:25,y:14,dir:'left',if:()=>lilySky()!=='day',talk:async s=>{await s.say('fi_sis',foundIt('fi_sea')?'You have *sand* in your hair. ...Wait. My sister was telling the *truth?*':['My sister says she found a *sea* so small, you can walk around it. She won\'t say where.','Last week she said our cat can count. So I don\'t know.']);}}]});
+extendMap('lilyport',{npcs:[{id:'fi_sis',sprite:'woman1',name:'MARLA',x:25,y:14,dir:'left',if:()=>lilySky()!=='day',talk:async s=>{await s.say('fi_sis',foundIt('fi_sea')?'You have *sand* in your hair. ...Wait. My sister was telling the *truth?*':'My sister found a *sea* that you can walk around. She also says our cat can *count.*');}}]});
 
 // ═════════════ THEY COME BY: A VERY SMALL ISLAND ═════════════
 // A bush, a mailbox, a sign. The sign is telling the truth.
@@ -543,19 +537,18 @@ defHappening('fi_isle',{maps:['murkypond','lilyport'],weight:8,name:'I AM NOT AN
       if(v.up>0){const q=ease.out(v.up);g.save();g.beginPath();g.rect(x-30,yy-60,60,62);g.clip();put(g,TURT(!v.eye?0:t%130<7?3:v.fl?2:1),x-19+(1-q)*14,yy-20+(1-q)*20);g.restore();}
       g.drawImage(ISLE((t>>5)%2),0,0,72,45,Math.round(x-4),Math.round(yy-42),72,45);if(v.fl){g.save();g.translate(Math.round(x+20),Math.round(yy+1));g.rotate(1.15+Math.sin(t*.2)*.4);g.drawImage(FLIP(0),-18,-9);g.restore();}
       px(g,x-2,yy+2,66,1,'#d8f0ff');g.globalAlpha=1;},
-    wish:async s=>{await s.read('A small *island* floats by. It has a bush, a mailbox and a sign.');const i=await s.choose(null,'You can almost read the sign.',['Lean over and read it','Let it float'],{cancel:1});if(i){await s.read('The island floats on. The little flag is up. Somebody has *mail*.');return;}
+    wish:async s=>{const i=await s.choose(null,'A small *island* floats by. It has a bush, a mailbox and a sign.',['Read the sign','Let it float'],{cancel:1});if(i){await s.read('The little flag on the mailbox is up. The island has *mail.*');return;}
       await s.read('*"I AM NOT AN ISLAND."*');await s.wait(30);v.go=1;s.sfx('bubble');await s.wait(50);v.eye=1;s.sfx('pop',{r:.6});await s.wait(40);
-      const j=await s.choose(null,'It looks at you.',['Wave','Say sorry']);if(j===0){v.fl=1;s.sfx('splash',{v:.5});await s.wait(60);await s.read('The island *waves back*.');}else await s.read('It nods. This happens to it a *lot*.');
+      const j=await s.choose(null,'',['Wave','Say sorry']);if(j===0){v.fl=1;s.sfx('splash',{v:.5});await s.wait(60);await s.read('The island *waves back.*');}else await s.read('It nods. This happens to it a *lot*.');
       await h.seen(s,'fi_isle');v.fl=0;v.eye=0;v.go=0;}});}});
 
 // ═════════════ AND A VERY SMALL HOUSE ═════════════
 defHappening('fi_caddis',{maps:['murkypond','lilyport'],weight:8,name:'A HOUSE GOES FOR A WALK',pic:'bug:caddis',note:'You met a caddisfly larva that carries its house around. It is always home.',
   run(h){const at=h.spot({min:3,max:7,wet:true,ok:(x,y)=>World.kind(x,y)!=='water'});if(!at)return false;
     h.guest({id:'fi_cad',bugSprite:'caddis',name:'CADDISFLY LARVA',x:at[0],y:at[1],go:'wander',speed:46,life:3600,talk:async(s,e)=>{
-      await s.read(['A very small *house* is walking by. A caddisfly larva lives in it. It built the house itself.','The house has pebbles, a shell and half a pencil. It has no *doorbell*.']);
-      const i=await s.choose(null,'It looks at your pockets.',['Give it a coin','Empty your pockets','Wish it a nice walk'],{cancel:2});
-      if(i===0){if(G.money<1){await s.read('You have no coins. It pats your shoe. It knows how that is.');}else{await s.money(-1);s.sfx('bell',{r:1.5});await s.wait(30);await s.read('It glues the coin next to the front door, and knocks on it. *Ding.* Now it has a doorbell.');}}
-      else if(i===1){await s.read('You find some string and a *button*. It takes the button, and gives back the string.');s.sfx('bell',{r:1.8});await s.wait(20);await s.read('The button goes next to the front door. The larva pushes it. *Ding.* It does that all the way down the path.');}
+      const i=await s.choose(null,'A very small *house* walks by, with a caddisfly larva in it. It has no *doorbell.* The larva looks at your pockets.',['Give it a coin','Empty your pockets','Wish it a nice walk'],{cancel:2});
+      if(i===0){if(G.money<1){await s.read('You have no coins. It pats your shoe. It knows how that is.');}else{await s.money(-1);s.sfx('bell',{r:1.5});await s.wait(30);await s.read('It glues the coin next to the front door, and knocks on it. *Ding.*');}}
+      else if(i===1){s.sfx('bell',{r:1.8});await s.wait(20);await s.read('It takes a *button* and puts it next to the front door. *Ding.* It does that all the way down the path.');}
       else await s.read('It walks on. It is home already, so it is in no hurry.');
       await h.seen(s,'fi_caddis');}});}});
 }

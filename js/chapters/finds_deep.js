@@ -84,11 +84,11 @@ defMap('fi_musicbox',{
   name:'THE MUSIC BOX',theme:'home',music:null,bg:'hollow',start:[7,12],startDir:'up',gates:{door:[7,12]},light:'#d8b0b4',
   rows:['###############','###############','#_____________#','#_____________#',...Array(9).fill('#_____________#'),'#######_#######'],
   lights(glow,t){glow(120,214,54,'#ffe8a8',.8);glow(120,96,130,'#ffd8a0',.55);glow(204,150,48,'#ffd0e0',MB.play>=0?.95:.55);},
-  objects:[['fi_mbroom',0,0,{}],['fi_mbdrum',1,2,{}],['fi_mbcomb',2,4,{}],['fi_mbcrank',2,9,{talk:s=>windUp(s)}],['fi_mbdancer',12,10,{text:()=>MB.play>=0?'She spins and spins. She never gets dizzy. You are dizzy just from *looking*.':['A tiny dancer, standing on one leg. She looks like she is waiting for a song.']}],
+  objects:[['fi_mbroom',0,0,{}],['fi_mbdrum',1,2,{}],['fi_mbcomb',2,4,{}],['fi_mbcrank',2,9,{talk:s=>windUp(s)}],['fi_mbdancer',12,10,{text:()=>MB.play>=0?'She spins and spins. *You* are dizzy just from looking.':'A tiny dancer, standing on one leg. She is waiting for a *song.*'}],
     ['pickup',12,8,{item:{id:'shinyrock',n:1,flag:'fi_mbrock'},if:'!fi_mbrock'}]],
   npcs:[{id:'fi_cricket',bugSprite:'cricket',name:'CRICKET',x:3,y:12,dir:'right',noturn:true,talk:s=>cricketTalk(s)}],
   exits:[{x:7,y:13,to:'undergrass',at:[48,3],dir:'down'}],
-  triggers:[{x:2,y:4,w:11,h:3,if:()=>!foundIt('fi_musicbox'),run:async s=>{await s.wait(26);s.emote('player','!',30);await s.wait(34);await s.read(['The floor went *pling*.','You are standing on the metal teeth of a *music box*. Every tooth plays a different note!']);await s.found('fi_musicbox');}}],
+  triggers:[{x:2,y:4,w:11,h:3,if:()=>!foundIt('fi_musicbox'),run:async s=>{await s.wait(26);s.emote('player','!',30);await s.wait(34);await s.read('The floor went *pling.* You are standing on the metal teeth of a *music box.*');await s.found('fi_musicbox');}}],
   onEnter:async()=>{MB.play=-1;MB.note.fill(0);},
   onStep(x,y){if(y>=4&&y<=6&&x>=2&&x<=12)pling(x-2);},
   update(){for(let i=0;i<11;i++)if(MB.note[i]>0)MB.note[i]--;if(MB.play<0)return;
@@ -101,9 +101,9 @@ async function windUp(s){
   for(let i=0;i<3;i++){s.sfx('tick');await during(s,22,(k,n)=>{MB.wind+=.8;if(n%5===0)Sfx('click',{r:.7+i*.1+k*.2,v:.6});});await s.wait(6);}
   s.sfx('lever');await s.wait(12);MB.play=0;if(!foundIt('fi_musicbox'))await s.found('fi_musicbox');}
 async function cricketTalk(s){
-  if(MB.play>=0){await s.say('fi_cricket',['*Louder!* I can\'t hear it!','(You can hear it in your *teeth*.)']);return;}
-  if(!has('fi_cr')){s.flag('fi_cr',true);await s.say('fi_cricket',['Oh! A visitor. Watch your feet.','I\'m a cricket. I used to play the best music in the whole yard.','Then I moved in *here*. Now I just listen to the floor.']);return;}
-  await s.say('fi_cricket',['Walk on the long ones for the *low* notes.','I like the low ones. They tickle.']);}
+  if(MB.play>=0){await s.say('fi_cricket','*Louder!* I can\'t hear it!');return;}
+  if(!has('fi_cr')){s.flag('fi_cr',true);await s.say('fi_cricket','I used to play the best music in the yard. Then I moved in *here.* Now I just listen to the floor.');return;}
+  await s.say('fi_cricket','Walk on the long ones for the *low* notes. They *tickle.*');}
 /** Two bits that fell off it: a cogwheel out where people walk, a spring a little further in */
 defObj('fi_cog',{w:1,h:1,flat:true,solid:false,size:[18,16],art(p){for(let i=0;i<8;i++)p.rect(8+Math.cos(i*.785)*6.4-1,8+Math.sin(i*.785)*5.2-1,3,3,BRASS[i>1&&i<6?3:1]);p.ball(8.5,8,5.6,4.6,BRASS);p.ell(8.5,8,2,1.6,'#7a4c30');p.set(5,6,'#fff6c0');p.outline();}});
 defObj('fi_spring',{w:1,h:1,flat:true,solid:false,size:[30,16],art(p){for(let i=0;i<4;i++)p.ring(5+i*6,8,3.6,6,BRASS[i%2?2:3],1.6);p.line(26,12,28,14,BRASS[2],1.4);for(let i=0;i<4;i++)p.set(4+i*6,2,BRASS[4]);p.outline();}});
@@ -136,16 +136,16 @@ defObj('fi_dandelion',{w:1,h:1,label:'Look',size:[96,118],art(){},draw(X,x,y,t){
 async function dandTalk(s,o){
   const X0=o.x*16+8,Y0=(o.y+1)*16-82,p=World.player;
   if(!dandFull()){await s.read(dandAge()<150?'Just a stem now. All the seeds went on a trip.':'There is a new *bud* on top. Give it time.');return;}
-  const c=await s.choose(null,'A dandelion as big as a *tree*. The seeds are shaking. They want to go.',['Blow on it','Hold on tight and blow','Leave it'],{cancel:2});if(c===2)return;
+  const c=await s.choose(null,'A dandelion as big as a *tree.* The seeds are shaking. They want to go.',['Blow on it','Hold on tight and blow','Leave it'],{cancel:2});if(c===2)return;
   s.bars(true);s.face('player',o.x<p.x?'left':o.x>p.x?'right':'up');await s.wait(16);
-  if(c===0){const say=['*One...*','*Two...*','*Three!*'];for(let i=0;i<3;i++){s.sfx('whoosh',{r:.8+i*.1});await s.wait(10);dandLeft=2-i;letGo(X0,Y0,26,{aphid:i===2});await s.wait(44);await s.read(say[i]);}
-    s.sfx('wind');await s.pan(o.x+4,o.y-4,70);await s.wait(150);await s.camBack(60);s.flag('fi_dand',steps()||1);dandLeft=null;await s.read(['All the seeds are gone, so you get to make a *wish*.','You wish for another dandelion. It will take a while to grow.']);s.bars(false);await s.found('fi_dandelion');return;}
+  if(c===0){for(let i=0;i<3;i++){s.sfx('whoosh',{r:.8+i*.1});await s.wait(10);dandLeft=2-i;letGo(X0,Y0,26,{aphid:i===2});await s.wait(44);}
+    s.sfx('wind');await s.pan(o.x+4,o.y-4,70);await s.wait(120);await s.camBack(60);s.flag('fi_dand',steps()||1);dandLeft=null;await s.read('All the seeds are gone, so you get to make a *wish.* You wish for another dandelion.');s.bars(false);await s.found('fi_dandelion');return;}
   // ── the ride ──
   lift(true);s.sfx('whoosh');const x0=p.px,y0=p.py;p.dir='right';await during(s,18,k=>air(lerp(x0,X0+2,k),y0,Math.sin(k*1.57)*30));dandLeft=1;letGo(X0,Y0,46,{aphid:true});s.sfx('wind');FLY.on=true;FLY.t=World.t;await s.wait(6);dandLeft=0;letGo(X0,Y0,30);
   const x1=X0+2,tx=64*16,ty=49*16;let said=0;const N=520;
   await during(s,N,(k,i)=>{const e=ease.inOut(k),x=lerp(x1,tx,e),z=30+Math.sin(Math.min(1,k*1.15)*3.1416*.5)*46*(k<.82?1:Math.max(0,(1-k)/.18))+Math.sin(i*.05)*5;air(x,lerp(y0,ty,e),k>.985?0:z);p.dir=Math.sin(i*.02)>-.6?'right':'down';p.anim=0;const c=World.cam;c.follow=false;c.x=x+8-VW/2;c.y=lerp(y0,ty,e)+8-VH/2-z*.62*Math.min(1,k*8)*Math.min(1,(1-k)*6);World.clampCam();if(i%130===40)Sfx('wind',{v:.6});if(i===210){World.burst(x+30,ty-60,'note',3,{c:'#fff'});}});
   FLY.on=false;s.sfx('land');World.cam.follow=true;put(64,49,'down');World.burst(tx+8,ty+12,'puff',2);s.flag('fi_dand',steps()||1);dandLeft=null;await s.wait(40);
-  await s.read(foundIt('fi_dandelion')?'You let go right on time. You are getting *good* at this.':['You let go. Your feet find the ground. Your stomach is still *up there*.','An aphid flew next to you the whole way. It nodded at you, as if it flies to work like this *every day*.']);s.bars(false);await s.found('fi_dandelion');}
+  await s.read(foundIt('fi_dandelion')?'You let go right on time. You are getting *good* at this.':'An aphid flew next to you the whole way. It nods at you. It goes to work like this *every day.*');s.bars(false);await s.found('fi_dandelion');}
 /** The seed you are holding on to, and everybody who left with you */
 const FLY={on:false,t:0};
 const flock=(X,p,t)=>{const q=World.t-FLY.t,o=Math.max(0,Math.min(1,q/50)),h=p.py-p.z;for(let i=0;i<17;i++){const s=i%3?0:1,x=p.px+(hash2(i,3)-.5)*230+Math.sin(q*.013+i*2)*14+(q-260)*(hash2(i,9)-.5)*.16,y=h+(hash2(i,5)-.5)*170+Math.sin(q*.03+i)*7,im=seedPic(Math.round(Math.sin(q*.03+i)*1.4),s);X.globalAlpha=o;X.drawImage(im,Math.round(x*2)/2,Math.round(y*2)/2);}
@@ -165,10 +165,10 @@ const flower=(p,cx,cy,real,bl)=>{const S=['#2c6c34','#489848','#74c060'];p.limb(
 defObj('fi_flower',{w:1,h:1,label:'Smell',size:[34,52],art(){},draw(X,x,y,t,o){const me=!!o.o.me,sw=Math.sin(t*.03)*1.5*(me?-1:1),bl=me&&t%190<9,k=me?(bl?'b':''):'r',im=pic('fl'+k,34,52,p=>{flower(p,17,16,!me,bl);p.outline();});X.fillStyle='rgba(20,30,16,.25)';X.fillRect(x+3,y-2,11,2);for(let j=0;j<52;j+=4){const f=1-j/52;X.drawImage(im,0,j,34,4,Math.round((x-9+sw*f*(me?1.5:1))*2)/2,y-50+j,34,4);}}});
 extendMap('undergrass',{objects:[['fi_flower',7,38,{text:'It smells like *sugar*. A normal flower. It leans with the wind.'}],['fi_flower',9,37,{text:'It smells like *lemon*. A normal flower. It leans with the wind.'}],
   ['fi_flower',8,37,{me:1,if:'!fi_orchid',talk:async s=>{
-    await s.read(['This one doesn\'t smell like anything.','You lean in to smell it better. *The flower leans in to smell you.*']);s.sfx('spot');s.emote('player','!',30);await s.wait(34);
-    const r=await s.wild('orchid',42,{bg:'grass'});if(r==='ran'){await s.read('The flower goes back to being a *flower*. It is very good at it.');return;}
+    await s.read('You lean in to smell the flower. *The flower leans in to smell you.*');s.sfx('spot');s.emote('player','!',30);await s.wait(34);
+    const r=await s.wild('orchid',42,{bg:'grass'});if(r==='ran'){await s.read('The flower goes back to being a *flower.* It is very good at it.');return;}
     s.flag('fi_orchid',true);s.refresh();World.burst(8*16+8,37*16,'leaf',14,{c:'#f4a0c4'});await s.wait(20);
-    await s.read(r==='caught'?'You have a *flower* now. It would like some lunch.':'It bows, folds up its petals, and walks off to be a flower *somewhere else*.');await s.found('fi_orchid');}}]]});
+    await s.read(r==='caught'?'You have a *flower* now. It would like some lunch.':'It bows, folds up its petals, and walks off to be a flower *somewhere else.*');await s.found('fi_orchid');}}]]});
 defFind('fi_orchid',{map:'undergrass',at:[8,37],quest:'c12',flags:{c10_small:1,c10_lawn:1},name:'THE FLOWER THAT BLINKED',pic:'bug:orchid',note:'Three pink flowers. Two of them leaned with the wind. The third one was an orchid mantis, and it was doing its best.'});
 
 // ═════════════ 4. THE RUBBER BAND ═════════════
@@ -190,18 +190,18 @@ const tugOn=()=>{for(const a of SP.ants)if(a.on){const q=tugAt(a.k);a.x=q[0];a.y
 const runTo=async(s,a,n)=>{const x0=a.x,y0=a.y;a.run=true;await during(s,n,u=>{const q=tugAt(a.k);a.x=lerp(x0,q[0],u);a.y=lerp(y0,q[1],u);a.z=Math.abs(Math.sin(u*n*.25))*2;a.d=a.x>q[0]+2?'left':'right';sit();});a.run=false;a.z=0;a.d='right';a.on=true;};
 const pull=async(s,to,n)=>{const d0=SP.d;for(const a of SP.ants)a.tug=true;await during(s,n,u=>{SP.d=lerp(d0,to,ease.out(u));sit();});for(const a of SP.ants)a.tug=false;};
 async function slingTalk(s){
-  const n=flag('fi_shots')||0;if(!await s.yes(null,n?'The *rubber band*. It looks happy to see you.':'A *rubber band* on a twig. It looks very comfortable. It is just your *size*.','Sit in it','Leave it'))return;
+  const n=flag('fi_shots')||0;if(!await s.yes(null,n?'The *rubber band.* It looks happy to see you.':'A *rubber band* on a twig. It is just your *size.*','Sit in it','Leave it'))return;
   const p=World.player,A={x:11*16+8,y:BY-2,k:0},B={x:10*16+8,y:BY+14,k:1};lift(true);SP.d=0;
   const x0=p.px,y0=p.py;s.sfx('hop');await during(s,24,k=>{const[bx]=pouch();air(lerp(x0,bx-8,k),lerp(y0,SPY*16+2,k),Math.sin(k*Math.PI)*18+k*9);});p.dir='right';s.sfx('squeak',{v:.4,r:.8});World.refresh();
   const hold=m=>during(s,m,sit);await hold(18);SP.ants=[A,B];SP.string=1;s.hide('fi_spa',true);s.hide('fi_spb',true);A.d=B.d='right';
-  if(!n){await s.say('fi_spa','*One!*');await runTo(s,A,20);s.sfx('squeak',{r:.9,v:.5});await pull(s,4,20);await hold(14);await s.say('fi_spb','*Two!*');await runTo(s,B,24);s.sfx('squeak',{r:1,v:.5});await pull(s,7,20);await hold(34);await s.read('Nothing happens.');await s.say('fi_spa','Hm. We\'re going to need *the others*.');}
+  if(!n){await runTo(s,A,20);s.sfx('squeak',{r:.9,v:.5});await pull(s,4,20);await hold(14);await runTo(s,B,24);s.sfx('squeak',{r:1,v:.5});await pull(s,7,20);await hold(34);await s.say('fi_spa','Hm. We\'re going to need *the others.*');}
   else{runTo(s,A,20);await runTo(s,B,24);await pull(s,7,14);}
   s.sfx('whistle');await hold(30);
   // everybody, out of the tall grass
   const T=[];for(let i=0;i<9;i++){const q=tugAt(i+2),c={x:q[0]-30+hash2(i,3)*60,y:50,k:i+2,d:'right'};T.push(c);}
   await Promise.all(T.map(async(c,i)=>{await s.wait(Test.fast?1:i*7);SP.ants.push(c);Sfx('squeak',{r:1+i*.1,v:.3});await runTo(s,c,34);}));await hold(12);
   for(const[i,d]of[16,25,34].entries()){s.sfx('grow',{r:.7+i*.2,v:.5});s.sfx('squeak',{r:.6+i*.15,v:.6});await pull(s,d,26);await hold(i===2?20:12);}
-  for(const a of SP.ants)a.tug=true;if(!n){await s.say('fi_spb','A little... *more*...');await s.say('fi_ant5','*Ah... ah...*');await s.say('fi_spa','Kevin. *No.* Kevin.');}else{await s.say('fi_ant5',pick(['*Ah... ah...*','Not this ti... *ah...*']));}
+  for(const a of SP.ants)a.tug=true;if(!n)await s.say('fi_spa','Kevin. Do not *sneeze.* Kevin. *KEVIN.*');
   await hold(n?14:30);s.sfx('sting',{r:1.4});s.sfx('gust',{r:1.6});s.sfx('bounce',{r:.6});s.shake(3,10);const[ex,ey]=tugAt(5);World.burst(ex+6,ey-8,'puff',6);
   const V=SP.ants.map(c=>({c,x:c.x,w:rnd(8,34),h:rnd(8,22)}));for(const a of SP.ants){a.tug=a.on=false;}SP.string=0;
   const D0=SP.d,fx=pouch()[0]-8,fy=SPY*16+2,tx=530,ty=86,cam=World.cam,N=128,D=['right','down','left','up'];s.sfx('whoosh');cam.follow=false;
@@ -210,18 +210,18 @@ async function slingTalk(s){
   p.hidden=true;p.z=0;s.sfx('thud',{r:.8});s.sfx('paper');World.burst(tx+8,ty+4,'puff',9);s.shake(4,14);SP.ants=[];SP.d=0;s.hide('fi_spa',false);s.hide('fi_spb',false);await s.wait(64);s.sfx('rustle');await s.wait(26);
   p.hidden=false;put(32,6,'down');cam.follow=true;s.jump('player',2.2);s.sfx('pop');World.burst(32*16+8,6*16,'puff',4);await s.wait(44);s.face('player','up');
   const shot=n+1;s.flag('fi_shots',shot);SP.cards=shot===1?[9,9,4]:shot===2?[9,10,4]:shot===3?[10,10,10]:[pick([9,10]),pick([9,10]),pick([4,9,10])];SP.t=World.t;showCards();for(let i=0;i<3;i++){s.jump('fi_j'+i,1.6);s.sfx('pop',{r:1+i*.2});await s.wait(16);}s.sfx(shot===3?'applause':'crowd',{v:.6});await s.wait(40);
-  if(shot===1){await s.say('fi_j0','*Nine!* Great spinning.');await s.say('fi_j1','*Nine!* Straight into the mitten.');await s.say('fi_j2','Four. I\'ve seen better.');}
-  else if(shot===2)await s.say('fi_j2','Four. You *blinked*.');
-  else if(shot===3){await s.say('fi_j2',['Ten. *Ten!* I\'m not crying. It\'s windy.','Here. I was saving this for somebody *great*.']);await s.gear('hat','fi_thimble');await s.say('fi_j2','It\'s a helmet. Don\'t ask what it was before.');}
+  if(shot===1)await s.say('fi_j2','Four. I\'ve seen better.');
+  else if(shot===2)await s.say('fi_j2','Four. You *blinked.*');
+  else if(shot===3){await s.say('fi_j2','Ten. *Ten!* I\'m not crying. It\'s windy.');await s.gear('hat','fi_thimble',false,{text:'You got the *THIMBLE HELMET!* Don\'t ask what it was *before.*'});}
   else await s.say('fi_j'+rint(0,2),pick(['Good height.','I looked away. Was it good?','You should do this for a living.','My cousin does it *without* the mitten.']));
   unview();SP.cards=null;if(shot===1)await s.found('fi_catapult');}
 Object.assign(GEAR.hat,{fi_thimble:{name:'THIMBLE HELMET'}});Object.assign(Chars.looks.hat,{fi_thimble:{hat:'bucket',hatC:'#c8d2e4',hatC2:'#8894b0'}});{const W=Scenes.defs.wardrobe;if(W&&W.HINTS)W.HINTS.fi_thimble='For very good flyers. Three judges have it.';}
 Object.assign(CAST,{fi_spa:{name:'SMALL SOLDIER',sprite:'bug:armyant',v:1.5},fi_spb:{name:'SMALL SOLDIER',sprite:'bug:armyant',v:1.7},fi_ant5:{name:'KEVIN',sprite:'bug:armyant',v:1.9},fi_j0:{name:'FIRST JUDGE',sprite:'bug:ladybug',v:1.1},fi_j1:{name:'SECOND JUDGE',sprite:'bug:weevil',v:.9},fi_j2:{name:'THIRD JUDGE',sprite:'bug:stinkbug',v:.7}});
 const judge=(id,x,sprite,a,b)=>({id,sprite,name:'JUDGE',x,y:JY,dir:'up',noturn:true,talk:s=>s.say(id,flag('fi_shots')?b:a)});
 extendMap('armycamp',{objects:[['fi_sling',SPX,SPY,{talk:slingTalk}]],npcs:[
-  {id:'fi_spa',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:11,y:5,dir:'right',noturn:true,talk:s=>s.say('fi_spa',flag('fi_shots')?'Want to go *again?* We want to go again.':['Are you busy? We need somebody to *sit* in this.','We tried it with a crumb. We are still looking for the *crumb*.'])},
-  {id:'fi_spb',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:10,y:6,dir:'right',noturn:true,talk:s=>s.say('fi_spb',flag('fi_shots')?'You were up there so long I had a *snack*.':'It\'s our day off. This is *science*.')},
-  judge('fi_j0',JX[0],'c10:ladybug:top','Shh. We\'re *waiting*.','You again! Up you go.'),judge('fi_j1',JX[1],'c10:weevil:visor','We\'re waiting for somebody to fall out of the *sky*.','I told them. I *said* somebody would come.'),judge('fi_j2',JX[2],'c10:stinkbug:bonnet','It\'s been a slow day.',['I\'ve been a judge for nine years.','You are the first one who wasn\'t a *crumb*.'])],
+  {id:'fi_spa',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:11,y:5,dir:'right',noturn:true,talk:s=>s.say('fi_spa',flag('fi_shots')?'Want to go *again?* We want to go again.':'We tried this with a *crumb.* We are still looking for it. Do you want to sit in it?')},
+  {id:'fi_spb',sprite:'c10:armyant:helmet',name:'SMALL SOLDIER',x:10,y:6,dir:'right',noturn:true,talk:s=>s.say('fi_spb',flag('fi_shots')?'You were up there so long I had a *snack.*':'It\'s our day off. This is *science.*')},
+  judge('fi_j0',JX[0],'c10:ladybug:top','Shh. We\'re *waiting.*','You again! Up you go.'),judge('fi_j1',JX[1],'c10:weevil:visor','We\'re waiting for somebody to fall out of the *sky.*','I told them. I *said* somebody would come.'),judge('fi_j2',JX[2],'c10:stinkbug:bonnet','It\'s been a slow day.','Nine years I\'ve been a judge. You are the first one who wasn\'t a *crumb.*')],
   enter:{run:async()=>{SP.ants=[];SP.d=0;SP.string=0;SP.cards=null;}}});
 defFind('fi_catapult',{map:'armycamp',at:[14,5],times:3,quest:'c12',flags:{c10_small:1,c10_lawn:1,c10_led:1,c10_camp:1},name:'THE RUBBER BAND',pic:()=>pic('slingpic',38,38,p=>{p.rect(0,0,38,38,'#8cc8f0');p.ell(8,8,6,2.4,'#ffffff');p.ell(30,14,5,2,'#ffffff');p.rect(0,30,38,8,'#b8845c');p.rect(0,30,38,1,'#d8a880');const W=['#4c2c1c','#7c4c2c','#a87040','#d09c60','#f0c890'];p.limb([[26,35],[26,23]],3,2.6,W);p.limb([[26,24],[21,11]],2.4,1.8,W);p.limb([[26,24],[33,9]],2.4,1.8,W);p.line(33,12,6,25,'#a82038',2);p.line(21,14,6,27,'#e84058',2);p.ball(6,26,4.4,3.6,['#5c3018','#8c4c24','#b8703c','#dc9c60','#f4c890']);p.outline();}),note:'You sat in a rubber band and eleven ants pulled. Then Kevin sneezed. You flew across a whole field into a mitten. Three judges were waiting.'});
 
@@ -253,12 +253,12 @@ defObj('fi_house',{w:1,h:1,label:'Look',size:[70,72],light:{get r(){return mh()>
     const C=['#f86868','#f8d048','#70d878','#60b8f0','#e080e0'];for(let i=0;i<11;i++){const u=i/10,lx=Math.round(ox+3+u*68),ly=Math.round(oy+42+Math.sin(u*Math.PI*2+Math.PI)*-1+Math.abs(Math.sin(u*Math.PI*2))*7),on=((t>>4)+i)%3;X.fillStyle='#3c2c3c';X.fillRect(lx-3,ly-2,7,1);X.fillStyle=C[i%5];X.fillRect(lx-1,ly-1,3,4);if(on){X.fillStyle='#fff8d8';X.fillRect(lx,ly,1,2);}}
     for(let i=0;i<4;i++){const u=(t*.02+i*.31)%1,h=Math.sin(u*Math.PI)*(9+i*2),bx=ox+[4,17,47,60][i],f=u<.5?1:0;X.fillStyle='rgba(20,16,30,.3)';X.fillRect(bx+4,y+1,8,2);X.drawImage(BugArt.mini('springtail',i%2?'left':'right',f),bx,Math.round(y-13-h));}}});
 async function houseTalk(s){const n=mh();
-  if(n===0){await s.read(['A mushroom, with a *ladder* and a *bucket*.','Somebody is building something. Nobody is here right now.']);return;}
-  if(n===1){await s.read(['The mushroom has a *door* now. And a window.','You knock. You hear hammering. The hammering *stops*.']);return;}
-  if(n===2){await s.read(['Now there is a *chimney*. And the paint is still wet.','You look away. You look back, very fast. *Nobody.*']);return;}
-  if(n===3){await s.read(['A mailbox! There is a note in it, in very small letters.','*"ALMOST DONE. PLEASE STOP LOOKING. WE ARE SHY."*']);return;}
-  if(!foundIt('fi_mushhouse')){s.sfx('applause',{v:.5});s.sfx('chime');World.burst(World.player.px+20,World.player.py-30,'star',14,{c:'#f8d048'});await s.read(['It\'s a *housewarming party*. A family of springtails is jumping up and down.','*"It\'s YOU! The one who kept LOOKING!"*','*"We only build when nobody\'s looking. We\'re shy. It took FOREVER."*','They want you to have a piece of the *cake*. It is bigger than all of them together.']);await s.give('jelly',1);await s.found('fi_mushhouse');return;}
-  await s.read(pick(['*"Come in! Come in!"* You put your head in. *"So good to have you!"*','They are still jumping. You don\'t think they can *stop*.','One of them waves at you, then remembers that it\'s shy.']));}
+  if(n===0){await s.read('A mushroom, with a *ladder* and a *bucket.* Nobody is here.');return;}
+  if(n===1){await s.read('The mushroom has a *door* now. You knock. The hammering *stops.*');return;}
+  if(n===2){await s.read('Now there is a *chimney.* You look away. You look back, very fast. *Nobody.*');return;}
+  if(n===3){await s.read('A *mailbox!* There is a note in it. *"ALMOST DONE. PLEASE STOP LOOKING. WE ARE SHY."*');return;}
+  if(!foundIt('fi_mushhouse')){s.sfx('applause',{v:.5});s.sfx('chime');World.burst(World.player.px+20,World.player.py-30,'star',14,{c:'#f8d048'});await s.give('jelly',1,{text:'It is a party! *"It\'s YOU! The one who kept LOOKING!"* They give you *ROYAL JELLY.* It is bigger than all of them.',desc:false});await s.found('fi_mushhouse');return;}
+  await s.read(pick(['*"Come in! Come in!"* You put your head in. *"So good to have you!"*','They are still jumping. You don\'t think they can *stop.*','One of them waves at you, then remembers that it\'s shy.']));}
 extendMap('fungusfarm',{objects:[['fi_house',36,21,{talk:houseTalk}]],enter:{run:async()=>{MH.seen=-1e9;}}});
 defFind('fi_mushhouse',{map:'fungusfarm',at:[36,21],quest:'c12',flags:{c10_small:1,c10_lawn:1,c10_led:1,c10_camp:1,c10_farmed:1},tryIt:async n=>{for(let i=0;i<5;i++){G.stats.steps=(G.stats.steps||0)+140;Script.run(s=>s.warp('fungusfarm',35,21,'right'));await Test.settle();await Test.run(10);World.interact();await Test.settle();}},name:'NOBODY SAW THEM BUILD IT',pic:()=>icon('mhpic','#7c5444',house(4),-10,-6,.75),note:'Every time you came back, the mushroom looked a little more like a house. Then there was a party in it. You never saw anybody build it.'});
 
@@ -284,10 +284,10 @@ defObj('fi_dominoes',{w:8,h:4,flat:true,solid:false,size:[130,66],draw(X,x,y,t){
 CAST.fi_dot={name:'PATIENT ANT',sprite:'bug:leafcutter',v:1.3};
 const siege=()=>G.quest==='c10_bridge';
 const WHAT=['a *fish*','a *rainbow*','*you*'],peace=()=>!siege();
-extendMap('formica',{objects:[['fi_dominoes',DM.x,DM.y,{if:peace}]],npcs:[{id:'fi_dot',sprite:'c10:leafcutter:crumb',name:'PATIENT ANT',x:22,y:28,dir:'left',noturn:true,if:peace,talk:s=>s.say('fi_dot',has('fi_dom_down')?`It was ${WHAT[domN()%3]} the whole time. I'm an *artist!*`:foundIt('fi_domino')?'I put them all back. Different colors this time. Go on. *Step on one.*':['Five hundred and eleven... five hundred and *twelve*. Done!','I don\'t know what it\'s for. I just like *lining things up*. Please don\'t sneeze.'])}],
+extendMap('formica',{objects:[['fi_dominoes',DM.x,DM.y,{if:peace}]],npcs:[{id:'fi_dot',sprite:'c10:leafcutter:crumb',name:'PATIENT ANT',x:22,y:28,dir:'left',noturn:true,if:peace,talk:s=>s.say('fi_dot',has('fi_dom_down')?`It was ${WHAT[domN()%3]} the whole time. I'm an *artist!*`:foundIt('fi_domino')?'I put them all back. Different colors this time. Go on. *Step on one.*':'Five hundred and *twelve.* Done! I just like *lining things up.* Please don\'t sneeze.')}],
   triggers:[{x:DM.x,y:DM.y,w:8,h:4,if:()=>peace()&&!has('fi_dom_down')&&!foundIt('fi_domino'),run:async s=>{
     s.bars(true);s.sfx('click');s.emote('player','!',26);await s.wait(20);domGo();s.emote('fi_dot','skull',60);await s.pan(DM.x+4,DM.y+1.5,40);await s.wait(Math.max(20,DM.len-20));s.sfx('chime');await s.wait(50);
-    await s.say('fi_dot',['That took me *four months*.','...','Hold on. Is that a *fish?*']);s.jump('fi_dot',2.4);s.sfx('pop');await s.say('fi_dot','I made a *fish!* I didn\'t even know!');await s.camBack(24);s.bars(false);await s.found('fi_domino');}}],
+    await s.say('fi_dot','That took me *four months.*');s.jump('fi_dot',2.4);s.sfx('pop');await s.say('fi_dot','Hold on. Is that a *fish?* I made a *FISH!*');await s.camBack(24);s.bars(false);await s.found('fi_domino');}}],
   enter:{run:async()=>{DM.t0=null;DM.seen=-1e9;}}});
 defFind('fi_domino',{map:'formica',at:[17,28],quest:'c12',flags:{c10_small:1,c10_lawn:1,c10_pass:1,c10_queue:1,c10_led:1,c10_camp:1,c10_farmed:1},name:'512 DOMINOES',pic:()=>icon('dmpic','#3c2430',domPic(0),3,11),note:'You stepped on one domino and the other 511 fell over too. It turned into a fish. The ant who set them up was the most surprised of all.'});
 
@@ -308,13 +308,13 @@ const glowSky=(X,t)=>{X.drawImage(ceiling(),0,0);const cl=GL.clap===null?1e9:Wor
   if(t<50){X.fillStyle=`rgba(4,5,12,${1-t/50})`;X.fillRect(0,0,VW,VH);}};
 async function bedTalk(s){
   if(!await s.yes(null,foundIt('fi_glowsky')?'The pillow is still warm.':'A *pillow* and a blanket. Somebody likes it here.','Lie down','Leave it'))return;
-  GL.hand=GL.k=GL.lt=0;GL.clap=null;s.music&&s.music(null);const p=World.player;s.sfx('rustle');await s.fadeOut(24);p.hidden=true;lift(true);view(glowSky);await s.fadeIn(10);await s.wait(foundIt('fi_glowsky')?60:150);
-  if(!foundIt('fi_glowsky')){await s.read(['There is no sky down here. But there are *stars*.','You look a little longer. The stars are *glowworms*. Thousands of them.']);await s.found('fi_glowsky');}
-  let i;do{i=await s.choose(null,'It\'s very quiet.',['Wave at them','Clap once','Close your eyes'],{cancel:2});
-    if(i===0){await s.wait(20);GL.hand=1;s.sfx('chime',{r:.7,v:.5});await s.wait(230);await s.read('They wave *back*.');GL.hand=0;await s.wait(90);}
-    if(i===1){s.sfx('hit',{v:.5,r:1.5});GL.clap=World.t;await s.wait(66);await s.read('*Oops.*');GL.clap=World.t-60;await s.wait(30);for(let k=0;k<4;k++){s.sfx('ding',{r:.5+k*.13,v:.35});await s.wait(26);}await s.wait(120);await s.read('One by one, they light up again. They decided you\'re *okay*.');}
+  GL.hand=GL.k=GL.lt=0;GL.clap=null;s.music&&s.music(null);const p=World.player;s.sfx('rustle');await s.fadeOut(24);p.hidden=true;lift(true);view(glowSky);await s.fadeIn(10);await s.wait(foundIt('fi_glowsky')?60:130);const old=foundIt('fi_glowsky');
+  if(!old){await s.read('There is no sky down here. The stars are *glowworms.* Thousands of them.');await s.found('fi_glowsky');}
+  let i;do{i=await s.choose(null,'',['Wave at them','Clap once','Close your eyes'],{cancel:2});
+    if(i===0){await s.wait(20);GL.hand=1;s.sfx('chime',{r:.7,v:.5});await s.wait(170);await s.read('They wave *back.*');GL.hand=0;await s.wait(50);}
+    if(i===1){s.sfx('hit',{v:.5,r:1.5});GL.clap=World.t;await s.wait(100);GL.clap=World.t-60;await s.wait(30);for(let k=0;k<4;k++){s.sfx('ding',{r:.5+k*.13,v:.35});await s.wait(26);}await s.wait(70);await s.read('One by one, they light up again. They decided that you are *okay.*');}
   }while(i<2);
-  await s.fadeOut(50);unview();p.hidden=false;lift(false);await s.heal();await s.fadeIn(40);await s.mapMusic();await s.read(pick(['You feel rested. So do your bugs.','You only closed your eyes for a second. Somebody has *tucked you in*.']));}
+  await s.fadeOut(50);unview();p.hidden=false;lift(false);await s.heal();await s.fadeIn(40);await s.mapMusic();await s.read(old?pick(['You feel rested. So do your bugs.','Somebody has *tucked you in* again.']):'You only closed your eyes for a second. Somebody has *tucked you in.*');}
 extendMap('underroot',{objects:[['fi_bed',16,51,{talk:bedTalk}]]});
 defFind('fi_glowsky',{map:'underroot',at:[16,51],quest:'c12',flags:{c10_small:1,c10_lawn:1,c11_in:1,c11_first:1},tryIt:async n=>{await walk((await reach(15,51))||[]);World.player.dir='right';World.interact();await Test.settle();},name:'STARS UNDERGROUND',pic:()=>pic('gspic',38,38,p=>{p.rect(0,0,38,38,'#0a0f20');GS.slice(0,60).forEach((q,i)=>{const x=q.x*.16,y=q.y*.18;p.set(x,y,q.c);if(i%5===0){p.set(x+1,y,q.c);p.set(x-1,y,q.c);p.set(x,y+1,q.c);p.set(x,y-1,q.c);}});}),note:'You lay down on somebody\'s pillow, deep underground, and looked at the stars. They were glowworms. Thousands of them.'});
 
@@ -325,7 +325,7 @@ const planePic=()=>pic('plane',26,18,p=>{p.poly([[1,8],[24,2],[14,15]],'#c4cce0'
 defObj('fi_plane',{w:1,h:1,solid:false,label:'Pick up',size:[26,20],art(){},draw(X,x,y,t){const f=t%190<16?Math.round(Math.abs(Math.sin(t*.4))*2):0;X.fillStyle='rgba(8,8,24,.35)';X.fillRect(x-1,y-3,18,2);X.drawImage(planePic(),x-5,y-17-f);}});
 const DUCKLING=['....##...','...####..','...#o##>>','...####..','#..###...','##.####..','########.','.#######.','..#####..'];
 /** The sheet of paper: marks = [square, 'x' | 'o' | 'duck', 0..1 drawn] */
-const sheet=(X,marks,line,dy=0)=>{const ox=61,oy=8+dy,c=q=>[ox+27+(q%3)*32,oy+25+Math.floor(q/3)*30];
+const sheet=(X,marks,line,dy=0)=>{const ox=18,oy=8+dy,c=q=>[ox+27+(q%3)*32,oy+25+Math.floor(q/3)*30];
   X.fillStyle='rgba(0,0,0,.35)';X.fillRect(ox+3,oy+4,118,130);X.fillStyle='#f6f2e4';X.fillRect(ox,oy,118,130);X.fillStyle='#ffffff';X.fillRect(ox,oy,118,1);X.fillStyle='#e2dcc8';X.fillRect(ox,oy+129,118,1);X.lineWidth=1;X.strokeStyle='#dcd6c2';for(const[a,b,d,e]of[[59,0,59,130],[0,0,59,40],[118,0,59,40],[20,130,59,40],[98,130,59,40]]){X.beginPath();X.moveTo(ox+a+.5,oy+b);X.lineTo(ox+d+.5,oy+e);X.stroke();}
   const L=(x0,y0,x1,y1,k,col,w)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*k);X.fillStyle=col;for(let i=0;i<=n;i++){const u=i/Math.hypot(x1-x0,y1-y0),j=Math.sin(i*.35+x0)*.7;X.fillRect(Math.round((lerp(x0,x1,u)+j)*2)/2,Math.round((lerp(y0,y1,u)+Math.cos(i*.3+y0)*.7)*2)/2,w,w);}};
   for(const i of[0,1]){L(ox+43+i*32,oy+12,ox+42+i*32,oy+98,1,'#4a4458',2);L(ox+12,oy+40+i*30,ox+106,oy+39+i*30,1,'#4a4458',2);}
@@ -336,19 +336,19 @@ const board=n=>{const M=[];for(let i=0;i<=n;i++){M.push([PLN[i],'x']);if(i<n)M.p
 const SAY=['YOUR TURN','OH! SOMEBODY\'S THERE!','YOU ARE GOOD AT THIS','LAST ONE. NO PRESSURE.'];
 /** One turn: read it, draw something, see it on the paper */
 const turn=async(s,n)=>{let M=board(n),k0=World.t,fresh=null,off=null;const line=n&&flag('fi_pl'+(n-1))==='duck'?'IS THAT A DUCK? OK.':SAY[n];s.sfx('paper');view((X,t)=>{dim(X,Math.min(.6,t*.03));const u=ease.out(Math.min(1,t/20));sheet(X,fresh?[...M,[...fresh,Math.min(1,(World.t-k0)/34)]]:M,line,(1-u)*-150+(off===null?0:ease.in(Math.min(1,(World.t-off)/22))*-170));});await s.wait(40);
-  const i=await s.choose(null,n===0?'Somebody is playing *tic-tac-toe*. By paper plane.':`They drew another X. They have *two in a row*${n>1?' again':''}.`,[n===0?'Draw an O':'Block it with an O','Draw a duck'],{cancel:0});
+  const i=await s.choose(null,n===0?'Somebody is playing *tic-tac-toe.* By paper plane.':'',[n===0?'Draw an O':'Block it with an O','Draw a duck'],{cancel:0});
   const m=i?'duck':'o';fresh=[PLY[n],m];k0=World.t;for(let j=0;j<4;j++){s.sfx('stamp',{r:1.8+j*.1,v:.25});await s.wait(9);}await s.wait(24);s.flag('fi_pl'+n,m);return async()=>{off=World.t;s.sfx('whoosh');await s.wait(26);unview();};};
 /** Fold it, throw it, watch it go up into the dark */
 const throwIt=async s=>{const p=World.player,x=p.px+8,y=p.py-6,t0=World.t;p.dir='up';s.sfx('whoosh',{r:1.3});Happen.show({life:1e9,draw(X){const u=(World.t-t0)/70;if(u>1)return;const im=planePic(),k=1-u*.45;X.save();X.translate(Math.round(x-World.cam.x+Math.sin(u*7)*26),Math.round(y-World.cam.y-ease.in(u)*170));X.rotate(-.5+Math.cos(u*7)*.5);X.scale(k*(Math.cos(u*7)<0?-1:1),k);X.drawImage(im,-13,-9);X.restore();}});await s.wait(74);unview();};
-const planeAt=n=>async s=>{const away=await turn(s,n);await away();s.flag('fi_pl',n+1);s.refresh();await throwIt(s);await s.read(n===0?'You fold it up and throw it back. It flies *up* and around the corner, all by itself.':'You throw it back. Somebody up there is very good at *folding*.');};
+const planeAt=n=>async s=>{const away=await turn(s,n);await away();s.flag('fi_pl',n+1);s.refresh();await throwIt(s);};
 defObj('fi_playdesk',{w:2,h:1,frames:4,fps:2,label:'Look',size:[38,40],light:{x:10,y:-20,r:26,c:'#f8e0a8',a:.6},art(p,o,s,f){OBJ.ch09_desk.art(p,o,3,f);
   // a heap of paper planes under it, one half finished on top, and the hand that is still holding the pencil
   for(const[x,y]of[[3,34],[12,36],[31,35]]){p.poly([[x-4,y],[x+5,y-3],[x+1,y+3]],'#ffffff');p.poly([[x-1,y+1],[x+5,y-3],[x+1,y+3]],'#a8b4d0');}p.poly([[4,23],[13,22],[15,28],[6,29]],'#ffffff');p.line(7,24,11,24,'#c0c8dc');p.line(8,26,12,26,'#c0c8dc');p.ell(17,26,2,1.6,'#f8d0b0');p.line(13,22+(f>1?1:0),17,26,'#f0b830',1);p.set(13,22+(f>1?1:0),'#303040');}});
 async function playDesk(s){const n=pl();
   if(foundIt('fi_planes')){await s.read('Still asleep. There is a new sheet on the desk. It says *"BEST OF THREE?"*');return;}
-  if(n<2){await s.read(['Asleep, with a *pencil* in one hand. There are paper planes everywhere.',n?'You know this handwriting.':'One of them says *"DEAR ANYBODY, DO YOU WANT TO PLAY?"*']);if(n<2&&!n)return;}
-  for(let k=n;k<4;k++){if(k===2&&n===2)await s.read('Asleep, with a pencil in one hand. The plane you threw is *right here on the desk*. There is a new X on it.');const away=await turn(s,k);await away();s.flag('fi_pl',k+1);s.refresh();if(k<3){s.sfx('rustle');await s.wait(20);await s.read(k===n?'The hand *moves*. It draws an X. The snoring never stops.':'The hand moves again.');}}
-  view((X,t)=>{dim(X);const M=board(4);sheet(X,M.map(([q,m],i)=>[q,m,i===M.length-1?clamp((t-20)/34,0,1):1]),t>70?'TIE!':'');});await s.wait(96);s.sfx('chime');await s.read(['Nine squares, and nobody won. It\'s a *tie*.','*"Good game,"* says somebody, in their sleep. *"Zzz. Good game."*']);unview();await s.found('fi_planes');}
+  if(n<2){await s.read(n?'Asleep, with a pencil in one hand. You know this *handwriting.*':'Somebody is asleep on a paper plane. It says: *"DEAR ANYBODY, DO YOU WANT TO PLAY?"*');if(n<2&&!n)return;}
+  for(let k=n;k<4;k++){if(k===2&&n===2)await s.read('Asleep, with a pencil in one hand. The plane you threw is *right here on the desk.*');const away=await turn(s,k);await away();s.flag('fi_pl',k+1);s.refresh();if(k<3){s.sfx('rustle');await s.wait(20);if(k===n)await s.read('The hand *moves.* It draws an X. The snoring never stops.');}}
+  view((X,t)=>{dim(X);const M=board(4);sheet(X,M.map(([q,m],i)=>[q,m,i===M.length-1?clamp((t-20)/34,0,1):1]),t>70?'TIE!':'');});await s.wait(96);s.sfx('chime');await s.read('*"Good game,"* says somebody, in their sleep. *"Zzz. Good game."*');unview();await s.found('fi_planes');}
 extendMap('swatlobby',{objects:[['fi_plane',17,17,{if:()=>!pl(),talk:planeAt(0)}]]});
 extendMap('swatdisco',{objects:[['fi_plane',16,9,{if:()=>pl()===1,talk:planeAt(1)}]]});
 extendMap('swatoffice',{objects:[['fi_playdesk',8,5,{talk:playDesk}]]});
@@ -374,12 +374,11 @@ const bigJar=(X,t)=>{dim(X,Math.min(.72,t*.03));X.save();X.translate(0,Math.roun
   X.fillStyle='#d8d0bc';X.fillRect(84,143,72,17);X.fillStyle='#fbf8ec';X.fillRect(84,142,72,17);X.font='15px "Jersey 15", monospace';X.textAlign='center';X.fillStyle='#4a4458';X.fillText('EMPTY',120,155);X.restore();};
 async function jarTalk(s){
   JR.you=null;JR.it=0;s.sfx('glass',{v:.4});view(bigJar);await s.wait(34);const first=!foundIt('fi_jar');
-  if(first)await s.read(['The label says *EMPTY*. There is nothing in it.','So who is *breathing* on the glass?']);
-  const i=await s.choose(null,'The glass is all foggy.',['Draw a face','Draw a star','Write HI','Leave it'],{cancel:3});if(i===3){unview();return;}
+  const i=await s.choose(null,first?'The label says *EMPTY.* So who is *breathing* on the glass?':'The glass is all foggy.',['Draw a face','Draw a star','Write HI','Leave it'],{cancel:3});if(i===3){unview();return;}
   JR.you=i;JR.t=World.t;for(let k=0;k<5;k++){s.sfx('squeak',{r:1.5+Math.sin(k*2)*.3,v:.3});await s.wait(17);}await s.wait(70);
   JR.it=World.t;for(let k=0;k<6;k++){s.sfx('squeak',{r:.8+Math.sin(k*2)*.15,v:.25});await s.wait(19);}s.emote('player','!');await s.wait(50);
-  if(first)await s.read([['Something draws a *hat* on it. And a hand, waving.','Something gives it a *face*. And legs. And arms.','Something adds a word. Now it says *HI YOU!*'][i],'It\'s on the *inside* of the glass.']);else await s.read(['It has been working on its *hats*.','It really likes stars.','It has been *waiting* for you to come back.'][i]);
-  unview();if(first){await s.read('You check the label again. It still says *EMPTY*.');await s.found('fi_jar');}}
+  if(first)await s.read(['Something draws a *hat* on it. From the *inside.*','Something gives it a *face.* From the *inside.*','Something adds a word: *HI YOU!* From the *inside.*'][i]);else await s.read(['It has been working on its *hats.*','It really likes *stars.*','It has been *waiting* for you to come back.'][i]);
+  unview();if(first){await s.read('You check the label again. It still says *EMPTY.*');await s.found('fi_jar');}}
 extendMap('swatlabs',{objects:[['fi_jar',14,16,{talk:jarTalk}]]});
 defFind('fi_jar',{map:'swatlabs',at:[14,16],quest:'c9_up',flags:TOWER,name:'THE EMPTY JAR',pic:()=>pic('jrpic',38,38,p=>{p.rect(0,0,38,38,'#1c3042');p.ell(19,20,15,14,'#c4d8e0');p.ring(19,21,8,8,'#1c3042',2);p.rect(16,18,1,3,'#1c3042');p.rect(21,18,1,3,'#1c3042');p.line(16,24,21,24,'#1c3042');p.rect(10,12,18,2,'#1c3042');p.rect(14,5,10,8,'#1c3042');p.rect(16,7,6,4,'#c4d8e0');}),note:'The label said EMPTY. You drew on the foggy glass, and something drew back, from the inside. It still says EMPTY.'});
 
@@ -401,11 +400,10 @@ const street=(X,t)=>{const a=ease.out(Math.min(1,t/20));dim(X,.75*a);if(a<.3)ret
   if(RN.on){X.fillStyle='rgba(190,220,255,.6)';for(let i=0;i<46;i++){const u=(World.t*.05+hash2(i,1))%1,cx=104+(hash2(i,3)-.5)*230*(1.3-u*.3),cy=74+(hash2(i,6)-.5)*170*(1.3-u*.3);X.fillRect(Math.round(cx),Math.round(cy),1,u<.7?5-Math.round(u*4):1);}}
   X.restore();X.strokeStyle='#1c1830';X.lineWidth=4;X.strokeRect(16,8,208,148);X.strokeStyle='#e8c860';X.lineWidth=1.5;X.strokeRect(15,7,210,150);};
 async function rainTalk(s){const turn=async()=>{s.sfx('lever');for(let i=0;i<(Test.fast?2:26);i++){RN.spin+=.16;if(i%9===8)s.sfx('squeak',{v:.35,r:.7});await s.wait(1);}s.sfx('thud',{v:.5});RN.on=!RN.on;RN.t=World.t;await s.wait(20);for(let i=0;i<4;i++)s.sfx(RN.on?'open':'zip',{v:.4,in:i*.07,r:1+i*.12});};
-  if(await s.choose(null,foundIt('fi_valve')?'The red wheel. *RAIN*.':'There is a big red *wheel* on this pipe. The label says *RAIN*.',['Turn it','Leave it'],{cancel:1}))return;
+  if(await s.choose(null,foundIt('fi_valve')?'The red wheel. *RAIN.*':'There is a big red *wheel* on this pipe. The label says *RAIN.*',['Turn it','Leave it'],{cancel:1}))return;
   await turn();if(!RN.on){World.parts=World.parts.filter(q=>q.k!=='drop');}view(street);await s.wait(50);
-  await s.read(RN.on?'It rains. Down in the street, *everybody* opens their umbrella.':'It *stops raining*. Down in the street, *everybody* closes their umbrella.');
-  for(let n=1;;n++){if(n===3){s.shake(1,6);await s.say('fi_street','*HEY! MAKE UP YOUR MIND!*',{pic:null,name:'SOMEBODY IN THE STREET'});}
-    const i=await s.choose(null,n===1?'You feel very *powerful*.':n===2?'They all look *up*.':'That was for you.',[RN.on?'Turn it off':'Turn it on',RN.on?'Leave it on':'Leave it off'],{cancel:1});if(i!==0||n>5)break;await turn();await s.wait(46);}
+  for(let n=1;;n++){if(n===3)s.shake(1,6);
+    const i=await s.choose(null,n===1?RN.on?'It rains. *Everybody* opens their umbrella.':'It stops raining. *Everybody* closes their umbrella.':n===2?'They all look *up.*':n===3?'*HEY! MAKE UP YOUR MIND!*':'',[RN.on?'Turn it off':'Turn it on',RN.on?'Leave it on':'Leave it off'],n===3?{cancel:1,name:'SOMEBODY IN THE STREET'}:{cancel:1});if(i!==0||n>5)break;await turn();await s.wait(46);}
   unview();await s.found('fi_valve');}
 extendMap('swatroof',{objects:[['fi_pipe',10,5,{talk:rainTalk}]],enter:{run:async()=>{RN.on=true;RN.spin=0;}}});
 defFind('fi_valve',{map:'swatroof',at:[10,5],quest:'c9_up',flags:TOWER,name:'A WHEEL THAT SAYS RAIN',pic:()=>pic('tkpic',38,38,p=>{p.rect(0,0,38,38,'#3c4478');for(let i=0;i<16;i++)p.line(hash2(i,1)*38,hash2(i,2)*38,hash2(i,1)*38-1,hash2(i,2)*38+4,'#a8c8f0');const C=['#5c2c20','#944c30','#c87848','#f0a870','#ffd8a8'];p.limb([[-2,30],[40,30]],4,4,C);p.limb([[19,30],[19,18]],3,3,C);p.ring(19,16,12,12,'#e03840',4);p.ring(18.6,15.6,11.6,11.6,'#ff8078',1);for(let i=0;i<3;i++){const u=.3+i*Math.PI/3;p.limb([[19+Math.cos(u)*10,16+Math.sin(u)*10],[19-Math.cos(u)*10,16-Math.sin(u)*10]],1.4,1.4,'#a82028');}p.ball(19,16,3.6,3.6,BRASS);p.outline();}),note:'There is a wheel on the roof of the tower that says RAIN. It works. When you turned it, everybody in the street closed their umbrella at the same time.'});
@@ -424,20 +422,21 @@ defObj('fi_hammock',{w:3,h:1,solid:['###'],label:'Look',size:[52,34],art(){},dra
     if(t%60===0)World.parts.push({k:'puff',x:x+30,y:y-34,vx:.1,vy:-.3,g:0,t:0,life:30});}});
 CAST.fi_dance={name:'DANCING ANT',sprite:'bug:weaver',v:1.4};
 async function boxTalk(s){const p=flag('fi_sgp');
-  if(p){await s.read(`You put in a note: *${SG[p-1][1]}*. The box is *thinking about it*. Come back later.`);return;}
-  if(flag('fi_sgn')){const n=flag('fi_sgn');s.flag('fi_sgn',0);s.sfx('stamp');await s.read([`A little card comes out of the slot. *"${SG[n-1][1]}: DONE."*`,sgAll()?'*"THAT WAS ALL OF THEM. THANK YOU. I HAVE WAITED A LONG TIME."*':'*"ANYTHING ELSE?"*']);
-    if(!foundIt('fi_suggest'))await s.found('fi_suggest');if(sgAll()){await s.read('There is something behind the card. It is a badge: *EMPLOYEE OF THE MONTH*. And your pay.');await s.money(800);await s.read('You don\'t even work here.');return;}}
+  if(p){await s.read('The box is still *thinking* about your note.');return;}
+  let card='';if(flag('fi_sgn')){const n=flag('fi_sgn');s.flag('fi_sgn',0);s.sfx('stamp');if(!foundIt('fi_suggest'))await s.found('fi_suggest');
+    if(sgAll()){await s.read(['*"THAT WAS ALL OF THEM. THANK YOU. I HAVE WAITED A LONG TIME."*','You are *EMPLOYEE OF THE MONTH.* You don\'t even *work* here.']);await s.money(800);return;}
+    card=`A little card comes out. *"${SG[n-1][1]}: DONE. ANYTHING ELSE?"*`;}
   if(sgAll()){await s.read('*"NO MORE NOTES, PLEASE. IT IS PERFECT."*');return;}
-  const L=[0,1,2].filter(i=>!sgDone(i)),first=!flag('fi_sg');const i=await s.choose(null,first?'*SUGGESTIONS.* It\'s empty. It has been empty for a long time. What does this office need?':'What else does this office need?',[...L.map(i=>SG[i][0]),'Nothing'],{cancel:L.length});if(i>=L.length)return;
-  s.sfx('paper');s.flag('fi_sgp',L[i]+1);s.sfx('ding',{r:.7,v:.4});await s.read(first?'You put your note in. The box *shakes* a little, like a happy dog.':'You put your note in. The box is *so* ready.');}
-extendMap('antoffice',{objects:[['fi_box',15,12,{if:peace,talk:boxTalk}],['fi_disco',11,8,{if:()=>peace()&&sgDone(0)}],['fi_fern',17,13,{if:()=>peace()&&sgDone(1),text:'It\'s green. It has a *face*. Nobody asked for the face.'}],['fi_hammock',3,12,{if:()=>peace()&&sgDone(2),text:['An ant is asleep in it. There is a *sign-up sheet*. It is six pages long.']}]],
-  npcs:[{id:'fi_dance',sprite:'c10:weaver:cap',name:'DANCING ANT',x:14,y:9,dir:'left',noturn:true,if:()=>peace()&&sgDone(0),talk:s=>s.say('fi_dance',['I\'m on my *break*. It started when the ball went up.','I\'m never going back.'])}],
+  const L=[0,1,2].filter(i=>!sgDone(i)),first=!flag('fi_sg');const i=await s.choose(null,card||(first?'*SUGGESTIONS.* It has been empty for a long time. What does this office need?':'What else does this office need?'),[...L.map(i=>SG[i][0]),'Nothing'],{cancel:L.length});if(i>=L.length)return;
+  s.sfx('paper');s.flag('fi_sgp',L[i]+1);s.sfx('ding',{r:.7,v:.4});if(first)await s.read('You put your note in. The box *shakes* a little, like a happy dog.');}
+extendMap('antoffice',{objects:[['fi_box',15,12,{if:peace,talk:boxTalk}],['fi_disco',11,8,{if:()=>peace()&&sgDone(0)}],['fi_fern',17,13,{if:()=>peace()&&sgDone(1),text:'It\'s green. It has a *face*. Nobody asked for the face.'}],['fi_hammock',3,12,{if:()=>peace()&&sgDone(2),text:'An ant is asleep in it. The *sign-up sheet* is six pages long.'}]],
+  npcs:[{id:'fi_dance',sprite:'c10:weaver:cap',name:'DANCING ANT',x:14,y:9,dir:'left',noturn:true,if:()=>peace()&&sgDone(0),talk:s=>s.say('fi_dance','I\'m on my *break.* It started when the ball went up. I\'m never going back.')}],
   enter:{if:()=>!!flag('fi_sgp'),run:async()=>{const n=flag('fi_sgp');setFlag('fi_sg',(flag('fi_sg')||0)|1<<(n-1));setFlag('fi_sgn',n);setFlag('fi_sgp',0);World.refresh();}}});
 defFind('fi_suggest',{map:'antoffice',at:[15,12],quest:'c12',flags:{c10_small:1,c10_lawn:1,c10_pass:1,c10_queue:1,c10_led:1,c10_camp:1,c10_farmed:1},tryIt:async n=>{for(let i=0;i<4;i++){Script.run(s=>s.warp('antoffice',15,13,'up'));await Test.settle();await Test.run(12);World.interact();await Test.settle();}},name:'SUGGESTIONS',pic:()=>pic('sgpic',38,38,p=>{p.rect(0,0,38,38,'#5c4860');p.rect(6,14,26,18,'#c08048');p.rect(6,14,2,18,'#e8b070');p.poly([[4,14],[34,14],[31,9],[7,9]],'#e8b070');p.rect(12,11,14,2,'#241818');p.poly([[14,2],[23,1],[24,12],[15,12]],'#ffffff');p.line(16,5,21,5,'#8890a8');p.rect(11,19,16,9,'#f8f0dc');p.rect(13,21,12,1,'#6c5c60');p.rect(13,24,8,1,'#6c5c60');p.outline();}),note:'You put a note in the old suggestion box at the Leafcutter Office, and you really got what you asked for. Nobody had ever tried it before.'});
 
 // ═════════════ SOMEBODY HEARD SOMETHING ═════════════
 CAST.fi_feet={name:'TIRED MILLIPEDE',sprite:'bug:millipede',v:.6};
-extendMap('aphidbar',{npcs:[{id:'fi_feet',sprite:'c10:millipede:bonnet',name:'TIRED MILLIPEDE',x:14,y:4,dir:'down',noturn:true,if:peace,talk:s=>s.say('fi_feet',foundIt('fi_musicbox')?['You found it! The floor that *sings!*','I have two hundred feet. You should hear *me* cross it.']:['I took a nap out in the grass. I heard *music*. One note at a time, very slow.','Like somebody was *walking* on a piano. I didn\'t get up. I have a lot of *shoes* to put on.'])}]});
+extendMap('aphidbar',{npcs:[{id:'fi_feet',sprite:'c10:millipede:bonnet',name:'TIRED MILLIPEDE',x:14,y:4,dir:'down',noturn:true,if:peace,talk:s=>s.say('fi_feet',foundIt('fi_musicbox')?'You found the floor that *sings!* I have two hundred feet. You should hear *me* cross it.':'I heard music in the tall grass. Like somebody was *walking* on a piano.')}]});
 
 // ═════════════ THINGS THAT HAPPEN DOWN HERE ═════════════
 // ── a matchbox bed, eight ants, and somebody who is not awake ──
@@ -451,11 +450,11 @@ const bedPic=f=>pic('mbed'+f,68,44,p=>{const W=ramp('#c89058'),B=['#24407c','#34
 }
 defHappening('fi_bed',{maps:['undergrass','formica','fungusfarm'],if:peace,weight:12,name:'DO NOT WAKE HIM UP',pic:()=>icon('bdpic','#7cb458',bedPic(0),-3,5,.64),note:'Eight ants carried a bed past you, with somebody asleep in it. They were taking him somewhere. Nobody had asked him where.',
   run(h){const a=h.spot({min:4,max:8,open:true});if(!a)return false;h.guest({id:'fi_bed',sprite:'fi:bed',name:'EIGHT ANTS',x:a[0],y:a[1],go:'cross',speed:34,life:2600,talk:async(s,e)=>{const A={pic:null,name:'EIGHT ANTS'};
-    await s.say('fi_bed',['*Shhhh!*','Don\'t wake him up! We have to wake him up when we get *there*.'],A);const i=await s.choose(null,'It is a matchbox. Somebody made it into a bed.',['Whisper: "Where are you going?"','Fix his blanket','Tiptoe away'],{cancel:2});
-    if(i===0){await s.wait(20);await s.emote('player','...',40);await s.say('fi_bed',['...','*Nobody asked him where he is going?*','I thought *you* asked him!'],A);}
-    if(i===1){s.sfx('rustle',{v:.5});World.burst(e.px+8,e.py-20,'heart',4);await s.wait(20);await s.read('You pull the blanket up over his feet. That takes a while. He has *six*.');}
+    if(e.told){await s.say('fi_bed','*Shhhh!*',A);return;}e.told=1;const i=await s.choose('fi_bed','*Shhhh!* Don\'t wake him up!',['Whisper: "Where are you going?"','Fix his blanket','Tiptoe away'],Object.assign({cancel:2},A));
+    if(i===0){await s.wait(20);await s.emote('player','...',40);await s.say('fi_bed','*Nobody* asked him where he is going? I thought *you* asked him!',A);}
+    if(i===1){s.sfx('rustle',{v:.5});World.burst(e.px+8,e.py-20,'heart',4);await s.wait(20);await s.read('You pull the blanket up over his feet. That takes a while. He has *six.*');}
     if(i===2){s.sfx('step');await s.wait(24);s.sfx('step');await s.wait(24);s.sfx('crunch');await s.wait(16);await s.read('*Snap.* You stepped on a twig. Eight ants look at you.');}
-    await s.wait(16);await s.say('fi_bed','*Mmf.* Are we there yet?',{pic:null,name:'THE BED'});await s.say('fi_bed','No.',A);await s.say('fi_bed','*Good.*',{pic:null,name:'THE BED'});s.sfx('snore',{v:.4});await h.seen(s,'fi_bed');}});}});
+    await s.wait(16);await s.say('fi_bed','*Mmf.* Are we there yet?',{pic:null,name:'THE BED'});await s.say('fi_bed','No.',A);s.sfx('snore',{v:.4});await h.seen(s,'fi_bed');}});}});
 
 // ── somebody very big is eating a cookie ──
 const crumb=(v,s)=>pic('crumb'+v+s,s+8,s+6,p=>{const C=['#7c4a20','#a86c30','#d09848','#e8bc70','#f8dca0'],c=(s+8)/2;for(let j=0;j<s+2;j++)for(let i=0;i<s+4;i++){const u=(i+2-c)/(s*.5),w=(j-(s+2)/2)/(s*.44),a=Math.atan2(w,u),r=Math.hypot(u,w)+Math.sin(a*3+v)*.07+Math.sin(a*5+v*2)*.05;if(r<.92){const l=.7-u*.22-w*.34+(vnoise(i/3,j/3,v)-.5)*.5;p.set(i+2,j+2,C[clamp(Math.floor(l*5),0,4)]);}}for(let i=0;i<Math.ceil(s/8);i++){const x=c+(hash2(i,v+3)-.5)*s*.5,y=c-2+(hash2(i,v+8)-.5)*s*.4;p.ball(x,y,s*.11+1,s*.09+1,['#28140c','#40200f','#5c3018','#7c4828','#a87048']);}p.outline();});
@@ -463,6 +462,6 @@ defHappening('fi_crumbs',{maps:['undergrass','armycamp'],weight:10,name:'CRUMBS'
   run(h){let a=null;for(let i=0;i<24&&!a;i++){const q=h.spot({min:3,max:6,open:true});if(q&&!World.targetAt(q[0],q[1]))a=q;}if(!a)return false;const L=[[a[0]*16+8,a[1]*16+13,2,26,70]];for(let i=0;i<9;i++)L.push([a[0]*16+8+rnd(-100,100),a[1]*16+13+rnd(-70,70),1+i%4,pick([5,7,9,12]),rint(10,190)]);const hit=new Set();let left=null;
     h.show({life:2700,end(){if(left)h.unthing(left);},draw(g,t){const c=World.cam;L.forEach(([x,y,v,s,w],i)=>{const e=t-w,sx=x-c.x,sy=y-c.y;if(e<0)return;const u=Math.min(1,e/44),big=i===0;if(big&&hit.has(0))return;g.globalAlpha=.4*u*(e>150?Math.max(0,1-(e-150)/30):1);g.fillStyle='#142010';g.beginPath();g.ellipse(Math.round(sx),Math.round(sy),s*.55*(1.5-u*.5),s*.2*(1.5-u*.5),0,0,7);g.fill();const f=e-44,z=u<1?(1-u*u)*210:f<16?Math.sin(f/16*Math.PI)*s*.5:0,im=crumb(v,s);g.globalAlpha=e>150?Math.max(0,1-(e-150)/30):1;g.drawImage(im,Math.round(sx-im.width/2),Math.round(sy-im.height+2-z));g.globalAlpha=1;
         if(u>=1&&!hit.has(i)){hit.add(i);Sfx(big?'thud':'drop',{v:big?1:.35,r:big?.7:1.2+i*.06});World.burst(x,y,'dust',big?12:3,{c:'#e8bc70'});if(big){Fx.shake&&Fx.shake(3,12);const th=left=h.thing('fi_crumb',a[0],a[1],{talk:async s=>{
-          await s.read(['A *cookie crumb*, as big as a chair. You look up. Nobody.','Somebody up there is having a *very good afternoon*.']);const i=await s.choose(null,'It\'s still warm.',['Eat it','Leave it for the ants']);h.unthing(th);left=null;if(i===0){s.sfx('eat');World.burst(a[0]*16+8,a[1]*16+8,'dust',10,{c:'#d09848'});await s.wait(20);await s.read('*Chocolate chip.* It takes a while. You share it with your bugs. Everybody feels better.');await s.heal();}else{s.sfx('squeak');World.burst(a[0]*16+8,a[1]*16+8,'puff',4);await s.read('You turn around for *one second*. It\'s gone. Something small says *"THANK YOU!"*');}await h.seen(s,'fi_crumbs');}});}}});}});}});
+          const i=await s.choose(null,'A *cookie crumb,* as big as a chair. It is still warm. You look up. *Nobody.*',['Eat it','Leave it for the ants']);h.unthing(th);left=null;if(i===0){s.sfx('eat');World.burst(a[0]*16+8,a[1]*16+8,'dust',10,{c:'#d09848'});await s.wait(20);await s.read('*Chocolate chip.* You share it with your bugs. Everybody feels better.');await s.heal();}else{s.sfx('squeak');World.burst(a[0]*16+8,a[1]*16+8,'puff',4);await s.read('You turn around for *one second*. It\'s gone. Something small says *"THANK YOU!"*');}await h.seen(s,'fi_crumbs');}});}}});}});}});
 defObj('fi_crumb',{w:1,h:1,solid:false,label:'Look',size:[30,28],art(){},draw(X,x,y){X.fillStyle='rgba(20,30,16,.35)';X.beginPath();X.ellipse(x+8,y-3,15,4,0,0,7);X.fill();const im=crumb(2,26);X.drawImage(im,Math.round(x+8-im.width/2),y-im.height);}});
 }
