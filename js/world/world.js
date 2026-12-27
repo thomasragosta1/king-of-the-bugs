@@ -54,8 +54,8 @@ const World={
   // ── main update ──
   update(){
     this.t++;const p=this.player;if(!p)return;School.update();if(Fish.now)Fish.update();const free=!Script.running&&this.lock<=0;
-    // a finger that stays down leads the way, moving or not. Letting go of it after a while isn't another tap, and one that was fishing (below zero) does neither.
-    if(Input.hold)this._press=(this._press||0)+1;else{if(this._press>32||this._press<0)Input.tap=null;this._press=0;}if(this.lock>0)this.lock--;
+    // a finger that stays down leads the way, moving or not. Letting go of it after a while isn't another tap, and one that was fishing (below zero) does neither. Only one that came down on a shadow in the water is a tap on it, however long it stays (_fish), and the shadow waits.
+    if(Input.hold){this._press=(this._press||0)+1;if(this._press===1){this._fish=Fish.meant(Input.hold);if(this._fish)this.path=null;}else if(Input.drag||this._press<0)this._fish=null;if(this._fish)this._fish.hail=Math.max(this._fish.hail||0,30);}else{if(this._press>32&&!this._fish||this._press<0)Input.tap=null;this._press=0;this._fish=null;}if(this.lock>0)this.lock--;
     this._ask=false;if(!free){this.path=null;this.later={};this._idle=0;}else if(p.moving){this._idle=0;this.remember();}else this.control();
     if(this.moveEnt(p))this.arrived(p);this.updFollower();
     for(const e of this.ents){if(this.moveEnt(e)){if(e.onArrive)e.onArrive();}else if(!e.moving&&free)this.think(e);if(e.emote&&--e.emote.t<=0)e.emote=null;}
@@ -76,7 +76,7 @@ const World={
     if(Input.tap&&this.hudTap(Input.tap))return;if(Input.pressed('a')||recent(l.a)){this.path=null;if(this.interact()||(l.a!==undefined||p.streak>0)&&this.earlyA(p))return;if(this._idle>20)this._ask=true;this._idle=0;}
     let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(!this.path||d&&d!==this.aim)this.aim=null;else if(this.aim)d=null;if(d){this.path=null;this._idle=0;}   // aim: earlyA is taking the last step; still holding that way must not cancel it
     if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
-    else if(!d&&!this.aim&&Input.hold&&this._press>0&&(Input.drag||this._press>12)&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
+    else if(!d&&!this.aim&&Input.hold&&this._press>0&&(Input.drag||this._press>12&&!this._fish)&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
     if(!d&&this.path){if(!this.path.length){const pd=this.pathDo;this.path=null;this.pathDo=null;if(pd)pd();return;}
       d=this.path.shift();if(this.tryStep(p,d,this.speed(true)))return;
       this.path=null;if(this.tryExit(p.x+DIRS[d][0],p.y+DIRS[d][1]))return;if(this.goal&&this.tries++<3)this.tapTo(this.goal,true,true);return;}   // somebody stepped in the way: go round
@@ -95,8 +95,8 @@ const World={
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
     const pet=cont?null:this.petAt(wx,wy),on=pet&&this.targetAt(wx,wy);if(pet&&(!on||this.floor(on))&&Math.abs(wx-p.x)+Math.abs(wy-p.y)===1){this.path=null;this.pathDo=null;this.ask(pet);return;}
     let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
-    const f=cont||tgt?null:Fish.aim(wx,wy,tile);if(f){this.path=f.path;f.tap=true;this.pathDo=()=>Fish.cast(f);this.ping(wx,wy);return;}   // water: walk to the bank and cast
-    const pa=this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}},
+    const f=cont?null:Fish.aim(wx,wy,tile);if(f){this.path=f.path;f.tap=true;this.pathDo=()=>Fish.cast(f);this.ping(wx,wy);return;}   // water: walk to the bank and cast
+    const pa=!cont&&Fish.under(tile)?null:this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}else if(!steer)Fish.tooFar(wx,wy);},
   ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
   /** The way in, when you tap anywhere on a building that has one */
   doorAt(x,y){for(const o of this.objs){if(!o.o.door||x<o.x||x>=o.x+o.w||y>=o.y+o.h||y<o.y+o.h-Math.floor(objArt(o.def,o,0).height/TS))continue;const e=exitsOf(this.map).find(e=>e.isDoor&&e.x>=o.x&&e.x<o.x+o.w&&e.y===o.y+o.h-1&&cond(e.if));if(e)return e;}return null;},

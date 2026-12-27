@@ -194,6 +194,10 @@ async function many(){section(`   ${RUNS} random runs from seed ${SEED}`);let st
 
 // ═════════ the real game with a pretend iPhone behind it ═════════
 const TYPES={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2'};
+/** "Page → app" in docs/APP.md, to the letter: these messages with these fields, and nothing else */
+const key=k=>typeof k==='string'&&/^[A-Za-z0-9_]{1,64}$/.test(k),text=most=>v=>typeof v==='string'&&Buffer.byteLength(v)<=most,MB4=4*1024*1024;
+const MESSAGES={set:{k:key,v:text(MB4)},del:{k:key},cloudSet:{k:key,v:text(400*1024)},cloudDel:{k:key},buzz:{ms:v=>typeof v==='number'&&isFinite(v)},share:{text:v=>text(MB4)(v)&&v!==''},copy:{text:text(MB4)},paste:{},open:{page:v=>v==='privacy'||v==='help'},ready:{},log:{text:text(MB4)}};
+const allowed=m=>{const w=m&&typeof m==='object'&&Object.prototype.hasOwnProperty.call(MESSAGES,m.do)?MESSAGES[m.do]:null;return!!w&&Object.keys(m).length===Object.keys(w).length+1&&Object.keys(w).every(f=>w[f](m[f]));};
 /** What Swift does before the page starts: it says what is stored right now, and there is somebody to talk to */
 const BRIDGE=id=>`(()=>{if(location.pathname.endsWith('.html')&&!/index/.test(location.pathname))return;const x=new XMLHttpRequest();x.open('GET','/__state/${id}',false);x.send();window.__APP__=JSON.parse(x.responseText);window.webkit={messageHandlers:{app:{postMessage:m=>window.toSwift(m)}}};})()`;
 async function pages(){
@@ -213,7 +217,7 @@ async function pages(){
   const LISTEN=`addEventListener('DOMContentLoaded',()=>{window.__said=[];const f=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s,...a){if(!window.__said.includes(s))window.__said.push(s);if(window.__said.length>400)window.__said.shift();return f.call(this,s,...a);};});window.__sound=[];for(const k of['AudioContext','webkitAudioContext'])if(window[k]){const C=window[k];window[k]=class extends C{constructor(...a){super(...a);window.__sound.push(this);}};}`;
   const phone=async(id,o={})=>{const me=phones[id]={id,files:{},kv:{},got:[],say:{share:'done',copy:true,paste:'',open:true},cloudOn:true,no:new Set(),bad:[],...o,state(){return{pretend:true,v:1,version:'1.0',build:'12',store:this.files,cloud:this.cloudOn?this.kv:null};}};
     const ctx=await browser.newContext(phoneLike),p=me.p=tools(await ctx.newPage(),{name:id});p.on('pageerror',e=>me.bad.push(e.message));p.on('console',m=>{if(m.type()==='error')me.bad.push(m.text());});
-    await p.exposeFunction('toSwift',m=>{me.got.push(m);if(me.no.has(m.do))return false;switch(m.do){case'set':me.files[m.k]=m.v;return true;case'del':delete me.files[m.k];return true;case'cloudSet':me.kv[m.k]=m.v;return true;case'cloudDel':delete me.kv[m.k];return true;default:return m.do in me.say?me.say[m.do]:true;}});
+    await p.exposeFunction('toSwift',m=>{me.got.push(m);if(!allowed(m)){me.bad.push('not in the contract: '+JSON.stringify(m).slice(0,200));return false;}if(me.no.has(m.do))return false;switch(m.do){case'set':me.files[m.k]=m.v;return true;case'del':delete me.files[m.k];return true;case'cloudSet':me.kv[m.k]=m.v;return true;case'cloudDel':delete me.kv[m.k];return true;default:return m.do in me.say?me.say[m.do]:true;}});
     await p.addInitScript(BRIDGE(id));await p.addInitScript(LISTEN);
     me.start=async()=>{await p.goto(url);await p.at('title',30000);};me.tell=(type,data)=>p.evaluate(([t,d])=>App.native(t,d),[type,data]);me.cloud=(why='server')=>me.tell('cloud',{why,all:me.kv});me.count=k=>me.got.filter(m=>m.do===k).length;
     /** From the title to its buttons */me.menu=async()=>{await p.waitForTimeout(350);await p.spot(240,300);await p.waitForTimeout(700);};
@@ -282,6 +286,11 @@ async function pages(){
   const S=await phone('S');await S.start();await S.menu();await S.p.hit('new');await S.p.at('guidance');await S.p.waitForTimeout(200);await S.p.hit('off');await S.p.at('naming');put(S,await write(S.p,{name:'WREN',aid:'wren000001',trail:'bbbbb.3',savedAt:1.6e12}));await S.cloud('first');await S.p.waitForTimeout(500);await S.p.shot('naming');await S.p.hit('ok');await S.p.at('prologue');for(let i=0;i<120&&await S.p.top()!=='world';i++)await S.p.key('a');await S.p.at('world');await S.p.waitForTimeout(300);
   same([S.slot(0)&&S.slot(0).name,S.slot(1)&&S.slot(1).name,Object.keys(S.kv).length],['ROBIN','WREN',2],'the new game has its slot, the old one comes into the next, and both are in iCloud');ok(/^[a-z0-9]{10}$/.test(S.slot(0).aid)&&S.slot(0).trail,'with a name and a trail');same(S.bad,[],'no errors');await S.p.context().close();
 
+  // erasing: the file goes, a mark goes up, and old marks don't pile up in iCloud
+  const E=await phone('E');for(let i=0;i<45;i++)E.kv['adv_gone'+String(i).padStart(6,'0')]=JSON.stringify({v:1,gone:1e12+i,trail:'zz'+i+'.1'});await E.start();await E.p.evaluate(()=>{G=freshState();G.name='MOTH';G.party.push(newBug('stag',5));Save.write(1,true);});await E.p.waitForTimeout(200);
+  const eid=(E.slot(1)||{}).aid,kept=()=>Object.keys(E.kv).filter(k=>k.startsWith('adv_gone')).length;same([!!eid,!!E.kv['adv_'+eid],kept(),'adv_gone000000' in E.kv],[true,true,40,false],'the oldest marks go, the last forty stay');
+  await E.p.evaluate(()=>Save.erase(1));await E.p.waitForTimeout(200);same(['kotb3_slot_1' in E.files,JSON.parse(E.kv['adv_'+eid]||'{}').gone>0],[false,true],'an erased adventure is no file any more, and iCloud knows');same(E.bad,[],'no errors');
+
   // 4. the website
   const site=async(o={},init)=>{const c=await browser.newContext({...phoneLike,...o}),q=tools(await c.newPage(),{name:'website'});q.bad=[];q.on('pageerror',e=>q.bad.push(e.message));q.on('console',m=>{if(m.type()==='error')q.bad.push(m.text());});await q.addInitScript(LISTEN);if(init)await q.addInitScript(init);return q;};
   for(const[what,address,init]of[['plain','',0],['an address','?app&__APP__=1&pretend=true#kotb:',0],['somebody\'s __APP__ without a phone','','window.__APP__={pretend:true,v:1,store:{},cloud:{}};'],['a message handler without __APP__','','window.webkit={messageHandlers:{app:{postMessage:()=>Promise.resolve(true)}}};']]){const q=await site({},init||undefined);await q.goto(url+address);await q.at('title',30000);
@@ -299,6 +308,8 @@ async function pages(){
   // from a folder, without a server
   {const q=await site();await q.goto('file://'+path.join(ROOT,'index.html'));await q.at('title',30000);same(await q.evaluate(()=>App.on),false,'file:// is the website');same(q.bad,[],'no errors');await q.context().close();}};
   await Promise.all([playing(),others()]);
+  const got=Object.values(phones).flatMap(p=>p.got),wrong=got.filter(m=>!allowed(m));same(wrong.map(m=>JSON.stringify(m).slice(0,120)),[],'nothing was asked that is not in the contract');
+  same(Object.keys(MESSAGES).filter(k=>!got.some(m=>m.do===k)),[],'and everything in the contract was asked at least once');
   await browser.close();srv.close();}
 
 (async()=>{

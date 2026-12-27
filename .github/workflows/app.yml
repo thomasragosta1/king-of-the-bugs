@@ -67,6 +67,9 @@ jobs:
           fi
           exit $STATUS
 
+      - name: Film the launch
+        run: ios/ci/launch.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}")" "$RUNNER_TEMP/pictures"
+
       - name: Pictures, as text
         if: always()
         run: ios/ci/pictures.sh "$RUNNER_TEMP/pictures" "${{ matrix.size }}"

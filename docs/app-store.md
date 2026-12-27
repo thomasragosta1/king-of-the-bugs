@@ -239,7 +239,7 @@ WHAT MAKES IT AN APP
 6. Save codes: MENU, then SAVE, then Get a save code turns an adventure into text that the player can keep in Notes or share with the iOS share sheet.
 
 PRIVACY POLICY
-In the app: on the title screen, tap Options, then Privacy. It opens our page in Safari. The app collects no data.
+In the app: on the title screen, tap Options, then About (the last line), then Privacy. It opens our page in Safari. The app collects no data.
 
 AGE RATING
 We answered frequent cartoon violence (turn-based battles between bugs, no blood) and infrequent drug references (a truffle and a honey that cause a dream, played as a joke).

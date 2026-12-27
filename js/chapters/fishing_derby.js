@@ -8,7 +8,7 @@
 //   Derby.hud()    clock, ruler, who is ahead
 //   The casts are ordinary ones: Fish.play(at,null,{derby:Derby}). No log, no row, no golden ones, no fights. Everybody goes home with a crumb.
 //   Everybody else's bugs are drawn before the start, with the second they come out. What you see at the end was never made up to fit yours.
-//   Results: G.fish.derby={n: derbies finished, wins, best: longest line, avg: about how long they are, long: longest bug, got:{p1 p2 p3 p4 m80 m105 m130 duel}}. Missing = never.
+//   Results: G.fish.derby={n: derbies finished, wins, best: longest line, avg: about how long they are, long: longest bug, got:{p1 p2 p3 p4 m80 m105 m130 duel, duelwon: you won against her, but don't have the hat yet}}. Missing = never.
 //   Flags: derby_hint (she said there could be one), derby_told (she explained it), derby_duel (she asked for one herself).
 // ─────────────────────────────────────────────────────────────
 const DERBY_BANK=[30,40],DERBY_TIME=5400,DERBY_CALM=10;
@@ -58,7 +58,7 @@ const Derby={
   /** Everybody on their places. Whatever is changed here, close() puts back */
   open(ids,duel){const W=World,p=W.player,m=W.map,n=derbyLog().n;
     if(!this.was)this.was={m,x:p.x,y:p.y,dir:p.dir,plunk:(W.ent('plunk')||{}).dir,most:School.most};
-    this.clean();Object.assign(this,{on:true,duel:!!duel,calm:!Opts.timing,t:0,cd:200,left:DERBY_TIME,el:0,tries:DERBY_CALM,five:[],tot:0,long:null,talk:[],quit:false,bh:-1,hh:true,sel:null,chosen:false,picking:false,dry:0,rung:false,done:false,flash:null,said:null,n});
+    this.clean();Object.assign(this,{on:true,duel:!!duel,calm:!Opts.timing,t:0,cd:200,left:DERBY_TIME,el:0,tries:DERBY_CALM,five:[],tot:0,long:null,talk:[],quit:false,bh:-1,hq:Input.hold,sel:null,chosen:false,picking:false,dry:0,rung:false,done:false,flash:null,said:null,n});
     W.place(p,DERBY_BANK[0],DERBY_BANK[1]);p.dir='right';p.emote=null;for(const f of W.tail||[])f.hidden=true;
     const c=W.cam;c.pan=null;c.follow=false;c.x=424;c.y=528;W.clampCam();
     this.hid=W.ents.filter(e=>!e.hidden&&(e.kind==='bug'||e.id==='hugo'&&ids.includes('hugo')));for(const e of this.hid)e.hidden=true;
@@ -71,7 +71,7 @@ const Derby={
       const R={k,D,e,hull:S_.hull,d:S_.d,st:'idle',t:-rint(0,30),n:0,k_:0,x:S_.to[0]*TS+8,y:S_.to[1]*TS+9,bx:0,by:0,line:false,low:false,dip:0,up:null,five:[],tot:0,plan:this.plan(k,T)};e.derby=R;return R;});
     if(!duel)prop('banner_bunting',26.25,37,5);
     School.clear();School.most=0;School.near=([x,y])=>!!this.can({x:x*TS+8,y:y*TS+9,st:'lie'});School.map=m;School.look();this.dryBig=0;for(let i=0;i<6;i++){const s=this.stock();if(s)s.a=rnd(.3,.9);}
-    Fish.now={st:'done',t:99,d:'right',k:0,x:p.px+8,y:p.py+9,bx:p.px+8,by:p.py+9,o:{derby:this},what:null,res(){}};Fish.float=null;},
+    Fish.now={st:'done',t:99,d:'right',k:0,x:p.px+8,y:p.py+9,bx:p.px+8,by:p.py+9,o:{derby:this},what:null,res(){}};Fish.float=Fish.goTo=null;},
   seat(k,q){const D=DERBY_WHO[k],e=S.spawn({id:'derby_'+k,sprite:D.sprite,x:q.x,y:q.y,dir:q.d,solid:true})||World.ent('derby_'+k);e.px+=q.px||0;e.py-=q.up||0;e.zoff=(q.up||0)+(q.up?3:0);return e;},
   /** What comes out for somebody, and when (in frames from the start). They fish the way you do: five of whatever comes first, and then the short ones make room for longer ones.
    *  So their line is about as far along as yours at any moment, and "1st!" means something. T: how long it will be in the end */
@@ -96,21 +96,24 @@ const Derby={
     const two=this.duel||this.calm,u=id==='caddis'?rnd(.05,two?1:.92):id==='larva'?two?(Math.random()+Math.random())/2:Math.random()*Math.random()*1.05:rnd(.05,.85),mm=Math.round(Fish.size(id,u));return{k:'bug',id,lv:5,u,gold:false,mm,z:.42+mm*.0385,load:mm<DERBY_LOAD[0]?0:mm<DERBY_LOAD[1]?1:2};},
   stock(){const p=World.player,F=School.tiles.filter(([x,y])=>!School.list.some(s=>Math.hypot(s.x-x*TS-8,s.y-y*TS-9)<20)&&Math.hypot(x-p.x,y-p.y)>1.6);if(!F.length)return null;const[x,y]=pick(F),s=School.make(this.any(),x*TS+8+rnd(-3,3),y*TS+9+rnd(-3,3),{keen:1e9,till:rint(800,1500)});School.list.push(s);return s;},
   /** They are hungry (no nibbling), they stay where you can reach them, and they don't stay forever */
-  fish(){let n=0;const L=School.list;for(const s of L)if(!s.held&&!s.gone)for(const o of L){const dx=s.x-o.x,dy=s.y-o.y;if(s!==o&&Math.abs(dx)<13&&Math.abs(dy)<10){const u=s.x+(Math.sign(dx)||(L.indexOf(s)<L.indexOf(o)?1:-1))*.25,v=s.y+(Math.sign(dy)||1)*.12;if(School.wet(u,v)&&School.open(s.x,s.y,u,v)){s.x=u;s.y=v;}}}   // side by side and never on top of each other, or you couldn't tell who the marks are on
+  fish(){let n=0;const L=School.list;for(const s of L)if(!s.held&&!s.gone&&!(s.hail>0))for(const o of L){const dx=s.x-o.x,dy=s.y-o.y;if(s!==o&&Math.abs(dx)<13&&Math.abs(dy)<10){const u=s.x+(Math.sign(dx)||(L.indexOf(s)<L.indexOf(o)?1:-1))*.25,v=s.y+(Math.sign(dy)||1)*.12;if(School.wet(u,v)&&School.open(s.x,s.y,u,v)){s.x=u;s.y=v;}}}   // side by side and never on top of each other, or you couldn't tell who the marks are on
     for(const s of L){if(s.held||s.gone||s.st!=='swim'||!s.keen)continue;if(!this.calm&&!s.call&&--s.till<0){s.keen=0;s.life=0;continue;}s.life=900;if(this.can(s)){n++;s.off=0;}else if(++s.off>40&&(s.off%50===0||!s.to))School.home(s);}
     if(this.t%10===0&&n<6&&School.list.length<10&&(!this.calm||n<5))this.stock();},
 
   // ── between two casts: who is next? ──
-  /** What you do next: {x,y,d,…} to throw there, 'stop', or null when it's over */
+  /** What you do next: {x,y,d,…} to throw there, 'stop', or null when it's over. A tap on somebody else while the crumb was in the water (Fish.goTo) counts as one here */
   next(){return new Promise(res=>{const n=Fish.now;if(!n){res(null);return;}n.res=v=>{this.picking=false;res(v);};this.picking=true;});},
   pick(n,hit,pt,b){if(!this.picking)return;const p=World.player;if(n.lx&&n.t>34)n.lx=0;if(!n.lx)p.dir='right';
     const end=v=>{p.dir='right';n.lx=0;n.res(v);};
     if(this.over()){end(null);return;}
     this.choose();for(const d of DIRN)if(Input.pressed(d))this.move(d);
-    if(this.quit||b||pt&&Fish.onStop(pt)){this.quit=false;end('stop');return;}
+    const q=pt?World.tileAt(pt):this.cd>0?null:Fish.goTo;if(this.quit||b||pt&&Fish.onStop(pt)){this.quit=false;Fish.goTo=null;end('stop');return;}
     if(this.cd>0)return;
-    if(pt){const q=World.tileAt(pt);p.dir='right';const me=Math.hypot(q.px-p.px-8,q.py-p.py-4)<16;let s=null,k=me?12:28;for(const o of School.list)if(this.ok(o)){const r=Math.hypot(o.x-q.px,o.y-q.py)-School.size(o.w)*5+3;if(r<k){k=r;s=o;}}if(me&&!s){this.throw(end);return;}if(s){this.sel=s;this.chosen=true;this.throw(end);return;}const at=Fish.aim(q.x,q.y,q);if(at&&!at.path.length)end({x:at.x,y:at.y,d:'right',tap:true});else if(at)Fish.say('Too far!');return;}
+    if(q){Fish.goTo=null;p.dir='right';const s=this.ok(q.sh)?q.sh:this.who(q);if(!s&&this.me(q)){this.throw(end);return;}if(s){this.sel=s;this.chosen=true;this.throw(end);return;}const at=Fish.aim(q.x,q.y,q);if(at&&!at.path.length)end({x:at.x,y:at.y,d:'right',tap:true});else if(at)Fish.say('Too far!');return;}
     if(hit)this.throw(end);},
+  /** Who a finger means there (World.tileAt), and whether it means yourself */
+  who(q){let s=null,k=this.me(q)?12:28;for(const o of School.list)if(this.ok(o)){const r=Math.hypot(o.x-q.px,o.y-q.py)-School.size(o.w)*5+3;if(r<k){k=r;s=o;}}return s;},
+  me(q){const p=World.player;return Math.hypot(q.px-p.px-8,q.py-p.py-4)<16;},
   throw(end){const s=this.sel,b=s&&this.can(s);if(b)end({x:b.x,y:b.y,d:'right',tap:this.chosen,sh:s});else{const l=Fish.line(DERBY_BANK[0],DERBY_BANK[1],'right');end({x:l[l.length-1][0],y:l[l.length-1][1],d:'right'});}},
   ok(s){return!!s&&School.list.includes(s)&&!s.held&&!s.gone&&s.st==='swim'&&s.a>.3&&s.keen>0&&!!this.can(s);},
   /** The one with the marks around it: whoever is closest, until you choose somebody yourself. That one gets the crumb (Fish.want) */
@@ -121,7 +124,7 @@ const Derby={
   over(){return this.calm?this.tries<=0:this.left<=0;},
   tick(){const n=Fish.now;if(!this.on||!n)return;this.t++;if(this.said&&this.said===Fish.float&&(n.st==='bite'||n.st==='pull'))Fish.float=null;   // how long the last one was is old news when the next one pulls
     for(const q of this.talk)q.t--;this.talk=this.talk.filter(q=>q.t>0);
-    const h=Input.hold;if(h&&!this.hh&&Fish.onStop(h)){this.quit=true;Sfx('tick');}this.hh=!!h;   // the button, at any moment: whoever is on the string gets landed first. B takes one step back each time: the bug, the line, and between two casts (or kept down) it asks
+    const h=Input.hold,l=this.hq;if(h&&Fish.onStop(h)&&(!l||!h.back&&Math.hypot(h.x-l.x,h.y-l.y)>40)){this.quit=true;Sfx('tick');}this.hq=h;   // the button, at any moment, and with a second finger too (one that only slides there doesn't count): whoever is on the string gets landed first. B takes one step back each time: the bug, the line, and between two casts (or kept down) it asks
     if(!Input.held('b'))this.bh=0;else if(this.bh>=0&&n.st!=='pull'&&++this.bh>30){this.bh=-1;this.quit=true;Sfx('tick');}
     if(this.quit&&/^(cast|wait|come|near)$/.test(n.st))Fish.reel();
     if(!this.done)for(const R of this.riv)this.act(R);this.fish();   // done: end() has counted all of theirs already, even the one in the air
@@ -169,7 +172,7 @@ const Derby={
   async contest(s){const W=World,m=W.map;
     if(Test.fast){for(let i=0;i<DERBY_CALM;i++)this.mine(this.any());return this.end();}
     for(;;){const at=await this.next();if(W.map!==m||!Fish.now)return null;
-      if(at==='stop'){if(await s.choose('plunk','Do you want to stop? That\'s *all right*. It doesn\'t cost anything.',['Keep going','Stop here'],{cancel:0})===1)return null;this.hh=true;this.quit=false;continue;}
+      if(at==='stop'){if(await s.choose('plunk','Do you want to stop? That\'s *all right*. It doesn\'t cost anything.',['Keep going','Stop here'],{cancel:0})===1)return null;this.hq=Input.hold;this.quit=false;continue;}
       if(!at)break;const ok=await Fish.play(at,null,{derby:this,tap:at.tap});if(W.map!==m||!Fish.now)return null;if(this.calm&&Fish.now.f)this.tries--;if(ok)this.mine(Fish.now.what);}
     return this.end();},
   end(){this.done=true;this.flush();const d=derbyLog(),you={you:true,nm:G.name,five:this.five,tot:this.tot,c:'#58b0f0'},rows=[you,...this.riv.map(R=>({nm:derbyCap(R.D.nm),sprite:R.D.sprite,five:R.five.filter(q=>!q.leaf),tot:R.tot,c:R.D.c}))].map((r,i)=>[r,i]).sort((a,b)=>b[0].tot-a[0].tot||a[1]-b[1]).map(q=>q[0]),place=rows.indexOf(you)+1;
@@ -195,7 +198,7 @@ const Derby={
     const s=Math.ceil(this.left/60),hot=!this.calm&&this.left<=900,late=this.over(),txt=this.calm?late?'All done!':`${this.tries} ${this.tries===1?'bug':'bugs'} left`:late?'Time!':`${s/60|0}:${String(s%60).padStart(2,'0')}`,w=this.calm?146:98;
     cutRect(W/2-w/2,8,w,42,'#12141f',7);cutRect(W/2-w/2+2,10,w-4,38,hot?(this.left%60>30||late?'#b83028':'#8a2420'):'#1d3a56',6);T(txt,W/2,38,this.calm?24:28,hot?'#ffe8c0':'#fff','center','bold');
     // the way out
-    if(!late)Fish.stopButton(this.quit||this.bh>0,this.bh/30,Input.mode==='touch'||!n||n.st==='done'?'Stop':n.st==='pull'?'Let go':'Back');
+    if(!late)Fish.stopButton(this.quit||this.bh>0,this.bh/30,Input.mode==='touch'||!n||n.st==='done'?'Stop':n.st==='pull'?'Give up':'Back');
     if(this.cd>0&&this.cd<=180){const k=Math.ceil(this.cd/60),q=1-(this.cd%60)/60;TO(String(k),W/2+8,268-q*6,64,'#fff','center','bold');}
     if(late&&n&&(n.st==='pull'||n.st==='bite'))TO('Time! You can still land that one.',W/2,76,20,'#ffe890','center','bold');
     this.ruler();},
@@ -225,10 +228,10 @@ const Derby={
 // ═════════════ THE CARD ═════════════
 const DERBY_SAYS=['','You win! Everybody claps with two fingers.','Second! Nobody breathed at the end.','Third! Somebody whispers "well done".','Fourth. The bugs liked you best.'];
 Scenes.register('derby_card',{
-  enter(a){this.a=a;this.sent=false;this.ready=62+a.rows.length*14;UI.setFocus(a.duel&&a.win?'done':'again','derby_card');Sfx('paper');if(Test.fast)Scenes.pop('done');},
+  enter(a){this.a=a;this.sent=false;this.ready=104+a.rows.length*14;UI.setFocus(a.duel&&a.win?'done':'again','derby_card');Sfx('paper');if(Test.fast)Scenes.pop('done');},
   at(i){return 10+(this.a.rows.length-1-i)*14;},   // the last place first
   update(){const n=this.a.rows.length,t=this.t;for(let i=0;i<n;i++)if(t===this.at(i))Sfx(i?'pop':'star',{r:1+(n-i)*.08});if(t===14+n*14){Sfx(this.a.place===1?'applause':'ding',{v:.45});if(this.a.coins)Sfx('coin',{v:.7});}
-    if(t<this.ready&&(Input.pressed('a')||Input.tap))this.ready=clamp(t+26,this.ready,170+n*14);   // everybody is still tapping when the time is up: first you get to read it
+    if(t<this.ready&&(Input.pressed('a')||Input.tap))this.ready=clamp(t+50,this.ready,170+n*14);   // everybody is still tapping when the time is up: first you get to read it, a second and a half at least
     if(t>30+n*14&&(Input.pressed('b')||Input.pressed('start'))){Sfx('back');this.go('done');}},
   go(v){if(!this.sent){this.sent=true;Scenes.pop(v);}},
   draw(){const a=this.a,t=this.t,n=a.rows.length,top=Math.max(60,...a.rows.map(r=>r.tot)),k=262/top;UI.begin('derby_card');UI.backdrop('#2c6078','#28586e');UI.header(a.duel?'YOU AND MISS PLUNK':'THE QUIET DERBY');X.imageSmoothingEnabled=false;
@@ -246,28 +249,33 @@ Scenes.register('derby_card',{
 
 // ═════════════ MISS PLUNK ═════════════
 const derbySay=(s,t)=>s.say('plunk',t),derbyList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
-/** [what for, how long, giving it] */
+/** [what for, how long, giving it (l: which line)] */
 const DERBY_LINES=[
-  ['m80',80,async s=>{await derbySay(s,['That line made it to *80 millimeters*. That\'s longer than my *hand*.','Here. I keep these for people with long *lines*.']);await s.give('silknet',5);}],
-  ['m105',105,async s=>{await derbySay(s,['That line made it to *105 millimeters!* I ran out of *hand*. I had to use my *bucket*.','There was a jar under it. It\'s yours.']);await s.money(300);}],
-  ['m130',130,async s=>{await derbySay(s,['That line made it to *130 millimeters*. I had to turn my ruler *around* and start again.','Give this to one of your bugs. It helps them *grow*.']);await s.give('growjelly',1);}],
+  ['m80',80,async(s,l)=>{await derbySay(s,[l+' made it to *80 millimeters*. That\'s longer than my *hand*.','Here. I keep these for people with long *lines*.']);await s.give('silknet',5);}],
+  ['m105',105,async(s,l)=>{await derbySay(s,[l+' made it to *105 millimeters!* I ran out of *hand*. I had to use my *bucket*.','There was a jar under it. It\'s yours.']);await s.money(300);}],
+  ['m130',130,async(s,l)=>{await derbySay(s,[l+' made it to *130 millimeters*. I had to turn my ruler *around* and start again.','Give this to one of your bugs. It helps them *grow*.']);await s.give('growjelly',1);}],
 ];
 /** Autosave waits while a script runs, and this one can go on for half an hour. So: after every contest, and after every present */
 const derbySave=()=>{if(currentSlot!==null)Save.write();};
+/** Presents for a long line, each of them once */
+async function derbyGifts(s,l){const d=derbyLog();for(const[f,mm,give]of DERBY_LINES)if(d.best>=mm&&!d.got[f]){d.got[f]=1;await give(s,l);derbySave();}}
+/** Her hat, for a line that's longer than hers */
+async function derbyHat(s,text){await derbySay(s,[...text,'This is my *good* hat. Bugs don\'t hear you coming in it.']);await s.gear('hat','fi_quiethat',false);const g=derbyLog().got;g.duel=1;delete g.duelwon;derbySave();}
+/** Whatever she still has for you, because the game was closed before she could give it to you */
+async function derbyOwed(s){if(derbyLog().got.duelwon)await derbyHat(s,['There you are. You *won* against me, and I still have something for you.']);await derbyGifts(s,'Your longest line');}
 /** From the first ripple to the last. Again and again, if you like */
 async function derbyDay(s,duel){
   const m=World.map;let last=null;await s.fadeOut(14);
   try{for(let again=true;again;){again=false;Derby.open(duel?['plunk']:derbyGuests(derbyLog().n),duel);s.music('sneaking');await s.fadeIn(14);
       const r=await Derby.contest(s);if(World.map!==m)return;Fish.float=null;if(!r)break;last=r;const d=derbyLog();Sfx('applause',{v:.3});await s.wait(46);
-      derbySave();const go=await Scenes.push('derby_card',r);
-      if(!duel)for(const[f,mm,give]of DERBY_LINES)if(d.best>=mm&&!d.got[f]){d.got[f]=1;await give(s);derbySave();}
+      if(r.win)d.got.duelwon=1;derbySave();const go=await Scenes.push('derby_card',r);if(!duel)await derbyGifts(s,'That line');
       if(go==='again'){again=true;await s.fadeOut(12);}}
     await s.fadeOut(12);
   }finally{Derby.close();if(World.map===m)s.mapMusic();if(Fx.cover>0||Fx.tw)Fx.to(0,Test.fast?1:14);}
   if(World.map!==m)return;await s.wait(16);s.face('player','plunk');
   if(!last)return derbySay(s,'That\'s all right. The pond isn\'t going *anywhere*.');
   if(duel){if(!last.win)return derbySay(s,['That was the best thing I\'ve done all *year*.','Come back, and we\'ll do it *again*. I have more *cookies*.']);
-    derbyLog().got.duel=1;const her=last.rows.find(r=>!r.you).tot;await derbySay(s,[last.tot===her?'Oh. Oh, *my*. Yours is as long as *mine*. Then *you* win. I hold the ruler.':'Oh. Oh, *my*. Yours is longer than *mine*.','I\'m so happy that I could *speak up*. I won\'t. But I *could*.','This is my *good* hat. Bugs don\'t hear you coming in it.']);await s.gear('hat','fi_quiethat',false);return;}
+    const her=last.rows.find(r=>!r.you).tot;return derbyHat(s,[last.tot===her?'Oh. Oh, *my*. Yours is as long as *mine*. Then *you* win. I hold the ruler.':'Oh. Oh, *my*. Yours is longer than *mine*.','I\'m so happy that I could *speak up*. I won\'t. But I *could*.']);}
   return derbySay(s,last.place===1?inTurn('derbyw',['You *won*. I clapped. Did you hear it? *Good*.','That was a *long* line. I had to move my *bucket*.','They all went home on their *toes*. June waved. At a *leaf*.']):inTurn('derbyl',['I held my *breath* at the end. I forgot to stop.','They all went home on their *toes*. Come again. They *will*.','Next time, wait for a *big* shadow. The big ones are worth it.']));
 }
 /** How it works, in a few lines */
@@ -277,7 +285,7 @@ async function derbyRules(s){
     'Everybody gets *coins* at the end. A very long line gets a *present*, too.',
     Input.mode==='touch'?`*Tap* the shadow you want. Or move the *yellow marks* to it, and press *${Input.label('a')}*.`:`The *yellow marks* show who you throw to. Push any *direction* to choose somebody else.`]);
 }
-const derbyDuel=()=>{const d=derbyLog();return d.wins>=3&&!d.got.duel;};
+const derbyDuel=()=>{const d=derbyLog();return d.wins>=3&&!d.got.duel&&!d.got.duelwon;};
 /** The first time, she brings it up herself */
 async function derbyTold(s){
   setFlag('derby_told');const R=DERBY_REG.filter(k=>flag(DERBY_WHO[k].f)),L=R.map(k=>`*${DERBY_WHO[k].nm}*`);
@@ -286,7 +294,7 @@ async function derbyTold(s){
   if(await s.choose('plunk','Do you want to try it?',['I\'m ready','Not now'],{cancel:1})!==0)return derbySay(s,'Whenever you like. Just *ask* me. They\'re very good at *waiting*.');
   await derbySay(s,'They\'re *here* already. You didn\'t hear them. That\'s the *point*.');return derbyDay(s);
 }
-async function derbyAsk(s,old){
+async function derbyAsk(s,old){await derbyOwed(s);
   if(derbyDuel()&&!flag('derby_duel')){setFlag('derby_duel');
     await derbySay(s,['You won *three times*. Nobody does *that*.','I never take part. I only hold the *ruler*. But I\'d like to, *once*. Just *you and me*.','I\'ll put a whole *cookie* in the water. Then the *big* ones come. My line is always *150 millimeters*.']);
     if(await s.choose('plunk','Well?',['You and me','Not now'],{cancel:1})===0)return derbyDay(s,true);return derbySay(s,'I\'ll keep the *cookie*. Ask me any time.');}

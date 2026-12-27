@@ -22,8 +22,10 @@ ios/
   project.yml                 XcodeGen spec (the .xcodeproj is generated, never committed)
   App/                        Swift: KingApp, GameView(Controller), GameFiles (scheme handler), Vault, Cloud, Bridge, Haptics
   App/Resources/              Assets.xcassets (icon, launch colour), PrivacyInfo.xcprivacy, entitlements
+  App/Probe.swift             debug builds only: tells the UI tests which scene the game is in
   Tests/                      XCTest inside the app: files, vault, cloud, bridge, and the real game in a real WKWebView
   UITests/                    taps and screenshots
+  ci/                         the scripts of the pipeline
   copy-game.sh                build phase: index.html style.css js assets → App.app/game  (not docs, tools, ios)
 js/core/app.js                the page's side of the bridge, plus the iCloud logic
 tools/app.js                  tests of app.js in Chromium with a pretend iPhone
@@ -130,3 +132,16 @@ If a write comes back `false`, the player is told, once.
 - The web view may not navigate anywhere else, open windows, or see files outside `game/` (no `..`, no links out).
 - `isInspectable` only in debug builds.
 - What comes out of iCloud or out of a save code is treated as something a stranger wrote.
+
+## What is tested, and what only a real iPhone can show
+
+Every push runs the tests on a small and a large iPhone in the simulator: the story bot from the bed to the credits, a real battle, all the mini-games and menus, saves that outlive a reload and a killed process, the share sheet, copy and paste, the way to the privacy page, both ways round, and a film of the launch that must not have a white flash in it. `tools/app.js` tries every case of the iCloud table with pretend phones. A simulator has no motor, no Apple Account and a Mac's speed, so before a release somebody has to try these by hand:
+
+- **Vibration.** Does it feel right, and is it too much after ten minutes of walking?
+- **iCloud between two iPhones** with the same Apple Account: an adventure arrives, goes on there, comes back. Both played without internet: both are kept. Erased on one: gone on the other. And an iPhone that isn't signed in to iCloud at all.
+- **Sound:** the switch on the side, with Options → On silent both ways. A phone call and an alarm in the middle of a song. Headphones in and out. Music from another app.
+- **An old iPhone** (XS, XR, SE): is it smooth in the city and in battles, does it get warm, does it start again by itself after an hour with other apps in between?
+- **Thumbs:** walking near the bottom edge without leaving the game by accident, and in landscape with the island on either side.
+- **Save codes:** Send to Notes really makes a note, and iOS asks before it lets the game read the clipboard when the code comes from Notes.
+- **A game controller,** and the screen staying on while somebody plays with one.
+- **iOS 17 and 18.** The simulators run the newest iOS only.

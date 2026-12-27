@@ -133,6 +133,76 @@ import XCTest
         try tapPicture(240, 216)
         Thread.sleep(forTimeInterval: 1.5)
         shot("continue")
+        try whatOnlyAPhoneHas()
+    }
+
+    /// The share sheet, the clipboard and the browser. Starts on the title screen with one save.
+    private func whatOnlyAPhoneHas() throws {
+        try tapPicture(240, 334)   // Load
+        try until("the saves") { $0.scene == "slots" }
+        Thread.sleep(forTimeInterval: 0.5)
+        try tapPicture(126, 372)   // Get a save code
+        try until("the code") { $0.scene == "savecode" }
+        let send = app.buttons["Send to Notes"], sheet = app.otherElements["ActivityListView"]
+        XCTAssertTrue(send.waitForExistence(timeout: 10), "the button for the notes")
+        Thread.sleep(forTimeInterval: 1)
+        shot("save-code")
+        send.tap()
+        let there = sheet.waitForExistence(timeout: 20)
+        Thread.sleep(forTimeInterval: 1)
+        shot("share-sheet")
+        XCTAssertTrue(there, "the share sheet. What is there: \(app.debugDescription.prefix(6000))")
+        let close = app.buttons["Close"].firstMatch
+        if close.exists, close.isHittable { close.tap() } else { sheet.swipeDown(velocity: .fast) }
+        let gone = Date().addingTimeInterval(10)
+        while sheet.exists, Date() < gone { Thread.sleep(forTimeInterval: 0.3) }
+        XCTAssertFalse(sheet.exists, "the share sheet goes away")
+        try until("the game under it") { $0.scene == "savecode" && $0.errors == 0 }
+        XCTAssertFalse(app.buttons["Sent!"].exists, "nothing was sent")
+
+        // out through the clipboard, and in again as a second save
+        app.buttons["Copy"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Copied!"].waitForExistence(timeout: 5), "copied")
+        app.buttons["Back"].firstMatch.tap()
+        try until("the saves again") { $0.scene == "slots" }
+        Thread.sleep(forTimeInterval: 0.6)
+        try tapPicture(356, 372)   // Use a save code
+        try until("the empty box") { $0.scene == "savecode" }
+        Thread.sleep(forTimeInterval: 0.8)
+        app.buttons["Paste"].firstMatch.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow Paste"]   // iOS asks when the text comes from another app
+        if allow.waitForExistence(timeout: 2) { allow.tap() }
+        try until("the question where to put it") { $0.scene == "slots" }
+        Thread.sleep(forTimeInterval: 0.6)
+        shot("put-it-where")
+        try tapPicture(240, 218)
+        try until("a second save") { $0.slot == 1 && $0.errors == 0 }
+        Thread.sleep(forTimeInterval: 0.6)
+        shot("two-saves")
+
+        // Options, the last line, Privacy: that opens the browser, and the game waits
+        tap(try until("the buttons") { $0.b.count == 4 }.b)
+        try until("the title") { $0.scene == "title" }
+        Thread.sleep(forTimeInterval: 0.8)
+        try tapPicture(394, 334)
+        let l = try until("the options") { $0.scene == "options" }
+        Thread.sleep(forTimeInterval: 0.6)
+        point(l.pad[0] + l.pad[2] / 2, l.pad[1] + l.pad[3] * 0.14).tap()   // up from the first line is the last one
+        Thread.sleep(forTimeInterval: 0.6)
+        shot("options")
+        tap(l.a)
+        try until("the page about the game") { $0.scene == "about" }
+        Thread.sleep(forTimeInterval: 0.6)
+        shot("about")
+        try tapPicture(123, 364)
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 40), "the privacy page opens in the browser")
+        Thread.sleep(forTimeInterval: 5)
+        shot("privacy-page")
+        app.activate()
+        let back = try until("the game again") { $0.scene == "about" }
+        XCTAssertEqual(back.errors, 0)
+        XCTAssertTrue(back.focus)
     }
 
     /// The one real text box in the game brings up the keyboard. When it goes away, the picture has to be where it was.

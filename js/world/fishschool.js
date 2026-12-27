@@ -6,7 +6,7 @@
 //   They swim the way they fight (FIGHTS): whirligigs in circles, larvae sit and then shoot off, a water scorpion hangs dead still.
 //   School.list                 everybody in view: {w: what it is, x,y: world pixels, st: 'swim' | 'flee' | 'lie' (a glint), a: how clearly you see it,
 //                               held: a cast has it, keen: frames in which it takes the next crumb without a nibble,
-//                               hail: frames in which it stays about, because you tapped it and are on your way, call: the cast whose crumb is meant for it}
+//                               hail: frames in which it stays about, in the picture or not, because you tapped it and are on your way, call: the cast whose crumb is meant for it}
 //   School.at(x,y,r)            the one closest to that pixel
 //   School.make(what,x,y)       one more, for a cast that has its catch decided already
 // Nobody swims where nothing bites: still waters and the Quiet are empty, and that is how you can tell.
@@ -31,7 +31,7 @@ const School={
     if(q.k==='bug'&&q.gold&&(!gold||chance(.5)))q.gold=false;   // you can see them and go for them, so half as many do
     const s=this.make(q,x*TS+8+rnd(-3,3),y*TS+9+rnd(-3,3));this.list.push(s);return s;},
   update(){const W=World;if(this.map!==W.map){this.map=W.map;this.near=null;this.clear();}const w=this.on(),L=this.list;if(!w){if(L.length){for(const s of L)s.a-=.05;this.list=L.filter(s=>s.a>0);}this._look=0;return;}
-    if(--this._look<=0){this._look=50;this.look();const c=W.cam;for(const s of L)if(!s.held&&!s.call&&(s.x<c.x-40||s.y<c.y-40||s.x>c.x+VW+40||s.y>c.y+VH+40))s.gone=true;
+    if(--this._look<=0){this._look=50;this.look();const c=W.cam;for(const s of L)if(!s.held&&!s.call&&!(s.hail>0)&&(s.x<c.x-40||s.y<c.y-40||s.x>c.x+VW+40||s.y>c.y+VH+40))s.gone=true;
       const want=Math.min(this.most,Math.ceil(this.tiles.length/6)),n=L.filter(s=>!s.gone).length;
       if(this._first&&this.tiles.length){this._first=false;const new_=!this.been.has(W.map.id);this.been.add(W.map.id);for(let i=0;i<want;i++)this.add(w,new_);}   // through a door and back is not a way to find gold
       else if(n<want&&chance(.55))this.add(w);}

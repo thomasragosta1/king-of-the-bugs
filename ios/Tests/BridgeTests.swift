@@ -36,11 +36,11 @@ import WebKit
                           ["do": "set", "k": "a", "v": ["b": 1]], ["do": "set", "k": "../a", "v": "1"], ["do": "set", "k": "", "v": "1"], ["do": "set", "k": String(repeating: "a", count: 65), "v": "1"],
                           ["do": "set", "k": "a", "v": String(repeating: "x", count: Vault.most + 1)], ["do": "del"], ["do": "del", "k": "a/b"], ["do": "del", "k": ["a"]],
                           ["do": "cloudSet", "k": "a.b", "v": "1"], ["do": "cloudDel", "k": "é"], ["do": "buzz"], ["do": "buzz", "ms": "10"], ["do": "buzz", "ms": true], ["do": "buzz", "ms": Double.nan],
-                          ["do": "buzz", "ms": Double.infinity], ["do": "copy"], ["do": "copy", "text": 5], ["do": "open"], ["do": "open", "page": "https://example.com"], ["do": "open", "page": 1], ["do": "log"]] {
+                          ["do": "buzz", "ms": Double.infinity], ["do": "copy"], ["do": "copy", "text": 5], ["do": "share"], ["do": "share", "text": ""], ["do": "share", "text": 5], ["do": "open"], ["do": "open", "page": "https://example.com"], ["do": "open", "page": 1], ["do": "log"]] {
             no(body)
         }
         XCTAssertEqual(vault.all(), [:]); XCTAssertEqual(cloud.box, [:])
-        for body: Any in [["do": "share"], ["do": "share", "text": ""], ["do": "share", "text": 5], ["do": "share", "text": "nobody is there to show it"]] { XCTAssertEqual(ask(body) as? String, "fail") }
+        XCTAssertEqual(ask(["do": "share", "text": "nobody is there to show it"]) as? String, "fail")
     }
 
     func testBuzz() {

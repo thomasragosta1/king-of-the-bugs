@@ -42,18 +42,28 @@ const Fish={
     const k=s.st==='lie'?1:Math.max(.2,(r-13)/r),u=px+ax*k,v=py+ay*k,f=this.line(x,y,d)[0];return f&&School.wet(u,v)&&School.open(f[0]*TS+8,f[1]*TS+9,u,v)?{x:(u-8)/TS,y:(v-9)/TS}:null;},
   /** Where the crumb would land now: {x,y,d, sh: who it is for}, or null. In front of whoever is easiest to reach, and a golden one before anybody else */
   spot(d=World.player.dir){if(!this.has()||this.now||!this.here())return null;const p=World.player,l=this.line(p.x,p.y,d);if(!l.length)return null;const out={x:l[l.length-1][0],y:l[l.length-1][1],d};if(!School.on())return out;
-    const T=World.t,m=this._mark;if(m&&m.d===d&&m.x===p.x&&m.y===p.y&&T-m.t<30&&m.s&&School.list.includes(m.s)&&!m.s.held){const b=this.beside(m.s,p.x,p.y,d);if(b)return Object.assign(out,b,{sh:m.s});}   // the ring doesn't jump from one to the next all the time
+    const T=World.t,m=this._mark,q=m&&m.s;if(q&&m.d===d&&m.x===p.x&&m.y===p.y&&School.list.includes(q)&&!q.held&&q.st!=='flee'&&(T-m.t<30||q.a>=.3&&q.st!=='lie'&&(q.w.gold||!School.list.some(s=>s.w.gold)))){const b=this.beside(q,p.x,p.y,d);if(b)return Object.assign(out,b,{sh:q});}   // the ring stays on the same one while you can reach it, or it would jump just before you press. Only a golden one takes it away, and a glint gives it up
     let best=null,k=1e9;for(const s of School.list){if(s.held||s.st==='flee'||s.a<.3)continue;const b=this.beside(s,p.x,p.y,d);if(!b)continue;const q=Math.hypot(s.x-p.x*TS-8,s.y-p.y*TS-9)-(s.w.gold?200:0)-(s.keen?60:0)+(s.st==='lie'?25:0);if(q<k){k=q;best=[s,b];}}
     this._mark={d,x:p.x,y:p.y,t:T,s:best&&best[0]};return best?Object.assign(out,best[1],{sh:best[0]}):out;},
   /** A tap on water. Somebody swimming within a fingertip of it is meant. If you can reach it from where you are, you only turn; otherwise you walk to the closest bank with that water straight ahead, and it waits for you. {path,x,y,d,sh: who you tapped}.
-   *  Banks from where the crumb lands on that very tile come first, then those it only flies toward. pt: the tile with its exact pixels (World.tileAt) */
+   *  Banks from where the crumb lands on that very tile come first, then those it only flies toward. For somebody swimming you don't run around the whole pond: if the bank is more than twelve steps away, you throw from here and it swims over (Fish.wants), and more than twenty is too far (null).
+   *  pt: the tile with its exact pixels (World.tileAt) */
   aim(x,y,pt){if(!this.has()||!this.here())return null;const W=World,p=W.player,s=pt&&pt.px!==undefined&&School.on()?School.at(pt.px,pt.py,22,{tap:true}):null;if(s){x=Math.floor(s.x/TS);y=Math.floor(s.y/TS);}if(!this.wet(x,y))return null;
     const to={x:x*TS+8,y:y*TS+9,st:'lie'},D=[p.dir,...DIRN.filter(d=>d!==p.dir)];if(!p.moving)for(const q of s?[s,to]:[to])for(const d of D){const b=this.line(p.x,p.y,d).length&&this.beside(q,p.x,p.y,d);if(b)return{path:[],x:b.x,y:b.y,d,sh:s};}   // no room in front of its nose: right on top of it, before you walk all the way around the pond
     const near=new Map(),far=new Map();
     for(const d of DIRN){const[dx,dy]=DIRS[d];for(let i=1;i<14;i++){const a=x-dx*i,b=y-dy*i;if(!W.inside(a,b))break;if(!W.ground(a,b)){if(KIND[W.kind(a,b)].liquid)continue;break;}
       const l=this.line(a,b,d,4),k=l.findIndex(q=>q[0]===x&&q[1]===y),e=l[k<0?l.length-1:k];if(e)(k<0?far:near).set(a+','+b,{x:e[0],y:e[1],d});break;}}
-    for(const at of[near,far]){const path=at.size&&W.findPath(p.x,p.y,(a,b)=>at.has(a+','+b));if(!path)continue;let a=p.x,b=p.y;for(const d of path){a+=DIRS[d][0];b+=DIRS[d][1];}if(s&&s.st!=='lie')s.hail=path.length*18+60;return Object.assign({path,sh:s},at.get(a+','+b));}
-    return null;},
+    const go=(at,most=1e9)=>{const path=at.size&&W.findPath(p.x,p.y,(a,b)=>at.has(a+','+b));if(!path||path.length>most)return null;let a=p.x,b=p.y;for(const d of path){a+=DIRS[d][0];b+=DIRS[d][1];}if(s&&s.st!=='lie')s.hail=path.length*18+60;return Object.assign({path,sh:s},at.get(a+','+b));};
+    if(!s)return go(near)||go(far);if(s.st==='lie')return go(near,20);
+    const off=(a,b)=>{const u=a*TS+8,v=b*TS+9,r=Math.hypot(u-s.x,v-s.y);return r<90&&School.open(s.x,s.y,u,v)?r:1e9;};for(const[k,q]of far)if(off(q.x,q.y)>90)far.delete(k);
+    const here=()=>{let b=null,k=90;if(!p.moving&&!this.now)for(const d of D)for(const[u,v]of this.line(p.x,p.y,d)){const r=off(u,v);if(r<k){k=r;b={path:[],x:u,y:v,d,sh:s};}}return b;};
+    return go(near,12)||here()||go(far,20)||go(near,20);},
+  /** Who is under a fingertip in the water, or null (World.tileAt) */
+  under(q){return this.has()&&this.here()&&School.on()&&this.wet(q.x,q.y)?School.at(q.px,q.py,22,{tap:true}):null;},
+  /** A finger comes down on somebody you can throw to: it means that one, however long it stays there. Anywhere else a finger that stays down leads the way (World.update) */
+  meant(pt){const q=World.tileAt(pt),s=!this.now&&!Script.running&&this.under(q);return s&&this.aim(q.x,q.y,q)?s:null;},
+  /** A tap on water that nobody can throw to: a ripple, and a word. True if it was one */
+  tooFar(x,y){if(!this.has()||!this.here()||!this.wet(x,y))return false;World.ping(x,y);this.say('Too far from here.');Sfx('drop',{v:.4});return true;},
 
   // ── what bites ──
   /** Smallest and biggest in millimeters, from the size on its Bugdex page */
@@ -89,7 +99,7 @@ const Fish={
   cast(at=this.spot(),o={}){const W=World,p=W.player,m=W.map;if(!at||this.now||!at.tap&&W.t-this.last<6)return false;const[x,y]=[p.x,p.y];this.goTo=null;
     if(at.sh&&School.list.includes(at.sh))for(const d of[at.d,...DIRN]){const b=this.line(x,y,d).length&&this.beside(at.sh,x,y,d);if(b){at=Object.assign({},at,b,{d});break;}}   // it swam on while you walked
     p.dir=at.d;Script.run(async s=>{let r=null;try{r=await(this.boils()?this.frenzy(s,at):this.go(s,at,Object.assign({tap:at.tap,mine:true},o)));}finally{this.now=null;this.last=W.t;if(W.map===m&&p.x===x&&p.y===y){p.dir=at.d;if(!r&&this.goTo)W.tapTo(this.goTo);}}});return true;},   // back to the water afterwards, so the next cast is one press away
-  last:-99,goTo:null,   // where you tapped while the line was in: you reel in, and go there
+  last:-99,goTo:null,   // where you tapped while the line was in (sh: on whom, and it waits): you reel in, and go there
   /** What A does while the line is in the water, for the word under the button on a phone */
   label(){const n=this.now,c=this.cue();return!n?'':n.st==='aim'?'Throw':n.st==='wait'||n.st==='come'?n.o.still||n.o.rush?'':'Wiggle':n.st==='near'?'Wait':n.st==='bite'?'NOW!':n.st==='pull'?c==='up'?'LET GO':'Pull':n.st==='card'?n.what.k!=='bug'?'OK':n.sel?'Catch it':'Put it back':'';},
   /** What the thumb should be doing: 'down', 'up' or 'hit'. The A button on a phone is drawn that way (Touch.sync) */
@@ -115,16 +125,16 @@ const Fish={
   ring(x=this.now.bx,y=this.now.by,life=26){if(this.now.dry)World.burst(x,y,'dust',4,{c:this.now.o.dust||'#e8cf98',v:.7});else World.parts.push({k:'ring',x,y,t:0,life});},
   drops(n,v=1){const q=this.now;if(q.dry)World.burst(q.bx,q.by,'dust',n,{c:q.o.dust||'#e8cf98',v});else World.burst(q.bx,q.by,'drop',n,{c:pick(['#e0f8ff','#a8e0ff']),v});},
   /** Where a finger came down: at the crumb, on other water, or on dry land */
-  where(pt){const n=this.now,W=World,q=W.tileAt(pt);if(Math.hypot(q.px-n.bx,q.py-n.by)<26)return'here';if(this.wet(q.x,q.y))return n.o.what||n.o.derby&&!this.beside({x:q.px,y:q.py,st:'lie'},W.player.x,W.player.y,n.d)?'here':'water';return q.x===W.player.x&&q.y===W.player.y||KIND[W.kind(q.x,q.y)]&&KIND[W.kind(q.x,q.y)].liquid?'here':'ground';},
+  where(pt){const n=this.now,W=World,q=W.tileAt(pt);if(Math.hypot(q.px-n.bx,q.py-n.by)<26)return'here';if(n.o.derby&&n.o.derby.who(q))return'water';if(this.wet(q.x,q.y))return n.o.what||n.o.derby&&!this.beside({x:q.px,y:q.py,st:'lie'},W.player.x,W.player.y,n.d)?'here':'water';return q.x===W.player.x&&q.y===W.player.y||KIND[W.kind(q.x,q.y)]&&KIND[W.kind(q.x,q.y)].liquid?'here':'ground';},
   update(){const n=this.now,W=World,p=W.player,o=n.o;n.t++;n.dip*=.86;if(n.eye>0)n.eye--;
     // a finger counts when it comes down, not when it goes up again: then the one that strikes is already pulling. It belongs to the line until it comes up (_press), or the tap that closes the card would walk or cast as well
     const h=!!Input.hold,down=h&&!n.h;n.h=h;if(h)W._press=-1e9;let pt=down?Input.hold:null;if(down)n.td=true;if(Input.tap){if(n.td)n.td=false;else pt=Input.tap;Input.tap=null;}
     const hit=!!Input.eat('a')||!!pt,held=Input.held('a')||h,b=Input.eat('b'),stop=b||DIRN.some(d=>Input.pressed(d))&&!o.derby&&!o.rush;if(o.derby)o.derby.tick();
     if(o.rush&&!Dialog.active){o.rush.left--;if(n.st!=='done'&&(b||pt&&this.onStop(pt))){o.rush.quit=true;Sfx('tick');World.player.emote=null;if(/^(cast|wait|come|near|bite)$/.test(n.st))this.reel();return;}}   // it asks first (frenzy)
-    /** Before the splash: B, a direction or a tap on the ground takes the line out, a tap on other water puts it there. True if that happened */
-    const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!(o.derby&&w==='ground')){this.goTo=W.tileAt(pt);this.reel();return true;}}if(stop||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
+    /** Before the splash: B, a direction or a tap on the ground (not in the first lesson, and not in a contest) takes the line out, a tap on other water puts it there. True if that happened */
+    const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!((o.derby||o.teach)&&w==='ground')){const q=this.goTo=W.tileAt(pt);q.sh=o.derby?o.derby.who(q):this.under(q);if(q.sh)q.sh.hail=40;this.reel();return true;}}if(stop||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
     switch(n.st){
-      case'cast':{if(n.t0===undefined){n.k=0;if(n.t<(o.rush?4:13))break;if(n.ring&&Input.held('a')){if(n.t<20)break;this.set('aim');break;}n.t0=n.t;Sfx('swing',{r:1.25,v:.7});break;}
+      case'cast':{if(b){if(n.t0===undefined)this.end(null);else this.reel();break;}if(n.t0===undefined){n.k=0;if(n.t<(o.rush?4:13))break;if(n.ring&&Input.held('a')){if(n.t<20)break;this.set('aim');break;}n.t0=n.t;Sfx('swing',{r:1.25,v:.7});break;}
         n.k=1;const k=clamp((n.t-n.t0)/(o.rush?14:20),0,1),[ax,ay]=this.tip();n.bx=lerp(ax,n.x,k);n.by=lerp(ay,n.y,k)-Math.sin(k*Math.PI)*(this.over()?-16:16);if(k>=1)this.land();break;}
       case'aim':this.aiming(n,Input.held('a'),stop);break;
       case'wait':if(off())break;if(hit&&!o.still&&!o.rush)this.wiggle();if(o.still){if(n.t>150)this.reel();else if(n.t%46===0)this.ring(n.bx,n.by,34);break;}
@@ -139,7 +149,7 @@ const Fish={
         if(!lie){const k=n.back!==undefined?Math.max(0,1-Math.abs((n.t-n.back)/22-1)):0;s.t++;s.x=n.x+(s.left?1:-1)*(5+k*13)+Math.sin(n.t*.07+n.a)*1.6;s.y=n.y+4+Math.cos(n.t*.05+n.a);s.a=1;}
         if(n.t>=n.gap){if(n.nib>0){n.nib--;n.dip=3.4;Sfx('tick',{r:.8});this.ring(n.bx,n.by,18);if(!lie)s.x=n.x+(s.left?2:-2);n.gap=n.t+rint(24,46);}else{this.set('bite');n.dip=0;Sfx('spot');this.drops(9);this.ring();Input.buzz(45);p.emote={k:'!',t:70};if(lie&&!o.rush)this.say(n.dry?'There\'s something in there!':'It\'s caught on something!');}}break;}
       case'bite':{const easy=this.log().pulls<8||n.what.k!=='bug',win=!Opts.timing||o.rush||o.teach?1e9:(easy?100:n.what.big&&n.what.need>9?48:this.heavy(n.what)?54:62)*(hasPerk('bite')?1.3:1);if(n.t%9===1)this.ring(n.x+rnd(-3,3),n.y+rnd(-2,2),16);if(n.t%90===0){Sfx('spot',{v:.6});this.drops(7);p.emote={k:'!',t:70};}
-        if(o.rush&&o.rush.left<=0){p.emote=null;this.reel();}else if(hit)this.strike();else if(b&&n.t>10){p.emote=null;this.reel();}else if(n.t>win)this.lose('Too late! It ate the crumb.');break;}
+        if(o.rush&&o.rush.left<=0){p.emote=null;this.reel();}else if(hit||held&&n.t>20&&!o.rush){if(!hit)n.early++;this.strike();}else if(b&&n.t>10){p.emote=null;this.reel();}else if(n.t>win)this.lose('Too late! It ate the crumb.');break;}
       case'pull':{const f=n.f,r=Pull.step(n,hit,held);n.bh=Input.held('b')?(n.bh||0)+1:0;if(n.st!=='pull')break;
         if(r==='snap'){Sfx('zap',{v:.5});this.lose('Snap! It got the crumb.');break;}if(n.bh>(o.derby?8:30)||f.off>420&&!f.calm){n.bh=0;if(o.derby)o.derby.bh=-1;this.lose(n.what.k==='bug'?'It swam off with the crumb.':'It sank again.');break;}
         const g=Pull.way(n),k=clamp(f.p,0,1)*.64;n.k=f.pull&&f.mode!=='turn'||f.hit?2:1;n.bx=lerp(n.x,p.px+8,k)+g.x;n.by=lerp(n.y,p.py+9,k)+g.y;const s=n.sh;if(s){const u=n.bx;if(Math.abs(u-s.x)>.15)s.left=f.mode==='run'?u<s.x:u>s.x;s.x=u;s.y=n.by+4;s.t+=f.mode==='run'?2:1;s.dip=g.deep;s.a=1;}
@@ -199,7 +209,7 @@ const Fish={
   STOP:{x:396,y:8,w:76,h:42},
   onStop(q){const b=this.STOP;return q.x>=b.x-4&&q.y<=b.y+b.h+4&&q.y>=0;},
   /** k: 0 to 1, how long B has been down already (contest) */
-  stopButton(on,k=0,text='Stop'){const b=this.STOP;cutRect(b.x,b.y,b.w,b.h,'#12141f',6);cutRect(b.x+2,b.y+2,b.w-4,b.h-4,on?'#8a5a30':'#35405c',5);if(k>0)cutRect(b.x+2,b.y+2,Math.max(6,(b.w-4)*Math.min(1,k)),b.h-4,'#d88838',5);if(Input.mode==='touch')T(text,b.x+b.w/2,b.y+28,20,'#fff','center');else UI.hint(b.x+8,b.y+21,'b',text);},
+  stopButton(on,k=0,text='Stop'){const b=this.STOP;cutRect(b.x,b.y,b.w,b.h,'#12141f',6);cutRect(b.x+2,b.y+2,b.w-4,b.h-4,on?'#8a5a30':'#35405c',5);if(k>0)cutRect(b.x+2,b.y+2,Math.max(6,(b.w-4)*Math.min(1,k)),b.h-4,'#d88838',5);if(Input.mode==='touch')T(text,b.x+b.w/2,b.y+28,20,'#fff','center');else UI.hint(b.x+Math.min(8,(b.w-24-textW(text,18))/2),b.y+21,'b',text);},
 
   // ── what came out ──
   /** The first words about a catch, before the fight */
@@ -210,7 +220,7 @@ const Fish={
       const fight=async()=>{this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign(tired,o.fight));if(isNew&&!o.quiet)UI.toast('New in your notebook: '+BUGS[w.id].name,{life:150,color:'#2c5a7a'});if(after)this.behind();return out;};
       // somebody you have at home already: a card, and back it goes
       if(had&&!w.gold&&!w.giant&&!o.must&&!o.line&&!o.intro){const go=await this.card(w,mm,{stars,isNew,rec:rec&&g.n>3,top});if(go===1)return fight();this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});L.jar+=3;out.r='back';if(after)this.behind();else this.hint(L);return out;}
-      await s.wait(o.quiet?0:26);if(o.intro)await o.intro(s);const text=[].concat(o.line||(w.giant?`This is the *big one!* ${this.line1(w,mm)}`:this.line1(w,mm)));if(rec)text.push(`That's your *biggest* ${BUGS[w.id].name} yet!`);const pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
+      await s.wait(o.quiet?0:26);if(o.intro)await o.intro(s);const text=[].concat(o.line||(w.giant?['This is the *big one!*',this.line1(w,mm)]:this.line1(w,mm)));if(rec)text.push(`That's your *biggest* ${BUGS[w.id].name} yet!`);const pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
       let go=0;if((had||g.n>2)&&!w.gold&&!o.must)go=await Dialog.choose(null,text,['Catch it','Put it back'],Object.assign({cancel:1},pic));else await Dialog.say(null,text,pic);
       if(go===1){this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});L.jar+=3;out.r='back';await s.wait(10);if(after)this.behind();return out;}
       return fight();}
@@ -219,7 +229,7 @@ const Fish={
     if(t.money&&(m===1||!t.once))await s.money(t.money);if(t.item&&m===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,m);if(m===1)UI.toast('New in your notebook: '+t.name,{life:150,color:'#2c5a7a'});return out;},
   behind(){this.say('Something BIG followed it! Look!','#ffd860');Sfx('rumble',{v:.6});},
   /** Things to know, once each, when there is a quiet moment for it */
-  hint(L){if(!Opts.help)return;if(L.pulls>=4&&!L.h1){L.h1=1;UI.toast(Input.mode==='touch'?'Tap the water right next to the one you want. Or hold A to choose how far you throw.':`Hold ${Input.label('a')} to choose how far you throw.`,{life:260});}},
+  hint(L){if(!Opts.help)return;if(L.pulls>=4&&!L.h1){L.h1=1;UI.toast(Input.mode==='touch'?'Tap the shadow you want. It comes to the crumb.':`Hold ${Input.label('a')} to choose how far you throw.`,{life:260});}},
 
   // ── the card: who it was, how big, how well, and back into the water ──
   card(w,mm,i){const n=this.now;return new Promise(res=>{if(Test.fast){res(0);return;}Object.assign(n,{card:Object.assign({w,mm},i),sel:0,free:false});n.cres=res;this.set('card');if(i.rec||i.top||i.isNew)Sfx('star');if(i.stars)for(let k=0;k<i.stars;k++)n.card['s'+k]=8+k*9;});},

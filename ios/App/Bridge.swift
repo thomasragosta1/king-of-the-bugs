@@ -53,7 +53,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             haptics.buzz(n.doubleValue)
             reply(true)
         case "share":
-            guard let t = text("text"), !t.isEmpty, let host else { return reply("fail") }
+            guard let t = text("text"), !t.isEmpty else { return reply(false) }
+            guard let host else { return reply("fail") }
             host.share(t) { reply($0) }
         case "copy":
             guard let t = text("text") else { return reply(false) }
