@@ -109,7 +109,8 @@ import WebKit
         XCTAssertEqual(try String(contentsOf: game.folder.appendingPathComponent("test_save.json"), encoding: .utf8), save, "on the disk")
         let state = "const w={};(new Function('window',await(await fetch('app-state.js')).text()))(w);return w.__APP__"
         // new Function is not allowed by the policy, and that is right. Read it as text instead.
-        XCTAssertNil(try? await game.js(state))
+        let run = try? await game.js(state)
+        XCTAssertNil(run)
         func stored() async throws -> [String: Any] {
             let t = try await game.js("return await(await fetch('app-state.js')).text()") as? String ?? ""
             return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(t.dropFirst("window.__APP__=".count).dropLast(2).utf8)) as? [String: Any])
