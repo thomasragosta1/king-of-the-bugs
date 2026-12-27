@@ -58,7 +58,7 @@ Scenes.register('options',{
 // ═════════ SCENE: ABOUT ═════════
 // Whose game this is, what it knows about you (nothing), whose letters these are, and the way to the two pages about it.
 Scenes.register('about',{
-  WORDS:'This game collects nothing about you. '+(App.on?App.cloud?'Your saves stay on your iPhone and in your own iCloud.':'Your saves stay on your iPhone.':'Your saves stay in this browser, on this device.'),
+  WORDS:'This game collects nothing about you. '+(App.on?App.cloud?'Your saves stay on your iPhone and, if you are signed in, in your own iCloud.':'Your saves stay on your iPhone.':'Your saves stay in this browser, on this device.'),
   FONTS:'Jersey 10 and Jersey 15 by the Soft Type Project Authors. Press Start 2P by the Press Start 2P Project Authors. All under the SIL Open Font License.',
   enter(){UI.setFocus('help','about');this.want=null;
     // Browsers open a page only for a real click. It can come after the picture in which the game heard of the press (always with the A button): then open() has left word in `want`.

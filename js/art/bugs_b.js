@@ -383,7 +383,7 @@ defBug('grub',{
   fact:'Can weigh over 100 grams, a good deal more than the beetle it turns into. It is all downhill from here.',
 });
 
-// Hercules beetle: a black lance of a horn over a second one, and gold-olive armour behind it.
+// Hercules beetle: a black lance of a horn over a second one, and gold-olive armor behind it.
 defBug('hercules',{
   draw(p,f){
     const d=f?1:0,o=ramp('#b4a042'),L=(pts,far)=>leg(p,pts,far?INK.slice(0,3):INK,far?1.7:2.5,far?1.2:1.7,{foot:'#1c1929',spines:'#1c1929'});
@@ -416,7 +416,7 @@ defBug('hercules',{
   mini(p,f){const d=f?1:0;for(const x of[6,9,12])p.line(x,11,x-1+d,14,'#1c1929');p.ball(11,8.5,4,3.4,'#b4a042');for(const[x,y]of[[11,7],[13,9],[10,10]])p.set(x,y,'#2a2428');p.ball(6.5,8,2.8,3,INK);
     p.path([[7,5],[5,3],[2,2],[1,3]],INK[2]);p.path([[7,6],[5,4]],INK[1]);p.path([[5,10],[3,10],[1,9],[1,8]],INK[2]);p.set(4,8,'#e8903c');p.set(5,8,'#fff');p.set(6,5,INK[4]);p.outline();},
   latin:'Dynastes hercules',size:'50–180 mm, horn included',
-  fact:'Its armour tells the weather: olive gold on a dry day, black when the air is damp.',
+  fact:'Its armor tells the weather: olive gold on a dry day, black when the air is damp.',
 });
 
 // Glowworm (the New Zealand kind): slung in its silk hammock, lantern lit, sticky fishing lines hung out.
@@ -663,7 +663,7 @@ defBug('treehopper',{
     const d=f?1:0,g=['#4a7a20','#86b02c','#c0dc3c','#eaf46c','#fcffc4'],rd='#e0442c',or=ramp('#e8683c');
     const L=(pts,far)=>leg(p,pts,far?ramp('#a8442c'):or,far?1.4:1.9,far?.9:1.2,{foot:'#7a2418'});
     L([[21,48],[13,48],[7,54],[4,56]],1);L([[33,49],[29,53],[26,58],[24,59]],1);
-    // folded wings poking out under the armour
+    // folded wings poking out under the armor
     wing(p,off([[30,42],[44,40],[56,45],[61,51],[56,54],[44,53],[32,50]],0,d),{fill:'#e8c890d0',edge:'#8a5428',vein:'#a86c34',veins:[off([[34,46],[48,45],[60,50]],0,d),off([[34,49],[46,50],[57,52]],0,d)]});
     L([[42,50+d],[50,51],[52,57],[49,58]]);
     // the thorn: one continuous helmet from forehead to tail
@@ -773,7 +773,7 @@ defBug('hornet',{
     // abdomen: chestnut first ring, then yellow with dripping brown bands
     gaster(p,off([[36,35],[43,33],[50,37],[55,45],[57,52]],0,d),[2.4,9,10,7.6,2.4],y,['#2c0c10','#421418','#5c1e1c','#7c2c20','#a04428'],[[-1,.22],[.36,.43],[.54,.6],[.7,.76],[.86,.92]],{bend:.03,sting:2,
       paint:q=>{for(const[x,Y]of[[47,33],[44,40],[52,36],[50,44],[56,42],[54,49]]){q.ell(x,Y+d,1,1.3,'#541c18');}}});
-    // chest, armoured and brown
+    // chest, armored and brown
     part(p,q=>{q.ball(30,32+d,11,10.4,c);q.clip();q.curve(24,24+d,31,22+d,39,28+d,'#dc8850',1.4);q.curve(26,30+d,31,28+d,37,32+d,'#541c18');q.unclip();q.set(26,26+d,'#ffe8d0');q.set(27,26+d,'#ffe8d0');q.set(26,27+d,'#ffe8d0');});
     // amber wings folded down the back
     glassWings(p,{pts:off([[31,23],[41,15],[52,16],[61,25],[59,31],[49,32],[37,30]],0,f?-2:0),veins:[off([[33,24],[46,19],[59,26]],0,f?-2:0),off([[34,27],[48,24],[58,30]],0,f?-2:0),off([[43,17],[45,24],[44,30]],0,f?-2:0),off([[52,17],[53,25],[52,31]],0,f?-2:0)],sheen:[off([[39,19],[48,17],[52,19],[42,22]],0,f?-2:0)]},null,{fill:'#f0b45cb8',edge:'#94501c',vein:'#b06c28'});
@@ -852,7 +852,7 @@ defBug('crabspider',{
   mini(p,f){const y='#fcd82c',u=f?-1:0;p.path([[6,9],[3,6+u],[1,3+u]],y);p.path([[6,10],[2,9+u],[1,12+u]],y);p.path([[10,9],[13,6+u],[15,3+u]],y);p.path([[10,10],[14,9+u],[15,12+u]],y);p.path([[6,12],[5,14]],'#e4ac14');p.path([[10,12],[11,14]],'#e4ac14');
     p.ball(8,6,3.6,3.2,['#e4ac14','#fcd82c','#fff078','#fffdd4']);p.line(5,5,6,8,'#e43c64');p.line(11,5,10,8,'#e43c64');part(p,q=>q.ball(8,10.5,2.8,2.2,['#e4ac14','#fcd82c','#fff078']));p.set(7,10,'#3c1020');p.set(9,10,'#3c1020');p.set(7,12,'#e43c64');p.set(8,12,'#e43c64');p.outline();},
   latin:'Misumena vatia',size:'4–10 mm',
-  fact:'Turns white on white flowers and yellow on yellow ones. Going yellow can take her a couple of weeks, so she thinks hard before moving house.',
+  fact:'Turns white on white flowers and yellow on yellow ones. Going yellow can take her a couple of weeks, so she thinks hard before moving.',
 });
 
 // Hummingbird hawk-moth: stands still in mid-air while everything else about it is a blur.

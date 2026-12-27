@@ -31,7 +31,8 @@ body.touch #ctrl{display:block;position:relative;flex:1;width:100%;z-index:1;min
 #pad i.u,#pad i.d{left:35%;width:30%;height:36%}#pad i.l,#pad i.r{top:35%;height:30%;width:36%}
 #pad i.u{top:6%;border-radius:9px 9px 0 0}#pad i.d{bottom:6%;border-radius:0 0 9px 9px}#pad i.l{left:6%;border-radius:9px 0 0 9px}#pad i.r{right:6%;border-radius:0 9px 9px 0}
 #pad[data-d=up] .u,#pad[data-d=down] .d,#pad[data-d=left] .l,#pad[data-d=right] .r{background:#545a80}
-#nub{position:absolute;left:35%;top:35%;width:30%;height:30%;background:#3a3f5a;border-radius:50%;box-shadow:inset 0 2px 0 #6a70a0}
+#pad::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;background:#2b2e42} /* the middle of the cross, so that no edges of the arms show around the knob */
+#nub{z-index:1;position:absolute;left:35%;top:35%;width:30%;height:30%;background:#3a3f5a;border-radius:50%;box-shadow:inset 0 2px 0 #6a70a0}
 #ab{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;width:min(46vw,184px);aspect-ratio:1.15;transform:translateY(-54%);pointer-events:none}
 #ab button{pointer-events:auto}
 #ctrl button{position:absolute;border:0;color:#fff;font:26px "Press Start 2P",monospace;touch-action:none;cursor:pointer}
@@ -54,6 +55,8 @@ body.touch.land #ab .a,body.touch.land #ab .b{width:52%}
 body.touch.land #mid{left:auto;right:max(12px,env(safe-area-inset-right));top:14px;width:110px}
 body.lefty #pad{left:auto;right:max(18px,env(safe-area-inset-right))}body.lefty #ab{right:auto;left:max(14px,env(safe-area-inset-left))}
 body.touch.land.lefty #pad{left:auto;right:max(8px,env(safe-area-inset-right))}body.touch.land.lefty #ab{right:auto;left:max(8px,env(safe-area-inset-left))}body.touch.land.lefty #mid{right:auto;left:max(12px,env(safe-area-inset-left))}
+/* short but not narrow, like a small iPhone in Safari with all its bars: smaller, and higher up, so that MENU lies free */
+@media (min-width:341px) and (max-height:630px) and (orientation:portrait){#pad{width:146px}#ab{width:158px}#pad,#ab{top:calc(50% - 24px);transform:translateY(-50%)}#mid{bottom:calc(5px + env(safe-area-inset-bottom))}#alabel{top:101%}}
 /* the smallest screens, like the 320×480 an iPad can give an iPhone app: everything a little closer together, MENU under the rest and nothing over the picture */
 @media (max-width:340px) and (max-height:570px){#pad{left:12px;width:132px}body.lefty #pad{right:12px}#ab{right:10px;width:140px}body.lefty #ab{left:10px}#alabel{max-width:84px}}
 @media (max-width:340px) and (max-height:530px){#pad{width:128px}#pad,#ab{top:calc(50% - 22px);transform:translateY(-50%)}#mid{bottom:calc(4px + env(safe-area-inset-bottom))}}
