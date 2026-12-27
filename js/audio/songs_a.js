@@ -243,7 +243,7 @@ defSong('sporeham',{bpm:84,key:'Ab',beats:3,vol:1.25,echo:{t:1.5,fb:.35,lp:2600}
     box:'.:6 *5 | . . F5 Ab5 Db6 - | Bb5:2 Ab5:2 E5:2 | G5:4 . . | Eb6 - . . C6 - | Bb5 - . . G5 - | Ab5 - . . C6 - | G5 - . . Eb5 - | F5 - . . Db5 - | . . F5 Ab5 Db6 - | Bb5:2 Ab5:2 E5:2 | Eb5:4 . .'},
   form:['A','B']});
 
-// High, High, High: a country made of light. Harps run up the inside of every chord; a choir hums the Hum in
+// Way Up High: a country made of light. Harps run up the inside of every chord; a choir hums the Hum in
 // section B while the tune looks the other way.
 defSong('high',{bpm:108,key:'E',vol:.95,echo:{t:.75,fb:.45,lp:3400},
   tracks:{

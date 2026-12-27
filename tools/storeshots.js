@@ -29,7 +29,7 @@ const PICTURES={
     const B=Scenes.top;for(const[who,f,hp]of[['foe',B.F.d,.4],['mine',B.F.a,.8]]){f.hp=Math.round(f.max*hp);const h=f.hp/f.max;Object.assign(B.sp[who],{hp:h,hpTo:h,ghost:h});}await Test.run(40);`,
   // the first morning after chapter 1: on the green in Mosswick, on the way to the boardwalk
   '2-mosswick':`await place({map:'mosswick',x:30,y:25,dir:'left',quest:'c2',party:[['ladybug',9]],flags:{chapter:2},frames:240});await walk('left','left','left');`,
-  // High, High, High, chapter 4: somebody very large is hiding
+  // Way Up High, chapter 4: somebody very large is hiding
   '3-tulip':`await place({map:'high',x:11,y:36,dir:'left',quest:'c4_tiny',party:[['ladybug',18],['monarch',18]],flags:{chapter:4,c4_in:1,c4_hello:1,c4_thorns:1},frames:120});
     await Test.press('a');Input.mode='touch';await until(()=>Dialog.active&&Dialog.active.n>=Dialog.len(Dialog.active));await Test.run(20);`,
   // a dragonfly. The nymph is from the pond in chapter 2 and grows up at level 26: whoever has one had the other, so the page shows both

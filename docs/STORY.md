@@ -117,9 +117,9 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 4. Iris inspects the pillbug: "Technically that's a crustacean." She runs a mushroom telephone and can hear something counting down underground. Iris → **SPORE CREST**.
 5. The clearing where they found you. A circle where no mushroom will grow. Iris: "Eat the truffle there. I'll hold your hand." → Dream.
 
-**Ch 4 · HIGH, HIGH, HIGH** (19–22) — maps: `high`, `highstage`; minigames `runner`, `cicada`
+**Ch 4 · WAY UP HIGH** (19–22) — maps: `high`, `highstage`; minigames `runner`, `cicada`
 1. Truffle dream runner. Climb the tree at the end of the world.
-2. **High, High, High**: a treetop country in the sky, where everything is very bright. The bugs here talk to you.
+2. **Way Up High**: a treetop country in the sky, where everything is very bright. The bugs here talk to you.
 3. The Seventeen are a cicada band with a gig tonight and no drummer. Get the band back together: the drummer (**elephant beetle**) is stage-frightened, the bassist (**tent caterpillar**) has rolled himself in a leaf.
 4. Play the show: rhythm minigame `cicada`. When the chorus hits, for one second you hear **the Hum** and see the whole world lit from underneath.
 5. Battle Old Seventeen, laughing → **CLOUD CREST**. "Kid. You weren't asleep. You were *listening*."

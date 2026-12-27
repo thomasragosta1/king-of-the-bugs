@@ -186,7 +186,7 @@ const Fish={
   reel(){const n=this.now,s=n.sh;n.x=n.bx;n.y=n.by;World.player.emote=null;this.letGo(n);if(s){if(n.open&&s.a>.2)School.free(s);n.sh=null;}Sfx('whoosh',{r:1.4,v:.4});this.set('reel');},
   float:null,say(text,c='#fff'){this.float={text,c,t:0};},
   tip(){const n=this.now,p=World.player,o=this.over(),[x,y]=Chars.rodTip(o?OPP[n.d]:n.d,n.k);return o?[p.px+8-x,p.py-3-y]:[p.px+8+x,p.py+15+y];},
-  /** For High, High, High when it hangs over (chapters/ch04.js puts the real ones in): is it over now, and draw something upright all the same */
+  /** For Way Up High when it hangs over (chapters/ch04.js puts the real ones in): is it over now, and draw something upright all the same */
   over:()=>false,turn:(x,y,f)=>f(),
 
   // ── the frenzy ──

@@ -109,7 +109,7 @@ const HONEY=['#8c3c08','#c86a10','#f0a018','#fcd048','#fff4b0'],WAX=['#a0621c','
 const HULL=['#59628e','#98a4ca','#cdd6ea','#eef2fa','#ffffff'],NAVY=['#141a44','#1e2a60','#2c3f80','#4a64b0','#7c98dc'],GOLD=['#8c4c14','#c88020','#f0c040','#fce078','#fffcd0'],GLASS=['#1c5c78','#3498a8','#70d8d0','#b0f4e4','#ffffff'];
 const MINT=['#0c5c68','#20a090','#58e0b8','#b0ffe0','#f4fffa'],CREW_LAMP='#f0a830';
 
-// ══ HIGH, HIGH, HIGH ══════════════════════════════════════════
+// ══ WAY UP HIGH ══════════════════════════════════════════
 const PASTEL={pink:['#a85c9c','#e08cc4','#ffb8dc','#ffd8ec','#fff4fa'],mint:['#3c8c94','#68c4a8','#a0ecc4','#ccfadc','#f4fff6'],lilac:['#6860b4','#a08ce4','#ccb8fc','#e6dcff','#fbf8ff'],peach:['#b46478','#f0987c','#ffc49c','#ffe2c0','#fff8ec'],sky:['#4870b8','#78b0f0','#a8dcff','#d4f2ff','#f6fdff'],gold:['#b87030','#f0ac40','#ffdc78','#fff0b0','#fffce8']};
 const PK=Object.keys(PASTEL),BARK=['#6c5498','#9478bc','#c0a4d8','#dcc8ec','#f4ecfc'];
 /** Cloud: heaped puffs with a lavender underside. */

@@ -526,7 +526,7 @@ Scenes.register('fund_boat',{
     UI.footer(this.how?[['a','Cast off'],['b','Get out']]:[['b','Get out']]);}});
 
 /** Once round. Everywhere you have been comes up over the trees. */
-const SEEN=[['MOSSY WOODS','c2',30],['LILYPORT','c3',86],['MUSHROOM HOLLOW','c4',142],['HIGH, HIGH, HIGH','c5',206],['THE HIVE','c6',262],["JOAD'S REST",'c8',318],['MUSHI CITY','c9',378],['FORMICA (LOOK DOWN)','c12',436]];
+const SEEN=[['MOSSY WOODS','c2',30],['LILYPORT','c3',86],['MUSHROOM HOLLOW','c4',142],['WAY UP HIGH','c5',206],['THE HIVE','c6',262],["JOAD'S REST",'c8',318],['MUSHI CITY','c9',378],['FORMICA (LOOK DOWN)','c12',436]];
 const land=i=>pix('ld'+i,60,70,p=>{const b=68,D=(c,k=.25)=>mixHex(c,'#a898d0',k);
   if(i===0)for(const[x,h]of[[8,20],[18,28],[30,24],[42,30],[52,20]])p.ball(x,b-h/2,8,h/2+4,ramp(D('#3c8c50')));
   if(i===1){p.rect(4,b-5,52,5,D('#58a8e0'));p.poly([[25,b-4],[27,b-40],[33,b-40],[35,b-4]],D('#fff8f0'));for(const y of[34,22,11])p.rect(26,b-y,8,5,D('#e05858'));p.rect(26,b-47,8,7,'#fff0a0');p.poly([[24,b-47],[36,b-47],[30,b-54]],D('#d84848'));}

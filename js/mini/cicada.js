@@ -136,7 +136,7 @@ const MiniFrame=(()=>{
   const FINALE=[...CHORUS.slice(0,7),['D5 . E5 . F#5 . A5 .','0 . 1 . 2 . 3 .'],['G5 - - - - - - -','2 - - - - - - -']];
   const CH_VERSE='Em Em C D Em Em C D',CH_CHORUS='G D Em Bm G D C D',CH_SOLO='Em C G D Em C Am B7';
   /** [name, first bar, chart, one chord per bar, what Old Seventeen shouts] */
-  const PARTS=[['intro',0,null,'Em Em Em','EVENING, HIGH, HIGH, HIGH!'],['verse',3,VERSE,CH_VERSE,'Nice and easy, kid.'],
+  const PARTS=[['intro',0,null,'Em Em Em','EVENING, WAY UP HIGH!'],['verse',3,VERSE,CH_VERSE,'Nice and easy, kid.'],
     ['chorus',11,CHORUS,CH_CHORUS,'CHORUS! EVERYBODY JUMP!'],['solo',19,SOLO,CH_SOLO,'Guitar solo! That\'s you!'],
     ['hum',27,null,'',''],['finale',31,FINALE,CH_CHORUS+' G','ONE MORE! ALL OF IT!'],['end',40,null,'','']];
   const LAST=41*BAR+30,CAN_FAIL=LAST*.6;     // the crowd is never allowed to give up before 60%

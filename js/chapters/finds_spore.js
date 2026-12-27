@@ -1,6 +1,6 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
-// finds_spore.js — odd things to discover in Sporeham, Mushroom Hollow and High, High, High.
+// finds_spore.js — odd things to discover in Sporeham, Mushroom Hollow and Way Up High.
 // None of it has to do with the story. See world/finds.js for how they work.
 //   sp_chimes the mushroom piano (Sporeham)         sp_gary    a lost balloon (Sporeham, High, Sporeham again)
 //   sp_stage  a stage in the woods (behind the Hollow) sp_scope   a periscope in the pond (the Hollow)
@@ -428,7 +428,7 @@ defHappening('sp_gnats',{maps:['sporeham'],weight:9,name:'FIVE BRAVE GNATS',pic:
         if(y>250)continue;const up=wa>10&&wa<130;g.save();g.translate(Math.round(x),Math.round(y));g.rotate(sw);g.drawImage(pic('para'+i,30,20,p=>{dome(p,15,14,12,10,['#e0605c','#58a8b8','#e8a848','#a070d0','#68b068'][i]);p.outline();}),-15,-16);if(!loose){g.fillStyle='#fff8e8';for(let k=0;k<12;k++){g.fillRect(Math.round(-9+k*.7),k,1,1);g.fillRect(Math.round(9-k*.7),k,1,1);}g.drawImage(BugArt.mini('fungus','left',up?(T0>>2)&1:0),-8,8);if(up){g.fillStyle='#3a2438';g.fillRect(6,8-((T0>>2)&1)*2,3,1);g.fillRect(8,6-((T0>>2)&1)*2,1,2);}}g.restore();
         if(loose){const fall=Math.min(loose,44),d=fall*fall*.034,r=Math.max(0,loose-54)*.9;g.drawImage(BugArt.mini('fungus','left',loose>44?(T0>>1)&1:0),Math.round(x-8+(loose>54?Math.sin(loose*.06)*18:0)),Math.round(y+8+d-r));if(loose<44&&(T0>>2)&1){g.fillStyle='#fff';g.fillRect(Math.round(x-1),Math.round(y+d),1,5);g.fillRect(Math.round(x+3),Math.round(y-2+d),1,5);}}}},
       wish:async s=>{await s.read('Five tiny *gnats* are floating down on mushroom caps. You wave at them.');w.wave=World.t;s.sfx('chirp');s.sfx('heart',{v:.5});await s.wait(46);s.sfx('whistle',{r:.7,v:.6});await s.wait(46);s.sfx('chirp',{r:1.3});await s.wait(60);await s.read(['All five wave back. One of them *lets go* to do it.','It falls. Then it remembers that it has *wings.*']);await h.seen(s,'sp_gnats');}});}});
-/** High, High, High: a cloud the size of a pillow */
+/** Way Up High: a cloud the size of a pillow */
 defHappening('sp_drizzle',{maps:['high'],weight:9,if:'c4_done',name:'A VERY SMALL RAIN CLOUD',note:'A very small cloud rained on you and on nobody else. You cheered it up, and now it has a rainbow.',
   pic:()=>pic('picrain',32,32,p=>{p.rect(0,0,32,32,'#c8d4f4');for(const[x,y,a,b]of[[10,13,7,5],[21,13,7.6,5.4],[15,9,7,6]])p.ball(x,y,a,b,'#8c94b4',{dither:.3});p.rect(12,11,2,3,'#2c2c48');p.rect(19,11,2,3,'#2c2c48');p.path([[14,17],[16,16],[18,17]],'#2c2c48');for(const[x,y]of[[8,21],[13,24],[18,21],[23,25],[10,28],[20,29]])p.rect(x,y,1,3,'#5890e0');p.outline();}),
   run(h){const p=World.player,c={x:p.px+70,y:p.py-70,t0:World.t,glad:0,bye:0};

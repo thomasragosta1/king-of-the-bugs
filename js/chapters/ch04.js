@@ -1,6 +1,6 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
-// Chapter 4 · HIGH, HIGH, HIGH
+// Chapter 4 · WAY UP HIGH
 // You eat the truffle, climb the last tree in the world, and find a town that
 // has known you for ten years. The band is in bits. Fix the band, play the show.
 // Clues planted: you lived here while you slept · everyone up here is polite to
@@ -126,7 +126,7 @@ const CH4=(()=>{
   W.remember=function(){rem.call(this);const d=this.later.dir;if(d&&!d.f){d.f=1;if(over())d.d=OPP[d.d];}};
   Input.dir=function(){const d=dir.call(this);return d&&over()&&Scenes.is('world')&&!Dialog.active?OPP[d]:d;};
 }
-/** Swing the whole of High, High, High over, or back. */
+/** Swing the whole of Way Up High over, or back. */
 async function c4Turn(s,on){if(!!flag('c4_flip')===!!on)return;s.sfx('squeak');s.shake(1,20);await s.wait(24);setFlag('c4_flip',on?1:0);s.sfx('whoosh');await s.wait(52);s.sfx('thud');s.shake(5,16);await s.wait(16);}
 
 { // props that only exist up here
@@ -583,7 +583,7 @@ async function petalTalk(s){
   const r=await s.wild('orchid',19,{bg:'sky',music:'battle'});if(r==='caught'||r==='win'){setFlag('c4_petal');s.refresh();}
 }
 
-defMap('high',{name:'HIGH, HIGH, HIGH',theme:'ch04_sky',music:'high',bg:'sky',weather:'motes petals',light:'day',nocompanion:true,start:[31,54],startDir:'up',nohatch:true,update:CH4.spin,
+defMap('high',{name:'WAY UP HIGH',theme:'ch04_sky',music:'high',bg:'sky',weather:'motes petals',light:'day',nocompanion:true,start:[31,54],startDir:'up',nohatch:true,update:CH4.spin,
   gates:{start:[31,54],home:[45,27],stage:[31,5]},backdrop:CH4.backdrop,drawUnder:CH4.under,voidColor:'#86c4fc',plain:true,
   rows:[
     '                              bbbb                                ',
@@ -675,7 +675,7 @@ defMap('high',{name:'HIGH, HIGH, HIGH',theme:'ch04_sky',music:'high',bg:'sky',we
     ['ch04_stairs',38,7,{label:'Go up',talk:stairsTalk}],['ch04_upside',44,9,{v:2,label:'Knock',text:()=>flag('c4_flip')?'A perfectly ordinary house. You feel a little silly.':'You can\'t reach the door. It\'s on the *roof*. The roof is on the ground.'}],
     ['ch04_door',21,7,{c:'pink',id:'pinkdoor',label:'Open',talk:s=>doorTalk(s,'pink')}],['ch04_door',25,7,{c:'mint',label:'Open',talk:s=>doorTalk(s,'mint')}],['ch04_door',18,10-1,{c:'blue',label:'Read',talk:s=>doorTalk(s,'blue')}],['ch04_door',23,5,{c:'gold',star:true,label:'Open',talk:s=>doorTalk(s,'gold')}],
     ['ch04_steps',30,15,{}],['star_lantern',29,13,{}],['star_lantern',34,13,{}],['cloud_big',34,5,{v:1}],
-    ['signpost',28,10,{text:['*HIGH.* That way, down.','*HIGH, HIGH.* You are here.','*HIGH, HIGH, HIGH.* Up. Bring a coat.']}],
+    ['signpost',28,10,{text:['*HIGH.* Down there.','*UP HIGH.* You are here.','*WAY UP HIGH.* Up. Bring a coat.']}],
   ],
   npcs:[...C4N,...C4_TOWN],
   exits:[{x:30,y:2,w:4,h:1,to:'highstage',at:'door',dir:'up',fixed:true,need:'c4_king',who:'kingthorn',no:kingTalk},{x:30,y:58,w:4,h:1,to:'dept',at:'bed',dir:'down',fixed:true,need:'c4_done',no:'It\'s a very long rainbow, and it goes straight *down*. Not yet. You\'d miss the show.'}],
@@ -690,7 +690,7 @@ defMap('high',{name:'HIGH, HIGH, HIGH',theme:'ch04_sky',music:'high',bg:'sky',we
 
 async function ch4Arrive(s){
   if(!flag('c4_in')){
-    s.rest('high',31,54,'up');await s.fadeOut(1);await s.chapter(4,'HIGH, HIGH, HIGH');await s.mini('runner',{must:true});setFlag('c4_in');}
+    s.rest('high',31,54,'up');await s.fadeOut(1);await s.chapter(4,'WAY UP HIGH');await s.mini('runner',{must:true});setFlag('c4_in');}
   s.rest('high',31,54,'up');const p=World.player;s.place('player',31,54,'up');s.hide('player');const m=ch4Mine();World.tail.forEach(e=>e.hidden=true);World.snapCam&&World.snapCam();
   s.music(null);await s.fadeIn(40,'fade');await s.wait(50);
   s.sfx('hop');s.hide('player',false);await s.jump('player',3.4);s.burst('player','leaf',14);s.face('player','down');await s.wait(40);s.face('player','left');await s.wait(24);s.face('player','right');await s.wait(24);s.face('player','up');s.mapMusic();await s.wait(50);
@@ -922,7 +922,7 @@ async function seatTalk(s){
   if(questPast('c4_seat')){await s.read('Not tonight. Tonight you belong up on the *stage*.');return;}
   await s.read(['Front row, on the aisle. The gold one.','The velvet has worn thin in the shape of somebody small. And around that, somebody *bigger*.','The card says *RESERVED*, and your name.']);
   s.place('player',12,17,'up');s.bars(true);await s.pan(14,14,40);s.music(null);await s.wait(40);
-  await s.say('dawn','Hello, High, High, High! We\'re the *One-Day Wonders!*');await s.say('dusk','This is our first song. It\'s also our last one. It\'s called *"Afternoon."*');
+  await s.say('dawn','Hello, Way Up High! We\'re the *One-Day Wonders!*');await s.say('dusk','This is our first song. It\'s also our last one. It\'s called *"Afternoon."*');
   s.music('memory');['dawn','noon','dusk'].forEach(i=>{const e=World.ent(i);if(e)e.jam=1;});for(let i=0;i<5;i++){s.burst(['dawn','noon','dusk'][i%3],'note',5);await s.wait(28);}
   await s.read('It lasts two minutes. It\'s the best thing you\'ve ever heard. The sun goes down for it.');
   await s.fadeOut(40);setFlag('c4_lights');s.refresh();s.music(null);await s.wait(40);await s.fadeIn(60);await s.wait(20);

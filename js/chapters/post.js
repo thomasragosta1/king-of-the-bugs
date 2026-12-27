@@ -26,7 +26,7 @@ const LATE=['titan','triops','railworm','deathhawk','giantbee','tarhawk','hisser
     titan:['TITAN BEETLE','BEETLE',120,120,115,40,'Mossy Woods, near a light'],
     triops:['TRIOPS','AQUATIC',95,95,110,95,'A puddle that was not there'],
     railworm:['RAILROAD WORM','MOLD',105,105,90,85,'Mushroom Hollow, running late'],
-    deathhawk:["DEATH'S-HEAD MOTH",'FLYING',95,115,80,120,'High, High, High, singing'],
+    deathhawk:["DEATH'S-HEAD MOTH",'FLYING',95,115,80,120,'Way Up High, singing'],
     giantbee:["WALLACE'S GIANT BEE",'FLYING',115,110,105,75,'Missing'],
     tarhawk:['TARANTULA HAWK','VENOM',90,135,80,110,'The dunes. Lie down.'],
     hisser:['HISSING COCKROACH','BEETLE',110,100,120,70,'Behind the scenes'],
@@ -406,7 +406,7 @@ const GOLDS=[
   {id:'mayfly',m:'hollow',x:22,y:14,news:'A *golden mayfly* is in Mushroom Hollow, at the top of the road. It has *one day*. Hurry up.'},
   {id:'shroomfly',m:'sporeham',x:41,y:37,news:'A *golden fungus gnat* is by the shop in Sporeham. Everybody there is being very *calm* about it.'},
   {id:'hawkmoth',m:'hivemeadow',x:12,y:29,news:'A *golden hawkmoth* is at the big sunflower, on the west side of Hive Meadow. It is not sharing.'},
-  {id:'luna',m:'high',x:33,y:52,news:'A *golden luna moth* is High, High, High, by the bottom gate. Take a nap on the cloud in the Dept. and see.'},
+  {id:'luna',m:'high',x:33,y:52,news:'A *golden luna moth* is in Way Up High, by the bottom gate. Take a nap on the cloud in the Dept. and see.'},
   {id:'scarab',m:'joadsrest',x:21,y:40,news:"A *golden scarab* is rolling something past the fire at Joad's Rest. Nobody has asked what."},
   {id:'jewel',m:'mushicity',x:48,y:53,news:'A *golden jewel beetle* is in Mushi City, on the plaza. Six people have tried to *wear* it.'},
   {id:'bombardier',m:'wreckage',x:35,y:33,news:'A *golden bombardier* is in the dunes by the wreck. Do not stand *behind* it.'},
@@ -723,7 +723,7 @@ const SLIPS=[
   {n:'The woods',m:'mossywoods',at:'post2',on:'post2',d:'On a signpost in Mossy Woods. It says the item was too heavy.'},
   {n:'The pond',m:'murkypond',on:()=>1,d:'Under the lake weed. You raked it out yourself.'},
   {n:'The Hollow',m:'hollow',on:()=>1,d:'In a boot. Under a frog.'},
-  {n:'The clouds',m:'high',at:[18,9],on:'c4_slip',d:'High, High, High: on a blue door with no house behind it.'},
+  {n:'The clouds',m:'high',at:[18,9],on:'c4_slip',d:'Way Up High: on a blue door with no house behind it.'},
   {n:'The Hive',m:'sanctum',at:'amber',on:'c5_slip',d:"In a lump of amber, in the Queen's room."},
   {n:'High tide',m:'ch12_bridge',at:'cmd',on:()=>has('ch06_slip')||has('po_s6'),d:'It was on the old ship. The old ship is all over the desert.'},
   {n:'The desert',m:'abeltent',at:'tablet',on:'c7_true',d:"In stone. In Abel's tent, at Joad's Rest."},
@@ -794,7 +794,7 @@ own('school',['c1_miss'],async(s,e,old)=>{if(num('po_pip')!==2)return old();if(!
   await s.say('c1_miss',['*B plus.*']);await P('B *PLUS?!*');await s.say('c1_miss',['On page four you wrote that the King is an insect. *Technically*...']);await s.say('c1_fig','TECHNICALLY!');await s.say('c1_ned','*TECHNICALLY!*');await s.say('jesse','*Technically.*',{who:'jz'});await s.wait(30);await P(['Fine. FINE.','You were a really good RESERCHER. You didn\'t lose the *pen* or anything.','This is for you. Her name\'s *BISCUIT*. She sat on my project and wouldn\'t get *off*.']);
   set('po_pip',3);await goldBug(s,'ladybug',LV(-6,20),{nick:'BISCUIT',text:'A *golden LADYBUG* called *BISCUIT* joined you!'});tick(s,'pip',"Pip's project");s.despawn('pz');s.despawn('jz');s.bars(false);s.save();});
 
-// The blue door in High, High, High still has its card, whatever else happens to that door.
+// The blue door in Way Up High still has its card, whatever else happens to that door.
 ownThing('high','ch04_door',18,9,async(s,e,old)=>{if(!has('c4_slip')){set('c4_slip');await s.read(['A blue door with no house behind it. There\'s an old yellow card on it.','*"SORRY WE MISSED YOU."* The date is a *hundred years ago*. *"We left your package with a NEIGHBOR."*']);return;}await s.read('*"SORRY WE MISSED YOU."* From a hundred years ago. Somebody has *watered* it.');});
 
 // ═════════════ DR. MARSHALL'S BUGDEX ═════════════

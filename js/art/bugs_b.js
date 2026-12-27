@@ -1,7 +1,7 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
 // bugs_b.js — bug sprites, second set: Lilyport, Mushroom Hollow,
-// High High High and the Hive Meadow (raft spider … desert locust).
+// Way Up High and the Hive Meadow (raft spider … desert locust).
 // Each species: draw() 64×64 facing left, mini() 16×16 facing left.
 // The first block holds the anatomy helpers; every sprite below uses
 // them differently on purpose, so a full team never looks samey.
@@ -448,7 +448,7 @@ defBug('glowworm',{
   fact:'Hangs sticky fishing lines from cave ceilings and glows to bring in dinner. The hungrier it gets, the brighter it shines.',
 });
 
-// ═════════════════════════════ HIGH, HIGH, HIGH ═════════════════════════════
+// ═════════════════════════════ WAY UP HIGH ═════════════════════════════
 
 // Periodical cicada: seventeen years of patience, then red eyes, orange-veined glass wings and VOLUME.
 defBug('cicada',{

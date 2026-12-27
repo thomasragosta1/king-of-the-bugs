@@ -186,7 +186,7 @@ const MOVES=Object.create(null),LEARN={};
   learn('grub','1 Bite|5 Curl Up|11 Headbutt|16 Dig|23 Jaw Lock');
   learn('hercules','1 Bite|5 Curl Up|11 Headbutt|16 Dig|23 Jaw Lock|30 Horn Toss|30 Mighty Lift|37 Champion Throw|45 Titan Press');
   learn('glowworm','1 Spore Puff|4 Silk Shot|9 Flicker|15 Root Drain|22 Sleepy Spores|28 Fungal Bloom|34 Moonbeam|42 Zombie Spores');
-  // High, High, High
+  // Way Up High
   learn('cicada','1 Gust|4 Headbutt|9 Lullaby|15 Buzz Saw|21 Dig|27 Swarm Call|34 Loud Hour|43 Hurricane');
   learn('tentcat','1 Spore Puff|4 Silk Shot|9 Cocoon|15 Leaf Cutter|21 Swarm Call|28 Glue Cannon|43 Landslide');
   learn('elephant','1 Bite|5 Headbutt|10 Curl Up|15 Horn Toss|21 Mighty Lift|27 Ground Pound|33 Sand Trap|39 Champion Throw|46 Titan Press');
