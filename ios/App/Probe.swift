@@ -49,7 +49,7 @@ import os
         (()=>{const E=window.__ears={ctx:null,log:[]},AC=window.AudioContext,HOW='\(how)',t0=Date.now();
         const say=w=>{const c=E.ctx,d=new Date();let s='-';try{s=navigator.audioSession.type+'/'+navigator.audioSession.state;}catch(e){s='no session';}
           E.log.push(d.toISOString().slice(11,23)+' '+w+' '+(c?c.state+' '+c.currentTime.toFixed(2):'no ctx')+' '+s+' '+document.visibilityState);};
-        window.AudioContext=class extends AC{constructor(...a){super(...a);E.ctx=this;say('NEW');this.addEventListener('statechange',()=>say('STATE'));}};
+        window.AudioContext=class extends AC{constructor(...a){super(...a);E.ctx=this;say('NEW');this.addEventListener('statechange',()=>{say('STATE');if(HOW==='twice'&&this.state==='running')this.resume().then(()=>say('TWICE'));});}};
         const hidden=async()=>{if(HOW==='auto'||HOW==='close'){const c=E.ctx;try{await c.suspend();if(HOW==='close')await c.close();navigator.audioSession.type='auto';say('DONE '+HOW);}catch(e){say('OOPS '+e);}}};
         const shown=()=>{if(HOW==='auto'||HOW==='close')navigator.audioSession.type='playback';};
         document.addEventListener('visibilitychange',()=>{say('VISIBILITY');if(document.hidden)hidden();else shown();},true);

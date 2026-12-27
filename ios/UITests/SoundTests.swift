@@ -93,6 +93,7 @@ import AVFoundation
     }
 
     func testPlayback() throws { try round("plain") }
+    func testTwice() throws { try round("twice") }
     func testQuiet() throws { try round("quiet") }
     func testAuto() throws { try round("auto") }
     func testClose() throws { try round("close") }
