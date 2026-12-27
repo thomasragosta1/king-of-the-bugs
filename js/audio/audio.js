@@ -405,11 +405,17 @@ class Player{
 }
 
 // ═════════════ live playback ═════════════
-let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='';
+let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='',tries=0,again=0;
 const frameNow=()=>typeof Main!=='undefined'?Main.frame:0;
 const running=()=>!!rig&&rig.ctx.state==='running';
+/** Is this a sound system one can work with? When a phone has no sound for a moment (seen after a crash), iPhones make one whose "now" is not a number, and every call with it throws. */
+const works=c=>c.sampleRate>0&&Number.isFinite(c.currentTime);
 /** iPhones can say the sound is running while its clock stands still (after a call, or another app). Nothing is heard then. */
-const stuck=()=>running()&&rig.ctx.currentTime===clock.t&&performance.now()-clock.at>1500;
+const stuck=()=>!!rig&&!works(rig.ctx)||running()&&rig.ctx.currentTime===clock.t&&performance.now()-clock.at>1500;
+/** A new sound system, or null: then we ask again by ourselves for ten seconds, and after that with every tap. */
+function system(AC){let c=null;try{c=new AC({latencyHint:'interactive'});if(works(c)){tries=0;return c;}}catch(e){}
+  try{if(c)c.close().catch(()=>{});}catch(e){}
+  if(!again&&tries<20){tries++;again=setTimeout(()=>{again=0;wake();},500);}return null;}
 /** Throw the sound system away. The next wake() makes a new one and the song starts again. */
 function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;rig=cur=null;old=[];voices=[];places={};lastSfx={};duckEnd=0;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
 /** iPhone: 'playback' is heard with the phone on silent, but stops music from other apps. 'ambient' follows the silent switch and mixes. */
@@ -417,8 +423,8 @@ function session(){try{const s=navigator.audioSession,k=Opts.onSilent&&(Opts.mus
 /** Create or wake the audio context. Browsers only allow it from a real tap or key press, so this is called on every one. */
 function wake(){if(!enabled||document.hidden)return;if(stuck())drop();
   if(!rig){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    session();
-    rig=makeRig(new AC({latencyHint:'interactive'}));volumes();timer=setInterval(tick,60);
+    session();const s=system(AC);if(!s)return;
+    rig=makeRig(s);volumes();timer=setInterval(tick,60);
     const c=rig.ctx,b=c.createBufferSource();b.buffer=c.createBuffer(1,1,c.sampleRate);b.connect(c.destination);b.start();   // the silent sample older iPhones insist on
     c.onstatechange=()=>{clock.at=performance.now();if(running()){begin();prepare();}};}
   if(!running()&&rig.ctx.state!=='closed')rig.ctx.resume().catch(()=>{});

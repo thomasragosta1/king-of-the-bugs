@@ -123,6 +123,6 @@ const UI={
   /** Bottom strip with button hints: UI.footer([['a','Choose'],['b','Back']]) ; the B hint is tappable. */
   footer(hints){X.fillStyle='rgba(16,18,30,.85)';X.fillRect(0,GH-26,GW,26);let x=12;for(const[b,l]of hints){const w=this.hint(x,GH-13,b,l);const id='_f_'+b;if(this.under){x+=w+16;continue;}this.items.push({id,x,y:GH-28,w,h:28,nofocus:true});if(this.fire===id){this.fire=null;Input.edge[b]=true;}x+=w+16;}},
 };
-/** Safe sound call (audio module may still be loading) */
-function Sfx(n,o){if(typeof Audio2!=='undefined'&&Audio2.sfx)Audio2.sfx(n,o);}
-function Music(n,o){if(typeof Audio2!=='undefined'&&Audio2.music)Audio2.music(n,o);}
+/** Safe sound calls (audio module may still be loading). Whatever goes wrong in there, the game goes on without the sound */
+function Sfx(n,o){try{if(typeof Audio2!=='undefined'&&Audio2.sfx)Audio2.sfx(n,o);}catch(e){console.error(e);}}
+function Music(n,o){try{if(typeof Audio2!=='undefined'&&Audio2.music)Audio2.music(n,o);}catch(e){console.error(e);}}

@@ -307,7 +307,14 @@ async function pages(){
   {const q=await site({},`Object.defineProperty(window,'localStorage',{get(){throw new DOMException('no','SecurityError');}});`);await q.goto(url);await q.at('title',30000);await q.waitForTimeout(300);await q.spot(240,300);await q.waitForTimeout(700);same(await q.evaluate(()=>[Save.works(),Save.write(0)]),[false,false],'storage that is shut throws as before');await q.hit('new');await q.at('confirm');ok(/THIS BROWSER CANNOT SAVE/.test(await q.words()),'and says so');same(q.bad,[],'no errors');await q.context().close();}
   // from a folder, without a server
   {const q=await site();await q.goto('file://'+path.join(ROOT,'index.html'));await q.at('title',30000);same(await q.evaluate(()=>App.on),false,'file:// is the website');same(q.bad,[],'no errors');await q.context().close();}};
-  await Promise.all([playing(),others()]);
+  /** No sound on the phone for a moment, as after a crash: WebKit then makes sound systems without a clock. The game has to start anyway, and the sound has to come when it can */
+  const deaf=async()=>{const D=await phone('D'),p=D.p;
+    await p.addInitScript(`{const C=window.AudioContext;window.AudioContext=window.webkitAudioContext=class extends C{constructor(...a){super(...a);this.dud=__sound.length<=3;}get sampleRate(){return this.dud?0:super.sampleRate;}get currentTime(){return this.dud?NaN:super.currentTime;}};}`);
+    await D.start();same(D.count('ready'),1,'without sound: the game starts');
+    await p.waitForFunction(()=>__sound.some(c=>!c.dud&&c.state==='running'),0,{timeout:9000}).catch(()=>{});await p.waitForTimeout(300);
+    same(await p.evaluate(()=>[__sound.filter(c=>c.dud).map(c=>c.state),__sound.filter(c=>!c.dud).map(c=>c.state)]),[['closed','closed','closed'],['running']],'without sound: it asks again until there is one, by itself, and leaves none behind');
+    await D.menu();await p.hit('new');same(D.bad,[],'without sound: no errors');await p.context().close();};
+  await Promise.all([playing(),others().then(deaf)]);
   const got=Object.values(phones).flatMap(p=>p.got),wrong=got.filter(m=>!allowed(m));same(wrong.map(m=>JSON.stringify(m).slice(0,120)),[],'nothing was asked that is not in the contract');
   same(Object.keys(MESSAGES).filter(k=>!got.some(m=>m.do===k)),[],'and everything in the contract was asked at least once');
   await browser.close();srv.close();}
