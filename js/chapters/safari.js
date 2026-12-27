@@ -1247,8 +1247,6 @@ async function steward(s){
   if(await rewards(s))return;
   const Q=season(),k=await s.choose('saf_steward',`Today in the park: *${Q.name}*, ${WHERE[Q.h]}.`,[askTicket(),'The Great Bug-Off','Practice on Colin','Just looking'],{cancel:3});
   if(k===0)await buySafari(s);else if(k===1)await pickCup(s);else if(k===2)await practice(s);else await s.say('saf_steward','The garden doors are open all day. The duck has the *evenings*.');}
-/** The short version is for the first time, when you have just been out there and want to get on with it. The judge says the theme */
-
 /** Entered, and by the doors: out for the two bugs, or straight to the start */
 async function brief(s){if(!flag('saf_qual'))return qualify(s);
   setFlag('saf_rules');await s.say('saf_steward','One *jar*, one *bug*, and it has to have *stripes*. Go, go!');await start(s,'sprout',TH[0]);}
@@ -1284,7 +1282,7 @@ async function start(s,cup,th){
   BO.big={t:0,s:'GO!'};s.sfx('horn');await s.camBack(12);for(const e of BO.riv)e.wait=rint(2,26);const P=BO.riv.find(e=>e.rid==='pip');if(P)BO.bub(P,'AAAAAAA!',70);}
 /** Going home early: the others carry on without you until dusk */
 async function callHorn(s){if(BO.total>999&&!fastT()){await s.fadeOut(16);while(BO.on&&BO.t<BO.total-2){BO.pass(200);await s.wait(1);}}BO.t=BO.total;}
-async function early(s){if(!BO.on)return;const k=await s.choose('saf_judge',BO.jar?`${an(nameOf(BO.jar),1).replace(/^a/,'A')}. Is that your final bug?`:'Your jar is empty. Is that on *purpose?*',['Not yet','Blow the horn now'],{cancel:0});if(k===1)await callHorn(s);}
+async function early(s){if(!BO.on)return;const k=await s.choose('saf_judge',BO.jar?`${an(nameOf(BO.jar),1).replace(/^a/,'A')}. Is that your final bug?`:`Your jar is empty. Is that on *purpose?* Today it's *${BO.theme.short}*.`,['Not yet','Blow the horn now'],{cancel:0});if(k===1)await callHorn(s);}
 async function stewardPark(s){const V=BO.saf;if(V){const B=V.bell;await s.say('saf_steward',B?BELLS[B.kind].line:V.qual?'Two bugs. *Any* two. Walk *into* one. They don\'t mind. Well. They *do*.':`*${V.season.name}* today, ${WHERE[V.season.h]}. You have *${V.steps}* steps and *${BO.nets}* nets.`);return;}
   if(BO.on){await s.say('saf_steward',BO.theme.hint,{name:'MR. BUNTING'});return;}await firstFree(s);const k=await s.choose('saf_steward',`Nice day for it. *${season().name}*, ${WHERE[season().h]}.`,[askTicket(),'The Great Bug-Off','Just walking'],{cancel:2});if(k===0)await buySafari(s);else if(k===1)await pickCup(s);else await s.say('saf_steward','Watch out for the duck. The duck asked me to say *watch out for the duck*.');}
 async function leavePark(s){const V=BO.saf;if(V){if(V.qual||V.bell){await s.say('saf_steward',V.bell?'Not in the middle of a *bell!* Go, go!':'*Two* bugs first! They\'re all *behind* you.');await s.walk('you','u1').catch(()=>{});return;}
