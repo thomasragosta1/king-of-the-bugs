@@ -174,9 +174,11 @@ import XCTest
         Thread.sleep(forTimeInterval: 1)
         shot("share-sheet")
         XCTAssertTrue(there, "the share sheet. What is there: \(app.debugDescription.prefix(6000))")
-        // The sheet is there a moment before its button is. A swipe alone does nothing on iOS 17, where this element is as large as the screen
+        // Before iOS 26 the sheet has a button, and it comes a moment after the sheet. A swipe does nothing on iOS 17: this element is as large as the screen there
         let close = app.buttons["Close"].firstMatch
-        let button = close.waitForExistence(timeout: 5) && close.isHittable
+        var older = true
+        if #available(iOS 26, *) { older = false }
+        let button = close.waitForExistence(timeout: older ? 30 : 2) && close.isHittable
         print("PROBE the share sheet goes by \(button ? "its button" : "a swipe")")
         if button { close.tap() } else { sheet.swipeDown(velocity: .fast) }
         let gone = Date().addingTimeInterval(10)

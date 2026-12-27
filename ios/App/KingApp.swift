@@ -27,7 +27,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("fresh", isDirectory: true)
             if !p.arguments.contains("--again") { try? FileManager.default.removeItem(at: folder) }
             let g = GameViewController(vault: Vault(folder: folder), cloud: nil)
-            if p.arguments.contains("--ears") { Ears.on(g, how: p.arguments.first { $0.hasPrefix("--how=") }.map { String($0.dropFirst(6)) } ?? "") }
             g.loadViewIfNeeded()
             g.view.addSubview(Probe(g.webView))
             game = g
@@ -40,12 +39,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillResignActive(_ scene: UIScene) { wasAway = true }
-    func sceneDidEnterBackground(_ scene: UIScene) {
-        game?.sleep()
-        #if DEBUG
-        Ears.left()
-        #endif
-    }
+    func sceneDidEnterBackground(_ scene: UIScene) { game?.sleep() }
     func sceneDidBecomeActive(_ scene: UIScene) {
         if wasAway { wasAway = false; game?.wake() }
     }
