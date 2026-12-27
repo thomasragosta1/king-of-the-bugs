@@ -91,7 +91,7 @@ const World={
     if(p.push>5){const sides=dx?['up','down']:['left','right'],ok=sides.filter(s=>{const[sx,sy]=DIRS[s];return this.free(p.x+sx,p.y+sy,p,s)&&(this.free(p.x+sx+dx,p.y+sy+dy,p,d)||this.exitAt(p.x+sx+dx,p.y+sy+dy));});if(ok.length){const s=ok.length===2?ok[(p.lastSide===ok[1])?1:0]:ok[0];p.lastSide=s;this.tryStep(p,s,this.speed());p.dir=d;p.push=2;}}
   },
   /** Frames per tile. Tapping somewhere far away runs there; with 'auto' you break into a run after three steps. */
-  speed(auto){const r=Input.running()||(auto?this.path&&this.path.length>3:Opts.run==='auto'&&this.player.streak>=3);this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
+  speed(auto){const r=Input.running()||(auto?this.path&&this.path.length>3:Opts.run==='auto'&&this.player.streak>=3);this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:this.map.walk||WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
   /** Tap-to-walk: go to a tile, or walk up to a thing and use it. */
   tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont){this.path=null;this.pathDo=null;this.interact();}return;}
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
