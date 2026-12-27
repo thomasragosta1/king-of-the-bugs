@@ -1,5 +1,5 @@
 // How hard are the minigames of chapters 10 to 14 and after the story? Four players with fixed dice try each of them.
-//   node tools/minis_u3.js [--only flight,sorting] [--n 60] [--seed 1]
+//   node tools/minis_u3.js [--only flight,sorting] [--n 60] [--seed 1] [--worse 1.5]     --worse: everybody that much later, further off and more forgetful
 //     games:   flight  sorting  po_ride  swing  sneak
 //     puzzles: dungball  door
 //     moments: how long each one lasts, and what a finger can do in it
@@ -8,7 +8,8 @@
 //   clumsy         25 frames          12 px            16 frames        2/3 s every 9 s or so
 //   ordinary       15 frames           6 px            10 frames        1/2 s every 12 s or so
 //   good            9 frames           3 px             6 frames        1/3 s every 20 s or so
-//   hammer      presses A six times a second and nothing else
+//   hammer      presses A six times a second and nothing else (where A does nothing, past Squint, it just holds the way it has to go)
+// They plan 22, 30 and 40 frames ahead, and misjudge a speed by 25, 12 and 5 percent.
 // The first three read the state of the scene, but only what is on the screen, as it was `late` frames ago. They carry a moving thing on in their
 // heads (a person does that), get its place wrong by the amount above (once per thing), and watch only the few things that are closest.
 // Where a game asks which one and not where (sorting), nobody's thumb decides it. The slips of the mind are numbers I made up: see WRONG below.
@@ -22,12 +23,13 @@ const {chromium}=require('playwright');const path=require('path');
 const A={};process.argv.slice(2).forEach((a,i,l)=>{if(a.startsWith('--'))A[a.slice(2)]=l[i+1]&&!l[i+1].startsWith('--')?l[i+1]:true;});
 const N=+A.n||60,SEED=+A.seed||1,only=A.only?String(A.only).split(','):null,want=k=>!only||only.includes(k);
 
-function helpers(){
+function helpers(worse){
   const D={now:null};
   const die=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-  const PLAYERS={clumsy:{late:25,aim:12,think:16,eyes:2,away:[540,40]},ordinary:{late:15,aim:6,think:10,eyes:3,away:[720,30]},good:{late:9,aim:3,think:6,eyes:5,away:[1200,20]},hammer:{hammer:true}};
+  const PLAYERS={clumsy:{late:25,aim:12,think:16,eyes:2,plan:22,speed:.25,away:[540,40]},ordinary:{late:15,aim:6,think:10,eyes:3,plan:30,speed:.12,away:[720,30]},good:{late:9,aim:3,think:6,eyes:5,plan:40,speed:.05,away:[1200,20]},hammer:{hammer:true}};
   /** Slips of the mind when sorting: any parcel · one that ticks, before the first BOOM and after it · the first three after the chutes changed places; and the frames it takes to find the right chute */
   const WRONG={clumsy:{any:.07,tick:.4,tick2:.2,swap:.35,find:[34,14]},ordinary:{any:.03,tick:.25,tick2:.08,swap:.22,find:[22,9]},good:{any:.01,tick:.08,tick2:.02,swap:.08,find:[14,5]}};
+  for(const k of['clumsy','ordinary','good']){const P=PLAYERS[k],W=WRONG[k];P.late=Math.round(P.late*worse);P.aim*=worse;P.speed*=worse;for(const q of['any','tick','tick2','swap'])W[q]=Math.min(.75,W[q]*worse);W.find=W.find.map(x=>x*worse);}
   const held=(...ds)=>{for(const d of DIRN)if(ds.includes(d)){if(!Input.held(d))Input.press(d,'keys');}else if(Input.held(d))Input.release(d);};
   const step=(b)=>{if(b)Input.press(b,'keys');Main.step();if(b)Input.release(b);};
   /** A player's own dice, eyes and attention */
@@ -37,7 +39,7 @@ function helpers(){
     /** roughly normal, sd 1 */
     g(){return(this.r()+this.r()+this.r()+this.r()-2)*1.73;}
     /** How wrong this thing's place is, in game pixels of a 240×216 picture */
-    off(o){let e=this.err.get(o);if(!e)this.err.set(o,e=[this.g()*this.P.aim/2,this.g()*this.P.aim/2]);return e;}
+    off(o){let e=this.err.get(o);if(!e)this.err.set(o,e=[this.g()*this.P.aim/2,this.g()*this.P.aim/2,1+this.g()*this.P.speed]);return e;}
     see(v){this.past.push(v);if(this.past.length>this.P.late+1)this.past.shift();this.t++;if(this.blind>0)this.blind--;else if(--this.next<0){this.blind=this.P.away[1]*(.6+.8*this.r());this.next=this.gap();}return this.past[0];}
     get looks(){return this.blind<=0;}
     turn(){return this.t%this.P.think===0;}
@@ -53,7 +55,7 @@ function helpers(){
     pi:s.picks.map(o=>({x:o.x,y:o.y}))});
   function fly(s,h){const now=skyNow(s),v=h.see(now);if(!h.looks||!h.turn())return null;const L=h.P.late,me=now.me,T=[];
     // what is coming, soonest first; only as many as this player can keep in mind
-    for(const q of v.th)if(!q.bear){const[a,b]=h.off(q.o);const x=q.x+q.vx*L+a,y=q.y+q.vy*L+b;T.push({k:'t',x,y,vx:q.vx,vy:q.vy,r:q.r+9,when:Math.hypot(x-me[0],y-me[1])/3});}
+    for(const q of v.th)if(!q.bear){const[a,b,f]=h.off(q.o);const x=q.x+q.vx*L*f+a,y=q.y+q.vy*L*f+b;T.push({k:'t',x,y,vx:q.vx*f,vy:q.vy*f,r:q.r+9,when:Math.hypot(x-me[0],y-me[1])/3});}
     for(const q of v.du){const[a]=h.off(q.o);T.push({k:'d',x:q.x+a*.5,y:q.y,left:q.left-L,when:q.left-L});}
     for(const q of v.co){const[a,b]=h.off(q.o);T.push({k:'c',x:q.x+a+(q.left<0?q.ux*q.v*L:0),y:q.y+b+(q.left<0?q.uy*q.v*L:0),ux:q.ux,uy:q.uy,left:Math.max(0,q.left-L),v:q.v,when:q.left-L});}
     const eye=T.sort((a,b)=>a.when-b.when).slice(0,h.P.eyes);
@@ -61,13 +63,13 @@ function helpers(){
     const pick=v.pi.map(q=>[Math.hypot(q.x-me[0],q.y-me[1]),q]).filter(q=>q[0]<70).sort((a,b)=>a[0]-b[0])[0],aim=v.th.filter(q=>!q.bear&&q.y<me[1]-36).sort((a,b)=>b.y-a.y)[0];
     const want=pick?[pick[1].x,pick[1].y]:aim?[clamp(aim.x+h.off(aim.o)[0],20,220),150]:[120,150];
     let best=null,low=1e9;for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])for(const n of dx||dy?[8,22]:[8]){let x=me[0],y=me[1],vx=me[2],vy=me[3],c=0;
-      for(let i=1;i<=40;i++){const on=i<=n;const k=dx&&dy?.8:1;vx+=((on?dx*3.1*k:0)-vx)*.24;vy+=((on?dy*2.7*k:0)-vy)*.24;x=clamp(x+vx,16,224);y=clamp(y+vy,44,166);
+      for(let i=1;i<=h.P.plan;i++){const on=i<=n;const k=dx&&dy?.8:1;vx+=((on?dx*3.1*k:0)-vx)*.24;vy+=((on?dy*2.7*k:0)-vy)*.24;x=clamp(x+vx,16,224);y=clamp(y+vy,44,166);
         for(const q of eye){if(q.k==='t'){const d=Math.hypot(q.x+q.vx*i-x,q.y+q.vy*i-y+2)-q.r;if(d<0)c+=26;else if(d<8)c+=1.5;}
           else if(q.k==='d'){if(i>=q.left-3&&i<=q.left+4&&Math.abs(x-q.x)<56&&Math.abs(y-q.y)<34)c+=40;}
           else{const t=i-q.left;if(t>=0){const d=Math.hypot(q.x+q.ux*q.v*t-x,q.y+q.uy*q.v*t-y);if(d<21)c+=40;}else{const px=x-q.x,py=y-q.y,al=px*q.ux+py*q.uy,d=Math.abs(px*q.uy-py*q.ux);if(al>0&&d<22)c+=.6;}}}
         if(q0(v,x,y))c+=3;}
       // a stamp that lands later than we can plan for: get going now
-      for(const q of eye)if(q.k==='d'&&q.left>40&&Math.abs(x-q.x)<56&&Math.abs(y-q.y)<34)c+=14;
+      for(const q of eye)if(q.k==='d'&&q.left>h.P.plan&&Math.abs(x-q.x)<56&&Math.abs(y-q.y)<34)c+=14;
       c+=Math.hypot(x-want[0],(y-want[1])*.7)*.12+(dx||dy?.6:0);if(c<low){low=c;best=[dx,dy,n];}}
     return best;}
   const q0=(v,x,y)=>v.wall!==null&&y<v.wall+60;
@@ -133,9 +135,9 @@ function helpers(){
     for(;t<60*150;t++){const e=World.ent('ch12_squint');if(p.x>=37||G.quest!=='c12_belt'){out.won=true;break;}
       const n=G.flags.c12_strike||0;if(n>n0){n0=n;out.goes++;out.clean=false;out.far.push((p.x-3)/34);}
       if(Script.running||Dialog.active){held();if(Dialog.active&&t%20===0)Input.press('a','keys');await Test.run(1,false);Input.release('a');continue;}
-      if(name==='hammer'){Input[t%10?'release':'press']('a','keys');await Test.run(1,false);continue;}
+      if(name==='hammer'){held('right');await Test.run(1,false);continue;}
       // walks while his back is turned; stops for the "?" or, at the latest, for the lamp. Looking at him is the whole game
-      const v=h.see({look:!!e&&e.dir==='down',q:!!(e&&e.emote&&e.emote.k==='?')});if(h.looks)h.go=!v.look&&!v.q;held(h.go?'right':'');await Test.run(1,false);}
+      const v=h.see({look:!!e&&e.dir==='down',q:!!(e&&e.emote&&e.emote.k==='?')});if(h.looks){if(v.q){h.wait=90;h.saw=false;}if(v.look)h.saw=true;if(h.wait>0)h.wait--;if(h.saw&&!v.look){h.wait=0;h.saw=false;}h.go=!v.look&&!(h.wait>0);}held(h.go?'right':'');await Test.run(1,false);}
     held();out.t.push(t);return out;}
 
   // ── the rolling exam ── no thumb in it: how far is it, how often does it go wrong, does pushing about do it?
@@ -146,7 +148,11 @@ function helpers(){
       const sol=R.solve(L,R.start(L));let s=R.start(L),sp=0,dirs=0,ld='';for(const d of sol){const r=R.move(L,s,d);if(r.ball>=0){sp++;if(ld!==d)dirs++;ld=d;}else ld='';s=r.s;}
       // somebody pressing about: any direction that does something, one every 20 frames; stuck, and it is Undo until it isn't (the game says so), at most 5 minutes
       const r=die(seed+i),tr=[];for(let k=0;k<n;k++){let a=0,m=0;const past=[];while(m<900&&!R.won(L,q[a])){m++;if(!ok[a]&&past.length){a=past.pop();continue;}const l=to[a];if(!l.length)break;past.push(a);a=l[Math.floor(r()*l.length)][0];}tr.push(R.won(L,q[a])?m:null);}
-      const w=tr.filter(x=>x!==null).sort((a,b)=>a-b);out.push({room:room.name,steps:sol.length,par:room.par,pushes:sp,turns:dirs,places:q.length,dead:dead/push,random:w.length/n,secs:w.length?w[w.length>>1]/3:null});});return out;}
+      // somebody who always pushes a ball nearer to a free hole if there is a way to, and otherwise any: stuck, and it is Undo, three pushes back. 60 pushes
+      const far=p=>p.b.reduce((n,b)=>n+(b?Math.min(...L.holes.filter((_,i)=>!p.full.includes(i)).map(o=>Math.abs(o[0]-b[0])+Math.abs(o[1]-b[1]))):0),0);
+      const reach=new Map(),opts=a=>{let o=reach.get(a);if(o)return o;o=[];const v=new Set([a]),l=[a];for(let i=0;i<l.length;i++)for(const[b,p]of to[l[i]])if(p)o.push(b);else if(!v.has(b)){v.add(b);l.push(b);}reach.set(a,o);return o;};
+      let st8=0;for(let k=0;k<n;k++){let a=0;const past=[];for(let m=0;m<60&&!R.won(L,q[a]);m++){if(!ok[a]){for(let u=0;u<3&&past.length;u++)a=past.pop();continue;}const o=opts(a),d=far(q[a]),nearer=o.filter(b=>far(q[b])<d);const l=nearer.length&&r()<.8?nearer:o;past.push(a);a=l[Math.floor(r()*l.length)];}if(R.won(L,q[a]))st8++;}
+      const w=tr.filter(x=>x!==null).sort((a,b)=>a-b);out.push({room:room.name,steps:sol.length,par:room.par,pushes:sp,turns:dirs,places:q.length,dead:dead/push,straight:st8/n,random:w.length/n,secs:w.length?w[w.length>>1]/3:null});});return out;}
 
   // ── the door that wants its tune ── three rounds of 2, 3 and 5. A wrong one plays it all again. Played on its rules, not on the map: walking between mushrooms is 1.5 s a time
   function door(who,seed){const r=die(seed*31+7);let secs=0,wrong=0,press=0,told=null;const N=[2,3,5];
@@ -171,7 +177,7 @@ function helpers(){
 
 (async()=>{
   const b=await chromium.launch(),p=await b.newPage({viewport:{width:480,height:640}});let bad=0;p.on('pageerror',e=>{bad++;console.log('PAGEERROR',e.message);});
-  await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test&touch');await p.waitForFunction(()=>window.Test&&Test.manual);await p.evaluate(helpers);await p.evaluate(()=>M.world());
+  await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test&touch');await p.waitForFunction(()=>window.Test&&Test.manual);await p.evaluate(helpers,+A.worse||1);await p.evaluate(()=>M.world());
   const pct=x=>(Math.round(100*x)+'%').padStart(5),avg=l=>l.length?l.reduce((a,c)=>a+c,0)/l.length:NaN,med=l=>{const s=l.slice().sort((a,c)=>a-c);return s.length?s[s.length>>1]:NaN;},f1=x=>isNaN(x)?'  -':x.toFixed(1);
   async function game(k,fn,head,left){if(!want(k))return;console.log('\n'+head);console.log('             first go   clean   by the 3rd   by the 5th   goes    seconds a go   left over   a lost go got to');
     for(const who of['clumsy','ordinary','good','hammer']){const R=[],n=who==='hammer'?Math.min(N,10):N;for(let i=0;i<n;i+=5)R.push(...await p.evaluate(async([fn,who,from,to])=>{const o=[];for(let i=from;i<to;i++)o.push(await M[fn](who,i));return o;},[fn,who,SEED*1000+i,SEED*1000+Math.min(n,i+5)]));
@@ -183,8 +189,8 @@ function helpers(){
   await game('sneak','sneak','PAST SQUINT (the lane on the map sorting, chapter 12, on the road). A go ends when he sees you; the third time he goes for a nap',()=>'-');
   await game('po_ride','ride','FORTY FLOORS (po_ride, after the story)',hearts);
   await game('swing','swing','THE SLOW SWING (fund_swing, for fun). Won is 25 ducks, the prize',(R)=>f1(med(R.flatMap(r=>r.d||[])))+' ducks');
-  if(want('dungball')){console.log('\nTHE ROLLING EXAM (dungball, chapter 10, on the road)');console.log('  room                shortest way   pushes   turns   places   pushes that lose   pressing about gets through (5 min)   half of those by');
-    for(const r of await p.evaluate(([s,n])=>M.dung(s,n),[SEED,Math.max(60,N)]))console.log('  '+r.room.padEnd(20)+(r.steps+(r.steps===r.par?'':' (par '+r.par+')')).padStart(12)+String(r.pushes).padStart(9)+String(r.turns).padStart(8)+String(r.places).padStart(9)+pct(r.dead).padStart(19)+pct(r.random).padStart(38)+(r.secs===null?'-':Math.round(r.secs)+' s').padStart(19));}
+  if(want('dungball')){console.log('\nTHE ROLLING EXAM (dungball, chapter 10, on the road)');console.log('  room                shortest way   pushes   turns   places   pushes that lose   straight for the hole (60 pushes)   pressing about (5 min)   half of those by');
+    for(const r of await p.evaluate(([s,n])=>M.dung(s,n),[SEED,Math.max(60,N)]))console.log('  '+r.room.padEnd(20)+(r.steps+(r.steps===r.par?'':' (par '+r.par+')')).padStart(12)+String(r.pushes).padStart(9)+String(r.turns).padStart(8)+String(r.places).padStart(9)+pct(r.dead).padStart(19)+pct(r.straight).padStart(37)+pct(r.random).padStart(25)+(r.secs===null?'-':Math.round(r.secs)+' s').padStart(19));}
   if(want('door')){console.log('\nTHE DOOR THAT WANTS ITS TUNE (chapter 11, on the road): 2, 3 and 5 of the same five notes, always in the same order');console.log('             gets through   presses   wrong ones   seconds   had the answer read to them');
     for(const[who,say]of[['watcher','watches which mushroom lights up'],['forgetful','watches, forgets one in five'],['reader','sound off, looks away, reads the line'],['random','presses about, never reads']]){const R=await p.evaluate(([w,n,s])=>Array.from({length:n},(_,i)=>M.door(w,s*1000+i)),[who,Math.max(60,N),SEED]);console.log('  '+who.padEnd(10)+pct(avg(R.map(r=>+r.won))).padStart(12)+f1(med(R.map(r=>r.press))).padStart(11)+f1(avg(R.map(r=>r.wrong))).padStart(12)+f1(med(R.map(r=>r.secs))).padStart(11)+pct(avg(R.map(r=>+!!r.told))).padStart(17)+'      '+say);}}
   if(want('moments')){console.log('\nMOMENTS: seconds they last on their own (the crown with two presses, the boat steered straight), and with somebody hammering A');
