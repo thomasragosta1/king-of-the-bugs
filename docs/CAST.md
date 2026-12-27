@@ -2,7 +2,7 @@
 
 Everybody with a name or a job, and what the others call them. Jesse is he. **You** are whoever you picked: write `{he|she}` (see TALK.md).
 
-How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 170 he, 144 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
+How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 171 he, 145 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
 
 People with only a job (a tourist, a shopper, a guard) are what they are drawn as.
 
@@ -297,10 +297,12 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | The Monster in the play (Grandma Bedbug) | she | After the story |
 | Wallace's Giant Bee | she | After the story |
 | The young queens | she | After the story |
+| Biscuit (Pip's golden ladybug) | she | After the story |
 | Mr. Lowe | he | Safari and the Bug-Off |
 | Mr. Bunting | he | Safari and the Bug-Off |
 | Ollie, 5 | he * | Safari and the Bug-Off |
 | Gerald (a beetle) | he | Safari and the Bug-Off |
+| Colin (a ladybug) | he | Safari and the Bug-Off |
 | Judge Quill | she | Safari and the Bug-Off |
 | D. Plum | she | Safari and the Bug-Off |
 | Dora, 105 | she | Safari and the Bug-Off |
@@ -322,7 +324,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Youngest Member (hat club) | she * | Odd things |
 | Lady on a Walk | she | Odd things |
 | Backpacker | she | Odd things |
-| Biscuit (cat) | she | Odd things |
+| Biscuit (Granny Oyster's cat) | she | Odd things |
 | Wax (cat) | she * | Odd things |
 
 ## Who stays "they"
