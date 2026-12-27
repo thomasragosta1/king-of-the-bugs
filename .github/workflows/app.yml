@@ -36,8 +36,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        size: [small, large]
-        part: [KingTests/GameTests/testKillManyTimes, KingUITests]
+        include:
+          - { size: small, part: KingTests/GameTests/testKillManyTimes }
+          - { size: large, part: KingUITests }
     steps:
       - uses: actions/checkout@v5
         with:
