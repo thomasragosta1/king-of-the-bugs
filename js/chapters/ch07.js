@@ -690,12 +690,12 @@ async function pageant(s){
 async function abelTalk(s){
   if(flag('c7_true')){if(Q('c7_fire'))return allThree(s,'abel');return s.say('abel',flag('gameDone')?"That doorstop's in a *museum* now. They sent me a new *brick*.":'A real one! In *my* shop! Do you want to buy a *pyramid?*');}
   if(!Q('c7_bring'))return s.say('abel',"*HONEST ABEL'S.* Every piece as real as I am.");
-  if(flag('c7_abel')){setFlag('c7_wrong');return s.say('abel',"Your *pillbug* keeps looking at the door. There's only my old *doorstop* there.");}
+  if(flag('c7_abel')){if(!asked++&&!flag('c7_wrong'))return s.say('abel','Your *pillbug* keeps looking at the door.');setFlag('c7_wrong');return s.say('abel',"Your *pillbug* keeps looking at the door. There's only my old *doorstop* there.");}
   await s.say('abel',"Something *true?* It's all *fake*, kid. Find one *real* thing in here and it's yours.");setFlag('c7_abel');
 }
-/** Everything in the shop is fake, and Abel has an answer for all of it. After three of them the guide gives in and points at the door. */
-let fakes=0;
-const fake=(t,j)=>async s=>{await s.read(t);if(!Q('c7_bring')||flag('c7_true')||!flag('c7_abel'))return;await s.say('abel',j);if(++fakes>=3)setFlag('c7_wrong');};
+/** Everything in the shop is fake, and Abel has an answer for all of it. After five of them, or the second time you ask him, the guide gives in and points at the door. */
+let fakes=0,asked=0;
+const fake=(t,j)=>async s=>{await s.read(t);if(!Q('c7_bring')||flag('c7_true')||!flag('c7_abel'))return;await s.say('abel',j);if(++fakes>=5)setFlag('c7_wrong');};
 /** The stone, up close: the whole screen, sand sliding off it, and somebody very small sitting on top */
 Scenes.register('ch07_stone',{
   enter(){this.t0=UI.t;this.clean=0;this.lines=0;},update(){},
@@ -1134,14 +1134,16 @@ Scenes.register('ch07_tea',{
 });
 
 // ═════════════ the drive ═════════════
+/** The round A button, as on the phone */
+const pressArt=()=>Arcade.art('ch07_a',26,26,p=>{p.ball(12.5,13.5,12,12,'#8c2434');p.ball(12.5,12,11.5,11.5,'#e04858',{spec:true});for(const[x,y,w,h]of[[11,6,4,2],[9,8,3,9],[14,8,3,9],[11,12,4,2]])p.rect(x,y,w,h,'#fff8f0');});
 Scenes.register('ch07_drive',{
   enter(){this.signs=0;this.camel=0;this.night=0;this.city=0;this.k={n:0,c:0};this.sx=GW+40;this.cx=-120;this.honk=0;this.f=0;this.up=0;this.ut=UI.t;},
-  update(){},
+  /** The horn belongs in here: by the time draw() runs, the press is gone. Steinbeck answers, once. */
+  update(){if((Input.pressed('a')||Input.tap)&&this.honk<=0){Input.tap=null;Sfx('honk');this.honk=24;this.honked=true;if(this.camel&&!this.back&&this.cx>10&&this.up<.6)this.back=1;}},
   /** One 60th of a second. Runs off the game clock, not off this scene's update, because the road keeps moving while people talk. */
-  tick(){this.f++;if(this.honk>0)this.honk--;this.k.n=lerp(this.k.n,this.night,.008);this.k.c=lerp(this.k.c,this.city,.012);if(this.signs)this.sx-=3.6;if(this.camel===1)this.cx=Math.min(450,this.cx+3);else if(this.camel){this.up=Math.min(1,this.up+1/70);this.cx+=this.up<1?-1.1:-.16;}},
+  tick(){this.f++;if(this.honk>0)this.honk--;this.k.n=lerp(this.k.n,this.night,.008);this.k.c=lerp(this.k.c,this.city,.012);if(this.signs)this.sx-=4.6;if(this.back&&++this.back===26){Sfx('honk',{r:.62,v:1.5});Fx.shake(5,14);}if(this.camel===1)this.cx=Math.min(450,this.cx+3);else if(this.camel){this.up=Math.min(1,this.up+1/70);this.cx+=this.up<1?-1.1:-.16;}},
   draw(){
     for(let i=clamp(UI.t-this.ut,0,300);i>0;i--)this.tick();this.ut=UI.t;const t=this.f;
-    if(!Dialog.active&&(Input.pressed('a')||Input.tap)){Input.tap=null;if(this.honk<=0){Sfx('honk');this.honk=24;}}
     const n=this.k.n;
     // sky in flat bands, sun going down
     const D=['#5a4a90','#8c5a98','#c86c88','#f08868','#f8b060','#fcd880'],N=['#101430','#181c44','#24285c','#343478','#4c4090','#6c4c98'];for(let i=0;i<6;i++){X.fillStyle=mixHex(D[i],N[i],n);X.fillRect(0,i*44,GW,45);for(let x=0;x<GW;x+=8){if((x/8)&1)X.fillRect(x,i*44-3,8,3);}}
@@ -1157,7 +1159,7 @@ Scenes.register('ch07_drive',{
     X.fillStyle=col('#c87848','#332a58');X.fillRect(0,262,GW,90);dune(1.3,284,8,70,col('#d88850','#3a3060'));dune(2.2,304,6,50,col('#e8a860','#463a6c'));
     X.fillStyle=col('#7a5868','#2c2848');X.fillRect(0,330,GW,54);X.fillStyle=col('#987080','#3c3660');X.fillRect(0,330,GW,4);X.fillStyle=col('#f8d890','#8078a8');for(let i=-1;i<7;i++)X.fillRect(i*90-(t*4)%90,356,44,4);X.fillStyle=col('#d89858','#3c3260');X.fillRect(0,384,GW,60);for(let i=0;i<14;i++){const x=GW-((t*5+i*97)%(GW+60));X.fillStyle=col('#f0b870','#544878');X.fillRect(x,394+(i*13)%34,14,3);}
     // the rhyme
-    if(this.signs){const L=[['THE CHIRP OF BUGS','KEEPS YOU AWAKE?'],['JUST SIGN RIGHT HERE',''],["FOR GOODNESS' SAKE.",''],['SWATCO','A QUIETER TOMORROW']];L.forEach((q,i)=>{const x=this.sx+i*380;if(x<-190||x>GW+10)return;X.fillStyle=col('#6a4030','#1c1834');X.fillRect(x+30,96,6,238);X.fillRect(x+130,96,6,238);X.fillStyle='#2c2430';X.fillRect(x-3,51,172,50);X.fillStyle=i===3?'#f4d020':'#f6ecd4';X.fillRect(x,54,166,44);if(q[1]){T(q[0],x+83,73,18,INK,'center','bold');T(q[1],x+83,91,18,INK,'center');}else T(q[0],x+83,82,18,INK,'center','bold');});}
+    if(this.signs){const L=[['THE CHIRP OF BUGS','KEEPS YOU AWAKE?'],['JUST SIGN RIGHT HERE',''],["FOR GOODNESS' SAKE.",''],['SWATCO','A QUIETER TOMORROW']];L.forEach((q,i)=>{const x=this.sx+i*320;if(x<-190||x>GW+10)return;X.fillStyle=col('#6a4030','#1c1834');X.fillRect(x+30,96,6,238);X.fillRect(x+130,96,6,238);X.fillStyle='#2c2430';X.fillRect(x-3,51,172,50);X.fillStyle=i===3?'#f4d020':'#f6ecd4';X.fillRect(x,54,166,44);if(q[1]){T(q[0],x+83,73,18,INK,'center','bold');T(q[1],x+83,91,18,INK,'center');}else T(q[0],x+83,82,18,INK,'center','bold');});}
     // the truck, and the whole ship behind it
     const pic=(id,o,f)=>{const d=OBJ[id],z=typeof d.size==='function'?d.size(o):d.size,p=new Px(z[0],z[1]);d.art(p,o,0,f);return p.canvas();},im=this.im||(this.im=pic('truck_felix',{dir:'right'},0));
     const sf=Math.floor(t/12)%8,ship=(this.ship||(this.ship=[]))[sf]||(this.ship[sf]=pic('ch07_load',{},sf)),K=1.5,W=im.width*K,H=im.height*K,jolt=this.honk>0?Math.abs(Math.sin(this.honk*.4))*7:0;
@@ -1168,6 +1170,8 @@ Scenes.register('ch07_drive',{
     // dusk settles on them too
     if(n>.05){const dark=(c,k)=>(this.dk||(this.dk={}))[k]||(this.dk[k]=(()=>{const q=makeCanvas(c.width,c.height),g=q.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#1c1850';g.fillRect(0,0,c.width,c.height);return q;})());X.globalAlpha=n*.5;X.drawImage(dark(ship,'s'+sf),tx,ty,ship.width*K,ship.height*K);X.globalAlpha=n*.3;X.drawImage(dark(im,'t'),bx,by,W,H);X.globalAlpha=1;}
     if(this.camel&&this.up<.5)camel();
+    if(this.back>26&&this.back<80){const u=this.back-26;X.save();X.translate(clamp(this.cx+74,90,390),(this.up<.5?250:210)-Math.min(u,10)*2);X.rotate(-.08+Math.sin(u*.9)*.03*Math.max(0,1-u/30));TO('HONK!',0,0,24,'#fff4d0','center','head','#2c1c40',2);X.restore();}
+    if(!this.honked&&this.f>30&&this.f<=130&&!Dialog.active){const c=pressArt();X.drawImage(c,190,398+((t>>4)&1)*2,26,26);TO('Honk!',224,418,22,'#fff8e8','left','bold','#2c1c40',2);}
     if(n>.2){const g=X.createLinearGradient(bx+W,0,GW,0);g.addColorStop(0,`rgba(255,240,170,${.5*n})`);g.addColorStop(1,'rgba(255,240,170,0)');X.fillStyle=g;X.beginPath();X.moveTo(bx+W-4,by+H*.62);X.lineTo(GW,336);X.lineTo(GW,384);X.lineTo(bx+W-4,by+H*.78);X.fill();}
     for(let i=0;i<5;i++){const a=(t*3+i*16)%80;X.globalAlpha=(1-a/80)*.5;X.fillStyle=col('#f8d8a0','#6a6090');X.beginPath();X.arc(tx+40-a,366-a*.12,5+a*.14,0,7);X.fill();}X.globalAlpha=1;
   },
@@ -1194,13 +1198,13 @@ async function driveOff(s){
 /** The long road: the picture moves by itself, the script just talks over it. */
 async function theDrive(s){
   const done=Scenes.push('ch07_drive',{});const D=Scenes.top;await s.fadeIn(40);s.music('desert');
-  s.toast(`Press ${Input.label('a')} to honk`,{life:160});await s.wait(40);
-  D.signs=1;await s.wait(Test.fast?2:440);
+  await s.wait(30);
+  D.signs=1;await s.wait(Test.fast?2:300);
   await s.say('felix','I used to get *moths* on this windshield. Then those *signs* went up.');
   D.camel=1;await s.wait(70);await s.say('felix',"Is that camel *passing* us? I'm doing *fifty!*");
-  D.camel=2;await s.wait(130);
+  D.camel=2;await s.wait(80);
   D.night=1;await s.wait(40);
-  D.city=1;await s.wait(100);await s.say('felix','*Mushi City!* Now we only have to find *parking*.');await s.wait(20);
+  D.city=1;await s.wait(70);await s.say('felix','*Mushi City!* Now we only have to find *parking*.');await s.wait(20);
   await s.fadeOut(40);while(Scenes.top!==D&&Scenes.has('ch07_drive'))Scenes.pop();if(Scenes.top===D)Scenes.pop({win:true});await done;
 }
 })();
