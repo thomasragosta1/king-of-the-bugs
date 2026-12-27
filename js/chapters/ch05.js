@@ -811,7 +811,7 @@ async function c5Panto(s){
   const f=s.spawn({id:F,sprite:'ch05pf',x:20,y:38,dir:'right'}),b=s.spawn({id:B,sprite:'ch05pb',x:18,y:38,dir:'right'});f.solid=b.solid=false;f.py=b.py=39*16;
   const both=async(n,F,B)=>{const L=[[f,F],[b,B]].filter(q=>q[1]).map(([e,[x,y]])=>({e,x,y,X:e.px,Y:e.py}));for(const q of L)q.e.moving=true;for(let i=1;i<=n;i++){for(const{e,x,y,X,Y}of L){e.px=lerp(X,x*16,i/n);e.py=lerp(Y,y*16,i/n);}if(i%9===0)s.sfx('step',{vol:.6});await s.wait(1);}for(const{e,x,y}of L){e.x=x;e.y=y;e.moving=false;}};
   s.music('swatco');s.face('player','left');s.face(M,'left');await both(56,[20,34],[18,34]);s.sfx('ding');
-  await s.say(F,'Buzz. We are *one* bee.',A);await s.say(M,'Six legs. And look at those *shoulders!* In you go, {sir|ma\'am}.');
+  await s.say(F,'Buzz. We are *one* bee.',A);await s.say(M,'Six legs. And look at those *shoulders!* In you go, sir.');
   World.panTo(20,29,40);await both(44,[20,29],[18,29]);s.music(null);CH5.stare=[19,29];await s.wait(40);
   await s.say(F,'*Bees*, Nella. *All* of them. They\'re *looking*. Go *back!*',A);
   s.jump(F,4);s.jump(B,4);s.music('swatbattle');await s.say(B,'I *AM* the back!',O);

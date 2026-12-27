@@ -191,9 +191,9 @@ defObj('ch02_sleeper',{w:1,h:2,draw(X,x,y,t,o){const im=objArt(OBJ.bed,o._q||(o.
   X.drawImage(im,ix,iy);X.save();X.beginPath();X.rect(ix+1,iy,18,24);X.clip();Chars.draw(X,o.o.who,x+8,iy+k,up?'down':'up',0,{t,ent:{}});X.restore();const c=23;X.drawImage(im,0,c,im.width,im.height-c,ix,iy+c,im.width,im.height-c);
   if(!up){const u=(t*.5+o.seed*13)%60,zx=Math.round(x+11+Math.sin(u*.1)*2),zy=Math.round(iy+8-u*.35);X.globalAlpha=1-u/60;X.fillStyle='#fffdf0';X.fillRect(zx,zy,4,1);X.fillRect(zx+2,zy+1,1,1);X.fillRect(zx+1,zy+2,1,1);X.fillRect(zx,zy+3,4,1);X.globalAlpha=1;}}});
 
-// ── people ──────────────────────────────────────────────────
-Object.assign(CAST,{
-  c2_frog:{name:'THE LORD CHANCELLOR',sprite:'frog',v:.45},c2_mo:{name:'SPLASH KID MO',sprite:'kid3',v:1.5},c2_june:{name:'ANGLER JUNE',sprite:'fisher',v:1.05},c2_wyn:{name:'REEDCUTTER WYN',sprite:'man2',v:.85},c2_enid:{name:'ENID',sprite:'old1',v:1.1},
+// ── people (June: a fisher, without the stubble) ──────────────────────────────────────────────────
+defChar('c2_june',Object.assign({},CHARS.fisher,{hair:'#8a5a40',hairStyle:'braids',beard:null,hatC:'#e89040',hatC2:'#f8e0a0',innerC:'#4a88a8',sleeveC:'#4a88a8',lash:true}));Object.assign(CAST,{
+  c2_frog:{name:'THE LORD CHANCELLOR',sprite:'frog',v:.45},c2_mo:{name:'SPLASH KID MO',sprite:'kid3',v:1.5},c2_june:{name:'ANGLER JUNE',sprite:'c2_june',v:1.05},c2_wyn:{name:'REEDCUTTER WYN',sprite:'man2',v:.85},c2_enid:{name:'ENID',sprite:'old1',v:1.1},
   c2_dennis:{name:'ROYAL GUARD DENNIS',sprite:'kid1',v:1.45},c2_rod:{name:'ANGLER ROD',sprite:'man5',v:.7},c2_pru:{name:'HARBORMASTER PRU',sprite:'woman4',v:.95},c2_fitz:{name:'KEEPER FITZ',sprite:'old2',v:.65},c2_duck:{name:'MRS. DUCKETT',sprite:'woman3',v:1.05},
   c2_tess:{name:'BIG TESS',sprite:'woman5',v:.8},c2_lou:{name:'LAUNDRY LOU',sprite:'woman1',v:1.15},c2_hal:{name:'HALF-PRICE HAL',sprite:'man4',v:.95},c2_gill:{name:'GILL',sprite:'chef',v:.9},c2_mei:{name:'MEI',sprite:'woman2',v:1.2},c2_seasick:{name:'TOURIST',sprite:'man3',v:1},c2_squeeze:{name:'ACCORDION BO',sprite:'musician',v:.9},c2_finn:{name:'FINN',sprite:'man1',v:1},c2_briggs:{name:'CAPTAIN BRIGGS',sprite:'old1',v:.6},c2_bea:{name:'PAD-HOPPER BEA',sprite:'kid2',v:1.55},c2_dot:{name:'DIVER NESS',sprite:'woman2',v:1.1},c2_olive:{name:'OLIVE',sprite:'old1',v:1.15},c2_bubs:{name:'BUBS',sprite:'kid4',v:1.6},
 });
@@ -336,7 +336,7 @@ place('murkypond',{
     {id:'c2_bo3',sprite:'musician',name:'ACCORDION BO',x:30,y:30,dir:'right',if:()=>guests(),talk:async s=>{s.sfx('song');await s.emote('c2_bo3','note');await s.say('c2_bo3',"He asked if I knew the royal anthem. There isn't one. I've played it *twice*.");}},
     {id:'c2_mei3',sprite:'woman2',name:'MEI',x:32,y:30,dir:'up',if:()=>guests(),talk:async s=>s.say('c2_mei3',"Barb cut her sandwiches into *crowns*. I've been cutting mine into *squares*, like an animal.")},
     {id:'c2_mo2',sprite:'kid3',name:'SPLASH KID MO',x:36,y:33,dir:'down',if:party,talk:async s=>s.say('c2_mo2',"The King has a *MOAT!* It's like a swimming pool that goes all the way AROUND!")},
-    {id:'c2_june2',sprite:'fisher',name:'ANGLER JUNE',x:29,y:27,dir:'left',if:party,talk:async s=>s.say('c2_june2',"I caught two real *fish!* I put them back. I didn't know what to *say* to them.")},
+    {id:'c2_june2',sprite:'c2_june',name:'ANGLER JUNE',x:29,y:27,dir:'left',if:party,talk:async s=>s.say('c2_june2',"I caught two real *fish!* I put them back. I didn't know what to *say* to them.")},
     {id:'tomi',x:39,y:27,dir:'down',if:party,talk:async s=>s.say('tomi',flag('gameDone')?"They're putting you in the handbook. *Page one*. I had to move the part about knots.":after()?"I looked up your crest. *The Court of Still Water.* It's older than the handbook. It's older than *paper*.":'The King left his own party. There is no rule for that. Somebody should go *in* and get him.')},
     {id:'c2_frogs',sprite:'frog',name:'FROG',x:41,y:24,move:'wander',range:1,if:after,talk:async s=>{s.sfx('blip',{r:.4});await s.say('c2_frogs',"Ribbit. (It's a different frog. He's here for the sandwiches.)");}},
   ],
@@ -502,7 +502,7 @@ place('lilyport',{
     {id:'c2_cr1',sprite:'man1',name:'SPECTATOR',x:40,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_cr1',"My grandma won this in '61. On a *duck*. They had to make a new rule.")},
     {id:'c2_cr2',sprite:'kid2',name:'SPECTATOR',x:41,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_cr2',"Is the King coming? Is he REAL? My mom said he was just a *lighthouse*.")},
     {id:'c2_cr3',sprite:'old2',name:'SPECTATOR',x:39,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_cr3','I came for the sandwiches. I\'m not going to lie.')},
-    {id:'c2_june3',sprite:'fisher',name:'ANGLER JUNE',x:37,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_june3','You can see the *bottom*! I dropped a hook in 1998. There it is! There it *is!*')},
+    {id:'c2_june3',sprite:'c2_june',name:'ANGLER JUNE',x:37,y:52,dir:'down',if:raceDay,talk:async s=>s.say('c2_june3','You can see the *bottom*! I dropped a hook in 1998. There it is! There it *is!*')},
   ],
   exits:[{x:25,y:9,w:5,h:1,to:'murkypond',at:'south',dir:'up',fixed:true}],
   triggers:[
@@ -558,7 +558,7 @@ place('lily_tackle',{
   exits:[{x:6,y:9,w:2,h:1,to:'lilyport',at:[36,20],dir:'down',fixed:true}],
 });
 // The night before a regatta there is somebody in every bed.
-const BEDS=[[1,0,'man4','He is asleep with his arms around an *oar*.'],[3,2,'fisher','She brought her own pillow. It\'s made of *pond weeds*.'],[5,3,'kid2','She is wearing her life jacket. In *bed*.'],[14,0,'frog'],[16,1,'player'],[18,2,'woman5','A note on her pillow: *"DO NOT WAKE ME UP BEFORE THE RACE."*']];
+const BEDS=[[1,0,'man4','He is asleep with his arms around an *oar*.'],[3,2,'c2_june','She brought her own pillow. It\'s made of *pond weeds*.'],[5,3,'kid2','She is wearing her life jacket. In *bed*.'],[14,0,'frog'],[16,1,'player'],[18,2,'woman5','A note on her pillow: *"DO NOT WAKE ME UP BEFORE THE RACE."*']];
 const abed=who=>who==='player'?!!flag('c2_night'):who==='frog'?!!flag('c2_night')&&chancellor():questReached('c2_inn')&&!isMorning();
 place('lily_inn',{
   name:'THE DRY SOCK INN',theme:'ch02_hut',music:'lilyport',start:[9,12],startDir:'up',gates:{door:[9,12]},nohatch:true,

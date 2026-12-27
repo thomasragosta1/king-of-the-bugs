@@ -768,7 +768,7 @@ defMap('swattop',{
   onEnter:async s=>{
     C9.dark=0;C9.darkTo=0;if(flag('c9_beat')&&!flag('winksAsleep')){await quietNight(s);return;}if(flag('winksAsleep')&&!flag('c9_tucked')){await tuck9(s);return;}
     if(!flag('winksAsleep'))s.rest('swattop',10,14,'up');if(flag('c9_40'))return;s.bars(true);s.music(null);await s.walk('player','u1');await s.pan(5,10,40);await s.read('A clean patch of carpet, the size of a *bed*. No bed.');await s.pan(11,6,40);s.music('winks');
-    await s.say('winks','Four hundred and ten windows. That\'s the *baker*. He just *lies down*, and off he goes.',{pic:null});await s.camBack(30);setFlag('c9_40');s.bars(false);},
+    await s.say('winks','Four hundred and ten windows. That\'s the *baker*. She just *lies down*, and off she goes.',{pic:null});await s.camBack(30);setFlag('c9_40');s.bars(false);},
 });
 MAPS.swattop.onLoad=()=>{C9.dark=C9.darkTo=0;if(!flag('c9_40')||(flag('c9_beat')&&!flag('c9_tucked')))Script.run(s=>MAPS.swattop.onEnter(s));};
 /** There's a box for it. "Reply." */

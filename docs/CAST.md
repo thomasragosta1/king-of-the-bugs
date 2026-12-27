@@ -2,7 +2,7 @@
 
 Everybody with a name or a job, and what the others call them. Jesse is he. **You** are whoever you picked: write `{he|she}` (see TALK.md).
 
-How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 171 he, 144 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
+How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 172 he, 145 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
 
 People with only a job (a tourist, a shopper, a guard) are what they are drawn as.
 
@@ -168,6 +168,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Mr. Oller | he | Mushi City |
 | Mr. Finch | he | Mushi City |
 | Geoff | he | Mushi City |
+| Gus (the roof of the store) | he | Mushi City |
 | Ron | he | Mushi City |
 | Norman (pigeon) | he | Mushi City |
 | Sir (a dog) | he | Mushi City |
@@ -212,7 +213,6 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | The Unseen | she * | The Bug Dome |
 | His Mamá | she | The Bug Dome |
 | Biggest Fan | she | The Bug Dome |
-| The Auditor | he | Swatco Tower |
 | Derek (legal) | he | Swatco Tower |
 | Osbert (floors) | he | Swatco Tower |
 | Gordon (guard) | he | Swatco Tower |
@@ -252,7 +252,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Mrs. Dot | she | Formica |
 | Conductor (weevil) | she * | Formica |
 | Organist (millipede) | she * | Formica |
-| The Examiner, Farmer Mulch, Gate Sergeant, Census Clerk, Nurse Ant, Innkeeper, Private Patch (ants) | she * | Formica |
+| The Examiner, Farmer Mulch, Gate Sergeant, Census Clerk, Nurse Ant, Innkeeper, Private Patch, Palace Guard, the Other Guard (ants) | she * | Formica |
 | Honest Ant (who is a spider) | she | Formica |
 | Mr. Late | he | The Depot |
 | Mr. Heft | he | The Depot |
@@ -262,8 +262,9 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Line Historian (beard) | he * | The Depot |
 | The Long Route (beard) | he * | The Depot |
 | Desk C (mustache) | he | The Depot |
-| Number 7 | he | The Depot |
+| Number 7 (a handbag and a hat) | she | The Depot |
 | Number 8 | he | The Depot |
+| Another Customer (the one who mails a hole) | he * | The Depot |
 | Returns, Left | he * | The Depot |
 | The 7:04 (railway worm) | he | The Depot |
 | Slug, at the back | he | The Depot |
@@ -287,6 +288,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | The Typist | she * | Away and the hearing |
 | Woman at the Bus Stop | she | Away and the hearing |
 | Gladys (knock knock) | she | Away and the hearing |
+| The Deathwatch Beetle (who knocks) | he | Away and the hearing |
 | The Monster under the bed (centipede) | he | After the story |
 | Triops | he | After the story |
 | Postage Tick | he | After the story |
@@ -331,4 +333,4 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 - A kind of bug: "they knock on old wood to find each other".
 - Somebody nobody has seen, as long as nobody has seen them: who drew King holding hands with a house, who throws the planes in the tower, who eats the berries at the end of the pipe, who writes HELLO on the ground, who flattened the barley.
 - A company or an office: Swatco, the Depot, the dentist's.
-- A single wild bug without a name is "it".
+- A single wild bug without a name is "it". So is the Auditor: no face, and it calls itself THIS OFFICE.

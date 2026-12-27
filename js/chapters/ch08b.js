@@ -402,7 +402,7 @@ async function doloresTalk(s){
   const D='d_dolores';if(flag('gameDone'))return champDesk(s);
   if(!questReached('c8_dome'))return s.say(D,'Sold out until *Thursday*, hon. It\'s always Thursday.');
   if(!tonight())return s.say(D,G.quest==='c8_lab'?'Go tell your friends at the *lab*, hon! *East* end of the street.':L4('We\'ve never had a night with *no king* before. I had to order a smaller plaque.','It\'s quiet tonight. I can hear the *elevator*. We don\'t *have* an elevator.','Forty people called. They all want to be *king*. They\'re all in *capes*.'));
-  if(!flag('c8b_met')){await s.say(D,['A *fighter?* You? ...Okay, hon. I\'ll get the *small* form.','Beat all four and you\'re *King of All Bugs*. First you need a *ring name*. *Hall of Champions*, *top right* door.']);setFlag('c8b_met');s.sfx('ding');return;}
+  if(!flag('c8b_met')){await s.say(D,['A *fighter?* You? ...Okay, hon. I\'ll get the *small* form.','Beat all four for the title: *King of All Bugs*. First you need a *ring name*. *Hall of Champions*, *top right* door.']);setFlag('c8b_met');s.sfx('ding');return;}
   if(!flag('c8b_name'))return s.say(D,'Get a *ring name*, hon. *Hall of Champions*, *top right* door. Not *Steve*. We\'ve had eleven.');
   await s.say(D,R5(`*${ringName()}*. Ooh. I got a *shiver*. Locker room\'s *top left*, hon.`,'You *won?* I only brought one *pen*. Locker room\'s *top left*, hon.','*Two!* Now people are asking who you *are*. Locker room\'s *top left*, hon.','*El Rey*\'s next. I put your things in a paper bag, just in case. *Top left*, hon.'));
 }
