@@ -13,11 +13,12 @@ function texts(s){const out=[];let i=0,code='',line=1;const up=k=>{for(;i<k&&i<s
   const run=end=>{let d=0;while(i<s.length){const c=s[i],n=s[i+1];if(c==='/'&&n==='/'){const k=s.indexOf('\n',i);up(k<0?s.length:k);}else if(c==='/'&&n==='*'){const k=s.indexOf('*/',i);up(k<0?s.length:k+2);}
       else if(c==='/'&&/(^|[=(,:;!&|?{}\[+\-*%<>~^]|\breturn|\btypeof)\s*$/.test(code.slice(-12))){let k=i+1,set=false;for(;k<s.length&&(set||s[k]!=='/');k++){if(s[k]==='\\')k++;else if(s[k]==='[')set=true;else if(s[k]===']')set=false;}up(k+1);code+='/ /';}
       else if(c==="'"||c==='"'||c==='`')quote(c);else{if(end&&c==='{')d++;if(end&&c==='}'&&!d--)return;code+=c;up(i+1);}}};run();return out;}
-/** What is wrong with the {he|she} in a text, or null. {name} is the only other thing in curly brackets. */
-function heSheWrong(t){const rest=t.replace(/\{([^{}]*)\}/g,(m,g)=>/^name$/.test(g)?'':/\||\/|^\W*(he|she|him|her|his|hers|himself|herself|sir|ma'am|boy|girl|guy|man|woman)\W*$/i.test(g)?'\x01'+g+'\x02':'');
-  for(const m of rest.matchAll(/\x01([^\x02]*)\x02/g)){const p=m[1].split('|');if(p.length!==2)return'needs one |, for the guy | for the girl';const[a,b]=p;if(a===b)return'says the same for both';if(p.some(q=>/^\s|\s$/.test(q)))return'has a space at the edge, and it would be shown';
+const HIS=/\b(he|him|his|himself|boys?|guys?|man|sir|mister|son|brother|lad)\b/i,HER=/\b(she|hers?|herself|girls?|woman|lady|ma'am|miss|daughter|sister|lass)\b/i;
+/** What is wrong with the {he|she} in a text, or null. {name} is the only other thing in curly brackets, and what the file fills in itself (own): anything else would be shown with its brackets. */
+function heSheWrong(t,own=[]){if(t==='{}')return null;const rest=t.replace(/\{([^{}]*)\}/g,(m,g)=>g==='name'||own.includes(g)?'':'\x01'+g+'\x02');
+  for(const m of rest.matchAll(/\x01([^\x02]*)\x02/g)){const p=m[1].split('|');if(p.length!==2)return'{'+m[1]+'} needs one |, for the guy | for the girl. Without one it can only be {name}';const[a,b]=p;if(a===b)return'says the same for both';if(HER.test(a)&&HIS.test(b)&&!HIS.test(a)&&!HER.test(b))return'{'+m[1]+'} is the wrong way round: the guy comes first';if(p.some(q=>/^\s|\s$/.test(q)))return'has a space at the edge, and it would be shown';
     if(p.some(q=>/[*~^]/.test(q)&&['*','~','^'].some(k=>q.split(k).length%2===0)))return'has a *mark* that ends outside';const f=q=>(/[a-z]/i.exec(q)||[''])[0];if(f(a)&&f(b)&&/[A-Z]/.test(f(a))!==/[A-Z]/.test(f(b)))return'has a capital on one side only';}
-  const left=rest.replace(/\x01[^\x02]*\x02/g,'');return/\{[^{}]*\|/.test(left)||/\|[^{}]*\}/.test(left)?'is not closed, or not opened':null;}
+  const left=rest.replace(/\x01[^\x02]*\x02/g,'');return t.length>1&&/[{}]/.test(left)?'is not closed, or not opened':null;}
 const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js',f+'.js'),'utf8');
 (async()=>{
   const notes=[],say=(k,t)=>notes.push([k,t]);
@@ -51,7 +52,8 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
   for(const f of files)src[f].split('\n').forEach((l,i)=>{const c=l.replace(/\/\/.*$|\/\*.*?\*\/|^\s*\*.*$/g,'');if(/—/.test(c)&&!/^\s*(\/\/|\/\*|\*)/.test(l))say('EM DASH',f+':'+(i+1));});
   // {he|she}: T, wrap and textW know it (heShe in core/ui.js). What goes past them is shown as it is: letters painted into pictures, and the page around the game
   const RAW=/(?:\b(?:fillText|strokeText|glyphs|words|puffy)\([^()]*|\b(?:textContent|innerText|innerHTML|placeholder)\s*\+?=[^;]*|\bsign:\s*)$/;
-  for(const f of files)if(f!=='core/pack')for(const[t,l,before]of texts(src[f])){if(!/[{}]/.test(t))continue;const w=heSheWrong(t),at=f+':'+l+' '+t.replace(/\0/g,'…').slice(0,60);if(w)say('HE OR SHE',at+'   '+w);else if(/\{[^{}]*\|[^{}]*\}/.test(t)&&RAW.test(before))say('HE OR SHE SHOWN AS IT IS',at);}
+  const FILLS=/\.replace\((?:'\{(\w+)\}'|\/[^\n]*?\\\{(\w+)\\\}[^\n]*?\/)/g;   // .replace('{W}',…) or .replace(/…\{W\}/g,…): this file puts something there itself
+  for(const f of files)if(f!=='core/pack'){const own=[...src[f].matchAll(FILLS)].map(m=>m[1]||m[2]);for(const[t,l,before]of texts(src[f])){if(!/[{}]/.test(t))continue;const w=heSheWrong(t,own),at=f+':'+l+' '+t.replace(/\0/g,'…').slice(0,60);if(w)say('HE OR SHE',at+'   '+w);else if(/\{[^{}]*\|[^{}]*\}/.test(t)&&RAW.test(before))say('HE OR SHE SHOWN AS IT IS',at);}}
   for(const f of fs.readdirSync(ROOT).filter(f=>f.endsWith('.html')))for(const m of fs.readFileSync(path.join(ROOT,f),'utf8').matchAll(/\{[\w' ]*\|[\w' ]*\}/g))say('HE OR SHE SHOWN AS IT IS',f+' '+m[0]);
   // The smallest text is 18. (Under 13 it is in map pixels, which are twice as big. The chunky head font starts at 12.) Letters that are part of a picture, and the caps of keys, may be smaller
   const PICTURE=/^('z'|'REAL STATUE'|k)$/;for(const[f,m]of all(/(?<![\w.$])TO?\(/g)){const s=src[f],a=[];let i=m.index+m[0].length,st=i,d=0,q=null;for(;i<s.length;i++){const c=s[i];if(q){if(c==='\\')i++;else if(c===q)q=null;}else if(c==="'"||c==='"'||c==='`')q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c)){if(!d--)break;}else if(c===','&&!d){a.push(s.slice(st,i).trim());st=i+1;}}a.push(s.slice(st,i).trim());

@@ -693,8 +693,8 @@ fit('exhibit_bed',{w:3,h:2,size:[56,54],frames:6,fps:3,light:{x:20,y:-20,r:40,c:
   // the dummy: plastic skin, painted-on lashes, mouth open
   const her=Chars.whoIs()==='girl',k=['#a86850','#d89878','#f4c49c','#ffdcb8','#fff0d8'],S={s:k[3],d:k[1],h:her?'#383a66':'#7a4424',H:her?'#5c60a0':'#a86838',o:her?'#24264a':'#58301c',p:'#f8a898',m:'#a03848',r:'#e03c30',R:'#f47860',q:'#a82830',w:'#f0a424'};
   const head=cap?['...rRRRrrr...','..rRRRrrrrrq.','.rRRwwwwrrrqq','.rRwwwwwwrrqq','qqrrwwwwrrrqq','.qqqqqqqqqqqq']:['..h..hhhh..h.','..hhHHhhhhhh.','.hHHHHhhhhhhh','.hHHhhhhhhhhh','hhhHhhhhhhhhh','.hhshhshhhshh'];
-  if(her){head.splice(0,head.length,...(cap?head:['....hhhhhh...','..hhHHHhhhhh.','.hHHHHhhhhhhh','.hHHhhhhhhhhh','.hhHhhhhhhhhh','.hhhhhhhssshh']));   // the tail lies on the pillow, with its yellow band
-    p.limb([[9,20],[7.5,22.5],[7,27],[8,32],[7,36]],2.3,1,['#24264a','#2e3058','#383a66','#4a4e88','#5c60a0']);p.rect(5.5,22,4,2,'#f8c838');p.set(6,22,'#fff0a0');}
+  if(her){head.splice(0,head.length,...(cap?head:['....hhhhhh...','..hhHHHhhhhh.','.hHHHHhhhhhhh','.hHHhhhhhhhhh','.hhHhhhhhhhhh','.hhhhhhhssshh']));   // the tail lies over the edge of the blanket, with its yellow band
+    const l=[[21.5,17.5],[25,16.6],[27.6,19],[28,23],[31.5,27]];p.limb(l,2.9,1,'#1c1e3c');p.limb(l,2,.4,['#24264a','#2e3058','#383a66','#4a4e88','#5c60a0']);p.rect(19,14,4,6,'#1c1e3c');p.rect(20,15,2,4,'#f8c838');p.set(20,15,'#fff0a0');}
   p.sprite(8,11,[...head,'.hsssssssssh.','.hsosossososh','.hssossssossh','..ppssssssppd','..sssmmmsssd.','...ssmmmssd..','....ddddddd..'],S);
   // a jointed arm hangs out of the covers, price tag still on
   p.limb([[25,28],[24,33],[25,38]],1.8,1.5,k);p.rect(23,33,3,1,k[0]);p.rect(24,30,3,1,'#fbf4e4');p.ball(25,40,1.8,1.8,k);p.rect(28,38,6,4,'#fff8e0');p.line(26,38,28,39,'#c04848');p.rect(29,40,4,1,'#d04840');
