@@ -16,7 +16,7 @@
 // ─────────────────────────────────────────────────────────────
 Object.assign(CAST,{
   saf_steward:{name:'MR. BUNTING',sprite:'saf_steward',v:.95},saf_judge:{name:'JUDGE QUILL',sprite:'saf_judge',v:.85},saf_shop:{name:'WINNIE',sprite:'woman4',v:1.25},
-  saf_dora:{name:'DORA, 105',sprite:'old2',v:.8},saf_ollie:{name:'OLLIE, 5',sprite:'kid3',v:1.7},
+  saf_dora:{name:'DORA, 105',sprite:'old1',v:.8},saf_ollie:{name:'OLLIE, 5',sprite:'kid3',v:1.7},
   saf_lost:{name:'MR. LOWE',sprite:'camper',v:.9},saf_loud:{name:'LOUDSPEAKER',sprite:'item:saf_loud',v:.75},saf_paint:{name:'PAINTER',sprite:'woman3',v:1.05},
 });
 defChar('saf_steward',{skin:'#8a5a3c',hair:'#3a2a24',hairStyle:'side',beard:'bigstache',hat:'straw',hatC:'#f4e2a0',hatC2:'#2f7a50',top:'vest',topC:'#2f7a50',innerC:'#fbf6ea',sleeveC:'#fbf6ea',bottomC:'#c8b088',shoes:'#5a3a28',build:'tall',eyeC:'#4a2c1c',age:1,extra:[['bowtie','#e8483c']],backdrop:['#8ac878','leaves'],pose:'ledger'});
@@ -319,7 +319,7 @@ const WHO={
   jesse:{spot:['There you are.','Easy. Easy.'],got:['Hi.','Still got it.'],miss:['Yeah. I would too.','Fair enough.'],lost:['Knew you would.','Show-off.'],mine:['Too slow.'],idle:['You always did go for the pond.','Watch your feet.']},
   saf_lost:{spot:['Is that the gift shop?','Excuse me. Do you live here?'],got:['Oh! It was in my hat.','It seems to know the way.'],miss:['It said left.','I was only asking.'],lost:['You know your way around!'],mine:['I was aiming for the exit.'],idle:['I have seen that tree before.','Nine days. Nice weather for it.']},
   saf_dora:{spot:['Hello, dear. Hold still.'],got:['Hundred and five. Still got it.','Into the purse.'],miss:['Naughty.'],lost:['Nice swing, dear.'],mine:['Age before beauty!'],idle:['I knew this pond when it was a puddle.','Ollie! Not in your mouth!']},
-  saf_ollie:{spot:["THAT ONE'S MINE!",'DORA! LOOK!'],got:["I GOT IT! I'M FIVE!","It's called STEVE."],miss:['STEVE! COME BACK!'],lost:['I saw it SECOND!'],mine:['TOO SLOW, GRANDPA!'],idle:['Are we at the bugs YET?',"I've got a SANDWICH."]},
+  saf_ollie:{spot:["THAT ONE'S MINE!",'DORA! LOOK!'],got:["I GOT IT! I'M FIVE!","It's called STEVE."],miss:['STEVE! COME BACK!'],lost:['I saw it SECOND!'],mine:['TOO SLOW, {GRANDPA|GRANDMA}!'],idle:['Are we at the bugs YET?',"I've got a SANDWICH."]},
   barb:{spot:['Ooh, look at you.'],got:['Come to Barb, gorgeous.'],miss:['Playing hard to get!'],lost:['Good hands, sugar!'],mine:['You snooze, you lose!'],idle:['Clyde! CLYDE! Thermos!']},
   clyde:{spot:['Mm. There.'],got:['Mm.'],miss:['Mm?'],lost:['Mm-hm.'],mine:['Tide waits for nobody.'],idle:['Nice day for it.']},
   zara:{spot:['Tracks. Fresh.'],got:['Never saw me.'],miss:['Good ears.'],lost:['You learn fast.'],mine:['Desert rules!'],idle:['So much water.']},
@@ -355,7 +355,7 @@ const CAST3={sprout:['pip','margo','sal','tomi','pettibone','jesse'],silver:['ma
   EASY3={sprout:['pip','margo','pettibone'],silver:['pettibone','barb','sal'],kings:['pettibone','elrey','margo']},
   VISIT3={sprout:['pip','margo','sal','tomi','pettibone','saf_dora','saf_ollie','saf_lost'],silver:['barb','clyde','zara','margo','tomi','pip','saf_dora'],kings:['jesse','winks','elrey','zara','clyde','margo']};
 const draw3=(L,n)=>{const r=seeded(n*7919+13),a=L.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,3);};
-/** Jesse is off on her own between chapter 5 and the end */
+/** Jesse is off on his own between chapter 5 and the end */
 const here=id=>id!=='jesse'||!flag('contest_done')||!!flag('gameDone');
 const rosterFor=(cup,n)=>{if(!flag('contest_done'))return['pip','margo','jesse'];if((recs().bad||0)>=2)return EASY3[cup];const L=CAST3[cup].filter(here);return cup==='kings'?['jesse',...draw3(L,n).slice(0,2)]:draw3(L,n);};
 const crowdFor=(cup,n)=>(stamps().bad||0)>=2?cup==='sprout'?['pip','saf_lost','saf_ollie']:['pip','saf_ollie',cup==='kings'?'margo':'barb']:draw3(VISIT3[cup].filter(here),n+3);
@@ -384,7 +384,7 @@ const BO={
   jars(){const m=this.mode();return m==='off'||m==='jar';},
   prog(){const B=this.bell;return B?B.t/B.total:clamp(this.t/this.total,0,1);},
   k(){const V=this.saf;return this.on?clamp(this.t/this.total,0,1):this.dusk?1:V&&!V.qual?clamp(V.sun/V.sun0,0,1):0;},
-  light(){if(this.dusk)return'#e8a89c';const k=this.k();if(!k)return'day';const S=['#ffffff','#fffaf0','#fff0d4','#ffd8a8','#f0b098'],u=clamp((k-.25)/.75,0,1)*3.99,i=Math.floor(u);return mixHex(S[i],S[i+1],u-i);},
+  light(){if(this.dusk)return'#e8a89c';const k=this.k();if(k<=.25)return'day';const S=['#ffffff','#fffaf0','#fff0d4','#ffd8a8','#f0b098'],u=clamp((k-.25)/.75,0,1)*3.99,i=Math.floor(u);return mixHex(S[i],S[i+1],u-i);},
   level(){const c=CUPS[this.cup],p=partyLevel();if(this.saf)return clamp(Math.round(p-2+rnd(-1.6,1)),c.lvl[0]-2,Math.max(c.lvl[1],p-1));return clamp(Math.round(p-1+rnd(-1.4,1.4)),c.lvl[0],this.cup==='sprout'?c.lvl[1]:Math.max(c.lvl[1],p));},
   // ── the ground ──
   /** Which tiles belong to which place, and a fast walkability grid */
@@ -797,7 +797,7 @@ const starAt=(g,x,y,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=-1.571+i*.6
 const INKY='#1c2030';
 const netPic=()=>pic('bignet',64,96,p=>{const m='#e8f8ff';p.limb([[32,34],[32,93]],2.6,2.2,ramp('#c08a50'));p.ell(32,26,25,14,'#d0ecf890');for(let i=-24;i<=24;i+=6){const h=Math.sqrt(Math.max(0,1-(i/25)**2))*13;p.line(32+i,26-h,32+i,26+h,m);}for(let j=-12;j<=12;j+=5){const w=Math.sqrt(Math.max(0,1-(j/14)**2))*24;p.line(32-w,26+j,32+w,26+j,m);}p.ring(32,26,26,15,'#3a80c0',3);p.outline();});
 Scenes.register('saf_net',{
-  enter(a){this.a=a;this.n=Math.max(1,a.n||1);this.i=0;this.pt=0;this.st='in';this.fx=[];this.hist=[];this.bd=(HAB[a.hab]||HAB.meadow).bd;Sfx('net');Fx.shake(2,6);if(Test.on&&Test.fast||BO.bot)Scenes.pop(true);},
+  enter(a){this.a=a;this.n=Math.max(1,a.n||1);this.i=0;this.pt=0;this.st='in';this.fx=[];this.hist=[];this.bd=(HAB[a.hab]||HAB.meadow).bd;const S=stamps().st;this.new1=!CARD.some(id=>S[id]&&SP[id][0]);Sfx('net');Fx.shake(2,6);if(Test.on&&Test.fast||BO.bot)Scenes.pop(true);},
   go(s){this.st=s;this.pt=0;},
   ringR(){return lerp(150,18,(this.pt%96)/96);},
   hit(){const d=Math.abs(this.ringR()-56),q=!Opts.timing&&d>=28?1:d<11?2:d<28?1:0;this.q=q;this.hist.push(q);if(!q){Sfx('blip');Input.buzz(60);this.go('lost');return;}Sfx(q===2?'timing_perfect':'timing_good');Input.buzz(q===2?30:16);for(let i=0;i<8;i++)this.fx.push({t:0,a:i*.785,v:2+q});this.i++;this.go(this.i>=this.n?'won':'next');},
@@ -821,7 +821,8 @@ Scenes.register('saf_net',{
     // who it is, and how many rings
     const nm=(b.gold?'GOLDEN ':'')+nameOf(b),w=Math.max(120,textW(nm,20,'bold')+28);UI.panel(8,8,w,36,'box');T(nm,8+w/2,33,20,b.gold?'#b87808':INKY,'center','bold');if(BO.saf&&!stamps().st[b.id]&&CARDH[b.id]){cutRect(16+w,12,58,26,'#d8483c',3);T('NEW',45+w,31,19,'#fff','center','bold');}
     for(let i=0;i<this.n;i++){const X0=240-(this.n-1)*20+i*40,Y0=96;X.fillStyle=INKY;X.beginPath();X.arc(X0,Y0,15,0,7);X.fill();X.fillStyle=this.hist[i]?this.hist[i]===2?'#78f090':'#f8d048':i===this.i&&this.st==='ring'&&(t>>3)&1?'#8898c0':'#48587c';X.beginPath();X.arc(X0,Y0,11,0,7);X.fill();}
-    if(this.st==='ring'&&Math.abs(this.ringR()-56)<28)TO('NOW!',240,416+Math.sin(t*.5)*3,30,'#f8d048','center','head');}});
+    // said until you have held on to one. After that the ring says it
+    if(this.new1&&this.st==='ring'&&Math.abs(this.ringR()-56)<28)TO('NOW!',240,416+Math.sin(t*.5)*3,30,'#f8d048','center','head');}});
 const jarPic=()=>pic('jar96',104,128,p=>{p.poly([[14,24],[90,24],[98,38],[98,112],[90,122],[14,122],[6,112],[6,38]],'#d8f0f460');p.rect(6,40,3,72,'#ffffffd0');p.rect(12,44,3,50,'#ffffffa0');p.rect(94,40,3,72,'#90c0ccb0');p.rect(12,119,80,3,'#90c0ccc0');p.grect(10,6,84,16,ramp('#c8804c'));p.rect(10,6,84,3,'#f0b480');for(let i=0;i<5;i++)p.rect(24+i*14,12,4,3,'#6a3a20');p.rect(14,22,76,2,'#ffffffc0');p.outline('auto',{k:.5});});
 // ═════════════ SCENE: THE JUDGING ═════════════
 const QUIPS={potato:['This is a *potato*.','You *had* a bug. You swapped it for a *potato*.'],none:['An empty jar. *Beautifully* clean.'],
@@ -1348,7 +1349,7 @@ async function judging(s){
   BO.t=BO.total;s.sfx('horn');if(!fastT()){BO.big={t:0,s:'TIME!'};await s.wait(40);}
   await s.fadeOut(20);const all=rows(),order=rank(all),me=all.find(r=>r.who==='you'),pl=me.place,first=!flag('contest_done');
   await onStage(s);
-  await s.say('saf_judge','Jars on the table. *Lids on*. '+(me.jar&&me.jar.id==='potato'?'...I see somebody has brought *lunch*.':'Pip, *breathe*.'));
+  await s.say('saf_judge','Jars on the table. *Lids on*. '+(me.jar&&me.jar.id==='potato'?'...I see somebody has brought *lunch*.':`${BO.riv.some(e=>e.rid==='pip')?'Pip':'Everybody'}, *breathe*.`));
   await s.scene('saf_judge',{rows:all});
   // third and second in one breath, then first
   const POD=[[30,35,23],[29,35,16],[31,35,11]],nm=r=>r.who==='you'?G.name:CAST[r.who].name,W=order[0];
@@ -1370,7 +1371,7 @@ async function onStage(s,who){
   const spots=BO.riv.length>3?[25,26,27,32,33,34]:[26,32,33];BO.riv.forEach((e,i)=>{Object.assign(e,{x:spots[i],y:37,px:spots[i]*16,py:37*16,fx:spots[i],fy:37,moving:false,dir:'down',st:'stage',wait:1e9,path:null,bub:null,z:0,vz:0,arc:0});});
   const p=World.player;p.moving=false;World.path=null;await s.place('you',28,37,'down');p.px=28*16;p.py=37*16;p.fx=28;p.fy=37;
   const seat=(def,x,y,o={})=>{const e=BO.add(def,Object.assign({x,y,dir:'up',wait:1e9},o));BO.crowd.push(e);return e;};
-  seat({id:'saf_c1',name:'DORA, 105'},33,41,{sprite:'old2'});seat({id:'saf_c2',name:'OLLIE, 5'},34,41,{sprite:'kid3'});seat({id:'saf_c3',name:'MR. LOWE'},24,41,{sprite:'camper'});seat({id:'saf_c4',name:'WINNIE'},36,41,{sprite:'woman4'});seat({id:'saf_c5',name:'MR. BUNTING'},26,41,{sprite:'saf_steward'});
+  seat({id:'saf_c1',name:'DORA, 105'},33,41,{sprite:'old1'});seat({id:'saf_c2',name:'OLLIE, 5'},34,41,{sprite:'kid3'});seat({id:'saf_c3',name:'MR. LOWE'},24,41,{sprite:'camper'});seat({id:'saf_c4',name:'WINNIE'},36,41,{sprite:'woman4'});seat({id:'saf_c5',name:'MR. BUNTING'},26,41,{sprite:'saf_steward'});
   G.party.slice(0,6).forEach((b,i)=>seat({id:'saf_b'+i},27+i,39,{bugSprite:b.id,sprite:'pip',gold:b.gold,dir:i%2?'left':'right'}));
   World.refresh();await s.pan(30,38,1);s.music('party');await s.fadeIn(20);}
 /** Prizes and goodbyes. Every prize has its own flag, so closing the game half-way can neither lose one nor pay it twice. */
