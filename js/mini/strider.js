@@ -34,7 +34,7 @@
     back2:['...b','','.d..d...b','','..d..b'],
     fish:['','...f....d','','.d.......f',''],
     fish2:['........f','.d..d','...f','.......d..d','.....f'],
-    ramps:['..r...DDD','','...l.....','.....r...DDD','.l......l'],     // on the home straight, nobody gets through by holding one course
+    ramps:['..r...DDD','','','.....r...DDD','.l......l'],     // on the home straight, nobody gets through by holding one course
     finale:['..d.d.d','','.r..DDDD','','..d.d.d'],
   };
   const STRETCHES=[
