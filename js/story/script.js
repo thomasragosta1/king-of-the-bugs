@@ -93,7 +93,8 @@ const S={
   /** Give a bug (new or pre-made). Returns the instance. */
   async bug(id,lv,o={}){const b=newBug(id,lv,o),w=gainBug(b),t=o.text||`*${bugName(b)}* joined you!`;Sfx('caught');await Dialog.say(null,w==='box'?[].concat(t,S.FULL):t,{pic:'bug:'+id+(o.gold?':gold':'')});if(!World.follower)World.spawnFollower();return b;},
   async hatch(h){const b=newBug(h.species,Math.max(5,partyLevel()-1),{met:World.map.name});Sfx('spot');await Scenes.push('evolve',{hatch:true,from:h.item,bug:b});const w=gainBug(b);S.flag('hatched_'+h.species);if(w==='box')await Dialog.say(null,S.FULL,{pic:'bug:'+h.species});World.refresh();},
-  heal(){healParty();Sfx('heal');},
+  /** Everybody is healed, with its tune. {small:1}: with a short sound, for right before a fight, whose song would end the tune. */
+  heal(o){healParty();Sfx(o&&o.small?'mend':'heal');},
   /** Award a crest with the full ceremony. */
   async crest(id){if(!hasCrest(id)){G.crests.push(id);G.crestTeam[id]=G.party.map(b=>({id:b.id,lv:b.lv,gold:b.gold}));}const song=Audio2.song();Music(null);await Scenes.push('crest',{id});if(song)Music(song.name);healParty();},   // the hall is silent until its own fanfare
   rest(map,x,y,dir){G.rest={map,x,y,dir};},

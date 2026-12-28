@@ -560,7 +560,7 @@ async function photo(s){
   await s.say('pettibone','Nobody has *ever* questioned the crustacean! *En garde!*');await duel(s);
 }
 async function duel(s){
-  setFlag('c1_duel');s.heal();
+  setFlag('c1_duel');s.heal({small:1});
   await s.battle({name:'CURATOR PETTIBONE',sprite:'pettibone',who:'pettibone',team:c1_fit([['clothesmoth',4],['clothesmoth',3]],[['clothesmoth',2],['clothesmoth',2]],[['clothesmoth',4],['clothesmoth',4]]),bg:'lab',money:80,lose:'My word. What a *professional* swing.'});
   await s.say('pettibone','You\'re *you*. And I\'ve been doing your voice for ten years. *"Five more minutes."*');
   // to the glass case and back, with your net

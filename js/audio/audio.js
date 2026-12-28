@@ -25,7 +25,7 @@
 //               has begun only an equal or greater one takes over from it; a lesser one is left out, or waits if that is
 //               under .7 seconds away. The song is silent meanwhile and comes back softly, from the bar it was in.
 //   Songs       wait for the end of a jingle, and for the old song to be gone. One that is wanted for a moment only (somebody
-//               runs through a room) never starts. cut:true starts at once and ends a jingle (battles); with waits:true it doesn't
+//               runs through a room) never starts. cut:true starts at once and ends a jingle (battles; a rank 4 that has only just begun is heard first); with waits:true it doesn't
 //               (victory lets the level-up finish).
 //   Effects     three at most, the newest in front; the oldest fades. The same one again and again gets softer. The song's melody makes room
 //               for a loud one, and an effect with a melody moves by a semitone if that puts it into the song's key (not if r is given).

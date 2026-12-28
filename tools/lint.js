@@ -42,6 +42,9 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
   for(const[f,m]of all(/\b(?:s\.sfx|Sfx)\('(\w+)'\s*[,)]/g))if(!have.sfx.includes(m[1]))say('NO SUCH SOUND',m[1]+' in '+f);
   // options the engine doesn't know are ignored without a word; notes worked out in semitones are a tune, and the engine has to be told (docs/ENGINE.md, Sound)
   for(const[f,m]of all(/\b(?:s\.sfx|ui\.sfx|Sfx)\([^;{}]*\{([^{};]*)\}\)/g)){const at=f+':'+src[f].slice(0,m.index).split('\n').length+' '+m[0].slice(0,60),bad=/(?:^|,)\s*(pitch|vol|volume|rate|gain|p|d|delay):/.exec(m[1]);if(bad)say('SOUND OPTION THAT DOES NOTHING',at);else if(/\br:[^,]*(\bpitch\(|Math\.pow\(2,|2\*\*\()/.test(m[1])&&!/\btune:/.test(m[1]))say('TUNE WITHOUT tune:1',at);}
+  // the same for sounds that are picked out of a list or by a condition
+  for(const[f,m]of all(/\b(?:s\.sfx|ui\.sfx|Sfx)\(((?:\[[^\]]*\]|[^'(),{}[\]]*\?\s*'\w+'\s*:\s*'\w+'))/g))for(const n of m[1].matchAll(/(?:[[,?:]\s*)'(\w+)'/g))if(!have.sfx.includes(n[1]))say('NO SUCH SOUND',n[1]+' in '+f);
+  for(const[f,m]of all(/\bs\.heal\(\);\s*(?:await )?(?:s\.battle|s\.wild|fight)\(/g))say('A FIGHT ENDS THE HEALING TUNE AT ONCE: s.heal({small:1})',f+':'+src[f].slice(0,m.index).split('\n').length);
   for(const[f,m]of all(/\bmusic:\(\)=>[^,;]*?'(\w+)':'(\w+)'/g))for(const n of[m[1],m[2]])if(!have.songs.includes(n))say('NO SUCH SONG',n+' in '+f);
   for(const[f,m]of all(/(?:\b(?:s\.music|Music)\(|\bmusic:)'(\w+)'(?!\s*\+)/g))if(!have.songs.includes(m[1]))say('NO SUCH SONG',m[1]+' in '+f);
   for(const[f,m]of all(/\bs\.quest\('(\w+)'/g))if(!have.quests.includes(m[1]))say('NO SUCH QUEST',m[1]+' in '+f);

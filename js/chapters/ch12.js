@@ -817,7 +817,7 @@ async function heft(s){
   s.bars(true);
   if(!flag('c12_qbeat')){await s.say('ch12_heft','Box. Form. Stamps. You can go *straight* th...');s.music(null);for(const e of World.ents)if(e.kind==='npc'&&e.id!=='ch12_heft')s.face(e.id,'player');s.face('player','left');await s.wait(40);
     await s.say('ch12_all','There is a *LINE*.',{pic:null,name:'FOUR HUNDRED MILLION PEOPLE'});
-    s.heal();await s.battle({name:'THE LINE',sprite:'ch12_agent',name2:'(ALL OF IT)',sprite2:'ch12_mum',team:[['springtail',50],['beanmoth',50],['radiocockroach',51],['cyberant',51],['cometfly',51]],bg:'depot',music:'boss',boss:true,money:1900,intro:'',lose:'Well! How *rude*.'});
+    s.heal({small:1});await s.battle({name:'THE LINE',sprite:'ch12_agent',name2:'(ALL OF IT)',sprite2:'ch12_mum',team:[['springtail',50],['beanmoth',50],['radiocockroach',51],['cyberant',51],['cometfly',51]],bg:'depot',music:'boss',boss:true,money:1900,intro:'',lose:'Well! How *rude*.'});
     setFlag('c12_qbeat');s.mapMusic();}
   await s.walk('player',[49,10],{speed:10});s.place('player',49,10,'down');s.sfx('clang');await s.wait(20);await s.say('ch12_heft','*You\'re* fine. But that *roly-poly* weighs as much as *everybody on Earth*.');
   await s.say('ch12_heft','Across the counter? Three *centuries*. Or there\'s *Express*.');

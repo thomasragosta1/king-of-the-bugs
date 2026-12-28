@@ -87,10 +87,10 @@
       else if(t>=SILK[0]&&t<SILK[1]&&t%18===0)Sfx('web');
       if(this.jolt)this.jolt--;
       // heartbeats, faster and faster
-      if(t>=GLOW&&t<BLOOM){this.beat=(this.beat||0)+1/lerp(44,9,seg(t,GLOW,BLOOM-20));if(this.beat>=1){this.beat-=1;this.odd=!this.odd;Sfx('heart');if(t>CRACK-60)Fx.shake(2,5);}}
+      if(t>=GLOW&&t<BLOOM){this.beat=(this.beat||0)+1/lerp(44,9,seg(t,GLOW,BLOOM-20));if(this.beat>=1){this.beat-=1;this.odd=!this.odd;Sfx('heart',{v:lerp(.35,.8,seg(t,GLOW,BLOOM)),must:1});if(t>CRACK-60)Fx.shake(2,5);}}
       if(t>=GLOW&&t<BLOOM&&t%3===0){const a=rnd(TAU),d=rnd(70,110);sp.add({x:CX+Math.cos(a)*d,y:CY+Math.sin(a)*d,vx:-Math.cos(a)*d/26,vy:-Math.sin(a)*d/26,life:24,s:rint(1,2),c:P[4]});}
       if(t===CRACK||t===CRACK+22){Sfx('crunch');Fx.shake(4,10);sp.burst(10,CX,CY,2,SILKS,{g:.06});}
-      if(t===WINGS)Sfx('light');
+      if(t===WINGS)Sfx('light',{must:1});
       if(t===BLOOM){this.settle();Sfx('burst');Fx.shake(9,26);Input.buzz(60);
         for(let i=0;i<44;i++){const a=rnd(TAU);sp.add({x:CX+Math.cos(a)*18,y:CY+Math.sin(a)*24,vx:Math.cos(a)*rnd(1.5,5),vy:Math.sin(a)*rnd(1.5,4)-1,g:.07,drag:.96,s:rint(2,4),life:rint(40,70),c:pick(this.hatch?[P[2],P[3],'#fff8e0']:SILKS)});}
         sp.burst(46,CX,CY,6,[P[3],P[4],'#fff','#ffe890'],{star:1});}

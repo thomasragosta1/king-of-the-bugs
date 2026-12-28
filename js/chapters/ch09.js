@@ -169,7 +169,8 @@ function step9(x,y){if(Script.running)return;const b=World.objs.find(o=>o.type==
   if(C9.fresh){C9.fresh=false;C9.bt=0;} // everybody's breathing counts from your first step
   if(b){const g=near9(x,y),snored=!!g&&breath9(g).out;Sfx('squeak',snored?{v:.25,r:1.15}:{});b.hurt=true;C9.jig=[b,8];if(snored)C9.rings.push({x:x*TS+8,y:y*TS+10,r:9,t:8});else{noise9(x,y,.55,34);if(!deep9())World.path=null;}}if(run&&slip9())World.parts.push({k:'puff',x:x*TS+8,y:y*TS+14,t:0,life:14});else if(run){C9.ran=World.t;Sfx('step');noise9(x,y,.17,24);}if(!b&&(!run||slip9()))C9.v=Math.max(0,C9.v-.05);}
 function update9(){const p=World.player;if(!p)return;if(C9.map!==World.map.id){C9.map=World.map.id;C9.door=[p.x,p.y,p.dir];C9.v=0;C9.rings=[];C9.bang=null;C9.fresh=true;}
-  C9.bt=(C9.bt||0)+1;for(const o of sleepers9()){const b=breath9(o),was=o.was;o.was=b.out;o.seed=(((b.out?b.k<.3?1:2:0)-Math.floor(World.t/30))%4+4)%4;if(b.out&&was===false&&!deep9()){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<8)Sfx('snore',{v:clamp(1-d/9,.15,.8),r:.8+(o.x%3)*.12});}} // the seed picks the frame in which the picture breathes along
+  C9.bt=(C9.bt||0)+1;let snore=null;for(const o of sleepers9()){const b=breath9(o),was=o.was;o.was=b.out;o.seed=(((b.out?b.k<.3?1:2:0)-Math.floor(World.t/30))%4+4)%4;if(b.out&&was===false&&!deep9()){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<8&&(!snore||d<snore[0]))snore=[d,o.x];}} // the seed picks the frame in which the picture breathes along
+  if(snore)Sfx('snore',{v:clamp(1-snore[0]/9,.15,.8),r:.8+(snore[1]%3)*.12});   // several breathe out together: the nearest is the one you hear
   if(G.sprite==='ch09:ride'&&!Script.running)S.playAs(null);
   if(C9.jig&&--C9.jig[1]<=0){C9.jig[0].hurt=false;C9.jig=null;}
   C9.v=Math.max(0,C9.v-.0016);for(const r of C9.rings)r.t++;C9.rings=C9.rings.filter(r=>r.t<26);if(C9.v>=1&&!Script.running&&Scenes.top.name==='world'){C9.v=0;World.path=null;Script.run(caught9);}}
@@ -833,9 +834,9 @@ async function quietNight(s){
   // something the size of a pea
   await s.pan(14,9,30);const box=World.objs.find(o=>o.type==='ch09_kingbox');for(let i=0;i<3;i++){if(box)box.hurt=true;await s.wait(10);if(box)box.hurt=false;await s.wait(18);}
   setFlag('c9_king');s.refresh();s.spawn({id:'king9',bugSprite:'pillbug',x:14,y:9,dir:'left',solid:false});await s.jump('king9',2);await s.walk('king9','d1 l1 d1',{speed:14,ghost:true});await s.camBack(20);await s.walk('king9','l2',{speed:14,ghost:true});s.face('king9','right');await s.emote('king9','heart',40);s.face('king9','left');await s.walk('king9','l1',{speed:18,ghost:true});await s.wait(20);
-  await s.read('Your *pillbug* ate his way out. He looks up at *her*. He starts to *hum*.');s.sfx('hum',{v:.35});World.quietTo=.72;s.burst('king9','spark',4,{c:'#a0ffe0',g:-.02});await s.wait(70);
+  await s.read('Your *pillbug* ate his way out. He looks up at *her*. He starts to *hum*.');const hum=World.t;s.sfx('hum',{v:.35});World.quietTo=.72;s.burst('king9','spark',4,{c:'#a0ffe0',g:-.02});await s.wait(70);
   await s.say('winks','That\'s the part I *know*. And then it always just...');await s.wait(60);
-  await s.read('He thinks about it. Then he hums the *rest*.');s.sfx('hum',{v:.6});World.quietTo=.4;for(let i=0;i<5;i++){s.burst('king9','note',4,{c:['#a0ffe0','#ffe890','#f0a0ff'][i%3],g:-.02});await s.wait(20);}s.music('small');await s.wait(30);
+  await s.read('He thinks about it. Then he hums the *rest*.');await s.wait(190-(World.t-hum));s.sfx('hum',{v:.6});World.quietTo=.4;for(let i=0;i<5;i++){s.burst('king9','note',4,{c:['#a0ffe0','#ffe890','#f0a0ff'][i%3],g:-.02});await s.wait(20);}s.music('small');await s.wait(30);
   await s.say('winks','At the end, it goes *down*. I always thought it went *up*.');await s.all(s.walk('winks',[5,10],{speed:18,ghost:true}),s.pan(8,10,90));s.face('winks','down');await s.wait(20);
   await s.say('winks','That\'s a real *ending*. I really should call the bak...');await s.wait(100);
   setFlag('winksAsleep');s.save();World.quietTo=.4;await s.emote('winks','zzz',70);await tuck9(s);

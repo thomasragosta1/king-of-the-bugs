@@ -214,7 +214,7 @@ const BOXES={
     s.sfx('ding');await s.pan(12,8,24);await s.read('Somebody very small puts *toast* on the bench. With *honey*.');await aud(s,'THIS OFFICE MAY NOT ACCEPT *GIFTS*.');s.music(null);await s.wait(60);s.sfx('eat');await s.wait(40);await aud(s,'THIS OFFICE HAS NOT ACCEPTED A GIFT. IS THERE ANY *MORE*.');s.music('hearing');await stamp14(s,'USEFUL','#c88010');
     for(let i=0;i<7;i++)s.despawn('bz'+i);s.despawn('w');}},
   neon:{ask:'Is anybody enjoying it? The brochure just says "pleasant".',async run(s){
-    s.music(null);s.sfx('click');H14.dark=1;await s.pan(12,14,30);await s.wait(20);s.sfx('fanfare');H14.dark=2;s.music('dome');s.shake(3,20);
+    s.music(null);s.sfx('click');H14.dark=1;await s.pan(12,14,30);await s.wait(20);H14.dark=2;s.music('dome');s.shake(3,20);
     s.spawn({id:'w',sprite:'elrey',x:12,y:12,dir:'down'});World.refresh();s.burst('w','star',30,{c:'#ffd048',v:2});await s.jump('w',3);await s.say('elrey','EL REY DOES NOT TRAVEL BY *PARCEL*. THE PARCEL TRAVELS BY *EL REY*.');
     await s.pan(12,8,24);await s.say('elrey','EL REY HAS *WRESTLED* THE PLANET. IT WAS *CLOSE*. DO YOU ENJOY *ANYTHING*, TALL GRAY MAN?');await s.wait(40);await aud(s,'THIS OFFICE LIKES IT WHEN A PEN *CLICKS*.');await s.say('elrey','THAT IS A *START!* COME! ONE ROUND!');
     H14.dark=0;await crossEx(s,{team:[['cyberant',54,{nick:'THE LEFT ARM'}],['cyberant',54,{nick:'THE RIGHT ARM'}],['holebeetle',55,{nick:'THE HOLD'}]],ally:{name:'EL REY HÉRCULES',sprite:'elrey',bug:['hercules',56]},music:'champion',intro:'THIS OFFICE DOES NOT WRESTLE. THIS OFFICE *LEANS*.',lose:'THAT WAS... PLEASANT.'});
@@ -347,7 +347,7 @@ const VOTES=[['THE COURT OF THE WOODS','412','moss',14],['THE COURT OF ROT','1,1
 Scenes.register('ch14_vote',{
   enter(){this.f=0;this.k=0;this.legs=[];this.tot=0;this.show=0;this.sum=[412,1104,6,388,240000,9999,6,66000006];this.leg=0;this.lw=0;},
   update(){if(Test.fast){if(this.t>3)Scenes.pop({});return;}if(Input.pressed('a')||Input.tap)this.tapd=1;const fast=!this.leg&&(Input.held('a')||Input.hold)?3:1;for(let i=0;i<fast;i++)this.step();},
-  step(){const D=58,n=VOTES.length;if(this.leg){for(const l of this.legs)l.t++;if(this.slug)this.slug++;if(this.leg<0){if(++this.lw>600||this.lw>20&&this.tapd){this.leg=1;this.tot++;this.show=this.tot;Sfx('squeak');Fx.shake(3,10);}this.tapd=0;return;}if(++this.leg<110)return;if(this.leg===110)this.f++;}const f=++this.f;if(this.k<n){const u=f-this.k*D-20;if(u===0){const v=VOTES[this.k];Sfx(['bump','bubble','snore','splash','buzz','zap','dig','stomp'][this.k],{v:.8});for(let i=0;i<v[3];i++)this.legs.push({x:rnd(-6,GW-20),c:CRESTS[v[2]].col,h:rnd(70,190),t:-rint(0,26),w:rnd(0,7),z:rnd(1.4,2.2)});this.tot+=this.sum[this.k];}if(u>=D-1)this.k++;}
+  step(){const D=58,n=VOTES.length;if(this.leg){for(const l of this.legs)l.t++;if(this.slug)this.slug++;if(this.leg<0){if(++this.lw>600||this.lw>20&&this.tapd){this.leg=1;this.tot++;this.show=this.tot;Sfx('squeak');Fx.shake(3,10);}this.tapd=0;return;}if(++this.leg<110)return;if(this.leg===110)this.f++;}const f=++this.f;if(this.k<n){const u=f-this.k*D-20;if(u===0){const v=VOTES[this.k];Sfx(['bump','bubble','snore','splash','buzz','zap','dig','quake'][this.k],{v:.8});for(let i=0;i<v[3];i++)this.legs.push({x:rnd(-6,GW-20),c:CRESTS[v[2]].col,h:rnd(70,190),t:-rint(0,26),w:rnd(0,7),z:rnd(1.4,2.2)});this.tot+=this.sum[this.k];}if(u>=D-1)this.k++;}
     else{const u=f-n*D-20;this.end=u;if(u===20)Sfx('squeak');if(u===30){this.slug=1;}if(u===112&&!this.leg){this.leg=-1;this.show=this.tot;return;}if(u===120)Sfx('bell');if(u===210)Sfx('chirp');if(u===330){Sfx('fanfare');}if(u>400){Scenes.pop({});return;}}
     for(const l of this.legs)l.t++;this.legs=this.legs.sort((a,b)=>a.z-b.z);this.show+=Math.max(1,(this.tot-this.show)*.08);if(this.show>this.tot)this.show=this.tot;if(this.slug)this.slug++;},
   draw(){const g=X.createLinearGradient(0,0,0,GH);g.addColorStop(0,'#1c2050');g.addColorStop(1,'#4c5ca8');X.fillStyle=g;X.fillRect(0,0,GW,GH);X.save();X.scale(2,2);for(let i=0;i<9;i++){X.fillStyle=i%2?'#2c3678':'#262e68';X.fillRect(i*30-10,0,14,216);}X.restore();
@@ -388,8 +388,8 @@ async function objection14(s){
 }
 async function force14(s,first){
   eightOff(s);if(!first&&World.player.y>15)await s.walk('player',[12,14]).catch(()=>{});s.bars(true);s.face('player','up');await s.pan(12,8,30);s.shake(4,60);s.sfx('rumble');s.music('finalboss');H14.tapes=[tapeDraw];
-  const again=flag('c14_fsaid');setFlag('c14_fsaid');await s.wait(40);s.heal();
-  await fight(s,{name:'THE AUDITOR',sprite:'auditor',who:'auditor',team:[['stamptick',57,{nick:'THE STAMP'}],['cyberant',57,{nick:'THE CLERK'}],['cometfly',57,{nick:'THE TRUCK'}],['holebeetle',58,{nick:'THE HOLE PUNCH'}],['redtape',59,{nick:'THE RED TAPE'}]],bg:'hearing',music:'finalboss',boss:true,noRun:true,money:4190,intro:again?'THIS OFFICE *STILL* REGRETS IT.':'THIS OFFICE REGRETS THE *INCONVENIENCE*. IT WILL BE OVER BY *THURSDAY*.',lose:'THAT IS NOT IN THE *MANUAL*.',
+  const again=flag('c14_fsaid');setFlag('c14_fsaid');await s.wait(40);s.heal({small:1});
+  await fight(s,{name:'THE AUDITOR',sprite:'auditor',who:'auditor',team:[['stamptick',57,{nick:'THE STAMP'}],['cyberant',57,{nick:'THE CLERK'}],['cometfly',57,{nick:'THE TRUCK'}],['holebeetle',58,{nick:'THE HOLE PUNCH'}],['redtape',59,{nick:'THE RED TAPE'}]],bg:'hearing',music:'finalboss',songAfter:null,boss:true,noRun:true,money:4190,intro:again?'THIS OFFICE *STILL* REGRETS IT.':'THIS OFFICE REGRETS THE *INCONVENIENCE*. IT WILL BE OVER BY *THURSDAY*.',lose:'THAT IS NOT IN THE *MANUAL*.',
     events:[{when:'faint',index:2,once:true,do:async ui=>{await ui.say('auditor','THAT TRUCK WAS A *RENTAL*.');}},{when:'faint',index:3,once:true,do:async ui=>{ui.shake(4,30);await ui.heal('mine',.35);await ui.msg('Somebody in the third row threw a sandwich. It helped.');}},{when:'hp',index:4,below:.5,once:true,do:async ui=>{await ui.stage('foe',{atk:1});}}]});
   H14.tapes=null;setFlag('c14_forced');s.quest('c14_quiet');s.save();await quiet14(s,true);
 }
@@ -424,7 +424,7 @@ async function kingUp(ui,again){
   const F=ui.fight,b=kingBug();if(b.id!=='king'){b.id='king';b.nick='KING';b.hp=statsOf(b).hp;b.status=null;}for(const f of F.mine){if(f.bug===b)f.refresh();f.hp=f.max;f.bug.hp=f.max;f.out=false;}
   if(Scenes.top&&Scenes.top.sp&&Scenes.top.sp.mine)Scenes.top.sp.mine.on=false;   // nobody else in the picture when he lands
   ui.flash('#fff8e0',50);ui.bg('heart');ui.quiet(0);ui.shake(5,40);ui.sfx('bloom');ui.music('finalking');await ui.unsilence();await ui.swap('mine',b);
-  if(!again){await ui.wait(40);ui.sfx('fanfare');for(let i=0;i<4;i++){ui.burst('mine',['#f8d048','#f06080','#70d0f8','#90e060'],26);await ui.wait(8);}await ui.msg('It\'s KING. It was always King.');}
+  if(!again){await ui.wait(40);for(let i=0;i<4;i++){ui.burst('mine',['#f8d048','#f06080','#70d0f8','#90e060'],26);await ui.wait(8);}await ui.msg('It\'s KING. It was always King.');}
   await ui.stage('mine',{atk:1,def:1,spd:1});if(!again)await ui.stage('foe',{def:-2});ui.fight.d.hp=Math.max(ui.fight.d.hp,1);if(!again){await ui.msg('The Quiet was only using half its strength.');await ui.heal('foe',1);}await ui.say('ch14_all','^ALL HAIL KING!^');ui.hum(100);await ui.msg('The HUM meter is FULL!');
 }
 /** Its last trick: it turns everybody down again, and King has to hold on until they come back, one voice at a time. */
@@ -436,7 +436,7 @@ async function loudKing14(ui){
   const F=ui.fight,n=F.hushed===undefined||F.loud?0:ui.turn-F.hushed;if(!n)return;
   if(n===1){await ui.wait(20);await ui.say('jesse','All hail King.');ui.hum(30);await ui.msg('That\'s one. It\'s a pretty small voice.');}
   else if(n===2){await ui.say('pip','^ALL HAIL KING!^');ui.hum(30);await ui.msg('That\'s two.');}
-  else if(n>=3){F.loud=true;await ui.say('ch14_slug','...All hail King.');await ui.wait(16);ui.quiet(0);ui.music('finalking');ui.shake(6,50);await ui.say('ch14_all','^ALL HAIL KING! ALL HAIL KING!^');await ui.unsilence();await ui.stage('mine',{atk:2});ui.hum(100);await ui.msg('The HUM meter is FULL. Now!');}
+  else if(n>=3){F.loud=true;await ui.say('ch14_slug','...All hail King.');await ui.wait(16);ui.quiet(0);ui.shake(6,50);await ui.say('ch14_all','^ALL HAIL KING! ALL HAIL KING!^');await ui.unsilence();ui.music('finalking');await ui.stage('mine',{atk:2});ui.hum(100);await ui.msg('The HUM meter is FULL. Now!');}
 }
 
 // ══ EVERYONE YOU EVER MET ═════════════════════════════════════

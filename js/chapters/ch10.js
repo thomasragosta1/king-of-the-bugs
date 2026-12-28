@@ -1159,7 +1159,7 @@ async function bridgeScene(s){
     s.spawn({id:f.id,sprite:f.sp==='bullet'?'c10:bullet:helmet':i===2?'c10:armyant:helmet':'mini:armyant',x:30,y:51+i*2,dir:'up'});await s.walk(f.id,[30,45],{speed:7});
     await s.battle(Object.assign({who:f.id,bg:'ant',music:i===2?'boss':'trainer'},f.b));s.flag(f.flag,true);World.refresh();s.music('armyants');
     if(i<2){await s.walk(f.id,'d5',{speed:5});s.despawn(f.id);if(i===1){s.sfx('applause');await s.say('honeydew','*DRINK UP!* It\'s on the house! *The house is under ATTACK!*');}
-      s.heal();s.burst('player','heart',10);await s.wait(16);}
+      s.heal({small:1});s.burst('player','heart',10);await s.wait(16);}
   }
   s.music(null);
   await s.say('van10','Could you ask our *General?* We just follow the ant in *front*.');

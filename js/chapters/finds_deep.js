@@ -399,7 +399,7 @@ const street=(X,t)=>{const a=ease.out(Math.min(1,t/20));dim(X,.75*a);if(a<.3)ret
   for(const{q,x,y,k,up}of P)if(k>.1)X.drawImage(brella(q.c,Math.round(k*4)),Math.round(x)-10,Math.round(y)-10-(up?2:0));
   if(RN.on){X.fillStyle='rgba(190,220,255,.6)';for(let i=0;i<46;i++){const u=(World.t*.05+hash2(i,1))%1,cx=104+(hash2(i,3)-.5)*230*(1.3-u*.3),cy=74+(hash2(i,6)-.5)*170*(1.3-u*.3);X.fillRect(Math.round(cx),Math.round(cy),1,u<.7?5-Math.round(u*4):1);}}
   X.restore();X.strokeStyle='#1c1830';X.lineWidth=4;X.strokeRect(16,8,208,148);X.strokeStyle='#e8c860';X.lineWidth=1.5;X.strokeRect(15,7,210,150);};
-async function rainTalk(s){const turn=async()=>{s.sfx('lever');for(let i=0;i<(Test.fast?2:26);i++){RN.spin+=.16;if(i%9===8)s.sfx('squeak',{v:.35,r:.7});await s.wait(1);}s.sfx('thud',{v:.5});RN.on=!RN.on;RN.t=World.t;await s.wait(20);for(let i=0;i<4;i++)s.sfx(RN.on?'open':'zip',{v:.4,in:i*.07,r:1+i*.12});};
+async function rainTalk(s){const turn=async()=>{s.sfx('lever');for(let i=0;i<(Test.fast?2:26);i++){RN.spin+=.16;if(i%9===8)s.sfx('squeak',{v:.35,r:.7});await s.wait(1);}s.sfx('thud',{v:.5});RN.on=!RN.on;RN.t=World.t;await s.wait(20);for(let i=0;i<4;i++)s.sfx(RN.on?'open':'close',{v:.4,in:i*.07,r:1+i*.12});};
   if(await s.choose(null,foundIt('fi_valve')?'The red wheel. *RAIN.*':'There is a big red *wheel* on this pipe. The label says *RAIN.*',['Turn it','Leave it'],{cancel:1}))return;
   await turn();if(!RN.on){World.parts=World.parts.filter(q=>q.k!=='drop');}view(street);await s.wait(50);
   for(let n=1;;n++){if(n===3)s.shake(1,6);

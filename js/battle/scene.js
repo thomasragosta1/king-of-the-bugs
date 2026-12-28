@@ -97,7 +97,8 @@
     newSprite(p,flip){return{x0:p.x,y0:p.y,s:p.s,flip,x:0,y:0,sx:1,sy:1,a:1,white:0,sink:0,f:null,on:false,plate:0,hp:1,hpTo:1,ghost:1,ghostT:0,lv:1,xp:0};},
     async leaveWith(r){
       if(!fast())await Fx.to(1,r.lost?26:12,'#000');Scenes.pop(r);
-      if(typeof World!=='undefined'&&World.map){if(World.quietTo>.5)Music('quiet');else S.mapMusic();}
+      if(r.win&&'songAfter' in this.o)Music(this.o.songAfter);   // a scene goes on with its own song, or none
+      else if(typeof World!=='undefined'&&World.map){if(World.quietTo>.5)Music('quiet');else S.mapMusic();}
       Fx.to(0,fast()?0:14,'#000');
     },
 
