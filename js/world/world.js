@@ -194,7 +194,7 @@ const World={
     list.sort((a,b)=>a[0]-b[0]);for(const[,k,v]of list)k?this.drawEnt(v):this.drawObj(v);
     for(const o of this.objs){const f=o.o.over||o.def.over;if(typeof f==='function')f(X,o.x*TS,o.y*TS,t,o);}
     this.drawParts();Fish.drawOver();if(m.drawOver)m.drawOver(X,cx,cy,t);for(const e of[...this.ents,this.player])if(e.emote)this.drawEmote(e);this.drawPrompt();
-    X.restore();this.drawLight(cx,cy);if(m.quietZone&&this.quiet<1)this.drawZone(m,cx,cy);if(this.quiet>0){X.save();X.globalCompositeOperation='saturation';X.globalAlpha=this.quiet;X.fillStyle='#808080';X.fillRect(0,0,GW,GH);X.globalCompositeOperation='source-over';X.globalAlpha=this.quiet*.16;X.fillStyle='#606878';X.fillRect(0,0,GW,GH);X.restore();}
+    X.restore();this.drawLight(cx,cy);if(m.drawLit){X.save();X.scale(2,2);X.translate(-cx,-cy);m.drawLit(X,cx,cy,t);X.restore();}if(m.quietZone&&this.quiet<1)this.drawZone(m,cx,cy);if(this.quiet>0){X.save();X.globalCompositeOperation='saturation';X.globalAlpha=this.quiet;X.fillStyle='#808080';X.fillRect(0,0,GW,GH);X.globalCompositeOperation='source-over';X.globalAlpha=this.quiet*.16;X.fillStyle='#606878';X.fillRect(0,0,GW,GH);X.restore();}
     if(typeof Weather!=='undefined')Weather.draw(m,cx,cy,t);Happen.draw();if(!this.nohud)this.hud(cx,cy);Fish.hud();
   },
   drawObj(o){const d=o.def,x=o.x*TS,y=(o.y+o.h)*TS;if(d.missing){X.fillStyle='#f0f';X.fillRect(x,y-o.h*TS,o.w*TS,o.h*TS);return;}if(d.draw){d.draw(X,x,y,this.t,o);return;}const im=objArt(d,o,this.t);const a=o.hurt?Math.sin(this.t)*2:0;X.drawImage(im,Math.round(x+(o.w*TS-im.width)/2+(d.ox||0)+a),Math.round(y-im.height+(d.oy||0)));},
