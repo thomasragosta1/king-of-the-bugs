@@ -130,15 +130,14 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 1. Jesse walks you west: "You hear that?" "No." "Exactly." Half the meadow has gone Quiet.
 2. The Queen's five children are missing. Find all five honeybees: the one hiding in a tulip, the one in a spider's web (battle), the one who has joined a gang of wasps (battle), the one asleep in the Quiet, and the one who is honestly just being dramatic.
    **THE GREAT BUG-OFF.** The dramatic one has moved into the trophy cup at the bug-catching park next to the meadow and will only
-   come out for "a competitor". So you compete: one park, one afternoon, one jar each, and six people you have met on the road
-   (Jesse, Pip, Margo, Sal, Tomi, Mr. Pettibone…) after the same bugs as you. Taking part is required, winning isn't.
+   come out for "a competitor". So you compete: one park, two minutes, one jar each, and three people you have met on the road
+   (the first time Jesse, Pip and Margo) after the same bugs as you. Taking part is required, winning isn't.
    In the lodge lies the entry book from ten years ago, open at the last page: two children's names, yours and Jesse's, entered for
    *tomorrow morning*. Under "bug": "KING. small. round. grey." That is why you were in the Hollow that night: practising.
    A pencil note from the judge: "Pillbug? *Technically* not eligible. Let them enter anyway." Jesse closes the book and changes the subject.
    **THE SAFARI** is how you qualify. You, Jesse and some of the others walk the park for two bugs of any kind, which are yours
-   to keep. You cannot fail it. Then a bell goes, the loudspeaker shouts FIRST TO THREE, and that is the second half. Any place
-   will do. Then your jar, and straight into the Bug-Off.
-   From then on the safari is open for good, and the first ticket is free. Every visit has steps and nets instead of a clock,
+   to keep. You cannot fail it. Then your jar, and straight into the Bug-Off.
+   From then on the safari is open for good, and the first ticket is free. Every visit is one afternoon with ten nets,
    visitors who really catch things, one short surprise contest when the bell goes, and a Spotter's Card in the lodge with 54 kinds
    on it. The prize for a full card is the duck, as a hat. Only one other person ever filled it. It was the duck.
 3. SWATCO arrives: **DEET & NELLA**, with a van. First tag battle.

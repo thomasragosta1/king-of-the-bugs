@@ -79,6 +79,7 @@ const World={
     let d=Input.dir()||(l.dir&&recent(l.dir.at)?l.dir.d:null);if(!this.path||d&&d!==this.aim)this.aim=null;else if(this.aim)d=null;if(d){this.path=null;this._idle=0;}   // aim: earlyA is taking the last step; still holding that way must not cancel it
     if(!d&&Input.tap){this.tapTo(this.tileAt(Input.tap));Input.tap=null;}else if(!d&&l.tap)this.tapTo(l.tap);
     else if(!d&&!this.aim&&Input.hold&&this._press>0&&(Input.drag||this._press>12&&!this._fish)&&this.t-(this._steer||0)>5){this._steer=this.t;this.tapTo(this.tileAt(Input.hold),true);}
+    if((d||this.path)&&this.map.gait&&this.map.gait(this)<0){if(d)this.player.dir=d;return;}   // the map says: not now (the safari). The way you were going stays
     if(!d&&this.path){if(!this.path.length){const pd=this.pathDo;this.path=null;this.pathDo=null;if(pd)pd();return;}
       d=this.path.shift();if(this.tryStep(p,d,this.speed(true)))return;
       this.path=null;if(this.tryExit(p.x+DIRS[d][0],p.y+DIRS[d][1]))return;if(this.goal&&this.tries++<3)this.tapTo(this.goal,true,true);return;}   // somebody stepped in the way: go round
@@ -90,8 +91,8 @@ const World={
     if(p.push===1&&this.t-(this._bump||-99)>18){this._bump=this.t;Sfx('bump');}
     if(p.push>5){const sides=dx?['up','down']:['left','right'],ok=sides.filter(s=>{const[sx,sy]=DIRS[s];return this.free(p.x+sx,p.y+sy,p,s)&&(this.free(p.x+sx+dx,p.y+sy+dy,p,d)||this.exitAt(p.x+sx+dx,p.y+sy+dy));});if(ok.length){const s=ok.length===2?ok[(p.lastSide===ok[1])?1:0]:ok[0];p.lastSide=s;this.tryStep(p,s,this.speed());p.dir=d;p.push=2;}}
   },
-  /** Frames per tile. Tapping somewhere far away runs there; with 'auto' you break into a run after three steps. */
-  speed(auto){const r=Input.running()||(auto?this.path&&this.path.length>3:Opts.run==='auto'&&this.player.streak>=3);this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:this.map.walk||WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
+  /** Frames per tile. Tapping somewhere far away runs there; with 'auto' you break into a run after three steps. A map with gait(world) decides for itself: frames, 0 for as always, -1 for no step now. */
+  speed(auto){const g=this.map.gait&&this.map.gait(this);if(g>0)return g;const r=Input.running()||(auto?this.path&&this.path.length>3:Opts.run==='auto'&&this.player.streak>=3);this.player.run=r&&!this.map.norun;let s=this.player.run?RUN:this.map.walk||WALK;if(this.player.run&&hasPerk('speed'))s=5;return s;},
   /** Tap-to-walk: go to a tile, or walk up to a thing and use it. */
   tapTo(tile,steer,again){const p=this.player,cont=steer&&!again;let wx=tile.x,wy=tile.y;if(!again){this.tries=0;this.goal=cont?null:tile;}if(wx===p.x&&wy===p.y){if(!cont){this.path=null;this.pathDo=null;this.interact();}return;}
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
