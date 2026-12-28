@@ -290,7 +290,7 @@ extendMap('mosswick',{
     ...Array.from({length:4},(_,i)=>['ch12_gang',40+i*2,34,{if:shipIn,flat:true}]),
     D('banner_bunting',26,19),D('string_lights',22,15),D('balloon',17,17),D('balloon',27,17,{seed:3}),D('balloon',19,18,{seed:5}),
     D('market_stall',11,20),D('umbrella_table',23,32,{seed:4}),D('truck_felix',25,26,{dir:'left'}),
-    D('sign',26,29,{text:'*YOU ARE HERE.* Somebody has added, in pen: *"for now".*'}),
+    D('sign',25,29,{text:'*YOU ARE HERE.* Somebody has added, in pen: *"for now".*'}),
     D('ch12_chairs',24,16,{text:'RESERVED. *"Old Seventeen. Back in 17 years. Keep it warm."*'}),
     ['mailbox',58,19,{id:'ch12_box',if:launch,label:'Look',talk:jesseBox}],['mailbox',58,19,{if:()=>flag('c12_l_jesse')&&!launch(),text:'JESSE. Empty, for the first time in ten years.'}],
   ],

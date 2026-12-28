@@ -4,7 +4,8 @@
 //   talk and gifts without await in front of them;
 //   em dashes, and *marks* where they aren't understood;
 //   {he|she} that is broken, or stands where nobody turns it into one of the two;
-//   text smaller than 18, buttons too small for a thumb, and closed ways that let you through.
+//   text smaller than 18, buttons too small for a thumb, and closed ways that let you through;
+//   people you talk to or fight who stand inside a wall, a car or a sign, in any state of the story.
 //   node tools/lint.js            exit code 1 if anything is wrong
 const {chromium}=require('playwright');const vm=require('vm'),fs=require('fs'),path=require('path');
 /** Every piece of text in a file: [text, line, the code in front of it with all other texts emptied]. Inside `…${here}…` it goes on looking. */
@@ -76,6 +77,17 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
       for(let i=0;i<200;i++){if(Dialog.active){Input.release(dir);if(i%4)Input.release('a');else Input.press('a','keys');}else if(i<120)Input.press(dir,'keys');else{Input.release(dir);Input.release('a');}await Test.run(1,false);}
       if(W.map.id!==id||(p.x-x)*dx+(p.y-y)*dy>=0)bad.push(id+' '+x+','+y+' to '+to+': at '+[W.map.id,p.x,p.y]);[e.need,e.no]=was;}
     return n<15?[...bad,'only '+n+' ways tried']:bad;}))say('A CLOSED WAY LETS YOU THROUGH',w);
+  // Everybody you can talk to or fight stands where there is ground: every map as it is at the start of every chapter, and the maps of a chapter once more for every step of it.
+  // Who may stand on something solid, and why
+  const chair='in the chair at his desk',HIGH={'courtroom auditor':'on the judge\'s bench, and you look up at him','shipbridge cmd':chair,'shipbridge nav':chair,'shipbridge eng':chair,'sorting ch12_squint':'he looks both ways from the top of the wall'},PRE=require('./presets.js'),of={};
+  for(const f of chap){const n=/^chapters\/ch(\d\d)/.exec(f);if(!n)continue;const c=of[+n[1]]=of[+n[1]]||{maps:[],quests:[]};for(const m of src[f].matchAll(/\bdefMap\('(\w+)'/g))c.maps.push(m[1]);for(const m of src[f].matchAll(/\bdefQuest\('(\w+)'/g))c.quests.push(m[1]);}
+  const LOOK=[...Object.keys(PRE).map(k=>[k,PRE[k],[k==='post'?'':k],null]),...Object.keys(of).filter(n=>of[n].quests.length).map(n=>['c'+n,PRE['c'+Math.max(2,n)],of[n].quests,of[n].maps])],where={};let looks=0;
+  await Promise.all([0,1].map(async k=>{const q=await b.newPage();q.on('pageerror',e=>say('PAGE ERROR',e.message));await q.goto('file://'+path.join(ROOT,'index.html')+'?test');await q.waitForFunction(()=>window.Test&&Test.manual);
+    for(const[c,pre,quests,maps]of LOOK.filter((x,i)=>i%2===k)){const r=await q.evaluate(async([pre,quests,maps])=>{const out=[];let n=0;for(const quest of quests)for(const id of maps||Object.keys(MAPS)){const flags=Object.assign({},pre.flags);if(typeof flags.kingBug==='string')flags.kingBug=newBug('pillbug',50,{key:'king'});
+        await Test.start({map:id,party:[['stag',40]],flags,quest,crests:Object.keys(CRESTS).slice(0,pre.crests||0),frames:1});Script.running=0;n++;
+        for(const e of World.ents)if(e.kind==='npc'&&!e.hidden&&!(e.z>0)&&e.def&&(e.def.talk||e.def.trainer)&&!World.ground(e.x,e.y)){const o=World.objs.find(o=>!o.o.flat&&!o.def.flat&&e.x>=Math.floor(o.x)&&e.x<o.x+o.w&&e.y>=o.y&&e.y<o.y+o.h);out.push([id+' '+e.id,e.x+','+e.y+' in '+(o?o.type:World.kind(e.x,e.y)),quest]);}}return[out,n];},[pre,quests,maps]);
+      looks+=r[1];for(const[w,t,quest]of r[0])if(!HIGH[w])(where[w+' '+t]=where[w+' '+t]||new Set()).add(quest||c);}}));
+  for(const w in where)say('SOMEBODY STANDS INSIDE SOMETHING SOLID',w+'  ('+[...where[w]].slice(0,6).join(' ')+')');if(looks<1500)say('SOMEBODY STANDS INSIDE SOMETHING SOLID','only '+looks+' maps looked at');
   await b.close();const by={};for(const[k,t]of notes)(by[k]=by[k]||new Set()).add(t);for(const k in by){console.log(k);for(const t of by[k])console.log('   '+t);}
   console.log(files.length+' files, '+notes.length+' notes');process.exit(notes.length?1:0);
 })();

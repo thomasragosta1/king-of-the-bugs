@@ -458,7 +458,7 @@ defMap('mushicity',{
     ['pickup',55,67,{item:{id:'honeynet',n:2,flag:'c8_i1'},if:'!c8_i1'}],['pickup',61,31,{item:{id:'nectar',n:1,flag:'c8_i2'},if:'!c8_i2'}],['pickup',25,38,{item:{id:'coffee',n:2,flag:'c8_i3'},if:'!c8_i3'}],['pickup',98,50,{item:{id:'growjelly',n:1,flag:'c8_i4'},if:'!c8_i4'}],['pickup',8,65,{item:{money:350,flag:'c8_i7'},if:'!c8_i7'}],
   ],
   npcs:[
-    {id:'murmur',x:93,y:57,dir:'up',if:()=>G.quest==='c8'&&!flag('beat_murmur'),talk:s=>murmurScene(s)},
+    {id:'murmur',x:93,y:56,dir:'up',if:()=>G.quest==='c8'&&!flag('beat_murmur'),talk:s=>murmurScene(s)},
     {id:'denise',x:62,y:56,dir:'down',talk:s=>deniseTalk(s)},
     {id:'oller',x:66,y:35,dir:'down',talk:s=>ollerTalk(s)},
     {id:'tg1',sprite:'guard',name:'TOWER GUARD',x:49,y:18,dir:'down',if:()=>!lateNight()&&!after(),talk:s=>s.say('tg1','(No entry. No *shoes*, either.)')},
