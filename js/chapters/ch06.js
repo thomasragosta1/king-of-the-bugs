@@ -297,7 +297,7 @@ const landArt=()=>art('bland',240,56,p=>{for(let x=0;x<240;x++){const h=3+Math.s
 // What ENG says over the radio: once each, one line, 38 letters
 const RADIO={start:'Three parcels. And nobody saw us.',cow:['Cow. Again.','Same cow. She does it on purpose.'],gnome:"It's smiling. Put it back.",mail:"That's a colleague. Put it down.",flower:'It was using that field.',hay:"Hay. It's hay.",tent:"There's a man in it. Down.",
   p0:'Slightly dented. Like me.',p1:'The ants had it. Nearly home.',p2:'Why is that one bouncing?',up:"Oh. He's up.",hug:'He missed her.',bonk:'Special delivery.',cock:'Is that a chicken?'};
-/ The front page: what hung in the light when he took the picture /
+/** The front page: what hung in the light when he took the picture */
 const PAGES={cow:'COW FINE, SAYS COW',gnome:'GNOME LEAVES HOME',mail:'MAIL EARLY FOR ONCE',flower:'SUNFLOWER WAS UP LATE',hay:'HAY NOT FROM HERE',tent:'CAMPER MOVES UP IN LIFE',p:'PARCEL GOES WRONG WAY','':'MAN SEES LAMP. AGAIN.',dawn:'SHIP FORGETS THE TIME'};
 const PRESS=['My mother gets that paper.','Good picture. Of the cow.',"That's my bad side.",'We made page one. Again.'];
 const HEAR={on:['beam',{v:.45}],grab:['spot',0,12],again:['get',0,20],slip:['wobble',0,30],lean:['squeak',{v:.6}],kick:['hop',{r:.8},12],got:['coin',0,20],land:['land',{v:.6}],thud:['thud',0,16],up:['door'],see:['emote'],cam:['powerup',{r:1.7,v:.5},20],phew:['whoosh',{v:.5},8],photo:['click',0,70],hug:['heart'],fix:['rustle'],bonk:['knock',0,30],shy:['powerdown',{v:.5}],dawn:['whistle']};
@@ -312,7 +312,7 @@ Scenes.register('ch06_crane',{
   /** The thumbs: left and right, and the button held. Or one finger on the picture: the ship flies there in the dark, and if the finger stays, the light goes on until it lifts */
   hands(){const w=this.w,h=Input.hold&&Input.hold.y<GH-28?Input.hold:null,k=b=>Input.held(b)||Input.pressed(b);let ax=(k('right')?1:0)-(k('left')?1:0),on=k('a');
     if(!h)this.finger=false;if(!h||ax||on){this.stay=0;return[ax,on||this.finger];}
-    const d=h.x/2-w.x;ax=clamp((Math.sign(d)*Math.min(BEAM.FAST,Math.sqrt(Math.abs(d)*.26))-w.v)*3,-1,1);if(Math.abs(d)<2)ax=0;if(Math.abs(d)<6&&Math.abs(w.v)<.7)this.stay++;else this.stay=0;if(this.stay>=8)this.finger=true;return[ax,this.finger];},
+    const d=h.x/2-w.x;ax=clamp((Math.sign(d)*Math.min(BEAM.FAST,Math.sqrt(Math.abs(d)*.26))-w.v)*3,-1,1);if(Math.abs(d)<2)ax=0;if(Math.abs(d)<6&&Math.abs(w.v)<.7)this.stay++;else this.stay=0;if(this.stay>=12)this.finger=true;return[ax,this.finger];},
   score(){const w=this.w;return clamp(Math.round(100-Math.max(0,w.t/60-15)*1.5-Math.max(0,w.pulls-3)*3),20,100);},
   update(){
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
@@ -322,7 +322,7 @@ Scenes.register('ch06_crane',{
     if(this.mode==='won'){if(this.mt>110)Scenes.pop({win:true,score:this.pts,pulls:w.pulls});return;}
     for(const q of this.fx){q.t++;q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;}this.fx=this.fx.filter(q=>q.t<q.l);
     if(this.mode==='lost'){if(w.over==='dawn'&&this.mt===44){Sfx('click');Fx.flash('#ffffff',18);this.snap=true;}if(this.mt===(w.over==='dawn'?70:34)){this.mode='page';this.mt=0;Sfx('paper');Sfx('whoosh');UI.setFocus('again','ch06_crane');}return;}
-    const[ax,on]=this.hands();w.ev=[];beamStep(w,ax,on);if(w.lit)this.lit++;
+    for(const o of w.things)if(o.sq>0)o.sq--;const[ax,on]=this.hands();w.ev=[];beamStep(w,ax,on);if(w.lit)this.lit++;
     const h=w.held||w.had;if(w.held&&h.z>0&&w.t%14===0)Sfx('tick',{r:.8+h.z/BEAM.UP*.9,v:.45});if(w.man.s==='bed'&&w.t%200===60)Sfx('snore',{v:.35});if(!w.calm&&w.t===BEAM.NIGHT-600){Sfx('whistle');this.say('cock');}
     for(const e of w.ev){const q=HEAR[e];if(q){Sfx(q[0],q[1]||{});if(q[2])Input.buzz(q[2]);}
       if(e==='joke')this.say(h?h.k:'');if(e==='joke'&&h&&h.k==='cow'||e==='thud'&&w.things[5].sq===10)Sfx('honk',{r:.6,v:.7});if(e==='up'||e==='hug'||e==='bonk')this.say(e);
@@ -344,7 +344,7 @@ Scenes.register('ch06_crane',{
   thing(o){const w=this.w,B=BEAM,h=o===w.held,t=this.t,cow=o.k==='cow',f=cow?(h||o.z>4?1+((t>>2)&1):0):0,im=o.p?parcelArt(o.i):cow?cowArt(f,!h&&(t>>5)%3===0):FARM[o.k](),x=o.x,y=B.FLOOR+5-o.z;
     X.fillStyle='rgba(12,20,48,'+(.38-o.z*.0025)+')';X.beginPath();X.ellipse(x,B.FLOOR+4,im.width*.38*(1-o.z*.004),2.6,0,0,TAU);X.fill();
     let hop=0;if(o.k==='p2'||cow&&!o.moved&&!w.things[2].gone&&w.things[2].z<=0)hop=o.z>0?0:Math.max(0,Math.sin(t*.16))*Math.max(0,Math.sin(t*.031))*3;                                  // it bounces, even under a cow
-    const q=o.sq>0?o.sq/10:0;if(o.sq>0&&this.mode!=='page')o.sq--;const lean=o.lean*(.26+Math.sin(t*1.1)*.05),rot=h?clamp((o.x-w.x)*.022+o.vx*.12,-.5,.5)+lean:o.z>0&&o.p&&!o.hat?Math.sin(t*.07)*.12:0;
+    const q=o.sq>0?o.sq/10:0;const lean=o.lean*(.26+Math.sin(t*1.1)*.05),rot=h?clamp((o.x-w.x)*.022+o.vx*.12,-.5,.5)+lean:o.z>0&&o.p&&!o.hat?Math.sin(t*.07)*.12:0;
     X.save();X.translate(Math.round(x),Math.round(y-hop));if(o.z>0&&!h&&o.p&&!(w.man.at===o))X.drawImage(FARM.chute(),-14,-im.height-17);X.translate(0,-im.height/2);X.rotate(rot);X.scale((1+q*.25)*(cow&&o.d<0?-1:1),(1-q*.25)*(o.lean?.86+Math.sin(t*.9)*.05:1));X.translate(-Math.round(im.width/2),-Math.round(im.height/2)+(o.p?1:0));
     if(h){const m=rim(im,o.lean?'#fff0a0':'#90ffe0');for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])X.drawImage(m,a,b);}X.drawImage(im,0,0);
     if(o.k==='p1')for(let i=0;i<4;i++){const a=1+i*6-((t>>3)%2),g=im.height-(h?0:1);X.fillStyle='#7a2c18';X.fillRect(a,g,3,2);X.fillRect(a-1,g-1,1,2);X.fillStyle='#3a1410';X.fillRect(a+((t>>2)+i)%3,g+2,1,1);}                      // the ants are still walking

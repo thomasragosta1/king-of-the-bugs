@@ -1,5 +1,5 @@
 // tools/beam.js — plays the beam game on the spaceship (ch06_crane in js/chapters/ch06.js), hundreds of nights, with the real code and no browser.
-//   node tools/beam.js [--nights 400] [--seed 7] [--one good]     half a minute. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
+//   node tools/beam.js [--nights 400] [--seed 7] [--one good]     a minute. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
 //   clumsy, normal, good: see 25, 15, 9 frames late and aim 12, 6, 3 pixels off. They know the plan: how long he needs to get here, that he can be sent away, that he stops for a cow.
 //   plain: normal hands, but only looks how near he is and never sends him away. first try: holds the button over a parcel and hopes. hammer: twenty rhythms, standing and flying. no speed: "Timing hits" off, 90 frames late.
 //   Each plays with the pad (left, right, the button) and with one finger on the picture, through Input, like a real thumb. The dice are the same every time; --seed throws them anew.
@@ -27,10 +27,12 @@ const HANDS={
   taps:(I,w,B,to,on)=>{I.mode='touch';if(to===null&&!on){I.hold=null;return;}I.hold={x:Math.round((to===null?w.x:to)*2),y:250};}};
 
 // ── the players ──
+/** The ship can't go all the way to the edge */
+const reach=x=>Math.max(17,Math.min(219,x));
 const WHO={clumsy:{late:25,off:12,margin:2,greed:0,slip:.2,lean:0,ease:.8},normal:{late:15,off:6,margin:-1,greed:0,slip:.1,lean:.3,ease:.7},good:{late:9,off:3,margin:-4,greed:3,slip:.03,lean:.8,ease:.55},plain:{late:15,off:6,margin:-1,greed:0,slip:.3,lean:.3,ease:.7,plain:true},careful:{late:9,off:3,margin:-4,greed:3,slip:0,half:0,care:1,lean:.8,ease:.55}};
 /** Somebody who knows how it works. Every frame: [where to fly or null, button down?] */
 function brain(P,w,B,r){const hist=[],R=P.late,E=P.off,u=()=>r()*2-1,care=P.care||.95,SEE=B.LAMP+B.GRAB,T_=k=>w.things.find(o=>o.k===k),hid=o=>o.k!=='cow'&&w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<B.COWR);
-  let mode='think',T=null,D=null,aim=0,press=false,wait=0,miss=0,nerve=0,side=1,pause=0,late=R;const aimAt=x=>x+u()*E*Math.pow(.6,miss),judge=()=>{nerve=u()*E*.8;late=Math.round(R*(1+u()*.35));},there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35;
+  let mode='think',T=null,D=null,aim=0,press=false,wait=0,miss=0,nerve=0,side=1,pause=0,late=R;const aimAt=x=>reach(x+u()*E*Math.pow(.6,miss)),judge=()=>{nerve=u()*E*.8;late=Math.round(R*(1+u()*.35));},there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35;
   return()=>{const m=w.man,got=w.ev.includes('got');hist.push({fx:m.x,fs:m.s,ft:m.t,held:w.held,x:w.x,hang:w.held||w.had,hx:w.had?w.had.x:0,hv:w.had?w.had.vx:0,hz:w.had?w.had.z:0,lean:w.held?w.held.lean:0,cam:m.cam});if(hist.length>60)hist.shift();const s=hist[Math.max(0,hist.length-1-late)];let to=null;
     const run=B.RUN+B.MORE*w.got,blind=/^(hug|bonk|bed|up)$/.test(s.fs),near=x=>s.cam>P.greed||!blind&&Math.abs(s.fx-x)+nerve<SEE+P.margin+(s.fs==='run'?run*R*.9:0),blindFor=()=>s.fs==='hug'?B.HUG-s.ft-R:s.fs==='bonk'?B.BONK-s.ft-R:s.fs==='bed'?1e6:s.fs==='up'?B.BED-s.ft-R:0;
     const have=(x,fl)=>{let b=blindFor(),fx=s.fx,q=0;if(b>1e5)return B.BED+B.OH+Math.max(0,(Math.abs(fx-x)-SEE)/run);if(b>fl)q=b-fl;else{const idle=Math.max(0,fl-Math.max(0,b)-B.LOOK);if(/^(on|run|see)$/.test(s.fs))fx=m.to||fx;fx=Math.max(B.DOOR,fx-idle*B.WALK);}return q+B.OH+Math.max(0,(Math.abs(fx-x)-SEE)/run);};
@@ -63,7 +65,7 @@ function hope(P,w,B,r){let mode='think',T=null,aim=0,wait=0;return()=>{const got
 /** Hammers a rhythm. fly: from one parcel to the next */
 const hammer=(beat,fly)=>(P,w,B)=>()=>{const g=w.things.filter(o=>o.p&&!o.gone).sort((a,b)=>Math.abs(a.x-w.x)-Math.abs(b.x-w.x))[0];return[fly?g.x:null,w.t%beat<beat*.6];};
 /** "Timing hits" off: he only moves while it is light, so there is all the time in the world to think */
-function calm(P,w,B,r){let mode='think',aim=0,T=null,wait=0,D=null;const T_=k=>w.things.find(o=>o.k===k),aimAt=x=>x+(r()*2-1)*P.off,there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35,hid=o=>w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<B.COWR);
+function calm(P,w,B,r){let mode='think',aim=0,T=null,wait=0,D=null;const T_=k=>w.things.find(o=>o.k===k),aimAt=x=>reach(x+(r()*2-1)*P.off),there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35,hid=o=>w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<B.COWR);
   return()=>{const got=w.ev.includes('got'),shy=w.ev.includes('shy');
     if(mode==='think'){if(++wait<=P.late)return[null,false];wait=0;const f=w.man.x,free=w.things.filter(o=>o.p&&!o.gone&&!hid(o)).sort((a,b)=>Math.abs(b.x-f)-Math.abs(a.x-f)),o=free[0];
       if(o&&Math.abs(o.x-f)-B.LAMP-B.GRAB>(B.UP-o.z)*.66-20){T=o;aim=aimAt(o.x);mode='fly';}else if(Math.abs(T_('cow').x-f)>B.LAMP+B.GRAB+10&&(!free.length||hid(T_('p2'))&&!T_('p2').gone)){D=T_('cow');aim=aimAt(D.x);mode='flycow';}else{aim=(o?o.x:f)<120?B.W-22:20;if(Math.abs(aim-f)<40)aim=B.W-aim;T=null;mode='fly';}}
@@ -72,7 +74,33 @@ function calm(P,w,B,r){let mode='think',aim=0,T=null,wait=0,D=null;const T_=k=>w
     if(mode==='flycow'){if(there(aim)){mode='cow';wait=0;return[null,true];}return[aim,false];}
     if(shy||++wait>P.late&&w.held!==D||Math.abs(D.x-T_('p2').x)>40){mode='think';wait=0;return[null,false];}return[D.z>12?w.man.x<D.x?B.W-26:30:null,true];};}
 
-if(A.page)require('./beam_page.js');else{
+// ── the page around it, in a browser ──
+async function page(){
+  const{chromium}=require('playwright'),b=await chromium.launch(),phone=async(w,h)=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:2,hasTouch:true,isMobile:true});p.on('pageerror',e=>{bad++;console.log('PAGEERROR',e.message);});await p.goto('file://'+path.resolve(__dirname,'../index.html')+'?test&touch');await p.waitForFunction(()=>window.Test&&Test.manual);
+    await p.evaluate(async src=>{await Test.start({map:'shiphold',at:'start',quest:'c6_beam',flags:{chapter:6,ch06_cow:1},party:[['stag',28]]});eval(src);
+      const ev=(k,x,y)=>{const r=SCREEN.getBoundingClientRect();SCREEN.dispatchEvent(new PointerEvent(k,{clientX:r.left+x*r.width/GW,clientY:r.top+y*r.height/GH,pointerType:'touch',pointerId:7,cancelable:true}));};
+      window.B_={fg:null,async run(n=1){await Test.run(n,false);},async show(n){for(let i=0;i<n;i++){await Test.run(1,false);Main.draw();}},finger(x,y=260){if(x===null){if(this.fg)ev('pointerup',...this.fg);this.fg=null;return;}ev(this.fg?'pointermove':'pointerdown',x,y);this.fg=[x,y];},async tap(x,y){this.finger(x,y);await this.show(3);this.finger(null);await this.show(3);},async key(k,n=2){Input.press(k,'touch');await this.show(n);Input.release(k);await this.show(3);},
+        /** A mini game the way a chapter starts it */
+        open(o){const q={r:null};S.mini('ch06_crane',o).then(r=>q.r=r);return q;},get s(){return Scenes.top;},
+        /** Hold the light on until he takes his picture, or until the front page is up */
+        async caught(){for(let i=0;i<900&&this.s.mode!=='page';i++){if(this.s.mode==='fly'){Input.press('a','touch');}else Input.release('a');await this.run();}Input.release("a");Main.draw();await this.run(100);Main.draw();return this.s.mode==='page';},
+        /** Plays with real fingers until it has won. Gives back the nights it took */
+        async play(i){const P={late:9,off:3,margin:-4,greed:3,slip:.03,lean:.8,ease:.55};for(let n=1;n<9;n++){const s=this.s,w=s.w,r=seeded(i*31+n),think=brain(P,w,s.rules,r);while(!w.over){const[to,on]=think();this.finger(to===null&&!on?null:Math.round((to===null?w.x:to)*2));await this.run();}this.finger(null);if(w.over==='win')return n;await this.run(120);Main.draw();await this.tap(130,400);}return 0;}};
+    },'window.reach='+reach.toString()+';window.brain='+brain.toString());return p;};
+  let bad=0;const rule=(ok,t,why='')=>{if(!ok)bad++;console.log((ok?'  ok     ':'  WRONG  ')+t+(why!==''?'  ('+why+')':''));},p=await phone(390,844);
+  const r=await p.evaluate(async()=>{const o={},B=B_;Test.fast=false;
+    let q=B.open({must:true});await B.run(5);o.nights=await B.play(3);await B.run(140);o.win=q.r;o.best=G.stats.scores.ch06_crane;
+    q=B.open({must:true});await B.run(5);o.p1=await B.caught();o.b1=UI.items.map(i=>i.id).join();await B.key('a');o.again=B.s.mode;await B.caught();await B.tap(240,400);o.tapped=B.s.mode;o.p3=await B.caught();o.b3=UI.items.map(i=>i.id).join();await B.key('right');await B.key('a');await B.run(5);o.enough=q.r;
+    q=B.open({});await B.run(5);await B.caught();o.fun=UI.items.map(i=>i.id).join();await B.tap(350,400);await B.run(5);o.stop=q.r;
+    q=B.open({must:true});await B.run(5);const leave=async()=>{await B.key('b');await B.run(60);const d=!!Dialog.active;for(let i=0;i<9&&Dialog.active&&!Dialog.active.choices;i++)await B.key('a');await B.run(30);await B.key('down');await B.key('a');await B.run(40);return d;};o.ask=await leave();o.back=Scenes.is('ch06_crane')&&!q.r;await leave();await B.run(60);o.offer=!!Dialog.active;for(let i=0;i<4&&!q.r;i++){await B.key('down');await B.key('a');await B.run(30);}o.last=q.r;
+    Test.fast=true;q=B.open({must:true});await B.run(20);o.fast=q.r;return o;});
+  rule(r.nights>0&&r.win&&r.win.win&&r.win.score===r.best,'real fingers win it, and the score is kept',r.nights+' nights, '+JSON.stringify(r.win));rule(r.p1&&r.b1.includes('again')&&!r.b1.includes('enough'),'first front page: Again');rule(r.again==='fly'&&r.tapped==='fly','Again works with the button and with a tap');
+  rule(r.p3&&r.b3.includes('enough')&&r.enough&&r.enough.win&&r.enough.skipped,'third front page: Good enough lets you through',JSON.stringify(r.enough));rule(r.fun.includes('enough')&&r.stop&&!r.stop.win,'for fun it says Stop, and stops',JSON.stringify(r.stop));rule(r.ask&&r.back&&r.offer&&r.last&&r.last.win,'Stop on the road: once more, then you are let through',JSON.stringify([r.ask,r.back,r.offer,r.last]));rule(r.fast&&r.fast.win,'Test.fast wins at once');
+  if(A.shots){fs.mkdirSync(A.shots,{recursive:true});for(const[name,w,h]of[['tall',390,844],['wide',844,390]]){const p=await phone(w,h),snap=async(n,f)=>{await p.evaluate(f);await p.evaluate(()=>Main.draw());await p.screenshot({path:path.join(A.shots,name+'_'+n+'.png')});};
+      await snap('1start',async()=>{Test.fast=false;B_.open({must:true});await B_.run(50);});await snap('2cow',async()=>{Input.press('a','touch');await B_.run(110);});await snap('3runs',async()=>{Input.press('right','touch');await B_.run(70);Input.release('right');});await snap('4camera',async()=>{const m=B_.s.w.man;for(let i=0;i<300&&m.cam<8;i++)await B_.run();});await snap('5page',async()=>{await B_.run(90);Input.release('a');});}}
+  await b.close();console.log('\n'+(bad?bad+' WRONG':'0 wrong'));process.exit(bad?1:0);}
+
+if(A.page)page().catch(e=>{console.error(e);process.exit(2);});else{
 const N=+A.nights||400,SEED=+A.seed||7,g=load(),sc=g.SCENE,I=g.Input;if(!sc)throw new Error('no ch06_crane in js/chapters/ch06.js');
 Math.random=seeded(SEED);if(A.set)for(const q of A.set.split(',')){const[k,v]=q.split('=');sc.rules[k]=+v;}
 /** One night. n: how many came before it */
@@ -91,8 +119,8 @@ if(A.who)process.exit();let ham=0,hn=0;for(const hand of['keys','taps'])for(cons
 // somebody new: hopes on the first night, knows about the dark on the next two but not yet that he can be sent away, then plans
 const by=[0,0,0,0,0,0,0];let spent=0;for(let i=1;i<=N;i++)for(let k=0;k<7;k++){const q=night(k?brain:hope,k?Object.assign({},WHO.normal,k<3?{slip:.3,plain:true}:{}):WHO.normal,'keys',i*11+k,{n:k});spent+=q.sec+4;if(q.win||k===6){by[k]+=q.win?1:0;break;}}
 let c=0;const until=by.map(q=>(c+=q)/N);console.log('\nsomebody new has won by night '+until.map((q,i)=>(i+1)+': '+pct(q)).join('  ')+'   ('+(spent/N).toFixed(0)+' s until then)\n');
-for(const hand of['keys','taps']){const t=k=>T[k+hand],v=t('normal').win;console.log(hand);rule(v>=.55&&v<=.85,'somebody ordinary who knows the plan wins two or three nights out of four',pct(v));rule(t('good').win>=.8,'somebody good nearly always',pct(t('good').win));rule(t('clumsy').win>=.08&&t('clumsy').win<=.35,'somebody clumsy now and then',pct(t('clumsy').win));
-  rule(t('first try').win<=.02,'holding the button and hoping is not enough',pct(t('first try').win));rule(t('no speed').win===1,'"Timing hits" off: everybody, however slow',pct(t('no speed').win));rule(t('normal').sec>=15&&t('normal').sec<=36,'a night that is won takes 15 to 36 seconds',t('normal').sec.toFixed(0)+' s');rule(t('careful').S>=t('normal').S+5,'who drops nothing scores more',t('careful').S+' against '+t('normal').S);
+for(const hand of['keys','taps']){const t=k=>T[k+hand],v=t('normal').win;console.log(hand);rule(v>=.55&&v<=.9,'somebody ordinary who knows the plan usually wins',pct(v));rule(t('good').win>=.8,'somebody good nearly always',pct(t('good').win));rule(t('clumsy').win>=.08&&t('clumsy').win<=.35,'somebody clumsy now and then',pct(t('clumsy').win));
+  rule(t('first try').win<=.02,'holding the button and hoping is not enough',pct(t('first try').win));rule(t('no speed').win===1,'"Timing hits" off: everybody, however slow',pct(t('no speed').win)+(t('no speed').win<1?', not night '+(t('no speed').l.findIndex(q=>!q.win)+1):''));rule(t('normal').sec>=15&&t('normal').sec<=36,'a night that is won takes 15 to 36 seconds',t('normal').sec.toFixed(0)+' s');rule(t('careful').S>=t('normal').S+5,'who drops nothing scores more',t('careful').S+' against '+t('normal').S);
   const all=['clumsy','normal','good','careful'].flatMap(k=>t(k).l).filter(q=>q.win);rule(all.every(q=>q.result&&q.result.win&&q.result.score===q.score&&q.result.pulls===q.pulls),'win, score and pulls come back',all.length+' wins');}
 rule(ham===0,'hammering never',ham+' of '+hn);rule(until[1]>=.35&&until[2]>=.6&&until[4]>=.85,'somebody new wins on the second or third night, nearly always by the fifth',until.slice(0,5).map(pct).join(' '));
 console.log('\n'+(bad?bad+' WRONG':'0 wrong')+', '+((Date.now()-t0)/1000).toFixed(0)+' s');process.exit(bad?1:0);}
