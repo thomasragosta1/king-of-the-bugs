@@ -135,7 +135,7 @@ defBug('raft',{
     // legs are drawn fine and behind, eight outlines would be soup
     p.behind=true;for(const q of[[[4,8],[2,4+d],[0,7]],[[6,7],[5,3-d+1],[4,5]],[[8,7],[10,3+d],[11,5]],[[10,8],[14,4-d+1],[15,7]],[[4,9],[1,10],[0,13-d]],[[6,10],[4,12],[4,15-d]],[[8,10],[10,12],[10,14+d]],[[9,9],[14,11],[15,14-d]]])p.path(q,'#54280f');p.behind=false;},
   latin:'Dolomedes fimbriatus',size:'9–22 mm',
-  fact:'Fishes with its feet: it rests them on the water, feels for ripples, then sprints across the surface. Big ones eat actual fish.',
+  fact:'Fishes with its feet: it rests them on the water and feels for ripples. Big ones eat actual fish.',
 });
 
 // Caddisfly larva: a small worried face looking out of a mobile home it built from pebbles.
@@ -170,7 +170,7 @@ defBug('caddis',{
       {a:'#94604a',A:'#c89078',g:'#8f98a4',G:'#ccd4d4',t:'#c4b08c',T:'#f0e0b8',b:'#5c78b0',B:'#a0c0ec',y:'#e8a818',Y:'#fff0a0',k:'#4a3c34',h:'#d8963c',d:'#7a4a1c',w:'#ffffff',e:'#1c1220',l:'#a8621e'});
     for(const x of f?[2,4,6]:[1,3,5])p.line(x,11,x,13,'#a8621e');p.outline();},
   latin:'Limnephilus flavicornis',size:'case up to 25 mm',
-  fact:'Builds its house out of whatever is lying about. An artist once gave some caddisfly larvae gold flakes and pearls, and they built jewellery.',
+  fact:'Builds its house out of whatever is lying about. Give it gold flakes and pearls, and it builds jewelry.',
 });
 
 // Burying beetle: a small undertaker in black and orange, rearing up to announce the arrangements.
@@ -262,7 +262,7 @@ defBug('shroomfly',{
   },
   mini(p,f){const b=ramp('#7a4a5e');p.poly(f?[[7,7],[13,6],[15,8],[9,10]]:[[7,7],[10,1],[14,1],[13,5],[9,9]],'#d8c8f4');for(const x of[5,8,10])p.path([[x,9],[x-1,11],[x-1+(f?1:0),14]],'#c88c38');p.limb([[8,9],[11,10],[13,13]],1.8,1,b);p.ball(7,8,2.6,2.4,b);p.ball(3.5,9.5,1.8,1.8,'#c83c50');p.set(3,9,'#fff');p.line(3,7,1,5,b[1]);p.outline();},
   latin:'Mycetophila fungorum',size:'4–6 mm',
-  fact:'Raised on mushrooms, and it shows. Jack-in-the-pulpit flowers smell like mushrooms just to trick fungus gnats into carrying their pollen.',
+  fact:'Some flowers smell like mushrooms just to trick it into carrying their pollen.',
 });
 
 // ═════════════════════════════ MUSHROOM HOLLOW ═════════════════════════════
@@ -479,7 +479,7 @@ defBug('cicada',{
   mini(p,f){const d=f?1:0;for(const x of[5,8,10])p.line(x,11,x-1+d,14,'#f07a1c');p.ball(9,9,4,2.8,INK);p.ball(5,8,3,3,INK);
     p.poly(f?[[7,6],[12,2],[15,4],[12,8]]:[[7,6],[12,6],[15,10],[14,12],[9,10]],'#f8ecc8');p.path(f?[[7,6],[12,2],[15,4],[12,8],[7,7]]:[[7,6],[12,6],[15,10],[14,12],[9,10],[7,7]],'#e8741c');p.ball(3.5,7,1.6,1.6,'#e8203c');p.set(3,6,'#fff');p.ball(7,5,1,1,'#e8203c');p.outline();},
   latin:'Magicicada septendecim',size:'24–33 mm',
-  fact:'Sits underground for 17 years, counting. Then the whole generation comes up within a few weeks of each other, and they are loud about it.',
+  fact:'Sits underground for 17 years, counting. Then they all come up together, and they are loud about it.',
 });
 
 // Eastern tent caterpillar: crawling out of the picture at you, white racing stripe, blue portholes, terrible hair.
@@ -514,7 +514,7 @@ defBug('tentcat',{
     part(p,q=>q.ball(4.5,9.5,3.4,3.4,b));for(const ex of[1,5]){p.rect(ex,8,3,3,'#fff4d8');p.rect(ex+(ex<3?1:0),9,2,2,'#14142a');}p.set(4,12,'#f8c8a0');p.outline();
     p.behind=true;for(const[x,y]of[[14,3],[11,3],[8,4],[5,4],[2,5]])p.line(x,y,x-1,y-1,'#c87c34');p.behind=false;},
   latin:'Malacosoma americanum',size:'up to 55 mm',
-  fact:'Lives with a couple of hundred brothers and sisters in a silk tent they enlarge together. They leave scent trails so nobody misses dinner.',
+  fact:'Shares a silk tent with a couple of hundred siblings. They leave scent trails so nobody misses dinner.',
 });
 
 // Elephant beetle: a velvet boulder with a trunk. Shy, enormous, plays the drums.
@@ -614,7 +614,7 @@ defBug('atlas',{
     p.path([[6,10],[3,8],[2,4+w]],'#fbe4b4');p.path([[9,10],[12,8],[13,4+w]],'#fbe4b4');p.set(0,2+w,'#f8c878');p.set(1,2+w,'#1c1220');p.set(15,2+w,'#f8c878');p.set(14,2+w,'#1c1220');p.set(4,11,'#d8eee8');p.set(11,11,'#d8eee8');
     p.ball(7.5,11,1.6,3,'#e88840');p.ball(7,7,1.8,1.8,r);p.set(6,7,'#1c1220');p.set(8,7,'#1c1220');p.set(6,6,'#fff');p.outline();},
   latin:'Attacus atlas',size:'wingspan up to 25 cm',
-  fact:'Each wingtip carries a painting of a snake\'s head. When frightened it flaps slowly on the ground so that both snakes appear to be looking for you.',
+  fact:'Each wingtip carries a painting of a snake\'s head. Both snakes appear to be looking for you.',
 });
 
 // Orchid mantis: a pink and white blossom that has started paying attention.
@@ -791,7 +791,7 @@ defBug('hornet',{
   },
   mini(p,f){const d=f?1:0;for(const x of[5,8,11])p.path([[x,10],[x-1,12],[x-2+d,14]],'#a84420');p.ball(12,9,3.4,3,'#fcc028');p.rect(11,7,1,5,'#541c18');p.rect(13,7,1,5,'#541c18');p.ball(8,8.5,2.8,2.8,'#843020');p.poly([[7,6],[11,3-d],[15,5-d],[15,7-d],[9,8]],'#f0c078');p.ball(4,8.5,3,3,'#fcc028');p.rect(2,5,5,2,'#b4502c');p.rect(2,8,1,2,'#2c0c18');p.rect(5,8,1,2,'#2c0c18');p.set(2,8,'#fff');p.line(4,4,1,2,'#843020');p.set(2,12,'#843020');p.outline();},
   latin:'Vespa crabro',size:'18–35 mm',
-  fact:'One of the few wasps that works nights. Up close it is a good deal calmer than its reputation, provided you leave its nest alone.',
+  fact:'One of the few wasps that works nights. Calmer than its reputation, if you leave its nest alone.',
 });
 
 // Queen bee: longer, calmer and shinier than her daughters, in a fur ruff, wearing the beekeeper's blue dot like a sapphire.
@@ -820,7 +820,7 @@ defBug('queenbee',{
   },
   mini(p,f){const d=f?1:0,k='#45241f';for(const x of[5,8,10])p.line(x,11,x-1+d,14,'#d8761c');p.limb([[9,7],[12,9],[14,13]],3,1.4,['#cc6c10','#f4a020','#ffcc50','#fff0a8']);p.line(11,6,10,11,k);p.line(14,8,12,12,k);p.poly([[8,5],[12,3-d],[14,6-d],[10,7]],'#fff8dc');p.ball(7,8,2.6,3,'#f4bc48');p.set(8,5,'#4ca8ff');p.ball(4,6,2.6,2.6,k);p.rect(3,3,3,1,'#ffe088');p.set(4,2,'#ffe088');p.set(3,6,'#fff');p.set(5,6,'#1c1220');p.outline();},
   latin:'Apis mellifera, queen',size:'18–22 mm',
-  fact:'Can lay 1,500 eggs a day, more than her own weight. Beekeepers mark her with a dab of paint so they can find her in the crowd.',
+  fact:'Can lay 1,500 eggs a day, more than her own weight.',
 });
 
 // Crab spider: lemon yellow, arms flung wide. It is either a hug or it isn't.
@@ -852,7 +852,7 @@ defBug('crabspider',{
   mini(p,f){const y='#fcd82c',u=f?-1:0;p.path([[6,9],[3,6+u],[1,3+u]],y);p.path([[6,10],[2,9+u],[1,12+u]],y);p.path([[10,9],[13,6+u],[15,3+u]],y);p.path([[10,10],[14,9+u],[15,12+u]],y);p.path([[6,12],[5,14]],'#e4ac14');p.path([[10,12],[11,14]],'#e4ac14');
     p.ball(8,6,3.6,3.2,['#e4ac14','#fcd82c','#fff078','#fffdd4']);p.line(5,5,6,8,'#e43c64');p.line(11,5,10,8,'#e43c64');part(p,q=>q.ball(8,10.5,2.8,2.2,['#e4ac14','#fcd82c','#fff078']));p.set(7,10,'#3c1020');p.set(9,10,'#3c1020');p.set(7,12,'#e43c64');p.set(8,12,'#e43c64');p.outline();},
   latin:'Misumena vatia',size:'4–10 mm',
-  fact:'Turns white on white flowers and yellow on yellow ones. Going yellow can take her a couple of weeks, so she thinks hard before moving.',
+  fact:'Turns yellow to match a yellow flower. It can take weeks, so she thinks hard before moving.',
 });
 
 // Hummingbird hawk-moth: stands still in mid-air while everything else about it is a blur.

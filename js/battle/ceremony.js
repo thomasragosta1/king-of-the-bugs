@@ -37,14 +37,14 @@
     draw(g){for(const p of this.a){const k=1-p.t/p.life;if(k<.3&&p.t%4<2)continue;if(p.star)Ras.star(g,p.x,p.y,p.s*2.4*Math.min(1,k*2),p.s*.6,4,0,p.c);else Ras.rect(g,p.x,p.y,p.s,p.s,p.c);}}
   }
 
-  /** What the two scenes share: fast mode, holding B, the press that ends it, fading in and out.
+  /** What the two scenes share: fast mode, holding A, B or a finger, the press that ends it, fading in and out.
    *  `now` is the frame of the show (the engine's own scene.t can't be sped up). */
   const ceremony={
     begin(end){this.now=0;this.end=end;this.out=0;this.sp=new Sparks();},
     update(){
       if(fast()){this.settle();Scenes.pop();return;}
       if(this.out){if(++this.out>14)Scenes.pop();return;}
-      const n=Input.held('b')&&this.now<this.end?3:1;
+      const n=(Input.held('a')||Input.held('b')||Input.hold)&&this.now<this.end?3:1;
       for(let i=0;i<n;i++){this.now++;this.tick(this.now);this.sp.update();}
       if(this.now>this.end+10&&(Input.pressed('a')||Input.tap)){Sfx('select');this.out=1;}
     },
@@ -175,7 +175,7 @@
     words(t){
       const say=(s,a)=>{const z=fit(s,440,[26,24,22,20],'bold');X.globalAlpha=a;TO(s,GW/2,340,z,'#fff','center','bold');X.globalAlpha=1;};
       if(t<BLOOM-20){
-        const lines=this.hatch?[[20,'Something is moving in there…'],[GLOW+10,'It wants to come out!']]:[[20,`${this.was} is humming…`],[SILK[0]+36,`${this.was} is spinning itself in.`],[GLOW+10,'Something wonderful is going on in there.']];
+        const lines=this.hatch?[[20,'Something is moving in there…']]:[[20,`${this.was} is spinning itself in!`],[GLOW+10,'Do not open yet.']];
         lines.forEach(([a,s],i)=>{const b=lines[i+1]?lines[i+1][0]:BLOOM-20;if(t>=a&&t<b)say(s,Math.min(seg(t,a,a+8),1-seg(t,b-8,b)));});
       }
       if(t<BLOOM+30)return;

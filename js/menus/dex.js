@@ -33,7 +33,7 @@ Scenes.register('dex',{
   draw(){const n=DEX.filter(id=>G.caught[id]).length,foc=UI.focus.dex||'',cur=foc[0]==='b'?this.list[this.page*20+ +foc.slice(1)]:null;let act=-1,go=-1;
     UI.backdrop('#7a3c3c','#703434');UI.header('BUGDEX',n===DEX.length?'COMPLETE! Every last one.':`${n} caught · ${Math.floor(n/DEX.length*100)}%`);
     this.FILTERS.forEach((f,i)=>{const x=8+i*58,on=this.f===i,foc=UI.isFocus('f'+i),c=TYPES[f]?TYPES[f].col:'#5a6078';cutRect(x,44,56,32,foc?'#f8c838':'#2b1c20',4);cutRect(x+2,46,52,28,on?'#fffaea':mixHex(c,'#101020',.14),3);if(on){X.fillStyle=c;X.fillRect(x+5,69,46,3);}T(f,x+28,65,18,on?INK:'#fff','center');if(UI.hit('f'+i,x,42,56,35,{sfx:'tick'}))go=i;});
-    Page.sheet(8,78,464,322);if(!this.list.length)T('Nothing missing. Nothing at all. Go outside!',GW/2,220,22,Page.PEN,'center');
+    Page.sheet(8,78,464,322);if(!this.list.length)T('Nothing missing. Go outside!',GW/2,220,22,Page.PEN,'center');
     act=Page.grid(this,this.g,(...a)=>this.cell(...a));
     // the line at the bottom describes whatever is highlighted
     let l='',r='';if(cur){l=DexInfo.secret(cur)?'???':G.seen[cur]?BUGS[cur].name:'Not seen yet';r=G.caught[cur]?`caught ${G.caught[cur]}`:G.seen[cur]?'not caught':'';}
@@ -63,8 +63,8 @@ Scenes.register('dexentry',{
     Page.fit(seen?b.name:'???',x,82,200,24,INK,'left','bold');if(seen&&a.latin)Page.fit(a.latin,x,105,200,20,Page.PEN);
     const row=(l,v,y)=>{const ls=wrap(textW(v,20)>144?v.replace(', on a line',',\non a line'):v,144,20).slice(0,2);T(l,x,y,20,Page.RED);ls.forEach((t,i)=>Page.fit(t,x+58,y+i*20,146,20));return ls.length;};
     if(seen){Page.type(b.type,x,114);if(b.rare)T('rare',x+72,130,20,Page.GOLD);const two=row('Size',a.size||'unmeasured',156)>1;row('Home',b.home,two?198:180);const on=(G.fish&&G.fish.got||{})[id];row('Caught',(got?String(got):'not yet')+(on&&got?` · best ${Fish.mm(on.best).replace('.0 ',' ')}`:''),two?238:224);}
-    else{TW_(wrap(secret?'Nobody knows. Nobody has even asked.':'Nobody has written this page yet. That would be your job.',200,20),x,110,22);if(!secret)row(/^Grows/.test(b.home)?'Hint':'Look in',b.home,190);}
-    X.fillStyle=Page.LINE;X.fillRect(24,246,432,2);if(!seen){const line=/on a line/.test(b.home);Page.item(line?'crumbrod':'bugnet',240,316,3);T(line?'Dangle a crumb and see!':'Go and find it!',240,380,22,Page.PEN,'center');return;}
+    else{TW_(wrap(secret?'Nobody knows. Nobody has even asked.':'Nobody has written this page yet.',200,20),x,110,22);if(!secret)row(/^Grows/.test(b.home)?'Hint':'Look in',b.home,190);}
+    X.fillStyle=Page.LINE;X.fillRect(24,246,432,2);if(!seen){const line=/on a line/.test(b.home);Page.item(line?'crumbrod':'bugnet',240,322,3);return;}
     // what it beats, what beats it, and how it grows up (or how it's built, if it never changes)
     const tags=(l,ts,y)=>{T(l,24,y+15,20,Page.PEN);let q=78;for(const t of ts)q+=Page.type(t,q,y)+4;};tags('Beats',TYPES[b.type].strong,260);tags('Fears',DexInfo.weakTo(b.type),286);
     const cy=DexInfo.cycle(id);if(cy.length>1){const step=cy.length>2?98:120,x0=337-(cy.length-1)*step/2;cy.forEach((s,i)=>{const cx=x0+i*step;DexInfo.pic(s,cx,311,1);if(s===id){X.fillStyle='#e8583c';X.fillRect(cx-14,317,28,3);}if(i){Page.glyph('arrow',cx-step/2-4,284,Page.PEN,1.5);T('Lv '+BUGS[cy[i-1]].evo[0],cx-step/2+1,278,18,Page.PEN,'center');}});}

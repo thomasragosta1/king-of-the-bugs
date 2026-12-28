@@ -10,7 +10,7 @@ diff -r index.html "$A/game/index.html" && diff -r style.css "$A/game/style.css"
 [ -f "$A/Assets.car" ] || no "no icon"
 for k in CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName UILaunchScreen:UIColorName KBCloudAvailable KBSite ITSAppUsesNonExemptEncryption; do $P -c "Print :$k" "$A/Info.plist" >/dev/null 2>&1 || no "Info.plist has no $k"; done
 case "$($P -c 'Print :KBSite' "$A/Info.plist")" in https://*/) ;; *) no "the address of the website is missing";; esac
-[ "$($P -c 'Print :MinimumOSVersion' "$A/Info.plist")" = 17.0 ] || no "not for iOS 17.0"
+[ "$($P -c 'Print :MinimumOSVersion' "$A/Info.plist")" = 17.5 ] || no "not for iOS 17.5"
 [ "$($P -c 'Print :UIDeviceFamily' "$A/Info.plist" | tr -dc 0-9)" = 1 ] || no "not for the iPhone alone"
 if grep -a -q 'const r=q=>{const e=document.querySelector' "$A/KingOfTheBugs"; then no "the tests' back door is in the real app"; fi
 [ ! -d "$A/PlugIns" ] && [ ! -d "$A/Frameworks" ] || no "there is something in the app that nobody put there: $(ls "$A/PlugIns" "$A/Frameworks" 2>/dev/null)"

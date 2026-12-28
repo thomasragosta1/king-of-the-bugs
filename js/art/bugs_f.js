@@ -43,7 +43,7 @@ function mini(p,rows,pal,o={}){p.sprite(o.x||0,o.y||0,rows,pal);p.outline('auto'
 
 // Dobsonfly: a smoky tent of wings, and out in front the most impractical jaws in the river.
 defBug('dobsonfly',{latin:'Corydalus cornutus',size:'100–140 mm with wings',
-  fact:'His tusks are too long to give a good bite. He shows them off and wrestles rivals with them. Hers are short, and those do hurt.',
+  fact:'His tusks are too long to give a good bite. Hers are short, and those do hurt.',
   draw(p,f){
     const d=f?1:0,b=['#32242a','#5e463e','#8e7058','#c09c74','#ecd4a4'],dk=['#2a1e24','#46342f','#644c40','#846850'],
       tk=['#48180e','#8a3a12','#c8661a','#f4a03c','#ffe49c'],wn=['#6c6870','#928c90','#b8b2ae','#d8d0c4','#f2ece0'],wf=['#56525c','#746e76','#928c90','#aea8a6'],v='#645a60',l='#2e262e';
@@ -108,7 +108,7 @@ defBug('rattail',{latin:'Eristalis tenax',size:'20 mm, snorkel up to 150 mm',
 
 // Drone fly: a honeybee costume, worn by a fly, with total confidence.
 defBug('dronefly',{latin:'Eristalis tenax',size:'10–15 mm',
-  fact:'A fly: two wings, no sting. People once believed that bees were born from dead oxen. They had probably seen drone flies.',
+  fact:'People once believed that bees were born from dead oxen. They had probably seen drone flies.',
   draw(p,f){
     const d=f?1:0,k=['#1c1018','#33211f','#503626','#745030','#a07c54'],fz=['#6e421c','#a87028','#d49c40','#f0c86c','#ffecb0'],og=['#b84c10','#e87c14','#ffa42c','#ffc860','#ffe8a4'],hm=['#6a4c30','#b08c58','#e4c888','#f8e4b4'],lg=['#1c1018','#3c2620','#64442c','#98703c'],
       E=['#34121a','#54241e','#844026','#b46a38','#e4a868'],wg=['#9cb4c8','#c0d4e0','#dceaf0','#f0f8fc','#ffffff'],v='#9cb4cc',wl='#48608a';
@@ -142,7 +142,7 @@ defBug('dronefly',{latin:'Eristalis tenax',size:'10–15 mm',
 
 // Money spider: the size of a comma, standing on tiptoe, about to be somewhere else.
 defBug('moneyspider',{latin:'Linyphiidae',size:'2–3 mm',
-  fact:'It has no wings, so it flies on threads of silk. Spiders like it have been caught over 4 km up, and have landed on ships far out at sea.',
+  fact:'It has no wings, so it flies on threads of silk. Some have landed on ships far out at sea.',
   draw(p,f){
     const d=f?1:0,k=['#120a10','#24161a','#3e2828','#644438','#a88064'],lg=['#6a3014','#b0601c','#e49a3c','#fcc868','#ffe8ac'],lf=['#3c1c18','#6c3820','#98582a','#b87838'];
     // silk, streaming away on the wind: white with a blue underside, so it shows on grass, on paper and in the sky

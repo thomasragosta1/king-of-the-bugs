@@ -52,9 +52,9 @@
   const TICKS=['Tick. Tick. Tick.','It is ticking. It is probably a clock.','A surprise.'];
   /** The shift. `say` is an announcement: `open` a chute, or `swap` two. Numbers are parcels and the frames you get for each. */
   const SHIFT=[
-    {say:'Good evening. Circles go left. Triangles go right. That is the whole job.',open:{left:'dot',right:'tri'},n:190},{parcels:6,limit:170},
-    {say:'DOWN is now open. Squares live there.',open:{down:'box'},n:130},{parcels:7,limit:145},
-    {say:'UP is now open. Stars go up. So does anything that TICKS, whatever is on it.',open:{up:'star'},n:190},{parcels:8,limit:128,ticks:[2,6]},
+    {say:'Left. Right. That is the whole job.',open:{left:'dot',right:'tri'},n:190},{parcels:6,limit:170},
+    {say:'DOWN is now open.',open:{down:'box'},n:130},{parcels:7,limit:145},
+    {say:'UP is now open. Anything that TICKS goes up.',open:{up:'star'},n:190},{parcels:8,limit:128,ticks:[2,6]},
     {say:'Management has rearranged the chutes. Again.',swap:['left','right'],n:140},{say:'Please sort a little faster. We have only been open for four billion years.',n:120,speed:true},{parcels:9,limit:105,ticks:[3,7]}];
 
   // ── sound ── waiting-room music, one jingle per bar, so it can speed up with the belts and stop dead when they do
@@ -132,11 +132,9 @@
     WAKES.forEach((q,i)=>walk(120+(q[0]-120)*.12,170,Math.atan2(-60,q[0]-120),i%4*.02,q,260,i%3?1:2));return out.sort((a,b)=>a[2]-b[2]);});
 
   MiniFrame.define('sorting',{
-    title:'THE SORTING FLOOR',sub:'Days since last incident: 0',easyNote:'Easy mode: more time, more patience, no rearranging.',
+    title:'THE SORTING FLOOR',sub:'Same stamp, same chute.',
     how:[
-      {name:'Match the stamp',note:'Send it to the chute with that shape.',keys:['left','down','up','right'],touch:'tap the chute',pic(g,t){g.scale(.5,.5);g.drawImage(room(),-70,-70);belt(g,0,100,42,12,-t*.5);const go=ease.in((t%80-36)/40),x=Math.round(52-go*80);g.drawImage(board(1+(t>>3&1)),3,3);g.drawImage(stamp('tri',1),11,8);g.drawImage(parcel('small',0),x,7);g.drawImage(stamp('tri',0),x+12,32);}},
-      {name:'If it ticks, it goes up',note:'Whatever is stamped on it.',keys:['up'],touch:'tap the tube',pic(g,t){g.scale(.5,.5);g.drawImage(room(),-70,-90);g.drawImage(tube(0),24,-36);const z=Math.round(ease.in((t%90-40)/40)*80);g.drawImage(parcel('tick',t>>3&1),28+(t>>2&1),18-z);g.drawImage(stamp('dot',0),40+(t>>2&1),43-z);g.drawImage(tube(1),24,-36);}},
-      {name:'Read the label',note:'Not required. Recommended.',keys:[],touch:'Five complaints and you are out.',pic(g,t){g.scale(.5,.5);g.drawImage(room(),-20,-70);g.drawImage(parcel('mimic',t>>4&1),52,14);g.drawImage(parcel('nephew',t>>4&1),6,14);}},
+      {name:'Send it off',keys:['left','down','up','right'],touch:'tap the chute',pic(g,t){g.scale(.5,.5);g.drawImage(room(),-70,-70);belt(g,0,100,42,12,-t*.5);const go=ease.in((t%80-36)/40),x=Math.round(52-go*80);g.drawImage(board(1+(t>>3&1)),3,3);g.drawImage(stamp('tri',1),11,8);g.drawImage(parcel('small',0),x,7);g.drawImage(stamp('tri',0),x+12,32);}},
     ],
     reset(){
       this.f=0;this.clock=this.clock||0;this.at={};this.jobs=[];this.cur=null;this.gone=[];this.event=null;this.wait=20;this.slide=0;this.say='';this.speed=0;this.bar=0;this.barT=0;this.off=0;

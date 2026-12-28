@@ -25,7 +25,7 @@ const walk=async(...way)=>{const p=World.player;for(const d of way){Input.press(
 const PICTURES={
   // Mossy Woods, chapter 1: wild bugs there are level 4 to 7, a chrysalis opens at 7
   '1-battle':`await place({map:'mossywoods',x:28,y:27,party:[['monarch',9],['stag',9]]});
-    const[me]=G.party;me.xp=Math.round(xpNext(9)*.55);G.hum=60;G.stats.battles=9;G.seen.stag=3;Scenes.push('battle',{kind:'wild',team:[['stag',7]],bg:'forest'});await until(()=>Scenes.top.menu);
+    const[me]=G.party;me.xp=Math.round(xpNext(9)*.55);G.stats.battles=9;G.seen.stag=3;Scenes.push('battle',{kind:'wild',hum:60,team:[['stag',7]],bg:'forest'});await until(()=>Scenes.top.menu);
     const B=Scenes.top;for(const[who,f,hp]of[['foe',B.F.d,.4],['mine',B.F.a,.8]]){f.hp=Math.round(f.max*hp);const h=f.hp/f.max;Object.assign(B.sp[who],{hp:h,hpTo:h,ghost:h});}await Test.run(40);`,
   // the first morning after chapter 1: on the green in Mosswick, on the way to the boardwalk
   '2-mosswick':`await place({map:'mosswick',x:30,y:25,dir:'left',quest:'c2',party:[['ladybug',9]],flags:{chapter:2},frames:240});await walk('left','left','left');`,

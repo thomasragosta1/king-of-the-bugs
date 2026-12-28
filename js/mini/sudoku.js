@@ -17,17 +17,17 @@ const Customs=(()=>{
   /** box:[wide,high] of one box. open/done = what the crew says; at = after that many stamps. */
   const PAGES=[
     {title:'SECTION A: GOODS',box:[2,2],rows:['m.bs','sb..','p..b','b.pm'],
-      open:[['eng','The customs form. Nobody *finishes* it. It isn\'t that sort of form.'],['cmd','One of each in every row, every column and every box. That is the *LAW*.']],
+      open:[['eng','Nobody *finishes* this form. It isn\'t that sort of form.']],
       at:{2:[['eng','Careful. That ink is older than your moon.']],4:[['cmd','It is… filling it in. With *answers*.']]},
-      done:[['eng','Page one. Fine. Beginner\'s luck. The last crew got that far.']]},
+      done:[['eng','Page one. The last crew got that far.']]},
     {title:'SECTION B: MORE GOODS',box:[2,2],rows:['p..s','.bp.','b...','m...'],
       open:[['cmd','There is a page *two*?'],['eng','There is always a page two.']],
-      at:{3:[['eng','I\'m not nervous. *You\'re* nervous. Stop filling things in.']],7:[['eng','We don\'t even know if there *is* a page three.']]},
+      at:{3:[['eng','I\'m not nervous. *You\'re* nervous.']],7:[['eng','We don\'t even know if there *is* a page three.']]},
       done:[['cmd','Nobody has *ever* got to page three.']]},
     {title:'SECTION C: DO NOT READ',box:[3,2],rows:['..pmb.','..os..','bpm.cs','.ocbm.','p.sco.','.cbp.m'],
       open:[['eng','Page three. It\'s… beautiful. Why is there *coffee* on it?'],['cmd','DOC added that box. We don\'t talk about DOC.']],
       at:{4:[['cmd','It smells of paper. *Fresh* paper. I feel faint.']],8:[['eng','CMD. It\'s doing it. It\'s actually *doing* it.']],11:[['cmd','Nobody breathe.'],['eng','We don\'t breathe.']],13:[['eng','One box. ^One box.^ One box. One box.']]},
-      done:[['cmd','A complete customs form. I\'ve only ever seen *drawings*.']]},
+      done:[['cmd','A finished form. I\'ve only ever seen *drawings*.']]},
   ];
   /** Rows, columns and boxes as lists of cell numbers: [{kind,cells}] */
   function unitsOf(n,[bw,bh]){const u=[],seq=[...Array(n).keys()],across=n/bw;
@@ -97,7 +97,7 @@ const Customs=(()=>{
     select(i){this.sel=i;UI.setFocus('c'+i,SCOPE);},
     /** From the grid to the stamps, for d-pad and A. Taps can use the stamps at any time. */
     toStamps(){if(this.p.g[this.sel]>=0){Sfx('deny');this.say([['eng','That box is done. Leave it. *Leave* it.']]);return;}this.setMode('pick');UI.setFocus('s'+this.lastStamp,SCOPE);Sfx('select');},
-    stamp(v){const p=this.p,i=this.sel;if(p.g[i]>=0){Sfx('deny');this.say([['cmd','Choose an *empty* box first. Then a stamp.']]);return;}
+    stamp(v){const p=this.p,i=this.sel;if(p.g[i]>=0){Sfx('deny');this.say([['cmd','An *empty* box, please.']]);return;}
       this.lastStamp=v;this.setMode('play');this.select(i);const no=Customs.objection(p,i,v);if(!no){this.place(i,v);return;}
       this.flash={i,v,cells:no.cells,t:0};Sfx('deny');this.say([['eng',no.text+GRUMBLES[this.wrong++%GRUMBLES.length]]]);},
     place(i,v){const p=this.p;p.g[i]=v;this.born[i]=this.t;this.filled++;this.idle=0;Sfx('stamp');Input.buzz(18);
@@ -193,14 +193,13 @@ const Customs=(()=>{
     drawSpeech(){const c=this.cap;if(!c)return;const who=CAST[c.who],n=c.lines.length;cutRect(6,320,84,84,'#262a3c',5);cutRect(10,324,76,76,'#5ab8b0',3);Dialog.pic(who.sprite,10,324,{t:this.t,n:c.n,pages:[c.lines],i:0});
       cutRect(10,382,76,18,'rgba(18,22,42,.85)',1);T(who.name,48,397,18,'#fff','center','bold');UI.panel(94,320,380,84,'box');Dialog.rich(c.lines,112,n>2?341:n>1?355:368,Math.floor(c.n),c.t);},
 
-    drawHowto(){X.fillStyle='rgba(8,10,26,.72)';X.fillRect(0,0,GW,GH);const x=26,y=26,w=428,h=376,t=this.t;UI.panel(x,y,w,h,'box');H('THE CUSTOMS FORM',GW/2,y+38,16,INKY,'center');T('Every symbol goes once in each…',GW/2,y+66,22,INK,'center');
+    drawHowto(){X.fillStyle='rgba(8,10,26,.72)';X.fillRect(0,0,GW,GH);const x=26,y=26,w=428,h=376,t=this.t;UI.panel(x,y,w,h,'box');H('THE CUSTOMS FORM',GW/2,y+38,16,INKY,'center');T('One of each in every…',GW/2,y+66,22,INK,'center');
       const g=[0,1,2,3,2,3,0,1,1,0,3,2,3,2,1,0]; // a finished 4×4, with one row, one column and one box lit up
       [['row',i=>i>>2===1],['column',i=>i%4===2],['box',i=>i%4<2&&i<8]].forEach(([name,lit],k)=>{const gx=x+22+k*132,gy=y+80;cutRect(gx-3,gy-3,126,126,INKY,3);
         let order=0;for(let i=0;i<16;i++){const on=lit(i),cx=gx+(i%4)*30,cy=gy+(i>>2)*30,hop=on&&Math.floor(t/14)%6===order++?-3:0;X.fillStyle=on?'#ffe480':'#eceee0';X.fillRect(cx+1,cy+1,28,28);X.globalAlpha=on?1:.2;drawSym(g[i],cx+15,cy+15+hop,1.5);X.globalAlpha=1;}
         X.fillStyle=INKY;X.fillRect(gx+59,gy,2,120);X.fillRect(gx,gy+59,120,2);T(name,gx+60,gy+145,22,'#c8372c','center');});
       const ty=y+254;if(Input.mode==='touch')T('Tap an empty box, then tap a stamp.',GW/2,ty,22,INK,'center');
       else{let hx=x+34;for(const d of['up','down','left','right'])hx+=Arcade.cap(hx,ty-6,d);T('choose a box',hx+2,ty,22,INK);hx+=textW('choose a box',22)+20;hx+=Arcade.cap(hx,ty-6,'a');T('pick a stamp',hx,ty,22,INK);}
-      T('Stuck? NAV gives free hints. He has time.',GW/2,ty+28,20,'#5a6080','center');
       UI.btn('go',GW/2-80,y+h-70,160,46,this.cap?'Carry on':'Start',{color:'#a8e0a0',size:24});},
   });
 })();

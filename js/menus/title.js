@@ -239,10 +239,13 @@ function beginStory(slot){
 }
 /** Load a slot and step into the world. Saves that never got past the opening (or came from the old game) begin at the beginning. */
 async function playSlot(n){
-  if(loading)return;if(!Opts.helpSet&&Save.info(n)&&!await Scenes.push('guidance'))return;   // saves from before there was a choice are asked once
+  if(loading)return;const s=Save.info(n);let who=null;
+  for(;s;){   // saves from before there was a choice are asked once: who you are, if the story hasn't begun, and how much help
+    if(s.nobody&&!(who=await Scenes.push('hero',{who})))return;
+    if(Opts.helpSet||await Scenes.push('guidance',who?Object.assign({},s,{who}):s))break;if(!who)return;}
   loading=true;Sfx('powerup');Fx.irisAt(GW/2,GH/2);await Fx.to(1,26,'#000','iris');loading=false;
   if(!Save.load(n)){UI.toast('That save could not be read.');Fx.to(0,16,'#000','iris');return;}
-  if(!G.quest&&!G.flags.gameDone){Fx.cover=0;await Scenes.push('prologue');beginStory(n);return;}
+  if(!G.quest&&!G.flags.gameDone){if(who)G.who=who;Fx.cover=0;await Scenes.push('prologue');beginStory(n);return;}
   if(!MAPS[G.map])Object.assign(G,G.rest&&MAPS[G.rest.map]?G.rest:{map:'dept',x:undefined,y:undefined});
   Scenes.reset('world',{map:G.map,x:G.x,y:G.y,dir:G.dir});
   if(!World.ground(World.player.x,World.player.y))World.place(World.player,...World.map.start);   // the map changed since this was saved
@@ -253,14 +256,17 @@ async function playSlot(n){
 App.play=playSlot;
 let loading=false;
 async function newGame(){
-  if(!Save.works()&&!await Scenes.push('confirm',App.on?{title:'NOTHING CAN BE SAVED',text:'You can play, but nothing will be kept. Your iPhone may be *full.* Make some room, then open the game again.',yes:'Play anyway',no:'Back'}
+  if(!Save.works()&&!await Scenes.push('confirm',App.on?{title:'NOTHING CAN BE SAVED',text:'You can play, but nothing will be kept. Your iPhone may be *full.*',yes:'Play anyway',no:'Back'}
     :{title:'THIS BROWSER CANNOT SAVE',text:'You can play, but nothing will be kept. A *private window* or a full phone does that.',yes:'Play anyway',no:'Back'}))return;
-  let slot=0;if(Save.any())slot=await Scenes.push('slots',{mode:'new'});if(slot===null||slot===undefined)return;
-  App.hold=slot;   // nothing from iCloud may move in here while a name is being chosen
-  const was=[Opts.help,Opts.arrows,Opts.helpSet];if(!await Scenes.push('guidance')){App.hold=null;Cloud.look();return;}   // no new game after all: now iCloud may
-  const name=await Scenes.push('naming',{});if(!name){App.hold=null;Cloud.look();[Opts.help,Opts.arrows,Opts.helpSet]=was;saveOpts();return;}   // no new game after all: the other saves keep the guide they had
-  await Fx.to(1,20);Fx.cover=0;await Scenes.push('prologue');
-  G=freshState();G.name=name;beginStory(slot);
+  // Who, where, how much help, which name. B goes one question back, and before the first one back to the title
+  const was=[Opts.help,Opts.arrows,Opts.helpSet],clear=()=>{if(App.hold!==null){App.hold=null;Cloud.look();}};let who=null,slot=0,name=null;
+  const ASK=[async()=>{clear();who=await Scenes.push('hero',{who});return who;},
+    async on=>{clear();if(Save.any()){const n=await Scenes.push('slots',{mode:'new'});if(n===null||n===undefined)return false;slot=n;}else{slot=0;if(!on)return false;}App.hold=slot;return true;},   // nothing from iCloud may move in here while a name is being chosen
+    ()=>Scenes.push('guidance',{who}),
+    async()=>{name=await Scenes.push('naming',{});return name;}];
+  for(let i=0,on=true;i<ASK.length;i+=on?1:-1){if(i<0){[Opts.help,Opts.arrows,Opts.helpSet]=was;saveOpts();return;}on=!!await ASK[i](on);}   // i<0: no new game after all, the other saves keep the guide they had
+  await Fx.to(1,20);Fx.cover=0;G=freshState();G.name=name;G.who=who;await Scenes.push('prologue');
+  beginStory(slot);
 }
 
 // ═════════ SCENE: TITLE ═════════
@@ -313,22 +319,55 @@ Scenes.register('title',{
 /** Dimmed meadow used behind the other start-up screens */
 function dusk(a=.55){clock++;Meadow.draw(clock);X.globalAlpha=a;X.fillStyle='#141238';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
 
+// ═════════ SCENE: WHO YOU ARE ═════════
+// push('hero',{who}) → 'guy', 'girl' or null to go back. The first question of a new game. Nobody is chosen when you come in (unless you come back
+// to it), so nobody is the normal one: left or right takes a step forward, A or a tap means it.
+const _shade=new Map(),shade=(im,a)=>{const k=im;let c=_shade.get(k);if(!c){if(_shade.size>40)_shade.clear();c=makeCanvas(im.width,im.height);const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle='#141238';g.fillRect(0,0,c.width,c.height);_shade.set(k,c);}return c;};
+Scenes.register('hero',{
+  TWO:['guy','girl'],
+  enter(a){this.who=a.who||null;this.got=null;this.g=0;this.call=0;this.fwd=this.TWO.map(w=>w===this.who?1:0);this.gear=freshState().gear;},
+  choose(w){if(this.got)return;this.who=this.got=w;this.g=0;Sfx('caught');Input.buzz(20);},
+  step(w){if(w===this.who)return;this.who=w;Sfx('tick');},
+  // the second tap of a double tap comes in here: whoever stands under it was not chosen
+  calm(){return this.t<33;},
+  update(){if(this.call)this.call--;this.TWO.forEach((w,i)=>{this.fwd[i]+=((w===this.who?1:0)-this.fwd[i])*.25;});
+    if(this.got){if(++this.g>54)Scenes.pop(this.got);return;}
+    if(Input.pressed('b')){Sfx('back');Scenes.pop(null);return;}
+    if(Input.repeat('left'))this.step('guy');else if(Input.repeat('right'))this.step('girl');
+    if((Input.pressed('a')||Input.pressed('start'))&&!this.calm()){if(this.who)this.choose(this.who);else if(!this.call){this.call=26;Sfx('tick');}}},   // A before anybody is chosen: both of them jump up and down
+  draw(){dusk(.34);
+    // a hill of their own, with a light on whoever has stepped forward
+    X.fillStyle='#234a48';X.beginPath();X.ellipse(GW/2,470,330,128,0,0,TAU);X.fill();X.fillStyle='#3a7a50';X.beginPath();X.ellipse(GW/2,476,326,128,0,0,TAU);X.fill();X.fillStyle='#2f6848';for(let i=0;i<40;i++){const x=hash2(i,31)*GW,d=Math.abs(x-GW/2)/GW;X.fillRect(x|0,(358+d*52+hash2(i,32)*36)|0,8,4);}
+    this.TWO.forEach((w,i)=>{const cx=i?348:132,f=this.fwd[i],me=w===this.who,out=this.who&&!me,g=this.got&&me?this.g:0,k=4,foot=380+Math.round(f*2)*4;
+      if(f>.05){X.globalAlpha=f*.5;X.fillStyle='#fff0a8';X.beginPath();X.ellipse(cx,foot-2,104,19,0,0,TAU);X.fill();X.globalAlpha=f*.6;X.beginPath();X.ellipse(cx,foot-2,76,13,0,0,TAU);X.fill();}
+      X.globalAlpha=.32;X.fillStyle='#0c1830';X.beginPath();X.ellipse(cx,foot-3,g?44:54,9,0,0,TAU);X.fill();X.globalAlpha=1;
+      // breathing, blinking, and jumping for joy
+      const t=clock+i*71,hop=g?Math.abs(Math.sin(g/54*Math.PI*2))*36:this.call?Math.abs(Math.sin(this.call/26*Math.PI*2))*14:0,glad=g||(this.got&&this.g>8)||this.call,face=glad?'glad':t%170<7||(t%470>14&&t%470<21)?'blink':undefined;
+      const o={who:w,gear:this.gear,pose:g>3?'joy':undefined,face},im0=Chars.standing(o),im=out?shade(im0,.42):im0,x=Math.round(cx-48*k),y=Math.round((foot-94*k-hop)/2)*2,cut=60,b=!hop&&(t%104)<52?k:0;
+      X.save();if(!i){X.translate(cx*2,0);X.scale(-1,1);}   // they look at each other
+      X.drawImage(im,0,cut,96,96-cut,x,y+cut*k,96*k,(96-cut)*k);X.drawImage(im,0,0,96,cut,x,y+b,96*k,cut*k);X.restore();
+      if(me&&!g){const ay=88+Math.round(Math.sin(clock*.1)*2)*2;for(const[c,d]of[['#1c2030',0],['#f8d048',3]]){X.fillStyle=c;X.beginPath();X.moveTo(cx-17+d*1.6,ay-2+d);X.lineTo(cx+17-d*1.6,ay-2+d);X.lineTo(cx,ay+18-d*1.4);X.fill();}}
+      if(g)for(let j=0;j<16;j++){const a=j/16*TAU+.2,q=ease.out(Math.min(1,g/34)),r=60+q*(80+hash2(j,33)*50),s=g>40?2:j%3?6:8;if(g>50&&j%2)continue;X.fillStyle=['#ffe860','#ffffff','#80ffe0','#ffa0c0'][j%4];X.fillRect(Math.round((cx+Math.cos(a)*r)/2)*2,Math.round((foot-170+Math.sin(a)*r*1.1+q*q*18)/2)*2,s,s);}
+      if(UI.hit(w,i?244:8,44,228,358,{nofocus:true,sfx:' '})&&!this.calm())this.choose(w);});
+    UI.header('WHO ARE YOU?');UI.footer([['a','Choose'],['b','Back']]);},
+});
+
 // ═════════ SCENE: GUIDE ON OR OFF ═════════
-// push('guidance') → true once a card was picked (Opts.guide holds which), null to go back. Asked at every new game; Options can change it later.
+// push('guidance',{who,gear}) → true once a card was picked (Opts.guide holds which), null to go back. Asked at every new game; Options can change it later.
 Scenes.register('guidance',{
-  enter(){UI.setFocus(Opts.helpSet&&!Opts.help?'off':'on','guidance');},
+  enter(a){this.you={who:a.who,gear:a.gear||freshState().gear};UI.setFocus(Opts.helpSet&&!Opts.help?'off':'on','guidance');},
   update(){if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}},
   put(v){Opts.guide=v?'on':'off';saveOpts();Sfx('select');Scenes.pop(true);},
   draw(){dusk();UI.header('HOW DO YOU WANT TO PLAY?');
-    const C=[['on','GUIDE ON','#3a78b8','An arrow shows the way, and the top of the screen says what to do.'],['off','GUIDE OFF','#b8583c','No arrow and no goals. Talk to people to find out what to do.']];
-    C.forEach(([id,name,col,text],i)=>{const x=16+i*228,y=54,w=220,h=300,on=UI.isFocus(id);
+    const C=[['on','GUIDE ON','#3a78b8','Follow the arrow.'],['off','GUIDE OFF','#b8583c','No arrow. Ask around.']];
+    C.forEach(([id,name,col,text],i)=>{const x=16+i*228,y=70,w=220,h=248,on=UI.isFocus(id);
       UI.panel(x,y,w,h,'card',{bg:on?'#fffdf0':'#dcdccf',line:on?'#f8c838':'#2b3044'});cutRect(x+10,y+10,w-20,124,'#2b3044',4);this.scene(x+13,y+13,w-26,118,i===0,on);
       cutRect(x+10,y+144,w-20,34,col,4);H(name,x+w/2,y+167,12,'#fff','center');wrap(text,w-32,22).forEach((l,j)=>T(l,x+w/2,y+206+j*25,22,INK,'center'));if(on)UI.cursor(x-2,y+160);
-      if(UI.hit(id,x,y,w,h))this.put(i===0);});
-    T('You can change this any time in Options.',GW/2,386,20,'#fff8d8','center');UI.footer([['a','Choose'],['b','Back']]);},
+      if(UI.hit(id,x,y,w,h,{sfx:this.t<33?' ':'select'})&&this.t>32)this.put(i===0);});   // not with the second tap of a double tap
+    T('You can change your mind in Options.',GW/2,356,20,'#fff8d8','center');UI.footer([['a','Choose'],['b','Back']]);},
   /** The same meeting twice: once with all the help on, once with just two people talking */
   scene(x,y,w,h,help,on){const t=on?clock:0,k=2;X.save();X.beginPath();X.rect(x,y,w,h);X.clip();X.fillStyle='#8cd068';X.fillRect(x,y,w,h);X.fillStyle='#7cc058';for(let i=0;i<14;i++)X.fillRect(x+Math.floor(hash2(i,1)*w/4)*4,y+Math.floor(hash2(i,2)*h/4)*4,8,4);X.fillStyle='#e0c088';X.fillRect(x,y+82,w,26);X.fillStyle='#c8a068';X.fillRect(x,y+108,w,2);
-    X.translate(x,y);X.scale(k,k);const f=on?(t>>4)%4:0;Chars.draw(X,'player',help?26:32,49,'right',help?f:0,{});Chars.draw(X,'margo',help?74:64,49,'left',0,{});
+    X.translate(x,y);X.scale(k,k);const f=on?(t>>4)%4:0;Chars.draw(X,'player',help?26:32,49,'right',help?f:0,this.you);Chars.draw(X,'margo',help?74:64,49,'left',0,{});
     if(help){const b=Math.sin(t*.1)*2;X.fillStyle='#1c2030';X.beginPath();X.moveTo(67,17+b);X.lineTo(81,17+b);X.lineTo(74,26+b);X.fill();X.fillStyle='#f8d048';X.beginPath();X.moveTo(69.5,18+b);X.lineTo(78.5,18+b);X.lineTo(74,24+b);X.fill();X.fillStyle='rgba(18,20,34,.86)';X.fillRect(4,3,62,10);X.fillStyle='#f8d048';X.fillRect(7,5,2,4);X.fillRect(7,10,2,1);X.fillStyle='#fff';for(const[a,q]of[[12,14],[28,9],[39,20]])X.fillRect(a,7,q,2);}
     else{X.fillStyle='#1c2030';X.fillRect(38,3,50,20);X.fillRect(60,23,6,3);X.fillStyle='#fff';X.fillRect(39,4,48,18);X.fillRect(61,22,4,3);const n=on?(t>>3)%12:12;X.fillStyle='#5a6078';[[42,8,18],[62,8,20],[42,13,9],[53,13,24],[42,18,16]].forEach(([a,q,l],i)=>{if(i*2<n)X.fillRect(a,q,l,2);});}
     X.restore();},
@@ -376,10 +415,10 @@ Scenes.register('savecode',{
   APPLE:/iP(hone|ad|od)|Mac/.test(navigator.userAgent),
   enter(a){this.copying=a.n!==undefined;this.got=undefined;const el=this.el=document.createElement('div');el.id='code';el.innerHTML='<p></p><textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><div><button></button><button></button><button>Back</button></div>';
     [this.words,this.box]=el.children;[this.send,this.go,this.no]=el.lastChild.children;
-    if(this.copying){const share=App.on||typeof navigator.share==='function',to=this.APPLE||App.on?'Send to Notes':'Share it',back='\n\nPlayed more? Get a new one.';this.box.readOnly=true;this.box.value=Save.letter(a.n);this.go.textContent='Copy';this.send.textContent=to;
-      this.words.textContent=(!share?'This code is your game up to now. Copy it and paste it into your notes.':this.APPLE||App.on?'This code is your game up to now. Tap Send to Notes, then pick Notes in the list.':'This code is your game up to now. Share it to your notes, or send it to yourself.')+back;
+    if(this.copying){const share=App.on||typeof navigator.share==='function',to=this.APPLE||App.on?'Send to Notes':'Share it',back='\n\nPlayed on? Get a new one.';this.box.readOnly=true;this.box.value=Save.letter(a.n);this.go.textContent='Copy';this.send.textContent=to;
+      this.words.textContent=(!share?'This is your whole game. Copy it into your notes.':this.APPLE||App.on?'This is your whole game. Tap Send to Notes, then pick Notes in the list.':'This is your whole game. Share it to your notes, or to yourself.')+back;
       if(!share)this.send.remove();}
-    else{this.send.remove();this.words.textContent='Open the note with your save code and copy all of it. Then come back and tap Paste.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
+    else{this.send.remove();this.words.textContent='Copy the whole note with your code in it. Then tap Paste.';this.go.textContent='Paste';this.box.oninput=()=>{this.go.textContent=this.box.value.trim()?'Use it':'Paste';};}
     // the tap that opened this screen arrives a second time as a click, on whatever is under it by then
     this.send.onclick=()=>{if(this.t>20)this.share();};this.go.onclick=()=>{if(this.t>20)this.act();};this.no.onclick=()=>{if(this.t>20)this.got=null;};
     el.onkeydown=e=>{if(e.target!==this.box)return;e.stopPropagation();if(e.key==='Escape')this.got=null;else if(e.key==='Enter'&&e.target===this.box){e.preventDefault();this.act();}};
@@ -389,14 +428,14 @@ Scenes.register('savecode',{
   leave(){document.removeEventListener('click',this.pad);this.el.remove();SCREEN.focus();},
   /** Only ever from the button itself: it has to be a real tap. Closing the list again is not a mistake. */
   share(){if(this.busy)return;this.busy=true;let p;try{p=App.on?App.share(this.box.value).then(r=>{if(r!=='done')throw{name:r==='cancel'?'AbortError':r};}):navigator.share({text:this.box.value});}catch(e){p=Promise.reject(e);}
-    p.then(()=>{this.busy=false;this.send.textContent='Sent!';Sfx('save');},e=>{this.busy=false;if(e&&e.name==='AbortError')return;Sfx('deny');this.words.textContent='That did not open. Tap Copy instead, then paste it into your notes.';});},
+    p.then(()=>{this.busy=false;this.send.textContent='Sent!';Sfx('save');},e=>{this.busy=false;if(e&&e.name==='AbortError')return;Sfx('deny');this.words.textContent='That did not open. Tap Copy instead.';});},
   act(){const clip=App.on?{writeText:t=>App.copy(t).then(ok=>{if(!ok)throw 0;}),readText:App.paste}:navigator.clipboard,box=this.box,own=App.on?'That did not work. ':'This browser wants you to do it: ';
     if(this.copying){if(!App.on)box.focus();if(!App.on){box.select();box.setSelectionRange(0,box.value.length);}let ok=false;try{ok=!App.on&&document.execCommand('copy');}catch(e){}
       const done=y=>{this.go.textContent=y?'Copied!':'Copy';if(y){box.blur();this.words.textContent='Copied. Now paste it into a new note.\n\nTo get your game back: title screen, Load, Use a save code.';}else this.words.textContent=own+(App.on?'Hold your finger on the code, then choose Select All and Copy.':'the code is selected, so choose Copy.');Sfx(y?'save':'deny');};if(clip&&clip.writeText)clip.writeText(box.value).then(()=>done(true),()=>done(ok));else done(ok);return;}
     if(!box.value.trim()){const no=()=>{Sfx('deny');box.focus();this.words.textContent=own+(App.on?'Hold your finger on the white box, then choose Paste.':Input.mode==='touch'?'hold your finger on the white box, then choose Paste.':'click in the white box and paste your code there.');};
-      if(clip&&clip.readText)clip.readText().then(t=>{box.value=t;if(t.trim())this.act();else{Sfx('deny');this.words.textContent=App.on?'Nothing came through. Open your note, copy all of it, then come back and tap Paste. If your iPhone asks, allow it.':'There is nothing to paste yet. Open your note, copy all of it, then come back and tap Paste.';}},no);else no();return;}
+      if(clip&&clip.readText)clip.readText().then(t=>{box.value=t;if(t.trim())this.act();else{Sfx('deny');this.words.textContent=App.on?'Nothing came through. Copy the whole note first, then tap Paste. If your iPhone asks, allow it.':'Nothing to paste yet. Copy the whole note first, then tap Paste.';}},no);else no();return;}
     const d=Save.decode(box.value),later=d&&d.v>SAVE_V;if(d&&!later){this.got=d;return;}Sfx('deny');box.value='';box.oninput();   // later: this version would throw away what it doesn't know
-    this.words.textContent=later?'This code is from a newer version of the game. '+(App.on?'Update the game':'Reload this page')+', then try again.':'That isn\'t a whole save code. Copy the whole note, right down to the end, and try again.';},
+    this.words.textContent=later?'This code is from a newer version of the game. '+(App.on?'Update the game':'Reload this page')+', then try again.':'That isn\'t a whole code. Copy the note right down to the end.';},
   update(){if(this.got!==undefined){if(!this.got)Sfx('back');Scenes.pop(this.got);return;}if(Input.pressed('b')){Sfx('back');Scenes.pop(null);}else if(Input.pressed('a')&&Input.mode!=='touch')this.act();},
   draw(){dusk();UI.header(this.copying?'SAVE CODE':'USE A SAVE CODE');this.el.style.fontSize=SCREEN.clientWidth/GW*22+'px';
     if(Input.mode==='keys'&&document.activeElement===this.box){UI.footer([]);T('Enter: '+this.go.textContent.toLowerCase()+'     Esc: back',16,GH-9,20,'#d8dcf0');}else UI.footer([['a',(Input.mode==='touch'&&this.send.isConnected?this.send:this.go).textContent],['b','Back']]);},
@@ -408,7 +447,7 @@ Scenes.register('savecode',{
 // as buttons after an arrow key has been used. The wristband suggests a name, so the first press may simply take it.
 const KEYROWS=['ABCDEFGHI','JKLMNOPQR',"STUVWXYZ-"];
 Scenes.register('naming',{
-  enter(a){this.max=a.max||10;this.value=(a.value||'').slice(0,this.max);this.bug=a.bug;this.title=a.title||(a.bug?'NICKNAME':'WHO ARE YOU?');this.suggest=a.suggest||(a.bug?['Crumb','Duke','Pudding','Zip']:['ROBIN','WREN','JUNE','MOTH']);this.small=false;this.typing=true;this.shake=0;
+  enter(a){this.max=a.max||10;this.value=(a.value||'').slice(0,this.max);this.bug=a.bug;this.title=a.title||(a.bug?'NICKNAME':'YOUR NAME?');this.suggest=a.suggest||(a.bug?['Crumb','Duke','Pudding','Zip']:['ROBIN','WREN','JUNE','MOTH']);this.small=false;this.typing=true;this.shake=0;
     UI.setFocus(this.bug||a.value!==undefined?'kA':'ok','naming');Input.capture=e=>this.key(e);},
   leave(){Input.capture=null;},
   /** Real keyboard. Returns true when the key was used up here. */
@@ -432,7 +471,7 @@ Scenes.register('naming',{
     if(UI.btn('del',205,y,104,42,'Delete',{color:'#f0c0b0',size:22,sfx:' '}))this.del();
     if(UI.btn('ok',317,y,146,42,'Done',{color:'#a8e0a0',size:26,sfx:' '})&&this.t>20)this.ok();
     // while the real keyboard is in use the button letters are just letters, so no button hints then
-    if(this.typing&&Input.mode==='keys'){UI.footer([]);T('Just type, then press Enter. The arrow keys work too.',12,GH-7,20,'#f8f6e8');}
+    if(this.typing&&Input.mode==='keys'){UI.footer([]);T('Type a name, then Enter.',12,GH-7,20,'#f8f6e8');}
     else UI.footer([['a','Choose'],['b',this.value?'Delete':'Back'],['start','Done']]);
   },
   /** The name in boxes, one per letter. A grey suggestion shows while it is empty. */
@@ -447,11 +486,18 @@ Scenes.register('naming',{
 });
 
 // ═════════ SCENE: PROLOGUE ═════════
-// Vignettes are 240×144 px pictures at 2×, letterboxed, with one line of story beneath each.
+// Vignettes are 240×144 px pictures at 2×, letterboxed, with one line of story beneath each. It goes on by itself; a press goes on sooner.
+// on: the second half of a picture's show has begun (the hum in the grass, the light over the hollow)
 const PIC_W=240,PIC_H=144,NIGHT=['#0e1034','#161a48','#20285e','#2c3a76','#3c5290','#5070a4'];
 const _pic={};
-/** Paint once, keep. name → canvas(es) */
-const pic=(name,fn)=>_pic[name]||(_pic[name]=fn());
+/** Paint once, keep. name → canvas(es). A picture with you in it is painted for the one you are: pic('room'+me(),…) */
+const pic=(name,fn)=>_pic[name]||(_pic[name]=fn()),me=()=>Chars.whoIs(),girl=()=>me()==='girl';
+/** Her ponytail in the light of these nights: pts from the tie to the tip, r at its thickest. Thin where it is tied, thick right after that, and it ends in a point */
+const HAIR_N=['#161a3c','#363e70','#5a70a8'],HAIR_B=['#161a3c','#262c54','#363e70','#485690','#5a70a8'];
+function nightTail(p,pts,r){const n=pts.length-1,at=t=>{const i=Math.min(n-1,Math.floor(t*n)),u=t*n-i,q=[pts[Math.max(0,i-1)],pts[i],pts[i+1],pts[Math.min(n,i+2)]];return[0,1].map(k=>.5*(2*q[1][k]+(q[2][k]-q[0][k])*u+(2*q[0][k]-5*q[1][k]+4*q[2][k]-q[3][k])*u*u+(3*q[1][k]-q[0][k]-3*q[2][k]+q[3][k])*u*u*u));};
+  const fat=t=>r*(t<.3?.6+t*1.33:1-Math.pow((t-.3)/.7,1.5)*.95);
+  for(const[c,k,dy]of[[HAIR_N[0],1.1,0],[HAIR_N[1],0,0],[HAIR_N[2],-1,-1]])for(let t=0;t<=1;t+=.02){const[x,y]=at(t),w=c===HAIR_N[2]?fat(t)*.28:fat(t)+k*.8;if(c===HAIR_N[2]&&(t<.12||t>.8))continue;p.ell(x,y+(dy?dy*fat(t)*.4:0),w,w,c);}
+  const[x,y]=pts[0],h=Math.max(1,Math.round(r*.7));p.rect(x-1,y-h-1,3,h*2+2,HAIR_N[0]);p.rect(x-1,y-h,2,h*2+1,'#d8a838');}
 function nightSky(p,h,moon){const n=NIGHT.length-1;for(let y=0;y<h;y++){const v=y/h*n,i=Math.floor(v),f=v-i;for(let x=0;x<p.w;x++)p.set(x,y,NIGHT[Math.min(n,i+(f>.7||(f>.42&&(x+y)&1)?1:0))]);}
   for(let i=0;i<60;i++)p.set(hash2(i,51)*p.w,hash2(i,52)*h*.7,i%4?'#8aa0d8':'#ffffff');
   if(moon){const[x,y,r]=moon;p.ell(x,y,r+5,r+5,'#5a78b0');p.ell(x,y,r+2,r+2,'#8fa8cc');p.ell(x,y,r,r,'#fdf6d8');p.ell(x-r*.3,y-r*.2,r*.22,r*.2,'#e4dcc0');p.ell(x+r*.35,y+r*.3,r*.28,r*.24,'#e4dcc0');p.ell(x+r*.1,y-r*.5,r*.14,r*.12,'#e4dcc0');}}
@@ -466,38 +512,38 @@ const VIGNETTE={
     X.globalAlpha=.75+Math.sin(t*.05)*.2;const o=(-off*.35-60)%FAR_W;for(let x=o;x<PIC_W;x+=FAR_W)X.drawImage(a.glow,0,0,FAR_W,86,Math.round(x),-6,FAR_W,86);X.globalAlpha=1;
     for(let i=0;i<16;i++)glowDot(hash2(i,61)*PIC_W+Math.sin(t*.013+i)*14,92+hash2(i,62)*46+Math.cos(t*.017+i*2)*6,3,'#e8ff90',Math.max(0,Math.sin(t*.04+i*1.7)));},
   /** Lying in the grass, looking up. humming: everything sings */
-  grass(t,line,lt){const back=pic('grassB',()=>{const p=new Px(PIC_W,PIC_H);nightSky(p,PIC_H,[60,34,13]);return p.canvas();}),front=pic('grassF',()=>{const p=new Px(PIC_W,PIC_H),r=seeded(9);
+  grass(t,on,lt){const back=pic('grassB',()=>{const p=new Px(PIC_W,PIC_H);nightSky(p,PIC_H,[60,34,13]);return p.canvas();}),front=pic('grassF'+me(),()=>{const p=new Px(PIC_W,PIC_H),r=seeded(9);
         hill(p,x=>118-Math.sin(x/240*Math.PI)*5,['#6aa8a0','#2c5c70','#224a62','#1a3a54'],{lip:2,body:10});
         // the kid: hat, face to the sky, jacket, knees up
         p.limb([[92,113],[110,111],[128,112]],6,6.5,'#8a3848');p.limb([[128,112],[142,99],[150,115]],4.4,3.6,'#34508c');p.limb([[126,114],[138,104],[143,116]],4,3.4,'#2a4478');p.ball(152,115,4,2.6,'#5a4458');p.ball(143,117,4,2.4,'#4a384c');
-        p.limb([[98,112],[108,104],[117,107]],2.6,2.4,'#a04858');p.ball(119,107,2.4,2.2,'#d8a890');p.ball(83,110,8,7.4,'#d8a890');p.ball(77,111,6,7,'#a03c44');p.limb([[80,103],[77,99]],1.5,1.2,'#a03c44');p.set(86,106,'#1c2040');p.set(87,106,'#1c2040');p.set(91,107,'#c08878');p.line(88,112,90,111,'#8a4a50');
+        p.limb([[98,112],[108,104],[117,107]],2.6,2.4,'#a04858');p.ball(119,107,2.4,2.2,'#d8a890');p.ball(83,110,8,7.4,'#d8a890');if(girl()){nightTail(p,[[81,117.5],[82,122],[89,125.5],[99,126],[108,122.5]],3);p.limb([[82,103.5],[84,108],[83,113]],2,1.1,HAIR_B);p.line(83,105,84,110,HAIR_N[2]);}p.ball(77,111,6,7,'#a03c44');p.limb([[80,103],[77,99]],1.5,1.2,'#a03c44');p.set(86,106,'#1c2040');p.set(87,106,'#1c2040');p.set(91,107,'#c08878');p.line(88,112,90,111,'#8a4a50');
         for(let i=0;i<46;i++){const left=i%2,u=r(),x=left?u*u*74:PIC_W-u*u*82,h=46+(1-u)*88*r()+14,b=(left?1:-1)*(10+r()*26),c=['#143048','#1c4458','#265a66'][i%3];for(let k=0;k<=h;k++){const q=k/h,w=(5-u*2)*(1-q);p.rect(Math.round(x+b*q*q-w/2),PIC_H-k,Math.max(1,Math.round(w)),1,c);if(w>2)p.set(Math.round(x+b*q*q-w/2),PIC_H-k,'#4a8c88');}}
         return p.canvas();});
-    X.drawImage(back,0,0);const hum=line>1?clamp(lt/50,0,1):0;
+    X.drawImage(back,0,0);const hum=on?clamp(lt/50,0,1):0;
     if(hum)for(let i=0;i<9;i++){const x=20+hash2(i,71)*200,y=60+hash2(i,72)*60,q=((t*.6+i*23)%70)/70;X.globalAlpha=hum*(1-q)*.8;X.strokeStyle=['#80ffe0','#ffe890','#f0a0ff'][i%3];X.lineWidth=1;X.beginPath();X.ellipse(x,y,q*34,q*17,0,0,TAU);X.stroke();}X.globalAlpha=1;
     X.drawImage(front,0,0);const im=BugArt.mini('cricket','left',hum?(t>>2)&1:(t>>5)&1);X.drawImage(im,176,58);
     if(hum)for(let i=0;i<22;i++)glowDot(hash2(i,73)*PIC_W,140-((t*.35+hash2(i,74)*110)%110),2,['#80ffe0','#ffe890','#f0a0ff'][i%3],hum*Math.abs(Math.sin(t*.05+i)));},
   /** Two kids, a jar, Mushroom Hollow. Then the light. */
-  hollow(t,line,lt){const bg=pic('hollow',()=>{const p=new Px(PIC_W,PIC_H),g=new Px(PIC_W,PIC_H);nightSky(p,PIC_H,null);for(let i=0;i<40;i++){const x=i*6.4;p.limb([[x,PIC_H],[x+2,60+hash2(i,81)*30]],3,1.4,'#1c2454');}
+  hollow(t,on,lt){const bg=pic('hollow',()=>{const p=new Px(PIC_W,PIC_H),g=new Px(PIC_W,PIC_H);nightSky(p,PIC_H,null);for(let i=0;i<40;i++){const x=i*6.4;p.limb([[x,PIC_H],[x+2,60+hash2(i,81)*30]],3,1.4,'#1c2454');}
         for(const[x,h,c,gl,o]of[[30,96,'#5a3a98','#d890ff',{haze:.05,lean:3}],[212,118,'#2c5c98','#80e8ff',{lean:-4,wide:.44}],[128,60,'#7a3a80','#ffa0d8',{haze:.1}],[72,40,'#3a5a9c','#90d8ff',{haze:.1}],[172,46,'#5c3a90','#e0a0ff',{}]]){const q=new Px(PIC_W,PIC_H),e=new Px(PIC_W,PIC_H);giant(q,e,x,124,h,c,gl,o);q.outline('auto',{k:.5});q.each((a,b,[r,G_,B])=>rgbHex(r*.62,G_*.62,B*.78));for(let k=0;k<q.d.length;k++){if(q.d[k]>>>24){p.d[k]=q.d[k];g.d[k]=0;}if(e.d[k]>>>24)g.d[k]=e.d[k];}}
-        hill(p,x=>121+Math.sin(x*.05)*2,['#7a88c8','#2c3a78','#222c62','#1a2250'],{lip:2,body:8});return{p:p.canvas(),g:g.canvas()};}),kids=pic('kids',()=>[0,1].map(f=>{const p=new Px(48,30);kid(p,10,28,f,'#c8414a','#3c5ca0',true);kid(p,34,28,1-f,'#48a878','#6a5038',false);p.outline('#10122c');return p.canvas();}));
+        hill(p,x=>121+Math.sin(x*.05)*2,['#7a88c8','#2c3a78','#222c62','#1a2250'],{lip:2,body:8});return{p:p.canvas(),g:g.canvas()};}),kids=pic('kids'+me(),()=>[0,1].map(f=>{const p=new Px(54,30);kid(p,16,28,f,'#c8414a','#3c5ca0',true,girl());kid(p,40,28,1-f,'#48a878','#6a5038',false);p.outline('#10122c');return p.canvas();}));
     X.drawImage(bg.p,0,0);X.globalAlpha=.6+Math.sin(t*.05)*.3;X.drawImage(bg.g,0,0);X.globalAlpha=1;
-    const walk=clamp(t/150,0,1),x=Math.round(lerp(-44,92,walk)),y=100,beam=line>3?clamp((lt-14)/70,0,1):0;
+    const walk=clamp(t/150,0,1),x=Math.round(lerp(-44,92,walk)),y=100,beam=on?clamp((lt-14)/70,0,1):0;
     if(beam){X.fillStyle='#fffff0';for(let k=4;k;k--){X.globalAlpha=.22*Math.min(1,beam*2);const w=beam*(20+k*26);X.beginPath();X.moveTo(120-w*.25,0);X.lineTo(120+w*.25,0);X.lineTo(120+w,PIC_H);X.lineTo(120-w,PIC_H);X.fill();}X.globalAlpha=1;}
-    X.drawImage(kids[walk<1?(t>>3)&1:0],x,y);glowDot(x+25,y+15,9,'#ffe890',.9+Math.sin(t*.1)*.1);
+    X.drawImage(kids[walk<1?(t>>3)&1:0],x-6,y);glowDot(x+25,y+15,9,'#ffe890',.9+Math.sin(t*.1)*.1);
     if(beam>.45){X.globalAlpha=clamp((beam-.45)*2.2,0,1);X.fillStyle='#fffff4';X.fillRect(0,0,PIC_W,PIC_H);X.globalAlpha=1;}},
   /** Ten years through one window */
-  window(t,line,lt){const S=Math.floor(t/46)%4,im=pic('win'+S,()=>seasonWindow(S)),q=(t%46)/46;X.drawImage(im,0,0);
+  window(t){const S=Math.floor(t/46)%4,im=pic('win'+S,()=>seasonWindow(S)),q=(t%46)/46;X.drawImage(im,0,0);
     if(S===3||S===2||S===0)for(let i=0;i<20;i++){const x=66+((hash2(i,91)*108+t*(S===3?.1:.3)+Math.sin(t*.05+i)*4)%108),y=20+((hash2(i,92)*74+t*(S===3?.5:.35))%74);X.fillStyle=['#ffc0dc','','#f09030','#ffffff'][S];X.fillRect(x|0,y|0,S===3&&i%3===0?2:1,1);}
     // each season arrives out of a blink of dark
     X.fillStyle='#0a0c24';X.globalAlpha=q<.12?(.12-q)*5:0;X.fillRect(62,16,116,82);X.globalAlpha=1;
-    X.drawImage(pic('room',()=>room()),0,0);
+    X.drawImage(pic('room'+me(),()=>room()),0,0);
     // breathing, and the machine that counts it
     const b=Math.round(Math.sin(t*.04));X.fillStyle='#5a6ca0';X.fillRect(64,122-b,96,1);X.fillStyle='#58f0a0';for(let i=0;i<26;i++){const k=(i+t*.5)%26;X.fillRect(206+i,Math.round(74-(k>10&&k<12?7:k>12&&k<14?-3:0)),1,1);}
-    if(line>5){const vis=pic('visitor',()=>{const p=new Px(26,62);p.limb([[13,28],[13,60]],7,8,'#2c4668');p.limb([[8,30],[7,44],[14,50]],2.6,2.2,'#2c4668');p.ball(13,15,7,8,'#5a4a60');p.ball(12,11,8,7,'#33283e');p.ball(7,16,3,6,'#33283e');p.outline('#0c1028');return p.canvas();}),k=smooth(lt/50);X.globalAlpha=k;X.drawImage(vis,Math.round(24+k*14),62);X.globalAlpha=1;}},
+    if(t>70){const vis=pic('visitor',()=>{const p=new Px(26,62);p.limb([[13,28],[13,60]],7,8,'#2c4668');p.limb([[8,30],[7,44],[14,50]],2.6,2.2,'#2c4668');p.ball(13,15,7,8,'#5a4a60');p.ball(12,11,8,7,'#33283e');p.ball(7,16,3,6,'#33283e');p.outline('#0c1028');return p.canvas();}),k=smooth(Math.min(1,(t-70)/50));X.globalAlpha=k;X.drawImage(vis,Math.round(24+k*14),62);X.globalAlpha=1;}},
 };
 /** A ten-year-old, about 24 px tall, walking right */
-function kid(p,x,y,f,coat,pants,cap){const s=f?2:-1;p.limb([[x-1,y-8],[x-2-s*.6,y]],1.7,1.4,pants);p.limb([[x+1,y-8],[x+2+s*.6,y]],1.7,1.4,pants);p.ball(x,y-11,4.2,5,coat);p.limb([[x+2,y-13],[x+7,y-12]],1.4,1.2,coat);p.ball(x,y-20,5,4.8,'#d8a68c');
+function kid(p,x,y,f,coat,pants,cap,tail){const s=f?2:-1;p.limb([[x-1,y-8],[x-2-s*.6,y]],1.7,1.4,pants);p.limb([[x+1,y-8],[x+2+s*.6,y]],1.7,1.4,pants);p.ball(x,y-11,4.2,5,coat);p.limb([[x+2,y-13],[x+7,y-12]],1.4,1.2,coat);if(tail)nightTail(p,[[x-5,y-17.5],[x-8-s*.3,y-16],[x-9-s*.6,y-11],[x-8-s,y-6]],1.9);p.ball(x,y-20,5,4.8,'#d8a68c');if(tail)p.ball(x-3,y-18,2.3,2.8,HAIR_B);
   if(cap){p.ball(x-1,y-22,5.2,3.6,'#c8343c');p.rect(x+3,y-22,4,1.4,'#8c2030');p.line(x-5,y-10,x-9,y-25,'#8a6a48');p.ring(x-10,y-26,2.4,2.4,'#c8c8e0');}else{p.ball(x-1,y-22,5.4,3.8,'#4a3040');p.ball(x-5,y-18,2,4,'#4a3040');}p.rect(x+2,y-20,1,2,'#1c1830');}
 function seasonWindow(s){const p=new Px(PIC_W,PIC_H),sky=[['#8cc8f0','#c8ecf8'],['#58b0f0','#a0dcf8'],['#e8a870','#f8dca8'],['#8c9cc0','#c8d0e4']][s],land=[['#d8f0a0','#90d868','#70c058','#58a850'],['#a8e070','#58b84c','#409c44','#308440'],['#f8d880','#d89840','#c07c38','#a06430'],['#ffffff','#e8f0fa','#ccd8ec','#b0c0dc']][s],leaf=['#f0a0c4','#3c9c48','#d8662c','#c8d4e8'][s];
   for(let y=16;y<98;y++)for(let x=62;x<178;x++)p.set(x,y,y<44||(y<50&&(x+y)&1)?sky[0]:sky[1]);p.ball(s===3?84:152-s*22,s===1?28:36,6,6,s===3?'#e8ecf4':'#fff0a0');
@@ -517,35 +563,34 @@ function room(){const p=new Px(PIC_W,PIC_H);p.rect(0,0,PIC_W,PIC_H,'#232c5c');fo
   // monitor
   p.rect(200,60,38,26,'#8890b0');p.rect(203,63,32,20,'#0c2028');p.rect(216,86,5,40,'#6a7298');p.rect(206,125,25,3,'#6a7298');
   // the bed, and somebody under the blanket
-  p.rect(48,108,4,30,'#c8c0c8');p.rect(176,114,4,24,'#c8c0c8');p.rect(48,128,132,6,'#a8a0b0');p.ball(62,117,12,6,'#e8ecf8');p.ball(66,113,6.5,6,'#d0a08c');p.ball(63,111,6.5,5,'#5a3c38');p.line(68,113,70,113,'#5a3038');
+  p.rect(48,108,4,30,'#c8c0c8');p.rect(176,114,4,24,'#c8c0c8');p.rect(48,128,132,6,'#a8a0b0');p.ball(62,117,12,6,'#e8ecf8');p.ball(66,113,6.5,6,'#d0a08c');p.ball(63,111,6.5,5,girl()?HAIR_B:'#5a3c38');if(girl())nightTail(p,[[58.5,113.5],[55.5,113],[53.6,116],[54.4,119.5],[52.5,123.5]],1.8);p.line(68,113,70,113,'#5a3038');
   p.gpoly([[72,120],[84,115],[112,114],[132,111],[146,117],[176,120],[176,130],[70,130]],'#7488c4',{from:[100,110],to:[110,132]});
   return p.canvas();}
 
 const PROLOGUE=[
   ['meadow',"Everybody says bugs don't talk."],
-  ['grass','But lie down in the grass, very late, and hold your breath…'],
-  ['grass','…and the whole dark hums.'],
+  ['grass','But hold your breath, very late, and the whole dark hums.',true],
   ['hollow','Ten years ago, two kids walked into Mushroom Hollow with a jar.'],
-  ['hollow','Then the sky went white.'],
-  ['window','You slept. The seasons went around, and around again.'],
-  ['window','After a while everybody stopped waiting. Nearly everybody.'],
+  ['hollow','Then the sky went white.',true],
+  ['window','You slept. After a while everybody stopped waiting. Nearly everybody.'],
   [null,'…wake up.'],
 ];
 Scenes.register('prologue',{
-  enter(){this.i=0;this.lt=0;this.pt=0;this.fade=0;this.wait=0;Music('prologue');},
+  enter(){this.i=0;this.lt=0;this.pt=0;this.fade=0;this.read=0;Music('prologue');},
   leave(){Music(null);},
-  get len(){return PROLOGUE[this.i][1].length;},
-  shown(){return Math.floor(Math.max(0,this.lt-(PROLOGUE[this.i][0]?22:60))*(this.i===PROLOGUE.length-1?.2:[.3,.55,1.4][Opts.textSpeed]||.55));},
-  next(){if(this.i===PROLOGUE.length-1){Scenes.pop();return;}const same=PROLOGUE[this.i+1][0]===PROLOGUE[this.i][0];if(same){this.i++;this.lt=0;}else this.fade=1;},
+  get len(){return heShe(PROLOGUE[this.i][1]).length;},
+  shown(){return Math.floor(Math.max(0,this.lt-(PROLOGUE[this.i][0]?14:40))*(this.i===PROLOGUE.length-1?.25:[.4,.8,1.6][Opts.textSpeed]||.8));},
+  next(){if(this.i===PROLOGUE.length-1){Scenes.pop();return;}const same=PROLOGUE[this.i+1][0]===PROLOGUE[this.i][0];this.read=0;if(same){this.i++;this.lt=0;}else this.fade=1;},
   update(){this.lt++;this.pt++;
-    if(this.fade){if(++this.fade>24){this.fade=0;this.i++;this.lt=this.pt=0;}return;}
-    if(this.i===4&&this.lt===16)Sfx('light');
+    if(this.fade){if(++this.fade>16){this.fade=0;this.i++;this.lt=this.pt=0;}return;}
+    if(this.i===3&&this.lt===16)Sfx('light');
     const go=Input.pressed('a')||Input.tap;if(Input.pressed('b')||Input.pressed('start')){Sfx('back');if(this.i<PROLOGUE.length-1){this.i=PROLOGUE.length-2;this.fade=1;}else Scenes.pop();return;}
-    if(go){Input.tap=null;if(this.shown()<this.len){this.lt=9999;return;}Sfx('next');this.next();}},
+    if(go){Input.tap=null;if(this.shown()<this.len){this.lt=9999;return;}Sfx('next');this.next();return;}
+    if(this.shown()>=this.len&&++this.read>(this.i===3?120:60+this.len))this.next();},
   draw(){
-    const[pic_,text]=PROLOGUE[this.i],last=!pic_;X.fillStyle='#000';X.fillRect(0,0,GW,GH);
-    if(pic_){X.save();X.translate(0,20);X.scale(2,2);X.beginPath();X.rect(0,0,PIC_W,PIC_H);X.clip();VIGNETTE[pic_](this.pt,this.i,Math.min(this.lt,this.pt));const k=this.fade?this.fade/24:1-clamp(this.pt/24,0,1);if(k>0){X.globalAlpha=k;X.fillStyle='#000';X.fillRect(0,0,PIC_W,PIC_H);}X.restore();}
-    X.globalAlpha=this.fade?1-this.fade/24:1;const lines=wrap(text,410,28);let n=this.shown();lines.forEach((l,i)=>{const w=textW(l,28),part=l.slice(0,Math.max(0,n));n-=l.length+1;T(part,(GW-w)/2,(last?222:352)+i*32,28,'#f8f6e8');});X.globalAlpha=1;
+    const[pic_,text,on]=PROLOGUE[this.i],last=!pic_;X.fillStyle='#000';X.fillRect(0,0,GW,GH);
+    if(pic_){X.save();X.translate(0,20);X.scale(2,2);X.beginPath();X.rect(0,0,PIC_W,PIC_H);X.clip();VIGNETTE[pic_](this.pt,on,Math.min(this.lt,this.pt));const k=this.fade?this.fade/16:1-clamp(this.pt/16,0,1);if(k>0){X.globalAlpha=k;X.fillStyle='#000';X.fillRect(0,0,PIC_W,PIC_H);}X.restore();}
+    X.globalAlpha=this.fade?1-this.fade/16:1;const lines=wrap(text,410,28);let n=this.shown();lines.forEach((l,i)=>{const w=textW(l,28),part=l.slice(0,Math.max(0,n));n-=l.length+1;T(part,(GW-w)/2,(last?222:352)+i*32,28,'#f8f6e8');});X.globalAlpha=1;
     if(!this.fade&&this.shown()>=this.len&&(this.t>>4)%3)UI.cursor(GW/2,last?262:352+lines.length*32-6);
     if(!last){UI.hint(GW-86,GH-16,'b','Skip');if(UI.hit('skip',GW-96,GH-40,96,40,{nofocus:true}))Input.edge.b=true;}
   },
@@ -557,7 +602,7 @@ Scenes.register('welcome',{
   update(){Parade.update();if(Input.pressed('b'))Scenes.pop();},
   draw(){dusk(.35);Parade.draw();Meadow.front(clock);const s=this.saves[0],team=s.party.filter(b=>b&&BUGS[b.id]).slice(0,6),k=ease.back(this.t/24),y=Math.round(28-(1-k)*300);
     UI.panel(30,y,420,300,'box');H('WELCOME BACK,',GW/2,y+42,16,INK,'center');T(s.name+'!',GW/2,y+72,MenuKit.fit(s.name+'!',380,30,'bold'),'#c8372c','center','bold');
-    TW_(wrap(team.length?'It has been a while. The story is all new, but your bugs never forgot you.':'It has been a while. The story is all new, and somebody small can\'t wait to meet you.',370,24),GW/2,y+106,28,24,INK,'center');
+    TW_(wrap(team.length?'The story is all new. Your bugs never forgot you.':'The story is all new. Somebody small wants to meet you.',370,24),GW/2,y+106,28,24,INK,'center');
     if(team.length)team.forEach((b,i)=>{const x=GW/2-team.length*29+i*58;cutRect(x+3,y+172,52,52,mixHex(TYPES[BUGS[b.id].type].col,'#f8f4e0',.6),4);X.drawImage(BugArt.mini(b.id,'left',(this.t>>4)+i&1,{gold:b.gold}),x+13,y+182-(((this.t>>3)+i)%8===0?3:0),32,32);T('Lv '+b.lv,x+29,y+242,18,'#5a6078','center');});
     else this.meet(54,y+148,372,98,s);
     if(this.saves.length>1){const l='…and '+this.saves.slice(1).map(o=>o.name).join(' and ')+(this.saves.length>2?' are':' is')+' here too.';T(l,GW/2,y+266,MenuKit.fit(l,390,18),'#5a6078','center');}
@@ -565,7 +610,7 @@ Scenes.register('welcome',{
   /** No bugs yet: you, a patch of grass, and a pillbug who has seen you and is coming over */
   meet(x,y,w,h,s){const p=Math.min(1,this.t/150),gy=y+h-12;cutRect(x,y,w,h,'#2b3044',5);X.save();X.beginPath();X.rect(x+3,y+3,w-6,h-6);X.clip();X.fillStyle='#9cd4ec';X.fillRect(x,y,w,h);X.fillStyle='#c4e8f4';X.fillRect(x,y+h-46,w,20);X.fillStyle='#7cc060';X.fillRect(x,y+h-30,w,30);
     for(let i=0;i<34;i++){const gx=x+6+i*11,q=hash2(i,5)*14|0;X.fillStyle=i%3?'#5ca44c':'#98d878';X.fillRect(gx,gy-10+q,2,4);X.fillRect(gx+2,gy-12+q,2,4);if(i%7===3){X.fillStyle=['#f8d860','#f8a0b8','#ffffff'][i%3];X.fillRect(gx-1,gy-16+q,4,4);}}
-    X.save();X.translate(x+110,gy);X.scale(2,2);Chars.draw(X,'player',0,0,'right',0,{gear:s.gear});X.restore();
+    X.save();X.translate(x+110,gy);X.scale(2,2);Chars.draw(X,'player',0,0,'right',0,{gear:s.gear,who:s.who});X.restore();
     const bx=x+w-20-p*150,im=BugArt.get('pillbug',{frame:p<1?(this.t>>3)&1:0});X.drawImage(im,Math.round(bx-32),gy-58-(p===1&&this.t%90<20?Math.round(Math.abs(Math.sin(this.t*.3))*6):0),64,64);
     if(p===1){const ex=Math.round(bx),ey=gy-74;cutRect(ex-12,ey-10,24,22,'#2b3044',3);cutRect(ex-10,ey-8,20,18,'#fffaea',2);T('!',ex,ey+8,20,'#c8372c','center','bold');}X.restore();},
 });

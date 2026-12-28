@@ -15,7 +15,7 @@ const Reveal={
   /** The first of its kind, with what it does. For places that hand things out without s.give (ask isNew before you add it) */
   first(id,n=1){const it=ITEMS[id];Sfx('fanfare');return Dialog.say(null,`You got ${n>1?n+'× ':''}*${it.name}*! ${it.desc}`,{big:{item:id,n,nw:true}});},
   /** Too early to put it away: somebody tapping through the talk should still see it */
-  hold:a=>!!a.big&&a.t<24&&!(typeof Test!=='undefined'&&Test.fast),
+  hold:a=>!!a.big&&a.t<12&&!(typeof Test!=='undefined'&&Test.fast),
   end(a){this.bye={a,k:9};},
   /** The last few frames after the box has closed */
   after(){const b=this.bye;if(!b)return;if(Dialog.active&&Dialog.active.big)Dialog.active.dim=1;if(--b.k<=0||Dialog.active&&Dialog.active.big){this.bye=null;return;}this.draw(b.a,b.k/9);},

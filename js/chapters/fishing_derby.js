@@ -19,7 +19,7 @@ const DERBY_LOAD=[14,24];
 const DERBY_WATER={open:{small:26,caddis:3.3,larva:1,dry:20,most:1},calm:{small:26,caddis:9,larva:2.4,dry:9,most:1},duel:{small:14,caddis:8,larva:3.1,dry:11,most:1},duelcalm:{small:8,caddis:9,larva:8,dry:4,most:3}};
 /** Who comes. tot: how long their line gets, in mm (docs/ENGINE.md says how often you should win). loud: everybody else says shh */
 const DERBY_WHO={
-  june:{nm:'June',f:'crumb_june',sprite:'fisher',tot:[75,93],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
+  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[75,93],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
   rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[70,88],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
   pike:{nm:'Pike',f:'crumb_pike',sprite:'derby_pike',tot:[41,44],one:true,c:'#48b0a0',seat:['boat','reeds','log'],say:['Hm? Oh. Hello.','Was I asleep?']},
   margo:{nm:'Margo',sprite:'margo',tot:[64,83],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT HIM!','HA! YES!','WHAT A BUG!']},
