@@ -197,8 +197,8 @@ const BEAM={W:240,FLOOR:184,UP:92,         // the field, the grass, how high the
   PULL:.012,CALM:.06,COWPULL:.75,          // what hangs in the light swings: the pull to the middle, what quiets it, a cow swings slower
   ANTS:.08,KICK:2.4,EVERY:62,LEAN:26,     // the ants row for home (the farm!). The pink one leans, then jumps
   ACC:.16,FAST:2.6,LOADED:.9,DRAG:.93,     // the ship: thrust, top speed dark and lit, glide
-  FALL:.16,CHUTE:.15,                      // things fall, parcels sail
-  LAMP:16,RUN:1.15,MORE:.15,WALK:1,         // his lamp, his legs (faster with every parcel you have)
+  FALL:.16,CHUTE:.12,                      // things fall, parcels sail
+  LAMP:16,RUN:1.35,MORE:.15,WALK:1,         // his lamp, his legs (faster with every parcel you have)
   BED:80,NAP:55,OH:16,LOOK:50,ON:60,HUG:130,PAT:36,BONK:60,CAM:18,LOWER:.33,   // up and out of the house (after the first night he sleeps lighter), "!", looking round, how long he goes on in the dark, hugging a cow (and patting her before he goes), a parcel on the head, raising the camera, and how slowly it sinks again
   NIGHT:2820,DOOR:25,STAY:12};               // when it gets light, his front door, how long a finger stays before the light goes on
 const BEAM_AT={spots:[84,134,207],low:58,big:172};     // where parcels lie: by the house, in the middle, far out. What else stands there goes in between
@@ -319,7 +319,7 @@ Scenes.register('ch06_crane',{
   hands(){const w=this.w;if(!Input.hold)this.old=false;const h=Input.hold&&!this.old&&Input.hold.y<GH-28?Input.hold:null,k=b=>Input.held(b)||Input.pressed(b);let ax=(k('right')?1:0)-(k('left')?1:0),on=k('a');
     if(!h)this.finger=false;if(!h||ax||on){this.stay=0;return[ax,on||this.finger];}
     const d=clamp(h.x/2,16,BEAM.W-20)-w.x;ax=clamp((Math.sign(d)*Math.min(BEAM.FAST,Math.sqrt(Math.abs(d)*.26))-w.v)*3,-1,1);if(Math.abs(d)<2)ax=0;if(Math.abs(d)<6&&Math.abs(w.v)<.7)this.stay++;else this.stay=0;if(this.stay>=BEAM.STAY)this.finger=true;return[ax,this.finger];},
-  score(){const w=this.w;return clamp(Math.round(100-Math.max(0,w.t/60-15)*1.5-Math.max(0,w.pulls-3)*3),20,100);},
+  score(){const w=this.w;return clamp(Math.round(100-Math.max(0,w.t/60-20)*1.5-Math.max(0,w.pulls-3)*3),20,100);},
   update(){
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
     if(Dialog.active)return;this.mt++;this.lt++;const w=this.w;
