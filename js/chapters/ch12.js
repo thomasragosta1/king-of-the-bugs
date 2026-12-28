@@ -919,26 +919,26 @@ const BAYS=[[3,10,10,13,'EARTH',1],[14,10,21,13,'MARS',0],[3,14,10,17,'THE SUN',
 const bayPaint=()=>art('bays',736,320,p=>{const c='#f4d068dc',d='#f0cc6098';for(const[a,b,e,g,t,q]of BAYS){const x=a*16+2,y=b*16+3,w=(e-a)*16-4,h=(g-b)*16-3;for(let i=0;i<w;i+=8){p.rect(x+i,y,Math.min(6,w-i),1,d);p.rect(x+i,y+h-1,Math.min(6,w-i),1,d);}for(let i=0;i<h;i+=8){p.rect(x,y+i,1,Math.min(6,h-i),d);p.rect(x+w-1,y+i,1,Math.min(6,h-i),d);}
   for(const[u,v,s,r]of[[x,y,1,1],[x+w-1,y,-1,1],[x,y+h-1,1,-1],[x+w-1,y+h-1,-1,-1]]){p.rect(s>0?u:u-7,v,8,1,c);p.rect(u,r>0?v:v-7,1,8,c);}txt(p,t,x+4+(w-8)*q,y+h-11,c,BOLD,q);}});
 /** Past Squint. He strolls along the wall over the lane, wherever the box is, and now and then he turns round with the lamp. Whoever moves in the light has been seen.
- *  Beside a pile, standing still, you are one of the pile. Out in the open you get away with that once: a box he finds on the very same spot twice running must have fallen off something.
+ *  Beside a pile, standing still, you are one of the pile. Out in the open you get away with that once between two piles ("..."), and the next box he finds out there is one too many.
  *  st: 'walk' until `for`, 'warn' (the "?"), which is only a sneeze now and then, 'look', and from halfway on sometimes 'back': he has turned away and stands there, and looks once more.
- *  When he is really done he walks on, and that can be seen. Numbers from tools/minis_u3.js --only sneak. */
-const SQ={st:'walk',t:0,for:90,look:false,again:false,seat:'',sneezed:true,twice:false};
+ *  Whoever has stayed put is no news to him then, but a box that has moved in the meantime is another one. When he is really done he walks on, and that can be seen. Numbers from tools/minis_u3.js --only sneak. */
+const SQ={st:'walk',t:0,for:90,look:false,again:false,seat:'',sneezed:true,twice:false,said:{}};
 const PILES=[['crate_stack',3,29,1,1],['parcel_stack',10,28,2,2],['crate_stack',19,27,1,1],['parcel_stack',26,26,2,2],['crate_stack',33,28,1,1]],PILED=[[3,28],[9,28],[18,27],[25,27],[32,28]];
 const byPile=p=>PILES.some(([,x,y,w,h])=>Math.max(x-p.x,p.x-x-w+1,0)+Math.max(y-p.y,p.y-y-h+1,0)===1);
 /** Only what the lamp can really see: the same triangle that is drawn on the floor. */
 const inLight=(p,e)=>{const y=e.py+10,d=p.py+12-y;return d>0&&Math.abs(p.px-e.px)<10+146*d/(29.8*16-y);};
-const parcelling=()=>Q('c12_belt'),TELL=[5,34],BACK=40,TELL2=[8,28],SEES=14;   // frames: the "?" before a look, sometimes hardly any · between two looks, and the "?" in there · before moving counts
-const GAP=[45,130],GAP2=[35,95],AGAIN=.45;   // between looks in the first half and in the second · how often he looks once more there
+const parcelling=()=>Q('c12_belt'),TELL=[8,34],BACK=40,TELL2=[8,28],SEES=14;   // frames: the "?" before a look, sometimes hardly any · between two looks, and the "?" in there · before moving counts
+const GAP=[45,130],GAP2=[50,95],AGAIN=.45;   // between looks in the first half and in the second · how often he looks once more there
 const squint=(st,n)=>{SQ.st=st;SQ.t=0;SQ.for=n;SQ.look=st==='look';};
 function squinting(e,p){
-  const lit=()=>p.y>=26&&inLight(p,e),t=++SQ.t;
-  if(SQ.st==='walk'){const d=p.x-e.x;if(e.moving)return;if(t===12&&!d||t>12&&Math.abs(d)>1&&t<SQ.for-14){World.tryStep(e,(d||(e.x>20?-1:1))>0?'right':'left',11,true);return;}e.dir='up';
+  const lit=()=>p.y>=26&&inLight(p,e),t=++SQ.t;if(SQ.seat&&byPile(p))SQ.seat='';   // seat: where out in the open he has found a box since the last pile
+  if(SQ.st==='walk'){const d=p.x-e.x;if(e.moving)return;if(t===4&&Math.abs(d)<2||t>4&&Math.abs(d)>1&&t<SQ.for-14){World.tryStep(e,(d||(e.x>20?-1:1))>0?'right':'left',11,true);return;}e.dir='up';
     if(t>=SQ.for){squint('warn',rint(...TELL));e.emote={k:'?',t:SQ.for+8};Sfx('pop');}return;}
   if(SQ.st==='warn'){if(t<SQ.for)return;if(!SQ.sneezed&&Math.random()<.4){SQ.sneezed=true;e.emote={k:'sweat',t:40};e.vz=1.8;e.z=.01;Sfx('escape');World.burst(e.px+8,e.py-4,'puff',3);squint('walk',rint(50,110));return;}
     SQ.sneezed=false;SQ.again=false;e.emote=null;e.dir='down';Sfx('squeak');squint('look',rint(60,125));return;}
   if(SQ.st==='back'){if(t===SQ.for-SQ.q){e.emote={k:'?',t:SQ.q+8};Sfx('pop');}if(t<SQ.for)return;SQ.again=true;e.dir='down';Sfx('squeak');squint('look',rint(50,80));return;}
   if(t>=SEES&&p.moving&&lit()){Script.run(s=>spotted(s,e));return;}
-  if(t===SEES){const at=lit()&&!byPile(p)?p.x+','+p.y:'';if(at&&at===SQ.seat){Script.run(s=>spotted(s,e));return;}SQ.seat=at;if(at)e.emote={k:'...',t:44};}
+  if(t===SEES&&lit()&&!byPile(p)){const at=p.x+','+p.y;if(SQ.seat&&!(SQ.again&&at===SQ.seat)){Script.run(s=>spotted(s,e,true));return;}SQ.seat=at;e.emote={k:'...',t:44};}
   if(t>=SQ.for){e.dir='up';Sfx('tick');if(!SQ.again&&p.x>=17&&(!SQ.twice||Math.random()<AGAIN)){SQ.twice=true;SQ.q=rint(...TELL2);squint('back',BACK);}else squint('walk',rint(...(p.x<17?GAP:GAP2)));}
 }
 defMap('sorting',{
@@ -1012,13 +1012,13 @@ defMap('sorting',{
 });
 for(const k of['nofollow','norun','walk'])Object.defineProperty(MAPS.sorting,k,{get:()=>Q('c12_belt')&&(k!=='walk'||14),configurable:true});   // a box has short legs
 /** Back on the pile, by air: the last pile but one. The fifth time he gives up, and goes for a nap. */
-async function spotted(s,e){
+async function spotted(s,e,two){
   const n=(flag('c12_strike')||0)+1,p=World.player;setFlag('c12_strike',n);World.path=null;s.sfx('spot');await s.emote('ch12_squint','!',24);
   if(n>=5){await s.say('ch12_squint','I have worked *nights* for three hundred years. I am going to take a *nap*.');await s.walk('ch12_squint','u1',{ghost:true});setFlag('c12_squint');World.refresh();return;}
   let i=0;PILED.forEach(([x],k)=>{if(x<=p.x)i=k;});const[x,y]=PILED[Math.max(0,i-1)],a=p.px,b=p.py,N=36;p.moving=false;p.vz=N*.16;p.z=.01;s.sfx('whoosh');
   for(let k=1;k<=N;k++){p.px=lerp(a,x*16,k/N);p.py=lerp(b,y*16,k/N);await s.wait(1);}
   p.vz=0;p.z=0;s.place('player',x,y,'right');s.sfx('drop');s.shake(2,8);s.burst('player','puff',4);e.dir='up';squint('walk',rint(60,130));SQ.seat='';SQ.sneezed=false;
-  if(n===1)await s.say('ch12_squint','This one keeps *falling* off.');
+  const k=two?'two':'fell';if(SQ.said[k])return;SQ.said[k]=1;await s.say('ch12_squint',two?'Wasn\'t this one over *there?*':'This one keeps *falling* off.');   // each of them once
 }
 async function unbox(s){
   if(!parcelling())return;s.bars(true);await s.walk('player',[39,24],{speed:12});s.quest('c12_shift');World.spawnFollower();s.sfx('pop');s.burst('player','leaf',8);s.music('sorting');

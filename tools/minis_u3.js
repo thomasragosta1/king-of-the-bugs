@@ -142,15 +142,15 @@ function helpers(worse){
     // the spots beside the piles that a person would make for, one after the other, and then the gap in the wall
     const out={goes:1,clean:true,t:[],far:[],why:{}},p=World.player,stops=[[9,28],[18,27],[25,27],[32,28],[38,26]],SAFE={clumsy:.35,ordinary:.6,good:.95}[name];let t=0,n0=0,k=0,rest=0,stay=true,knows=false,was='',lampAt=0,off=0,moved='';
     for(;t<60*200;t++){const e=World.ent('ch12_squint');if(p.x>=37||G.quest!=='c12_belt'){out.won=true;break;}
-      const n=G.flags.c12_strike||0;if(n>n0){n0=n;out.goes++;out.clean=false;out.far.push((p.x-3)/34);const w=p.moving||moved?t-lampAt>30?'moved again too early':off&&lampAt-off<45?'the second look':'too slow to stop':'twice in the same place';out.why[w]=(out.why[w]||0)+1;}
+      const n=G.flags.c12_strike||0;if(n>n0){n0=n;out.goes++;out.clean=false;out.far.push((p.x-3)/34);const w=p.moving||moved?t-lampAt>30?'moved again too early':off&&lampAt-off<45?'the second look':'too slow to stop':'a second time in the open';out.why[w]=(out.why[w]||0)+1;}
       if(Script.running||Dialog.active){held();if(Dialog.active&&t%20===0)Input.press('a','keys');await Test.run(1,false);Input.release('a');k=0;while(k<4&&stops[k][0]<=p.x)k++;stay=true;h.go=false;h.wait=0;h.saw=false;h.past=[];continue;}
       const lamp=!!e&&e.dir==='down';if(lamp&&was!=='down')lampAt=t;if(!lamp&&was==='down')off=t;was=e?e.dir:'';moved=p.moving;
       if(name==='hammer'){held('right');await Test.run(1,false);continue;}
-      // walks while his back is turned; stops for the "?" or, at the latest, for the lamp. Beside a pile he may wait until Squint has looked and walked on, which is always safe
+      // walks while his back is turned; stops for the "?" or, at the latest, for the lamp. Beside a pile he may wait until Squint has looked. Whoever has met the second look waits for his first step, most of the time
       const v=h.see({look:lamp,q:!!(e&&e.emote&&e.emote.k==='?'),sneeze:!!(e&&e.emote&&e.emote.k==='sweat'),walks:!!e&&(e.dir==='left'||e.dir==='right'),none:!e});
       if(p.x===stops[k][0]&&p.y===stops[k][1]&&k<4){k++;stay=h.r()<SAFE;}
       if(h.looks){if(v.q){h.wait=70;h.saw=false;}if(v.look)h.saw=true;if(h.wait>0)h.wait--;if(v.sneeze)h.wait=0;
-        if(h.saw&&!v.look){if(h.off===undefined)h.off=t;if(!(knows&&h.r2)||!k||p.x!==stops[k-1][0]||p.y!==stops[k-1][1]||v.walks||t-h.off>30){h.wait=0;h.saw=false;h.off=undefined;stay=false;h.r2=h.r()<SAFE;}}else h.off=undefined;
+        if(h.saw&&!v.look){if(h.off===undefined)h.off=t;if(!(knows&&h.r2)||p.x<17||v.walks||t-h.off>60){h.wait=0;h.saw=false;h.off=undefined;stay=false;h.r2=h.r()<SAFE;}}else h.off=undefined;
         if(v.none){stay=false;h.wait=0;h.saw=false;}h.go=!v.look&&!h.saw&&!(h.wait>0)&&!stay;}
       if(lamp&&off&&lampAt-off<45)knows=true;
       let d='';if(h.go&&!p.moving){const g=stops[k],pa=World.findPath(p.x,p.y,(x,y)=>x===g[0]&&y===g[1]);d=pa&&pa[0]||'right';h.d=d;}else if(h.go)d=h.d||'';held(d);await Test.run(1,false);}

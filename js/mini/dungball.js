@@ -58,8 +58,8 @@ const Rolling=(()=>{
 
 (()=>{
   const{ROOMS,SLOPE}=Rolling,SCOPE='dungball';
-  const Q=20,YARD=[8,8,336,328],SIDE=350,SIDEW=122,LOOK_AWAY=240*60,GAVE_UP=3; // Q: art pixels per tile (shown ×2). The examiner looks away after that long in one room, or that many fresh starts in it: once in an exam
-  let left=null; // {k,stars,nudged}: where somebody walked out of an exam that has to be passed
+  const Q=20,YARD=[8,8,336,328],SIDE=350,SIDEW=122,LOOK_AWAY=240*60,GAVE_UP=3; // Q: art pixels per tile (shown ×2). The examiner looks away after that long in one room, or that many fresh starts in it. The second time it takes him twice as much of either, and so on
+  let left=null; // {k,stars,nudged (how often)}: where somebody walked out of an exam that has to be passed
   const EARTH=ramp('#8c5c3e'),FACE=ramp('#5e3a2a'),DIRT=ramp('#d9b284'),DUNG=ramp('#a06c3c'),SHELL=ramp('#343c62'),ANT=ramp('#b4583a');
   const REMARK={
     push:['Mm.','Good diameter.','It is getting bigger. So is our respect.','(writes something down)','Smooth. Nobody spilled anything.','We are leaning forward. All of us.'],
@@ -127,18 +127,18 @@ const Rolling=(()=>{
 
   Scenes.register('dungball',{
     // mode: 'howto' → 'play' → 'pass' (room finished) → 'play' … → 'licence'
-    enter(a){const l=a.must&&left;this.must=!!a.must;Object.assign(this,{stars:l?l.stars:0,nudged:!!l&&l.nudged,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(l?l.k:clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
+    enter(a){const l=a.must&&left;this.must=!!a.must;Object.assign(this,{stars:l?l.stars:0,nudged:l?l.nudged:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(l?l.k:clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
     leave(){if(World.map)S.mapMusic();},
     setMode(m){this.mode=m;this.mt=0;},
     load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.again=0;this.asked=false;this.reset();this.setMode('play');
       // eleven million seats, most of them taken
       const free=(x,y)=>[-1,6,13].every(a=>[-1,6,12,21].every(b=>Rolling.solid(L,Math.floor((x+a-this.ox)/Q),Math.floor((y+b-this.oy)/Q))));this.crowd=[];
       for(let row=0;row*ROW<YARD[3]/2;row++)for(let i=0;i<14;i++){const h=hash2(i,row,k+21),x=Math.round(i*13-(row&1?7:1)+h*3),y=row*ROW-1;if(h<.84&&free(x,y))this.crowd.push({x,y,s:i*7+row*3,c:[0,0,1,0,2,0,3][Math.floor(hash2(row,i,5)*7)]});}},
-    reset(){this.s=Rolling.start(this.L);this.past=[];this.moves=0;this.mv=null;this.face='down';this.queue=[];this.gaze=null;this.fallen=[];this.skin=this.s.b.map((b,i)=>{const m=turn(UNIT,1,0,i*2+.6);return{m,r:radius(0),im:ballArt(m,radius(0))};});},
+    reset(){this.s=Rolling.start(this.L);this.past=[];this.moves=0;this.mv=null;this.oops=false;this.face='down';this.queue=[];this.gaze=null;this.fallen=[];this.skin=this.s.b.map((b,i)=>{const m=turn(UNIT,1,0,i*2+.6);return{m,r:radius(0),im:ballArt(m,radius(0))};});},
     say(text){const s=text.replace(/[*~^]/g,'');this.cap={lines:wrap(text,424,22),n:0,t:0,len:s.length};},
     /** Next remark of a kind, in order, so he never repeats himself back to back */
     remark(kind){const i=this.said[kind]=(this.said[kind]===undefined?0:this.said[kind]+1);this.say(REMARK[kind][i%REMARK[kind].length]);},
-    get lookingAway(){return!this.nudged&&(this.clock>=LOOK_AWAY||this.again>=GAVE_UP);},
+    get lookingAway(){const n=this.nudged+1;return this.clock>=LOOK_AWAY*n||this.again>=GAVE_UP*n;},
 
     // ── moving ──
     step(d){const r=Rolling.move(this.L,this.s,d);
@@ -165,7 +165,7 @@ const Rolling=(()=>{
       for(let i=0;i<46;i++)this.parts.push({x:rnd(0,this.L.w*Q),y:rnd(-30,20),vx:rnd(-.4,.4),vy:rnd(.2,1),t:0,n:rint(60,110),c:pick(['#f8d048','#f06080','#70d0f8','#90e060','#fff']),flat:true});},
     /** A tap: next to him = one step, anywhere he can walk = go there, otherwise one step that way (which pushes). */
     tapAt(p){const x=Math.floor((p.x-YARD[0])/2/Q-this.ox/Q),y=Math.floor((p.y-YARD[1])/2/Q-this.oy/Q),dx=x-this.s.x,dy=y-this.s.y;if(p.x>YARD[0]+YARD[2]||p.y>YARD[1]+YARD[3]||(!dx&&!dy))return;
-      this.queue=(Math.abs(dx)+Math.abs(dy)>1&&Rolling.walk(this.L,this.s,x,y))||[dirTo(this.s.x,this.s.y,x,y)];},
+      this.typed=false;this.queue=(Math.abs(dx)+Math.abs(dy)>1&&Rolling.walk(this.L,this.s,x,y))||[dirTo(this.s.x,this.s.y,x,y)];},
     /** A swipe moves one tile for every tile's length the finger travels; a short flick is one step. */
     swipe(){const g=Input.drag;if(!g||g.x0>YARD[0]+YARD[2]||g.y0>YARD[1]+YARD[3])return;if(this.drag!==g){this.drag=g;this.gx=g.x0;this.gy=g.y0;this.swiped=0;this.queue=[];}
       const dx=g.x-this.gx,dy=g.y-this.gy,far=Math.max(Math.abs(dx),Math.abs(dy)),d=dirTo(0,0,dx,dy);if(far<(this.swiped?Q*2:20)&&!(g.done&&!this.swiped&&far>9))return;
@@ -174,9 +174,9 @@ const Rolling=(()=>{
     // ── the examiner's desk ──
     async options(){Sfx('open');const o=['Keep rolling',...(this.asked?[]:['Ask the crowd']),'Start this room again','Leave the exam'];if(this.lookingAway)o.splice(1,0,'Nudge it in (he isn\'t looking)');
       const c=o[await Dialog.choose(null,this.lookingAway?'The examiner is studying the ceiling. *Very* politely.':'The examiner lowers the pencil. "Yes?"',o,{cancel:0})];
-      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){this.reset();Sfx('back');if(++this.again===GAVE_UP&&this.lookingAway)this.away();else this.remark('again');}else if(c==='Leave the exam'){if(this.must)left={k:this.k,stars:this.stars,nudged:this.nudged};Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});}else this.nudge();},
+      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){const was=this.lookingAway;this.reset();Sfx('back');this.again++;if(this.lookingAway&&!was)this.away();else this.remark('again');}else if(c==='Leave the exam'){if(this.must)left={k:this.k,stars:this.stars,nudged:this.nudged};Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});}else this.nudge();},
     away(){this.say('The examiner looks away. *Politely*.');},
-    nudge(){this.nudged=true;this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
+    nudge(){this.nudged++;this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
     /** Once in a room, eleven million ants all look at the ball that has to go next. They don't say where to. If it can't be done any more, they look at their feet. */
     askCrowd(){this.asked=true;const path=Rolling.solve(this.L,this.s);this.cheer=30;if(!path){this.gaze='feet';this.say('Eleven million ants look at their *feet*.');return;}
       let s=this.s;for(const d of path){const r=Rolling.move(this.L,s,d);if(r.ball>=0){this.gaze=r.path[0];break;}s=r.s;}this.say('Nobody says a *word*. Eleven million ants just *look*.');},
@@ -195,10 +195,11 @@ const Rolling=(()=>{
     onward(){Input.tap=null;if(this.leaving)return;if(this.k===ROOMS.length-1){this.setMode('licence');Sfx('fanfare');return;}
       this.leaving=true;Fx.irisAt(YARD[0]+YARD[2]/2,YARD[1]+YARD[3]/2);Fx.to(1,14,'#1c0e18','iris').then(()=>{this.leaving=false;this.load(this.k+1);this.say(ROOMS[this.k].open);Fx.to(0,18,'#1c0e18','iris');});},
     play(id){
-      if(++this.clock===LOOK_AWAY&&this.lookingAway&&this.again<GAVE_UP)this.away();else if(this.clock===1500)this.say('Take your time. We brought snacks.');
-      for(const d of DIRN)if(Input.pressed(d)){this.queue=[d];this.heldFrom=this.clock;}
+      const was=this.lookingAway;this.clock++;if(this.lookingAway&&!was)this.away();else if(this.clock===1500)this.say('Take your time. We brought snacks.');
+      for(const d of DIRN)if(Input.pressed(d)){this.queue=this.mv&&this.queue.length===1?[this.queue[0],d]:[d];this.heldFrom=this.clock;}   // a ball takes its time to drop: two quick presses are still two steps
       this.swipe();if(Input.tap){this.tapAt(Input.tap);Input.tap=null;}
-      if(this.mv){this.animate();return;}
+      if(this.mv){if(id==='undo'||id==='_f_b'||Input.pressed('b'))this.oops=true;this.animate();return;}   // whoever sees it go wrong takes it back before it has stopped rolling
+      if(this.oops){this.oops=false;this.undo();return;}
       if(!this.past.length&&(id==='_f_b'||Input.pressed('b'))){this.options();return;} // nothing to take back yet, so B asks what you'd like
       if(id==='undo'||id==='_f_b'||Input.repeat('b')){this.undo();return;}
       if(id==='nudge'){this.nudge();return;}
