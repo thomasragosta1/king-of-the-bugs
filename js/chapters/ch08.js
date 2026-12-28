@@ -628,9 +628,7 @@ async function margeTalk(s){
   await s.wait(50);s.sfx('honk');await s.wait(20);
   await s.say('cabnav','*We\'re here!*');s.music('shop');
   s.spawn({id:'cabnav',sprite:'nav_taxi',x:9,y:8,dir:'left'});s.sfx('door');await s.wait(10);await s.walk('cabnav',[6,6]);s.face('cabnav','player');s.face('player','cabnav');
-  await s.say('cabnav','...Oh. It is *you*. Say nothing. I am in *disguise*.');
-  await s.say('marge','He told us on the first day, hon.');
-  await s.say('cabnav','Get in. I know *exactly* where the ship is.');
+  await s.say('cabnav','...Oh. It is *you*. Get in. I know *exactly* where the ship is.');
   await taxiTrip(s);
   // the drink machine lets go of every drink anybody ever paid for
   s.sfx('rumble');s.shake(2,24);for(let i=0;i<4;i++){s.burst([11,4],'dust',10,{c:'#8a5a3c',v:2});await s.wait(6);}s.sfx('eat');s.heal();

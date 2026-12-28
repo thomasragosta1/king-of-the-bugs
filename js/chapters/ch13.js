@@ -922,10 +922,10 @@ async function wallTalk(s){
   if(kk()<6)return s.read('It\'s only a wall. King isn\'t here yet. He\'s still on the *road*.');
   const at=G.flags.c13_w||0;s.bars(true);await s.walk('player',[22,6],{speed:12});s.face('player','up');const K0='c13king';
   if(at<1){s.place(K0,21,7,'up');await s.walk(K0,'d1',{speed:16,ghost:true});await s.wait(12);s.sfx('roll');await s.walk(K0,'u2',{speed:5,ghost:true});s.sfx('slam');s.shake(3,14);G.flags.c13_w=1;s.refresh();await s.emote(K0,'star',30);}
-  if(at<2){s.place(K0,21,6,'up');await s.read('He backs up a *lot*.');await s.walk(K0,'d2',{speed:14,ghost:true});await s.wait(12);s.sfx('roll');await s.walk(K0,'u2',{speed:4,ghost:true});s.sfx('slam');s.sfx('glass');s.shake(5,20);G.flags.c13_w=2;s.refresh();await s.wait(20);await s.read('There\'s light in the cracks. It smells like *barley*.');}
+  if(at<2){s.place(K0,21,6,'up');await s.walk(K0,'d2',{speed:14,ghost:true});await s.wait(12);s.sfx('roll');await s.walk(K0,'u2',{speed:4,ghost:true});s.sfx('slam');s.sfx('glass');s.shake(5,20);G.flags.c13_w=2;s.refresh();await s.wait(20);await s.read('There\'s light in the cracks. It smells like *barley*.');}
   s.place(K0,21,6,'up');await Promise.all([s.walk('player','d2',{speed:12}),s.walk(K0,'d1',{speed:12,ghost:true})]);s.face('player','up');await s.wait(24);s.sfx('roll');await Promise.all([s.walk(K0,'u1',{speed:4,ghost:true}),s.walk('player','u2',{speed:7,ghost:true})]);
   s.music(null);s.sfx('explode');s.sfx('glass');s.shake(9,46);s.flash('#fff8e0',40);G.flags.c13_w=3;s.refresh();for(let i=0;i<5;i++){World.burst(rnd(19,25)*TS,4*TS,'spark',16,{v:2.4,c:pick(['#ffffff','#e8eaee','#f8e8b0'])});await s.wait(6);}await s.wait(40);
-  await s.read('There\'s the *view*.');await s.wait(16);s.music('memory');
+  s.music('memory');await s.wait(50);
   // everyone you brought, out of the hole, one at a time
   const T0=team().filter(b=>b&&b.key!=='king').slice(0,5),spots=[[19,7],[20,7],[23,7],[24,7],[24,6]];for(let i=0;i<T0.length;i++){const b=T0[i];s.sfx('pop');s.spawn({id:'c13_t'+i,sprite:null,bugSprite:BUGS[b.id]?b.id:'beetle',x:21,y:6,dir:'down',solid:false});s.walk('c13_t'+i,[spots[i][0],spots[i][1]],{speed:7,ghost:true}).then(()=>{hop13(s.ent('c13_t'+i),2.2);s.burst('c13_t'+i,'spark',6,{c:'#ffe890'});});await s.wait(12);}await s.wait(12);
   if(T0.length)await s.read('Your bugs! You count them. You count them *again*.');

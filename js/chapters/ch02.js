@@ -1044,7 +1044,7 @@ async function salTalk(s){
 async function decree(s){
   s.bars(true);s.face('sal','c2_frog');await s.say('sal',"Go *fish?* AGAIN? How are you *doing* this?");
   s.face('sal','down');await s.emote('sal','!',30);await s.say('sal','AAH! How did you get *IN?* ...There\'s a *BACK?*');
-  s.face('sal','c2_frog');await s.say('sal','Did *you* know about the back?');await s.say('c2_frog','Ribbit.');await s.say('sal','He knew about the back.');s.face('sal','down');
+  s.face('sal','c2_frog');await s.say('c2_frog','Ribbit.');await s.say('sal','He knew about the back.');s.face('sal','down');
   await s.say('sal','My *crest?* I can\'t battle just *anyone*. There\'s a *Decree*.');
   s.sfx('paper');await s.say('sal','*"Item one. A noble nose."* ...It\'ll do. *"Item two. Has won the ROYAL REGATTA."*');
   await s.say('sal','A boat race. We need *people* for that. Do you *know* any?');
@@ -1065,8 +1065,7 @@ async function kingFight(s){
   await s.crest('ripple');
   await s.gear('hat','papercrown',false,{text:"You got *SAL'S PAPER CROWN*! Wear it for *more prize money*."});
   await s.say('sal','I made *forty*. There were a lot of evenings.');
-  s.music(null);await s.say('sal','Last month a *light* landed in the reeds. And a man with a *clipboard*.');
-  await s.say('sal','*"Are you a king?"* I said YES! Then he asked for my *paperwork*.');await s.wait(40);
+  s.music(null);await s.say('sal','Last month a *light* landed in the reeds. A man with a *clipboard* said, *"Are you a king?"*');
   await s.say('sal','I showed him the *crown*. He sighed. *"We\'ll keep trying."*');
   s.mapMusic();await s.say('sal','Take the *north road* to *Mushroom Hollow*. They all have the *same dream* there.');
   setFlag('c2_done');s.rest('salpalace',9,14,'up');s.refresh();

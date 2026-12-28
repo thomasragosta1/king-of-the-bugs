@@ -826,19 +826,19 @@ async function quietNight(s){
   if(flag('winksAsleep'))return tuck9(s);
   s.bars(true);s.music(null);C9.dark=0;C9.darkTo=0;setFlag('c9_fax',0);setFlag('c9_ate',0);s.refresh();s.place('player',12,11,'left');s.place('winks',10,10,'right');s.face('winks','player');await s.wait(30);
   s.sfx('phone');await s.wait(30);s.face('winks','up');setFlag('c9_fax');s.refresh();s.sfx('paper');await s.wait(30);s.sfx('paper');await s.say('fax9','*GOOD EVENING. YOUR QUIET IS READY.*');
-  s.sfx('powerdown');s.quiet(true);C9.darkTo=1;await s.pan(10,5,50);await s.wait(70);await s.camBack(30);
+  s.sfx('powerdown');s.quiet(true);C9.darkTo=1;await s.pan(10,5,50);await s.wait(40);await s.camBack(30);
   if(G.swarm&&G.swarm.length){World.spawnFollower();fan9();const sw=World.tail.filter(f=>/^swarm/.test(f.id));for(const f of sw){f.moving=false;f.px=f.x*TS;f.py=f.y*TS;f.dir='up';f.hidden=true;}
     await s.all(...sw.map(async(f,i)=>{await new Promise(r=>Script.waits.push({n:Test.fast?1:i*5+1,res:r}));f.hidden=false;for(let k=14;k>=0;k--){f.z=k*k*.3;await new Promise(r=>Script.waits.push({n:1,res:r}));}s.sfx('tick',{v:.3});World.burst(f.px+8,f.py+13,'dust',3,{c:'#b8b0d0',v:.5});}));}
-  s.face('winks','player');await s.say('winks','         ');await s.wait(20);s.face('winks','up');await s.wait(14);s.face('winks','left');await s.wait(14);s.face('winks','down');await s.wait(20);await s.read('She says something. Nothing comes *out*.');
+  s.face('winks','player');await s.say('winks','         ');await s.wait(20);s.face('winks','up');await s.wait(14);s.face('winks','left');await s.wait(14);s.face('winks','down');await s.wait(20);
   await s.say('fax9','*PLEASE SEE CLAUSE 9: "THE BUYER IS ALSO A NOISE."*');await s.wait(40);
   // something the size of a pea
   await s.pan(14,9,30);const box=World.objs.find(o=>o.type==='ch09_kingbox');for(let i=0;i<3;i++){if(box)box.hurt=true;await s.wait(10);if(box)box.hurt=false;await s.wait(18);}
   setFlag('c9_king');s.refresh();s.spawn({id:'king9',bugSprite:'pillbug',x:14,y:9,dir:'left',solid:false});await s.jump('king9',2);await s.walk('king9','d1 l1 d1',{speed:14,ghost:true});await s.camBack(20);await s.walk('king9','l2',{speed:14,ghost:true});s.face('king9','right');await s.emote('king9','heart',40);s.face('king9','left');await s.walk('king9','l1',{speed:18,ghost:true});await s.wait(20);
-  await s.read('Your *pillbug* ate his way out. He looks up at *her*. He starts to *hum*.');const hum=World.t;s.sfx('hum',{v:.35});World.quietTo=.72;s.burst('king9','spark',4,{c:'#a0ffe0',g:-.02});await s.wait(70);
-  await s.say('winks','That\'s the part I *know*. And then it always just...');await s.wait(60);
-  await s.read('He thinks about it. Then he hums the *rest*.');await s.wait(190-(World.t-hum));s.sfx('hum',{v:.6});World.quietTo=.4;for(let i=0;i<5;i++){s.burst('king9','note',4,{c:['#a0ffe0','#ffe890','#f0a0ff'][i%3],g:-.02});await s.wait(20);}s.music('small');await s.wait(30);
+  const hum=World.t;s.sfx('hum',{v:.35});World.quietTo=.72;s.burst('king9','spark',4,{c:'#a0ffe0',g:-.02});await s.wait(70);
+  await s.say('winks','That\'s the part I *know*. And then it always just...');await s.wait(20);
+  s.face('king9','player');await s.choose(null,'He looks at *you*.',['Hum the rest'],{cancel:0});s.face('king9','left');await s.wait(190-(World.t-hum));s.sfx('hum',{v:.6});World.quietTo=.4;for(let i=0;i<5;i++){s.burst('king9','note',4,{c:['#a0ffe0','#ffe890','#f0a0ff'][i%3],g:-.02});await s.wait(20);}s.music('small');await s.wait(30);
   await s.say('winks','At the end, it goes *down*. I always thought it went *up*.');await s.all(s.walk('winks',[5,10],{speed:18,ghost:true}),s.pan(8,10,90));s.face('winks','down');await s.wait(20);
-  await s.say('winks','That\'s a real *ending*. I really should call the bak...');await s.wait(100);
+  await s.say('winks','That\'s a real *ending*. I really should call the bak...');await s.wait(70);
   setFlag('winksAsleep');s.save();World.quietTo=.4;await s.emote('winks','zzz',70);await tuck9(s);
 }
 /** She is asleep. He eats the contract, the lights come back, and the core is waiting to be untied. A save that ends anywhere in here starts again from here. */
@@ -848,7 +848,7 @@ async function tuck9(s){
   s.bars(true);s.place('player',12,11,'left');await s.pan(8,10,1);World.quiet=Math.max(World.quiet,.4);World.quietTo=.4;C9.dark=1;C9.darkTo=1;
   s.place('king9',8,10,'up');for(let i=0;i<3;i++){s.sfx('crunch');s.burst([7,8],'puff',6,{c:'#fffdf0'});await s.wait(24);}
   await s.read('He eats the contract, all but one *corner*: *"FORM 1-A. BALANCE TO BE COLLECTED IN PERSON. - THE AUDITOR."*');setFlag('c9_ate');stage();
-  C9.darkTo=0;s.quiet(false);s.sfx('bloom',{v:.4});await s.pan(10,5,40);await s.wait(90);await s.camBack(26);s.music('memory');s.bars(false);s.rest('swattop',10,13,'up');
+  C9.darkTo=0;s.quiet(false);s.sfx('bloom',{v:.4});await s.pan(10,5,40);await s.wait(50);await s.camBack(26);s.music('memory');s.bars(false);s.rest('swattop',10,13,'up');
 }
 /** You untie the core, he gets back in your pocket, and the whole building comes up on tiptoe with her bed. */
 async function bed9(s){

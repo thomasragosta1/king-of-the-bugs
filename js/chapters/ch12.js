@@ -1267,7 +1267,6 @@ Scenes.register('ch12_sit',{
 });
 /** Everything he had to say. Told once: if the Quiet beats you after it, you only have to fight again. */
 async function toldAll(s,doc){
-  await s.read('A photo of *you*, asleep. A mug: *WORLD\'S OK-EST DOCTOR.*');
   await s.say('ch12_m','Seven letters. *"Home."* I\'ve been stuck on that for *three years*.');await s.wait(30);await s.emote('ch12_marshall','!',40);s.sfx('glass');
   // the King makes the first move
   s.sfx('pop');World.tail=[];World.follower=null;const k=s.spawn({id:'kingbug',sprite:null,bugSprite:'pillbug',x:23,y:11,dir:'up'});k.vz=2;k.z=.01;await s.wait(20);await s.walk('kingbug','u1',{speed:26,ghost:true});await s.emote('kingbug','heart',40);
@@ -1282,7 +1281,7 @@ async function toldAll(s,doc){
   await doc('*Mother* had you wrapped in silk before I found the *stairs*.');CONF.k=9;await film;
   await doc('You didn\'t eat, and you *grew*. That\'s no coma. That\'s a *pupa*. Never wake a *pupa*.');
   await doc('So I put up a sign. *ENTOMOLOGY*. They had to bring you to *me*.');
-  await doc('You keep it warm, and you *sit* with it.');await s.scene('ch12_sit');await s.wait(20);
+  await s.scene('ch12_sit');await s.wait(20);
   await doc('You *snore*. I never minded.');
   await doc('There was never a *mix-up*. The jar said *ING*. I *knew* which bug was *King*.');
   await doc('Once he *signs*, they send me *home*. It never *rains* there. I wanted one more *Tuesday*.');
