@@ -21,7 +21,7 @@ Goal: the rhythm of the old handheld classics, half the waiting. A wild fight ta
 - `first:true` (player swung the net first in the field): foe starts with −15% HP and loses its first move.
 - `tries` (how many times you've lost this one, kept in the flag `lost_…` until you win): foes get −10% HP each, up to −30%, a boss (`boss:true`) up to −70%, no announcement.
 - `vanish:true` (The Quiet, once): when the foe is beaten it simply isn't there any more. No tumble, no XP, no fanfare, no "You beat…"; the colour comes back and the battle closes.
-- Golden bugs: sparkle, recoloured, +5% stats, always friendly odds.
+- Golden bugs: sparkle, recoloured, +5% stats, always friendly odds, and a better net shows.
 - `kind:'trainer'|'wild'`. `team:[[id,lv,{moves,gold,nick}]]`, six at the most. `hum:0..100` = how full the HUM meter is at the start. Result popped: `{win,lost,caught,ran,bug}`.
 - `ally:{name,sprite,bug:[id,lv]}` attacks once each round, can't be hurt. `sprite2/name2` = second trainer drawn beside the first.
 - `events:[{when:'start'|'turn'|'hp'|'faint'|'end',below:.5,turn:3,index:0,once:true,do:async ui=>{}}]`. The `ui` handed to events: `say(who,text)`, `wait(n)`, `shake`, `flash`, `quiet(0..1)`, `music(name)`, `sfx`, `bg(name)`, `foe`, `mine`, `heal(side,frac)`, `damage(side,frac)`, `status(side,s)`, `silence(i)` (a party bug forgets how to fight: greyed out, can't be sent), `unsilence()`, `swap(side,id,lv,o)` (replace the bug on that side with a flourish), `hum(n)`, `endWin()`.

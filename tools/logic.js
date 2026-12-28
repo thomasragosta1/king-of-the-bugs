@@ -77,7 +77,9 @@ vm.runInContext(`(${async function(){
   const wild=(id,lv,h,s)=>{const b=newBug(id,lv),m=statsOf(b).hp;return{id,lv,hp:m*h,max:m,status:s,bug:b};};
   const c=(h,o={},id='bee',s=null,lv=20)=>Rules.catchChance(wild(id,lv,h,s),o);
   rule(c(1)<c(.5)&&c(.5)<c(.1),'a tired bug is easier to catch',`${pct(c(1))} fresh, ${pct(c(.5))} half, ${pct(c(.1))} nearly out`);rule(c(.5,{net:1.7})>c(.5)&&c(.5,{net:2.6})>c(.5,{net:1.7}),'better nets are better',`${pct(c(.5))}, ${pct(c(.5,{net:1.7}))}, ${pct(c(.5,{net:2.6}))}`);
-  rule(c(.5,{},'bee','sleep')>c(.5),'putting it to sleep helps');rule(c(.3,{},'mantis')<c(.3)&&c(.3,{},'isopod')<c(.3,{},'mantis'),'rarer bugs are harder',`${pct(c(.3))} common, ${pct(c(.3,{},'mantis'))} rare, ${pct(c(.3,{},'isopod'))} very rare`);rule(c(.2,{net:2.6},'queenbee','sleep')>=.45,'even the rarest are fair with a good net and a plan',pct(c(.2,{net:2.6},'queenbee','sleep')));
+  rule(c(.5,{},'bee','sleep')>c(.5),'putting it to sleep helps');rule(c(.3,{},'mantis')<c(.3)&&c(.3,{},'isopod')<c(.3,{},'mantis'),'rarer bugs are harder',`${pct(c(.3))} common, ${pct(c(.3,{},'mantis'))} rare, ${pct(c(.3,{},'isopod'))} very rare`);
+  {const g=(h,net,id)=>{const f=wild(id,20,h);f.bug.gold=true;return Rules.catchChance(f,{net});},bad=[],say=[];for(const id of['bee','mantis','isopod'])for(const h of[1,.5]){const v=[1,1.7,2.6].map(n=>g(h,n,id));if(v[1]<v[0]*1.1||v[2]<v[1]*1.1)bad.push(id+' '+h+' '+v.map(pct));if(id!=='bee')say.push(v.map(pct).join('/'));}
+    rule(!bad.length,'a better net shows for golden bugs of every kind too',bad.join(', ')||say.slice(0,2).join(' fresh, ')+' half tired');}rule(c(.2,{net:2.6},'queenbee','sleep')>=.45,'even the rarest are fair with a good net and a plan',pct(c(.2,{net:2.6},'queenbee','sleep')));
 
   head('MONEY AND ITEMS');
   const I=Object.values(ITEMS),val=(i,hp)=>Math.min(i.heal,hp)/i.price,cheat=I.filter(i=>i.price&&(i.sell||Math.floor(i.price/2))>=i.price*.8);rule(!cheat.length,'nothing sells for what it cost');
