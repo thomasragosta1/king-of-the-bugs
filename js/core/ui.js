@@ -95,10 +95,17 @@ const UI={
   NEAR:/^(title|hero|slots|naming|confirm|saved|menu|crests|party|summary|hotel|bag|dex|dexentry|wardrobe|shop|travel|questlog|notebook|fishlog|guidance|options|battle|learnmove)$/,
   /** The item under a tap, or the nearest one within reach of a fingertip */
   tapped(p,its){let best=null,bd=this.NEAR.test(this.scope)?12:3.01;for(let i=its.length-1;i>=0;i--){const b=its[i],d=Math.max(b.x-p.x,p.x-b.x-b.w,b.y-p.y,p.y-b.y-b.h);if(d<=0)return b;if(d<bd){bd=d;best=b;}}return best;},
+  /** A press meant for the screen before must not count on this one. Every screen begins like this (Scenes does it), and so does every new set of buttons in the middle of one: a battle menu, a counter.
+   *  A counts after n frames. n over 20 is for where a press costs something: there a hand that is hammering has to rest for as long. A second tap in the place of the last one counts after half a second, a finger that was down already not at all.
+   *  Going back always works. */
+  born:0,wait:0,rush:-99,finger:0,at:null,
+  fresh(n=14){this.born=this.t;this.wait=n;this.rush=-99;this.finger=Input.hold&&Input.hold.n||0;},
+  early(p,id){if(Test.fast||/^(_f_.*|back)$/.test(id))return false;if(p){if(this.finger&&p.n===this.finger)return true;if(!this.at||this.t-this.at.t>40||Math.hypot(p.x-this.at.x,p.y-this.at.y)>44)return false;}
+    if(this.t-(p||this.wait>20?Math.max(this.born,this.rush):this.born)>(p?30:this.wait))return false;this.rush=this.t;return true;},
   /** Runs before each scene update: moves focus, converts A/taps into activations. A press stays in `fire` until the
    *  screen has been drawn (Main.draw clears it), so nothing is lost when a slow phone runs several updates per picture. */
-  update(){this.t++;const its=this.prev=this.items;if(Dialog.active)return;
-    if(Input.tap){const b=this.tapped(Input.tap,its);if(b){this.fire=b.id;if(!b.nofocus)this.focus[this.scope]=b.id;Input.tap=null;}}
+  update(){this.t++;const its=this.prev=this.items,p=Input.tap;if(p)p.t=this.t;if(Dialog.active){if(p)this.at=p;return;}
+    if(p){const b=this.tapped(p,its);if(b){Input.tap=null;if(!this.early(p,b.id)){this.fire=b.id;if(!b.nofocus)this.focus[this.scope]=b.id;}}this.at=p;}
     const foc=its.filter(b=>!b.nofocus);if(!foc.length)return;let cur=foc.find(b=>b.id===this.focus[this.scope]);
     for(const d of DIRN)if(Input.repeat(d)){
       if(cur&&cur.list&&(d==='up'||d==='down')){const L=this._lists[cur.list],ni=cur.i+(d==='down'?1:-1);if(ni>=0&&ni<cur.n){L.i=ni;L.free=0;this.focus[this.scope]=cur.list+':'+ni;Sfx('tick');cur={id:cur.list+':'+ni,list:cur.list,i:ni,n:cur.n,x:cur.x,y:cur.y+(d==='down'?cur.h:-cur.h),w:cur.w,h:cur.h};continue;}}
@@ -106,7 +113,7 @@ const UI={
       const past=cur&&cur.list&&(d==='up'||d==='down');if(past&&!Input.edge[d])continue;
       const nx=this._near(cur,past?foc.filter(b=>b.list!==cur.list):foc,d);if(past&&!nx){if(cur.n>1){const L=this._lists[cur.list];L.i=d==='down'?0:cur.n-1;L.free=0;L.jump=true;this.focus[this.scope]=cur.list+':'+L.i;Sfx('tick');}break;}if(nx){this.focus[this.scope]=nx.id;if(nx.list&&(!cur||cur.list!==nx.list)){const L=this._lists[nx.list];const t=foc.find(b=>b.list===nx.list&&b.i===L.i);if(t&&(d==='left'||d==='right'))this.focus[this.scope]=t.id;else L.i=nx.i;}cur=nx;Sfx('tick');}}
     if(!cur&&foc.length&&!String(this.focus[this.scope]).includes(':')){this.focus[this.scope]=foc[0].id;cur=foc[0];}
-    if(cur&&Input.pressed('a')){this.fire=this.focus[this.scope];Input.eat('a');Input.eat('enter');}
+    if(cur&&Input.pressed('a')){if(!this.early(null,cur.id))this.fire=this.focus[this.scope];Input.eat('a');Input.eat('enter');}
   },
   _near(c,its,d){if(!c)return its[0];const[dx,dy]=DIRS[d],cx=c.x+c.w/2,cy=c.y+c.h/2;let b=null,bs=1e9;for(const i of its){if(i.id===c.id)continue;const ix=i.x+i.w/2,iy=i.y+i.h/2,al=(ix-cx)*dx+(iy-cy)*dy;if(al<=3)continue;
       const gap=dx?Math.max(0,Math.max(c.y,i.y)-Math.min(c.y+c.h,i.y+i.h)):Math.max(0,Math.max(c.x,i.x)-Math.min(c.x+c.w,i.x+i.w)),per=dx?Math.abs(iy-cy):Math.abs(ix-cx);const over=dx?Math.min(c.y+c.h,i.y+i.h)-Math.max(c.y,i.y)>Math.min(c.h,i.h)*.5:Math.min(c.x+c.w,i.x+i.w)-Math.max(c.x,i.x)>Math.min(c.w,i.w)*.5;const s=al+gap*4+per*.35+(over?0:160);if(s<bs){bs=s;b=i;}}

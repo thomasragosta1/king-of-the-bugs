@@ -37,6 +37,7 @@ Scenes.register('demo',{
 const result = await Scenes.push('demo',{...});
 ```
 Button hit areas must be at least 40 units tall (32 for dense lists). An arrow that turns a page (`Page.arrow`) gets hit again and again: 54 or more each way with its `reach`, which goes further than what you see. `UI.hit(id,x,y,w,h)` is an invisible button for custom art.
+A press meant for the screen before never counts on the next one: `Scenes` calls `UI.fresh()` whenever a screen opens or closes. If you put up another set of buttons in the middle of a scene, call it yourself, with `UI.fresh(26)` where a press spends something. A question that is asked once and for good gets no marked answer: `s.choose(who,text,[..],{sel:-1})`.
 A screen that is nothing but buttons belongs in `UI.NEAR`: a tap that lands just beside a button then still counts for it. Leave a screen out if it reads `Input.tap` itself.
 Everything must be usable with **only** the d-pad + A/B **and** with only taps.
 

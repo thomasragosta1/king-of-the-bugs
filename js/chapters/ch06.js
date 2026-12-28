@@ -1064,7 +1064,7 @@ async function bean(s){
 async function consoleTalk(s){
   if(step('c6_home')){await s.read('*DELIVERY IN PROGRESS. PLEASE STAND BACK.*');return;}
   if(!step('c6_form')){await s.read('A little dot for the ship, a big dot for Earth, and a clock that says *LATE: 419M*.');return;}
-  if((!flag('ch06_dotdone')||!flag('ch06_comet'))&&!flag('ch06_sure')){const c=await s.choose('cmd','After this form, everybody in the *hold* goes home. Anyone you still want to *see?*',['Give me the pen','In a minute'],{cancel:1});if(c)return;}
+  if((!flag('ch06_dotdone')||!flag('ch06_comet'))&&!flag('ch06_sure')){const c=await s.choose('cmd','After this form, everybody in the *hold* goes home. Anyone you still want to *see?*',['In a minute','Give me the pen'],{cancel:0});if(!c)return;}
   setFlag('ch06_sure');
   await s.mini('sudoku',{must:true});
   s.music(null);await s.wait(20);await s.say('ch06_ship','FORM ACCEPTED. ...*REALLY?*',off);

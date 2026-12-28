@@ -237,7 +237,7 @@ Scenes.register('starter',{
       const im=BugArt.get(id,{frame:on?Math.floor(this.t/18)%2:0}),k=1.75;X.drawImage(im,x+72-32*k,y+72-34*k+(on?Math.sin(this.t*.12)*2:0),64*k,64*k);
       X.globalAlpha=.35;X.fillStyle='#fff';X.fillRect(x+20,y+20,6,70);X.fillRect(x+30,y+20,3,40);X.globalAlpha=1;
       T(b.name,x+72,y+158,textW(b.name,24)>128?20:24,INK,'center');cutRect(x+32,y+170,80,24,TYPES[b.type].col,3);T(b.type,x+72,y+188,18,'#fff','center');
-      if(!this.sure&&UI.hit('s'+i,x,y,144,214)){this.i=i;this.sure=true;UI.setFocus('yes','starter');}});
+      if(!(this.sure&&on)&&UI.hit('s'+i,x,y,144,214,{nofocus:this.sure})){this.i=i;this.sure=true;UI.setFocus('no','starter');UI.fresh(26);}});   // it is for good, so a hand that hurries through the talk lands on the no
     const id=this.ids[this.i];
     if(this.got){// this one: up close, two hops, and its name
       const n=this.t-this.got,b=BUGS[id],u=ease.out(clamp(n/14,0,1)),c=TYPES[b.type].col,x0=88+this.i*152,cx=lerp(x0,GW/2,u),cy=lerp(136,196,u),k=lerp(1.75,3.75,u);X.fillStyle=`rgba(16,22,40,${.78*u})`;X.fillRect(0,0,GW,GH);
@@ -247,7 +247,7 @@ Scenes.register('starter',{
       if(n>30){const q=ease.back(clamp((n-30)/14,0,1));H(b.name,GW/2,352,Math.round(30*q),'#fff','center');cutRect(GW/2-46,366,92,26,c,3);T(b.type,GW/2,386,20,'#fff','center');}
       return;}
     UI.panel(16,292,GW-32,108,'box');TW_(wrap(this.line[this.i],410,22),36,326,26,22);
-    if(this.sure){if(UI.btn('yes',190,346,130,42,"That's the one",{color:'#b8e8a0'})){this.got=this.t;Fx.flash('#ffffff',14);Sfx('fanfare');return;}if(UI.btn('no',330,346,110,42,'Hmm, no')){this.sure=false;UI.setFocus('s'+this.i,'starter');}}
+    if(this.sure){if(UI.btn('yes',190,346,130,42,"That's the one",{color:'#b8e8a0'})){this.got=this.t;Fx.flash('#ffffff',14);Sfx('fanfare');return;}if(UI.btn('no',330,346,110,42,'Hmm, no')){this.sure=false;UI.setFocus('s'+this.i,'starter');UI.fresh(26);}}
     UI.footer(this.sure?[['a','Choose'],['b','Back']]:[['a','Look closer']]);
   }});
 // ── Mosswick Village ────────────────────────────────────────

@@ -150,7 +150,7 @@
     /** The button pressed this frame, or null. Disabled ones just complain; a HUM meter that isn't full says what it is. */
     take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis){Sfx('deny');return null;}if(id==='hum'&&this.F.hum<100){this.humNote=UI.t+300;Sfx('select');return null;}Sfx('select');Input.buzz();return id;},
     /** Open a menu and wait for the answer. o.focus = the button to start on, o.back = the answer B gives. */
-    ask(kind,o={}){return new Promise(res=>{this.menu=Object.assign({kind,res,t:0},o);UI.items=[];if(o.focus)UI.setFocus(o.focus,'battle');});},
+    ask(kind,o={}){return new Promise(res=>{this.menu=Object.assign({kind,res,t:0},o);UI.items=[];UI.fresh(/cmd|moves/.test(kind)?10:26);if(o.focus)UI.setFocus(o.focus,'battle');});},
     answer(v){const m=this.menu;this.menu=null;UI.items=[];UI.fire=null;m.res(v);},
 
     // ── words ──

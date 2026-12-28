@@ -152,7 +152,7 @@ const ItemUse={
 // Pick a bug up with A. A on another bug swaps them, A on the same bug opens its page.
 // ─────────────────────────────────────────────────────────────
 Scenes.register('party',{
-  enter(a){this.pick=a.pick;this.item=a.item;this.must=a.must;this.title=a.title||(a.item?ITEMS[a.item].name:'YOUR TEAM');this.held=-1;this.pos={};this.hp={};this.hop={};
+  enter(a){this.pick=a.pick;this.item=a.item;this.must=a.must;this.title=a.title||(a.item?ITEMS[a.item].name:'YOUR TEAM');this.held=-1;this.pos={};this.hp={};this.hop={};if(a.item)UI.fresh(26);
     const first=this.item||this.pick?G.party.findIndex(b=>this.ok(b)):0;UI.setFocus('c'+(a.at||Math.max(0,first)),'party');},
   slot:i=>[6+(i%2)*236,44+Math.floor(i/2)*113],
   ok(b){return this.item?ItemUse.can(this.item,b):!this.pick||!!this.pick(b);},

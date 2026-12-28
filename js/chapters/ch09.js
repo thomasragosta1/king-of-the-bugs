@@ -928,7 +928,7 @@ async function landing9(s){
   await s.fadeIn(30);await s.jump('felix9');await s.say('felix9','You came by *DRAGONFLY?* I\'ve got a *van*.'+(slip9()?' ...In *slippers?*':''));s.music('hum');await s.hum(40);
   for(let i=0;i<fl.length;i++){if(i===0||i===1)continue;s.burst(fl[i],'leaf',5);s.despawn(fl[i]);await s.wait(8);}
   if(!flag('c9_stay')){
-    const c=await s.choose(null,'All but *three* fly home. You have *one* spare pocket.',['The *cricket*, who sings','The *orchid mantis*, who poses','The *darner*, who lowers a shoulder']),id=['cricket','orchid','dragonfly'][c];setFlag('c9_stay');
+    const c=await s.choose(null,'All but *three* fly home. You have *one* spare pocket.',['The *cricket*, who sings','The *orchid mantis*, who poses','The *darner*, who lowers a shoulder'],{sel:-1}),id=['cricket','orchid','dragonfly'][c];setFlag('c9_stay');
     await s.bug(id,Math.max(39,partyLevel()-2),{text:`*${BUGS[id].name}* is staying. ${['It\'s already on the *second* verse.','She takes the front seat. There isn\'t a front seat.','She folds up *much* smaller than you\'d think.'][c]}`});}
   for(const id of['sw0','sw1','darn9']){if(World.ent(id)){s.burst(id,'leaf',6);s.despawn(id);}}s.sfx('gust');await s.wait(20);
   // the phone

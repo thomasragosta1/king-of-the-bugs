@@ -26,6 +26,7 @@ const Dialog={
     const nm=o.name!==undefined?o.name:who==='you'?G.name:c.name,pic=o.pic===undefined?(who?c.sprite:null):o.pic,big=o.big||null,w=pic&&!big?338:432,pages=[];
     for(const t of Array.isArray(text)?text:[text]){const ls=wrap(t,w,22);let open='';for(let i=0;i<ls.length;i+=this.PER){const pg=ls.slice(i,i+this.PER);if(open)pg[0]=open+pg[0];for(const ch of ls.slice(i,i+this.PER).join(''))if(ch==='*'||ch==='~'||ch==='^')open=open===ch?'':ch;pages.push(pg);}} // a *phrase* cut by the page turn stays coloured on the next page
     if(UI.t-this._seen>30){this.grip=0;this._touch=!!Input.hold;}return new Promise(res=>{this.active={k:'say',who:nm,pic:big?null:pic,big,mood:o.mood,pages,i:0,n:0,t:0,v:c.v||1,res,auto:o.auto,choices:o.choices||null,sel:o.sel||0,cancel:o.cancel,style:o.style,hold:0};});},
+  /** o.sel: the answer that is marked at first. -1: none, for a question that is never asked again. A means nothing until somebody has moved to an answer; a finger goes straight to one. o.cancel: what B answers */
   choose(who,text,choices,o={}){return this.say(who,text||'',Object.assign({choices:choices.map(c=>typeof c==='string'?plain(c):c&&c.t?Object.assign({},c,{t:plain(c.t)}):c)},o));},
   len(a){return a.pages[a.i]?a.pages[a.i].join('').replace(/[*~^]/g,'').length:0;},
   finish(v){const a=this.active;this.active=null;if(a.big)Reveal.end(a);Input.edge={};a.res(v);},
@@ -35,10 +36,10 @@ const Dialog={
     if(a.choices&&last){const ch=a.choices;if(fast){this.finish(Test.pick(a));return;}a.up=(a.up||0)+1; // how long the answers have been up. Somebody hurrying through the talk hasn't chosen yet: no press counts for the first quarter of a second, and none after that until the presses stop coming
       const press=Input.pressed('a')||Input.pressed('b')||Input.tap,early=press&&(a.up<=15||a.up-(a.rush||-99)<=18);if(early)a.rush=a.up;
       if(a.up===1)a.late=!!Input.hold;else if(!Input.hold&&!Input.tap)a.late=false; // a finger that was down before the answers came doesn't choose one when it lets go
-      for(const d of['up','down'])if(Input.repeat(d)){a.sel=(a.sel+(d==='down'?1:-1)+ch.length)%ch.length;Sfx('tick');}
+      for(const d of['up','down'])if(Input.repeat(d)){a.sel=a.sel<0?(d==='down'?0:ch.length-1):(a.sel+(d==='down'?1:-1)+ch.length)%ch.length;Sfx('tick');}
       if(Input.tap&&(early||a.late)){Input.tap=null;a.late=false;return;}
       if(Input.tap&&a.rects){const i=a.rects.findIndex(r=>Input.tap.x>=r[0]&&Input.tap.x<=r[0]+r[2]&&Input.tap.y>=r[1]&&Input.tap.y<=r[1]+r[3]);Input.tap=null;if(i>=0){Sfx('select');this.finish(i);return;}}
-      if(Input.pressed('a')&&!early){Sfx('select');this.finish(a.sel);return;}
+      if(Input.pressed('a')&&a.sel<0){if(!early)Sfx('deny');}else if(Input.pressed('a')&&!early){Sfx('select');this.finish(a.sel);return;}
       // B takes the way out if there is one. If not, it moves to the last answer, which is usually the no.
       if(Input.pressed('b')&&!early){if(a.cancel!==undefined){Sfx('back');this.finish(a.cancel);}else if(a.sel!==ch.length-1){a.sel=ch.length-1;Sfx('tick');}else Sfx('deny');}return;}
     a.hold++;if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast||(a.auto&&a.hold>a.auto)||(grip>20&&a.hold>6)){Input.tap=null;if(last){if(!a.auto)Sfx('next');this.finish();}else{a.i++;a.n=0;a.hold=0;Sfx('next');}}},

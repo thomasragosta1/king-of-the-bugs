@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 Scenes.register('shop',{
   enter(a){this.stock=(a.stock||[]).map(e=>typeof e==='string'?{id:e}:e);this.title=(a.title||'SHOP').toUpperCase();const c=CAST[a.keeper];this.face=c?c.sprite:a.keeper;
-    this.thanks=a.thanks||['Pleasure doing business.','That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=70;this.say(a.hi||'You break it, you feed it.');UI.select('buy',0,'shop');},
+    this.thanks=a.thanks||['Pleasure doing business.','That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=70;this.say(a.hi||'You break it, you feed it.');UI.select('buy',0,'shop');UI.fresh(26);},
   say(t,hush){this.line={t,lines:wrap(t,this.face?344:432,22).slice(0,3),n:0};if(hush)this.hush=hush;},
   /** One thing on the shelf: {id|gear, name, price, have, icon} */
   look(e){if(e.gear){const[s,id]=e.gear,g=GEAR[s][id];return{gear:e.gear,name:g.name,price:e.price||g.price||0,mine:!!G.gearOwned[id],desc:g.perkText?`${g.perkText}!`:'Very you.'};}
@@ -23,13 +23,13 @@ Scenes.register('shop',{
     const at=p=>{const on=r=>p.x>=r[0]&&p.x<=r[0]+r[2]&&p.y>=r[1]&&p.y<=r[1]+r[3];return on(this.MINUS)?-1:on(this.PLUS)?1:0;},f=Input.hold,tap=Input.tap;
     if(f){const d=at(f);if(d&&!this.hold){this.hold={d,t:0};this.step(d);}else if(this.hold&&d===this.hold.d){const t=++this.hold.t;if(t>18&&t%4===0)this.step(t>90?d*5:d);}}
     else{if(tap){const d=at(tap);if(d&&!this.hold)this.step(d);else if(!d&&q.t>4&&!(tap.x>70&&tap.x<410&&tap.y>116&&tap.y<382)){Sfx('back');this.close();}Input.tap=null;}this.hold=null;}},
-  close(){this.qty=null;this.hold=null;UI.items=[];UI.select(this.mode,UI.sel(this.mode),'shop');},
+  close(){this.qty=null;this.hold=null;UI.items=[];UI.fresh(26);UI.select(this.mode,UI.sel(this.mode),'shop');},
   update(){if(this.hush)this.hush--;this.line.n+=1.6;if(Page.busy(this))return;if(this.qty){this.pickQty();return;}
     if(Input.pressed('b')){Sfx('back');Scenes.pop(this.sum);return;}
     if(Page.swipe()||Input.repeat('left')||Input.repeat('right')||Input.repeat('l')||Input.repeat('r'))this.swap(this.mode==='buy'?'sell':'buy');},
   choose(e){const v=this.look(e),buy=this.mode==='buy';if(v.mine){this.say('You already have one. It suits you.',90);Sfx('deny');return;}
     if(buy&&v.price>G.money){this.say(`You're ${v.price-G.money} short.`,110);Sfx('deny');return;}
-    const max=v.gear?1:buy?Math.min(99,Math.floor(G.money/Math.max(1,v.price))):v.have;UI.setFocus('ok','shop');UI.items=[];Sfx('pop');this.qty={v,n:1,max,t:0};},
+    const max=v.gear?1:buy?Math.min(99,Math.floor(G.money/Math.max(1,v.price))):v.have;UI.setFocus('ok','shop');UI.items=[];UI.fresh(26);Sfx('pop');this.qty={v,n:1,max,t:0};},
   async deal(){const{v,n}=this.qty,buy=this.mode==='buy',cost=v.price*n;this.close();Sfx('coin');
     if(!buy){addItem(v.id,-n);G.money+=cost;this.sum.earned+=cost;this.say(`Sold! ${cost} coins.`,120);return;}
     G.money-=cost;this.sum.spent+=cost;this.say(pick(this.thanks),120);if(!v.gear){const nw=Reveal.isNew(v.id);addItem(v.id,n);if(nw)await Reveal.first(v.id,n);return;}
