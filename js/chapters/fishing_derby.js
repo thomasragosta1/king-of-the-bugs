@@ -172,7 +172,7 @@ const Derby={
   async contest(s){const W=World,m=W.map;
     if(Test.fast){for(let i=0;i<DERBY_CALM;i++)this.mine(this.any());return this.end();}
     for(;;){const at=await this.next();if(W.map!==m||!Fish.now)return null;
-      if(at==='stop'){if(await s.choose('plunk','Do you want to stop? That\'s *all right*. It doesn\'t cost anything.',['Keep going','Stop here'],{cancel:0})===1)return null;this.hq=Input.hold;this.quit=false;continue;}
+      if(at==='stop'){if(await s.choose('plunk','Do you want to *stop?* That\'s *all right*.',['Keep going','Stop here'],{cancel:0})===1)return null;this.hq=Input.hold;this.quit=false;continue;}
       if(!at)break;const ok=await Fish.play(at,null,{derby:this,tap:at.tap});if(W.map!==m||!Fish.now)return null;if(this.calm&&Fish.now.f)this.tries--;if(ok)this.mine(Fish.now.what);}
     return this.end();},
   end(){this.done=true;this.flush();const d=derbyLog(),you={you:true,nm:G.name,five:this.five,tot:this.tot,c:'#58b0f0'},rows=[you,...this.riv.map(R=>({nm:derbyCap(R.D.nm),sprite:R.D.sprite,five:R.five.filter(q=>!q.leaf),tot:R.tot,c:R.D.c}))].map((r,i)=>[r,i]).sort((a,b)=>b[0].tot-a[0].tot||a[1]-b[1]).map(q=>q[0]),place=rows.indexOf(you)+1;
@@ -251,55 +251,45 @@ Scenes.register('derby_card',{
 const derbySay=(s,t)=>s.say('plunk',t),derbyList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
 /** [what for, how long, giving it (l: which line)] */
 const DERBY_LINES=[
-  ['m80',80,async(s,l)=>{await derbySay(s,[l+' made it to *80 millimeters*. That\'s *wider* than my *hand*.','Here. I keep these for people with long *lines*.']);await s.give('silknet',5);}],
-  ['m105',105,async(s,l)=>{await derbySay(s,[l+' made it to *105 millimeters!* I ran out of *hand*. I had to use my *bucket*.','There was a jar under it. It\'s yours.']);await s.money(300);}],
-  ['m130',130,async(s,l)=>{await derbySay(s,[l+' made it to *130 millimeters*. I had to turn my ruler *around* and start again.','Give this to one of your bugs. It helps them *grow*.']);await s.give('growjelly',1);}],
+  ['m80',80,async(s,l)=>{await derbySay(s,l+' made it to *80 millimeters*. That\'s *wider* than my *hand*.');await s.give('silknet',5);}],
+  ['m105',105,async(s,l)=>{await derbySay(s,l+' made it to *105 millimeters!* I ran out of *hand*. I had to use my *bucket*.');await s.money(300);}],
+  ['m130',130,async(s,l)=>{await derbySay(s,l+' made it to *130 millimeters*. I had to turn my ruler *around* and start again.');await s.give('growjelly',1);}],
 ];
 /** Autosave waits while a script runs, and this one can go on for half an hour. So: after every contest, and after every present */
 const derbySave=()=>{if(currentSlot!==null)Save.write();};
 /** Presents for a long line, each of them once */
 async function derbyGifts(s,l){const d=derbyLog();for(const[f,mm,give]of DERBY_LINES)if(d.best>=mm&&!d.got[f]){d.got[f]=1;await give(s,l);derbySave();}}
 /** Her hat, for a line that's longer than hers */
-async function derbyHat(s,text){await derbySay(s,[...text,'This is my *good* hat. Bugs don\'t hear you coming in it.']);await s.gear('hat','fi_quiethat',false);const g=derbyLog().got;g.duel=1;delete g.duelwon;derbySave();}
+async function derbyHat(s){await derbySay(s,'You *won*. I could almost *speak up*. This is my *good* hat. Bugs don\'t hear you coming in it.');await s.gear('hat','fi_quiethat',false);const g=derbyLog().got;g.duel=1;delete g.duelwon;derbySave();}
 /** Whatever she still has for you, because the game was closed before she could give it to you */
-async function derbyOwed(s){if(derbyLog().got.duelwon)await derbyHat(s,['There you are. You *won* against me, and I still have something for you.']);await derbyGifts(s,'Your longest line');}
-/** From the first ripple to the last. Again and again, if you like */
+async function derbyOwed(s){if(derbyLog().got.duelwon)await derbyHat(s);await derbyGifts(s,'Your longest line');}
+/** From the first ripple to the card. Again and again, if you like. The card is the last word: afterwards she only speaks if she has a present for you */
 async function derbyDay(s,duel){
   const m=World.map;let last=null;await s.fadeOut(14);
   try{for(let again=true;again;){again=false;Derby.open(duel?['plunk']:derbyGuests(derbyLog().n),duel);s.music('sneaking');await s.fadeIn(14);
-      const r=await Derby.contest(s);if(World.map!==m)return;Fish.float=null;if(!r)break;last=r;const d=derbyLog();Sfx('applause',{v:.3});await s.wait(46);
+      const r=await Derby.contest(s);if(World.map!==m)return;Fish.float=null;if(!r)break;last=r;const d=derbyLog();Sfx('applause',{v:.3});await s.wait(30);
       if(r.win)d.got.duelwon=1;derbySave();const go=await Scenes.push('derby_card',r);if(!duel)await derbyGifts(s,'That line');
       if(go==='again'){again=true;await s.fadeOut(12);}}
     await s.fadeOut(12);
   }finally{Derby.close();if(World.map===m)s.mapMusic();if(Fx.cover>0||Fx.tw)Fx.to(0,Test.fast?1:14);}
-  if(World.map!==m)return;await s.wait(16);s.face('player','plunk');
-  if(!last)return derbySay(s,'That\'s all right. The pond isn\'t going *anywhere*.');
-  if(duel){if(!last.win)return derbySay(s,['That was the best thing I\'ve done all *year*.','Come back, and we\'ll do it *again*. I have more *cookies*.']);
-    const her=last.rows.find(r=>!r.you).tot;return derbyHat(s,[last.tot===her?'Oh. Oh, *my*. Yours is as long as *mine*. Then *you* win. I hold the ruler.':'Oh. Oh, *my*. Yours is longer than *mine*.','I\'m so happy that I could *speak up*. I won\'t. But I *could*.']);}
-  return derbySay(s,last.place===1?inTurn('derbyw',['You *won*. I clapped. Did you hear it? *Good*.','That was a *long* line. I had to move my *bucket*.',`They all went home on their *toes*. ${last.rows.some(r=>r.nm==='June')?'June':'Somebody'} waved. At a *leaf*.`]):inTurn('derbyl',['I held my *breath* at the end. I forgot to stop.','They all went home on their *toes*. Come again. They *will*.','Next time, wait for a *big* shadow. The big ones are worth it.']));
-}
-/** How it works, in a few lines */
-async function derbyRules(s){
-  await derbySay(s,[...(Opts.timing?['You get *ninety seconds*. Pull out as many bugs as you like.']:['There\'s *no clock* for you. You get *ten bugs* on the string, and all the time you want. When one comes out, another one swims in.']),
-    'Only your *five longest* count. I lay them end to end on my *ruler*. The longest line *wins*.','*Big* shadows are *long* bugs. They pull harder, too. When the string is *red*, let go, '+(Opts.timing?'or it *snaps*.':'and they get *tired*.'),
-    'Everybody gets *coins* at the end. A very long line gets a *present*, too.',
-    Input.mode==='touch'?`*Tap* the shadow you want. Or move the *yellow marks* to it, and press *${Input.label('a')}*.`:`The *yellow marks* show who you throw to. Push any *direction* to choose somebody else.`]);
+  if(World.map!==m)return;s.face('player','plunk');
+  if(duel&&last&&last.win)return derbyHat(s);
 }
 const derbyDuel=()=>{const d=derbyLog();return d.wins>=3&&!d.got.duel&&!d.got.duelwon;};
-/** The first time, she brings it up herself */
+/** The first time, she brings it up herself. Two boxes, and the question */
 async function derbyTold(s){
-  setFlag('derby_told');const R=DERBY_REG.filter(k=>flag(DERBY_WHO[k].f)),L=R.map(k=>`*${DERBY_WHO[k].nm}*`);
-  await derbySay(s,[`Shh. Come *closer*. ${derbyList(L)} wrote to me again. ${L.length>1?'They want':R[0]==='june'?'She wants':'He wants'} to fish here, with ${L.length>1?'*crumbs*':'a *crumb*'}.`,'So now there\'s a *derby*. Right here, at my pond. It\'s the *quietest* contest in the world.']);
-  await derbyRules(s);await derbySay(s,'And everybody *whispers*. I\'m only strict about *that*.');
-  if(await s.choose('plunk','Do you want to try it?',['I\'m ready','Not now'],{cancel:1})!==0)return derbySay(s,'Whenever you like. Just *ask* me. They\'re very good at *waiting*.');
-  await derbySay(s,'They\'re *here* already. You didn\'t hear them. That\'s the *point*.');return derbyDay(s);
+  setFlag('derby_told');const L=DERBY_REG.filter(k=>flag(DERBY_WHO[k].f)).map(k=>`*${DERBY_WHO[k].nm}*`);
+  await derbySay(s,[`Shh. ${derbyList(L)} ${L.length>1?'are':'is'} here for a *derby*. You didn't hear a thing. That's the *point*.`,
+    `${Opts.timing?'You get *ninety seconds*':'You get *ten bugs*, and no clock'}. Your *five longest* bugs count. You win *coins*, and maybe a *present*.`]);
+  if(await s.choose('plunk',Input.mode==='touch'?'*Tap* the shadow you want. And *whisper*. Ready?':'The *yellow marks* show who gets your crumb. And *whisper*. Ready?',['I\'m ready','Not now'],{cancel:1})!==0)return derbySay(s,'Just *ask* me. They\'re very good at *waiting*.');
+  return derbyDay(s);
 }
 async function derbyAsk(s,old){await derbyOwed(s);
   if(derbyDuel()&&!flag('derby_duel')){setFlag('derby_duel');
-    await derbySay(s,['You won *three times*. Nobody does *that*.','I never take part. I only hold the *ruler*. But I\'d like to, *once*. Just *you and me*.','I\'ll put a whole *cookie* in the water. Then the *big* ones come. My line is always *150 millimeters*.']);
-    if(await s.choose('plunk','Well?',['You and me','Not now'],{cancel:1})===0)return derbyDay(s,true);return derbySay(s,'I\'ll keep the *cookie*. Ask me any time.');}
-  const d=derbyLog(),L=derbyGuests(d.n).map(k=>DERBY_WHO[k].nm),C=[['The derby',()=>derbyDay(s)],...(derbyDuel()?[['You and me',()=>derbyDay(s,true)]]:[]),['How it works',async()=>{await derbyRules(s);return derbyAsk(s,old);}],['About my bugs',old],['Not now',null]];
-  const i=await s.choose('plunk',`Shh. A *derby?* ${derbyCap(derbyList(L))} are here.${d.best?` Your longest line is *${d.best} mm*.`:''}`,C.map(c=>c[0]),{cancel:C.length-1});return C[i]&&C[i][1]?C[i][1]():undefined;
+    await derbySay(s,'You won *three times*. Nobody does *that*. I only hold the *ruler*. But I\'d like to try it, *once*.');
+    if(await s.choose('plunk','Just *you and me*. I should tell you: my line is always *150 millimeters*.',['You and me','Not now'],{cancel:1})===0)return derbyDay(s,true);return;}
+  const d=derbyLog(),L=derbyGuests(d.n).map(k=>DERBY_WHO[k].nm),C=[['The derby',()=>derbyDay(s)],...(derbyDuel()?[['You and me',()=>derbyDay(s,true)]]:[]),['About my bugs',old],['Not now',null]];
+  const i=await s.choose('plunk',`A *derby?* ${derbyCap(derbyList(L))} are here.${d.best?` Your longest line is *${d.best} mm*.`:''}`,C.map(c=>c[0]),{cancel:C.length-1});return C[i]&&C[i][1]?C[i][1]():undefined;
 }
 /** Has she something to give, or to tell, that comes before any contest? */
 function derbyWaits(){
@@ -308,25 +298,16 @@ function derbyWaits(){
   if(!flag('crumb_gold')&&(!flag('plunk_five')||cards>(flag('plunk_n')||0)||cards>=CRUMBS.length))return true;
   return L.jar>=15||PLUNK_BUGS.some(q=>n>=q[1]&&!flag(q[0]))||PLUNK_THINGS.some(q=>t>=q[1]&&!flag(q[0]))||!!flag('gameDone')&&!flag('plunk_king')&&G.party.concat(G.box).some(b=>b&&(b.key==='king'||b.id==='king'));
 }
-/** She says once that there could be one, and what it takes */
+/** That there could be one, and what it takes. Then every other time, instead of what she says about your bugs, what is still missing. One box */
 async function derbyHint(s){
-  setFlag('derby_hint');const n=Fish.kinds();
-  await derbySay(s,['One day I\'d like to have a *derby* here. A very *quiet* one. For people with *crumbs*.',
-    n<5?`First you should meet *five* different bugs on the string. ${n?`You've met *${numw(n)}*.`:''}`:'You\'ve met enough bugs for it. We only need somebody to fish *against*.',
-    ...(DERBY_REG.some(k=>flag(DERBY_WHO[k].f))?[]:['Give *June*, *Rod* or *Pike* a crumb. They would *come*. I know they would.',DERBY_WHERE])]);
-}
-const DERBY_WHERE='*June* is at *Murky Pond*, *Rod* is in *Lilyport*, and *Pike* is in *Mushroom Hollow*.';
-/** And from then on, at the end of whatever else she says, what is still missing */
-async function derbyNeed(s){
-  const n=Fish.kinds();if(n<5)return derbySay(s,`For the *derby* you still have to meet *${numw(5-n)}* more ${n===4?'kind':'kinds'} of bugs on the string.`);
-  return derbySay(s,['For the *derby* we still need somebody to fish *against*. Give *June*, *Rod* or *Pike* a crumb.',DERBY_WHERE]);
+  const first=!flag('derby_hint'),n=Fish.kinds();setFlag('derby_hint');
+  return derbySay(s,first?`One day, I'd like to have a *derby* here. A very *quiet* one. ${n<5?'First you should meet *five* different bugs.':'We only need somebody to fish *against*.'}`:n<5?`Meet *${numw(5-n)}* more ${n===4?'kind':'kinds'} of bugs, and we can have our *derby*.`:`${cardNext()} We need somebody for our *derby*.`);
 }
 {const n=MAPS.mossywoods&&MAPS.mossywoods.npcs.find(n=>n.id==='plunk');if(n&&n.talk){const was=n.talk;n.talk=async(s,e)=>{
   const ready=derbyReady();if(ready&&flag('derby_told')&&!derbyWaits())return derbyAsk(s,()=>was(s,e));
-  const first=ready&&!flag('derby_told'),hint=!ready&&flag('plunk_five')&&hasCrest('moss')&&Fish.has()&&!derbyWaits(),again=flag('derby_hint');
-  if(first&&!derbyWaits())return derbyTold(s);await was(s,e);if(hint&&!derbyReady()){await s.wait(10);await(again?derbyNeed:derbyHint)(s);}};}}
+  const first=ready&&!flag('derby_told'),hint=!ready&&flag('plunk_five')&&hasCrest('moss')&&Fish.has()&&!derbyWaits();
+  if(first&&!derbyWaits())return derbyTold(s);if(hint&&(!flag('derby_hint')||!(folkTurn.derby=!folkTurn.derby)))return derbyHint(s);return was(s,e);};}}
 /** What June, Rod and Pike say about it, among the other things (fishing_folk.js) */
 function derbyWord(k){
-  if(derbyReady())return[{june:['There\'s a *derby* at Miss Plunk\'s pond, in *Mossy Woods*. Just ask her.','I\'ll be there. So will the *leaves*.'],rod:['Miss Plunk has a *derby* now, at her pond in *Mossy Woods*. Ask her about it.','I have a *spot* there. I don\'t move.'],pike:['There\'s a *derby* at Miss Plunk\'s pond, in *Mossy Woods*. Ask her. It\'s very *quiet*.','I sleep through *most* of it.']}[k]];
-  return flag('plunk_done')&&Fish.has()&&Fish.kinds()<5?[`Miss Plunk wants to have a *derby* at her pond in *Mossy Woods*. She's waiting until you've met *five* different bugs.`]:[];
+  return derbyReady()?[`There's a *derby* at Miss Plunk's pond, in *Mossy Woods*. ${{june:'I\'ll be there. So will the *leaves*.',rod:'I have a *spot* there. I don\'t move.',pike:'I sleep through *most* of it.'}[k]}`]:[];
 }

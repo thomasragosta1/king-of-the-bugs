@@ -11,7 +11,7 @@
  *  240×216 canvas and shown at ×2, so every rotation and zoom stays chunky pixels.
  *  def supplies:
  *    title, music, max (score for three stars), good (score for two), par text etc.
- *    howto:[{pic(g,clk),name,keys:[..],touch,note}]   three rows at most
+ *    howto:[{pic(g,clk),name,keys:[..],touch}]   the buttons, two rows if you can. `sub` is the one line that says what to do; the rest is for finding out
  *    setup()            fresh run            retry()   carry on from just before the faint
  *    step()             one frame of play    outro(n)  win cinematic, true when over
  *    paint(g)           the 240×216 picture  hud()     extras in 480×432 units
@@ -152,12 +152,11 @@ const Arcade=(()=>{
       lines.slice(0,2).forEach((l,i)=>T(l,x+68,y+(lines.length>1?24:33)+i*20,20,'#f8f6e8'));X.globalAlpha=1;},
     _howto(){
       X.globalAlpha=.45;X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=1;
-      const n=this.howto.length,rh=78,top=70;H(this.title,GW/2,34,16,'#12101f','center');H(this.title,GW/2,32,16,'#fff','center');T(this.best?'Best '+this.best:this.sub,GW/2,56,20,'#f8e8b0','center');
+      const n=this.howto.length,rh=78,top=70+Math.max(0,3-n)*32;H(this.title,GW/2,34,16,'#12101f','center');H(this.title,GW/2,32,16,'#fff','center');T(this.best?'Best '+this.best:this.sub,GW/2,56,20,'#f8e8b0','center');
       UI.panel(20,top,440,n*rh+18,'box');
       this.howto.forEach((r,i)=>{const y=top+12+i*rh;cutRect(34,y,104,68,'#262a3c',3);X.save();X.beginPath();X.rect(36,y+2,100,64);X.clip();X.translate(36,y+2);r.pic.call(this,X,this.t);X.restore();
-        T(r.name,152,y+20,24,INK,'left','bold');if(r.note)T(r.note,152+textW(r.name,24,'bold')+10,y+20,18,'#6a6e80');
+        T(r.name,152,y+24,26,INK,'left','bold');
         let x=152;for(const k of r.keys)x+=cap(x,y+46,k);T((r.keys.length?'or ':'')+r.touch,x+(r.keys.length?4:0),y+52,20,'#3a5a90');});
-      if(this.fails)TO('This time: slower, with more hearts.',GW/2,GH-84,20,'#a8f0a0','center');
       UI.btn('go',150,GH-72,180,48,'Start',{color:'#a8e0a0',size:24});UI.hit('pause',8,GH-68,110,44,{nofocus:true});UI.hint(20,GH-46,'b','Back');
     },
     _pause(){X.globalAlpha=.6;X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=1;UI.items=[];UI.panel(110,86,260,250,'box');H(this.away?'STILL THERE?':'PAUSED',GW/2,122,16,INK,'center');
@@ -166,12 +165,12 @@ const Arcade=(()=>{
       UI.btn('quit',134,278,212,42,'Stop playing',{color:'#f0b0a8'});},
     /** A lost go. Somebody makes a remark, and the next go is kinder. */
     _over(){const L=this.lost,n=this.mt,a=ease.back(n/24),y=70+(1-a)*50,v=clamp(this.progress(),0,1);for(let i=0;i<26;i++){X.fillStyle=i%4?'#3a3560':'#8a80c0';X.fillRect(hash2(i,1)*GW|0,(hash2(i,2)*GH+this.t*(.1+hash2(i,3)*.25))%GH|0,2,2);}
-      X.globalAlpha=clamp(n/10,0,1);UI.panel(66,y,348,236,'box');H(L.title,GW/2,y+38,14,INK,'center');
+      X.globalAlpha=clamp(n/10,0,1);UI.panel(66,y,348,206,'box');H(L.title,GW/2,y+38,14,INK,'center');
       const q=this.quip||'It helps to press things.',ls=wrap(q,236,20);cutRect(88,y+58,68,60,'#b8d0e8',3);if(typeof L.who==='string'){const im=Chars.portrait(L.who,{talk:n>20&&n<90&&Math.floor(n/5)%2});if(im)X.drawImage(im,12,8,54,48,90,y+60,64,56);}else X.drawImage(L.who(),90,y+60,64,56);
       ls.slice(0,3).forEach((l,i)=>T(l,168,y+(ls.length>2?72:82)+i*22,20,'#3a5a90'));
       const x0=94,w=292,by=y+150,k=v*ease.out((n-20)/50);cutRect(x0-3,by-6,w+6,12,'#12141f',3);X.fillStyle='#4a5070';X.fillRect(x0,by-3,w,6);X.fillStyle='#f8d048';X.fillRect(x0,by-3,Math.round(w*k),6);cutRect(x0+Math.round(w*k)-6,by-8,12,16,'#12141f',3);cutRect(x0+Math.round(w*k)-4,by-6,8,12,'#fff',2);
-      T(this.acts<4?'From the top, then.':'You got to '+this.sect()+'.',GW/2,y+184,20,INK,'center');T('Next go: slower, with more hearts.',GW/2,y+210,20,'#2a8a4a','center');
-      X.globalAlpha=1;if(n<=30)return;UI.btn('again',66,y+250,190,48,'Try again',{color:'#a8e0a0',size:24});UI.btn('stop',268,y+250,146,48,this._enough()?'Good enough':'Stop',{color:'#f0d8a8'});},
+      T(this.acts<4?'From the top, then.':'You got to '+this.sect()+'.',GW/2,y+184,20,INK,'center');
+      X.globalAlpha=1;if(n<=30)return;UI.btn('again',66,y+220,190,48,'Try again',{color:'#a8e0a0',size:24});UI.btn('stop',268,y+220,146,48,this._enough()?'Good enough':'Stop',{color:'#f0d8a8'});},
     _tally(){const goal=this.score<this.good?this.good:this.score<this.max?this.max:0,rows=this.stats().concat(this.stars>2?[]:[goal&&!(this.overs&&this.stars===2)?['Next star at',goal]:['Third star','in one go']]),a=ease.back(this.mt/24),h=214+rows.length*26,y=(GH-h)/2+(1-a)*60;X.globalAlpha=clamp(this.mt/10,0,1);UI.panel(76,y,328,h,'box');H(this.won,GW/2,y+36,14,INK,'center');
       for(let i=0;i<3;i++){const on=i<this.stars&&this.mt>24+i*16,k=on?ease.back((this.mt-24-i*16)/14):1,w=50*k,hh=48*k;if(this.mt===25+i*16&&on)Sfx('star',{r:1+i*.15});X.drawImage(star(on?1:0),GW/2-74+i*74-w/2+0,y+78-hh/2-(i===1?6:0),w,hh);}
       rows.forEach(([l,v],i)=>{T(l,104,y+130+i*26,20,'#5a5e74');T(v,376,y+130+i*26,20,INK,'right','bold');});
@@ -222,14 +221,16 @@ const Arcade=(()=>{
   const ROW=24;
 
   // ── pictures ──────────────────────────────────────────────
-  const PJ=ramp('#7cb8ec'),SKIN=ramp('#f2c096'),HAIR=ramp('#6a4226'),HAT=ramp('#4a70c8');
-  /** The dreamer: hospital pajamas, nightcap, bunny slippers. 34×38, feet at y=35, facing right. */
-  const kid=pose=>art('kid_'+pose,34,38,p=>{
+  const PJ=ramp('#7cb8ec'),SKINS={guy:ramp('#f2c096'),girl:ramp('#e8b088')},HAIRS={guy:ramp('#6a4226'),girl:ramp('#383a66')},HAT=ramp('#4a70c8');
+  /** The dreamer (you): hospital pajamas, nightcap, bunny slippers. 34×38, feet at y=35, facing right. */
+  const kid=pose=>art('kid_'+Chars.whoIs()+pose,34,38,p=>{const her=Chars.whoIs()==='girl',SKIN=SKINS[Chars.whoIs()],HAIR=HAIRS[Chars.whoIs()];
     const slipper=(x,y,a=0)=>{p.ball(x+1,y,3.2,2,'#fff0f4');p.set(x-1,y-2-(a?1:0),'#ff9ab8');p.set(x-1,y-3-(a?1:0),'#fff');p.set(x+3,y-1,'#402838');};
     const leg=(hx,hy,kx,ky,fx,fy)=>{p.limb([[hx,hy],[kx,ky],[fx,fy-1]],2.6,1.9,PJ);slipper(fx,fy);};
     const arm=(sx,sy,ex,ey,x,y)=>{p.limb([[sx,sy],[ex,ey],[x,y]],2,1.6,PJ);p.ball(x,y,1.6,1.6,SKIN);};
     const torso=(x,y,rot=0)=>{p.ball(x,y,4.6,6,PJ,{rot});p.clip();for(let i=-8;i<9;i+=4)p.line(x-6,y+i-2,x+6,y+i+rot*4,'#d8f0ff');p.unclip();};
-    const head=(x,y,face,tail=0)=>{p.ball(x-1,y,6,5.6,HAIR);p.ball(x+1,y+1,5,4.8,SKIN);p.poly([[x-7,y-2],[x+7,y-2],[x+6,y-5],[x+1,y-8],[x-4,y-8],[x-8,y-7+tail]],HAT[2]);p.limb([[x-1,y-6],[x-7,y-7+tail],[x-11,y-4+tail*2]],2.6,1,HAT);p.ball(x-11,y-3+tail*2,2,2,'#fff6c0');
+    const head=(x,y,face,tail=0)=>{if(her){const low=y>18,s=tail*1.6;   // her tail streams out behind
+        p.limb(low?[[x-5,y+1],[x-8,y+3],[x-9,y+7]]:[[x-5,y+1],[x-10,y+2+s*.5],[x-13,y+6+s],[x-13.5,y+11+s*.5]],3,1.2,HAIR);}
+      p.ball(x-1,y,6,5.6,HAIR);if(her)p.rect(x-7,y,2,3,'#f8c838');p.ball(x+1,y+1,5,4.8,SKIN);p.poly([[x-7,y-2],[x+7,y-2],[x+6,y-5],[x+1,y-8],[x-4,y-8],[x-8,y-7+tail]],HAT[2]);p.limb([[x-1,y-6],[x-7,y-7+tail],[x-11,y-4+tail*2]],2.6,1,HAT);p.ball(x-11,y-3+tail*2,2,2,'#fff6c0');
       p.rect(x-6,y-3,13,2,'#e8f0ff');if(face==='x'){p.sprite(x+1,y,['a.a.a','.a...','a.a.a'].map(r=>r.slice(0,3)),{a:'#402030'});p.rect(x+3,y+4,2,1,'#a03848');}
       else if(face==='joy'){p.sprite(x+1,y,['.a..a','a.aa.'].map(r=>r.slice(0,5)),{a:'#402030'});p.rect(x+2,y+3,3,2,'#a03848');}
       else{p.rect(x+3,y,2,3,'#302030');p.set(x+3,y,'#fff');p.set(x+1,y+3,'#f09080');p.rect(x+4,y+4,2,1,'#a03848');}};
@@ -317,11 +318,10 @@ const Arcade=(()=>{
   function demo(g,z){g.drawImage(sky(z),40,70,100,64,0,0,100,64);g.drawImage(turf(z),0,0,100,16,0,46,100,16);g.fillStyle=ramp(STRETCH[z].body)[2];g.fillRect(0,62,100,4);}
 
   Arcade.register('runner',{
-    title:'THE TRUFFLE DREAM',sub:'Run, dreamer. There is a tree at the end.',won:'WAY UP HIGH',music:'dream',good:8000,max:15000,
+    title:'THE TRUFFLE DREAM',sub:'Run to the tree at the end.',won:'WAY UP HIGH',music:'dream',good:8000,max:15000,
     howto:[
-      {name:'Jump',note:'Hold for higher.',keys:['a'],touch:'tap',pic(g,t){const u=(t%80)/42,h=u<1?Math.sin(u*Math.PI)*24:0;demo(g,0);g.drawImage(bed(),Math.round(92-(t%80)*1.7),26);g.drawImage(kid(h?u<.5?'up':'down':'run'+((t>>2)%6)),18,Math.round(18-h));}},
-      {name:'Slide',note:'Also dives, in mid-air.',keys:['down'],touch:'swipe down, or hold low',pic(g,t){const x=Math.round(120-(t%100)*1.5);demo(g,1);g.drawImage(spoon(),x-17,-134);g.drawImage(kid(x<66&&x>8?'slide'+(t>>3&1):'run'+((t>>2)%6)),18,18);}},
-      {name:'Land on things',keys:[],touch:'Beds bounce and clocks can be snoozed.',pic(g,t){const u=(t%44)/44,h=Math.sin(u*Math.PI)*20;demo(g,3);g.drawImage(letter('DREAM'[(t/44|0)%5]),72,8);g.drawImage(clock(t>>3&1),70,29);g.drawImage(bed(),12,25);g.drawImage(kid(u<.5?'up':'down'),18,Math.round(2-h*.6));}},
+      {name:'Jump',keys:['a'],touch:'tap',pic(g,t){const u=(t%80)/42,h=u<1?Math.sin(u*Math.PI)*24:0;demo(g,0);g.drawImage(bed(),Math.round(92-(t%80)*1.7),26);g.drawImage(kid(h?u<.5?'up':'down':'run'+((t>>2)%6)),18,Math.round(18-h));}},
+      {name:'Slide',keys:['down'],touch:'swipe down, or hold low',pic(g,t){const x=Math.round(120-(t%100)*1.5);demo(g,1);g.drawImage(spoon(),x-17,-134);g.drawImage(kid(x<66&&x>8?'slide'+(t>>3&1):'run'+((t>>2)%6)),18,18);}},
     ],
     warm(){const j=[];for(let i=0;i<4;i++)for(const f of[sky,swirl,far,mid,turf])j.push(()=>f(i));j.push(dawn,bark,spoon,()=>puffy('HI','#fff4e0'),()=>puffy('GH','#fff4e0'));return j;},
 
@@ -347,10 +347,7 @@ const Arcade=(()=>{
     hud(){
       'DREAM'.split('').forEach((c,i)=>TO(c,197+i*22,46,18,this.letters[c]?'#ffd048':'#6a6488','center','bold','#1a1430',1));
       if(this.mode!=='play'||this.air)return;
-      const tip=(b,l)=>{const w=Arcade.cap(PX*2-34,this.yAt(46)*2,b);TO(l,PX*2-30+w,this.yAt(46)*2+6,20,'#fff');};
-      if(this.climb){if(this.climb.d<330){const x=PW-(this.climb.side>0?150:-80);TO('Hop!',x+34,CY*2-40,20,'#fff','center');Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}return;}
-      const near=k=>this.items.find(o=>o.k===k&&o.x>this.x&&o.x<this.x+130);
-      if(this.zone===0&&this.x<620&&near('bed'))tip('a','Jump');if(this.zone===1&&!this.sliding&&this.zoneT<560&&near('spoon'))tip('down','Slide');
+      if(this.climb&&this.climb.d<330){const x=PW-(this.climb.side>0?150:-80);TO('Hop!',x+34,CY*2-40,20,'#fff','center');Arcade.cap(x,CY*2-24,'left');Arcade.cap(x+26,CY*2-24,'right');}
     },
     // ── running ──
     step(){

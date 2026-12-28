@@ -34,7 +34,7 @@ const Fish={
   /** Open water that a crumb can land in */
   wet(x,y){const W=World,m=W.map,at=x+','+y;if(!W.inside(x,y))return false;const k=W.kind(x,y);return(k==='water'||k==='goo')&&!(m.open&&m.open.has(at))&&!W.block.has(at)&&!W.exitAt(x,y)&&!W.targetAt(x,y);},   // the ground first: this runs every frame, and the rest goes through every door and object (Lilyport's doors stand in the water)
   /** You are looking at shallow water with no deep water in reach behind it. World.askBeside says so once a map, and only when A had nothing else to do. */
-  shoal(){const p=World.player,[dx,dy]=DIRS[p.dir],t='Too shallow to fish here. Try the darker water.';if(!this.has()||this.now||p.moving||!this.here()||World.kind(p.x+dx,p.y+dy)!=='shallow'||this.line(p.x,p.y,p.dir).length)return false;if(!UI.toasts.some(q=>q.msg===t))UI.toast(t);return true;},
+  shoal(){const p=World.player,[dx,dy]=DIRS[p.dir],t='Too shallow. Try the darker water.';if(!this.has()||this.now||p.moving||!this.here()||World.kind(p.x+dx,p.y+dy)!=='shallow'||this.line(p.x,p.y,p.dir).length)return false;if(!UI.toasts.some(q=>q.msg===t))UI.toast(t);return true;},
   /** The water in front of somebody at x,y looking at d: up to `most` tiles. You can cast over one lily pad or a bunch of reeds. */
   line(x,y,d,most=3){const[dx,dy]=DIRS[d],W=World,out=[];for(let i=1;i<most+2&&out.length<most;i++){const a=x+dx*i,b=y+dy*i;if(this.wet(a,b))out.push([a,b]);else{const k=W.inside(a,b)&&KIND[W.kind(a,b)];if(!(k&&k.liquid&&(!k.solid||i===1&&W.block.has(a+','+b)&&!W.targetAt(a,b))))break;}}return out;},
   /** Where to put the crumb for somebody who is swimming there, standing at x,y and looking at d: right in front of its nose, on your side. {x,y} in tiles, in between them too. Null if that is too far */
@@ -106,7 +106,7 @@ const Fish={
   cue(){const n=this.now;return!n||Dialog.active?'':n.st==='aim'?'down':n.st==='bite'?'hit':n.st==='pull'?Pull.cue(n):'';},
   /** From the throw to the last word about it. Returns {k,id,r} for what came out, or null. */
   async go(s,at,o={}){const w=o.water||this.here()||WATERS[World.map.id]||{bg:'pond',bugs:[],things:[],items:[]},L=this.log();
-    const still=!o.what&&(!w.bugs.length&&w.still||World.quietTo>.5&&'You wait. Nothing bites. There isn\'t one bug here, and there isn\'t one *sound*.');
+    const still=!o.what&&(!w.bugs.length&&w.still||World.quietTo>.5&&'Nothing bites. There isn\'t one bug in here. There isn\'t one *sound*.');
     if(still){await this.play(at,null,Object.assign({still:true},o));await s.read(still);return null;}
     const open=!o.what&&!o.water&&!!School.on(),what=o.what||w.special&&w.special()||(open?null:this.any(w));if(!o.derby)L.casts++;if(!o.what&&!o.derby&&G.lure>0&&!(G.lure=Math.max(0,G.lure-10)))UI.toast('The sugar water is all gone.');   // it counts steps, and nobody walks while fishing
     if(!await this.play(at,what,o))return null;const got=this.now.what;L.maps[World.map.id]=(L.maps[World.map.id]||0)+1;return this.landed(s,got,w,o);},
@@ -197,14 +197,14 @@ const Fish={
   /** Who lives here and has been on your string before. In water where you know nobody there is no frenzy: it waits until you have met the first one */
   known(w){const L=this.log();return w.bugs.filter(q=>L.got[q[0]]&&BUGS[q[0]]&&cond(q[2]));},
   /** Twenty seconds, one press for each bug, and the string throws itself back in. Only bugs you know: nobody new is thrown back by accident. B, or the button at the top, asks if you want to stop; the clock waits for the answer. Without "Timing hits" there is no clock: it's over after fifteen bugs, about as many as a quick thumb gets in twenty seconds */
-  async frenzy(s,at){const L=this.log(),w=this.here(),calm=!Opts.timing,all=calm?15:1200,R=this.rush={calm,left:all,all,n:0,ids:[],best:null},p=World.player,B=this.known(w);L.fz=0;L.fzn++;let early=false;
+  async frenzy(s,at){const L=this.log(),w=this.here(),calm=!Opts.timing,all=calm?15:1200,R=this.rush={calm,left:all,all,n:0,ids:[]},p=World.player,B=this.known(w);L.fz=0;L.fzn++;let early=false;
     School.most=9;this.say('FRENZY!','#ffe050');Sfx('fanfare');
     try{while(R.left>0){if(R.quit){R.quit=false;if(await s.choose(null,'Stop the frenzy here?',['Keep going','Stop here'],{cancel:0})===1){early=true;break;}if(World.map!==School.map)return null;continue;}
         const id=wpick(B),what=this.bug(id,w.lv[0],{gold:false}),l=this.line(p.x,p.y,at.d,3),to=R.n?pick(l):[at.x,at.y];p.dir=at.d;const ok=await this.play({x:to[0]+rnd(-.2,.2),y:to[1]+rnd(-.15,.15),d:at.d},what,{rush:R});
-        if(!this.now&&World.map!==School.map)return null;if(!ok)continue;const mm=this.size(id,what.u),g=L.got[id]||(L.got[id]={n:0,best:0});g.n++;g.best=Math.max(g.best||0,mm);markSeen(id);R.n++;if(calm)R.left--;R.ids.push(id);if(!R.best||mm>R.best.mm)R.best={id,mm};Sfx('pop',{r:.8+Math.min(1.2,R.n*.05)});this.say(this.mm(mm),'#c8f8ff');}
+        if(!this.now&&World.map!==School.map)return null;if(!ok)continue;const mm=this.size(id,what.u),g=L.got[id]||(L.got[id]={n:0,best:0});g.n++;g.best=Math.max(g.best||0,mm);markSeen(id);R.n++;if(calm)R.left--;R.ids.push(id);Sfx('pop',{r:.8+Math.min(1.2,R.n*.05)});this.say(this.mm(mm),'#c8f8ff');}
     }finally{School.most=5;this.rush=null;}
     dexSync();L.jar+=R.n*3;const rec=R.n>L.fzb;if(rec)L.fzb=R.n;this.wish=true;this.now=null;p.dir='down';Sfx('applause',{v:.5});
-    await s.read([R.n?`*FRENZY!* You pulled out *${R.n} ${R.n===1?'bug':'bugs'}*${early||calm?'':' in twenty seconds'}.${rec&&L.fzn>1?' That\'s your *record!*':''}`:'The water goes quiet again.',...(R.best?[`The biggest was a *${BUGS[R.best.id].name}*, ${this.mm(R.best.mm)}. They all went home with a crumb.`]:[])]);return{k:'frenzy',n:R.n};},
+    await s.read(R.n?`*FRENZY!* You pulled out *${R.n} ${R.n===1?'bug':'bugs'}*${early||calm?'':' in twenty seconds'}. ${rec&&L.fzn>1?'That\'s your *record!*':'They all went home with a crumb.'}`:'The water goes quiet again.');return{k:'frenzy',n:R.n};},
   rush:null,
   /** The way out, in the corner of a contest or a frenzy: {x,y,w,h} on the screen */
   STOP:{x:396,y:8,w:76,h:42},
@@ -213,24 +213,26 @@ const Fish={
   stopButton(on,k=0,text='Stop'){const b=this.STOP;cutRect(b.x,b.y,b.w,b.h,'#12141f',6);cutRect(b.x+2,b.y+2,b.w-4,b.h-4,on?'#8a5a30':'#35405c',5);if(k>0)cutRect(b.x+2,b.y+2,Math.max(6,(b.w-4)*Math.min(1,k)),b.h-4,'#d88838',5);if(Input.mode==='touch')T(text,b.x+b.w/2,b.y+28,20,'#fff','center');else UI.hint(b.x+Math.min(8,(b.w-24-textW(text,18))/2),b.y+21,'b',text);},
 
   // ── what came out ──
-  /** The first words about a catch, before the fight */
-  line1(w,mm){const b=BUGS[w.id],nm=w.gold?`golden ${b.name}`:b.name,a=/^[AEIOU]/i.test(nm)?'An':'A';return`${a} *${nm}*, ${this.mm(mm)}! It ${GRABS[w.id]||"has the crumb, and it won't let go"}.`;},
+  /** The one box about a catch, before the fight. rec: bigger than the last one */
+  line1(w,mm,rec){const b=BUGS[w.id],nm=w.gold?`golden ${b.name}`:b.name,a=/^[AEIOU]/i.test(nm)?'An':'A',t=`${a} *${nm}*, ${this.mm(mm)}!`;return w.giant?`The *big one!* ${t}`:rec?`${t} That's your *biggest* yet!`:`${t} It ${GRABS[w.id]||"has the crumb, and it won't let go"}.`;},
   async landed(s,w,d,o){const L=this.log(),p=World.player,n=this.now,stars=n.stars||0,after=n.after;let out={k:w.k,id:w.id,stars};
     if(w.k==='bug'){const mm=this.size(w.id,w.u),g=L.got[w.id]||(L.got[w.id]={n:0,best:0}),had=G.caught[w.id],rec=g.n>0&&mm>g.best,isNew=!g.n,top=this.crown(w.id,mm)&&!(g.n&&this.crown(w.id,g.best));g.n++;g.best=Math.max(g.best||0,mm);if(stars>(g.s||0))g.s=stars;markSeen(w.id);dexSync();out.mm=mm;
-      const tired={hp:stars===3?.5:stars===2?.7:.85,first:true,gold:w.gold,wade:World.kind(p.x,p.y)==='shallow',bg:d.bg||World.map.bg,hello:stars===3&&!w.big?`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} is all worn out, and it's still holding on to the crumb!`:`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} is still holding on to the crumb!`};
-      const fight=async()=>{this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign(tired,o.fight));if(isNew&&!o.quiet)UI.toast('New in your notebook: '+BUGS[w.id].name,{life:150,color:'#2c5a7a'});if(after)this.behind();return out;};
+      const tired={hp:stars===3?.5:stars===2?.7:.85,first:true,gold:w.gold,wade:World.kind(p.x,p.y)==='shallow',bg:d.bg||World.map.bg,hello:stars===3&&!w.big?`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} is all worn out!`:`The ${w.gold?'golden':'wild'} ${BUGS[w.id].name} won't let go of the crumb!`};
+      const fight=async()=>{this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign(tired,o.fight));if(isNew&&!o.quiet&&this.kinds()===1)this.noted(BUGS[w.id].name);if(after)this.behind();return out;};
       // somebody you have at home already: a card, and back it goes
       if(had&&!w.gold&&!w.giant&&!o.must&&!o.line&&!o.intro){const go=await this.card(w,mm,{stars,isNew,rec:rec&&g.n>3,top});if(go===1)return fight();this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});L.jar+=3;out.r='back';if(after)this.behind();else this.hint(L);return out;}
-      await s.wait(o.quiet?0:26);if(o.intro)await o.intro(s);const text=[].concat(o.line||(w.giant?['This is the *big one!*',this.line1(w,mm)]:this.line1(w,mm)));if(rec)text.push(`That's your *biggest* ${BUGS[w.id].name} yet!`);const pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
+      await s.wait(o.quiet?0:26);if(o.intro)await o.intro(s);const text=[].concat(o.line||this.line1(w,mm,rec)),pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
       let go=0;if((had||g.n>2)&&!w.gold&&!o.must)go=await Dialog.choose(null,text,['Catch it','Put it back'],Object.assign({cancel:1},pic));else await Dialog.say(null,text,pic);
       if(go===1){this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});L.jar+=3;out.r='back';await s.wait(10);if(after)this.behind();return out;}
       return fight();}
     if(w.k==='item'){if(!Reveal.isNew(w.id)&&!o.must){addItem(w.id,w.n);Sfx('item');await this.card(w,0,{});this.now=null;return out;}await s.wait(20);this.now=null;await s.give(w.id,w.n,{text:`Something in the ${o.dry?'hole':'water'}! You got ${w.n>1?w.n+'× ':''}*${ITEMS[w.id].name}*!`});return out;}
-    await s.wait(20);const t=THINGS[w.id],m=L.things[w.id]=(L.things[w.id]||0)+1,tx=m>1&&t.again?t.again:t.text;await Dialog.say(null,[`You pulled out *${t.name}*.`,...[].concat(typeof tx==='function'?tx(m):tx||[])],{big:{item:'thing_'+w.id,nw:m===1}});this.now=null;
-    if(t.money&&(m===1||!t.once))await s.money(t.money);if(t.item&&m===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,m);if(m===1)UI.toast('New in your notebook: '+t.name,{life:150,color:'#2c5a7a'});return out;},
+    await s.wait(20);const t=THINGS[w.id],m=L.things[w.id]=(L.things[w.id]||0)+1,tx=m>1&&t.again?t.again:t.text,P=[].concat(typeof tx==='function'?tx(m):tx||'');P[0]=`*${t.name}!* ${P[0]}`;await Dialog.say(null,P,{big:{item:'thing_'+w.id,nw:m===1}});this.now=null;
+    if(t.money&&(m===1||!t.once))await s.money(t.money);if(t.item&&m===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,m);if(m===1&&Object.keys(L.things).length===1)this.noted(t.name);return out;},
+  /** Where to read about it: for the first bug and the first thing ever, and never again */
+  noted(name){UI.toast('New in your notebook: '+name,{life:150,color:'#2c5a7a'});},
   behind(){this.say('Something BIG followed it! Look!','#ffd860');Sfx('rumble',{v:.6});},
   /** Things to know, once each, when there is a quiet moment for it */
-  hint(L){if(!Opts.help)return;if(L.pulls>=4&&!L.h1){L.h1=1;UI.toast(Input.mode==='touch'?'Tap the shadow you want. It comes to the crumb.':`Hold ${Input.label('a')} to choose how far you throw.`,{life:260});}},
+  hint(L){if(!Opts.help)return;if(L.pulls>=4&&!L.h1){L.h1=1;UI.toast(Input.mode==='touch'?'Tap the shadow you want.':`Hold ${Input.label('a')} to throw farther.`,{life:260});}},
 
   // ── the card: who it was, how big, how well, and back into the water ──
   card(w,mm,i){const n=this.now;return new Promise(res=>{if(Test.fast){res(0);return;}Object.assign(n,{card:Object.assign({w,mm},i),sel:0,free:false});n.cres=res;this.set('card');if(i.rec||i.top||i.isNew)Sfx('star');if(i.stars)for(let k=0;k<i.stars;k++)n.card['s'+k]=8+k*9;});},
@@ -265,7 +267,7 @@ const Fish={
       }
       if((n.st==='up'||n.st==='done'||n.st==='card')&&n.lx&&n.what)this.turn(n.lx,n.ly,()=>this.drawCatch(n.lx,n.ly-(n.st!=='up'?1+Math.sin(World.t*.1):0)));}},
   drawCatch(x,y){const w=this.now.what;if(w.k==='bug'){const im=BugArt.mini(w.id,'left',(World.t>>4)&1,{gold:w.gold}),z=w.z||(w.big?1.8:w.giant?1.5:1);X.drawImage(im,Math.round(x-im.width*z/2),Math.round(y-im.height*z/2-(w.z?(z-1)*6:0)),im.width*z,im.height*z);}else{const im=ItemArt.get(w.k==='item'?w.id:'thing_'+w.id);X.drawImage(im,Math.round(x-9),Math.round(y-10),18,18);}},
-  /** On top of everything: the words over your head, the pull, the card, who you have had in a row, and a line of help until you have the hang of it */
+  /** On top of everything: the words over your head, the pull, the card, who you have had in a row, and a line of help: how to pull until the first one is out, how to wiggle until the second one is */
   hud(){this.turn(GW/2,GH/2,()=>{this.words();const n=this.now;if(!n||Dialog.active)return;if(n.st==='card'){this.drawCard(n);return;}if(n.o.rush)this.rushHud(n);else if(n.o.derby)n.o.derby.hud();else if(n.st!=='up'&&n.st!=='done')this.rowHud(n);if(n.st==='pull')Pull.hud(n);else this.help();});},
   /** What just happened, over your head: above the weather and the night, and never off the edge of the picture */
   words(){const f=this.float;if(!f)return;if(++f.t>76){this.float=null;return;}const p=World.player,c=World.cam,o=this.over(),x=(p.px+8-c.x)*2,y=(p.py+6-c.y)*2,w=textW(f.text,22,'bold')/2+10,n=this.now,at=n&&n.st==='pull'&&n.f&&n.f.at;
@@ -276,8 +278,8 @@ const Fish={
   rushHud(n){const R=n.o.rush,w=300,x=GW/2-w/2-6,k=clamp(R.left/R.all,0,1);cutRect(x,8,w,50,'#12141f',7);cutRect(x+2,10,w-4,46,'#8a2c50',6);T('FRENZY!',x+14,34,24,!Opts.flash||World.t%16<8?'#ffe050':'#fff','left','bold');T(String(R.n),x+w-14,36,28,'#fff','right','bold');cutRect(x+12,40,w-24,10,'#12141f',4);cutRect(x+14,42,Math.max(4,(w-28)*k),6,k<.2&&!R.calm?'#ff6048':'#ffe050',3);this.stopButton(R.quit);
     const I=R.ids.slice(-15);X.imageSmoothingEnabled=false;I.forEach((id,i)=>{const im=BugArt.mini(id,i%2?'left':'right',(World.t>>3)+i&1),hop=i===I.length-1?Math.max(0,Math.sin(Math.min(1,n.t/14)*Math.PI))*10:0;X.drawImage(im,GW/2-I.length*15+i*30,GH-42-hop,32,28);});
     if(n.st==='bite'&&R.n<3){const a=Input.mode==='touch'?'NOW! Tap!':`NOW! Press ${Input.label('a')}!`,tw=textW(a,24,'bold')+44;UI.panel(GW/2-tw/2,GH-96,tw,42,'box');T(a,GW/2,GH-67,24,'#c8372c','center','bold');}},
-  help(){const n=this.now,L=this.log();if(!n||n.o.rush||n.o.derby)return;const tap=Input.mode==='touch'&&n.o.tap,a=tap?'Tap':`Press ${Input.label('a')}`,new_=L.pulls<3||n.o.teach,py=World.player.py,up=this.over()?(Math.min(n.y,py)-World.cam.y)*2<104:(Math.max(n.y,py)-World.cam.y)*2>GH-104;   // up: the float is at the bottom of the picture, so the help goes to the top
-    const t=n.st==='bite'?new_||L.pulls<12?`NOW! ${a}${tap?' and keep your finger there!':' and hold it!'}`:'':new_?{wait:'Watch the float…',come:'Something is coming…',near:'Not yet. Wait for the big splash…'}[n.st]:L.pulls<9&&(n.st==='wait'||n.st==='come')&&!n.wig&&!n.o.still&&!n.dry?`${tap?'Tap the crumb':a} to wiggle the crumb`.replace('crumb to wiggle the crumb','crumb to wiggle it'):'';
+  help(){const n=this.now,L=this.log();if(!n||n.o.rush||n.o.derby)return;const tap=Input.mode==='touch'&&n.o.tap,a=tap?'Tap':`Press ${Input.label('a')}`,new_=!L.pulls||n.o.teach,py=World.player.py,up=this.over()?(Math.min(n.y,py)-World.cam.y)*2<104:(Math.max(n.y,py)-World.cam.y)*2>GH-104;   // up: the float is at the bottom of the picture, so the help goes to the top
+    const t=new_?n.st==='bite'?`NOW! ${a}, and hold!`:/^(wait|come|near)$/.test(n.st)?n.dry?'Wait for it…':'Wait for the big splash…':'':L.pulls===1&&(n.st==='wait'||n.st==='come')&&!n.wig&&!n.o.still&&!n.dry?`${tap?'Tap the crumb':a} to wiggle the crumb`.replace('crumb to wiggle the crumb','crumb to wiggle it'):'';
     if(!t)return;const w=textW(t,20,n.st==='bite'?'bold':'body')+44;const y=up?L.row<3||n.o.what?12:46:GH-58;UI.panel(GW/2-w/2,y,w,38,n.st==='bite'?'box':'dark');T(t,GW/2,y+26,20,n.st==='bite'?'#c8372c':'#fff','center',n.st==='bite'?'bold':undefined);},
 };
 /** A cast inside a story. The player must be standing at the water. Returns {k,id,r} or null if nothing came of it.

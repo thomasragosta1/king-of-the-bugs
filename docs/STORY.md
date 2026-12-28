@@ -27,7 +27,7 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
    treatment. The "coma" was a metamorphosis: for ten years you dreamed inside the Hum.
 6. DOC fell in love with Earth (coffee, crossword puzzles, rain). If the parcel is ever signed for, the job is over and he goes home. So
    when you woke he made sure there was "a mix-up with your belongings". He never told you which bug was yours.
-7. Jesse kept King alive all ten years, and never forgave themself. In Mushroom Hollow Jesse shoves a **pillbug** at you as a "reward",
+7. Jesse kept King alive all ten years, and never forgave himself. In Mushroom Hollow Jesse shoves a **pillbug** at you as a "reward",
    can't say why, and leaves. **The pillbug you get in chapter 3 and probably ignore is the King of the Bugs.**
 8. The parcel's grace period has now run out. Status: **RETURN TO SENDER**. The Returns Department has sent **THE AUDITOR** to
    take the Spore back, with everything that has spores on it. (Everything has spores on it.) The return shows up as **THE QUIET**:
@@ -58,10 +58,10 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
 ## Cast and voice
 | who | sprite | voice |
 |---|---|---|
-| **YOU** (player name) | player | Silent. Choices are where you are funny. |
+| **YOU** (player name) | player | Silent. Choices are where you are funny. A guy or a girl, chosen at the start: people say `{he\|she}`. |
 | **DR. MARSHALL** (DOC) | doctor | Kind, precise, slightly wrong about humans. Never says "human", says "people like us". |
 | **NURSE FERN** | nurse | Has worked here nine years. Dry. Knows something is up. Runs the place. |
-| **JESSE** | jesse | Jokes as armour. Short sentences. Goes quiet when it matters. Use they/them. |
+| **JESSE** | jesse | Jokes as armour. Short sentences. Goes quiet when it matters. He/him. |
 | **BUG KID PIP** | pip | Eight years old, permanently shouting with joy. |
 | **HIKER MARGO** | margo | Warden of the Woods. Big laugh, big boots. |
 | **MISS PLUNK** | plunk | At the pond in Mossy Woods. Tiny, whispers, because bugs can hear. Polite to every bug, very sure of herself. Hooks are *rude*. Margo's old friend and exact opposite. After chapter 1 she keeps count: gifts at 5, 10 and 16 different bugs on the string and at 6 and 12 other things, and one true hint at a time. A save from before she moved in gets the rod by parcel. |
@@ -88,6 +88,7 @@ Real people don't narrate their feelings. Keep each text box to three short line
 
 ## The eight Crests
 MOSS (Margo) · RIPPLE (Sal) · SPORE (Iris) · CLOUD (Old Seventeen) · HONEY (Queen Bee) · DUNE (the Old Antlion) · NEON (El Rey) · COLONY (Ant Queen)
+They bring 4 · 5 · 5 · 5 · 6 · 6 · 6 · 6 bugs, more than anybody else in their chapter. The best one is last, up to six levels above the end of its chapter.
 
 ## Chapters
 Every numbered beat is **required**: the way onward stays shut until it's done. Fun is the main road, not a side street.
@@ -134,9 +135,9 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
    In the lodge lies the entry book from ten years ago, open at the last page: two children's names, yours and Jesse's, entered for
    *tomorrow morning*. Under "bug": "KING. small. round. grey." That is why you were in the Hollow that night: practising.
    A pencil note from the judge: "Pillbug? *Technically* not eligible. Let them enter anyway." Jesse closes the book and changes the subject.
-   **THE SAFARI** is how you qualify. Mr. Bunting puts your ticket down as "a trifle" on the buffet money, and you, Jesse and
-   some of the others walk the park for two bugs of any kind, which are yours to keep. You cannot fail it. Then a bell goes, the
-   loudspeaker shouts FIRST TO THREE, and that is the second half. Any place will do. After that: your jar, and the Bug-Off.
+   **THE SAFARI** is how you qualify. You, Jesse and some of the others walk the park for two bugs of any kind, which are yours
+   to keep. You cannot fail it. Then a bell goes, the loudspeaker shouts FIRST TO THREE, and that is the second half. Any place
+   will do. Then your jar, and straight into the Bug-Off.
    From then on the safari is open for good, and the first ticket is free. Every visit has steps and nets instead of a clock,
    visitors who really catch things, one short surprise contest when the bell goes, and a Spotter's Card in the lodge with 54 kinds
    on it. The prize for a full card is the duck, as a hat. Only one other person ever filled it. It was the duck.

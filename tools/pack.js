@@ -20,7 +20,7 @@ const codeOf=text=>{mem.kotb3_slot_0=text;return Save.code(0);},oldCode=text=>'K
 // ── saves ── from the presets, and busy players made up from the names in the game
 const saves=[],arg=process.argv.slice(2).find(a=>!a.startsWith('--'));if(arg)for(const[k,t]of JSON.parse(fs.readFileSync(arg,'utf8')))saves.push(['played: '+k,t]);const played=saves.length;
 const P=require('./presets.js');Math.random=R;vm.runInContext('Math',ctx).random=R;
-function player(p,boxed=0){const g=freshState();setG(g);Object.assign(g,{name:pick(['ROBIN','Zoé','Bug Fan 3','🐛']),map:p.map,x:r(60),y:r(60),flags:Object.assign({},p.flags),quest:p.quest||null,money:r(9000),savedAt:1767225600000+r(1e9),aid:'k'+r(1e9).toString(36)});const ids=Object.keys(BUGS);
+function player(p,boxed=0){const g=freshState();setG(g);Object.assign(g,{name:pick(['ROBIN','Zoé','Bug Fan 3','🐛']),who:pick(['guy','girl']),map:p.map,x:r(60),y:r(60),flags:Object.assign({},p.flags),quest:p.quest||null,money:r(9000),savedAt:1767225600000+r(1e9),aid:'k'+r(1e9).toString(36)});const ids=Object.keys(BUGS);
   g.party=p.party.map(([id,lv,o])=>newBug(id,lv,Object.assign({met:'THE WOODS'},o)));for(let i=0;i<boxed;i++)g.box.push(Object.assign(newBug(pick(ids),3+r(60),{met:pick(['THE POND','THE HOLLOW','']),nick:r(9)?null:pick(['Leo','José','x"y','Bee 2'])}),{xp:r(3000)}));
   for(const b of[...g.party,...g.box]){g.seen[b.id]=(g.seen[b.id]||0)+1+r(9);g.caught[b.id]=(g.caught[b.id]||0)+1;}for(const id of Object.keys(ITEMS))if(R()<(boxed?.6:.2)){g.had[id]=1;g.bag[id]=1+r(9);}
   g.crests=['moss','ripple','spore','cloud','honey','dune','neon','colony'].slice(0,typeof p.crests==='number'?p.crests:0);Object.assign(g.stats,{steps:r(90000),battles:r(900),time:r(90000)+R()});return JSON.stringify(g);}

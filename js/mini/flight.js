@@ -19,14 +19,14 @@
     {name:'LOW ORBIT',sub:'Stickers are automatic. Steering is not.',ink:['#101638','#16244e','#1c3c68','#22607c','#4a9490','#a8cca8'],
       lay:'_40 s0 _30 f3 _100 p2 _18 p5 _18 p8 _60 f6 _95 m4 _30 p7 _24 p1 _70 v5 _100 b5 _90 p2 _14 p4 _14 p6 _14 p8 _60 h3 _30 f7 _110'},
     {name:'RETURN TO SENDER',sub:'The Returns Department has noticed you.',ink:['#1c0e34','#321448','#541c54','#842a50','#c04a48','#f09058'],
-      lay:'_50 s1 _20 r52 _95 p2 _20 p7 _50 t _70 t _80 f4 _40 t _50 r23 r73 _50 p5 _45 b3 _45 t _40 t _60 v5 _45 t _30 m7 _20 m2 _60 r13 r43 r73 _50 p3 p6 _60 h6 _30 f5 _50 t _42 t _42 t _42 t _95 b6 _40 t _40 p2 _80'},
+      lay:'_70 r52 _95 p2 _20 p7 _50 t _70 t _80 f4 _40 t _50 r23 r73 _50 p5 _45 b3 _45 t _40 t _60 v5 _45 t _30 m7 _20 m2 _60 r13 r43 r73 _50 p3 p6 _60 h6 _30 f5 _50 t _42 t _42 t _42 t _95 b6 _40 t _40 p2 _80'},
     {name:'COMET CROSSING',sub:'Look both ways.',ink:['#0a1030','#101c48','#1c2e6c','#3a4c94','#8c84b0','#f0d090'],
-      lay:'_50 s2 _20 c0 _75 c9 _70 p4 _20 p6 c1 _70 c2 c7 _90 f5 _30 c8 _60 w _110 c1 _32 c5 _32 c9 _80 m3 _20 m6 c0 _60 v4 _30 c8 _40 c0 c9 _50 c4 _60 h5 _40 b2 b7 _40 c5 _60 c3 _28 c6 _28 c2 _28 c7 _28 c0 _28 c9 _110'},
+      lay:'_70 c0 _75 c9 _70 p4 _20 p6 c1 _70 c2 c7 _90 f5 _30 c8 _60 w _110 c1 _32 c5 _32 c9 _80 m3 _20 m6 c0 _60 v4 _30 c8 _40 c0 c9 _50 c4 _60 h5 _40 b2 b7 _40 c5 _60 c3 _28 c6 _28 c2 _28 c7 _28 c0 _28 c9 _110'},
   ];
-  const SAY=['Hands on the wheel. Eyes on the road. There is no road.','Red box means MOVE. Do not stand in the red box.','Comets follow the dotted line. You should not.'];
-  const HUM='The blue thing is humming. Do NOT touch the blue thing.';
+  const SAY=['Hands on the wheel. Eyes on the road. There is no road.'];
+  const HUM='It is humming. Do NOT touch it.';
   const TOUCHED=['YOU TOUCHED THE BLUE THING!','AGAIN with the blue thing!','Nobody tell CMD about this.','…Fine. It likes you.'];
-  const EARLY=['I SAW that. Hands off.','It is not even humming yet!','That is the blue thing. We discussed the blue thing.'];
+  const EARLY=['I SAW that. Hands off.','It is not even humming yet!','We discussed the blue thing.'];
   const DENTS=['Watch the PAINT!','That was our good side!','We are not insured for that!'];
 
   // ── the route ─────────────────────────────────────────────
@@ -51,14 +51,14 @@
   const limb=()=>art('limb',PW,170,p=>{const R=420,cy=R+18,land=ramp('#5ca850'),sea=ramp('#2c70bc'),cl=ramp('#e8f4f8');for(let y=0;y<170;y++)for(let x=0;x<PW;x++){const e=R-Math.hypot(x-120,y-cy),b=BAYER[(y&3)*4+(x&3)];if(e<0){const a=-e/17;if(a<1&&b>a)p.d[y*PW+x]=c32(a<.35?'#c8f4f8':a<.7?'#70c8e8':'#3880c0');continue;}
       const u=x*.02,v=e*.035,q=clamp(e/34+b*.8,0,3.9)|0,s=4-q,n=vnoise(u*1.6,v*1.4,5)*.7+vnoise(u*5,v*4,6)*.3,c=vnoise(u*2.2+4,v*3.2,8)*.65+vnoise(u*7,v*8,9)*.35;p.d[y*PW+x]=c32((c>.6?cl:n>.54?land:sea)[clamp(s,0,4)]);}});
   /** The ship, nose up. lean −1, 0, 1 as it banks; empty once everybody has climbed out. Works as a lander too, if you squint and it stops. */
-  const ship=(lean,empty='')=>art('ship'+lean+empty,48,50,p=>{
+  const ship=(lean,empty='')=>art('ship'+Chars.whoIs()+lean+empty,48,50,p=>{const her=Chars.whoIs()==='girl';
     const wing=(s,w)=>{const x=24+s*8,e=x+s*w;p.gpoly([[x,20],[e,33],[e+s,40],[x,37]],'#e8dcc0',{});p.line(x,20,e,33,'#e84830',2);p.line(x,37,e+s,40,'#2858a8',2);p.rect(e-(s>0?1:2),30,3,12,'#3a4060');p.rect(e-(s>0?1:2),30,3,2,'#f0b030');};
     wing(-1,11-lean*3);wing(1,11+lean*3);
     for(const s of[-1,1]){p.ball(24+s*6,41,3.6,4.6,'#8890a8');p.rect(24+s*6-3,44,6,2,'#3a4060');}
     p.ball(24,24,10,20,'#f0e4c8',{spec:true});p.clip();p.rect(10,0,28,9,'#e84830');p.rect(10,9,28,1,'#902818');for(let x=8;x<42;x+=8){p.poly([[x,37],[x+4,37],[x+2,33],[x-2,33]],'#e84830');p.poly([[x+4,37],[x+8,37],[x+6,33],[x+2,33]],'#2858a8');}p.unclip();
     // repairs by Felix: a plank, some tape, a saucepan lid
     p.rect(13,26,9,4,'#a87038');p.line(13,28,21,28,'#7a4a20');p.set(14,27,'#e8e8f0');p.set(20,27,'#e8e8f0');p.line(28,29,34,25,'#c8d0dc',2);p.line(28,25,34,29,'#c8d0dc',2);p.ell(34+lean,35,3,3,'#a8b0c0');p.set(34+lean,35,'#404860');
-    p.ell(24,17,7.4,7.8,'#28405c');p.ball(24,17.5,6.4,6.6,'#88d0e8');if(!empty){p.ball(22.4,19,3.4,3.2,'#f2c096');p.rect(19,15,7,3,'#d83030');p.rect(20,13,5,2,'#e84848');p.ball(28,20,2,2.4,'#90d890');}p.line(27,12,29,15,'#ffffff',1);p.outline();});
+    p.ell(24,17,7.4,7.8,'#28405c');p.ball(24,17.5,6.4,6.6,'#88d0e8');if(!empty){if(her){p.limb([[19.5,18],[18.6,20.5],[19.4,23]],1.5,1,'#383a66');}p.ball(22.4,19,3.4,3.2,her?'#e8b088':'#f2c096');if(her){p.rect(19,17,2,3,'#383a66');p.set(19,18,'#f8c838');}p.rect(19,15,7,3,'#d83030');p.rect(20,13,5,2,'#e84848');p.ball(28,20,2,2.4,'#90d890');}p.line(27,12,29,15,'#ffffff',1);p.outline();});
   const KRAFT=['#c89858','#b8804c','#d8ac68','#a8b070'];
   /** Lost post. size 0 small, 1 medium, 2 big, 3 first aid. */
   const parcel=(size,n)=>art('parcel'+size+n,[20,30,48,24][size],[18,27,43,22][size],p=>{const W=[20,30,48,24][size],Hh=[18,27,43,22][size],c=size===3?'#f8f4ec':KRAFT[n%4],top=mixHex(c,'#fff4d8',.4),dk=mixHex(c,'#402010',.45),lid=Math.round(Hh*.24);
@@ -96,10 +96,9 @@
     for(const[x,y,r]of[[38,38,17],[196,30,13],[92,62,20],[166,66,14],[222,62,18],[14,70,12],[140,28,6],[70,26,5]]){p.ell(x,y,r,r*.34,c[0]);p.ell(x,y+1,r-1.5,r*.34-1,c[3]);p.ell(x+1,y+2.4,r-3.5,r*.34-2,c[2]);}});
 
   Arcade.register('flight',{
-    title:'TO THE MOON',sub:'One careful owner. Several careless ones.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:10500,max:16500,
+    title:'TO THE MOON',sub:'Collect stamps. Do NOT touch the blue thing.',won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:10500,max:16500,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(sky(0),0,(t>>1)%200,100,64,0,0,100,64);const x=50+Math.sin(t*.045)*24;for(let i=0;i<3;i++)g.drawImage(sticker(),Math.round(x-9),Math.round(28-((t*3+i*18)%54)));g.drawImage(ship(Math.round(Math.cos(t*.045))),Math.round(x-24),24);}},
-      {name:'Collect stamps',keys:[],touch:'They charge the blue thing.',pic(g,t){g.drawImage(sky(1),0,40,100,64,0,0,100,64);const u=t%90;if(u<40)g.drawImage(parcel(1,1),35,16+Math.round(Math.sin(t*.2)*(u>25?2:0)));else for(let i=0;i<5;i++){const a=i*TAU/5-1.2,r=Math.min(24,(u-40)*2);g.drawImage(stamp(i),Math.round(44+Math.cos(a)*r*1.4),Math.round(24+Math.sin(a)*r*.8));}}},
       {name:'Touch the blue thing',keys:['a'],touch:'tap it, when it hums',pic(g,t){g.drawImage(sky(2),0,60,100,64,0,0,100,64);const j=t%50<25?1:0;for(let i=0;i<12;i++){g.fillStyle=['#e84830','#f8ecd0','#40a0f0'][i%3];g.fillRect(hash2(i,3)*100|0,(hash2(i,5)*64+t*5)%84-20|0,1,18);}g.drawImage(orb(2,j),28,10);}},
     ],
     warm(){return[...[0,1,2].map(i=>()=>sky(i)),limb,...[-1,0,1].map(i=>()=>ship(i)),rubber,ink,planet,moonland,Arcade.fullMoon,()=>{for(let s=0;s<3;s++)for(let n=0;n<4;n++)parcel(s,n);},()=>JUNK.forEach((_,i)=>junk(i))];},
@@ -159,7 +158,7 @@
       else if(o.k==='f'||o.k==='v'){const id=this.next;this.sets[id]={left:o.k==='f'?6:5};for(let i=0;i<this.sets[id].left;i++){const c=o.k==='f'?{t:-i*13,sway:1}:{t:-Math.abs(i-2)*11,off:(i-2)*21};this.things.push(Object.assign({k:'fly',x:-99,y:-30,x0:clamp(x,50,PW-50),r:9,hp:1,set:id,hit:0},c));}}
       else if(o.k==='r')this.thuds.push({x:clamp(x,48,PW-48),y:ROWY(o.r),t:0});else if(o.k==='t'){this.thuds.push({x:clamp(this.x,48,PW-48),y:clamp(this.y,60,170),t:0});Sfx('lower');}
       else if(o.k==='c'){const dx=this.x-x,dy=this.y+24,l=Math.hypot(dx,dy)||1;this.comets.push({x,y:-24,ux:dx/l,uy:dy/l,t:0});Sfx('whoosh',{r:.6});}
-      else if(o.k==='w'){this.things.push({k:'bear',x:-30,y:84,vx:.95*v,vy:0,r:22,a:0,va:.012,hp:99,hit:0});this.say('alien_eng','That one is one of ours. They get everywhere. Say hello!',190);}
+      else if(o.k==='w'){this.things.push({k:'bear',x:-30,y:84,vx:.95*v,vy:0,r:22,a:0,va:.012,hp:99,hit:0});this.say('alien_eng','One of ours. They get everywhere.',190);}
       else if(o.k==='s')this.say('alien_eng',SAY[o.c],190);
     },
     move(){

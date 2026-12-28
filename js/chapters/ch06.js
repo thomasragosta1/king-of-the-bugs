@@ -199,7 +199,7 @@ const fieldArt=()=>art('field',WW,60,p=>{for(let x=0;x<WW;x++){const h=6+Math.si
   for(const[x,r]of[[250,46],[640,58]]){p.ring(x,34,r,r*.22,'#78a868',2);p.ring(x,34,r*.6,r*.13,'#78a868',2);p.ell(x,34,r*.2,r*.05,'#78a868');}});
 const hillArt=()=>art('hills',520,70,p=>{for(let x=0;x<520;x++){const a=34+Math.sin(x*.021)*14+Math.sin(x*.05)*6,b=50+Math.sin(x*.03+2)*9;for(let y=0;y<70;y++){if(y>70-a+20)p.set(x,y,'#2c3c70');if(y>70-b+34)p.set(x,y,'#24345c');}}for(const x of[60,66,190,320,328,440]){p.rect(x,48,3,4,'#f8d878');p.poly([[x-3,48],[x+1,43],[x+6,48]],'#182448');}});
 Scenes.register('ch06_crane',{
-  enter(){Object.assign(this,{x:130,v:0,cam:10,mode:'fly',mt:0,got:0,pulls:0,held:null,cows:0,none:0,line:"Left, right, big red button. Three parcels. Don't *enjoy* it.",lt:0,sway:0,
+  enter(){Object.assign(this,{x:130,v:0,cam:10,mode:'fly',mt:0,got:0,pulls:0,held:null,cows:0,none:0,line:"Left, right, big red button. *Three* parcels. Don't *enjoy* it.",lt:0,sway:0,
     things:ROW.map((k,i)=>({k,x:64+i*86,hx:64+i*86,y:0,z:0,vz:0,dir:1}))});Music('hollow');Music('night');},
   leave(){S.mapMusic();},
   async pause(){Sfx('open');const c=await Dialog.choose('eng','Giving up? Then the parcels will have to *walk*.',['Keep going','Stop'],{cancel:0});if(c===1)Scenes.pop({win:false,score:0});},
@@ -207,12 +207,12 @@ Scenes.register('ch06_crane',{
   update(){
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
     if(Dialog.active)return;if(Input.pressed('b')&&this.mode==='fly'){this.pause();return;}
-    this.lt++;this.mt++;let ax=0;if(Input.held('left'))ax--;if(Input.held('right'))ax++;const hold=Input.hold,was=this.hf||0;this.hf=hold?was+1:0;if(hold&&!ax&&(Input.drag||this.hf>10)){const d=hold.x/2+this.cam-this.x;if(Math.abs(d)>6)ax=Math.sign(d);}
+    this.lt++;this.mt++;this.lost=this.mode==='won'?0:(this.lost||0)+1;let ax=0;if(Input.held('left'))ax--;if(Input.held('right'))ax++;const hold=Input.hold,was=this.hf||0;this.hf=hold?was+1:0;if(hold&&!ax&&(Input.drag||this.hf>10)){const d=hold.x/2+this.cam-this.x;if(Math.abs(d)>6)ax=Math.sign(d);}
     const tap=was>10?null:Input.tap;if(this.mode==='fly'){this.v=clamp(this.v+ax*.16,-2.6,2.6);if(!ax)this.v*=.93;if(Input.pressed('a')||(tap&&tap.y<GH-28)){Input.tap=null;this.mode='down';this.mt=0;this.v*=.2;Sfx('hum');}}else this.v*=.85;
     this.x=clamp(this.x+this.v,30,WW-30);if(this.x<=30||this.x>=WW-30)this.v=0;this.cam=lerp(this.cam,clamp(this.x-120+this.v*14,0,WW-240),.09);
     for(const o of this.things){if(o===this.held||o.gone)continue;if(o.k==='p2'){o.x+=.32*o.dir;if(Math.abs(o.x-o.hx)>34)o.dir*=-1;}if(o.k==='p3'){if(o.z<=0&&this.t%50===0){o.vz=2.5;o.dir=chance(.5)?1:-1;if(Math.abs(o.x-o.hx)>30)o.dir=Math.sign(o.hx-o.x);}if(o.vz||o.z>0){o.z+=o.vz;o.vz-=.13;o.x+=o.dir*.5;if(o.z<=0){o.z=0;o.vz=0;}}}}
     if(this.mode==='down'&&this.mt>=22){let best=null,bd=17;for(const o of this.things){const d=Math.abs(o.x-this.x);if(!o.gone&&d<bd){bd=d;best=o;}}this.pulls++;this.mode='up';this.mt=0;this.held=best;if(best){best.lift=0;Sfx('spot');}else{Sfx('grass');this.say('none');}}
-    if(this.mode==='up'){const o=this.held;if(!o){if(this.mt>26){this.mode='fly';}}else{o.z=lerp(o.z,112,.05);o.x=lerp(o.x,this.x,.12);if(this.mt>58){this.say(o.k);if(o.k[0]==='p'&&o.k!=='pond'){o.gone=true;this.got++;this.held=null;Sfx(this.got===3?'win':'coin');this.mode=this.got===3?'won':'fly';this.mt=0;}else{this.mode='back';this.mt=0;Sfx('deny');}}}}
+    if(this.mode==='up'){const o=this.held;if(!o){if(this.mt>26){this.mode='fly';}}else{o.z=lerp(o.z,112,.05);o.x=lerp(o.x,this.x,.12);if(this.mt>58){this.say(o.k);if(o.k[0]==='p'&&o.k!=='pond'){o.gone=true;this.got++;this.held=null;this.lost=0;Sfx(this.got===3?'win':'coin');this.mode=this.got===3?'won':'fly';this.mt=0;}else{this.mode='back';this.mt=0;Sfx('deny');}}}}
     if(this.mode==='back'){const o=this.held;if(this.mt>18)o.z=Math.max(0,o.z-2.6);if(o.z<=0){Sfx('land');this.held=null;this.mode='fly';}}
     if(this.mode==='won'&&this.mt>100)Scenes.pop({win:true,score:Math.max(10,100-(this.pulls-3)*8),pulls:this.pulls});},
   draw(){const c=this.cam;X.save();X.scale(2,2);
@@ -223,16 +223,14 @@ Scenes.register('ch06_crane',{
     const sx=Math.round(this.x-c),sy=41+Math.sin(this.t*.05)*2;
     // beam
     const on=this.mode==='down'?Math.min(1,this.mt/18):this.mode==='up'||(this.mode==='back'&&this.mt<60)?1:0;if(on){const yb=lerp(sy+38,FLOOR+4,on),f=.32+Math.sin(this.t*.5)*.06;for(let y=sy+36;y<yb;y++){const u=(y-sy-36)/(FLOOR-sy-32),w=8+u*14;X.fillStyle=`rgba(120,255,214,${f*(1-u*.35)+((y-(this.t*2))%14+14)%14/70})`;X.fillRect(Math.round(sx-w),y|0,Math.round(w*2),1);}X.fillStyle='rgba(180,255,230,.35)';X.beginPath();X.ellipse(sx,FLOOR+3,22,5,0,0,TAU);X.fill();}
-    else{X.fillStyle='rgba(160,255,224,.28)';for(let y=86;y<FLOOR;y+=7)X.fillRect(sx,y,1,3);X.beginPath();X.ellipse(sx,FLOOR+3,13,3,0,0,TAU);X.fill();}
-    for(const o of this.things){if(o.gone)continue;const x=Math.round(o.x-c);if(x<-50||x>290)continue;const im=this.pic(o),y=Math.round(FLOOR+6-o.z),w=o===this.held?Math.sin(this.t*.2)*.12:0;X.fillStyle='rgba(16,24,56,.35)';X.beginPath();X.ellipse(x,FLOOR+5,im.width*.36,3,0,0,TAU);X.fill();X.save();X.translate(x,y);X.rotate(w);if(o.k==='p2'&&o!==this.held)for(let i=0;i<4;i++){X.fillStyle='#7a2c18';const ax=-9+i*6+(this.t>>3)%2;X.fillRect(ax,-1,3,2);X.fillRect(ax-1+((this.t>>2)+i)%2,1,1,1);X.fillRect(ax+2,1,1,1);}X.drawImage(im,Math.round(-im.width/2),-im.height+(o.k==='p2'?-1:1));X.restore();
-      if(o.k[0]==='p'&&o!==this.held){const b=Math.round(Math.sin(this.t*.12)*2);X.fillStyle='#1c2030';X.fillRect(x-4,y-36+b,9,6);X.fillStyle='#f8d048';X.fillRect(x-3,y-35+b,7,2);X.fillRect(x-2,y-33+b,5,1);X.fillRect(x-1,y-32+b,3,1);X.fillRect(x,y-31+b,1,1);}}
+    for(const o of this.things){if(o.gone)continue;const x=Math.round(o.x-c);if(x<-50||x>290)continue;const im=this.pic(o),y=Math.round(FLOOR+6-o.z),w=o===this.held?Math.sin(this.t*.2)*.12:0;X.fillStyle='rgba(16,24,56,.35)';X.beginPath();X.ellipse(x,FLOOR+5,im.width*.36,3,0,0,TAU);X.fill();X.save();X.translate(x,y);X.rotate(w);if(o.k==='p2'&&o!==this.held)for(let i=0;i<4;i++){X.fillStyle='#7a2c18';const ax=-9+i*6+(this.t>>3)%2;X.fillRect(ax,-1,3,2);X.fillRect(ax-1+((this.t>>2)+i)%2,1,1,1);X.fillRect(ax+2,1,1,1);}X.drawImage(im,Math.round(-im.width/2),-im.height+(o.k==='p2'?-1:1));X.restore();}
     X.save();X.translate(sx,sy+20);X.rotate(this.v*.05);X.drawImage(craft(),-37,-24);X.restore();
-    // which way to the nearest one you still need
-    const near=this.things.filter(o=>o.k[0]==='p'&&!o.gone).sort((a,b)=>Math.abs(a.x-this.x)-Math.abs(b.x-this.x))[0];if(near&&this.mode==='fly'){const x=near.x-c;if(x<4||x>236){const R=x>236,bx=(R?228:12)+Math.round(Math.sin(this.t*.15)*2)*(R?1:-1);X.fillStyle='#1c2030';X.fillRect(bx-7,112,14,15);X.fillStyle='#f8d048';for(let i=0;i<6;i++)X.fillRect(R?bx-3+i:bx+2-i,114+i,1,11-i*2);}}
+    // which way to the nearest one you still need, once you have looked for it long enough
+    const near=this.things.filter(o=>o.k[0]==='p'&&!o.gone).sort((a,b)=>Math.abs(a.x-this.x)-Math.abs(b.x-this.x))[0];if(near&&this.mode==='fly'&&this.lost>900){const x=near.x-c;if(x<4||x>236){const R=x>236,bx=(R?228:12)+Math.round(Math.sin(this.t*.15)*2)*(R?1:-1);X.fillStyle='#1c2030';X.fillRect(bx-7,112,14,15);X.fillStyle='#f8d048';for(let i=0;i<6;i++)X.fillRect(R?bx-3+i:bx+2-i,114+i,1,11-i*2);}}
     X.restore();
     // ENG, over the radio
     if(this.lt<230||this.mode==='won'){const L=wrap(this.line.replace(/\*/g,''),330,20);UI.panel(10,6,GW-20,64);const f=Chars.portrait('alien_eng',{talk:this.lt<60&&(this.lt>>3)%2,mood:'angry'});X.save();X.beginPath();X.rect(18,12,58,52);X.clip();X.drawImage(f,13,8,68,68);X.restore();L.slice(0,2).forEach((l,i)=>T(l,88,(L.length>1?34:45)+i*22,20));}
-    UI.footer([[Input.mode==='touch'?'hold':'< >','Fly'],['a','Beam!'],['b','Stop']]);T('PARCELS',GW-190,GH-8,18,'#c8d4f8');for(let i=0;i<3;i++){X.globalAlpha=i<this.got?1:.25;lo2(parcelArt(i),GW-104+i*32,GH-27,1);X.globalAlpha=1;}},
+    UI.footer(this.pulls?[['b','Stop']]:[['a','Beam!'],['b','Stop']]);T('PARCELS',GW-190,GH-8,18,'#c8d4f8');for(let i=0;i<3;i++){X.globalAlpha=i<this.got?1:.25;lo2(parcelArt(i),GW-104+i*32,GH-27,1);X.globalAlpha=1;}},
   pic(o){const k=o.k;if(k==='cow')return cowArt();if(k==='hay')return hayArt();if(k[0]==='p'&&k.length===2)return parcelArt(+k[1]-1);const T2={gnome:'garden_gnome',mailbox:'mailbox',flower:'sunflower',tent:'tent_nomad'}[k];const d=OBJ[T2];return o._o?objArt(d,o._o,0):(o._o={o:{},seed:0,w:d.w,h:d.h,def:d},objArt(d,o._o,0));},
 });
 

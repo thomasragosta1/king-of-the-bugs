@@ -107,12 +107,12 @@ class Fight{
   constructor(o){
     this.o=o;this.trainer=o.kind!=='wild';this.boss=!!o.boss;this.turn=0;this.over=null;this.nets=0;this.done=new Set();
     this.mine=G.party.map((b,i)=>new Fighter(b,'mine',i));
-    const scale=1-.1*Math.min(3,o.tries||0);
+    const scale=1-.1*Math.min(this.boss?7:3,o.tries||0);
     this.foes=o.team.map(([id,lv,p],i)=>{const b=newBug(id,lv,p||{});if(this.boss)b.iv={hp:9,atk:9,def:9,spd:9};const f=new Fighter(b,'foe',i,{scale,look:p||{}});f.hp=f.max;if(o.first)f.hp=Math.max(1,Math.round(f.max*(o.hp||.85)));return f;});
     this.a=this.mine.find(f=>f.hp>0)||this.mine[0];this.d=this.foes[0];this.a.fought=true;
     this.skipFoe=!!o.first;this.snacks=o.snacks!==undefined?o.snacks:this.boss?1:0;
     this.ally=o.ally?new Fighter(newBug(o.ally.bug[0],o.ally.bug[1],o.ally.bug[2]||{}),'ally',0):null;
-    this.learned=[];this.evos=new Map();this.moulted=[];
+    this.hum=o.hum||0;this.learned=[];this.evos=new Map();this.moulted=[];
   }
   label(f){return f.side==='foe'?(this.trainer?'Foe ':'Wild ')+f.name:f.side==='ally'?`${this.o.ally.name}'s ${f.name}`:f.name;}
   /** Note a foe down in the dex. `known` = you had met this species before, so its type is no secret. */
@@ -125,7 +125,7 @@ class Fight{
   catchChance(net){return this.o.sure?1:Rules.catchChance(this.d,{net:net&&ITEMS[net]?ITEMS[net].rate:1,misses:this.nets});}
   /** Nobody has a HUM meter until Margo explains it (or, in older saves, once she has been beaten). */
   static get hums(){return!!(G.flags.humTold||G.flags.gameDone||questPast('c1_crest'));}
-  addHum(n){if(!Fight.hums)return;G.hum=clamp((G.hum||0)+n*(n>0&&hasPerk('hum')?1.4:1),0,100);}
+  addHum(n){if(!Fight.hums)return;this.hum=clamp(this.hum+n*(n>0&&hasPerk('hum')?1.4:1),0,100);}
 
   // ── the loop ──
   async run(view){
@@ -173,8 +173,8 @@ class Fight{
   async act(u,act){
     switch(act.k){
       case'move':return this.useMove(u,act.m);
-      case'burst':{const m=Fight.burstOf(u);G.hum=0;this.cure(u);await this.v.burst(u,this.other(u),m);return this.land(u,this.other(u),m,{grade:'good',burst:true});}
-      case'rest':u.rest=false;return this.v.say(`${this.label(u)} needs a moment to recover.`);
+      case'burst':{const m=Fight.burstOf(u);this.hum=0;this.cure(u);await this.v.burst(u,this.other(u),m);return this.land(u,this.other(u),m,{grade:'good',burst:true});}
+      case'rest':u.rest=false;return this.v.say(`${this.label(u)} is out of breath.`);
       case'snack':this.snacks--;await this.v.say(this.o.name?`${this.o.name} hands over a honey sandwich!`:`${this.label(u)} pulls itself back together.`);return this.heal(u,.45);
       case'switch':return this.switchTo(act.f);
       case'item':return this.useItem(act.item,act.f);
@@ -189,7 +189,7 @@ class Fight{
     const t=this.other(u),me=this.label(u);
     if(u.status==='sleep'){if(u.left-->0)return this.v.idle(u,'sleep',`${me} is fast asleep.`);this.cure(u);u.awake=3;await this.v.say(`${me} woke up!`);}
     if(u.status==='stun'&&chance(.3)){u.charge=null;return this.v.idle(u,'stun',`${me} is stunned and can't move!`);}
-    if(u.status==='dizzy'&&chance(.3)){u.charge=null;await this.v.idle(u,'dizzy',`${me} is so dizzy it walked into itself!`);const o=Rules.damage(u,u,{t:null,p:40,fxt:{}});return this.hurt(u,o.dmg,{self:true});}
+    if(u.status==='dizzy'&&chance(.3)){u.charge=null;await this.v.idle(u,'dizzy',`${me} is so dizzy it walks into itself!`);const o=Rules.damage(u,u,{t:null,p:40,fxt:{}});return this.hurt(u,o.dmg,{self:true});}
     if(mv.fxt.charge&&!u.charge){u.charge=mv;await this.v.charge(u,mv,`${me} is winding up ${mv.name}…`);return this.shift(u,{def:1});}
     u.charge=null;if(mv.fxt.recharge)u.rest=true;
     // Hiding only works if you come out in between, or nobody could ever lose.
@@ -214,8 +214,8 @@ class Fight{
     }
     if(t.side==='foe')t.known=true;
     if(!o.burst){
-      if(mine)this.addHum(({good:7,perfect:12}[o.grade]||4)+(last.mult>1?5:0)+(last.crit?4:0));
-      else if(t.side==='mine')this.addHum(20*total/t.max+(guard?4:0));
+      if(mine)this.addHum(({good:8,perfect:14}[o.grade]||5)+(last.mult>1?6:0)+(last.crit?5:0));
+      else if(t.side==='mine')this.addHum(24*total/t.max+(guard?4:0));
     }
     await this.v.landed({u,t,mv,out:last,n:i,total});
     if(f.drain&&u.hp<u.max&&u.side!=='ally')await this.heal(u,total*f.drain/u.max,{small:true});

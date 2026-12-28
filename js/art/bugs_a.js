@@ -490,7 +490,7 @@ defBug('silkmoth',{draw(p,f){
     '.CwkcCCcsccncs','.CkkcCCccsscs','..ccccccsscs','...ccccccss','...t.t.t','..t..t..t'],
     {c:'#f4eee2',C:'#ffffff',s:'#c8bcc8',n:'#c0a898',k:'#1c1626',w:'#ffffff',t:'#4a3c48'},'t',f&&{1:'t.t.t.t',2:'.tt..tt',3:'..t..t.CCCCC',4:'..CCCCCsccnCCc',5:'.CCCCCCsccnccc',6:'.CwkcCCcsccncc',7:'.CkkcCCccssccs',8:'..ccccccsscss',11:'...t..t..t'});},
   latin:'Bombyx mori',size:'wingspan 30–50 mm',
-  fact:'After 5,000 years of being looked after, it can no longer fly. Or eat. It is classed as FLYING out of respect.'});
+  fact:'After 5,000 years of being looked after, it can no longer fly. It is classed as FLYING out of respect.'});
 
 // ── pillbug ──────────────────────────────────────────────────
 /** The roly-poly, shared so other forms of him keep the same body and face.

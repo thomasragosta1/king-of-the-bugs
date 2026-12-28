@@ -10,7 +10,7 @@ The app is a small Swift shell around the same game that runs on the website. Th
 | Sharing | the browser's share sheet | the iPhone's share sheet |
 | Internet | to load the page | never |
 
-- iPhone only (`TARGETED_DEVICE_FAMILY = 1`), iOS 17 and later. On an iPad it runs as an iPhone app. Nobody has tried it on a Mac or on Apple Vision Pro, where Apple offers iPhone apps by itself: that is switched off in App Store Connect, not in the project.
+- iPhone only (`TARGETED_DEVICE_FAMILY = 1`), iOS 17.5 and later. On an iPad it runs as an iPhone app. Nobody has tried it on a Mac or on Apple Vision Pro, where Apple offers iPhone apps by itself: that is switched off in App Store Connect, not in the project.
 - Bundle ID `com.kingofthebugs.game`, name **King of the Bugs**, version from `ios/project.yml`. CI may replace the bundle ID with the `BUNDLE_ID` secret.
 - No third-party code, no analytics, no accounts, no ads, no purchases, no network requests.
 - There are no sound files. Every song and sound is played by the game's own synth, so the app must not ship, need or test any recorded sound.
@@ -30,6 +30,7 @@ ios/
 js/core/app.js                the page's side of the bridge, plus the iCloud logic
 tools/app.js                  tests of app.js in Chromium with a pretend iPhone
 .github/workflows/app.yml     build, test, TestFlight
+.github/workflows/older.yml   the same tests on iOS 17.5 and 18
 ```
 
 ## The bridge
@@ -153,6 +154,7 @@ If a write comes back `false`, the player is told, once.
 - **Never without iCloud by accident.** If Apple doesn't sign the app twice in a row, for whatever reason, the pipeline stops and nothing goes out. Only a run started by hand with `allow_without_icloud` ticked goes on without it. `KBCloudAvailable` in `Info.plist` is then `false`, and the game hides everything about iCloud.
 - **A new version:** Apple takes no more builds for a version it has approved. Raise `MARKETING_VERSION` in `ios/project.yml` (1.0, then 1.1) before the next push to `main`. The build number is the number of the run and goes up by itself.
 - **Before April 2027: move to Xcode 27** (written on December 27, 2026). Apple's words after every upload: "Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later" (90725). GitHub's `macos-26` only ever has Xcode 26; Xcode 27 is on a runner of its own, `xcode-27`. Start a run by hand with `runner` set to `xcode-27` and `upload` off, and look at its pictures. If they are right, change `macos-26` to `xcode-27` in `app.yml`: the default of the input, and `runs-on` in both jobs. With the iOS 27.1 SDK or later the store also wants pictures for the iPhone Duo from then on.
+- **iOS 17.5 and 18:** `older.yml` runs the same build and the same tests on the two older iOS that the app still allows and `app.yml` doesn't have. It needs no secret and sends nothing to Apple. Start it by hand before a release that changes `ios/`, `style.css`, `js/core/app.js` or `js/audio/audio.js`; it can take an hour. The app asks for 17.5 because on 17.0 the tests stopped halfway, right after the page's process was killed, and Apple's own test runner fell over as well. Nobody is left out: every iPhone that runs iOS 17 can have 17.5, and iOS 18 too.
 
 ## What is tested, and what only a real iPhone can show
 
@@ -160,9 +162,8 @@ Every push runs the tests on a small and a large iPhone in the simulator: the st
 
 - **Vibration.** Does it feel right, and is it too much after ten minutes of walking?
 - **iCloud between two iPhones** with the same Apple Account: an adventure arrives, goes on there, comes back. Both played without internet: both are kept. Erased on one: gone on the other. And an iPhone that isn't signed in to iCloud at all.
-- **Sound:** the switch on the side, with Options → On silent both ways. A phone call and an alarm in the middle of a song. Headphones in and out. Music from another app.
+- **Sound:** the switch on the side, with Options → On silent both ways. A phone call and an alarm in the middle of a song. Headphones in and out. Music from another app: with On silent on, the game takes its place, and it must go on after the game was left, the second time and the third time too. (The simulator shows that WebKit gives the sound back every time. But there no app ever stops another one's music.)
 - **An old iPhone** (XS, XR, SE): how long is the icon there when it starts, is it smooth in the city and in battles, does it get warm, does it start again by itself after an hour with other apps in between?
 - **Thumbs:** walking near the bottom edge without leaving the game by accident, and in landscape with the island on either side.
 - **Save codes:** Send to Notes really makes a note, and iOS asks before it lets the game read the clipboard when the code comes from Notes.
 - **A game controller,** and the screen staying on while somebody plays with one.
-- **iOS 17 and 18.** The simulators run the newest iOS only.

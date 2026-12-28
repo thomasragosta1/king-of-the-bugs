@@ -7,13 +7,13 @@
 // ─────────────────────────────────────────────────────────────
 Scenes.register('shop',{
   enter(a){this.stock=(a.stock||[]).map(e=>typeof e==='string'?{id:e}:e);this.title=(a.title||'SHOP').toUpperCase();const c=CAST[a.keeper];this.face=c?c.sprite:a.keeper;
-    this.thanks=a.thanks||['Pleasure doing business.','Good choice. That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=100;this.say(a.hi||'Take your time. Have a look around.');UI.select('buy',0,'shop');},
+    this.thanks=a.thanks||['Pleasure doing business.','That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=70;this.say(a.hi||'You break it, you feed it.');UI.select('buy',0,'shop');},
   say(t,hush){this.line={t,lines:wrap(t,this.face?344:432,22).slice(0,3),n:0};if(hush)this.hush=hush;},
   /** One thing on the shelf: {id|gear, name, price, have, icon} */
-  look(e){if(e.gear){const[s,id]=e.gear,g=GEAR[s][id];return{gear:e.gear,name:g.name,price:e.price||g.price||0,mine:!!G.gearOwned[id],desc:g.perkText?`Something to wear. ${g.perkText}!`:'Something to wear. Very you.'};}
+  look(e){if(e.gear){const[s,id]=e.gear,g=GEAR[s][id];return{gear:e.gear,name:g.name,price:e.price||g.price||0,mine:!!G.gearOwned[id],desc:g.perkText?`${g.perkText}!`:'Very you.'};}
     const it=ITEMS[e.id];return{id:e.id,name:it.name,price:this.mode==='sell'?it.sell||Math.floor((it.price||0)/2):e.price||it.price||0,have:G.bag[e.id]||0,desc:it.desc};},
   shelf(){return this.mode==='buy'?this.stock:Object.keys(ITEMS).filter(id=>G.bag[id]&&!/key|egg/.test(ITEMS[id].kind)&&(ITEMS[id].sell||ITEMS[id].price)).map(id=>({id}));},
-  swap(m){if(m===this.mode)return;this.mode=m;Sfx('paper');UI.select(m,UI.sel(m),'shop');this.seen=null;this.say(m==='sell'?'So, what have you got for me?':'Anything else catch your eye?',70);},
+  swap(m){if(m===this.mode)return;this.mode=m;Sfx('paper');UI.select(m,UI.sel(m),'shop');this.seen=null;if(m==='sell')this.say('So, what have you got for me?',45);},
   // ── how many? ──
   MINUS:[92,262,56,52],PLUS:[332,262,56,52],
   step(d){const q=this.qty,n=clamp(q.n+d,1,q.max);if(n!==q.n){q.n=n;Sfx('tick',{r:.8+n/60});}else if(Math.abs(d)===1)Sfx('deny');},
@@ -27,24 +27,24 @@ Scenes.register('shop',{
   update(){if(this.hush)this.hush--;this.line.n+=1.6;if(Page.busy(this))return;if(this.qty){this.pickQty();return;}
     if(Input.pressed('b')){Sfx('back');Scenes.pop(this.sum);return;}
     if(Page.swipe()||Input.repeat('left')||Input.repeat('right')||Input.repeat('l')||Input.repeat('r'))this.swap(this.mode==='buy'?'sell':'buy');},
-  choose(e){const v=this.look(e),buy=this.mode==='buy';if(v.mine){this.say('You already have one of those. It suits you.',90);Sfx('deny');return;}
-    if(buy&&v.price>G.money){this.say(`That's ${v.price} coins. You're ${v.price-G.money} short, I'm afraid.`,110);Sfx('deny');return;}
+  choose(e){const v=this.look(e),buy=this.mode==='buy';if(v.mine){this.say('You already have one. It suits you.',90);Sfx('deny');return;}
+    if(buy&&v.price>G.money){this.say(`You're ${v.price-G.money} short.`,110);Sfx('deny');return;}
     const max=v.gear?1:buy?Math.min(99,Math.floor(G.money/Math.max(1,v.price))):v.have;UI.setFocus('ok','shop');UI.items=[];Sfx('pop');this.qty={v,n:1,max,t:0};},
   async deal(){const{v,n}=this.qty,buy=this.mode==='buy',cost=v.price*n;this.close();Sfx('coin');
-    if(!buy){addItem(v.id,-n);G.money+=cost;this.sum.earned+=cost;this.say(`${cost} coins for you. Nice doing business.`,120);return;}
+    if(!buy){addItem(v.id,-n);G.money+=cost;this.sum.earned+=cost;this.say(`Sold! ${cost} coins.`,120);return;}
     G.money-=cost;this.sum.spent+=cost;this.say(pick(this.thanks),120);if(!v.gear){const nw=Reveal.isNew(v.id);addItem(v.id,n);if(nw)await Reveal.first(v.id,n);return;}
-    const[s,id]=v.gear;giveGear(s,id);Sfx('fanfare');await Dialog.say(null,`You got the *${v.name}*!`,{big:{gear:v.gear,nw:true}});if(await Page.ask(this,`Wear the ${v.name} now?`,['Wear it','Not yet'])===0){G.gear[s]=id;Sfx('whoosh');}},
+    const[s,id]=v.gear;giveGear(s,id);Sfx('fanfare');if(await Dialog.choose(null,`You got the *${v.name}*!`,['Wear it','Later'],{big:{gear:v.gear,nw:true}})===0){G.gear[s]=id;Sfx('whoosh');}},
   /** What the thing looks like: an item, or you wearing it */
   picture(v,cx,cy,k){if(!v.gear){Page.item(v.id,cx,cy,k);return;}const[s,id]=v.gear;X.save();X.beginPath();X.rect(cx-20*k,cy-13*k,40*k,26*k);X.clip();X.translate(cx,cy+13*k);X.scale(k,k);Chars.draw(X,'player',0,0,s==='tool'?'left':'down',0,{t:0,gear:Object.assign({},G.gear,{[s]:id})});X.restore();},
   draw(){const buy=this.mode==='buy',list=this.shelf(),sel=clamp(UI.sel(this.mode),0,Math.max(0,list.length-1)),cur=list[sel]&&this.look(list[sel]);let act=-1;
     UI.backdrop('#34587a','#2e4f6e');UI.header(this.title,Page.coins(G.money));
     // the keeper talks about whatever you're looking at
-    if(cur&&!this.hush&&!this.qty&&this.seen!==this.mode+cur.name){this.seen=this.mode+cur.name;this.say(buy?cur.desc:`I could give you ${cur.price} for that.`);}
+    if(cur&&!this.hush&&!this.qty&&this.seen!==this.mode+cur.name){this.seen=this.mode+cur.name;this.say(buy?cur.desc:`${cur.price} for that. Final offer.`);}
     const l=this.line,len=l.lines.join('').length,x=this.face?104:16;if(this.face){cutRect(10,46,84,84,'#262a3c',4);cutRect(12,48,80,80,'#fff',3);cutRect(14,50,76,76,'#b8d0e8',2);Dialog.pic(this.face,14,50,{t:UI.t,pages:[['.']],i:0,n:l.n<len?0:1});}
     UI.panel(x-4,46,GW-x-6,87,'card');if(this.face){X.fillStyle='#2b3044';X.fillRect(x-10,84,8,10);X.fillStyle=PAPER;X.fillRect(x-7,86,8,6);}Dialog.rich(l.lines,x+10,l.lines.length>2?70:78,Math.floor(l.n),UI.t);
     [['buy','BUY','#80b860'],['sell','SELL','#e8a848']].forEach(([m,t,c],i)=>{const on=m===this.mode,q=20+i*114,y=on?138:143;cutRect(q,y,110,40,'#3b3040',4);cutRect(q+2,y+2,106,40,on?Page.SHEET:mixHex(c,'#3b3040',.3),3);if(on){X.fillStyle=c;X.fillRect(q+5,y+3,100,5);}T(t,q+55,y+(on?27:23),20,on?INK:'#fff','center',on?'bold':'body');if(UI.hit('tab'+m,q,136,110,36,{nofocus:true,sfx:'paper'}))this.swap(m);});
     Page.sheet(8,172,464,228);X.fillStyle=Page.SHEET;X.fillRect(buy?22:136,170,106,6);
-    if(!list.length)T(buy?'Sold out! Try again tomorrow.':'You have nothing I could sell on.',GW/2,290,22,Page.PEN,'center');
+    if(!list.length)T(buy?'Sold out!':'You have nothing I could sell on.',GW/2,290,22,Page.PEN,'center');
     act=UI.list(this.mode,26,182,428,208,list.length,(i,x,y,w,h,on)=>{const v=this.look(list[i]),ok=!v.mine&&(!buy||v.price<=G.money),m=y+h/2;cutRect(x,y,w,h,on?'#2b3044':'#d8ccaa',4);cutRect(x+1,y+1,w-2,h-2,on?(ok?'#fff3b8':'#f0d8c8'):'#fffaea',4);
       X.globalAlpha=ok?1:.45;this.picture(v,x+28,m,1.5);X.globalAlpha=1;Page.fit(v.name,x+56,m+7,170,22,ok?INK:'#8c8494');
       if(v.have)T(`you have ${v.have}`,x+w-104,m+7,18,Page.PEN,'right');if(v.mine){T('yours',x+w-14,m+7,22,Page.GREEN,'right','bold');}
@@ -55,7 +55,7 @@ Scenes.register('shop',{
     UI.panel(70,y,340,266,'box');cutRect(92,y+20,84,84,'#3b3040',4);cutRect(94,y+22,80,80,'#d8e8f4',3);this.picture(v,134,y+62,3);
     Page.fit(v.name,190,y+44,200,22,INK,'left','bold');T(v.gear?'fits you perfectly':`${v.price} each`,190,y+68,20,Page.PEN);if(!v.gear)T(`you have ${v.have}`,190,y+90,20,Page.PEN);
     if(many)[[this.MINUS,'left',n>1],[this.PLUS,'right',n<max]].forEach(([r,d,ok])=>{const on=this.hold&&this.hold.d===(d==='left'?-1:1),q=y-116+r[1]+(on?2:0);cutRect(r[0],q+3,r[2],r[3]-6,'#161a28',5);cutRect(r[0],q,r[2],r[3]-6,'#2b3044',5);cutRect(r[0]+2,q+2,r[2]-4,r[3]-10,ok?'#f8c838':'#c9c3b0',4);X.fillStyle=INK;X.fillRect(r[0]+18,q+21,20,5);if(d==='right')X.fillRect(r[0]+25,q+13,6,20);});
-    if(many)T(`× ${n}`,GW/2,y+180,32,INK,'center','bold');T(buy?`${Page.coins(cost)}, leaving you ${Page.coins(G.money-cost)}`:`${Page.coins(cost)} for you`,GW/2,y+(many?134:158),20,buy?INK:Page.GREEN,'center');
+    if(many)T(`× ${n}`,GW/2,y+180,32,INK,'center','bold');T(buy?Page.coins(cost):`${Page.coins(cost)} for you`,GW/2,y+(many?134:158),20,buy?INK:Page.GREEN,'center');
     if(UI.btn('no',92,y+206,112,42,'No',{nofocus:true,size:22,sfx:'back'}))this.close();else if(UI.btn('ok',214,y+206,174,42,buy?(n>1?`Buy ${n}`:'Buy it'):(n>1?`Sell ${n}`:'Sell it'),{color:'#a8dc98',size:22}))this.deal();},
 });
 
@@ -77,11 +77,11 @@ Scenes.register('hotel',{
   no(msg){Sfx('deny');UI.toast(msg);},
   /** Try a change on copies first, so the rules only need checking in one place. */
   move(fn){const t=G.party.slice(),g=G.box.slice();fn(t,g);if(!this.safe(t)){this.no('Somebody awake has to stay with you.');return false;}G.party=t;G.box=g;this.held=null;Sfx('drop');return true;},
-  async choose(w,i){const h=this.held,b=this.list(w)[i];if(!h){if(b){this.held={w,i};Sfx('pop');}else if(w==='t')UI.toast('An empty bed. Bring somebody over!');return;}
+  async choose(w,i){const h=this.held,b=this.list(w)[i];if(!h){if(b){this.held={w,i};Sfx('pop');}else if(w==='t')UI.toast('An empty bed.');return;}
     if(h.w===w&&h.i===i){this.held=null;const j=await Scenes.push('summary',{list:this.list(w),i});if(w==='g'){this.page=Math.floor(j/16);UI.setFocus('g'+j%16,'hotel');}else UI.setFocus('t'+j,'hotel');return;}
     this.move((t,g)=>{const from=h.w==='t'?t:g,to=w==='t'?t:g,me=from[h.i];if(b){from[h.i]=b;to[i]=me;}else{from.splice(h.i,1);to.push(me);}});},
   /** One press to the other side, wherever there's space */
-  send(){const h=this.held;if(h.w==='g'&&G.party.length>=PARTY_MAX){this.no('Your team is full. Swap with somebody instead.');return;}this.move((t,g)=>{if(h.w==='t')g.push(t.splice(h.i,1)[0]);else t.push(g.splice(h.i,1)[0]);});},
+  send(){const h=this.held;if(h.w==='g'&&G.party.length>=PARTY_MAX){this.no('Your team is full. Swap somebody.');return;}this.move((t,g)=>{if(h.w==='t')g.push(t.splice(h.i,1)[0]);else t.push(g.splice(h.i,1)[0]);});},
   async release(){const h=this.held,l=this.list(h.w),b=l[h.i],n=bugName(b);if(b.key){this.no(`${n} isn't going anywhere.`);return;}
     if(G.party.length+G.box.length<2||(h.w==='t'&&!this.safe(l.filter(o=>o!==b)))){this.no('Somebody awake has to stay with you.');return;}
     this.held=null;if(await Page.ask(this,b.gold?`${n} is GOLDEN! Really let it go for ever?`:`Let ${n} go for ever? It will be fine out there.`,['Let it go','Keep it'],{sel:1,colors:['#f0a898','#a8dc98']})!==0)return;
@@ -97,11 +97,11 @@ Scenes.register('hotel',{
     // the hotel: a stack of little wooden rooms
     cutRect(162,76,312,306,'#3b2414',5);cutRect(164,78,308,302,'#a8683a',4);
     const at=Page.grid(this,g,(i,x,y,w,h,on)=>{const b=G.box[i],up=!!held&&held.w==='g'&&held.i===i;cutRect(x,y,w,h,up?'#fff':on?'#f8c838':'#5c3418',6);cutRect(x+3,y+3,w-6,h-6,b?mixHex(TYPES[BUGS[b.id].type].col,'#f0dcb0',.6):'#7a4a28',5);X.fillStyle=b?'#d8a848':'#8c5a34';for(let q=0;q<7;q++)X.fillRect(x+8+q*8,y+h-9+(q%3),7,2);if(b)this.tenant(b,x,y,w,h,on,up);});if(at>=0)act=['g',Math.min(at,n)];
-    if(!n){UI.panel(198,176,240,104,'card',{bg:'#fff3d0'});H('VACANCIES',318,204,14,Page.RED,'center');wrap('When your team is full, new bugs come and stay here.',210,20).forEach((l,i)=>T(l,318,230+i*22,20,INK,'center'));}
+    if(!n){UI.panel(198,176,240,104,'card',{bg:'#fff3d0'});H('VACANCIES',318,204,14,Page.RED,'center');wrap('New bugs stay here when your team is full.',210,20).forEach((l,i)=>T(l,318,230+i*22,20,INK,'center'));}
     if(n<2)T('ROOMS',318,65,20,'#e8c8a8','center','bold');else if(UI.btn('sort',166,43,150,30,this.sort<0?'Sort':'Sort: '+Object.keys(this.SORTS)[this.sort],{size:20})){this.sort=(this.sort+1)%4;G.box.sort(Object.values(this.SORTS)[this.sort]);this.held=null;this.page=0;Sfx('paper');}
     const pages=Page.pages(g);if(pages>1){if(Page.arrow('pp',326,43,'left',{h:29}))Page.flip(this,g,-1,0);TO(`${this.page+1} / ${pages}`,400,65,20,'#fff','center');if(Page.arrow('pn',438,43,'right',{h:29}))Page.flip(this,g,1,0);}
     if(this.bye){const{b,t,x,y}=this.bye;X.globalAlpha=1-t/50;Page.bug(b,x-t*t*.08,y,1,{hop:t*t*.09});X.globalAlpha=1;}
     if(held){const go=(id,x,w,l,o)=>UI.btn(id,x,386,w,40,l,o);if(go('see',10,92,'Look'))act=[held.w,held.i];if(go('send',114,136,held.w==='t'?'Check in':'Join team'))this.send();else if(go('free',262,96,'Let go',{color:'#f0b8a8'}))this.release();else if(go('put',370,100,'Put back'))this.held=null;}
-    else{const f=String(UI.focus.hotel),b=f[0]==='t'?G.party[+f.slice(1)]:/^g\d/.test(f)?G.box[this.page*16+ +f.slice(1)]:null;TO(b?`${bugName(b)}  Lv ${b.lv}${b.hp<=0?'  (worn out)':''}`:'Choose a bug, then where it should go.',GW/2,398,20,b&&b.gold?'#f8d860':'#f8f6e8','center','body','#2c1c34',1);UI.footer([['a','Choose'],['b','Back']]);}
+    else{const f=String(UI.focus.hotel),b=f[0]==='t'?G.party[+f.slice(1)]:/^g\d/.test(f)?G.box[this.page*16+ +f.slice(1)]:null;TO(b?`${bugName(b)}  Lv ${b.lv}${b.hp<=0?'  (worn out)':''}`:'Pick a bug up. Put it anywhere.',GW/2,398,20,b&&b.gold?'#f8d860':'#f8f6e8','center','body','#2c1c34',1);UI.footer([['a','Choose'],['b','Back']]);}
     if(act)this.choose(...act);Page.end(this);},
 });

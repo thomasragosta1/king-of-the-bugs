@@ -785,7 +785,7 @@ async function cactusMan(s){
   if(phase()==='gold')return s.say('otis',"It's tonight. It is *always* tonight. I'll just close my ey");
   await s.say('otis',"This cactus flowers one night a year. I've sat up for it *forty-nine years*. I've never...");await s.emote('otis','zzz',40);
   const c=await s.choose(null,'He is asleep. Behind him, the bud *moves*. Wake him with what?',['The horn','The service bell','Let him sleep']);if(c<0||c===2)return;
-  s.sfx(c===0?'honk':'ding');s.shake(c===0?4:0,12);await s.wait(24);await s.jump('otis',3);await s.say('otis',c===0?"I'M UP! Is the *ocean* back?":"Coming, ma'am! Table for... oh.");
+  s.sfx(c===0?'honk':'ding');s.shake(c===0?4:0,12);await s.wait(24);await s.jump('otis',3);await s.say('otis',c===0?"I'M UP! Is the *ocean* back?":"Coming, {sir|ma'am}! Table for... oh.");
   s.music(null);setFlag('c7_bloom');World.refresh();s.sfx('bloom');s.burst([22,3],'spark',26,{c:'#fff0ff',v:1.4});await s.wait(80);await s.say('otis',"It's *pink*. I always told people white.");
   await s.wild('hawkmoth',32,{bg:'desert'});s.mapMusic();await s.give('nectar',2);await s.give('growjelly',1);
 }
@@ -891,7 +891,7 @@ async function kidDigs(s){
   if(flag('c7_w5'))return;s.music(null);
   await s.walk('player',[44,10],{speed:12});s.face('player','hailkid');
   await s.read('A kid is digging with *one hand*. The other covers a shirt *pocket*.');
-  await s.say('hailkid',"They're *in there*. Help me.",{pic:null});
+  await s.say('hailkid',"My friend's *in there*. Help me.",{pic:null});
   await s.say('joad','Gave the kid my good *shovel*. I used the *frying pan*.');
   for(let j=0;j<8;j++){s.sfx('dig');s.shake(1,5);s.burst([45,8],'dust',8,{c:'#8a74a8'});if(j&1)s.burst([44,8],'dust',4,{c:'#6a5480'});await s.wait(12);}
   s.sfx('hum');await s.wait(30);
@@ -901,7 +901,7 @@ async function kidDigs(s){
   await s.warp('joadsrest',27,40,'up','none');const cm=World.ent('camel');if(cm){World.place(cm,29,40);cm.dir='left';}s.place('joad',29,36,'left');s.spawn({id:'felix2',sprite:'felix',name:'DR. FELIX',x:30,y:38,dir:'left'});
   s.bars(true);await s.pan(27,37,1);await s.fadeIn(40);await s.wait(30);
   await s.say('joad',"Never got the kid's *name*.");await s.emote('player','...',40);
-  await s.say('joad',"*Jesse*, huh? Tell 'em from me. *They dig all right.*");
+  await s.say('joad',"*Jesse*, huh? Tell him from me. *He digs all right.*");
   s.music('night');s.bars(false);await s.say('joad','Bed. Big tent, *north* side of the lake.');s.despawn('felix2');await s.camBack();s.mapMusic();
 }
 
@@ -1146,8 +1146,8 @@ async function oldAnt(s){
     await s.say('oldant','I cannot come *down*. Something round *rolled in*. I ate it.');setFlag('c7_metant');
   }
   if(!await s.yes('oldant','*Hic.* The only cure is a good *scare*. Would you?','BOO','Give me a minute')){if(flag('c7_up'))await hiccup(s);s.mapMusic();return;}   // the way down is open again
-  await s.battle({name:'THE OLD ANTLION',sprite:'bug:antlion',who:'oldant',team:[['desertant',32],['camelspider',33],['antlion',35]],bg:'pit',music:'boss',boss:true,money:1200,lose:'Oh! Oh, there it g',
-    events:[{when:'hp',index:2,below:.5,do:async ui=>{ui.sfx('pop',{pitch:.5});ui.shake(8,24);await ui.say('oldant','*Hic.* I do beg your *pardon*.');await ui.heal('foe',.12);}}]});
+  await s.battle({name:'THE OLD ANTLION',sprite:'bug:antlion',who:'oldant',team:[['desertant',32],['darkbeetle',31],['dlocust',31],['scarab',32],['camelspider',33],['antlion',35]],bg:'pit',music:'boss',boss:true,money:1200,lose:'Oh! Oh, there it g',
+    events:[{when:'hp',index:5,below:.5,do:async ui=>{ui.sfx('pop',{pitch:.5});ui.shake(8,24);await ui.say('oldant','*Hic.* I do beg your *pardon*.');await ui.heal('foe',.12);}}]});
   // up it comes
   s.music(null);Hic.t=72;s.sfx('pop',{pitch:.4});s.shake(10,30);await s.wait(16);s.sfx('bounce');await s.wait(10);
   await s.fadeOut(12,'#fff8e0');setFlag('c7_up',false);setFlag('c7_calm');World.refresh();s.place('player',...NEST,'up');await s.fadeIn(20);s.sfx('slam');s.shake(8,20);s.burst([22,17],'dust',30,{c:'#f8dca0',v:2.4});await s.wait(16);
@@ -1287,7 +1287,7 @@ async function theDrive(s){
   D.camel=1;await s.wait(70);await s.say('felix',"Is that camel *passing* us? I'm doing *fifty!*");
   D.camel=2;await s.wait(130);
   D.night=1;await s.wait(40);
-  D.city=1;await s.wait(100);await s.say('felix','*Mushi City!* Nine at night, and not one *cricket*.');await s.wait(20);
+  D.city=1;await s.wait(100);await s.say('felix','*Mushi City!* Now we only have to find *parking*.');await s.wait(20);
   await s.fadeOut(40);while(Scenes.top!==D&&Scenes.has('ch07_drive'))Scenes.pop();if(Scenes.top===D)Scenes.pop({win:true});await done;
 }
 })();
