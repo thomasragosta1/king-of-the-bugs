@@ -22,7 +22,8 @@ Object.assign(CAST,{
 });
 
 // ══ QUESTS ════════════════════════════════════════════════════
-const c3Dreams=()=>['c3d_blewit','c3d_dorma','c3d_oyster'].filter(flag).length;
+/** Two dreams will do: somebody saw the light, and Granny Oyster saw who was in it. Dorma's counts as well as Blewit's */
+const c3Light=()=>flag('c3d_blewit')||flag('c3d_dorma'),c3Dreams=()=>(c3Light()?1:0)+(flag('c3d_oyster')?1:0);
 const c3Larva=()=>flag('c3b_larva')||G.party.concat(G.box).some(b=>b.id==='mosquito');
 /** What Cook Cep still needs, nearest first */
 const C3_BITS=[['c3b_crumbs','shop_spore','hush'],['c3b_butter','hollow','butterlog'],['c3b_larva','hollow','pike'],['c3b_cheese','house_oyster','cheese']];
@@ -30,10 +31,10 @@ const c3Has=k=>k==='c3b_larva'?c3Larva():flag(k),c3Bits=()=>C3_BITS.filter(b=>c3
 const c3East=()=>World.map&&World.map.id==='hollow'&&World.player.x>=33&&World.player.y<30;
 const c3And=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+', and '+l[l.length-1];
 /** Who still has to be asked about the dream, and what is still missing from the pig's dinner */
-const c3Ask=()=>[['c3d_blewit','*Blewit* on the green'],['c3d_dorma','*Dorma* at the inn'],['c3d_oyster','*Granny Oyster* in the *northwest* corner']].filter(a=>!flag(a[0])).map(a=>a[1]);
+const c3Ask=()=>[c3Light()?'':'*Blewit* on the green',flag('c3d_oyster')?'':'*Granny Oyster* in the *northwest* corner'].filter(Boolean);
 const c3Need=()=>[['c3b_crumbs','*toast crumbs* from the shop'],['c3b_cheese','*cheese* from Granny Oyster'],['c3b_butter',"*witches' butter* off the log by the pond"],['c3b_larva',"the *larva* on the angler's hook"]].filter(a=>!c3Has(a[0])).map(a=>a[1]);
 /** Where to go next. Whoever sent you says it again when you ask; the pig and Iris when they are walking with you. */
-const C3_KNOW={stu:'c3 c3_village',gus:'c3_village c3_show',milo:'c3_jesse',flora:'c3_jesse c3_show',twill:'c3_jesse c3_show',bello:'c3_village',button:'c3_village c3_dream',blewit:'c3_dream c3_iris',dorma:'c3_dream c3_iris',oyster:'c3_dream c3_iris',enoki:'c3_iris c3_show',iris:'c3_pig c3_jesse',pig:'c3_cook c3_bits',cep:'c3_bits c3_serve'};
+const C3_KNOW={stu:'c3 c3_village',gus:'c3_village c3_show',milo:'c3_jesse',flora:'c3_jesse c3_show',twill:'c3_jesse c3_show',bello:'c3_village',button:'c3_village c3_dream',blewit:'c3_village c3_dream c3_iris',dorma:'c3_village c3_dream c3_iris',oyster:'c3_village c3_dream c3_iris',enoki:'c3_iris c3_show',iris:'c3_pig c3_jesse',pig:'c3_cook c3_bits',cep:'c3_bits c3_serve'};
 const c3Where=()=>{const q=G.quest,hol=World.map.id==='hollow',up=t=>hol?'Up the *west* road. '+t:t,dig=t=>hol?'(sniff) '+t:'(sniff) Down in the *Hollow.* Over the *east* bridge.';
   return{c3:'Follow the path *north.*',c3_village:hol?'The *village?* West of the *signpost.*':'Talk to *Button,* the kid by the bridge.',c3_dream:up(`Go ask ${c3And(c3Ask())}.`),c3_iris:up('*Iris* is in the *purple tower,* north of the green.'),
     c3_pig:up('*LE STY,* in the *southwest* corner. He is a pig. Let *him* bring it up.'),c3_cook:up('*Cook Cep,* at the *inn.* She will sigh.'),c3_bits:c3Next()?`Still missing: ${c3And(c3Need())}.`:up("That's all four! *Cook Cep* is at the *inn.*"),c3_serve:up("It's *leaning!* Run! *Le Sty,* in the *southwest* corner!"),
@@ -46,7 +47,7 @@ const c3Line=(who,own)=>C3_KNOW[who]&&C3_KNOW[who].split(' ').includes(G.quest)&
 const c3Via=()=>{const n=c3Next(),m=World.map&&World.map.id;return m==='sporeham'&&n&&n[1]==='hollow'?'quickdown':m==='hollow'&&World.player.x>14&&World.player.y>30&&(!n||n[1]!=='hollow')?'quickup':null;};
 defQuest('c3',{text:'Follow the path north',map:'hollow',at:[23,54]});
 defQuest('c3_village',{text:'Find the village, west of the signpost',map:'sporeham',at:'button'});
-defQuest('c3_dream',{text:()=>`Ask about the dream (${c3Dreams()} of 3)`,map:()=>!flag('c3d_blewit')?'sporeham':!flag('c3d_dorma')?'inn_spore':'house_oyster',at:()=>['blewit','dorma','oyster'].find(k=>!flag('c3d_'+k))||'blewit'});
+defQuest('c3_dream',{text:()=>`Ask about the dream (${c3Dreams()} of 2)`,map:()=>c3Light()&&!flag('c3d_oyster')?'house_oyster':'sporeham',at:()=>c3Light()&&!flag('c3d_oyster')?'oyster':'blewit'});
 defQuest('c3_iris',{text:'Find Iris in the purple tower',map:'irislab',at:'iris'});
 defQuest('c3_pig',{text:'Visit the pig at LE STY',map:'pigsty',at:'pig'});
 defQuest('c3_cook',{text:"Take the pig's order to Cook Cep",map:'inn_spore',at:'cep'});
@@ -434,7 +435,7 @@ async function c3Oyster(s){
   await s.say('oyster',c3Done()?(flag('gameDone')?'You look rested, dear. The whole *sky* looks rested.':'So *that\'s* how it ends. I said to Gerald: well, that was worth staying in for.'):c3Line('oyster',questPast('c3_bits')?"Gerald has a gap in him now. I think it makes him look *distinguished.*":"I've had Gerald for *forty years.* That's longer than I've had these teeth."));
 }
 async function c3DreamCheck(s,who){
-  const n=c3Dreams();if(n<3){s.toast(`The same dream: ${n} of 3`);return;}
+  if(c3Ask().length){s.toast('The same dream: 1 of 2');return;}
   await s.say(who,'Ask *Iris.* She talks to mushrooms. *Purple tower,* north of the green.');s.quest('c3_iris');
 }
 /** Say something nice to a cheese */
@@ -457,7 +458,7 @@ const c3Phone=async s=>{
 };
 {const m=MAPS.sporeham,lampObj=([n,x,y])=>[['ch03_lamp',x,y,{if:'!c3l_'+n,text:"A firefly's lamp. Nobody home. There's a little note: \"BACK SOON. K.\""}],['ch03_lamp_on',x,y,{if:'c3l_'+n,text:'The firefly is back in its lamp. It looks a little smug.'}]];
   const door=(id,to,extra)=>{const o=m.objects.find(o=>o[0]===id[0]&&o[1]===id[1]);o[3].door=Object.assign({to,at:'door',dir:'up'},extra);};
-  door(['shroom_house_tall',31],'irislab',{need:()=>questReached('c3_iris'),no:'Locked. A note says: "First ask everybody about the *dream.* - *Iris*"'});door(['shroom_house_tall',13],'house_oyster');door(['shroom_house',4],'house_button');door(['pigsty',5],'pigsty',{need:()=>questReached('c3_pig'),no:'*BY INVITATION ONLY.* Through the keyhole comes a long, thoughtful *sniff.*'});door(['shroom_shop',37],'shop_spore');door(['shroom_inn',20],'inn_spore');
+  door(['shroom_house_tall',31],'irislab',{need:()=>questReached('c3_iris'),no:s=>s.read(`Locked. A note says: "First ask ${c3And(c3Ask())} about the *dream.* - *Iris*"`)});door(['shroom_house_tall',13],'house_oyster');door(['shroom_house',4],'house_button');door(['pigsty',5],'pigsty',{need:()=>questReached('c3_pig'),no:'*BY INVITATION ONLY.* Through the keyhole comes a long, thoughtful *sniff.*'});door(['shroom_shop',37],'shop_spore');door(['shroom_inn',20],'inn_spore');
   Object.assign(m.objects.find(o=>o[0]==='mushroom_telephone')[3],{label:'Listen',talk:c3Phone});
   m.objects.push(
     ...C3_LAMPS.flatMap(lampObj),
@@ -495,7 +496,10 @@ const c3Phone=async s=>{
   );
   m.exits.push({x:57,y:24,w:1,h:2,to:'hollow',at:'sporeham',dir:'right',fixed:true});
   m.light=()=>c3Sky('sporeham',c3Done()?'#c8b4d4':c3Night()?'#7870b0':c3Late()?'#d8b0b0':'#b8a0cc');m.weather=()=>c3Night()?'spores fireflies':'spores';
-  m.onEnter=()=>{if(!flag('c3_seen'))setFlag('c3_seen');};
+  // Nobody gets into the village past Button
+  m.triggers.push({x:48,y:17,w:1,h:16,if:()=>G.quest==='c3_village',run:async s=>{const p=World.player;await s.emote('button','!',20);await s.walk('button',[p.x-1,p.y],{speed:7});await c3Button(s);}});
+  const old=()=>{if(G.quest==='c3_dream'&&!c3Ask().length)G.quest='c3_iris';};   // a save from when it took three dreams
+  m.onEnter=()=>{if(!flag('c3_seen'))setFlag('c3_seen');old();};m.onLoad=old;
 }
 
 // ── the story, in the village ──
@@ -507,7 +511,7 @@ async function c3Button(s){
     await s.say('button',"See how they lean? It's something in your *bag.*");
     await s.read('Berries. A net. A card that says SORRY WE MISSED YOU.');ch3.bag=null;World.refresh();
     await s.say('button','Nobody here has slept since *before I was born.* We all get the same *dream.*');
-    await s.say('button','Ask *Blewit* on the green, *Dorma* at the inn, and *Granny Oyster* up *northwest!*');
+    await s.say('button','Ask *Blewit* on the green. Then *Granny Oyster,* up *northwest!*');
     s.quest('c3_dream');return;}
   await s.say('button',c3Line('button',"I'm four years old, and I've been awake for *all* of it."));
 }
@@ -862,7 +866,8 @@ async function c3Pig(s){
     await s.say('pig','(a very long sniff) Hospital. Pond. And... *potato?* No. That comes *later.*');
     await s.say('pig','You want the *truffle.* Nobody ever asks if I have *eaten.*');
     await s.say('pig','I shall have the *LARVA AU GRATIN.* One does not eat the *larva.* One is not an *animal.*');await s.wait(40);
-    await s.say('pig','...One is a pig. *Cook Cep,* at the *inn.* She will sigh.');s.quest('c3_cook');return;}
+    await s.say('pig','...One is a pig. *Crumbs* from the shop. Granny Oyster\'s *cheese.* *Witches\' butter* and a *larva,* from the *pond* below.');
+    await s.say('pig','Then *Cook Cep,* at the *inn.* She will sigh.');s.quest('c3_bits');return;}
   if(G.quest==='c3_serve'){
     ch3.lan=1;World.refresh();s.face('player','up');s.sfx('drop');s.burst([5,4],'spark',14,{c:'#ffe070'});await s.wait(30);s.sfx('eat');await s.wait(30);s.sfx('eat');await s.wait(30);
     await s.say('pig',G.stats.scores.ch03plate>=11?'One is weeping. One has not wept since the *soufflé.*':'It is *leaning.* And yet it stands. As do we all.');
