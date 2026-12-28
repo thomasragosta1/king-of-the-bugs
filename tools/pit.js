@@ -86,8 +86,8 @@ function helpers(){
     async start(x,y,flags={},quest='c7_bottom',o={}){Input.releaseAll();Input.edge={};Input.tap=Input.hold=null;this.lose=0;this.fights=[];Test.picks=[];await Test.start(Object.assign({map:'antlionpit',x,y,quest,party:[['stag',50],['bee',50]],flags:Object.assign({chapter:7,firstCatch:1,metPip:1,humTold:1,c7_woke:1},flags)},o));World.ents=World.ents.filter(e=>e.kind!=='bug');World.map.wild.n=0;},
     at:()=>[World.player.x,World.player.y,flag('c7_up')?1:0],
     still:()=>!Script.running&&!Dialog.active&&!World.player.moving&&Scenes.is('world')&&!P.carries(World.player.x,World.player.y),
-    /** Until nothing moves, clicking through whatever is said. texts: what it was */
-    async rest(max=4000,texts){for(let i=0,n=0;i<max;i++){if(this.still()){if(++n>2)return true;}else n=0;const d=Dialog.active;if(texts&&d){const t=(d.pages[d.i]||[]).join(' ');if(texts[texts.length-1]!==t)texts.push(t);}if((d||!Scenes.is('world'))&&i%6===0&&!Test.fast){Input.press('a','keys');await Test.run(1,false);Input.release('a');}else await Test.run(1,false);}return false;},
+    /** Until nothing moves, clicking through whatever is said, and answering a question after a look at it. texts: what it was */
+    async rest(max=4000,texts){for(let i=0,n=0;i<max;i++){if(this.still()){if(++n>2)return true;}else n=0;const d=Dialog.active;if(texts&&d){const t=(d.pages[d.i]||[]).join(' ');if(texts[texts.length-1]!==t)texts.push(t);}const ask=d&&d.choices&&d.i>=d.pages.length-1;if((d||!Scenes.is('world'))&&i%(ask?40:6)===0&&!Test.fast){Input.press('a','keys');await Test.run(1,false);Input.release('a');}else await Test.run(1,false);}return false;},
     goto(x,y,dir){World.place(World.player,x,y);World.player.dir=dir||'down';G.x=x;G.y=y;World.snapCam();},
     turn(x,y){const q=P.DRUM.find(d=>Math.abs(d[0]-x)+Math.abs(d[1]-y)===1);return q&&dirTo(x,y,q[0],q[1]);},
   };P_.on();
