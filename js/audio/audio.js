@@ -124,13 +124,15 @@ function compile(name){
         const m=e.mark;ev.push({t,d:d*(m.includes("'")?.45:1),tr,n,inst,v:e.v*vol*(m.includes('!')?1.3:m.includes('?')?.55:1),from:e.how==='~'&&prev!==null?prev:e.how==='/'?n[0]-1:undefined,fall:m.includes('\\')});prev=n[n.length-1];};
       for(let off=0;off<total-1e-6;off+=p.len)for(const e of p.ev)if(e.t+off<total-1e-6)add(e,e.t+off,Math.min(e.d,total-e.t-off));}
     return secs[id]={len:total,ev,ch};};
-  const ev=[],marks=[],chords=[];let t0=0;
-  for(const f of s.form){const[,id,up]=/^(\w+)([+-]\d+)?$/.exec(f),sec=section(id),shift=+up||0;marks.push(t0);
+  const ev=[],marks=[],ups=[],chords=[];let t0=0;
+  for(const f of s.form){const[,id,up]=/^(\w+)([+-]\d+)?$/.exec(f),sec=section(id),shift=+up||0;marks.push(t0);ups.push(shift);
     for(const e of sec.ev){const a=bend(t0+e.t),b=bend(t0+e.t+e.d);ev.push(Object.assign({},e,{t:a,d:b-a,n:e.n&&e.n.map(n=>n+shift),from:e.from===undefined?undefined:e.from+shift}));}
     for(const c of sec.ch)chords.push({name:c.name,t:c.t+t0,d:c.d,root:(c.root+shift+12)%12,iv:c.iv});t0+=sec.len;}
   ev.sort((a,b)=>a.t-b.t);const loop=s.loop===undefined?0:s.loop;
-  return compiled[name]={name,ev,marks,chords,len:t0,loopFrom:loop<0?null:marks[loop],bar,spb:60/s.bpm};}
+  return compiled[name]={name,ev,marks,ups,chords,len:t0,loopFrom:loop<0?null:marks[loop],bar,spb:60/s.bpm};}
 const secondsOf=name=>{const c=compile(name);return c.len*c.spb;};
+/** A jingle's two moments, in seconds: `said`, when its last note begins and everybody has understood it, and `end`, when that note is over. */
+function shape(name){const c=compile(name);if(!c.shape){const n=c.ev.filter(e=>e.n),end=Math.max(0,...n.map(e=>e.t+e.d))*c.spb;c.shape={said:Math.min(end,...n.filter(e=>(e.t+e.d)*c.spb>end-.4).map(e=>e.t*c.spb)),end};}return c.shape;}
 
 // ═════════════ instruments ═════════════
 // Each wave is a list of harmonics; every one is scaled to the same loudness, so a track's vol means the same whatever it plays.
@@ -206,6 +208,10 @@ function layerSamples(L,out,sr){
 function* sfxLayers(def,sr){const layers=[];for(const L of def.l){if(L.n)L.n.split(/\s+/).forEach((p,i)=>{if(p!=='.')layers.push(Object.assign({},L,{at:(L.at||0)+i*L.st,f:hz(pitch(p))}));});else layers.push(L);}
   const len=Math.max(...layers.map(L=>(L.at||0)+(L.a||.002)+(L.h||0)+(L.d||.1)))+.01,out=new Float32Array(Math.ceil(len*sr));for(const L of layers){layerSamples(L,out,sr);yield;}
   let pk=0;for(const y of out)pk=Math.max(pk,Math.abs(y));for(let i=0;i<out.length;i++)out[i]/=pk||1;return out;}
+const kWeight=x=>{const biquad=(x,b,a)=>{const y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=b[0]*x[i]+b[1]*x1+b[2]*x2-a[0]*y1-a[1]*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v;}return y;};
+  return biquad(biquad(x,[1.53512485958697,-2.69169618940638,1.19839281085285],[-1.69065929318241,.73248077421585]),[1,-2,1],[-1.99004745483398,.99007225036621]);};
+/** Loudness (LUFS) of the loudest tenth of a second. */
+function loudest(y,sr){const k=kWeight(y),W=Math.floor(sr*.02);let top=0,sum=0;const q=[];for(let i=0;i<k.length;i+=W){let e=0;for(let j=i;j<i+W&&j<k.length;j++)e+=k[j]*k[j];q.push(e);sum+=e;if(q.length>5)sum-=q.shift();top=Math.max(top,sum);}return-.691+10*Math.log10(2*top/(W*5)+1e-12);}
 function sfxSamples(def,sr){const g=sfxLayers(def,sr);let q;do q=g.next();while(!q.done);return q.value;}
 
 Object.assign(SFX,{
@@ -333,6 +339,8 @@ Object.assign(SFX,{
   chomp:snd(.5,{w:'noise',bp:[2800,1100],d:.06,bits:4},{w:'sine',f:[260,90],d:.09,v:.8},{w:'noise',bp:[1700,700],at:.15,d:.06,bits:4,v:.6}),
   chatter:snd(.3,...[0,.07,.13,.24,.3,.41,.47,.53,.66,.72].map((at,i)=>({w:'p25',f:[[310,420,260,500,350,450,290,390,540,330][i],[360,380,300,430,410,380,330,350,460,250][i]],at,h:.02,d:.045,lp:2200,v:.6+(i%3)*.2}))),
   chime:snd(.36,{w:'sine',n:'G5 D6 E6 B6',st:.09,d:.7},{w:'sine',n:'G6 D7 E7 B7',st:.09,d:.25,v:.2}),
+  mend:snd(.3,{w:'sine',n:'C5 G5 C6',st:.07,d:.26},{w:'tri',n:'E5 . E6',st:.07,d:.2,v:.35}),              // a little better: hearts, honey, a drain ('heal' is the whole tune)
+  hum5:snd(.3,{w:'tri',n:'C4 G4 A4 E4 D4',st:.09,d:.24},{w:'sine',n:'C5 G5 A5 E5 D5',st:.09,d:.2,v:.25}), // the Hum's five notes in passing ('hum' is the whole tune)
   get:snd(.4,{w:'p25',n:'E5 A5 C#6',st:.06,d:.18},{w:'tri',n:'A4 . E5',st:.06,d:.22,v:.7}),
   quiet:ducked(1.4,snd(.5,{w:'noise',lp:[5000,90],a:.5,h:.05,d:.6},{w:'sine',f:[420,40],a:.4,d:.8,v:.5})), // all the sound in the room, going down a plughole
 });
@@ -345,7 +353,7 @@ function makeRig(ctx){
   // Soft ceiling: a straight line up to .7, then it bends. Signals are halved going in and doubled by the curve,
   // so anything up to ±2 is rounded off instead of clipping.
   const lim=ctx.createWaveShaper(),N=2049,curve=new Float32Array(N);for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*2,a=Math.abs(x);curve[i]=Math.sign(x)*(a<.7?a:.7+.28*Math.tanh((a-.7)/.28));}lim.curve=curve;lim.connect(ctx.destination);
-  const master=G_(.5,lim),r={ctx,G:G_,sfx:G_(1,master),music:G_(1,master),waves:{},buffers:{},verbs:new Map()};r.duck=G_(1,r.music);
+  const master=G_(.5,lim),r={ctx,out:lim,G:G_,sfx:G_(1,master),music:G_(1,master),waves:{},buffers:{},verbs:new Map()};r.duck=G_(1,r.music);r.band=G_(1,r.sfx);
   r.wave=k=>{if(!r.waves[k]){const h=WAVES[k],rms=Math.sqrt(h.reduce((s,a)=>s+a*a,0)/2),im=new Float32Array(h.length+1);h.forEach((a,i)=>{im[i+1]=a*.25/rms;});r.waves[k]=ctx.createPeriodicWave(new Float32Array(im.length),im,{disableNormalization:true});}return r.waves[k];};
   r.buffer=(k,make)=>{if(!r.buffers[k]){const s=make(ctx.sampleRate),b=ctx.createBuffer(1,s.length,ctx.sampleRate);b.getChannelData(0).set(s);r.buffers[k]=b;}return r.buffers[k];};
   /** A small bright hall made of fading noise, one for the music bus and one for jingles. */
@@ -355,6 +363,7 @@ function makeRig(ctx){
   return r;}
 
 // ═════════════ playing a song ═════════════
+const LOW=/^(bass|low|sub|drone|pedal|tuba|foot|tone)$/;             // tracks that stay when the melody steps back
 class Player{
   /** @param o {bus: 'duck' music or 'sfx' jingle, v:volume, at:start time, from:beat to start on, solo:track name} */
   constructor(rig,name,o={}){
@@ -362,17 +371,18 @@ class Player{
     Object.assign(this,{rig,ctx,name,c,solo:o.solo,at:o.at===undefined?ctx.currentTime+.05:o.at,from:o.from||0,lap:0,lfos:[],ch:{}});
     this.i=c.ev.findIndex(e=>e.t>=this.from-1e-6);if(this.i<0)this.i=c.ev.length;
     this.dry=rig.G(vol,bus);this.wet=null;                            // everything this song sends out goes through these two
+    this.top=o.bus?this.dry:rig.G(1,this.dry);                        // the melody and what goes with it, without bass and drums: an effect makes room here
     const lfo=(f,depth)=>{const l=ctx.createOscillator(),g=rig.G(depth);l.frequency.value=f;l.connect(g);l.start();this.lfos.push(l);return g;};
     if(s.echo){// left-right echo that gets darker every time round
       const e=Object.assign({t:.75,fb:.35,lp:2600},s.echo),a=ctx.createDelay(2),b=ctx.createDelay(2),f=ctx.createBiquadFilter(),pl=ctx.createStereoPanner(),pr=ctx.createStereoPanner();a.delayTime.value=b.delayTime.value=Math.min(1.9,e.t*c.spb);f.frequency.value=e.lp;pl.pan.value=-.6;pr.pan.value=.6;
       this.echo=f;f.connect(a);a.connect(pl);a.connect(b);b.connect(pr);b.connect(rig.G(e.fb,f));pl.connect(this.dry);pr.connect(this.dry);}
     let cho=null;const chorus=()=>{if(!cho){cho=rig.G(1);for(const[p,d,f]of[[-.8,.013,.63],[.8,.019,.47]]){const dl=ctx.createDelay(.1),pn=ctx.createStereoPanner();dl.delayTime.value=d;lfo(f,.0032).connect(dl.delayTime);pn.pan.value=p;cho.connect(dl);dl.connect(pn);pn.connect(this.dry);}}return cho;};
-    for(const k in s.tracks){const T=s.tracks[k],out=ctx.createStereoPanner(),level=rig.G(T.vol===undefined?.5:T.vol,out);out.pan.value=T.pan||0;out.connect(this.dry);let into=level;
+    for(const k in s.tracks){const T=s.tracks[k],out=ctx.createStereoPanner(),level=rig.G(T.vol===undefined?.5:T.vol,out);out.pan.value=T.pan||0;out.connect(T.kit||LOW.test(k)||/[12]$/.test(T.at||'')?this.dry:this.top);let into=level;
       if(T.lp){into=ctx.createBiquadFilter();into.frequency.value=T.lp;into.connect(level);}
       if(T.echo&&this.echo)level.connect(rig.G(T.echo,this.echo));if(T.chorus)level.connect(rig.G(T.chorus,chorus()));
       if(T.verb){if(!this.wet)this.wet=rig.G(vol,rig.verb(bus));level.connect(rig.G(T.verb,this.wet));}
       const vib=T.vib||(INST[T.inst]||{}).vib||[5.2,12,.25];this.ch[k]={T,into,level,vib,lfo:T.kit?null:lfo(vib[0],vib[1])};}
-    this.vol=vol;}
+    this.vol=vol;this.glide={v0:1,v1:1,t0:0,t1:0};if(o.soft){this.glide.v0=this.glide.v1=0;this.to(1,this.at,.3);}}
   /** Make every note that starts before `until` (context time). */
   schedule(until){const c=this.c,now=this.ctx.currentTime;
     for(;;){const e=c.ev[this.i];
@@ -398,16 +408,25 @@ class Player{
       if(vibrato)first.onended=()=>ch.lfo.disconnect(vibrato);      // or old notes would pile up on the track's LFO
       if(I.over)for(const[ratio,lv,d]of I.over){if(f*ratio>15000)continue;const g=rig.G(0,ch.into),o=ctx.createOscillator();o.frequency.value=f*ratio;g.gain.setValueAtTime(v*lv*.35,t);g.gain.setTargetAtTime(0,t+.001,d/3);o.connect(g);o.start(t);o.stop(t+d*2);}
       if(I.breath){const n=ctx.createBufferSource(),g=rig.G(0,ch.into),q=ctx.createBiquadFilter();n.buffer=rig.buffer('noise',sr=>{const r=seeded(9);return Float32Array.from({length:sr},()=>r()*2-1);});n.loop=true;q.type='bandpass';q.frequency.value=f*2;q.Q.value=1.5;n.connect(q);q.connect(g);g.gain.setValueAtTime(v*I.breath*3,t);g.gain.setTargetAtTime(v*I.breath,t,.05);g.gain.setTargetAtTime(0,t+dur,.03);n.start(t,hash2(this.i)*.5);n.stop(end);}}}
-  fade(t,sec){for(const g of[this.dry,this.wet])if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(this.vol,t);g.gain.linearRampToValueAtTime(0,t+sec);}this.gone=t+sec;}
+  /** From wherever its loudness is at time t to v (1 = its own) in so many seconds. */
+  to(v,t,sec){const q=this.glide,is=q.t1>q.t0?q.v0+(q.v1-q.v0)*clamp((t-q.t0)/(q.t1-q.t0),0,1):q.v1;this.glide={v0:is,v1:v,t0:t,t1:t+sec};
+    for(const g of[this.dry,this.wet])if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(this.vol*is,t);g.gain.linearRampToValueAtTime(this.vol*v,t+sec);}}
+  fade(t,sec){this.to(0,t,sec);this.gone=t+sec;}
   /** Beats since the song began, never wrapping. */
   beat(t){return this.from+Math.max(0,(t-this.at)/this.c.spb);}
-  /** Start (in beats) of the section that is playing at time t. */
-  phrase(t){const c=this.c,b=this.beat(t),pos=b<c.len||c.loopFrom===null?b:c.loopFrom+(b-c.len)%(c.len-c.loopFrom);return[...c.marks].reverse().find(m=>m<=pos+.01)||0;}
+  /** The place in the song, in beats, at time t; the start of the bar it is in; the start of the section. */
+  place(t){const c=this.c,b=this.beat(t);return b<c.len||c.loopFrom===null?b:c.loopFrom+(b-c.len)%(c.len-c.loopFrom);}
+  bar(t){return Math.floor(this.place(t)/this.c.bar+.01)*this.c.bar;}
+  phrase(t){const at=this.place(t);return[...this.c.marks].reverse().find(m=>m<=at+.01)||0;}
   free(){for(const l of this.lfos)l.stop();this.dry.disconnect();if(this.wet)this.wet.disconnect();}
 }
 
 // ═════════════ live playback ═════════════
-let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='',tries=0,again=0;
+// Manners: one tune in front, as on the old handhelds, which had too few channels for a mess.
+//   songs     cur={name,at,from,soft,player} is the song we want; without a player it is waiting (for the old song to be gone, or for a jingle to end)
+//   jingles   jin is the one that plays. While it does, the song is away, not just quiet, and then goes on from the bar it was in
+//   effects   voices: three at most (and two of the tiny ones), the newest in front
+let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='',tries=0,again=0,jin=null,notesEnd=0,trims={},fits={};
 const frameNow=()=>typeof Main!=='undefined'?Main.frame:0;
 const running=()=>!!rig&&rig.ctx.state==='running';
 /** Is this a sound system one can work with? When a phone has no sound for a moment (seen after a crash), iPhones make one whose "now" is not a number, and every call with it throws. */
@@ -419,7 +438,7 @@ function system(AC){let c=null;try{c=new AC({latencyHint:'interactive'});if(work
   try{if(c)c.close().catch(()=>{});}catch(e){}
   if(!again&&tries<20){tries++;again=setTimeout(()=>{again=0;wake();},500);}return null;}
 /** Throw the sound system away. The next wake() makes a new one and the song starts again. */
-function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;rig=cur=null;old=[];voices=[];places={};lastSfx={};duckEnd=0;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
+function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;try{rig.out.disconnect();}catch(e){}rig=cur=jin=null;old=[];voices=[];places={};lastSfx={};duckEnd=notesEnd=0;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
 /** iPhone: 'playback' is heard with the phone on silent, but stops music from other apps. 'ambient' follows the silent switch and mixes. */
 function session(){try{const s=navigator.audioSession,k=Opts.onSilent&&(Opts.music>0||Opts.sfx>0)?'playback':'ambient';if(s&&s.type!==k)s.type=k;}catch(e){}}
 /** Create or wake the audio context. Browsers only allow it from a real tap or key press, so this is called on every one. */
@@ -439,32 +458,82 @@ const sfxBuffer=(r,k)=>r.buffer('sfx:'+k,sr=>sfxSamples(SFX[k],sr));
 /** Work out the effects in the background, a layer at a time, so neither the first hit nor the working out stutters. */
 function prepare(){const r=rig,todo=Object.keys(SFX).filter(k=>SFX[k].l&&!r.buffers['sfx:'+k]);let k,g=null;
   const next=()=>{if(rig!==r||!running())return;if(!g){do k=todo.shift();while(k&&r.buffers['sfx:'+k]);if(!k)return;g=sfxLayers(SFX[k],r.ctx.sampleRate);}
-    const q=g.next();if(q.done){r.buffer('sfx:'+k,()=>q.value);g=null;}setTimeout(next,q.done?25:8);};setTimeout(next,400);}
-/** Is the song we want also the one playing? If not (and sound is awake), start it. */
+    const q=g.next();if(q.done){const n=k;r.buffer('sfx:'+n,()=>q.value);g=null;setTimeout(()=>{if(rig===r)levelOf(n);next();},25);}else setTimeout(next,8);};setTimeout(next,400);}
+/** Until when there is no music because of a jingle, or of a tune that a scene plays. 0 = there is. */
+const hush=now=>{const t=Math.max(jin?jin.end:0,notesEnd);return t>now?t:0;};
+/** Is the song we want also the one playing? If not (and sound is awake), see to it. The old one goes first, then the new one starts: at once
+ *  if it has `cut` (battles) or `restart`, else after a breath, so that a room somebody only runs through stays quiet. */
 function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))return;
-  const now=rig.ctx.currentTime,was=cur,song=SONGS[want],cut=song&&song.cut,fade=o.fade===undefined?(cut?.08:want===null?.8:.6):o.fade;
-  if(was&&was.player){places[was.name]={at:now,from:was.player.phrase(now)};was.player.fade(now,Math.max(.02,fade));old.push(was.player);}
-  cur=want===null?null:{name:want};if(!song)return;
-  const back=places[want],from=back&&!o.restart&&!cut&&now-back.at<180?back.from:0;
-  try{cur.player=new Player(rig,want,{at:now+(was&&!cut?Math.min(.5,fade*.6):.03),from});}catch(e){console.error(e);}
+  const now=rig.ctx.currentTime,was=cur,song=SONGS[want],cut=!!song&&(song.cut||o.restart),fade=o.fade===undefined?(cut?.06:song?.35:.8):Math.max(.02,song?Math.min(.6,o.fade):o.fade);
+  let at=now+(cut?.03:.3);
+  if(was&&was.player&&was.player.at<=now){const p=was.player;if(!was.mute)places[was.name]={at:now,from:p.phrase(now)};p.fade(now,fade);old.push(p);at=now+fade+(cut?.01:.15);}
+  else if(was){if(was.player)was.player.free();                                        // it never got to play
+    if(was.soft)places[was.name]={at:now,from:was.from};else if(!cut)at=now+.45;}
+  if(song)for(const p of old)if(p.song&&p.gone>now&&p!==(was&&was.player)){if(cut||p.gone>now+.3)p.fade(now,cut?.05:.3);at=Math.max(at,p.gone+(cut?.01:.05));}
+  if(song&&song.cut&&!song.waits&&hush(now)){if(jin)jin.p.fade(now,.07);jin=null;notesEnd=0;}   // a fight begins, whatever was being celebrated
+  cur=song?{name:want,at,from:0,soft:false}:null;if(!song)return;
+  // back where we were before the old song had even gone? Then it just stays
+  const back=places[want],stay=!cut&&!hush(now)&&old.find(p=>p.song&&p.name===want&&p.gone>now+.02);
+  if(stay){old=old.filter(p=>p!==stay);stay.gone=undefined;stay.to(1,now,.2);cur.player=stay;}
+  else if(back&&!cut&&now-back.at<180)cur.from=back.from;
   tick();}
+/** The song that is waiting starts as soon as nothing is in its way. */
+function enter(now){const q=cur,h=hush(now),at=Math.max(q.at,h&&h+(q.soft?.35:.1));if(q.bad||at>now+.13)return;
+  try{q.player=new Player(rig,q.name,{at:Math.max(at,now+.02),from:q.from,soft:q.soft});q.player.song=true;for(const k in q.mix)mix(k,...q.mix[k]);}catch(e){q.bad=true;console.error(e);}}
+/** The music stops for a jingle and will go on from the bar it was in. A song whose beat() or mix() somebody uses keeps running, unheard, so that a game stays in time. */
+function hold(now){for(const p of old)if(p.song&&p.gone>now+.06)p.fade(now,.05);
+  const q=cur,p=q&&q.player;if(!p)return;if(q.timed){if(!q.mute){q.mute=true;p.to(0,now,.05);}return;}
+  if(p.at>now){p.free();q.player=null;return;}
+  cur={name:q.name,at:now,from:p.bar(now),soft:true};p.fade(now,.05);old.push(p);}
 /** Runs about 16 times a second and always works half a second ahead, so a slow frame can't be heard. */
 function tick(){if(!running()){clock.at=performance.now();return;}const now=rig.ctx.currentTime;if(now!==clock.t)clock={t:now,at:performance.now()};if(vols!==volKey())volumes();
-  if(cur&&cur.player&&Opts.music>0)cur.player.schedule(now+.5);
+  if(cur){if(!cur.player)enter(now);else if(cur.mute&&!hush(now+.06)){cur.mute=false;cur.player.to(1,now+.1,.3);}if(cur.player&&Opts.music>0)cur.player.schedule(now+.5);}
   old=old.filter(p=>{const end=p.gone===undefined?p.done===undefined?Infinity:p.done+2:p.gone+.3;if(now>end){p.free();return false;}p.schedule(Math.min(now+.5,p.gone===undefined?Infinity:p.gone));return true;});}
 const volKey=()=>Opts.music+'|'+Opts.sfx+'|'+Opts.onSilent;
 function volumes(){vols=volKey();if(rig){session();const t=rig.ctx.currentTime;rig.music.gain.setTargetAtTime(gainOf(Opts.music)*LOUD.music,t,.03);rig.sfx.gain.setTargetAtTime(gainOf(Opts.sfx)*LOUD.sfx,t,.03);}}
-/** Music steps back for a jingle, then returns. Overlapping jingles extend it. */
+/** The music steps back for an effect that needs the room, then returns. */
 function duck(sec){const g=rig.duck.gain,t=rig.ctx.currentTime;if(t+sec<duckEnd)return;duckEnd=t+sec;g.cancelScheduledValues(t);g.setTargetAtTime(.16,t,.03);g.setTargetAtTime(1,t+sec,.22);}
 
 function music(name,o={}){name=name||null;if((name===want&&!o.restart)||(name!==null&&!SONGS[name]))return;want=name;wantFrame=frameNow();if(!enabled)return;if(running())begin(o);else wake();}
-function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sfx>0))return;const now=rig.ctx.currentTime,v=o.v===undefined?1:o.v;
-  if(now-(lastSfx[name]===undefined?-1:lastSfx[name])<.03)return;lastSfx[name]=now;      // the same sound twice in one frame would only be louder
-  if(d.duck)duck(d.duck);
-  if(d.song){const p=new Player(rig,d.song,{bus:'sfx',v,at:now+.02+(o.in||0)});old.push(p);p.schedule(now+.5);return;}
-  const s=rig.ctx.createBufferSource(),g=rig.G(d.v*v,rig.sfx),often=name==='blip'||name==='step'||name==='grass';s.buffer=sfxBuffer(rig,name);s.playbackRate.value=clamp(o.r||1,.25,4)*(often?rnd(.96,1.04):1);s.connect(g);s.start(o.in?now+o.in:0);
-  voices.push(s);s.onended=()=>{voices=voices.filter(q=>q!==s);g.disconnect();};if(voices.length>14)voices.shift().stop();}
-function beat(){if(running()&&cur&&cur.player&&cur.name===want){const x=rig.ctx;return cur.player.beat(x.currentTime-(x.outputLatency||x.baseLatency||0));}
+
+// Tiny sounds stay out of everybody's way. Signals mean something in a game: nothing makes them step back.
+const TINY=new Set(['tick','blip','step','grass','type','xp','click','next']),SIGNAL=new Set(['spot','spotted','alarm','siren','snore','count','go','horn','deny','phone','whistle']);
+/** Every effect louder than most songs (-17) is brought half the way back to that: the loud ones stay louder, but don't bury the music. */
+const levelOf=n=>trims[n]||(()=>{const d=SFX[n],is=loudest(sfxBuffer(rig,n).getChannelData(0),rig.ctx.sampleRate)+20*Math.log10(d.v),g=is>-17?Math.pow(10,-(is+17)/40):1;return trims[n]={g,is:is+20*Math.log10(g)};})();
+/** The notes of an effect that has a tune or rings on one pitch. */
+const pitchesOf=n=>{const d=SFX[n];if(!d.pc){d.pc=[];for(const L of d.l)if(L.w!=='noise'){if(L.n)for(const p of L.n.split(/\s+/))p!=='.'&&d.pc.push(pitch(p)%12);else if(!Array.isArray(L.f)&&!L.trem&&(L.d||.1)>=.2){const m=69+12*Math.log2((L.f||440)/440);if(Math.abs(m-Math.round(m))<.2)d.pc.push(Math.round(m)%12);}}}return d.pc;};
+/** By how many semitones (-1, 0 or 1) its notes fit best into the key of what is being played. */
+function fit(n,now){const pc=pitchesOf(n);let name=null,up=0;if(!pc.length)return 0;if(jin&&now<jin.end)name=jin.p.name;else if(cur&&cur.player){const c=cur.player.c;name=cur.name;up=c.ups[Math.max(0,c.marks.lastIndexOf(cur.player.phrase(now)))]||0;}if(!name)return 0;
+  const id=[n,name,up].join('|');if(fits[id]===undefined){const key=parseKey(SONGS[name].key).pcs.map(p=>(p+up+12)%12),bad=s=>pc.filter(p=>!key.includes((p+s+12)%12)).length;fits[id]=[0,-1,1].sort((a,b)=>bad(a)-bad(b))[0];}return fits[id];}
+/** A jingle. One at a time: until the last note of the one that plays has begun, only an equal or greater one takes over. A lesser one waits if that is less than .7 seconds away, otherwise it is left out. */
+function jingle(name,d,v,at,sec){const now=rig.ctx.currentTime,rank=d.rank||2,m=shape(d.song);
+  if(jin&&at<jin.end){if(at<jin.said){if(name===jin.name)return;if(rank<jin.rank){if(jin.said-at>.7)return;at=jin.said;}}
+    if(jin.p.at>now)jin.p.free(),old=old.filter(p=>p!==jin.p);else jin.p.fade(at,.07);jin=null;}
+  for(const q of voices)if(!q.own&&q.tuned&&q.end>at)q.g.gain.setTargetAtTime(q.v*.35,at,.02);
+  const p=new Player(rig,d.song,{bus:'sfx',v:v*.75,at});old.push(p);p.schedule(now+.5);if(sec===0)return;
+  jin={name,rank,p,said:at+m.said,end:at+m.end};hold(now);const b=rig.band.gain;b.cancelScheduledValues(at);b.setTargetAtTime(.3,at,.02);b.setTargetAtTime(1,jin.end,.1);}
+/** Sfx(name,{v,r,in,tune,must,duck}): see the head of this file. */
+function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sfx>0))return;const now=rig.ctx.currentTime,v=o.v===undefined?1:o.v,at=now+(o.in||0);
+  if(now===clock.t&&performance.now()-clock.at>400)return;                             // the clock stands still: everything would come at once when it moves again
+  const own=!!(o.tune||d.tune||d.band),last=lastSfx[name],gap=last?Math.abs(at-last.at):9;
+  if(gap<(own?.015:.03)&&(!own||last.r===o.r))return;                                  // the same sound twice in one frame would only be louder
+  const many=!own&&gap<.45?last.n+1:0,sec=o.duck===undefined?d.duck:o.duck;lastSfx[name]={at,r:o.r,n:many};
+  if(d.song){if(!own)return jingle(name,d,v,at+.02,sec);
+    if(sec){if(jin&&at<jin.end){jin.p.fade(at,.1);jin=null;}notesEnd=Math.max(notesEnd,at+sec);hold(now);}
+    const p=new Player(rig,d.song,{bus:d.band?'band':'sfx',v,at:at+.02});old.push(p);p.schedule(now+.5);return;}
+  if(sec&&!hush(now))duck(sec);
+  const L=levelOf(name),tiny=TINY.has(name),must=own||o.must||SIGNAL.has(name),tuned=pitchesOf(name).length>1,often=name==='blip'||name==='step'||name==='grass',b=sfxBuffer(rig,name);
+  const r=clamp(o.r||(own||must?1:Math.pow(2,fit(name,at)/12)),.25,4)*(often?rnd(.96,1.04):1),len=b.duration/r*.75,under=jin&&at<jin.end&&!must&&!tiny?(tuned?.35:.75):1;
+  let w=d.v*v*L.g*under*(must?1:Math.max(tiny?.7:.5,Math.pow(.93,many)));const is=L.is+20*Math.log10(v*under+1e-6),q={at,end:at+len,own,must,tiny,tuned,is};
+  // the newest is in front, and of two that come together the louder one; the third oldest and the ones before go
+  voices=voices.filter(p=>p.end>now);if(!own){let n=0;for(let i=voices.length-1;i>=0;i--){const p=voices[i];if(p.own||p.tiny!==tiny||p.at>at+.2)continue;
+    if(++n>=(tiny?2:3)&&!(p.must&&n<5)){p.g.gain.cancelScheduledValues(now);p.g.gain.setTargetAtTime(0,now,.008);p.s.stop(now+.06);p.end=now;}
+    else if(!tiny&&!p.must&&!p.back&&is>-24){if(at-p.at<.04&&p.is>is){if(!must&&!q.back){q.back=true;w*=.5;}}else{p.back=true;p.g.gain.setTargetAtTime(p.v*.5,at,.012);}}}}
+  const s=rig.ctx.createBufferSource(),g=rig.G(w,rig.sfx);s.buffer=b;s.playbackRate.value=r;s.connect(g);s.start(o.in?at:0);s.onended=()=>g.disconnect();voices.push(Object.assign(q,{s,g,v:w}));
+  // room in the song: its melody steps back while an effect rings
+  if(!tiny&&(is>-19||tuned)&&cur&&cur.player&&!cur.mute){const t=cur.player.top.gain;t.cancelScheduledValues(at);t.setTargetAtTime(.4,at,.012);t.setTargetAtTime(1,at+Math.min(len,tuned?1.5:.8),.08);}}
+function mix(track,v,sec=.1){if(!cur)return;cur.timed=true;if(!cur.player){(cur.mix=cur.mix||{})[track]=[v,sec];return;}const c=cur.player.ch[track];if(c)c.level.gain.setTargetAtTime((c.T.vol===undefined?.5:c.T.vol)*v,rig.ctx.currentTime,Math.max(.005,sec/3));}
+function beat(){if(running()&&cur&&cur.name===want){cur.timed=true;if(!cur.player)return cur.from;const x=rig.ctx;return cur.player.beat(x.currentTime-(x.outputLatency||x.baseLatency||0));}
   return(frameNow()-wantFrame)/60/(want&&SONGS[want]?compile(want).spb:.5);}
 
 if(!inTest){
@@ -484,17 +553,15 @@ async function render(name,seconds,o={}){const fx=name.startsWith('sfx:')&&SFX[n
   else{const s=r.ctx.createBufferSource();s.buffer=sfxBuffer(r,name.slice(4));s.connect(r.G(fx.v,r.sfx));s.start();}
   return r.ctx.startRendering();}
 /** Loudness the way broadcasters count it (ITU-R BS.1770, gated), close enough to balance songs against each other. */
-function lufs(buf){const biquad=(x,b,a)=>{const y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=b[0]*x[i]+b[1]*x1+b[2]*x2-a[0]*y1-a[1]*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v;}return y;};
-  const ch=[0,1].map(c=>biquad(biquad(buf.getChannelData(c),[1.53512485958697,-2.69169618940638,1.19839281085285],[-1.69065929318241,.73248077421585]),[1,-2,1],[-1.99004745483398,.99007225036621])),W=Math.floor(buf.sampleRate*.4),blocks=[];
+function lufs(buf){const ch=[0,1].map(c=>kWeight(buf.getChannelData(c))),W=Math.floor(buf.sampleRate*.4),blocks=[];
   for(let i=0;i+W<=buf.length;i+=W>>1){let e=0;for(const y of ch)for(let j=i;j<i+W;j++)e+=y[j]*y[j];blocks.push(e/W);}
   const db=e=>-.691+10*Math.log10(e+1e-12),mean=a=>a.reduce((s,e)=>s+e,0)/a.length,loud=blocks.filter(e=>db(e)>-70);if(!loud.length)return -99;const gate=db(mean(loud))-10;return db(mean(loud.filter(e=>db(e)>gate)));}
 const peakOf=b=>{let p=0;for(let c=0;c<b.numberOfChannels;c++)for(const y of b.getChannelData(c))p=Math.max(p,Math.abs(y));return p;};
 async function measure(name,seconds){const all=await render(name,seconds),out={lufs:+lufs(all).toFixed(1),peak:+peakOf(all).toFixed(2),seconds:+all.duration.toFixed(1)};if(SONGS[name]){out.tracks={};for(const k in SONGS[name].tracks)out.tracks[k]=+lufs(await render(name,seconds,{solo:k})).toFixed(1);}return out;}
 
-return{music,sfx,volumes,wake,beat,render,measure,
+return{music,sfx,volumes,wake,beat,mix,render,measure,
   notes:name=>compile(name),songs:()=>Object.keys(SONGS),sounds:()=>Object.keys(SFX),
   song(){if(!want||!SONGS[want])return null;const c=compile(want);return{name:want,bpm:SONGS[want].bpm,beats:c.len,bars:c.len/c.bar,loopStart:c.loopFrom,loopBeats:c.loopFrom===null?0:c.len-c.loopFrom};},
-  mix(track,v,sec=.1){const c=cur&&cur.player&&cur.player.ch[track];if(c)c.level.gain.setTargetAtTime((c.T.vol===undefined?.5:c.T.vol)*v,rig.ctx.currentTime,Math.max(.005,sec/3));},
   allowInTest(){enabled=true;wake();},
   defSong(name,def){SONGS[name]=def;},
   defJingle(name,def,o={}){SONGS['~'+name]=Object.assign({loop:-1},def);SFX[name]=Object.assign({song:'~'+name},o);}};

@@ -456,7 +456,7 @@ defSong('rival',{bpm:156,key:'Bm',cut:true,vol:.8,echo:{t:.75,fb:.3,lp:2600},
   form:['I','A','B','A','C'],loop:1});
 
 // You won! The fanfare is the Hum played backwards (D E A G C), which is the only direction it comes home in.
-defSong('victory',{bpm:132,key:'C',swing:.06,cut:true,vol:.9,echo:{t:.75,fb:.25,lp:3000},
+defSong('victory',{bpm:132,key:'C',swing:.06,cut:true,waits:true,vol:.9,echo:{t:.75,fb:.25,lp:3000},
   tracks:{
     lead:{inst:'lead',vol:.33,echo:.18,verb:.18},
     alto:{inst:'pulse25',vol:.16,pan:.3,echo:.12,verb:.15},
@@ -578,38 +578,38 @@ defJingle('fanfare',{bpm:150,key:'C',vol:.95,echo:{t:.5,fb:.2},tracks:kit(),
 
 // Gotcha for good. (The Hum's first three notes, answered with a grin.)
 defJingle('caught',{bpm:138,key:'F',vol:.95,echo:{t:.5,fb:.25},tracks:kit(),
-  A:{bars:3,lead:"F4' F4' C5 - D5 - C5 - | F5' F5' G5' A5 - F5 A5 C6 | F6:5 . . .",alto:"A4' A4' A4 - Bb4 - A4 - | C5' C5' D5' F5 - C5 F5 A5 | A5:5 . . .",bass:"F2 - F2 - Bb2 - F2 - | Bb2 - C3 - C3 - C3 - | F2:3 C3 F2 - . .",bell:'.:8 | .:8 | F6 A6 C7 F7:2 . . .',drums:{k:'x...x...x...x...|x...x...x...x...|x...............',s:'....x.......x...|....x...x.x.xxxx|x...............',C:'................|................|x...............',j:'x.x.x.x.x.x.x.x.|%|x...............'}},form:['A']},{duck:4.2});
+  A:{bars:3,lead:"F4' F4' C5 - D5 - C5 - | F5' F5' G5' A5 - F5 A5 C6 | F6:5 . . .",alto:"A4' A4' A4 - Bb4 - A4 - | C5' C5' D5' F5 - C5 F5 A5 | A5:5 . . .",bass:"F2 - F2 - Bb2 - F2 - | Bb2 - C3 - C3 - C3 - | F2:3 C3 F2 - . .",bell:'.:8 | .:8 | F6 A6 C7 F7:2 . . .',drums:{k:'x...x...x...x...|x...x...x...x...|x...............',s:'....x.......x...|....x...x.x.xxxx|x...............',C:'................|................|x...............',j:'x.x.x.x.x.x.x.x.|%|x...............'}},form:['A']},{duck:4.2,rank:3});
 
 defJingle('levelup',{bpm:160,key:'G',vol:.95,echo:{t:.5,fb:.2},tracks:kit(),
   A:{bars:2,lead:"D5' D5' D5' G5 - F#5 G5 A5 | B5:5 . . .",alto:"B4' B4' B4' D5 - C5 D5 F#5 | G5:5 . . .",bass:"G2 . G2 C3 - D3 - D3 | G2:5 . . .",bell:'.:8 | G5 B5 D6 G6:2 . . .',drums:{k:'x...x.x...x.....|x...............',s:'x.x.x.......xxxx|x...............',C:'................|x...............'}},form:['A']},{duck:2});
 
 // Good as new: up a fifth, a small sigh, and home again.
 defJingle('heal',{bpm:126,key:'C',vol:1.05,echo:{t:.75,fb:.3},tracks:kit({lead:{inst:'box',vol:.5,echo:.25,verb:.35},bell:{inst:'bell',vol:.2,verb:.45}}),
-  A:{bars:2,lead:'C5 - G5 - F5 A5 - G5 | E5 D5 - B5 C6:2 . .',alto:'E4 - C5 - A4 C5 - C5 | G4 A4 - F5 E5:2 . .',bass:'C3:4 F2:4 | G2:4 C3:2 . .',bell:'.:8 | .:4 G6 C7 - .'},form:['A']},{duck:3.2});
+  A:{bars:2,lead:'C5 - G5 - F5 A5 - G5 | E5 D5 - B5 C6:2 . .',alto:'E4 - C5 - A4 C5 - C5 | G4 A4 - F5 E5:2 . .',bass:'C3:4 F2:4 | G2:4 C3:2 . .',bell:'.:8 | .:4 G6 C7 - .'},form:['A']},{duck:3.2,rank:1});
 
 // The start of a chapter: a page turns, and the Hum's five notes go by in a hurry.
 defJingle('chapter',{bpm:132,key:'C',vol:.95,echo:{t:.75,fb:.3},tracks:kit({harp:{inst:'harp',vol:.34,pan:-.25,step:16,at:'G3',verb:.4,echo:.2},brass:{inst:'brass',vol:.24,pan:-.15,verb:.4},pad:{inst:'strings',vol:.24,at:'E3',verb:.5}}),
   A:{bars:3,ch:'C F | Em7 G | C',lead:"C5 - G5 - A5:4 | E5 - D5:2 G5:2 B5:2 | C6:5 . . .",alto:"G4 - C5 - C5:4 | B4 - B4:2 D5:2 G5:2 | (E5 G5):5 . . .",brass:'.:8 | .:4 [D4 G4 B4]:4 | [E4 G4 C5]:5 . . .',pad:'x:4 x:4 | x:4 x:4 | x:6 . .',harp:'x1 x2 x3 x4 x5 .:3 x1 x2 x3 x4 x5 .:3 | x1 x3 x5 .:5 x1 x2 x3 x4 x5 x6 x7 x8 | x1 x3 x5 x7 x9 .:11',
-    bass:'C3:4 F2:4 | E2:4 G2:4 | C3:5 . . .',bell:'.:8 | .:8 | C6 G6 A6 E6 D6 . . .',drums:{k:'x...............|x.......x.......|x...............',s:'................|........x.x.xxxx|x...............',C:'................|................|x...............',j:'x.x.x.x.x.x.x.x.|%|x...............'}},form:['A']},{duck:4.2});
+    bass:'C3:4 F2:4 | E2:4 G2:4 | C3:5 . . .',bell:'.:8 | .:8 | C6 G6 A6 E6 D6 . . .',drums:{k:'x...............|x.......x.......|x...............',s:'................|........x.x.xxxx|x...............',C:'................|................|x...............',j:'x.x.x.x.x.x.x.x.|%|x...............'}},form:['A']},{duck:4.2,rank:4});
 
 // A crest: slow, golden, and everybody stands up. The Hum backwards again, coming home.
 defJingle('crest',{bpm:108,key:'D',vol:.95,echo:{t:.75,fb:.3},tracks:kit({brass:{inst:'brass',vol:.3,pan:-.15,verb:.4},choir:{inst:'choir',vol:.26,verb:.5}}),
   A:{bars:4,lead:"(D5 F#5 A5):2 D6 - . (A5 A5) B5 C#6 | E5 - F#5 - B5 - A5 - | D6:7 . | .:8",alto:"(A4 D5 F#5):2 A5 - . (F#5 F#5) G5 A5 | B4 - D5 - G5 - E5 - | F#5:7 . | .:8",brass:"[D4 F#4 A4]:4 .:2 [E4 G4 A4]:2 | [E4 G4 B4]:2 [D4 F#4 B4]:2 [D4 G4 B4]:2 [C#4 E4 A4]:2 | [D4 F#4 A4 D5]:7 . | .:8",
     choir:'.:8 | .:8 | [A4 D5 F#5]:8 | -:3 .:5',bass:'D3:4 .:2 A2:2 | E2:2 B2:2 G2:2 A2:2 | D2:7 . | .:8',bell:'.:8 | .:8 | D6 F#6 A6 D7 A6 F#6 D7 - | -:2 .:6',
-    drums:{s:'xxxxx.....x.x.x.|x...x...x...xxxx|x...............|................',C:'x...............|................|x...............|................',z:'x...x.......x...|x...x...x...x...|x...............|................'}},form:['A']},{duck:6.5});
+    drums:{s:'xxxxx.....x.x.x.|x...x...x...xxxx|x...............|................',C:'x...............|................|x...............|................',z:'x...x.......x...|x...x...x...x...|x...............|................'}},form:['A']},{duck:6.5,rank:4});
 
 // Evolving: everything climbs at once until it bursts open.
 defJingle('evolve',{bpm:150,key:'C',vol:.9,echo:{t:.75,fb:.3},tracks:kit({arp:{inst:'pulse12',vol:.17,pan:-.35,step:16,echo:.2,at:'C4'},pad:{inst:'strings',vol:.18,at:'E3',verb:.4}}),
   A:{bars:5,ch:'C | D | E | G7sus4 | C',arp:'x1 x2 x3 x4 x5 x4 x3 x2 x1 x2 x3 x4 x5 x4 x3 x2 *3 | v.8 x1 x2 x3 x4 x2 x3 x4 x5 v1 x3 x4 x5 x6 x4 x5 x6 x7 | x1 x3 x5 x7 .:12',pad:'x:8 *4 | x:6 . .',bass:"b' b' b' b' b' b' b' b' *4 | C2:6 . .",
     lead:'C5:4 G5:4 | A5:4 F#5:4 | G#5:4 B5:4 | C6 - D6 - F6 - D6 - | E6:6 . .',alto:'',bell:'.:8 *4 | C6 E6 G6 C7:3 . .',
-    drums:{h:'x.x.x.x.x.x.x.x.*4|................',s:'................*2|x...x...x...x...|x.x.x.x.xxxxxxxx|x...............',C:'................*4|x...............',y:'................*3|x...............|................',K:'................*4|x...............'}},form:['A']},{duck:8});
+    drums:{h:'x.x.x.x.x.x.x.x.*4|................',s:'................*2|x...x...x...x...|x.x.x.x.xxxxxxxx|x...............',C:'................*4|x...............',y:'................*3|x...............|................',K:'................*4|x...............'}},form:['A']},{duck:8,rank:4});
 
 // Colour floods back into the world: the Hum at a run, up through three octaves of bells.
 defJingle('bloom',{bpm:138,key:'G',vol:1,echo:{t:.75,fb:.4,lp:4000},tracks:kit({harp:{inst:'harp',vol:.34,pan:-.2,step:16,at:'G3',verb:.4,echo:.25},pad:{inst:'strings',vol:.26,at:'D3',verb:.5},choir:{inst:'choir',vol:.3,verb:.5}}),
   A:{bars:3,ch:'G | C D | G',harp:'x1 x2 x3 x4 x5 x6 x7 x8 x4 x5 x6 x7 x8 x7 x9 x8 | x1 x3 x5 x7 x9 x7 x5 x3 x2 x4 x6 x8 x9 x8 x6 x4 | x1 x3 x5 x7 x9 .:11',pad:'x:8 | x:4 x:4 | x:7 .',lead:'',alto:'',choir:'.:8 | [E4 G4 C5]:4 [F#4 A4 D5]:4 | [G4 B4 D5]:7 .',
-    bell:'@16 G5 D6 E6 B5 A5 G5 D6 E6 B5 A5 G6 D7 E7 B6 A6 . | @8 .:8 | G6 B6 D7 G7:3 . .',bass:'G2:8 | C3:4 D3:4 | G2:7 .',drums:{C:'x...............|................|x...............',y:'x...............|................|................',K:'x...............|................|x...............',j:'x.x.x.x.x.x.x.x.|%|x...............'}},form:['A']},{duck:4.5});
+    bell:'@16 G5 D6 E6 B5 A5 G5 D6 E6 B5 A5 G6 D7 E7 B6 A6 . | @8 .:8 | G6 B6 D7 G7:3 . .',bass:'G2:8 | C3:4 D3:4 | G2:7 .',drums:{C:'x...............|................|x...............',y:'x...............|................|................',K:'x...............|................|x...............',j:'x.x.x.x.x.x.x.x.|%|x...............'}},form:['A']},{duck:4.5,rank:4});
 
 // The Hum itself: five notes, sung by something very large and very gentle. No sixth.
 defJingle('hum',{bpm:96,key:'C',vol:1.1,echo:{t:1,fb:.45,lp:2200},tracks:{voice:{inst:'hum',vol:.42,glide:.12,verb:.6,echo:.3},under:{inst:'choir',vol:.2,verb:.6},glass:{inst:'glass',vol:.2,pan:.3,verb:.6,echo:.4},low:{inst:'sub',vol:.3,verb:.2}},
-  A:{bars:3,voice:'C4:2 G4:2 ~A4:4 | E4:2 ~D4:6 | -:4 .:4',under:'[C4 E4 G4]:4 [C4 F4 A4]:4 | [B3 E4 G4]:2 [A3 D4 G4]:6 | -:4 .:4',glass:'.:4 A5:4 | E5 - D5:6 | .:8',low:'C2:4 F2:4 | E2:2 D2:6 | -:4 .:4'},form:['A']},{duck:5});
+  A:{bars:3,voice:'C4:2 G4:2 ~A4:4 | E4:2 ~D4:6 | -:4 .:4',under:'[C4 E4 G4]:4 [C4 F4 A4]:4 | [B3 E4 G4]:2 [A3 D4 G4]:6 | -:4 .:4',glass:'.:4 A5:4 | E5 - D5:6 | .:8',low:'C2:4 F2:4 | E2:2 D2:6 | -:4 .:4'},form:['A']},{duck:5,rank:3});
 }
