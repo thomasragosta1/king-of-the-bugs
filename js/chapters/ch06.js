@@ -192,7 +192,7 @@ Scenes.register('ch06_cert',{modal:true,
 // (2) Light calls the farmer, and in the dark he can't see a thing. When the pool of his lamp touches the pool of your light he takes a picture, and tomorrow you are on the front page.
 // So: how near do you let him come, and where do you send him first? All of it is in beamNight() and beamStep(), in art pixels (half a unit) and frames. tools/beam.js plays it.
 const BEAM={W:240,FLOOR:184,UP:92,         // the field, the grass, how high the hatch is
-  GRAB:13,COWR:17,TOP:7,SLIP:3,GROW:8,     // half the width of the light on the grass, for a cow, at the hatch; how far past the edge something hangs on; frames until it reaches the grass
+  GRAB:13,COWR:17,TOP:6,SLIP:3,GROW:8,     // half the width of the light on the grass, for a cow, at the hatch; how far past the edge something hangs on; frames until it reaches the grass
   RISE:1,COWUP:.8,EDGE:.5,                 // how fast things rise, and how much slower at the edge of the light
   PULL:.012,CALM:.06,COWPULL:.75,          // what hangs in the light swings: the pull to the middle, what quiets it, a cow swings slower
   ANTS:.08,KICK:2.4,EVERY:62,LEAN:26,     // the ants row for home (the farm!). The pink one leans, then jumps
