@@ -2,10 +2,13 @@
 // ─────────────────────────────────────────────────────────────
 // audio.js — the sound engine: a small chiptune synth on Web Audio.
 //
-//   Audio2.music('mosswick',{fade:.6})   crossfade to a song (null = silence, same name = nothing happens,
-//                                        {restart:true} = from the top). A song you come back to within three
-//                                        minutes carries on from the phrase it was in.
-//   Audio2.sfx('coin',{v:1,r:1})         v volume, r pitch/speed. Unknown names are ignored.
+//   Audio2.music('mosswick',{fade:.35})  the old song goes, a breath, then this one (null = silence, same name =
+//                                        nothing happens, {restart:true} = from the top and at once). A song you
+//                                        come back to within three minutes carries on from the phrase it was in.
+//   Audio2.sfx('coin',{v:1,r:1})         v volume, r pitch/speed, in seconds from now. Unknown names are ignored.
+//        {tune:1}                        a note of a tune that a scene plays: never left out, softened or moved
+//        {must:1}                        it says something in a game (a bite, a warning): never left out or cut off
+//        {duck:0}                        a jingle or note with this lets the song play on
 //   Audio2.volumes()                     apply Opts.music / Opts.sfx (also happens by itself within a frame or four)
 //   Audio2.beat()                        beats since the current song started, as a float, corrected for speaker
 //                                        delay. Never wraps. With the sound off it follows the game's frames.
@@ -14,6 +17,21 @@
 //   Audio2.render(name,seconds,{solo})   → Promise<AudioBuffer>, faster than real time. 'sfx:coin' works too.
 //   Audio2.measure(name,seconds?)        → Promise<{lufs,peak,seconds,tracks:{name:lufs}}> for balancing a mix
 //   Audio2.notes(name)                   the compiled notes and chords, for checking a tune on paper
+//
+// ── MANNERS ──────────────────────────────────────────────────
+// At any moment one tune is in front, and no caller has to think about it.
+//   Jingles     (tunes on the effects bus: defJingle(name,def,{duck,rank})) come one at a time. rank: 1 healed, 2 level-up, item,
+//               new move (what you get if you say nothing), 3 caught, the Hum, 4 chapter, crest, evolution, bloom. Until its last note
+//               has begun only an equal or greater one takes over from it; a lesser one is left out, or waits if that is
+//               under .7 seconds away. The song is silent meanwhile and comes back softly, from the bar it was in.
+//   Songs       wait for the end of a jingle, and for the old song to be gone. One that is wanted for a moment only (somebody
+//               runs through a room) never starts. cut:true starts at once and ends a jingle (battles); with waits:true it doesn't
+//               (victory lets the level-up finish).
+//   Effects     three at most, the newest in front; the oldest fades. The same one again and again gets softer. The song's melody makes room
+//               for a loud one, and an effect with a melody moves by a semitone if that puts it into the song's key (not if r is given).
+//   Own tunes   defJingle(…,{tune:true,duck:1.3}): single notes that a scene plays (the Hum's five, the frogs). They may overlap, a jingle
+//               gives way to them, and the song is silent for `duck` seconds. {band:true}: a minigame's own backing, in time and never cut.
+// tools/sound.js plays the worst moments through all this and says whether it holds.
 //
 // In ?test nothing is played unless Audio2.allowInTest() is called; render() always works.
 //

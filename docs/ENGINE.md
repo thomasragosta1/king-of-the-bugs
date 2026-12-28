@@ -188,7 +188,26 @@ The rest is for finding out: no line that shows where a throw, a beam or a strea
 Two frames carry most of them: `Arcade` (`js/mini/runner.js`) and `MiniFrame` (`js/mini/cicada.js`). Both go easier on you after a lost go, unless the game says `strict:true` (as nearly all of them do): then the first faint loses the go, the next one is exactly as hard, and only "Timing hits" off makes it kinder. `patience:n` is how many lost goes it takes until `must` offers to wave you through (2), and `give` (`lost.give` in an Arcade) what is said then. `node tools/minis_u3.js` lets four players of different skill try the ones from chapter 10 on, and says whether they are as hard as they should be.
 
 ## Sound
-`Music('name')` crossfades (same name = no restart), `Music(null)` silence. `Sfx('name',{v,r})`. Names in `audio/`. Unknown names are ignored.
+`Music('name')` changes the song (same name = no restart), `Music(null)` silence. `Sfx('name',{v,r,in})`: volume, pitch and speed, seconds from now. Names in `audio/`. Unknown names are ignored.
+
+**One tune in front.** The engine sees to it, so just say what happens and let it decide what is heard:
+- *Jingles* (whole little tunes: `heal`, `levelup`, `fanfare`, `caught`, `hum`, `chapter`, `crest`, `evolve`, `bloom`) come one at a time and have a rank: healed 1, level-up, item and new move 2, caught and the Hum 3, chapter, crest, evolution and bloom 4. Until the last note of one has begun only an equal or greater one takes over, a lesser one is left out (it waits if that is less than .7 seconds away). The song is silent meanwhile and comes back softly in the bar it stopped in.
+- *Songs*: the old one goes, a breath, the new one. Someone who runs through a room doesn't hear its song at all. A song asked for during a jingle starts after it. `cut:true` (battles) starts at once and ends the jingle, `cut:true,waits:true` (victory) starts at once but lets a jingle finish. `Music(name,{restart:true})` starts at once, from the top.
+- *Effects*: three at most (and two of the tiny ones: ticks, blips, steps), the newest in front. The same one again and again gets softer. The song's melody makes room for loud ones, and an effect that is a little tune moves by a semitone if it then fits the key of the song.
+
+What a caller can say, and when it has to:
+| | |
+|---|---|
+| `Sfx('chime',{r,tune:1})` | You play a melody with an effect: no note is left out, softened or moved. (`tools/lint.js` asks for it when `r` is worked out in semitones.) |
+| `Sfx('tick',{must:1})` | The sound tells the player something: never left out, never cut off. `spot alarm siren snore count go horn deny phone whistle` always are. |
+| `Sfx(name,{duck:0})` | The song plays on under this note or jingle. |
+| `defJingle(id,def,{tune:true,duck:1.3})` | One note of an instrument that a scene or a puzzle plays. Notes may overlap; the song is silent for `duck` seconds. |
+| `MiniFrame.tune(id,def)` | A bar or a beat of a minigame's own band (`{band:true}`): in time, never cut, softer while a jingle plays. |
+| `defJingle(id,def,{duck,rank})` | A new jingle. Without `rank` it is 2. |
+
+For something small use something small: `heal` and `hum` are whole tunes for when everybody is healed and for the Hum itself; `mend` (one bug, a heart) and `hum5` (its five notes in passing) take a third of a second. One event, one tune: `s.heal()`, `s.hum()`, `s.give()`, `s.bloom()` bring their own.
+`node tools/sound.js` plays the worst moments of real play through the engine with a pretend clock (ten seconds, no browser) and fails when two tunes are in front, effects pile up, a song starts and dies, or a scene's note gets lost.
+
 iPhones: the game plays even when the phone is on silent (`navigator.audioSession` type `playback`), unless `Opts.onSilent` is off or both volumes are at zero. When the game is left it is silent at once and gives the phone's sound back, so that music from another app can go on (`wake()` has to ask twice for that). If the sound clock stands still (after a call), the next tap builds a new sound system.
 
 ## Testing

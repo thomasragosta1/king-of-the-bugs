@@ -40,6 +40,9 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
     flags:Object.values(MAPS).flatMap(m=>(m.objects||[]).filter(o=>o[3]&&o[3].item).map(o=>[o[3].item.flag,m.id])),fighters:Object.values(MAPS).flatMap(m=>(m.npcs||[]).filter(n=>n.trainer).map(n=>['beat_'+n.id,m.id])),
     exits:Object.values(MAPS).flatMap(m=>exitsOf(m).filter(e=>e.to).map(e=>[m.id,e.to,e.at]))}));
   for(const[f,m]of all(/\b(?:s\.sfx|Sfx)\('(\w+)'\s*[,)]/g))if(!have.sfx.includes(m[1]))say('NO SUCH SOUND',m[1]+' in '+f);
+  // options the engine doesn't know are ignored without a word; notes worked out in semitones are a tune, and the engine has to be told (docs/ENGINE.md, Sound)
+  for(const[f,m]of all(/\b(?:s\.sfx|ui\.sfx|Sfx)\([^;{}]*\{([^{};]*)\}\)/g)){const at=f+':'+src[f].slice(0,m.index).split('\n').length+' '+m[0].slice(0,60),bad=/(?:^|,)\s*(pitch|vol|volume|rate|gain|p|d|delay):/.exec(m[1]);if(bad)say('SOUND OPTION THAT DOES NOTHING',at);else if(/\br:[^,]*(\bpitch\(|Math\.pow\(2,|2\*\*\()/.test(m[1])&&!/\btune:/.test(m[1]))say('TUNE WITHOUT tune:1',at);}
+  for(const[f,m]of all(/\bmusic:\(\)=>[^,;]*?'(\w+)':'(\w+)'/g))for(const n of[m[1],m[2]])if(!have.songs.includes(n))say('NO SUCH SONG',n+' in '+f);
   for(const[f,m]of all(/(?:\b(?:s\.music|Music)\(|\bmusic:)'(\w+)'(?!\s*\+)/g))if(!have.songs.includes(m[1]))say('NO SUCH SONG',m[1]+' in '+f);
   for(const[f,m]of all(/\bs\.quest\('(\w+)'/g))if(!have.quests.includes(m[1]))say('NO SUCH QUEST',m[1]+' in '+f);
   for(const[f,m]of all(/\bs\.warp\('(\w+)'(?:,'(\w+)')?/g,chap)){if(!have.maps[m[1]])say('NO SUCH MAP',m[1]+' in '+f);else if(m[2]&&!have.maps[m[1]].includes(m[2]))say('NO SUCH GATE',m[1]+' '+m[2]+' in '+f);}

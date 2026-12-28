@@ -62,6 +62,7 @@ Checks worth running after a change:
 
 ```
 node tools/lint.js                        # names that don't exist, things defined twice, small text, closed ways
+node tools/sound.js                       # one tune in front: the worst moments for music and sounds, with a pretend clock
 node tools/logic.js                       # what beats what, levels, catching, money
 node tools/fishing.js                     # casts at every water in the game, in every way
 node tools/minis_u1.js --check             # made-up players try the minigames (u1: chapters 1-5, u2: 6-9, u3: 10 on)
