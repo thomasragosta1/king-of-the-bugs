@@ -149,8 +149,8 @@
     },
     /** The button pressed this frame, or null. Disabled ones just complain; a HUM meter that isn't full says what it is. */
     take(){const id=UI.fire;this.tappedBack=id==='_f_b';if(!id)return null;UI.fire=null;if(id.startsWith('_f_'))return null;const b=UI.prev.find(i=>i.id===id);if(b&&b.dis){Sfx('deny');return null;}if(id==='hum'&&this.F.hum<100){this.humNote=UI.t+300;Sfx('select');return null;}Sfx('select');Input.buzz();return id;},
-    /** Open a menu and wait for the answer. o.focus = the button to start on, o.back = the answer B gives. */
-    ask(kind,o={}){return new Promise(res=>{this.menu=Object.assign({kind,res,t:0},o);UI.items=[];UI.fresh(/cmd|moves/.test(kind)?10:kind==='offer'||o.forced?14:26);if(o.focus)UI.setFocus(o.focus,'battle');});},
+    /** Open a menu and wait for the answer. o.focus = the button to start on, o.back = the answer B gives. Opening FIGHT costs nothing, so a quick thumb may go straight on to a move. */
+    ask(kind,o={}){return new Promise(res=>{this.menu=Object.assign({kind,res,t:0},o);UI.items=[];UI.fresh(/cmd|moves/.test(kind)?10:kind==='offer'||o.forced?14:26,kind==='moves'?11:30);if(o.focus)UI.setFocus(o.focus,'battle');});},
     answer(v){const m=this.menu;this.menu=null;UI.items=[];UI.fire=null;m.res(v);},
 
     // ── words ──
@@ -240,7 +240,7 @@
         const c=await this.ask('cmd',{focus:this.cmd});this.cmd=c;   // backing out lands on the button you came from
         if(c==='fight'){const i=await this.ask('moves',{focus:'m'+(F.a.last||0),back:null});if(i===null)continue;F.a.last=i;return{k:'move',m:F.a.moves[i]};}
         if(c==='hum'){if(await this.ask('hum',{focus:'use',back:null})!=='use')continue;this.cmd='fight';return{k:'burst'};}
-        if(c==='run')return{k:'run'};
+        if(c==='run'){if(F.d.bug.gold&&!F.leaving&&await this.ask('leave',{focus:'stay',back:'stay'})!=='go')continue;F.leaving=true;return{k:'run'};}
         if(c==='bugs'){const f=await this.pickBug({title:'WHO GOES IN?',ok:f=>f.usable&&f!==F.a});if(f){this.cmd='fight';return{k:'switch',f};}}
         if(c==='net'){const n=await this.pickNet(F);if(n!==null){setFlag('tipNet');return{k:'net',item:n};}}
         if(c==='bag'){const a=await this.pickItem(F);if(a){this.cmd='fight';return a;}}
@@ -523,6 +523,11 @@
       const n=m.next,F=this.F;X.drawImage(BugArt.mini(n.id,'left',(UI.t>>4)&1),14,305,36,36);let who=`${F.o.name||'The foe'} is about to send ${n.name}.`;if(textW(who,18)>410)who=`Next up: ${n.name}.`;T(who,60,332,textW(who,22)>410?18:22,'#fff');
       const k=n.known?matchup(F.a,n):1;UI.btn('keep',14,358,254,66,`Keep ${F.a.name}`,{size:textW(`Keep ${F.a.name}`,22)>200?18:22,font:'bold',color:'#f0c868'});if(k!==1)arrow(248,391,k>1,9);
       UI.btn('swap',276,358,196,66,'Swap',{size:24,font:'bold',color:'#a0d888'});   // free, and before it comes
+    },
+    /** RUN from a golden bug: asked once. No is where RUN and BACK were, so a thumb that hurries stays. */
+    menu_leave(){
+      T('Leave a golden bug?',GW/2,336,26,'#ffe068','center','bold');
+      UI.btn('go',14,358,196,66,'Yes, run',{size:24,font:'bold',color:'#c8c4dc'});UI.btn('stay',218,358,254,66,'No',{size:24,font:'bold',color:'#f0c868'});
     },
     /** A yellow note pointing at something on the panel (x = 0: just a note). It keeps left of your bug's plate. */
     tip(text,x,y){

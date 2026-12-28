@@ -69,7 +69,7 @@ const Rules={
     const rare=BUGS[foe.id].rare||0,base=[.55,.26,.12,0][rare];if(!base)return 0;
     let p=base*(1.35-foe.hp/foe.max)*(o.net||1)*(foe.status?1.5:1)*(hasPerk('catch')?1.25:1)+(o.misses||0)*.08;
     if(foe.lv<=10)p*=1.3;                                  // the first few hours are generous
-    if(foe.bug.gold)p=Math.max(p,.25+.35*(1-foe.hp/foe.max)+(o.misses||0)*.08);   // a golden bug should never be heartbreak, but it does want to be tired first
+    if(foe.bug.gold)p=Math.max(p,(.25+.35*(1-foe.hp/foe.max))*(1+((o.net||1)-1)*.22)+(o.misses||0)*.08);   // a golden bug should never be heartbreak, but it does want to be tired first, and a better net shows (1, 1.15, 1.35)
     return clamp(p,.04,1);
   },
   odds:p=>p>=.95?'Certain':p>=.6?'Good':p>=.32?'Fair':'Tricky',
