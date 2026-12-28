@@ -126,9 +126,9 @@ defWater('quietvillage',{still:'You can see your crumb all the way down. It\'s t
 defWater('quietaway',{still:'This is only the *top* of a pond. Your crumb went through it and landed on the *floor*.'});
 
 // ═════════════ HOLES IN THE SAND, AND ONE IN THE SKY ═════════════
-/** Cast at an object instead of at water. If you are standing on it, you step off it first */
+/** Cast at an object instead of at water. If you are standing on it, you step off it first, and not into running sand if there is anywhere else */
 async function castInto(s,o,opt){const p=World.player,m=World.map,on=(x,y)=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h;
-  if(on(p.x,p.y)){let to=null;for(const d of[OPP[p.dir],...DIRN]){let x=p.x,y=p.y;do{x+=DIRS[d][0];y+=DIRS[d][1];}while(on(x,y)&&World.free(x,y,p,d));if(!on(x,y)&&World.free(x,y,p,d)){to=[x,y];break;}}if(!to)return;await s.walk('player',to);}
+  if(on(p.x,p.y)){let to=null;for(const d of[OPP[p.dir],...DIRN]){let x=p.x,y=p.y;do{x+=DIRS[d][0];y+=DIRS[d][1];}while(on(x,y)&&World.free(x,y,p,d));if(!on(x,y)&&World.free(x,y,p,d)){const runs=m.pit&&m.pit.carries(x,y);if(!runs||!to)to=[x,y];if(!runs)break;}}if(!to)return;await s.walk('player',to);}
   Fish.goTo=null;const nx=clamp(p.x,o.x,o.x+o.w-1),ny=clamp(p.y,o.y,o.y+o.h-1);await s.fish(Object.assign({at:{x:o.x+(o.w-1)/2,y:o.y+(o.h-1)/2,d:dirTo(p.x,p.y,nx,ny)},mine:true},opt));if(Fish.goTo&&World.map===m)World.tapTo(Fish.goTo);}
 /** Not from the back of a camel: up there you are part of the camel, and the crumb wouldn't reach */
 const canCast=()=>Fish.has()&&!World.player.hidden,castLabel={get:()=>canCast()?'Cast':'Look',enumerable:true,configurable:true};
