@@ -637,20 +637,20 @@ async function lunch(s){
 async function final(s){
   if(!await quick(s,4,ER,'elrey',[[ER,'EL REY WAITED. EL REY DID *NOT* NEED A REST.'],['d_norbert','(Psst. *Wings* beat *horns*. It\'s in my *notes*.)']])){
   await curtainUp(s,4);HYPE.to=.3;tron({m:'name',b:'elrey',t:'NINE|YEARS',c:'#181828',d:'#242438'});await s.fadeIn(30);await s.wait(20);
-  await s.say(BA,'Nine years, Maureen. He has never *lost*.');HYPE.to=1;s.music('dome');s.sfx('crowd');wave();await yourEntrance(s,4);
+  HYPE.to=1;s.music('dome');s.sfx('crowd');wave();await yourEntrance(s,4);
   await s.pan(17,7,24);s.music(null);HYPE.to=.2;RING.spot=null;lights(1);tron({m:'word',t:'WHO IS|THE KING?',k:4});await s.wait(36);
-  s.sfx('thunder');s.shake(4,30);RING.flames=200;s.music('boss');HYPE.to=1;s.sfx('crowd');tron({m:'name',b:'elrey',t:'EL|REY',c:'#5c4408',d:'#a87c10'});await s.say(BA,'*EL! REYYYYY! HÉRRRRRCULES!!*');await s.pan(18,15,24);
+  s.sfx('thunder');s.shake(4,30);RING.flames=200;s.music('boss');HYPE.to=1;s.sfx('crowd');tron({m:'name',b:'elrey',t:'EL|REY',c:'#5c4408',d:'#a87c10'});await s.wait(24);await s.pan(18,15,24);
   s.spawn({id:ER,sprite:'elrey',x:19,y:17,dir:'down'});RING.hold[ER]=230;RING.rope=ER;RING.spot=ER;
   const F=typeof Test!=='undefined'&&Test.fast,down=async(a,b,n)=>{for(let i=1;i<=n;i++){RING.hold[ER]=lerp(a,b,i/n);if(i%6===0)World.burst(World.ent(ER).px+8,World.ent(ER).py-RING.hold[ER],'spark',2,{c:'#ffe060'});if(!F||i===n)await s.wait(1);}};
   await down(230,56,100);s.sfx('drop',{v:.5});s.shake(2,10);s.music(null);await s.wait(30);s.sfx('squeak');await s.wait(12);await s.say(ER,'EL REY IS NOT *STUCK*. EL REY IS *PAUSING*.');
-  const r=await s.choose(null,'Two ropes hang by your foot. Neither has a *label*.',['Pull the left one','Pull the right one']);s.sfx('squeak');if(r===0){await down(56,104,30);await s.say(ER,'EL REY IS GOING *UP*.');s.sfx('squeak');}
+  const r=await s.choose(null,'Two ropes hang by your foot. Neither has a *label*.',['Pull the left one','Pull the right one']);s.sfx('squeak');if(r===0){await down(56,104,30);await s.wait(16);s.sfx('squeak');}
   RING.rope=null;await down(r===0?104:56,0,12);delete RING.hold[ER];s.sfx('explode');s.shake(12,40);s.burst(ER,'dust',24);RING.flames=60;lights(.2);RING.spot=null;s.music('boss');s.sfx('crowd');wave();await s.pan(17,18,24);s.face(ER,'left');s.face('player','right');
-  await s.say(ER,'A HÉRCULES BEETLE LIFTS *EIGHT HUNDRED* TIMES ITS OWN WEIGHT!');s.music(null);HYPE.to=.1;lights(1);
-  await s.read('You hold out the *lunchbox*.');await s.wait(16);await s.say(ER,'...Not in front of *everybody*.');s.sfx('click');await s.wait(16);
+  await s.wait(16);s.music(null);HYPE.to=.1;lights(1);
+  await s.read('You hold out the *lunchbox*.');s.sfx('click');await s.wait(16);
   await s.say(ER,'She cut the *crusts* off.');for(let i=0;i<3;i++){s.sfx('chomp');s.burst(ER,'dust',3);await s.wait(24);}
-  s.music('champion');lights(.1);HYPE.to=1;s.sfx('roar');s.shake(10,40);RING.flames=140;wave();await s.jump(ER,5);s.sfx('explode');await s.say(ER,'*NOW EL REY IS READY!!*');vs('elrey','THE FINAL');s.sfx('bell');await s.wait(16);setFlag('c8b_s4');}
-  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:ER,team:[['rhino',38,{nick:'EL PRÍNCIPE'}],['jumper',39,{nick:'EL TRAMPOLÍN'}],['stickbug',39,{nick:'EL PALITO'}],['atlas',39,{nick:'LA CAPA'}],['elephant',40,{nick:'EL GORDO'}],['hercules',43,{nick:'CAMPEÓN'}]],bg:'dome',music:'champion',boss:true,money:2000,lose:'El Rey is... *lying down*.',
-    events:[{when:'faint',index:4,once:true,do:async ui=>{ui.music(null);await ui.wait(24);ui.shake(8,40);ui.music('champion');await ui.say(ER,'*CAMPEÓN! IT IS TIME!*');}},
+  s.music('champion');lights(.1);HYPE.to=1;s.sfx('roar');s.shake(10,40);RING.flames=140;wave();await s.jump(ER,5);s.sfx('explode');vs('elrey','THE FINAL');s.sfx('bell');await s.wait(16);setFlag('c8b_s4');}
+  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:ER,team:[['rhino',38,{nick:'EL PRÍNCIPE'}],['jumper',39,{nick:'EL TRAMPOLÍN'}],['stickbug',39,{nick:'EL PALITO'}],['atlas',39,{nick:'LA CAPA'}],['elephant',40,{nick:'EL GORDO'}],['hercules',43,{nick:'CAMPEÓN'}]],bg:'dome',music:'champion',boss:true,money:2000,lose:'Nine years. El Rey has never seen the *ceiling* before. It\'s *nice*.',
+    events:[{when:'faint',index:4,once:true,do:async ui=>{ui.music(null);await ui.wait(24);ui.shake(8,40);ui.music('champion');}},
       {when:'hp',index:5,below:.5,do:async ui=>{ui.music(null);await ui.wait(20);await ui.say(NA,'*HÉRCULES! STAND UP STRAIGHT!*',{name:'A VOICE, ROW A'});await ui.wait(20);await ui.say(ER,'...Yes, Mamá.');await ui.heal('foe',.18);ui.music('champion');}}]});
   setFlag('c8b_won');setFlag('beat_elrey');s.save();await theBow(s,true);
 }
@@ -661,9 +661,9 @@ async function theBow(s,live){
   RING.vip=1;RING.dim=RING.to=.2;HYPE.hush=false;s.bars(true);s.music(null);HYPE.v=HYPE.to=.05;s.place('player',15,17,'right');s.hide('player',false);if(!World.ent(ER))s.spawn({id:ER,sprite:'elrey',x:19,y:17,dir:'left'});s.place(ER,19,17,'left');World.ent(ER).sprite=live?'ch08b_reydown':'elrey';s.place(DG,17,16,'right');await s.pan(17,17,1);
   if(live){await s.wait(16);for(const n of['ONE','TWO','THREE']){tron({m:'word',t:n,k:8});s.sfx('thud');s.shake(2,8);await s.wait(24);}
     s.sfx('bell');await s.wait(10);s.sfx('explode');s.sfx('crowd');s.sfx('fanfare');HYPE.v=HYPE.to=1;RING.flames=160;RING.conf=420;s.flash('#fff0b0',20);s.shake(8,50);s.music('victory');tron({m:'name',b:'player',t:splitName(),c:'#8c2848',d:'#d84868'});wave();await s.wait(24);wave();await s.say(BA,'*I DON\'T HAVE ANY WORDS!*');
-    await pose(s);HYPE.to=.5;await s.say(ER,'Nine years. El Rey has never seen the *ceiling* before. It\'s *nice*.');}
+    await pose(s);HYPE.to=.5;}
   // Campeón and somebody small
-  s.music(null);HYPE.to=.1;s.sfx('pop');s.spawn({id:K,bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.walk(K,'r1',{speed:20});await s.read('The *pillbug* wants to see what everybody\'s looking at.');s.spawn({id:CA,bugSprite:'hercules',sprite:'bug:hercules',x:20,y:18,dir:'left'});await s.emote(CA,'...',30);await s.walk(CA,'l1',{speed:26});await s.wait(10);await s.walk(CA,'l1',{speed:32});await s.wait(16);
+  s.music(null);HYPE.to=.1;s.sfx('pop');s.spawn({id:K,bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.walk(K,'r1',{speed:20});s.spawn({id:CA,bugSprite:'hercules',sprite:'bug:hercules',x:20,y:18,dir:'left'});await s.emote(CA,'...',30);await s.walk(CA,'l1',{speed:26});await s.wait(10);await s.walk(CA,'l1',{speed:32});await s.wait(16);
   await s.scene('ch08b_bow');if(live){World.ent(ER).sprite='elrey';s.sfx('hop');await s.jump(ER,2);}
   await s.say(ER,'*Campeón* wouldn\'t bow to the *mayor*. He wouldn\'t bow to *Mamá*.');
   HYPE.phones=true;await s.hum(70);await s.read('The whole crowd is humming one *note*. They don\'t seem to *know*.');

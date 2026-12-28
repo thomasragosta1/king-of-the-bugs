@@ -822,9 +822,7 @@ async function jesseNear(s,dx,dy){const p=World.player,x=p.x+dx,y=p.y+dy;await s
 async function apology(s){
   UI.toasts=[];s.bars(true);s.spawn({id:'jesse',sprite:'jesse',x:19,y:18,dir:'up'});s.face('player','left');await jesseNear(s,-2,0);await s.wait(16);
   await s.say('jesse','Hi. It\'s me.');setFlag('c11_apol0');
-  await s.say('jesse','Those little lights are all *me*. I didn\'t know anybody was *saving* them.');
-  await s.say('jesse','It was me who shouted.');await s.wait(20);
-  await s.say('jesse','They needed a king to *sign* for something. And I *yelled* that we had one.');
+  await s.say('jesse','It was me who shouted. They needed a king to *sign* for something. And I *yelled* that we had one.');
   const d=await s.choose(null,'',['I said "louder"','It was a really good shout']);
   await s.say('jesse',d?'It *was*, wasn\'t it. ...You kept saying *"louder"*. I always leave that out.':'You did, didn\'t you. *Three times.* I always leave that out.');await s.wait(20);
   await s.say('jesse','I\'m sorry.');await s.wait(40);
@@ -976,8 +974,7 @@ async function theLight(s){
   await s.say('jkid','I\'ve got him. Now *you*.');CH11.hold=3;await s.wait(36);CH11.hold=3.5;s.sfx('paper');await s.wait(16);await s.read('Something tears. It\'s only the label. Then your other *shoe* comes off.');
   CH11.hold=4;s.sfx('whoosh',{v:.6});await s.wait(36);
   s.flash('#ffffff',30);shut11();CH11.beam=1;CH11.torch=0;Scenes.push('ch11_star',{torch:1});s.sfx('hum',{v:.6});await s.wait(40);CH11.torch=1;s.sfx('tick');await s.wait(20);
-  await s.read('Far below, a *flashlight* comes on. It was in Jesse\'s pocket the *whole time*.');CH11.torch=2;s.hum(30);await s.wait(36);
-  await s.read('Something soft takes your ankle. It doesn\'t *pull*. It just doesn\'t let go.');await s.fadeOut(90,'#ffe4ee');shut11();CH11.beam=0;CH11.beamTo=0;CH11.lift=0;CH11.torch=0;World.player.z=0;await s.wait(20);
+  await s.read('Far below, a *flashlight* comes on. It was in Jesse\'s pocket the *whole time*.');CH11.torch=2;s.hum(30);await s.wait(36);await s.fadeOut(90,'#ffe4ee');shut11();CH11.beam=0;CH11.beamTo=0;CH11.lift=0;CH11.torch=0;World.player.z=0;await s.wait(20);
   await s.say('mother','hello, small one. go to sleep. i\'ll look after you.',{pic:null});await s.wait(30);
   setFlag('c11_past');s.playAs(null);s.companion(null);s.bars(false);s.quest('c11_jesse');s.rest('heart',18,24,'up');await s.warp('heart','bed','down','white');}
 async function visitJar(s){
