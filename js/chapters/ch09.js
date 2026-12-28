@@ -164,7 +164,7 @@ const held9=()=>!!(Input.down.run||Input.down.b);
 const HUSH=['swatlobby','swatoffice','swatlabs'],slip9=()=>!!flag('c9_slip'),deep9=()=>(G.map==='swatlabs'&&flag('c9_jar_cricket'))||!!flag('winksAsleep');
 const sleepers9=()=>World.objs.filter(o=>o.type==='sleeping_guard_chair');
 function near9(x,y,r=6.5){let b=null,d=r;for(const o of sleepers9()){const k=Math.hypot(o.x-x,o.y-y);if(k<d){d=k;b=o;}}return b;}
-function noise9(x,y,n,r){if(slip9()){n*=.4;r*=.7;}C9.rings.push({x:x*TS+8,y:y*TS+10,r,t:0});if(deep9())return;const g=near9(x,y);if(!g)return;C9.v+=n;C9.who=g;}
+function noise9(x,y,n,r){if(slip9()){n*=.4;r*=.7;}C9.rings.push({x:x*TS+8,y:y*TS+10,r,t:0});if(deep9()||Test.fast)return;const g=near9(x,y);if(!g)return;C9.v+=n;C9.who=g;}
 function step9(x,y){if(Script.running)return;const b=World.objs.find(o=>o.type==='squeaky_board'&&o.x===x&&o.y===y),run=World.player.run;
   if(C9.fresh){C9.fresh=false;C9.bt=0;} // everybody's breathing counts from your first step
   if(b){const g=near9(x,y),snored=!!g&&breath9(g).out;Sfx('squeak',snored?{v:.25,r:1.15}:{});b.hurt=true;C9.jig=[b,8];if(snored)C9.rings.push({x:x*TS+8,y:y*TS+10,r:9,t:8});else{noise9(x,y,.55,34);if(!deep9())World.path=null;}}if(run&&slip9())World.parts.push({k:'puff',x:x*TS+8,y:y*TS+14,t:0,life:14});else if(run){C9.ran=World.t;Sfx('step');noise9(x,y,.17,24);}if(!b&&(!run||slip9()))C9.v=Math.max(0,C9.v-.05);}
@@ -649,7 +649,7 @@ defMap('swatlabs',{
   update:update9,onStep:step9,drawOver:draw9,
   lights(glow,t){for(const[id,x,y]of JARS)if(!flag('c9_jar_'+id))glow(x*TS+8,y*TS,60,'#90ffe0',.8);if(flag('c9_lever')){glow(21*TS,9*TS,130+Math.sin(t*.04)*14,'#ffe8a0',.9);}glow(6*TS,19*TS,96,'#c8ffd8',.9);glow(33*TS,8*TS,66,'#ffd8b0',.9);glow(33*TS,2*TS,40,'#e0f0ff',.8);},
   onEnter:async s=>{s.rest('swatlabs',G.x,G.y,'down');if(flag('c9_39'))return;
-    s.bars(true);s.music(null);await s.wait(30);C9.read={};C9.put=0;await s.read('Thousands of bugs, and not one *sound*.');setFlag('c9_39');s.mapMusic();s.bars(false);if(G.quest!=='c9_jars')await s.quest('c9_jars');},
+    s.bars(true);s.music(null);await s.wait(12);C9.read={};C9.put=0;await s.read('Thousands of bugs, and not one *sound*.');setFlag('c9_39');s.mapMusic();s.bars(false);if(G.quest!=='c9_jars')await s.quest('c9_jars');},
 });
 quiet9('swatlabs');
 // The jar walls are taller than you are: nobody can walk into the gap behind one and vanish.
@@ -665,17 +665,17 @@ const SAY9={
 };
 /** A loud one, and nobody is singing: the whole floor is up, and the lid goes back on */
 const LOUD9={cicada:'(It says *do not open*. Can nobody here *read?*)',honeybee:'(*Humming*. *Repeat* offender. What did you *expect?*)',watchbeetle:'(It *taps*. That\'s why it\'s in a *jar*.)'};
-async function loud9(s,id){C9.put=1;setFlag('c9_woke',(flag('c9_woke')||0)+1);await s.wait(20);s.sfx('spot');s.flash('#fffbe0',26);s.shake(3,20);await s.emote('player','!',30);await s.say('hush9',LOUD9[id]);s.sfx('pop',{r:.7});await home9(s);}
+async function loud9(s,id){C9.put=1;setFlag('c9_woke',(flag('c9_woke')||0)+1);await s.wait(10);s.sfx('spot');s.flash('#fffbe0',26);s.shake(3,20);await s.emote('player','!',30);await s.say('hush9',LOUD9[id]);s.sfx('pop',{r:.7});await home9(s);}
 async function freeJar(s,id){
   if(flag('c9_jar_'+id))return;const j=JARS.find(k=>k[0]===id);s.face('player',World.player.x<j[1]?'right':World.player.x>j[1]?'left':World.player.y>j[2]?'up':'down');
-  s.sfx('knock');await s.wait(12);if(LOUD9[id]&&!deep9()){s.sfx('pop');s.shake(2,8);await s.wait(16);await NOISE9[id](s);return loud9(s,id);}
-  s.sfx('jar');s.flash('#d0fff0',8);s.shake(2,8);s.burst([j[1],j[2]],'spark',22,{c:'#c0ffe8'});setFlag('c9_jar_'+id);if(id!=='dragonfly')s.swarm([...(G.swarm||[]).filter(k=>k!==id),id]);s.refresh();await s.wait(16);
+  s.sfx('knock');await s.wait(8);if(LOUD9[id]&&!deep9()){s.sfx('pop');s.shake(2,8);await s.wait(16);await NOISE9[id](s);return loud9(s,id);}
+  s.sfx('jar');s.flash('#d0fff0',8);s.shake(2,8);s.burst([j[1],j[2]],'spark',22,{c:'#c0ffe8'});setFlag('c9_jar_'+id);if(id!=='dragonfly')s.swarm([...(G.swarm||[]).filter(k=>k!==id),id]);s.refresh();await s.wait(8);
   await SAY9[id](s);const n=nJars();
   if(n===6){s.heal();await s.read('All six! The red *lever* in the big hall opens all the rest.');await s.quest('c9_lever');}
 }
 async function pym(s){
   if(flag('beat_pym9'))return;s.face('pym9','player');s.face('player','pym9');setFlag('c9_pymmet');
-  const w=BUGS[(G.swarm||[])[0]];await s.say('pym9',w?'Why is there a *'+w.name+'* behind you? That\'s an *exhibit*.':'Nobody touches the *exhibits*.');
+  const w=BUGS[(G.swarm||[])[0]];await s.say('pym9',w?'Why is there '+(/^[AEIOU]/.test(w.name)?'an':'a')+' *'+w.name+'* behind you? That\'s an *exhibit*.':'Nobody touches the *exhibits*.');
   await s.battle({name:'DR. PELL',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',38],['orchid',39],['stickbug',40]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
   setFlag('beat_pym9');await s.say('pym9','Ms. Winks asks if it\'s quieter now. I say yes. She says, *"not for me"*.');await s.walk('pym9',[11,6],{ghost:true});s.face('pym9','down');s.refresh();
 }
