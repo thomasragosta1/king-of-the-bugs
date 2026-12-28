@@ -75,7 +75,7 @@ Scenes.register('about',{
   enter(){UI.setFocus('help','about');this.want=null;
     // Browsers open a page only for a real click. It can come after the picture in which the game heard of the press (always with the A button): then open() has left word in `want`.
     // Or before it: then the tap is still waiting in Input.tap, and the click looks for itself what is under it.
-    this.click=()=>{const q=Input.tap&&UI.tapped(Input.tap,UI.items),page=this.want||(q&&/^(help|privacy)$/.test(q.id)?q.id+'.html':null);if(page&&window.open(page))this.want=Input.tap=null;};if(!App.on)document.addEventListener('click',this.click);},
+    this.click=()=>{const q=Input.tap&&UI.tapped(Input.tap,UI.items),page=this.want||(q&&/^(help|privacy)$/.test(q.id)?q.id+'.html':null);if(page&&window.open(page)){this.want=Input.tap=null;if(q)UI.setFocus(q.id,UI.scope);}};if(!App.on)document.addEventListener('click',this.click);},
   leave(){document.removeEventListener('click',this.click);},
   open(page){if(App.on){App.open(page).then(ok=>{if(!ok)UI.toast('That did not open.');});return;}
     this.want=window.open(page+'.html')?null:page+'.html';this.since=this.t;},
