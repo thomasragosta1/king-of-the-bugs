@@ -382,7 +382,7 @@ class Player{
       if(T.echo&&this.echo)level.connect(rig.G(T.echo,this.echo));if(T.chorus)level.connect(rig.G(T.chorus,chorus()));
       if(T.verb){if(!this.wet)this.wet=rig.G(vol,rig.verb(bus));level.connect(rig.G(T.verb,this.wet));}
       const vib=T.vib||(INST[T.inst]||{}).vib||[5.2,12,.25];this.ch[k]={T,into,level,vib,lfo:T.kit?null:lfo(vib[0],vib[1])};}
-    this.vol=vol;this.glide={v0:1,v1:1,t0:0,t1:0};if(o.soft){this.glide.v0=this.glide.v1=0;this.to(1,this.at,.3);}}
+    this.vol=vol;this.glide={v0:1,v1:1,t0:0,t1:0};if(o.soft){this.glide.v0=this.glide.v1=0;this.to(1,this.at,.6);}}
   /** Make every note that starts before `until` (context time). */
   schedule(until){const c=this.c,now=this.ctx.currentTime;
     for(;;){const e=c.ev[this.i];
@@ -426,7 +426,7 @@ class Player{
 //   songs     cur={name,at,from,soft,player} is the song we want; without a player it is waiting (for the old song to be gone, or for a jingle to end)
 //   jingles   jin is the one that plays. While it does, the song is away, not just quiet, and then goes on from the bar it was in
 //   effects   voices: three at most (and two of the tiny ones), the newest in front
-let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='',tries=0,again=0,jin=null,notesEnd=0,trims={},fits={};
+let rig=null,timer=0,clock={t:-1,at:0},enabled=!inTest,want=null,wantFrame=0,cur=null,old=[],places={},voices=[],lastSfx={},duckEnd=0,vols='',tries=0,again=0,jin=null,notesEnd=0,changed=-9,trims={},fits={};
 const frameNow=()=>typeof Main!=='undefined'?Main.frame:0;
 const running=()=>!!rig&&rig.ctx.state==='running';
 /** Is this a sound system one can work with? When a phone has no sound for a moment (seen after a crash), iPhones make one whose "now" is not a number, and every call with it throws. */
@@ -438,7 +438,7 @@ function system(AC){let c=null;try{c=new AC({latencyHint:'interactive'});if(work
   try{if(c)c.close().catch(()=>{});}catch(e){}
   if(!again&&tries<20){tries++;again=setTimeout(()=>{again=0;wake();},500);}return null;}
 /** Throw the sound system away. The next wake() makes a new one and the song starts again. */
-function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;try{rig.out.disconnect();}catch(e){}rig=cur=jin=null;old=[];voices=[];places={};lastSfx={};duckEnd=notesEnd=0;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
+function drop(){const c=rig.ctx;clearInterval(timer);c.onstatechange=null;try{rig.out.disconnect();}catch(e){}rig=cur=jin=null;old=[];voices=[];places={};lastSfx={};duckEnd=notesEnd=0;changed=-9;clock={t:-1,at:0};try{c.close().catch(()=>{});}catch(e){}}
 /** iPhone: 'playback' is heard with the phone on silent, but stops music from other apps. 'ambient' follows the silent switch and mixes. */
 function session(){try{const s=navigator.audioSession,k=Opts.onSilent&&(Opts.music>0||Opts.sfx>0)?'playback':'ambient';if(s&&s.type!==k)s.type=k;}catch(e){}}
 /** Create or wake the audio context. Browsers only allow it from a real tap or key press, so this is called on every one. */
@@ -465,10 +465,10 @@ const hush=now=>{const t=Math.max(jin?jin.end:0,notesEnd);return t>now?t:0;};
  *  if it has `cut` (battles) or `restart`, else after a breath, so that a room somebody only runs through stays quiet. */
 function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))return;
   const now=rig.ctx.currentTime,was=cur,song=SONGS[want],cut=!!song&&(song.cut||o.restart),fade=o.fade===undefined?(cut?.06:song?.35:.8):Math.max(.02,song?Math.min(.6,o.fade):o.fade);
-  let at=now+(cut?.03:.3);
-  if(was&&was.player&&was.player.at<=now){const p=was.player;if(!was.mute)places[was.name]={at:now,from:p.phrase(now)};p.fade(now,fade);old.push(p);at=now+fade+(cut?.01:.15);}
+  const run=now-changed<2.5;changed=now;let at=now+(cut?.03:.3);
+  if(was&&was.player&&was.player.at<=now){const p=was.player;if(!was.mute)places[was.name]={at:now,from:p.phrase(now)};p.fade(now,fade);old.push(p);at=now+fade+(cut?.01:run?.8:.35);}
   else if(was){if(was.player)was.player.free();                                        // it never got to play
-    if(was.soft)places[was.name]={at:now,from:was.from};else if(!cut)at=now+.45;}
+    if(was.soft)places[was.name]={at:now,from:was.from};else if(!cut)at=now+(run?1:.6);}
   if(song)for(const p of old)if(p.song&&p.gone>now&&p!==(was&&was.player)){if(cut||p.gone>now+.3)p.fade(now,cut?.05:.3);at=Math.max(at,p.gone+(cut?.01:.05));}
   if(song&&song.cut&&!song.waits&&hush(now)){if(jin)jin.p.fade(now,.07);jin=null;notesEnd=0;}   // a fight begins, whatever was being celebrated
   cur=song?{name:want,at,from:0,soft:false}:null;if(!song)return;
@@ -478,8 +478,8 @@ function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))ret
   else if(back&&!cut&&now-back.at<180)cur.from=back.from;
   tick();}
 /** The song that is waiting starts as soon as nothing is in its way. */
-function enter(now){const q=cur,h=hush(now),at=Math.max(q.at,h&&h+(q.soft?.35:.1));if(q.bad||at>now+.13)return;
-  try{q.player=new Player(rig,q.name,{at:Math.max(at,now+.02),from:q.from,soft:q.soft});q.player.song=true;for(const k in q.mix)mix(k,...q.mix[k]);}catch(e){q.bad=true;console.error(e);}}
+function enter(now){const q=cur,h=hush(now);if(h)q.at=Math.max(q.at,h+.45);if(q.bad||q.at>now+.13)return;
+  try{q.player=new Player(rig,q.name,{at:Math.max(q.at,now+.02),from:q.from,soft:q.soft});q.player.song=true;for(const k in q.mix)mix(k,...q.mix[k]);}catch(e){q.bad=true;console.error(e);}}
 /** The music stops for a jingle and will go on from the bar it was in. A song whose beat() or mix() somebody uses keeps running, unheard, so that a game stays in time. */
 function hold(now){for(const p of old)if(p.song&&p.gone>now+.06)p.fade(now,.05);
   const q=cur,p=q&&q.player;if(!p)return;if(q.timed){if(!q.mute){q.mute=true;p.to(0,now,.05);}return;}
@@ -487,7 +487,7 @@ function hold(now){for(const p of old)if(p.song&&p.gone>now+.06)p.fade(now,.05);
   cur={name:q.name,at:now,from:p.bar(now),soft:true};p.fade(now,.05);old.push(p);}
 /** Runs about 16 times a second and always works half a second ahead, so a slow frame can't be heard. */
 function tick(){if(!running()){clock.at=performance.now();return;}const now=rig.ctx.currentTime;if(now!==clock.t)clock={t:now,at:performance.now()};if(vols!==volKey())volumes();
-  if(cur){if(!cur.player)enter(now);else if(cur.mute&&!hush(now+.06)){cur.mute=false;cur.player.to(1,now+.1,.3);}if(cur.player&&Opts.music>0)cur.player.schedule(now+.5);}
+  if(cur){if(!cur.player)enter(now);else if(cur.mute&&!hush(now+.06)){cur.mute=false;cur.player.to(1,now+.1,.6);}if(cur.player&&Opts.music>0)cur.player.schedule(now+.5);}
   old=old.filter(p=>{const end=p.gone===undefined?p.done===undefined?Infinity:p.done+2:p.gone+.3;if(now>end){p.free();return false;}p.schedule(Math.min(now+.5,p.gone===undefined?Infinity:p.gone));return true;});}
 const volKey=()=>Opts.music+'|'+Opts.sfx+'|'+Opts.onSilent;
 function volumes(){vols=volKey();if(rig){session();const t=rig.ctx.currentTime;rig.music.gain.setTargetAtTime(gainOf(Opts.music)*LOUD.music,t,.03);rig.sfx.gain.setTargetAtTime(gainOf(Opts.sfx)*LOUD.sfx,t,.03);}}
@@ -509,9 +509,10 @@ function fit(n,now){const pc=pitchesOf(n);let name=null,up=0;if(!pc.length)retur
 function jingle(name,d,v,at,sec){const now=rig.ctx.currentTime,rank=d.rank||2,m=shape(d.song);
   if(jin&&at<jin.end){if(at<jin.said){if(name===jin.name)return;if(rank<jin.rank){if(jin.said-at>.7)return;at=jin.said;}}
     if(jin.p.at>now)jin.p.free(),old=old.filter(p=>p!==jin.p);else jin.p.fade(at,.07);jin=null;}
+  for(const p of old)if(p.own&&p.gone===undefined&&p.at<at)p.fade(at,.5);
   for(const q of voices)if(!q.own&&q.tuned&&q.end>at)q.g.gain.setTargetAtTime(q.v*.35,at,.02);
   const p=new Player(rig,d.song,{bus:'sfx',v:v*.75,at});old.push(p);p.schedule(now+.5);if(sec===0)return;
-  jin={name,rank,p,said:at+m.said,end:at+m.end};hold(now);const b=rig.band.gain;b.cancelScheduledValues(at);b.setTargetAtTime(.3,at,.02);b.setTargetAtTime(1,jin.end,.1);}
+  jin={name,rank,p,said:at+m.said,end:at+m.end};hold(now);const b=rig.band.gain;b.cancelScheduledValues(at);b.setTargetAtTime(.2,at,.02);b.setTargetAtTime(1,jin.end,.1);}
 /** The song's melody makes room while something else rings. */
 function room(at,sec){if(cur&&cur.player&&!cur.mute){const t=cur.player.top.gain;t.cancelScheduledValues(at);t.setTargetAtTime(.4,at,.012);t.setTargetAtTime(1,at+sec,.08);}}
 /** Sfx(name,{v,r,in,tune,must,duck}): see the head of this file. */
@@ -522,7 +523,7 @@ function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sf
   const many=!own&&gap<.45?last.n+1:0,sec=o.duck===undefined?d.duck:o.duck;lastSfx[name]={at,r:o.r,n:many};
   if(d.song){if(!own)return jingle(name,d,v,at+.02,sec);
     if(sec){if(jin&&at<jin.end){jin.p.fade(at,.1);jin=null;}notesEnd=Math.max(notesEnd,at+sec);hold(now);}else if(!d.band)room(at,shape(d.song).end*.7);
-    const p=new Player(rig,d.song,{bus:d.band?'band':'sfx',v,at:at+.02});old.push(p);p.schedule(now+.5);return;}
+    const p=new Player(rig,d.song,{bus:d.band?'band':'sfx',v,at:at+.02});p.own=!d.band;old.push(p);p.schedule(now+.5);return;}
   if(sec&&!hush(now))duck(sec);
   const L=levelOf(name),tiny=TINY.has(name),must=own||o.must||SIGNAL.has(name),tuned=pitchesOf(name).length>1,often=name==='blip'||name==='step'||name==='grass',b=sfxBuffer(rig,name);
   const r=clamp(o.r||(own||must?1:Math.pow(2,fit(name,at)/12)),.25,4)*(often?rnd(.96,1.04):1),len=b.duration/r*.75,under=jin&&at<jin.end&&!must&&!tiny?(tuned?.35:.75):1;
@@ -560,7 +561,7 @@ function lufs(buf){const ch=[0,1].map(c=>kWeight(buf.getChannelData(c))),W=Math.
 const peakOf=b=>{let p=0;for(let c=0;c<b.numberOfChannels;c++)for(const y of b.getChannelData(c))p=Math.max(p,Math.abs(y));return p;};
 async function measure(name,seconds){const all=await render(name,seconds),out={lufs:+lufs(all).toFixed(1),peak:+peakOf(all).toFixed(2),seconds:+all.duration.toFixed(1)};if(SONGS[name]){out.tracks={};for(const k in SONGS[name].tracks)out.tracks[k]=+lufs(await render(name,seconds,{solo:k})).toFixed(1);}return out;}
 
-return{music,sfx,volumes,wake,beat,mix,render,measure,
+return{music,sfx,volumes,wake,beat,render,measure,mix,
   notes:name=>compile(name),songs:()=>Object.keys(SONGS),sounds:()=>Object.keys(SFX),
   song(){if(!want||!SONGS[want])return null;const c=compile(want);return{name:want,bpm:SONGS[want].bpm,beats:c.len,bars:c.len/c.bar,loopStart:c.loopFrom,loopBeats:c.loopFrom===null?0:c.len-c.loopFrom};},
   allowInTest(){enabled=true;wake();},
