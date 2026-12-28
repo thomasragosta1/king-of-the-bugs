@@ -534,7 +534,7 @@ async function round1(s){
   World.cam.follow=false;s.place('d_doug',17,16,'down');s.spawn({id:DD,sprite:'ch08b_dentist',x:17,y:9,dir:'down'});RING.spot=DD;tron({m:'name',b:'ch08b_dentist',t:'THE|DENTIST',c:'#1c5c58',d:'#2c8078'});s.sfx('crowd');await s.say(BA,'He\'s *COLD!* He\'s *CLEAN!* *THE! DENTIST!*');
   await s.all(s.walk(DD,'d4',{speed:8}),s.pan(17,14,32));await s.all(s.jump(DD,3.2),s.walk(DD,'d2',{ghost:true,speed:10}));await s.walk(DD,'r2 d2',{ghost:true,speed:8});s.face(DD,'left');await s.pan(17,18,20);RING.spot=null;lights(.2);
   await talk(s,[[DG,'Rule one. *Bugs only.*'],[DD,'We *know*, Douglas.']]);vs('ch08b_dentist','ROUND ONE');s.sfx('bell');HYPE.to=.6;await s.wait(16);setFlag('c8b_s1');}
-  await s.battle({name:'THE DENTIST',sprite:'ch08b_dentist',who:DD,team:[['trapdoor',34],['antlion',35],['stag',36]],bg:'dome',music:'trainer',money:700,intro:'This may *pinch*.',lose:'I\'d like you to *rinse*.',
+  await s.battle({name:'THE DENTIST',sprite:'ch08b_dentist',who:DD,team:[['trapdoor',37],['antlion',37],['camelspider',38],['stag',39]],bg:'dome',music:'trainer',money:700,intro:'This may *pinch*.',lose:'I\'d like you to *rinse*.',
     events:[{when:'faint',index:1,once:true,do:async ui=>{await ui.say(MO,'A *stag* beetle, Barry. With jaws that big, he can hardly *eat*.');await ui.say(BA,'He can hardly *WHAT?!*');}}]});
   setFlag('c8b_r1');s.sfx('bell');tron({m:'word',t:'HUH?',k:8});HYPE.to=.5;s.sfx('applause',{v:.6});wave();await s.wait(30);
   await backstage(s);if(World.ent('d_wool')){s.sfx('ding',{v:.5});await s.pan(15,8,20);await s.say('d_wool','*Excuse me*, dear! Would you hold my *yarn?*',{name:'OLD LADY'});await s.camBack(16);}
@@ -596,7 +596,7 @@ async function round2(s){
   await s.fadeOut(16);await s.title(['TWENTY MINUTES LATER'],{hold:60});s.place(NA,19,17,'left');await s.pan(17,18,1);await s.fadeIn(16);await s.wait(24);
   s.music('champion');lights(.2);RING.spot=null;s.sfx('roar');s.shake(6,30);s.flash('#e0c0ff',12);HYPE.to=1;wave();await s.jump(NA,4.4);s.sfx('explode');await s.say(NA,'*I WILL WEAR YOU AS A HAT!*',{o:1});
   await s.emote('player','!',24);vs('ch08b_nan','ROUND TWO');s.sfx('bell');await s.wait(16);setFlag('c8b_s2');}
-  await s.battle({name:'LA TORMENTA',sprite:'ch08b_nan',who:NA,team:[['silkmoth',35,{nick:'MR. TIDDLES'}],['millipede',36,{nick:'BARBARA'}],['bombardier',37,{nick:'YOUR UNCLE KEN'}]],bg:'dome',music:'champion',money:760,lose:'*Ooh!* My hip! ...No. It\'s the *other* one.',
+  await s.battle({name:'LA TORMENTA',sprite:'ch08b_nan',who:NA,team:[['silkmoth',38,{nick:'MR. TIDDLES'}],['millipede',38,{nick:'BARBARA'}],['waterbug',39,{nick:'THE BABY'}],['bombardier',40,{nick:'YOUR UNCLE KEN'}]],bg:'dome',music:'champion',money:760,lose:'*Ooh!* My hip! ...No. It\'s the *other* one.',
     events:[{when:'faint',index:1,once:true,do:async ui=>{ui.sfx('ding');await ui.wait(16);ui.music(null);await ui.say(DG,'*SNACK BREAK.*');ui.sfx('splash');await ui.msg('Everyone has milk and cookies.');await ui.heal('mine',1);await ui.wait(16);ui.sfx('bell');ui.music('champion');ui.shake(6,24);await ui.say(NA,'*WHERE WERE WE!*');}}]});
   setFlag('c8b_r2');s.sfx('bell');tron({m:'word',t:'OOH!',k:8});HYPE.to=.9;s.sfx('crowd');wave();await s.wait(16);await s.say(NA,'You didn\'t go *easy* on me, dear. *Good.*');
   await backstage(s);if(World.ent(MG)){await s.pan(15,10,24);await s.say(MG,'A *word*, please. It\'s been *timed*.');await s.camBack(16);}
@@ -620,7 +620,7 @@ async function round3(s){
   s.place('player',17,11,'down');s.hide('player',false);await s.pan(17,12,16);World.cam.follow=true;await s.walk('player','d2',{speed:12});s.sfx('click');await s.walk('player','d2',{ghost:true,speed:12});await s.walk('player','l2 d2',{ghost:true,speed:9});s.face('player','right');await s.wait(16);
   await s.say(MG,'Please allow three to five *business days* for your *pinning*.');await s.say(DG,'(Rule one. *Bugs only.*)');await s.say(MG,'*Noted.* Thank you, Douglas.');await s.emote(DG,'heart',36);await s.say(DG,'(...He *thanked* me.)');
   s.sfx('click');await s.read('Doug can\'t ring the bell. He holds up a card that says *"BELL"*.');setFlag('c8b_s3');}
-  await s.battle({name:'THE MANAGEMENT',sprite:'ch08b_mgmt',who:MG,team:[['clothesmoth',36],['termite',36],['bedbug',37],['cockroach',37]],bg:'dome',music:'lab',money:900,lose:'*AAAAAAH!* I mean... No! I *don\'t!* *AAAAH!*',
+  await s.battle({name:'THE MANAGEMENT',sprite:'ch08b_mgmt',who:MG,team:[['clothesmoth',40],['termite',40],['cockroach',41],['centipede',41],['bedbug',42]],bg:'dome',music:'lab',money:900,lose:'*AAAAAAH!* I mean... No! I *don\'t!* *AAAAH!*',
     events:[{when:'faint',index:1,once:true,do:async ui=>{await ui.say(BA,'(I need to *shout*, Maureen. It\'s coming up like a *burp*.)');}},
       {when:'hp',index:3,below:.6,do:async ui=>{ui.music(null);await ui.wait(40);ui.shake(9,50);ui.flash('#ffe890',16);ui.sfx('roar');ui.sfx('crowd');ui.music('champion');await ui.say(BA,'*GET HIIIIIIIM!!!*');ui.burst('foe',['#f8d048','#f06090','#60d0f0'],40);}}]});
   setFlag('c8b_r3');HYPE.hush=false;HYPE.v=1;HYPE.to=1;lights(.1);RING.flames=120;RING.conf=240;tron({m:'word',t:'AAAAH!',k:7,c:'#a82848',f:'#fff0a0'});s.sfx('explode');s.sfx('crowd');s.shake(5,40);s.music('dome');wave();

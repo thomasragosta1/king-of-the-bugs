@@ -137,7 +137,7 @@ const Fish={
     const own=!!Input.eat('a'),hit=own||!!pt,held=Input.held('a'),b=Input.eat('b');this.lull=own?0:Math.min(999,this.lull+1);if(o.derby)o.derby.tick();
     if(o.rush){if(!o.rush.calm)o.rush.left--;if(n.st!=='cast'&&n.st!=='reel')Pull.spin(n,hit,held,C);if(n.st!=='done'&&(b||pt&&this.onStop(pt))){o.rush.quit=true;Sfx('tick');World.player.emote=null;if(n.st==='cast'||n.st==='pull')this.reel();return;}}   // it asks first (frenzy)
     /** Before the splash: B or a tap on the ground (not in the first lesson, and not in a contest) takes the line out, a tap on other water puts it there. True if that happened */
-    const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!((o.derby||o.teach)&&w==='ground')){const q=this.goTo=W.tileAt(pt);q.sh=o.derby?o.derby.who(q):this.under(q);if(q.sh)q.sh.hail=o.derby?16:40;this.reel();return true;}}if(b||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
+    const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!((o.derby||o.teach)&&w==='ground')){const q=this.goTo=W.tileAt(pt);q.cast=w==='water';q.sh=o.derby?o.derby.who(q):this.under(q);if(q.sh)q.sh.hail=o.derby?16:40;this.reel();return true;}}if(b||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
     /** How many quarter turns went by. Each one pulls the crumb a little closer */
     const quarters=()=>{n.wq+=C.q;let k=0;while(n.wq>=.25){n.wq-=.25;k++;}return k;};
     switch(n.st){
@@ -160,7 +160,7 @@ const Fish={
         // a press, a tap or an eighth of a turn. A thumb that was rolling already does it by itself, but nobody would call that quick
         if(n.roll&&C.still>3){n.roll=false;n.wq=0;}else if(!n.roll)n.wq+=C.q;
         if(hit||(held||!Opts.timing&&C.held)&&n.t>20)this.strike(hit);else if(n.roll?n.t>=12:n.wq>=.125)this.strike(!n.roll);else if(b&&n.t>10){p.emote=null;this.reel();}else if(n.t>win)this.lose('Too late! It ate the crumb.');break;}
-      case'pull':{const f=n.f;if(f.rush){this.boiling(n);break;}if(o.tell&&f.turned<1){if(!this.float)this.say(o.tell,'#fff',W.ent(o.teller));this.float.t=Math.min(this.float.t,20);}const r=Pull.frame(n,own||!!pt&&Pull.tap(n,pt),held,C);n.bh=Input.held('b')?(n.bh||0)+1:0;
+      case'pull':{const f=n.f;if(f.rush){this.boiling(n);break;}if(o.tell&&f.turned<1){if(!this.float)this.say(o.tell,'#fff',W.ent(o.teller));this.float.t=Math.min(this.float.t,20);}const r=Pull.frame(n,own||!!pt&&Pull.tap(n,pt),held,C);n.bh=Input.held('b')?(n.bh||0)+1:0;if(b&&C.still>120)n.bh=99;
         if(r==='snap'){Sfx('fray',{r:.7});this.lose('Snap!');break;}if(r==='eaten'){this.lose('It ate the whole crumb!');break;}if(n.bh>(o.derby?8:30)){n.bh=0;if(o.derby)o.derby.bh=-1;this.lose(n.what.k==='bug'?'It swam off with the crumb.':'It sank again.');break;}
         Pull.pose(n);
         const B=n.big;if(B&&f.p>.3){if(!B.in){B.in=true;const a=Math.atan2(n.y-p.py-9,n.x-p.px-8);B.x=n.x+Math.cos(a)*40;B.y=n.y+Math.sin(a)*32;Sfx('rumble',{v:.6});}B.a=Math.min(1,B.a+.02);B.t++;B.left=B.x>n.bx;B.x+=(n.bx+(B.left?24:-24)-B.x)*.03;B.y+=(n.by+7-B.y)*.03;}

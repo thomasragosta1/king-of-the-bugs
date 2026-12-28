@@ -909,7 +909,7 @@ async function mantisScene(s){
   s.music(null);s.face('player','right');s.sfx('rustle');await s.wait(30);
   s.bars(true);s.shake(2,10);await s.pan(24,20,70);await s.wait(20);
   await s.say('verdigris','Don\'t run, dear. I only eat things that *run*.');await s.camBack(20);s.bars(false);
-  await s.battle({name:'MISS VERDIGRIS',sprite:'bug:mantis',who:'verdigris',team:[['stickbug',42],['lacewing',42],['orchid',42],['mantis',44]],bg:'grass',music:'boss',money:900,intro:'And things that stand *still*.',lose:'Well! *That\'s* not on the menu.'});
+  await s.battle({name:'MISS VERDIGRIS',sprite:'bug:mantis',who:'verdigris',team:[['stickbug',46],['lacewing',46],['orchid',46],['mantis',48]],bg:'grass',music:'boss',money:900,intro:'And things that stand *still*.',lose:'Well! *That\'s* not on the menu.'});
   s.flag('c10_mantis',true);s.quest('c10_cap');s.bars(true);await s.pan(24,20,30);
   await s.say('verdigris','The ants? Take the *Number 9 bus*, dear. *East*, past the plaza.');
   await s.camBack(24);s.bars(false);s.mapMusic();s.save();
@@ -1087,7 +1087,7 @@ async function gateScene(s){
   if(!R('c10_gate')){await s.say('sergeant','*Move along.*');return;}
   s.bars(true);await s.say('sergeant','HALT. *Number.*');
   await s.say('census','*New*, Sarge. Eleven million and *one*. And a round one, in the bag. *Two*. ...The sign says *three*.');s.sfx('stamp');s.bars(false);
-  await s.battle({name:'GATE SERGEANT',sprite:'bug:weaver',who:'sergeant',team:[['leafcutter',42],['weaver',41],['weaver',43]],bg:'ant',money:800,intro:'The sign is *never wrong*. I must test your bugs. *On me*.',lose:'...Passed.'});
+  await s.battle({name:'GATE SERGEANT',sprite:'bug:weaver',who:'sergeant',team:[['leafcutter',46],['weaver',46],['bullet',47],['weaver',48]],bg:'ant',money:800,intro:'The sign is *never wrong*. I must test your bugs. *On me*.',lose:'...Passed.'});
   s.flag('c10_pass',true);s.quest('c10_work');World.refresh();s.sfx('stamp');s.face('census','down');
   await s.say('sergeant','Everybody *works* here. Leafcutter Office. *North* over the bridge, then *west*.');s.save();
 }
@@ -1399,7 +1399,7 @@ async function greyScene(s){
   if(c===0){s.sfx('thud');await s.wait(80);s.sfx('squeak');s.shake(3,12);await s.read('Something in your bag bites you on the *thumb*.');await s.emote('player','!',30);}
   else{await s.read('You think of a jar, and a flashlight, and somebody *laughing*.');s.sfx('chime');await s.wait(20);}
   s.bars(false);
-  await s.battle({name:'THE QUIET',sprite:'bug:quietmite',team:[['quietmite',43],['quietmite',43],['nullmoth',45]],bg:'quiet',music:'quiet',money:0,boss:true});
+  await s.battle({name:'THE QUIET',sprite:'bug:quietmite',team:[['quietmite',46],['quietmite',46],['nullmoth',48]],bg:'quiet',music:'quiet',money:0,boss:true});
   s.flag('c10_farmed',true);s.flag('c10_leafdone',true);World.refresh();await s.bloom();World.quietTo=0;s.mapMusic();s.quest('c10_palace');
   await s.wait(20);await s.walk('farmer10',[11,17],{speed:6});s.face('farmer10','player');s.face('player','farmer10');
   await s.say('farmer10','It\'s *eating!* ...But not the far end. It\'s all *Mother*, hon, all the way down. And she\'s *tired*.');
@@ -1474,7 +1474,7 @@ async function shoeTalk(s){
   if(!R('c10_shoe')){await s.say('tenpenny','It\'s not for *sale!* I don\'t care what you heard.');return;}
   if(has('c10_tenpenny')){await s.say('tenpenny',L(Q('c10_gnome')?'The *boot* went to the *gnome*. He\'s *west* of here. Follow the road, then go *north*.':'If that somebody comes again, tell him I took good *care* of it.','An army? Tell them to *wipe their feet*. That\'s a hundred and twenty thousand feet. Tell them to start *now*.','You have a kind face. I\'ve seen it before. *Upside down*, on the grass.','They *came*. Both of them. They sat on the lawn and laughed, and nobody took the shoe.'));return;}
   s.bars(true);s.music(null);await s.jump('tenpenny');s.bars(false);
-  await s.battle({name:'MR. TENPENNY',sprite:'bug:jumper',who:'tenpenny',team:[['jumper',42],['trapdoor',42],['crabspider',42],['jumper',43]],bg:'grass',money:850,intro:'Everybody wants my *shoe!* I\'m *SAVING* it! For SOMEBODY!',lose:'...You wiped your feet. I *noticed* that.'});
+  await s.battle({name:'MR. TENPENNY',sprite:'bug:jumper',who:'tenpenny',team:[['jumper',43],['trapdoor',44],['crabspider',44],['jumper',45]],bg:'grass',money:850,intro:'Everybody wants my *shoe!* I\'m *SAVING* it! For SOMEBODY!',lose:'...You wiped your feet. I *noticed* that.'});
   s.flag('c10_tenpenny',true);s.quest('c10_gnome');s.mapMusic();s.bars(true);
   await s.say('tenpenny','Every *shortest night*, somebody enormous sits by it. He brings the *other shoe*. For company.');await s.wait(40);
   await s.say('tenpenny','A little boot? The *gnome* has it. *West*, and then *north*.');s.bars(false);s.save();

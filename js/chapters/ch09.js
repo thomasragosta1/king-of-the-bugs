@@ -374,7 +374,7 @@ async function murmurTalk(s){
   s.bars(true);const p=World.player;if(p.y!==3||p.x!==9)await s.walk('player',[9,4]);s.face('player','up');s.face('murmur9','down');s.rest('swatlobby',9,4,'up');
   if(!flag('c9_murmet')){await s.emote('murmur9','!',24);await s.say('murmur9','(Not *you*. After last time, they put me on *nights*.)');setFlag('c9_murmet');}
   s.bars(false);
-  await s.battle({name:'INSPECTOR MURMUR',sprite:'guard',who:'murmur9',team:[['silverfish',37],['clothesmoth',37],['bedbug',38]],bg:'ch09_lobby',money:700,intro:'(Shhh. Say their names *quietly*. They startle.)',lose:'(...*ow*.)'});
+  await s.battle({name:'INSPECTOR MURMUR',sprite:'guard',who:'murmur9',team:[['silverfish',42],['clothesmoth',42],['centipede',43],['bedbug',43]],bg:'ch09_lobby',money:700,intro:'(Shhh. Say their names *quietly*. They startle.)',lose:'(...*ow*.)'});
   setFlag('c9_lift');s.bars(true);
   await s.say('murmur9','(I could shout. ...I can\'t. I haven\'t shouted since *school*.)');
   await s.say('murmur9','(Your gray one\'s up on *forty*. And there is *no* floor thirteen.)');
@@ -457,7 +457,7 @@ async function tess(s){
 async function djTalk(s){
   if(!flag('c9_phones')){await s.read('She\'s dancing as hard as she can. She points at your *ears*, and then at the woman with the headphones.');return;}
   if(flag('c9_dj')){await s.say('dj9',G.quest==='c9_office'?'The elevator *up* is over on the right. Show it your stamp!':L4('The boss came down here once. She listened to one whole song. Then she said "don\'t stop", and went back up.','Any requests? I\'ve got *loud*, and I\'ve got *secretly* loud.'));return;}
-  await s.battle({name:'DJ SHH',sprite:'ch09_dj',who:'dj9',team:[['cricket',38],['jumper',38],['cicada',39]],bg:'ch09_club',music:'neon',money:900,intro:'You want a stamp? House rules! Last bug *dancing* wins!',lose:'Rewind. *Rewind!*'});
+  await s.battle({name:'DJ SHH',sprite:'ch09_dj',who:'dj9',team:[['cricket',42],['whirligig',42],['jumper',43],['cicada',44]],bg:'ch09_club',music:'neon',money:900,intro:'You want a stamp? House rules! Last bug *dancing* wins!',lose:'Rewind. *Rewind!*'});
   setFlag('c9_dj');s.burst('player','note',20,{c:'#ffe060'});s.sfx('stamp');await s.read('She stamps a purple *moon* on your hand.');
   await s.say('dj9','Thirty-nine\'s full of singers, in *jars*. Send them *down!* The elevator\'s on the *right!*');await s.quest('c9_office');
 }
@@ -555,7 +555,7 @@ async function lull(s){
   if(!flag('c9_file')){await s.say('lull9','Your *file*, please. It\'s in the little room to the *west*. Drawer *W* is the one that won\'t shut.');s.bars(false);return;}
   if(!flag('c9_filed')){s.sfx('paper');await s.say('lull9','...You read them. Didn\'t you. I\'m sorry. I have to *stop* you.');setFlag('c9_filed');}
   s.bars(false);
-  await s.battle({name:'NIGHT MANAGER LULL',sprite:'ch09_lull',who:'lull9',team:[['termite',38],['watchbeetle',39],['housefly',40]],bg:'ch09_27',money:1000,intro:'Please hold. You are number *one* in line.',lose:'Your call was *important* to me.'});
+  await s.battle({name:'NIGHT MANAGER LULL',sprite:'ch09_lull',who:'lull9',team:[['termite',43],['watchbeetle',43],['bedbug',44],['luna',45]],bg:'ch09_27',money:1000,intro:'Please hold. You are number *one* in line.',lose:'Your call was *important* to me.'});
   setFlag('c9_mgr');s.bars(true);s.sfx('paper');await s.wait(16);await s.read('He fills out a form. *"Lull, H. Can\'t sleep. Keep thinking about somebody else who can\'t."*');
   await s.say('lull9','Go up. *Please*. It\'s right behind me.');await s.walk('lull9',[26,2],{ghost:true});s.face('lull9','down');s.refresh();s.bars(false);await s.quest('c9_jars');
 }
@@ -677,14 +677,14 @@ async function freeJar(s,id){
 async function pym(s){
   if(flag('beat_pym9'))return;s.face('pym9','player');s.face('player','pym9');setFlag('c9_pymmet');
   const w=BUGS[(G.swarm||[])[0]];await s.say('pym9',w?'Why is there '+(/^[AEIOU]/.test(w.name)?'an':'a')+' *'+w.name+'* behind you? That\'s an *exhibit*.':'Nobody touches the *exhibits*.');
-  await s.battle({name:'DR. PELL',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',38],['orchid',39],['stickbug',40]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
+  await s.battle({name:'DR. PELL',sprite:'ch09_pym',who:'pym9',team:[['hawkmoth',43],['orchid',43],['crabspider',44],['stickbug',45]],bg:'lab',money:900,intro:'For *science!* Quietly!',lose:'Those are very *good* results.'});
   setFlag('beat_pym9');await s.say('pym9','Ms. Winks asks if it\'s quieter now. I say yes. She says, *"not for me"*.');await s.walk('pym9',[11,6],{ghost:true});s.face('pym9','down');s.refresh();
 }
 async function low(s){
   if(nJars()<6){await s.say('low9','That lever opens *everything*. It won\'t move till the six *big* jars are open. I guard it anyway.');return;}
   s.face('low9','player');s.face('player','low9');s.rest('swatlabs',20,12,'up');setFlag('c9_lowmet');
   await s.say('low9','I was going to sound the *alarm*. Then I had a cup of tea.');
-  await s.battle({name:'DR. LOW',sprite:'ch09_low',who:'low9',team:[['atlas',39],['velvetworm',39],['jewel',41]],bg:'lab',money:1100,intro:'Do your worst. *Please*.',lose:'There. I *tried*.'});
+  await s.battle({name:'DR. LOW',sprite:'ch09_low',who:'low9',team:[['atlas',43],['velvetworm',44],['isopod',44],['jewel',46]],bg:'lab',money:1100,intro:'Do your worst. *Please*.',lose:'There. I *tried*.'});
   setFlag('beat_low9');await s.walk('low9',[23,10],{ghost:true});s.face('low9','left');s.refresh();
 }
 const SWARM9=['cricket','orchid','cicada','honeybee','watchbeetle','luna','ladybug','monarch','jewel','firefly','lacewing','scarab','hornet','treehopper'];

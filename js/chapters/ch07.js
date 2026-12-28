@@ -308,12 +308,12 @@ async function raxZara(s){
   }
   if(!flag('c7_rax')){
     await s.say('rax','*Finders keepers*. You want it? *Win* it.');
-    await s.battle({name:'WANDERER RAX',sprite:'rax',who:'rax',team:[['darkbeetle',29],['dlocust',29],['desertant',30]],bg:'desert',money:420,lose:'Losers... *weepers*.'});
+    await s.battle({name:'WANDERER RAX',sprite:'rax',who:'rax',team:[['darkbeetle',30],['dlocust',30],['desertant',31]],bg:'desert',money:420,lose:'Losers... *weepers*.'});
     setFlag('c7_rax');
   }
   s.face('zara','player');s.heal();await s.say('zara','*Juice* first. Tired bugs are no *fun*.');
   if(!flag('c7_zara')){
-    await s.battle({name:'DUNE SCOUT ZARA',sprite:'zara',who:'zara',team:[['velvetant',30],['camelspider',30],['scorpion',30]],bg:'desert',money:460});
+    await s.battle({name:'DUNE SCOUT ZARA',sprite:'zara',who:'zara',team:[['darkbeetle',30],['camelspider',30],['scorpion',31]],bg:'desert',money:460});
     setFlag('c7_zara');
   }
   s.heal();s.mapMusic();

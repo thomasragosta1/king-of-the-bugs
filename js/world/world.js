@@ -98,7 +98,7 @@ const World={
     const door=cont?null:this.doorAt(wx,wy);if(door){const pa=this.findPath(p.x,p.y,(x,y)=>x===door.x&&y===door.y);if(pa){this.path=pa;this.pathDo=null;this.ping(door.x,door.y);return;}}
     const pet=cont?null:this.petAt(wx,wy),on=pet&&this.targetAt(wx,wy);if(pet&&(!on||this.floor(on))&&Math.abs(wx-p.x)+Math.abs(wy-p.y)===1){this.path=null;this.pathDo=null;this.ask(pet);return;}
     let tgt=cont?null:this.targetAt(wx,wy)||(t=>t&&!t.counter&&!(t.obj&&t.obj.def.low)?t:null)(this.targetAt(wx,wy+1));if(tgt){const gx=tgt.x,gy=tgt.y;const pa=this.findPath(p.x,p.y,(x,y)=>Math.abs(x-gx)+Math.abs(y-gy)===1||(tgt.far&&Math.abs(x-gx)+Math.abs(y-gy)===2&&(x===gx||y===gy)));if(pa){this.path=pa;this.pathDo=()=>{p.dir=dirTo(p.x,p.y,gx,gy);this.interact();};return;}}
-    const f=cont?null:Fish.aim(wx,wy,tile);if(f){this.path=f.path;f.tap=true;this.pathDo=()=>Fish.cast(f);this.ping(wx,wy);return;}   // water: walk to the bank and cast
+    const f=cont?null:Fish.aim(wx,wy,tile);if(f){const cast=f.sh||tile.cast||!p.moving&&!f.path.length&&f.d===p.dir;this.path=f.path;f.tap=true;this.pathDo=()=>cast?Fish.cast(f):void(p.dir=f.d);this.ping(wx,wy);return;}   // water: somebody in it, or the water you are looking at: cast. Any other water: walk to the bank and look at it
     const pa=!cont&&Fish.under(tile)?null:this.findPath(p.x,p.y,(x,y)=>x===wx&&y===wy,[wx,wy]);if(pa){this.path=pa;this.pathDo=null;if(!steer)this.ping(wx,wy);}else if(!steer)Fish.tooFar(wx,wy);},
   ping(x,y){this.parts.push({k:'ping',x:x*TS+8,y:y*TS+8,t:0,life:18});},
   /** The way in, when you tap anywhere on a building that has one */

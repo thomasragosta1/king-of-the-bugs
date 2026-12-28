@@ -401,7 +401,7 @@ async function boysTalk(s){
     if(!flag('c4_boys0')){s.sfx('crowd');await s.say('dawn','We\'re the *ONE-DAY WONDERS!* We\'ve been together since this *morning!*');
       await s.say('noon','We\'re *mayflies!* We only get *one day!* Battle us! *Quick!*');setFlag('c4_boys0');}
     else await s.say('dusk','Again! *Quick!* That was about a *year*, to us!');
-    await s.battle({name:'THE ONE-DAY WONDERS',sprite:'bug:mayfly',team:[['mayfly',19],['mayfly',19],['mayfly',20]],bg:'sky',music:'rival',money:300,lose:'Best fight of our *lives!*'});
+    await s.battle({name:'THE ONE-DAY WONDERS',sprite:'bug:mayfly',team:[['mosquito',20,{nick:'THE DRUMMER'}],['mayfly',20],['mayfly',21],['mayfly',21]],bg:'sky',music:'rival',money:300,lose:'Best fight of our *lives!*'});
     setFlag('c4_boys');s.music(null);await s.say('dusk','Excuse me. What time is it?');await s.wait(30);
     await s.say('seventeen','One *day?* I get one *night*. You\'re opening for us, kids.');s.sfx('crowd');await s.all(s.jump('dawn'),s.jump('noon',2.8),s.jump('dusk',2));s.mapMusic();
     await s.say('seventeen','Now, the *stage*. *North*, up the steps. Some guy says he\'s *king*.');
@@ -424,7 +424,7 @@ async function kingTalk(s){
     await s.say('kingthorn','...You\'re going *down*.');await s.read('He turns the order over. He holds it up to the light.');
     await s.say('kingthorn','It was *airtight!* Now we have to *battle* about it!');setFlag('c4_king1');}
   else await s.say('kingthorn','Did you come back to kneel? No? Then we *battle*.');
-  await s.battle({name:'KING THORN',sprite:'bug:treehopper',team:[['treehopper',20],['atlas',20],['treehopper',21]],bg:'sky',music:'boss',money:420,boss:true,lose:'The crown is itchy, if you must know.'});
+  await s.battle({name:'KING THORN',sprite:'bug:treehopper',team:[['crabspider',21],['treehopper',21],['atlas',22],['treehopper',22]],bg:'sky',music:'boss',money:420,boss:true,lose:'The crown is itchy, if you must know.'});
   setFlag('c4_king');s.music(null);
   if(flag('c4_flip')){await s.say('kingthorn','I *quit*. Now get *down* from there. Up. You know what I mean.');await c4Turn(s,false);}
   else await s.say('kingthorn','Fine. I *quit* being king.');
@@ -463,7 +463,7 @@ const C4_TOWN=[
   {id:'larva',name:'SMALL FAN',sprite:'mini:ladylarva',x:28,y:34,dir:'up',move:'wander',range:3,talk:s=>s.say('fan',c4Two(flag('c4_boys')?'I\'ve loved the One-Day Wonders my *whole life!* Since *ten o\'clock!*':'I\'m going to be a drummer. I\'ve got the legs for it. I\'ve got *six*.','TINY gave me his STICK! I slept on it! It *hurt!*'))},
   {id:'worry',name:'WORRIED GNAT',sprite:'mini:shroomfly',x:43,y:28,dir:'down',noturn:true,get talkFirst(){return!!flag('c4_done');},trainer:{name:'WORRIED GNAT',sprite:'bug:shroomfly',sight:1,if:()=>questReached('c4_rollo')&&!flag('c4_done')&&!CH4.over(),team:[['shroomfly',18],['shroomfly',19]],bg:'sky',money:200,before:'Don\'t look *down!* ...You *LOOKED!*',won:'I feel better now.'},
     talk:s=>s.say('worry',c4Two('I asked what\'s holding us up. Somebody said, *"Shh! Don\'t tell the town!"*','I looked down, during the show. There was a *lot* holding us up.'))},
-  {id:'doorman',name:'DOORMAN',sprite:'mini:watchbeetle',x:20,y:8,dir:'right',noturn:true,get talkFirst(){return G.quest!=='c4_door';},trainer:{name:'DOORMAN',sprite:'bug:watchbeetle',sight:4,if:()=>G.quest==='c4_door',team:[['watchbeetle',19],['housefly',19]],bg:'sky',money:240,before:'Not the *bottom* handle! Things get *silly!*',won:'Fine. *Bottom* handle. I can\'t watch.'},
+  {id:'doorman',name:'DOORMAN',sprite:'mini:watchbeetle',x:20,y:8,dir:'right',noturn:true,get talkFirst(){return G.quest!=='c4_door';},trainer:{name:'DOORMAN',sprite:'bug:watchbeetle',sight:4,if:()=>G.quest==='c4_door',team:[['jumper',20],['watchbeetle',21],['housefly',21]],bg:'sky',money:240,before:'Not the *bottom* handle! Things get *silly!*',won:'Fine. *Bottom* handle. I can\'t watch.'},
     talk:s=>s.say('doorman',/^c4_(door|down)$/.test(G.quest)?'The *pink door*. *Bottom* handle. I can\'t watch.':c4Two('They\'re just doors. The houses are still on *order*.','One of them got *mail* once. For a house that isn\'t there. A hundred years ago.'))},
 ];
 _c4('fan','SMALL FAN','ladylarva',1.6);_c4('worry','WORRIED GNAT','shroomfly',1.5);_c4('doorman','DOORMAN','watchbeetle',.75);

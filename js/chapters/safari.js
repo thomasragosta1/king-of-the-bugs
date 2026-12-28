@@ -492,7 +492,7 @@ const BO={
     if(!e.you||this.bot){const r=SP[b.b.id][0];if(e.res&&r)for(let i=0;i<r;i++)if(!chance(e.p.ring))e.res=false;e.w+=(e.you?0:50)+(e.res&&r?r*K.ring*(e.you?1:.6):0);}
     if(this.jars()){e.old=e.jar;e.jar=null;}
     if(!this.mute){const q=e.you?World.player:e;q.dir=dirTo(e.x,e.y,b.x,b.y);q.swing=14;q.moving=false;q.px=q.x*16;q.py=q.y*16;Sfx('swing',{v:e.you?1:.35});e.stop=0;
-      if(e.old)(this.ghosts=this.ghosts||[]).push({id:e.old.id,gold:e.old.gold,x:e.x*16,y:e.y*16-12,dir:'left',t:0,dx:-1,mv:'fly',jar:1});if(e.you){World.path=null;const g=flag('saf_go');if(this.saf&&g&&!g.net){setFlag('saf_go',Object.assign({},g,{net:1}));keep();}}}
+      if(e.old)(this.ghosts=this.ghosts||[]).push({id:e.old.id,gold:e.old.gold,x:e.x*16,y:e.y*16-12,dir:'left',t:0,dx:-1,mv:'fly',jar:1});if(e.you){World.path=null;if(e.old&&!flag('saf_lid')){setFlag('saf_lid',1);this.big={s:"LID'S OFF!",sub:'It is leaving!'};}const g=flag('saf_go');if(this.saf&&g&&!g.net){setFlag('saf_go',Object.assign({},g,{net:1}));keep();}}}
     return true;},
   /** The net comes down. For you, anything better than common has to be held on to first: that is the close-up */
   done(e){const b=e.b;if(e.you&&!this.bot&&e.act===1&&e.res&&SP[b.b.id][0]&&!fastT()){e.act=2;const V=this.saf;Scenes.push('saf_net',{e:b,b:b.b,n:SP[b.b.id][0],hab:b.hab}).then(ok=>{if(e.b!==b||e.act!==2)return;e.res=!!ok;if(V===this.saf)this.end(e,b);});return;}this.end(e,b);},
