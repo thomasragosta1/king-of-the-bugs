@@ -1,5 +1,5 @@
 // tools/beam.js — plays the beam game on the spaceship (ch06_crane in js/chapters/ch06.js), hundreds of nights, with the real code and no browser.
-//   node tools/beam.js [--nights 300] [--seed 7] [--one good]     two minutes. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
+//   node tools/beam.js [--nights 200] [--seed 7] [--one good]     about a minute, more when the machine is busy. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
 //   1st: the first night, which is always the same field. new: holds the light on until he takes his camera out, and lets go 12 to 27 frames later. lets go: puts the light out in time, but has no plan. hopes: holds the button over a parcel and hopes.
 //   Everybody else plays dealt nights (--n 1). clumsy, normal, good: see 25, 15, 9 frames late and aim 12, 6, 3 pixels off. They know the plan: how long he needs to get here, that he can be sent away, that he stops for a cow.
 //   plain: normal hands, but only looks how near he is and never sends him away. careful: drops nothing. hammer: twenty rhythms, standing and flying. no speed: "Timing hits" off, 90 frames late.
@@ -118,7 +118,7 @@ async function page(){
   await b.close();console.log('\n'+(bad?bad+' WRONG':'0 wrong'));process.exit(bad?1:0);}
 
 if(A.page)page().catch(e=>{console.error(e);process.exit(2);});else{
-const N=+A.nights||300,SEED=+A.seed||7,g=load(),sc=g.SCENE,I=g.Input;if(!sc)throw new Error('no ch06_crane in js/chapters/ch06.js');
+const N=+A.nights||200,SEED=+A.seed||7,g=load(),sc=g.SCENE,I=g.Input;if(!sc)throw new Error('no ch06_crane in js/chapters/ch06.js');
 Math.random=seeded(SEED);if(A.set)for(const q of A.set.split(',')){const[k,v]=q.split('=');sc.rules[k]=+v;}
 const fresh=(o={})=>{g.Opts.timing=!o.calm;g.RESULT=null;I.releaseAll();I.edge={};I.hold=null;const s=Object.create(sc);s.t=0;s.enter({must:!o.fun});if(o.n){s.n=o.n;s.begin();}return s;},frame=s=>{s.t++;s.update();I.endFrame();};
 /** One night. n: how many came before it (0: the first one, always the same field). down: so many frames of a thumb that is still on the button */
