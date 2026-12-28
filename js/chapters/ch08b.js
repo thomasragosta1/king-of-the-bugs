@@ -547,14 +547,14 @@ async function dentistTalk(s){
 // ═══ ROUND TWO: LA TORMENTA ══════════════════════════════════
 /** Hold my wool. Left, right, left, right. It starts at the speed of an old lady and doesn't stay there: as fast as your thumbs. */
 const WOOL={n:14,storm:7,say:[[0,'*Left* hand. Now the *right*.'],[3,'My boy\'s on tonight. He does the *shouting*.'],[6,'...'],[9,'^FASTER, DEAR^']],bg:null,lap:null,cv:null};
-/** Frames the ball needs for a pull, at least: slow ones, quicker ones, and then the storm. It waits for your hands; she doesn't do it for you */
+/** Frames the ball needs for a pull, at least: slow ones, quicker ones, and then the storm. It waits for your hands, a good second: nobody who puts the phone down is stuck here */
 const woolBeat=n=>n<4?26:n<7?16:4;
 Scenes.register('ch08b_wool',{
   enter(){Object.assign(this,{c:0,n:0,wait:30,idle:0,buf:null,dip:[0,0],zip:null,end:0,r:4,say:0,sayT:0,flash:0});},
   update(){const W=WOOL;this.c++;for(const i of[0,1])this.dip[i]*=.84;this.sayT++;if(this.flash>0)this.flash--;if(this.zip&&++this.zip.t>9)this.zip=null;const F=typeof Test!=='undefined'&&Test.fast;
     if(this.end){this.end++;if(this.end===70){this.say=-1;this.sayT=0;Sfx('ding',{v:.5});}if(this.end>(F?72:96)&&(F||this.end>500||Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;Sfx('next');Scenes.pop();}return;}
     const want=this.n%2?'right':'left',tap=Input.tap;let d=['left','right'].find(k=>Input.pressed(k))||null;if(tap){d=tap.x<GW/2?'left':'right';Input.tap=null;}if(!d&&Input.pressed('a'))d=want;if(d)this.buf=d;
-    if(this.wait>0){this.wait--;return;}this.idle++;const b=woolBeat(this.n);if(this.buf&&this.buf!==want){this.buf=null;this.dip[want==='left'?1:0]=-3;Sfx('click',{v:.4,r:.7});}if(!this.buf&&!(F&&this.idle>=1))return;
+    if(this.wait>0){this.wait--;return;}this.idle++;const b=woolBeat(this.n);if(this.buf&&this.buf!==want){this.buf=null;this.dip[want==='left'?1:0]=-3;Sfx('click',{v:.4,r:.7});}if(!this.buf&&this.idle<(F?1:62))return;
     const i=want==='left'?0:1;this.buf=null;this.idle=0;this.n++;this.wait=F?0:b;this.dip[i]=9;this.zip={i,t:0};this.r=4+this.n*1.1+Math.max(0,this.n-6)*3.8;Sfx('whoosh',{v:.3,r:.8+this.n*.045});if(this.n<W.storm)Sfx('tick',{v:.4,r:.8+this.n*.045});
     if(this.n>=W.storm){Fx.shake(1+(this.n-W.storm)*.55,8);if(this.n===W.storm||this.n===W.storm+5){Sfx('thunder',{v:.7});this.flash=10;}}
     const k=WOOL.say.findIndex(q=>q[0]===this.n);if(k>=0){this.say=k;this.sayT=0;}if(this.n===WOOL.n){this.end=1;Sfx('thud');Fx.shake(5,16);}},
