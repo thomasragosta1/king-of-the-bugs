@@ -875,7 +875,7 @@ async function stageTalk(s){
     await s.mini('cicada',{must:true});setFlag('c4_gig');setFlag('sawHum');s.save();}
   if(!flag('c4_after')){
     s.music(null);s.bars(true);s.place('player',14,14,'down');await s.pan(14,14,1);await s.wait(60);
-    CH4.mood.glowTo=1;s.sfx('hum');await s.hum(90);await s.read('Nobody claps. There\'s a light coming up through the *floor*.');await s.pan(20,24,60);
+    CH4.mood.glowTo=1;await s.hum(90);await s.read('Nobody claps. There\'s a light coming up through the *floor*.');await s.pan(20,24,60);
     await s.pan(14,14,1);await s.scene('ch04_below',{});s.face('player','up');s.shake(1,40);await s.wait(40);
     CH4.mood.glowTo=0;s.sfx('applause');s.sfx('crowd');for(let i=0;i<5;i++){s.burst([8+i*3,18],pick(['heart','star','note']),8);await s.wait(10);}
     setFlag('c4_after');s.heal();s.bars(false);s.music('night');

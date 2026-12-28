@@ -666,7 +666,7 @@ async function theBow(s,live){
   s.music(null);HYPE.to=.1;s.sfx('pop');s.spawn({id:K,bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.walk(K,'r1',{speed:20});await s.read('The *pillbug* wants to see what everybody\'s looking at.');s.spawn({id:CA,bugSprite:'hercules',sprite:'bug:hercules',x:20,y:18,dir:'left'});await s.emote(CA,'...',30);await s.walk(CA,'l1',{speed:26});await s.wait(10);await s.walk(CA,'l1',{speed:32});await s.wait(16);
   await s.scene('ch08b_bow');if(live){World.ent(ER).sprite='elrey';s.sfx('hop');await s.jump(ER,2);}
   await s.say(ER,'*Campeón* wouldn\'t bow to the *mayor*. He wouldn\'t bow to *Mamá*.');
-  s.sfx('hum');HYPE.phones=true;await s.hum(70);await s.read('The whole crowd is humming one *note*. They don\'t seem to *know*.');
+  HYPE.phones=true;await s.hum(70);await s.read('The whole crowd is humming one *note*. They don\'t seem to *know*.');
   await s.pan(29,8,50);RING.vip=2;await s.wait(24);await s.read('Up in the private box, somebody has both *hands* over both *ears*.');s.sfx('door',{v:.5});RING.vip=0;await s.wait(24);await s.pan(17,17,30);HYPE.phones=false;
   if(World.ent(NB)){s.place(NB,17,21,'up');await s.walk(NB,'u2',{ghost:true});}await s.say(NB,'*Technically* he isn\'t a bug. He\'s a *crustacean*.');
   await s.say(DG,'Rule one. *Bugs only.* So he can\'t be king. And El Rey *lost*. The title is *vacant*.');tron({m:'word',t:'KING OF ALL BUGS|VACANT',k:2});s.sfx('buzz');s.face(ER,'left');

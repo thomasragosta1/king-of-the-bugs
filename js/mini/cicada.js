@@ -51,7 +51,7 @@ const MiniFrame=(()=>{
   /** A scrap of music as a sound effect: Sfx(tune('id',{bpm,key,beats,vol,tracks,A})) (song format: audio.js). Games that need
    *  music locked to their frame counter chop it into bars and start one every so many frames. */
   const tuned=new Set();
-  function tune(id,def){if(!tuned.has(id)){tuned.add(id);defJingle(id,Object.assign({form:['A']},def));}return id;}
+  function tune(id,def){if(!tuned.has(id)){tuned.add(id);defJingle(id,Object.assign({form:['A']},def),{band:true});}return id;}
 
   /** Key cap: directions get an arrow, anything else the device's own label. Returns its width. */
   function cap(x,y,b){if(!DIRS[b])return UI.hint(x,y,b,'');cutRect(x,y-10,20,20,'#12141f',3);cutRect(x+1,y-9,18,17,'#f8f6e8',3);const[dx,dy]=DIRS[b];X.fillStyle=INK;for(let i=0;i<5;i++){const w=2*i+2;if(dx)X.fillRect(x+10+dx*(4-i*1.8)-1,y-1-w/2,2,w);else X.fillRect(x+10-w/2,y-2+dy*(4-i*1.8),w,2);}return 24;}
@@ -93,7 +93,7 @@ const MiniFrame=(()=>{
       donePage(){const r=this.r,q=wrap(!r.win&&this.args.must&&enough()&&game.give||r.quote||'',300,20),h=168+r.lines.length*24+q.length*22,y=Math.max(8,(GH-h-62)/2),z=ease.back(this.n/24);
         X.globalAlpha=clamp(this.n/10,0,1);UI.panel(66,y+(1-z)*50,348,h,'box');X.globalAlpha=1;if(z<.9&&this.n<14)return;
         H(r.title,GW/2,y+38,14,INK,'center');
-        for(let i=0;i<3;i++){const t=this.n-24-i*16,on=i<r.stars&&t>0,k=on?ease.back(t/14):1;if(on&&t===1)Sfx('star',{r:1+i*.15});X.drawImage(starArt[on?1:0],GW/2-74+i*74-25*k,y+78-24*k-(i===1?6:0),50*k,48*k);}
+        for(let i=0;i<3;i++){const t=this.n-24-i*16,on=i<r.stars&&t>0,k=on?ease.back(t/14):1;if(on&&t===1)Sfx('star',{r:1+i*.15,tune:1});X.drawImage(starArt[on?1:0],GW/2-74+i*74-25*k,y+78-24*k-(i===1?6:0),50*k,48*k);}
         TW_(q,GW/2,y+126,22,20,'#3a5a90','center');const ly=y+134+q.length*22;
         r.lines.forEach(([a,b],i)=>{T(a,94,ly+i*24,20,'#5a5e74');T(b,386,ly+i*24,20,INK,'right','bold');});
         const by=ly+r.lines.length*24;X.fillStyle='#d8d0b8';X.fillRect(90,by-14,300,2);T('Score',94,by+14,24,INK,'left','bold');T(r.score,386,by+14,26,ACCENT,'right','bold');

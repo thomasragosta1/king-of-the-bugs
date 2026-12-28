@@ -175,7 +175,7 @@ const Arcade=(()=>{
       T(this.acts<4?'From the top, then.':'You got to '+this.sect()+'.',GW/2,y+184,20,INK,'center');
       X.globalAlpha=1;if(n<=30)return;UI.btn('again',66,y+220,190,48,'Try again',{color:'#a8e0a0',size:24});UI.btn('stop',268,y+220,146,48,this._enough()?this.lost.giveBtn||'Good enough':'Stop',{color:'#f0d8a8'});},
     _tally(){const goal=this.score<this.good?this.good:this.score<this.max?this.max:0,rows=this.stats().concat(this.stars>2?[]:[goal&&!(this.overs&&this.stars===2)?['Next star at',goal]:['Third star','in one go']]),a=ease.back(this.mt/24),h=214+rows.length*26,y=(GH-h)/2+(1-a)*60;X.globalAlpha=clamp(this.mt/10,0,1);UI.panel(76,y,328,h,'box');H(this.won,GW/2,y+36,14,INK,'center');
-      for(let i=0;i<3;i++){const on=i<this.stars&&this.mt>24+i*16,k=on?ease.back((this.mt-24-i*16)/14):1,w=50*k,hh=48*k;if(this.mt===25+i*16&&on)Sfx('star',{r:1+i*.15});X.drawImage(star(on?1:0),GW/2-74+i*74-w/2+0,y+78-hh/2-(i===1?6:0),w,hh);}
+      for(let i=0;i<3;i++){const on=i<this.stars&&this.mt>24+i*16,k=on?ease.back((this.mt-24-i*16)/14):1,w=50*k,hh=48*k;if(this.mt===25+i*16&&on)Sfx('star',{r:1+i*.15,tune:1});X.drawImage(star(on?1:0),GW/2-74+i*74-w/2+0,y+78-hh/2-(i===1?6:0),w,hh);}
       rows.forEach(([l,v],i)=>{T(l,104,y+130+i*26,20,'#5a5e74');T(v,376,y+130+i*26,20,INK,'right','bold');});
       const by=y+126+rows.length*26;X.fillStyle='#d8d0b8';X.fillRect(100,by-10,280,2);T('Score',104,by+16,24,INK,'left','bold');T(this.shown,376,by+16,26,ACCENT,'right','bold');
       const rec=this.record&&this.shown>=this.score;const top=Math.max(this.best,this.record?0:this.score);if(rec||top)T(rec?'New best!':'Best '+top,GW/2,by+16,20,rec&&this.t%30<18?'#2a9a50':'#8a8e98','center');

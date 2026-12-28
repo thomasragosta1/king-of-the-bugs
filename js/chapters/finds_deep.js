@@ -45,7 +45,7 @@ const MB={note:Array(11).fill(0),a:0,play:-1,wind:0};
 const SCALE=[0,2,4,5,7,9,11,12,14,16,17];
 /** [beat, tooth, tooth…] */
 const TUNE=[[0,0,7],[1,0],[2,4],[3,4,8],[4,5],[5,5,7],[6,4,8],[8,3],[9,3,7],[10,2],[11,2,9],[12,1],[13,1,8],[14,0,7],[16,4,9],[17,4],[18,3],[19,3,8],[20,2,7],[21,2],[22,1,6],[24,0],[24.5,2],[25,4],[25.5,7],[26.5,9]],LONG=28;
-const pling=(i,v=1)=>{MB.note[i]=22;Sfx('ding',{r:.667*Math.pow(2,SCALE[i]/12),v});World.parts.push({k:'note',x:(i+2)*16+8,y:62,vx:rnd(-.25,.25),vy:-.7,g:-.004,t:0,life:46,c:['#f06078','#f89048','#f8d048','#80d860','#58c8e8','#8c8cf8','#e078e0','#f06078','#f89048','#f8d048','#80d860'][i]});};
+const pling=(i,v=1)=>{MB.note[i]=22;Sfx('ding',{r:.667*Math.pow(2,SCALE[i]/12),v,tune:1});World.parts.push({k:'note',x:(i+2)*16+8,y:62,vx:rnd(-.25,.25),vy:-.7,g:-.004,t:0,life:46,c:['#f06078','#f89048','#f8d048','#80d860','#58c8e8','#8c8cf8','#e078e0','#f06078','#f89048','#f8d048','#80d860'][i]});};
 defObj('fi_mbroom',{w:15,h:14,flat:true,size:[240,224],
   solid:['###############','###############','###############','###############','##...........##','##...........##','##...........##','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#######.#######'],
   art(p){const V=ramp('#a8304c'),W=WOOD,S=['#5c6480','#8c98b4','#b8c4d8','#dce4f0','#ffffff'];
@@ -109,7 +109,7 @@ defObj('fi_cog',{w:1,h:1,flat:true,solid:false,size:[18,16],art(p){for(let i=0;i
 defObj('fi_spring',{w:1,h:1,flat:true,solid:false,size:[30,16],art(p){for(let i=0;i<4;i++)p.ring(5+i*6,8,3.6,6,BRASS[i%2?2:3],1.6);p.line(26,12,28,14,BRASS[2],1.4);for(let i=0;i<4;i++)p.set(4+i*6,2,BRASS[4]);p.outline();}});
 extendMap('undergrass',{objects:[['fi_mbox',47,2,{z:3.04,door:{to:'fi_musicbox',at:'door',dir:'up'},
   // every so often one tooth lets go by itself. You have to be close to hear it.
-  over(X,x,y,t){const p=World.player;if(p&&free()&&t%260<1){const d=Math.hypot(p.px-x-16,p.py-y);if(d<230)Sfx('ding',{r:.667*Math.pow(2,SCALE[Math.floor(t/260)*5%11]/12),v:.5*(1-d/230)});}}}],['fi_cog',48,13,{}],['fi_spring',48,8,{}]]});
+  over(X,x,y,t){const p=World.player;if(p&&free()&&t%260<1){const d=Math.hypot(p.px-x-16,p.py-y);if(d<230)Sfx('ding',{r:.667*Math.pow(2,SCALE[Math.floor(t/260)*5%11]/12),v:.5*(1-d/230),tune:1});}}}],['fi_cog',48,13,{}],['fi_spring',48,8,{}]]});
 defFind('fi_musicbox',{map:'fi_musicbox',at:[7,6],name:'THE SINGING FLOOR',pic:()=>icon('mbpic','#a8304c',dancer(0),2,-1,.95),note:'There is a music box hidden in the tall grass. The floor plays a note for every step. Your feet are musicians now.'});
 
 // ═════════════ 2. THE DANDELION ═════════════
@@ -312,7 +312,7 @@ async function bedTalk(s){
   if(!old){await s.read('There is no sky down here. The stars are *glowworms.* Thousands of them.');await s.found('fi_glowsky');}
   let i;do{i=await s.choose(null,'',['Wave at them','Clap once','Close your eyes'],{cancel:2});
     if(i===0){await s.wait(20);GL.hand=1;s.sfx('chime',{r:.7,v:.5});await s.wait(170);await s.read('They wave *back.*');GL.hand=0;await s.wait(50);}
-    if(i===1){s.sfx('hit',{v:.5,r:1.5});GL.clap=World.t;await s.wait(100);GL.clap=World.t-60;await s.wait(30);for(let k=0;k<4;k++){s.sfx('ding',{r:.5+k*.13,v:.35});await s.wait(26);}await s.wait(70);await s.read('One by one, they light up again. They decided that you are *okay.*');}
+    if(i===1){s.sfx('hit',{v:.5,r:1.5});GL.clap=World.t;await s.wait(100);GL.clap=World.t-60;await s.wait(30);for(let k=0;k<4;k++){s.sfx('ding',{r:.5+k*.13,v:.35,tune:1});await s.wait(26);}await s.wait(70);await s.read('One by one, they light up again. They decided that you are *okay.*');}
   }while(i<2);
   await s.fadeOut(50);unview();p.hidden=false;lift(false);await s.heal();await s.fadeIn(40);await s.mapMusic();await s.read(old?pick(['You feel rested. So do your bugs.','Somebody has *tucked you in* again.']):'You only closed your eyes for a second. Somebody has *tucked you in.*');}
 extendMap('underroot',{objects:[['fi_bed',16,51,{talk:bedTalk}]]});

@@ -29,9 +29,9 @@ function bringKing(){let k=kingBug();if(!k){k=newBug('pillbug',54,{nick:'KING',k
 /** Black bars off for anything with buttons along the bottom, then back on. */
 const fight=async(s,o)=>{s.bars(false);const r=await s.battle(o);s.bars(true);return r;};
 const screen=async(s,name,a={})=>{s.bars(false);const r=await Scenes.push(name,a);s.bars(true);return r;};
-const note=(i,v=1)=>i<5&&window.CH11?CH11.note(i,v):Sfx('ch14_n5',{v});
+const note=(i,v=1,o)=>i<5&&typeof CH11!=='undefined'?CH11.note(i,v,o):Sfx('ch14_n5',Object.assign({v},o));
 // The sixth note. It has been missing since chapter one.
-defJingle('ch14_n5',{bpm:96,key:'F',vol:1.2,tracks:{a:{inst:'glass',vol:.55,verb:.6},b:{inst:'hum',vol:.4,verb:.6},c:{inst:'hum',vol:.3,verb:.6}},A:{bars:1,ch:'F',a:'F6:8',b:'F4:8',c:'A4:8'},form:['A']},{});
+defJingle('ch14_n5',{bpm:96,key:'F',vol:1.2,tracks:{a:{inst:'glass',vol:.55,verb:.6},b:{inst:'hum',vol:.4,verb:.6},c:{inst:'hum',vol:.3,verb:.6}},A:{bars:1,ch:'F',a:'F6:8',b:'F4:8',c:'A4:8'},form:['A']},{tune:true,duck:2});
 
 // ══ ART ═══════════════════════════════════════════════════════
 THEMES.ch14_court=Object.assign({},THEMES.tower,{ground:['tile','#d2dbec'],path:'#e8dcb8',pave:'#c0cce2',floor:'#d2dbec',floor2:'#b0bedc',rug:'#34488c',metal:'#8c98b4',moss:'#5cb054',tall:'#3f9f4c',mud:'#8c5c3c',sand:'#f0d494',water:'#4c9ce8',myc:'#e8dcf8',goo:'#f4ac1c',flower:['#f06070','#f8d048','#ffffff'],scatter:0});delete THEMES.ch14_court._r;
@@ -148,7 +148,7 @@ async function stamp14(s,t,c='#d02838'){await s.wait(8);s.sfx('stamp');s.shake(4
 const EIGHT=[['stag',-34,-6],['strider',34,-6],['millipede',-40,12],['honeybee',40,12],['luna',-29,27],['cockroach',29,27],['weaver',-10,35],['scarab',11,35]];
 function ring14(g,t){const r=H14.ring;if(!r)return;const ke=World.ent('roly');if(ke){r.x=ke.px+8;r.y=ke.py+6;}const x0=r.x||200,y0=r.y||310;r.a=r.a===undefined?1:r.a+((r.dim?.3:1)-r.a)*.06;const u=t-r.t0;g.save();for(let i=0;i<8;i++){if(u<i*9)continue;const b=BAN[i],k=ease.out(clamp((u-i*9)/46,0,1)),x=Math.round(lerp(b[1]*16+16,x0+EIGHT[i][1],k)),y=Math.round(lerp(b[2]*16-24,y0+EIGHT[i][2]-13,k)-Math.sin(k*Math.PI)*26+Math.sin(t*.07+i*1.9)*1.6),p=(.72+.28*Math.sin(t*.09+i*2.3))*r.a,c=CRESTS[b[0]].col;
   g.fillStyle=c;for(const[R0,al]of[[8,.18],[5,.3]]){g.globalAlpha=al*p;g.beginPath();g.arc(x+.5,y+.5,R0,0,7);g.fill();}g.globalAlpha=.4+p*.6;g.fillStyle=mixHex(c,'#201c48',.35);g.fillRect(x-2,y-1,5,3);g.fillRect(x-1,y-2,3,5);g.fillStyle=c;g.fillRect(x-1,y-1,3,3);g.fillStyle='#fffde8';g.fillRect(x,y-1,1,2);g.fillRect(x-1,y,2,1);}g.restore();}
-async function eight14(s){const k=World.ent('roly');H14.ring={t0:World.t};for(let i=0;i<8;i++){const b=BAN[i];s.burst([b[1]+.5,b[2]-2],'spark',6,{c:CRESTS[b[0]].col});note(i%5,.35);await s.wait(5);}
+async function eight14(s){const k=World.ent('roly');H14.ring={t0:World.t};for(let i=0;i<8;i++){const b=BAN[i];s.burst([b[1]+.5,b[2]-2],'spark',6,{c:CRESTS[b[0]].col});note(i%5,.35,{duck:0});await s.wait(5);}
   for(let i=0;i<8;i++){const[id,dx,dy]=EIGHT[i],e=s.spawn({id:'eight'+i,sprite:'mini:'+id,x:k?k.x:12,y:k?k.y:19,dir:dx<0?'right':'left',solid:false,noturn:true});if(e&&k){e.px=k.px+dx;e.py=k.py+dy;e.vz=1.4;e.z=.01;World.burst(e.px+8,e.py+8,'spark',4,{c:CRESTS[BAN[i][0]].col});}await s.wait(5);}}
 const eightOff=s=>{H14.ring=null;for(let i=0;i<8;i++)s.despawn('eight'+i);};
 function drawStamp(g,cx,cy){const a=H14.st;if(!a)return;a.t=World.t-a.t0;if(a.t>74){H14.st=null;return;}const z=a.t<7?lerp(3,1,a.t/7):1,al=a.t<7?a.t/7:a.t>60?(74-a.t)/14:1;g.save();g.globalAlpha=al;g.translate(cx+VW/2,cy+70);g.rotate(-.09);g.scale(z,z);const w=Math.max(60,textW(a.s,16,'head')+22);g.lineWidth=2;g.strokeStyle=a.c;g.fillStyle='rgba(255,250,236,.92)';g.fillRect(-w/2,-15,w,30);g.strokeRect(-w/2+1,-14,w-2,28);g.strokeRect(-w/2+4,-11,w-8,22);g.fillStyle=a.c;g.font='16px "Press Start 2P"';g.textAlign='center';g.textBaseline='middle';g.fillText(a.s,0,2);g.restore();}
@@ -208,7 +208,7 @@ const BOXES={
     s.spawn({id:'w',sprite:'sal',x:18,y:11,dir:'left'});s.pan(10,8,50);await s.walk('w',[5,8],{speed:6});s.face('w','right');await s.say('sal','KING SAL! Of the Pond! *I\'m* in charge. I\'ve got the *hat*.');
     s.sfx('hop');{const k=World.ent('king14');if(k)k.emote={k:'?',t:60};}await s.emote('w','!',30);await s.say('sal','Is that the *roly-poly?* ...He\'s never *said* he\'s king. Has he. Not once.');
     s.sfx('paper');await s.read('Sal folds up his paper crown, and puts it in his *pocket*.');await s.say('sal','I\'d go with *him*. I\'ve *met* me.');await stamp14(s,'THE SMALL ONE','#2878c0');s.despawn('w');},
-    async after(s){s.heal();s.sfx('heal');s.burst('player','spark',20,{c:'#f8f0c0'});await s.say('ch14_kit','It\'s a *break!* And the two from *Returns* want you! Right behind you, down the carpet!');}},
+    async after(s){s.heal();s.burst('player','spark',20,{c:'#f8f0c0'});await s.say('ch14_kit','It\'s a *break!* And the two from *Returns* want you! Right behind you, down the carpet!');}},
   honey:{ask:'Is it any use? Please give one example.',async run(s){
     s.sfx('buzz');for(let i=0;i<7;i++)s.spawn({id:'bz'+i,bugSprite:'honeybee',x:15+(i%4),y:11+(i>>2)*2,dir:'left',solid:false});await drop(s,{m:2});await pop14(s);s.spawn({id:'w',sprite:'big:queenbee',x:18,y:11,dir:'left',noturn:true});await s.say('queenbee','One example? *Breakfast*, dear.');
     s.sfx('ding');await s.pan(12,8,24);await s.read('Somebody very small puts *toast* on the bench. With *honey*.');await aud(s,'THIS OFFICE MAY NOT ACCEPT *GIFTS*.');s.music(null);await s.wait(60);s.sfx('eat');await s.wait(40);await aud(s,'THIS OFFICE HAS NOT ACCEPTED A GIFT. IS THERE ANY *MORE*.');s.music('hearing');await stamp14(s,'USEFUL','#c88010');
@@ -284,7 +284,7 @@ defMap('courtroom',{
     wit('dune','mini:antlion',8,13,'left',['I\'m *waiting*. It\'s going very well.','Voted. Took my time. *Perfect*.','Back in spring. With *wings*.'],{who:'ch14_ant'}),
     wit('colony','big:antqueen',22,19,'down',['We are comfortable. All of us. In *one* chair.','We may have said "technically". We were *showing off*.','We have told everyone. It took *no time at all*.'],{who:'antqueen'}),
     // regulars
-    {id:'reg1',sprite:'ch12_urn',x:3,y:30,dir:'up',talk:async s=>{if(frozen())return dots(s);await s.say('reg1',boxN()<4?'They\'ve never let anybody *off*. Still! *Great* cookies. Have one, hon.':'Well! It\'s never had *trees* in here before. Have a *cookie*, hon.');s.heal();s.sfx('heal');s.burst('player','spark',18,{c:'#f8f0c0'});},name:'MRS. URN, REGULAR'},
+    {id:'reg1',sprite:'ch12_urn',x:3,y:30,dir:'up',talk:async s=>{if(frozen())return dots(s);await s.say('reg1',boxN()<4?'They\'ve never let anybody *off*. Still! *Great* cookies. Have one, hon.':'Well! It\'s never had *trees* in here before. Have a *cookie*, hon.');s.heal();s.burst('player','spark',18,{c:'#f8f0c0'});},name:'MRS. URN, REGULAR'},
     {id:'reg2',sprite:'ch12_q1',x:4,y:30,dir:'up',name:'HER HUSBAND',talk:async s=>{if(frozen())return dots(s);await s.say('reg2',boxN()<6?'I was up there once. For *parking*. They took the *moon*. It wasn\'t even my moon.':'I think he might *win*. Don\'t tell her I said so. She bet a cookie on it.');}},
     {id:'reg3',sprite:'ch12_mum',x:21,y:32,dir:'up',name:'A KNITTER',talk:async s=>{if(frozen())return dots(s);await s.say('reg3',has14('colony')?'It\'s a scarf. It was *supposed* to be a scarf. I started at the first ant.':'I always knit through the *sad* ones. Do you want a hat?');}},
     {id:'ret_l',sprite:'ch12_ret',x:11,y:24,dir:'up',name:'RETURNS, LEFT',if:()=>Q('c14_recess')||has14('ripple')&&!P('c14_sign')&&flag('c14_ret'),talk:returns14},
@@ -315,9 +315,9 @@ async function opening14(s){
   s.bars(true);s.face('player','up');await s.pan(12,8,40);s.sfx('stamp');await aud(s,'*RETURN TO SENDER.* ONE PLANET. BLUE. *USED*. IT GOES BACK TONIGHT, WITH EVERYTHING ON IT.');
   const c=await s.choose(null,'',['We object.','Can I have a chair?']);await aud(s,(c?'CHAIRS ARE FORM 9. ':'')+'OBJECTIONS GO IN THE EIGHT *BOXES*. AN EMPTY BOX MEANS *TAKE IT*.');
   await s.say('ch14_doc','We need *witnesses*. How would anybody get up *here?*');s.sfx('chime');s.burst('player','spark',20,{c:'#fff4c0'});H14.bell={t0:World.t};s.sfx('item');await s.read('Your Crests are *warm*. The circle in the middle is a *button*.');
-  s.sfx('click');H14.bell.p=World.t;await s.wait(6);s.sfx('chime',{r:.75});await s.wait(34);H14.bell=null;
+  s.sfx('click');H14.bell.p=World.t;await s.wait(6);s.sfx('chime',{r:.75,tune:1});await s.wait(34);H14.bell=null;
   // and all the way down the hall, something answers
-  await s.pan(12,17,30);s.pan(12,32,110);for(let i=0;i<8;i++){const b=BAN[i];H14.ringing=i+1;World.refresh();s.sfx('chime',{r:.75*[1,1.122,1.26,1.335,1.498,1.682,1.888,2][i]});s.burst([b[1]+.5,b[2]-2],'star',9,{c:CRESTS[b[0]].col});await s.wait(12);}
+  await s.pan(12,17,30);s.pan(12,32,110);for(let i=0;i<8;i++){const b=BAN[i];H14.ringing=i+1;World.refresh();s.sfx('chime',{r:.75*[1,1.122,1.26,1.335,1.498,1.682,1.888,2][i],tune:1});s.burst([b[1]+.5,b[2]-2],'star',9,{c:CRESTS[b[0]].col});await s.wait(12);}
   await s.camBack(40);await s.say('ch14_doc','They\'re not badges. They\'re *doorbells*.');H14.ringing=0;s.quest('c14_b1');World.refresh();await box14(s);
 }
 async function lectern(s){
@@ -544,10 +544,11 @@ defMap('everywhere',{
     if(Q('c14_roll')&&!flag('c14_rollin')){setFlag('c14_rollin');s.bars(true);s.music(null);await s.wait(30);await s.jump('player',2);await s.read('It\'s all *gray*, and it\'s all *downhill*. There\'s a gold *ring*. King\'s feet are itching.');s.bars(false);}},
 });
 async function zoneUp(s,i){
-  setFlag('c14_z'+i);bloomR[i]=1;s.sfx('bloom');s.shake(2,16);const Z=ZN[i];s.burst('player','star',22,{c:'#ffe890',v:2});s.burst('player','ring',2);World.refresh();
+  setFlag('c14_z'+i);bloomR[i]=1;const big=i===0||i===8;if(big)s.sfx('bloom');s.shake(2,16);const Z=ZN[i];s.burst('player','star',22,{c:'#ffe890',v:2});s.burst('player','ring',2);World.refresh();
   if(i===0)s.music('hum');if(i===8)s.music('mosswick');
   const folk=World.ents.filter(e=>e.y>=Z.y0&&e.y<Z.y1&&e.id&&e.id.startsWith('z_'));
-  for(let j=0;j<=Math.min(4,i);j++){note((i-Math.min(4,i)+j)%5,.8);const e=folk[j%Math.max(1,folk.length)];if(e){e.vz=2.6;e.z=.01;World.burst(e.px+8,e.py-10,'note',4,{c:['#ff90c0','#ffd860','#50d890','#60b0ff','#c080ff'][j]});}await s.wait(6);}
+  for(let j=0;j<=Math.min(4,i);j++){if(!big)note((i-Math.min(4,i)+j)%5,.8,{duck:0});   // the Hum grows with every ring; the first and the last have the big tune
+    const e=folk[j%Math.max(1,folk.length)];if(e){e.vz=2.6;e.z=.01;World.burst(e.px+8,e.py-10,'note',4,{c:['#ff90c0','#ffd860','#50d890','#60b0ff','#c080ff'][j]});}await s.wait(big?6:11);}
   for(const[y,x]of[[20,12],[32,11],[44,11],[56,14],[68,13],[80,13],[92,12],[104,13]].slice(i,i+1)){for(const d of[0,1,2])World.burst((x+d)*16+8,y*16+8,'leaf',7,{c:'#e04848',v:1.8});s.sfx('slash');s.sfx('web');}
   UI.toasts.length=0;s.toast(['The Hollow','The woods','The harbor','The High','The hives','The dunes','The city','The long grass','Mosswick'][i]+(i===8?' is home':pick([1,4,5].includes(i)?[' are back',' look as good as new',' are awake']:[' is back',' looks as good as new',' is awake'])+`. ${i+1} of 9`));
   if(i===8){s.quest('c14_dot');const z=s.ent('z_pip');if(z){z.vz=3;z.z=.01;}await s.say('jesse','Roll in the *ink*, King! Then all along the *dotted line!*');}else{G.quest='c14_roll';if(i===0)await s.say('z_stu','It\'s *HIM!* It all came *BACK!* There\'s another ring, farther *DOWN!*');}

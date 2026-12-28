@@ -33,16 +33,16 @@ const Pull={
   len(r){return rint(r[0],r[1]);},
   /** One frame. press: a fresh press, held: something is down. Returns 'up' when it's out, 'snap' when the crumb broke */
   step(n,press,held){const f=n.f,Y=f.Y,W=World;f.t++;if(press)f.credit=12;else if(f.credit>0)f.credit--;const pull=f.pull=held||f.credit>0;f.off=pull?0:f.off+1;if(f.hit>0)f.hit--;f.m+=clamp((f.mode==='run'?1:0)-f.m,-.08,.1);
-    if(pull&&f.mode!=='run'&&f.t%10===1){Fish.ring(n.bx,n.by,14);if(f.t%20===1)Sfx('wobble',{r:.85+f.p*.6,v:.4});}
+    if(pull&&f.mode!=='run'&&f.t%10===1){Fish.ring(n.bx,n.by,14);if(f.t%20===1)Sfx('wobble',{r:.85+f.p*.6,v:.4,must:1});}
     switch(f.mode){
       case'rest':case'tell':if(pull)f.p+=1/f.bar;f.s=Math.max(0,f.s-(pull?.014:.03));
-        if(--f.left<=0){if(f.mode==='tell')this.run(n);else if(f.runs<f.max&&f.p<.84){if(!Y.tell)this.run(n);else{f.mode='tell';f.left=f.tell=Math.round(Math.max(Y.tell,f.learn?42:(Fish.log().pulls||0)<10?34:0));Sfx('tick',{r:1.6,v:.9});}}else f.left=50;}break;
+        if(--f.left<=0){if(f.mode==='tell')this.run(n);else if(f.runs<f.max&&f.p<.84){if(!Y.tell)this.run(n);else{f.mode='tell';f.left=f.tell=Math.round(Math.max(Y.tell,f.learn?42:(Fish.log().pulls||0)<10?34:0));Sfx('tick',{r:1.6,v:.9,must:1});}}else f.left=50;}break;
       case'run':{const age=f.t-f.t0,hv=Y===WAYS.heavy,top=f.soft||f.safe||f.runs<=f.firm?.8:9;let on=false;   // on: it goes on for as long as you pull
         if(f.off>3)f.slack=true;
         if(pull&&!f.soft&&++f.red<=RED.free)on=f.left<2;   // the short ones (row) don't end by themselves before you had time to see the color
         else if(pull&&!f.soft){f.p=Math.max(0,f.hi-RED.most,f.p-RED.back/f.bar);on=f.hard&&!f.safe||f.more++<RED.more;if(!f.told&&f.hi-f.p>.05){f.told=true;Fish.say(f.safe?'It\'s stuck!':hv?'It\'s digging in!':'It\'s pulling away!','#ffc0b0');}}
-        if(hv){if(pull){f.s=Math.min(top,f.s+f.tight);if(f.t%12===0)Sfx('thud',{r:1.4,v:.35});}else f.s=Math.max(0,f.s-.03);f.strain=Math.max(f.strain,f.s);if(f.s>=1)return'snap';if(f.off===8)this.turn(n);else if(!on&&--f.left<=0)this.tired(n);break;}
-        if(pull){f.s=Math.min(top,f.s+f.tight);if(f.calm)f.p+=.5/f.bar;if(f.t%Math.max(4,10-Math.floor(f.s*7))===0)Sfx('tick',{r:.9+f.s,v:.8});if(f.s>.6&&f.t%10===0)Input.buzz(16);}
+        if(hv){if(pull){f.s=Math.min(top,f.s+f.tight);if(f.t%12===0)Sfx('thud',{r:1.4,v:.35,must:1});}else f.s=Math.max(0,f.s-.03);f.strain=Math.max(f.strain,f.s);if(f.s>=1)return'snap';if(f.off===8)this.turn(n);else if(!on&&--f.left<=0)this.tired(n);break;}
+        if(pull){f.s=Math.min(top,f.s+f.tight);if(f.calm)f.p+=.5/f.bar;if(f.t%Math.max(4,10-Math.floor(f.s*7))===0)Sfx('tick',{r:.9+f.s,v:.8,must:1});if(f.s>.6&&f.t%10===0)Input.buzz(16);}
         else{f.s=Math.max(0,f.s-(f.off>4?.03:0));f.p=Math.max(0,f.p-.0009);if(f.off>=4&&age<30&&!f.cut){f.cut=true;f.left=Math.round(f.left*.6);}}
         f.strain=Math.max(f.strain,f.s);if(f.s>=1)return'snap';if(f.t%6===0)Fish.ring(n.bx,n.by,16);
         if(f.learn&&f.runs===1&&pull&&age<150)break;   // the very first ones wait until you have let go

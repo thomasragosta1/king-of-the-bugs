@@ -257,7 +257,7 @@ defObj('fi_sp_dancers',{w:3,h:1,size:[56,30],art(){},label:'Look',draw(g,x,y,t){
 const dancers=async s=>{const n=num('fi_sp_shy');
   if(!wears('capcap')){setFlag('fi_sp_shy',n+1);const h=G.gear.hat;await s.read(!n?'Five little mushrooms. They were *bouncing* a second ago. One of them is out of breath.':h==='none'?'They look at the top of your head. There is nothing on it. They look away.':`They look at your *${GEAR.hat[h].name}.* It's a nice hat. It's just not *their* kind of hat.`);return;}
   const old=flag('fi_sp_danced');if(!old)await s.read('They look at your *mushroom cap.* They make room.');DANCE.all=1;const p=World.player,b=World.follower;
-  for(let i=0;i<10;i++){for(const e of[p,b])if(e){e.vz=2.1;e.z=.01;}p.dir=DIRN[(DIRN.indexOf(p.dir)+1)%4];s.sfx('ding',{r:.3337*Math.pow(2,[0,4,7,4,5,9,7,4,2,0][i]/12),v:.6});if(i%2)s.sfx('bounce',{v:.3});World.burst(37*16+4+i*4,16*16+2,'note',1,{c:CAPS[i%8],v:.6,g:-.01,life:50});await s.wait(18);}
+  for(let i=0;i<10;i++){for(const e of[p,b])if(e){e.vz=2.1;e.z=.01;}p.dir=DIRN[(DIRN.indexOf(p.dir)+1)%4];s.sfx('ding',{r:.3337*Math.pow(2,[0,4,7,4,5,9,7,4,2,0][i]/12),v:.6,tune:1});if(i%2)s.sfx('bounce',{v:.3});World.burst(37*16+4+i*4,16*16+2,'note',1,{c:CAPS[i%8],v:.6,g:-.01,life:50});await s.wait(18);}
   p.dir=dirTo(p.x,p.y,38,16);await s.wait(10);if(old)await s.read('They still think you are a *mushroom.* You still don\'t tell them.');
   else{setFlag('fi_sp_danced');await s.give('honey',1,{text:'They think you are a *mushroom.* One of them gives you *honey.* You don\'t tell them.',desc:false});}DANCE.all=0;await s.found('sp_dancers');};
 extendMap('hollow',{objects:[['fi_sp_dancers',37,16,{talk:dancers}]]});

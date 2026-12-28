@@ -163,8 +163,8 @@ const Fish={
     }},
   land(){const n=this.now;n.bx=n.x;n.by=n.y;Sfx(n.dry?'drop':'drip',{r:.8});this.ring();this.drops(4,.6);Input.buzz(8);this.set('wait');if(n.open){const s=n.want||School.at(n.x,n.y,15);if(s&&s.st==='lie')this.take(s);}},
   /** The ring goes out and back while A is down. It snaps to whoever swims close by. Let go to throw */
-  aiming(n,held,stop){const p=World.player;if(!n.ln){n.ln=this.line(p.x,p.y,n.d,4);let k=1e9;n.ln.forEach(([x,y],i)=>{const q=Math.hypot(x*TS+8-n.x,y*TS+9-n.y);if(q<k){k=q;n.i=i;}});n.di=n.i?-1:1;n.laps=0;Sfx('tick',{r:1.2,v:.5});}
-    n.want=null;if(stop){this.end(null);return;}if(n.t%(Opts.timing?18:32)===0){n.i+=n.di;if(n.i<=0||n.i>=n.ln.length-1){n.i=clamp(n.i,0,n.ln.length-1);n.di=n.i?-1:1;n.laps++;}Sfx('tick',{r:1.1+n.i*.12,v:.4});}
+  aiming(n,held,stop){const p=World.player;if(!n.ln){n.ln=this.line(p.x,p.y,n.d,4);let k=1e9;n.ln.forEach(([x,y],i)=>{const q=Math.hypot(x*TS+8-n.x,y*TS+9-n.y);if(q<k){k=q;n.i=i;}});n.di=n.i?-1:1;n.laps=0;Sfx('tick',{r:1.2,v:.5,must:1});}
+    n.want=null;if(stop){this.end(null);return;}if(n.t%(Opts.timing?18:32)===0){n.i+=n.di;if(n.i<=0||n.i>=n.ln.length-1){n.i=clamp(n.i,0,n.ln.length-1);n.di=n.i?-1:1;n.laps++;}Sfx('tick',{r:1.1+n.i*.12,v:.4,must:1});}
     const[x,y]=n.ln[n.i],s=School.at(x*TS+8,y*TS+9,28),b=s&&this.beside(s,p.x,p.y,n.d);n.snap=b?s:null;n.x=b?b.x*TS+8:x*TS+8;n.y=b?b.y*TS+9:y*TS+9;if(!held||n.laps>5){this.set('cast');this.want(n.snap);n.t0=0;Sfx('swing',{r:1.25,v:.7});}},
   /** A little hop toward you: everybody around it looks up, and whoever is on the way hurries */
   wiggle(){const n=this.now,p=World.player;if(n.t-n.wt<18&&n.wt<=n.t)return;n.wt=n.t;n.wig=Math.min(4,n.wig+1);n.fast=44;n.wait-=22;n.max-=18;n.dip=-3;Sfx('drip',{r:1.5,v:.6});this.ring();this.ring(n.bx,n.by,40);const r=Math.hypot(p.px+8-n.x,p.py+9-n.y)||1,x=n.x+(p.px+8-n.x)/r*3,y=n.y+(p.py+9-n.y)/r*3;if(n.dry||Math.hypot(x-n.x0,y-n.y0)>10||!School.wet(x,y))return;n.x=n.bx=x;n.y=n.by=y;},
@@ -248,7 +248,7 @@ const Fish={
     if(!bug){X.drawImage(ItemArt.get(w.id),x+24,y+18,48,48);T(ITEMS[w.id].name+(w.n>1?' ×'+w.n:''),x+98,y+38,24,INK,'left','bold');T('It goes in your bag.',x+98,y+62,20,'#6a5a50');return;}
     {const im=BugArt.mini(w.id,'left',(n.t>>4)&1,{gold:w.gold});X.drawImage(im,x+16,y+14+Math.round(Math.sin(n.t*.1)*1.5),64,56);}
     const nm=BUGS[w.id].name;T(nm,x+98,y+34,textW(nm,24,'bold')>200?20:24,INK,'left','bold');T(this.mm(c.mm).replace('.0 ',' '),x+98,y+62,24,'#2c6a9a','left','bold');const tag=c.isNew?['NEW','#2c8a4a']:c.top?['AS BIG AS THEY GET','#b8780c']:c.rec?['YOUR BIGGEST','#b8780c']:null;if(tag)T(tag[0],x+106+textW(this.mm(c.mm).replace('.0 ',' '),24,'bold'),y+62,18,tag[1],'left','bold');
-    for(let i=0;i<3;i++){const on=i<c.stars&&n.t>c['s'+i],q=on?Math.max(1,1.5-(n.t-c['s'+i])*.06):1;if(on&&n.t===c['s'+i]+1)Sfx('star',{r:1+i*.15,v:.6});this.star(x+C.w-94+i*32,y+30,12*q,on?'#f8c830':'#d8ccb4',on?'#a86810':'#b8a890');}
+    for(let i=0;i<3;i++){const on=i<c.stars&&n.t>c['s'+i],q=on?Math.max(1,1.5-(n.t-c['s'+i])*.06):1;if(on&&n.t===c['s'+i]+1)Sfx('star',{r:1+i*.15,v:.6,tune:1});this.star(x+C.w-94+i*32,y+30,12*q,on?'#f8c830':'#d8ccb4',on?'#a86810':'#b8a890');}
     ['Put it back','Catch it'].forEach((t,i)=>{const bx=x+12+i*(C.w/2-6),by=y+C.h-52,bw=C.w/2-18,on=n.sel===i;cutRect(bx,by,bw,42,on?'#2b3044':'#b8a890',5);cutRect(bx+2,by+2,bw-4,38,on?'#f8d048':'#fff6e0',4);T(t,bx+bw/2,by+28,22,INK,'center',on?'bold':'body');});},
   star(x,y,r,c,e){X.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r;X.lineTo(Math.round(x+Math.cos(a)*q),Math.round(y+Math.sin(a)*q));}X.closePath();X.fillStyle=c;X.fill();X.lineWidth=2;X.strokeStyle=e;X.stroke();},
 

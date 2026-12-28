@@ -225,7 +225,7 @@
     },
     async recall(old,next,why){
       const s=this.sprite(old);let said;this.tw(s,{plate:0},8);if(old.hp<=0)return;
-      if(why==='swap'){Sfx('hum');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else{this.show(`Good work, ${old.name}!`);said=this.read(6);}
+      if(why==='swap'){Sfx('hum5');for(let i=0;i<4;i++){s.white=5;await this.w(9-i*2);}}else{this.show(`Good work, ${old.name}!`);said=this.read(6);}
       s.white=16;Sfx('close');await this.tw(s,{sx:.05,sy:.05,y:-30},10,ease.in);s.on=false;await said;await this.w(4);
     },
 
@@ -322,7 +322,7 @@
       if(d&&!fast()){Sfx(d>0?'buff':'debuff');const p=this.mid(t),c=d>0?'#ffb040':'#6888e0';for(let i=0;i<14;i++)this.parts.push({x:p.x+rnd(-54,54),y:p.y+(d>0?46:-46)+rnd(-10,10),vx:0,vy:d>0?-2.2:2.2,g:0,t:-i,life:34,s:8,c,up:d>0});}
       await this.say(text);
     },
-    async heal(t,from,o={}){const s=this.sprite(t);s.hpTo=t.hp/t.max;if(fast())return;Sfx('heal');const p=this.mid(t);this.pop('+'+(t.hp-from),t,'#90f090');for(let i=0;i<12;i++)this.parts.push({x:p.x+rnd(-50,50),y:p.y+rnd(-20,50),vx:0,vy:-1.4,g:0,t:-i,life:30,s:6,c:'#90f090',plus:true});await this.w(o.small?16:30);},
+    async heal(t,from,o={}){const s=this.sprite(t);s.hpTo=t.hp/t.max;if(fast())return;Sfx('mend');const p=this.mid(t);this.pop('+'+(t.hp-from),t,'#90f090');for(let i=0;i<12;i++)this.parts.push({x:p.x+rnd(-50,50),y:p.y+rnd(-20,50),vx:0,vy:-1.4,g:0,t:-i,life:30,s:6,c:'#90f090',plus:true});await this.w(o.small?16:30);},
     async faint(f){
       const s=this.sprite(f);
       // o.vanish: whoever it was just isn't there any more. No tumble, no words, and the colour comes back.
@@ -359,18 +359,20 @@
     // ── growing ──
     async xp(list,active){
       if(fast())return;const me=list.find(e=>e.f===active&&e.f.hp>0),rest=list.filter(e=>e!==me&&e.r.levels),s=this.sp.mine;
+      // the fight is won: its song is over with the last foe, or when a new level has been celebrated (one after the other, never both)
+      const F=this.F,won=!this.o.vanish&&(F.over||!F.foes.some(f=>f.hp>0&&!f.out)),up=me&&me.r.levels;if(won&&!up)Music('victory');
       if(me){
         this.say(`+${me.n} XP!`,0);let{lv,xp}=me.before;s.lv=lv;s.xp=xp/xpNext(lv);await this.w(8);const old=statsOf(Object.assign({},me.f.bug,{lv}));
         for(;lv<me.f.lv;lv++){
           Sfx('xp');await this.tw(s,{xp:1},Math.max(8,26*(1-s.xp)),k=>k);
-          Sfx('levelup');s.lv=lv+1;s.xp=0;s.white=8;s.hpTo=me.f.hp/me.f.max;const p=this.mid(s);this.burstParts(p.x,p.y,18,['#ffe860','#fff','#90e8ff'],5,{star:true,s:6});
+          Sfx('levelup');if(won)Music('victory');s.lv=lv+1;s.xp=0;s.white=8;s.hpTo=me.f.hp/me.f.max;const p=this.mid(s);this.burstParts(p.x,p.y,18,['#ffe860','#fff','#90e8ff'],5,{star:true,s:6});
         }
         if(me.r.levels)await this.showCard({kind:'level',f:me.f,lv,old,now:statsOf(me.f.bug),auto:90});
         Sfx('xp');await this.tw(s,{xp:me.f.bug.xp/xpNext(me.f.lv)},16,k=>k);
         if(me.r.moult){Sfx('powerup');for(let i=0;i<3;i++){s.white=6;await this.tw(s,{sx:1.08,sy:1.08},6);await this.tw(s,{sx:1,sy:1},6);}this.act(`${me.f.name} molted! A bigger one climbed out.`);await this.read(26);}
         await this.w(6);
       }else await this.say(`The team gained ${list.length?list[0].n:0} XP!`,10);
-      if(rest.length){Sfx('levelup');await this.showCard({kind:'team',list:rest,auto:66+rest.length*12});}
+      if(rest.length){Sfx(up||won?'get':'levelup');await this.showCard({kind:'team',list:rest,auto:66+rest.length*12});}
     },
     async learned(f,m){Sfx('fanfare');this.msg=null;await this.say(`${f.name} learned ${m}!`,26);},
     async learn(bug,m){if(fast())return Test.winAll?-1:bug.moves.map((n,i)=>[MOVES[n].p,i]).sort((a,b)=>a[0]-b[0]).map(e=>MOVES[m].p>e[0]?e[1]:-1)[0];const i=await Scenes.push('learnmove',{bug,move:m,quiet:true});Sfx(i<0?'back':'fanfare');this.msg=null;if(i>=0)await this.say(`${bugName(bug)} learned ${m}!`,16);return i;},
@@ -378,7 +380,7 @@
     async outro(F){
       const r=F.over,o=this.o;if(r.caught||r.ran||(r.win&&o.vanish))return;
       if(r.lost){Music(null);this.msg=null;await this.say('Everyone is worn out…',30);return;}
-      Music('victory');Sfx('win');this.tw(this.sp.mine,{y:-10},8).then(()=>this.tw(this.sp.mine,{y:0},8,ease.bounce));
+      Music('victory');this.tw(this.sp.mine,{y:-10},8).then(()=>this.tw(this.sp.mine,{y:0},8,ease.bounce));
       if(!F.trainer){await this.w(14);return;}
       const who=o.name2?`${o.name} & ${o.name2}`:o.name||'the challenger';this.show(`You beat ${who}!${F.prize?` +${F.prize} coins!`:''}`);
       this.sp.foe.on=false;const them=o.sprite?[o.sprite,o.sprite2].filter(Boolean).map((id,i,a)=>({img:this.portraitOf(id),x:620,to:a.length>1?300+i*96:352,y:180,s:2,foe:true})):[];this.people.push(...them);
@@ -609,7 +611,7 @@
       else if(this.armed&&down)at=['k0','k1','k2','k3','keep'].find(k=>UI.isFocus(k))||null;
       if(at&&at!==this.at){this.at=at;this.n=0;}
       if(!at){if(this.n>0&&!this.nudge)this.nudge=40;this.n=Math.max(0,this.n-5);if(!this.n)this.at=null;return;}
-      if(this.n%7===0)Sfx('tick',{pitch:.8+this.n/HOLD*.8});
+      if(this.n%7===0)Sfx('tick',{r:.8+this.n/HOLD*.8});
       if(++this.n>=HOLD){this.got=at==='keep'?-1:+at.slice(1);Sfx(at==='keep'?'select':'stamp');Input.buzz(30);}
     },
     done(i){if(this.quiet)return Scenes.pop(i);if(i>=0)Sfx('fanfare');UI.toast(i<0?`${bugName(this.bug)} kept its old moves.`:`${bugName(this.bug)} forgot ${this.bug.moves[i]} and learned ${this.mv.name}!`);Scenes.pop(i);},

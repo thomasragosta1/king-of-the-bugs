@@ -546,7 +546,7 @@ defMap('moon',{
   npcs:[
     {id:'cmd',sprite:'alien_cmd',x:11,y:34,dir:'left',if:()=>!over()&&!P('c12_ticket'),talk:s=>s.say('cmd',moonWay())},
     {id:'nav',sprite:'alien_nav',x:14,y:33,dir:'left',if:()=>!over()&&!P('c12_ticket'),talk:s=>s.say('nav','The Moon! *First* time! I mean first time on *purpose*.')},
-    {id:'eng',sprite:'alien_eng',x:5,y:34,dir:'right',if:()=>!over()&&!P('c12_ticket'),talk:async s=>{await s.say('eng','Give me the bugs. Hold still. *Not* you. You.');s.sfx('win');s.heal();s.rest('moon',8,35,'down');}},
+    {id:'eng',sprite:'alien_eng',x:5,y:34,dir:'right',if:()=>!over()&&!P('c12_ticket'),talk:async s=>{await s.say('eng','Give me the bugs. Hold still. *Not* you. You.');s.heal();s.rest('moon',8,35,'down');}},
     {id:'ch12_bear',name:'THE DOORMAN',sprite:'bug:tardigrade',bugSprite:'tardigrade',x:40,y:12,dir:'down',if:'c12_wet',talk:bear},
     {id:'ch12_kit',sprite:'ch12_kit',x:35,y:22,dir:'left',noturn:true,trainer:{sight:3,team:[['cometfly',49],['tardigrade',50],['radiocockroach',50]],money:900,intro:'',lose:'',before:"Four hundred and twelve thousand and six cra... You made me lose *COUNT!*",won:'One. Two. ...They said it\'d look good on my *report card*.',after:s=>s.say('ch12_kit',"Three hundred and nine. *Don't talk to me.* I'm a *summer intern*.")}},
     {id:'m_bear1',name:'WATER BEAR',sprite:'bug:tardigrade',bugSprite:'tardigrade',x:19,y:28,dir:'right',move:'wander',range:3,talk:async s=>{await s.emote('m_bear1','heart');await s.read('It pats your shoe with all eight feet.');}},
@@ -943,7 +943,7 @@ function squinting(e,p){
   if(t>=SQ.for){e.dir='up';Sfx('tick');if(!SQ.again&&p.x>=17&&(!SQ.twice||Math.random()<AGAIN)){SQ.twice=true;SQ.q=rint(...TELL2);squint('back',BACK);}else squint('walk',rint(...(p.x<17?GAP:GAP2)));}
 }
 defMap('sorting',{
-  name:'THE SORTING FLOOR',theme:'ch12_sort',music:()=>parcelling()?'sneak':'sorting',bg:'depot',nocompanion:true,nohatch:true,start:[3,28],startDir:'right',gates:{door:[3,28],up:[39,22]},voidColor:'#1c2430',
+  name:'THE SORTING FLOOR',theme:'ch12_sort',music:()=>parcelling()?'sneaking':'sorting',bg:'depot',nocompanion:true,nohatch:true,start:[3,28],startDir:'right',gates:{door:[3,28],up:[39,22]},voidColor:'#1c2430',
   backdrop:(g,cx,cy,t)=>hallSky(cx+300,cy+500,t),
   drawUnder(){lip('sorting',{a:'#4c6468',b:'#a8c0b8',c:'#28383c',d:'#e0b84c'});X.drawImage(bayPaint(),0,0);},
   drawOver(g,cx,cy,t){const me=World.player;RIDES.forEach(({p,d,L},k)=>{const at=t*.45+((L+k*32)%96),n0=Math.floor(at/96);for(let s=at%96,n=n0;s<L;s+=96,n--){let u=s/16,i=1;while(u>d[i])u-=d[i++];const q=p[i-1],r=p[i],v=u/d[i],x=lerp(q[0],r[0],v)*16-1,y=lerp(q[1],r[1],v)*16;if(Math.abs(y-me.py)<14&&Math.abs(x-me.px)<18||x<cx-20||x>cx+VW||y<cy-20||y>cy+VH+8)continue;const h=hash2(n,k+3),im=art('ride'+(h*4|0),18,18,p=>{const k=h*4|0;parcel(p,2,3,13,4,8,['#c8935a','#7ab0d8','#e8a8b0','#90c088'][k],['#d84c48','#fff4d0','#5870b0','#e0b040'][k]);p.outline();});X.drawImage(im,Math.round(x),Math.round(y)-7);}});

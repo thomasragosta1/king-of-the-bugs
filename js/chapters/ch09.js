@@ -867,7 +867,7 @@ async function kingHome(s){
   if(!b){b=G.flags.kingBug||newBug('pillbug',Math.max(35,partyLevel()-4),{key:'king'});b.key='king';delete G.flags.kingBug;const to=Math.min(MAX_LV,Math.max(b.lv+3,partyLevel()-1)),from=b.lv;while(b.lv<to){const r=giveXP(b,xpNext(b.lv)-b.xp);for(const m of r.learned)if(b.moves.length<4)b.moves.push(m);}b.hp=statsOf(b).hp;b.status=null;C9.up=b.lv-from;
     if(G.party.length<PARTY_MAX)G.party.push(b);else{let i=0;G.party.forEach((q,n)=>{if(n&&q.lv<G.party[i||1].lv)i=n;});i=i||G.party.length-1;const out=G.party[i];G.party[i]=b;G.box.push(out);C9.out=bugName(out);}}
   else C9.up=0;
-  setFlag('c9_home');s.despawn('king9');World.spawnFollower();s.sfx('win');s.sfx('caught');await s.read(`*${bugName(b)}* is back in his usual pocket`+(C9.up?`, and up *${C9.up} levels*. He's been doing laps.`:'.'));
+  setFlag('c9_home');s.despawn('king9');World.spawnFollower();s.sfx('caught');await s.read(`*${bugName(b)}* is back in his usual pocket`+(C9.up?`, and up *${C9.up} levels*. He's been doing laps.`:'.'));
   if(C9.out){await s.read(`Your team was full, so *${C9.out}* went to the *BUG HOTEL*.`);C9.out=null;}
 }
 

@@ -280,7 +280,7 @@ const OPEN={
     for(let i=0;i<4;i++){s.sfx('tick');await s.jump('fund_plum',1.5);await s.wait(4);}
     await s.emote('fund_plum','...',36);await s.say('fund_a',"Did anybody bring *matches?*");F.sky='night';s.sfx('powerdown');await s.wait(24);
     // five lights come out of the woods
-    for(let i=0;i<5;i++){const x=9+i*3;World.burst(x*TS,13*TS,'spark',8,{v:.7,c:'#f8f080',g:-.01,life:60});s.sfx('chime',{r:TUNE[i]});await s.wait(14);}
+    for(let i=0;i<5;i++){const x=9+i*3;World.burst(x*TS,13*TS,'spark',8,{v:.7,c:'#f8f080',g:-.01,life:60});s.sfx('chime',{r:TUNE[i],tune:1});await s.wait(14);}
     F.show='lanterns';s.refresh();cut(s);for(const[x,y]of[...POSTS.slice(0,2),[13,12],[15,12]])World.burst(x*TS+8,(y-1)*TS,'spark',10,{c:'#ffe890'});s.sfx('light');await s.wait(40);
     await s.read('There\'s a *firefly* in every one. They\'ve *moved in*. One of them has brought a suitcase.');}},
   ice:{at:[32,34,'up'],plum:[30,34],a:[34,34],b:[35,34],rib:[32,33,2],pan:[32,32],async run(s){
@@ -365,10 +365,10 @@ const busy=()=>!has('gameDone')&&questReached('c10')||has('gameDone')&&!has('po_
 
 // ═════════════ WHAT IT IS ALL FOR ═════════════
 async function tapLantern(s,n){
-  s.sfx('chime',{r:TUNE[n]});const q=POSTS[n];World.burst(q[0]*TS+14,q[1]*TS-22,'spark',9,{c:'#ffe890',v:.8});await s.wait(16);
+  s.sfx('chime',{r:TUNE[n],tune:1});const q=POSTS[n];World.burst(q[0]*TS+14,q[1]*TS-22,'spark',9,{c:'#ffe890',v:.8});await s.wait(16);
   F.tune=[...(F.tune||[]),n].slice(-5);
   if(F.tune.join('')==='01234'&&!has('fund_hum')){
-    await s.wait(40);for(let i=0;i<5;i++){s.sfx('chime',{r:TUNE[i]});await s.wait(16);}await s.wait(50);s.sfx('hum');await s.read(['All the lanterns blink at once. You know that tune. So do *they*.']);setFlag('fund_hum');await s.give('honeynet',1,{text:'Something is let down on a thread. It\'s a *HONEY NET*, with a *patch* on it.'});F.tune=[];return;}
+    await s.wait(40);for(let i=0;i<5;i++){s.sfx('chime',{r:TUNE[i],tune:1});await s.wait(16);}await s.wait(50);s.sfx('hum');await s.read(['All the lanterns blink at once. You know that tune. So do *they*.']);setFlag('fund_hum');await s.give('honeynet',1,{text:'Something is let down on a thread. It\'s a *HONEY NET*, with a *patch* on it.'});F.tune=[];return;}
   if(!has('fund_tap')){setFlag('fund_tap');await s.read(['The firefly inside rings back. It only knows *one note*. There are *five* of them, from here to the bridge.']);}
   else if(has('fund_hum')&&Math.random()<.3)await s.read(pick(['There\'s a tiny rug in there now.','It has put up a tiny shelf.','It\'s reading. You\'ve lost its *page*.']));
 }
@@ -538,7 +538,7 @@ Scenes.register('fund_ride',{
   out(){if(this.song)Music(this.song);Scenes.pop({});},
   update(){if(Test.fast&&this.t>4)return this.out();if(Input.pressed('b')){Sfx('back');return this.out();}const go=Input.pressed('a')||Input.tap;if(Input.tap)Input.tap=null;
     if(this.st==='up'){this.k=Math.min(1,this.k+(go||this.fast?.02:1/420));if(go)this.fast=true;if(this.t%50===0&&this.k<.95)Sfx('click',{v:.3,r:.7});if(this.k>=1){this.st='look';this.lt=0;Sfx('squeak',{v:.5});}}
-    else if(this.st==='look'){this.lt++;const n=Math.floor(this.lt/54);if(n<this.places.length&&this.lt%54===1)Sfx('chime',{r:TUNE[n%5],v:.6});if(go)this.lt=n<this.places.length?(n+1)*54:this.lt;if(n>=this.places.length){this.st='talk';this.lt=0;}}
+    else if(this.st==='look'){this.lt++;const n=Math.floor(this.lt/54);if(n<this.places.length&&this.lt%54===1)Sfx('chime',{r:TUNE[n%5],v:.6,tune:1});if(go)this.lt=n<this.places.length?(n+1)*54:this.lt;if(n>=this.places.length){this.st='talk';this.lt=0;}}
     else if(this.st==='talk'){this.lt++;if(this.lt>30&&(go||this.lt>190)){this.lt=0;if(++this.line>=this.L.length){this.st='sit';}}}
     else if(this.st==='sit'){if(++this.lt>120||go){this.st='down';}}
     else{this.k-=go||this.fast2?.02:1/300;if(go)this.fast2=true;if(this.k<=0)this.out();}},

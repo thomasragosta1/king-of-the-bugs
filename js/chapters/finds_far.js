@@ -14,7 +14,7 @@ const quick=()=>typeof Test!=='undefined'&&Test.fast,num=k=>G.flags[k]||0,done=(
 const idle=()=>!Script.running&&!Dialog.active&&Scenes.top&&Scenes.top.name==='world';
 /** Keep something in step with the map: when the player has been away, start(fresh) runs again */
 const fresh=o=>{const W=World,away=o.map!==W.map.id||W.t-o.last>4||W.t<o.last;o.map=W.map.id;o.last=W.t;return away;};
-const note=(n,v=.8,k='bell')=>Sfx(k,{r:Math.pow(2,n/12),v});
+const note=(n,v=.8,k='bell')=>Sfx(k,{r:Math.pow(2,n/12),v,tune:1});
 const seenOn=(x,y,m=8)=>{const c=World.cam;return x>c.x-m&&y>c.y-m&&x<c.x+VW+m&&y<c.y+VH+m;};
 
 // ═════════ THE MOON ═════════

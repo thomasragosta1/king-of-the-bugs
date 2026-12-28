@@ -23,8 +23,8 @@ const CH11=(()=>{
   const testing=()=>typeof Test!=='undefined'&&Test.on;
 
   // ── the five notes of the Hum, one at a time, on a glass bell ──
-  ['F5','C6','D6','A5','G5'].forEach((n,i)=>defJingle('ch11_n'+i,{bpm:96,key:'F',vol:1.1,tracks:{a:{inst:'glass',vol:.5,verb:.5},b:{inst:'hum',vol:.34,verb:.5}},A:{bars:1,ch:'F',a:n+':6 . .',b:n.replace(/\d/,d=>d-1)+':6 . .'},form:['A']},{}));
-  S.note=(i,v=1)=>Sfx('ch11_n'+i,{v});
+  ['F5','C6','D6','A5','G5'].forEach((n,i)=>defJingle('ch11_n'+i,{bpm:96,key:'F',vol:1.1,tracks:{a:{inst:'glass',vol:.5,verb:.5},b:{inst:'hum',vol:.34,verb:.5}},A:{bars:1,ch:'F',a:n+':6 . .',b:n.replace(/\d/,d=>d-1)+':6 . .'},form:['A']},{tune:true,duck:1.3}));
+  S.note=(i,v=1,o)=>Sfx('ch11_n'+i,Object.assign({v},o));
   /** All five, one after the other. each(i) runs with every note. */
   S.tune=async(s,n=5,each,gap=26)=>{for(let i=0;i<n;i++){S.note(i);if(each)each(i);await s.wait(gap);}};
 

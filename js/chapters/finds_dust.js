@@ -281,7 +281,7 @@ defObj('fi_ride',{w:2,h:1,solid:true,draw(g,x,y,t){const w=ride.on===2,a=ride.on
     if(ride.me){const[u,v]=rot(30,24,TILT[i],34,46);Chars.draw(g,'player',Math.round(X0+u),Math.round(Y0+v+11),'right',ride.on===2?1:0,{t});}g.drawImage(camelPart(i,1),X0,Y0);
     if(ride.on&&(ride.t>>2)&1){g.fillStyle='#fff8c0';for(let k=0;k<9;k+=2)g.fillRect(x-4+k*5+((ride.t>>4)&1)*5,y-13,2,2);}}});
 const RTUNE=[0,4,7,4,9,7,4,2,0,4,7,12,11,9,7];
-async function goRide(s,mode,n){ride.on=mode;for(ride.t=0;ride.t<n;ride.t++){const q=mode===2?6:14;if(ride.t%q===0)Sfx('ding',{v:.4,r:pitch(RTUNE[Math.floor(ride.t/q)%RTUNE.length]-(mode===2?5:12))});if(mode===2&&ride.t%9===0){Fx.shake(2,6);World.burst((38+rnd(4))*TS,43*TS,'dust',2,{c:'#f0c890'});}await s.wait(1);}}
+async function goRide(s,mode,n){ride.on=mode;for(ride.t=0;ride.t<n;ride.t++){const q=mode===2?6:14;if(ride.t%q===0)Sfx('ding',{v:.4,r:pitch(RTUNE[Math.floor(ride.t/q)%RTUNE.length]-(mode===2?5:12)),tune:1});if(mode===2&&ride.t%9===0){Fx.shake(2,6);World.burst((38+rnd(4))*TS,43*TS,'dust',2,{c:'#f0c890'});}await s.wait(1);}}
 const CX=39,CY=42;
 extendMap('joadsrest',{objects:[['fi_ride',CX,CY,{label:'Look',talk:async s=>{const p=World.player,wild=flag('fi_red');
   const c=await s.choose(null,wild?'':'A coin camel. It is *smiling*.',wild?['Ride (1 coin)','Ride on ASK YOUR MOM','No thanks']:['Ride (1 coin)','No thanks']);if(c<0||c===(wild?2:1))return;
@@ -308,7 +308,7 @@ defObj('fi_glass',{w:2,h:1,solid:true,light:{x:16,y:-40,r:76,c:'#a8e8e8',a:.7,fl
     // the light that is still running up it
     const w=bolt.p>=0?bolt.p:(t%260)/40;for(const[q,a,,d]of BOLT){const k=1-Math.abs(d-w)*(bolt.p>=0?.55:.9);if(k<=0)continue;g.globalAlpha=k*(bolt.p>=0?.95:.5);g.fillStyle=d>=3?'#e8c8ff':'#c8fff8';for(let i=1;i<q.length;i++)for(let n=0;n<=6;n++){const u=lerp(q[i-1][0],q[i][0],n/6),v=lerp(q[i-1][1],q[i][1],n/6),s=Math.max(1,Math.round(a*.8));g.fillRect(Math.round(X0+u-s/2),Math.round(Y0+v-s/2),s,s);}}
     g.globalAlpha=1;g.fillStyle='#ffffff';for(let i=0;i<5;i++){const c=(t+i*47)%150;if(c>16)continue;const[q]=BOLT[(Math.floor((t+i*47)/150)*7+i*5)%BOLT.length],u=Math.round(X0+q[2][0]),v=Math.round(Y0+q[2][1]),s=c<5||c>11?1:2;g.fillRect(u-s,v,s*2+1,1);g.fillRect(u,v-s,1,s*2+1);}g.restore();}});
-async function ringOut(s,notes,gap){for(let i=0;i<notes.length;i++)s.sfx('bell',{v:.55,r:pitch(notes[i]),in:i*gap});for(bolt.p=0;bolt.p<7;bolt.p+=Test.fast?3:.07)await s.wait(1);bolt.p=-1;}
+async function ringOut(s,notes,gap){for(let i=0;i<notes.length;i++)s.sfx('bell',{v:.55,r:pitch(notes[i]),in:i*gap,tune:1});for(bolt.p=0;bolt.p<7;bolt.p+=Test.fast?3:.07)await s.wait(1);bolt.p=-1;}
 extendMap('antlionpit',{objects:[['fi_glass',25,41,{label:'Look',talk:async s=>{const c=await s.choose(null,foundIt('fi_glass')?'':'A tree of *glass*. Lightning hit the sand here and *melted* it.',['Tap it','Say hello','Just look']);
   if(c===0){await ringOut(s,[-5,0,4,7,11,12,16,19],.12);World.burst(26*TS,38*TS,'star',14,{c:'#d8fff8'});await s.read('It *rings*. Every branch is a different note.');}
   else if(c===1){await ringOut(s,[7,3,19,15],.34);await s.read('It says hello *back*. It sounds better when the glass does it.');}
@@ -402,7 +402,7 @@ const WALTZ=[0,7,7,4,7,7,5,9,9,-1,5,5,0,7,7,4,12,12,11,7,9,12,12,12];
 const nudge=o=>{const n=!!(Input.held('a')||Input.held('b')||Input.hold),r=n&&o.was===false;o.was=n;return r;};
 async function judge(s){const J=(id,n,t)=>s.say(id,t,{pic:'bug:'+id,name:n}),first=!foundIt('fi_skate');
   if(first)await J('ladybug','LADYBUG JUDGE',"*Finally!* The fourth judge. You're late. *Sit.*");
-  s.place('player',28,43,'down');s.music(null);await s.wait(20);const N=Test.fast?8:430,hand={};for(skate.t=0;skate.t<N;skate.t++){if(nudge(hand)&&skate.t!==300)skate.t=skate.t<300?300:N-1;const q=skate.t;if(q%15===0&&q<380)Sfx('bell',{v:.35,r:pitch(WALTZ[(q/15)%24]-5)});if(q===230)Sfx('whoosh');if(q===300){Sfx('splash');Sfx('bump',{in:.05});World.burst(CXP-34,CYP,'drop',14,{c:'#c8f0ff'});}if(q===384)Sfx('applause');await s.wait(1);}
+  s.place('player',28,43,'down');s.music(null);await s.wait(20);const N=Test.fast?8:430,hand={};for(skate.t=0;skate.t<N;skate.t++){if(nudge(hand)&&skate.t!==300)skate.t=skate.t<300?300:N-1;const q=skate.t;if(q%15===0&&q<380)Sfx('bell',{v:.35,r:pitch(WALTZ[(q/15)%24]-5),tune:1});if(q===230)Sfx('whoosh');if(q===300){Sfx('splash');Sfx('bump',{in:.05});World.burst(CXP-34,CYP,'drop',14,{c:'#c8f0ff'});}if(q===384)Sfx('applause');await s.wait(1);}
   skate.t=429;skate.cards=[9,7,8];s.sfx('ding');await s.wait(30);const c=await s.choose(null,first?'One of them *fell*. What do you hold up?':'',['A *10*','A *3*','A drawing of a duck']);skate.mine=[10,3,'duck'][c]||10;s.sfx('paper');await s.wait(40);
   if(c===1){await J('mantis','MANTIS JUDGE','A *three?* I like you. You are *mean*.');}
   else if(c===2){await J('pillbug','PILLBUG JUDGE','Is that a *DUCK?!*');s.sfx('splash');s.sfx('escape');for(skate.flee=1;skate.flee<80;skate.flee+=Test.fast?40:1)await s.wait(1);if(first)await s.read('Ducks *eat* skaters.');}
@@ -429,7 +429,7 @@ defHappening('fi_mirage',{maps:['wreckage','joadsrest'],if:hotDay,name:'THE LEMO
   note:'You saw a lemonade stand in the middle of the desert. It was a mirage. The lemonade was very good.',
   run(h){const a=h.spot({min:4,max:8,open:true,ok:(x,y)=>World.free(x+1,y)});if(!a)return false;const st={k:1},t=h.thing('fi_mirage',a[0],a[1],{st,label:'Order',talk:async s=>{await s.read('Your hand goes right *through* it.');
     for(;st.k>0;st.k-=Test.fast?.5:.018)await s.wait(1);st.k=0;h.unthing(t);await s.wait(60);const p=World.player,cup=h.thing('fi_lemonade',p.x,p.y,{});s.sfx('ding');p.dir='down';await s.wait(30);
-    if(await s.yes(null,'...You are holding a glass of *lemonade*.','Drink it','Put it back')){h.unthing(cup);s.sfx('drip');s.sfx('eat',{in:.15});await s.wait(20);s.heal();s.sfx('heal');await s.read("It's the *best* lemonade you ever had.");}else{h.unthing(cup);p.dir='up';await s.read('A voice says *"Thank you."*');}await h.seen(s,'fi_mirage');}});}});
+    if(await s.yes(null,'...You are holding a glass of *lemonade*.','Drink it','Put it back')){h.unthing(cup);s.sfx('drip');s.sfx('eat',{in:.15});await s.wait(20);s.heal();await s.read("It's the *best* lemonade you ever had.");}else{h.unthing(cup);p.dir='up';await s.read('A voice says *"Thank you."*');}await h.seen(s,'fi_mirage');}});}});
 
 // ── the bees have been working on this ──
 // One very big bee, made of a hundred small ones. Y and B are its body (the stripes go by column), W its wings, H its head, e the eye, f the feelers, p the leg it waves with.

@@ -771,7 +771,7 @@ async function chairTalk(s){
 async function spudTalk(s){await s.read(R('c13_sound')?'You\'ve seen that bite before. In buns. In lettuces. In your *hat*.':'One boiled potato. No *salt*. There\'s a card. *"Salt: by appointment."*');}
 
 // ══ 4. AWAY ═══════════════════════════════════════════════════
-const HN=['F5','C6','D6','A5','G5'];HN.forEach((n,i)=>defJingle('c13_h'+i,{bpm:96,key:'F',vol:1.1,tracks:{a:{inst:'glass',vol:.5,verb:.5},b:{inst:'hum',vol:.34,verb:.5}},A:{bars:1,ch:'F',a:n+':6 . .',b:n.replace(/\d/,d=>d-1)+':6 . .'},form:['A']},{}));
+const HN=['F5','C6','D6','A5','G5'];HN.forEach((n,i)=>defJingle('c13_h'+i,{bpm:96,key:'F',vol:1.1,tracks:{a:{inst:'glass',vol:.5,verb:.5},b:{inst:'hum',vol:.34,verb:.5}},A:{bars:1,ch:'F',a:n+':6 . .',b:n.replace(/\d/,d=>d-1)+':6 . .'},form:['A']},{tune:true,duck:1.3}));
 const typName=()=>flag('c13_typ')?'ch13_typ2':'ch13_typ';
 defMap('quietaway',{
   name:'AWAY',theme:'ch13_away',music:'mosswick',bg:'lab',nofollow:true,nohatch:true,start:[19,25],startDir:'up',gates:{door:[19,25]},rows:R13.away,light:'#e8c8a8',

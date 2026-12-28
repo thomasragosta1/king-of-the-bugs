@@ -439,7 +439,7 @@ async function c5Giant(s){
     events:[{when:'start',do:async ui=>{await ui.say(null,'Jesse holds up a sandwich wrapper. It says *YOU GOT THIS!*');}},{when:'hp',index:2,below:.55,once:true,do:async ui=>{await ui.say(null,'The other side says *DUCK!*');}}]});
   s.despawn('null5');await s.wait(16);
   // and then somebody turns over
-  s.sfx('buzz',{vol:.4});await s.wait(20);await s.say('ch05_north','Is it *morning?*');
+  s.sfx('buzz',{v:.4});await s.wait(20);await s.say('ch05_north','Is it *morning?*');
   await s.emote('jesse','!',30);await s.say('jesse','I heard that. I heard *me!*');s.sfx('buzz');
   const HX=12.5*16,HY=26*16;s.pan(13,27,40);setFlag('c5_bloom');World.quietTo=0;CH5.hole=[HX,HY,4];s.sfx('bloom');s.flash('#fff8d8',24);s.refresh();s.hum&&s.hum(0);
   await s.wait(4);const fast=typeof Test!=='undefined'&&Test.fast;for(let r=4;r<430;r+=fast?60:3.4){CH5.hole=[HX,HY,r];if(!fast&&Math.floor(r)%5<2){const a=rnd(TAU5),q=Math.min(r,120);World.burst(HX+Math.cos(a)*q,HY+Math.sin(a)*q*.8,pick(['leaf','spark','note']),3,{c:pick(['#f8d048','#f06080','#70d0f8','#90e060','#fff'])});}await s.wait(1);}CH5.hole=0;CH5.mask=null;
@@ -816,7 +816,7 @@ async function c5Matron(s){const M='ch05_matron',G1='ch05_grub';
 async function c5Panto(s){
   const M='ch05_mabel',F='c5pf',B='c5pb',A={name:'A BEE',pic:'bug:ch05_panto'},O={name:'THE OTHER END',pic:null};
   const f=s.spawn({id:F,sprite:'ch05pf',x:20,y:38,dir:'right'}),b=s.spawn({id:B,sprite:'ch05pb',x:18,y:38,dir:'right'});f.solid=b.solid=false;f.py=b.py=39*16;
-  const both=async(n,F,B)=>{const L=[[f,F],[b,B]].filter(q=>q[1]).map(([e,[x,y]])=>({e,x,y,X:e.px,Y:e.py}));for(const q of L)q.e.moving=true;for(let i=1;i<=n;i++){for(const{e,x,y,X,Y}of L){e.px=lerp(X,x*16,i/n);e.py=lerp(Y,y*16,i/n);}if(i%9===0)s.sfx('step',{vol:.6});await s.wait(1);}for(const{e,x,y}of L){e.x=x;e.y=y;e.moving=false;}};
+  const both=async(n,F,B)=>{const L=[[f,F],[b,B]].filter(q=>q[1]).map(([e,[x,y]])=>({e,x,y,X:e.px,Y:e.py}));for(const q of L)q.e.moving=true;for(let i=1;i<=n;i++){for(const{e,x,y,X,Y}of L){e.px=lerp(X,x*16,i/n);e.py=lerp(Y,y*16,i/n);}if(i%9===0)s.sfx('step',{v:.6});await s.wait(1);}for(const{e,x,y}of L){e.x=x;e.y=y;e.moving=false;}};
   s.music('swatco');s.face('player','left');s.face(M,'left');await both(56,[20,34],[18,34]);s.sfx('ding');
   await s.say(F,'Buzz. We are *one* bee.',A);await s.say(M,'Six legs. And look at those *shoulders!* In you go, sir.');
   World.panTo(20,29,40);await both(44,[20,29],[18,29]);s.music(null);CH5.stare=[19,29];await s.wait(40);
@@ -975,7 +975,7 @@ async function c5Queen(s){const Q='queenbee',E='queen';
     setFlag('c5_q1');s.music(null);await s.say(Q,'Well! I don\'t hand out crests for being *nice*.');}
   else{const q=World.ent(E);if(q){q.y=7;q.fy=7;q.py=7*16;}await s.say(Q,hasCrest('honey')?'Now. Where *were* we, dear?':'Back again? *Good*. I just sat down.');}
   if(!hasCrest('honey')){await s.battle({name:'THE QUEEN BEE',sprite:'bug:queenbee',who:Q,team:[['honeybee',26],['ladybug',25],['treehopper',24],['aphid',24],['honeybee',24],['queenbee',27]],bg:'sanctum',music:'boss',boss:true,money:1500,lose:'Oh, *well done*, dear.',
-    events:[{when:'hp',index:5,below:.62,once:true,do:async ui=>{ui.sfx('heal');ui.burst('foe',['#fff8e0','#f8d048'],30);await ui.heal('foe',.3);await ui.msg('The attendants brought her a little cup of royal jelly!');}},
+    events:[{when:'hp',index:5,below:.62,once:true,do:async ui=>{ui.burst('foe',['#fff8e0','#f8d048'],30);await ui.heal('foe',.3);await ui.msg('The attendants brought her a little cup of royal jelly!');}},
       {when:'hp',index:5,below:.3,once:true,do:async ui=>{ui.music('hum');ui.flash('#ffd060',14);ui.shake(3,50);await ui.msg('Forty thousand bees begin to hum. You can feel it in your *teeth*.');ui.stage('foe',{atk:1});ui.hum(30);}}]});
   await s.crest('honey');}
   // the bee line

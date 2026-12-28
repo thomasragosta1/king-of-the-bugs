@@ -208,7 +208,7 @@ defFind('fi_boat',{map:'fi_seaside',at:[4,8],name:'THE UNSINKABLE',pic:()=>BOAT(
 
 // ═════════════ 4. THE FROG PIANO ═════════════
 const FY=39,FX0=31,NOTES=['C4','D4','E4','F4','G4','A4','B4','C5'];
-NOTES.forEach((n,i)=>defJingle('fi_frog'+i,{bpm:120,key:'C',vol:1.2,duck:1.6,tracks:{a:{inst:'pulse12',vol:.42,verb:.2},b:{inst:'hum',vol:.5,verb:.25}},A:{bars:1,ch:'C',a:n+"' . /"+n+':4 .:10',b:n+"' . /"+n+':5 .:9'},form:['A']},{duck:1.2}));
+NOTES.forEach((n,i)=>defJingle('fi_frog'+i,{bpm:120,key:'C',vol:1.2,duck:1.6,tracks:{a:{inst:'pulse12',vol:.42,verb:.2},b:{inst:'hum',vol:.5,verb:.25}},A:{bars:1,ch:'C',a:n+"' . /"+n+':4 .:10',b:n+"' . /"+n+':5 .:9'},form:['A']},{tune:true,duck:1.2}));
 const FROGC=['#4a9a4c','#5aa848','#78b048','#94b844','#58b070','#48a888','#60b8a0','#8cc850'];
 /** Eight frogs, four pictures each: looking, blinking, singing with a full throat, letting go */
 const FROG=NOTES.map((_,i)=>frames(4,30,30,(p,f)=>{const k=1-i*.075,c=ramp(FROGC[i]),b=ramp(mixHex(FROGC[i],'#f4f0c0',.72)),cx=15,by=25,rx=8.6*k,ry=7*k,big=f===2;

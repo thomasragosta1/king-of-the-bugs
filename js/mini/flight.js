@@ -187,7 +187,7 @@
       this.things=this.things.filter(o=>!o.off&&o.y<PH+40&&o.x<PW+40);
       // stamps drift, then come when called
       for(const q of this.picks){q.t++;const dx=this.x-q.x,dy=this.y-q.y,l=Math.hypot(dx,dy)||1,pull=this.warp>0||q.t>46?1:l<52?.8:0;if(pull&&q.t>10){q.vx+=dx/l*pull*.8;q.vy+=dy/l*pull*.8;q.vx*=.9;q.vy*=.9;}else{q.vx*=.96;q.vy=q.vy*.96+.03;}q.x+=q.vx;q.y+=q.vy;
-        if(l<15){q.off=true;if(q.heart){this.hearts=Math.min(this.maxH,this.hearts+1);this.pop(q.x,q.y-10,'FIXED!','#ff9ab0',22);Sfx('heal');}else{this.got++;this.link();this.gain(10,undefined);Sfx('coin',{v:.5,r:1+Math.min(18,this.charge)*.045});if(this.charge<FULL&&!this.warp&&++this.charge===FULL){Sfx('powerup');this.burst(BTN.x,BTN.y,18,{v:2.4,g:0,c:['#40b8ff','#c8f4ff']});if(!this.heard){this.heard=true;this.say('alien_eng',HUM,170);}}}}}
+        if(l<15){q.off=true;if(q.heart){this.hearts=Math.min(this.maxH,this.hearts+1);this.pop(q.x,q.y-10,'FIXED!','#ff9ab0',22);Sfx('mend');}else{this.got++;this.link();this.gain(10,undefined);Sfx('coin',{v:.5,r:1+Math.min(18,this.charge)*.045});if(this.charge<FULL&&!this.warp&&++this.charge===FULL){Sfx('powerup');this.burst(BTN.x,BTN.y,18,{v:2.4,g:0,c:['#40b8ff','#c8f4ff']});if(!this.heard){this.heard=true;this.say('alien_eng',HUM,170);}}}}}
       this.picks=this.picks.filter(q=>!q.off&&q.y<PH+30);
     },
     /** A PAID sticker lands on something. */

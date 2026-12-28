@@ -208,7 +208,7 @@ Scenes.register('ch06_crane',{
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
     if(Dialog.active)return;if(Input.pressed('b')&&this.mode==='fly'){this.pause();return;}
     this.lt++;this.mt++;this.lost=this.mode==='won'?0:(this.lost||0)+1;let ax=0;if(Input.held('left'))ax--;if(Input.held('right'))ax++;const hold=Input.hold,was=this.hf||0;this.hf=hold?was+1:0;if(hold&&!ax&&(Input.drag||this.hf>10)){const d=hold.x/2+this.cam-this.x;if(Math.abs(d)>6)ax=Math.sign(d);}
-    const tap=was>10?null:Input.tap;if(this.mode==='fly'){this.v=clamp(this.v+ax*.16,-2.6,2.6);if(!ax)this.v*=.93;if(Input.pressed('a')||(tap&&tap.y<GH-28)){Input.tap=null;this.mode='down';this.mt=0;this.v*=.2;Sfx('hum');}}else this.v*=.85;
+    const tap=was>10?null:Input.tap;if(this.mode==='fly'){this.v=clamp(this.v+ax*.16,-2.6,2.6);if(!ax)this.v*=.93;if(Input.pressed('a')||(tap&&tap.y<GH-28)){Input.tap=null;this.mode='down';this.mt=0;this.v*=.2;Sfx('hum5');}}else this.v*=.85;
     this.x=clamp(this.x+this.v,30,WW-30);if(this.x<=30||this.x>=WW-30)this.v=0;this.cam=lerp(this.cam,clamp(this.x-120+this.v*14,0,WW-240),.09);
     for(const o of this.things){if(o===this.held||o.gone)continue;if(o.k==='p2'){o.x+=.32*o.dir;if(Math.abs(o.x-o.hx)>34)o.dir*=-1;}if(o.k==='p3'){if(o.z<=0&&this.t%50===0){o.vz=2.5;o.dir=chance(.5)?1:-1;if(Math.abs(o.x-o.hx)>30)o.dir=Math.sign(o.hx-o.x);}if(o.vz||o.z>0){o.z+=o.vz;o.vz-=.13;o.x+=o.dir*.5;if(o.z<=0){o.z=0;o.vz=0;}}}}
     if(this.mode==='down'&&this.mt>=22){let best=null,bd=17;for(const o of this.things){const d=Math.abs(o.x-this.x);if(!o.gone&&d<bd){bd=d;best=o;}}this.pulls++;this.mode='up';this.mt=0;this.held=best;if(best){best.lift=0;Sfx('spot');}else{Sfx('grass');this.say('none');}}

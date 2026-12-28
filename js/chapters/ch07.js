@@ -68,7 +68,7 @@ function huntUpdate(){
   if(b!==Hunt.band){const up=b>Hunt.band,c=riding()?World.player:World.ent('camel')||World.ent('steinbeck');if(c)c.emote={k:up?['...','?','note','!','heart'][b]:['zzz','...','...','?','!'][b],t:44};
     if(b===4){Sfx('ding');if(c){c.vz=2.2;c.z=.01;}Input.buzz&&Input.buzz(20);}Hunt.band=b;Hunt.pop=10;}
   if(Hunt.pop)Hunt.pop--;
-  const gap=[110,80,54,30,15][b];if(++Hunt.ping>=gap){Hunt.ping=0;Hunt.pulse=1;Sfx('blip',{pitch:.6+b*.22,v:.3+b*.08});}
+  const gap=[110,80,54,30,15][b];if(++Hunt.ping>=gap){Hunt.ping=0;Hunt.pulse=1;Sfx('blip',{r:.6+b*.22,v:.3+b*.08,must:1});}
   Hunt.pulse=Math.max(0,Hunt.pulse-.045);
 }
 /** The engine only draws thought bubbles for people on the map, not for whoever is walking behind you. Steinbeck has a lot of thoughts. */
@@ -164,8 +164,8 @@ const got=async(s,id,t)=>{s.give(id,1,{quiet:true});await s.show('ch07_'+(Show.i
 const PIECES=[
   async s=>{await got(s,'metal','A *cup holder!* The tea is still *hot*.');s.sfx('eat');s.heal();},
   async s=>{
-    const cam=World.ent('camel');for(let k=0;k<2;k++){s.sfx('honk');s.shake(3,10);await s.wait(18);if(cam){cam.emote={k:['!','anger'][k],t:30};cam.vz=2;cam.z=.01;s.sfx('honk',{pitch:.7+k*.1});await s.wait(16);}}
-    s.sfx('honk',{pitch:1.3,v:.25});await got(s,'orb','The *horn!* Far away, somebody honks *back*.');
+    const cam=World.ent('camel');for(let k=0;k<2;k++){s.sfx('honk');s.shake(3,10);await s.wait(18);if(cam){cam.emote={k:['!','anger'][k],t:30};cam.vz=2;cam.z=.01;s.sfx('honk',{r:.7+k*.1});await s.wait(16);}}
+    s.sfx('honk',{r:1.3,v:.25});await got(s,'orb','The *horn!* Far away, somebody honks *back*.');
   },
   async s=>got(s,'wire','*Seat four*. The cushion says *DOC*.'),
   async s=>{s.sfx('engine');s.shake(2,20);await got(s,'metal','The *autopilot!* It drives into a *rock*, very pleased.');},
@@ -232,7 +232,7 @@ const Honk={busy:0,cool:0,n:0};
 function honkUpdate(){
   if(Script.running||Dialog.active)Honk.busy=12;else if(Honk.busy)Honk.busy--;if(Honk.cool)Honk.cool--;
   if(!riding()||Honk.busy||World.promptAt)return;World.prompt='Honk';if(!Input.pressed('a')||Honk.cool)return;
-  Honk.cool=26;Honk.n++;const p=World.player;Sfx('honk',{pitch:.92+(Honk.n%3)*.08});Fx.shake(2,8);p.vz=1.8;p.z=.01;World.burst(p.px+8,p.py-22,'note',3);
+  Honk.cool=26;Honk.n++;const p=World.player;Sfx('honk',{r:.92+(Honk.n%3)*.08});Fx.shake(2,8);p.vz=1.8;p.z=.01;World.burst(p.px+8,p.py-22,'note',3);
   for(const e of World.ents){if(Math.hypot(e.x-p.x,e.y-p.y)>8)continue;if(e.kind==='bug'){e.mood='shy';e.vz=3;e.z=.01;}else if(!e.z){e.vz=2.4;e.z=.01;e.emote={k:{rax:'anger',zara:'!',felix:'heart'}[e.id]||'!',t:40};}}
 }
 async function mount(s){
@@ -460,7 +460,7 @@ defMap('wreckage',{
   async onEnter(s){if(!flag('c7_woke'))await wake(s);s.rest('wreckage',14,43,'down');
     if(Q('c7_pit')&&riding()&&!flag('c7_ride2')){setFlag('c7_ride2');s.sfx('bounce');}},
 });
-async function campRest(s){s.sfx('heal');s.heal();await s.read('You sit by the fire. Everybody feels *better*.');}
+async function campRest(s){s.heal();await s.read('You sit by the fire. Everybody feels *better*.');}
 async function felixTalk(s){
   if(Q('c7_truck'))return driveOff(s);
   await s.say('felix',`I'm not hugging it, I'm *measuring* it. One part fell *${fell()}!*`);
@@ -644,7 +644,7 @@ async function restJoad(s){
   if(Q('c7_fire'))return campfire(s);
   if(Q('c7_bed'))return s.say('joad','Bed. Big tent, *north* side of the lake.');
   if(flag('gameDone'))return s.say('joad',"They made me mayor. Don't tell them I *know*.");
-  s.heal();s.sfx('heal');
+  s.heal();
   await s.say('joad',DONE()?'Morning. Evening. One of them.':'Rax found your hole. *South* to the wreck, then *east*, past the bones.');
 }
 
@@ -759,7 +759,7 @@ tent('joadtent',"JOAD'S BIG TENT",{back:[18,13],objects:[...lamps(5,8),['ch07_se
 defObj('ch07_cushions',{w:3,h:2,size:[48,34],art(p){const cs=['#d86048','#3f9c94','#e8b840','#7a58b0','#e8e0d0'];p.ell(24,24,22,8,'#8a3c4c');p.ell(24,22,21,7,'#b85060');[[10,18,2],[20,13,0],[31,14,1],[39,19,3],[25,21,4]].forEach(([x,y,c])=>{p.ell(x,y,7,5,cs[c]);p.ell(x-1,y-2,4,1.6,mixHex(cs[c],'#ffffff',.35));p.set(x,y,mixHex(cs[c],'#000000',.35));});p.outline('auto');}});
 
 async function sleepHere(s){
-  if(!Q('c7_bed')){if(await s.yes(null,'A heap of cushions the size of a boat. Lie down?','Yes','Not now')){await s.fadeOut(20);s.sfx('heal');s.heal();s.rest('joadtent',5,5,'down');await s.wait(30);await s.fadeIn(20);}return;}
+  if(!Q('c7_bed')){if(await s.yes(null,'A heap of cushions the size of a boat. Lie down?','Yes','Not now')){await s.fadeOut(20);s.heal();s.rest('joadtent',5,5,'down');await s.wait(30);await s.fadeIn(20);}return;}
   await s.fadeOut(40);s.music(null);s.heal();s.rest('joadtent',5,5,'down');s.sfx('hum');await s.wait(30);
   s.quest('c7_pit');World.refresh();s.spawn({id:'zara2',sprite:'zara',name:'DUNE SCOUT ZARA',x:5,y:6,dir:'up'});s.place('player',5,5,'down');await s.fadeIn(30);s.mapMusic();
   await s.say('zara','Up! Rax *fell* in your hole! *South* to the wreck, then *east!*');
@@ -947,7 +947,7 @@ defObj('ch07_drum',{w:1,h:1,size:[18,18],solid:true,low:true,label:'Stomp',talk:
 defObj('ch07_back',{w:3,h:1,low:true,label:'Talk',draw(){},talk:s=>s.say('oldant','Wrong end.')});
 /** A horn from something large. Whoever shouts into it is heard on the rim. */
 defObj('ch07_horn',{w:1,h:1,size:[26,28],solid:true,label:'Shout',art(p){const B=ramp('#e0cca0');p.ell(12,25,8,2.4,'#8a5a38');p.ball(8,24,4,2.6,'#a87850');p.ball(15,24,4.4,2.8,'#b88858');p.limb([[4,21],[8,23],[13,21],[17,15],[18,9]],1.2,4.4,B);p.clip();for(const[x,y]of[[8,22],[12,21],[15,17]])p.line(x-2,y-3,x+2,y+3,B[1]);p.unclip();p.ell(19,6,6,3.6,B[3]);p.ell(19,5.6,4.4,2.4,'#5a3828');p.ell(19,6.4,3,1.2,'#7a5038');p.outline('auto');},
-  talk:async s=>{s.sfx('horn',{pitch:.7});World.burst(World.player.px+8,World.player.py-4,'note',5,{c:'#fff4cc'});await s.wait(24);await hint(s,World.player.x<14?1:2,'ZARA, YELLING');}});
+  talk:async s=>{s.sfx('horn',{r:.7});World.burst(World.player.px+8,World.player.py-4,'note',5,{c:'#fff4cc'});await s.wait(24);await hint(s,World.player.x<14?1:2,'ZARA, YELLING');}});
 
 // ── the sand and what it does to you ──
 /** p: how far it has run, v: how fast right now (minus = turned round), brake: frames it is still slowing down, go: a ride is on, n: tiles so far, hit: the drum that was stomped on */
@@ -964,7 +964,7 @@ function pitTick(){
   const g=Sand.grip;if(g){if(--g.n>0&&(g.d&&Input.dir()===g.d||g.hold&&Input.hold))World.lock=2;else Sand.grip=null;}
   if(p.push>3&&!calm()&&[[0,0],...DIRN.map(d=>DIRS[d])].some(d=>PIT.flow(p.x+d[0],p.y+d[1])))p.push=3;   // elsewhere, leaning on a wall slides you round its corner. In the sand, or right beside it, that would be a move nobody asked for
   if(!p.moving){const d=PIT.carries(p.x,p.y);
-    if(Sand.go){if(d){const n=Sand.n++;World.tryStep(p,d,Test.fast?1:n<2?6:n<6?4:3,true);Sand.d=d;p.dir=DIRN[n%4];p.run=false;if(n%2===0)World.burst(p.px+8,p.py+14,'dust',2,{c:'#fff0c0'});if(n%11===1)Sfx('wind',{v:.5,pitch:1+n*.035});}
+    if(Sand.go){if(d){const n=Sand.n++;World.tryStep(p,d,Test.fast?1:n<2?6:n<6?4:3,true);Sand.d=d;p.dir=DIRN[n%4];p.run=false;if(n%2===0)World.burst(p.px+8,p.py+14,'dust',2,{c:'#fff0c0'});if(n%11===1)Sfx('wind',{v:.5,r:1+n*.035});}
       else{const r=Sand.go;Sand.go=null;r();}}
     else if(d&&!Script.running)Script.run(slide);}
   pitCam();
@@ -989,10 +989,10 @@ async function landed(s){
   else if(x===NEST[0]&&y===NEST[1]){s.rest('antlionpit',x,y,'up');if(!flag('c7_metant')||Sand.n>1)await oldAnt(s);else if(flag('c7_up'))await hiccup(s);}   // thrown back onto his doorstep: he hiccups by himself, so nobody is ever locked in
 }
 /** He hiccups: the sand slows down, stops, and runs back */
-async function hiccup(s){Hic.t=72;s.sfx('pop',{pitch:.5});s.shake(4,14);Sand.brake=14;await s.wait(12);setFlag('c7_up',!flag('c7_up'));s.sfx('wind',{pitch:flag('c7_up')?1.5:.9});await s.wait(4);}
+async function hiccup(s){Hic.t=72;s.sfx('pop',{r:.5});s.shake(4,14);Sand.brake=14;await s.wait(12);setFlag('c7_up',!flag('c7_up'));s.sfx('wind',{r:flag('c7_up')?1.5:.9});await s.wait(4);}
 async function stomp(s,o){
   if(calm())return s.read('It is just a rock now. It looks a little *proud*.');const first=!flag('c7_stamped');
-  await s.jump('player',2);Sand.hit={x:o.x,y:o.y,t:16};s.sfx('thud',{pitch:1.3});World.burst(o.x*TS+8,o.y*TS+6,'dust',8,{c:'#fff0c0'});
+  await s.jump('player',2);Sand.hit={x:o.x,y:o.y,t:16};s.sfx('thud',{r:1.3});World.burst(o.x*TS+8,o.y*TS+6,'dust',8,{c:'#fff0c0'});
   if(first){await s.wait(12);await s.pan(NEST[0],16,34);}
   await hiccup(s);
   if(first){setFlag('c7_stamped');await s.wait(36);const p=World.player,f=fieldAt(p.x,p.y);if(f)await s.pan(f[4]+7,f[5]+6.25,34);else await s.camBack(34);World.cam.follow=true;}
@@ -1147,9 +1147,9 @@ async function oldAnt(s){
   }
   if(!await s.yes('oldant','*Hic.* The only cure is a good *scare*. Would you?','BOO','Give me a minute')){if(flag('c7_up'))await hiccup(s);s.mapMusic();return;}   // the way down is open again
   await s.battle({name:'THE OLD ANTLION',sprite:'bug:antlion',who:'oldant',team:[['desertant',32],['darkbeetle',31],['dlocust',31],['scarab',32],['camelspider',33],['antlion',35]],bg:'pit',music:'boss',boss:true,money:1200,lose:'Oh! Oh, there it g',
-    events:[{when:'hp',index:5,below:.5,do:async ui=>{ui.sfx('pop',{pitch:.5});ui.shake(8,24);await ui.say('oldant','*Hic.* I do beg your *pardon*.');await ui.heal('foe',.12);}}]});
+    events:[{when:'hp',index:5,below:.5,do:async ui=>{ui.sfx('pop',{r:.5});ui.shake(8,24);await ui.say('oldant','*Hic.* I do beg your *pardon*.');await ui.heal('foe',.12);}}]});
   // up it comes
-  s.music(null);Hic.t=72;s.sfx('pop',{pitch:.4});s.shake(10,30);await s.wait(16);s.sfx('bounce');await s.wait(10);
+  s.music(null);Hic.t=72;s.sfx('pop',{r:.4});s.shake(10,30);await s.wait(16);s.sfx('bounce');await s.wait(10);
   await s.fadeOut(12,'#fff8e0');setFlag('c7_up',false);setFlag('c7_calm');World.refresh();s.place('player',...NEST,'up');await s.fadeIn(20);s.sfx('slam');s.shake(8,20);s.burst([22,17],'dust',30,{c:'#f8dca0',v:2.4});await s.wait(16);
   await s.say('oldant','Ah. *Down*. I had forgotten about *down*.');
   await s.pan(18,6,50);const st=World.ent('steinbeck');s.sfx('ding');if(st)await s.jump('steinbeck',4);s.sfx('chomp');
@@ -1179,7 +1179,7 @@ Scenes.register('ch07_tea',{
     if(this.state==='pour'){this.pouring=hold;if(hold)this.drops.push(0);else if(this.drops.length===0||this.touched)this.state='fall';else this.state='fall';}
     this.tilt=lerp(this.tilt,this.pouring?1:0,.25);
     for(let i=0;i<this.drops.length;i++)this.drops[i]+=6.4;
-    while(this.drops.length&&this.drops[0]>=h){this.drops.shift();this.fill+=1/120;if(this.st%9===0)Sfx('drop',{v:.25,pitch:.7+this.fill});}
+    while(this.drops.length&&this.drops[0]>=h){this.drops.shift();this.fill+=1/120;if(this.st%9===0)Sfx('drop',{v:.25,r:.7+this.fill});}
     if(this.fill>1.02&&this.state!=='over'){this.state='over';this.st=0;this.drops=[];this.pouring=false;Sfx('splash');Fx.shake(3,10);this.miss++;this.tell(pick(['That was the *rug*.','The table got some, too.','It is a cup. Not a *bath*.']));}
     if(this.state==='fall'&&!this.drops.length){this.st=0;if(this.fill>=this.LO&&this.fill<=this.HI){this.state='good';Sfx('ding');this.tell(['Good. Now from *higher*.','Good. Now from the *ladder*.','*Oh.*'][this.round]);}
       else{this.state='bad';this.miss++;Sfx('deny');this.tell(this.fill<this.LO?pick(['Is that a cup of tea or a *rumor*?','Joad will think we are *poor*.']):'And *more* tea is still on its way down.');}}

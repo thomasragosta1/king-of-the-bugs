@@ -189,7 +189,7 @@ const PIPE=i=>findArt('fi_drainpipe'+i,24,116,p=>{const r=ramp(PC[i]),h=108-i*8;
 const pipeX=i=>9+i*28;
 Scenes.register('fi_drain',{
   enter(){Object.assign(this,{sel:0,hit:Array(8).fill(0),bits:[],tune:[],echo:null,eye:0,say:'',sayT:0,times:0,done:0});},
-  strike(i,soft){this.hit[i]=16;Sfx('bell',{r:.5*2**(NOTES[i]/12),v:soft?.55:.9});for(let k=0;k<5;k++)this.bits.push({x:pipeX(i)+12,y:24+i*8,vx:rnd(-1,1),vy:rnd(-1.6,-.5),t:0,c:k%2?PC[i]:'#c8f4ff'});this.bits.push({x:pipeX(i)+12,y:18+i*8,vx:.2,vy:-.7,t:0,n:1,c:'#fff8d0'});},
+  strike(i,soft){this.hit[i]=16;Sfx('bell',{r:.5*2**(NOTES[i]/12),v:soft?.55:.9,tune:1});for(let k=0;k<5;k++)this.bits.push({x:pipeX(i)+12,y:24+i*8,vx:rnd(-1,1),vy:rnd(-1.6,-.5),t:0,c:k%2?PC[i]:'#c8f4ff'});this.bits.push({x:pipeX(i)+12,y:18+i*8,vx:.2,vy:-.7,t:0,n:1,c:'#fff8d0'});},
   play(i){this.sel=i;this.strike(i);if(this.echo)return;this.tune.push(i);if(this.tune.length>=8){this.echo={at:0,l:this.tune.slice(-8),bad:this.times?-1:5};this.tune=[];}},
   update(){for(let i=0;i<8;i++)if(this.hit[i])this.hit[i]--;for(const q of this.bits){q.t++;q.x+=q.vx;q.y+=q.vy;if(!q.n)q.vy+=.09;}this.bits=this.bits.filter(q=>q.t<34);if(this.sayT)this.sayT--;
     if(this.echo){const e=this.echo;e.at++;this.eye=Math.min(1,this.eye+.05);const g=fast()?2:20,k=Math.floor((e.at-50)/g);if(e.at>=50&&(e.at-50)%g===0){if(k<8)this.strike(k===e.bad?(e.l[k]+3)%8:e.l[k],true);else if(k===9){this.say=e.bad<0?'(It got every note right. You clap.)':'...Sorry. That was wrong.';this.sayT=170;if(e.bad<0)Sfx('applause',{v:.5});else Sfx('drip');this.times++;this.done=1;}else if(k>=17){this.echo=null;if(fast())Scenes.pop({done:1});}}}

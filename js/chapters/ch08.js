@@ -566,10 +566,10 @@ async function labIntro(s){
   await s.say('felix','It\'s dead. I even *sang* to it.');
   if(hasKing()){
     s.spawn({id:'roly',bugSprite:'pillbug',x:World.player.x+1,y:World.player.y,dir:'right'});await s.walk('roly',[19,8],{speed:12});
-    s.sfx('hum');await s.hum(70);
+    await s.hum(70);
     await s.emote('felix','!');await s.say('felix','It\'s *on!* ...Hello, small person. What did *you* do?');
     await s.read('The pillbug has found a cookie.');s.despawn('roly');
-  }else{s.sfx('hum');await s.hum(50);await s.say('felix','Oh! It\'s *on*. It was waiting for you, I think.');}
+  }else{await s.hum(50);await s.say('felix','Oh! It\'s *on*. It was waiting for you, I think.');}
   setFlag('c8_felix');await s.camBack(20);
   s.face('felix','player');await s.say('felix','Now the ship needs her *crew*: three aliens, in disguise. One drives a *taxi*. Ask *Denise*, *west* of here, past the *Bug Dome*.');
   s.bars(false);s.quest('c8_crew');

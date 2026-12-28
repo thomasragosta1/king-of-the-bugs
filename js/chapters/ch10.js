@@ -703,7 +703,7 @@ const has=k=>!!flag(k),R=id=>questReached(id),Q=id=>G.quest===id,DONE=()=>has('c
 const L=(a,b,c,d)=>OVER()&&d?d:has('c10_crest')&&c?c:R('c10_army')&&b?b:a;
 const small=()=>has('c10_small')&&!R('c12');
 /** A little tune on one instrument. Used by the choir, and once by something in your bag. */
-const tune=async(s,ns,snd='chime',gap=14)=>{for(const n of ns){if(n)s.sfx(snd,{r:Math.pow(2,n/12)});await s.wait(gap);}};
+const tune=async(s,ns,snd='chime',gap=14)=>{for(const n of ns){if(n)s.sfx(snd,{r:Math.pow(2,n/12),tune:1});await s.wait(gap);}};
 /** King, or whoever is in the bag that night. Never says his name out loud: that is chapter 11's job. */
 const pill=()=>(G.party||[]).concat(G.box||[]).find(b=>b&&b.key==='king')||(G.party||[]).find(b=>b&&b.id==='pillbug');
 defQuest('c10',{text:'See the ship, in the village pond',map:'mosswick',at:'cmd10'});
@@ -925,7 +925,7 @@ async function busTalk(s){
   s.bars(true);await s.pan(48,21,30);
   await s.say('conductor','*NUMBER 9!* Plaza! Formica! *NOT GOING!*');
   await s.say('millicent','A hundred and sixty-two feet, dear. A hundred and sixty-one *boots*.');
-  s.heal();s.sfx('heal');s.burst('player','heart',10);
+  s.heal();s.burst('player','heart',10);
   await s.say('conductor','Ask Mr. *Tenpenny!* In the big *red shoe!* *South* of the plaza, then *west!*');
   await s.camBack(24);s.bars(false);s.quest('c10_shoe');
 }
@@ -1153,13 +1153,13 @@ CAST.van10={name:'THE VANGUARD',sprite:'bug:armyant',v:.6};
 async function bridgeScene(s){
   if(!has('c10_siege1'))s.flag('c10_siege1',true);
   else await s.say('sergeant',`${3-FOES.filter(f=>has(f.flag)).length} to go! One at a *time!*`);
-  s.bars(true);s.heal();s.sfx('heal');s.rest('formica',30,40,'down');await s.walk('player',[30,43],{speed:10});s.face('player','down');s.music('armyants');
+  s.bars(true);s.heal();s.rest('formica',30,40,'down');await s.walk('player',[30,43],{speed:10});s.face('player','down');s.music('armyants');
   s.shake(3,40);s.sfx('swarm');await s.pan(30,56,50);await s.camBack(24);
   for(let i=0;i<3;i++){const f=FOES[i];if(has(f.flag))continue;
     s.spawn({id:f.id,sprite:f.sp==='bullet'?'c10:bullet:helmet':i===2?'c10:armyant:helmet':'mini:armyant',x:30,y:51+i*2,dir:'up'});await s.walk(f.id,[30,45],{speed:7});
     await s.battle(Object.assign({who:f.id,bg:'ant',music:i===2?'boss':'trainer'},f.b));s.flag(f.flag,true);World.refresh();s.music('armyants');
     if(i<2){await s.walk(f.id,'d5',{speed:5});s.despawn(f.id);if(i===1){s.sfx('applause');await s.say('honeydew','*DRINK UP!* It\'s on the house! *The house is under ATTACK!*');}
-      s.heal();s.burst('player','heart',10);s.sfx('heal');await s.wait(16);}
+      s.heal();s.burst('player','heart',10);await s.wait(16);}
   }
   s.music(null);
   await s.say('van10','Could you ask our *General?* We just follow the ant in *front*.');
@@ -1379,7 +1379,7 @@ async function farmerTalk(s){
   if(Q('c10_carry')){
     s.bars(true);await s.say('farmer10','The four o\'clock leaf? It\'s *4:10*.');
     s.flag('c10_leaf',false);s.sfx('rustle');s.burst([30,13],'leaf',18);await s.wait(30);
-    await s.pan(8,17,60);await s.say('farmer10','This garden\'s fifty million years old. Last week it started turning *gray*.');await s.camBack(40);s.heal();s.sfx('heal');s.burst('player','heart',8);
+    await s.pan(8,17,60);await s.say('farmer10','This garden\'s fifty million years old. Last week it started turning *gray*.');await s.camBack(40);s.heal();s.burst('player','heart',8);
     await s.say('farmer10','Go look. Straight *west*. If you notice you\'re sitting down, *get up*.');
     s.bars(false);s.rest('fungusfarm',26,17,'left');s.quest('c10_farm');s.save();return;}
   if(Q('c10_farm')){await s.say('farmer10','Straight *west* along this row, right to the gray end. If you notice you\'re sitting down, *get up*.');return;}
@@ -1612,7 +1612,7 @@ async function queenTalk(s){
 }
 /** Eight crests, one tune. */
 Scenes.register('ch10_eight',{modal:true,enter(){this.f=0;this.ids=Object.keys(CRESTS).slice(0,8);},
-  update(){const f=++this.f;if(f%24===0&&f<200)Sfx('chime',{r:Math.pow(2,[0,4,7,9,7,5,4,0][Math.floor(f/24)-1]/12)});if(f>300||(Test.fast&&f>4)||(f>120&&Input.pressed('a')))Scenes.pop();},
+  update(){const f=++this.f;if(f%24===0&&f<200)Sfx('chime',{r:Math.pow(2,[0,4,7,9,7,5,4,0][Math.floor(f/24)-1]/12),tune:1});if(f>300||(Test.fast&&f>4)||(f>120&&Input.pressed('a')))Scenes.pop();},
   draw(){const f=this.f,k=clamp(f/40,0,1)*clamp((300-f)/40,0,1);X.save();X.globalAlpha=k*.8;X.fillStyle='#0c0a1c';X.fillRect(0,0,GW,GH);X.globalAlpha=k;X.imageSmoothingEnabled=false;
     this.ids.forEach((id,i)=>{const a=i/8*6.283+f*.006-1.57,R=96+Math.sin(f*.03)*5,x=240+Math.cos(a)*R,y=200+Math.sin(a)*R*.86,on=f>24*(i+1),s=on?2+Math.max(0,1-(f-24*(i+1))/20)*.9:1.6;if(on){const g=X.createRadialGradient(x,y,2,x,y,46);g.addColorStop(0,'rgba(255,240,170,.55)');g.addColorStop(1,'rgba(255,240,170,0)');X.fillStyle=g;X.fillRect(x-46,y-46,92,92);}X.globalAlpha=k*(on?1:.35);X.drawImage(CrestArt.get(id),x-16*s,y-16*s,32*s,32*s);X.globalAlpha=k;});
     if(f>210){const q=clamp((f-210)/50,0,1);X.strokeStyle='rgba(140,255,230,'+(.7*(1-q))+')';X.lineWidth=5;X.beginPath();X.arc(240,200,20+q*230,0,7);X.stroke();}

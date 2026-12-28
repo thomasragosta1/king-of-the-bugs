@@ -512,6 +512,8 @@ function jingle(name,d,v,at,sec){const now=rig.ctx.currentTime,rank=d.rank||2,m=
   for(const q of voices)if(!q.own&&q.tuned&&q.end>at)q.g.gain.setTargetAtTime(q.v*.35,at,.02);
   const p=new Player(rig,d.song,{bus:'sfx',v:v*.75,at});old.push(p);p.schedule(now+.5);if(sec===0)return;
   jin={name,rank,p,said:at+m.said,end:at+m.end};hold(now);const b=rig.band.gain;b.cancelScheduledValues(at);b.setTargetAtTime(.3,at,.02);b.setTargetAtTime(1,jin.end,.1);}
+/** The song's melody makes room while something else rings. */
+function room(at,sec){if(cur&&cur.player&&!cur.mute){const t=cur.player.top.gain;t.cancelScheduledValues(at);t.setTargetAtTime(.4,at,.012);t.setTargetAtTime(1,at+sec,.08);}}
 /** Sfx(name,{v,r,in,tune,must,duck}): see the head of this file. */
 function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sfx>0))return;const now=rig.ctx.currentTime,v=o.v===undefined?1:o.v,at=now+(o.in||0);
   if(now===clock.t&&performance.now()-clock.at>400)return;                             // the clock stands still: everything would come at once when it moves again
@@ -519,7 +521,7 @@ function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sf
   if(gap<(own?.015:.03)&&(!own||last.r===o.r))return;                                  // the same sound twice in one frame would only be louder
   const many=!own&&gap<.45?last.n+1:0,sec=o.duck===undefined?d.duck:o.duck;lastSfx[name]={at,r:o.r,n:many};
   if(d.song){if(!own)return jingle(name,d,v,at+.02,sec);
-    if(sec){if(jin&&at<jin.end){jin.p.fade(at,.1);jin=null;}notesEnd=Math.max(notesEnd,at+sec);hold(now);}
+    if(sec){if(jin&&at<jin.end){jin.p.fade(at,.1);jin=null;}notesEnd=Math.max(notesEnd,at+sec);hold(now);}else if(!d.band)room(at,shape(d.song).end*.7);
     const p=new Player(rig,d.song,{bus:d.band?'band':'sfx',v,at:at+.02});old.push(p);p.schedule(now+.5);return;}
   if(sec&&!hush(now))duck(sec);
   const L=levelOf(name),tiny=TINY.has(name),must=own||o.must||SIGNAL.has(name),tuned=pitchesOf(name).length>1,often=name==='blip'||name==='step'||name==='grass',b=sfxBuffer(rig,name);
@@ -530,8 +532,7 @@ function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sf
     if(++n>=(tiny?2:3)&&!(p.must&&n<5)){p.g.gain.cancelScheduledValues(now);p.g.gain.setTargetAtTime(0,now,.008);p.s.stop(now+.06);p.end=now;}
     else if(!tiny&&!p.must&&!p.back&&is>-24){if(at-p.at<.04&&p.is>is){if(!must&&!q.back){q.back=true;w*=.5;}}else{p.back=true;p.g.gain.setTargetAtTime(p.v*.5,at,.012);}}}}
   const s=rig.ctx.createBufferSource(),g=rig.G(w,rig.sfx);s.buffer=b;s.playbackRate.value=r;s.connect(g);s.start(o.in?at:0);s.onended=()=>g.disconnect();voices.push(Object.assign(q,{s,g,v:w}));
-  // room in the song: its melody steps back while an effect rings
-  if(!tiny&&(is>-19||tuned)&&cur&&cur.player&&!cur.mute){const t=cur.player.top.gain;t.cancelScheduledValues(at);t.setTargetAtTime(.4,at,.012);t.setTargetAtTime(1,at+Math.min(len,tuned?1.5:.8),.08);}}
+  if(!tiny&&(is>-19||tuned))room(at,Math.min(len,tuned?1.5:.8));}
 function mix(track,v,sec=.1){if(!cur)return;cur.timed=true;if(!cur.player){(cur.mix=cur.mix||{})[track]=[v,sec];return;}const c=cur.player.ch[track];if(c)c.level.gain.setTargetAtTime((c.T.vol===undefined?.5:c.T.vol)*v,rig.ctx.currentTime,Math.max(.005,sec/3));}
 function beat(){if(running()&&cur&&cur.name===want){cur.timed=true;if(!cur.player)return cur.from;const x=rig.ctx;return cur.player.beat(x.currentTime-(x.outputLatency||x.baseLatency||0));}
   return(frameNow()-wantFrame)/60/(want&&SONGS[want]?compile(want).spb:.5);}

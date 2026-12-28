@@ -150,7 +150,7 @@ const logArt=n=>art('log'+n,16,36,p=>{const L=15-n,y0=18-L,r=ramp(n%2?'#b07c48':
   const q=new Px(16,36);q.grect(2,y0+1,12,L*2-2,r,{horiz:true});q.ell(8,y0+2,5.4,2,WOOD[3]);q.ring(8,y0+2,3,1,WOOD[1]);q.rect(4,y0+6,1,L*2-12,r[4]);for(const[x,y,h]of[[9,y0+7,5],[11,18,4],[6,16+L-9,4]])q.rect(x,y,1,h,r[1]);
   q.rect(2,16,12,4,b[2]);q.rect(2,16,12,1,b[4]);q.rect(2,19,12,1,b[1]);for(const y of[y0+4,18+L-5]){q.rect(2,y,12,2,'#d8c088');q.rect(2,y+1,12,1,'#a88c58');}q.outline();p.stamp(q,0,0);p.behind=true;p.rect(3,18+L,12,2,'#1410324a');p.behind=false;});
 defObj('fi_log',{w:1,h:1,size:[16,36],flat:true,solid:false,draw(g,x,y,t,o){const n=o.o.n,h=LOG.hit[n]||0,d=h>t?Math.ceil((h-t)/5):0;g.drawImage(logArt(n)(),x,y-26+d);if(h>t){g.globalAlpha=(h-t)/14*.5;g.fillStyle='#fffbe0';g.fillRect(x+3,y-26+18-15+n+3+d,10,24-n*2);g.globalAlpha=1;}}});
-const strike=(n,v,up)=>{Sfx('ding',{r:SCALE[n]/3*(up?2:1),v});Sfx('click',{r:.5,v:v*.6});LOG.hit[n]=World.t+14;World.burst((LX+n)*TS+8,LY*TS-6,'note',up?1:2,{c:LCOL[n],v:.6,g:-.01,life:40});};
+const strike=(n,v,up)=>{Sfx('ding',{r:SCALE[n]/3*(up?2:1),v,tune:1});Sfx('click',{r:.5,v:v*.6});LOG.hit[n]=World.t+14;World.burst((LX+n)*TS+8,LY*TS-6,'note',up?1:2,{c:LCOL[n],v:.6,g:-.01,life:40});};
 const onLog=(x,y)=>y===LY&&x>=LX&&x<LX+8?x-LX:-1;
 {const m=MAPS.mossywoods,step=m.onStep,upd=m.update;
   m.onStep=function(x,y){if(step)step.call(this,x,y);const n=onLog(x,y);if(n>=0){strike(n,.9);LOG.run.push(n);return;}const r=LOG.run;if(!r.length)return;LOG.run=[];
@@ -405,7 +405,7 @@ const walker=(id,fr)=>{const[w,h,f]=WALKER[id];return art(id+fr,w,h,p=>f(p,fr))(
   if(o&&o.ent)for(let i=0;i<2;i++){const u=((t+i*34)%68)/68,X0=Math.round(x+(i?8:-6)+Math.sin(u*7)*3),Y0=Math.round(y-22-u*20);g.globalAlpha=1-u;g.fillStyle=i?'#e86a9c':'#4878d8';g.fillRect(X0,Y0-5,1,6);g.fillRect(X0-2,Y0,3,2);g.fillRect(X0+1,Y0-5,2,2);g.globalAlpha=1;}};}
 const potPic=()=>walker('fi_pot',0);
 defHappening('fi_pot',{maps:['mosswick'],weight:9,name:'THE SINGING FLOWER POT',pic:potPic,note:'A flower pot was hopping down the street, singing. You picked it up. There were five crickets under it. They stopped singing until you put it back.',
-  run(h){const a=h.spot({min:4,max:7,kind:['path','planks','pave'],open:true});if(!a)return false;h.guest({id:'fi_potG',sprite:'fi_pot',name:'FLOWER POT',label:'Look',x:a[0],y:a[1],go:'cross',speed:30,life:2600,talk:async(s,e)=>{const sing=()=>{for(let i=0;i<6;i++)Sfx('chirp',{r:[1,1.25,1.5,1.25,1.5,2][i],v:.4,in:i*.14});};sing();
+  run(h){const a=h.spot({min:4,max:7,kind:['path','planks','pave'],open:true});if(!a)return false;h.guest({id:'fi_potG',sprite:'fi_pot',name:'FLOWER POT',label:'Look',x:a[0],y:a[1],go:'cross',speed:30,life:2600,talk:async(s,e)=>{const sing=()=>{for(let i=0;i<6;i++)Sfx('chirp',{r:[1,1.25,1.5,1.25,1.5,2][i],v:.4,in:i*.14,tune:1});};sing();
     if(foundIt('fi_pot'))return s.read('The flower pot hops around your shoe. It has learned a *new* song.');
     const c=await s.choose(null,'A *flower pot* is hopping down the street. It is *singing*.',['Pick it up','Let it go'],{cancel:1});if(c){sing();await s.read('It\'s a love song. It\'s about *lettuce*.');await Happen.seen(s,'fi_pot');return;}
     Sfx('pop');e.up=true;await s.wait(60);await s.read('Five *crickets*. Nobody moves. One of them *coughs*.');e.up=false;Sfx('land',{v:.6});await s.wait(24);await s.read('*"And a one, and a two..."* says the pot.');sing();await Happen.seen(s,'fi_pot');}});}});
