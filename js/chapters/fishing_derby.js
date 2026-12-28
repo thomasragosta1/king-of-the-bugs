@@ -15,18 +15,20 @@ const DERBY_BANK=[30,40],DERBY_TIME=5400,DERBY_CALM=10;
 /** Under the first, a bug (in mm) fights like a small one and never bolts. From the second on it fights like a big one (DERBY_SIZES) */
 const DERBY_LOAD=[14,24];
 /** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in.
- *  calm: without a clock you only see about fifteen of them, so more of them are long. Lines come out at about 110 mm for somebody who picks big ones, 95 for somebody who takes whoever is closest, 80 for a beginner, 55 for somebody who never stops turning. Against her: about 150 with big ones */
+ *  calm: without a clock you only see about fifteen of them, so more of them are long. Lines come out at about 125 mm for somebody who picks big ones (97 of them after a minute, the rest in the last half), 97 for somebody who takes whoever is closest, 84 for a beginner. Against her: about 163 with big ones */
 const DERBY_WATER={open:{small:26,caddis:3.3,larva:1,dry:20,most:1},calm:{small:26,caddis:9,larva:2.4,dry:9,most:1},duel:{small:14,caddis:8,larva:3.1,dry:11,most:1},duelcalm:{small:8,caddis:9,larva:8,dry:4,most:3}};
+/** What changes in the last `left` frames: how many times as many long ones, how many more of the longest at once, and after how many without one the next is one */
+const DERBY_LATE={left:1800,caddis:1.8,larva:2.5,most:1,dry:5};
 /** Who comes. tot: how long their line gets, in mm (docs/ENGINE.md says how often you should win). loud: everybody else says shh */
 const DERBY_WHO={
-  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[75,93],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
-  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[70,88],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
+  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[75,94],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
+  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[70,90],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
   pike:{nm:'Pike',f:'crumb_pike',sprite:'derby_pike',tot:[41,44],one:true,c:'#48b0a0',seat:['boat','reeds','log'],say:['Hm? Oh. Hello.','Was I asleep?']},
   margo:{nm:'Margo',sprite:'margo',tot:[64,83],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT HIM!','HA! YES!','WHAT A BUG!']},
   noll:{nm:'Noll',f:'crumb_noll',sprite:'derby_noll',tot:[2.5,2.5],dot:true,c:'#a888d8',seat:['reeds','log','boat'],say:['It waved!','Hello, dot!','Another one!','Four arms!','Tiny! Perfect!']},
-  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[111,138],c:'#e05890',seat:['boat','log','reeds'],say:['It likes it!','Nice snack!','Good morning!','Facing front!']},
+  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[121,152],c:'#e05890',seat:['boat','log','reeds'],say:['It likes it!','Nice snack!','Good morning!','Facing front!']},
   hugo:{nm:'Hugo',sprite:'kid1',tot:[35,55],c:'#e8c030',loud:true,seat:['reeds','log','boat'],say:['MINE!','It licked me!','I\'M SEVEN!','BIG ONE!']},
-  plunk:{nm:'Miss Plunk',sprite:'plunk',tot:[150,150],c:'#f0c030',seat:['bank'],say:['Hello, dear.','There you are.','Shh. Welcome.','Oh, a long one.']},
+  plunk:{nm:'Miss Plunk',sprite:'plunk',tot:[160,160],c:'#f0c030',seat:['bank'],say:['Hello, dear.','There you are.','Shh. Welcome.','Oh, a long one.']},
 };
 /** Where they sit, which way they look, and where the string goes in (tiles). tall: how much higher the ! goes. The reeds are right under the clock, so there it stays low. None of it is in your water, and none of it is on a path. hull: below this line (world pixels) the side of the boat is in front of them */
 const DERBY_SEATS={reeds:{x:32,y:36,d:'right',tall:-9,to:[35.7,36.1]},log:{x:34,y:38,d:'right',up:5,to:[37,36.9]},boat:{x:36,y:41,d:'right',px:6,up:7,hull:657,to:[37.3,38.5]},bank:{x:31,y:41,d:'right',to:[36,41]}};
@@ -91,9 +93,12 @@ const Derby={
   can(s){if(s.y>=41*TS+2||s.x<32*TS&&s.y>40*TS)return null;const[x,y]=DERBY_BANK,b=Fish.beside(s,x,y,'right');if(!b)return null;const see=(u,v)=>u>=x*TS+25&&!(u<x*TS+40&&v>y*TS-14);
     if(see(b.x*TS+8,b.y*TS+9))return b;for(const[i,j]of[[13,0],[9,-10],[9,10]]){const u=s.x+i,v=s.y+j;if(see(u,v)&&v<41*TS+2&&School.wet(u,v)&&School.open(s.x,s.y,u,v))return{x:(u-8)/TS,y:(v-9)/TS};}return null;},
   /** Somebody new. If there was no big one for a while, this is one: luck shouldn't decide it */
-  any(){const Q=DERBY_WATER[(this.duel?'duel':'')+(this.calm?'calm':'')||'open'],many=School.list.filter(s=>s.w.id==='larva').length>=Q.most;let id=wpick([['small',Q.small],['caddis',Q.caddis],['larva',many?0:Q.larva]]);
-    if(id==='larva')this.dryBig=0;else if(++this.dryBig>Q.dry&&!many){id='larva';this.dryBig=0;}if(id==='small')id=wpick([['strider',8],['backswim',6],['boatman',6],['glassworm',6]]);
+  any(){const Q=DERBY_WATER[(this.duel?'duel':'')+(this.calm?'calm':'')||'open'],fin=this.late(),many=School.list.filter(s=>s.w.id==='larva').length>=Q.most+(fin?DERBY_LATE.most:0);let id=wpick([['small',Q.small],['caddis',Q.caddis*(fin?DERBY_LATE.caddis:1)],['larva',many?0:Q.larva*(fin?DERBY_LATE.larva:1)]]);
+    if(id==='larva')this.dryBig=0;else if(++this.dryBig>(fin?DERBY_LATE.dry:Q.dry)&&!many){id='larva';this.dryBig=0;}if(id==='small')id=wpick([['strider',8],['backswim',6],['boatman',6],['glassworm',6]]);
     const two=this.duel||this.calm,u=id==='caddis'?rnd(.05,two?1:.92):id==='larva'?two?Math.min(1,(Math.random()+Math.random())/2+(this.duel?.05:0)):Math.random()*Math.random()*1.05:rnd(.05,.85),mm=Math.round(Fish.size(id,u));return{k:'bug',id,lv:5,u,gold:false,mm,z:.42+mm*.0385,load:mm<DERBY_LOAD[0]?0:mm<DERBY_LOAD[1]?1:2};},
+  /** The last half minute: now the long ones come, so it isn't over before it's over. Two short ones make room for them right away */
+  late(){return!this.calm&&this.on&&this.left<=DERBY_LATE.left;},
+  rise(){Sfx('rumble',{v:.6});this.dryBig=99;const L=School.list.filter(s=>!s.held&&!s.call&&s!==this.sel&&s.w.load===0&&s.till>40).slice(0,2);L.forEach((s,i)=>{s.till=i*30;});},
   stock(){const p=World.player,F=School.tiles.filter(([x,y])=>!School.list.some(s=>Math.hypot(s.x-x*TS-8,s.y-y*TS-9)<20)&&Math.hypot(x-p.x,y-p.y)>1.6);if(!F.length)return null;const[x,y]=pick(F),s=School.make(this.any(),x*TS+8+rnd(-3,3),y*TS+9+rnd(-3,3),{keen:1e9,till:rint(800,1500)});School.list.push(s);return s;},
   /** They are hungry (no nibbling), they stay where you can reach them, and they don't stay forever */
   fish(){let n=0;const L=School.list;for(const s of L)if(!s.held&&!s.gone&&!(s.hail>0))for(const o of L){const dx=s.x-o.x,dy=s.y-o.y;if(s!==o&&Math.abs(dx)<13&&Math.abs(dy)<10){const u=s.x+(Math.sign(dx)||(L.indexOf(s)<L.indexOf(o)?1:-1))*.25,v=s.y+(Math.sign(dy)||1)*.12;if(School.wet(u,v)&&School.open(s.x,s.y,u,v)){s.x=u;s.y=v;}}}   // side by side and never on top of each other, or you couldn't tell who the marks are on
@@ -130,7 +135,7 @@ const Derby={
     if(!this.done)for(const R of this.riv)this.act(R);this.fish();   // done: end() has counted all of theirs already, even the one in the air
     if(this.cd>0){if(this.cd%60===0)Sfx('tick',{r:this.cd>60?.9:1.1});if(--this.cd===0){Sfx('ding',{v:.5});this.words(World.ent('plunk'),'Go.',60);}return;}
     if(this.over()){this.stopAll(n);return;}
-    if(this.calm){const to=(DERBY_CALM-this.tries+.85)/DERBY_CALM*DERBY_TIME;if(this.el<to)this.el=Math.min(to,this.el+3);}else{this.left--;this.el++;if(this.left===900){this.rung=true;Sfx('bell',{v:.55});this.words(World.ent('plunk'),'Fifteen seconds.',110);}else if(this.left<=300&&this.left>0&&this.left%60===0)Sfx('tick',{r:1.5});if(this.left===0){Sfx('bell',{v:.6});Input.buzz(40);}}},
+    if(this.calm){const to=(DERBY_CALM-this.tries+.85)/DERBY_CALM*DERBY_TIME;if(this.el<to)this.el=Math.min(to,this.el+3);}else{this.left--;this.el++;if(this.left===DERBY_LATE.left)this.rise();if(this.left===900){this.rung=true;Sfx('bell',{v:.55});this.words(World.ent('plunk'),'Fifteen seconds.',110);}else if(this.left<=300&&this.left>0&&this.left%60===0)Sfx('tick',{r:1.5});if(this.left===0){Sfx('bell',{v:.6});Input.buzz(40);}}},
   /** Time. The string comes in, unless somebody is on it */
   stopAll(n){if(n.st==='aim')Fish.end(null);else if(/^(cast|wait|come|near)$/.test(n.st))Fish.reel();},
   words(e,text,t=70,c='#fff'){if(!e)return;this.talk=this.talk.filter(q=>q.e!==e);this.talk.push({e,text,t,c});},

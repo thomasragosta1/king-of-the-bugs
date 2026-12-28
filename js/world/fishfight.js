@@ -2,8 +2,8 @@
 // ─────────────────────────────────────────────────────────────
 // fishfight.js — the string between you and a bug, and the reel you wind it in with. Three rules, and nobody says them out loud:
 //   1. Roll your thumb and the string comes in. Faster is tighter. Yellow is best. Red slips, and pops a thread. The third thread is the last.
-//   2. It bolts: stop rolling, and rest your thumb on the side away from it.
-//   3. It flops over: roll like mad. A is one big heave.
+//   2. It bolts, far and fast: stop rolling, and rest your thumb on the side away from it. The string flickers before every bolt, and before every new stroke of the ones that row
+//   3. It flops over: roll like mad. A is one big heave. While it bolts, or holds on to the bottom with the string loose, a heave only does harm
 // Input.crank (core/input.js) reads the thumb, the arrows, the stick or a finger on the picture. Pull.step() is the whole fight without a screen: tools/fishing.js plays it thousands of times.
 //   rest   it lets itself be wound in. Load is 0, so how tight the string is depends on how fast you turn
 //   tell   it's about to go: it turns its head, there are bubbles, the string flickers. Winding still works
@@ -17,10 +17,10 @@
 /** turns: how many it takes · c: how much tighter a turn a second makes the string · load: how hard it pulls in a bolt · dig: how far a stuck one jerks it · len: how long a leg is · heave: turns that A is worth · stuck: frames to hold a stuck one tight · runs: when it bolts · out: how fast it takes string · tell: how long you see it coming
  *  click: notches in one turn of the reel · far: how many pixels it gets away in a bolt */
 const SIZES={
-  small:{turns:5,c:.26,load:.86,dig:0,len:.8,heave:1,stuck:30,runs:[.4],out:.8,tell:1,click:10,far:14},
-  mid:{turns:10,c:.3,load:.93,dig:.2,len:1,heave:1.5,stuck:60,runs:[.24,.62],out:1,tell:1,click:8,far:17},
-  large:{turns:18,c:.32,load:.94,dig:.3,len:1.05,heave:2,stuck:95,runs:[.16,.45,.74],out:1.2,tell:1.3,click:6,far:20},
-  giant:{turns:26,c:.35,load:.95,dig:.32,len:1.2,heave:2.5,stuck:125,runs:[.12,.34,.56,.78],out:1.2,tell:1.2,click:5,far:22},
+  small:{turns:5,c:.26,load:.86,dig:0,len:.8,heave:1,stuck:30,runs:[.4],out:.8,tell:1,click:10,far:38},
+  mid:{turns:10,c:.3,load:.93,dig:.3,len:1,heave:1.5,stuck:60,runs:[.24,.62],out:1,tell:1,click:8,far:46},
+  large:{turns:18,c:.32,load:.94,dig:.34,len:1.05,heave:2,stuck:95,runs:[.16,.45,.74],out:1.2,tell:1.3,click:6,far:54},
+  giant:{turns:26,c:.35,load:.95,dig:.31,len:1.2,heave:2.5,stuck:125,runs:[.12,.34,.56,.78],out:1.2,tell:1.2,click:5,far:62},
 };
 /** In a contest everybody is hungry and in a hurry: shorter, and one bolt fewer */
 const DERBY_SIZES={small:{turns:4,runs:[]},mid:{turns:7,runs:[.4]},large:{turns:13,runs:[.25,.6]}};
@@ -30,40 +30,40 @@ const WAYS={
   dive:{turns:1,tell:26,leg:84,legs:1,out:.014,good:8,flop:1.5},
   jet:{turns:1,tell:15,leg:34,legs:1,out:.03,good:5},
   sleep:{turns:1,tell:18,leg:48,legs:2,out:.016,good:8,quiet:true},
-  row:{turns:1,tell:20,leg:22,legs:3,gap:28,load:.86,out:.012,good:8},
+  row:{turns:1,tell:20,leg:30,legs:3,gap:30,load:.86,out:.012,good:8},
   heavy:{turns:1.1,tell:26},
 };
 const FIGHTS={};
 const Pull={
-  /** fray: red frames that pop a thread · free: red frames at the start of a leg that cost nothing · grip: a stuck string holds from here on · tight: yellow starts here, and a turn is worth `gold` · loose: from here on it has given up · slack: frames without winding before it takes a bite, and again: before the next one · quick, bite: how long you can wait at the splash before it costs a bite, and the next */
-  K:{fray:14,grip:.65,yank:30,wind:.33,leak:.0018,spill:.03,up:.1,down:.11,tight:.6,gold:1.5,runC:1.4,free:12,leanFast:2.5,flop:50,loose:.92,crumb:4,slack:42,again:36,heal:.6,quick:19,bite:24,rest:.6},
+  /** fray: red frames that pop a thread · free: red frames at the start of a leg that cost nothing · grip: a stuck string holds from here on · tight: yellow starts here, and a turn is worth `gold` · loose: from here on it has given up · slack: frames without winding before it takes a bite, and again: before the next one · quick, bite: how long you can wait at the splash before it costs a bite, and the next · calm: whoever turns slower than this is resting, and only then it counts as leaning · least: turning any faster than that in a bolt pulls at least this hard, so nobody creeps through one · warn: how long the string flickers before the next stroke of the same bolt · slip: what an A costs while a stuck string is still loose · jab: how much tighter an A makes the string in a bolt · taut: how slowly it gives in a bolt as long as nobody leans */
+  K:{fray:14,grip:.65,yank:30,wind:.33,leak:.0018,spill:.03,up:.1,down:.11,tight:.6,gold:1.5,runC:1.4,free:12,leanFast:2.5,flop:50,loose:.92,crumb:4,slack:42,again:36,heal:.6,quick:19,bite:24,rest:.6,calm:.3,least:.8,warn:18,slip:.3,jab:.3,taut:.08},
   SIZES,DERBY:DERBY_SIZES,SIDE:['right','down','left','up'],
   /** o: {derby, miss: how often it got away before (it comes back tired), late: bites it took before you struck, soft, safe: threads and crumb hold, none: it never bolts, learn: the first bolt waits until you stop, tell: how much longer you see it coming, turns} */
   start(way,size,o={}){const Z=Object.assign({},SIZES[size],o.derby?DERBY_SIZES[size]:null,o.turns?{turns:o.turns}:null),Y=WAYS[way],K=this.K,miss=o.miss||0,runs=o.none?[]:Z.runs;
     return{Z,Y,way,size,L:Z.turns*Y.turns,p:.15*miss,s:0,c:K.crumb-(o.late||0),red:0,threads:3,mode:'rest',left:0,next:0,runs:runs.slice(miss?Math.min(miss,runs.length-1):0).map(r=>r+rnd(-.05,.05)),i:0,dig:0,u:0,age:0,slack:0,t:0,good:0,dir:3,leg:0,side:1,hot:false,quiet:!!Y.quiet,
       soft:!!o.soft,safe:!!(o.safe||o.soft),learn:!!o.learn,tell:Z.tell*(o.tell||1),bolts:0,flops:0,heaves:0,turned:0,lost:0,ev:''};},
   /** One frame. v: turns a second, lean: the side a resting thumb is on (0 to 3 as in f.dir, or -1), A: a fresh press. Returns '', 'up' (it's out), 'snap' or 'eaten'. f.ev says what happened */
-  step(f,v,lean,A){const Z=f.Z,Y=f.Y,K=this.K,q=v/60,loose=f.p>=K.loose;f.t++;f.turned+=q;f.ev='';let load=0,c=Z.c,gain=1,out=0,free=false,held=false;
+  step(f,v,lean,A){const Z=f.Z,Y=f.Y,K=this.K,q=v/60,loose=f.p>=K.loose;f.t++;f.turned+=q;f.ev='';let load=0,c=Z.c,gain=1,out=0,free=false,held=false,right=false;
     switch(f.mode){
       case'rest':case'tell':
         if(f.quiet){c*=.6;gain=1.3;}
-        if(f.mode==='tell'){if(--f.left<=0){f.bolts++;if(f.way==='heavy'){f.mode='stuck';f.u=0;f.age=0;f.dig=0;f.ev='stuck';}else{f.good=0;f.leg=0;this.leg(f);f.ev='bolt';}}}
-        else if(f.next>0){if(--f.next<=0){this.leg(f);f.ev='leg';}}
-        else if(f.i<f.runs.length&&f.p>=f.runs[f.i]&&!loose){f.i++;f.quiet=false;f.mode='tell';f.left=f.told=Math.round(Y.tell*f.tell);f.dir=this.away(f);f.ev='tell';}
+        if(f.mode==='tell'){if(--f.left<=0&&f.leg){this.leg(f);f.ev='leg';}else if(f.left<=0){f.bolts++;if(f.way==='heavy'){f.mode='stuck';f.u=0;f.age=0;f.dig=0;f.ev='stuck';}else{f.good=0;this.leg(f);f.ev='bolt';}}}
+        else if(f.next>0){if(loose)f.next=0;else if(--f.next<=0){f.mode='tell';f.left=f.told;f.ev='tell';}}
+        else if(f.i<f.runs.length&&f.p>=f.runs[f.i]&&!loose){f.i++;f.leg=0;f.quiet=false;f.mode='tell';f.left=f.told=Math.round(Y.tell*f.tell);f.dir=this.away(f);f.ev='tell';}
         break;
-      case'run':{const right=lean>=0&&lean===(f.dir+2)%4;f.age++;load=Z.load*(Y.load||1)*(right?.5:1);c*=K.runC;gain=0;out=right||f.soft?0:Y.out*Z.out;free=f.age<=K.free;if(right)f.good++;
+      case'run':right=lean>=0&&lean===(f.dir+2)%4;f.age++;load=Z.load*(Y.load||1)*(right?.5:1);c*=K.runC;gain=0;out=right||f.soft?0:Y.out*Z.out;free=f.age<=K.free+(f.lag||0)*1.5;if(right)f.good++;if(A&&!f.safe)f.s+=K.jab;
         if((f.s<1||f.safe)&&!(f.learn&&f.bolts===1&&v>=K.rest&&f.age<150))f.left-=right?K.leanFast:1;
-        if(f.left<=0){f.leg++;if(f.leg<Y.legs){f.dir=f.way==='circle'?(f.dir+f.side+4)%4:(f.dir+2)%4;if(Y.gap){f.mode='rest';f.next=Y.gap;}else{this.leg(f);f.ev='leg';}}
-          else if(f.good>=Y.good||f.soft)this.flop(f);else{f.mode='rest';f.ev='tired';}}break;}
+        if(f.left<=0){f.leg++;if(f.leg<Y.legs){f.dir=f.way==='circle'?(f.dir+f.side+4)%4:(f.dir+2)%4;if(Y.gap){f.told=Math.round(K.warn*f.tell);f.mode='rest';f.next=Math.max(10,Y.gap-f.told);}else{this.leg(f);f.ev='leg';}}
+          else if(f.good>=Y.good||f.soft)this.flop(f);else{f.mode='rest';f.ev='tired';}}break;
       case'stuck':gain=0;held=true;f.s=clamp(f.s+q*K.wind-(f.s>.95&&v<K.rest?K.spill:K.leak),0,f.soft?.95:1.15);
         if(Z.dig&&!f.soft&&--f.dig<=0){if(f.age++){f.s+=Z.dig;f.ev='dig';}f.dig=rint(40,70);}
         if(f.soft)f.u+=q>0?1:0;else if(f.s>=K.grip&&(f.s<1||f.safe&&f.t%3===0))f.u++;
-        if(A&&f.s>=K.grip){f.heaves++;f.u+=K.yank;f.s-=.35;f.ev='yank';}
+        if(A&&f.s>=K.grip){f.heaves++;f.u+=K.yank;f.s-=.35;f.ev='yank';}else if(A&&!f.safe){f.s=Math.max(0,f.s-K.slip);f.ev='slip';}
         if(f.u>=(f.soft?40:Z.stuck))this.flop(f);break;
       case'flop':c=.06;gain=2;if((A||f.soft)&&f.hot){f.hot=false;f.p+=Z.heave/f.L;f.heaves++;f.ev='heave';}if(--f.left<=0){f.mode='rest';f.hot=false;}break;
     }
     if(loose&&f.mode!=='run'){load=0;c=.06;gain=2;}
-    if(!held){const T=load+c*v;f.s+=(T-f.s)*(T>f.s?K.up:K.down);}
+    if(!held){const T=load+c*(f.mode==='run'&&v>K.calm?Math.max(v,K.least):v);f.s+=(T-f.s)*(T>f.s?K.up:f.mode==='run'&&!right?K.taut:K.down);}
     if(f.soft)f.s=Math.min(f.s,.95);const red=f.s>=1;if(red)gain*=f.safe?.3:0;else if(f.s>=K.tight)gain*=K.gold;
     f.p=clamp(f.p+gain*q/f.L-out/f.L,0,2);f.lost+=out;f.gain=gain*q;f.out=out;
     if(red&&!free&&!f.safe){if(++f.red>=K.fray){f.red=0;f.threads--;f.ev='pop';if(!f.threads)return'snap';}}else f.red=Math.max(0,f.red-K.heal);
@@ -71,8 +71,11 @@ const Pull={
     return f.p>=1?'up':'';},
   leg(f){f.mode='run';f.age=0;f.left=f.long=Math.round(f.Y.leg*f.Z.len*(f.soft?.5:1));},
   /** Which way it goes first, seen from you: 3 is straight away from you, 0 and 2 are the two sides */
-  away(f){if(f.way==='dive')return 3;if(f.way==='jet'){const r=Math.random();return r<.4?0:r<.8?2:3;}const d=chance(.5)?0:2;f.side=d?1:-1;return d;},
+  away(f){if(f.way==='dive')return 3;const R=f.room&&f.room(),r=Math.random();if(f.way==='jet'&&r>=.8)return 3;let d=chance(.5)?0:2;if(R&&R[d]<16&&R[2-d]>R[d]+6)d=2-d;f.side=d?1:-1;return d;},   // room: how much water there is on each side (begin). Nobody bolts into the bank
   flop(f){f.mode='flop';f.hot=true;f.left=f.long=Math.round(this.K.flop*(f.Y.flop||1));f.flops++;f.slack=0;f.ev='flop';},
+
+  /** One for having it, one for a quick strike, one for the string: not a thread popped, or no more than one with a large or a giant one */
+  stars:(f,quick)=>1+(quick?1:0)+(f.threads>(f.size==='large'||f.size==='giant'?1:2)?1:0),
 
   // ── a real one, on the screen ──
   sizeOf(w){if(w.k!=='bug')return Fish.heavy(w)?'large':'small';if(w.load!==undefined)return['small','mid','large'][w.load];if(w.giant||(w.need||0)>9)return'giant';if(w.need)return'mid';return Fish.heavy(w)?'large':w.u<.4?'small':'mid';},
@@ -80,16 +83,18 @@ const Pull={
   knows:{turn:false,lean:0},
   begin(n){const w=n.what,bug=w.k==='bug',o=n.o,F=bug?Fish.way(w.id):{way:'heavy'},new_=Fish.log().pulls||0,calm=!Opts.timing,miss=bug&&!o.derby?Math.min(2,n.sh&&n.sh.miss||w.miss||0):0,at=n.struck||0,late=at<=this.K.quick||!bug?0:Math.min(3,1+Math.floor((at-this.K.quick)/this.K.bite));
     const f=n.f=this.start(WAYS[F.way]?F.way:'row',o.teach?'small':this.sizeOf(w),{derby:o.derby,miss,late,soft:calm||o.must,safe:!bug||o.teach||new_<3,none:!bug||o.teach,learn:new_<3,tell:new_<10&&!o.derby?1.5:1});
-    return Object.assign(f,{F,bug,auto:calm,show:o.teach||Opts.help,glow:o.teach||Opts.help&&new_<6,ghost:o.teach||Opts.help&&!this.knows.turn,a:rnd(Math.PI*2),m:0,z:0,gx:0,gy:0,hit:0,notch:0,quietT:0,right:false,jerk:0,ft:0,t0:0});},
+    return Object.assign(f,{F,bug,room:()=>[0,1,2].map(i=>i===1?0:this.reach(n,i)[2]),kick:0,sing:0,to:null,auto:calm,show:o.teach||Opts.help,glow:o.teach||Opts.help&&new_<6,ghost:o.teach||Opts.help&&!this.knows.turn,a:rnd(Math.PI*2),m:0,z:0,gx:0,gy:0,hit:0,notch:0,quietT:0,right:false,jerk:0,ft:0,t0:0});},
   /** The side of the picture a bolt goes to. Upside down in Way Up High it's the other one, and so is your thumb's */
   world(n,i=n.f.dir){return this.SIDE[(i+1+this.SIDE.indexOf(n.d))%4];},
   screen(n,i){const d=this.world(n,i);return Fish.over()?OPP[d]:d;},
   /** Is a thumb that rests at this angle on the side away from it? A third of the way around is right */
   leans(n,a){if(a===null)return false;const[x,y]=DIRS[OPP[this.screen(n)]],[u,v]=[Math.cos(a),Math.sin(a)];return u*x+v*y>=.5;},
+  /** What the reel makes of the hands in this frame: how fast it turns, and whether they lean the right way */
+  hand(n,held,C){const f=n.f,run=f.mode==='run',v=f.auto&&(held||C.held)?Math.max(C.v,1.2):C.v,right=run&&v<this.K.calm&&(this.leans(n,C.lean)||this.leans(n,C.lean2));if(run){Input.crank.brake(OPP[this.screen(n)],f.bolts+'.'+f.leg);f.lag=clamp(Input.crank.usual-1,0,4);}return{v,right};},
   /** One frame: the hand, the fight, and what you hear and feel. C: Input.crank.read(), hit: a fresh press, held: A is down */
-  frame(n,hit,held,C){const f=n.f,mode=f.mode,s0=f.s,v=f.auto&&(held||C.held)?Math.max(C.v,1.2):C.v,run=mode==='run',lean=run&&v<this.K.rest&&this.leans(n,C.lean);if(run)Input.crank.brake(OPP[this.screen(n)]);
+  frame(n,hit,held,C){const f=n.f,mode=f.mode,s0=f.s,{v,right:lean}=this.hand(n,held,C);
     if(lean&&!f.right){this.knows.lean++;Sfx('swing',{r:.8,v:.4});}f.right=lean;
-    const r=this.step(f,v,lean?(f.dir+2)%4:-1,hit);n.ha=(n.ha||0)+C.s*(v/60-f.out*1.5)*Math.PI*2;if(f.turned>=.5){f.ghost=false;this.knows.turn=true;}
+    const r=this.step(f,v,lean?(f.dir+2)%4:-1,hit);n.ha=(n.ha||0)+C.s*(v/60-f.out*1.5-(f.sing||0)*.02)*Math.PI*2;if(f.turned>=.5){f.ghost=false;this.knows.turn=true;}
     f.m+=clamp((f.mode==='run'?1:0)-f.m,-.08,.1);if(f.hit>0)f.hit--;f.jerk*=.8;if(f.mode!==mode||f.ev==='leg'){f.t0=f.t;f.ft=0;}else f.ft++;
     this.hear(n,f,v,r,s0);return r;},
   hear(n,f,v,r,s0){const W=World,loose=f.p>=this.K.loose&&f.mode!=='run',red=f.s>=1,tight=f.s>=this.K.tight,x=n.bx,y=n.by;if(f.quietT>0)f.quietT--;
@@ -97,7 +102,7 @@ const Pull={
     else if(v>0&&f.mode!=='run'){f.notch+=v/60*f.Z.click*(loose?2:1);if(f.notch>=1&&!f.quietT){f.notch=Math.min(1,f.notch-1);f.quietT=3;f.ck=(f.ck||0)+1;Sfx('reel',{r:({small:1.3,mid:1.1,large:.9,giant:.7})[f.size]+f.s*.3+(loose?(f.p-this.K.loose)*6:0),v:.75});Input.buzz(tight?12:6);if(tight&&f.ck%4===0)Sfx('creak',{r:1.4,v:.3});if(f.ck%5===0)Fish.ring(x,y,14);}}
     switch(f.ev){
       case'tell':Sfx('tick',{r:1.6,v:.9});W.burst(x,y,n.dry?'dust':'drop',4,{c:n.dry?'#e8cf98':'#e0f8ff',v:.5});break;
-      case'bolt':case'leg':if(f.ev==='bolt'){Input.buzz(45);if(f.F.say&&f.bolts===1&&!n.o.derby&&!n.o.what&&!Fish.log().got[n.what.id])Fish.say(f.F.say,'#ffd8c8');}Fish.drops(8,1);Fish.ring();Sfx('zing',{r:1.35});break;
+      case'bolt':case'leg':if(f.ev==='bolt'){Input.buzz(45);if(f.F.say&&f.bolts===1&&!n.o.derby&&!n.o.what&&!Fish.log().got[n.what.id])Fish.say(f.F.say,'#ffd8c8');}Fish.drops(16,1.8);Fish.ring();Fish.ring(x,y,38);Sfx('zing',{r:1.35});if(f.ev==='bolt')Sfx(n.dry?'dig':'splash',{r:1.5,v:.45});break;
       case'stuck':Sfx('thud',{r:.8,v:.8});Input.buzz(20);f.jerk=3;Fish.drops(4,.5);if(f.F.say&&f.bolts===1&&!n.o.derby&&!n.o.what&&f.bug&&!Fish.log().got[n.what.id])Fish.say(f.F.say,'#ffd8c8');break;
       case'dig':Sfx('thud',{r:1.4,v:.55});Input.buzz(20);f.jerk=4;this.mud(n,4);break;
       case'yank':Sfx('thud',{r:1.1});Input.buzz(20);f.jerk=-5;f.hit=8;this.mud(n,8);break;
@@ -109,10 +114,17 @@ const Pull={
     if(f.mode==='run'&&!f.right&&f.ft%6===5)Sfx('zing',{r:1.35-.55*clamp(1-f.left/f.long,0,1),v:.8});
     if(f.mode==='stuck'&&s0<this.K.grip&&f.s>=this.K.grip)Sfx('creak',{r:.9,v:.5});},
   mud(n,k){World.burst(n.bx,n.by+3,'dust',k,{c:n.dry?n.o.dust||'#e8cf98':'#8a7458',v:.7});},
-  /** Where it is now: on its way to you, and off to one side while it bolts. Sets the crumb (n.bx, n.by), the shadow and how you hold the rod (n.k) */
-  pose(n){const f=n.f,p=World.player,X_=p.px+8,Y_=p.py+9,ax=n.x-X_,ay=n.y-Y_,r=Math.hypot(ax,ay)||1,k=clamp(f.p,0,1)*clamp(1-12/r,.1,.85),run=f.mode==='run',[dx,dy]=DIRS[this.world(n)],far=f.Z.far*(n.dry?.5:1),e=f.way==='jet'?.2:.09;
-    f.gx+=((run?dx*far:0)-f.gx)*(run?e:.07);f.gy+=((run?dy*far*.8:0)-f.gy)*(run?e:.07);const w=this.way(n),bx=lerp(n.x,X_,k),by=lerp(n.y,Y_,k);let gx=f.gx+w.x*.4,gy=f.gy+w.y*.4;if(f.mode==='tell'){gx+=Math.sin(f.t*1.3)*1.1;}
-    if(!n.dry)for(let i=0;i<3&&!School.wet(bx+gx,by+gy);i++){gx*=.5;gy*=.5;}
+  /** How far along it is, between where you cast (n.x, n.y) and you. It stays a few steps away from you to the last, so that there is always room for a bolt you can see */
+  base(n){const p=World.player,X_=p.px+8,Y_=p.py+9,r=Math.hypot(n.x-X_,n.y-Y_)||1,k=clamp(n.f.p,0,1)*clamp(1-24/r,.08,.72);return[lerp(n.x,X_,k),lerp(n.y,Y_,k),(n.x-X_)/r,(n.y-Y_)/r];},
+  /** The way open to a bolt to side i: [x, y, how far], as far as there is water and as far as you can see it. A little away from you rather than straight to the side */
+  reach(n,i=n.f.dir){const f=n.f,c=World.cam,o=Fish.over(),[bx,by,ux,uy]=this.base(n),[dx,dy]=DIRS[this.world(n,i)],far=f.Z.far*(n.dry?.6:1),ok=(x,y)=>{const u=x-c.x,v=y-c.y;return u>10&&u<VW-10&&v>18&&v<VH-12&&!Reel.covers(n,(o?VW-u:u)*2-8,(o?VH-v:v)*2-8,16,16)&&(n.dry||School.wet(x,y));};let best=[0,0,0];
+    for(const t of i===3?[0,.35,-.35,.7,-.7]:[.3,0,.65,-.3]){const a=Math.atan2(dy,dx),q=i===3?t:t*(Math.sign(dx*uy-dy*ux)||1),x=Math.cos(a+q),y=Math.sin(a+q)*.9;let d=0;while(d<far&&ok(bx+x*(d+4),by+y*(d+4)))d+=2;if(d*Math.cos(q)>best[2]*1.15)best=[x*d,y*d,d*Math.cos(q)];if(d>=far)break;}return best;},
+  /** Sets the crumb (n.bx, n.by), the shadow and how you hold the rod (n.k). In a bolt it's off with most of the string in the first ten frames */
+  pose(n){const f=n.f,run=f.mode==='run',[dx,dy]=DIRS[this.world(n)],jet=f.way==='jet',[bx,by]=this.base(n),gx0=f.gx,gy0=f.gy;
+    if(run&&f.ft===0){f.to=this.reach(n);f.kick=Opts.shake?12:0;}const to=run&&f.to||[0,0],k=run&&f.right?.75:1,e=run?f.right?.07:jet?.26:.16:.05;f.gx+=(to[0]*k-f.gx)*e;f.gy+=(to[1]*k-f.gy)*e;f.sing=run?Math.max(0,(f.gx-gx0)*dx+(f.gy-gy0)*dy):0;if(f.kick>0)f.kick--;
+    const w=this.way(n);let gx=f.gx+w.x*.4,gy=f.gy+w.y*.4;if(f.mode==='tell'){gx+=Math.sin(f.t*1.3)*1.6;}
+    if(!n.dry&&!School.wet(bx+gx,by+gy)){gx=f.gx;gy=f.gy;for(let i=0;i<6&&!School.wet(bx+gx,by+gy);i++){gx*=.8;gy*=.8;}}
+    if(run&&f.ft<16&&f.sing>.7&&f.ft%2===0){Fish.drops(3,1.2);if(f.ft%4===0)Fish.ring(n.bx,n.by,22);}
     n.bx=bx+gx;n.by=by+gy+(f.mode==='stuck'?f.jerk*.5:0);
     const leap=f.F.leap&&!n.dry;f.z=f.mode==='flop'?leap&&f.ft<38?Math.sin(Math.min(1,f.ft/38)*Math.PI)*24:2+Math.sin(f.ft*.25)*1:0;if(leap&&f.mode==='flop'&&f.ft===38){Sfx('splash',{v:.6});Fish.drops(9);Fish.ring();}
     const lead=OPP[this.screen(n)];n.k=run?f.right?OPP[lead]===(Fish.over()?OPP[n.d]:n.d)?2:lead==='left'||lead==='up'?3:4:1:2;f.bend=Math.round(clamp(f.s,0,1.1)*4.6);
@@ -128,6 +140,8 @@ const Pull={
       case'sleep':x=Math.sin(t*.7)*3;break;
     }
     return{x:x*m,y:y*m,deep:deep*m};},
+  /** A finger comes down on the picture. That is an A when one would help. On the drawn reel it's one of the four arms, as on the pad. Anywhere else it's only there to turn, or to lean */
+  tap(n,q){const f=n.f,C=Input.crank,m=C.mid;if(this.cue(n)==='hit'||f.mode==='stuck'&&f.s>=this.K.grip)return true;if(m&&!Input.crank.pad){const k=(parseFloat(SCREEN.style.width)||GW)/GW/C.R,x=(q.x-m.x)*k,y=(q.y-m.y)*k;if(Math.hypot(x,y)<1&&f.mode!=='run'){C.land(x,y);C.arm=null;}}return false;},
   /** What the hands should be doing: 'turn', 'hit' (a fresh press), a side of the picture to lean to, or '' (wait) */
   cue(n){const f=n.f,K=this.K;if(f.rush)return'turn';if(f.mode==='run')return OPP[this.screen(n)];if(f.mode==='flop'&&f.hot)return'hit';if(f.mode==='stuck'&&!f.soft&&f.s>=K.grip+.1)return'';return f.s>=.97&&!f.soft?'':'turn';},
   /** The string is the gauge: [color, width in world pixels, how far it hangs through, does it tremble] */
@@ -136,15 +150,15 @@ const Pull={
     return[c,s>=1?1.5:1,f.mode==='stuck'||f.mode==='flop'?Math.max(0,6*(1-s/.4)):Math.max(0,9*(1-s/this.K.tight)),s>=this.K.tight&&Opts.flash];},
 
   // ── the frenzy: no fight, only turning ──
-  /** Three turns for each bug. A press is half a turn, and more than 2.6 a second is only for show. What you turn while one is in the air is for the next one (R.p) */
+  /** Three turns for each bug. A press is a third of a turn. Four turns a second is as fast as it goes, and the faster you turn (R.v), the sooner the next one bites. What you turn while one is in the air is for the next one (R.p) */
   rush(n){const f=n.f={rush:true,F:{},p:0,s:0,m:0,z:0,mode:'rest',t:0,turned:0,threads:3,c:4,notch:0,quietT:0,hit:0,way:'row',size:'small',Z:SIZES.small,show:false,out:0,bend:2};return f;},
-  spin(n,hit,held,C){const R=n.o.rush,v=R.calm&&(held||C.held)?Math.max(C.v,1.2):C.v,f=n.f;R.owe=Math.min(1.2,(R.owe||0)+v/60+(hit?.5:0));const q=Math.min(R.owe,2.6/60);R.owe-=q;R.p=(R.p||0)+q/3;n.ha=(n.ha||0)+C.s*q*Math.PI*2;this.knows.turn=this.knows.turn||R.p>.2;
+  spin(n,hit,held,C){const R=n.o.rush,v=R.calm&&(held||C.held)?Math.max(C.v,1.2):C.v,f=n.f;R.owe=Math.min(1.2,(R.owe||0)+v/60+(hit?1/3:0));const q=Math.min(R.owe,4/60);R.owe-=q;R.v=lerp(R.v||0,q*60,.08);R.p=(R.p||0)+q/3;n.ha=(n.ha||0)+C.s*q*Math.PI*2;this.knows.turn=this.knows.turn||R.p>.2;
     if(f){f.t++;f.s=Math.min(.95,f.s+(q*60*.32-f.s)*.1);f.notch+=q*10;if(f.quietT>0)f.quietT--;if(f.notch>=1&&!f.quietT){f.notch=Math.min(1,f.notch-1);f.quietT=3;Sfx('reel',{r:1.2+Math.min(1,R.n*.04)+R.p*.3,v:.75});Input.buzz(6);if(f.t%4===0)Fish.ring(n.bx,n.by,14);}}},
 
-  /** The pad of a phone is the reel: its rim has the color of the string, and the side to lean to lights up (Touch.sync) */
-  pad(el){const n=Fish.now,f=n&&n.st==='pull'&&n.f,on=Input.crank.on,s=!on||!f?'':f.s>=1?'r':f.s>=this.K.tight?'y':'w',l=on&&f?this.show(n):'';if(el.dataset.s!==s)el.dataset.s=s;if((el.dataset.lean||'')!==l)el.dataset.lean=l;if(n&&n.ha!==this._ha){this._ha=n.ha;el.style.setProperty('--a',n.ha.toFixed(2)+'rad');}},
-  /** Which arm to light up: the four of them in turn until somebody has turned the thing, and the side to lean to in the first few pulls */
-  show(n){const f=n.f;if(!f||f.rush)return'';if(f.ghost)return DIRN[Math.floor(f.t/12.5)%4];return f.mode==='run'&&(f.glow||f.show&&this.knows.lean<2)?OPP[this.screen(n)]:'';},
+  /** The pad of a phone is the reel: its rim has the color of the string, and the side to lean to lights up, and a light runs around it until somebody turns it (Touch.sync) */
+  pad(el){const n=Fish.now,f=n&&n.st==='pull'&&n.f,on=Input.crank.on,s=!on||!f?'':f.s>=1?'r':f.s>=this.K.tight?'y':'w',l=on&&f?this.show(n):'';if(el.dataset.s!==s)el.dataset.s=s;if((el.dataset.lean||'')!==l)el.dataset.lean=l;if(n&&n.ha!==this._ha){this._ha=n.ha;el.style.setProperty('--a',n.ha.toFixed(2)+'rad');}const g=on&&f&&f.ghost&&!l;if(g)el.style.setProperty('--g',(f.t/50%1).toFixed(3)+'turn');if(g!==this._g){this._g=g;el.classList.toggle('ghost',!!g);}},
+  /** Which arm to light up: the side to lean to, in the first few pulls. Before anybody has turned the thing, a light runs around the rim instead (.ghost) */
+  show(n){const f=n.f;return f&&!f.rush&&f.mode==='run'&&(f.glow||f.show&&this.knows.lean<2)?OPP[this.screen(n)]:'';},
 };
 
 // ═════════════ THE REEL IN THE PICTURE ═════════════
@@ -177,7 +191,7 @@ const Reel={
     g.drawImage(this.spool(clamp(Math.round((pull?clamp(f.rush?n.o.rush.p||0:f.p,0,1):0)*5),0,5)),u,v,S,S);
     g.drawImage(this.arm(i),u,v,S,S);
     const c=pull?clamp(f.c,0,4):4;if(c>0)g.drawImage(this.crumb(c),x-13,y-13,26,26);
-    if(pull&&f.show&&!f.right){const l=Pull.show(n);if(l&&!f.ghost){const[dx,dy]=DIRS[l],q=Opts.flash&&f.t%16>9?4:0;for(const[c,o]of[['#12141f',4],['#ffe050',0]]){g.fillStyle=c;for(let j=-o/2;j<13+o/2;j++){const w=(13-j)*1.5+o,a=26+q+j*2;g.fillRect(Math.round(x+dx*a-(dx?1:w)),Math.round(y+dy*a-(dy?1:w)),dx?2:w*2,dy?2:w*2);}}}}   // an arrow: rest your thumb on this side
+    if(pull&&f.show&&!f.right){const l=Pull.show(n);if(l){const[dx,dy]=DIRS[l],q=Opts.flash&&f.t%16>9?4:0;for(const[c,o]of[['#12141f',4],['#ffe050',0]]){g.fillStyle=c;for(let j=-o/2;j<13+o/2;j++){const w=(13-j)*1.5+o,a=26+q+j*2;g.fillRect(Math.round(x+dx*a-(dx?1:w)),Math.round(y+dy*a-(dy?1:w)),dx?2:w*2,dy?2:w*2);}}}}   // an arrow: rest your thumb on this side
     if(pull&&f.ghost){const a=f.t/50*Math.PI*2-Math.PI/2;g.globalAlpha=.8;g.drawImage(this.thumb(),Math.round(x+Math.cos(a)*38)-18,Math.round(y+Math.sin(a)*38)-18,36,36);g.globalAlpha=.35;for(let j=1;j<5;j++){const b=a-j*.28,r=8-j*1.4;g.fillStyle='#fff';g.fillRect(Math.round(x+Math.cos(b)*38-r/2),Math.round(y+Math.sin(b)*38-r/2),r,r);}}
     g.restore();},
   /** Is it in the way of something at x,y,w,h? */

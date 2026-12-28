@@ -39,6 +39,9 @@ body.touch #ctrl{display:block;position:relative;flex:1;width:100%;z-index:1;min
 #pad.reel::after{left:19%;top:19%;width:62%;height:62%;border-radius:50%;transform:rotate(var(--a,0rad));background:radial-gradient(circle,#e0a848 0 13%,#7c4c1c 14% 17%,#0000 18%),repeating-conic-gradient(#e4d4a8 0 6%,#d0bc8c 6% 12.5%);box-shadow:inset 0 0 0 4px #8c7448;opacity:.5}
 #pad.reel{box-shadow:0 0 0 6px #ffffff40}#pad.reel[data-s=w]{box-shadow:0 0 0 7px #fff}#pad.reel[data-s=y]{box-shadow:0 0 0 7px #ffe050,0 0 22px 6px #ffe05080}#pad.reel[data-s=r]{box-shadow:0 0 0 7px #ff4a38,0 0 22px 6px #ff4a3880}
 #pad.reel[data-lean=up] .u,#pad.reel[data-lean=down] .d,#pad.reel[data-lean=left] .l,#pad.reel[data-lean=right] .r{opacity:1;background:#ffe050;box-shadow:0 0 18px #ffe050}
+/* until somebody has turned it: a light that runs around the rim (--g), and the handle goes around by itself. A thumb on it takes over */
+#pad.ghost::before{background:conic-gradient(from calc(var(--g,0turn) - .34turn),#ffe05000,#ffe050 .34turn,#ffe05000 .35turn);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 29px),#000 calc(100% - 28px) calc(100% - 13px),#0000 calc(100% - 12px));mask:radial-gradient(closest-side,#0000 calc(100% - 29px),#000 calc(100% - 28px) calc(100% - 13px),#0000 calc(100% - 12px))}
+#pad.ghost #nub{transform:rotate(var(--g,0turn)) translateY(-72%) rotate(calc(var(--g,0turn)*-1))}
 #pad.reel #nub{left:32%;top:32%;width:36%;height:36%;background:radial-gradient(circle at 40% 34%,#d8f0ff 0 12%,#58a8e8 13% 56%,#2c6cb0 57%);box-shadow:0 0 0 4px #12141f,0 5px 0 4px #0006}
 #ab{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;width:min(46vw,184px);aspect-ratio:1.15;transform:translateY(-54%);pointer-events:none}
 #ab button{pointer-events:auto}

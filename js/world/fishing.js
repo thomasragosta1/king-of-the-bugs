@@ -134,7 +134,7 @@ const Fish={
     // Until the splash a finger may be there to turn the reel, so it counts as a tap when it goes up again, soon and in the same place. After that it counts when it comes down. It belongs to the line until it comes up (_press), or the tap that closes the card would walk or cast as well
     // A second finger can tap while the first one turns: every touch has a number (hn: the last one that came down, td: the last one that has counted already)
     const h=Input.hold,k=h?h.n||0:-1,down=k>n.hn,late=n.st==='wait'||n.st==='come'||n.st==='near',T=Input.tap;let pt=null;if(h){W._press=-1e9;n.hd=down?0:n.hd+1;}if(down){n.hn=k;if(!late){pt=h;n.td=k;}}if(T){if(T.n===undefined||T.n!==n.td&&(!late||n.hd<=14))pt=T;Input.tap=null;}
-    const hit=!!Input.eat('a')||!!pt,held=Input.held('a'),b=Input.eat('b');if(o.derby)o.derby.tick();
+    const own=!!Input.eat('a'),hit=own||!!pt,held=Input.held('a'),b=Input.eat('b');this.lull=own?0:Math.min(999,this.lull+1);if(o.derby)o.derby.tick();
     if(o.rush){if(!o.rush.calm)o.rush.left--;if(n.st!=='cast'&&n.st!=='reel')Pull.spin(n,hit,held,C);if(n.st!=='done'&&(b||pt&&this.onStop(pt))){o.rush.quit=true;Sfx('tick');World.player.emote=null;if(n.st==='cast'||n.st==='pull')this.reel();return;}}   // it asks first (frenzy)
     /** Before the splash: B or a tap on the ground (not in the first lesson, and not in a contest) takes the line out, a tap on other water puts it there. True if that happened */
     const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!((o.derby||o.teach)&&w==='ground')){const q=this.goTo=W.tileAt(pt);q.sh=o.derby?o.derby.who(q):this.under(q);if(q.sh)q.sh.hail=o.derby?16:40;this.reel();return true;}}if(b||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
@@ -160,12 +160,12 @@ const Fish={
         // a press, a tap or an eighth of a turn. A thumb that was rolling already does it by itself, but nobody would call that quick
         if(n.roll&&C.still>3){n.roll=false;n.wq=0;}else if(!n.roll)n.wq+=C.q;
         if(hit||(held||!Opts.timing&&C.held)&&n.t>20)this.strike(hit);else if(n.roll?n.t>=12:n.wq>=.125)this.strike(!n.roll);else if(b&&n.t>10){p.emote=null;this.reel();}else if(n.t>win)this.lose('Too late! It ate the crumb.');break;}
-      case'pull':{const f=n.f;if(f.rush){this.boiling(n);break;}if(o.tell&&f.turned<1){if(!this.float)this.say(o.tell,'#fff',W.ent(o.teller));this.float.t=Math.min(this.float.t,20);}const r=Pull.frame(n,hit,held,C);n.bh=Input.held('b')?(n.bh||0)+1:0;
+      case'pull':{const f=n.f;if(f.rush){this.boiling(n);break;}if(o.tell&&f.turned<1){if(!this.float)this.say(o.tell,'#fff',W.ent(o.teller));this.float.t=Math.min(this.float.t,20);}const r=Pull.frame(n,own||!!pt&&Pull.tap(n,pt),held,C);n.bh=Input.held('b')?(n.bh||0)+1:0;
         if(r==='snap'){Sfx('fray',{r:.7});this.lose('Snap!');break;}if(r==='eaten'){this.lose('It ate the whole crumb!');break;}if(n.bh>(o.derby?8:30)){n.bh=0;if(o.derby)o.derby.bh=-1;this.lose(n.what.k==='bug'?'It swam off with the crumb.':'It sank again.');break;}
         Pull.pose(n);
         const B=n.big;if(B&&f.p>.3){if(!B.in){B.in=true;const a=Math.atan2(n.y-p.py-9,n.x-p.px-8);B.x=n.x+Math.cos(a)*40;B.y=n.y+Math.sin(a)*32;Sfx('rumble',{v:.6});}B.a=Math.min(1,B.a+.02);B.t++;B.left=B.x>n.bx;B.x+=(n.bx+(B.left?24:-24)-B.x)*.03;B.y+=(n.by+7-B.y)*.03;}
         if(r==='up')this.up();break;}
-      case'up':{const T=o.rush?Math.max(14,18-(o.rush.n>>1)):o.derby?24:26,k=clamp(n.t/T,0,1),v=this.over();n.lx=lerp(n.ux,p.px+8,k);n.ly=lerp(n.uy,v?p.py+27:p.py-15,k)-Math.sin(k*Math.PI)*(v?-22:22)*(n.high?1.6:1);if(k>=1){p.dir=v?'up':'down';if(!o.rush)this.float=null;W.burst(p.px+8,v?p.py+31:p.py-19,n.what.gold||n.st3?'star':'spark',n.what.gold?16:n.st3?12:8);this.end('ok');}break;}
+      case'up':{const T=o.rush?clamp(Math.round(21-(o.rush.v||0)*3.2),9,18):o.derby?24:26,k=clamp(n.t/T,0,1),v=this.over();n.lx=lerp(n.ux,p.px+8,k);n.ly=lerp(n.uy,v?p.py+27:p.py-15,k)-Math.sin(k*Math.PI)*(v?-22:22)*(n.high?1.6:1);if(k>=1){p.dir=v?'up':'down';if(!o.rush)this.float=null;W.burst(p.px+8,v?p.py+31:p.py-19,n.what.gold||n.st3?'star':'spark',n.what.gold?16:n.st3?12:8);this.end('ok');}break;}
       case'lost':n.k=1;if(n.sh&&!n.open)n.sh.a=Math.max(0,1-n.t/20);if(n.t>=26)this.reel();break;
       case'reel':{n.k=2;const k=clamp(n.t/12,0,1),[ax,ay]=this.tip();n.bx=lerp(n.x,ax,k);n.by=lerp(n.y,ay+5,k)-Math.sin(k*Math.PI)*6;if(k>=1)this.end(null);break;}
       case'card':this.cardKeys(n,hit,pt,b);break;
@@ -199,10 +199,12 @@ const Fish={
     if(n.open&&s&&n.what.k==='bug'){n.sh=null;s.x=n.bx;s.y=n.by+4;s.miss++;s.keen=700;if(s.miss>2)School.flee(s,p.px+8,p.py+9);else School.free(s);}this.set('lost');n.x=n.bx;n.y=n.by;},
   letGo(n){if(n.big){if(n.big.in)School.free(n.big);n.big=null;}},
   up(){const n=this.now,L=this.log(),w=n.what,f=n.f,o=n.o;n.ux=n.bx;n.uy=n.by;Sfx(o.dust?'whoosh':n.dry?'dig':'splash');if(!o.rush){Sfx('gotcha');Input.buzz(45);}this.drops(16,1.4);this.ring();if(n.sh&&School.list.includes(n.sh))School.drop(n.sh);n.sh=null;n.high=f&&f.hit>8;
-    if(w.k==='bug'&&f&&!o.rush){n.stars=1+(n.quick?1:0)+(f.threads>1?1:0);n.st3=n.stars===3;L.pulls++;}
+    if(w.k==='bug'&&f&&!o.rush){n.stars=Pull.stars(f,n.quick);n.st3=n.stars===3;L.pulls++;}
     if(!o.rush&&!o.derby&&o.mine){L.row++;if(w.k==='bug'){L.line.push(w.id);L.fz+=n.st3?2:1;}else L.line.push(w.k==='thing'?'thing_'+w.id:w.id);L.line=L.line.slice(-Math.min(10,L.row));if(L.row===5||L.row===10||L.row>10&&L.row%10===0)this.wish=true;}
     const B=n.big;if(B){n.big=null;if(B.in){B.keen=900;School.free(B);n.after=true;}}this.set('up');n.k=2;},
   reel(){const n=this.now,s=n.sh;n.x=n.bx;n.y=n.by;World.player.emote=null;this.letGo(n);if(n.o.rush)n.o.rush.in=null;if(s){if(n.open&&s.a>.2)School.free(s);n.sh=null;}Sfx('whoosh',{r:1.4,v:.4});this.set('reel');},
+  /** How long nobody has pressed A. Whoever hammers it to the end of a pull shouldn't answer a question with that that they haven't seen yet (cardKeys, landed) */
+  lull:99,async quiet(s){for(let i=0;i<30&&this.lull<15&&!Test.fast;i++)await s.wait(1);},
   float:null,say(text,c='#fff',e){this.float={text,c,t:0,e};},
   /** How far the string bends the stick */
   bend(){const n=this.now;return n&&n.st==='pull'&&n.f?n.f.bend||0:0;},
@@ -248,12 +250,12 @@ const Fish={
       const fight=async()=>{this.now=null;out.r=await s.wild(w.id,w.lv,Object.assign(tired,o.fight));if(isNew&&!o.quiet&&this.kinds()===1)this.noted(BUGS[w.id].name);if(after)this.behind();return out;};
       // somebody you have at home already: a card, and back it goes
       if(had&&!w.gold&&!w.giant&&!o.must&&!o.line&&!o.intro){const go=await this.card(w,mm,{stars,isNew,rec:rec&&g.n>3,top});if(go===1)return fight();this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});L.jar+=3;out.r='back';if(after)this.behind();return out;}
-      await s.wait(o.quiet?0:26);if(o.intro)await o.intro(s);const text=[].concat(o.line||this.line1(w,mm,rec)),pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
+      await s.wait(o.quiet?0:26);await this.quiet(s);if(o.intro)await o.intro(s);const text=[].concat(o.line||this.line1(w,mm,rec)),pic={pic:'bug:'+w.id+(w.gold?':gold':'')};
       let go=0;if((had||g.n>2)&&!w.gold&&!o.must)go=await Dialog.choose(null,text,['Catch it','Put it back'],Object.assign({cancel:1},pic));else await Dialog.say(null,text,pic);
       if(go===1){this.now=null;Sfx('drip');World.burst(p.px+8,p.py+4,'drop',6,{c:'#e0f8ff'});L.jar+=3;out.r='back';await s.wait(10);if(after)this.behind();return out;}
       return fight();}
     if(w.k==='item'){if(!Reveal.isNew(w.id)&&!o.must){addItem(w.id,w.n);Sfx('item');await this.card(w,0,{});this.now=null;return out;}await s.wait(20);this.now=null;await s.give(w.id,w.n,{text:`Something in the ${o.dry?'hole':'water'}! You got ${w.n>1?w.n+'× ':''}*${ITEMS[w.id].name}*!`});return out;}
-    await s.wait(20);const t=THINGS[w.id],m=L.things[w.id]=(L.things[w.id]||0)+1,tx=m>1&&t.again?t.again:t.text,P=[].concat(typeof tx==='function'?tx(m):tx||'');P[0]=`*${t.name}!* ${P[0]}`;await Dialog.say(null,P,{big:{item:'thing_'+w.id,nw:m===1}});this.now=null;
+    await s.wait(20);await this.quiet(s);const t=THINGS[w.id],m=L.things[w.id]=(L.things[w.id]||0)+1,tx=m>1&&t.again?t.again:t.text,P=[].concat(typeof tx==='function'?tx(m):tx||'');P[0]=`*${t.name}!* ${P[0]}`;await Dialog.say(null,P,{big:{item:'thing_'+w.id,nw:m===1}});this.now=null;
     if(t.money&&(m===1||!t.once))await s.money(t.money);if(t.item&&m===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,m);if(m===1&&Object.keys(L.things).length===1)this.noted(t.name);return out;},
   /** Where to read about it: for the first bug and the first thing ever, and never again */
   noted(name){UI.toast('New in your notebook: '+name,{life:150,color:'#2c5a7a'});},
@@ -264,7 +266,7 @@ const Fish={
   CARD:{x:26,w:428,h:132},
   cardAt(){const p=World.player,y=(p.py-World.cam.y)*2;return(this.over()?GH-y:y)>GH/2-10?14:GH-146;},
   cardKeys(n,hit,pt,b){const c=n.card,bug=c.w.k==='bug',y=this.cardAt(),C=this.CARD,end=v=>{Sfx(v?'select':'back');n.cres(v);};
-    if(!n.free){n.free=n.t>70||n.t>16&&!Input.held('a')&&!Input.hold;return;}   // the finger that pulled it out comes up first
+    if(!n.free){n.free=n.t>70||n.t>16&&!Input.held('a')&&!Input.hold&&(this.lull>=15||n.t>45);if(n.free&&Input.held('right')&&(Input.rep.right||0)<=n.t){n.sel=1;Sfx('tick');}return;}   // the finger that pulled it out comes up first, and whoever hammers A gets time to look
     if(!bug){if(hit||b||n.t>100)end(0);return;}
     if(pt){end(pt.y>=y+C.h-52&&pt.y<=y+C.h+6&&pt.x>=C.x+C.w/2&&pt.x<=C.x+C.w?1:0);return;}   // only its own button catches it. A tap anywhere else puts it back
     if(DIRN.some(d=>Input.pressed(d))){n.sel^=1;Sfx('tick');}if(b)end(0);else if(hit)end(n.sel);},
@@ -280,6 +282,8 @@ const Fish={
   // ── drawing, in world pixels ──
   /** The person with the rod, in place of the usual picture. True if it was drawn. */
   drawPlayer(e){const n=this.now;if(!n||n.st==='card'||!n.o.rush&&(n.st==='done'||n.st==='up'&&n.t>20))return false;const f=n.st==='pull'&&n.f,j=f&&f.s>=1&&Opts.shake?Math.round(Math.sin(f.t*1.9)):0;Chars.rod(X,e.sprite,e.px+8+j*.5,e.py+15,this.over()?OPP[n.d]:n.d,n.k,{bend:this.bend(),gear:World.kind(e.x,e.y)==='shallow'?World.waders():undefined});return true;},
+  /** The picture gives a little jerk the way it bolts (Options: shake), but never over the edge of the map */
+  nudge(){const n=this.now,f=n&&n.st==='pull'&&n.f,k=f&&f.kick>0?Math.sin(f.kick/12*Math.PI)*5:0;if(!k)return[0,0];const c=World.cam,m=World.map,[dx,dy]=DIRS[Pull.world(n)],go=(v,d,max)=>clamp(v+d*k,Math.min(0,v),Math.max(max,v))-v;return[go(c.x,dx,m.w*TS-VW),go(c.y,dy,m.h*TS-VH)];},
   drawUnder(){School.draw();const n=this.now;if(!n)return;if(n.big&&n.big.in)School.one(n.big);const s=n.sh,f=n.st==='pull'&&n.f;if(!s||n.dry||f&&f.mode==='flop')return;
     if(f&&f.mode==='run'&&f.m>.3){const[dx,dy]=DIRS[Pull.world(n)],a=Math.atan2(-dy,-dx),k=f.right?.7:1;X.strokeStyle='rgba(255,255,255,'+(f.way==='dive'?.45:.8)+')';X.lineWidth=1;for(const q of[-.5,.5]){X.beginPath();X.moveTo(s.x-Math.cos(a)*4,s.y-Math.sin(a)*3);X.lineTo(s.x+Math.cos(a+q)*19*k,s.y+Math.sin(a+q)*14*k);X.stroke();}X.lineWidth=.8;for(let i=0;i<3;i++){const u=(f.t*1.1+i*8)%24*k;X.globalAlpha=1-u/24;X.beginPath();X.moveTo(s.x+Math.cos(a-.42)*u,s.y+Math.sin(a-.42)*u*.8);X.lineTo(s.x+Math.cos(a+.42)*u,s.y+Math.sin(a+.42)*u*.8);X.stroke();}X.globalAlpha=1;}   // the wake
     School.one(s);if(n.eye>0){const y=Math.round(s.y-School.size(s.w)*6-5-Math.min(4,30-n.eye)),x=Math.round(s.x);X.fillStyle='#12203a';X.fillRect(x-1.5,y-7,4,10);X.fillStyle='#ffe050';X.fillRect(x-.5,y-6,2,5);X.fillRect(x-.5,y+0,2,2);}},
