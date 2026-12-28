@@ -549,7 +549,7 @@ async function murmurScene(s){
   s.bars(true);if(World.player.y!==56||World.player.x!==91)await s.walk('player',[91,56]);crowdClear(92,56,4);LIVE=true;s.place('murmur',93,56,'left');s.face('player','right');
   await s.say('murmur','(Inspector Murmur, SWATCO. There has been a *sneeze*. It was *wet*.)');
   s.bars(false);
-  await s.battle({name:'INSPECTOR MURMUR',sprite:'guard',who:'murmur',team:[['silverfish',34],['clothesmoth',34],['housefly',35],['silverfish',36]],bg:'city',money:640,lose:'(...ow.)'});
+  await s.battle({name:'INSPECTOR MURMUR',sprite:'guard',who:'murmur',team:[['silverfish',33],['clothesmoth',34],['housefly',34],['silverfish',35]],bg:'city',money:640,lose:'(...ow.)'});
   setFlag('beat_murmur');
   s.sfx('explode');s.shake(3,20);await s.emote('murmur','!');
   await s.say('felix','I\'M FINE! COME IN! THE BANG IS *NORMAL!*',{pic:'felix'});
@@ -602,7 +602,7 @@ async function deniseTalk(s){
   if(!questReached('c8_crew')){await s.say('denise','*Felix\'s lab?* Far *east* end of this street. You can *walk* it, hon.');return;}
   if(!flag('beat_denise')){
     await s.emote('denise','anger',30);await s.say('denise',['*Car Nine?* He\'s never arrived *once*, and he\'s got *five stars!*','You want him? Beat *me*. *Meter\'s running!*']);
-    await s.battle({name:'BIG DENISE',sprite:'woman5',who:'denise',team:[['cockroach',37],['drainfly',37],['centipede',38],['cockroach',39]],bg:'city',money:680,lose:'My first loss in *twenty-two years*.'});
+    await s.battle({name:'BIG DENISE',sprite:'woman5',who:'denise',team:[['cockroach',35],['drainfly',35],['centipede',35],['cockroach',36]],bg:'city',money:680,lose:'My first loss in *twenty-two years*.'});
     setFlag('beat_denise');}
   if(!flag('c8_nav')){await s.say('denise','Go in the *red door*. *Marge* has him on the radio.');return;}
   if(lateNight()&&G.quest==='c8_chase'){await s.say('denise','That *van?* *West*, then *north* up the avenue, like it stole something. It had a *door* on the roof.');return;}
@@ -675,7 +675,7 @@ async function staticScene(s){
   if(!flag('c8_blue')){await s.say('static',['This end of the Row belongs to the *EARWIGS*.','No, we don\'t *have* an earwig. They\'re hard to get.']);return;}
   s.bars(true);await s.say('static','That toaster *writes* on the toast. Today it says *YOU WILL LOSE*. So come on.');
   s.sfx('eat');s.heal();await s.read('Your bugs eat it, crusts and all. They feel *much* better.');s.bars(false);
-  await s.battle({name:'STATIC',sprite:'punk',who:'static',team:[['jumper',36],['mosquito',37],['centipede',37],['radiocockroach',39]].filter(t=>BUGS[t[0]]),bg:'neon',music:'boss',money:900,boss:true,lose:'Oh. It meant *me*.',
+  await s.battle({name:'STATIC',sprite:'punk',who:'static',team:[['jumper',34],['mosquito',34],['centipede',35],['radiocockroach',37]].filter(t=>BUGS[t[0]]),bg:'neon',music:'boss',money:900,boss:true,lose:'Oh. It meant *me*.',
     events:[{when:'hp',index:1,below:.5,once:true,do:async ui=>{ui.sfx('ding');await ui.say('fuzz','Static! New toast! It says *"STILL"*!');}}]});
   setFlag('c8_gotToaster');s.refresh();await s.show('gift_toaster','You got the *BLUE TOASTER*! It isn\'t plugged in. It\'s *warm*.');
 }
@@ -698,7 +698,7 @@ async function postTalk(s){
   s.bars(true);s.sfx('eat');s.heal();await s.read('Three signatures. Colin gives you a warm *cookie*, and closes *WINDOW ONE*.');
   await s.emote('proudfoot','!');await s.walk('proudfoot',[11,7],{speed:8});s.face('proudfoot','player');s.face('player','right');
   await s.say('proudfoot','And where does *Colin* think he\'s going? It\'s ten minutes to *five!*');s.bars(false);
-  await s.battle({name:'MR. PROUDFOOT',sprite:'ch08_proudfoot',who:'proudfoot',team:[['silverfish',38],['termite',38],['clothesmoth',38],['centipede',40]].filter(t=>BUGS[t[0]]),bg:'city',money:980,lose:'Stamped, sealed, and *defeated*.'});
+  await s.battle({name:'MR. PROUDFOOT',sprite:'ch08_proudfoot',who:'proudfoot',team:[['silverfish',36],['termite',36],['clothesmoth',36],['centipede',38]].filter(t=>BUGS[t[0]]),bg:'city',money:980,lose:'Stamped, sealed, and *defeated*.'});
   s.bars(true);await s.say('proudfoot','Fine. But take this. Nine years, and nobody knows who it\'s *for*.');
   s.sfx('paper');await s.read('*"To anyone still looking: I am quite well. The coffee is good. Please don\'t come. - D."*');
   s.music(null);await s.emote('postcmd','...',70);await s.say('postcmd','...That is a very common sort of handwriting.');s.mapMusic();
@@ -726,7 +726,7 @@ async function crispScene(s){
     await s.say('crisp','That\'s *dust*.');
     s.spawn({id:'cm2',bugSprite:'clothesmoth',x,y:7,dir:'right',solid:false});await s.walk('cm2',x===6?'u3':'u3 r1',{ghost:true,speed:12});await s.wait(40);
     await s.say('crisp','...You didn\'t see that. *Battle!*');s.bars(false);
-    await s.battle({name:'MR. CRISP',sprite:'ch08_crisp',who:'crisp',team:[['silverfish',38],['clothesmoth',38],['bedbug',39],['bedbug',40]],bg:'city',money:860,lose:'They\'re all coming *out!*'});
+    await s.battle({name:'MR. CRISP',sprite:'ch08_crisp',who:'crisp',team:[['silverfish',35],['clothesmoth',36],['bedbug',36],['bedbug',37]],bg:'city',money:860,lose:'They\'re all coming *out!*'});
     setFlag('c8_crisp');s.bars(true);
     await s.say('crisp','My wife thinks it\'s *dandruff*. The big one\'s *Susan*.');await s.wait(30);
     await s.say('tully','...Would Susan like a *shoebox?*');await s.emote('crisp','heart');
@@ -763,7 +763,7 @@ async function gusTalk(s){
     await s.say('gus8','Mail? For the *Roof?* Give it he-');
     s.place('pig8',17,11,'left');s.sfx('gust');await s.walk('pig8',[15,10],{ghost:true,speed:3});s.jump('pig8');s.burst('player','dust',8,{c:'#c8ccdc'});s.sfx('paper');s.face('player','pig8');s.face('gus8','pig8');await s.emote('player','!');
     s.face('pig8','player');await s.read('The pigeon opens his *lunchbox*. His lunch climbs out, and lines up.');s.bars(false);
-    await s.battle({name:'NORMAN',sprite:'pigeon',who:'pig8',team:[['termite',38],['drainfly',39],['housefly',39],['jewel',41]],bg:'city',money:12,lose:'*...Coo.*'});
+    await s.battle({name:'NORMAN',sprite:'pigeon',who:'pig8',team:[['termite',36],['drainfly',36],['housefly',36],['jewel',38]],bg:'city',money:12,lose:'*...Coo.*'});
     setFlag('c8_pigeon');s.bars(true);await s.read('*NORMAN* gives the letter back. He has *signed* for it.');
     s.face('gus8','player');
   }
@@ -828,7 +828,7 @@ async function theft(s){
   setFlag('c8_theftSeen');s.place('deet',13,9,'left');s.place('nella',13,10,'left');s.hide('deet',false);s.hide('nella',false);s.music('spotted');s.face('player','right');
   await s.walk('felix',[9,8],{ghost:true,speed:6});s.face('felix','right');s.face('deet','player');s.face('nella','player');await s.walk('player',[10,10]);s.face('player','right');
   await s.say('deet','We were *just leaving*.');await s.say('nella','For *twenty minutes*. I said *"get the door,"* Deet. Not *"take"* it.');s.bars(false);
-  if(!flag('c8_dnwin')){await s.battle({name:'DEET & NELLA',sprite:'deet',sprite2:'nella',who:'deet',team:[['cockroach',40],['mosquitoad',40],['centipede',41],['bedbug',41]],bg:'lab',music:'boss',money:1200,boss:true,lose:'Every time. *Every* time.'});setFlag('c8_dnwin');}
+  if(!flag('c8_dnwin')){await s.battle({name:'DEET & NELLA',sprite:'deet',sprite2:'nella',who:'deet',team:[['cockroach',38],['mosquitoad',38],['centipede',39],['bedbug',39]],bg:'lab',music:'boss',money:1200,boss:true,lose:'Every time. *Every* time.'});setFlag('c8_dnwin');}
   s.bars(true);s.music(null);await s.say('nella','Deet. Turn on the *box*.');
   s.sfx('click');setFlag('c8_box');s.refresh();await s.wait(20);s.sfx('powerdown');s.quiet(true);await s.wait(70);
   await s.read('First the color goes. Then the sound of the rain. Then your *bugs* stop, one by one.');

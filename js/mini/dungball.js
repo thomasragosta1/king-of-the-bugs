@@ -3,7 +3,7 @@
 // dungball.js — 'dungball' (chapter 10), THE ROLLING EXAM.
 // Push every ball into a hole. Five small rooms, unlimited undo.
 //   Scenes.push('dungball',{must:true,level:1..5}) → {win,score,max}
-//   level = room to start in; finishing the last room wins. With must, leaving keeps your place until the page is closed.
+//   level = room to start in; finishing the last room wins. With must, every room you finish is remembered and saved (flag c10_room), so nobody rolls a room twice.
 // From room two on, the ball that lies closest to a hole has to go the other way first: whoever pushes straight for
 // the holes gets through at most one try in four (node tools/minis_u3.js --only dungball, after any change to a board).
 // Nobody says that a ball is lost, that slopes only go down or that dew is slippery: one push shows it.
@@ -59,7 +59,6 @@ const Rolling=(()=>{
 (()=>{
   const{ROOMS,SLOPE}=Rolling,SCOPE='dungball';
   const Q=20,YARD=[8,8,336,328],SIDE=350,SIDEW=122,LOOK_AWAY=240*60,GAVE_UP=3; // Q: art pixels per tile (shown ×2). The examiner looks away after that long in one room, or that many fresh starts in it. The second time it takes him twice as much of either, and so on
-  let left=null; // {k,stars,nudged (how often),of}: where somebody walked out of an exam that has to be passed, and in which game (another save starts at room one)
   const EARTH=ramp('#8c5c3e'),FACE=ramp('#5e3a2a'),DIRT=ramp('#d9b284'),DUNG=ramp('#a06c3c'),SHELL=ramp('#343c62'),ANT=ramp('#b4583a');
   const REMARK={
     push:['Mm.','Good diameter.','It is getting bigger. So is our respect.','(writes something down)','Smooth. Nobody spilled anything.','We are leaning forward. All of us.'],
@@ -127,8 +126,10 @@ const Rolling=(()=>{
 
   Scenes.register('dungball',{
     // mode: 'howto' → 'play' → 'pass' (room finished) → 'play' … → 'licence'
-    enter(a){const l=a.must&&left&&left.of===G&&left;this.must=!!a.must;Object.assign(this,{stars:l?l.stars:0,nudged:l?l.nudged:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(l?l.k:clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
+    enter(a){const l=a.must&&flag('c10_room');this.must=!!a.must;Object.assign(this,{stars:l?l.stars:0,nudged:l?l.nudged:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(l?l.k:clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
     leave(){if(World.map)S.mapMusic();},
+    /** The exam that has to be passed goes on from here, today or tomorrow */
+    keep(k){if(this.must)setFlag('c10_room',{k,stars:this.stars,nudged:this.nudged});},
     setMode(m){this.mode=m;this.mt=0;},
     load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.again=0;this.asked=false;this.reset();this.setMode('play');
       // eleven million seats, most of them taken
@@ -174,7 +175,7 @@ const Rolling=(()=>{
     // ── the examiner's desk ──
     async options(){Sfx('open');const o=['Keep rolling',...(this.asked?[]:['Ask the crowd']),'Start this room again','Leave the exam'];if(this.lookingAway)o.splice(1,0,'Nudge it in (he isn\'t looking)');
       const c=o[await Dialog.choose(null,this.lookingAway?'The examiner is studying the ceiling. *Very* politely.':'The examiner lowers the pencil. "Yes?"',o,{cancel:0})];
-      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){const was=this.lookingAway;this.reset();Sfx('back');this.again++;if(this.lookingAway&&!was)this.away();else this.remark('again');}else if(c==='Leave the exam'){if(this.must)left={k:this.k,stars:this.stars,nudged:this.nudged,of:G};Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});}else this.nudge();},
+      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){const was=this.lookingAway;this.reset();Sfx('back');this.again++;if(this.lookingAway&&!was)this.away();else this.remark('again');}else if(c==='Leave the exam'){this.keep(this.k);Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});}else this.nudge();},
     away(){this.say('The examiner looks away. *Politely*.');},
     nudge(){this.nudged++;this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
     /** Once in a room, eleven million ants all look at the ball that has to go next. They don't say where to. If it can't be done any more, they look at their feet. */
@@ -189,11 +190,11 @@ const Rolling=(()=>{
       for(const q of this.parts){q.t++;q.x+=q.vx;q.y+=q.vy;}this.parts=this.parts.filter(q=>q.t<q.n);if(this.bump&&++this.bump.t>9)this.bump=null;
       if(this.mode==='howto'){if(id==='go'||Input.pressed('b')){Sfx('select');this.setMode('play');this.say(ROOMS[this.k].open);}}
       else if(this.mode==='pass'){if(this.mt>190||(this.mt>50&&go))this.onward();}
-      else if(this.mode==='licence'){if(this.mt===20)Sfx('slam');if(this.mt>50&&go){left=null;Scenes.pop({win:true,score:this.stars,max:ROOMS.length*3});}}
+      else if(this.mode==='licence'){if(this.mt===20)Sfx('slam');if(this.mt>50&&go){if(this.must)setFlag('c10_room',0);Scenes.pop({win:true,score:this.stars,max:ROOMS.length*3});}}
       else this.play(id);
     },
     onward(){Input.tap=null;if(this.leaving)return;if(this.k===ROOMS.length-1){this.setMode('licence');Sfx('fanfare');return;}
-      this.leaving=true;Fx.irisAt(YARD[0]+YARD[2]/2,YARD[1]+YARD[3]/2);Fx.to(1,14,'#1c0e18','iris').then(()=>{this.leaving=false;this.load(this.k+1);this.say(ROOMS[this.k].open);Fx.to(0,18,'#1c0e18','iris');});},
+      this.leaving=true;this.keep(this.k+1);if(this.must)S.save();Fx.irisAt(YARD[0]+YARD[2]/2,YARD[1]+YARD[3]/2);Fx.to(1,14,'#1c0e18','iris').then(()=>{this.leaving=false;this.load(this.k+1);this.say(ROOMS[this.k].open);Fx.to(0,18,'#1c0e18','iris');});},
     play(id){
       const was=this.lookingAway;this.clock++;if(this.lookingAway&&!was)this.away();else if(this.clock===1500)this.say('Take your time. We brought snacks.');
       for(const d of DIRN)if(Input.pressed(d)){this.queue=this.mv&&this.queue.length===1?[this.queue[0],d]:[d];this.heldFrom=this.clock;}   // a ball takes its time to drop: two quick presses are still two steps

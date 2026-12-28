@@ -10,7 +10,7 @@
 // the stamp it clashes with trembles, if there is one. After a torn page NAV
 // wanders by and stamps one box; when the same page has torn three times he
 // offers to stamp all of it.
-//   Scenes.push('sudoku',{must:true}) → {win,score,max}
+//   Scenes.push('sudoku',{must:true}) → {win,score,max}. With must, a finished page is remembered and saved (flag c6_page).
 // Customs (the rules, no drawing) is global so tests can check the pages.
 // ─────────────────────────────────────────────────────────────
 
@@ -89,8 +89,8 @@ const Customs=(()=>{
   Scenes.register('sudoku',{
     // mode: 'print' (page slides in) → ['nav' stamps] → 'play' ⇄ 'pick' (d-pad is on the stamps) → 'done' → 'tear' → 'print' …
     //       the third wrong stamp: 'void' (it tears in two) → 'print' with the same page in other stamps
-    enter(){Object.assign(this,{score:0,cap:null,queue:[],lastStamp:0,flash:null,hop:0,torn:0,wrongs:0,rip:0,hm:0,stamped:false,said:{}});
-      this.load(0);this.setMode('print');Music('sudoku');},
+    enter(a){const l=a.must&&flag('c6_page');this.must=!!a.must;Object.assign(this,{score:l?l.score:0,cap:null,queue:[],lastStamp:0,flash:null,hop:0,torn:0,wrongs:0,rip:0,hm:0,stamped:false,said:{}});
+      this.load(l?l.k:0);this.setMode('print');Music('sudoku');},
     leave(){if(World.map)S.mapMusic();},
     /** again: the same page once more, after it tore */
     load(k,again){if(!again)this.mess=this.here=0;this.k=k;this.p=Customs.load(k,again?this.torn%(PAGES[k].rows.length-1)+1:0);this.born=this.p.g.map(()=>-99);this.blots={};this.filled=0;this.sel=this.p.g.indexOf(-1);this.wrong=this.rip=0;this.flash=null;},
@@ -139,7 +139,7 @@ const Customs=(()=>{
     update_done(_,go){const last=this.lastPage;if(this.mt===26){Sfx('slam');Fx.shake(last?10:5,last?40:16);if(last)this.queue.push(['eng','What happens now?'],['cmd','I don\'t know. Nobody has EVER...']);}
       if(last&&this.mt>30&&this.mt%50===0)Sfx('alarm');
       if(this.mt>(last?480:170)||(go&&this.mt>(last?120:60))){if(last)Scenes.pop({win:true,score:this.score,max:300});else this.setMode('tear');}},
-    update_tear(){if(this.mt===1)Sfx('paper');if(this.mt>=30){this.load(this.k+1);this.setMode('print');}},
+    update_tear(){if(this.mt===1)Sfx('paper');if(this.mt>=30){this.load(this.k+1);if(this.must){setFlag('c6_page',{k:this.k,score:this.score});S.save();}this.setMode('print');}},
     updatePage(id,back,withA){const f=UI.focus[SCOPE],pick=this.mode==='pick';if(!pick&&f&&f[0]==='c')this.sel=+f.slice(1);
       if(back){if(pick){Sfx('back');this.setMode('play');this.select(this.sel);}else this.pause();return;}
       if(id&&id[0]==='s')this.stamp(+id.slice(1));

@@ -424,7 +424,7 @@ async function kingTalk(s){
     await s.say('kingthorn','...You\'re going *down*.');await s.read('He turns the order over. He holds it up to the light.');
     await s.say('kingthorn','It was *airtight!* Now we have to *battle* about it!');setFlag('c4_king1');}
   else await s.say('kingthorn','Did you come back to kneel? No? Then we *battle*.');
-  await s.battle({name:'KING THORN',sprite:'bug:treehopper',team:[['crabspider',21],['treehopper',21],['atlas',22],['treehopper',22]],bg:'sky',music:'boss',money:420,boss:true,lose:'The crown is itchy, if you must know.'});
+  await s.battle({name:'KING THORN',sprite:'bug:treehopper',team:[['crabspider',20],['treehopper',21],['atlas',21],['treehopper',22]],bg:'sky',music:'boss',money:420,boss:true,lose:'The crown is itchy, if you must know.'});
   setFlag('c4_king');s.music(null);
   if(flag('c4_flip')){await s.say('kingthorn','I *quit*. Now get *down* from there. Up. You know what I mean.');await c4Turn(s,false);}
   else await s.say('kingthorn','Fine. I *quit* being king.');

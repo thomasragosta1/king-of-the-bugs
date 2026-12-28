@@ -1134,8 +1134,8 @@ async function palaceTalk(s){
 }
 async function examTalk(s){
   if(!Q('c10_exam')){await s.say('boule',siege()?'That is not the lunch bell. Go to the *bridge!* West of here!':has('c10_licence')?L('We remember you. Eleven million of us were watching.','','We have changed the number on the sign to *two*.','We\'d like you to come give a *talk*. Bring your own ball.'):'This is a *school*, not a shortcut. Come back when somebody has *sent* you.');return;}
-  s.bars(true);await s.say('boule','Push one *ball*. *Backwards*, so that you cannot see *who is laughing*.');
-  await s.say('barrel','It\'s dung. It\'s *all* dung.');s.bars(false);
+  s.bars(true);if(has('c10_room'))await s.say('boule','We are still *here*. All of us.');else{await s.say('boule','Push one *ball*. *Backwards*, so that you cannot see *who is laughing*.');
+  await s.say('barrel','It\'s dung. It\'s *all* dung.');}s.bars(false);
   await s.mini('dungball',{must:true,level:1});
   s.flag('c10_licence',true);G.quest='c10_bridge';s.mapMusic();
   await s.say('boule','On the *first try*. ...We need a moment.');await s.give('exampass',1,{desc:false});
