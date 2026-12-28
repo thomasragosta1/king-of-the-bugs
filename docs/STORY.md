@@ -46,7 +46,7 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
   then the Auditor, at which point it nearly ends the world.)
 - **SORRY WE MISSED YOU slips.** One turns up in nearly every chapter, each older than the last. (Slip 1 is dated last Tuesday. The last one is a trilobite fossil.)
 - **False kings.** Pond KING Sal. The Queen Bee ("Queen, dear"). El Rey Hércules. CEO Winks. The Ant Queen. Everybody except the pillbug.
-- **Dr. Marshall is a bit off.** "How much blood do you people normally keep in?" "Ah, sleep. I have read about it." He loves coffee and drinks it wrong.
+- **Dr. Marshall is a bit off.** Ten years asleep? "Perfectly normal. For a cicada." "That's what cheese does to people like us." He loves coffee and drinks it wrong.
   His glasses never come off. There is an empty fourth chair on the ship.
 - **"Wait, why was I in the ENTOMOLOGY department?"** Nobody will answer this straight until chapter 12.
 - **Your old house** is now a tiny museum about you: THE WORLD'S SECOND-LONGEST NAP. (Who's first? A 17-year cicada. You meet him.)
@@ -100,28 +100,28 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 2. Step into **Mosswick Village**. Ten years have passed. Pip decides you are a legend. First battle, and first catch, taught by doing.
 3. Your house is a museum with an entry fee. The curator (**MR. PETTIBONE**) won't believe you're you. Take the tour of your own life, find the mistake in the exhibit (the photo caption calls the bug in your childhood photo "unidentified crustacean"), get your old **BUG NET** and hat back.
 4. Mossy Woods. Shake the fruit trees for Margo: find the **MONARCH CHRYSALIS** (it hatches in your bag as you walk; hatching is required and quick). Put her three trail signs back up.
-5. The pond, right beside the village path. Margo shouts you over to **MISS PLUNK**, who needs somebody who can keep quiet. A stick, a string and a cookie crumb: she gives you the **CRUMB ROD** and talks you through the first cast. The first catch is always a **GLASSWORM** ("Look again."). It can't be failed. The calmest minute and a half in the chapter, on purpose: then, all at once, every bird goes quiet. (If the chrysalis hasn't hatched yet, you walk first.)
+5. The pond, right beside the village path. Margo sends you to **MISS PLUNK**, who needs somebody who can keep quiet. A stick, a string and a cookie crumb: she gives you the **CRUMB ROD** and talks you through the first cast. The first catch is always a **GLASSWORM** ("Look again."). It can't be failed. The calmest minute and a half in the chapter, on purpose: then, all at once, every bird goes quiet. (If the chrysalis hasn't hatched yet, you walk first.)
 6. First patch of **THE QUIET**. A grey clearing, no music, a bug that has forgotten how to fly. Beat the thing in the grass (a *Quiet Mite*), and the colour floods back.
-7. Margo, Warden of the Woods → **MOSS CREST**. "Eight of these, kid. Nobody's got all eight since… huh. Since anybody." The south gate opens.
+7. Margo, Warden of the Woods → **MOSS CREST**. "There are EIGHT royal crests! Nobody's ever had them all!" The road east opens.
 
 **Ch 2 · WEEDS** (9–14) — maps: `murkypond`, `lilyport`, `barbs`, `salpalace`
 1. The boardwalk is chained by order of THE KING. (There's a king? He's wearing a paper crown.)
-2. Reach **Lilyport**, a town on stilts. Clyde's wife Barb wants three Giant Water Bugs for their anniversary. Trade → **LAKE RAKE**.
+2. Reach **Lilyport**, a town on stilts. It's the anniversary of Clyde and Barb, and her dinner guests are three Giant Water Bugs on three ropes. Fetch them in a bucket → **LAKE WEED RAKE**.
 3. Rake the weeds: **LAKE WEED**, a **SHINY ROCK**, a **MOSQUITO LARVA**, and a laminated card: *SORRY WE MISSED YOU*. The reeds behind Sal's island have been flattened into a perfect circle.
-4. Sal's Decree Quest: he'll only fight someone "of noble bearing". Win the **water strider regatta** (minigame `strider`).
+4. Sal's Decree: he'll only fight somebody who has won the ROYAL REGATTA, and for that you need people. Take the frog along and deliver three invitations (Barb, the Harbormaster, Tomi), sleep at the DRY SOCK, then win the **water strider regatta** (minigame `strider`).
 5. Pond King Sal → **RIPPLE CREST**. He admits he only made himself king because nobody ever visited. He gives you the paper crown. (Wearable hat.)
 
 **Ch 3 · SOMETHING IN THE MUSHROOMS** (14–19) — maps: `hollow`, `sporeham`, `irislab`, `pigsty`
-1. **Sporeham**, a village inside giant mushrooms. Everyone here sleeps badly and has had the same dream: a circle of light.
-2. The Truffle Pig will hunt for you, at a price: a Mosquito Larva, plated properly. He finds it on the third dig, always, after two terrible digs. → **MYSTERY TRUFFLE**.
-3. JESSE is waiting on the path. "Heard you woke up." Battle. Jesse wins or loses the same way: hands you a **PILLBUG**. "Here. Take it. He eats potato peel." Won't look at you. Goes.
-4. Iris inspects the pillbug: "Technically that's a crustacean." She runs a mushroom telephone and can hear something counting down underground. Iris → **SPORE CREST**.
-5. The clearing where they found you. A circle where no mushroom will grow. Iris: "Eat the truffle there. I'll hold your hand." → Dream.
+1. **Sporeham**, a village inside giant mushrooms. Nobody here has slept in ten years, and they all get the same dream. You ask two people: Blewit saw a light on the ground, Granny Oyster saw who was in it. It was you.
+2. Iris runs a mushroom telephone. It's *your* dream, and only a mystery truffle shows the end of it. The Truffle Pig will hunt for you, at a price: LARVA AU GRATIN (crumbs, cheese, witches' butter, a larva, stacked by you). He finds it on the third dig, always, after two terrible digs. → **MYSTERY TRUFFLE**.
+3. JESSE is waiting on the path. "Heard you woke up." Battle. Jesse wins or loses the same way: hands you a **PILLBUG** in a lunchbox. "I got you a thing. Whatever." Can't say his name. Goes.
+4. Iris inspects the pillbug: "Technically, that's a crustacean." On her telephone something underground is counting down. Then it hears him hum. Iris → **SPORE CREST**.
+5. The clearing where they found you. A circle where no mushroom will grow. Iris: "Eat the truffle. I'll hold your hand." → Dream.
 
-**Ch 4 · WAY UP HIGH** (19–22) — maps: `high`, `highstage`; minigames `runner`, `cicada`
+**Ch 4 · WAY UP HIGH** (19–22) — maps: `high`, `highroom`, `highunder`, `highstage`; minigames `runner`, `cicada`
 1. Truffle dream runner. Climb the tree at the end of the world.
 2. **Way Up High**: a treetop country in the sky, where everything is very bright. The bugs here talk to you.
-3. The Seventeen are a cicada band with a gig tonight and no drummer. Get the band back together: the drummer (**elephant beetle**) is stage-frightened, the bassist (**tent caterpillar**) has rolled himself in a leaf.
+3. Old Seventeen sings tonight and has no band. Get it back together: Tiny the drummer (**elephant beetle**) is stage-frightened, Rollo the bassist (**tent caterpillar**) has rolled himself in a leaf, Luna's triangle is under a bed (yours), with the monster. Then the stage: King Thorn lets nobody go *up* the steps, so you turn upside down and go down them.
 4. Play the show: rhythm minigame `cicada`. When the chorus hits, for one second you hear **the Hum** and see the whole world lit from underneath.
 5. Battle Old Seventeen, laughing → **CLOUD CREST**. "Kid. You weren't asleep. You were *listening*."
 6. Lie down in the cloud bed. Wake up in the Dept. Marshall: "What a vivid dream." The Cloud Crest is in your hand. His coffee cup shakes.
@@ -141,15 +141,15 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
    visitors who really catch things, one short surprise contest when the bell goes, and a Spotter's Card in the lodge with 54 kinds
    on it. The prize for a full card is the duck, as a hat. Only one other person ever filled it. It was the duck.
 3. SWATCO arrives: **DEET & NELLA**, with a van. First tag battle.
-4. The Queen → battle → **HONEY CREST**. She tells the old story: the parcel, the bargain, the Hum. "And there must be a King, little one. I am only a Queen."
-5. She gives you **MAD HONEY**. "It opens a door that was never locked." Eat it in the meadow at night.
-6. A stranger with enormous eyes. "I have always been here. You simply lacked the eyes to see me." A ship. You go up.
+4. The five open the **Hive**. Nobody sees the Queen without work: put on BRENDA's stripes, make three beds, feed the babies, mind the front desk. The Queen → battle → **HONEY CREST**. She tells the old story: the parcel, the bargain, the Hum. "And there must be a King, little one. I am only a Queen."
+5. She gives you **MAD HONEY**. "One taste, and you see who's been here all along." Eat it on the barley hill at night.
+6. A stranger with enormous eyes. "Child. I have *always* been here." A ship. You go up.
 
 ### ACT TWO — THE DELIVERY
-**Ch 6 · SORRY WE MISSED YOU** (26–29) — maps: `ship`, `shiphold`; minigame `sudoku`
+**Ch 6 · SORRY WE MISSED YOU** (26–29) — maps: `ship`, `shipbridge`, `shipquarters`, `shiphold`; minigames `ch06_crane`, `sudoku`
 1. Very solemn aliens. Very solemn prophecy. Then CMD's clipboard slips and it's a **delivery form**. The whole mystical act is a customer service script.
 2. The reveal, played as a sales meeting: 419 million years, one parcel, wrong planet. Crop circles. "Who is in charge down there?" There is a fourth chair, dusty, labelled DOC. "We don't talk about DOC."
-3. Prove you can speak for Earth: fight the **ALIEN TRIO** → **INTERGALACTIC JUMPING BEAN**.
+3. Prove you can speak for Earth. Three stamps: NAV's at Customer Service, ENG's for pulling her three lost parcels up with the light beam at night (`ch06_crane`, the fourth thing on it is Sal), CMD's for the first review he ever got. Then the interview: fight the **ALIEN TRIO** → **INTERGALACTIC JUMPING BEAN**.
 4. Fill in the customs form (symbol sudoku, three pages). The paper is thin: every wrong stamp rips it further, the third one tears the page in two (on page three the second), and the page starts again with other symbols. NAV stamps a box after each torn page, and when the same page has torn three times he asks to finish it. No one has ever completed it. The ship is so surprised it processes it at once: *DELIVERY IN PROGRESS*. It falls out of the sky.
 
 **Ch 7 · DUST** (29–33) — maps: `wreckage`, `joadsrest`, `antlionpit`
@@ -165,32 +165,32 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 1. The great city. Every billboard is SWATCO. Nobody has seen a butterfly in a year.
 2. Felix's lab: he can rebuild the ship, but he needs its crew. They're hiding in plain sight: NAV drives a taxi (lost), ENG repairs toasters, CMD works at the Post Office and is *thriving*. Find all three.
 3. The **BUG DOME**: a wrestling tournament with entrances, ring names and a belt. Three rounds, then **EL REY HÉRCULES**, "King of All Bugs". → **NEON CREST**. (Kid at ringside, re pillbug: "Technically…")
-4. Back at the lab: the door's off. DEET & NELLA have taken the anti-grav core **and the pillbug**. "The detector went nuts for the roly-poly. Boss said grab it." Why on earth would anybody want the pillbug?
+4. Back at the lab: the door's off. DEET & NELLA have taken the anti-grav core **and the pillbug**. "The detector's pointing at *him*. Not at the *core*." "Boss said if anything does that, we *bring* it." Why on earth would anybody want the pillbug?
 
 **Ch 9 · FORTY WINKS** (38–42) — maps: `swatlobby`, `swatlabs`, `swattop`; minigame `dragonfly`
 1. SWATCO Tower. Noise is forbidden. Creep past sleeping guards over squeaky floors (hold B to run = loud; walking = quiet). There is no way around the loose tiles: they are quiet while the nearest guard breathes out and the Zs climb, and loud while he breathes in. The one by the elevator holds every third breath. One loud tile stirs a guard, two in a row wake him. The fifth time you're caught you are Gordon, and get his slippers.
 2. Free the jars. Every bug you free joins the swarm behind you. The labels say who is loud: opened before the cricket sings the guards to sleep, the cicada, the honeybee and the deathwatch beetle wake the floor, and the lid goes back on.
 3. DEET & NELLA, final double battle. They quit.
-4. The penthouse. Rain, neon, no bed. **CORDELIA WINKS.** "Ten years. You had all of it. You had *mine*." Battle.
-5. The Quiet she bought turns on her tower. King rolls out of his box and hums, very small. She falls asleep mid-sentence, for the first time in ten years. Nobody has the heart to wake her.
+4. The penthouse. Rain, neon, no bed. **CORDELIA WINKS.** "You slept for ten *years*. I think you got *my* sleep, too." Battle.
+5. The Quiet she bought turns on her tower. King rolls out of his box and hums, very small. She knows the song, but never got to the end. You hum the rest, and she falls asleep in the middle of a word, for the first time in ten years.
 6. Escape: ride a **GREEN DARNER** off the roof through the night city (`dragonfly`). Three hearts for the whole flight: signs and trains have to be flown around, only nets and searchlights can be rolled away from, and a drone's eye goes red just before it throws at where you are. A faint is a lost go, and it starts again at the part you got to. After two lost goes she flies slower and there's a fourth heart; after four you may call it good enough.
 
 ### ACT FOUR — THE SMALL
 **Ch 10 · SMALL** (42–46) — maps: `undergrass`, `formica`, `fungusfarm`, `armycamp`; minigame `dungball`
-1. The ship is rebuilt and won't start: it needs permission from the parcel. Someone has to go down and ask Mother. The only door is an ant hole on Mosswick green. Iris has a mushroom. "One side makes you smaller."
+1. The ship is rebuilt and won't start: it needs permission from the parcel. Someone has to go down and ask Mother. The only door is an ant hole on Mosswick green. Iris has a mushroom. *Both* sides are red.
 2. Mosswick again, from ankle height. A garden gnome like a cathedral. Your own lost shoe. Bugs are the size of buses.
 3. **FORMICA**, eleven million residents, a real city: leafcutters, bridges made of ants, paperwork. The farm fungus is going grey.
 4. The **ROLLING EXAM** with a dung beetle (`dungball`): five rooms of balls and holes. From the second on, the ball closest to a hole has to go the other way first.
-5. **ARMY ANTS** at the gate. Hold the bridge: three battles in a row.
-6. The Ant Queen → **COLONY CREST**. All eight. "Technically your friend is a crustacean," We observe. "We let him in anyway. We let everyone in. That is the secret of We."
+5. **ARMY ANTS** at the gate. Hold the bridge: three battles in a row. Their General has been following the ant in front, in a circle. Get in front, and lead them all to the palace.
+6. The Ant Queen → **COLONY CREST**. All eight. "Technically, your pillbug is a *crustacean*. But We let *everyone* in."
 
 **Ch 11 · THE HEART** (46–49) — maps: `underroot`, `heart`, `hollow_past`
-1. Down through the glowing mycelium. Echoes of every bug you've met. A door of roots sings a tune and wants it *back*: from the last note to the first.
+1. Down through the glowing mycelium. Echoes of people you've met, telling it their way. A door of roots sings a tune and wants it *back*: from the last note to the first.
 2. **MOTHER**. "hello, small one. you grew. i kept you as long as i could."
 3. She shows you. **PLAY THE NIGHT TEN YEARS AGO**: you're a kid, Jesse's a kid, there's a jar. You name-tag it yourself. All hail King. Then the light.
 4. The thing in the jar is a pillbug with a bottlecap crown.
 5. Jesse has followed you down. The apology. You both cry, or make a joke, player's choice.
-6. The pillbug in your bag un-nicknames itself: his name is **KING**. He learns **ALL HAIL**. Mother gives permission.
+6. The pillbug in your bag un-nicknames itself: his name is **KING**. He learns **ALL HAIL**. You and Jesse pull the RED TAPE off Mother (tag battle), and she gives permission.
 
 ### ACT FIVE — THE RETURN
 **Ch 12 · DELIVERY DAY** (49–53) — maps: `mosswick` (launch day), `moon`, `depot`, `sorting`, `deadletters`; minigames `flight`, `sorting`
@@ -217,4 +217,4 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 7. Credits: a parade of every bug you caught. Then, after the credits, ENG finds a second parcel. It's ticking. It's addressed to the sea.
 
 ### After the credits
-Free roam everywhere, the KING'S CUP at the bug-catching park, the Bug Dome Championship (rematches with everyone at 60+), roaming golden bugs, one legendary per court, Bugdex completion party, minigame arcade.
+Free roam everywhere, the KING'S CUP at the bug-catching park, the Bug Dome Championship (eighteen rematches, levels 60 to 75), a golden bug that is somewhere else every day, eight big bugs who missed the hearing, a party for a full Bugdex, and the arcade with all nine minigames.
