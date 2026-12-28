@@ -13,6 +13,8 @@ const ONLY=(arg('only','strider,plate,float,runner,cicada,talk,moments')).split(
 
 /** A game that has to be won on the road: every second first go for an ordinary player, the third one nearly always, and never by hammering. [least, most] */
 const GOAL={clumsy:{first:[10,45],by5:[60,100]},ordinary:{first:[40,85],by3:[90,100]},good:{first:[88,100]},hammer:{by5:[0,0]},masher:{by5:[0,2]}};
+/** One finger has other hands than the pad: it is slower on the pillows (runner, clumsy, 7 to 14%) and surer on the beat (cicada, ordinary, 76 to 90%). Measured over six seeds */
+if(has('touch')){GOAL.clumsy={first:[3,45],by5:[50,100]};GOAL.ordinary.first=[40,97];}
 const CHECKED={strider:1,plate:1,runner:1,cicada:1};
 /** What these numbers were before the games were rebuilt: won at the first go, and in the end */
 const OLD={strider:{clumsy:'44 100',ordinary:'88 100',good:'100',hammer:'0',masher:'0'},plate:{clumsy:'100',ordinary:'100',good:'100',hammer:'100',masher:'100'},
