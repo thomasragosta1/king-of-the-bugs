@@ -198,8 +198,8 @@ const BEAM={W:240,FLOOR:184,UP:92,         // the field, the grass, how high the
   ANTS:.08,KICK:2.4,EVERY:62,LEAN:26,     // the ants row for home (the farm!). The pink one leans, then jumps
   ACC:.16,FAST:2.6,LOADED:.9,DRAG:.93,     // the ship: thrust, top speed dark and lit, glide
   FALL:.16,CHUTE:.15,                      // things fall, parcels sail
-  LAMP:16,RUN:1.2,MORE:.05,WALK:1,         // his lamp, his legs (faster with every parcel you have)
-  BED:80,OH:16,LOOK:50,ON:60,HUG:130,BONK:60,CAM:14,LOWER:.33,   // up and out of the house, "!", looking round, how long he goes on in the dark, hugging a cow, a parcel on the head, raising the camera, and how slowly it sinks again
+  LAMP:16,RUN:1.15,MORE:.08,WALK:1,         // his lamp, his legs (faster with every parcel you have)
+  BED:80,OH:16,LOOK:50,ON:60,HUG:130,BONK:60,CAM:13,LOWER:.33,   // up and out of the house, "!", looking round, how long he goes on in the dark, hugging a cow, a parcel on the head, raising the camera, and how slowly it sinks again
   NIGHT:2820,DOOR:25};
 const BEAM_AT={p0:207,p1:60,p2:134,cow:134,low:93,big:172};
 /** How wide the light is, z above the grass */
@@ -350,7 +350,7 @@ Scenes.register('ch06_crane',{
     if(o.k==='p1')for(let i=0;i<4;i++){const a=1+i*6-((t>>3)%2),g=im.height-(h?0:1);X.fillStyle='#7a2c18';X.fillRect(a,g,3,2);X.fillRect(a-1,g-1,1,2);X.fillStyle='#3a1410';X.fillRect(a+((t>>2)+i)%3,g+2,1,1);}                      // the ants are still walking
     if(cow&&w.man.at===o&&w.man.s==='hug'){X.fillStyle='#ff90a8';X.fillRect(26,11,2,1);}X.restore();},
   /** The pool of his lamp is as wide as he can see: where it touches the pool of the light, he takes his picture */
-  farmer(){const m=this.w.man,B=BEAM,t=this.t,y=B.FLOOR+6;if(m.s==='bed'||m.s==='up'&&m.t<B.BED-14)return;const cam=m.cam>0,home=m.s==='walk'&&Math.abs(m.x-B.DOOR)<1.5,mv=!cam&&(m.s==='run'||m.s==='on'||m.s==='walk')&&!home&&this.mode==='fly',pose=m.s==='bonk'||m.s==='hug'?m.s:cam||this.w.over==='seen'?'cam':m.s==='see'||m.s==='up'?'oh':mv?'run':home?'yawn':'look',f=mv?(t>>(m.s==='walk'?3:2))&1:0,im=farmerArt(pose,f);
+  farmer(){const m=this.w.man,B=BEAM,t=this.t,y=B.FLOOR+6;if(m.s==='bed'||m.s==='up'&&m.t<B.BED-14)return;const cam=m.cam>0,home=m.s==='walk'&&Math.abs(m.x-B.DOOR)<1.5,still=this.w.calm&&!this.w.lit,mv=!cam&&!still&&(m.s==='run'||m.s==='on'||m.s==='walk')&&!home&&this.mode==='fly',pose=m.s==='bonk'||m.s==='hug'?m.s:cam||this.w.over==='seen'?'cam':still?'look':m.s==='see'||m.s==='up'?'oh':mv?'run':home?'yawn':'look',f=mv?(t>>(m.s==='walk'?3:2))&1:0,im=farmerArt(pose,f);
     const hx=m.s==='hug'&&m.at?m.at.x-m.d*(m.at.k==='cow'?20:14):m.x;
     const G=X.createRadialGradient(hx,y,2,hx,y,B.LAMP);G.addColorStop(0,'rgba(255,232,140,.55)');G.addColorStop(1,'rgba(255,200,90,.30)');X.save();X.translate(0,y*.72);X.scale(1,.28);X.fillStyle=G;X.beginPath();X.arc(hx,y,B.LAMP,0,TAU);X.fill();X.restore();X.strokeStyle='rgba(255,232,150,.75)';X.lineWidth=1;X.beginPath();X.ellipse(hx,y,B.LAMP-.5,B.LAMP*.28,0,0,TAU);X.stroke();
     const d=m.s==='look'&&!cam?((m.t>>4)%3===1?-m.d:m.d):m.d,jump=m.s==='see'?Math.max(0,Math.sin(Math.min(1,m.t/B.OH)*Math.PI))*5:0;X.fillStyle='rgba(12,20,48,.35)';X.beginPath();X.ellipse(hx,y-1,8,2.2,0,0,TAU);X.fill();X.save();X.translate(Math.round(hx),Math.round(y-jump));X.scale(d<0?-1:1,1);X.drawImage(im,-14,-32);
