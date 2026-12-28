@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 Scenes.register('shop',{
   enter(a){this.stock=(a.stock||[]).map(e=>typeof e==='string'?{id:e}:e);this.title=(a.title||'SHOP').toUpperCase();const c=CAST[a.keeper];this.face=c?c.sprite:a.keeper;
-    this.thanks=a.thanks||['Pleasure doing business.','That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=70;this.say(a.hi||'You break it, you feed it.');UI.select('buy',0,'shop');UI.fresh(26);},
+    this.thanks=a.thanks||['Pleasure doing business.','That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=70;this.say(a.hi||'You break it, you feed it.');UI.select('buy',0,'shop');UI.fresh(45,45);},   // A at the pace of the talk must not go on into the shelves
   say(t,hush){this.line={t,lines:wrap(t,this.face?344:432,22).slice(0,3),n:0};if(hush)this.hush=hush;},
   /** One thing on the shelf: {id|gear, name, price, have, icon} */
   look(e){if(e.gear){const[s,id]=e.gear,g=GEAR[s][id];return{gear:e.gear,name:g.name,price:e.price||g.price||0,mine:!!G.gearOwned[id],desc:g.perkText?`${g.perkText}!`:'Very you.'};}
@@ -64,9 +64,12 @@ Scenes.register('shop',{
 // A on the same bug again opens its page. Rules: somebody awake always stays with you, and
 // story bugs (b.key) can never be let go.
 // ─────────────────────────────────────────────────────────────
+/** The order the guests had before Sort, as long as this game is open: {G, how, order}. Leaving doesn't lose it, moving a guest by hand does: then that is the order. */
+let unsorted=null;
 Scenes.register('hotel',{
   SORTS:{level:(a,b)=>b.lv-a.lv||a.uid-b.uid,type:(a,b)=>BUGS[a.id].type.localeCompare(BUGS[b.id].type)||b.lv-a.lv,number:(a,b)=>BUGS[a.id].no-BUGS[b.id].no||b.lv-a.lv,newest:(a,b)=>b.uid-a.uid},
-  enter(){this.page=0;this.held=null;this.sort=-1;this.bye=null;goldDex();UI.setFocus(G.box.length?'g0':'t0','hotel');},
+  enter(){this.page=0;this.held=null;this.bye=null;if(unsorted&&unsorted.G!==G)unsorted=null;if(unsorted)G.box.sort(Object.values(this.SORTS)[unsorted.how]);goldDex();UI.setFocus(G.box.length?'g0':'t0','hotel');},
+  get sort(){return unsorted?unsorted.how:-1;},
   get g(){return{id:'g',x:166,y:94,cols:4,rows:4,cw:73,ch:69,gap:2,n:G.box.length+1,blanks:true};},
   /** Would this team be able to look after you? */
   safe(team){return team.length>0&&(team.some(b=>b.hp>0)||!partyAlive());},
@@ -76,7 +79,7 @@ Scenes.register('hotel',{
     Page.turn(this,this.g,'rooms');},
   no(msg){Sfx('deny');UI.toast(msg);},
   /** Try a change on copies first, so the rules only need checking in one place. */
-  move(fn){const t=G.party.slice(),g=G.box.slice();fn(t,g);if(!this.safe(t)){this.no('Somebody awake has to stay with you.');return false;}G.party=t;G.box=g;this.held=null;Sfx('drop');return true;},
+  move(fn){const t=G.party.slice(),g=G.box.slice();fn(t,g);if(!this.safe(t)){this.no('Somebody awake has to stay with you.');return false;}if(g.length!==G.box.length||g.some((b,i)=>b!==G.box[i]))unsorted=null;G.party=t;G.box=g;this.held=null;Sfx('drop');return true;},
   async choose(w,i){const h=this.held,b=this.list(w)[i];if(!h){if(b){this.held={w,i};Sfx('pop');}else if(w==='t')UI.toast('An empty bed.');return;}
     if(h.w===w&&h.i===i){this.held=null;const j=await Scenes.push('summary',{list:this.list(w),i});if(w==='g'){this.page=Math.floor(j/16);UI.setFocus('g'+j%16,'hotel');}else UI.setFocus('t'+j,'hotel');return;}
     this.move((t,g)=>{const from=h.w==='t'?t:g,to=w==='t'?t:g,me=from[h.i];if(b){from[h.i]=b;to[i]=me;}else{from.splice(h.i,1);to.push(me);}});},
@@ -98,8 +101,8 @@ Scenes.register('hotel',{
     cutRect(162,90,312,292,'#3b2414',5);cutRect(164,92,308,288,'#a8683a',4);
     const at=Page.grid(this,g,(i,x,y,w,h,on)=>{const b=G.box[i],up=!!held&&held.w==='g'&&held.i===i;cutRect(x,y,w,h,up?'#fff':on?'#f8c838':'#5c3418',6);cutRect(x+3,y+3,w-6,h-6,b?mixHex(TYPES[BUGS[b.id].type].col,'#f0dcb0',.6):'#7a4a28',5);X.fillStyle=b?'#d8a848':'#8c5a34';for(let q=0;q<7;q++)X.fillRect(x+8+q*8,y+h-9+(q%3),7,2);if(b)this.tenant(b,x,y,w,h,on,up);});if(at>=0)act=['g',Math.min(at,n)];
     if(!n){UI.panel(198,176,240,104,'card',{bg:'#fff3d0'});H('VACANCIES',318,204,14,Page.RED,'center');wrap('New bugs stay here when your team is full.',210,20).forEach((l,i)=>T(l,318,230+i*22,20,INK,'center'));}
-    if(n<2)T('ROOMS',318,71,20,'#e8c8a8','center','bold');else if(UI.btn('sort',166,43,98,42,this.sort<0?'Sort':'Sorted by',{size:20,sub:this.sort<0?'':Object.keys(this.SORTS)[this.sort]})){const how=Object.values(this.SORTS);if(this.sort<0)this.asWas=G.box.slice();this.sort=this.sort+1<how.length?this.sort+1:-1;   // the press after the last way puts everybody back where they were
-      if(this.sort>=0)G.box.sort(how[this.sort]);else{const l=this.asWas.filter(b=>G.box.includes(b));G.box.splice(0,G.box.length,...l,...G.box.filter(b=>!l.includes(b)));}this.held=null;this.page=0;Sfx('paper');}
+    if(n<2)T('ROOMS',318,71,20,'#e8c8a8','center','bold');else if(UI.btn('sort',166,43,98,42,this.sort<0?'Sort':'Sorted by',{size:20,sub:this.sort<0?'':Object.keys(this.SORTS)[this.sort]})){const how=Object.values(this.SORTS);if(!unsorted)unsorted={G,how:-1,order:G.box.slice()};   // the press after the last way puts everybody back where they were
+      if(++unsorted.how<how.length)G.box.sort(how[unsorted.how]);else{const l=unsorted.order.filter(b=>G.box.includes(b));G.box.splice(0,G.box.length,...l,...G.box.filter(b=>!l.includes(b)));unsorted=null;}this.held=null;this.page=0;Sfx('paper');}
     const pages=Page.pages(g);if(pages>1){if(Page.arrow('pp',276,43,'left',{w:70,h:42,s:9,focus:true,reach:[4,8,6,5]}))Page.flip(this,g,-1);TO(`${this.page+1} / ${pages}`,372,71,20,'#fff','center');if(Page.arrow('pn',400,43,'right',{w:70,h:42,s:9,focus:true,reach:[6,8,4,5]}))Page.flip(this,g,1);}
     if(this.bye){const{b,t,x,y}=this.bye;X.globalAlpha=1-t/50;Page.bug(b,x-t*t*.08,y,1,{hop:t*t*.09});X.globalAlpha=1;}
     if(held){const go=(id,x,w,l,o)=>UI.btn(id,x,386,w,40,l,o);if(go('see',10,92,'Look'))act=[held.w,held.i];if(go('send',114,136,held.w==='t'?'Check in':'Join team'))this.send();else if(go('free',262,96,'Let go',{color:'#f0b8a8'}))this.release();else if(go('put',370,100,'Put back'))this.held=null;}
