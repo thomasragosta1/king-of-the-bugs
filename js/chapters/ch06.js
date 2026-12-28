@@ -382,7 +382,7 @@ Scenes.register('ch06_crane',{
     X.fillStyle='rgba(40,34,40,.16)';for(let y=82;y<282;y+=4)for(let x=30+(y&4?2:0);x<350;x+=4)X.fillRect(x,y,2,2);X.strokeStyle='#2c2830';X.lineWidth=2;X.strokeRect(30,82,320,200);X.fillStyle='#b8b0a4';for(let c=0;c<3;c++)for(let i=0;i<5;i++)X.fillRect(30+c*110,292+i*8,i===4?60:100,3);X.restore();
     if(this.mt<30)return;const ok=this.must&&this.n>=3,two=!this.must||ok;T(PRESS[(this.n-1)%PRESS.length],GW/2,370,20,'#eef4ff','center');
     if(UI.btn('again',two?32:130,380,two?200:220,44,'Again',{color:'#a8e0a0'})){Sfx('beam',{v:.4});this.begin();return;}
-    if(two&&UI.btn('enough',248,380,200,44,ok?'Good enough':'Stop'))Scenes.pop(ok?{win:true,skipped:true,score:10,pulls:99}:{win:false,score:0});},
+    if(two&&UI.btn('enough',248,380,200,44,ok?'Good enough':'Stop'))Scenes.pop(ok?{win:true,skipped:true,score:0,pulls:99}:{win:false,score:0});},
 });
 
 // ── a form gets processed for the first time in the history of forms ──
