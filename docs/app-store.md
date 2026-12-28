@@ -278,8 +278,8 @@ Two answers each lead to 13+ on their own: frequent cartoon violence, because th
 | Shared location | No | |
 | Advertising | No | |
 | Profanity or crude humor | **Infrequent** | No swearing. Jokes about dung and burps, and a few insults: "First lesson: it's dung. Get over it." (`js/chapters/ch10.js:1110`), "It's dung. It's all dung." (`js/chapters/ch10.js:1138`), "He won't shut up." (`js/chapters/ch01.js:427`) |
-| Horror or fear themes | **Infrequent** | A gray silence that swallows places, and a ten-year coma: "You've been in a coma. For ten years." (`js/chapters/ch13.js:455`), "A skeleton, with ticket number 8." (`js/chapters/ch12.js:702`), "A skull. The Old Antlion keeps the ones he liked." (`js/chapters/ch07.js:1014`), "I was abducted" (`js/chapters/ch06.js:628`) |
-| Alcohol, tobacco, or drug use or references | **Infrequent** | You eat a truffle that makes you dream: "Eat the truffle. I'll hold your hand." (`js/chapters/ch03.js:786`), in a place called "WAY UP HIGH" (`js/chapters/ch04.js:535`). You taste mad honey: "One taste, and you see who's been here all along." (`js/chapters/ch05.js:982`) A mushroom makes you small, and big again: "You nibble the side that makes you bigger." (`js/chapters/ch10.js:899`) Someone sold pills: "I used to sell the pills." (`js/chapters/ch08.js:1252`) Nobody drinks or smokes: the tiny bar has "One drop of lemonade" (`js/chapters/finds_city.js:157`), and the ants' inn has "Honeydew. It comes out of an aphid." (`js/chapters/ch10.js:1453`) |
+| Horror or fear themes | **Infrequent** | A gray silence that swallows places, and a ten-year coma: "You've been in a coma. For ten years." (`js/chapters/ch13.js:455`), "A skeleton, with ticket number 8." (`js/chapters/ch12.js:702`), "A skull. The Old Antlion keeps the ones he liked." (`js/chapters/ch07.js:1061`), "I was abducted" (`js/chapters/ch06.js:798`) |
+| Alcohol, tobacco, or drug use or references | **Infrequent** | You eat a truffle that makes you dream: "Eat the truffle. I'll hold your hand." (`js/chapters/ch03.js:790`), in a place called "WAY UP HIGH" (`js/chapters/ch04.js:535`). You taste mad honey: "One taste, and you see who's been here all along." (`js/chapters/ch05.js:982`) A mushroom makes you small, and big again: "You nibble the side that makes you bigger." (`js/chapters/ch10.js:899`) Someone sold pills: "I used to sell the pills." (`js/chapters/ch08.js:1250`) Nobody drinks or smokes: the tiny bar has "One drop of lemonade" (`js/chapters/finds_city.js:157`), and the ants' inn has "Honeydew. It comes out of an aphid." (`js/chapters/ch10.js:1453`) |
 | Dating and relationships | No | |
 | Medical or treatment information | None | Only story and jokes, no advice: "I've put allergy medicine in your tea since the wedding." (`js/chapters/ch05.js:328`) |
 | Health or wellness topics | No | |
@@ -289,9 +289,9 @@ Two answers each lead to 13+ on their own: frequent cartoon violence, because th
 | Cartoon or fantasy violence | **Frequent** | Bugs battle bugs through the whole game, with moves like "Death Ray (Mild)" (`js/data/moves.js:143`). No blood. A beaten bug is "worn out" and is fine again after a rest |
 | Realistic violence | None | |
 | Prolonged graphic or sadistic realistic violence | None | |
-| Guns or other weapons | **Infrequent** | A joke item, "A VERY BAD SWORD. The owner lost." (`js/chapters/ch10.js:993`), and a gate of lasers: "Red laser beams." (`js/chapters/ch09.js:620`) |
+| Guns or other weapons | **Infrequent** | A joke item, "A VERY BAD SWORD. The owner lost." (`js/chapters/ch10.js:993`), and a gate of lasers: "Red laser beams." (`js/chapters/ch09.js:638`) |
 | Gambling | No | No real money anywhere |
-| Simulated gambling | None | No betting. The closest things: a machine that takes 500 game coins and always gives the same bug, "It costs 500 coins." (`js/chapters/ch08.js:885`); an arcade that is free, "You win tickets, I give you things." (`js/chapters/ch08b.js:763`); and a figure of speech, "She bet a cookie on it." (`js/chapters/ch14.js:288`) |
+| Simulated gambling | None | No betting. The closest things: a machine that takes 500 game coins and always gives the same bug, "It costs 500 coins." (`js/chapters/ch08.js:883`); an arcade that is free, "You win tickets, I give you things." (`js/chapters/ch08b.js:761`); and a figure of speech, "She bet a cookie on it." (`js/chapters/ch14.js:288`) |
 | Contests | **Infrequent** | Bug contests, safaris and a fishing contest, only against people in the game |
 | Loot boxes | No | Nothing can be bought |
 

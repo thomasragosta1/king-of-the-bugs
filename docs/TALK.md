@@ -1,7 +1,7 @@
 # Talk
 
 The owner, after playing on a phone: *"The whole app needs less reading and less babying. It feels like half this game is just talking to people and reading dialogue."*
-Before the cut the main road was 5,309 text boxes, 47,000 words and 328 questions for 105 fights, with up to 68 boxes on end. This page is the rule for every line in the game. It goes before any older rule about explaining things.
+Before the cut the main road was 5,309 text boxes, 47,000 words and 328 questions for 105 fights, with up to 68 boxes on end. In 2.7.0 it is 1,748 boxes, 15,900 words and 70 questions for 132 fights, with at most 11 on end. This page is the rule for every line in the game. It goes before any older rule about explaining things.
 
 ## The limits (`node tools/talk.js` counts them)
 | | limit |

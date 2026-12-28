@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 Scenes.register('shop',{
   enter(a){this.stock=(a.stock||[]).map(e=>typeof e==='string'?{id:e}:e);this.title=(a.title||'SHOP').toUpperCase();const c=CAST[a.keeper];this.face=c?c.sprite:a.keeper;
-    this.thanks=a.thanks||['Pleasure doing business.','That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=70;this.say(a.hi||'You break it, you feed it.');UI.select('buy',0,'shop');UI.fresh(45,45);},   // A at the pace of the talk must not go on into the shelves
+    this.thanks=a.thanks||['Pleasure doing business.','That one is my favorite.','Come back when it runs out!'];this.sum={spent:0,earned:0};this.mode='buy';this.qty=null;this.hold=null;this.hush=70;this.say(a.hi||'You break it, you feed it.');UI.select('buy',0,'shop');UI.fresh(45,45,90);},   // A at the pace of the talk must not go on into the shelves
   say(t,hush){this.line={t,lines:wrap(t,this.face?344:432,22).slice(0,3),n:0};if(hush)this.hush=hush;},
   /** One thing on the shelf: {id|gear, name, price, have, icon} */
   look(e){if(e.gear){const[s,id]=e.gear,g=GEAR[s][id];return{gear:e.gear,name:g.name,price:e.price||g.price||0,mine:!!G.gearOwned[id],desc:g.perkText?`${g.perkText}!`:'Very you.'};}
@@ -79,7 +79,7 @@ Scenes.register('hotel',{
     Page.turn(this,this.g,'rooms');},
   no(msg){Sfx('deny');UI.toast(msg);},
   /** Try a change on copies first, so the rules only need checking in one place. */
-  move(fn){const t=G.party.slice(),g=G.box.slice();fn(t,g);if(!this.safe(t)){this.no('Somebody awake has to stay with you.');return false;}if(g.length!==G.box.length||g.some((b,i)=>b!==G.box[i]))unsorted=null;G.party=t;G.box=g;this.held=null;Sfx('drop');return true;},
+  move(fn){const t=G.party.slice(),g=G.box.slice();fn(t,g);if(!this.safe(t)){this.no('Somebody awake has to stay with you.');return false;}if(g.length===G.box.length&&g.every(b=>G.box.includes(b))&&g.some((b,i)=>b!==G.box[i]))unsorted=null;G.party=t;G.box=g;this.held=null;Sfx('drop');return true;},
   async choose(w,i){const h=this.held,b=this.list(w)[i];if(!h){if(b){this.held={w,i};Sfx('pop');}else if(w==='t')UI.toast('An empty bed.');return;}
     if(h.w===w&&h.i===i){this.held=null;const j=await Scenes.push('summary',{list:this.list(w),i});if(w==='g'){this.page=Math.floor(j/16);UI.setFocus('g'+j%16,'hotel');}else UI.setFocus('t'+j,'hotel');return;}
     this.move((t,g)=>{const from=h.w==='t'?t:g,to=w==='t'?t:g,me=from[h.i];if(b){from[h.i]=b;to[i]=me;}else{from.splice(h.i,1);to.push(me);}});},
