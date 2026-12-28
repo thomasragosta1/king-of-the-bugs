@@ -444,7 +444,7 @@ const BO={
     if(b.sc>=(b.lastone?2:this.scares())&&!b.tame){this.leave(b);return;}const[n,sp]=FLEE[b.mv];this.go(b,this.away(b,e,n),sp,'dazed');},
   /** It has had enough of the park */
   leave(b){if(!this.mute){World.burst(b.px+8,b.py+8,b.mv==='swim'?'drop':'leaf',8);this.sfx(b,'rustle',.5);if(b===this.star)this.star=null;(this.ghosts=this.ghosts||[]).push({id:b.b.id,gold:b.b.gold,x:b.px,y:b.py,dir:b.dir,t:0,dx:b.by?Math.sign(b.x-b.by.x)||1:1,mv:b.mv});}this.drop(b);},
-  bugTick(b){if(b.held)return;if(!this.mute&&!this.bot&&!Opts.timing&&HELD[b.st]&&hyp(b,this.me)<=6)return;if(--b.t>0)return;const was=b.st;this.next(b);if(!this.mute&&b.st!==was)this.tell(b,was);},
+  bugTick(b){if(b.held)return;if(!this.mute&&!this.bot&&!Opts.timing&&HELD[b.st]&&this.minds(b)&&hyp(b,this.me)<=6)return;if(--b.t>0)return;const was=b.st;this.next(b);if(!this.mute&&b.st!==was)this.tell(b,was);},
   next(b){const st=b.st;
     if(st==='fly'){[b.x,b.y]=b.to;if(b.then==='dazed'){b.st='dazed';b.t=K.daze;}else if(b.then==='pant'){b.st='pant';b.t=K.pant;}else if(b.then==='drink'){b.st='drink';b.t=K.drink;}else this.settle(b);return;}
     if(st==='dazed'||st==='drink'){if(b.drop){b.drop.t=0;b.drop=null;}this.settle(b);return;}
@@ -454,7 +454,7 @@ const BO={
       case'freeze':if(st==='calm'){b.st='cue';b.t=K.cue;}else if(st==='cue'){b.st='look';b.t=K.look;}else{this.settle(b);if(chance(.3))this.wander(b);}return;
       case'song':if(st==='song'){b.st='scue';b.t=K.songCue;}else if(st==='scue'){b.st='hush';b.t=rnd(...K.hush);}else{b.st='song';b.t=rnd(...K.song);}return;
       case'wait':if(st==='under'){b.st='cue';b.t=K.ripple;this.rise(b);}else if(st==='cue'){b.st='up';b.t=K.up;}else{b.st='under';b.t=rnd(...K.under);}return;
-      case'nectar':{const d=this.drops.find(d=>d.t>0&&!d.b&&Math.hypot(d.x-b.x,d.y-b.y)<=K.sip);if(d){d.b=b;b.drop=d;this.go(b,[d.x,d.y],8,'drink');}else this.flit(b);return;}
+      case'nectar':{const d=this.minds(b)&&this.drops.find(d=>d.t>0&&!d.b&&Math.hypot(d.x-b.x,d.y-b.y)<=K.sip);if(d){d.b=b;b.drop=d;this.go(b,[d.x,d.y],8,'drink');}else this.flit(b);return;}
       default:this.settle(b);}},
   /** It comes up where nobody moves: close to whoever has stood still for long enough */
   rise(b){const e=this.all().filter(e=>e.still>K.still&&hyp(e,b)<=K.call).sort((p,q)=>hyp(p,b)-hyp(q,b))[0];if(!e)return;let c=[];if(this.wet(b))c=this.tiles.pond.filter(([x,y])=>Math.hypot(x-e.x,y-e.y)<=2.1&&Math.hypot(x-b.x,y-b.y)<=K.call);else if(b.b.id==='scorpion')c=DIRN.map(d=>[e.x+DIRS[d][0]*2,e.y+DIRS[d][1]*2]).filter(([x,y])=>this.fits(b,x,y));if(c.length)this.shift(b,...pick(c),K.ripple);},
