@@ -238,7 +238,7 @@ const wit=(id,sprite,x,y,dir,lines,o={})=>Object.assign({id:'s_'+id,sprite,x,y,d
 defMap('courtroom',{
   name:'THE HEARING ROOM',theme:'ch14_court',music:()=>Q('c14_quiet')?null:Q('c14_force')?'finalboss':after14()?'mother':'hearing',bg:'hearing',light:()=>H14.dark?'#5c5890':H14.ring&&!H14.ring.dim?'#6a68a8':Rch('c14_force')&&!P('c14_quiet')?'#b8a8c8':'#e4e6f6',voidColor:'#181a40',start:[12,37],startDir:'up',nocompanion:true,nofollow:true,
   gates:{start:[12,36],mark:[12,14],form:[12,19]},rows:ROWS14.court,backdrop:courtBack,quiet:()=>Q('c14_quiet'),
-  drawUnder(g){g.drawImage(window.CH11?CH11.rim(this):once('nil',()=>makeCanvas(1,1)),0,0);},
+  drawUnder(g){g.drawImage(CH11.rim(this),0,0);},
   drawOver(g,cx,cy,t){if(H14.tapes)for(const q of H14.tapes)q(g,t);ring14(g,t);bell14(g,cx,cy,t);drawStamp(g,cx,cy);},
   lights(glow,t){if(H14.ring&&H14.ring.x&&!H14.ring.dim){glow(H14.ring.x,H14.ring.y,66+Math.sin(t*.05)*3,'#c89868',.42);}if(H14.dark===2){glow(12*16+8,12*16,80,'#fff4d0',1);glow(12*16+8,9*16,60,'#fff4d0',.8);}for(const[id,x,y]of BAN)if(lit14(id))glow(x*16+16,y*16-24,40+Math.sin(t*.05+x+y)*3,CRESTS[id].col,.8);},
   update(){if(Script.running)return;const k=EVE.filter(has14).join();if(H14.grown!==k){H14.grown=k;growAll();}},
