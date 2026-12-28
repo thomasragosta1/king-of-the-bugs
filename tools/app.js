@@ -4,6 +4,7 @@
 //      What is checked in the end: nothing somebody played has vanished without the player saying yes to it
 //   3. the real game in Chromium with a pretend iPhone behind it: screens, words, buttons, being killed and started again, also at the wrong moment
 //   4. the website: nobody can switch the app on by an address, and storage behaves as it always did
+//   5. a real thumb, picture by picture: double taps, swipes and hurry never buy, use up, choose or run by accident. Only this: THUMBS=1
 // APP_SHOTS=folder also takes a picture of every screen that is different in the app.
 const fs=require('fs'),path=require('path'),vm=require('vm'),http=require('http'),{webcrypto}=require('crypto');
 const ROOT=path.resolve(__dirname,'..'),SEED=+process.argv[2]||Date.now()%1e6,RUNS=+process.argv[3]||40,T0=Date.now();
@@ -377,13 +378,46 @@ async function pages(){
     await C.start();await p.evaluate(()=>{window.__r=0;Scenes.push('ch14_sign',{}).then(r=>window.__r=r&&r.sig?r.sig.length:-1);});await p.at('ch14_sign');for(const[x,y]of[[90,240],[90,360],[140,300],[200,260],[230,350],[290,250],[330,350],[390,280],[452,330]]){await p.spot(x,y);await p.waitForTimeout(1000);}await p.waitForFunction(()=>window.__r,0,{timeout:5000}).catch(()=>{});ok(await p.evaluate(()=>window.__r)>5,'the form can be signed with taps');
     for(const[width,height]of[[571,320],[667,375],[844,390]]){await p.setViewportSize({width,height});await p.waitForTimeout(200);same(await p.evaluate(()=>{const L=document.getElementById('alabel'),was=L.textContent,over=[];for(const left of[false,true])for(const t of['Look inside','Put it back','Take a number','Look, 1 coin']){document.body.classList.toggle('lefty',left);L.textContent=t;const g=document.createRange();g.selectNodeContents(L);for(const r of g.getClientRects()){if(r.left<0||r.right>innerWidth||r.top<0)over.push(t+': edge');for(const q of['#c','#ab .b','#mid button']){const o=document.querySelector(q).getBoundingClientRect();if(Math.min(r.right,o.right)-Math.max(r.left,o.left)>1&&Math.min(r.bottom,o.bottom)-Math.max(r.top,o.top)>1&&(q!=='#ab .b'||Math.hypot(Math.max(r.left-(o.left+o.right)/2,0,(o.left+o.right)/2-r.right),Math.max(r.top-(o.top+o.bottom)/2,0,(o.top+o.bottom)/2-r.bottom))<o.width/2-1))over.push(t+': '+q);}}}document.body.classList.remove('lefty');L.textContent=was;return over;}),[],`the word above A is on nothing else at ${width}x${height}`);}
     await p.context().close();};
-  await Promise.all([playing(),others().then(deaf).then(closed)]);
+  /** A real thumb on the glass, picture by picture: the page gets a clock of its own, so that "9 pictures later" is 9 pictures later however busy the computer is. Each of these cost somebody a bug, a turn or a lot of coins */
+  const thumbs=async()=>{const ctx=await browser.newContext(phoneLike),p=await ctx.newPage(),bad=[];p.on('pageerror',e=>bad.push(e.message));
+    await p.addInitScript(()=>{let q=[],id=0,now=performance.now();performance.now=()=>now;window.requestAnimationFrame=f=>{q.push([++id,f]);return id;};window.cancelAnimationFrame=i=>{q=q.filter(a=>a[0]!==i);};const flush=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0);});
+      window.__run=async n=>{for(let i=0;i<n;i++){now+=1000/60+.01;const a=q;q=[];for(const[,f]of a)f(now);await flush();}};window.__until=async(s,max)=>{const f=(0,eval)('('+s+')');for(let i=0;i<max;i++){if(f())return i;await __run(1);}return -1;};});
+    await p.goto(url);await p.waitForTimeout(800);const cdp=await ctx.newCDPSession(p),run=n=>p.evaluate(n=>__run(n),n),until=(f,n=600)=>p.evaluate(([s,n])=>__until(s,n),[f.toString(),n]),is=f=>p.evaluate(f),R=await p.locator('#c').boundingBox();
+    const at=(x,y)=>({x:R.x+x/480*R.width,y:R.y+y/432*R.height}),touch=(type,q)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:q?[q]:[]}),down=(x,y)=>touch('touchStart',at(x,y)),move=(x,y)=>touch('touchMove',at(x,y)),up=()=>touch('touchEnd');
+    /** A tap that is 3 pictures long, and the next thing happens `then` pictures after it began */
+    const tap=async(q,then=30)=>{await down(...q);await run(3);await up();await run(then-3);},where=id=>p.evaluate(id=>{const b=UI.items.find(b=>b.id===id&&!b.dis);return b&&[b.x+b.w/2,b.y+b.h/2];},id),hit=async(id,then)=>{const q=await where(id);if(ok(q,'thumbs: no button '+id))await tap(q,then);};
+    const press=async(b,then=30)=>{const k=await p.locator(`[data-btn=${b}]`).boundingBox();await touch('touchStart',{x:k.x+k.width/2,y:k.y+k.height/2});await run(3);await up();await run(then-3);};
+    const start=async(o,f)=>{await p.evaluate(async([o,f])=>{Opts.helpSet=true;Opts.guide='off';Opts.music=Opts.sfx=.7;Test.run=n=>__run(n||1);await Test.start(Object.assign({map:'mosswick',x:28,y:27,flags:{chapter:3,firstCatch:1,gotStarter:1,woke:1,dressed:1},party:[['firefly',22],['monarch',21]]},o));Input.mode='touch';window.__r=null;(0,eval)(f);},[o,f]);await run(40);};
+    // the first bug of the game
+    for(const wait of[12,40,90]){await start({map:'dept',x:6,y:6,party:[]},`Scenes.push('starter').then(r=>__r=r)`);const other=await where('s2');await hit('s0',44);await hit('yes',wait);await tap(other,5);await tap([240,196],5);await until(()=>__r,300);same(await is(()=>__r),'ambush','the first bug: two others tapped '+wait+' pictures after "That\'s the one"');}
+    await start({map:'dept',x:6,y:6,party:[]},`Scenes.push('starter').then(r=>__r=r)`);await hit('s0',44);await hit('s2',44);await hit('yes',10);await until(()=>__r,300);same(await is(()=>__r),'strider','the first bug: before that, another card is another bug');
+    // the volume, and the list it is in
+    const vol=()=>is(()=>[Opts.music,Opts.sfx,Math.round(UI._lists.opts.s)>40]);await start({},`Scenes.push('options',{})`);{const y=await is(()=>Scenes.top.bars[1][2]+20);await down(300,y);await run(3);for(let i=1;i<=12;i++){await move(300+i%3,y-i*11);await run(1);}await up();await run(30);same(await vol(),[.7,.7,true],'a swipe up over the volume scrolls');}
+    await start({},`Scenes.push('options',{})`);{const y=await is(()=>Scenes.top.bars[0][2]+20);await down(410,y);await run(3);for(let i=1;i<=11;i++){await move(410-i*10,y+(i>5?i*8:i%2));await run(1);}await up();await run(20);same(await vol(),[.4,.7,false],'a thumb that slides sideways moves the volume, wherever it wanders then');await tap([404,y]);same(await vol(),[1,.7,false],'a tap on the bar sets it');await tap(await p.evaluate(y=>{const b=UI.items.find(b=>b.id[0]==='-'&&Math.abs(b.y+b.h/2-y)<20);return[b.x+b.w/2,b.y+b.h/2];},y));same((await vol())[0],.9,'and - takes one off');}
+    // a battle
+    const battle=async o=>{await start({},`Scenes.push('battle',${JSON.stringify(o)}).then(r=>__r=r||{})`);for(let i=0;i<60&&await until(()=>Scenes.top.menu,40)<0;i++)await press('a',6);await run(40);},menu=()=>is(()=>[Scenes.top.name,Scenes.top.menu&&Scenes.top.menu.kind]),wild=gold=>({kind:'wild',bg:'forest',team:[['stag',20,{gold}]]});
+    for(const[gap,want]of[[7,'moves'],[16,null],[24,null]]){await battle({name:'X',sprite:'bug:treehopper',team:[['treehopper',18],['treehopper',18]],bg:'sky'});await tap([116,344],gap);await tap([111,353],8);same((await menu())[1]||null,want,'FIGHT, and '+gap+' pictures later the first move');}
+    for(const gap of[20,34,50]){await battle(wild(1));await hit('fight',40);const back=await where('back');await tap(back,gap);await tap(back,60);same(await menu(),['battle',gap<30?'cmd':'leave'],'a golden bug, BACK twice in '+gap+' pictures: it is still there');if(gap>30){await tap(back,60);same(await menu(),['battle','cmd'],'and No is where the thumb is');}}
+    await battle(wild(1));await hit('run',60);await hit('go',10);ok(await until(()=>__r&&__r.ran,300)>=0,'Yes runs from a golden bug');await battle(wild(0));await hit('run',10);ok(await until(()=>__r&&__r.ran,300)>=0,'from any other bug RUN runs');
+    // what is used up
+    for(const[what,open]of[['the bag for one bug',`Scenes.push('bag',{bug:G.party[0]})`],['the team',`Scenes.push('party',{item:'growjelly'})`]])for(const gap of[8,14,24]){await start({items:{growjelly:4}},`G.party[0].moves=G.party[0].moves.slice(0,1);`+open);if(await where('tab3'))await hit('tab3',40);const q=await where('use')||await where('c0');for(let i=0;i<4;i++)await tap(q,gap);await run(200);same(await is(()=>G.bag.growjelly),3,what+', four taps every '+gap+' pictures: jellies left');}
+    // the shop
+    for(const gap of[16,26,32]){await start({map:'shop_moss',x:6,y:5,dir:'up',flags:{chapter:3,dotHi:true,firstCatch:1}},`G.money=3000;World.player.dir='up'`);for(let i=0;i<20;i++)await press('a',gap);same([await is(()=>G.money),await is(()=>G.bag.berry||0)],[3000,0],'A every '+gap+' pictures, from before the hello: nothing is bought');}
+    await start({},`Scenes.push('shop',{stock:['berry','honey','silknet'],keeper:'dot'})`);await tap(await where('buy:1'),6);await tap(await where('buy:1'),6);ok(await is(()=>!!Scenes.top.qty),'who comes to buy only has to tap');
+    // the hotel
+    const order=()=>is(()=>G.box.map(b=>b.id+b.lv).join()),round=async()=>{for(let i=0;i<9;i++){await hit('sort',40);if(await is(()=>Scenes.top.sort)<0)return;}};await start({},`for(let i=0;i<24;i++)G.box.push(newBug(DEX[(i*7)%60],5+(i*13)%40));Scenes.push('hotel',{})`);const was=await order();
+    await hit('sort',40);ok(await order()!==was,'the hotel is sorted');await press('b',30);await is(()=>{Scenes.push('hotel',{});});await run(40);await round();same(await order(),was,'sorted by accident and gone out: once round, and everybody is where he was');await hit('sort',40);await hit('g0',34);await hit('g5',34);const mine=await order();same(await is(()=>Scenes.top.sort),-1,'one guest moved by hand: this is an order of its own');await round();same(await order(),mine,'and that one comes back');
+    // somebody who says nothing
+    await start({},`Script.run(async s=>{await s.say('winks','\\u00a0'.repeat(70),{auto:70});__r=1;})`);same(await is(()=>{const c=document.getElementById('c'),g=c.getContext('2d').getImageData(Math.round(c.width*.6),Math.round(c.height*.86),1,1).data;return[g[0]>220&&g[1]>220,!!Dialog.active];}),[true,true],'a line without a sound has a box');const n=await until(()=>__r,200);ok(n>10&&n<100,'and goes on by itself, after '+n);
+    same(bad,[],'thumbs: no errors');await ctx.close();};
+  if(process.env.THUMBS){await thumbs();await browser.close();srv.close();return;}
+  await Promise.all([playing(),others().then(deaf).then(closed),thumbs()]);
   const got=Object.values(phones).flatMap(p=>p.got),wrong=got.filter(m=>!allowed(m));same(wrong.map(m=>JSON.stringify(m).slice(0,120)),[],'nothing was asked that is not in the contract');
   same(Object.keys(MESSAGES).filter(k=>!got.some(m=>m.do===k)),[],'and everything in the contract was asked at least once');
   await browser.close();srv.close();}
 
 (async()=>{
-  await table();await cases();await many();
+  if(!process.env.THUMBS){await table();await cases();await many();}
   if(!process.env.NODE_ONLY)await pages();
   section(bad.length?`${bad.length} FAILED, ${good} fine`:`all ${good} checks fine`);process.exit(bad.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2);});

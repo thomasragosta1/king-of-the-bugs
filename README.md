@@ -61,7 +61,8 @@ Everything you see and everything you hear is made by code, the title song inclu
 Checks worth running after a change:
 
 ```
-node tools/lint.js                        # names that don't exist, things defined twice, small text, closed ways
+node tools/lint.js                        # names that don't exist, things defined twice, small text, closed ways, people in walls
+THUMBS=1 node tools/app.js                # double taps, swipes and hurry with a real thumb
 node tools/sound.js                       # one tune in front: the worst moments for music and sounds, with a pretend clock
 node tools/logic.js                       # what beats what, levels, catching, money
 node tools/fishing.js                     # casts at every water in the game, in every way
