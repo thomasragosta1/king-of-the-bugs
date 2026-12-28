@@ -1134,8 +1134,8 @@ Scenes.register('ch07_tea',{
 });
 
 // ═════════════ the drive ═════════════
-/** The round A button, as on the phone */
-const pressArt=()=>Arcade.art('ch07_a',26,26,p=>{p.ball(12.5,13.5,12,12,'#8c2434');p.ball(12.5,12,11.5,11.5,'#e04858',{spec:true});for(const[x,y,w,h]of[[11,6,4,2],[9,8,3,9],[14,8,3,9],[11,12,4,2]])p.rect(x,y,w,h,'#fff8f0');});
+/** The round A button, as it is on the phone */
+const pressArt=()=>Arcade.art('ch07_a',26,26,p=>{p.ball(12.5,13.5,12,12,'#a87414');p.ball(12.5,12,11.5,11.5,'#f0b428',{spec:true});for(const[x,y,w,h]of[[11,6,4,2],[9,8,3,9],[14,8,3,9],[11,12,4,2]])p.rect(x,y,w,h,'#5a3a00');});
 Scenes.register('ch07_drive',{
   enter(){this.signs=0;this.camel=0;this.night=0;this.city=0;this.k={n:0,c:0};this.sx=GW+40;this.cx=-120;this.honk=0;this.f=0;this.up=0;this.ut=UI.t;},
   /** The horn belongs in here: by the time draw() runs, the press is gone. Steinbeck answers, once. */
