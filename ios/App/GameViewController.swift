@@ -63,6 +63,7 @@ final class GameViewController: UIViewController, BridgeHost {
         view.backgroundColor = dark
         webView.navigationDelegate = self
         webView.backgroundColor = dark
+        webView.isOpaque = false   // or it is white for as long as the page hasn't painted anything, and a very slow iPhone gets to see that
         webView.underPageBackgroundColor = dark
         webView.allowsLinkPreview = false
         webView.allowsBackForwardNavigationGestures = false
@@ -123,10 +124,20 @@ final class GameViewController: UIViewController, BridgeHost {
         cover.isHidden = false
         coverLimit?.cancel()
         Self.started.log("asking for the page")
-        let limit = DispatchWorkItem { [weak self] in self?.log.error("no 'ready' from the game"); self?.uncover() }   // whatever is wrong, nobody looks at an icon forever
+        giveUp(after: 3)
+        webView.load(URLRequest(url: address, cachePolicy: .reloadIgnoringLocalCacheData))
+    }
+
+    /// Whatever is wrong, nobody looks at an icon forever: 8 seconds, or up to 24 while the page is still on its way.
+    private func giveUp(after rounds: Int) {
+        let limit = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            if rounds > 1, self.webView.isLoading { self.giveUp(after: rounds - 1); return }
+            self.log.error("no 'ready' from the game")
+            self.uncover()
+        }
         coverLimit = limit
         DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: limit)
-        webView.load(URLRequest(url: address, cachePolicy: .reloadIgnoringLocalCacheData))
     }
 
     private func uncover() {
