@@ -226,8 +226,8 @@ async function chooseStarter(s){
 }
 Scenes.register('starter',{
   ids:['ambush','firefly','strider'],line:['Hides in flowers. Hits like a truck.','Glows when it\'s happy. And when it\'s mad.','Walks on water. Wants you to notice.'],
-  enter(){this.i=0;this.sure=false;this.got=0;UI.toasts=[];UI.setFocus('s0','starter');},
-  update(){if(this.got){const n=this.t-this.got;if(n===16||n===40)Sfx('hop');if(n===64)Sfx('ding');if(n>112)Scenes.pop(this.ids[this.i]);return;}
+  enter(){this.i=0;this.sure=false;this.got=0;this.mine=null;UI.toasts=[];UI.setFocus('s0','starter');},
+  update(){if(this.got){const n=this.t-this.got;if(n===16||n===40)Sfx('hop');if(n===64)Sfx('ding');if(n>112)Scenes.pop(this.mine);return;}
     if(Input.pressed('b')){if(this.sure){this.sure=false;UI.setFocus('s'+this.i,'starter');}}if(Test.fast&&this.t>5)Scenes.pop(Test.starter||'firefly');},
   draw(){
     UI.backdrop('#3c5a78','#365270');H('WHICH ONE WAS YOURS?',GW/2,40,14,'#fff','center');
@@ -237,8 +237,8 @@ Scenes.register('starter',{
       const im=BugArt.get(id,{frame:on?Math.floor(this.t/18)%2:0}),k=1.75;X.drawImage(im,x+72-32*k,y+72-34*k+(on?Math.sin(this.t*.12)*2:0),64*k,64*k);
       X.globalAlpha=.35;X.fillStyle='#fff';X.fillRect(x+20,y+20,6,70);X.fillRect(x+30,y+20,3,40);X.globalAlpha=1;
       T(b.name,x+72,y+158,textW(b.name,24)>128?20:24,INK,'center');cutRect(x+32,y+170,80,24,TYPES[b.type].col,3);T(b.type,x+72,y+188,18,'#fff','center');
-      if(!(this.sure&&on)&&UI.hit('s'+i,x,y,144,214,{nofocus:this.sure})){this.i=i;this.sure=true;UI.setFocus('no','starter');UI.fresh(26);}});   // it is for good, so a hand that hurries through the talk lands on the no
-    const id=this.ids[this.i];
+      if(!this.mine&&!(this.sure&&on)&&UI.hit('s'+i,x,y,144,214,{nofocus:this.sure})){this.i=i;this.sure=true;UI.setFocus('no','starter');UI.fresh(26);}});   // it is for good, so a hand that hurries through the talk lands on the no
+    const id=this.mine||this.ids[this.i];
     if(this.got){// this one: up close, two hops, and its name
       const n=this.t-this.got,b=BUGS[id],u=ease.out(clamp(n/14,0,1)),c=TYPES[b.type].col,x0=88+this.i*152,cx=lerp(x0,GW/2,u),cy=lerp(136,196,u),k=lerp(1.75,3.75,u);X.fillStyle=`rgba(16,22,40,${.78*u})`;X.fillRect(0,0,GW,GH);
       X.save();X.translate(cx,cy);X.globalAlpha=.5*u;for(let i=0;i<12;i++){const a=i/12*Math.PI*2+n*.008;X.fillStyle=i&1?c:'#fff8d8';X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(a-.13)*330,Math.sin(a-.13)*330);X.lineTo(Math.cos(a+.13)*330,Math.sin(a+.13)*330);X.fill();}X.globalAlpha=1;
@@ -247,7 +247,7 @@ Scenes.register('starter',{
       if(n>30){const q=ease.back(clamp((n-30)/14,0,1));H(b.name,GW/2,352,Math.round(30*q),'#fff','center');cutRect(GW/2-46,366,92,26,c,3);T(b.type,GW/2,386,20,'#fff','center');}
       return;}
     UI.panel(16,292,GW-32,108,'box');TW_(wrap(this.line[this.i],410,22),36,326,26,22);
-    if(this.sure){if(UI.btn('yes',190,346,130,42,"That's the one",{color:'#b8e8a0'})){this.got=this.t;Fx.flash('#ffffff',14);Sfx('fanfare');return;}if(UI.btn('no',330,346,110,42,'Hmm, no')){this.sure=false;UI.setFocus('s'+this.i,'starter');UI.fresh(26);}}
+    if(this.sure){if(UI.btn('yes',190,346,130,42,"That's the one",{color:'#b8e8a0'})){this.got=this.t;this.mine=id;Fx.flash('#ffffff',14);Sfx('fanfare');return;}if(UI.btn('no',330,346,110,42,'Hmm, no')){this.sure=false;UI.setFocus('s'+this.i,'starter');UI.fresh(26);}}
     UI.footer(this.sure?[['a','Choose'],['b','Back']]:[['a','Look closer']]);
   }});
 // ── Mosswick Village ────────────────────────────────────────
