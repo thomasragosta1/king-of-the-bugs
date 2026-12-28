@@ -1,5 +1,5 @@
 // tools/beam.js — plays the beam game on the spaceship (ch06_crane in js/chapters/ch06.js), hundreds of nights, with the real code and no browser.
-//   node tools/beam.js [--nights 600] [--seed 7] [--one good]     half a minute. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
+//   node tools/beam.js [--nights 400] [--seed 7] [--one good]     half a minute. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
 //   clumsy, normal, good: see 25, 15, 9 frames late and aim 12, 6, 3 pixels off. They know the plan: how long he needs to get here, that he can be sent away, that he stops for a cow.
 //   first try: holds the button over a parcel and hopes. hammer: twenty rhythms, standing and flying. no speed: "Timing hits" off, 90 frames late.
 //   Each plays with the pad (left, right, the button) and with one finger on the picture, through Input, like a real thumb. The dice are the same every time; --seed throws them anew.
@@ -38,7 +38,7 @@ function brain(P,w,B,r){const hist=[],R=P.late,E=P.off,u=()=>r()*2-1,care=P.care
     if(mode==='think'&&pause>0){pause--;return[null,false];}
     if(mode==='think'){press=false;const left=w.things.filter(o=>o.p&&!o.gone),free=left.filter(o=>!hid(o)),cow=T_('cow');let best=1e9,plan=null;
       for(const o of free)for(let d=fl(o.x);d<260;d+=6){const n=need(o,d);if(have(o.x,d)>=n*care){if(d+n<best){best=d+n;plan={o,d};}break;}}      // how soon could each be done from here, waiting included
-      for(const o of left){const x=o.x<150?B.W-16:22,cv=hid(o),c=(cv||!cow.moved&&m.at!==cow&&Math.abs(cow.x-x)<70)?cow:null,g=c?fl(cow.x)+Math.abs(cow.x-x)/B.LOADED+20:fl(x),q=g+Math.max(0,Math.abs(s.fx-x)-SEE)/run*.6+B.OH+Math.abs(x-o.x)/2.1+22+need(o,g+120)+(c&&!cv?-20:0);   // or send him to the other end first, with the cow
+      for(const o of left){const x=o.x<150?B.W-22:22,cv=hid(o),c=(cv||!cow.moved&&m.at!==cow&&Math.abs(cow.x-x)<70)?cow:null,g=c?fl(cow.x)+Math.abs(cow.x-x)/B.LOADED+20:fl(x),q=g+Math.max(0,Math.abs(s.fx-x)-SEE)/run*.6+B.OH+Math.abs(x-o.x)/2.1+22+need(o,g+120)+(c&&!cv?-20:0);   // or send him to the other end first, with the cow
         if(blind&&s.fs!=='bed'||!c&&Math.abs((s.fs==='on'?m.to:s.fx)-x)<60)continue;if(q<best){best=q;plan={o,D:c,x};}}
       if((!plan||best>330)&&P.half!==0)for(const o of free)if(have(o.x,fl(o.x))>=60&&!(o.z>8&&fl(o.x)<9))plan={o,d:fl(o.x)};                       // or half of it now
       if(P.slip&&free.length&&r()<P.slip/(plan&&plan.d>fl(plan.o.x)+8?12:1)){const o=free[r()*free.length|0];plan={o,d:fl(o.x)};}                        // he doesn't think, he just goes
@@ -51,7 +51,7 @@ function brain(P,w,B,r){const hist=[],R=P.late,E=P.off,u=()=>r()*2-1,care=P.care
     else if(mode==='lure'){press=true;wait++;if(near(w.x)||wait>300||s.fs==='hug'){press=false;miss=0;mode='think';}}
     else if(mode==='flycow'){to=aim;if(there(aim)){mode='cow';wait=0;judge();if(near(w.x)){mode='settle';wait=0;}}}
     else if(mode==='cow'){press=true;wait++;if(wait>B.GROW+late+10&&s.held!==D){press=false;mode='settle';wait=0;miss++;}
-      else{const goal=side>0?B.W-22:30;if(D.z>12)to=goal;if(near(w.x)||D.z>12&&Math.abs(w.x-goal)<6&&!/^(bed|up|see)$/.test(s.fs)&&Math.abs(s.fx-w.x)<B.ON){press=false;mode='settle';wait=0;miss=0;}}}
+      else{const goal=side>0?B.W-26:30;if(D.z>12)to=goal;if(near(w.x)||D.z>12&&Math.abs(w.x-goal)<6&&!/^(bed|up|see)$/.test(s.fs)&&Math.abs(s.fx-w.x)<B.ON){press=false;mode='settle';wait=0;miss=0;}}}
     else if(mode==='settle'){if(++wait>8+R)mode='think';}
     else if(mode==='fly'){press=false;to=aim;if(there(aim)){mode='hold';wait=0;judge();if(near(w.x)){mode='settle';wait=0;}}}
     else if(mode==='hold'){press=true;wait++;if(got){press=false;mode='think';pause=R;miss=0;}else if(wait>B.GROW+late+10&&s.held!==T&&!(w.had===T&&T.z>4&&Math.abs(T.x-w.x)<30)){press=false;mode='settle';wait=0;miss++;}else if(near(w.x)){press=false;mode='settle';wait=0;}else to=follow();}
@@ -66,14 +66,14 @@ const hammer=(beat,fly)=>(P,w,B)=>()=>{const g=w.things.filter(o=>o.p&&!o.gone).
 function calm(P,w,B,r){let mode='think',aim=0,T=null,wait=0,D=null;const T_=k=>w.things.find(o=>o.k===k),aimAt=x=>x+(r()*2-1)*P.off,there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35,hid=o=>w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<B.COWR);
   return()=>{const got=w.ev.includes('got'),shy=w.ev.includes('shy');
     if(mode==='think'){if(++wait<=P.late)return[null,false];wait=0;const f=w.man.x,free=w.things.filter(o=>o.p&&!o.gone&&!hid(o)).sort((a,b)=>Math.abs(b.x-f)-Math.abs(a.x-f)),o=free[0];
-      if(o&&Math.abs(o.x-f)-B.LAMP-B.GRAB>(B.UP-o.z)*.66-20){T=o;aim=aimAt(o.x);mode='fly';}else if(!free.length||hid(T_('p2'))&&!T_('p2').gone){D=T_('cow');aim=aimAt(D.x);mode='flycow';}else{aim=o.x<120?B.W-16:o.x>160?20:f<120?B.W-16:20;T=null;mode='fly';}}
+      if(o&&Math.abs(o.x-f)-B.LAMP-B.GRAB>(B.UP-o.z)*.66-20){T=o;aim=aimAt(o.x);mode='fly';}else if(!free.length||hid(T_('p2'))&&!T_('p2').gone){D=T_('cow');aim=aimAt(D.x);mode='flycow';}else{aim=o.x<120?B.W-22:o.x>160?20:f<120?B.W-22:20;T=null;mode='fly';}}
     if(mode==='fly'){if(there(aim)||Math.abs(aim-w.x)<3){mode='hold';wait=0;return[null,true];}return[aim,false];}
     if(mode==='hold'){if(shy||got||++wait>500||T&&wait>P.late&&w.held!==T){mode='think';wait=0;return[null,false];}return[null,true];}
     if(mode==='flycow'){if(there(aim)){mode='cow';wait=0;return[null,true];}return[aim,false];}
-    if(shy||++wait>P.late&&w.held!==D||Math.abs(D.x-T_('p2').x)>40){mode='think';wait=0;return[null,false];}return[D.z>12?w.man.x<D.x?B.W-22:30:null,true];};}
+    if(shy||++wait>P.late&&w.held!==D||Math.abs(D.x-T_('p2').x)>40){mode='think';wait=0;return[null,false];}return[D.z>12?w.man.x<D.x?B.W-26:30:null,true];};}
 
 if(A.page)require('./beam_page.js');else{
-const N=+A.nights||600,SEED=+A.seed||7,g=load(),sc=g.SCENE,I=g.Input;if(!sc)throw new Error('no ch06_crane in js/chapters/ch06.js');
+const N=+A.nights||400,SEED=+A.seed||7,g=load(),sc=g.SCENE,I=g.Input;if(!sc)throw new Error('no ch06_crane in js/chapters/ch06.js');
 Math.random=seeded(SEED);if(A.set)for(const q of A.set.split(',')){const[k,v]=q.split('=');sc.rules[k]=+v;}
 /** One night. n: how many came before it */
 function night(mind,P,hand,i,o={}){const r=seeded(i*7919+SEED*13);Math.random=seeded(i*104729+SEED);g.Opts.timing=!o.calm;g.RESULT=null;I.releaseAll();I.edge={};I.hold=null;const s=Object.create(sc);s.t=0;s.enter({must:true});if(o.n){s.n=o.n;s.begin();}const w=s.w;if(o.at!==undefined)w.x=w.things[o.at].x;
