@@ -325,7 +325,7 @@ const LIGHTS="Watch the camel. *Blue* light, cold. *Red* light, *dig!*";
 async function teachDig(s){
   if(!Q('c7_learn'))return;const known=G.party.find(b=>b.moves.includes('Dig'));let b=known;
   if(!known){const i=await s.choose('rax','Which bug learns to *dig?*',G.party.map(b=>bugName(b)),{});b=G.party[Math.max(0,i)];
-    s.toast(await ItemUse.learn(b,'Dig')?`${bugName(b)} learned DIG!`:`${bugName(b)} will dig for you.`);s.sfx('ding');}
+    if(!await ItemUse.learn(b,'Dig'))s.toast(`${bugName(b)} will dig for you.`);s.sfx('ding');}
   setFlag('taughtDig');const f=World.ent('follower');if(f){f.bug=b.id;await s.jump('follower',2.4);}
   // enter Steinbeck
   const p=World.player;s.hide('steinbeck');s.companion('camel');s.sfx('grass');const c=World.ent('camel');
