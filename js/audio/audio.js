@@ -520,9 +520,9 @@ const TINY=new Set(['tick','blip','step','grass','type','xp','click','next']),SI
 const levelOf=n=>trims[n]||(()=>{const d=SFX[n],is=loudest(sfxBuffer(rig,n).getChannelData(0),rig.ctx.sampleRate)+20*Math.log10(d.v),g=is>-17?Math.pow(10,-(is+17)/40):1;return trims[n]={g,is:is+20*Math.log10(g)};})();
 /** The notes of an effect that has a tune or rings on one pitch. */
 const pitchesOf=n=>{const d=SFX[n];if(!d.pc){d.pc=[];for(const L of d.l)if(L.w!=='noise'){if(L.n)for(const p of L.n.split(/\s+/))p!=='.'&&d.pc.push(pitch(p)%12);else if(!Array.isArray(L.f)&&!L.trem&&(L.d||.1)>=.2){const m=69+12*Math.log2((L.f||440)/440);if(Math.abs(m-Math.round(m))<.2)d.pc.push(Math.round(m)%12);}}}return d.pc;};
-/** By how many semitones (-1, 0 or 1) its notes fit best into the key of what is being played. */
+/** By how many semitones (two at most) its notes fit best into the key of what is being played. */
 function fit(n,now){const pc=pitchesOf(n);let name=null,up=0;if(!pc.length)return 0;if(jin&&now<jin.end)name=jin.p.name;else if(cur&&cur.player){const c=cur.player.c;name=cur.name;up=c.ups[Math.max(0,c.marks.lastIndexOf(cur.player.phrase(now)))]||0;}if(!name)return 0;
-  const id=[n,name,up].join('|');if(fits[id]===undefined){const key=parseKey(SONGS[name].key).pcs.map(p=>(p+up+12)%12),bad=s=>pc.filter(p=>!key.includes((p+s+12)%12)).length;fits[id]=[0,-1,1].sort((a,b)=>bad(a)-bad(b))[0];}return fits[id];}
+  const id=[n,name,up].join('|');if(fits[id]===undefined){const key=parseKey(SONGS[name].key).pcs.map(p=>(p+up+12)%12),bad=s=>pc.filter(p=>!key.includes((p+s+12)%12)).length;fits[id]=[0,-1,1,-2,2].sort((a,b)=>bad(a)-bad(b))[0];}return fits[id];}
 /** A jingle. One at a time: until the last note of the one that plays has begun, only an equal or greater one takes over. A lesser one waits if that is less than .7 seconds away, otherwise it is left out. */
 function jingle(name,d,v,at,sec){const now=rig.ctx.currentTime,rank=d.rank||2,m=shape(d.song);
   if(jin&&at<jin.end){if(at<jin.said){if(name===jin.name)return;if(rank<jin.rank){if(jin.said-at>.7)return;at=jin.said;}}
