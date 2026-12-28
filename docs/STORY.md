@@ -135,8 +135,8 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
    In the lodge lies the entry book from ten years ago, open at the last page: two children's names, yours and Jesse's, entered for
    *tomorrow morning*. Under "bug": "KING. small. round. grey." That is why you were in the Hollow that night: practising.
    A pencil note from the judge: "Pillbug? *Technically* not eligible. Let them enter anyway." Jesse closes the book and changes the subject.
-   **THE SAFARI** is how you qualify. Mr. Bunting puts your ticket down as "a trifle" on the buffet money, and you, Jesse and
-   the others walk the park for two bugs of any kind, which are yours to keep. You cannot fail it. After that: your jar, and the Bug-Off.
+   **THE SAFARI** is how you qualify. You, Jesse and some of the others walk the park for two bugs of any kind, which are yours
+   to keep. You cannot fail it. Then your jar, and straight into the Bug-Off.
    From then on the safari is open for good, and the first ticket is free. Every visit is one afternoon with ten nets,
    visitors who really catch things, one short surprise contest when the bell goes, and a Spotter's Card in the lodge with 54 kinds
    on it. The prize for a full card is the duck, as a hat. Only one other person ever filled it. It was the duck.

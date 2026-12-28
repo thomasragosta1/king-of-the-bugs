@@ -280,7 +280,7 @@ const GLOW=new Set(['firefly','glowworm']),PLANS=Object.keys(WAYS);
 const K={calm0:180,calm1:120,cue:36,look:45,near:3.2,far:4.2,grass:2,song:[90,140],hush:[90,150],songCue:26,ear:5.2,jump:3.2,breath:3,rest:24,pant:140,jumps:9,bang:3.2,dead:170,under:[110,190],ripple:24,up:80,still:60,call:7.5,wake:4.3,
   flit:[45,85],sip:7,drink:280,drop:600,curl:150,heavy:2.3,daze:180,wind:12,box:40,miss:30,ring:95,bugs:26,
   // chance at one tile and at two: ready · it knows · it is looking at somebody else, or cannot get away · clings · up · on the wing
-  ready:[.94,.6],alert:[.3,.12],gift:[.97,.85],cling:[.4,.2],air:[.94,.8],wing:[.25,.1],deep:[.03,.03],rar:.05,row:.03};
+  ready:[.94,.6],alert:[.3,.12],gift:[.97,.85],cling:[.4,.2],air:[.94,.8],wing:[.25,.1],deep:[.03,.03],rar:.05,row:.03,hat:.05};
 /** How they leave: how far, and frames per tile */
 const FLEE={fly:[5,6],hop:[4,6],crawl:[3,10],swim:[3,8],sit:[1,10]};
 const man=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -459,7 +459,7 @@ const BO={
   /** Somebody takes a step. Everything that matters about being quiet is in here */
   noise(e,run){for(const b of[...this.bugs]){if(b.held||b.st==='fly'||b.gone||b.tame)continue;if(Math.abs(b.x-e.x)>7||Math.abs(b.y-e.y)>7)continue;const d=hyp(b,e),was=b.st;if(was==='dazed'){if(b.by===e&&d<=4&&(run||chance(.5)))this.startle(b,e);continue;}
     switch(b.way){
-      case'freeze':{const r=!run&&this.tall(e.x,e.y)?K.grass:b.r;if(run&&d<=r+1||was==='look'&&d<=r)this.startle(b,e);break;}
+      case'freeze':{const r=!run&&this.tall(e.x,e.y)?K.grass:this.eye(b,e);if(run&&d<=r+1||was==='look'&&d<=r)this.startle(b,e);break;}
       case'song':if(was==='hush'&&d<=K.ear)this.startle(b,e);break;
       case'chase':if(was==='calm'&&d<=K.jump){if(this.f-b.last>K.rest)b.breath=K.breath;b.breath--;b.jumps++;if(b.jumps>K.jumps){this.leave(b);break;}this.go(b,this.away(b,e,4),4,b.breath<=0?'pant':'calm');b.last=this.f+b.t;}break;
       case'scare':if(run&&d<=K.bang&&was==='calm'){if(b.wise)this.startle(b,e);else{b.st='dead';b.t=K.dead;}}break;
@@ -470,12 +470,15 @@ const BO={
   wet(b){return this.pond.has(b.y*this.W+b.x);},
   tall(x,y){return World.kind(x,y)==='tall';},
   /** Is somebody close enough to a watcher to go on tiptoe */
-  wary(e){return this.bugs.some(b=>b.way==='freeze'&&!b.held&&b.st!=='fly'&&b.st!=='dazed'&&hyp(b,e)<=b.r+1);},
+  wary(e){return this.bugs.some(b=>b.way==='freeze'&&!b.held&&b.st!=='fly'&&b.st!=='dazed'&&hyp(b,e)<=this.eye(b,e)+1);},
+  /** How far a watcher sees this one. A hat that bugs notice less counts here too */
+  eye(b,e){return b.r-(this.worn('quiet',e)?.7:0);},
+  worn(k,e){return!!e.you&&!this.mute&&!this.bot&&hasPerk(k);},
   // ── nets ──
   /** It is busy, tired or on its back: as good as in the net */
   gift(b,e){return b.st==='dazed'&&b.by!==e||b.st==='pant'||b.st==='dead'||b.st==='drink';},
   pair(b,e){if(this.gift(b,e))return K.gift;if(b.st==='dazed')return K.alert;switch(b.way){case'freeze':return b.st==='calm'?K.ready:K.alert;case'song':return b.st==='hush'?K.alert:K.ready;case'chase':return K.alert;case'scare':return b.wise?K.alert:K.cling;case'wait':return b.st==='up'?K.air:b.st==='cue'?K.alert:K.deep;case'nectar':return K.wing;}return b.st==='curl'?K.alert:K.ready;},
-  odds(b,d,e){const V=this.saf,R=V&&V.row;if(b.tame)return 1;return clamp(this.pair(b,e)[d<=1.5?0:1]-SP[b.b.id][0]*K.rar-(e.you&&R&&R.id===b.b.id&&!this.bell?R.n*K.row:0),.03,.99);},
+  odds(b,d,e){const V=this.saf,R=V&&V.row;if(b.tame)return 1;return clamp(this.pair(b,e)[d<=1.5?0:1]-SP[b.b.id][0]*K.rar-(e.you&&R&&R.id===b.b.id&&!this.bell?R.n*K.row:0)+(this.worn('catch',e)?K.hat:0),.03,.99);},
   swing(e,b){if(e.act||b.held||b.gone||b.st==='fly'||e.lim<=0)return false;if(e.lim!==undefined)e.lim--;b.held=e;e.b=b;e.thr=(e.thr||0)+1;e.act=1;e.res=chance(this.odds(b,hyp(e,b),e));e.w=K.wind;
     if(!e.you||this.bot){const r=SP[b.b.id][0];if(e.res&&r)for(let i=0;i<r;i++)if(!chance(e.p.ring))e.res=false;e.w+=(e.you?0:50)+(e.res&&r?r*K.ring*(e.you?1:.6):0);}
     if(this.jars()){e.old=e.jar;e.jar=null;}
@@ -580,7 +583,7 @@ Object.assign(BO,{
   bump(p,dir){const e=this.me,x=p.x+DIRS[dir][0],y=p.y+DIRS[dir][1];if(e.w>0||e.act||!(e.lim>0)||this.jars()&&e.jar)return false;e.x=p.x;e.y=p.y;const b=this.bugs.find(b=>!b.held&&b.st!=='fly'&&b.st!=='under'&&!(b.z>0)&&(b.x===x&&b.y===y||b.x===p.x&&b.y===p.y));return b?this.swing(e,b):false;},
   /** Frames for the next step · -1 not now · 0 nothing to do with us. Asked by World.speed() and World.control() */
   gait(w){if(!this.live())return 0;const e=this.me,p=w.player,T=Opts.timing;if(this.bot||e.w>0||e.act||this.ff||this.halt)return -1;const wary=this.wary(e);let run=this.shoe||!!(Input.down.run||Input.down.b);
-    if(!T){if(wary)run=false;if(this.bugs.some(b=>!b.held&&!b.tame&&(b.way==='freeze'&&b.st==='look'&&hyp(b,e)<=b.r+.2||b.way==='song'&&b.st==='hush'&&hyp(b,e)<=K.ear)))return -1;}
+    if(!T){if(wary)run=false;if(this.bugs.some(b=>!b.held&&!b.tame&&(b.way==='freeze'&&b.st==='look'&&hyp(b,e)<=this.eye(b,e)+.2||b.way==='song'&&b.st==='hush'&&hyp(b,e)<=K.ear)))return -1;}
     p.run=run;return run?hasPerk('speed')?5:7:wary?18:12;},
   btns(){const L=[{k:'shoe',x:GW-54,y:GH-94}];if(this.me.drops>0||this.saf&&!this.saf.qual||this.on)L.push({k:'drop',x:GW-106,y:GH-94});return L;},
   onBtn(p){return this.live()&&!this.ff?this.btns().find(b=>p.x>=b.x-3&&p.x<=b.x+51&&p.y>=b.y-3&&p.y<=b.y+51):null;},
@@ -735,7 +738,7 @@ Object.assign(BO,{
   /** On the grass, under everybody's feet: how far it sees, how far it sings, what lies there */
   ground(g,t){if(!this.on&&!this.saf||this.dusk)return;const me=this.me,p=World.player,q={x:p.px/16,y:p.py/16};
     for(const b of this.bugs){if(b.held||b.st==='fly')continue;const d=hyp(b,q),x=b.px+8,y=b.py+9;
-      if(b.way==='freeze'&&b.st!=='dazed'&&d<b.r+2.6){const r=(p.run?b.r+1:this.tall(me.x,me.y)?K.grass:b.r)*16;if(b.st==='look')ringOn(g,x,y,r,'#ff4030','#ff7058',1,t);else if(b.st==='cue')ringOn(g,x,y,r*ease.out(clamp(1-b.t/K.cue,.1,1)),'#ffe860','#fff4a0',.95,t);}
+      if(b.way==='freeze'&&b.st!=='dazed'&&d<b.r+2.6){const v=this.eye(b,me),r=(p.run?v+1:this.tall(me.x,me.y)?K.grass:v)*16;if(b.st==='look')ringOn(g,x,y,r,'#ff4030','#ff7058',1,t);else if(b.st==='cue')ringOn(g,x,y,r*ease.out(clamp(1-b.t/K.cue,.1,1)),'#ffe860','#fff4a0',.95,t);}
       else if(b.way==='song'&&d<K.ear+2.6){if(b.st==='hush')ringOn(g,x,y,K.ear*16,'#5040c0','#a8a0ff',.7+.2*Math.sin(t*.12),t);else if(b.st==='song'||(t>>2)&1){const c=GLOW.has(b.b.id)?'#e8ff90':'#fff4b0';for(const o of[0,.5]){const k=((t+(b.bob||0))/70+o)%1;waveOn(g,x,y,4+k*K.ear*14,c,(1-k)*.85);}}}
       const wet=b.way==='wait'&&this.pond.has(b.y*this.W+b.x);
       if(b.way==='wait'){if(b.st==='under'){if(wet){g.fillStyle='rgba(12,40,72,.5)';g.beginPath();g.ellipse(x,y+1,6.5+Math.sin(t*.06+(b.bob||0)),3.4,0,0,7);g.fill();for(let i=0;i<3;i++){const k=((t+(b.bob||0)*7)/46+i*.33)%1;g.globalAlpha=1-k*k;const r=2+(i&1),X1=Math.round(x-4+i*3+Math.sin(k*8+i)),Y1=Math.round(y+1-k*11);g.fillStyle='#e4fbff';g.fillRect(X1,Y1,r+1,r+1);g.fillStyle='#4a9ad8';g.fillRect(X1+.5,Y1+.5,r,r);g.fillStyle='#fff';g.fillRect(X1+.5,Y1+.5,1,1);}g.globalAlpha=1;}

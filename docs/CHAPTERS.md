@@ -88,7 +88,7 @@ One park, one engine (`BO`), three rules: **every bug has one weakness you can s
 | `nectar` | never lands | put down a drop | it flies to the drop and drinks |
 | `walk` | curls up when somebody runs near it | walk | a ball |
 
-A bug that is scared flees from whoever scared it and then stares at *them*: for everybody else it is as good as caught (`gift`). Scared twice and it is gone; in the evening once is enough. The chances are in `K` as pairs, for one tile away and two. A bug better than common has to be held on to in the close-up (`saf_net`: one, two or three rings); everybody else goes on meanwhile (`BO.pass`).
+A bug that is scared flees from whoever scared it and then stares at *them*: for everybody else it is as good as caught (`gift`). Scared twice and it is gone; in the evening once is enough. The chances are in `K` as pairs, for one tile away and two. A hat with `catch` or `all` adds `K.hat`, one with `quiet` or `all` makes the watchers see a little less far. A bug better than common has to be held on to in the close-up (`saf_net`: one, two or three rings); everybody else goes on meanwhile (`BO.pass`).
 
 **Hands.** The pad walks, B runs (`map.gait`, see ENGINE.md, decides how fast each step is: tiptoe near a watcher). A throws the net at the outlined bug, two tiles away at most, or puts a drop down for one that wants nectar; walking into a bug throws too, unless there is something in the jar to lose. With fingers: tap the grass to walk, tap a bug to walk up to it and again to throw, tap while walking to stop. The two round buttons are the shoe (walk or run) and the drops.
 
