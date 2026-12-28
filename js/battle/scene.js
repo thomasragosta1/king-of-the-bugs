@@ -516,7 +516,7 @@
     },
     menu_nets(m){
       const F=this.F,w=404/m.nets.length;T('Which net?',16,321,20,'#f0f0ff');
-      m.nets.forEach((id,i)=>{const it=id&&ITEMS[id];UI.btn('n'+i,14+i*w,330,w-6,96,'',{color:id==='honeynet'?'#f8d070':id?'#d8e4f8':'#f0ead6'});const cx=14+i*w+(w-6)/2;X.drawImage(ItemArt.get(id||'bugnet'),cx-18,334,36,36);T(it?`${it.name} ×${G.bag[id]}`:'OLD NET',cx,388,18,INK,'center','bold');T(Rules.odds(F.catchChance(id)),cx,411,20,'#3a6a9a','center');});
+      m.nets.forEach((id,i)=>{const it=id&&ITEMS[id];UI.btn('n'+i,14+i*w,330,w-6,96,'',{color:id==='honeynet'?'#f8d070':id?'#d8e4f8':'#f0ead6'});const cx=14+i*w+(w-6)/2;X.drawImage(ItemArt.get(id||'bugnet'),cx-18,334,36,36);T(it?`${it.name} ×${G.bag[id]}`:'OLD NET',cx,384,18,INK,'center','bold');const p=F.catchChance(id),bw=Math.min(110,w-30);T(Rules.odds(p),cx,403,20,'#3a6a9a','center');cutRect(cx-bw/2,409,bw,10,'#2b3044',3);X.fillStyle='#58b868';X.fillRect(cx-bw/2+2,411,Math.max(3,(bw-4)*p),6);});   // the bar: which net is the better one here
       UI.btn('back',420,330,52,96,'BACK',{size:19,font:'bold',color:'#c8c4dc',nofocus:true});
     },
     menu_offer(m){

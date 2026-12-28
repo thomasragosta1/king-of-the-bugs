@@ -750,6 +750,7 @@ defMap('mossywoods',{
   ],
   triggers:[
     {x:20,y:43,w:16,h:1,once:'firstCatch',if:'hasNet',run:firstCatch},
+    {x:30,y:22,w:10,h:1,once:'c1_hey',if:()=>G.quest==='c1_margo',run:async s=>{s.face('margo','player');await s.jump('margo',2);await s.emote('margo','!',30);}},   // a red hat, in her woods
     {x:9,y:15,w:4,h:2,once:'enteredQuiet',if:()=>questReached('c1_quiet'),run:async s=>s.emote('player','...',30)},   // not a sound, so not a word
     {x:6,y:11,w:9,h:2,if:()=>G.quest==='c1_quiet'&&!flag('woodsBack'),run:quietFight},
     {x:9,y:17,w:4,h:1,if:()=>!questReached('c1_quiet'),run:async s=>{await s.read('The woods up ahead are *gray*, and there isn\'t a sound. Your bug won\'t go any closer.');await s.walk('player','d2');}},

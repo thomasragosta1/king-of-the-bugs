@@ -11,10 +11,10 @@ const ITEMS={
   nectar:{name:'ROYAL NECTAR',kind:'heal',heal:9999,price:420,desc:'Fully restores one bug.'},
   jelly:{name:'ROYAL JELLY',kind:'heal',revive:true,heal:9999,price:500,desc:'Wakes up a worn-out bug at full health.'},
   leafwrap:{name:'LEAF WRAP',kind:'heal',cure:true,heal:15,price:70,desc:'Cures poison, sleep, stun and sticky feet.'},
-  picnic:{name:'PICNIC BASKET',kind:'heal',party:true,heal:9999,price:900,desc:'A feast. Restores the whole party.'},
+  picnic:{name:'PICNIC BASKET',kind:'heal',party:true,heal:9999,price:900,desc:'A feast. Heals your whole team.'},
   // nets (the ordinary net is free and unlimited)
   silknet:{name:'SILK NET',kind:'net',rate:1.7,price:120,desc:'A finer mesh. Catches bugs more easily.'},
-  honeynet:{name:'HONEY NET',kind:'net',rate:2.6,price:300,desc:'Sticky and irresistible.'},
+  honeynet:{name:'HONEY NET',kind:'net',rate:2.6,price:300,desc:'The best net there is. Sticky.'},
   // battle boosts
   coffee:{name:'FERN\'S COFFEE',kind:'boost',boost:'spd',price:80,desc:'One bug moves very, very fast this battle.'},
   thornoil:{name:'THORN OIL',kind:'boost',boost:'atk',price:80,desc:'Raises Attack for this battle.'},
@@ -22,7 +22,7 @@ const ITEMS={
   // field
   citronella:{name:'CITRONELLA',kind:'field',repel:200,price:90,desc:'Wild bugs avoid you for 200 steps.'},
   growjelly:{name:'GROW JELLY',kind:'field',level:1,price:1200,desc:'One bug grows one level.'},
-  sugarwater:{name:'SUGAR WATER',kind:'field',lure:200,price:350,desc:'Golden bugs are far likelier for 200 steps.'},
+  sugarwater:{name:'SUGAR WATER',kind:'field',lure:200,price:350,desc:'Golden bugs show up more often for 200 steps.'},
   scrap:{name:'SCRAP METAL',kind:'field',sell:80,desc:'Somebody will buy this.'},
   shinyrock:{name:'SHINY ROCK',kind:'field',sell:200,desc:'Ooh. Sells well.'},
   // eggs and pupae: hatch as you walk
@@ -36,7 +36,7 @@ const ITEMS={
   slip:{name:'"SORRY WE MISSED YOU"',kind:'key',desc:'Delivery slips. Who are they FROM?'},
   lakerake:{name:'LAKE WEED RAKE',kind:'key',desc:'Rakes things out of ponds.'},
   lakeweed:{name:'LAKE WEED',kind:'key',desc:'Damp. The mosquito larvae love it.'},
-  larvaplate:{name:'LARVA AU GRATIN',kind:'key',desc:'A meal for a pig of taste.'},
+  larvaplate:{name:'LARVA AU GRATIN',kind:'key',desc:'Dinner for a fussy pig.'},
   truffle:{name:'MYSTERY TRUFFLE',kind:'key',desc:'It hums if you hold it to your ear.'},
   madhoney:{name:'MAD HONEY',kind:'key',desc:'"It opens a door that was never locked."'},
   digscroll:{name:'DIG SCROLL',kind:'key',teach:'Dig',desc:'Teaches one bug to DIG.'},
@@ -44,7 +44,7 @@ const ITEMS={
   wire:{name:'SALVAGE WIRE',kind:'key',desc:'It coils itself up when you put it down.'},
   orb:{name:'STRANGE ORB',kind:'key',desc:'It is looking at you.'},
   gravcore:{name:'ANTI-GRAV CORE',kind:'key',desc:'Do not let go of it. It will leave.'},
-  shrinkcap:{name:'SMALLER SIDE',kind:'key',desc:'One side of a mushroom. Eat it to shrink.'},
+  shrinkcap:{name:'SHRINKING MUSHROOM',kind:'key',desc:'Only the one side. The other one makes you big.'},
   exampass:{name:'ROLLING LICENSE',kind:'key',desc:'You are legally allowed to roll dung in Formica.'},
   blessing:{name:"MOTHER'S PERMISSION",kind:'key',desc:'A spore that glows when you are going the right way.'},
   ticket:{name:'TICKET 419,000,001',kind:'key',desc:'Now serving: 7.'},
