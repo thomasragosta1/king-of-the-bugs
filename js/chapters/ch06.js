@@ -187,52 +187,108 @@ Scenes.register('ch06_cert',{modal:true,
   stamp(cx,cy,i,up){const[w,c,a]=STAMPS[i];X.save();X.translate(cx,cy-up*60);X.scale(1+up*.7,1+up*.7);X.rotate(a);X.globalAlpha=up?.7:.9;X.strokeStyle=c;X.lineWidth=5;X.beginPath();X.arc(0,0,41,0,TAU);X.stroke();X.lineWidth=2;X.beginPath();X.arc(0,0,34,0,TAU);X.stroke();X.fillStyle='#fbf4e0';X.fillRect(-46,-13,92,26);X.fillStyle=c;X.fillRect(-46,-13,92,2);X.fillRect(-46,11,92,2);if(i===1){H('DID NOT',0,-1,8,c,'center');H('TOUCH IT',0,9,8,c,'center');}else H(w,0,8,16,c,'center');X.restore();},
 });
 
-// ── the tractor beam. Everything is a claw machine. ──
-const ROW=['gnome','p1','cow','mailbox','p2','flower','tent','p3','cow','hay'],WW=900,FLOOR=184;
-const LINES={gnome:"It's smiling. Put it back.",cow:['Cow. *Again.*','Same cow. She does it on purpose.'],mailbox:"Careful. That's a *colleague*.",flower:"That's a sunflower. It was *using* that field.",tent:"There's a man in it. Still asleep. Down, down, down.",hay:"Hay. Is that a parcel? No. It's hay.",none:['Grass. We have grass. We have a whole *fern*.','You got some air. Well done.','Missed. It is a big field.'],
-  p1:'One! Slightly dented. Like me.',p2:'Two! The ants had it. They were nearly *home*.',p3:"Three! Why is that one *bouncing?*"};
-const cowArt=(f=0,chew=0,st=flag('ch06_cow'))=>art('cow'+f+chew+(st?1:0),34,24,p=>{const W=ramp('#f4f0e8');p.limb([[9,10],[24,10]],7,7,W);[8,12,21,25].forEach((x,i)=>{const d=f?((i&1)===(f&1)?1:-1):0,u=f&&d>0?1:0;p.rect(x+d,16,2,7-u,W[1]);p.rect(x+d,21-u,2,2,'#4a3a34');});p.ell(13,8,3.4,3,'#4a3c40');p.ell(22,12,3,2.4,'#4a3c40');p.ell(19,5,2,1.4,'#4a3c40');p.ball(29,8,4,3.6,W);p.rect(30,9,4,3,'#f0a8a0');p.set(29,7,'#201820');p.set(31,10,'#a05858');if(chew)p.rect(29,12,5,2,'#d88880');p.rect(26,4,2,2,'#4a3c40');p.rect(31,4,1,2,'#d8c8a0');p.line(3,8,1,16,W[1]);p.rect(15,17,5,2,'#f0a8a0');p.outline();if(st){p.ring(16,11,4.4,4,'#3880d0',1);p.rect(11,10,11,3,'#f4f0e8');p.rect(12,11,9,1,'#3880d0');}});
-const parcelArt=i=>art('pcl'+i,24,24,p=>{pack(p,3,4,17,6,12,['#c8935a','#88a8dc','#e8a0a8'][i],i);p.outline();});
-const hayArt=()=>art('hay',30,24,p=>{p.ball(15,15,13,9,ramp('#e0b848'));for(let i=0;i<40;i++)p.line(4+hash2(i,1)*22,8+hash2(i,2)*14,4+hash2(i,1)*22+3,8+hash2(i,2)*14-2,i%2?'#f8dc80':'#b08828');p.outline();});
-const fieldArt=()=>art('field',WW,60,p=>{for(let x=0;x<WW;x++){const h=6+Math.sin(x*.02)*3+Math.sin(x*.07)*1.5;for(let y=0;y<60;y++){if(y<h)continue;const d=y-h,n=hash2(x,y);p.set(x,y,d<1.5?'#6cb080':d<22?(n<.12?'#3c7c68':n>.93?'#5a9c78':'#48886c'):(n<.12?'#2c5c58':n>.94?'#487c68':'#386c60'));}if(x%9===0)for(let i=0;i<4;i++)p.set(x+i%2,h-i,'#6cb080');}
-  // crop circles, drawn from the side they were never meant to be seen from
-  for(const[x,r]of[[250,46],[640,58]]){p.ring(x,34,r,r*.22,'#78a868',2);p.ring(x,34,r*.6,r*.13,'#78a868',2);p.ell(x,34,r*.2,r*.05,'#78a868');}});
-const hillArt=()=>art('hills',520,70,p=>{for(let x=0;x<520;x++){const a=34+Math.sin(x*.021)*14+Math.sin(x*.05)*6,b=50+Math.sin(x*.03+2)*9;for(let y=0;y<70;y++){if(y>70-a+20)p.set(x,y,'#2c3c70');if(y>70-b+34)p.set(x,y,'#24345c');}}for(const x of[60,66,190,320,328,440]){p.rect(x,48,3,4,'#f8d878');p.poly([[x-3,48],[x+1,43],[x+6,48]],'#182448');}});
+// ── the tractor beam. Everything is a claw machine, and somebody down there sleeps lightly. ──
+// Two rules. (1) What lies in the light goes up and comes along. In the dark it comes down again: a parcel slowly, on its own little parachute, everything else at once.
+// (2) Light calls the farmer, and in the dark he can't see a thing. When the pool of his lamp touches the pool of your light he takes a picture, and tomorrow you are on the front page.
+// So: how near do you let him come, and where do you send him first? All of it is in beamNight() and beamStep(), in art pixels (half a unit) and frames. tools/beam.js plays it.
+const BEAM={W:240,FLOOR:184,UP:92,         // the field, the grass, how high the hatch is
+  GRAB:13,COWR:17,TOP:7,SLIP:3,GROW:8,     // half the width of the light on the grass, for a cow, at the hatch; how far past the edge something hangs on; frames until it reaches the grass
+  RISE:1,COWUP:.8,EDGE:.5,                 // how fast things rise, and how much slower at the edge of the light
+  PULL:.012,CALM:.06,COWPULL:.75,          // what hangs in the light swings: the pull to the middle, what quiets it, a cow swings slower
+  ANTS:.08,KICK:2.4,EVERY:62,LEAN:26,     // the ants row for home (the farm!). The pink one leans, then jumps
+  ACC:.16,FAST:2.6,LOADED:.9,DRAG:.93,     // the ship: thrust, top speed dark and lit, glide
+  FALL:.16,CHUTE:.15,                      // things fall, parcels sail
+  LAMP:16,RUN:1.2,MORE:.05,WALK:1,         // his lamp, his legs (faster with every parcel you have)
+  BED:80,OH:16,LOOK:50,ON:60,HUG:130,BONK:60,CAM:14,LOWER:.33,   // up and out of the house, "!", looking round, how long he goes on in the dark, hugging a cow, a parcel on the head, raising the camera, and how slowly it sinks again
+  NIGHT:2700,DOOR:25};
+const BEAM_AT={p0:212,p1:60,p2:134,cow:134,low:93,big:175};
+/** How wide the light is, z above the grass */
+const beamWide=z=>lerp(BEAM.GRAB,BEAM.TOP,clamp(z/BEAM.UP,0,1));
+/** A new night. n: how many there were before. The first one always has the gnome and the hay. */
+function beamNight(n=0,calm=false){const j=q=>Math.round(rnd(-q,q)),b=BEAM_AT.cow+j(8),P=(i,x)=>({k:'p'+i,p:true,i,x});
+  return{t:0,calm,x:b,v:0,lit:0,held:null,had:null,wait:false,got:0,pulls:0,over:'',ev:[],
+    man:{x:BEAM.DOOR,s:'bed',t:0,cam:0,to:0,at:null,d:1},
+    things:[P(0,BEAM_AT.p0+j(6)),P(1,BEAM_AT.p1+j(4)),P(2,b),{k:n?pick(['gnome','mail','flower']):'gnome',x:BEAM_AT.low+j(3)},{k:n?pick(['hay','tent']):'hay',x:BEAM_AT.big+j(4)},{k:'cow',x:b}].map(o=>Object.assign(o,{z:0,vx:0,vz:0,moved:false,lean:0,kt:0}))};}
+/** The cow is standing over it */
+const beamHid=(w,o)=>o.k!=='cow'&&w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<BEAM.COWR);
+/** One frame of it. ax: -1 to 1, on: the button is down. What happened is in w.ev, for the ears. */
+function beamStep(w,ax,on){
+  if(w.over)return;const B=BEAM,m=w.man,say=e=>w.ev.push(e);w.t++;
+  if(!on)w.wait=false;if(w.wait)on=false;                              // a parcel is in, or (calm) the light went out by itself: let go first
+  // the ship
+  const top=w.lit?B.LOADED:B.FAST;w.v=clamp(w.v+ax*B.ACC,-B.FAST,B.FAST);if(Math.abs(ax)<.1)w.v*=B.DRAG;if(Math.abs(w.v)>top)w.v+=(Math.sign(w.v)*top-w.v)*.3;
+  w.x+=w.v;if(w.x<16||w.x>B.W-14){w.x=clamp(w.x,16,B.W-14);w.v=0;}
+  // the light
+  const drop=()=>{if(w.held){w.held.vz=0;w.held.lean=0;w.held=null;}};
+  if(on){if(!w.lit)say('on');w.lit++;}else{if(w.lit)say('off');drop();w.lit=0;w.had=null;}
+  const L=w.lit>=B.GROW;
+  if(L&&!w.held){let best=null,bd=99;for(const o of w.things){if(o.gone||w.had&&w.had!==o||m.s==='hug'&&m.at===o||beamHid(w,o))continue;const d=Math.abs(o.x-w.x);if(d<=beamWide(o.z)+(o.k==='cow'?B.COWR-B.GRAB:0)&&d<bd){bd=d;best=o;}}   // one thing for each time the light goes on. What slips out can be caught again on the way down
+    if(best){if(best.p&&w.had!==best)w.pulls++;w.had=w.held=best;best.vz=0;best.vx*=.5;best.kt=0;best.hat=false;say(best.z>2?'again':'grab');}}
+  const h=w.held;
+  if(h){const cow=h.k==='cow',wide=beamWide(h.z)+(cow?B.COWR-B.GRAB:0);
+    if(h.k==='p1'&&!w.calm)h.vx-=B.ANTS;
+    if(h.k==='p2'&&!w.calm&&h.z>6){h.kt++;if(h.kt===B.EVERY-B.LEAN){h.lean=chance(.5)?1:-1;say('lean');}if(h.kt>=B.EVERY){h.vx+=h.lean*B.KICK;h.kt=h.lean=0;say('kick');}}
+    h.vx+=(w.x-h.x)*B.PULL*(cow?B.COWPULL:1)-(h.vx-w.v)*B.CALM;h.x=clamp(h.x+h.vx,10,B.W-8);
+    let d=Math.abs(h.x-w.x);if(w.calm&&d>wide){h.x=w.x+Math.sign(h.x-w.x)*wide;d=wide;}
+    if(d>wide+B.SLIP){drop();say('slip');}
+    else{h.z=Math.min(B.UP,h.z+(cow?B.COWUP:B.RISE)*(1-(1-B.EDGE)*Math.min(1,d/wide)));if(!h.p&&h.z>14&&!h.moved){h.moved=true;say('joke');}
+      if(h.p&&h.z>=B.UP){h.gone=true;w.held=null;w.got++;w.last=h.i;w.lit=0;w.had=null;w.wait=true;say('got');if(w.got===3){w.over='win';return;}}}}
+  // what comes down
+  for(const o of w.things){if(o===w.held||o.gone||o.z<=0||w.calm&&o.p||m.s==='bonk'&&m.at===o)continue;o.vx*=.94;o.x=clamp(o.x+o.vx*(o.p?.3:1),14,B.W-12);o.vz=o.p?Math.min(B.CHUTE,o.vz+.05):o.vz+B.FALL;o.z-=o.vz;
+    if(o.p&&!o.hat&&o.z<24&&o.z>12&&Math.abs(o.x-m.x)<9&&/^(look|walk|on|run|see)$/.test(m.s)){m.s='bonk';m.t=0;m.cam=0;m.at=o;o.hat=true;o.x=m.x;o.z=20;say('bonk');}   // right on his nightcap, where it stays for a moment
+    if(o.z<=0){say(o.vz>1?'thud':'land');o.z=o.vz=o.vx=0;o.sq=10;}}
+  // the farmer. He runs to the light, not through the dark, and he can't leave a thing where it doesn't belong
+  const run=(B.RUN+B.MORE*w.got)*(w.calm?.5:1),go=(s,t=0)=>{m.s=s;m.t=t;},walk=(to,v)=>{const d=to-m.x;if(Math.abs(d)>.5)m.d=Math.sign(d);m.x+=Math.sign(d)*Math.min(v,Math.abs(d));};
+  if(!w.calm||L){m.t++;                                                // calm: he only moves while it is light
+    if(m.s==='bed'){if(L){go('up');say('up');}}
+    else if(m.s==='up'){if(m.t>B.BED){go(L?'see':'look');if(L)say('see');}}
+    else if(m.s==='bonk'||m.s==='hug'){if(m.t>(m.s==='hug'?B.HUG:B.BONK)){m.at=null;go(L?'see':'look',L?0:20);if(L)say('see');}}
+    else{const near=L&&Math.abs(w.x-m.x)<B.LAMP+B.GRAB;
+      if(near&&w.calm){w.lit=0;w.had=null;w.wait=true;drop();say('shy');return;}
+      if(near){m.d=Math.sign(w.x-m.x)||1;if(!m.cam)say('cam');m.cam++;}else if(m.cam){m.cam=Math.max(0,m.cam-B.LOWER);if(!m.cam)say('phew');}
+      if(m.cam>=B.CAM){w.over='seen';w.shot=w.held?w.held.k:'';say('photo');return;}
+      if(L){m.to=w.x;if(m.s==='look'||m.s==='walk'){go('see');say('see');}else if(m.s==='on')m.s='run';else if(m.s==='see'&&m.t>B.OH)go('run');}
+      else if(m.s==='see'||m.s==='run')go('on');else if(m.s==='on'&&(m.t>B.ON||Math.abs(m.to-m.x)<2))go('look');else if(m.s==='look'&&m.t>B.LOOK)go('walk');
+      if((m.s==='run'||m.s==='on')&&!near)walk(m.to,run);else if(m.s==='walk')walk(B.DOOR,B.WALK);
+      const o=w.things.find(o=>o.moved&&o.z<14&&o!==w.held&&Math.abs(o.x-m.x)<9);if(o){o.moved=false;m.cam=0;m.at=o;go('hug');say(o.k==='cow'?'hug':'fix');}}}
+  if(!w.calm&&w.t>=B.NIGHT){w.over='dawn';w.shot='';say('dawn');}
+}
+
+// What ENG says over the radio: once each, one line, 38 letters
+const RADIO={start:'Three parcels. And *nobody* saw us.',cow:['Cow. *Again.*','Same cow. She does it on purpose.'],gnome:"It's smiling. Put it back.",mail:"That's a *colleague*. Put it down.",flower:'It was *using* that field.',hay:"Hay. It's hay.",tent:"There's a man in it. Down.",
+  p0:'Slightly dented. Like me.',p1:'The ants had it. Nearly home.',p2:'Why is that one *bouncing?*',up:"Oh. *He's* up.",hug:'He *missed* her.',bonk:'Special delivery.',cock:'Is that a *chicken?*'};
+/** The front page: what hung in the light when he took the picture */
+const PAGES={cow:'COW FINE, SAYS COW',gnome:'GNOME LEAVES HOME',mail:'MAIL EARLY FOR ONCE',flower:'SUNFLOWER WAS UP LATE',hay:'HAY NOT FROM HERE',tent:'CAMPER MOVES UP IN LIFE',p:'PARCEL GOES WRONG WAY','':'MAN SEES LAMP. AGAIN.',dawn:'SHIP FORGETS THE TIME'};
+const PRESS=['My *mother* gets that paper.','Good picture. Of the *cow*.',"That's my bad side.",'We made page *one*. Again.'];
+const HEAR={on:['beam',{v:.45}],grab:['spot',0,12],again:['get',0,20],slip:['wobble',0,30],lean:['squeak',{v:.6}],kick:['hop',{r:.8},12],got:['coin',0,20],land:['land',{v:.6}],thud:['thud',0,16],up:['door'],see:['emote'],cam:['powerup',{r:1.7,v:.5},20],phew:['whoosh',{v:.5},8],photo:['click',0,70],hug:['heart'],fix:['rustle'],bonk:['knock',0,30],shy:['powerdown',{v:.5}],dawn:['whistle']};
 Scenes.register('ch06_crane',{
-  enter(){Object.assign(this,{x:130,v:0,cam:10,mode:'fly',mt:0,got:0,pulls:0,held:null,cows:0,none:0,line:"Left, right, big red button. *Three* parcels. Don't *enjoy* it.",lt:0,sway:0,
-    things:ROW.map((k,i)=>({k,x:64+i*86,hx:64+i*86,y:0,z:0,vz:0,dir:1}))});Music('hollow');Music('night');},
+  rules:BEAM,
+  enter(a){Object.assign(this,{must:!!(a&&a.must),n:0,said:{},line:'',lt:999,lit:flag('ch06_crane')?99:0});Music('night');this.begin();this.say('start');},
   leave(){S.mapMusic();},
+  /** A new night */
+  begin(){Object.assign(this,{w:beamNight(this.n++,Opts.timing===false),mode:'fly',mt:0,stay:0,finger:false,fx:[],paper:null,sway:0,sink:0});},
   async pause(){Sfx('open');const c=await Dialog.choose('eng','Giving up? Then the parcels will have to *walk*.',['Keep going','Stop'],{cancel:0});if(c===1)Scenes.pop({win:false,score:0});},
-  say(k){let l=LINES[k];if(Array.isArray(l))l=l[(k==='cow'?this.cows++:this.none++)%l.length];this.line=l;this.lt=0;},
+  say(k){let l=RADIO[k];const n=this.said[k]||0;if(!l||n>=(Array.isArray(l)?l.length:1))return;this.said[k]=n+1;this.line=Array.isArray(l)?l[n]:l;this.lt=0;},
+  /** The thumbs: left and right, and the button held. Or one finger on the picture: the ship flies there in the dark, and if the finger stays, the light goes on until it lifts */
+  hands(){const w=this.w,h=Input.hold&&Input.hold.y<GH-28?Input.hold:null,k=b=>Input.held(b)||Input.pressed(b);let ax=(k('right')?1:0)-(k('left')?1:0),on=k('a');
+    if(!h)this.finger=false;if(!h||ax||on){this.stay=0;return[ax,on||this.finger];}
+    const d=h.x/2-w.x;ax=clamp((Math.sign(d)*Math.min(BEAM.FAST,Math.sqrt(Math.abs(d)*.26))-w.v)*3,-1,1);if(Math.abs(d)<2)ax=0;if(Math.abs(d)<6&&Math.abs(w.v)<.7)this.stay++;else this.stay=0;if(this.stay>=8)this.finger=true;return[ax,this.finger];},
+  score(){const w=this.w;return clamp(Math.round(100-Math.max(0,w.t/60-15)*1.5-Math.max(0,w.pulls-3)*3),20,100);},
   update(){
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
-    if(Dialog.active)return;if(Input.pressed('b')&&this.mode==='fly'){this.pause();return;}
-    this.lt++;this.mt++;this.lost=this.mode==='won'?0:(this.lost||0)+1;let ax=0;if(Input.held('left'))ax--;if(Input.held('right'))ax++;const hold=Input.hold,was=this.hf||0;this.hf=hold?was+1:0;if(hold&&!ax&&(Input.drag||this.hf>10)){const d=hold.x/2+this.cam-this.x;if(Math.abs(d)>6)ax=Math.sign(d);}
-    const tap=was>10?null:Input.tap;if(this.mode==='fly'){this.v=clamp(this.v+ax*.16,-2.6,2.6);if(!ax)this.v*=.93;if(Input.pressed('a')||(tap&&tap.y<GH-28)){Input.tap=null;this.mode='down';this.mt=0;this.v*=.2;Sfx('hum');}}else this.v*=.85;
-    this.x=clamp(this.x+this.v,30,WW-30);if(this.x<=30||this.x>=WW-30)this.v=0;this.cam=lerp(this.cam,clamp(this.x-120+this.v*14,0,WW-240),.09);
-    for(const o of this.things){if(o===this.held||o.gone)continue;if(o.k==='p2'){o.x+=.32*o.dir;if(Math.abs(o.x-o.hx)>34)o.dir*=-1;}if(o.k==='p3'){if(o.z<=0&&this.t%50===0){o.vz=2.5;o.dir=chance(.5)?1:-1;if(Math.abs(o.x-o.hx)>30)o.dir=Math.sign(o.hx-o.x);}if(o.vz||o.z>0){o.z+=o.vz;o.vz-=.13;o.x+=o.dir*.5;if(o.z<=0){o.z=0;o.vz=0;}}}}
-    if(this.mode==='down'&&this.mt>=22){let best=null,bd=17;for(const o of this.things){const d=Math.abs(o.x-this.x);if(!o.gone&&d<bd){bd=d;best=o;}}this.pulls++;this.mode='up';this.mt=0;this.held=best;if(best){best.lift=0;Sfx('spot');}else{Sfx('grass');this.say('none');}}
-    if(this.mode==='up'){const o=this.held;if(!o){if(this.mt>26){this.mode='fly';}}else{o.z=lerp(o.z,112,.05);o.x=lerp(o.x,this.x,.12);if(this.mt>58){this.say(o.k);if(o.k[0]==='p'&&o.k!=='pond'){o.gone=true;this.got++;this.held=null;this.lost=0;Sfx(this.got===3?'win':'coin');this.mode=this.got===3?'won':'fly';this.mt=0;}else{this.mode='back';this.mt=0;Sfx('deny');}}}}
-    if(this.mode==='back'){const o=this.held;if(this.mt>18)o.z=Math.max(0,o.z-2.6);if(o.z<=0){Sfx('land');this.held=null;this.mode='fly';}}
-    if(this.mode==='won'&&this.mt>100)Scenes.pop({win:true,score:Math.max(10,100-(this.pulls-3)*8),pulls:this.pulls});},
-  draw(){const c=this.cam;X.save();X.scale(2,2);
-    const g=X.createLinearGradient(0,0,0,FLOOR);g.addColorStop(0,'#141c48');g.addColorStop(.6,'#344c90');g.addColorStop(1,'#7088b8');X.fillStyle=g;X.fillRect(0,0,240,216);
-    for(let i=0;i<70;i++){const x=((hash2(i,1)*300-c*.06)%300+300)%300-20;X.fillStyle=(i+(this.t>>4))%9?'#c8d8ff':'#ffffff';X.globalAlpha=.4+hash2(i,3)*.6;X.fillRect(x|0,(hash2(i,2)*120)|0,1,1);}X.globalAlpha=1;
-    X.drawImage(art('moon2',44,44,p=>{p.ball(22,22,19,19,'#f0ecd0',{dither:.6,amb:.4});p.clip();for(const[x,y,r]of[[15,16,4],[27,13,3],[28,27,5],[17,29,3]])p.ell(x,y,r,r*.9,'#d8d4b4');p.unclip();}),Math.round(182-c*.05),42);
-    X.drawImage(hillArt(),Math.round(-c*.25),124);X.drawImage(fieldArt(),Math.round(-c),FLOOR-10);
-    const sx=Math.round(this.x-c),sy=41+Math.sin(this.t*.05)*2;
-    // beam
-    const on=this.mode==='down'?Math.min(1,this.mt/18):this.mode==='up'||(this.mode==='back'&&this.mt<60)?1:0;if(on){const yb=lerp(sy+38,FLOOR+4,on),f=.32+Math.sin(this.t*.5)*.06;for(let y=sy+36;y<yb;y++){const u=(y-sy-36)/(FLOOR-sy-32),w=8+u*14;X.fillStyle=`rgba(120,255,214,${f*(1-u*.35)+((y-(this.t*2))%14+14)%14/70})`;X.fillRect(Math.round(sx-w),y|0,Math.round(w*2),1);}X.fillStyle='rgba(180,255,230,.35)';X.beginPath();X.ellipse(sx,FLOOR+3,22,5,0,0,TAU);X.fill();}
-    for(const o of this.things){if(o.gone)continue;const x=Math.round(o.x-c);if(x<-50||x>290)continue;const im=this.pic(o),y=Math.round(FLOOR+6-o.z),w=o===this.held?Math.sin(this.t*.2)*.12:0;X.fillStyle='rgba(16,24,56,.35)';X.beginPath();X.ellipse(x,FLOOR+5,im.width*.36,3,0,0,TAU);X.fill();X.save();X.translate(x,y);X.rotate(w);if(o.k==='p2'&&o!==this.held)for(let i=0;i<4;i++){X.fillStyle='#7a2c18';const ax=-9+i*6+(this.t>>3)%2;X.fillRect(ax,-1,3,2);X.fillRect(ax-1+((this.t>>2)+i)%2,1,1,1);X.fillRect(ax+2,1,1,1);}X.drawImage(im,Math.round(-im.width/2),-im.height+(o.k==='p2'?-1:1));X.restore();}
-    X.save();X.translate(sx,sy+20);X.rotate(this.v*.05);X.drawImage(craft(),-37,-24);X.restore();
-    // which way to the nearest one you still need, once you have looked for it long enough
-    const near=this.things.filter(o=>o.k[0]==='p'&&!o.gone).sort((a,b)=>Math.abs(a.x-this.x)-Math.abs(b.x-this.x))[0];if(near&&this.mode==='fly'&&this.lost>900){const x=near.x-c;if(x<4||x>236){const R=x>236,bx=(R?228:12)+Math.round(Math.sin(this.t*.15)*2)*(R?1:-1);X.fillStyle='#1c2030';X.fillRect(bx-7,112,14,15);X.fillStyle='#f8d048';for(let i=0;i<6;i++)X.fillRect(R?bx-3+i:bx+2-i,114+i,1,11-i*2);}}
-    X.restore();
-    // ENG, over the radio
-    if(this.lt<230||this.mode==='won'){const L=wrap(this.line.replace(/\*/g,''),330,20);UI.panel(10,6,GW-20,64);const f=Chars.portrait('alien_eng',{talk:this.lt<60&&(this.lt>>3)%2,mood:'angry'});X.save();X.beginPath();X.rect(18,12,58,52);X.clip();X.drawImage(f,13,8,68,68);X.restore();L.slice(0,2).forEach((l,i)=>T(l,88,(L.length>1?34:45)+i*22,20));}
-    UI.footer(this.pulls?[['b','Stop']]:[['a','Beam!'],['b','Stop']]);T('PARCELS',GW-190,GH-8,18,'#c8d4f8');for(let i=0;i<3;i++){X.globalAlpha=i<this.got?1:.25;lo2(parcelArt(i),GW-104+i*32,GH-27,1);X.globalAlpha=1;}},
-  pic(o){const k=o.k;if(k==='cow')return cowArt();if(k==='hay')return hayArt();if(k[0]==='p'&&k.length===2)return parcelArt(+k[1]-1);const T2={gnome:'garden_gnome',mailbox:'mailbox',flower:'sunflower',tent:'tent_nomad'}[k];const d=OBJ[T2];return o._o?objArt(d,o._o,0):(o._o={o:{},seed:0,w:d.w,h:d.h,def:d},objArt(d,o._o,0));},
-});
+    if(Dialog.active)return;this.mt++;this.lt++;const w=this.w;
+    if(this.mode==='page'){if(this.mt>30&&Input.pressed('b'))this.pause();return;}
+    if(Input.pressed('b')&&this.mode==='fly'){this.pause();return;}
+    if(this.mode==='won'){if(this.mt>110)Scenes.pop({win:true,score:this.pts,pulls:w.pulls});return;}
+    if(this.mode==='lost'){if(this.mt===(w.over==='dawn'?70:34)){this.mode='page';this.mt=0;Sfx('paper');Sfx('whoosh');UI.setFocus('again','ch06_crane');}return;}
+    const[ax,on]=this.hands();w.ev=[];beamStep(w,ax,on);if(w.lit)this.lit++;
+    const h=w.held;if(h&&h.z>0&&w.t%14===0)Sfx('tick',{r:.8+h.z/BEAM.UP*.9,v:.45});if(w.man.s==='bed'&&w.t%200===60)Sfx('snore',{v:.35});if(!w.calm&&w.t===BEAM.NIGHT-600){Sfx('whistle');this.say('cock');}
+    for(const e of w.ev){const q=HEAR[e];if(q){Sfx(q[0],q[1]||{});if(q[2])Input.buzz(q[2]);}
+      if(e==='joke')this.say(h?h.k:'');if(e==='joke'&&h&&h.k==='cow'||e==='thud'&&w.things[5].sq===10)Sfx('honk',{r:.6,v:.7});if(e==='up'||e==='hug'||e==='bonk')this.say(e);
+      if(e==='got'){this.say('p'+w.last);Sfx('pop');}if(e==='photo'){Fx.flash('#ffffff',18);Fx.shake(3,8);}}
+    if(w.over==='win'){this.mode='won';this.mt=0;this.pts=this.score();Sfx('win');}else if(w.over){this.mode='lost';this.mt=0;}
+  },
+  draw(){}});
 
 // ── a form gets processed for the first time in the history of forms ──
 const WORK=['READING THE FORM','READING IT AGAIN','ASKING THE MANUAL','THERE IS NO PAGE FOR THIS','FINDING THE BIG STAMP','DUSTING THE BIG STAMP','INFLATING BALLOONS','READY'];
