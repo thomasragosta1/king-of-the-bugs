@@ -6,7 +6,7 @@
 // the street one row at a time, everything else is a scaled sprite. The whole
 // view is painted slightly oversize so it can bank when you turn.
 //
-// Three hearts for the whole flight. What hurts can be flown around; only what
+// Three hearts for the whole flight, and one faint is one lost go. What hurts can be flown around; only what
 // was sent after you (nets, searchlights) can be rolled away from. A drone's eye
 // goes red before it throws, and it throws at where you are at that moment.
 // Nothing says what is about to hit. tools/minis_u2.js --only darner measures it.
@@ -122,22 +122,23 @@
 
     setup(){
       if(!this.clk)this.was=this.fails;this.heal();
-      Object.assign(this,{z:EDGE-110,sec:0,set:0,px:0,py:60,vx:0,vy:0,bank:0,roll:0,cool:0,boost:0,fov:150,wait:70,ringsGot:0,snacks:0,rolls:0,rolled:false,nets:[],shooter:null,thunder:0,topSwarm:0});
+      Object.assign(this,{z:EDGE-110,sec:0,set:0,px:0,py:60,vx:0,vy:0,bank:0,roll:0,cool:0,boost:0,fov:150,wait:70,mark:{score:0,ringsGot:0,snacks:0},ringsGot:0,snacks:0,rolls:0,rolled:false,nets:[],shooter:null,thunder:0,topSwarm:0});
       this.items=COURSE.it.map(o=>Object.assign({},o));this.swarm=[];for(let i=0;i<3;i++)this.join();pickWalls(0);
       this.rain=Array.from({length:70},()=>({x:rnd(-70,70),y:rnd(-50,70),z:rnd(10,320)}));this.cars=Array.from({length:16},(_,i)=>({x:[-34,-14,14,34][i%4],z:i*66+rnd(40),v:i%4<2?-3:4.6}));
     },
-    // Every go is like the first one. Only somebody who has lost two gets another heart and a little more time.
+    // Out of hearts is out: no second life in the air, the go starts again at the part she got to. (With one, somebody who
+    // pressed about blindly was through in a minute.) Every go is like the first; only after two lost ones there is another heart
+    // and a little more time, and after four the flight may be called good enough.
+    get cap(){return 0;},set cap(_){},
+    _enough(){return !!this.a.must&&this.overs+(this.was||0)>3;},
     get kind(){return this.overs+(this.was||0)>1;},
     get slow(){return this.kind?.86:1;},
     heal(){this.hearts=this.maxH=this.kind?4:3;},
     banner(text,sub){if(sub&&/Slower/.test(sub)&&!this.kind){text=text.replace(', GENTLY','');sub='';}this.ban={text,sub,l:0};},
     start(){this.wait=74;this.banner('HOLD ON','She has never had a passenger.');Sfx('siren');},
-    /** Back up to a clear piece of street just before the place where you fainted. */
-    retry(){const from=COURSE.from[this.sec]-DP-140,hard=o=>o.k!=='ring'&&o.k!=='mos'&&o.k!=='cloud',busy=()=>this.items.some(o=>hard(o)&&o.z>this.z+DP-20&&o.z<this.z+DP+330);
-      this.z-=260;while(this.z>from&&busy())this.z-=40;this.z=Math.max(from,this.z);this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(hard(o)&&o.z>this.z+DP)o.done=false;},
     lost:{title:'CAUGHT',who:()=>drone2(),lines:['THANK YOU FOR FLYING QUIETLY. PLEASE STOP DOING IT.','MY SHIFT ENDS AT MIDNIGHT. I COULD LOOK THE OTHER WAY.','YOU HAVE THE RIGHT TO REMAIN SEATED.']},
     sect(){return SECTION[this.sec].name;},
-    again(){this.z=(this.sec?COURSE.from[this.sec]:0)-DP-140;this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(o.z>this.z+DP)o.done=o.lit=false;},
+    again(){Object.assign(this,this.mark);this.z=(this.sec?COURSE.from[this.sec]:0)-DP-140;this.px=0;this.py=60;this.vx=this.vy=0;this.nets=[];this.shooter=null;this.boost=0;for(const o of this.items)if(o.z>this.z+DP)o.done=o.lit=false;},
     progress(){return(this.z-EDGE)/(COURSE.end-EDGE);},
     stats(){return[['Rings',this.ringsGot+' of '+RINGS],['Bugs in the swarm',this.topSwarm],['Mosquitoes eaten',this.snacks],['Best combo',this.topChain]];},
     join(){const i=this.swarm.length,a=i*2.4,r=26+(i%8)*4;this.swarm.push({n:i%FREED.length,dx:Math.cos(a)*r*1.35,dy:Math.abs(Math.sin(a))*r*.62+8,x:rnd(PW),y:PH+20,ph:rnd(9)});this.topSwarm=Math.max(this.topSwarm,this.swarm.length);},
@@ -162,7 +163,7 @@
     /** Things that move whether or not anybody is steering. */
     travel(sp){this.fov+=((this.boost>0?112:150)-this.fov)*.1;if(this.thunder>0)this.thunder--;else if(this.set!==2&&chance(.003)){this.thunder=9;Sfx('thunder',{v:.5});}
       for(const r of this.rain){r.z-=sp+3;r.y-=1.6;if(r.z<6){r.z=rnd(220,330);r.x=rnd(-80,80);r.y=rnd(-40,80);}}for(const c of this.cars){c.z+=c.v-sp;if(c.z<20)c.z+=FAR+60;else if(c.z>FAR+90)c.z=30;}},
-    enterSection(n){this.sec=n;this.set=n;pickWalls(n);this.thunder=14;Fx.flash('#e8f0ff',16);Sfx('thunder');this.banner(SECTION[n].name);this.shooter=null;},
+    enterSection(n){this.mark={score:this.score,ringsGot:this.ringsGot,snacks:this.snacks};this.sec=n;this.set=n;pickWalls(n);this.thunder=14;Fx.flash('#e8f0ff',16);Sfx('thunder');this.banner(SECTION[n].name);this.shooter=null;},
     /** Something has just drawn level with the darner. */
     meet(o){
       o.done=true;const[sx,sy]=this.screen(this.px,this.py),dx=this.px-(o.x||0),dy=this.py-(o.y||0);

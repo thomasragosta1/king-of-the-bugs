@@ -107,7 +107,9 @@ const Customs=(()=>{
     select(i){this.sel=i;UI.setFocus('c'+i,SCOPE);},
     /** From the grid to the stamps, for d-pad and A. Taps can use the stamps at any time. */
     toStamps(){if(this.p.g[this.sel]>=0){Sfx('deny');return;}this.setMode('pick');UI.setFocus('s'+this.lastStamp,SCOPE);Sfx('select');},
-    stamp(v){const p=this.p,i=this.sel;if(p.g[i]>=0){Sfx('deny');return;}
+    /** Has stamp v been used as often as it can be? Then it is gray, and does nothing at all. */
+    dry(v){return this.p.g.filter(q=>q===v).length>=this.p.n;},
+    stamp(v){const p=this.p,i=this.sel,f=this.flash;if(p.g[i]>=0||this.dry(v)){Sfx('deny');return;}if(f&&f.i===i&&f.v===v)return; // a finger that taps twice makes one mistake, not two
       this.lastStamp=v;this.stamped=true;this.setMode('play');this.select(i);const no=Customs.clash(p,i,v);if(!no){this.place(i,v);return;}
       this.flash={i,v,cells:no,t:0};this.blots[i]=1+(this.wrongs++&1);this.mess+=5;Sfx('bounce',{r:.8});Sfx('paper',{r:.55});Input.buzz(30);Fx.shake(3,8);
       if(++this.wrong>=this.p.d.rips){this.torn++;this.here++;this.mess+=10;this.setMode('void');this.queue=[];}else this.say([['eng',HM[this.p.d.rips-this.wrong>1?0:1][this.hm++%3]]]);},
@@ -209,7 +211,7 @@ const Customs=(()=>{
 
     /** The stamps, down the right-hand side. One whose symbol is on the page as often as it can be has run dry. */
     drawStamps(){const p=this.p,pick=this.mode==='pick';
-      for(let v=0;v<p.n;v++){const[x,y,w,h]=this.stampAt(v),dry=p.g.filter(q=>q===v).length>=p.n,on=pick&&UI.isFocus('s'+v),dy=on?-2:0;
+      for(let v=0;v<p.n;v++){const[x,y,w,h]=this.stampAt(v),dry=this.dry(v),on=pick&&UI.isFocus('s'+v),dy=on?-2:0;
         cutRect(x,y+3,w,h-1,'#12162a',5);cutRect(x,y+dy,w,h,on?'#f8c838':'#2b3044',5);cutRect(x+3,y+3+dy,w-6,h-6,dry?'#b8bccc':'#fffaf0',4);X.globalAlpha=dry?.35:1;drawSym(v,x+37,y+h/2+dy,p.n===4?3:2);X.globalAlpha=1;
         UI.hit('s'+v,x,y,w,h,{nofocus:!pick});}},
     drawSpeech(){const c=this.cap;if(!c)return;const who=CAST[c.who],n=c.lines.length;cutRect(6,320,84,84,'#262a3c',5);cutRect(10,324,76,76,'#5ab8b0',3);Dialog.pic(who.sprite,10,324,{t:this.t,n:c.n,pages:[c.lines],i:0});

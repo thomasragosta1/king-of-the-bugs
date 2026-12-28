@@ -157,7 +157,7 @@ defObj('ch09_duchess',{w:2,h:1,frames:2,fps:10,size:[44,46],light:{x:30,y:-12,r:
 // The guard by the elevator holds every third breath (HOLD9) and mutters.
 // One loud tile stirs them, two in a row wake them. Quiet steps and standing
 // still calm them down. A walk started with a tap stops at a loud tile. Being caught costs one walk back to the last door.
-const OUT9=80,IN9=70,HOLD9=60;
+const OUT9=65,IN9=85,HOLD9=60;
 /** How sleeper g is breathing now: {out, k: 0..1 how far through it, hold} */
 function breath9(g){const L=OUT9+IN9,c=(C9.bt||0)+(g.o.beat||0),t=g.o.hold?c%(L*3+HOLD9):c%L;if(t>=L*3)return{out:false,k:1,hold:true};const u=t%L;return u<OUT9?{out:true,k:u/OUT9}:{out:false,k:(u-OUT9)/IN9};}
 const held9=()=>!!(Input.down.run||Input.down.b);
@@ -193,7 +193,7 @@ const GORDON=['(Oh. It\'s only *Gordon*.)','(Evening, Gordon.)','(Is it *four* a
 async function caught9(s){const id=G.map,n=(flag('c9_woke')||0)+1;setFlag('c9_woke',n);C9.bang=C9.who;s.sfx('spot');await s.wait(30);
   if(slip9()){await s.say('hush9',GORDON[n%GORDON.length]);C9.bang=null;return;}
   if(n>=5){await gordon9(s);return;}
-  await s.say('hush9',World.t-(C9.ran||-999)<150?'(Were you *running?* In *shoes?*)':WOKE[(n-1+id.length)%WOKE.length]);C9.bang=null;
+  await s.say('hush9',World.t-(C9.ran||-999)<150?'(Were you *running?* In *shoes?*)':n===2?'(I hear *everything*. Unless I\'m *snoring*.)':WOKE[(n-1+id.length)%WOKE.length]);C9.bang=null;
   await home9(s);}
 async function home9(s){await s.fadeOut(12,'#0c0c20','iris');const d=C9.door||World.map.start;s.place('player',d[0],d[1],d[2]||'up');C9.fresh=true;await s.wait(10);await s.fadeIn(12,'iris');}
 /** Three Zs, on top of the dark (drawLit), because they are all there is to go by: they climb while the sleeper breathes out, and sink back to the nose while he breathes in. */
@@ -343,11 +343,11 @@ defMap('swatlobby',{
     ['lamp_floor',1,10],['lamp_floor',22,10],['lamp_floor',1,2],['lamp_floor',22,2],['plant_corp',7,2],['plant_corp',16,2],['plant_corp',9,25],['plant_corp',14,25],['plant_corp',1,18],['plant_corp',22,18],
     ['sofa_corp',3,22],['sofa_corp',6,22,{color:'#48587c'}],['sofa_corp',16,22],['sofa_corp',19,22],['vending_coffee',1,24,{text:'*SWATCO DECAF.* There is a button for sugar, and a button for *less*.'}],['vending',22,24,{text:'Every snack is *soft*. Bananas. Marshmallows. A bowl of cold soup.'}],
     ['velvet_rope',2,6],['velvet_rope',19,6],['statue_beetle',3,3,{text:'A beetle in bronze. The label has been changed from *"THE WORKER"* to *"PEST, LARGE"*.'}],['telescope',19,4,{text:'It\'s pointed at a noisy party, three blocks away.'}],
-    sg(3,15,'He\'s asleep. His badge says *ALERT*.',{beat:93}),sg(20,15,'He is asleep with his eyes open. That\'s *training*.',{color:'#4c6cb0',skin:'#a86c48',beat:76}),sg(8,10,'She\'s asleep. *"9 p.m. to 7 a.m. All quiet."* She filled it out *before* her shift.',{skin:'#e0a878',beat:100,hold:true}),
-    // a line of loose tiles across each aisle, a gap in the ropes behind each guard, and the doorway to the elevator. From the place where you wait, the Zs have to be in the picture
+    sg(3,16,'He\'s asleep. His badge says *ALERT*.',{beat:93}),sg(20,16,'He is asleep with his eyes open. That\'s *training*.',{color:'#4c6cb0',skin:'#a86c48',beat:76}),sg(8,10,'She\'s asleep. *"9 p.m. to 7 a.m. All quiet."* She filled it out *before* her shift.',{skin:'#e0a878',beat:100,hold:true}),
+    // a line of loose tiles across each aisle, two deep in the gap in the ropes behind each guard, three deep in the doorway to the elevator (whoever doesn't look gets by one in ten times). From the place where you wait, the Zs have to be in the picture, and not behind the plate with the goal (top left)
     bd(2,17),bd(3,18),bd(4,17),bd(5,17),bd(6,18),bd(7,17),['velvet_rope',1,13,{w:3}],['velvet_rope',6,13],bd(4,13),bd(5,13),bd(4,12),bd(5,12),
     bd(16,17),bd(17,18),bd(18,17),bd(19,17),bd(20,18),bd(21,17),['velvet_rope',16,13,{w:3}],['velvet_rope',21,13],bd(19,13),bd(20,13),bd(19,12),bd(20,12),
-    ['plant_corp',10,9],['plant_corp',13,9],bd(11,9),bd(12,9),bd(11,8),bd(12,8),
+    ['plant_corp',10,9],['plant_corp',13,9],bd(11,9),bd(12,9),bd(11,8),bd(12,8),bd(11,7),bd(12,7),
     ['pickup',2,15,{item:{id:'coffee',n:2,flag:'c9_it1'},if:'!c9_it1'}],['pickup',22,14,{item:{id:'nectar',n:2,flag:'c9_it2'},if:'!c9_it2'}],
   ],
   npcs:[
@@ -509,7 +509,7 @@ defMap('swatoffice',{
     ['water_cooler',30,12,{if:()=>!!OBJ.water_cooler}],
     // the archive
     ['ch09_drawers',12,2,{w9:true,seed:0,talk:s=>drawerW(s)}],['ch09_drawers',15,2,{seed:1,text:'Drawer *N*. "Neighbors." It has its own *second* drawer.'}],
-    sg(15,6,'He\'s asleep, with a rubber stamp in each hand. They both say *NOTED*.',{skin:'#7c4c34'}),bd(19,4),bd(15,3),bd(15,4),bd(15,5),bd(14,3),bd(14,4),bd(14,5),['lamp_floor',18,6],['crate_stack',12,6],
+    sg(15,6,'He\'s asleep, with a rubber stamp in each hand. They both say *NOTED*.',{skin:'#7c4c34'}),bd(20,4),bd(19,4),bd(15,3),bd(15,4),bd(15,5),bd(14,3),bd(14,4),bd(14,5),bd(13,3),bd(13,4),bd(13,5),['lamp_floor',18,6],['crate_stack',12,6],
     // the tea room
     ['fridge',12,14,{talk:s=>fridge(s)}],['kitchen_counter',13,14,{text:'A kettle with a *sock* over the spout.'}],['sink',15,14,{text:'*"Your mother doesn\'t work here."* Underneath: *"Mine does. Floor 13."*'}],['stove',16,14],['ch09_pod',16,19,{talk:s=>pod9(s)}],['table_round',14,17,{text:'The lid of a puzzle box. *FOG (1,000 PIECES)*.'}],['vending_coffee',17,15,{text:'It\'s out of decaf. Someone has drawn a small, happy *face* on it.'}],
     ['pickup',12,20,{if:()=>flag('c9_lift')&&!G.bag.ch09_piece&&!flag('c9_fog'),item:{id:'ch09_piece',flag:'c9_piece'}}],
