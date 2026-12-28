@@ -773,14 +773,14 @@ async function hill14(s){
   s.place('roly',14,12,'left');await s.say('jesse','All hail King.');s.face(J,'left');await s.wait(30);await s.say('jesse','*Louder*. They can\'t hear you in *Mosswick*.');s.music(null);s.face(J,'up');await screen(s,'ch14_shout');s.shake(6,50);s.sfx('roar',{v:.5});s.sfx('crowd');{const p=World.player,j=s.ent(J);for(const e of[p,j])if(e){e.vz=3;e.z=.01;}}await s.say('ch14_two','^ALL HAIL KING!^',{name:'THE TWO OF YOU',pic:null});await s.wait(60);
   H14.lit=14;H14.wave=1;s.sfx('crowd',{v:.4});s.sfx('applause',{v:.3});await s.say('ch14_all','all hail king!',{name:'A VILLAGE, A LONG WAY DOWN',pic:null});await s.wait(30);H14.wave=0;await s.say('jesse','...They *can*.');await s.wait(30);s.face(J,'left');s.face('player','right');await s.say('jesse','The *bug contest\'s* in the morning. *You* are never sleeping again.');s.face(J,'up');s.face('player','up');await s.wait(24);
   for(let i=0;i<5;i++){note(i,.8);await s.wait(22);}await s.wait(40);const r=s.ent('roly');if(r){r.vz=2;r.z=.01;}note(5,1);s.burst('roly','note',5,{c:'#ffe890'});await s.wait(90);
-  setFlag('c14_hilldone');await ending14(s);
+  setFlag('c14_hilldone');s.save();await ending14(s);
 }
 // one shout, held as long as you like
 Scenes.register('ch14_shout',{modal:true,enter(){this.p=0;this.done=0;},update(){if(Test.fast){if(this.t>3)Scenes.pop({});return;}if(this.done){if(++this.done>14)Scenes.pop({});return;}const h=Input.held('a')||!!Input.hold;if(h){this.p=Math.min(1,this.p+.012);if(this.t%6===0)Sfx('tick',{v:.2+this.p*.5,r:1+this.p});}else if(this.p>.25||this.t>900)this.done=1;else this.p=Math.max(0,this.p-.02);if(this.p>=1)this.done=1;},
-  draw(){const w=300,x=GW/2-w/2,y=GH-86;cutRect(x-5,y-5,w+10,30,'#181c38',4);cutRect(x,y,w,20,'#3c3c70',3);for(let i=0;i<w*this.p;i+=6){X.fillStyle=mixHex('#ffd860','#ff5078',i/w);X.fillRect(x+i,y+2,4,16);}H(this.p>.8?'LOUDER!!':this.p>.4?'LOUDER!':'LOUDER',GW/2,y-14,14,'#fff8e0','center');if(!this.done&&this.p<.05)UI.hint(GW/2-74,GH-34,'a','Hold. Breathe in.');}});
+  draw(){const w=300,x=GW/2-w/2,y=GH-86;cutRect(x-5,y-5,w+10,30,'#181c38',4);cutRect(x,y,w,20,'#3c3c70',3);for(let i=0;i<w*this.p;i+=6){X.fillStyle=mixHex('#ffd860','#ff5078',i/w);X.fillRect(x+i,y+2,4,16);}H(this.p>.8?'LOUDER!!':this.p>.4?'LOUDER!':'LOUDER',GW/2,y-16,20,'#fff8e0','center');if(!this.done&&this.p<.05)UI.hint(GW/2-74,GH-34,'a','Hold. Breathe in.');}});
 
 async function ending14(s){
-  s.music(null);await s.fadeOut(70);setFlag('c14_hilldone');s.bars(false);await s.wait(40);const p=Scenes.push('credits');Fx.cover=0;await p;await second14(s);await free14(s);
+  s.music(null);await s.fadeOut(70);setFlag('c14_hilldone');s.bars(false);await s.wait(40);if(!flag('c14_rolled')){const p=Scenes.push('credits');Fx.cover=0;await p;setFlag('c14_rolled');s.save();}await second14(s);await free14(s);
 }
 // The ending visits two maps we've already met. Their own hellos can wait.
 const hush14=async(s,id,...a)=>{const m=MAPS[id],f=m.onEnter;m.onEnter=null;try{await s.warp(id,...a);}finally{m.onEnter=f;}};
@@ -792,7 +792,7 @@ async function second14(s){
 async function free14(s){
   s.playAs(null);s.companion(null);s.heal();setFlag('noTravel',false);G.gear.hat='crown';G.gear.jacket='royal';G.flags.c14_dusk=(G.stats.steps||0)+700;setFlag('c14_done');setFlag('gameDone');setFlag('c14_winksmoved',false);G.quest=null;s.rest('mosswick',28,25,'down');await s.fadeOut(1);s.quiet(false,true);await hush14(s,'mosswick','green','down','none');const e=s.ent('player');if(e)e.hidden=false;s.bars(false);await s.camBack(1);await s.fadeIn(60);await s.wait(20);
   await s.title(['MOSSWICK','Still Tuesday'],{hold:80});await s.read('There\'s a card on your door. *"SORRY WE MISS YOU."* It\'s very *straight*.');
-  await s.gear('hat','crown',true,{text:'King has lent you his *crown*. It\'s a *bottlecap*.'});await s.gear('jacket','royal',true,{text:'And a *ROYAL ROBE*. It says *BATHROOM* on the label.'});
+  await s.gear('hat','crown',true,{text:'King has lent you his *crown*. It\'s a *bottlecap*.'});await s.gear('jacket','royal',true,{text:'And a *ROYAL ROBE*. It says *BATHROOM* on the label.'});s.save();
   await s.read(`Something big has *arrived* on the lawn, just *${way14([19,22])}* of you.`);
 }
 {const m=MAPS.mosswick;if(m){const L=m.light;m.light=()=>flag('gameDone')&&G.flags.c14_dusk>(G.stats.steps||0)?'dusk':typeof L==='function'?L():L;}}

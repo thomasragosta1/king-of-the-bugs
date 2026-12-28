@@ -1141,11 +1141,12 @@ defMap('safarilodge',{
   ],
   npcs:[
     {id:'saf_steward',x:13,y:7,dir:'down',noturn:true,talk:s=>steward(s)},
-    {id:'saf_shop',x:4,y:10,dir:'down',noturn:true,talk:s=>kitShop(s)},
+    {id:'saf_shop',x:4,y:10,dir:'down',noturn:true,talk:s=>kitShop(s)},{id:'saf_judge',x:11,y:12,dir:'left',noturn:true,if:()=>flag('saf_nums')===1,talk:numbers},
     {id:'saf_dora',x:2,y:4,dir:'down',talk:s=>dora(s)},{id:'saf_ollie',x:3,y:4,dir:'down',move:'look',talk:s=>ollie(s)},
     ...LOBBY.map(([id,x,y,dir])=>({id,x,y,dir,if:()=>inLobby(id),talk:s=>lobby(s,id)})),
   ],
   exits:[{x:9,y:13,w:2,h:1,fixed:true,dir:'down',to:'hivemeadow',at:'park'},{x:9,y:1,w:2,h:1,to:'safaripark',at:'start',run:s=>toPark(s)}],
+  triggers:[{x:9,y:12,w:2,h:1,if:()=>flag('saf_nums')===1,run:numbers}],
   onEnter:s=>lodgeEnter(s),update:w=>lodgeTick(w),
 });
 // ═════════════ WHAT HAPPENS ═════════════
@@ -1411,8 +1412,7 @@ async function afterwards(s,res){const{pl,cup,jar,firstWin}=res,first=!flag('con
   // home
   if(jar)await once(5,async()=>{const team=G.party.length<PARTY_MAX,o={gold:jar.gold,text:`The *${nameOf(jar)}* climbed out of the jar and into ${team?'your *team*':'the *BUG HOTEL*'}. It thinks it *won*.`};
     if(jar.id==='potato')await s.give('picnic',1,{text:'You cooked the potato. It filled a whole *PICNIC BASKET*. The stripes washed off.'});else if(team)await s.bug(jar.id,jar.lv,o);else{gainBug(newBug(jar.id,jar.lv,{gold:jar.gold}));Sfx('caught');await Dialog.say(null,o.text,{pic:'bug:'+jar.id+(jar.gold?':gold':'')});}});
-  if(first)await numbers(s);
-  await s.fadeOut(20);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);if(first){setFlag('c5_bee_drama');setFlag('contest_done');}setFlag('saf_fin',0);for(let i=1;i<7;i++)setFlag('saf_z'+i,0);
+  await s.fadeOut(20);BO.wipe();setFlag('saf_on',0);setFlag('noTravel',0);if(first){setFlag('c5_bee_drama');setFlag('contest_done');setFlag('saf_nums',1);}setFlag('saf_fin',0);for(let i=1;i<7;i++)setFlag('saf_z'+i,0);
   s.place('you',30,40,'down');await s.warp('safarilodge',12,10,'up','none');World.banner=null;World.refresh();await s.fadeIn(16);
   if(!first&&pl===1)await s.say('saf_steward','First! I bet a *sandwich* on you.');}
 /** She comes out of the cup */
@@ -1422,15 +1422,13 @@ async function beeDrama(s){
   await s.say('ch05_keith','*SILENCE*. Which of you is a *competitor?*');for(const r of BO.riv){r.vz=2;r.z=.1;}World.player.vz=2;World.player.z=.1;s.sfx('hop');await s.wait(16);await s.read('*Four* people put their hands up.');await leap(s,e,28,38,12);
   await s.say('ch05_keith',['...That is *more* than I prepared for.','Fine. I\'ll go *home*. Tell them I was *won*.']);
   s.sfx('buzz');if(!fastT())for(let i=0;i<46;i++){e.px-=1.6+i*.08;e.arc=12+Math.sin(i*.2)*6+i*1.5;e.dir='left';await s.wait(1);}e.hidden=true;s.sfx('fanfare');s.music('party');}
-/** The judge kept something */
+/** The judge kept something. She waits by the way out, so the prize-giving is over before this begins */
 async function numbers(s){
-  await s.fadeOut(20);const J=World.ent('jesse');for(const e of BO.riv)if(e.rid!=='jesse')e.hidden=true;for(const c of BO.crowd)if(c.def.id!=='saf_judge')c.hidden=true;BO.conf=[];World.player.arc=0;World.player.zoff=0;s.place('you',30,40,'up');
-  if(J)Object.assign(J,{x:31,y:40,px:31*16,py:640,fx:31,fy:40,arc:0,zoff:0,dir:'up'});const Q=World.ent('saf_judge');if(Q)Object.assign(Q,{x:30,y:38,px:480,py:38*16,fx:30,fy:38,dir:'down'});
-  s.music('memory');await s.pan(30,39,1);await s.fadeIn(20);
-  await s.say('saf_judge','You two. I found these in my *desk*.');s.sfx('paper');
+  if(flag('saf_nums')!==1)return;setFlag('saf_nums',2);const J=World.ent('jesse');s.bars(true);World.path=null;s.face('saf_judge','player');s.face('player','saf_judge');await s.emote('saf_judge','!',30);
+  s.music('memory');await s.say('saf_judge','You two. I found these in my *desk*.');s.sfx('paper');
   await s.give('saf_number',1,{text:'Two old numbers on string, *31* and *32*. The loops are tiny. They were made for *little kids*.',desc:false});await s.wait(20);
-  await s.say('saf_judge','You hadn\'t *lost*. You were only *late*.');if(Q)Q.dir='up';await s.wait(30);
-  if(J){s.face('jesse','left');await s.say('jesse','We only went out that night to *practice*.');await s.wait(30);}}
+  await s.say('saf_judge','You hadn\'t *lost*. You were only *late*.');s.face('saf_judge','up');await s.wait(30);
+  if(J){s.face('jesse','player');await s.say('jesse','We only went out that night to *practice*.');await s.wait(30);}s.bars(false);s.mapMusic();World.refresh();}
 // ── odds and ends in the park ──
 async function painter(s){const n=flag('saf_pa')||0;setFlag('saf_pa',n+1);await s.say('saf_paint',["I've painted this pond *four hundred times*. I have never *once* put the duck in.","The light's going. It's always *going*. That's what light *does*.","You were in today's. *Sneaking*. I gave you better *shoes*.",'People ask why I don\'t paint the bugs. They won\'t agree on a *price*.'][n%4]);}
 async function duck(s){const n=flag('saf_dk')||0;setFlag('saf_dk',n+1);s.sfx('honk');

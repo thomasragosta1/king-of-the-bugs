@@ -14,7 +14,9 @@ const count=()=>{const T=window.__talk={said:[],waits:0,steps:0,games:{},runs:[]
     T.said.push({q:G.quest,who:a.who||'',n,w,ask:o.choices?o.choices.map(c=>c.t||c):0,t:a.pages.map(p=>p.join(' ')).join(' / ')});if(!T.run)T.run={q:G.quest,map:World.map&&World.map.id,boxes:0,words:0,first:a.pages[0].join(' ')};T.run.boxes+=n;T.run.words+=w;return r;};
   const wait=Script.wait;Script.wait=function(n){T.waits+=Math.max(0,n);return wait.call(this,n);};
   const step=World.arrived;World.arrived=function(p){if(!Script.running){T.steps++;end();}return step.call(this,p);};
-  const push=Scenes.push;Scenes.push=function(n,a){if(!['reveal','gotit','world'].includes(n)){T.games[n]=(T.games[n]||0)+1;end();}return push.call(this,n,a);};T.end=end;};
+  // a scene with texts() is a story in pictures: it is read like talk, and it does not break up a stretch
+  const push=Scenes.push;Scenes.push=function(n,a){const tx=(Scenes.defs[n]||{}).texts;if(tx)for(const t of tx(a)){const w=t.split(/\s+/).length;T.said.push({q:G.quest,who:'picture',n:1,w,ask:0,t});if(!T.run)T.run={q:G.quest,map:World.map&&World.map.id,boxes:0,words:0,first:t};T.run.boxes++;T.run.words+=w;}
+    if(!['reveal','gotit','world'].includes(n)){T.games[n]=(T.games[n]||0)+1;if(!tx)end();}return push.call(this,n,a);};T.end=end;};
 const next=c=>ALL[ALL.indexOf(c)+1];
 (async()=>{const b=await chromium.launch(),out={},t0=Date.now(),jobs=want.slice();let bad=0;
   const work=async()=>{for(let c;(c=jobs.shift());){const p=await b.newPage({viewport:{width:480,height:432}});p.on('pageerror',e=>{bad++;console.log('PAGEERROR',c,e.message);});
