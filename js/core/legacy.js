@@ -21,7 +21,8 @@ const Legacy=(()=>{
   function convert(d){
     const g=freshState(),was=G;G=g;           // newBug() and gainBug() work on G
     try{
-      g.name=plain(d.saveName,10)||'Robin';g.money=500;g.imported=true;g.flags.veteran=true;
+      g.name=plain(d.saveName,10)||'Robin';g.money=500;g.imported=true;g.flags.veteran=true;delete g.who;   // that game had only the guy. Who it is now is the first question
+      
       const bugs=[...(Array.isArray(d.loadout)?d.loadout:[]),...(Array.isArray(d.storage)?d.storage:[])].map(b=>typeof b==='string'?{id:b}:b).filter(b=>b&&own(BUGS,b.id))
         .map(b=>newBug(b.id,level(b.level),{nick:plain(b.nickname,10)||null,gold:!!(b.gold||b.golden||b.shiny),met:'Before the long nap'}));
       g.party=bugs.slice(0,PARTY_MAX-1);g.box=bugs.slice(PARTY_MAX-1);      // one place stays free for the starter

@@ -222,8 +222,8 @@ defObj('fi_booth',{w:2,h:1,size:[38,48],frames:2,fps:1,light:{y:-34,r:26,c:'#ffe
 /** The portrait of the talk box without its background: the colours of the backdrop are let go, from the edges inwards */
 const CUTS=new Map();
 function cutout(id,o){const im=Chars.portrait(id,o);let c=CUTS.get(im);if(c)return c;c=makeCanvas(76,76);const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,76,76),a=new Uint32Array(d.data.buffer),q=[],seen=new Uint8Array(5776);
-  const r=ramp((CHARS[id].backdrop||['#90b8d8'])[0],{contrast:.55}),bg=new Set([r[1],r[2],r[3],mixHex(r[2],r[3],.55),mixHex(r[3],'#ffffff',.3)].map(c32));
-  for(let i=0;i<76;i++)q.push(i,5700+i,i*76,i*76+75);for(const i of q)seen[i]=1;
+  const her=CHARS[id].girl&&Chars.whoIs()==='girl',r=ramp(((her?CHARS[id].girl:CHARS[id]).backdrop||['#90b8d8'])[0],{contrast:.55}),bg=new Set([r[1],r[2],r[3],mixHex(r[2],r[3],.55),mixHex(r[3],'#ffffff',.3)].map(c32));
+  for(let i=0;i<76;i++)q.push(i,5700+i,i*76,i*76+75);if(her)for(let i=0;i<5776;i++)if(bg.has(a[i]))q.push(i); /* and what her ponytail shuts in */ for(const i of q)seen[i]=1;
   while(q.length){const i=q.pop();if(a[i]>>>24&&!bg.has(a[i]))continue;a[i]=0;const x=i%76;for(const j of[x?i-1:-1,x<75?i+1:-1,i-76,i+76])if(j>=0&&j<5776&&!seen[j]){seen[j]=1;q.push(j);}}
   g.putImageData(d,0,0);CUTS.set(im,c);return c;}
 /** One picture of the strip, 76×60 */
@@ -250,7 +250,7 @@ async function booth(s){
   await s.fadeOut(8);st.close();await s.fadeIn(8);setFlag('fi_photos',v+1);
   if(!v){await s.read('There\'s nobody behind the curtain. The stool is *warm*.');await s.found('fi_booth');}}
 const photoArt=q=>{if(q.c)return q.c;const c=q.c=makeCanvas(80,68),g=c.getContext('2d');g.fillStyle='#1c1828';g.fillRect(0,0,80,68);photo(g,2,4,q);return c;};
-defFind('fi_booth',{map:'arcade',at:[22,8],name:'THE MAN IN PICTURE THREE',note:'You took four pictures in the photo booth at the arcade. There was a man in the third one. There was no man in the booth.',pic:()=>findArt.fi_boothpic||(findArt.fi_boothpic=(()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,76,76);photo(g,0,8,{n:2,mood:'happy',man:1});g.fillStyle='#fff';g.fillRect(0,0,4,76);g.fillRect(72,0,4,76);return c;})())});
+defFind('fi_booth',{map:'arcade',at:[22,8],name:'THE MAN IN PICTURE THREE',note:'You took four pictures in the photo booth at the arcade. There was a man in the third one. There was no man in the booth.',pic:()=>findArt['fi_boothpic'+Chars.whoIs()]||(findArt['fi_boothpic'+Chars.whoIs()]=(()=>{const c=makeCanvas(76,76),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,76,76);photo(g,0,8,{n:2,mood:'happy',man:1});g.fillStyle='#fff';g.fillRect(0,0,4,76);g.fillRect(72,0,4,76);return c;})())});
 
 // ═════════════ 5. THE HAT CLUB ═════════════
 // Neon Row, the alley next to the toaster shop. A cap does not count.

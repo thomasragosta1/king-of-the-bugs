@@ -161,7 +161,7 @@ defObj('ch08b_frame',{w:2,h:1,solid:false,oy:-3,size:[36,32],art(p,o){const g=ra
   if(k==='doctor'){p.rect(4,19,28,7,'#888088');p.gpoly([[9,25],[10,14],[17,14],[18,25]],ramp('#f4f6fa'));p.ball(13.5,10,3.4,4,'#ead0b0');p.rect(10,6,7,2,'#4a4654');p.rect(10,9,7,2,'#16121c');p.limb([[21,24],[29,23]],2.4,2,'#c86050');p.ball(30,22,2.2,2.2,'#d8a078');p.rect(18,18,5,3,'#f4f6fa');p.rect(22,17,3,3,'#f8f8f0');}
   if(k==='many')for(let j=0;j<4;j++)for(let i=0;i<6;i++){const q=(i*7+j*5)%6;p.rect(5+i*4.6,5+j*5.2,4,4.4,['#e8d8b8','#d8c8e0','#c8d8e0'][q%3]);p.ball(6.6+i*4.6,7.4+j*5.2,1,1.2,['#c88858','#8a5638','#f0c8a0'][q%3]);p.set(6+i*4.6,5+j*5.2,['#a83848','#4868b0','#58a058'][(q+j)%3]);}
   if(k==='names'){for(let j=0;j<7;j++){const w=[18,22,14,20,9,24,12][j];p.rect(6,6+j*2.8,w,1,'#584868');if(j%2===0)p.rect(5,6+j*2.8,w+2,1,'#c84858');}}
-  if(k==='you'){for(let i=0;i<8;i++){const a=i*.785;p.poly([[18,15],[18+Math.cos(a)*22,15+Math.sin(a)*22],[18+Math.cos(a+.35)*22,15+Math.sin(a+.35)*22]],'#8c2848');}p.rect(4,4,28,1,g[4]);p.gpoly([[12,25],[13,18],[23,18],[24,25]],ramp('#d84848'));p.ball(18,13,4.4,5,'#f4c49c');p.rect(13,7,10,3,'#e03c30');p.rect(12,10,5,1,'#e03c30');p.set(16,13,'#302030');p.set(20,13,'#302030');p.rect(16,16,4,1,'#a04840');p.limb([[23,19],[28,12]],1.8,1.6,'#d84848');p.limb([[13,19],[8,12]],1.8,1.6,'#d84848');}
+  if(k==='you'){const her=Chars.whoIs()==='girl';for(let i=0;i<8;i++){const a=i*.785;p.poly([[18,15],[18+Math.cos(a)*22,15+Math.sin(a)*22],[18+Math.cos(a+.35)*22,15+Math.sin(a+.35)*22]],'#8c2848');}p.rect(4,4,28,1,g[4]);if(her){p.limb([[24,9],[28,9],[30,14],[29,22]],2.4,1.4,ramp('#383a66'));p.rect(23,8,2,3,'#f8c838');}p.gpoly([[12,25],[13,18],[23,18],[24,25]],ramp('#d84848'));p.ball(18,13,4.4,5,her?'#ecb68c':'#f4c49c');if(her){p.rect(13,10,2,6,'#383a66');p.rect(21,10,2,6,'#383a66');}p.rect(13,7,10,3,'#e03c30');p.rect(12,10,5,1,'#e03c30');p.set(16,13,'#302030');p.set(20,13,'#302030');p.rect(16,16,4,1,'#a04840');p.limb([[23,19],[28,12]],1.8,1.6,'#d84848');p.limb([[13,19],[8,12]],1.8,1.6,'#d84848');}
   if(k==='vacant'){px(p,'KING OF',18,7,'#ffe080',.5);px(p,'ALL BUGS',18,13,'#ffe080',.5);p.rect(8,20,20,4,'#c8bcd8');p.rect(10,21,16,2,'#30244c');}
   p.outline();}});
 /** A vending machine, pinned, with a plaque */
@@ -402,7 +402,7 @@ async function doloresTalk(s){
   const D='d_dolores';if(flag('gameDone'))return champDesk(s);
   if(!questReached('c8_dome'))return s.say(D,'Sold out until *Thursday*, hon. It\'s always Thursday.');
   if(!tonight())return s.say(D,G.quest==='c8_lab'?'Go tell your friends at the *lab*, hon! *East* end of the street.':L4('We\'ve never had a night with *no king* before. I had to order a smaller plaque.','It\'s quiet tonight. I can hear the *elevator*. We don\'t *have* an elevator.','Forty people called. They all want to be *king*. They\'re all in *capes*.'));
-  if(!flag('c8b_met')){await s.say(D,['A *fighter?* You? ...Okay, hon. I\'ll get the *small* form.','Beat all four and you\'re *King of All Bugs*. First you need a *ring name*. *Hall of Champions*, *top right* door.']);setFlag('c8b_met');s.sfx('ding');return;}
+  if(!flag('c8b_met')){await s.say(D,['A *fighter?* You? ...Okay, hon. I\'ll get the *small* form.','Beat all four for the title: *King of All Bugs*. First you need a *ring name*. *Hall of Champions*, *top right* door.']);setFlag('c8b_met');s.sfx('ding');return;}
   if(!flag('c8b_name'))return s.say(D,'Get a *ring name*, hon. *Hall of Champions*, *top right* door. Not *Steve*. We\'ve had eleven.');
   await s.say(D,R5(`*${ringName()}*. Ooh. I got a *shiver*. Locker room\'s *top left*, hon.`,'You *won?* I only brought one *pen*. Locker room\'s *top left*, hon.','*Two!* Now people are asking who you *are*. Locker room\'s *top left*, hon.','*El Rey*\'s next. I put your things in a paper bag, just in case. *Top left*, hon.'));
 }
@@ -559,11 +559,11 @@ Scenes.register('ch08b_wool',{
     if(this.n>=20){Fx.shake(1+(this.n-20)*.6,8);if(this.n===20||this.n===24){Sfx('thunder',{v:.7});this.flash=10;}}
     const k=WOOL.say.findIndex(q=>q[0]===this.n);if(k>=0){this.say=k;this.sayT=0;}if(this.n===WOOL.n){this.end=1;Sfx('thud');Fx.shake(5,16);}},
   draw(){const W=WOOL,c=this.c,mad=clamp((this.n-18)/8,0,1)*(this.end?clamp(1-this.end/30,0,1):1);
-    if(!W.bg){W.bg=pxCanvas(240,216,p=>{const w=ramp('#6c84a0'),l=[ramp('#4c98a8'),ramp('#6c70b8'),ramp('#d06850')],b=ramp('#a8683c'),f=ramp('#a4b4bc');p.rect(0,0,240,216,w[2]);for(let j=0;j<7;j++)for(let i=0;i<13;i++)p.rect(i*20-(j%2)*10,j*18,19,17,(i+j)%5?w[2]:w[3]);
+    if(W.me!==Chars.whoIs()){W.me=Chars.whoIs();W.bg=pxCanvas(240,216,p=>{const w=ramp('#6c84a0'),l=[ramp('#4c98a8'),ramp('#6c70b8'),ramp('#d06850')],b=ramp('#a8683c'),f=ramp('#a4b4bc');p.rect(0,0,240,216,w[2]);for(let j=0;j<7;j++)for(let i=0;i<13;i++)p.rect(i*20-(j%2)*10,j*18,19,17,(i+j)%5?w[2]:w[3]);
         for(let i=0;i<9;i++){const q=l[Math.floor(i/3)%3],x=i*27-1;p.rect(x,-4,26,104,q[1]);p.rect(x+2,-2,22,100,q[2]);p.rect(x+2,-2,1,100,q[3]);for(let k=0;k<4;k++)p.rect(x+7,8+k*3,12,1,q[0]);p.rect(x+6,26,14,8,'#f0e8d0');p.rect(x+8,29,[9,6,8][i%3],1,'#685c70');p.rect(x+20,48,2,8,q[0]);}
         p.rect(0,100,240,116,f[2]);for(let j=0;j<8;j++)for(let i=0;i<9;i++)p.rect(i*30-(j%2)*15,100+j*15,29,14,(i*3+j)%4?f[2]:f[3]);p.rect(0,98,240,3,w[0]);
         p.rect(40,100,160,13,b[2]);p.rect(40,100,160,2,b[4]);p.rect(40,106,160,1,b[1]);p.rect(40,112,160,1,b[0]);for(const x of[52,180]){p.rect(x,113,8,30,b[1]);p.rect(x,113,2,30,b[2]);}p.ell(120,146,74,6,'#1e143240');});
-      W.cv=makeCanvas(240,216);W.hand=[0,1].map(i=>pxCanvas(104,150,p=>{const s=ramp((CHARS.player||{}).skin||'#f6c8a0'),r=ramp('#d8402f');const X=q=>i?63-q:q+40;p.limb([[X(-20),149],[X(24),50]],13,9.5,r);p.limb([[X(20),58],[X(26),47]],10,10,ramp('#f8f0e0'));p.ball(X(31),36,11,11,s);p.limb([[X(28),30],[X(27),14]],4,3.4,s);p.limb([[X(34),28],[X(35),8]],3.6,3,s);p.limb([[X(39),30],[X(42),11]],3.6,2.8,s);p.limb([[X(26),40],[X(16),30]],4,3.2,s);p.rect(Math.min(X(28),X(34)),32,7,1,s[1]);p.outline();}));}
+      W.cv=makeCanvas(240,216);W.hand=[0,1].map(i=>pxCanvas(104,150,p=>{const s=ramp(W.me==='girl'?'#ecb68c':'#f6c8a0'),r=ramp('#d8402f');const X=q=>i?63-q:q+40;p.limb([[X(-20),149],[X(24),50]],13,9.5,r);p.limb([[X(20),58],[X(26),47]],10,10,ramp('#f8f0e0'));p.ball(X(31),36,11,11,s);p.limb([[X(28),30],[X(27),14]],4,3.4,s);p.limb([[X(34),28],[X(35),8]],3.6,3,s);p.limb([[X(39),30],[X(42),11]],3.6,2.8,s);p.limb([[X(26),40],[X(16),30]],4,3.2,s);p.rect(Math.min(X(28),X(34)),32,7,1,s[1]);p.outline();}));}
     const g=W.cv.getContext('2d');g.imageSmoothingEnabled=false;g.globalAlpha=1;g.drawImage(W.bg,0,0);if(mad>0){g.fillStyle='rgba(40,16,80,'+(.6*mad)+')';g.fillRect(0,0,240,216);}
     const PU=['#4c2070','#8c48b8','#b478d8'],GO='#f8d048',cx=120,sh=mad*Math.sin(c*1.7)*1.5;
     // the lady
@@ -790,7 +790,7 @@ async function chessTalk(s,who){
   const say=t=>s.say(who,t);
   if(n===0){setFlag('c8b_chess',1);setFlag('c8b_from',w?1:2);return say(w?'We haven\'t spoken in ten years. You tell him it\'s *his move*.':'We haven\'t spoken in ten years. You tell her it\'s *her move*.');}
   const from=flag('c8b_from')===1;// true if Ines started it
-  if(n<4&&(n%2===1)===(from===w))return say(n===1?'Well? Go tell *them*. It\'s only the other side of the *table*.':'I\'m not *speaking* to them. You do it.');
+  if(n<4&&(n%2===1)===(from===w))return say(n===1?`Well? Go tell *${w?'him':'her'}*. It's only the other side of the *table*.`:`I'm not *speaking* to ${w?'him':'her'}. You do it.`);
   if(n===1){setFlag('c8b_chess',2);return say(from?'*My* move? She took my *king!* You tell her I want it *back*.':'*My* move? He lost my *king!* You tell him I want an *apology*.');}
   setFlag('c8b_chess',4);await say('*I* never touched it! There\'s a *salt shaker* where the king should be. Go *look*.');
 }
@@ -842,7 +842,7 @@ async function champMatch(s,i,again){
   const L=LADDER[i],lv=LV(i),C=CAST[L.w],spr=C.sprite,n=L.t.length;s.rest('bugdome',4,8,'up');
   await curtainUp(s,5);for(const id of['elrey','ch08b_campeon'])if(World.ent(id))s.despawn(id);RING.vip=0;tron({m:'word',t:again?'BY POPULAR|DEMAND':'MATCH|'+(i+1),k:again?3:5});s.music('dome');HYPE.to=1;await s.fadeIn(16);await s.wait(36);
   s.place('player',15,17,'right');s.hide('player',false);const bug=spr.startsWith('bug:');s.spawn(Object.assign({id:'foe',sprite:spr,x:19,y:17,dir:'left'},bug?{bugSprite:spr.slice(4)}:{}));if(L.s2)s.spawn({id:'foe2',sprite:CAST[L.s2].sprite,x:19,y:18,dir:'left'});
-  RING.flames=90;s.sfx('crowd');wave();tron({m:'vs',a:'player',b:spr,t:L.n});lights(.2);await s.wait(30);await s.pan(17,17,40);await s.say(BA,again?`They're *BACK!* It's *${L.n}!*`:`*${ringName()}!* Against! *${L.n}!*`);if(!again)await talk(s,L.pre);else await s.wait(10);s.sfx('bell');
+  RING.flames=90;s.sfx('crowd');wave();tron({m:'vs',a:'player',b:spr,t:L.n});lights(.2);await s.wait(30);await s.pan(17,17,40);await s.say(BA,again?`*BACK AGAIN!* It's *${L.n}!*`:`*${ringName()}!* Against! *${L.n}!*`);if(!again)await talk(s,L.pre);else await s.wait(10);s.sfx('bell');
   await s.battle({name:L.n,sprite:spr,sprite2:L.s2&&CAST[L.s2].sprite,who:L.w,team:L.t.map((id,j)=>[id,Math.min(75,lv-(j<2?1:0))]),bg:'dome',music:i>14?'champion':i%3===2?'boss':'trainer',boss:i>13,money:1500+i*150,intro:L.i,lose:L.l});
   s.sfx('bell');HYPE.to=1;wave();RING.conf=200;tron({m:'name',b:'player',t:splitName(),c:'#8c2848',d:'#d84868'});await s.wait(40);
   if(!again){setFlag('c8b_ladder',i+1);}

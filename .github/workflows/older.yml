@@ -64,7 +64,7 @@ jobs:
         run: ios/ci/calm.sh 30
 
       - name: Film the launch
-        run: ios/ci/launch.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")" "$RUNNER_TEMP/pictures"
+        run: ios/ci/launch.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}" "${{ matrix.ios }}")" "$RUNNER_TEMP/pictures" 45   # a downloaded iOS is slow on this Mac: the first picture came after 12 seconds
 
       - name: Pictures, as text
         if: always()

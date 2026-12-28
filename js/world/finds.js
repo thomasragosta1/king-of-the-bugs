@@ -11,8 +11,8 @@ const FINDS={},HAPPENINGS={};
 function defFind(id,d){FINDS[id]=Object.assign({id},d);}
 /** defHappening('snailrace',{maps:['mosswick']|map=>bool,if,weight:10,again:false,name,note,pic,run:h=>{...}}) with name and note it is a find too */
 function defHappening(id,d){HAPPENINGS[id]=Object.assign({id,weight:10},d);if(d.name)defFind(id,{map:null,name:d.name,note:d.note,pic:d.pic,happening:true});}
-/** A little picture painted once and kept: const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` (any size, it stands on its tiles) or `pic` */
-const findArt=(k,w,h,paint)=>{let c;return p=>{if(p instanceof Px){p.w=w;p.h=h;p.d=new Uint32Array(w*h);paint(p);return;}return c||(c=pxCanvas(w,h,paint));};};
+/** A little picture painted once and kept (once for each of the two you can be, because you may be in it): const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` (any size, it stands on its tiles) or `pic` */
+const findArt=(k,w,h,paint)=>{const c={};return p=>{if(p instanceof Px){p.w=w;p.h=h;p.d=new Uint32Array(w*h);paint(p);return;}const me=Chars.whoIs();return c[me]||(c[me]=pxCanvas(w,h,paint));};};
 const foundIt=id=>G.finds.some(f=>f.id===id),foundAll=()=>G.finds.filter(f=>FINDS[f.id]);
 /** What was written in the notebook since you last looked: 'odd' things (world/finds.js) and the 'fish'ing pages (world/fishing.js) */
 const Notebook={

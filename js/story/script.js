@@ -80,7 +80,7 @@ const S={
   async give(id,n=1,o={}){const it=ITEMS[id],nw=Reveal.isNew(id),key=it.kind==='key',t=o.text||`You got ${n>1?n+'× ':''}*${it.name}*!`;addItem(id,n);if(o.quiet)return;Sfx(key||nw?'fanfare':'item');
     await Dialog.say(null,(key||nw)&&o.desc!==false?S._and(t,it.desc):t,{big:{item:id,n,nw},auto:key||nw||o.text?0:45});if(ITEMS[id].kind==='egg'){addItem(id,-n);for(let i=0;i<n;i++)G.hatching.push({item:id,species:ITEMS[id].species,steps:0,need:ITEMS[id].need});}},
   /** One more thought in the last box, if it still fits there. Otherwise a box of its own */
-  _and(text,more){const L=[].concat(text),t=L[L.length-1]+' '+more;if(wrap(t.replace(/\{name\}/g,G.name||'you'),432,22).length<=Dialog.PER)L[L.length-1]=t;else L.push(more);return L;},
+  _and(text,more){const L=[].concat(text),t=L[L.length-1]+' '+more;if(wrap(t,432,22).length<=Dialog.PER)L[L.length-1]=t;else L.push(more);return L;},
   take:(id,n=1)=>addItem(id,-n),
   /** Pick up something lying in the world: {id,n,flag} | {money,flag} | {gear:[slot,id],flag} */
   async pickup(it){setFlag(it.flag);World.refresh();if(it.money){await S.money(it.money);return;}if(it.gear){await S.gear(...it.gear);return;}await S.give(it.id,it.n||1);},
