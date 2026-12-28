@@ -35,7 +35,7 @@ Scenes.register('wardrobe',{
       cutRect(238,y+20,190,36,on?'#2b3044':'#c8bc9c',4);cutRect(239+(on?1:0),y+21+(on?1:0),188-(on?2:0),34-(on?2:0),on?'#fff3b8':'#fffaea',4);
       if(have)Page.fit(GEAR[s][id].name,333,y+45,176,22,INK,'center','bold');else{Page.glyph('lock',300,y+31,'#a89868');T('???',340,y+45,22,'#a89868','center','bold');}
       if(UI.hit('r'+r,238,y+20,190,36,{sfx:'tick'}))this.flip(r,1);
-      if(Page.arrow('l'+r,202,y+18,'left',{w:34,h:38,color:on?'#f8c838':'#e4d8b8'}))this.flip(r,-1);if(Page.arrow('g'+r,430,y+18,'right',{w:34,h:38,color:on?'#f8c838':'#e4d8b8'}))this.flip(r,1);});
+      if(Page.arrow('l'+r,202,y+18,'left',{w:34,h:38,reach:[14,11,1,11],color:on?'#f8c838':'#e4d8b8'}))this.flip(r,-1);if(Page.arrow('g'+r,430,y+18,'right',{w:34,h:38,reach:[1,11,14,11],color:on?'#f8c838':'#e4d8b8'}))this.flip(r,1);});
     const[s]=this.ROWS[Math.min(f,3)],id=this.at[s],g=GEAR[s][id],perk=(GEAR.hat[G.gear.hat]||{}).perkText;let msg=perk?`Hat perk: ${perk}`:'',col=perk?Page.GREEN:Page.PEN;
     if(!this.owned(id)){msg=g.price?`Some shop sells it for ${g.price} coins.`:this.HINTS[id]||'Out there somewhere.';col=Page.PEN;if(g.perkText)msg+=` (${g.perkText})`;}
     const ls=wrap(msg,258,20);ls.slice(0,2).forEach((l,i)=>T(l,333,(ls.length>1?312:322)+i*21,20,col,'center'));

@@ -38,9 +38,10 @@ const Page={
   /** The golden bug's star. Nothing else uses a star. */
   star(x,y){for(const[i,j]of[[-2,0],[2,0],[0,-2],[0,2]])this.glyph('star',x+i,y+j,'#5a3408');this.glyph('star',x,y,'#ffd83c');},
   coin(cx,cy){cutRect(cx-7,cy-7,14,14,'#7a4a10',4);cutRect(cx-6,cy-6,12,12,'#f0b428',4);X.fillStyle='#fff0a0';X.fillRect(cx-3,cy-5,5,2);X.fillStyle='#b87818';X.fillRect(cx-1,cy-2,2,6);},
-  /** Page-turn button for taps; with a d-pad you press the direction instead. */
-  arrow(id,x,y,dir,o={}){const w=o.w||34,h=o.h||44,cy=y+h/2,s=6;cutRect(x,y+3,w,h,'#161a28',5);cutRect(x,y,w,h,'#2b3044',5);cutRect(x+2,y+2,w-4,h-4,o.color||'#f8c838',4);X.fillStyle='rgba(255,255,255,.4)';X.fillRect(x+6,y+3,w-12,3);
-    X.fillStyle=INK;for(let i=0;i<=s;i++)X.fillRect(dir==='left'?x+w/2-s+i*2-1:x+w/2+s-i*2-1,cy-i-1,2,i*2+2);return UI.hit(id,x,y,w,h,{nofocus:true,sfx:'paper'});},
+  /** Page-turn button for taps; with a d-pad you press the direction instead. A thumb needs about 54 each way, so what you see may be
+   *  smaller than what you can hit: o.reach:[left,up,right,down] is how much further it goes. o.focus: the cursor can go there too. */
+  arrow(id,x,y,dir,o={}){const w=o.w||34,h=o.h||44,cy=y+h/2,s=o.s||6,[l,u,r,d]=o.reach||[0,0,0,0],on=o.focus&&UI.isFocus(id);cutRect(x,y+3,w,h,'#161a28',5);cutRect(x,y,w,h,on?'#fff':'#2b3044',5);cutRect(x+2,y+2,w-4,h-4,o.color||'#f8c838',4);X.fillStyle='rgba(255,255,255,.4)';X.fillRect(x+6,y+3,w-12,3);
+    X.fillStyle=INK;for(let i=0;i<=s;i++)X.fillRect(dir==='left'?x+w/2-s+i*2-1:x+w/2+s-i*2-1,cy-i-1,2,i*2+2);if(on)UI.cursor(x-3,cy);return UI.hit(id,x-l,y-u,w+l+r,h+u+d,{nofocus:!o.focus,sfx:'paper'});},
 
   // ── bugs and things ──
   /** Animated sprite standing on `foot`. b:{id,gold,uid,hp}. o:{sil,flip,hop,still}. Fainted bugs lie on their backs. */
@@ -84,10 +85,11 @@ const Page={
   grid(s,g,cell){const per=g.cols*g.rows,gap=g.gap||0;let out=-1;s.page=clamp(s.page||0,0,this.pages(g)-1);
     for(let k=0;k<per;k++){const i=s.page*per+k,x=g.x+(k%g.cols)*(g.cw+gap),y=g.y+Math.floor(k/g.cols)*(g.ch+gap);if(i>=g.n&&!g.blanks)continue;cell(i,x,y,g.cw,g.ch,UI.isFocus(g.id+k));if(UI.hit(g.id+k,x,y,g.cw,g.ch,{sfx:'tick'}))out=i;}return out;},
   pages:g=>Math.max(1,Math.ceil(g.n/(g.cols*g.rows))),
-  /** D-pad inside grid() goes strictly cell by cell. Pages turn when you walk off an edge (axis 'x' or 'y'), with the shoulder buttons, or a swipe. Call from update(). */
+  /** D-pad inside grid() goes strictly cell by cell. Pages turn when you walk off an edge, with the shoulder buttons, or a swipe. Call from update().
+   *  axis 'rooms': only on, off the right and the bottom. Left and up lead to what stands there: the team, and the arrows with o.focus. */
   turn(s,g,axis='x'){const per=g.cols*g.rows,pages=this.pages(g),was=String(s._was||''),k=was.startsWith(g.id)&&/^\d+$/.test(was.slice(g.id.length))?+was.slice(g.id.length):-1,col=k%g.cols,row=Math.floor(k/g.cols),have=g.blanks?per:Math.min(per,g.n-s.page*per);let d=0,to=k;
     if(k>=0&&axis==='x'){if(Input.repeat('left')&&col===0){d=-1;to=row*g.cols+g.cols-1;}else if(Input.repeat('right')&&(col===g.cols-1||k===have-1)){d=1;to=row*g.cols;}}
-    if(k>=0&&axis==='y'){if(Input.repeat('up')&&row===0&&s.page>0){d=-1;to=per-g.cols+col;}else if(Input.repeat('down')&&(row===g.rows-1||k+g.cols>=have)&&s.page<pages-1){d=1;to=col;}}
+    if(k>=0&&axis==='rooms'&&s.page<pages-1){if(Input.repeat('down')&&(row===g.rows-1||k+g.cols>=have)){d=1;to=col;}else if(Input.repeat('right')&&col===g.cols-1){d=1;to=row*g.cols;}}
     if(k>=0&&!d)for(const[b,ok,q]of[['left',col>0,k-1],['right',col<g.cols-1&&k+1<have,k+1],['up',row>0,k-g.cols],['down',k+g.cols<have,k+g.cols]])if(ok&&Input.repeat(b))UI.setFocus(g.id+q,s.name);
     if(Input.repeat('l'))d=-1;else if(Input.repeat('r'))d=1;else if(this.swipe(g.x,g.y,g.cols*(g.cw+(g.gap||0)),g.rows*(g.ch+(g.gap||0))))d=this.swipe();
     if(d)this.flip(s,g,d,to);},
@@ -220,7 +222,7 @@ Scenes.register('summary',{
     Page.sheet(8,46,464,354);if(this.back)this.notes(b);else this.front(b);X.restore();
     if(this.back){if(UI.hit('m0',40,56,400,336,{sfx:'tick'}))this.turn();}
     else{if(UI.hit('nick',420,54,44,44))this.rename(b);b.moves.forEach((m,i)=>{if(UI.hit('m'+i,18,238+i*33,444,32,{sfx:'tick'})&&Page.again(this,'m'+i))this.turn();});}
-    if(n>1){if(Page.arrow('prev',2,118,'left'))this.go(-1);if(Page.arrow('next',GW-36,118,'right'))this.go(1);}
+    if(n>1){if(Page.arrow('prev',2,104,'left',{h:72,s:8,reach:[2,5,10,30]}))this.go(-1);if(Page.arrow('next',GW-36,104,'right',{h:72,s:8,reach:[10,5,2,30]}))this.go(1);}
     UI.footer([['a',UI.isFocus('nick')?'Give a nickname':'Turn over'],['b','Back']]);Page.end(this);},
   front(b){const s=statsOf(b),sp=BUGS[b.id],x=232,f=/^m\d$/.test(UI.focus.summary)?+UI.focus.summary[1]:0;
     cutRect(44,56,176,174,'#3b3040',3);cutRect(46,58,172,170,'#fff',2);Page.view(b.id,50,62,164,162,200);X.save();X.beginPath();X.rect(50,62,164,162);X.clip();Page.bug(b,132,202,2.5);X.restore();Page.tape(112,50,40);

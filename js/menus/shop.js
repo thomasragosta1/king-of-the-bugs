@@ -67,13 +67,13 @@ Scenes.register('shop',{
 Scenes.register('hotel',{
   SORTS:{level:(a,b)=>b.lv-a.lv||a.uid-b.uid,type:(a,b)=>BUGS[a.id].type.localeCompare(BUGS[b.id].type)||b.lv-a.lv,number:(a,b)=>BUGS[a.id].no-BUGS[b.id].no||b.lv-a.lv,newest:(a,b)=>b.uid-a.uid},
   enter(){this.page=0;this.held=null;this.sort=-1;this.bye=null;goldDex();UI.setFocus(G.box.length?'g0':'t0','hotel');},
-  get g(){return{id:'g',x:166,y:80,cols:4,rows:4,cw:73,ch:72,gap:3,n:G.box.length+1,blanks:true};},
+  get g(){return{id:'g',x:166,y:94,cols:4,rows:4,cw:73,ch:69,gap:2,n:G.box.length+1,blanks:true};},
   /** Would this team be able to look after you? */
   safe(team){return team.length>0&&(team.some(b=>b.hp>0)||!partyAlive());},
   list(w){return w==='t'?G.party:G.box;},
   update(){if(this.bye&&++this.bye.t>50)this.bye=null;if(Page.busy(this))return;const away=Input.tap&&this.held;
     if(Input.pressed('b')||away){Input.tap=null;Sfx('back');if(this.held)this.held=null;else Scenes.pop();return;}
-    Page.turn(this,this.g,'y');},
+    Page.turn(this,this.g,'rooms');},
   no(msg){Sfx('deny');UI.toast(msg);},
   /** Try a change on copies first, so the rules only need checking in one place. */
   move(fn){const t=G.party.slice(),g=G.box.slice();fn(t,g);if(!this.safe(t)){this.no('Somebody awake has to stay with you.');return false;}G.party=t;G.box=g;this.held=null;Sfx('drop');return true;},
@@ -86,7 +86,7 @@ Scenes.register('hotel',{
     if(G.party.length+G.box.length<2||(h.w==='t'&&!this.safe(l.filter(o=>o!==b)))){this.no('Somebody awake has to stay with you.');return;}
     this.held=null;if(await Page.ask(this,b.gold?`${n} is GOLDEN! Really let it go for ever?`:`Let ${n} go for ever? It will be fine out there.`,['Let it go','Keep it'],{sel:1,colors:['#f0a898','#a8dc98']})!==0)return;
     const c=this.spot(h);l.splice(l.indexOf(b),1);addItem('berry');Sfx('hop');this.bye={b,t:0,x:c[0],y:c[1]};UI.toast(`${n} left you a ${ITEMS.berry.name}.`);},
-  spot(h){return h.w==='t'?[45+(h.i%2)*74,140+(h.i>>1)*102]:[202+(h.i%4)*76,146+(Math.floor(h.i/4)%4)*75];},
+  spot(h){return h.w==='t'?[45+(h.i%2)*74,140+(h.i>>1)*102]:[202+(h.i%4)*75,154+(Math.floor(h.i/4)%4)*71];},
   /** One bug in its place. Rooms are hollow logs, beds are leaves. */
   tenant(b,x,y,w,h,on,held){const up=held?5+Math.round(Math.sin(UI.t*.14)*2):on?Math.max(0,Math.sin(UI.t*.13))*3:0;Page.bug(b,x+w/2,y+h-9,1,{hop:up});TO(b.lv,x+w-6,y+18,20,'#fff','right','body','#2a1c14',1);if(b.gold)Page.star(x+6,y+4);},
   draw(){const held=this.held,g=this.g,n=G.box.length;let act=null;UI.backdrop('#503a5c','#483452');UI.header('BUG HOTEL',n===1?'1 guest':`${n} guests`);
@@ -95,11 +95,11 @@ Scenes.register('hotel',{
     for(let i=0;i<PARTY_MAX;i++){const b=G.party[i],x=10+(i%2)*73,y=72+(i>>1)*102,on=UI.isFocus('t'+i),up=!!held&&held.w==='t'&&held.i===i;cutRect(x,y,71,99,up?'#fff':on?'#f8c838':'#1c3424',5);cutRect(x+3,y+3,65,93,b?mixHex(TYPES[BUGS[b.id].type].col,'#f8f4e0',.62):'#3c6044',4);
       if(b){this.tenant(b,x,y,71,85,on,up);UI.hp(x+8,y+86,55,b.hp/statsOf(b).hp,5);}else T('empty',x+36,y+55,20,'#84ac88','center');if(UI.hit('t'+i,x,y,71,99,{sfx:'tick'}))act=['t',i];}
     // the hotel: a stack of little wooden rooms
-    cutRect(162,76,312,306,'#3b2414',5);cutRect(164,78,308,302,'#a8683a',4);
+    cutRect(162,90,312,292,'#3b2414',5);cutRect(164,92,308,288,'#a8683a',4);
     const at=Page.grid(this,g,(i,x,y,w,h,on)=>{const b=G.box[i],up=!!held&&held.w==='g'&&held.i===i;cutRect(x,y,w,h,up?'#fff':on?'#f8c838':'#5c3418',6);cutRect(x+3,y+3,w-6,h-6,b?mixHex(TYPES[BUGS[b.id].type].col,'#f0dcb0',.6):'#7a4a28',5);X.fillStyle=b?'#d8a848':'#8c5a34';for(let q=0;q<7;q++)X.fillRect(x+8+q*8,y+h-9+(q%3),7,2);if(b)this.tenant(b,x,y,w,h,on,up);});if(at>=0)act=['g',Math.min(at,n)];
     if(!n){UI.panel(198,176,240,104,'card',{bg:'#fff3d0'});H('VACANCIES',318,204,14,Page.RED,'center');wrap('New bugs stay here when your team is full.',210,20).forEach((l,i)=>T(l,318,230+i*22,20,INK,'center'));}
-    if(n<2)T('ROOMS',318,65,20,'#e8c8a8','center','bold');else if(UI.btn('sort',166,43,150,30,this.sort<0?'Sort':'Sort: '+Object.keys(this.SORTS)[this.sort],{size:20})){this.sort=(this.sort+1)%4;G.box.sort(Object.values(this.SORTS)[this.sort]);this.held=null;this.page=0;Sfx('paper');}
-    const pages=Page.pages(g);if(pages>1){if(Page.arrow('pp',326,43,'left',{h:29}))Page.flip(this,g,-1,0);TO(`${this.page+1} / ${pages}`,400,65,20,'#fff','center');if(Page.arrow('pn',438,43,'right',{h:29}))Page.flip(this,g,1,0);}
+    if(n<2)T('ROOMS',318,71,20,'#e8c8a8','center','bold');else if(UI.btn('sort',166,43,102,42,this.sort<0?'Sort':'Sorted by',{size:20,sub:this.sort<0?'':Object.keys(this.SORTS)[this.sort]})){this.sort=(this.sort+1)%4;G.box.sort(Object.values(this.SORTS)[this.sort]);this.held=null;this.page=0;Sfx('paper');}
+    const pages=Page.pages(g);if(pages>1){if(Page.arrow('pp',276,43,'left',{w:70,h:42,s:9,focus:true,reach:[4,8,6,5]}))Page.flip(this,g,-1);TO(`${this.page+1} / ${pages}`,372,71,20,'#fff','center');if(Page.arrow('pn',400,43,'right',{w:70,h:42,s:9,focus:true,reach:[6,8,4,5]}))Page.flip(this,g,1);}
     if(this.bye){const{b,t,x,y}=this.bye;X.globalAlpha=1-t/50;Page.bug(b,x-t*t*.08,y,1,{hop:t*t*.09});X.globalAlpha=1;}
     if(held){const go=(id,x,w,l,o)=>UI.btn(id,x,386,w,40,l,o);if(go('see',10,92,'Look'))act=[held.w,held.i];if(go('send',114,136,held.w==='t'?'Check in':'Join team'))this.send();else if(go('free',262,96,'Let go',{color:'#f0b8a8'}))this.release();else if(go('put',370,100,'Put back'))this.held=null;}
     else{const f=String(UI.focus.hotel),b=f[0]==='t'?G.party[+f.slice(1)]:/^g\d/.test(f)?G.box[this.page*16+ +f.slice(1)]:null;TO(b?`${bugName(b)}  Lv ${b.lv}${b.hp<=0?'  (worn out)':''}`:'Pick a bug up. Put it anywhere.',GW/2,398,20,b&&b.gold?'#f8d860':'#f8f6e8','center','body','#2c1c34',1);UI.footer([['a','Choose'],['b','Back']]);}

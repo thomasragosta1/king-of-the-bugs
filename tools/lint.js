@@ -4,7 +4,7 @@
 //   talk and gifts without await in front of them;
 //   em dashes, and *marks* where they aren't understood;
 //   {he|she} that is broken, or stands where nobody turns it into one of the two;
-//   text smaller than 18, and closed ways that let you through.
+//   text smaller than 18, buttons too small for a thumb, and closed ways that let you through.
 //   node tools/lint.js            exit code 1 if anything is wrong
 const {chromium}=require('playwright');const vm=require('vm'),fs=require('fs'),path=require('path');
 /** Every piece of text in a file: [text, line, the code in front of it with all other texts emptied]. Inside `…${here}…` it goes on looking. */
@@ -58,6 +58,10 @@ const ROOT=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(ROOT,'js'
   // The smallest text is 18. (Under 13 it is in map pixels, which are twice as big. The chunky head font starts at 12.) Letters that are part of a picture, and the caps of keys, may be smaller
   const PICTURE=/^('z'|'REAL STATUE'|k)$/;for(const[f,m]of all(/(?<![\w.$])TO?\(/g)){const s=src[f],a=[];let i=m.index+m[0].length,st=i,d=0,q=null;for(;i<s.length;i++){const c=s[i];if(q){if(c==='\\')i++;else if(c===q)q=null;}else if(c==="'"||c==='"'||c==='`')q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c)){if(!d--)break;}else if(c===','&&!d){a.push(s.slice(st,i).trim());st=i+1;}}a.push(s.slice(st,i).trim());
     const z=/^(\d+)$|\?(\d+):(\d+)$/.exec(a[3]||'');if(z&&a[6]!=="'head'"&&!PICTURE.test(a[0])&&z.slice(1).some(n=>n>12&&n<18))say('TEXT SMALLER THAN 18',f+':'+s.slice(0,m.index).split('\n').length+' '+a[0].slice(0,50));}
+  // A thumb needs 40 units, and an arrow that turns pages 48. Only what is written out as numbers can be read here
+  for(const[f,m]of all(/\b(?:UI\.btn|Page\.arrow)\((?!id[,)])/g)){const s=src[f],a=[''];for(let i=m.index+m[0].length,d=0,q=null;i<s.length;i++){const c=s[i];if(q){if(c===q)q=null;}else if(c==="'"||c==='`')q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c)&&!d--)break;else if(c===','&&!d){a.push('');continue;}a[a.length-1]+=c;}
+    const at=f+':'+s.slice(0,m.index).split('\n').length+' '+a[0];if(m[0][0]==='U'){if(+a[4]<40)say('BUTTON TOO SMALL FOR A THUMB',at+' '+a[4]+' tall');continue;}
+    const o=a[4]||'',n=k=>+(new RegExp('\\b'+k+':(\\d+)').exec(o)||[0,k==='w'?34:44])[1],r=((/reach:\[([\d,]+)\]/.exec(o)||[0,'0,0,0,0'])[1]).split(',').map(Number),w=n('w')+r[0]+r[2],h=n('h')+r[1]+r[3];if(w<46||h<48)say('BUTTON TOO SMALL FOR A THUMB',at+' '+w+' x '+h);}
   // Every way out at the edge of a map, shut: hold the button towards it for two seconds and say A to the words. You have to end up in front of it
   for(const w of await p.evaluate(async()=>{const bad=[];let n=0;Input.mode='keys';for(const id in MAPS)for(const[k,{x,y,dir,to,need,isDoor}]of exitsOf(MAPS[id]).entries())if(need&&!isDoor&&dir){
       const[dx,dy]=DIRS[dir];await Test.start({map:id,x:x-dx,y:y-dy,dir,flags:{woke:1,gotStarter:1,dressed:1},party:[['stag',9]]});Test.fast=false;

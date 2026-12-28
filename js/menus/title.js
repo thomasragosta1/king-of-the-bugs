@@ -464,7 +464,7 @@ Scenes.register('naming',{
     if(Input.pressed('b'))this.del();if(Input.pressed('start'))this.ok();},
   draw(){
     if(this.bug)UI.backdrop();else dusk(.62);UI.header(this.title,this.value.length+' / '+this.max);this.bug?this.tag():this.band();
-    const n=this.suggest.length,sw=(446-(n-1)*8)/n;this.suggest.forEach((s,i)=>{if(UI.btn('s'+i,17+i*(sw+8),152,sw,34,s,{color:'#dff0d0',size:20}))this.value=s.slice(0,this.max);});
+    const n=this.suggest.length,sw=(446-(n-1)*8)/n;this.suggest.forEach((s,i)=>{if(UI.btn('s'+i,17+i*(sw+8),149,sw,40,s,{color:'#dff0d0',size:20}))this.value=s.slice(0,this.max);});
     KEYROWS.forEach((row,j)=>[...row].forEach((ch,i)=>{const c=this.small?ch.toLowerCase():ch;if(UI.btn('k'+ch,17+i*50,196+j*44,46,40,c,{size:26,sfx:' '}))this.add(ch);}));
     const y=332;if(UI.btn('case',17,y,76,42,this.small?'ABC':'abc',{color:'#d8dcf0',size:22}))this.small=!this.small;
     if(UI.btn('space',101,y,96,42,'Space',{color:'#d8dcf0',size:22,sfx:' '}))this.add(' ');

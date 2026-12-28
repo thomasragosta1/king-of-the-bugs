@@ -32,15 +32,15 @@ Scenes.register('dex',{
     if(got){const sx=x+w-23,sy=y+h-22;cutRect(sx,sy,18,17,'#fffaea',5);cutRect(sx+1,sy+1,16,15,this.gold[id]?'#e0a018':'#3c9850',5);Page.glyph('tick',sx+3,sy+4,'#fff',1.5);}},
   draw(){const n=DEX.filter(id=>G.caught[id]).length,foc=UI.focus.dex||'',cur=foc[0]==='b'?this.list[this.page*20+ +foc.slice(1)]:null;let act=-1,go=-1;
     UI.backdrop('#7a3c3c','#703434');UI.header('BUGDEX',n===DEX.length?'COMPLETE! Every last one.':`${n} caught · ${Math.floor(n/DEX.length*100)}%`);
-    this.FILTERS.forEach((f,i)=>{const x=8+i*58,on=this.f===i,foc=UI.isFocus('f'+i),c=TYPES[f]?TYPES[f].col:'#5a6078';cutRect(x,44,56,32,foc?'#f8c838':'#2b1c20',4);cutRect(x+2,46,52,28,on?'#fffaea':mixHex(c,'#101020',.14),3);if(on){X.fillStyle=c;X.fillRect(x+5,69,46,3);}T(f,x+28,65,18,on?INK:'#fff','center');if(UI.hit('f'+i,x,42,56,35,{sfx:'tick'}))go=i;});
+    this.FILTERS.forEach((f,i)=>{const x=8+i*58,on=this.f===i,foc=UI.isFocus('f'+i),c=TYPES[f]?TYPES[f].col:'#5a6078';cutRect(x,44,56,32,foc?'#f8c838':'#2b1c20',4);cutRect(x+2,46,52,28,on?'#fffaea':mixHex(c,'#101020',.14),3);if(on){X.fillStyle=c;X.fillRect(x+5,69,46,3);}T(f,x+28,65,18,on?INK:'#fff','center');if(UI.hit('f'+i,x-1,37,58,41,{sfx:'tick'}))go=i;});
     Page.sheet(8,78,464,322);if(!this.list.length)T('Nothing missing. Go outside!',GW/2,220,22,Page.PEN,'center');
     act=Page.grid(this,this.g,(...a)=>this.cell(...a));
     // the line at the bottom describes whatever is highlighted
     let l='',r='';if(cur){l=DexInfo.secret(cur)?'???':G.seen[cur]?BUGS[cur].name:'Not seen yet';r=G.caught[cur]?`caught ${G.caught[cur]}`:G.seen[cur]?'not caught':'';}
     else if(foc[0]==='f'){const f=this.FILTERS[+foc.slice(1)];l=TYPES[f]?`${f} beats ${TYPES[f].strong.join(' and ')}`:f==='ALL'?DEX.length===100?'All one hundred':`All ${DEX.length} of them`:'The ones you still have to catch';}
     const w=Page.fit(l,24,391,236,22,INK,'left','bold');T(r,34+w,391,20,Page.PEN);
-    if(Page.pages(this.g)>1){if(Page.arrow('pp',332,371,'left',{w:50,h:27}))Page.flip(this,this.g,-1,0);T(`${this.page+1} / ${Page.pages(this.g)}`,401,391,20,INK,'center');if(Page.arrow('pn',420,371,'right',{w:50,h:27}))Page.flip(this,this.g,1,0);}
     UI.footer([['a',foc[0]==='f'?'Show these':'Open'],['b','Back']]);
+    if(Page.pages(this.g)>1){if(Page.arrow('pp',306,370,'left',{w:62,h:50,s:9,reach:[4,2,6,10]}))Page.flip(this,this.g,-1,0);T(`${this.page+1} / ${Page.pages(this.g)}`,390,391,20,INK,'center');if(Page.arrow('pn',412,370,'right',{w:62,h:50,s:9,reach:[6,2,6,10]}))Page.flip(this,this.g,1,0);}
     if(go>=0){this.f=go;this.page=0;this.sift();}else if(act>=0)this.open(act);Page.end(this);},
 });
 
@@ -52,7 +52,7 @@ Scenes.register('dexentry',{
   draw(){const id=this.list[this.i],n=this.list.length,seen=!!G.seen[id];UI.backdrop('#7a3c3c','#703434');UI.header('BUGDEX',DexInfo.no(id));
     X.save();X.translate(this.slide*Math.abs(this.slide),0);Page.sheet(8,46,464,354);this.entry(id,seen);X.restore();
     if(UI.hit('poke',46,58,176,176,{sfx:'pop'})&&seen&&!this.hop){this.hop=36;Sfx('chirp',{r:.7+BUGS[id].base.spd/120});}
-    if(n>1){if(Page.arrow('prev',2,124,'left'))this.go(-1);if(Page.arrow('next',GW-36,124,'right'))this.go(1);}
+    if(n>1){if(Page.arrow('prev',2,110,'left',{h:72,s:8,reach:[2,30,10,40]}))this.go(-1);if(Page.arrow('next',GW-36,110,'right',{h:72,s:8,reach:[10,30,2,40]}))this.go(1);}
     UI.footer([...(seen?[['a','Poke it']]:[]),['b','Back']]);Page.end(this);},
   entry(id,seen){const b=BUGS[id],a=BUGART[id]||{},got=G.caught[id]||0,x=238,secret=DexInfo.secret(id);
     // the photograph
