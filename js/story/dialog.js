@@ -31,7 +31,7 @@ const Dialog={
   len(a){return a.pages[a.i]?a.pages[a.i].join('').replace(/[*~^]/g,'').length:0;},
   finish(v){const a=this.active;this.active=null;if(a.big)Reveal.end(a);Input.edge={};a.res(v);},
   update(){const a=this.active,grip=this.hold();a.t++;if(Reveal.hold(a)){a.n=Math.min(this.len(a),a.n+1);Input.tap=null;return;}const L=this.len(a),last=a.i>=a.pages.length-1,fast=typeof Test!=='undefined'&&Test.fast;
-    if(a.n<L){const o=Math.floor(a.n);a.n=Math.min(L,a.n+this.speed*(grip>12?4:1));if(Math.floor(a.n)>o&&a.t%4===0)Sfx('blip',{r:a.v});if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast){a.n=L;Input.tap=null;if(!fast)return;}}
+    if(a.n<L){const o=Math.floor(a.n);a.n=Math.min(L,a.n+this.speed*(grip>12?4:1));if(Math.floor(a.n)>o&&a.t%4===0&&a.pages[a.i].join('').trim())Sfx('blip',{r:a.v});if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast){a.n=L;Input.tap=null;if(!fast)return;}}
     if(a.n<L)return;
     if(a.choices&&last){const ch=a.choices;if(fast){this.finish(Test.pick(a));return;}a.up=(a.up||0)+1; // how long the answers have been up. Somebody hurrying through the talk hasn't chosen yet: no press counts for the first quarter of a second, and none after that until the presses stop coming
       const press=Input.pressed('a')||Input.pressed('b')||Input.tap,early=press&&(a.up<=15||a.up-(a.rush||-99)<=18);if(early)a.rush=a.up;
@@ -43,7 +43,7 @@ const Dialog={
       // B takes the way out if there is one. If not, it moves to the last answer, which is usually the no.
       if(Input.pressed('b')&&!early){if(a.cancel!==undefined){Sfx('back');this.finish(a.cancel);}else if(a.sel!==ch.length-1){a.sel=ch.length-1;Sfx('tick');}else Sfx('deny');}return;}
     a.hold++;if(Input.pressed('a')||Input.pressed('b')||Input.tap||fast||(a.auto&&a.hold>a.auto)||(grip>20&&a.hold>6)){Input.tap=null;if(last){if(!a.auto)Sfx('next');this.finish();}else{a.i++;a.n=0;a.hold=0;Sfx('next');}}},
-  draw(){const a=this.active;if(a.big)Reveal.draw(a);const h=100,y=GH-h-8;let x=8,w=GW-16;if(a.pages.length&&(a.pages[0].length>1||a.pages[0][0]!=='')){
+  draw(){const a=this.active;if(a.big)Reveal.draw(a);const h=100,y=GH-h-8;let x=8,w=GW-16;if(a.pages.length&&(!a.choices||a.pages[0].length>1||a.pages[0][0]!=='')){   // no words: only the answers. Nobody waits for a press on an empty screen
       if(a.style==='card'){X.fillStyle='rgba(8,8,16,.75)';X.fillRect(0,0,GW,GH);}
       UI.panel(x,y,w,h,'box');let tx=x+22;if(a.pic){const px=x+12,py=y+10;cutRect(px,py,80,80,'#262a3c',4);cutRect(px+2,py+2,76,76,'#b8d0e8',3);this.pic(a.pic,px+2,py+2,a);tx=x+104;}
       if(a.who){const nw=textW(a.who,18,'bold')+24,nx=a.pic?x+100:x+14;cutRect(nx,y-13,nw,24,'#262a3c',4);cutRect(nx+2,y-11,nw-4,20,(FRAMES[Opts.frame]||FRAMES[0])[0],3);T(a.who,nx+nw/2,y+5,18,'#fff','center','bold');}

@@ -829,7 +829,7 @@ async function quietNight(s){
   s.sfx('powerdown');s.quiet(true);C9.darkTo=1;await s.pan(10,5,50);await s.wait(40);await s.camBack(30);
   if(G.swarm&&G.swarm.length){World.spawnFollower();fan9();const sw=World.tail.filter(f=>/^swarm/.test(f.id));for(const f of sw){f.moving=false;f.px=f.x*TS;f.py=f.y*TS;f.dir='up';f.hidden=true;}
     await s.all(...sw.map(async(f,i)=>{await new Promise(r=>Script.waits.push({n:Test.fast?1:i*5+1,res:r}));f.hidden=false;for(let k=14;k>=0;k--){f.z=k*k*.3;await new Promise(r=>Script.waits.push({n:1,res:r}));}s.sfx('tick',{v:.3});World.burst(f.px+8,f.py+13,'dust',3,{c:'#b8b0d0',v:.5});}));}
-  s.face('winks','player');await s.say('winks','         ');await s.wait(20);s.face('winks','up');await s.wait(14);s.face('winks','left');await s.wait(14);s.face('winks','down');await s.wait(20);
+  s.face('winks','player');await s.say('winks','\u00a0'.repeat(70),{auto:70});await s.wait(20);s.face('winks','up');await s.wait(14);s.face('winks','left');await s.wait(14);s.face('winks','down');await s.wait(20);
   await s.say('fax9','*PLEASE SEE CLAUSE 9: "THE BUYER IS ALSO A NOISE."*');await s.wait(40);
   // something the size of a pea
   await s.pan(14,9,30);const box=World.objs.find(o=>o.type==='ch09_kingbox');for(let i=0;i<3;i++){if(box)box.hurt=true;await s.wait(10);if(box)box.hurt=false;await s.wait(18);}
