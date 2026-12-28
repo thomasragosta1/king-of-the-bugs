@@ -30,12 +30,14 @@ const HANDS={
 /** The ship can't go all the way to the edge */
 const reach=x=>Math.max(17,Math.min(219,x));
 const WHO={clumsy:{late:25,off:12,margin:2,greed:0,slip:.2,lean:0,ease:.8},normal:{late:15,off:6,margin:-1,greed:0,slip:.1,lean:.3,ease:.7},good:{late:9,off:3,margin:-4,greed:3,slip:.03,lean:.8,ease:.55},plain:{late:15,off:6,margin:-1,greed:0,slip:.3,lean:.3,ease:.7,plain:true},careful:{late:9,off:3,margin:-4,greed:3,slip:0,half:0,care:1,lean:.8,ease:.55}};
+/** The cow is standing on it */
+const hides=(w,B)=>o=>o.k!=='cow'&&o.z<4&&w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<B.COWR);
 /** Somebody who knows how it works. Every frame: [where to fly or null, button down?] */
-function brain(P,w,B,r){const hist=[],R=P.late,E=P.off,u=()=>r()*2-1,care=P.care||.95,SEE=B.LAMP+B.GRAB,T_=k=>w.things.find(o=>o.k===k),hid=o=>o.k!=='cow'&&w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<B.COWR);
+function brain(P,w,B,r){const hist=[],R=P.late,E=P.off,u=()=>r()*2-1,care=P.care||.95,SEE=B.LAMP+B.GRAB,T_=k=>w.things.find(o=>o.k===k),hid=hides(w,B);
   let mode='think',T=null,D=null,aim=0,press=false,wait=0,miss=0,nerve=0,side=1,pause=0,late=R;const aimAt=x=>reach(x+u()*E*Math.pow(.6,miss)),judge=()=>{nerve=u()*E*.8;late=Math.round(R*(1+u()*.35));},there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35;
   return()=>{const m=w.man,got=w.ev.includes('got');hist.push({fx:m.x,fs:m.s,ft:m.t,held:w.held,x:w.x,hang:w.held||w.had,hx:w.had?w.had.x:0,hv:w.had?w.had.vx:0,hz:w.had?w.had.z:0,lean:w.held?w.held.lean:0,cam:m.cam});if(hist.length>60)hist.shift();const s=hist[Math.max(0,hist.length-1-late)];let to=null;
-    const run=B.RUN+B.MORE*w.got,blind=/^(hug|bonk|bed|up)$/.test(s.fs),near=x=>s.cam>P.greed||!blind&&Math.abs(s.fx-x)+nerve<SEE+P.margin+(s.fs==='run'?run*R*.9:0),blindFor=()=>s.fs==='hug'?B.HUG-s.ft-R:s.fs==='bonk'?B.BONK-s.ft-R:s.fs==='bed'?1e6:s.fs==='up'?B.BED-s.ft-R:0;
-    const have=(x,fl)=>{let b=blindFor(),fx=s.fx,q=0;if(b>1e5)return B.BED+B.OH+Math.max(0,(Math.abs(fx-x)-SEE)/run);if(b>fl)q=b-fl;else{const idle=Math.max(0,fl-Math.max(0,b)-B.LOOK);if(/^(on|run|see)$/.test(s.fs))fx=m.to||fx;fx=Math.max(B.DOOR,fx-idle*B.WALK);}return q+B.OH+Math.max(0,(Math.abs(fx-x)-SEE)/run);};
+    const run=B.RUN+B.MORE*w.got,blind=/^(hug|bonk|bed|up)$/.test(s.fs),near=x=>s.cam>P.greed||!blind&&Math.abs(s.fx-x)+nerve<SEE+P.margin+(s.fs==='run'?run*R*.9:0),blindFor=()=>s.fs==='hug'?B.HUG-s.ft-R:s.fs==='bonk'?B.BONK-s.ft-R:s.fs==='bed'?1e6:s.fs==='up'?w.bed-s.ft-R:0;
+    const have=(x,fl)=>{let b=blindFor(),fx=s.fx,q=0;if(b>1e5)return w.bed+B.OH+Math.max(0,(Math.abs(fx-x)-SEE)/run);if(b>fl)q=b-fl;else{const idle=Math.max(0,fl-Math.max(0,b)-B.LOOK);if(/^(on|run|see)$/.test(s.fs))fx=m.to||fx;fx=Math.max(B.DOOR,fx-idle*B.WALK);}return q+B.OH+Math.max(0,(Math.abs(fx-x)-SEE)/run);};
     const fl=x=>Math.abs(w.x-x)<5?0:Math.abs(w.x-x)/2.1+22,need=(o,d)=>(B.UP-Math.max(0,o.z-(o.z>0?B.CHUTE*d:0)))/B.RISE*(1.08+E*.006)+B.GROW;
     if(mode==='think'&&pause>0){pause--;return[null,false];}
     if(mode==='think'){press=false;const left=w.things.filter(o=>o.p&&!o.gone),free=left.filter(o=>!hid(o)),cow=T_('cow');let best=1e9,plan=null;
@@ -62,17 +64,26 @@ function brain(P,w,B,r){const hist=[],R=P.late,E=P.off,u=()=>r()*2-1,care=P.care
 function hope(P,w,B,r){let mode='think',T=null,aim=0,wait=0;return()=>{const got=w.ev.includes('got');if(mode==='think'){T=w.things.filter(o=>o.p&&!o.gone).sort((a,b)=>Math.abs(a.x-w.x)-Math.abs(b.x-w.x))[0];aim=T.x+(r()*2-1)*P.off;mode='fly';}
   if(mode==='fly'){if(Math.abs(w.x-aim)<3.5&&Math.abs(w.v)<.35){mode='hold';wait=0;}return[aim,false];}
   if(got||++wait>B.UP+110){mode='think';return[null,false];}return[null,true];};}
+/** The first night of somebody who lets go. Takes the nearest parcel, lets go when he comes near, waits until he is gone, comes back; carries the cow out of the way. It never comes to mind that he can be sent somewhere.
+ *  P.green: hasn't seen him do it yet. Holds on until the camera comes up, and then it takes a fifth to nearly half a second to understand */
+function dodge(P,w,B,r){const hist=[],hid=hides(w,B),n=()=>(r()+r()+r()+r()-2)*1.2,cow=w.things.find(o=>o.k==='cow');let mode='think',T=null,wait=18,aim=0,safe=0,goal=0,had=0,green=P.green?12+Math.floor(r()*16):0,seen=0;const judge=()=>{safe=B.LAMP+B.GRAB+6+n()*6;};judge();
+  return()=>{const m=w.man;hist.push({x:m.x,s:m.s,t:m.t,cam:m.cam,held:w.held,hx:w.held?w.held.x+w.held.vx*P.late*.5:0,o:w.held?Math.abs(w.held.x-w.x):0,lean:w.held?w.held.lean:0});if(hist.length>60)hist.shift();const s=hist[Math.max(0,hist.length-1-P.late)],near=x=>!/^(hug|bonk|bed)$/.test(s.s)&&!(s.s==='up'&&s.t<66)&&Math.abs(s.x-x)<safe+(s.s==='run'?P.late*1.2:0),think=(k=18)=>{mode='think';wait=k;judge();return[null,false];};
+    if(mode==='think'){if(--wait>0)return[null,false];const free=w.things.filter(o=>o.p&&!o.gone&&!hid(o)).sort((a,b)=>Math.abs(a.x-w.x)-Math.abs(b.x-w.x));let o=free[0];if(o&&near(o.x))o=free.filter(o=>!near(o.x)).sort((a,b)=>Math.abs(b.x-s.x)-Math.abs(a.x-s.x))[0];if(free.length&&!o||!free.length&&near(cow.x))return think(8);
+      T=o||cow;goal=s.x<cow.x?205:35;aim=reach(T.x+n()*P.off);mode='fly';return[null,false];}
+    if(mode==='fly'){if(Math.abs(w.x-aim)<3&&Math.abs(w.v)<.35){if(near(w.x))return think(10);mode='hold';wait=0;judge();had=w.got;}return[aim,false];}
+    wait++;if(w.got>had)return think(P.late+18);if(green){if(m.cam&&++seen>=green){green=0;return think(30);}}else if(near(w.x)||s.cam)return think();if(wait>B.GROW+P.late+12&&s.held!==T&&w.held!==T)return think();
+    if(T===cow){if(T.z>14&&Math.abs(w.x-goal)<8)return think();return[T.z>10?goal:null,true];}return[s.lean?w.x+s.lean*8:s.held===T&&s.o>5?s.hx:null,true];};}
 /** Hammers a rhythm. fly: from one parcel to the next */
 const hammer=(beat,fly)=>(P,w,B)=>()=>{const g=w.things.filter(o=>o.p&&!o.gone).sort((a,b)=>Math.abs(a.x-w.x)-Math.abs(b.x-w.x))[0];return[fly?g.x:null,w.t%beat<beat*.6];};
 /** "Timing hits" off: he only moves while it is light, so there is all the time in the world to think */
-function calm(P,w,B,r){let mode='think',aim=0,T=null,wait=0,D=null;const T_=k=>w.things.find(o=>o.k===k),aimAt=x=>reach(x+(r()*2-1)*P.off),there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35,hid=o=>w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<B.COWR);
+function calm(P,w,B,r){let mode='think',aim=0,T=null,wait=0,D=null;const T_=k=>w.things.find(o=>o.k===k),aimAt=x=>reach(x+(r()*2-1)*P.off),there=a=>Math.abs(w.x-a)<3.5&&Math.abs(w.v)<.35,hid=hides(w,B),under=()=>w.things.find(o=>o.p&&!o.gone&&hid(o));let U=null;
   return()=>{const got=w.ev.includes('got'),shy=w.ev.includes('shy');
     if(mode==='think'){if(++wait<=P.late)return[null,false];wait=0;const f=w.man.x,free=w.things.filter(o=>o.p&&!o.gone&&!hid(o)).sort((a,b)=>Math.abs(b.x-f)-Math.abs(a.x-f)),o=free[0];
-      if(o&&Math.abs(o.x-f)-B.LAMP-B.GRAB>(B.UP-o.z)*.66-20){T=o;aim=aimAt(o.x);mode='fly';}else if(Math.abs(T_('cow').x-f)>B.LAMP+B.GRAB+10&&(!free.length||hid(T_('p2'))&&!T_('p2').gone)){D=T_('cow');aim=aimAt(D.x);mode='flycow';}else{aim=(o?o.x:f)<120?B.W-22:20;if(Math.abs(aim-f)<40)aim=B.W-aim;T=null;mode='fly';}}
+      if(o&&Math.abs(o.x-f)-B.LAMP-B.GRAB>(B.UP-o.z)*.66-20){T=o;aim=aimAt(o.x);mode='fly';}else if(Math.abs(T_('cow').x-f)>B.LAMP+B.GRAB+10&&(!free.length||under())){D=T_('cow');U=under()||null;aim=aimAt(D.x);mode='flycow';}else{aim=(o?o.x:f)<120?B.W-22:20;if(Math.abs(aim-f)<40)aim=B.W-aim;T=null;mode='fly';}}
     if(mode==='fly'){if(there(aim)||Math.abs(aim-w.x)<3){mode='hold';wait=0;return[null,true];}return[aim,false];}
     if(mode==='hold'){if(shy||got||++wait>500||T&&wait>P.late&&w.held!==T){mode='think';wait=0;return[null,false];}return[null,true];}
     if(mode==='flycow'){if(there(aim)){mode='cow';wait=0;return[null,true];}return[aim,false];}
-    if(shy||++wait>P.late&&w.held!==D||Math.abs(D.x-T_('p2').x)>40){mode='think';wait=0;return[null,false];}return[D.z>12?w.man.x<D.x?B.W-26:30:null,true];};}
+    if(shy||++wait>P.late&&w.held!==D||U&&Math.abs(D.x-U.x)>40){mode='think';wait=0;return[null,false];}return[D.z>12?w.man.x<D.x?B.W-26:30:null,true];};}
 
 // ── the page around it, in a browser ──
 async function page(){
@@ -107,10 +118,10 @@ const N=+A.nights||400,SEED=+A.seed||7,g=load(),sc=g.SCENE,I=g.Input;if(!sc)thro
 Math.random=seeded(SEED);if(A.set)for(const q of A.set.split(',')){const[k,v]=q.split('=');sc.rules[k]=+v;}
 /** One night. n: how many came before it */
 function night(mind,P,hand,i,o={}){const r=seeded(i*7919+SEED*13);Math.random=seeded(i*104729+SEED);g.Opts.timing=!o.calm;g.RESULT=null;I.releaseAll();I.edge={};I.hold=null;const s=Object.create(sc);s.t=0;s.enter({must:true});if(o.n){s.n=o.n;s.begin();}const w=s.w;if(o.at!==undefined)w.x=w.things[o.at].x;
-  const B=sc.rules,think=mind(P,w,B,r),L={by:{},cam:0};while(!w.over&&w.t<20000){const[to,on]=think();HANDS[hand](I,w,B,to,on);s.t++;s.update();I.endFrame();for(const e of w.ev)L.by[e]=(L.by[e]||0)+1;if(o.log)o.log(w);}
+  const B=sc.rules,think=mind(P,w,B,r),L={by:{},cam:0};while(!w.over&&w.t<20000){const[to,on]=w.t<(o.down||0)?[null,true]:w.t<(o.down||0)+4?[null,false]:think();HANDS[hand](I,w,B,to,on);s.t++;s.update();I.endFrame();for(const e of w.ev)L.by[e]=(L.by[e]||0)+1;if(o.log)o.log(w);}
   L.win=w.over==='win';L.over=w.over;L.sec=w.t/60;L.got=w.got;L.score=L.win?s.score():0;L.pulls=w.pulls;while(L.win&&!g.RESULT){s.t++;s.update();}L.result=g.RESULT;return L;}
 const pct=x=>(100*x).toFixed(x>0&&x<.1?1:0)+'%',avg=(l,f)=>l.length?l.reduce((s,q)=>s+f(q),0)/l.length:0;
-if(A.one){let was='';night(A.one==='calm'?calm:brain,A.one==='calm'?{late:90,off:12}:WHO[A.one]||WHO.normal,A.taps?'taps':'keys',+A.i||3,{calm:A.one==='calm',log:w=>{const h=w.held,q=[w.man.s,h?h.k:'-',w.lit>=8?'light':'dark',w.got].join(' ');if(q!==was||w.ev.length){console.log(String(w.t).padStart(5),'ship',w.x.toFixed(0).padStart(4),'he',w.man.x.toFixed(0).padStart(4),q.padEnd(24),w.ev.join(' '));was=q;}}});process.exit();}
+if(A.one){let was='';night({calm,dodge,hope}[A.one]||brain,A.one==='calm'?{late:90,off:12}:WHO[A.one]||WHO.normal,A.taps?'taps':'keys',+A.i||3,{calm:A.one==='calm',n:+A.n||0,log:w=>{const h=w.held,q=[w.man.s,h?h.k:'-',w.lit>=8?'light':'dark',w.got].join(' ');if(q!==was||w.ev.length){console.log(String(w.t).padStart(5),'ship',w.x.toFixed(0).padStart(4),'he',w.man.x.toFixed(0).padStart(4),q.padEnd(24),w.ev.join(' '));was=q;}}});process.exit();}
 let bad=0;const rule=(ok,t,why)=>{if(!ok)bad++;console.log((ok?'  ok     ':'  WRONG  ')+t+'  ('+why+')');},T={},t0=Date.now();
 console.log('player     hand   wins   photo  dawn   won after  lost after  score 10/50/90%   3 pulls  slips / caught in the air');
 const row=(name,mind,P,hand,o={},n=N)=>{const l=[];for(let i=1;i<=n;i++)l.push(night(mind,P,hand,i,o));const W=l.filter(q=>q.win),X=l.filter(q=>!q.win),S=W.map(q=>q.score).sort((a,b)=>a-b),q=u=>S.length?S[Math.floor(u*(S.length-1))]:'-';

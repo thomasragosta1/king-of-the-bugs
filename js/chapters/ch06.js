@@ -198,30 +198,31 @@ const BEAM={W:240,FLOOR:184,UP:92,         // the field, the grass, how high the
   ANTS:.08,KICK:2.4,EVERY:62,LEAN:26,     // the ants row for home (the farm!). The pink one leans, then jumps
   ACC:.16,FAST:2.6,LOADED:.9,DRAG:.93,     // the ship: thrust, top speed dark and lit, glide
   FALL:.16,CHUTE:.15,                      // things fall, parcels sail
-  LAMP:16,RUN:1.15,MORE:.08,WALK:1,         // his lamp, his legs (faster with every parcel you have)
-  BED:80,OH:16,LOOK:50,ON:60,HUG:130,BONK:60,CAM:13,LOWER:.33,   // up and out of the house, "!", looking round, how long he goes on in the dark, hugging a cow, a parcel on the head, raising the camera, and how slowly it sinks again
-  NIGHT:2820,DOOR:25};
-const BEAM_AT={p0:207,p1:60,p2:134,cow:134,low:93,big:172};
+  LAMP:16,RUN:1.15,MORE:.18,WALK:1,         // his lamp, his legs (faster with every parcel you have)
+  BED:80,NAP:55,OH:16,LOOK:50,ON:60,HUG:130,PAT:36,BONK:60,CAM:18,LOWER:.33,   // up and out of the house (after the first night he sleeps lighter), "!", looking round, how long he goes on in the dark, hugging a cow (and patting her before he goes), a parcel on the head, raising the camera, and how slowly it sinks again
+  NIGHT:2820,DOOR:25,STAY:12};               // when it gets light, his front door, how long a finger stays before the light goes on
+const BEAM_AT={spots:[84,134,207],low:58,big:172};     // where parcels lie: by the house, in the middle, far out. What else stands there goes in between
 /** How wide the light is, z above the grass */
 const beamWide=z=>lerp(BEAM.GRAB,BEAM.TOP,clamp(z/BEAM.UP,0,1));
-/** A new night. n: how many there were before. The first one always has the gnome and the hay. */
-function beamNight(n=0,calm=false){const j=q=>Math.round(rnd(-q,q)),b=BEAM_AT.cow+j(8),P=(i,x)=>({k:'p'+i,p:true,i,x});
-  return{t:0,calm,x:b,v:0,lit:0,held:null,had:null,wait:false,got:0,pulls:0,over:'',ev:[],
+/** A new night. The first one is always the same: brown by the house, pink under the cow, blue far out, the gnome and the hay. After that everything is dealt anew: who lies where, and on whom she stands. */
+function beamNight(dealt=false,calm=false){const j=q=>Math.round(rnd(-q,q)),at=BEAM_AT.spots.map((x,i)=>x+j(i===1?8:5)),who=[0,2,1],c=dealt?rint(0,2):1;if(dealt)for(let i=2;i>0;i--){const k=rint(0,i);[who[i],who[k]]=[who[k],who[i]];}
+  const P=i=>{const q=who.indexOf(i);return{k:'p'+i,p:true,i,x:at[q]-(q===c?9:0)};};                       // under her, but a corner looks out behind
+  return{t:0,calm,bed:dealt?BEAM.NAP:BEAM.BED,x:at[1],v:0,lit:0,held:null,had:null,wait:true,got:0,pulls:0,over:'',ev:[],
     man:{x:BEAM.DOOR,s:'bed',t:0,cam:0,to:0,at:null,d:1},
-    things:[P(0,BEAM_AT.p0+j(6)),P(1,BEAM_AT.p1+j(4)),P(2,b),{k:n?pick(['gnome','mail','flower']):'gnome',x:BEAM_AT.low+j(3)},{k:n?pick(['hay','tent']):'hay',x:BEAM_AT.big+j(4)},{k:'cow',x:b}].map(o=>Object.assign(o,{z:0,vx:0,vz:0,moved:false,lean:0,kt:0}))};}
+    things:[P(0),P(1),P(2),{k:dealt?pick(['gnome','mail','flower']):'gnome',x:BEAM_AT.low+j(3)},{k:dealt?pick(['hay','tent']):'hay',x:BEAM_AT.big+j(4)},{k:'cow',x:at[c]}].map(o=>Object.assign(o,{z:0,vx:0,vz:0,moved:false,lean:0,kt:0}))};}
 /** The cow is standing over it */
-const beamHid=(w,o)=>o.k!=='cow'&&w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<BEAM.COWR);
+const beamHid=(w,o)=>o.k!=='cow'&&o.z<4&&w.things.some(q=>q.k==='cow'&&q!==w.held&&q.z<4&&Math.abs(q.x-o.x)<BEAM.COWR);
 /** One frame of it. ax: -1 to 1, on: the button is down. What happened is in w.ev, for the ears. */
 function beamStep(w,ax,on){
   if(w.over)return;const B=BEAM,m=w.man,say=e=>w.ev.push(e);w.t++;
-  if(!on)w.wait=false;if(w.wait)on=false;                              // a parcel is in, or (calm) the light went out by itself: let go first
+  if(!on)w.wait=false;if(w.wait)on=false;                              // the night has just begun, a parcel is in, or (calm) the light went out by itself: let go first
   // the ship
   const top=w.lit?B.LOADED:B.FAST;w.v=clamp(w.v+ax*B.ACC,-B.FAST,B.FAST);if(Math.abs(ax)<.1)w.v*=B.DRAG;if(Math.abs(w.v)>top)w.v+=(Math.sign(w.v)*top-w.v)*.3;
   w.x+=w.v;if(w.x<16||w.x>B.W-20){w.x=clamp(w.x,16,B.W-20);w.v=0;}
   // the light
   const drop=()=>{if(w.held){w.held.vz=0;w.held.lean=0;w.held=null;}};
   if(on){if(!w.lit)say('on');w.lit++;}else{if(w.lit)say('off');drop();w.lit=0;w.had=null;}
-  const L=w.lit>=B.GROW;
+  let L=w.lit>=B.GROW;
   if(L&&!w.held){let best=null,bd=99;for(const o of w.things){if(o.gone||w.had&&w.had!==o||m.s==='hug'&&m.at===o||beamHid(w,o))continue;const d=Math.abs(o.x-w.x);if(d<=beamWide(o.z)+(o.k==='cow'?B.COWR-B.GRAB:0)&&d<bd){bd=d;best=o;}}   // one thing for each time the light goes on. What slips out can be caught again on the way down
     if(best){if(best.p&&w.had!==best)w.pulls++;w.had=w.held=best;best.vz=0;best.vx*=.5;best.kt=0;best.hat=false;say(best.z>2?'again':'grab');}}
   const h=w.held;
@@ -232,25 +233,26 @@ function beamStep(w,ax,on){
     let d=Math.abs(h.x-w.x);if(w.calm&&d>wide){h.x=w.x+Math.sign(h.x-w.x)*wide;d=wide;}
     if(d>wide+B.SLIP){drop();say('slip');}
     else{h.z=Math.min(B.UP,h.z+(cow?B.COWUP:B.RISE)*(1-(1-B.EDGE)*Math.min(1,d/wide)));if(!h.p&&h.z>14&&!h.moved){h.moved=true;say('joke');}
-      if(h.p&&h.z>=B.UP){h.gone=true;w.held=null;w.got++;w.last=h.i;w.lit=0;w.had=null;w.wait=true;say('got');if(w.got===3){w.over='win';return;}}}}
+      if(h.p&&h.z>=B.UP){h.gone=true;w.held=null;w.got++;w.last=h.i;w.lit=0;w.had=null;w.wait=true;L=false;say('got');if(w.got===3){w.over='win';return;}}}}
   // what comes down
-  for(const o of w.things){if(o===w.held||o.gone||o.z<=0||w.calm&&o.p||m.s==='bonk'&&m.at===o)continue;o.vx*=.94;o.x=clamp(o.x+o.vx*(o.p?.3:1),14,B.W-12);o.vz=o.p?Math.min(B.CHUTE,o.vz+.05):o.vz+B.FALL;o.z-=o.vz;
+  for(const o of w.things){if(o===w.held||o.gone||o.z<=0||m.s==='bonk'&&m.at===o)continue;if(w.calm&&o.p){o.x+=(clamp(o.x,16,B.W-20)-o.x)*.1;continue;}o.vx*=.94;o.x=clamp(o.x+o.vx*(o.p?.3:1),14,B.W-12);o.vz=o.p?Math.min(B.CHUTE,o.vz+.05):o.vz+B.FALL;o.z-=o.vz;
     if(o.p&&!o.hat&&o.z<24&&o.z>12&&Math.abs(o.x-m.x)<9&&/^(look|walk|on|run|see)$/.test(m.s)){m.s='bonk';m.t=0;m.cam=0;m.at=o;o.hat=true;o.x=m.x;o.z=20;say('bonk');}   // right on his nightcap, where it stays for a moment
     if(o.z<=0){say(o.vz>1?'thud':'land');o.z=o.vz=o.vx=0;o.sq=10;}}
   // the farmer. He runs to the light, not through the dark, and he can't leave a thing where it doesn't belong
   const run=(B.RUN+B.MORE*w.got)*(w.calm?.5:1),go=(s,t=0)=>{m.s=s;m.t=t;},walk=(to,v)=>{const d=to-m.x;if(Math.abs(d)>.5)m.d=Math.sign(d);m.x+=Math.sign(d)*Math.min(v,Math.abs(d));};
   if(!w.calm||L){m.t++;                                                // calm: he only moves while it is light
     if(m.s==='bed'){if(L){go('up');say('up');}}
-    else if(m.s==='up'){if(m.t>B.BED){go(L?'see':'look');if(L)say('see');}}
-    else if(m.s==='bonk'||m.s==='hug'){if(m.t>(m.s==='hug'?B.HUG:B.BONK)){m.at=null;go(L?'see':'look',L?0:20);if(L)say('see');}}
-    else{const near=L&&Math.abs(w.x-m.x)<B.LAMP+B.GRAB;
-      if(near&&w.calm){w.lit=0;w.had=null;w.wait=true;drop();say('shy');return;}
+    else if(m.s==='up'){if(m.t>w.bed){go(L?'see':'look');if(L)say('see');}}
+    else if(m.s==='bonk'||m.s==='hug'){if(m.s==='hug'&&m.t===B.HUG-B.PAT)say('pat');if(m.t>(m.s==='hug'?B.HUG:B.BONK)){m.at=null;go(L?'see':'look',L?0:20);if(L)say('see');}}
+    else{const near=L&&m.s!=='see'&&Math.abs(w.x-m.x)<B.LAMP+B.GRAB;    // first "!", then the camera
       if(near){m.d=Math.sign(w.x-m.x)||1;if(!m.cam)say('cam');m.cam++;}else if(m.cam){m.cam=Math.max(0,m.cam-B.LOWER);if(!m.cam)say('phew');}
+      if(m.cam>=B.CAM&&w.calm){w.lit=0;w.had=null;w.wait=true;drop();say('shy');return;}   // calm: the light is quicker than he is, always
       if(m.cam>=B.CAM){w.over='seen';w.shot=w.held?w.held.k:'';say('photo');return;}
       if(L){m.to=w.x;if(m.s==='look'||m.s==='walk'){go('see');say('see');}else if(m.s==='on')m.s='run';else if(m.s==='see'&&m.t>B.OH)go('run');}
       else if(m.s==='see'||m.s==='run')go('on');else if(m.s==='on'&&(m.t>B.ON||Math.abs(m.to-m.x)<2))go('look');else if(m.s==='look'&&m.t>B.LOOK)go('walk');
       if((m.s==='run'||m.s==='on')&&!near)walk(m.to,run);else if(m.s==='walk')walk(B.DOOR,B.WALK);
       const o=w.things.find(o=>o.moved&&o.z<14&&o!==w.held&&Math.abs(o.x-m.x)<9);if(o){o.moved=false;m.cam=0;m.at=o;m.d=Math.sign(o.x-m.x)||m.d;if(o.k==='cow')o.d=-m.d;go('hug');say(o.k==='cow'?'hug':'fix');}}}
+  else if(m.cam)m.cam=Math.max(0,m.cam-B.LOWER);
   if(!w.calm&&w.t>=B.NIGHT){w.over='dawn';w.shot='';say('dawn');}
 }
 const cowArt=(f=0,chew=0,st=flag('ch06_cow'))=>art('cow'+f+chew+(st?1:0),34,24,p=>{const W=ramp('#f4f0e8');p.limb([[9,10],[24,10]],7,7,W);[8,12,21,25].forEach((x,i)=>{const d=f?((i&1)===(f&1)?1:-1):0,u=f&&d>0?1:0;p.rect(x+d,16,2,7-u,W[1]);p.rect(x+d,21-u,2,2,'#4a3a34');});p.ell(13,8,3.4,3,'#4a3c40');p.ell(22,12,3,2.4,'#4a3c40');p.ell(19,5,2,1.4,'#4a3c40');p.ball(29,8,4,3.6,W);p.rect(30,9,4,3,'#f0a8a0');p.set(29,7,'#201820');p.set(31,10,'#a05858');if(chew)p.rect(29,12,5,2,'#d88880');p.rect(26,4,2,2,'#4a3c40');p.rect(31,4,1,2,'#d8c8a0');p.line(3,8,1,16,W[1]);p.rect(15,17,5,2,'#f0a8a0');p.outline();if(st){p.ring(16,11,4.4,4,'#3880d0',1);p.rect(11,10,11,3,'#f4f0e8');p.rect(12,11,9,1,'#3880d0');}});
@@ -306,13 +308,15 @@ Scenes.register('ch06_crane',{
   enter(a){Object.assign(this,{must:!!(a&&a.must),n:0,said:{},line:'',lt:999,lit:flag('ch06_crane')?99:0});Music('night');this.begin();this.say('start');},
   leave(){S.mapMusic();},
   /** A new night */
-  begin(){Object.assign(this,{w:beamNight(this.n++,Opts.timing===false),mode:'fly',mt:0,stay:0,finger:false,fx:[],paper:null,sway:0,sink:0});},
-  async pause(){Sfx('open');const c=await Dialog.choose('eng','Giving up? Then the parcels will have to *walk*.',['Keep going','Stop'],{cancel:0});if(c===1)Scenes.pop({win:false,score:0});},
+  begin(){Object.assign(this,{w:beamNight(!!this.n++||!this.must,Opts.timing===false),mode:'fly',mt:0,fx:[],paper:null,sway:0,sink:0});this.anew();},
+  /** Whatever is down now was meant for something else: it has to come up before it counts */
+  anew(){this.w.wait=true;Object.assign(this,{stay:0,finger:false,old:true});},
+  async pause(){Sfx('open');const c=await Dialog.choose('eng','Giving up? Then the parcels will have to *walk*.',['Keep going','Stop'],{cancel:0});if(c===1)Scenes.pop({win:false,score:0});else this.anew();},
   say(k){let l=RADIO[k];const n=this.said[k]||0;if(!l||n>=(Array.isArray(l)?l.length:1))return;this.said[k]=n+1;this.line=Array.isArray(l)?l[n]:l;this.lt=0;},
   /** The thumbs: left and right, and the button held. Or one finger on the picture: the ship flies there in the dark, and if the finger stays, the light goes on until it lifts */
-  hands(){const w=this.w,h=Input.hold&&Input.hold.y<GH-28?Input.hold:null,k=b=>Input.held(b)||Input.pressed(b);let ax=(k('right')?1:0)-(k('left')?1:0),on=k('a');
+  hands(){const w=this.w;if(!Input.hold)this.old=false;const h=Input.hold&&!this.old&&Input.hold.y<GH-28?Input.hold:null,k=b=>Input.held(b)||Input.pressed(b);let ax=(k('right')?1:0)-(k('left')?1:0),on=k('a');
     if(!h)this.finger=false;if(!h||ax||on){this.stay=0;return[ax,on||this.finger];}
-    const d=h.x/2-w.x;ax=clamp((Math.sign(d)*Math.min(BEAM.FAST,Math.sqrt(Math.abs(d)*.26))-w.v)*3,-1,1);if(Math.abs(d)<2)ax=0;if(Math.abs(d)<6&&Math.abs(w.v)<.7)this.stay++;else this.stay=0;if(this.stay>=12)this.finger=true;return[ax,this.finger];},
+    const d=clamp(h.x/2,16,BEAM.W-20)-w.x;ax=clamp((Math.sign(d)*Math.min(BEAM.FAST,Math.sqrt(Math.abs(d)*.26))-w.v)*3,-1,1);if(Math.abs(d)<2)ax=0;if(Math.abs(d)<6&&Math.abs(w.v)<.7)this.stay++;else this.stay=0;if(this.stay>=BEAM.STAY)this.finger=true;return[ax,this.finger];},
   score(){const w=this.w;return clamp(Math.round(100-Math.max(0,w.t/60-15)*1.5-Math.max(0,w.pulls-3)*3),20,100);},
   update(){
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
@@ -350,7 +354,7 @@ Scenes.register('ch06_crane',{
     if(o.k==='p1')for(let i=0;i<4;i++){const a=1+i*6-((t>>3)%2),g=im.height-(h?0:1);X.fillStyle='#7a2c18';X.fillRect(a,g,3,2);X.fillRect(a-1,g-1,1,2);X.fillStyle='#3a1410';X.fillRect(a+((t>>2)+i)%3,g+2,1,1);}                      // the ants are still walking
     if(cow&&w.man.at===o&&w.man.s==='hug'){X.fillStyle='#ff90a8';X.fillRect(26,11,2,1);}X.restore();},
   /** The pool of his lamp is as wide as he can see: where it touches the pool of the light, he takes his picture */
-  farmer(){const m=this.w.man,B=BEAM,t=this.t,y=B.FLOOR+6;if(m.s==='bed'||m.s==='up'&&m.t<B.BED-14)return;const cam=m.cam>0,home=m.s==='walk'&&Math.abs(m.x-B.DOOR)<1.5,still=this.w.calm&&!this.w.lit,mv=!cam&&!still&&(m.s==='run'||m.s==='on'||m.s==='walk')&&!home&&this.mode==='fly',pose=m.s==='bonk'||m.s==='hug'?m.s:cam||this.w.over==='seen'?'cam':still?'look':m.s==='see'||m.s==='up'?'oh':mv?'run':home?'yawn':'look',f=mv?(t>>(m.s==='walk'?3:2))&1:0,im=farmerArt(pose,f);
+  farmer(){const m=this.w.man,B=BEAM,t=this.t,y=B.FLOOR+6;if(m.s==='bed'||m.s==='up'&&m.t<this.w.bed-14)return;const cam=m.cam>0,home=m.s==='walk'&&Math.abs(m.x-B.DOOR)<1.5,still=this.w.calm&&!this.w.lit,mv=!cam&&!still&&(m.s==='run'||m.s==='on'||m.s==='walk')&&!home&&this.mode==='fly',pose=m.s==='bonk'||m.s==='hug'?m.s:cam||this.w.over==='seen'?'cam':still?'look':m.s==='see'||m.s==='up'?'oh':mv?'run':home?'yawn':'look',f=mv?(t>>(m.s==='walk'?3:2))&1:0,im=farmerArt(pose,f);
     const hx=m.s==='hug'&&m.at?m.at.x-m.d*(m.at.k==='cow'?20:14):m.x;
     const G=X.createRadialGradient(hx,y,2,hx,y,B.LAMP);G.addColorStop(0,'rgba(255,232,140,.55)');G.addColorStop(1,'rgba(255,200,90,.30)');X.save();X.translate(0,y*.72);X.scale(1,.28);X.fillStyle=G;X.beginPath();X.arc(hx,y,B.LAMP,0,TAU);X.fill();X.restore();X.strokeStyle='rgba(255,232,150,.75)';X.lineWidth=1;X.beginPath();X.ellipse(hx,y,B.LAMP-.5,B.LAMP*.28,0,0,TAU);X.stroke();
     const d=m.s==='look'&&!cam?((m.t>>4)%3===1?-m.d:m.d):m.d,jump=m.s==='see'?Math.max(0,Math.sin(Math.min(1,m.t/B.OH)*Math.PI))*5:0;X.fillStyle='rgba(12,20,48,.35)';X.beginPath();X.ellipse(hx,y-1,8,2.2,0,0,TAU);X.fill();X.save();X.translate(Math.round(hx),Math.round(y-jump));X.scale(d<0?-1:1,1);X.drawImage(im,-14,-32);
@@ -363,7 +367,7 @@ Scenes.register('ch06_crane',{
     const over=this.mode==='won'?this.mt:0,go=over>46?(over-46)*(over-46)*.05:0,h=w.held,sx=w.x+go*1.4+(over&&!go?Math.sin(over*.5)*3:0),load=h?(h.k==='cow'?3:1.4):0;this.sink=lerp(this.sink||0,load,.1);this.sway=lerp(this.sway||0,w.v*.05+(h?(h.x-w.x)*.012:0),.2);const sy=49+Math.sin(t*.05)*1.6+this.sink-go*1.1;
     X.save();X.scale(2,2);this.sky();
     // the house: Zzz, a light in the window, an open door. Later on, somebody on the roof who knows what time it is
-    const up=m.s==='bed'?0:m.s==='up'?(m.t>B.BED-16?2:m.t>14?1:0):2;X.drawImage(FARM.house(up),-13,B.FLOOR-78);if(up){X.fillStyle='rgba(255,224,130,.16)';X.fillRect(-1,B.FLOOR-28,13,13);}if(!up)for(let i=0;i<3;i++){const q=((t*.4+i*26)%78)/78;X.globalAlpha=Math.sin(q*Math.PI);X.fillStyle='#ffffff';const z=2+i%2,x=17+q*14+Math.sin(q*6)*2,y=B.FLOOR-40-q*28,s=2+q*3;X.fillRect(x,y,s+1,1);X.fillRect(x,y+s,s+1,1);for(let j=0;j<s;j++)X.fillRect(x+s-j,y+j,1,1);X.globalAlpha=1;}
+    const up=m.s==='bed'?0:m.s==='up'?(m.t>w.bed-16?2:m.t>14?1:0):2;X.drawImage(FARM.house(up),-13,B.FLOOR-78);if(up){X.fillStyle='rgba(255,224,130,.16)';X.fillRect(-1,B.FLOOR-28,13,13);}if(!up)for(let i=0;i<3;i++){const q=((t*.4+i*26)%78)/78;X.globalAlpha=Math.sin(q*Math.PI);X.fillStyle='#ffffff';const z=2+i%2,x=17+q*14+Math.sin(q*6)*2,y=B.FLOOR-40-q*28,s=2+q*3;X.fillRect(x,y,s+1,1);X.fillRect(x,y+s,s+1,1);for(let j=0;j<s;j++)X.fillRect(x+s-j,y+j,1,1);X.globalAlpha=1;}
     if(!w.calm&&w.t>B.NIGHT-600)X.drawImage(FARM.cock(w.over==='dawn'||(t>>4)%5===0?1:0),6,B.FLOOR-76);
     this.beam(sy+27);const on=w.things.filter(o=>!o.gone&&o!==h),low=on.filter(o=>o.z<14&&o!==m.at);for(const o of low)this.thing(o);const hug=m.at&&m.s==='hug';if(hug&&!m.at.gone)this.thing(m.at);this.farmer();if(m.at&&!hug&&!m.at.gone&&m.at!==h)this.thing(m.at);for(const o of on)if(!low.includes(o)&&o!==m.at)this.thing(o);if(h)this.thing(h);
     for(const q of this.fx){const u=q.t/q.l;X.globalAlpha=1-u*u;if(q.k==='heart'){X.fillStyle='#ff6888';X.fillRect(q.x-2,q.y,2,2);X.fillRect(q.x+1,q.y,2,2);X.fillRect(q.x-2,q.y+1,5,2);X.fillRect(q.x-1,q.y+3,3,1);X.fillRect(q.x,q.y+4,1,1);}else{X.fillStyle=q.c||'#fff';const z=q.k==='dot'?1:2;X.fillRect(q.x,q.y,z,z);}}X.globalAlpha=1;
