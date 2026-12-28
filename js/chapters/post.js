@@ -891,10 +891,8 @@ add('swattop',{objects:[['po_bedmite',5,9,{z:14,if:()=>PO()&&has('po_mitebed')}]
   let tr=[];
   const rider=(g,x,y,rot,t,o={})=>{g.save();g.translate(Math.round(x),Math.round(y));g.rotate(rot);Chars.draw(g,G.sprite||'player',0,10,'down',(t>>3)%2?1:0,{t});g.restore();if(o.wind)for(let i=0;i<3;i++){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(Math.round(x-9+i*9),Math.round(y-26-((t*3+i*9)%14)),1,7);}};
   Arcade.register('po_ride',{
-    title:'FORTY FLOORS',sub:'Hands and feet wherever you like.',won:'SPLASH',music:'regatta',good:1500,max:3000,per:10,
-    howto:[{name:'Steer',keys:['left','right'],touch:'hold and drag',pic(g,t){g.fillStyle='#b8c4dc';g.fillRect(0,0,100,64);chute2(g,t);rider(g,50+Math.sin(t*.05)*17,34,Math.sin(t*.05)*.3,t);}},
-      {name:'Lost socks',keys:[],touch:'Lots in a row are worth more.',pic(g,t){g.fillStyle='#c8b8d8';g.fillRect(0,0,100,64);chute2(g,t);for(let i=0;i<4;i++)g.drawImage(sock(i),44+(i%2)*4,(i*18-t*.8%18+72)%72-8);}},
-      {name:'Office things',keys:[],touch:'Go around. They live here.',pic(g,t){g.fillStyle='#b0d0c8';g.fillRect(0,0,100,64);chute2(g,t);for(let i=0;i<2;i++)g.drawImage(thing(i),i?56:30,60-((t*.8+i*50)%100));}}],
+    title:'FORTY FLOORS',sub:'Hands and feet wherever you like.',won:'SPLASH',music:'regatta',good:1500,max:3000,per:10,strict:true,
+    howto:[{name:'Steer',keys:['left','right'],touch:'hold and drag',pic(g,t){g.fillStyle='#b8c4dc';g.fillRect(0,0,100,64);chute2(g,t);rider(g,50+Math.sin(t*.05)*17,34,Math.sin(t*.05)*.3,t);}}],
     warm(){const j=[];for(let n=40;n>0;n--)j.push(()=>floor(n));for(let i=0;i<4;i++)j.push(()=>sock(i),()=>thing(i));return j;},
     setup(){this.items=course();this.z=0;this.u=0;this.uv=0;this.got=0;this.top=0;this.said={};this.wait=40;tr=[];},
     start(){this.banner('FLOOR FORTY','Hold on. Or do not.');Sfx('fall');},

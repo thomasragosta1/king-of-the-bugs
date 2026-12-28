@@ -22,6 +22,8 @@
  *    sect()             name of the part being played   again()  back to its start after a lost go
  *    lost:{title,who,lines}  what somebody has to say when a go is lost
  *    strict             true: out of hearts is out of the go, and the next one is exactly as hard. Only "Timing hits" off makes it kinder
+ *    patience:n         lost goes until a story race may be waved through (2). With lost.give, lost.giveBtn: what is said then
+ *    giveIn()           what happens when it is, if not just the end
  *  Fainting once carries on from just before. Fainting twice (strict: once) loses the go: try again from
  *  this part (slower, more hearts; strict: exactly as it was), or stop. Nobody touching anything for a while pauses the game. The score card
  *  offers another go; the win you already have stays won (encore).
@@ -74,9 +76,9 @@ const Arcade=(()=>{
       this.clk++;this.mt++;this._decor();
       if(this.mode==='play'){if(this._busy())this.still=0;else if(++this.still>AWAY){this.pause(true);this.away=true;return;}if(this.inv>0)this.inv--;this.step();}
       else if(this.mode==='outro'){let over=this.outro(this.mt);if(this.mt>40&&(Input.held('a')||this.ptr.held))for(let i=0;i<2&&!over;i++)over=this.outro(++this.mt); // hold to hurry the ending along
-        if(over){this.mode='tally';this.mt=0;this.stars=Math.min(this.overs?2:3,1+(this.score>=this.good)+(this.score>=this.max));this.record=this.score>this.best;UI.setFocus('done',this.name);Sfx('fanfare');}}
+        if(over&&this.gave)this.finish(true,{skipped:true});else if(over){this.mode='tally';this.mt=0;this.stars=Math.min(this.overs?2:3,1+(this.score>=this.good)+(this.score>=this.max));this.record=this.score>this.best;UI.setFocus('done',this.name);Sfx('fanfare');}}
       else if(this.mode==='swoon'){ // out of hearts: the iris closes, we go back a little, everything is kinder
-        if(this.mt===34){if(this.strict||++this.fails>=this.cap){this.mode='over';this.mt=0;this.overs++;losses[this.name]=(losses[this.name]||0)+1;this.quip=this.acts<4?null:this.lost.lines[(losses[this.name]-1)%this.lost.lines.length];this.line=null;UI.setFocus('again',this.name);Sfx('lose');return;}
+        if(this.mt===34){if(this.strict||++this.fails>=this.cap){this.mode='over';this.mt=0;this.overs++;losses[this.name]=(losses[this.name]||0)+1;this.quip=this.lost.give&&this._enough()?this.lost.give:this.acts<4?null:this.lost.lines[(losses[this.name]-1)%this.lost.lines.length];this.line=null;UI.setFocus('again',this.name);Sfx('lose');return;}
           this.heal();this.parts=[];this.retry();this.inv=90;}
         if(this.mt>70){this.mode='play';this.banner('ONCE MORE, GENTLY','More hearts. Slower world.');}}
       else if(this.mode==='tally'){if(this.mt<150&&this.mt%7===0)this.burst(rnd(PW),-4,3,{v:1.2,g:.03,life:160,c:['#f8d048','#f06080','#70d0f8','#90e060'],s:2});
@@ -87,10 +89,10 @@ const Arcade=(()=>{
       if(this.paused){if(on('resume'))this.pause(false);else if(on('quit'))this.finish(false);}
       else if(this.mode==='howto'){if(on('go')){this.mode='play';this.mt=0;Sfx('go');this.start();}else if(on('pause'))this.pause(true);}
       else if(this.mode==='play'){if(on('pause'))this.pause(true);}
-      else if(this.mode==='over'&&this.mt>30){if(on('again'))this.another();else if(on('stop'))this.finish(this._enough(),this._enough()?{skipped:true}:{});}
+      else if(this.mode==='over'&&this.mt>30){if(on('again'))this.another();else if(on('stop')){const e=this._enough();if(e&&this.giveIn){this.gave=true;this.mode='outro';this.mt=0;this.giveIn();}else this.finish(e,e?{skipped:true}:{});}}
       else if(this.mode==='tally'&&this.mt>30){if(on('done')){if(this.shown<this.score)this.shown=this.score;else this.finish(true);}else if(on('more'))this.encore();}},
-    /** After two lost goes a story race may be waved through. */
-    _enough(){return !!this.a.must&&(losses[this.name]||0)>1;},
+    /** After two lost goes (patience) a story race may be waved through. */
+    _enough(){return !!this.a.must&&(losses[this.name]||0)>=(this.patience||2);},
     /** Is anybody there? Counts what they do, too. */
     _busy(){const e=Input.edge,n=DIRN.some(d=>e[d])||e.a||this.ptr.down;if(n)this.acts++;const h=Input.hover,mv=h&&(h.x!==this._bx||h.y!==this._by);if(h){this._bx=h.x;this._by=h.y;}if(mv&&this.clk%20===0)this.acts++;return n||mv||this.ptr.held||Input.held('a')||DIRN.some(d=>Input.held(d));},
     /** One finger or the mouse, in picture coordinates. down = first frame, held, up = released this frame.
@@ -171,7 +173,7 @@ const Arcade=(()=>{
       ls.slice(0,3).forEach((l,i)=>T(l,168,y+(ls.length>2?72:82)+i*22,20,'#3a5a90'));
       const x0=94,w=292,by=y+150,k=v*ease.out((n-20)/50);cutRect(x0-3,by-6,w+6,12,'#12141f',3);X.fillStyle='#4a5070';X.fillRect(x0,by-3,w,6);X.fillStyle='#f8d048';X.fillRect(x0,by-3,Math.round(w*k),6);cutRect(x0+Math.round(w*k)-6,by-8,12,16,'#12141f',3);cutRect(x0+Math.round(w*k)-4,by-6,8,12,'#fff',2);
       T(this.acts<4?'From the top, then.':'You got to '+this.sect()+'.',GW/2,y+184,20,INK,'center');
-      X.globalAlpha=1;if(n<=30)return;UI.btn('again',66,y+220,190,48,'Try again',{color:'#a8e0a0',size:24});UI.btn('stop',268,y+220,146,48,this._enough()?'Good enough':'Stop',{color:'#f0d8a8'});},
+      X.globalAlpha=1;if(n<=30)return;UI.btn('again',66,y+220,190,48,'Try again',{color:'#a8e0a0',size:24});UI.btn('stop',268,y+220,146,48,this._enough()?this.lost.giveBtn||'Good enough':'Stop',{color:'#f0d8a8'});},
     _tally(){const goal=this.score<this.good?this.good:this.score<this.max?this.max:0,rows=this.stats().concat(this.stars>2?[]:[goal&&!(this.overs&&this.stars===2)?['Next star at',goal]:['Third star','in one go']]),a=ease.back(this.mt/24),h=214+rows.length*26,y=(GH-h)/2+(1-a)*60;X.globalAlpha=clamp(this.mt/10,0,1);UI.panel(76,y,328,h,'box');H(this.won,GW/2,y+36,14,INK,'center');
       for(let i=0;i<3;i++){const on=i<this.stars&&this.mt>24+i*16,k=on?ease.back((this.mt-24-i*16)/14):1,w=50*k,hh=48*k;if(this.mt===25+i*16&&on)Sfx('star',{r:1+i*.15});X.drawImage(star(on?1:0),GW/2-74+i*74-w/2+0,y+78-hh/2-(i===1?6:0),w,hh);}
       rows.forEach(([l,v],i)=>{T(l,104,y+130+i*26,20,'#5a5e74');T(v,376,y+130+i*26,20,INK,'right','bold');});

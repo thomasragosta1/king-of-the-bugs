@@ -19,6 +19,7 @@
  *   paint(hud)           draw everything except pause and results; hud is false behind the how-to page and the results
  *   rest()               optional: animation while a menu covers the game
  *   resume()             optional: called when play goes on after a pause (a count-in, for instance)
+ *   patience, give       lost goes until `must` offers to call it good enough (2), and what is said then instead of the quote
  *  B or the corner button pauses. Without `strict` the go after a lost one is played with this.easy = true. */
 const MiniFrame=(()=>{
   const W=240,Hh=216,losses={};
@@ -58,7 +59,7 @@ const MiniFrame=(()=>{
   function controls(r,x,y){for(const k of r.keys)x+=cap(x,y-6,k);T((r.keys.length&&r.touch?'or ':'')+(r.touch||''),x+4,y,20,'#3a5a90');}
 
   function define(name,game){
-    const easyNow=()=>game.strict?Opts.timing===false:!!losses[name];
+    const easyNow=()=>game.strict?Opts.timing===false:!!losses[name],enough=()=>(losses[name]||0)>=(game.patience||2);
     Scenes.register(name,{
       enter(a){this.args=a;this.best=(G.stats.scores||{})[name+(a.level||'')]||0;this.top=0;Music(null);this.fresh('how');
         this._hide=()=>{if(document.hidden&&this.st==='play')this.to('pause');};document.addEventListener('visibilitychange',this._hide);},   // a phone call pauses the game
@@ -89,7 +90,7 @@ const MiniFrame=(()=>{
       pausePage(){UI.panel(110,86,260,250,'box');H('PAUSED',GW/2,122,16,INK,'center');
         game.how.slice(0,3).forEach((r,i)=>{let x=132;for(const k of r.keys.slice(0,4))x+=cap(x,148+i*26,k);T(r.name,Math.max(x+6,170),154+i*26,20,INK);});
         if(UI.btn('resume',134,224,212,46,'Resume',{color:'#a8e0a0'}))this.resume();if(UI.btn('quit',134,278,212,42,'Stop playing',{color:'#f0b0a8'}))this.quit();},
-      donePage(){const r=this.r,q=wrap(r.quote||'',300,20),h=168+r.lines.length*24+q.length*22,y=Math.max(8,(GH-h-62)/2),z=ease.back(this.n/24);
+      donePage(){const r=this.r,q=wrap(!r.win&&this.args.must&&enough()&&game.give||r.quote||'',300,20),h=168+r.lines.length*24+q.length*22,y=Math.max(8,(GH-h-62)/2),z=ease.back(this.n/24);
         X.globalAlpha=clamp(this.n/10,0,1);UI.panel(66,y+(1-z)*50,348,h,'box');X.globalAlpha=1;if(z<.9&&this.n<14)return;
         H(r.title,GW/2,y+38,14,INK,'center');
         for(let i=0;i<3;i++){const t=this.n-24-i*16,on=i<r.stars&&t>0,k=on?ease.back(t/14):1;if(on&&t===1)Sfx('star',{r:1+i*.15});X.drawImage(starArt[on?1:0],GW/2-74+i*74-25*k,y+78-24*k-(i===1?6:0),50*k,48*k);}
@@ -98,7 +99,7 @@ const MiniFrame=(()=>{
         const by=ly+r.lines.length*24;X.fillStyle='#d8d0b8';X.fillRect(90,by-14,300,2);T('Score',94,by+14,24,INK,'left','bold');T(r.score,386,by+14,26,ACCENT,'right','bold');
         const rec=this.record;T(rec?'New best!':'Best '+Math.max(this.best,this.top),GW/2+10,by+14,20,rec&&this.n%30<18?'#2a9a50':'#8a8e98','center');
         if(this.n<40)return; // a player still hammering A should not skip the page
-        const by2=y+h+12,again=r.win?'Play again':'Try again',out=r.win?'Continue':this.args.must&&losses[name]>1?'Good enough':'Stop';
+        const by2=y+h+12,again=r.win?'Play again':'Try again',out=r.win?'Continue':this.args.must&&enough()?'Good enough':'Stop';
         const a=UI.btn('one',68,by2,166,46,r.win?out:again,{color:'#f8e08a'}),b=UI.btn('two',246,by2,166,46,r.win?again:out);
         if(r.win?a:b)this.quit(out==='Good enough'?{win:true,skipped:true}:{});else if(a||b)this.fresh('play');},
     });

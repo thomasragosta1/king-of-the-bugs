@@ -19,7 +19,7 @@ Object.assign(CAST,{
 
 // ══ TOOLS OF THIS CHAPTER ═════════════════════════════════════
 const CH11=(()=>{
-  const S={steps:[],floats:[],beam:0,lit:{},ring:0};
+  const S={steps:[],floats:[],beam:0,lit:{},ring:0,got:0,oops:0,sing:null,nap:0,slack:0};
   const testing=()=>typeof Test!=='undefined'&&Test.on;
 
   // ── the five notes of the Hum, one at a time, on a glass bell ──
@@ -28,13 +28,23 @@ const CH11=(()=>{
   /** All five, one after the other. each(i) runs with every note. */
   S.tune=async(s,n=5,each,gap=26)=>{for(let i=0;i<n;i++){S.note(i);if(each)each(i);await s.wait(gap);}};
 
+  // ── the root door ── It sings (three notes, then all five) and wants its tune *back*: from the last note to the first.
+  // c11_round 0: three, 1: five, 3: open. got = how many are given back; one more of its roots lets go for each. A wrong one puts all the mushrooms to sleep and ties it up again
+  S.anew=()=>Object.assign(S,{got:0,oops:0,sing:null,nap:0});   // on the way in, and for a save: an older one may be opened after the door was
+  S.LEN=[3,5];S.round=()=>Math.min(1,G.flags.c11_round||0);S.next=()=>S.LEN[S.round()]-1-S.got;
+  /** Is this mushroom (note n) lit, because it was the right one? */
+  S.back=n=>G.quest==='c11_door'&&n<S.LEN[S.round()]&&n>S.next();
+  const GAP=24,singOn=()=>{const q=S.sing;if(q.t%GAP===0){const i=q.t/GAP;if(i>=q.n){S.sing=null;return;}S.note(i);}q.t++;};
+  /** The note it is singing right now, and how bright, or null */
+  S.sung=()=>S.sing&&S.sing.t?{n:Math.floor((S.sing.t-1)/GAP),k:1-((S.sing.t-1)%GAP)/GAP}:null;
+
   // ── words that hang in the air while you walk on ──
   S.say=(x,y,text,o={})=>{S.floats=S.floats.filter(f=>f.text!==text);S.floats.push(Object.assign({x,y,text,lines:wrap(text,o.w||210,20),t:0,life:o.life||230,c:'#fff8e0'},o));};
   S.drawFloats=()=>{for(const f of S.floats){const k=clamp(f.t/14,0,1)*clamp((f.life-f.t)/40,0,1),rise=ease.out(clamp(f.t/40,0,1))*5;X.save();X.globalAlpha=k;f.lines.forEach((l,i)=>{const y=f.y-rise-(f.lines.length-1-i)*11;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[-1,1]])T(l,f.x+a*.5,y+b*.5,10,'#20143c','center');T(l,f.x,y,10,f.c,'center');});X.restore();}};
   S.wide=f=>{const n=Math.max(0,Math.round(String(f.text||f.s||f.lines||'').length/18));return n>1?[-56,0,56]:n?[-30,30]:[0];};
   S.floatLight=glow=>{for(const f of S.floats)for(const d of(S.wide(f)))glow(f.x+d,f.y-4,50,'#fff4d8',.95*clamp(f.t/14,0,1)*clamp((f.life-f.t)/40,0,1));};
   S.echoLight=glow=>{for(const e of World.ents)if(typeof e.sprite==='string'&&e.sprite.startsWith('echo:')){const b=e.sprite==='echo:you';glow(e.px+8,e.py-(b?22:4),b?130:86,'#d8fff8',1);}};
-  S.tick=()=>{for(const f of S.floats)f.t++;S.floats=S.floats.filter(f=>f.t<f.life);for(const q of S.steps)q.t++;S.steps=S.steps.filter(q=>q.t<260);};
+  S.tick=()=>{if(S.nap>0)S.nap--;if(S.slack>0)S.slack--;if(S.sing)singOn();for(const f of S.floats)f.t++;S.floats=S.floats.filter(f=>f.t<f.life);for(const q of S.steps)q.t++;S.steps=S.steps.filter(q=>q.t<260);};
   /** The mycelium lights up where you tread. */
   S.tread=(x,y)=>{S.steps=S.steps.filter(q=>q.x!==x||q.y!==y);S.steps.push({x,y,t:0});if(S.steps.length>24)S.steps.shift();};
   S.stepLight=(glow,c='#6cf0d8')=>{for(const q of S.steps){const a=clamp(1-q.t/260,0,1);glow(q.x*16+8,q.y*16+9,30,c,a*.75);}};
@@ -95,8 +105,15 @@ const CH11=(()=>{
   const caps={};defObj('ch11_light',{w:1,h:1,size:[20,26],art(){},label:'Listen',draw(g,x,y,t,o){const on=CH11.lit[o.o.n]||flag('c11_four'),k=on?1:0;const im=caps[k]||(caps[k]=capArt(k)),b=on?Math.sin(t*.06+o.seed)*.6:0;g.drawImage(im,x-2,Math.round((y-24+b)*2)/2);if(on)for(let i=0;i<3;i++){const u=((t*.008+i*.33+o.seed%7*.1)%1);g.globalAlpha=1-u;g.fillStyle='#fff4c0';g.fillRect(Math.round(x+8+Math.sin(u*7+i*2)*5),Math.round(y-14-u*18),1,1);g.globalAlpha=1;}}});
   // The five that sing. o.n: which note · o.c colour
   const singC=[['#3c1c70','#6c3cc0','#a070f0','#d8b8ff','#ffffff'],['#187878','#38b8a8','#78ecd0','#c8fff0','#ffffff'],['#a05020','#e89838','#ffd468','#fff2b8','#ffffff'],['#7c2c70','#c858a8','#ff9cd4','#ffdcf0','#ffffff'],['#1c4c98','#3c88e0','#78c0ff','#d0ecff','#ffffff']],singIm={};
-  const singArt=(n,on)=>pxCanvas(34,40,p=>{const c=singC[n],q=i=>on?c[Math.min(4,i+1)]:c[i];p.limb([[17,36],[16,27],[17,18]],3.2,2.6,R('#e8d8d0'));p.ell(17,18,13,4,q(1));for(let i=-11;i<=11;i+=2)p.line(17+i*.4,17,17+i,18+Math.sqrt(Math.max(0,1-(i/13)**2))*3.4,q(3));for(let y=3;y<=17;y++)for(let x=2;x<=32;x++){const u=(x-17)/14.4,v=(y-17.6)/14.6;if(u*u+v*v>1)continue;p.set(x,y,q(clamp(Math.floor((-u*.5-v*.75+Math.sqrt(1-u*u-v*v)*.3+.25)*2.9),0,3)));}for(const[x,y,s]of[[11,9,2.4],[20,6,1.8],[24,12,2.2],[15,14,1.6]])p.ell(x,y,s,s*.7,q(3));p.outline();sh(p,17,36,10);});
-  defObj('ch11_sing',{w:1,h:1,size:[34,40],art(){},label:'Touch',draw(g,x,y,t,o){const n=o.o.n,h=CH11.ring&&CH11.ringN===n?CH11.ring/22:0,k=n+(h>0?'on':'');const im=singIm[k]||(singIm[k]=singArt(n,h>0)),w=34*(1+h*.16),H=40*(1-h*.12);g.drawImage(im,Math.round(x+8-w/2),Math.round(y+2-H),w,H);if(h>0){g.globalAlpha=h;g.strokeStyle=singC[n][3];g.lineWidth=1;g.beginPath();g.ellipse(x+8,y-20,(1-h)*34+12,(1-h)*22+8,0,0,7);g.stroke();g.globalAlpha=1;}}});
+  const singArt=(n,on)=>pxCanvas(34,40,p=>{const c=singC[n],q=i=>on===2?mixHex(c[Math.max(0,i-1)],'#241c48',.45):on?c[Math.min(4,i+1)]:c[i];p.limb([[17,36],[16,27],[17,18]],3.2,2.6,R('#e8d8d0'));p.ell(17,18,13,4,q(1));for(let i=-11;i<=11;i+=2)p.line(17+i*.4,17,17+i,18+Math.sqrt(Math.max(0,1-(i/13)**2))*3.4,q(3));for(let y=3;y<=17;y++)for(let x=2;x<=32;x++){const u=(x-17)/14.4,v=(y-17.6)/14.6;if(u*u+v*v>1)continue;p.set(x,y,q(clamp(Math.floor((-u*.5-v*.75+Math.sqrt(1-u*u-v*v)*.3+.25)*2.9),0,3)));}for(const[x,y,s]of[[11,9,2.4],[20,6,1.8],[24,12,2.2],[15,14,1.6]])p.ell(x,y,s,s*.7,q(3));p.outline();sh(p,17,36,10);});
+  defObj('ch11_sing',{w:1,h:1,size:[34,40],art(){},label:'Touch',draw(g,x,y,t,o){const n=o.o.n,h=CH11.ring&&CH11.ringN===n?CH11.ring/22:0,on=h>0||CH11.back(n)?1:CH11.nap?2:0,z=on===2?Math.min(1,CH11.nap/10):0,k=n+'.'+on;const im=singIm[k]||(singIm[k]=singArt(n,on)),b=on===1&&!h?Math.sin(t*.09+n)*.03:0,w=34*(1+h*.16+z*.08-b),H=40*(1-h*.12-z*.16+b);g.drawImage(im,Math.round(x+8-w/2),Math.round(y+2-H),w,H);if(h>0){g.globalAlpha=h;g.strokeStyle=singC[n][3];g.lineWidth=1;g.beginPath();g.ellipse(x+8,y-20,(1-h)*34+12,(1-h)*22+8,0,0,7);g.stroke();g.globalAlpha=1;}}});
+  // The root door. Eight roots: the first three belong to the short tune, the other five to the whole one. Each one glows in its mushroom's color when its note is sung, and lets go when it is given back
+  const ROOTS=[[[3,24],[20,18],[38,28],[56,40],[73,44]],[[2,46],[16,30],[34,34],[52,18],[74,22]],[[4,36],[24,44],[44,42],[60,28],[72,30]],[[8,48],[18,38],[22,20],[36,12],[52,30],[70,34]],[[30,48],[40,40],[46,24],[62,14],[70,8]],[[6,12],[24,16],[34,30],[50,44],[70,48]],[[6,30],[26,28],[44,20],[58,32],[74,38]],[[12,48],[30,38],[48,36],[62,44],[74,16]]],rootIm={};
+  const rootArt=(i,n)=>rootIm[i+'.'+n]||(rootIm[i+'.'+n]=pxCanvas(80,54,p=>{const B=n===undefined?['#241a3c','#3c2c5c','#5c4680','#8068a4','#a890c4']:singC[n],L=ROOTS[i].map(([x,y])=>[x+1,y+2]);p.limb(L,3.8,2.5,B);p.clip();p.path(L.map(([x,y])=>[x,y-2]),B[n===undefined?4:3]);p.unclip();p.outline();}));
+  defObj('ch11_tie',{w:4,h:1,size:[80,54],light:{x:32,y:-16,r:44,c:'#c090ff',a:.6},label:'Look',art(){},draw(g,x,y,t){const r=CH11.round(),len=CH11.LEN[r],s=CH11.sung();
+    for(let i=7;i>=0;i--){const mine=i<3?0:1,n=i<3?i:i-3;if(mine<r)continue;let dy=0,a=1;if(mine===r&&n>CH11.next()){const k=n===CH11.next()+1&&CH11.slack?1-CH11.slack/22:1;if(k>=1)continue;dy=k*k*12;a=1-k;}   // this one has let go
+      const on=s&&mine===r&&s.n===n;g.globalAlpha=a;g.drawImage(rootArt(i),x-8,y-38+dy);if(on){g.globalAlpha=Math.min(1,s.k*1.6);g.drawImage(rootArt(i,n),x-8,y-38);}g.globalAlpha=1;}
+    for(let i=0;i<9;i++){const u=(i*9+t*.2)%64,v=-20+Math.sin(u*.16+i)*9;g.fillStyle=i%3?'#d8b8ff':'#ffffff';g.fillRect(Math.round(x+u),Math.round(y+v),1,1);}}});
   // Roots knotted across the way
   defObj('ch11_knot',{w:4,h:1,size:[76,50],frames:4,fps:3,light:{x:32,y:-16,r:44,c:'#c090ff',a:.6},label:'Look',art(p,o,s,f){const B=['#241a3c','#3c2c5c','#5c4680','#8068a4','#a890c4'];for(const L of[[[2,46],[16,30],[34,34],[52,18],[74,22]],[[3,24],[20,18],[38,28],[56,40],[73,44]],[[8,48],[18,38],[22,20],[36,12],[52,30],[70,34]],[[30,48],[40,40],[46,24],[62,14],[70,8]],[[4,36],[24,44],[44,42],[60,28],[72,30]]])p.limb(L,4,2.6,B);p.clip();for(const L of[[[4,40],[20,30],[38,30],[54,18],[72,22]],[[6,24],[22,20],[40,30],[58,42]]])p.path(L,B[4]);p.unclip();p.outline();const u=f*4;for(let i=0;i<14;i++){const x=6+((i*5+u)%66),y=26+Math.sin(x*.16)*9;p.set(x,y,i%3?'#d8b8ff':'#ffffff');p.set(x+1,y,'#a070f0');}sh(p,38,47,34,2.4);}});
   // A cicada's bed: a matchbox drawer, a leaf, a very old pillow
@@ -594,7 +611,7 @@ const echoN=()=>['pip','duo','rey'].filter(k=>flag('c11_e_'+k)).length,echoNext=
 const flyN=()=>[0,1,2,3,4,5,6,7].filter(i=>flag('c11_f'+i)).length,FLIES=[[24,35],[18,37],[26,33],[16,27],[9,24],[31,27],[34,30],[29,19]],flyNext=()=>FLIES[[0,1,2,3,4,5,6,7].find(i=>!flag('c11_f'+i))]||[23,25];
 defQuest('c11',{text:'Follow the glowing root south',map:'underroot',at:[24,24]});
 defQuest('c11_echo',{text:()=>`Listen to the three whispering stones (${echoN()} of 3)`,map:'underroot',at:()=>'st_'+echoNext()});
-defQuest('c11_door',{text:()=>CH11.tuneAt?'Touch the mushrooms in the same order':'Go south to the humming root door',map:'underroot',at:()=>CH11.tuneAt&&(CH11.testing()||CH11.oops>1)?'sing'+CH11.HUM[CH11.tuneI||0]:'knot'});
+defQuest('c11_door',{text:()=>flag('c11_sang')?'The door wants its tune':'Go south to the humming root door',map:'underroot',at:()=>flag('c11_sang')&&CH11.testing()?'sing'+CH11.next():'knot'});   // the arrow stays on the door; only the test bot is told which mushroom
 defQuest('c11_old',{text:'Get past whoever is snoring',map:'underroot',at:'seventeen'});
 defQuest('c11_four',{text:'Follow the little lights south',map:'underroot',at:[23,95]});
 defQuest('c11_mother',{text:()=>flag('c11_met')?'Lie down in your old bed, to the east':'Find out who is humming',map:'heart',at:()=>flag('c11_met')?'bed':[18,17]});
@@ -617,9 +634,8 @@ const way11=(x,y)=>{const p=World.player,dx=x-p.x,dy=y-p.y,a=Math.abs(dx),b=Math
 const STONES11={pip:[6,36],duo:[39,36],rey:[22,53]},listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 const stonesLeft=()=>listed(['pip','duo','rey'].filter(k=>!flag('c11_e_'+k)).map(k=>'one *'+way11(...STONES11[k])+'*'));
 /** What anybody in the Underroot can tell you about the way, for as long as you still need it. */
-const wayDown=()=>{const q=G.quest;if(q==='c11_door'&&flag('c11_sang'))return'The *root* door, *'+way11(22,60)+'* of here, wants its *tune* back.'+(CH11.oops>1?' Touch the mushrooms: *'+tuneOrder()+'*.':'');return q==='c11'?'The light runs *south*, down the big root. Follow *that*.':q==='c11_echo'?'Some of the big stones *whisper*. Go listen. There\'s '+stonesLeft()+'.':q==='c11_door'?'All the light runs to a door made of *roots*, *'+way11(22,60)+'* of here.':['c11_old','c11_four','c11_mother'].includes(q)?'Through the root door and on *south*. Somebody *very* big is humming.':'';};
+const wayDown=()=>{const q=G.quest;if(q==='c11_door'&&flag('c11_sang'))return'The *root* door, *'+way11(22,60)+'* of here, wants its *tune* back.';return q==='c11'?'The light runs *south*, down the big root. Follow *that*.':q==='c11_echo'?'Some of the big stones *whisper*. Go listen. There\'s '+stonesLeft()+'.':q==='c11_door'?'All the light runs to a door made of *roots*, *'+way11(22,60)+'* of here.':['c11_old','c11_four','c11_mother'].includes(q)?'Through the root door and on *south*. Somebody *very* big is humming.':'';};
 async function pointOn(s,who){const w=wayDown();if(w)await s.say(who,w);return!!w;}
-CH11.HUM=[0,1,2,3,4];                       // the order they are sung in; where they stand is another matter
 // x, y, which stretch of the ribbon, what it says
 const LIGHTS11=[[26,77,0,'Hi. It\'s me.'],[30,81,0,'Hi. It\'s me. It\'s raining.'],[35,80,0,'They said to talk normally. So. ...How\'s it going?'],[40,76,0,'I\'m watering your plant. I think it\'s plastic.'],[37,87,1,'I passed my spelling test. You\'d have passed it better.'],
   [32,81,1,'I\'m taller than you now. Sorry.'],[27,87,1,'Happy birthday. I ate your cake. It was going bad.'],[22,82,1,'He ate a whole potato peel. A WHOLE one.'],[17,86,1,'The doctor does his crossword with you. Did you know?'],[12,81,1,'I can\'t come tomorrow.'],[8,87,1,'...I came anyway.'],
@@ -672,27 +688,26 @@ const stoneMarshall=async s=>{await listen(s);const st=(CH11.md=(CH11.md||0)+1)%
   await s.say('marshall',st===1?'"Not dead." Eight letters. ...*Sleeping.* Ha.':st===2?'You would have gotten that one *years* ago.':['There\'s something I can only tell you while you\'re *asleep*.','...Four across. "Coward." Six letters. *Doctor* fits.'],o);};
 // ── the five that sing ──
 const CAPS11=[[17,57,1],[19,56,3],[24,55,0],[26,57,4],[27,59,2]];   // x, y, which note
-/** The tune in words, by color, and where the new ones stand. All of it is measured from the door, so it's true wherever you are. */
-const tuneOrder=()=>['purple, green','purple, green, gold','purple, green, gold, pink, blue'][clamp(G.flags.c11_round||0,0,2)];
-/** Said once. The order is only put into words for somebody who has gone wrong twice. */
-const tuneSay=async s=>{if(CH11.oops>1)await s.read('It goes *'+tuneOrder()+'*.');else if(!flag('c11_sang'))await s.read('They want their tune *back*.');};
 async function rootDoorTalk(s){
   if(G.quest!=='c11_door'){await s.read(G.quest==='c11_echo'?'Roots, holding hands across the way. They want the light from the *whispering stones*. There\'s '+stonesLeft()+'.':'Roots, holding hands across the way. They\'re waiting for the *light*.');return;}
-  setFlag('c11_doorsaid');await playTune(s);
+  setFlag('c11_doorsaid');if(CH11.sing)return;CH11.sing={n:CH11.LEN[CH11.round()],t:0};if(flag('c11_sang'))return;   // from the second time on you can walk while it sings
+  while(CH11.sing)await s.wait(1);await s.read('They want their tune *back*.');setFlag('c11_sang');
 }
-async function playTune(s){const r=G.flags.c11_round||0,n=[2,3,5][r]||5;CH11.tuneI=0;CH11.tuneAt=true;await s.pan(22,58,14);await s.wait(10);
-  for(let i=0;i<n;i++){CH11.ringN=i;CH11.ring=20;CH11.note(i);const c=CAPS11.find(c=>c[2]===i);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});await s.wait(26);}
-  CH11.ring=0;await tuneSay(s);setFlag('c11_sang');await s.camBack(14);}
-const singTalk=n=>async s=>{CH11.ringN=n;CH11.ring=22;CH11.note(n);const c=CAPS11.find(c=>c[2]===n);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});
-  if(G.quest!=='c11_door')return;if(!CH11.tuneAt){await s.wait(20);await rootDoorTalk(s);return;}
-  const r=G.flags.c11_round||0,len=[2,3,5][r]||5;
-  if(n!==CH11.tuneI){CH11.oops=(CH11.oops||0)+1;await s.wait(16);s.sfx('deny',{v:.5});s.shake(2,10);await playTune(s);return;}
-  CH11.tuneI++;await s.wait(6);if(CH11.tuneI<len)return;
-  CH11.oops=0;setFlag('c11_round',r+1);await s.wait(16);
-  if(r<2){s.burst('player','spark',20,{c:'#c8a0ff'});s.shake(2,14);s.sfx('rustle');await playTune(s);return;}
-  CH11.tuneAt=false;await openDoor(s);};
+const capOf=n=>CAPS11.find(c=>c[2]===n),ringIt=(s,n)=>{CH11.ringN=n;CH11.ring=22;CH11.note(n);const c=capOf(n);s.burst([c[0],c[1]-1],'note',4,{c:'#fff0a0'});};
+/** One note given back: the last of its roots that still holds lets go. */
+const giveBack=s=>{CH11.got++;CH11.slack=22;s.sfx('rustle');s.shake(1,8);};
+/** Nothing in here waits, so a wrong one costs a second and the walk back. After eight of them in one go, they can't watch any more */
+const singTalk=n=>async s=>{if(G.quest!=='c11_door'||CH11.back(n)){ringIt(s,n);return;}
+  CH11.sing=null;ringIt(s,n);CH11.nap=0;
+  if(n!==CH11.next()){CH11.got=0;CH11.nap=46;s.sfx('snore',{v:.8});for(const[x,y]of CAPS11)CH11.say(x*16+8,y*16-26,'z z z',{life:44});if(++CH11.oops<8)return;
+    await s.wait(50);await s.read('The mushrooms *sigh*. They do it themselves.');while(CH11.next()>=0){ringIt(s,CH11.next());giveBack(s);await s.wait(24);}}
+  else giveBack(s);
+  if(CH11.next()<0)await tuneBack(s);};
+async function tuneBack(s){const r=CH11.round();CH11.oops=0;await s.wait(24);
+  if(r){await openDoor(s);return;}
+  setFlag('c11_round',1);CH11.got=0;await s.pan(22,59,14);CH11.sing={n:5,t:0};while(CH11.sing)await s.wait(1);await s.camBack(14);}
 async function openDoor(s){s.bars(true);await CH11.tune(s,5,i=>{CH11.ringN=i;CH11.ring=22;},12);await s.wait(20);await s.read('There\'s a gap at the end, for a *sixth* note. Nobody sings it.');
-  s.shake(3,40);s.sfx('rumble');for(let i=0;i<4;i++){s.burst([21+i,59],'spark',16,{c:'#c8a0ff',v:1.6});s.burst([21+i,59],'puff',3);await s.wait(8);}setFlag('c11_open');World.refresh();s.sfx('bloom',{v:.6});s.bars(false);
+  s.shake(3,40);s.sfx('rumble');for(let i=0;i<4;i++){s.burst([21+i,59],'spark',16,{c:'#c8a0ff',v:1.6});s.burst([21+i,59],'puff',3);await s.wait(8);}setFlag('c11_round',3);setFlag('c11_open');World.refresh();s.sfx('bloom',{v:.6});s.bars(false);
   s.sfx('snore');await s.read('It opens. Just *south*, somebody is *snoring*.');s.quest('c11_old');}
 // ── OLD SEVENTEEN, back in bed ──
 /** You can go round the bed. You just can't do it quietly. */
@@ -750,6 +765,7 @@ defMap('underroot',{
   onStep(x,y){const k=World.kind(x,y);if(k==='myc'||k==='planks'||k==='moss')CH11.tread(x,y);},
   drawUnder(g,cx,cy,t){g.drawImage(CH11.rim(this),0,0);CH11.falls(g,FALLS11,t);CH11.stepDraw(g);},drawOver:()=>CH11.drawFloats(),
   lights(glow,t){CH11.stepLight(glow);CH11.echoLight(glow);for(const[x,y,w,h,c]of FALLS11){glow(x,y+8,34+w*2,c,.9);glow(x,y+h*.4,30+w*2,c,.5);}CH11.floatLight(glow);LIGHTS11.forEach(([x,y],i)=>{if(CH11.lit[i]||flag('c11_four'))glow(x*16+8,y*16-2,50,'#ffdc88',1);});if(CH11.ring>0){const c=CAPS11.find(c=>c[2]===CH11.ringN);if(c)glow(c[0]*16+8,c[1]*16,90,'#ffffff',CH11.ring/22);}
+    if(G.quest==='c11_door'){for(const[x,y,n]of CAPS11)if(CH11.back(n))glow(x*16+8,y*16-10,74,'#ffffff',.8);const q=CH11.sung();if(q)glow(352,970,96,['#c090ff','#90ffe0','#ffd878','#ff9cd4','#90c8ff'][q.n],q.k);}
     // the long cracks in the dark: her light, coming up from below
     for(const[x,y,r]of[[14,16,70],[33,17,60],[22,38,90],[10,79,80],[34,90,90],[24,87,80]])glow(x*16,y*16,r*(1+.06*Math.sin(t*.03+x)),'#4878b8',.6);},
   exits:[{x:20,y:0,w:7,h:1,to:'formica',at:MAPS.formica&&MAPS.formica.gates.deep?'deep':'gate',dir:'down',if:()=>!!MAPS.formica},{x:21,y:97,w:5,h:1,to:'heart',at:'start',dir:'up',fixed:1}],
@@ -767,7 +783,7 @@ defMap('underroot',{
     ['root_pillar',16,34,{}],['root_pillar',27,41,{}],['root_pillar',0,46,{}],['mushroom_giant',9,30,{}],['crystal',38,34,{}],['crystal',2,48,{}],['dewdrop',29,48,{text:'A drop of water the size of a *sofa*. You can see yourself in it, upside down, waving.'}],['dewdrop',14,44,{text:'It wobbles when you hum at it.'}],
     ['ch11_lid',33,51,{if:'!c11_lid',talk:async s=>{await s.read('There\'s a round door in the floor. It says *PUSH*. So you do.');s.sfx('door');const r=await s.wild('trapdoor',47,{bg:'root'});setFlag('c11_lid');World.refresh();await s.read(r==='caught'?'The door says *PUSH* on this side, too.':'Behind the door is a hallway, a coat rack and a snack.');await s.give('nectar',1);}}],
     ...CAPS11.map(([x,y,n])=>['ch11_sing',x,y,{id:'sing'+n,n,talk:singTalk(n),light:{x:8,y:-16,r:52,c:['#c090ff','#90ffe0','#ffd878','#ff9cd4','#90c8ff'][n],a:.95}}]),
-    ['roots_arch',19,60,{}],['ch11_knot',20,61,{id:'knot',if:'!c11_open',talk:rootDoorTalk}],
+    ['roots_arch',19,60,{}],['ch11_tie',20,61,{id:'knot',if:'!c11_open',talk:rootDoorTalk}],
     ['ch11_bed',20,66,{if:'!c11_moved',solid:['####','####','##.#'],label:'Knock',talk:s=>seventeen11(s)}],['ch11_bed',15,66,{if:'c11_moved',solid:['####','####','##.#'],label:'Talk',talk:s=>seventeen11(s)}],['ch11_quilt',20,68,{if:'!c11_moved',z:69.2}],['ch11_quilt',15,68,{if:'c11_moved',z:69.2}],['sign',18,64,{text:'*DO NOT DISTURB.* BACK IN 17 YEARS. *(YES, STILL.)*'}],['spore_lamp',14,66,{}],['glow_cap',31,70,{c:'violet'}],['bottlecap',27,69,{text:'The big cicada uses this bottlecap as a *bathtub*.'}],['root_pillar',13,63,{}],['root_pillar',30,61,{}],
     ...LIGHTS11.map(([x,y,l,t],i)=>['ch11_light',x,y,{n:i,talk:async s=>{await s.say('jesse',t,{name:'JESSE, REMEMBERING'});}}]),
     ['ch11_light',21,95,{n:99,if:()=>!flag('c11_apol'),text:"This one isn't lit yet."}],['ch11_light',21,95,{n:0,if:'c11_apol',talk:async s=>{await s.say('jesse','Hi. It\'s *us*.',{name:'THE LAST ONE'});}}],
@@ -780,8 +796,8 @@ defMap('underroot',{
   triggers:[{x:18,y:21,w:12,h:2,once:'c11_firstT',if:()=>G.quest==='c11'&&!flag('c11_first'),run:async s=>{await firstRoot(s);}},
     {x:12,y:71,w:22,h:2,if:()=>G.quest==='c11_old'&&!flag('c11_oldwon'),run:sneak17},{x:20,y:94,w:6,h:2,if:()=>G.quest==='c11_four',run:galleryEnd}],
   wild:{n:7,terrain:'tall',list:[['glowworm',44,47,3],['watchbeetle',44,46,2],['velvetworm',44,47,3],['molecricket',44,47,2],['springtail',43,46,2],['millipede',44,46,1],['trapdoor',46,47,.5]]},
-  onLoad(){if(!flag('c11_in')&&G.quest==='c11')Script.run(arrive11);},
-  async onEnter(s){CH11.steps=[];CH11.floats=[];CH11.tuneAt=false;if(flag('c11_ant'))setFlag('beat_surveyor');if(flag('c11_knock0')||flag('c11_knock'))setFlag('beat_knocker');if(!flag('c11_four'))CH11.lit={};if(!flag('c11_in')&&G.quest==='c11')await arrive11(s);},
+  onLoad(){CH11.anew();if(!flag('c11_in')&&G.quest==='c11')Script.run(arrive11);},
+  async onEnter(s){CH11.steps=[];CH11.floats=[];CH11.anew();if(flag('c11_ant'))setFlag('beat_surveyor');if(flag('c11_knock0')||flag('c11_knock'))setFlag('beat_knocker');if(!flag('c11_four'))CH11.lit={};if(!flag('c11_in')&&G.quest==='c11')await arrive11(s);},
 });
 
 // ══ THE HEART ═════════════════════════════════════════════════

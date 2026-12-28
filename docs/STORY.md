@@ -181,12 +181,12 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 1. The ship is rebuilt and won't start: it needs permission from the parcel. Someone has to go down and ask Mother. The only door is an ant hole on Mosswick green. Iris has a mushroom. "One side makes you smaller."
 2. Mosswick again, from ankle height. A garden gnome like a cathedral. Your own lost shoe. Bugs are the size of buses.
 3. **FORMICA**, eleven million residents, a real city: leafcutters, bridges made of ants, paperwork. The farm fungus is going grey.
-4. The **ROLLING EXAM** with a dung beetle (`dungball`).
+4. The **ROLLING EXAM** with a dung beetle (`dungball`): five rooms of balls and holes. From the second on, the ball closest to a hole has to go the other way first.
 5. **ARMY ANTS** at the gate. Hold the bridge: three battles in a row.
 6. The Ant Queen → **COLONY CREST**. All eight. "Technically your friend is a crustacean," We observe. "We let him in anyway. We let everyone in. That is the secret of We."
 
 **Ch 11 · THE HEART** (46–49) — maps: `underroot`, `heart`, `hollow_past`
-1. Down through the glowing mycelium. Echoes of every bug you've met.
+1. Down through the glowing mycelium. Echoes of every bug you've met. A door of roots sings a tune and wants it *back*: from the last note to the first.
 2. **MOTHER**. "hello, small one. you grew. i kept you as long as i could."
 3. She shows you. **PLAY THE NIGHT TEN YEARS AGO**: you're a kid, Jesse's a kid, there's a jar. You name-tag it yourself. All hail King. Then the light.
 4. The thing in the jar is a pillbug with a bottlecap crown.
@@ -196,10 +196,10 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 ### ACT FIVE — THE RETURN
 **Ch 12 · DELIVERY DAY** (49–53) — maps: `mosswick` (launch day), `moon`, `depot`, `sorting`, `deadletters`; minigames `flight`, `sorting`
 1. Launch day. Everyone you ever met is there. You must touch the blue thing.
-2. Fly it (`flight`): dodge parcels.
+2. Fly it (`flight`): dodge parcels, rubber stamps and comets. A row of crates only opens for a rubber stamp that was meant for you.
 3. The Moon: bounce, tardigrades ("that one's one of ours, they get everywhere"), the back door of the **UNIVERSAL DEPOT**.
 4. A post office the size of a county. Take a number. Yours is 419,000,001. Now serving: 7.
-5. Sort your own parcel out of the conveyor (`sorting`). In **DEAD LETTERS**: four hundred million years of undelivered things, and a desk with a photo of you asleep, a mug that says WORLD'S OK-EST DOCTOR, and Dr. Marshall. He takes off the glasses. He has CMD's eyes.
+5. In as a parcel: past **INSPECTOR SQUINT** and his lamp, from pile to pile. Then a shift on the conveyor (`sorting`) until your own parcel comes down it: same stamp, same chute, and Management keeps moving the chutes. In **DEAD LETTERS**: four hundred million years of undelivered things, and a desk with a photo of you asleep, a mug that says WORLD'S OK-EST DOCTOR, and Dr. Marshall. He takes off the glasses. He has CMD's eyes.
 6. His confession. He'll take you to the hearing. Then the lights go out.
 
 **Ch 13 · WAKE UP** (no levels) — maps: `quietward`, `quietvillage`

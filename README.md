@@ -64,6 +64,8 @@ Checks worth running after a change:
 node tools/lint.js                        # names that don't exist, things defined twice, small text, closed ways
 node tools/logic.js                       # what beats what, levels, catching, money
 node tools/fishing.js                     # casts at every water in the game, in every way
+node tools/minis_u1.js --check             # made-up players try the minigames (u1: chapters 1-5, u2: 6-9, u3: 10 on)
+node tools/pit.js                         # the antlion pit: always a way, and how hard it is
 node tools/story.js --from c5 --until c6  # a bot plays a chapter; --play fights for real, --reload saves and reopens
 node tools/mapview.js out.png mosswick 2  # a picture of a whole map, with layout problems listed
 ```

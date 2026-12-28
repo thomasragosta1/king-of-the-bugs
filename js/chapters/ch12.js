@@ -183,7 +183,7 @@ thing('ch12_coat_o',{w:1,h:1,size:[34,58],frames:8,fps:4,paint(p){},live(p,o,f){
     for(const x of[9,20]){p.ell(x+2,53,3.6,2,'#38283c');}p.limb([[9,26],[5,36+w]],2,2,c);p.limb([[24,26],[28,36-w]],2,2,c);p.outline('auto',{k:.42});p.behind=true;p.ell(17,54,11,2.2,'#1410324a');p.behind=false;}});
 thing('ch12_potty',{w:1,h:1,size:[28,46],frames:6,fps:3,paint(p){},live(p,o,f){const r=ramp('#58a858'),t=ramp('#c87850'),w=[0,0,1,1,0,-1][f];p.poly([[6,30],[21,30],[19,42],[8,42]],t[2]);p.poly([[6,30],[10,30],[11,42],[8,42]],t[3]);p.rect(5,27,17,4,t[3]);p.rect(5,27,17,1,t[4]);p.rect(5,30,17,1,t[0]);p.limb([[13.5,28],[13.5+w,14]],6,6,r);for(let i=0;i<9;i++)p.set(9+(i*5)%10+w,12+i*2,'#f8f8d0');p.limb([[8,22],[4,20],[4,15]],2,1.8,r);p.limb([[19,24],[23,22],[23,18]],2,1.8,r);p.rect(10+w,14,2,3,'#fff');p.rect(15+w,14,2,3,'#fff');p.set(11+w,15,'#201830');p.set(16+w,15,'#201830');p.rect(12+w,19,4,1,r[0]);p.ell(13.5+w,7,4,2.4,'#f088a8');p.ell(13.5+w,6,2.4,1.6,'#ffc8d8');p.outline('auto',{k:.42});p.behind=true;p.ell(13.5,42,9,2,'#1410324a');p.behind=false;}});
 /** You, posted. */
-const boxPic=()=>art('you',34,32,p=>{const r=ramp('#d09c68');p.ell(12,28,3.6,2,'#38405c');p.ell(21,28,3.6,2,'#38405c');box(p,3,3,28,8,16,r);p.rect(15,3,4,24,'#f4e0b8');p.rect(15,3,1,24,'#fff8e4');for(const x of[7,11,23,27])p.ell(x,15,1,1,'#3a2030');p.rect(6,18,8,6,'#fbf4e0');scrawl(p,7,20,7,2,INK,2);p.rect(21,18,8,6,RED[2]);p.rect(22,19,6,4,'#fff');p.rect(23,20,4,2,RED[2]);p.poly([[3,11],[31,11],[31,12],[3,12]],r[1]);p.outline('auto',{k:.42});});
+const boxPic=sat=>art(sat?'yousat':'you',34,32,p=>{const r=ramp('#d09c68');if(!sat){p.ell(12,28,3.6,2,'#38405c');p.ell(21,28,3.6,2,'#38405c');}box(p,3,3,28,8,16,r);p.rect(15,3,4,24,'#f4e0b8');p.rect(15,3,1,24,'#fff8e4');for(const x of[7,11,23,27])p.ell(x,15,1,1,'#3a2030');p.rect(6,18,8,6,'#fbf4e0');scrawl(p,7,20,7,2,INK,2);p.rect(21,18,8,6,RED[2]);p.rect(22,19,6,4,'#fff');p.rect(23,20,4,2,RED[2]);p.poly([[3,11],[31,11],[31,12],[3,12]],r[1]);p.outline('auto',{k:.42});});
 thing('ch12_gang',{w:2,h:2,flat:true,solid:false,size:[32,34],paint(p){for(let i=0;i<4;i++){const x=i*8;p.rect(x,2,7,28,WOOD[2]);p.rect(x,2,7,1,WOOD[4]);p.rect(x,3,1,27,WOOD[3]);p.rect(x+6,3,1,27,WOOD[1]);p.rect(x+7,2,1,28,'#4a3040');p.set(x+3,5,WOOD[0]);p.set(x+3,27,WOOD[0]);p.rect(x+2,9+(i*7)%13,3,1,WOOD[1]);}p.rect(0,30,32,3,WOOD[0]);p.rect(0,30,32,1,WOOD[1]);}});
 thing('ch12_chairs',{w:1,h:1,size:[24,34],paint(p){const m=IRON;p.line(5,14,8,31,m[1],2);p.line(18,14,15,31,m[1],2);p.line(6,31,17,20,m[2]);p.line(17,31,6,20,m[2]);p.rect(5,4,14,9,ramp('#d86050')[2]);p.rect(5,4,14,1,ramp('#d86050')[4]);p.rect(5,12,14,1,ramp('#d86050')[1]);p.rect(4,19,16,4,ramp('#d86050')[3]);p.rect(4,22,16,1,ramp('#d86050')[1]);p.rect(6,6,12,6,'#fbf4e0');txt(p,'17',12,6.4,'#5c4858');done(p,12,31,9,2,.42);}});
 // The stamp counter: everything you can lick.
@@ -257,7 +257,7 @@ defQuest('c12_box',{text:()=>'To mail yourself: a box. '+(flag('c12_late')?'The 
 defQuest('c12_form',{text:()=>'To mail yourself: Form 1-B. '+(flag('c12_f_c')?'Back to Desk A':flag('c12_f_b')?'Desk C':flag('c12_f_a')?'Desk B':'Desk A'),map:'depot',at:()=>flag('c12_f_c')?'ch12_a':flag('c12_f_b')?'ch12_c':flag('c12_f_a')?'ch12_b':'ch12_a'});
 defQuest('c12_stamps',{text:()=>flag('c12_perf')?'To mail yourself: catch the stamps ('+stuck()+' of 3)':'To mail yourself: stamps. Ask Miss Perf',map:'depot',at:()=>flag('c12_perf')?nextTick():'ch12_perf'});
 defQuest('c12_weigh',{text:'Get mailed, at the Parcels counter',map:'depot',at:'ch12_heft'});
-defQuest('c12_belt',{text:'Sneak east. When he looks, stay still',map:'sorting',at:[39,26]});
+defQuest('c12_belt',{text:'Be a parcel',map:'sorting',at:()=>typeof Test!=='undefined'&&Test.on?[39,26]:null});   // no arrow for people: the lane only goes one way
 defQuest('c12_shift',{text:'Do a shift on the sorting floor',map:'sorting',at:'ch12_slot'});
 defQuest('c12_down',{text:'Follow the old box down the hatch',map:'sorting',at:'ch12_hatch'});
 defQuest('c12_letters',{text:()=>"Follow Jesse's letters ("+readN()+' of 10)',map:'deadletters',at:()=>'ch12_j'+Math.min(10,readN()+1)});
@@ -856,7 +856,7 @@ Scenes.register('ch12_tube',{
   enter(){this.n=0;this.x=20;this.z=0;this.vz=0;this.got=0;this.c=TUBE.coins.map(()=>0);this.fx=[];this.end=0;},
   leave(){Fx.cover=1;},
   hit(){return Input.pressed('a')||!!Input.tap;},
-  update(){this.n++;const quick=typeof Test!=='undefined'&&Test.fast,x=this.x,sl=TUBE.y(x+4)-TUBE.y(x-4);if(this.hit()&&this.z<=0){this.vz=3.1;this.z=.01;Sfx('hop');}Input.tap=null;if(this.z>0){this.z+=this.vz;this.vz-=.24;if(this.z>17){this.z=17;this.vz=Math.min(this.vz,-.4);Sfx('bump',{v:.4});}if(this.z<=0){this.z=0;Sfx('land',{v:.4});}}
+  update(){this.n++;const quick=typeof Test!=='undefined'&&Test.fast,x=this.x,sl=TUBE.y(x+4)-TUBE.y(x-4);if(this.hit()&&this.z<=0){this.vz=3.1;this.z=.01;this.hops=1;Sfx('hop');}Input.tap=null;if(this.z>0){this.z+=this.vz;this.vz-=.24;if(this.z>17){this.z=17;this.vz=Math.min(this.vz,-.4);Sfx('bump',{v:.4});}if(this.z<=0){this.z=0;Sfx('land',{v:.4});}}
     this.x+=(clamp(this.n/40,.15,1)*(2.5+clamp(sl*.35,-.9,1.7)))*(quick?14:1);if(this.n%30===0)Sfx('roll',{v:.25});
     TUBE.coins.forEach(([cx,hi],i)=>{if(!this.c[i]&&Math.abs(this.x-cx)<9&&(hi?this.z>6:this.z<9)){this.c[i]=1;this.got++;Sfx('coin');for(let k=0;k<6;k++)this.fx.push({x:cx,y:TUBE.y(cx)-(hi?14:-2),vx:rnd(-1.4,1.4),vy:rnd(-1.6,.4),t:16});}});
     for(const f of this.fx){f.x+=f.vx;f.y+=f.vy;f.t--;}this.fx=this.fx.filter(f=>f.t>0);if(this.x>TUBE.W-90&&!this.end){this.end=1;Sfx('fall');}if(this.end&&this.end++>(quick?2:34))Scenes.pop(this.got);},
@@ -874,7 +874,7 @@ Scenes.register('ch12_tube',{
     for(let k=Math.floor(cx/62);k<=cx/62+5;k++){const x=k*62,y=Math.round(Y(x));PX.rect(x-3,y-27,6,51,'#6c4818');PX.rect(x-2,y-27,4,50,'#d8a030');PX.rect(x-2,y-27,1,50,'#fff0b0');}
     for(const f of this.fx)PX.rect(f.x,f.y,2,2,f.t%4<2?'#fff6c0':'#f8d048');
     X.restore();
-    if(this.got)T('Loose change: '+this.got,GW-16,GH-18,20,'#ffffff','right','bold');if(this.n<260&&!this.got)UI.footer([['a','Hop']]);
+    if(this.got)T('Loose change: '+this.got,GW-16,GH-18,20,'#ffffff','right','bold');if(this.n<260&&!this.hops)UI.footer([['a','Hop']]);
     const fd=this.n<14?1-this.n/14:this.end?clamp((this.end-10)/20,0,1):0;if(fd>0){X.globalAlpha=fd;X.fillStyle='#000';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}}
 });
 // ── round the houses ──
@@ -918,20 +918,41 @@ const beltDir=(x,y)=>x===22&&y>8&&y<18||x===36&&y<14?'down':y===9?'right':'left'
 const BAYS=[[3,10,10,13,'EARTH',1],[14,10,21,13,'MARS',0],[3,14,10,17,'THE SUN',1],[14,14,21,17,'TUESDAY',.5],[37,9,44,13,'MAYBE',.5],[24,15,35,19,'ELSEWHERE',.5]];
 const bayPaint=()=>art('bays',736,320,p=>{const c='#f4d068dc',d='#f0cc6098';for(const[a,b,e,g,t,q]of BAYS){const x=a*16+2,y=b*16+3,w=(e-a)*16-4,h=(g-b)*16-3;for(let i=0;i<w;i+=8){p.rect(x+i,y,Math.min(6,w-i),1,d);p.rect(x+i,y+h-1,Math.min(6,w-i),1,d);}for(let i=0;i<h;i+=8){p.rect(x,y+i,1,Math.min(6,h-i),d);p.rect(x+w-1,y+i,1,Math.min(6,h-i),d);}
   for(const[u,v,s,r]of[[x,y,1,1],[x+w-1,y,-1,1],[x,y+h-1,1,-1],[x+w-1,y+h-1,-1,-1]]){p.rect(s>0?u:u-7,v,8,1,c);p.rect(u,r>0?v:v-7,1,8,c);}txt(p,t,x+4+(w-8)*q,y+h-11,c,BOLD,q);}});
-const SQ={t:0,look:false,strikes:0,warn:0};
+/** Past Squint. He strolls along the wall over the lane, wherever the box is, and now and then he turns round with the lamp. Whoever moves in the light has been seen.
+ *  Beside a pile, standing still, you are one of the pile. Out in the open you get away with that once between two piles ("..."), and the next box he finds out there is one too many.
+ *  st: 'walk' until `for`, 'warn' (the "?"), which is only a sneeze now and then, 'look', and from halfway on sometimes 'back': he has turned away and stands there, and looks once more.
+ *  Whoever has stayed put is no news to him then, but a box that has moved in the meantime is another one. When he is really done he walks on, and that can be seen. Numbers from tools/minis_u3.js --only sneak. */
+const SQ={st:'walk',t:0,for:90,look:false,again:false,seat:'',sneezed:true,twice:false,said:{}};
+const PILES=[['crate_stack',3,29,1,1],['parcel_stack',10,28,2,2],['crate_stack',19,27,1,1],['parcel_stack',26,26,2,2],['crate_stack',33,28,1,1]],PILED=[[3,28],[9,28],[18,27],[25,27],[32,28]];
+const byPile=p=>PILES.some(([,x,y,w,h])=>Math.max(x-p.x,p.x-x-w+1,0)+Math.max(y-p.y,p.y-y-h+1,0)===1);
 /** Only what the lamp can really see: the same triangle that is drawn on the floor. */
 const inLight=(p,e)=>{const y=e.py+10,d=p.py+12-y;return d>0&&Math.abs(p.px-e.px)<10+146*d/(29.8*16-y);};
-const parcelling=()=>Q('c12_belt'),inLane=p=>p.y>=26&&p.x>6&&p.x<37;
+const parcelling=()=>Q('c12_belt'),TELL=[8,34],BACK=40,TELL2=[8,28],SEES=14;   // frames: the "?" before a look, sometimes hardly any · between two looks, and the "?" in there · before moving counts
+const GAP=[45,130],GAP2=[50,95],AGAIN=.45;   // between looks in the first half and in the second · how often he looks once more there
+const squint=(st,n)=>{SQ.st=st;SQ.t=0;SQ.for=n;SQ.look=st==='look';};
+const onDuty=()=>{squint('walk',90);Object.assign(SQ,{seat:'',sneezed:true,twice:false,said:{}});};   // on the way in, and for a save
+function squinting(e,p){
+  const lit=()=>p.y>=26&&inLight(p,e),t=++SQ.t;if(SQ.seat&&byPile(p))SQ.seat='';   // seat: where out in the open he has found a box since the last pile
+  if(SQ.st==='walk'){const d=p.x-e.x;if(e.moving)return;if(t===4&&Math.abs(d)<2||t>4&&Math.abs(d)>1&&t<SQ.for-14){World.tryStep(e,(d||(e.x>20?-1:1))>0?'right':'left',11,true);return;}e.dir='up';
+    if(t>=SQ.for){squint('warn',rint(...TELL));e.emote={k:'?',t:SQ.for+8};Sfx('pop');}return;}
+  if(SQ.st==='warn'){if(t<SQ.for)return;if(!SQ.sneezed&&Math.random()<.4){SQ.sneezed=true;e.emote={k:'sweat',t:40};e.vz=1.8;e.z=.01;Sfx('escape');World.burst(e.px+8,e.py-4,'puff',3);squint('walk',rint(50,110));return;}
+    SQ.sneezed=false;SQ.again=false;e.emote=null;e.dir='down';Sfx('squeak');squint('look',rint(60,125));return;}
+  if(SQ.st==='back'){if(t===SQ.for-SQ.q){e.emote={k:'?',t:SQ.q+8};Sfx('pop');}if(t<SQ.for)return;SQ.again=true;e.dir='down';Sfx('squeak');squint('look',rint(50,80));return;}
+  if(t>=SEES&&p.moving&&lit()){Script.run(s=>spotted(s,e));return;}
+  if(t===SEES&&lit()&&!byPile(p)){const at=p.x+','+p.y;if(SQ.seat&&!(SQ.again&&at===SQ.seat)){Script.run(s=>spotted(s,e,true));return;}SQ.seat=at;e.emote={k:'...',t:44};}
+  if(t>=SQ.for){e.dir='up';Sfx('tick');if(!SQ.again&&p.x>=17&&(!SQ.twice||Math.random()<AGAIN)){SQ.twice=true;SQ.q=rint(...TELL2);squint('back',BACK);}else squint('walk',rint(...(p.x<17?GAP:GAP2)));}
+}
 defMap('sorting',{
   name:'THE SORTING FLOOR',theme:'ch12_sort',music:()=>parcelling()?'sneak':'sorting',bg:'depot',nocompanion:true,nohatch:true,start:[3,28],startDir:'right',gates:{door:[3,28],up:[39,22]},voidColor:'#1c2430',
   backdrop:(g,cx,cy,t)=>hallSky(cx+300,cy+500,t),
   drawUnder(){lip('sorting',{a:'#4c6468',b:'#a8c0b8',c:'#28383c',d:'#e0b84c'});X.drawImage(bayPaint(),0,0);},
   drawOver(g,cx,cy,t){const me=World.player;RIDES.forEach(({p,d,L},k)=>{const at=t*.45+((L+k*32)%96),n0=Math.floor(at/96);for(let s=at%96,n=n0;s<L;s+=96,n--){let u=s/16,i=1;while(u>d[i])u-=d[i++];const q=p[i-1],r=p[i],v=u/d[i],x=lerp(q[0],r[0],v)*16-1,y=lerp(q[1],r[1],v)*16;if(Math.abs(y-me.py)<14&&Math.abs(x-me.px)<18||x<cx-20||x>cx+VW||y<cy-20||y>cy+VH+8)continue;const h=hash2(n,k+3),im=art('ride'+(h*4|0),18,18,p=>{const k=h*4|0;parcel(p,2,3,13,4,8,['#c8935a','#7ab0d8','#e8a8b0','#90c088'][k],['#d84c48','#fff4d0','#5870b0','#e0b040'][k]);p.outline();});X.drawImage(im,Math.round(x),Math.round(y)-7);}});
-    if(!parcelling())return;const p=World.player,im=boxPic(),k=p.moving?Math.abs(Math.sin(t*.35))*2:0;X.drawImage(im,Math.round(p.px+8-17),Math.round(p.py+16-29-k-(p.z||0)));
+    if(!parcelling())return;const p=World.player,sat=!p.moving&&!p.z&&byPile(p),k=p.moving?Math.abs(Math.sin(t*.35))*2:sat?-2:0;X.drawImage(boxPic(sat),Math.round(p.px+8-17),Math.round(p.py+16-29-k-(p.z||0)));
     const e=World.ent('ch12_squint');if(e&&SQ.look&&!flag('c12_squint')){const x=e.px+8,y=e.py+10;X.globalAlpha=.26+.06*Math.sin(t*.2);X.fillStyle='#fff0a0';X.beginPath();X.moveTo(x-4,y);X.lineTo(x+4,y);X.lineTo(x+150,29.8*16);X.lineTo(x-150,29.8*16);X.fill();X.globalAlpha=1;}},
-  update(){if(!parcelling()||flag('c12_squint')||Script.running)return;const e=World.ent('ch12_squint'),p=World.player;if(!e)return;SQ.t++;const C=250,u=SQ.t%C;
-    if(u===96){e.emote={k:'?',t:34};Sfx('pop');}if(u===132){SQ.look=true;e.dir='down';Sfx('squeak');}if(u===0){SQ.look=false;e.dir='up';}if(!SQ.look&&e.dir==='down')e.dir='up';
-    if(SQ.look&&u>144&&p.moving&&inLane(p)&&inLight(p,e)&&(Input.dir()||(typeof Test!=='undefined'&&Test.fast)))Script.run(spotted);},
+  update(){if(!parcelling()||Script.running)return;const W=World,e=W.ent('ch12_squint');
+    // a finger that leads the way is let go to stop, and a tap while the box walks stops it too
+    if(Input.hold){if(W._press>12||Input.drag)SQ.led=true;}else{if(SQ.led||W.path&&W.later.tap){W.path=null;W.pathDo=null;W.later.tap=null;}SQ.led=false;}
+    if(e&&!(typeof Test!=='undefined'&&Test.fast))squinting(e,W.player);},
   rows:[/*sorting*/
     '                                              ',
     '                                              ',
@@ -976,27 +997,30 @@ defMap('sorting',{
     ['parcel',33,17,{v:1,text:'Addressed to *"The person who finds this"*. Inside is a small card: *"Hello!"*'}],
     ['clipboard_holo',36,21,{text:'*DAYS SINCE LAST ACCIDENT: 0.* Underneath: *"They were ALL accidents."*'}],
     ['machine_heal',40,16,{label:'Rest',usable:()=>true,talk:async s=>{s.heal();s.rest('sorting',40,19,'up');await s.read('*STAFF ONLY.* You are, sort of, staff.');}}],['vending_coffee',42,17,{text:'COFFEE, or something that has been *told* about coffee.'}],
-    ['parcel_stack',11,26,{}],['parcel_stack',21,28,{seed:1}],['parcel_stack',30,26,{seed:2}],['sign',5,26,{text:'*PARCELS DO NOT WALK.* Somebody felt they had to put up a sign.'}],['crate_stack',16,29,{}],['crate_stack',26,29,{}],['ch12_pillar',22,25,{}],
+    ...PILES.map(([k,x,y],i)=>[k,x,y,{seed:i}]),['sign',6,26,{text:'*PARCELS DO NOT WALK.* Somebody felt they had to put up a sign.'}],['ch12_pillar',36,25,{}],
     ['pickup',43,29,{item:{id:'nectar',n:2,flag:'c12_s1'},if:'!c12_s1'}],['pickup',3,5,{item:{id:'jelly',n:1,flag:'c12_s2'},if:'!c12_s2'}],
   ],
   npcs:[
-    {id:'ch12_squint',sprite:'ch12_squint',x:20,y:25,dir:'up',noturn:true,if:()=>!flag('c12_squint')&&parcelling(),talk:s=>s.read('Parcels do not *chat*. The way out is all the way *east*.')},
+    {id:'ch12_squint',sprite:'ch12_squint',x:20,y:25,dir:'up',noturn:true,if:()=>!flag('c12_squint')&&parcelling(),talk:s=>s.read('Parcels do not *chat*.')},
     {id:'ch12_slot',sprite:'ch12_slot',x:39,y:21,dir:'down',talk:slotTalk},
     {id:'s_a',name:'SORTER',sprite:'ch12_a',x:12,y:11,dir:'up',noturn:true,talk:s=>s.say('s_a',P('c12_shift')?'You *finished* the shift. None of us knew it *had* an end.':'Earth, Earth, Mars, Earth, Tuesday, Earth...')},{id:'s_b',name:'SORTER',sprite:'ch12_b',x:29,y:16,dir:'up',noturn:true,talk:s=>s.say('s_b','I don\'t read the *labels*. If you read them you start to *care*.')},{id:'s_c',name:'SORTER',sprite:'ch12_c',x:11,y:16,dir:'down',noturn:true,talk:s=>s.say('s_c','That hatch is for *Dead Letters*. I dropped my sandwich down there once. I never heard it *land*.')},
     {id:'ch12_left',sprite:'ch12_ret',x:10,y:23,dir:'down',if:()=>flag('c12_ret')&&!flag('c12_retbeat'),talk:returns},{id:'ch12_right',sprite:'ch12_ret',x:11,y:23,dir:'down',if:()=>flag('c12_ret')&&!flag('c12_retbeat'),talk:returns},
   ],
   triggers:[{x:38,y:24,w:4,h:3,if:parcelling,run:unbox}],
   exits:[{x:2,y:28,w:1,h:1,to:'depot',at:'urn',dir:'left',if:over}],
-  onEnter:async s=>{SQ.t=0;SQ.look=false;if(!parcelling())return;s.rest('sorting',3,28,'right');s.place('player',3,28,'right');
-    if(!flag('c12_lane')){setFlag('c12_lane');s.bars(true);await s.pan(18,24,50);await s.say('ch12_squint','Not one parcel has ever *walked* past *Squint*.');await s.camBack(30);s.bars(false);await s.read('You are a *parcel*. Sneak *east*. When he turns around, *stop*.');}},
+  onLoad(){onDuty();},
+  onEnter:async s=>{onDuty();if(!parcelling())return;s.rest('sorting',3,28,'right');s.place('player',3,28,'right');
+    if(!flag('c12_lane')){setFlag('c12_lane');s.bars(true);await s.pan(18,24,50);await s.say('ch12_squint','Not one parcel has ever *walked* past *Squint*.');await s.camBack(30);s.bars(false);}},
 });
-Object.defineProperty(MAPS.sorting,'nofollow',{get:()=>Q('c12_belt'),configurable:true});
-async function spotted(s){
-  const n=(flag('c12_strike')||0)+1;setFlag('c12_strike',n);s.sfx('spot');await s.emote('ch12_squint','!',40);
-  if(n===1)await s.say('ch12_squint','Did that parcel just... No. *No.*');
-  else if(n===2)await s.say('ch12_squint','That parcel *WALKED*. Do parcels have *feet?*');
-  else{await s.say('ch12_squint','I have worked *nights* for three hundred years. I am going to take a *nap*.');await s.walk('ch12_squint','u1',{ghost:true});setFlag('c12_squint');World.refresh();return;}
-  await s.fadeOut(10);s.place('player',n===2?14:3,28,'right');SQ.t=0;SQ.look=false;await s.fadeIn(10);
+for(const k of['nofollow','norun','walk'])Object.defineProperty(MAPS.sorting,k,{get:()=>Q('c12_belt')&&(k!=='walk'||14),configurable:true});   // a box has short legs
+/** Back on the pile, by air: the last pile but one. The fifth time he gives up, and goes for a nap. */
+async function spotted(s,e,two){
+  const n=(flag('c12_strike')||0)+1,p=World.player;setFlag('c12_strike',n);World.path=null;s.sfx('spot');await s.emote('ch12_squint','!',24);
+  if(n>=5){await s.say('ch12_squint','I have worked *nights* for three hundred years. I am going to take a *nap*.');await s.walk('ch12_squint','u1',{ghost:true});setFlag('c12_squint');World.refresh();return;}
+  let i=0;PILED.forEach(([x],k)=>{if(x<=p.x)i=k;});const[x,y]=PILED[Math.max(0,i-1)],a=p.px,b=p.py,N=36;p.moving=false;p.vz=N*.16;p.z=.01;s.sfx('whoosh');
+  for(let k=1;k<=N;k++){p.px=lerp(a,x*16,k/N);p.py=lerp(b,y*16,k/N);await s.wait(1);}
+  p.vz=0;p.z=0;s.place('player',x,y,'right');s.sfx('drop');s.shake(2,8);s.burst('player','puff',4);e.dir='up';squint('walk',rint(60,130));SQ.seat='';SQ.sneezed=false;
+  const k=two?'two':'fell';if(SQ.said[k])return;SQ.said[k]=1;await s.say('ch12_squint',two?'Wasn\'t this one over *there?*':'This one keeps *falling* off.');   // each of them once
 }
 async function unbox(s){
   if(!parcelling())return;s.bars(true);await s.walk('player',[39,24],{speed:12});s.quest('c12_shift');World.spawnFollower();s.sfx('pop');s.burst('player','leaf',8);s.music('sorting');
