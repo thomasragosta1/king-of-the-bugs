@@ -167,7 +167,7 @@ Scenes.register('party',{
     [G.party[h],G.party[i]]=[G.party[i],G.party[h]];Sfx('drop');},
   async useOn(b){const it=ITEMS[this.item],r=ItemUse.apply(this.item,b);if(!r.ok)return;this.working=true;
     if(!it.teach){for(const p of it.party?G.party:[b])this.hop[p.uid]=24;Sfx(it.level?'grow':it.party?'heal':'mend');UI.toast(r.msg);await Script.wait(44);}
-    await ItemUse.settle(b,r);this.working=false;
+    await ItemUse.settle(b,r);this.working=false;UI.fresh(it.level?26:14);
     if(!G.party.some(p=>ItemUse.can(this.item,p))){this.working=true;await Script.wait(24);if(Scenes.top===this)Scenes.pop();}},
   card(b,i){const[tx,ty]=this.slot(i),held=this.held===i,on=UI.isFocus('c'+i),ok=this.ok(b),out=b.hp<=0,w=232,h=108;
     // cards glide to their slot, so every swap explains itself
@@ -261,10 +261,10 @@ Scenes.register('bag',{
     const d=Page.swipe()||(Input.repeat('right')||Input.repeat('r')?1:Input.repeat('left')||Input.repeat('l')?-1:0);if(d){this.open(this.tab+d);Sfx('paper');}},
   /** '' when Use would do something here and now */
   why(e){return e.id==='crumbrod'?'':e.hatch?'Keep walking and it will hatch.':e.id==='bugnet'?'Free, and it never runs out.':e.id==='goldcrumb'?'It works by itself whenever you fish.':ItemUse.why(e.id,this.bug);},
-  async use(e){const it=ITEMS[e.id],here=it.repel||it.lure;if(this.why(e)){Sfx('deny');return;}if(e.id==='crumbrod'){await Scenes.push('fishlog');return;}
+  async use(e){if(this.working)return;const it=ITEMS[e.id],here=it.repel||it.lure;if(this.why(e)){Sfx('deny');return;}if(e.id==='crumbrod'){await Scenes.push('fishlog');return;}
     if(!here&&!this.bug){await Scenes.push('party',{item:e.id});return;}
     const r=ItemUse.apply(e.id,this.bug);this.fizz=60;Sfx('mend');if(r.msg)UI.toast(r.msg,{life:180});if(here)return;
-    this.working=true;await Script.wait(30);await ItemUse.settle(this.bug,r);this.working=false;},
+    this.working=true;await Script.wait(30);await ItemUse.settle(this.bug,r);this.working=false;UI.fresh(it.level?26:14);},   // a thumb still tapping has to rest before the next one is used up
   draw(){const[k,,tint,none]=this.TABS[this.tab],list=this.things(k),sel=clamp(UI.sel(this.lid),0,Math.max(0,list.length-1));let go=null;
     UI.backdrop('#7a4a34','#70422e');UI.header(this.bug?'FOR '+bugName(this.bug):'YOUR BAG',Page.coins(G.money));
     this.TABS.forEach(([,l,c],i)=>{const on=i===this.tab,x=10+i*92,y=on?46:51;cutRect(x,y,90,42,'#3b3040',4);cutRect(x+2,y+2,86,42,on?Page.SHEET:mixHex(c,'#3b3040',.3),3);if(on){X.fillStyle=c;X.fillRect(x+5,y+3,80,5);}T(l,x+45,y+(on?28:24),20,on?INK:'#fff','center',on?'bold':'body');if(UI.hit('tab'+i,x,44,90,38,{nofocus:true,sfx:'paper'}))go=i;});

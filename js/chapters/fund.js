@@ -446,7 +446,7 @@ Scenes.register('fund_give',{
     // the jar
     cutRect(14,52,124,190,'#1c3a30',5);cutRect(16,54,120,186,'#cde8c0',4);X.fillStyle='#8cc47c';X.fillRect(18,202,116,36);X.imageSmoothingEnabled=false;const n=Math.round(clamp(pot(p.id)/p.price,0,1)*20)/20;X.drawImage(pix('big'+n,34,42,q=>jarArt(q,n)),18,72,34*3.4,42*3.4);
     // what is on offer
-    L.forEach((q,i)=>{const y=52+i*98,on=i===this.i,w=316,x=150,b=pot(q.id)/q.price;if(UI.hit('p'+i,x,y,w,90)){this.i=i;Sfx('select');this.focus();}
+    L.forEach((q,i)=>{const y=52+i*98,on=i===this.i,w=316,x=150,b=pot(q.id)/q.price;if(UI.hit('p'+i,x,y,w,90)){this.i=i;Sfx('select');this.focus();UI.fresh(26);}
       const f=UI.isFocus('p'+i);cutRect(x,y,w,90,f?'#f8c838':on?'#f8f0d8':'#1c3a30',5);cutRect(x+3,y+3,w-6,84,on?'#fff8e4':'#d4dcc0',4);T(q.name,x+14,y+26,22,INK,'left','bold');wrap(q.why.replace(/\*/g,''),w-28,18).slice(0,1).forEach(l=>T(l,x+14,y+47,18,'#5c5870'));
       cutRect(x+12,y+58,176,18,'#4a3c30',4);if(b>0)cutRect(x+14,y+60,Math.max(8,172*b),14,'#f0b428',3);T(rem(q.id)===q.price?fmt(q.price):fmt(rem(q.id))+' to go',x+w-12,y+74,20,m>=rem(q.id)?'#2c7c48':'#a04838','right','bold');});
     // how much
