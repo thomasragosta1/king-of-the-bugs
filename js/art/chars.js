@@ -1846,16 +1846,17 @@ function swingSprite(id,dir,k,o){
     if(v===2)put();g.drawImage(body.canvas(),dx-OW.X,dy);if(v!==2)put();return c;});}
 
 // ═════════════ HOLDING THE CRUMB ROD ═════════════
-/** Where the stick points per direction (degrees; the picture's own axes) for k: 0 drawn back, 1 out over the water, 2 pulled up. Right is left, flipped. */
-const ROD={down:[-62,64,-74],left:[-48,-158,-112],up:[52,-72,-100]},ROD_LEN=19;
-const rodPose=(dir,k)=>{const v=VIEW[dir],a=ROD[dir==='right'?'left':dir][k]*Math.PI/180,dx=28,dy=60-OW.G,sx=dx+(v===1?7:12),sy=dy+OW.G-9;return{v,a,dx,dy,sx,sy,at:r=>[sx+Math.cos(a)*r,sy+Math.sin(a)*r]};};
+/** Where the stick points per direction (degrees; the picture's own axes) for k: 0 drawn back, 1 out over the water, 2 pulled up, 3 held to the left (or up), 4 to the right (or down). Right is left, flipped. */
+const ROD={down:[-62,64,-74,158,18],left:[-48,-158,-112,-88,148],up:[52,-72,-100,-152,-24]},ROD_LEN=19,ROD_WAY={down:[0,1],left:[-1,0],right:[-1,0],up:[0,-1]};
+/** bend: how many pixels the string pulls the tip toward the water */
+const rodPose=(dir,k,bend=0)=>{const v=VIEW[dir],a=ROD[dir==='right'?'left':dir][k]*Math.PI/180,dx=28,dy=60-OW.G,sx=dx+(v===1?7:12),sy=dy+OW.G-9,[wx,wy]=ROD_WAY[dir];return{v,a,dx,dy,sx,sy,at:r=>{const q=bend*Math.pow(clamp((r-6)/(ROD_LEN-6),0,1),2),s=1-q*.012;return[sx+Math.cos(a)*r*s+wx*q,sy+Math.sin(a)*r*s+wy*q];}};};
 /** Somebody with the rod in one hand. Feet centre at 36,62 of 72×72, like the net swing. The line itself is drawn by world/fishing.js, from rodTip(). */
 function rodSprite(id,dir,k,o){
-  if(dir==='right')return memo('r|'+lookKey(id,o)+'|right'+k,()=>flipCanvas(rodSprite(id,'left',k,o)));
-  return memo('r|'+lookKey(id,o)+'|'+dir+k,()=>{
-    const S0=specOf(id,o.gear,o.who),S=Object.assign({},S0,{extra:S0.extra.filter(e=>!['net','jar','magnifier','rake','rod'].includes(Array.isArray(e)?e[0]:e))}),q=rodPose(dir,k),body=new Px(OW.W,OW.H);
+  const bend=o.bend||0,key='r|'+lookKey(id,o)+'|'+dir+k+(bend?'b'+bend:'');if(dir==='right')return memo(key,()=>flipCanvas(rodSprite(id,'left',k,o)));
+  return memo(key,()=>{
+    const S0=specOf(id,o.gear,o.who),S=Object.assign({},S0,{extra:S0.extra.filter(e=>!['net','jar','magnifier','rake','rod'].includes(Array.isArray(e)?e[0]:e))}),q=rodPose(dir,k,bend),body=new Px(OW.W,OW.H);
     owPerson(body,S,q.v,0,{oneArm:q.v!==1});owLine(body,S,q.v);
-    const n=new Px(72,72),a=q.at(3),b=q.at(ROD_LEN),m=q.at(ROD_LEN*.55);n.line(a[0],a[1],m[0],m[1],'#8a5a30',2);n.line(m[0],m[1],b[0],b[1],'#b88448',1);n.line(a[0],a[1],m[0],m[1],'#c08a50',1);
+    const n=new Px(72,72),a=q.at(3),b=q.at(ROD_LEN),m=q.at(ROD_LEN*.55);n.line(a[0],a[1],m[0],m[1],'#8a5a30',2);if(bend){const u=q.at(ROD_LEN*.8);n.line(m[0],m[1],u[0],u[1],'#b88448',1);n.line(u[0],u[1],b[0],b[1],'#b88448',1);}else n.line(m[0],m[1],b[0],b[1],'#b88448',1);n.line(a[0],a[1],m[0],m[1],'#c08a50',1);
     n.limb([[q.sx,q.sy],q.at(2.5),q.at(5)],1.3,1.1,S.sleeveR);const h=q.at(5.5);n.rect(Math.round(h[0]),Math.round(h[1]),2,2,(S.gloveR||S.skinR)[3]);n.outline();
     const c=makeCanvas(72,72),g=c.getContext('2d');if(q.v===2)g.drawImage(n.canvas(),0,0);g.drawImage(body.canvas(),q.dx-OW.X,q.dy);if(q.v!==2)g.drawImage(n.canvas(),0,0);return c;});}
 
@@ -1881,10 +1882,10 @@ return{whoIs,
     if(c&&c.glow)c.glow(g,x,y,o.t||0);
     const lift=c&&c.float?Math.round(Math.sin((o.t||0)*.05)*2)/2-1:0;
     g.drawImage(owSprite(id,dir,fr,o),x-OW.W/2,y-OW.G-2+lift);},
-  /** With the crumb rod out: k 0 drawn back, 1 over the water, 2 pulling. x,y = feet, as in draw() */
+  /** With the crumb rod out: k 0 drawn back, 1 over the water, 2 pulling, 3 and 4 held to one side, o.bend: how far the tip is pulled down. x,y = feet, as in draw() */
   rod(g,id,x,y,dir,k,o={}){const im=rodSprite(id,dir,k,o);g.drawImage(im,Math.round(x*2)/2-im.width/2,Math.round(y*2)/2-im.height+10);},
   /** The end of the stick, seen from the feet */
-  rodTip(dir,k){const[x,y]=rodPose(dir,k).at(ROD_LEN);return[(x-36)*(dir==='right'?-1:1),y-62];},
+  rodTip(dir,k,bend=0){const[x,y]=rodPose(dir,k,bend).at(ROD_LEN);return[(x-36)*(dir==='right'?-1:1),y-62];},
   portrait(id,o={}){return memo('p|'+lookKey(id,o)+'|'+(o.mood||'')+(o.talk?'t':'')+(o.blink?'b':''),()=>portraitCanvas(id,o));},
   battler(id,o={}){return memo('b|'+lookKey(id,o),()=>battlerCanvas(id,o));},
   battlerBack(id='player',o={}){return memo('k|'+lookKey(id,o),()=>backCanvas(id,o));},

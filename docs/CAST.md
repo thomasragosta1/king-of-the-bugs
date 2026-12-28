@@ -142,6 +142,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Honest Abel | he | The spaceship |
 | Mavis | she | The spaceship |
 | The Cow | she | The spaceship |
+| The farmer in the beam game | he | Under the spaceship |
 | Wanderer Rax | he | The desert and the museum |
 | Camel Man Joad | he | The desert and the museum |
 | Steinbeck (camel) | he | The desert and the museum |

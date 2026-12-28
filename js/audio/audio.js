@@ -346,6 +346,11 @@ Object.assign(SFX,{
   wind:snd(.3,{w:'noise',bp:[380,760],a:.6,h:.3,d:.8,trem:[1.3,.5]}),fire:snd(.34,{w:'noise',lp:[900,1500],a:.1,h:.3,d:.4,trem:[13,.6]},{w:'noise',bp:3400,at:.2,d:.02},{w:'noise',bp:2700,at:.41,d:.02}),
   crowd:snd(.42,...[0,.05,.11].map((at,i)=>({w:'noise',bp:[700+i*350,1100+i*420],at,a:.25,h:.5,d:.9,trem:[6+i*2.3,.35]})),...[330,392,494,587].map((f,i)=>({w:'saw',f:[f,f*1.25],at:.1+i*.05,a:.2,h:.35,d:.6,vib:[5+i,.6],lp:1400,v:.16}))),
   applause:snd(.36,...[0,1,2,3].map(i=>({w:'noise',bp:1500+i*420,at:i*.02,a:.12,h:.5,d:.7,trem:[11+i*3.7,.95],v:.7}))),
+  // ── the reel ──
+  reel:snd(.3,{w:'noise',bp:2700,d:.012},{w:'sq',f:[1500,1150],d:.011,v:.4},{w:'sine',f:430,d:.02,v:.35}),   // one notch of it, dry and short: it comes twenty times a second
+  creak:snd(.26,{w:'saw',f:[118,150],a:.012,d:.09,lp:[1100,1700],vib:[43,1.4]},{w:'p12',f:[620,760],a:.01,d:.05,v:.2}),
+  zing:snd(.3,{w:'p12',f:[1900,1250],a:.004,d:.13,vib:[58,1.1],v:.5},{w:'noise',bp:[5200,3000],d:.12,v:.7}),   // string running out
+  fray:snd(.5,{w:'p25',f:[1500,360],d:.09},{w:'noise',hp:3200,d:.05,v:.8},{w:'sine',f:[210,90],at:.02,d:.12,v:.6}),
   // ── knocks, bangs and small talk ──
   rustle:snd(.26,...[0,.09,.16,.29,.36].map((at,i)=>({w:'noise',bp:[3000+i%2*1400,4600-i%3*900],at,a:.015,d:.07,v:i%2?.6:1}))),
   knock:snd(.5,...[0,.15,.3].flatMap(at=>[{w:'sine',f:[330,190],at,d:.06},{w:'noise',bp:1100,at,d:.035,v:.7}])),
@@ -519,7 +524,7 @@ function duck(sec){const g=rig.duck.gain,t=rig.ctx.currentTime;if(t+sec<duckEnd)
 function music(name,o={}){name=name||null;if((name===want&&!o.restart)||(name!==null&&!SONGS[name]))return;want=name;wantFrame=frameNow();if(!enabled)return;if(running())begin(o);else wake();}
 
 // Tiny sounds stay out of everybody's way. Signals mean something in a game: nothing makes them step back.
-const TINY=new Set(['tick','blip','step','grass','type','xp','click','next']),SIGNAL=new Set(['spot','spotted','alarm','siren','snore','count','go','horn','deny','phone','whistle']);
+const TINY=new Set(['tick','blip','step','grass','type','xp','click','next','reel']),SIGNAL=new Set(['spot','spotted','alarm','siren','snore','count','go','horn','deny','phone','whistle']);
 /** Every effect louder than most songs (-17) is brought half the way back to that: the loud ones stay louder, but don't bury the music. */
 const levelOf=n=>trims[n]||(()=>{const d=SFX[n],is=loudest(sfxBuffer(rig,n).getChannelData(0),rig.ctx.sampleRate)+20*Math.log10(d.v),g=is>-17?Math.pow(10,-(is+17)/40):1;return trims[n]={g,is:is+20*Math.log10(g)};})();
 /** The notes of an effect that has a tune or rings on one pitch. */

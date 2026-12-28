@@ -25,7 +25,7 @@ const plunkBefore=s=>{setFlag('plunk_met');return plunkSay(s,c1_ask({
   c1_signs:'Margo\'s *signs?* I heard them fall. *Thump*. Very rude.',
 },'Shh. I\'m listening to the *pond*. It\'s a very good pond.'));};
 
-/** The story step: get the rod, one line, cast. The rest you find out with the string in your hand (Fish.help says what to do until the first one is out). It can't go wrong. */
+/** The story step: get the rod, one line, cast. The rest you find out with the reel under your thumb: a pale one shows how it goes around until yours does. It can't go wrong. */
 async function plunkLesson(s){
   const again=hasItem('crumbrod');setFlag('plunk_met');
   await plunkSay(s,again?'You came back. So did *it*. It really wants that cookie.':'Shh. *Slowly*. They can hear your *shoes*.');
@@ -36,7 +36,7 @@ async function plunkLesson(s){
     await plunkSay(s,'The bugs hold on all by *themselves*. Would *you* let go of a cookie?');}
   s.face('plunk','right');
   let miss=0;const KIND=['You took it out again. That\'s all right. I have a *whole cookie*.','The little nibbles are only *hello*. Wait for the *big splash*.','No hurry, dear. I once sat here for a *week*. It was a lovely week.'];
-  const r=await s.fish({d:'right',must:true,teach:true,quick:true,what:Fish.bug('glassworm',5,{gold:false}),
+  const r=await s.fish({d:'right',must:true,teach:true,tell:'Round and round, dear.',teller:'plunk',quick:true,what:Fish.bug('glassworm',5,{gold:false}),
     intro:async s=>{await s.read('The string comes up. There\'s *nothing* on it.');s.face('plunk','left');await plunkSay(s,'Look *again*.');},
     line:'It\'s a *GLASSWORM!* You can see right *through* it.',
     again:async s=>{s.face('plunk','left');await plunkSay(s,KIND[Math.min(miss++,2)]);s.face('plunk','right');},
@@ -59,7 +59,7 @@ async function plunkLate(s){
 // ── afterwards: how many, what for, and where next ──────────
 const plunkBugs=()=>Fish.kinds(),plunkThings=()=>Object.keys(Fish.log().things).length;
 /** What the stars in the log are for: once, the next time you come by after the hat */
-const plunkStars=s=>{setFlag('plunk_stars');return plunkSay(s,'Every bug has three *stars*. Get it *out*. Be *quick* at the big splash. And let *go* when the string is *red*.');};
+const plunkStars=s=>{setFlag('plunk_stars');return plunkSay(s,'Every bug has three *stars*. Get it *out*. Be *quick* at the big splash. And keep the *string* whole.');};
 /** [flag, how many, what is waiting (nothing said about it: a surprise), giving it] */
 const PLUNK_BUGS=[
   ['plunk_b5',5,'my other *hat*',async s=>{await plunkSay(s,'*Five!* This is my other hat. Bugs *trust* it. I don\'t know why. It\'s only a hat.');await s.gear('hat','bucket',false);}],
