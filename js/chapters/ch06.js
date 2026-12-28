@@ -623,7 +623,7 @@ defMap('shipquarters',{name:'CREW QUARTERS',theme:'ch06_bunks',weather:'none',li
 /** The beam idles once it has been mended. */
 const idle=()=>{CH.beam=step('c6_home')?1:flag('ch06_crane')?.35:0;};
 const HOLD_PEOPLE=()=>!step('c6_home'),LEAVING=id=>()=>step('c6_home')&&!flag('ch06_out_'+id);
-defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm,start:[4,2],startDir:'down',open:new Set(['4,1']),
+defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',bg:'ship',weather:'motes',light:alarm,start:[4,2],startDir:'down',open:new Set(['4,1']),
   music:()=>step('c6_home')?'boss':'ship',
   backdrop(g,cx,cy,t){stars(cx,cy,t);const k=step('c6_home')?84:62,im=earth(k);X.drawImage(im,Math.round(168-cx-im.width/2),Math.round(376-cy-im.height/2+Math.sin(t*.01)*2));},
   gates:{start:[4,2]},
@@ -681,10 +681,10 @@ defMap('shiphold',{name:'THE HOLD',theme:'ch06_hold',weather:'motes',light:alarm
     ['sand_skull',2,26,{text:'*TO: MR. REX.* It came back unopened. Mr. Rex did not come back at all.'}],['crate_stack',6,30,{}],['parcel',8,31,{v:5}],['parcel',5,29,{v:0}],['garden_gnome',13,31,{text:'*"NOT OURS."* Four different planets have sent it back. It is still smiling.'}],['crate_stack',37,10,{if:()=>false}],
     // the bay
     ['ch06_rig',8,15,{id:'ch06_rig',if:'!ch06_fuse',text:"The tractor beam. A stick, a screen, and a big red button that isn't lit. It needs a *fuse*."}],['ch06_rig',8,15,{on:true,if:'ch06_fuse',label:'Use',talk:rigTalk}],
-    ['cable',7,16,{}],['cable',6,16,{seed:1}],['crate',5,14,{}],['crate_stack',1,13,{seed:1}],['ch06_sign',16,15,{t:'CAUTION|PLANET',c:'#f8d048'}],
+    ['cable',7,16,{}],['cable',6,16,{seed:1}],['crate',5,14,{}],['parcel',9,14,{v:3}],['crate_stack',1,13,{seed:1}],['ch06_sign',16,15,{t:'CAUTION|PLANET',c:'#f8d048'}],
     // the wall of crates, with one way through
     ['crate_stack',21,12,{if:()=>false}],['parcel_stack',21,15,{seed:0,id:'ch06_eyes',talk:async s=>{await s.read('You look at the parcels. The parcels look at you.');}}],['crate_stack',21,20,{}],['crate_stack',21,22,{seed:1}],['parcel_stack',21,24,{seed:1}],['crate_stack',21,26,{}],['parcel_stack',21,28,{seed:2}],
-    ['ch06_sign',20,17,{t:'ONE FERN',c:'#a0f088',solid:false,if:()=>true}],
+    ['ch06_sign',20,17,{t:'JUNGLE',c:'#a0f088',solid:false,if:()=>true}],
     // the jungle
     ['ch06_onefern',32,12,{id:'ch06_crate',text:'*ONE FERN. WATER ONCE.* Somebody watered it once.'}],['ch06_fuse',33,15,{id:'ch06_fuse',if:()=>!flag('ch06_fuse'),label:'Grab',talk:fuse}],
     ...[[29,13,0],[37,14,1],[27,17,2],[38,18,0],[25,21,1],[31,20,2],[37,23,0],[30,25,1],[34,30,2],[26,30,0],[38,28,1],[29,29,2],[36,11,2],[28,11,1]].map(([x,y,v])=>['ch06_fern',x,y,{v}]),
@@ -770,19 +770,17 @@ async function slides(s){
   await go(4);
   await s.say('eng','It was *one spore*. It had to stay *dry*. It rained for two million years.');
   await s.say('cmd','So it *grew*. Under everything. The forests, the bugs, *you*. That was us.');
-  await go(5);
-  await s.say('cmd','We still need a *signature*, from whoever is *in charge*. We asked *everybody*.');
+  await go(5);await s.wait(70); // the slide says it: trilobites, T. rex, humans
   await go(6);
   await s.say('eng','So we leave a *note*. In a *field*. You people sell *T-shirts* of it.');
   await go(7);
   await s.wait(50);
   await s.say('eng',"NAV. That's *Mars*.");
   await go(8);
-  await s.say('cmd','Every human said *"Me!"* Then we *counted*. It has to be the *KING OF THE BUGS*.');
+  await s.say('cmd','Whoever is *in charge* has to sign. So we *counted*. It has to be the *KING OF THE BUGS*.');
   s.music(null);await go(9);
   await s.wait(50);
   Sfx('slam');await s.fadeOut(3);Scenes.pop();await done6;s.mapMusic();await s.wait(20);await s.fadeIn(20);
-  await s.say('cmd',"That last one isn't for *customers*.");
   await Scenes.push('ch06_cert',{n:0});CH.sit=false;Sfx('hop');s.place('player',11,12,'up');await s.wait(10);
   await s.say('cmd','Until we find him, *you* speak for *Earth*. You just need *three stamps*.');
   await s.say('cmd',"The first is at *Customer Service*. Out the door, *west*. Ask for *NAV*.");
@@ -873,7 +871,7 @@ async function navLost(s){
   if(!flag('ch06_nav')){setFlag('ch06_nav');await s.say('nav',"Is this the *bridge?* It's got more *trees* than I remember.");await s.give('honeynet',2,{text:'You got 2 *HONEY NETS*! They were holding his map together.'});return;}
   await s.say('nav',lost()+(step('c6_fuse')?" Your *fuse* is *east*, by the crate that says *ONE FERN*.":" ENG is *west*, by the hole in the floor."));
 }
-const FUSE_AT="There's a spare *east* of here, by the crate that says *ONE FERN*.",BUNK="CMD has the last stamp. He's sulking in his *bunk*. Up on deck, the *west* door.";
+const FUSE_AT="There's a spare in the *jungle*, *east* of here. The crate says *ONE FERN*.",BUNK="CMD has the last stamp. He's sulking in his *bunk*. Up on deck, the *west* door.";
 async function engTalk(s){
   if(step('c6_hold'))return hold1(s);if(step('c6_beam'))return beam(s);if(step('c6_home'))return lastOut(s);
   await s.say('eng',step('c6_fuse')?FUSE_AT+' Space bugs hate *wind*, and *mold*.':step('c6_pencil')?"*DOC's* desk? It's at the *east* end of the bunks. Watch out for the *mugs*.":step('c6_note')?"You got the *pencil?* CMD's in his bunk. *West* end. Write something *nice*.":step('c6_shift')?"The interview? Get *NAV* first. He's at the *front desk*, up on deck.":BUNK);

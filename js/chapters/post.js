@@ -234,9 +234,11 @@ World.guideTarget=function(){const g=guideWas.call(this);return g&&g.exit&&G.que
 /** Which way (x,y) is from where you stand, in a word. */
 const wayTo=(x,y)=>{const p=World.player,dx=x-p.x,dy=y-p.y,A=Math.abs(dx),B=Math.abs(dy);return(B*2>A?(dy<0?'north':'south'):'')+(A*2>B?(dx<0?'west':'east'):'')||'right here';};
 const spotOf=at=>{const a=typeof at==='function'?at():at;if(!a)return null;if(typeof a!=='string')return{x:a[0],y:a[1]};return World.ent(a)||World.objs.find(o=>o.o.id===a)||null;};
-/** One line for the list: how to get to a map from here. Without the tutorials there is no arrow, so it says which way to walk. */
-function howTo(map,at){const here=World.map&&World.map.id;if(!map)return'';const n=mapName(map);if(here===map){const q=Opts.help?null:spotOf(at);return!q?'You are here.':Math.abs(q.x-World.player.x)+Math.abs(q.y-World.player.y)<4?'It is right next to you.':'You are here. Look to the '+wayTo(q.x,q.y)+'.';}
-  const r=routeMaps(here,map);if(r&&r.length){const e=r[0];return Opts.help?n+': follow the arrow.':n+': go '+wayTo(e.x+((e.w||1)>>1),e.y+((e.h||1)>>1))+(r.length>1?', through '+mapName(e.to):'')+'.';}
+/** Is there an arrow at all? Only with the guide all the way on. */
+const arrowOn=()=>Opts.help&&Opts.arrows;
+/** One line for the list: how to get to a map from here. Without the arrow it says which way to walk. */
+function howTo(map,at){const here=World.map&&World.map.id;if(!map)return'';const n=mapName(map);if(here===map){const q=arrowOn()?null:spotOf(at);return!q?'You are here.':Math.abs(q.x-World.player.x)+Math.abs(q.y-World.player.y)<4?'It is right next to you.':'You are here. Look to the '+wayTo(q.x,q.y)+'.';}
+  const r=routeMaps(here,map);if(r&&r.length){const e=r[0];return arrowOn()?n+': follow the arrow.':n+': go '+wayTo(e.x+((e.w||1)>>1),e.y+((e.h||1)>>1))+(r.length>1?', through '+mapName(e.to):'')+'.';}
   if(DEEP.has(map))return n+': Iris, at the ant hole in Mosswick. Then the Deep Stair.';if(SMALL.has(map))return n+': see Iris, at the ant hole in Mosswick.';if(SKY.has(map))return n+': nap on the cloud, in the hospital in Mosswick.';if(SPACE.has(map))return n+': ask NAV, on the ship in Mosswick\'s pond.';
   const f=nearFly(map);return f===map?n+': fly there. Menu, then MAP.':n+': fly to '+mapName(f)+', then walk.';}
 function nearFly(map){let b='mosswick',n=99;for(const id in MAPS){if(!MAPS[id].fastTravel)continue;const r=routeMaps(id,map);if(r&&r.length<n){n=r.length;b=id;}}return b;}
@@ -267,8 +269,8 @@ Scenes.register('po_list',{
       if(j.bug)X.drawImage(BugArt.mini(j.bug,'left',f?(t>>4)&1:0,{gold:j.gold}),x+w-40,y+3,28,28);T(j.name,x+36,y+24,MenuKit.fit(j.name,w-(j.bug?90:56),22),d?'#8a7a5c':INK,'left',f?'bold':'body');if(d){X.fillStyle='#8a7a5c';X.fillRect(x+36,y+17,Math.min(w-90,textW(j.name,22)),1);}
       if(me&&!d){X.fillStyle='#d8483c';X.beginPath();X.moveTo(x+w-52,y+10);X.lineTo(x+w-42,y+17);X.lineTo(x+w-52,y+24);X.fill();}if(f)UI.cursor(x-2,y+q/2);},{rowH:34,gap:4});
     const j=R[n];UI.panel(8,290,464,112,'box');if(j){const d=j.done(),st=d?null:j.step();T(d?(j.name):st.t,24,316,MenuKit.fit(d?j.name:st.t,430,22,'bold'),'#c8372c','left','bold');const txt=d?(j.after||'Done.'):st.d,l=wrap(txt,430,20).slice(0,2);l.forEach((q,i)=>T(q,24,338+i*20,20,INK));if(!d){const w=howTo(st.m,st.at);T(w,24,338+l.length*20+3,MenuKit.fit(w,430,20),'#5a6078');}}
-    if(h>=0&&R[h]){const j=R[h];if(j.done())Sfx('deny');else if(G.flags.po_track===j.id){set('po_track',null);UI.toast(Opts.help?'No arrow. Wander around.':'Okay. Nothing in particular.');}else{follow(null,j.id);UI.toast(Opts.help?'The arrow will take you there.':'Okay. That one\'s next.');}VIA.k='';}
-    UI.footer([['a',j&&G.flags.po_track===j.id?(Opts.help?'Stop the arrow':'Not now'):(Opts.help?'Point the arrow':'Do this next')],['b','Back']]);T('< >',GW-40,GH-8,20,'#c8d0e8');},
+    if(h>=0&&R[h]){const j=R[h];if(j.done())Sfx('deny');else if(G.flags.po_track===j.id){set('po_track',null);UI.toast(arrowOn()?'No arrow. Wander around.':'Okay. Nothing in particular.');}else{follow(null,j.id);UI.toast(arrowOn()?'The arrow will take you there.':'Okay. That one\'s next.');}VIA.k='';}
+    UI.footer([['a',j&&G.flags.po_track===j.id?(arrowOn()?'Stop the arrow':'Not now'):(arrowOn()?'Point the arrow':'Do this next')],['b','Back']]);T('< >',GW-40,GH-8,20,'#c8d0e8');},
 });
 
 // ═════════════ DAYS ═════════════
@@ -338,7 +340,7 @@ const CHAT=[
   ['Fern made you toast every single morning. For nine years. In case it was *that* one.','Who do you think *ate* it all? I don\'t even *like* toast.'],
   ["King keeps getting in my shoe. I think he's *hosting* something in there."],
   ['Dr. Marshall asked me how you make friends. I said, stand next to somebody for a while.','He went and stood next to the *copier*.'],
-  ["I wrote you a letter for when you woke up. Then I wrote better ones. There's a *box*.","No, you can't *read* them. ...When we're *eighty*."],
+  ["So you read them. The *letters*. All ten.","...There's an *eleventh*. No. When we're *eighty*."],
 ];
 const TEAMJ=['jumper','luna','stickbug','diver','desertant','mantis'];
 async function jesseTalk(s,e){const w={who:e&&e.id},j='jesse',along=G.companion==='jesse',today=num('po_jd')===DAY();if(needAsk('jesse'))return jesseAsk(s,w);
@@ -359,12 +361,12 @@ async function jesseFight(s,w){const j='jesse',k=(DAY()+num('po_jw')+num('po_jl'
 /** What Jesse says the first time you bring him somewhere. Only once each. */
 const BESIDE={
   mossywoods:"I used to come up here and shout your name. Not *for* anything. Just so it got used.",murkypond:'Is that bathtub still in the moat? ...Is there somebody *in* it?',lilyport:"My stomach thinks it's on a boat. The *town* is on a boat. My stomach's right.",
-  hollow:'I dropped the *flashlight* here. I looked for it for about a year. It wasn\'t really the flashlight.',sporeham:"Everybody's asleep and nobody's *worried*. I didn't know you could do that.",irislab:'Don\'t answer the phone. It\'s never *for* you. It\'s just *about* you.',pigsty:"He's correcting my *posture*. A pig.",
+  hollow:'I came back here for about a year. I said it was for the *flashlight*. It was in my *pocket*.',sporeham:"Everybody's asleep and nobody's *worried*. I didn't know you could do that.",irislab:'Don\'t answer the phone. It\'s never *for* you. It\'s just *about* you.',pigsty:"He's correcting my *posture*. A pig.",
   high:'So this is where you were. When I was holding your *hand*. ...It\'s very pink.',highstage:'Front row. Finally. I *knew* you\'d gone somewhere good without me.',hivemeadow:'One of them just told me to have a *blessed* day.',hive:"I'm bowing at everything. I don't know who's *important*.",
   joadsrest:'Joad said "hello" to me. That\'s the longest talk he\'s had since *spring*.',wreckage:'You fell out of the sky, into *that*, and then you had *lunch*.',antlionpit:'I\'m going to stay on the edge and be *supportive*.',mushicity:'Forty people have walked into me and *I* said sorry to all of them.',
   bugdome:'There\'s a cardboard you in the lobby. It has better *hair*.',arcade:'Give me one coin. One. I won\'t get *weird* about it.',cafe:"They wrote *JESS* on my cup. My whole life. Nobody *ever* puts the *E*.",postoffice:'That man\'s badge says *COLIN*. It doesn\'t say it very confidently.',
   undergrass:'I am the size of a *crumb* and I have already *stepped* in something.',formica:'Eleven million people and they\'re *all* walking faster than me.',jessehouse:"Don't look in the... it's just books. They're about *plants*. All of them.",museum:"I came every Sunday. I paid the five coins. He'd say 'still asleep', and I'd say 'thanks'.",
-  school:'My name\'s still carved under that desk. So is *yours*. I did yours. You were busy.',dept:'That chair\'s mine. You can tell. It\'s got a me-shaped *dent*.',moon:'It\'s *quiet*. ...The nice kind. Listen. No, *listen*. See? Nice.',safarilodge:"You came *third*, that year. I came fourth. I've had a long time to think about it.",
+  school:'My name\'s still carved under that desk. So is *yours*. I did yours. You were busy.',dept:'That chair\'s mine. You can tell. It\'s got a me-shaped *dent*.',moon:'It\'s *quiet*. ...The nice kind. Listen. No, *listen*. See? Nice.',safarilodge:"Pages thirty-one and thirty-two. *Twice* now. The second time we even *came*.",
   lily_light:'All those stairs, and at the top there\'s just a man and a *lamp*. Best thing I\'ve ever seen.',swattop:'She\'s got her mouth open. Should we... no. Leave her. She *earned* it.',po_hall:"They've put my *hat* in a case. I'm still using that hat.",
 };
 function jesseSays(m){const k='po_b_'+m;if(!BESIDE[m]||has(k)||!World.follower)return;set(k);Script.run(async s=>{const f=World.follower;s.face('player',DIRS[dirTo(World.player.x,World.player.y,f.x,f.y)]?dirTo(World.player.x,World.player.y,f.x,f.y):'down');await s.say('jesse',BESIDE[m]);});}
@@ -488,7 +490,7 @@ const nice=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,',');
 async function statsBoard(s){const S=G.stats,h=Math.floor(S.time/216000),m=Math.floor(S.time/3600)%60,n=(S.battles||0)-S.wins;
   await s.read([`*THE SLEEPER, IN NUMBERS*\nSteps: *${nice(S.steps)}*\nAsleep: *87,648 hours*`,`Awake: *${h} hours, ${m} minutes*\nFights won: *${nice(S.wins)}*. Lost: *${n>0?nice(n):'none'}*\nMachines swatted, by hand: *${nice(S.swats||0)}*`]);
 }
-const GAMES={sudoku:'THE HEARING FORMS',dungball:'ROLLING LICENSE',dragonfly:'DARNER RUN',flight:'TO THE MOON',sorting:'POST HASTE',cicada:'THE BIG HUM',strider:'ROYAL REGATTA',runner:'THE FALLING PART',po_ride:'FORTY FLOORS'};
+const GAMES={sudoku:'FORM 27B',dungball:'ROLL!',dragonfly:'GREEN DARNER',flight:'TO THE MOON',sorting:'POST HASTE',cicada:'SEVENTEEN: LIVE',strider:'THE REGATTA',runner:'THE TRUFFLE DREAM',beam:'LIGHTS OUT',po_ride:'FORTY FLOORS'}; // the names on the machines in the arcade
 async function scoreBoard(s){const S=G.stats.scores||{},best={};for(const k in S){const g=Object.keys(GAMES).find(q=>k.startsWith(q));if(g)best[g]=Math.max(best[g]||0,S[k]);}const L=Object.keys(best);
   if(!L.length)return s.read('*HIGH SCORES.* All of them say *AAA*. Nobody has played yet.');const R=['*YOUR BEST SCORES*',...L.map(k=>`${GAMES[k]}: *${nice(best[k])}*`)];for(let i=0;i<R.length;i+=3)await s.read(R.slice(i,i+3).join('\n'));
   await s.read('Second place, on every single one: *JES*. By one point.');}

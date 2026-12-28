@@ -255,10 +255,10 @@ const SCR={
   dragonfly:(p,x,y,f)=>{p.rect(x,y,14,12,'#181038');p.poly([[x,y+12],[x+6,y+5],[x+8,y+5],[x+14,y+12]],'#30305c');p.rect(x+1,y+2,2,6,['#ff60c0','#60f0ff'][f%2]);p.rect(x+11,y+1,2,7,['#ffe060','#80ff90'][f%2]);p.rect(x+6,y+8,2,3,'#50e080');p.rect(x+3,y+8+(f%2),8,1,'#c0f8ff');},
   flight:(p,x,y,f)=>{p.rect(x,y,14,12,'#100c30');for(let i=0;i<6;i++)p.set(x+(i*5)%14,y+(i*3+f*2)%12,'#fff');p.ell(x+11,y+3,2.4,2.4,'#e0e0d0');p.ell(x+6,y+8,3.4,1.6,'#60e0c0');p.rect(x+5,y+6,2,1,'#c0fff0');},
   sorting:(p,x,y,f)=>{p.rect(x,y,14,12,'#584838');p.rect(x,y+7,14,2,'#282430');for(let i=0;i<3;i++)p.rect(x+(i*6+f*1.5)%13,y+4,3,3,['#f0505c','#3c9cf0','#f8c030'][i]);},
-  crane:(p,x,y,f)=>{p.rect(x,y,14,12,'#a8e8f0');p.line(x+4+f,y,x+4+f,y+4,'#606880',1);p.rect(x+2+f,y+4,5,1,'#606880');for(let i=0;i<5;i++)p.ball(x+2+i*2.6,y+10-(i%2),1.8,1.8,['#f080a8','#f8d048','#80d088','#8898f0','#f09050'][i]);}};
+  crane:(p,x,y,f)=>{p.rect(x,y,14,12,'#141034');p.rect(x,y+10,14,2,'#3c8c48');p.poly([[x+6,y+3],[x+8,y+3],[x+11,y+10],[x+3,y+10]],'#c8f8a0');p.ell(x+7,y+2,4,1.4,'#98a0c0');p.rect(x+6,y+8-f,3,2,'#f0f0f0');p.set(x+6,y+8-f,'#302840');p.set(x+11,y+2,'#ffe860');p.set(x+2,y+5,'#ffe860');}};
 defObj('ch08b_cab',{w:1,h:1,frames:4,fps:3,size:[24,50],get light(){return{y:-26,r:30,c:'#c8b0ff',a:.75};},art(p,o,s,f){const c=ramp(CABC[o.g]||'#888');p.ell(12,47,10,2.6,'#1e143266');
   if(o.off){const w=ramp('#7c68a8');p.gpoly([[4,7],[20,7],[23,46],[1,46]],w);p.rect(4,7,16,2,w[4]);for(const x of[6,11,16])p.curve(x,10,x+1,28,x-1,45,w[1],1);p.poly([[1,46],[5,42],[9,46],[13,42],[17,46],[21,42],[23,46]],w[3]);p.rect(3,19,18,9,'#241838');p.rect(3,19,18,1,'#60e0ff');p.rect(3,27,18,1,'#60e0ff');px(p,'SOON',12.5,21,f%2?'#ff70c8':'#ffb0e0',.5);p.outline();return;}
-  p.rect(2,8,20,38,c[1]);p.rect(3,8,18,37,c[2]);p.rect(3,8,1,37,c[4]);p.rect(2,1,20,8,c[3]);p.rect(3,2,18,6,'#241838');px(p,{runner:'RUN',cicada:'LOUD',strider:'ROW',sudoku:'FORM',dungball:'ROLL',dragonfly:'FLY',flight:'MOON',sorting:'MAIL',crane:'GRAB',demo:'ZAP'}[o.g]||'?',12,2.5,['#ffe860','#ffffff','#ffe860','#ffd040'][f],.5);
+  p.rect(2,8,20,38,c[1]);p.rect(3,8,18,37,c[2]);p.rect(3,8,1,37,c[4]);p.rect(2,1,20,8,c[3]);p.rect(3,2,18,6,'#241838');px(p,{runner:'RUN',cicada:'LOUD',strider:'ROW',sudoku:'FORM',dungball:'ROLL',dragonfly:'FLY',flight:'MOON',sorting:'MAIL',crane:'BEAM',demo:'ZAP'}[o.g]||'?',12,2.5,['#ffe860','#ffffff','#ffe860','#ffd040'][f],.5);
   p.rect(4,11,16,14,'#100c20');SCR[o.g]&&SCR[o.g](p,5,12,f);p.poly([[5,12],[9,12],[5,16]],'#ffffff40');
   p.gpoly([[1,28],[23,28],[21,24],[3,24]],c);p.rect(1,28,22,3,c[1]);p.line(7,27,7,24,'#383048',1);p.ball(7,23.4,1.4,1.4,'#e84050');p.rect(13,25,2,2,'#60e0a0');p.rect(17,25,2,2,'#f8d048');p.rect(8,34,8,6,c[0]);p.rect(11,35,2,3,'#f8c848');p.rect(3,44,18,2,c[0]);p.outline();}});
 /** Prizes. The one on the top shelf has been there since they opened. */
@@ -715,19 +715,19 @@ function domeStep(){
 }
 const domeText=()=>domeStep()[0];
 // ═══ THE ARCADE ══════════════════════════════════════════════
-/** scene, name, best possible, DOC's score, when it's plugged in, and who else has been on it */
+/** scene, name, best possible, DOC's score (a little more than an ordinary win: node tools/minis_u*.js, beam.js), when it's plugged in, and who else has been on it. key: where its score is kept, if not under the scene (the claw that stood here until 2.7 had a score of its own) */
 const GAMES={
-  strider:{t:'THE REGATTA',max:14100,doc:8740,on:()=>true,hi:[['BRB',8120,'STOOD UP TO CHEER'],['MO',6400,''],['CMD',900,'ASKED FOR A SMALLER BOAT'],['NAV',0,'ARRIVED AT A DIFFERENT LAKE']]},
-  runner:{t:'THE TRUFFLE DREAM',max:12000,doc:8800,on:()=>true,hi:[['PIG',8790,'SO CLOSE. VERY MAD.'],['MO',7000,''],['ENG',5010,''],['NAV',12,'WENT LEFT']]},
+  strider:{t:'THE REGATTA',max:14100,doc:11500,on:()=>true,hi:[['BRB',10900,'STOOD UP TO CHEER'],['MO',8400,''],['CMD',900,'ASKED FOR A SMALLER BOAT'],['NAV',0,'ARRIVED AT A DIFFERENT LAKE']]},
+  runner:{t:'THE TRUFFLE DREAM',max:22000,doc:16500,on:()=>true,hi:[['PIG',16490,'SO CLOSE. VERY MAD.'],['MO',13000,''],['ENG',9010,''],['NAV',12,'WENT LEFT']]},
   cicada:{t:'SEVENTEEN: LIVE',max:49200,doc:30000,on:()=>true,hi:[['17',29999,'"I WROTE IT."'],['RAX',21000,''],['MO',18400,''],['CMD',40,'ASKED IT TO KEEP IT DOWN']]},
-  sudoku:{t:'FORM 27B',max:300,doc:285,on:()=>true,hi:[['CMD',284,'SCORE UNDER APPEAL'],['KTH',240,'"AWESOME"'],['MO',11,'BORED'],['NAV',0,'FILLED IN THE DESK']]},
-  crane:{t:'THE CLAW',scene:'ch06_crane',max:100,doc:84,on:()=>true,hi:[['ENG',83,'FAIR ENOUGH'],['MO',60,''],['CMD',4,'WON A CMD. PUT IT BACK.'],['NAV',0,'WENT IN THERE']]},
+  sudoku:{t:'FORM 27B',max:300,doc:295,on:()=>true,hi:[['CMD',290,'SCORE UNDER APPEAL'],['KTH',240,'"AWESOME"'],['MO',11,'BORED'],['NAV',0,'FILLED IN THE DESK']]},
+  crane:{t:'LIGHTS OUT',scene:'ch06_crane',key:'beam',max:100,doc:90,on:()=>true,hi:[['ENG',89,'FAIR ENOUGH'],['MO',60,''],['CMD',20,'APOLOGIZED TO THE COW'],['NAV',0,'WENT UP IN IT']]},
   dungball:{t:'ROLL!',max:15,doc:13,on:()=>questReached('c11')||flag('gameDone'),hi:[['JES&KNG',15,'2 PLAYERS'],['MO',9,''],['CMD',2,''],['NAV',1,'']]},
-  dragonfly:{t:'GREEN DARNER',max:9000,doc:6600,on:()=>questReached('c10')||flag('gameDone'),hi:[['DWN',6100,'ONLY HAS TODAY'],['MO',5200,''],['ENG',4400,''],['NAV',90,'STILL UP THERE']]},
-  flight:{t:'TO THE MOON',max:11000,doc:8000,on:()=>questReached('c13')||flag('gameDone'),hi:[['ENG',7900,''],['MO',6000,''],['CMD',5000,'SALUTED THROUGHOUT'],['NAV',1,'HIT THE MACHINE NEXT DOOR']]},
-  sorting:{t:'POST HASTE',max:12000,doc:8200,on:()=>questReached('c13')||flag('gameDone'),hi:[['CRS',8100,'HOME IN TIME FOR DINNER'],['ANT',7777,'WE'],['MO',5000,''],['NAV',0,'MAILED HIMSELF']]},
+  dragonfly:{t:'GREEN DARNER',max:14500,doc:10500,on:()=>questReached('c10')||flag('gameDone'),hi:[['DWN',9900,'ONLY HAS TODAY'],['MO',7800,''],['ENG',5600,''],['NAV',90,'STILL UP THERE']]},
+  flight:{t:'TO THE MOON',max:32000,doc:27000,on:()=>questReached('c13')||flag('gameDone'),hi:[['ENG',26900,''],['MO',20000,''],['CMD',16000,'SALUTED THROUGHOUT'],['NAV',1,'HIT THE MACHINE NEXT DOOR']]},
+  sorting:{t:'POST HASTE',max:18500,doc:15000,on:()=>questReached('c13')||flag('gameDone'),hi:[['CRS',14900,'HOME IN TIME FOR DINNER'],['ANT',11111,'WE'],['MO',8000,''],['NAV',0,'MAILED HIMSELF']]},
 };
-const best=k=>G.stats.scores[GAMES[k].scene||k]||0,tix=n=>{const t=(flag('c8b_tix')||0)+n;setFlag('c8b_tix',t);return t;},beaten=()=>Object.keys(GAMES).filter(k=>best(k)>GAMES[k].doc).length;
+const best=k=>G.stats.scores[GAMES[k].key||k]||0,tix=n=>{const t=(flag('c8b_tix')||0)+n;setFlag('c8b_tix',t);return t;},beaten=()=>Object.keys(GAMES).filter(k=>best(k)>GAMES[k].doc||flag('c8b_top_'+k)).length;
 /** The high-score page of a cabinet */
 Scenes.register('ch08b_scores',{
   enter(a){this.k=a.k;const g=GAMES[a.k],b=best(a.k);this.g=g;this.rows=[['DOC',g.doc,'TEN YEARS AT THE TOP'],...g.hi];if(a.k==='dungball')this.rows.sort((p,q)=>q[1]-p[1]);if(b)this.rows.push(['YOU',b,'',1]);this.rows.sort((p,q)=>q[1]-p[1]||(p[3]?-1:q[3]?1:0));this.c=0;Sfx('powerup',{v:.4});},
@@ -743,7 +743,7 @@ async function play(s,k){
   await s.scene('ch08b_scores',{k});
   if(best(k)>g.doc&&!flag('c8b_top_'+k)){setFlag('c8b_top_'+k);tix(40);s.sfx('coin');await s.read('Your name\'s already at the *top*. It gives you *40 tickets* to go away.');}
   const i=await s.choose(null,`*${g.t}*`,['Play','Leave it']);if(i!==0)return;
-  const was=best(k),r=await s.mini(g.scene||k,{})||{},n=best(k),won=r.win?12+Math.round(18*clamp((r.score||0)/g.max,0,1)):4,t=tix(won);s.mapMusic();s.sfx('coin');
+  const was=best(k),r=await s.mini(g.scene||k,{})||{};if(g.key&&r.win)G.stats.scores[g.key]=Math.max(was,r.score||0);const n=best(k),won=r.win?12+Math.round(18*clamp((r.score||0)/g.max,0,1)):4,t=tix(won);s.mapMusic();s.sfx('coin');
   await s.read(`It sticks its tongue out. *${won} tickets*. You've got *${t}*.`);
   if(n>g.doc&&!flag('c8b_top_'+k)){setFlag('c8b_top_'+k);s.sfx('fanfare');s.burst('player','star',20);tix(40);await s.read('*NEW HIGH SCORE.* You beat *DOC*. It gives you *40 more tickets* and makes a noise like a *sob*.');}
   else if(n>was&&was)await s.read('Your best *ever* on this one.');
