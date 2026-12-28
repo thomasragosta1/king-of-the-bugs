@@ -11,21 +11,24 @@ const X=SCREEN.getContext('2d');
 const INK='#2b3044',PAPER='#f8f6e8',ACCENT='#d8483c';
 const FRAMES=[['#4a5a80','#a8b8e0'],['#b04038','#f0b0a0'],['#3c7a48','#a8dca0'],['#7a4a98','#d8b0f0'],['#9a6a20','#f0d080'],['#2a2a34','#8888a0']];
 const FONT={body:'"Jersey 10"',bold:'"Jersey 15"',head:'"Press Start 2P"'};
+/** The words that know who you are. {he|she} is the first for the guy and the second for the girl, whatever stands in it ({his|her}, {Sir|Ma'am},
+ *  {*him*|*her*}), and {name} is your name. This is the only place that knows: T, textW, wrap and plain all come through here, so it works wherever there is text. */
+const heShe=s=>typeof s==='string'&&s.includes('{')?s.replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>G.who==='girl'?b:a).replace(/\{name\}/g,()=>G.name||'you'):s;
 /** Draw text. y is the baseline. T('HP',10,20,20,'#fff','center') · font: 'body' | 'bold' | 'head' */
 function T(str,x,y,size=20,col=INK,align='left',font='body',ctx=X){
-  ctx.font=`${size}px ${FONT[font]||font}, monospace`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=col;ctx.fillText(String(str),x,y);
+  ctx.font=`${size}px ${FONT[font]||font}, monospace`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillStyle=col;ctx.fillText(heShe(String(str)),x,y);
 }
 /** The same words without the *red*, ~wavy~ and ^shaky^ marks that only the talk box understands */
-const plain=s=>String(s).replace(/([*~^])([^*~^]+)\1/g,'$2');
+const plain=s=>heShe(String(s)).replace(/([*~^])([^*~^]+)\1/g,'$2');
 /** Heading in the chunky font */
 const H=(s,x,y,size=16,col=INK,align='left')=>T(s,x,y,size,col,align,'head');
 /** Text with a 1–2px dark outline, for text over busy art */
 function TO(str,x,y,size=20,col='#fff',align='left',font='body',out='#1a1c2c',w=2){
   for(const[dx,dy]of[[-w,0],[w,0],[0,-w],[0,w],[-w,-w],[w,-w],[-w,w],[w,w]])T(str,x+dx,y+dy,size,out,align,font);T(str,x,y,size,col,align,font);
 }
-function textW(str,size=20,font='body'){X.font=`${size}px ${FONT[font]}, monospace`;return X.measureText(str.replace(/[*~^]/g,'')).width;}
-/** Word wrap to pixel width → array of lines. Honours \n. */
-function wrap(str,w,size=20,font='body'){const out=[];for(const para of String(str).split('\n')){let line='';for(const word of para.split(' ')){const t=line?line+' '+word:word;if(line&&textW(t,size,font)>w){out.push(line);line=word;}else line=t;}out.push(line);}return out;}
+function textW(str,size=20,font='body'){X.font=`${size}px ${FONT[font]}, monospace`;return X.measureText(heShe(str).replace(/[*~^]/g,'')).width;}
+/** Word wrap to pixel width → array of lines. Honours \n. What comes out has the right he or she in it, so count letters only after this. */
+function wrap(str,w,size=20,font='body'){const out=[];for(const para of heShe(String(str)).split('\n')){let line='';for(const word of para.split(' ')){const t=line?line+' '+word:word;if(line&&textW(t,size,font)>w){out.push(line);line=word;}else line=t;}out.push(line);}return out;}
 function TW_(lines,x,y,lh=22,size=20,col=INK,align='left',font='body'){lines.forEach((l,i)=>T(l,x,y+i*lh,size,col,align,font));}
 /** Rect with n-px stepped corners — the game's signature shape */
 function cutRect(x,y,w,h,c,n=2,ctx=X){ctx.fillStyle=c;x|=0;y|=0;w|=0;h|=0;for(let i=0;i<n;i++){const k=(n-i)*1;ctx.fillRect(x+k,y+i,w-2*k,1);ctx.fillRect(x+k,y+h-1-i,w-2*k,1);}ctx.fillRect(x,y+n,w,h-2*n);}
@@ -89,7 +92,7 @@ const UI={
   sel(id){return(this._lists[id]||{i:0}).i;},
   select(id,i,scope=this.scope){(this._lists[id]||(this._lists[id]={s:0,v:0,ts:0,i:0})).i=i;this._lists[id].free=0;this.focus[scope]=id+':'+i;},
   /** Screens that are nothing but buttons: a tap that lands beside one counts for the nearest. (Games and pictures read taps themselves.) */
-  NEAR:/^(title|slots|naming|confirm|saved|menu|crests|party|summary|hotel|bag|dex|dexentry|wardrobe|shop|travel|questlog|notebook|fishlog|guidance|options|battle|learnmove)$/,
+  NEAR:/^(title|hero|slots|naming|confirm|saved|menu|crests|party|summary|hotel|bag|dex|dexentry|wardrobe|shop|travel|questlog|notebook|fishlog|guidance|options|battle|learnmove)$/,
   /** The item under a tap, or the nearest one within reach of a fingertip */
   tapped(p,its){let best=null,bd=this.NEAR.test(this.scope)?12:3.01;for(let i=its.length-1;i>=0;i--){const b=its[i],d=Math.max(b.x-p.x,p.x-b.x-b.w,b.y-p.y,p.y-b.y-b.h);if(d<=0)return b;if(d<bd){bd=d;best=b;}}return best;},
   /** Runs before each scene update: moves focus, converts A/taps into activations. A press stays in `fire` until the

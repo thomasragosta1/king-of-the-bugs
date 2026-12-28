@@ -42,7 +42,7 @@ const MenuKit=(()=>{
       const ix=x+88;
       if(s){
         cutRect(x+9,by+9,70,h-18,'#8cc8e8',4);cutRect(x+9,by+h-32,70,23,'#7cc060',4);
-        X.save();X.beginPath();X.rect(x+11,by+7,66,h-18);X.clip();X.translate(x+44,by+h-16);X.scale(2,2);Chars.draw(X,'player',0,0,'down',on?[1,0,2,0][(UI.t>>3)%4]:0,{gear:s.gear});X.restore();
+        X.save();X.beginPath();X.rect(x+11,by+7,66,h-18);X.clip();X.translate(x+44,by+h-16);X.scale(2,2);Chars.draw(X,'player',0,0,'down',on?[1,0,2,0][(UI.t>>3)%4]:0,{gear:s.gear,who:s.who});X.restore();
         const time=this.clock(s.time),tw=textW(time,20);T(time,x+w-14,by+27,20,'#6a6e80','right');
         const f=this.fit(s.name,w-120-tw,28,'bold');T(s.name,ix,by+29,f,INK,'left','bold');
         T(this.place(s.map),ix,by+49,18,'#5a6078');if(o.label){const lw=textW(o.label,18,'bold');cutRect(x+w-lw-26,by+35,lw+14,20,s.done?'#c89018':'#4a5a80',3);T(o.label,x+w-19,by+51,18,'#fff','right','bold');}

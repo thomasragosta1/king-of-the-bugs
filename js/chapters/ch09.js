@@ -392,7 +392,7 @@ async function liftUp1(s){s.sfx('chime');await s.say('lift9','(Going up. ...Ah. 
 
 // ═════════════ floor 13 ═════════════
 const dancer=(id,sp,x,y,o={})=>Object.assign({id,sprite:'ch09:h-'+sp,x,y,dir:'down',noturn:true,dance:true},o);
-const deaf9=f=>async(s,e)=>{if(!flag('c9_phones')){await s.read('They point at their *headphones*, and then at the woman by the rack of them.');return;}await f(s,e);};
+const deaf9=f=>async(s,e)=>{if(!flag('c9_phones')){await s.read(`${/woman|old1/.test(e.sprite)?'She points at her':'He points at his'} *headphones*, and then at the woman by the rack of them.`);return;}await f(s,e);};
 defMap('swatdisco',{
   name:()=>flag('c9_phones')?'FLOOR 13, "STORAGE"':'FLOOR 13',theme:'ch09_disco',bg:'neon',music:()=>flag('c9_phones')?'neon':null,light:'#8474d0',lantern:40,start:[2,3],startDir:'down',gates:{lift:[2,3],up:[14,3]},norun:false,
   /*ROWS swatdisco*/rows:[
@@ -454,10 +454,10 @@ async function tess(s){
   await s.camBack(20);await s.say('tess9','*BETTER, ISN\'T IT!* Get a stamp from DJ Shh to go *up!*');s.bars(false);if(Opts.help)s.toast(QUESTS.c9_disco.text(),{life:180,color:'#3a4a80'});s.refresh();
 }
 async function djTalk(s){
-  if(!flag('c9_phones')){await s.read('He\'s dancing as hard as he can. He points at your *ears*, and then at the woman with the headphones.');return;}
+  if(!flag('c9_phones')){await s.read('She\'s dancing as hard as she can. She points at your *ears*, and then at the woman with the headphones.');return;}
   if(flag('c9_dj')){await s.say('dj9',G.quest==='c9_office'?'The elevator *up* is over on the right. Show it your stamp!':L4('The boss came down here once. She listened to one whole song. Then she said "don\'t stop", and went back up.','Any requests? I\'ve got *loud*, and I\'ve got *secretly* loud.'));return;}
   await s.battle({name:'DJ SHH',sprite:'ch09_dj',who:'dj9',team:[['cricket',38],['jumper',38],['cicada',39]],bg:'ch09_club',music:'neon',money:900,intro:'You want a stamp? House rules! Last bug *dancing* wins!',lose:'Rewind. *Rewind!*'});
-  setFlag('c9_dj');s.burst('player','note',20,{c:'#ffe060'});s.sfx('stamp');await s.read('He stamps a purple *moon* on your hand.');
+  setFlag('c9_dj');s.burst('player','note',20,{c:'#ffe060'});s.sfx('stamp');await s.read('She stamps a purple *moon* on your hand.');
   await s.say('dj9','Thirty-nine\'s full of singers, in *jars*. Send them *down!* The elevator\'s on the *right!*');await s.quest('c9_office');
 }
 async function derek(s,e){if(flag('c9_derek'))await s.say('derek9','I was never here. *You* were never here. Great song.');else await World.trainerFight(s,e);}
@@ -788,7 +788,7 @@ defMap('swattop',{
   onEnter:async s=>{
     C9.dark=0;C9.darkTo=0;if(flag('c9_beat')&&!flag('winksAsleep')){await quietNight(s);return;}if(flag('winksAsleep')&&!flag('c9_tucked')){await tuck9(s);return;}
     if(!flag('winksAsleep'))s.rest('swattop',10,14,'up');if(flag('c9_40'))return;s.bars(true);s.music(null);await s.walk('player','u1');await s.pan(5,10,40);await s.read('A clean patch of carpet, the size of a *bed*. No bed.');await s.pan(11,6,40);s.music('winks');
-    await s.say('winks','Four hundred and ten windows. That\'s the *baker*. He just *lies down*, and off he goes.',{pic:null});await s.camBack(30);setFlag('c9_40');s.bars(false);},
+    await s.say('winks','Four hundred and ten windows. That\'s the *baker*. She just *lies down*, and off she goes.',{pic:null});await s.camBack(30);setFlag('c9_40');s.bars(false);},
 });
 MAPS.swattop.onLoad=()=>{C9.dark=C9.darkTo=0;if(!flag('c9_40')||(flag('c9_beat')&&!flag('c9_tucked')))Script.run(s=>MAPS.swattop.onEnter(s));};
 /** There's a box for it. "Reply." */

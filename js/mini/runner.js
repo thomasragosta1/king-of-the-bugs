@@ -221,14 +221,16 @@ const Arcade=(()=>{
   const ROW=24;
 
   // ── pictures ──────────────────────────────────────────────
-  const PJ=ramp('#7cb8ec'),SKIN=ramp('#f2c096'),HAIR=ramp('#6a4226'),HAT=ramp('#4a70c8');
-  /** The dreamer: hospital pajamas, nightcap, bunny slippers. 34×38, feet at y=35, facing right. */
-  const kid=pose=>art('kid_'+pose,34,38,p=>{
+  const PJ=ramp('#7cb8ec'),SKINS={guy:ramp('#f2c096'),girl:ramp('#e8b088')},HAIRS={guy:ramp('#6a4226'),girl:ramp('#383a66')},HAT=ramp('#4a70c8');
+  /** The dreamer (you): hospital pajamas, nightcap, bunny slippers. 34×38, feet at y=35, facing right. */
+  const kid=pose=>art('kid_'+Chars.whoIs()+pose,34,38,p=>{const her=Chars.whoIs()==='girl',SKIN=SKINS[Chars.whoIs()],HAIR=HAIRS[Chars.whoIs()];
     const slipper=(x,y,a=0)=>{p.ball(x+1,y,3.2,2,'#fff0f4');p.set(x-1,y-2-(a?1:0),'#ff9ab8');p.set(x-1,y-3-(a?1:0),'#fff');p.set(x+3,y-1,'#402838');};
     const leg=(hx,hy,kx,ky,fx,fy)=>{p.limb([[hx,hy],[kx,ky],[fx,fy-1]],2.6,1.9,PJ);slipper(fx,fy);};
     const arm=(sx,sy,ex,ey,x,y)=>{p.limb([[sx,sy],[ex,ey],[x,y]],2,1.6,PJ);p.ball(x,y,1.6,1.6,SKIN);};
     const torso=(x,y,rot=0)=>{p.ball(x,y,4.6,6,PJ,{rot});p.clip();for(let i=-8;i<9;i+=4)p.line(x-6,y+i-2,x+6,y+i+rot*4,'#d8f0ff');p.unclip();};
-    const head=(x,y,face,tail=0)=>{p.ball(x-1,y,6,5.6,HAIR);p.ball(x+1,y+1,5,4.8,SKIN);p.poly([[x-7,y-2],[x+7,y-2],[x+6,y-5],[x+1,y-8],[x-4,y-8],[x-8,y-7+tail]],HAT[2]);p.limb([[x-1,y-6],[x-7,y-7+tail],[x-11,y-4+tail*2]],2.6,1,HAT);p.ball(x-11,y-3+tail*2,2,2,'#fff6c0');
+    const head=(x,y,face,tail=0)=>{if(her){const low=y>18,s=tail*1.6;   // her tail streams out behind
+        p.limb(low?[[x-5,y+1],[x-8,y+3],[x-9,y+7]]:[[x-5,y+1],[x-10,y+2+s*.5],[x-13,y+6+s],[x-13.5,y+11+s*.5]],3,1.2,HAIR);}
+      p.ball(x-1,y,6,5.6,HAIR);if(her)p.rect(x-7,y,2,3,'#f8c838');p.ball(x+1,y+1,5,4.8,SKIN);p.poly([[x-7,y-2],[x+7,y-2],[x+6,y-5],[x+1,y-8],[x-4,y-8],[x-8,y-7+tail]],HAT[2]);p.limb([[x-1,y-6],[x-7,y-7+tail],[x-11,y-4+tail*2]],2.6,1,HAT);p.ball(x-11,y-3+tail*2,2,2,'#fff6c0');
       p.rect(x-6,y-3,13,2,'#e8f0ff');if(face==='x'){p.sprite(x+1,y,['a.a.a','.a...','a.a.a'].map(r=>r.slice(0,3)),{a:'#402030'});p.rect(x+3,y+4,2,1,'#a03848');}
       else if(face==='joy'){p.sprite(x+1,y,['.a..a','a.aa.'].map(r=>r.slice(0,5)),{a:'#402030'});p.rect(x+2,y+3,3,2,'#a03848');}
       else{p.rect(x+3,y,2,3,'#302030');p.set(x+3,y,'#fff');p.set(x+1,y+3,'#f09080');p.rect(x+4,y+4,2,1,'#a03848');}};

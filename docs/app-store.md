@@ -314,7 +314,7 @@ Say only what the build really does. Before you paste this, try numbers 4 and 5 
 King of the Bugs is a complete single-player adventure game. There is no account, no sign-in, no purchase, no ad and no demo mode: everything is open from the start.
 
 HOW TO PLAY
-Tap New Game, choose to play with the guide, and type a name. Then follow the arrow. Tap where you want to walk, tap people to talk, or use the buttons on the screen. Your first bug, battle and catch all come in the first chapter.
+Tap New Game, choose the guy or the girl, choose to play with the guide, and type a name. Then follow the arrow. Tap where you want to walk, tap people to talk, or use the buttons on the screen. Your first bug, battle and catch all come in the first chapter.
 
 WHAT MAKES IT AN APP
 1. It is fully offline. All of the game is inside the app. It makes no network requests at all. To check: turn on Airplane Mode, open the app and play.

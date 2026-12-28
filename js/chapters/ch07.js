@@ -785,7 +785,7 @@ async function cactusMan(s){
   if(phase()==='gold')return s.say('otis',"It's tonight. It is *always* tonight. I'll just close my ey");
   await s.say('otis',"This cactus flowers one night a year. I've sat up for it *forty-nine years*. I've never...");await s.emote('otis','zzz',40);
   const c=await s.choose(null,'He is asleep. Behind him, the bud *moves*. Wake him with what?',['The horn','The service bell','Let him sleep']);if(c<0||c===2)return;
-  s.sfx(c===0?'honk':'ding');s.shake(c===0?4:0,12);await s.wait(24);await s.jump('otis',3);await s.say('otis',c===0?"I'M UP! Is the *ocean* back?":"Coming, ma'am! Table for... oh.");
+  s.sfx(c===0?'honk':'ding');s.shake(c===0?4:0,12);await s.wait(24);await s.jump('otis',3);await s.say('otis',c===0?"I'M UP! Is the *ocean* back?":"Coming, {sir|ma'am}! Table for... oh.");
   s.music(null);setFlag('c7_bloom');World.refresh();s.sfx('bloom');s.burst([22,3],'spark',26,{c:'#fff0ff',v:1.4});await s.wait(80);await s.say('otis',"It's *pink*. I always told people white.");
   await s.wild('hawkmoth',32,{bg:'desert'});s.mapMusic();await s.give('nectar',2);await s.give('growjelly',1);
 }

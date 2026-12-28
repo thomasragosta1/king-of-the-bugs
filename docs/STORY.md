@@ -27,7 +27,7 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
    treatment. The "coma" was a metamorphosis: for ten years you dreamed inside the Hum.
 6. DOC fell in love with Earth (coffee, crossword puzzles, rain). If the parcel is ever signed for, the job is over and he goes home. So
    when you woke he made sure there was "a mix-up with your belongings". He never told you which bug was yours.
-7. Jesse kept King alive all ten years, and never forgave themself. In Mushroom Hollow Jesse shoves a **pillbug** at you as a "reward",
+7. Jesse kept King alive all ten years, and never forgave himself. In Mushroom Hollow Jesse shoves a **pillbug** at you as a "reward",
    can't say why, and leaves. **The pillbug you get in chapter 3 and probably ignore is the King of the Bugs.**
 8. The parcel's grace period has now run out. Status: **RETURN TO SENDER**. The Returns Department has sent **THE AUDITOR** to
    take the Spore back, with everything that has spores on it. (Everything has spores on it.) The return shows up as **THE QUIET**:
@@ -58,10 +58,10 @@ Funny first, always warm, never mean. Every joke can be a clue. Every clue pays 
 ## Cast and voice
 | who | sprite | voice |
 |---|---|---|
-| **YOU** (player name) | player | Silent. Choices are where you are funny. |
+| **YOU** (player name) | player | Silent. Choices are where you are funny. A guy or a girl, chosen at the start: people say `{he\|she}`. |
 | **DR. MARSHALL** (DOC) | doctor | Kind, precise, slightly wrong about humans. Never says "human", says "people like us". |
 | **NURSE FERN** | nurse | Has worked here nine years. Dry. Knows something is up. Runs the place. |
-| **JESSE** | jesse | Jokes as armour. Short sentences. Goes quiet when it matters. Use they/them. |
+| **JESSE** | jesse | Jokes as armour. Short sentences. Goes quiet when it matters. He/him. |
 | **BUG KID PIP** | pip | Eight years old, permanently shouting with joy. |
 | **HIKER MARGO** | margo | Warden of the Woods. Big laugh, big boots. |
 | **MISS PLUNK** | plunk | At the pond in Mossy Woods. Tiny, whispers, because bugs can hear. Polite to every bug, very sure of herself. Hooks are *rude*. Margo's old friend and exact opposite. After chapter 1 she keeps count: gifts at 5, 10 and 16 different bugs on the string and at 6 and 12 other things, and one true hint at a time. A save from before she moved in gets the rod by parcel. |
