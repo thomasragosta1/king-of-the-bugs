@@ -23,9 +23,9 @@ const until=async(what,most=9000)=>{for(let i=0;i<most;i++){if(what())return;awa
 const walk=async(...way)=>{const p=World.player;for(const d of way){Input.press(d,'touch');await until(()=>p.moving);Input.release(d);await until(()=>!p.moving);}await Test.run(20);};
 `;
 const PICTURES={
-  // Mossy Woods, chapter 1: wild bugs there are level 4 to 7, a chrysalis opens at 7
+  // Mossy Woods, chapter 1: wild bugs there are level 4 to 7, a chrysalis opens at 7. HUM 45: two perfect hits with FLYING on BEETLE (20 each), and one taken
   '1-battle':`await place({map:'mossywoods',x:28,y:27,party:[['monarch',9],['stag',9]]});
-    const[me]=G.party;me.xp=Math.round(xpNext(9)*.55);G.stats.battles=9;G.seen.stag=3;Scenes.push('battle',{kind:'wild',hum:60,team:[['stag',7]],bg:'forest'});await until(()=>Scenes.top.menu);
+    const[me]=G.party;me.xp=Math.round(xpNext(9)*.55);G.stats.battles=9;G.seen.stag=3;Scenes.push('battle',{kind:'wild',hum:45,team:[['stag',7]],bg:'forest'});await until(()=>Scenes.top.menu);
     const B=Scenes.top;for(const[who,f,hp]of[['foe',B.F.d,.4],['mine',B.F.a,.8]]){f.hp=Math.round(f.max*hp);const h=f.hp/f.max;Object.assign(B.sp[who],{hp:h,hpTo:h,ghost:h});}await Test.run(40);`,
   // the first morning after chapter 1: on the green in Mosswick, on the way to the boardwalk
   '2-mosswick':`await place({map:'mosswick',x:30,y:25,dir:'left',quest:'c2',party:[['ladybug',9]],flags:{chapter:2},frames:240});await walk('left','left','left');`,
@@ -38,10 +38,10 @@ const PICTURES={
   '5-fishing':`await place({map:'lilyport',x:39,y:27,dir:'left',quest:'c2_ropes',party:[['ladybug',12]],flags:{chapter:2},frames:33});
     School.list=[['raft',36,27,.9],['bellspider',35,29,.7],['whirligig',34,26,.6]].map(([id,x,y,u])=>School.make({k:'bug',id,lv:11,u},x*TS+8,y*TS+8,{a:1,rest:1e9,life:1e9}));School._look=1e9;
     Object.assign(Fish.log(),{casts:9,pulls:20});Fish.cast();await until(()=>{const n=Fish.now;if(n&&n.st==='bite')Input.press('a','touch');return n&&n.st==='pull';});Input.release('a');
-    // a thumb on the pad: round and round, still while it bolts, and like mad when it flops over, and then the big heave
+    // a thumb on the pad: round and round, still while it bolts, and like mad when it flops over, and then the big heave. A few frames later the bug is no longer behind the words
     const pad=document.getElementById('pad'),r=pad.getBoundingClientRect();let a=0,k='pointerdown';pad.setPointerCapture=()=>{};
     const go=(x,y)=>{pad.dispatchEvent(new PointerEvent(k,{clientX:r.left+r.width*(.5+x),clientY:r.top+r.height*(.5+y),pointerId:5,pointerType:'touch',cancelable:true}));k='pointermove';},thumb=v=>{a+=v/60*Math.PI*2;go(Math.cos(a)*.3,Math.sin(a)*.3);};
-    await until(()=>{const n=Fish.now,c=Pull.cue(n);if(DIRS[c])go(DIRS[c][0]*.35,DIRS[c][1]*.35);else thumb(n.f.s>.85?1:2.4);return n.f.mode==='flop'&&n.f.ft>11;});Input.press('a','touch');for(let i=0;i<8;i++){thumb(2.6);await Test.run(1);}`,
+    await until(()=>{const n=Fish.now,c=Pull.cue(n);if(DIRS[c])go(DIRS[c][0]*.35,DIRS[c][1]*.35);else thumb(n.f.s>.85?1:2.4);return n.f.mode==='flop'&&n.f.ft>11;});Input.press('a','touch');for(let i=0;i<14;i++){thumb(2.6);await Test.run(1);}`,
   // the gig, chapter 4. Somebody plays it, and hits every note
   '6-gig':`await place({map:'high',x:11,y:36,party:[['ladybug',18]]});Scenes.push('cicada',{});await Test.run(30);await Test.tap(240,384);const g=Scenes.top.go,L=['left','down','up','right'];
     await until(()=>{const n=g.notes.find(n=>!n.st&&!n.auto&&n.f===g.f+1),e=g.notes.find(n=>n.st===1&&n.f+n.len+3===g.f);if(n)Input.press(L[n.lane],'touch');if(e)Input.release(L[e.lane]);return g.f>=11*112+60;});`,

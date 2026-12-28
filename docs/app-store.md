@@ -311,10 +311,10 @@ Already answered in the build: `ITSAppUsesNonExemptEncryption` is `false` in `io
 Say only what the build really does. Before you paste this, try numbers 4 and 5 on your own iPhone and make sure the privacy link is where the text says. Take out anything that isn't true. Leave out the lines between the [iCloud] marks if the build has no iCloud, and always leave out the marks.
 
 ```
-King of the Bugs is a complete single-player adventure game. There is no account, no sign-in, no purchase, no ad and no demo mode: everything is open from the start.
+King of the Bugs is a complete single-player adventure game. There is no account, no sign-in, no purchase, no ad and no demo mode: nothing is held back.
 
 HOW TO PLAY
-Tap New Game, choose the guy or the girl, choose to play with the guide, and type a name. Then follow the arrow. Tap where you want to walk, tap people to talk, or use the buttons on the screen. Your first bug, battle and catch all come in the first chapter.
+Tap New Game, choose the guy or the girl, choose to play with the guide, and type a name. Then follow the arrow. Tap where you want to walk, tap people to talk, or use the buttons on the screen. Your first bug, battle and catch all come in the first chapter, and so does fishing: when a bug grabs the string, turn the pad round and round with your thumb, like a reel. The bug safari opens in chapter 5.
 
 WHAT MAKES IT AN APP
 1. It is fully offline. All of the game is inside the app. It makes no network requests at all. To check: turn on Airplane Mode, open the app and play.

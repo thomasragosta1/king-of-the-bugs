@@ -2,7 +2,7 @@
 
 Everybody with a name or a job, and what the others call them. Jesse is he. **You** are whoever you picked: write `{he|she}` (see TALK.md).
 
-How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 172 he, 145 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
+How it was decided: first by what the game already says, then by how they are drawn (eyelashes: she; beard or mustache: he). A `*` means that nothing decided it, so it was picked to keep the cast about half and half: 173 he, 145 she. True biology goes first: worker bees, worker ants and stinging wasps are females, so they are she. (The General, Kevin and Steve were he before this list, and stay he.)
 
 People with only a job (a tourist, a shopper, a guard) are what they are drawn as.
 
@@ -48,12 +48,12 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Angler Rod | he | Lilyport and Murky Pond |
 | Accordion Bo | he | Lilyport and Murky Pond |
 | Finn | he | Lilyport and Murky Pond |
-| Hugo | he | Lilyport and Murky Pond |
+| Hugo | he | The village and the woods |
 | Splash Kid Mo | he | Lilyport and Murky Pond |
 | The Lord Chancellor (frog) | he | Lilyport and Murky Pond |
 | Percy | he | Lilyport and Murky Pond |
-| Angler Pike | he | Lilyport and Murky Pond |
-| Angler Noll | he | Lilyport and Murky Pond |
+| Angler Pike | he | Mushroom Hollow |
+| Angler Noll | he | The spaceship, then Joad's Rest |
 | Barb | she | Lilyport and Murky Pond |
 | Enid | she | Lilyport and Murky Pond |
 | Olive | she | Lilyport and Murky Pond |
@@ -69,7 +69,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Marla | she | Lilyport and Murky Pond |
 | Angler June | she | Lilyport and Murky Pond |
 | Ida | she | Lilyport and Murky Pond |
-| Miss Plunk (the Quiet Derby) | she | Lilyport and Murky Pond |
+| Miss Plunk (the rod, the Quiet Derby) | she | The village and the woods |
 | Truffle Pig | he | Mushroom Hollow |
 | Porter Bello | he | Mushroom Hollow |
 | Lamplighter Blewit | he | Mushroom Hollow |
@@ -94,23 +94,23 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Night Jogger Flora | she | Mushroom Hollow |
 | Miss Tilly | she | Mushroom Hollow |
 | Plum (the camper) | she * | Mushroom Hollow |
-| Old Seventeen (cicada) | he | The dream under the bed |
-| Papa Mel | he | The dream under the bed |
-| Tiny (elephant beetle) | he | The dream under the bed |
-| King Thorn | he | The dream under the bed |
-| Mr. Ceiling (fly) | he | The dream under the bed |
-| The Critic (cricket) | he | The dream under the bed |
-| Rollo (tent caterpillar) | he * | The dream under the bed |
-| Atlas | he * | The dream under the bed |
-| Dawn, Noon and Dusk (mayflies, the band) | he * | The dream under the bed |
-| The Moon (on the rope) | he | The dream under the bed |
-| Doorman (beetle) | he * | The dream under the bed |
-| Luna (moth) | she | The dream under the bed |
-| Grandma Bedbug | she | The dream under the bed |
-| Miss Holes (clothes moth) | she | The dream under the bed |
-| Moon Parker (water bear) | she * | The dream under the bed |
-| The Lamplighter (glowworm; the ones that glow are females) | she * | The dream under the bed |
-| Marjorie (an instrument) | she | The dream under the bed |
+| Old Seventeen (cicada) | he | Way Up High |
+| Papa Mel | he | Way Up High |
+| Tiny (elephant beetle) | he | Way Up High |
+| King Thorn | he | Way Up High |
+| Mr. Ceiling (fly) | he | Way Up High |
+| The Critic (cricket) | he | Way Up High |
+| Rollo (tent caterpillar) | he * | Way Up High |
+| Atlas | he * | Way Up High |
+| Dawn, Noon and Dusk (mayflies, the band) | he * | Way Up High |
+| The Moon (on the rope) | he | Way Up High |
+| Doorman (beetle) | he * | Way Up High |
+| Luna (moth) | she | Way Up High |
+| Grandma Bedbug | she | Way Up High |
+| Miss Holes (clothes moth) | she | Way Up High |
+| Moon Parker (water bear) | she * | Way Up High |
+| The Lamplighter (glowworm; the ones that glow are females) | she * | Way Up High |
+| Marjorie (an instrument) | she | Way Up High |
 | Beekeeper August | he | Hive Meadow |
 | Barry (drone) | he | Hive Meadow |
 | Also Barry | he | Hive Meadow |
@@ -139,7 +139,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | ENG (and the Repair Person) | he | The spaceship |
 | Mr. Brisk | he | The spaceship |
 | Orin | he * | The spaceship |
-| Honest Abel | he | The spaceship |
+| Honest Abel | he | The desert and the museum |
 | Mavis | she | The spaceship |
 | The Cow | she | The spaceship |
 | The farmer in the beam game | he | Under the spaceship |
@@ -163,7 +163,7 @@ A new line about one of them says he or she, never "they". Somebody new gets a r
 | Shopkeeper Dune | she | The desert and the museum |
 | Lucky Pearl | she | The desert and the museum |
 | Safi | she | The desert and the museum |
-| Night Guard Deet | he | Mushi City |
+| Deet (Nella's partner) | he | Mushi City |
 | Mr. Proudfoot | he | Mushi City |
 | Mr. Crisp (landlord) | he | Mushi City |
 | Mr. Oller | he | Mushi City |

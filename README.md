@@ -16,7 +16,7 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 | Talk, use, confirm | Tap the thing, or **A** | Z, Space or Enter | A |
 | Back | **B** | X or Escape | B |
 | Run | Hold **B**, or tap somewhere further away | Hold Shift | Hold B or a trigger |
-| Fish | Tap the water. At the big splash, draw circles with your thumb, on the pad or on the reel in the picture | Face the water and press Z. At the big splash, press the arrows one after the other: up, right, down, left | A, then turn the stick |
+| Fish | Tap a dark shape in the water, or the water right in front of you. At the big splash, draw circles with your thumb, on the pad or on the reel in the picture | Face the water and press Z. At the big splash, press the arrows one after the other: up, right, down, left | A, then turn the stick |
 | Menu | **MENU** | M or Tab | Start |
 
 A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
@@ -68,6 +68,8 @@ node tools/logic.js                       # what beats what, levels, catching, m
 node tools/fishing.js                     # casts at every water in the game, in every way
 node tools/minis_u1.js --check             # made-up players try the minigames (u1: chapters 1-5, u2: 6-9, u3: 10 on)
 node tools/pit.js                         # the antlion pit: always a way, and how hard it is
+node tools/beam.js                        # the light beam game, played by all kinds of hands
+node tools/safari.js                      # the bug park: contests, visits, prizes
 node tools/story.js --from c5 --until c6  # a bot plays a chapter; --play fights for real, --reload saves and reopens
 node tools/mapview.js out.png mosswick 2  # a picture of a whole map, with layout problems listed
 ```

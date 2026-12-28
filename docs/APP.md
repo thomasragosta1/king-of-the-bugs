@@ -158,7 +158,7 @@ If a write comes back `false`, the player is told, once.
 
 ## What is tested, and what only a real iPhone can show
 
-Every push runs the tests on a small and a large iPhone in the simulator: the story bot from the bed to the credits, a real battle, all the mini-games and menus, saves that outlive a reload and a killed process, the share sheet, copy and paste, the way to the privacy page, both ways round, and a film of the launch that must not have a white flash in it. `tools/app.js` tries every case of the iCloud table with pretend phones. A simulator has no motor, no Apple Account and a Mac's speed, so before a release somebody has to try these by hand:
+Every push runs the tests on a small and a large iPhone in the simulator: the story bot from the bed to the credits, a real battle, eight of the mini-games (not the light beam game), all the menus, saves that outlive a reload and a killed process, the share sheet, copy and paste, the way to the privacy page, both ways round, and a film of the launch that must not have a white flash in it. `tools/app.js` tries every case of the iCloud table with pretend phones. A simulator has no motor, no Apple Account and a Mac's speed, so before a release somebody has to try these by hand:
 
 - **Vibration.** Does it feel right, and is it too much after ten minutes of walking?
 - **iCloud between two iPhones** with the same Apple Account: an adventure arrives, goes on there, comes back. Both played without internet: both are kept. Erased on one: gone on the other. And an iPhone that isn't signed in to iCloud at all.

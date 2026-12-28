@@ -35,7 +35,7 @@ Story beats, tone and gags are in `STORY.md`; this file is how the pieces lock t
 | hivemeadow | ch05 | `east`, `hive` | east → mosswick `west` |
 | hive, sanctum… | ch05 | `door` | |
 | safarilodge, safaripark | safari.js | `door`; `start` | lodge door → hivemeadow `park` (ch05 places the lodge building and the gate `park` in hivemeadow) |
-| ship, shiphold | ch06 | `start` | |
+| ship, shipbridge, shipquarters, shiphold | ch06 | `start` | |
 | wreckage | ch07 | `start`, `camp`, `truck` | → joadsrest `south`, antlionpit `top` |
 | joadsrest, antlionpit | ch07 | `south`; `top` | |
 | mushicity | ch08 | `truck`, `lab`, `tower`, `dome`, `row` | tower door → swatlobby (need `c9_open`) |
@@ -47,7 +47,7 @@ Story beats, tone and gags are in `STORY.md`; this file is how the pieces lock t
 | quietward, quietvillage | ch13 | `bed`; `door` | |
 | courtroom, everywhere | ch14 | `start` | |
 
-Fast travel ("the BEE LINE") is granted by the Queen in ch 5 (`flag('fastTravel')`). Set `noTravel` while the player must not leave (ship → end of ch 7, tower, everything from ch 11 on until the end); clear it afterwards. Towns that can be flown to have `fastTravel:[x,y]`.
+Fast travel ("the BEE LINE") is granted by the Queen in ch 5 (`flag('fastTravel')`). Set `noTravel` while the player must not leave (ship → end of ch 7, tower, from the mushroom in ch 10 until you are home again at the end); clear it afterwards. Towns that can be flown to have `fastTravel:[x,y]`.
 
 ## State at the seams
 | ends chapter | player has | flags / notes |
@@ -60,8 +60,8 @@ Fast travel ("the BEE LINE") is granted by the Queen in ch 5 (`flag('fastTravel'
 | 6 | jumping bean (egg item `igbean`), courier cap | crew knows you; ship falls |
 | 7 | dig, all ship pieces (items metal/wire/orb), gravcore, crest dune, poncho | truck to city |
 | 8 | crest neon, luchador mask | pillbug and gravcore stolen: remove the bug with `key:'king'` from party/box into `G.flags.kingBug` (keep the instance!); if the party would be empty, don't worry: there are always others by then |
-| 9 | pillbug back (same instance, +3 levels), gravcore, swat helmet | `winksAsleep` |
-| 10 | crest colony (all eight), rolling licence, hard hat | shrunk; stays small through ch 11 |
+| 9 | pillbug back (same instance, at least 3 levels up), gravcore, swat helmet | `winksAsleep` |
+| 10 | crest colony (all eight), rolling license, ant cap | shrunk; stays small through ch 11 |
 | 11 | `blessing`, pillbug nick → KING, species `king` stats stay pillbug until ch 14, learns *All Hail*, `bottlecap` | Jesse is `companion` for the climb out; full size again |
 | 12 | ends in the dark | Marshall/DOC confession |
 | 13 | wakes from the false world | King cracks the credits |
