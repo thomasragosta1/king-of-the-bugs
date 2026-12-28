@@ -38,7 +38,7 @@ defQuest('c7_fire',{text:"Sit down at Joad's fire",map:'joadsrest',at:'joad'});
 defQuest('c7_white',{text:'Walk east along the path',map:'whitenight',at:()=>!flag('c7_w1')?[13,9]:!flag('c7_w2')?[20,9]:!flag('c7_w3')?[26,10]:!flag('c7_w4')?[31,9]:[44,10]});
 defQuest('c7_bed',{text:"Sleep in Joad's big tent",map:'joadtent',at:'cushions'});
 defQuest('c7_pit',{text:'Go to the pit, east of the wreck',map:'antlionpit',at:'zara'});
-defQuest('c7_bottom',{text:'Get to the bottom of the pit',map:'antlionpit',at:()=>pitHint()});
+defQuest('c7_bottom',{text:'Get to the bottom of the pit',map:'antlionpit',at:()=>Test.fast?PIT.way():PIT.guide()});
 defQuest('c7_truck',{text:"Meet Felix at his truck on the road",map:'wreckage',at:'felix'});
 
 // ═════════════ the hunt ═════════════
@@ -906,55 +906,101 @@ async function kidDigs(s){
 }
 
 // ═════════════ the pit ═════════════
-// A funnel: the rim (A), a ring cut in two (B west, C east), and the bowl (D), joined by slides of running sand.
-// Stomping on a drum stone gives the Old Antlion hiccups, and every slide in the pit turns round.
-const CH=[{x:12,y:9,w:2,h:4,d:'down'},{x:20,y:33,w:5,h:2,d:'left'},{x:28,y:17,w:2,h:6,d:'down'},{x:32,y:11,w:2,h:4,d:'down'}];
-const inChute=(x,y)=>CH.find(c=>x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h);
-const calm=()=>flag('c7_calm'),flow=c=>flag('c7_up')?OPP[c.d]:c.d;
-const DRUM={A:[16,6],B:[17,33],C:[26,14],D:[17,26],E:[34,7]};
-let SHELF=null;
-/** Which shelf a tile belongs to: flood-filled once from the drum stones */
-function shelf(x,y){if(!SHELF){SHELF={};const m=MAPS.antlionpit;for(const k in DRUM){const q=[DRUM[k]];SHELF[DRUM[k]]=k;while(q.length){const[a,b]=q.pop();for(const d of DIRN){const u=a+DIRS[d][0],v=b+DIRS[d][1],i=u+','+v;if(u<0||v<0||u>=m.w||v>=m.h||SHELF[i]||inChute(u,v)||KN[m.kind[v*m.w+u]]==='cliff')continue;SHELF[i]=k;q.push([u,v]);}}}}return SHELF[x+','+y]||'A';}
-function pitHint(){const p=World.player;if(!p||World.map.id!=='antlionpit')return[22,3];const t=shelf(p.x,p.y),up=flag('c7_up'),drum='drum'+t;
-  if(t==='C'&&!flag('c7_grand')&&!up&&p.y>24)return'grand1';return{A:up?drum:[12,9],B:up?[20,33]:drum,C:up?drum:[28,17],D:'oldant',E:up?drum:[32,11]}[t];}
-defObj('ch07_drum',{w:1,h:1,size:[18,18],solid:true,art(p,o){p.ell(9,11,8,5,'#7a5038');p.ell(9,9,8,5,'#b88858');p.ell(9,8.6,6.4,3.6,'#e8c890');p.ell(9,8.6,3.4,1.8,'#c08850');p.set(6,8,'#fff0c8');p.set(7,7,'#fff0c8');for(const x of[3,9,15])p.set(x,14,'#e8c890');p.outline('auto');}});
-/** The Old Antlion himself: hanging over the middle like a balloon somebody let go of, or (afterwards) home again */
-defObj('ch07_float',{w:3,h:1,size:[8,8],solid:false,art(){},draw(g,x,y,t,o){
-  const home=calm(),im=BugArt.get('antlion',{frame:Math.floor(t/26)%2}),up=home?0:30+Math.sin(t*.03)*5+(Hic.t>0?Math.sin(Hic.t*.5)*Hic.t*.4:0);if(Hic.t>0)Hic.t--;
-  g.fillStyle='#4a2418';g.beginPath();g.ellipse(x+24,y-10,15,8,0,0,7);g.fill();g.fillStyle='#6a3824';g.beginPath();g.ellipse(x+24,y-8,11,5,0,0,7);g.fill();
-  g.save();g.imageSmoothingEnabled=false;
-  if(home){g.beginPath();g.rect(x-30,y-90,110,86);g.clip();g.drawImage(im,x-8,y-46+Math.round(Math.sin(t*.03)));g.restore();return;}
-  g.fillStyle='rgba(60,30,20,.32)';g.beginPath();g.ellipse(x+24,y-6,20,7,0,0,7);g.fill();
-  g.strokeStyle='#5a3428';g.lineWidth=2;g.beginPath();g.moveTo(x+24,y-6);g.quadraticCurveTo(x+34,y-22,x+26,y-up-6);g.stroke();
-  g.translate(x+24,y-up-30);g.rotate(Math.sin(t*.02)*.16);g.drawImage(im,-32,-32);g.restore();}});
-const Hic={t:0};
-async function hiccup(s,first){Hic.t=60;s.sfx('pop',{pitch:.5});s.shake(4,16);await s.wait(16);setFlag('c7_up',!flag('c7_up'));s.sfx('wind');await s.wait(16);}
-async function stamp(s){
-  if(calm())return s.read('It is just a rock now. It looks a little *proud*.');const p=World.player;
-  for(let k=0;k<3;k++){await s.jump('player',1.6);s.sfx('drop',{pitch:.6+k*.1});await s.wait(4);}
-  if(!flag('c7_stamped')){setFlag('c7_stamped');await s.pan(22,22,40);await hiccup(s);await s.read('*Hic!* All the slides turn *around*.');await s.camBack(30);}
-  else{await hiccup(s);s.toast(flag('c7_up')?'Hic! The sand runs UP.':'Hic! The sand runs DOWN.');}
+// Three fields of running sand, and each one fits on the screen: the slope (down to the west shelf), the river (to the east shelf) and the bowl.
+// One rule. Running sand carries you until something stops you, and stomping on any drum gives the Old Antlion hiccups, which turn ALL the sand round.
+// So a drum always throws you away from itself, and what counts is which side of it you are standing on. Nobody says so.
+// tools/pit.js searches every state there is and plays the way through. Run it after any change here.
+/** Running sand while he is quiet: [x,y,w,h,where to]. A later one lies on top of an earlier one, and cliff stays cliff. */
+const SAND=[
+  [4,12,5,1,'down'],[2,13,9,9,'down'],[6,22,1,1,'down'],
+  [9,28,9,2,'right'],[18,28,2,2,'down'],[11,30,9,2,'left'],[9,30,2,2,'down'],[9,32,9,2,'right'],[18,32,2,2,'down'],[11,34,9,2,'left'],[9,34,2,2,'down'],[9,36,11,2,'right'],
+  [17,13,3,7,'down'],[21,13,3,1,'down'],[20,14,5,1,'down'],[20,19,5,1,'down'],[17,20,5,2,'right'],[22,20,1,4,'down'],[23,20,2,2,'left'],[17,22,5,2,'down'],[23,22,2,2,'down'],[25,13,3,11,'up'],
+];
+const DRUM=[[10,11],[6,17],[5,21],[9,21],[7,29],[10,36],[15,36],[19,37],[27,12],[26,22],[22,23]];
+/** What sticks out of the sand and stops you, and which picture of it */
+const STUCK=[['bones',3,14,0],['bones',2,16,2],['bones',5,16,2],['bones',7,16,0],['rock',2,18,1],['bones',7,21,1],
+  ['bones',9,29,0],['rock',14,29,0],['bones',19,31,2],['rock',11,36,1],['bones',13,37,2],['bones',15,37,1],
+  ['rock',26,15,1],['bones',23,19,2],['bones',26,19,0],['rock',23,20,0]];
+const calm=()=>flag('c7_calm'),NEST=[22,18];
+/** The rule itself. The game, the test bot and tools/pit.js all use this one. */
+const PIT={W:45,at:[],SAND,DRUM,NEST,
+  /** Which way the sand runs on a tile, or undefined. up: turned round */
+  flow(x,y,up=flag('c7_up')){const d=this.at[y*this.W+x];return d&&(up?OPP[d]:d);},
+  /** Where it takes you next from this tile, or undefined if you stay */
+  carries(x,y,up){const d=calm()?0:this.flow(x,y,up);return d&&World.ground(x+DIRS[d][0],y+DIRS[d][1])?d:undefined;},
+  /** Where one press leaves you: a direction, or 'stomp' next to a drum. [x,y,up,tiles], or null if nothing happens */
+  press(x,y,up,m){let n=0;if(m==='stomp'){if(!DRUM.some(q=>Math.abs(q[0]-x)+Math.abs(q[1]-y)===1))return null;up=!up;}
+    else{const u=x+DIRS[m][0],v=y+DIRS[m][1];if(!World.ground(u,v)||u===NEST[0]&&v===NEST[1]-1)return null;x=u;y=v;n=1;}
+    for(let d;(d=this.carries(x,y,up))&&n<400;n++){x+=DIRS[d][0];y+=DIRS[d][1];}if(x===NEST[0]&&y===NEST[1]&&m==='down')up=false;return[x,y,up,n];},   // stepping off his doorstep against the sand: see landed
+  /** What players are shown: on firm ground where the next sand starts, and in the sand nothing at all */
+  guide(){const{x,y}=World.player;if(fieldAt(x,y))return null;if(x<12&&y>21)return[9,28];if(x>18&&x<35&&y>8&&y<38)return flag('c7_grand')||y<34?[26,12]:'grand1';return flag('c7_grand')?[31,9]:[7,11];},
+  /** For the test bot only: what to touch or step on next */
+  way(){const p=World.player,up=!!flag('c7_up'),key=[p.x,p.y,up,!!flag('c7_grand')].join();if(this._k===key)return this._w;const at=(x,y,u)=>(y*this.W+x)*2+(u?1:0),from=new Map([[at(p.x,p.y,up),0]]),q=[[p.x,p.y,up]];let w='oldant';
+    for(let i=0;i<q.length;i++){const[x,y,u]=q[i];if(x===NEST[0]&&y===NEST[1]){let k=at(x,y,u),b;while((b=from.get(k))){w=b[1]==='stomp'?DRUM.find(d=>Math.abs(d[0]-b[2])+Math.abs(d[1]-b[3])===1):[b[2]+DIRS[b[1]][0],b[3]+DIRS[b[1]][1]];k=b[0];}break;}
+      for(const m of[...DIRN,'stomp']){const r=this.press(x,y,u,m);if(!r||from.has(at(...r)))continue;from.set(at(...r),[at(x,y,u),m,x,y]);q.push(r);}}
+    this._k=key;return this._w=w;},
+};
+defObj('ch07_drum',{w:1,h:1,size:[18,18],solid:true,low:true,label:'Stomp',talk:stomp,
+  art(p){p.ell(9,11,8,5,'#7a5038');p.ell(9,9,8,5,'#b88858');p.ell(9,8.6,6.4,3.6,'#e8c890');p.ell(9,8.6,3.4,1.8,'#c08850');p.set(6,8,'#fff0c8');p.set(7,7,'#fff0c8');for(const x of[3,9,15])p.set(x,14,'#e8c890');p.outline('auto');},
+  draw(g,x,y,t,o){const im=objArt(o.def,o,t),h=Sand.hit,k=h&&h.x===o.x&&h.y===o.y?h.t/16:0,q=Math.round(5*k*Math.abs(Math.cos(k*9)));g.drawImage(im,x-1,y-18+q,18,18-q);}});
+/** His back, from above. Everybody tries this first. */
+defObj('ch07_back',{w:3,h:1,low:true,label:'Talk',draw(){},talk:s=>s.say('oldant','Wrong end.')});
+/** A horn from something large. Whoever shouts into it is heard on the rim. */
+defObj('ch07_horn',{w:1,h:1,size:[26,28],solid:true,label:'Shout',art(p){const B=ramp('#e0cca0');p.ell(12,25,8,2.4,'#8a5a38');p.ball(8,24,4,2.6,'#a87850');p.ball(15,24,4.4,2.8,'#b88858');p.limb([[4,21],[8,23],[13,21],[17,15],[18,9]],1.2,4.4,B);p.clip();for(const[x,y]of[[8,22],[12,21],[15,17]])p.line(x-2,y-3,x+2,y+3,B[1]);p.unclip();p.ell(19,6,6,3.6,B[3]);p.ell(19,5.6,4.4,2.4,'#5a3828');p.ell(19,6.4,3,1.2,'#7a5038');p.outline('auto');},
+  talk:async s=>{s.sfx('horn',{pitch:.7});World.burst(World.player.px+8,World.player.py-4,'note',5,{c:'#fff4cc'});await s.wait(24);await hint(s,World.player.x<14?1:2,'ZARA, YELLING');}});
+
+// ── the sand and what it does to you ──
+/** p: how far it has run, v: how fast right now (minus = turned round), brake: frames it is still slowing down, go: a ride is on, n: tiles so far, hit: the drum that was stomped on */
+const Sand={p:0,v:1,brake:0,go:null,n:0,hit:null,who:null,cam:null},Hic={t:0};
+/** The three fields: while you are in one, the camera stands still and shows all of it. [x,y,w,h, the picture's top left corner in tiles] */
+const FIELDS=[[2,11,8,12,0,9.5],[10,13,2,10,0,9.5],[7,28,13,10,7,25.9],[16,11,13,13,15,10.5]];
+const fieldAt=(x,y)=>FIELDS.find(f=>x>=f[0]&&y>=f[1]&&x<f[0]+f[2]&&y<f[1]+f[3]);
+function pitTick(){
+  const p=World.player,to=flag('c7_up')?-1:1;if(Sand.hit&&--Sand.hit.t<=0)Sand.hit=null;if(Hic.t>0)Hic.t--;
+  if(Sand.who!==p){Object.assign(Sand,{who:p,v:to,brake:0,go:null,grip:null,cam:null});
+    if(!World.ground(p.x,p.y)||p.x===NEST[0]&&p.y===NEST[1]-1){World.place(p,...(flag('c7_grand')?[27,11]:[22,3]));G.x=p.x;G.y=p.y;}}   // saved before the pit was dug over
+  if(!calm()){if(Sand.brake>0){Sand.brake--;Sand.v*=.74;}else Sand.v+=clamp(to-Sand.v,-.09,.09);Sand.p+=Sand.v*.9;}
+  // a thumb that is still down after a ride doesn't send you off again at once
+  const g=Sand.grip;if(g){if(--g.n>0&&(g.d&&Input.dir()===g.d||g.hold&&Input.hold))World.lock=2;else Sand.grip=null;}
+  if(p.push>3&&!calm()&&[[0,0],...DIRN.map(d=>DIRS[d])].some(d=>PIT.flow(p.x+d[0],p.y+d[1])))p.push=3;   // elsewhere, leaning on a wall slides you round its corner. In the sand, or right beside it, that would be a move nobody asked for
+  if(!p.moving){const d=PIT.carries(p.x,p.y);
+    if(Sand.go){if(d){const n=Sand.n++;World.tryStep(p,d,Test.fast?1:n<2?6:n<6?4:3,true);Sand.d=d;p.dir=DIRN[n%4];p.run=false;if(n%2===0)World.burst(p.px+8,p.py+14,'dust',2,{c:'#fff0c0'});if(n%11===1)Sfx('wind',{v:.5,pitch:1+n*.035});}
+      else{const r=Sand.go;Sand.go=null;r();}}
+    else if(d&&!Script.running)Script.run(slide);}
+  pitCam();
 }
-/** Zara can see the whole pit from the rim. When you land, she yells one line, if the next slide runs the wrong way. */
-const pitWay=(x,y)=>COMP[(Math.round(Math.atan2(y-World.player.y,x-World.player.x)/(Math.PI/4))+8)%8];
-async function pitCall(s){
-  const p=World.player;if(!Q('c7_bottom')||calm()||inChute(p.x,p.y))return;const t=shelf(p.x,p.y),up=!!flag('c7_up'),yell=a=>s.say('zara',a,{name:'ZARA, YELLING'});if(t==='D')return;
-  const stone=pitWay(...DRUM[t]);
-  if(up===(t==='B'))return;
-  return yell(t==='E'?'Wrong way! *Stomp* here, then ride back *down!*':t==='B'?`The next slide runs *up!* *Stomp* on the round stone, *${stone}!*`:`Now it runs *up!* *Stomp* again, *${stone}!*`);
+/** Moves over to a field and back to you, from wherever the camera was before */
+function pitCam(){
+  const c=World.cam,p=World.player,f=fieldAt(p.x,p.y);if(!c.follow||c.pan){Sand.cam={x:c.x,y:c.y,n:0};return;}
+  const x=f?f[4]*TS:c.x,y=f?f[5]*TS:c.y,q=Sand.cam;
+  if(!q||Math.hypot(q.x-x,q.y-y)>150){Sand.cam={x,y,n:99,f};c.x=x;c.y=y;return;}
+  if(q.f!==f){q.f=f;q.n=0;}const k=Math.min(1,.08+q.n++*.022);q.x=lerp(q.x,x,k);q.y=lerp(q.y,y,k);c.x=q.x;c.y=q.y;
 }
 async function slide(s){
-  const p=World.player;let c=inChute(p.x,p.y);if(!c||calm())return;const d=flow(c);s.sfx('wind',{v:.6});let i=0;
-  while(inChute(p.x,p.y)&&i<24){World.tryStep(p,d,i<2?7:4,true);p.dir=DIRN[i%4];if(i%2===0)World.burst(p.px+8,p.py+14,'dust',3,{c:'#f8dca0'});await s.wait(i<2?7:4);while(p.moving&&!Test.fast)await s.wait(1);if(Test.fast&&p.moving){p.moving=false;p.px=p.x*TS;p.py=p.y*TS;}i++;}
-  p.dir=d;G.x=p.x;G.y=p.y;if(i>1){s.sfx('drop');World.burst(p.px+8,p.py+14,'dust',8,{c:'#f8dca0'});}
-  else if(!flag('c7_pushed')){setFlag('c7_pushed');await s.read('The sand runs the wrong way. It carries you right *back*.');}
-  if(!flag('c7_shade')&&Q('c7_bottom')&&!inChute(p.x,p.y)&&shelf(p.x,p.y)==='B')await shade(s);
-  await pitCall(s);
+  const p=World.player;if(!PIT.carries(p.x,p.y))return;Sand.n=0;await new Promise(r=>{Sand.go=r;});
+  const n=Sand.n;p.dir=Sand.d;G.x=p.x;G.y=p.y;s.sfx(n>2?'thud':'drop',{v:Math.min(.9,.3+n*.06)});World.burst(p.px+8,p.py+14,'dust',Math.min(12,3+n),{c:'#fff0c0'});if(n>5)s.shake(2,6);if(n>12)p.emote={k:'star',t:50};
+  Sand.grip={d:Input.dir(),hold:!!Input.hold,n:32};await landed(s);
+}
+/** The three places where the sand is done with you. Whoever loses a fight there starts again there. */
+async function landed(s){
+  if(!Q('c7_bottom'))return;const{x,y}=World.player;
+  if(y>22&&y<30&&x<9){s.rest('antlionpit',6,23,'down');if(!flag('c7_shade'))await shade(s);}
+  else if(y>35&&y<38&&x>19&&x<22){s.rest('antlionpit',20,36,'right');await grandsons(s);}
+  else if(x===NEST[0]&&y===NEST[1]){s.rest('antlionpit',x,y,'up');if(!flag('c7_metant')||Sand.n>1)await oldAnt(s);else if(flag('c7_up'))await hiccup(s);}   // thrown back onto his doorstep: he hiccups by himself, so nobody is ever locked in
+}
+/** He hiccups: the sand slows down, stops, and runs back */
+async function hiccup(s){Hic.t=72;s.sfx('pop',{pitch:.5});s.shake(4,14);Sand.brake=14;await s.wait(12);setFlag('c7_up',!flag('c7_up'));s.sfx('wind',{pitch:flag('c7_up')?1.5:.9});await s.wait(4);}
+async function stomp(s,o){
+  if(calm())return s.read('It is just a rock now. It looks a little *proud*.');const first=!flag('c7_stamped');
+  await s.jump('player',2);Sand.hit={x:o.x,y:o.y,t:16};s.sfx('thud',{pitch:1.3});World.burst(o.x*TS+8,o.y*TS+6,'dust',8,{c:'#fff0c0'});
+  if(first){await s.wait(12);await s.pan(NEST[0],16,34);}
+  await hiccup(s);
+  if(first){setFlag('c7_stamped');await s.wait(36);const p=World.player,f=fieldAt(p.x,p.y);if(f)await s.pan(f[4]+7,f[5]+6.25,34);else await s.camBack(34);World.cam.follow=true;}
 }
 /** Camel spiders really do this. They are not chasing you. They want the shade. */
 async function shade(s){
   const p=World.player,d=World.free(p.x,p.y+1)?[0,1,'down','up']:World.free(p.x+1,p.y)?[1,0,'right','left']:[-1,0,'left','right'];
-  await s.wait(20);const e=s.spawn({id:'shadeSpider',sprite:null,bugSprite:'camelspider',x:p.x+d[0],y:p.y+d[1],dir:d[3]});s.sfx('rustle');s.face('player',OPP[d[2]]);await s.wait(30);
+  await s.wait(8);const e=s.spawn({id:'shadeSpider',sprite:null,bugSprite:'camelspider',x:p.x+d[0],y:p.y+d[1],dir:d[3]});s.sfx('rustle');s.face('player',OPP[d[2]]);await s.wait(20);
   s.face('player',d[2]);await s.read('A *camel spider*. It does not want *you*. It wants your *shade*.');
   await s.wild('camelspider',32,{noRun:true,bg:'pit'});setFlag('c7_shade');s.despawn('shadeSpider');s.mapMusic();
 }
@@ -962,95 +1008,136 @@ async function shade(s){
 defMap('antlionpit',{
   name:'THE PIT',theme:'dust',music:'desert',bg:'pit',weather:'dust',light:()=>phase()==='gold'?'#ffd0a4':'#ffdcb8',nocompanion:true,start:[22,2],startDir:'down',gates:{top:[22,2]},
   rows:/*rows:antlionpit*/[
-    '^^^^^^^^^^^^^^^^^^^^s....^^^^^^^^^^^^^^^^^^^^',
-    '^^^^^^^^^^^^^^^^^^^^s....^^^^^^^^^^^^^^^^^^^^',
     '^^^^^^^^^^^^^^^^^^^^.....^^^^^^^^^^^^^^^^^^^^',
-    '^^^^^^^^^^^^^^^^^^^^..s..s..^^^^^^^^^^^^^^^^^',
-    '^^^^^^^^^^^^^^^^^^^^.....s..^^.^^^^^^^^^^^^^^',
-    '^^^^^^^^^^^^^...............^^..^^^^^^^^^^^^^',
-    '^^^^^^^^^^..................^^...^^^^^^^^^^^^',
-    '^^^^^^^^^............s.^^^^^^^.....^^^^^^^^^^',
-    '^^^^^^^^.......s..s.^^^^^^^^^^.....s^^^^^^^^^',
-    '^^^^^^^.....ss^^^^^^^^^^^^^^^^^.....s^^^^^^^^',
-    '^^^^^^....s^ss^^^^^^^^^^s...^^^^......^^^^^^^',
-    '^^^^^^....^^ss^......^^^..s...^^ss.....^^^^^^',
-    '^^^^^....s^^sss...s..^^^...s...^ss^....^^^^^^',
-    '^^^^^....^^^.s..s....^^^..ss....ss^^....^^^^^',
-    '^^^^.....^^^..s......^^^s..s....ss^^....^^^^^',
-    '^^^^....^^^....s.....^^^^^.s.s...s^^^ss..^^^^',
-    '^^^.s..s^^.......^^^^^^^^^^^ss....^^^....^^^^',
-    '^^^..s.^^^.s...s^^^..s....^^ss...s.^^....^^^^',
-    '^^^....^^......^^^........s^ss.....^^^.^^^^^^',
-    '^^....^^^......^^...........ss....s^^^s^^^^^^',
-    '^^....^^^...s.^^.........ss.ss^.....^^^^^^^^^',
-    '^^....^^^.s...^^....s.....s.ss^.....^^^s...^^',
-    '^^s...^^^s..,,^^............ss^....s.^^....^^',
-    '^^^...^^^...,,^^ss.........s..^^.....^^^.s..^',
-    '^^^s..^^^...,,^^..............^^...s.^^^.s..^',
-    '^^^....^^...,,^^.s.s.........^^^.....^^^s...^',
-    '^^^....^^.....^^.s.........s.^^.s...s^^^...s^',
-    '^^^s...^^.....^^....s.......^^..,,,..^^^....^',
-    '^^^s...^^.....s^^^s.......s^^...,,,.^^^....s^',
-    '^^^....^^.......^^^^.....s^^.....,,^^^....s^^',
-    '^^^....^^^..s.....^^^^^^^^^^.s....^^^.....^^^',
-    '^^^....^^^..s.......^^^^^^.....s.^^^.....^^^^',
-    '^^^....^^^^........s^^^^^......s^^^.....^^^^^',
-    '^^^s....^^^^^.s....ssssss......s^^^....^^^^^^',
-    '^^^^...s.^^^^^^.....sssss......^^^..s.^^^^^^^',
-    '^^^^^....s..^^^^^...^^^^^...s.^^^..s..^^^^^^^',
-    '^^^^^^.....s..^^^^^.^^^^^...^^^^s..s.^^^^^^^^',
-    '^^^^^^^.........^^^^^^^^^^^^^^^.,,,.^^^^^^^^^',
-    '^^^^^^^^^...s....^^^^^^^^^^^^^..,,,.^^^^^^^^^',
-    '^^^^^^^^^^^^.......^^^^^^^......,,,^^^^^^^^^^',
-    '^^^^^^^^^^^^^^...........s........^^^^^^^^^^^',
-    '^^^^^^^^^^^^^^^.....s.....s.s..s^^^^^^^^^^^^^',
-    '^^^^^^^^^^^^^^^^^.............^^^^^^^^^^^^^^^',
-    '^^^^^^^^^^^^^^^^^^^...ss..^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^^^^^^^.s...^^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^^^^^^......^^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^^^^^..s..s..^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^^^^.....s....^^...^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^....................^^^^^^^^^^^',
+    '^^^^^^^^^.......s................s....^^^^^^^',
+    '^^^^^^....s................s.............^^^^',
+    '^^^^......................................^^^',
+    '^^^..s........^^^^^^^^^^^^^^^^^..^^^..s...^^^',
+    '^^^..........^^^^^^^^^^^^^^^^^^..^^^......^^^',
+    '^^..........^^^^....s..............^^.....^^^',
+    '^^^^sssss^^^^^^^...............s...^^.....^^^',
+    '^^sssssssss^^^^^^sss^sss^sss^......^^...s.^^^',
+    '^^sssssssss^^^^^^sssssssssss^^.....^^.....^^^',
+    '^^sssssssss^^^^^^sss^^^^^sss^^.....^^^....^^^',
+    '^^sssssssss^^^^^^sss^^^^^sss^^.s...^^^....^^^',
+    '^^ss^^sssss^^^^^^sss^^.^^sss^^.....^^^....^^^',
+    '^^sssss^^ss^^^^^^sss^^.^^^ss^^.....^^^.s..^^^',
+    '^^sssssssss.^^^^^sssssssssss^^...,,^^^....^^^',
+    '^^sssssssss.^^^^^ssss^ssssss^^...,,^^^....^^^',
+    '^^sssssssss.^^^^^ssss^ssssss^......^^^...^^^^',
+    '^^^^^^s^^^^^^^^^^ssss^ssssss^......^^^...^^^^',
+    '^^.....s...^^^^^^sssssssssss^....s.^^^...^^^^',
+    '^.s.......^^^^^^^^^^^^^^^^^^^......^^^...^^^^',
+    '^,..s.....^^^^^^^^^^^^^^^^^^^......^^....^^^^',
+    '^.,,....^^^^^^^^^^^^^^^^^^^^^......^^....^^^^',
+    '^^,,....^^^^^^^^^^^^^^^^^^^........^^...s^^^^',
+    '^^^^.....sssssssssss^^^^^^^........^^..,,^^^^',
+    '^^^^.....sssssssssss^^^^^^^....s...^^..,.^^^^',
+    '^^^^^^^^^sssssssssss^^^^...........^^....^^^^',
+    '^^^^^^^^^sssssssssss^^^^.....s.....^^^....^^^',
+    '^^^^^^^^^sssssssssss^^^^...........^^^....^^^',
+    '^^^^^^^^^sssssssssss^^^^...........^^^.s..^^^',
+    '^^^^^^^^^sssssssssss^^^^......,,.^^^^^....^^^',
+    '^^^^^^^^^sssssssssss^^^^..s...,,.^^^^^....^^^',
+    '^^^^^^^^^sssssssssss.........,...^^^^.....^^^',
+    '^^^^^^^^^sssssssssss.............^^^^.s...^^^',
+    '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^.,,..^^^',
+    '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^......^^^^',
+    '^^^^^^^^^^^^^^^^^^^^....................^^^^^',
+    '^^^^^^^^^^^^^^^^^^^...........s...s....^^^^^^',
+    '^^^^^^^^^^^^^^^^^^^....s......,,,....^^^^^^^^',
+    '^^^^^^^^^^^^^^^^^^^^^..........,..^^^^^^^^^^^',
     '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^',
   ],/*end*/
   objects:[
-    ...Object.keys(DRUM).map(k=>['ch07_drum',DRUM[k][0],DRUM[k][1],{id:'drum'+k,label:'Stomp',talk:stamp}]),
-    ['antlion_pit',19,21,{}],['ch07_float',21,23,{id:'float',if:()=>!flag('gameDone')}],['dungball',22,23,{if:'gameDone',text:'A ball of sand and silk. It is snoring. A note: *BACK IN SPRING. WITH WINGS.*'}],
-    ['sand_skull',12,24,{text:'A skull. The Old Antlion keeps the ones he *liked*.'}],['bones',35,33,{}],['bones',25,26,{}],['bones',17,20,{seed:2}],['bones',7,27,{seed:1}],['bones',38,29,{seed:3}],['boulder',29,8,{}],['boulder',13,16,{}],['boulder',30,36,{}],['cactus',26,5,{}],['cactus',5,20,{}],['cactus',40,25,{}],['cactus_flower',10,28,{}],['cactus',35,20,{}],['tumbleweed',19,41,{}],['tumbleweed',27,18,{}],['rock',31,40,{}],['dune_grass',9,34,{}],['dune_grass',33,16,{}],['dune_grass',36,37,{}],
+    ...DRUM.map(([x,y])=>['ch07_drum',x,y,{}]),...STUCK.map(([k,x,y,seed])=>[k,x,y,{seed}]),
+    ['dungball',NEST[0],NEST[1]-1,{if:'gameDone',text:'A ball of sand and silk. It is snoring. A note: *BACK IN SPRING. WITH WINGS.*'}],
+    ['ch07_horn',9,24,{}],['ch07_horn',24,11,{}],['ch07_back',NEST[0]-1,NEST[1]-3,{if:()=>!calm()&&!flag('gameDone')}],['boulder',31,9,{if:'!c7_grand',label:'Read',text:'Somebody painted *FAMILY ONLY* on it.'}],
+    ['sand_skull',31,41,{text:'A skull. The Old Antlion keeps the ones he *liked*.'}],['bones',38,29,{seed:3}],['cactus',26,5,{}],['cactus',40,25,{}],['cactus',34,30,{}],['cactus_flower',1,24,{}],['rock',30,17,{}],['tumbleweed',28,41,{}],['tumbleweed',12,7,{}],['dune_grass',34,15,{}],['dune_grass',24,37,{}],['dune_grass',3,10,{}],['dune_grass',5,28,{}],
     ['sign',25,3,{text:'*PIT.* Under it, smaller: *TOLD YOU*.'}],
-    ['pickup',36,9,{item:{id:'growjelly',n:1,flag:'it7_p1'},if:'!it7_p1'}],['pickup',22,41,{item:{id:'honey',n:3,flag:'it7_p2'},if:'!it7_p2'}],['pickup',31,6,{item:{id:'shinyrock',n:2,flag:'it7_p3'},if:'!it7_p3'}],['pickup',34,30,{item:{id:'jelly',n:1,flag:'it7_p4'},if:'!it7_p4'}],
+    ['pickup',36,9,{item:{id:'growjelly',n:1,flag:'it7_p1'},if:'!it7_p1'}],['pickup',22,41,{item:{id:'honey',n:3,flag:'it7_p2'},if:'!it7_p2'}],['pickup',31,6,{item:{id:'shinyrock',n:2,flag:'it7_p3'},if:'!it7_p3'}],['pickup',11,20,{item:{id:'jelly',n:1,flag:'it7_p4'},if:'!it7_p4'}],
   ],
   npcs:[
     {id:'zara',x:20,y:6,dir:'down',if:()=>R('c7_pit')&&!R('c7_truck'),talk:pitTalk},{id:'rax',x:23,y:6,dir:'down',if:()=>R('c7_pit')&&!R('c7_truck'),talk:pitTalk},
     {id:'steinbeck',sprite:'camel',x:18,y:6,dir:'down',if:()=>R('c7_pit')&&!R('c7_truck'),talk:s=>s.read('Steinbeck has decided to help from *up here*.')},
-    {id:'grand1',sprite:null,bugSprite:'antlion',x:34,y:24,dir:'down',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},{id:'grand2',sprite:null,bugSprite:'antlion',x:35,y:24,dir:'down',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},
-    {id:'oldant',sprite:null,bugSprite:'antlion',x:22,y:24,dir:'down',if:()=>calm()&&!flag('gameDone')||Q('c7_bottom'),talk:oldAnt},
+    {id:'grand1',sprite:null,bugSprite:'antlion',x:22,y:36,dir:'left',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},{id:'grand2',sprite:null,bugSprite:'antlion',x:22,y:37,dir:'left',if:()=>!R('c7_truck')&&!flag('c7_grand'),talk:grandsons},
+    {id:'oldant',sprite:null,bugSprite:'antlion',x:NEST[0],y:NEST[1]-1,dir:'down',if:()=>calm()&&!flag('gameDone')||Q('c7_bottom'),talk:oldAnt},
   ],
   lantern:0,exits:[{x:19,y:0,w:7,h:1,to:'wreckage',at:'pit',dir:'left',fixed:true}],
-  triggers:[...CH.map(c=>({x:c.x,y:c.y,w:c.w,h:c.h,if:()=>!calm(),run:slide})),{x:30,y:26,w:9,h:1,if:()=>!flag('c7_grand')&&Q('c7_bottom'),run:grandsons},{x:14,y:5,w:16,h:1,if:()=>Q('c7_pit'),run:pitTalk}],
+  triggers:[...SAND.map(([x,y,w,h])=>({x,y,w,h,if:()=>!calm(),run:slide})),{x:1,y:23,w:8,h:7,if:()=>!flag('c7_shade')&&Q('c7_bottom'),run:landed},{x:20,y:36,w:2,h:2,if:()=>!flag('c7_grand')&&Q('c7_bottom'),run:landed},{x:14,y:5,w:20,h:1,if:()=>Q('c7_pit'),run:pitTalk}],
   wild:{n:3,terrain:'tall',list:wildList},
-  drawUnder:chuteDraw,
-  update(){for(const e of World.ents){if(e.def&&e.def.bugSprite)e.bugSprite=e.def.bugSprite;if(e.id==='oldant'){e.hidden=true;e.tall=calm()?42:74;}}},
+  onEnter:async s=>{if(R('c7_pit')&&World.player.y<4)s.rest('antlionpit',22,3,'down');},
+  drawUnder:pitDraw,drawOver:hicDraw,
+  update(){for(const e of World.ents){if(e.def&&e.def.bugSprite)e.bugSprite=e.def.bugSprite;if(e.id==='oldant'){e.hidden=true;e.tall=calm()?30:44;}}pitTick();},
 });
-/** The deeper you go the darker it gets; and running sand, with streaks that show which way each slide will take you */
-function chuteDraw(X,cx,cy,t){
-  const still=calm();X.fillStyle='#5a2850';X.globalAlpha=.042;for(let i=0;i<8;i++){X.beginPath();X.ellipse(22.5*TS,23*TS,(19-i*1.75)*TS,(17.5-i*1.6)*TS,0,0,7);X.fill();}X.globalAlpha=1;
-  for(const c of CH){const x=c.x*TS,y=c.y*TS;if(x>cx+VW||x+c.w*TS<cx||y>cy+VH||y+c.h*TS<cy)continue;const side=c.d==='left',w=(side?c.h:c.w)*TS,h=(side?c.w:c.h)*TS,dir=flag('c7_up')?-1:1;
-    X.save();if(side){X.translate(x+c.w*TS,y);X.rotate(Math.PI/2);}else X.translate(x,y);
-    X.beginPath();X.rect(0,0,w,h);X.clip();X.fillStyle='#e2b068';X.fillRect(0,0,w,h);X.fillStyle='#f2d090';X.fillRect(4,0,w-8,h);X.fillStyle='#b87c40';X.fillRect(0,0,2,h);X.fillRect(w-2,0,2,h);
-    const o=still?0:dir*t*1.4,W=h+32,wrap=v=>((v%W)+W)%W-16;
-    for(let i=0;i<9;i++)for(let k=0;k*26<W;k++){X.fillStyle=i&1?'#fff4cc':'#cc9450';X.fillRect(3+(i*7)%(w-6),Math.round(wrap(k*26+i*11+o*(i%3+2)*.5)),1,5+i%3*2);}
-    if(!still)for(let k=0;k*32<W;k++){const sy=Math.round(wrap(k*32+o));X.globalAlpha=.6;X.fillStyle='#a8642c';for(let j=0;j<4;j++){X.fillRect(w/2-1-j*2,sy-j*dir,2,2);X.fillRect(w/2-1+j*2,sy-j*dir,2,2);}X.globalAlpha=1;}
-    X.restore();}
+MAPS.antlionpit.pit=PIT;
+{const m=MAPS.antlionpit;for(const[x,y,w,h,d]of SAND)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(KN[m.kind[j*m.w+i]]!=='cliff')PIT.at[j*m.w+i]=d;}
+
+// ── what it looks like ──
+/** Everything about the sand that can be worked out once: patches of one direction, their edges, and the pictures */
+const SandArt={
+  get all(){return this._||(this._=this.make());},
+  make(){
+    const W=PIT.W,A=PIT.at,at=(x,y)=>x<0||y<0||x>=W||y>=W?undefined:A[y*W+x],done=new Set(),patches=[],edges=[],marks=[],seams=[];
+    for(let y=0;y<W;y++)for(let x=0;x<W;x++){const d=at(x,y);if(!d)continue;
+      if((x+y)%2===0&&!STUCK.some(q=>q[1]===x&&q[2]===y)&&!DRUM.some(q=>q[0]===x&&q[1]===y))marks.push([x,y,d]);
+      if(!done.has(y*W+x)){let w=1,h=1;const ok=(i,j)=>at(i,j)===d&&!done.has(j*W+i);while(w<9&&ok(x+w,y))w++;grow:while(h<11){for(let i=0;i<w;i++)if(!ok(x+i,y+h))break grow;h++;}for(let j=0;j<h;j++)for(let i=0;i<w;i++)done.add((y+j)*W+x+i);patches.push([x,y,w,h,d]);}
+      for(const[dx,dy]of[[1,0],[0,1]])if(at(x+dx,y+dy)===OPP[d])seams.push([x*TS+dx*TS-dx,y*TS+dy*TS-dy,dx?2:TS,dy?2:TS]);
+      for(const e of DIRN){const[dx,dy]=DIRS[e];if(at(x+dx,y+dy))continue;const prev=dy?at(x-1,y)&&!at(x-1,y+dy):at(x,y-1)&&!at(x+dx,y-1);if(prev)continue;let n=1;while(dy?at(x+n,y)&&!at(x+n,y+dy):at(x,y+n)&&!at(x+dx,y+n))n++;edges.push([x,y,n,e]);}}
+    // one square of 64 by 64 that repeats, then laid out big enough for the largest patch wherever it has run to
+    const cloth=(side,seed,paint)=>{const c=makeCanvas(64,64),g=c.getContext('2d'),r=seeded(seed),put=(a,b,w,l,col)=>{g.fillStyle=col;for(const i of[0,-64])for(const j of[0,-64])side?g.fillRect(b+i,a+j,l,w):g.fillRect(a+i,b+j,w,l);},n=k=>Math.floor(r()*k);paint(put,n);
+      const big=makeCanvas(side?256:224,side?224:256),q=big.getContext('2d');for(let y=0;y<256;y+=64)for(let x=0;x<256;x+=64)q.drawImage(c,x,y);return big;};
+    const deep=(put,n)=>{put(0,0,64,64,'#f0cc86');for(let i=0;i<26;i++)put(n(64),n(64),2+n(4),18+n(30),i%3?'#f5d797':'#e8bf77');for(let i=0;i<16;i++)put(n(64),n(64),1,14+n(22),'#dcae66');},
+      fast=(put,n)=>{for(let i=0;i<20;i++)put(n(64),n(64),1,6+n(12),'#fff4cc');for(let i=0;i<11;i++)put(n(64),n(64),1,4+n(8),'#cf9550');for(let i=0;i<12;i++)put(n(64),n(64),1,2,'#a86c38');};
+    // arrowheads: flat when the sand stands still, open when it runs
+    const arrows={};for(const d of DIRN)arrows[d]=[0,.55,1].map(o=>pxCanvas(15,15,p=>{const[dx,dy]=DIRS[d],dot=(a,s,c)=>p.rect(Math.round(7+dx*s+dy*a)-(dy?0:0),Math.round(7+dy*s+dx*a),dy?1:2,dy?2:1,c);for(let j=-5;j<=5;j++){const s=Math.round(2-Math.abs(j)*o);dot(j,s-(dx+dy>0?2:-2),'#ffeab4');dot(j,s,'#a4582a');}}));
+    return{patches,edges,marks,seams,deep:[cloth(0,3,deep),cloth(1,3,deep)],fast:[cloth(0,8,fast),cloth(1,8,fast)],arrows};},
+};
+/** The running sand, the dark getting darker towards the middle, and the Old Antlion, who hangs over his hole like a balloon somebody let go of */
+function pitDraw(X,cx,cy,t){
+  const A=SandArt.all,seen=(x,y,w,h)=>x<cx+VW&&y<cy+VH&&x+w>cx&&y+h>cy,wrap=v=>((v%64)+64)%64;
+  for(const[im,k]of[[A.deep,.55],[A.fast,1]])for(const[x,y,w,h,d]of A.patches){const px=x*TS,py=y*TS;if(!seen(px,py,w*TS,h*TS))continue;const side=DIRS[d][0]?1:0,m=Math.round(Sand.p*k*2)/2*(side?DIRS[d][0]:DIRS[d][1]);X.drawImage(im[side],wrap(px-(side?m:0)),wrap(py-(side?0:m)),w*TS,h*TS,px,py,w*TS,h*TS);}
+  for(const[x,y,n,e]of A.edges){const px=x*TS,py=y*TS,l=n*TS,up=e==='up',dn=e==='down';if(!seen(px,py,up||dn?l:TS,up||dn?TS:l))continue;const R=(c,a,k,o)=>{X.fillStyle=c;X.globalAlpha=a;if(up)X.fillRect(px,py+o,l,k);else if(dn)X.fillRect(px,py+TS-o-k,l,k);else if(e==='left')X.fillRect(px+o,py,k,l);else X.fillRect(px+TS-o-k,py,k,l);};
+    R('#7c3c24',.85,1,0);if(up){R('#8a4a2c',.42,3,1);R('#8a4a2c',.18,3,4);}else if(e==='left')R('#8a4a2c',.3,2,1);else R('#fff4d0',.55,1,1);}
+  X.fillStyle='#9a5a34';X.globalAlpha=.5;for(const[x,y,w,h]of A.seams)if(seen(x,y,w,h))X.fillRect(x,y,w,h);X.globalAlpha=1;   // where two currents run past each other
+  if(!calm()){const v=Math.abs(Sand.v),im=v<.25?0:v<.7?1:2,run=Sand.p*.5;for(const[x,y,d]of A.marks){if(!seen(x*TS,y*TS,TS,TS))continue;const f=Sand.v<0?OPP[d]:d,[dx,dy]=DIRS[d],s=(((run+(x*5+y*9)%16)%16)+16)%16-8;X.globalAlpha=Math.min(1,(8-Math.abs(s))/4)*.92;X.drawImage(A.arrows[f][im],x*TS+Math.round(dx*s),y*TS+Math.round(dy*s));}X.globalAlpha=1;}
+  X.fillStyle='#5a2850';X.globalAlpha=.042;for(let i=0;i<8;i++){X.beginPath();X.ellipse(22.5*TS,18*TS,(20-i*2)*TS,(17-i*1.8)*TS,0,0,7);X.fill();}X.globalAlpha=1;
+  if(flag('gameDone')||!seen(320,190,90,110))return;
+  const hx=NEST[0]*TS+8,hy=NEST[1]*TS-6,home=calm(),im=BugArt.get('antlion',{frame:Math.floor(t/26)%2}),jolt=Hic.t>40?Math.sin(Hic.t*.6)*(Hic.t-40)*.3:0;
+  X.save();X.imageSmoothingEnabled=false;X.fillStyle='#4a2418';X.beginPath();X.ellipse(hx,hy,15,7,0,0,7);X.fill();X.fillStyle='#6a3824';X.beginPath();X.ellipse(hx,hy+1.5,11,4.5,0,0,7);X.fill();
+  if(home){X.beginPath();X.rect(hx-55,hy-90,110,90);X.clip();X.drawImage(im,hx-32,hy-40+Math.round(Math.sin(t*.03)));}
+  else{const y=hy-34-Math.sin(t*.03)*4-jolt;X.strokeStyle='#5a3428';X.lineWidth=2;X.beginPath();X.moveTo(hx,hy);X.quadraticCurveTo(hx+9,hy-9,hx+2,y+16);X.stroke();X.translate(hx,y);X.rotate(Math.sin(t*.02)*.16);X.drawImage(im,-32,-32);}
+  X.restore();
 }
-const WAYDOWN='The *Old Antlion* ate your core. Now he *floats*. Take the slides down, *southwest!*';
+/** HIC! Over his head, or at the edge of the picture on his side */
+function hicDraw(X,cx,cy){
+  if(Hic.t<=0||calm())return;const a=72-Hic.t,k=ease.back(a/9),hx=NEST[0]*TS+8,hy=NEST[1]*TS-88,x=clamp(hx,cx+36,cx+VW-36),y=clamp(hy,cy+34,cy+VH-26)-Math.min(4,a*.2),away=Math.atan2(hy+40-y,hx-x);
+  X.save();X.globalAlpha=Math.min(1,Hic.t/10);X.translate(Math.round(x),Math.round(y));X.scale(k*.5,k*.5);X.rotate(Math.sin(a*.7)*Math.max(0,.12-a*.006));
+  X.fillStyle='#1c2030';X.beginPath();X.moveTo(Math.cos(away-.5)*22,Math.sin(away-.5)*22);X.lineTo(Math.cos(away)*52,Math.sin(away)*44);X.lineTo(Math.cos(away+.5)*22,Math.sin(away+.5)*22);X.fill();cutRect(-48,-24,96,48,'#1c2030',6);cutRect(-44,-20,88,40,'#fffdf0',5);T('HIC!',0,10,28,'#d83828','center','bold');X.restore();
+}
+const WAYDOWN='The *Old Antlion* ate your core. Now he *floats*. The way down to him is *west*.';
+/** Zara has seen where you got stuck. The first time you ask at each field she says a little, after that a little more, and never all of it. */
+const HINT=[['The drum in the *middle* has two sides.','Get *under* the middle drum. Then stomp.'],['The drum on the *ribs?* You need its *other side*.','Let it throw you back. Then ride the sand *up*.'],['Stop trying to get *down* to him.','He is *up*. Which drum is right *under* him?']];
+async function hint(s,i,name){const k='c7_ask'+i,again=flag(k);setFlag(k);await s.say('zara',HINT[i][again?1:0],name?{name}:undefined);}
 async function pitTalk(s,e){
   if(Q('c7_pit')){
-    s.rest('antlionpit',22,3,'down');s.music(null);await s.pan(22,22,70);await s.say('zara',WAYDOWN);await s.camBack(40);s.mapMusic();s.quest('c7_bottom');return;
+    s.rest('antlionpit',22,3,'down');s.music(null);await s.pan(NEST[0],17,70);await s.say('zara',WAYDOWN);await s.camBack(40);s.mapMusic();s.quest('c7_bottom');return;
   }
-  s.heal();await s.say(e?e.id:'zara',e&&e.id==='rax'?"An antlion can't go to the *bathroom* till he's grown up. So your core is still *in there*.":Q('c7_bottom')?WAYDOWN:'Have a juice.');
+  s.heal();if(e&&e.id==='rax')return s.say('rax',"An antlion can't go to the *bathroom* till he's grown up. So your core is still *in there*.");
+  if(!Q('c7_bottom'))return s.say('zara','Have a juice.');
+  if(!flag('c7_stamped'))return s.say('zara',WAYDOWN);await hint(s,flag('c7_grand')?2:flag('c7_shade')?1:0);
 }
 async function grandsons(s){
   if(flag('c7_grand')||!Q('c7_bottom'))return;s.face('player','grand1');await s.emote('grand1','!',20);
   await s.say('grand1','Grandpa is not seeing visitors.');await s.say('grand2','Grandpa is seeing *everything*. He is really high up.');
   await s.battle({name:'THE GRANDSONS',sprite:'bug:antlion',who:'grand1',team:[['antlion',32],['antlion',32]],bg:'pit',money:300});
-  await s.say('grand1','His slide is *northwest*. Be nice. He is *sensitive*.');
-  setFlag('c7_grand');World.refresh();
+  await s.say('grand1','Next time take *our* stairs. And be nice. He is *sensitive*.');
+  await s.pan(31,9,30);s.sfx('rumble');s.shake(3,14);s.burst([31,9],'dust',12,{c:'#f8dca0'});s.burst([32,10],'dust',12,{c:'#f8dca0'});setFlag('c7_grand');World.refresh();await s.wait(18);await s.camBack(30);
 }
 async function oldAnt(s){
   if(!Q('c7_bottom'))return s.say('oldant','Ah. The one with the *small* friend. Watch the edge. I made it myself.');
@@ -1058,12 +1145,12 @@ async function oldAnt(s){
   if(!flag('c7_metant')){
     await s.say('oldant','I cannot come *down*. Something round *rolled in*. I ate it.');setFlag('c7_metant');
   }
-  if(!await s.yes('oldant','*Hic.* The only cure is a good *scare*. Would you?','BOO','Give me a minute')){s.mapMusic();return;}
+  if(!await s.yes('oldant','*Hic.* The only cure is a good *scare*. Would you?','BOO','Give me a minute')){if(flag('c7_up'))await hiccup(s);s.mapMusic();return;}   // the way down is open again
   await s.battle({name:'THE OLD ANTLION',sprite:'bug:antlion',who:'oldant',team:[['desertant',32],['darkbeetle',31],['dlocust',31],['scarab',32],['camelspider',33],['antlion',35]],bg:'pit',music:'boss',boss:true,money:1200,lose:'Oh! Oh, there it g',
     events:[{when:'hp',index:5,below:.5,do:async ui=>{ui.sfx('pop',{pitch:.5});ui.shake(8,24);await ui.say('oldant','*Hic.* I do beg your *pardon*.');await ui.heal('foe',.12);}}]});
   // up it comes
-  s.music(null);Hic.t=60;s.sfx('pop',{pitch:.4});s.shake(10,30);await s.wait(20);s.sfx('bounce');await s.wait(16);
-  await s.fadeOut(12,'#fff8e0');setFlag('c7_up',false);setFlag('c7_calm');World.refresh();s.place('player',22,25,'up');await s.fadeIn(20);s.sfx('slam');s.shake(8,20);s.burst([22,23],'dust',30,{c:'#f8dca0',v:2.4});await s.wait(30);
+  s.music(null);Hic.t=72;s.sfx('pop',{pitch:.4});s.shake(10,30);await s.wait(16);s.sfx('bounce');await s.wait(10);
+  await s.fadeOut(12,'#fff8e0');setFlag('c7_up',false);setFlag('c7_calm');World.refresh();s.place('player',...NEST,'up');await s.fadeIn(20);s.sfx('slam');s.shake(8,20);s.burst([22,17],'dust',30,{c:'#f8dca0',v:2.4});await s.wait(16);
   await s.say('oldant','Ah. *Down*. I had forgotten about *down*.');
   await s.pan(18,6,50);const st=World.ent('steinbeck');s.sfx('ding');if(st)await s.jump('steinbeck',4);s.sfx('chomp');
   if(st){for(let k=0;k<24;k++){st.z=k*.8;st.vz=0;await s.wait(1);}}await s.read('Steinbeck caught the *core*. He seems *fine* with it.');await s.camBack(40);
