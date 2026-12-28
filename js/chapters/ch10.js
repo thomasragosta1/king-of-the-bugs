@@ -974,7 +974,7 @@ async function rideBus(s,again){
     // the Number 9, at a steady two inches a minute
     X.save();X.translate(GW,0);X.scale(-1,1);X.restore();const by=236+Math.round(Math.sin(t*.12)*2);X.fillStyle='rgba(20,16,10,.3)';X.fillRect(8,by+132,540,8);X.drawImage(bus[Math.floor(t/3)%8],-4,by,568,140);
     // you, at the window, third from the front
-    X.save();X.beginPath();X.rect(230,by+58,16,18);X.clip();X.fillStyle='#ffe08c';X.fillRect(230,by+58,16,18);Chars.draw(X,'player',238,by+84,'left',0,{t});X.restore();if(this.wave){this.wv++;X.fillStyle='#f8d0a8';X.fillRect(224+Math.sin(this.wv*.3)*5,by+48,6,10);X.fillStyle='#e04848';X.fillRect(226+Math.sin(this.wv*.3)*4,by+56,4,6);}
+    X.save();X.beginPath();X.rect(230,by+58,16,18);X.clip();X.fillStyle='#ffe08c';X.fillRect(230,by+58,16,18);Chars.draw(X,'player',238,by+84,'left',0,{t});X.restore();if(this.wave){this.wv++;X.fillStyle=Chars.whoIs()==='girl'?'#ecb68c':'#f8d0a8';X.fillRect(224+Math.sin(this.wv*.3)*5,by+48,6,10);X.fillStyle='#e04848';X.fillRect(226+Math.sin(this.wv*.3)*4,by+56,4,6);}
     for(let i=0;i<4;i++){const x=((i*330-t*5)%1320+1320)%1320-240;X.drawImage(blades(i),Math.round(x),250,210,570);}
     X.restore();},
  });}

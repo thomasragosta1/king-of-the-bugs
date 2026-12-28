@@ -16,7 +16,7 @@
 // ─────────────────────────────────────────────────────────────
 (()=>{
   const{PW,PH,art,glyphs}=Arcade;
-  const FULL=26,WARP=110,TELL=54,GLINT=40,TAU=Math.PI*2;      // stamps for a full charge, frames of hyperspace, warning before a rubber stamp lands, and before a comet comes
+  const FULL=26,WARP=110,TELL=62,GLINT=52,TAU=Math.PI*2;      // stamps for a full charge, frames of hyperspace, warning before a rubber stamp lands, and before a comet comes
   const BTN={x:213,y:189,r:21},PAGE=320;             // the blue thing on screen, height of a page of sky
   const COLX=c=>24+c*21.3,ROWY=r=>[62,96,130,160][r];
   // Layout words: _n fly on n · pC small parcel at column 0–9 · mC medium · bC big · hC first aid · fC a snake of airmail · vC a wedge of airmail
@@ -106,7 +106,7 @@
     for(const[x,y,r]of[[38,38,17],[196,30,13],[92,62,20],[166,66,14],[222,62,18],[14,70,12],[140,28,6],[70,26,5]]){p.ell(x,y,r,r*.34,c[0]);p.ell(x,y+1,r-1.5,r*.34-1,c[3]);p.ell(x+1,y+2.4,r-3.5,r*.34-2,c[2]);}});
 
   Arcade.register('flight',{
-    title:'TO THE MOON',sub:'Collect stamps. Do NOT touch the blue thing.',same:true,patience:4,won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:20000,max:26000,
+    title:'TO THE MOON',sub:'Collect stamps. Do NOT touch the blue thing.',same:true,tells:[TELL,GLINT],patience:4,won:'DELIVERED',music:'flight',per:10,capBox:[8,356],good:20000,max:26000,
     howto:[
       {name:'Steer',keys:['up','down','left','right'],touch:'hold and drag',pic(g,t){g.drawImage(sky(0),0,(t>>1)%200,100,64,0,0,100,64);const x=50+Math.sin(t*.045)*24;for(let i=0;i<3;i++)g.drawImage(sticker(),Math.round(x-9),Math.round(28-((t*3+i*18)%54)));g.drawImage(ship(Math.round(Math.cos(t*.045))),Math.round(x-24),24);}},
     ],

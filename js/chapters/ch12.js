@@ -927,7 +927,7 @@ const PILES=[['crate_stack',3,29,1,1],['parcel_stack',10,28,2,2],['crate_stack',
 const byPile=p=>PILES.some(([,x,y,w,h])=>Math.max(x-p.x,p.x-x-w+1,0)+Math.max(y-p.y,p.y-y-h+1,0)===1);
 /** Only what the lamp can really see: the same triangle that is drawn on the floor. */
 const inLight=(p,e)=>{const y=e.py+10,d=p.py+12-y;return d>0&&Math.abs(p.px-e.px)<10+146*d/(29.8*16-y);};
-const parcelling=()=>Q('c12_belt'),TELL=[11,19],BACK=[40,20],SEES=14;   // frames: the "?" before a look · between two looks, and the "?" in there · before moving counts
+const parcelling=()=>Q('c12_belt'),TELL=[5,34],BACK=40,TELL2=[8,28],SEES=14;   // frames: the "?" before a look, sometimes hardly any · between two looks, and the "?" in there · before moving counts
 const GAP=[45,130],GAP2=[35,95],AGAIN=.45;   // between looks in the first half and in the second · how often he looks once more there
 const squint=(st,n)=>{SQ.st=st;SQ.t=0;SQ.for=n;SQ.look=st==='look';};
 function squinting(e,p){
@@ -936,10 +936,10 @@ function squinting(e,p){
     if(t>=SQ.for){squint('warn',rint(...TELL));e.emote={k:'?',t:SQ.for+8};Sfx('pop');}return;}
   if(SQ.st==='warn'){if(t<SQ.for)return;if(!SQ.sneezed&&Math.random()<.4){SQ.sneezed=true;e.emote={k:'sweat',t:40};e.vz=1.8;e.z=.01;Sfx('escape');World.burst(e.px+8,e.py-4,'puff',3);squint('walk',rint(50,110));return;}
     SQ.sneezed=false;SQ.again=false;e.emote=null;e.dir='down';Sfx('squeak');squint('look',rint(60,125));return;}
-  if(SQ.st==='back'){if(t===SQ.for-BACK[1]){e.emote={k:'?',t:BACK[1]+8};Sfx('pop');}if(t<SQ.for)return;SQ.again=true;e.dir='down';Sfx('squeak');squint('look',rint(50,80));return;}
+  if(SQ.st==='back'){if(t===SQ.for-SQ.q){e.emote={k:'?',t:SQ.q+8};Sfx('pop');}if(t<SQ.for)return;SQ.again=true;e.dir='down';Sfx('squeak');squint('look',rint(50,80));return;}
   if(t>=SEES&&p.moving&&lit()){Script.run(s=>spotted(s,e));return;}
   if(t===SEES){const at=lit()&&!byPile(p)?p.x+','+p.y:'';if(at&&at===SQ.seat){Script.run(s=>spotted(s,e));return;}SQ.seat=at;if(at)e.emote={k:'...',t:44};}
-  if(t>=SQ.for){e.dir='up';Sfx('tick');if(!SQ.again&&p.x>=17&&(!SQ.twice||Math.random()<AGAIN)){SQ.twice=true;squint('back',BACK[0]);}else squint('walk',rint(...(p.x<17?GAP:GAP2)));}
+  if(t>=SQ.for){e.dir='up';Sfx('tick');if(!SQ.again&&p.x>=17&&(!SQ.twice||Math.random()<AGAIN)){SQ.twice=true;SQ.q=rint(...TELL2);squint('back',BACK);}else squint('walk',rint(...(p.x<17?GAP:GAP2)));}
 }
 defMap('sorting',{
   name:'THE SORTING FLOOR',theme:'ch12_sort',music:()=>parcelling()?'sneak':'sorting',bg:'depot',nocompanion:true,nohatch:true,start:[3,28],startDir:'right',gates:{door:[3,28],up:[39,22]},voidColor:'#1c2430',

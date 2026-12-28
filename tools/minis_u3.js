@@ -53,8 +53,8 @@ function helpers(worse){
   const last=new WeakMap();
   const skyNow=s=>({me:[s.x,s.y,s.vx,s.vy],full:s.charge>=26,wall:s.wall?s.wall.y:null,
     th:s.things.filter(o=>o.y>-8&&o.x>-20).map(o=>{const q=last.get(o)||[o.x,o.y];const v=[o.x-q[0],o.y-q[1]];last.set(o,[o.x,o.y]);return{o,x:o.x,y:o.y,vx:v[0],vy:v[1],r:o.r,bear:o.k==='bear',crate:!!o.crate};}),
-    du:s.thuds.filter(o=>!o.down).map(o=>({o,x:o.x,y:o.y,left:54/s.slow-o.t})),
-    co:s.comets.map(o=>({o,x:o.x,y:o.y,ux:o.ux,uy:o.uy,left:40/s.slow-o.t,v:6.4*s.slow})),
+    du:s.thuds.filter(o=>!o.down).map(o=>({o,x:o.x,y:o.y,left:s.tells[0]/s.slow-o.t})),
+    co:s.comets.map(o=>({o,x:o.x,y:o.y,ux:o.ux,uy:o.uy,left:s.tells[1]/s.slow-o.t,v:6.4*s.slow})),
     pi:s.picks.map(o=>({x:o.x,y:o.y}))});
   function fly(s,h){const now=skyNow(s),v=h.see(now);if(!h.looks||!h.turn())return null;const L=h.P.late,me=now.me,T=[];
     // what is coming, soonest first; only as many as this player can keep in mind
