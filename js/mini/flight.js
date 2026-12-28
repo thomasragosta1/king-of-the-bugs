@@ -16,7 +16,7 @@
 // ─────────────────────────────────────────────────────────────
 (()=>{
   const{PW,PH,art,glyphs}=Arcade;
-  const FULL=26,WARP=110,TELL=62,GLINT=52,TAU=Math.PI*2;      // stamps for a full charge, frames of hyperspace, warning before a rubber stamp lands, and before a comet comes
+  const FULL=26,WARP=110,TELL=55,GLINT=46,TAU=Math.PI*2;      // stamps for a full charge, frames of hyperspace, warning before a rubber stamp lands, and before a comet comes
   const BTN={x:213,y:189,r:21},PAGE=320;             // the blue thing on screen, height of a page of sky
   const COLX=c=>24+c*21.3,ROWY=r=>[62,96,130,160][r];
   // Layout words: _n fly on n · pC small parcel at column 0–9 · mC medium · bC big · hC first aid · fC a snake of airmail · vC a wedge of airmail
