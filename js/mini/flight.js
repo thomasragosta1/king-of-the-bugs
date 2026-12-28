@@ -58,14 +58,14 @@
   const limb=()=>art('limb',PW,170,p=>{const R=420,cy=R+18,land=ramp('#5ca850'),sea=ramp('#2c70bc'),cl=ramp('#e8f4f8');for(let y=0;y<170;y++)for(let x=0;x<PW;x++){const e=R-Math.hypot(x-120,y-cy),b=BAYER[(y&3)*4+(x&3)];if(e<0){const a=-e/17;if(a<1&&b>a)p.d[y*PW+x]=c32(a<.35?'#c8f4f8':a<.7?'#70c8e8':'#3880c0');continue;}
       const u=x*.02,v=e*.035,q=clamp(e/34+b*.8,0,3.9)|0,s=4-q,n=vnoise(u*1.6,v*1.4,5)*.7+vnoise(u*5,v*4,6)*.3,c=vnoise(u*2.2+4,v*3.2,8)*.65+vnoise(u*7,v*8,9)*.35;p.d[y*PW+x]=c32((c>.6?cl:n>.54?land:sea)[clamp(s,0,4)]);}});
   /** The ship, nose up. lean −1, 0, 1 as it banks; empty once everybody has climbed out. Works as a lander too, if you squint and it stops. */
-  const ship=(lean,empty='')=>art('ship'+lean+empty,48,50,p=>{
+  const ship=(lean,empty='')=>art('ship'+Chars.whoIs()+lean+empty,48,50,p=>{const her=Chars.whoIs()==='girl';
     const wing=(s,w)=>{const x=24+s*8,e=x+s*w;p.gpoly([[x,20],[e,33],[e+s,40],[x,37]],'#e8dcc0',{});p.line(x,20,e,33,'#e84830',2);p.line(x,37,e+s,40,'#2858a8',2);p.rect(e-(s>0?1:2),30,3,12,'#3a4060');p.rect(e-(s>0?1:2),30,3,2,'#f0b030');};
     wing(-1,11-lean*3);wing(1,11+lean*3);
     for(const s of[-1,1]){p.ball(24+s*6,41,3.6,4.6,'#8890a8');p.rect(24+s*6-3,44,6,2,'#3a4060');}
     p.ball(24,24,10,20,'#f0e4c8',{spec:true});p.clip();p.rect(10,0,28,9,'#e84830');p.rect(10,9,28,1,'#902818');for(let x=8;x<42;x+=8){p.poly([[x,37],[x+4,37],[x+2,33],[x-2,33]],'#e84830');p.poly([[x+4,37],[x+8,37],[x+6,33],[x+2,33]],'#2858a8');}p.unclip();
     // repairs by Felix: a plank, some tape, a saucepan lid
     p.rect(13,26,9,4,'#a87038');p.line(13,28,21,28,'#7a4a20');p.set(14,27,'#e8e8f0');p.set(20,27,'#e8e8f0');p.line(28,29,34,25,'#c8d0dc',2);p.line(28,25,34,29,'#c8d0dc',2);p.ell(34+lean,35,3,3,'#a8b0c0');p.set(34+lean,35,'#404860');
-    p.ell(24,17,7.4,7.8,'#28405c');p.ball(24,17.5,6.4,6.6,'#88d0e8');if(!empty){p.ball(22.4,19,3.4,3.2,'#f2c096');p.rect(19,15,7,3,'#d83030');p.rect(20,13,5,2,'#e84848');p.ball(28,20,2,2.4,'#90d890');}p.line(27,12,29,15,'#ffffff',1);p.outline();});
+    p.ell(24,17,7.4,7.8,'#28405c');p.ball(24,17.5,6.4,6.6,'#88d0e8');if(!empty){if(her){p.limb([[19.5,18],[18.6,20.5],[19.4,23]],1.5,1,'#383a66');}p.ball(22.4,19,3.4,3.2,her?'#e8b088':'#f2c096');if(her){p.rect(19,17,2,3,'#383a66');p.set(19,18,'#f8c838');}p.rect(19,15,7,3,'#d83030');p.rect(20,13,5,2,'#e84848');p.ball(28,20,2,2.4,'#90d890');}p.line(27,12,29,15,'#ffffff',1);p.outline();});
   const KRAFT=['#c89858','#b8804c','#d8ac68','#a8b070'];
   /** Lost post. size 0 small, 1 medium, 2 big, 3 first aid. */
   const parcel=(size,n)=>art('parcel'+size+n,[20,30,48,24][size],[18,27,43,22][size],p=>{const W=[20,30,48,24][size],Hh=[18,27,43,22][size],c=size===3?'#f8f4ec':KRAFT[n%4],top=mixHex(c,'#fff4d8',.4),dk=mixHex(c,'#402010',.45),lid=Math.round(Hh*.24);

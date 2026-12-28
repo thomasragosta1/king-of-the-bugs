@@ -6,7 +6,7 @@
 const vm=require('vm'),fs=require('fs'),path=require('path');
 const game=files=>{const ctx=vm.createContext({console,localStorage:{getItem:()=>null},setTimeout,location:{protocol:'https:'},navigator:{},document:{addEventListener(){}},addEventListener(){}});ctx.window=ctx;
   for(const f of files)vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx,{filename:f+'.js'});return ctx;};
-const ctx=game(['core/app','core/util','core/state','data/bugs','data/moves','data/items','battle/rules']);
+const ctx=game(['core/app','core/util','core/state','core/legacy','data/bugs','data/moves','data/items','battle/rules']);
 // the same once more with the late eight. The rest of post.js needs the whole game, so it stops somewhere after them
 const full=game(['core/app','core/util','core/state','data/bugs','data/moves']);vm.runInContext('var CAST={}',full);try{vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/chapters/post.js'),'utf8'),full);}catch(e){}
 ctx.LIST=require('./savelist.json');ctx.BOSS=require('./bosses.js');
@@ -107,5 +107,9 @@ vm.runInContext(`(${async function(){
   const which=fresh.slice(0,8).join(', '),raised=SAVE_V>LIST.v;rule(!fresh.length||raised,'a new bug or move comes with a new SAVE_V',raised||!fresh.length?'':'raise SAVE_V, then update tools/savelist.json: '+which);
   rule(SAVE_V===LIST.v,'tools/savelist.json is up to date',`SAVE_V is ${SAVE_V}, the list is for ${LIST.v}`+(raised&&fresh.length?'. New: '+which:''));
   rule(!gone.length,'no bug or move has disappeared, because old saves have them',gone.slice(0,8).join(', '));
+  const get=Store.getItem,from=d=>{Store.getItem=k=>k===SAVE_KEY+0?JSON.stringify(d):null;const ok=Save.load(0),w=[ok,G.who,G.name,Save.card(d).who];Store.getItem=get;return w.join(' ');},old=JSON.parse(JSON.stringify(freshState()));old.name='CODY';delete old.who;
+  rule(from(old)==='true guy CODY guy','a save from before there was a choice stays the guy',from(old));rule(from(Object.assign({},old,{who:'girl'}))==='true girl CODY girl','a save remembers the girl, and so does its card');
+  const ask=d=>Save.card(d).nobody,older=Legacy.convert({saveName:'MIA',loadout:['stag'],storage:[]});
+  rule(ask(old)&&!ask(Object.assign({},old,{who:'guy'}))&&!ask(Object.assign({},old,{quest:'c3'}))&&!ask(Object.assign({},old,{flags:{gameDone:1}}))&&ask(older),'who you are is asked for a save in which nothing has happened yet, one from the very first game too, and only if nobody was asked yet');
   console.log(wrong?`\n${wrong} rule(s) broken.`:'\nEverything makes sense.');return wrong;
 }})()`,ctx).then(n=>process.exit(n?1:0),e=>{console.error(e);process.exit(2);});

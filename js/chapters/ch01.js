@@ -163,8 +163,8 @@ defMap('dept',{
   exits:[{x:9,y:12,w:2,h:1,to:'mosswick',at:'dept',dir:'down',fixed:true,need:'gotStarter',who:'fern',no:'Not in your pajamas, and not without your bug. It\'s on the *tray*. We have standards. We have two.'}],
   async onEnter(s){if(!flag('woke'))await wakeUp(s);},
   /** The morning you wake up: you're still in the middle of the silk, with your eyes shut */
-  drawOver(g){const b=C1BED;if(!b.on)return;const y=74-b.up;g.save();g.beginPath();g.rect(40,34,34,34);g.clip();Chars.draw(g,'player',56,y,'down',0,{});
-    if(b.on<2){g.fillStyle='#f6c8a0';g.fillRect(52,y-13,3,3);g.fillRect(58,y-13,3,3);g.fillStyle='#7a4a40';g.fillRect(52,y-11,3,1);g.fillRect(58,y-11,3,1);}g.restore();
+  drawOver(g){const b=C1BED;if(!b.on)return;const y=74-b.up;g.save();g.beginPath();g.rect(40,34,34,34);g.clip();Chars.draw(g,'player',56,y,'down',0,{shut:b.on<2});
+    g.restore();
     g.fillStyle='#ece4f4';for(const[a,q,w]of[[47,65,18],[48,67,17],[49,69,15]])g.fillRect(a,q,w,1);g.fillStyle='#ffffff';g.fillRect(46,66,20,1);g.fillRect(48,68,16,1);g.fillStyle='#b8a4cc';g.fillRect(50,70,13,1);},
 });
 const C1BED={on:0,up:0};

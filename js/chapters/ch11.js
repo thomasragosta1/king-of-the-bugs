@@ -256,9 +256,9 @@ Scenes.register('ch11_crown',{
         const w=.7+.3*Math.sin(t*.05);g.globalAlpha=.3*w;g.fillStyle='#ffd880';g.beginPath();g.arc(SX,SY,7,0,7);g.fill();g.globalAlpha=1;g.fillStyle='#ffe8a8';g.fillRect(SX-1,SY-2,3,4);g.fillStyle='#fffbe0';g.fillRect(SX-1,SY-2,2,2);
         const hit=this.tor?1:this.beam&&P===3?clamp((k-16)/16,0,1):0;
         // two small people and a jar
-        const kid=(x,hat,hc,top,c)=>{const y=195;g.fillStyle=hc;g.fillRect(x-2,y-12,5,3);if(hat){g.fillStyle=hc;g.fillRect(x-3,y-10,7,1);}g.fillStyle=c;g.fillRect(x-2,y-10+(hat?1:0),5,3);g.fillStyle=top;g.fillRect(x-2,y-7,5,4);g.fillStyle='#38406c';g.fillRect(x-2,y-3,2,3);g.fillRect(x+1,y-3,2,3);};
+        const her=Chars.whoIs()==='girl',kid=(x,hat,hc,top,c)=>{const y=195;g.fillStyle=hc;g.fillRect(x-2,y-12,5,3);if(hat){g.fillStyle=hc;g.fillRect(x-3,y-10,7,1);}g.fillStyle=c;g.fillRect(x-2,y-10+(hat?1:0),5,3);g.fillStyle=top;g.fillRect(x-2,y-7,5,4);g.fillStyle='#38406c';g.fillRect(x-2,y-3,2,3);g.fillRect(x+1,y-3,2,3);if(hat&&her){g.fillStyle='#484c8c';g.fillRect(x-5,y-10,2,2);g.fillRect(x-6,y-9,2,6);g.fillStyle='#7478c0';g.fillRect(x-6,y-8,1,4);g.fillStyle='#f8c838';g.fillRect(x-4,y-10,1,1);}};
         if(!this.beam||hit>0){const c=hit?'rgba(210,255,240,':'rgba(255,220,120,';const q=g.createRadialGradient(GXX,GYY,2,GXX,GYY,hit?70:46);q.addColorStop(0,c+(hit?.8:.62)+')');q.addColorStop(1,c+'0)');g.fillStyle=q;g.fillRect(GXX-70,GYY-70,140,100);}
-        if(!this.tor)kid(GXX-14,1,'#d84038','#f0e8d8','#f0c090');kid(GXX+(this.tor?-4:14),0,'#2c2438','#2cb0a4','#c88a5c');
+        if(!this.tor)kid(GXX-14,1,'#d84038','#f0e8d8',her?'#ecb68c':'#f0c090');kid(GXX+(this.tor?-4:14),0,'#2c2438','#2cb0a4','#c88a5c');
         if(!this.tor){g.fillStyle='#d8f0ff';g.fillRect(GXX-3,GYY-3,7,8);g.fillStyle=this.beam&&!hit?'#5468a0':'#ffe890';g.fillRect(GXX-2,GYY-2,5,6);g.fillStyle='#b87848';g.fillRect(GXX-3,GYY-5,7,2);}
         if(hit){const e=ease.out(hit),x1=lerp(SX,GXX,e),y1=lerp(SY+4,GYY+10,e);for(let j=5;j;j--){g.globalAlpha=(j>3?.12:.2)*(k%5<2?.8:1);g.fillStyle=j>3?'#90ffd8':'#f0fff8';g.beginPath();g.moveTo(SX-1,SY+3);g.lineTo(SX+2,SY+3);g.lineTo(x1+(3+j*4)*e,y1);g.lineTo(x1-(3+j*4)*e,y1);g.fill();}g.globalAlpha=1;if(hit>=1)for(let i=0;i<16;i++){const u=((t*.014+hash2(i,2))%1);g.globalAlpha=1-u;g.fillStyle='#fff';g.fillRect(Math.round(lerp(GXX,SX,u*.6)+(hash2(i,3)-.5)*24*(1-u)),Math.round(lerp(GYY+8,SY,u*.6)),1,2);}g.globalAlpha=1;
           if(this.tor){const s=ease.inOut(this.soft),u=.44-s*.12+Math.sin(t*.04)*.008,yx=lerp(GXX,SX,u),yy=lerp(GYY+8,SY,u);
@@ -266,7 +266,7 @@ Scenes.register('ch11_crown',{
             // something soft
             if(s>0)for(let i=0;i<9;i++){const x0=GXX-46+i*11.5,n=26,h=clamp(s*1.25-i%3*.08,0,1);g.strokeStyle=i%2?'#ffe4f0':'#ffffff';g.globalAlpha=.9;g.lineWidth=i%3?1:1.6;g.beginPath();for(let j=0;j<=n*h;j++){const v=j/n,X0=lerp(x0,yx-1,ease.inOut(v))+Math.sin(v*9+i+t*.03)*(1-v)*5,Y0=lerp(197,yy+9,v);j?g.lineTo(X0,Y0):g.moveTo(X0,Y0);}g.stroke();}g.globalAlpha=1;
             // you
-            g.save();g.translate(yx,yy);g.rotate(-.25+Math.sin(t*.03)*.08);g.fillStyle='#d84038';g.fillRect(-3,-8,6,3);g.fillRect(-4,-6,8,1);g.fillStyle='#f0c090';g.fillRect(-3,-5,6,4);g.fillStyle='#f0e8d8';g.fillRect(-3,-1,6,5);g.fillStyle='#e05040';g.fillRect(-3,1,6,1);g.fillStyle='#f0c090';g.fillRect(-6,-4,3,2);g.fillRect(3,-4,3,2);g.fillStyle='#3f6cc0';g.fillRect(-3,4,6,2);g.fillStyle='#f0c090';g.fillRect(-3,6,2,4);g.fillRect(1,6,2,4);g.restore();}
+            g.save();g.translate(yx,yy);g.rotate(-.25+Math.sin(t*.03)*.08);if(her){const w=Math.sin(t*.05);g.fillStyle='#484c8c';g.fillRect(-6,-8,3,3);g.fillRect(-8,-7,3,4);g.fillRect(-9+w,-4,3,5);g.fillRect(-9+w*2,0,2,3);g.fillStyle='#7478c0';g.fillRect(-7,-6,1,3);g.fillRect(-8+w,-3,1,3);g.fillStyle='#f8c838';g.fillRect(-4,-7,1,2);}g.fillStyle='#d84038';g.fillRect(-3,-8,6,3);g.fillRect(-4,-6,8,1);g.fillStyle=her?'#ecb68c':'#f0c090';g.fillRect(-3,-5,6,4);g.fillStyle='#f0e8d8';g.fillRect(-3,-1,6,5);g.fillStyle='#e05040';g.fillRect(-3,1,6,1);g.fillStyle='#f0c090';g.fillRect(-6,-4,3,2);g.fillRect(3,-4,3,2);g.fillStyle='#3f6cc0';g.fillRect(-3,4,6,2);g.fillStyle='#f0c090';g.fillRect(-3,6,2,4);g.fillRect(1,6,2,4);g.restore();}
         }}
       g.restore();
       const a=this.tor?1-clamp(t/20,0,1):P===2?1-clamp(k/14,0,1):P===3&&k<16?1-k/16:P===0?1-clamp(k/20,0,1):0;if(a>0){g.globalAlpha=a;g.fillStyle='#101238';g.fillRect(0,0,GW,GH);g.globalAlpha=1;}
@@ -276,10 +276,10 @@ Scenes.register('ch11_crown',{
 // The part Jesse has never told anybody properly. It lies under the talking; the script moves it on with CH11.hold.
 // 0 reaching · 1 got you · 2 King changes hands · 3 fingers · 4 a shoe
 {
-  let A=null;const YS=['#8c4c48','#d08868','#f6c8a0','#ffe0c4','#fff2e4'],JS=['#4c2828','#94583c','#c88a5c','#e0ac80','#f4cca4'],TE=['#144c54','#1f807c','#2cb0a4','#5cd8c4','#a0f4e0'];
+  let A=null,me='',YS;const SKIN={guy:['#8c4c48','#d08868','#f6c8a0','#ffe0c4','#fff2e4'],girl:['#80403c','#bc7450','#ecb68c','#fad4b0','#fdeada']},JS=['#4c2828','#94583c','#c88a5c','#e0ac80','#f4cca4'],TE=['#144c54','#1f807c','#2cb0a4','#5cd8c4','#a0f4e0'];
   const stripes=(p,x0,y0,x1,y1)=>{for(let i=0;i<4;i++){const t=.18+i*.26,x=lerp(x0,x1,t),y=lerp(y0,y1,t);p.line(x-16,y+3,x+16,y-1,'#e05040');p.line(x-16,y+4,x+16,y,'#e05040');p.line(x-16,y+5,x+16,y+1,'#b83838');}};
   const fing=(p,x,y,dx,sk,n=4,g=5.2)=>{for(let i=0;i<n;i++){const w=i===0||i===n-1?.86:1;p.limb([[x,y+i*g],[x+dx*w,y+i*g+1]],3,2.7,sk);p.rect(x+dx*w-1,y+i*g-1,3,2,sk[4]);}};
-  const art=()=>A||(A={
+  const art=()=>A&&me===Chars.whoIs()?A:(YS=SKIN[me=Chars.whoIs()],A={
     // yours come from the top, Jesse's from the bottom. Each arm in two layers, so that hands can hold on to each other.
     y:pxCanvas(80,130,p=>{p.limb([[30,-20],[36,20]],15,14,['#a89888','#d8c8b0','#fbf4e4','#fffaf0','#ffffff']);p.clip();stripes(p,28,-16,37,24);p.unclip();p.limb([[37,24],[41,60],[44,88]],10.5,7.6,YS);p.ball(45,98,9.6,11,YS,{dither:.4});p.outline();}),
     yf:pxCanvas(80,130,p=>{fing(p,39,95,15,YS);p.limb([[52,92],[58,98],[57,104]],3.2,2.8,YS);p.outline();}),
@@ -790,7 +790,7 @@ defMap('underroot',{
   ],
   npcs:[
     {id:'surveyor',name:'SURVEYOR ANT',sprite:'mini:weaver',x:27,y:6,dir:'left',noturn:true,talk:surveyor,trainer:{sprite:'bug:weaver',sight:5,team:[['weaver',44],['leafcutter',45]],bg:'root',money:900,intro:'',lose:'I *lost*. Not us. *ME!*',before:'*We* are measuring how deep it goes! There\'s only *one* of us.',reward:()=>setFlag('c11_ant',Math.max(1,G.flags.c11_ant||0))}},{id:'seventeen',sprite:'big:cicada',x:22,y:68,dir:'left',noturn:true,if:()=>!flag('c11_moved'),talk:seventeen11},{id:'seventeen',sprite:'big:cicada',x:17,y:68,dir:'right',noturn:true,if:'c11_moved',talk:seventeen11},
-    {id:'knocker',sprite:'mini:watchbeetle',x:36,y:50,dir:'right',noturn:true,if:'c11_knock',talk:knocker},{id:'knocker',sprite:'mini:watchbeetle',x:11,y:36,dir:'left',noturn:true,if:()=>!flag('c11_knock'),talk:knocker,trainer:{sprite:'bug:watchbeetle',sight:4,team:[['watchbeetle',45],['molecricket',45]],bg:'root',money:900,intro:'',lose:'Four days I\'ve banged my *head* on this wall. She never bangs *back*.',before:'*Knock knock!* ...No, don\'t *answer*. You\'re not a *lady!*'}},{id:'gladys',sprite:'mini:watchbeetle',x:37,y:50,dir:'left',talk:gladys},
+    {id:'knocker',sprite:'mini:watchbeetle',x:36,y:50,dir:'right',noturn:true,if:'c11_knock',talk:knocker},{id:'knocker',sprite:'mini:watchbeetle',x:11,y:36,dir:'left',noturn:true,if:()=>!flag('c11_knock'),talk:knocker,trainer:{sprite:'bug:watchbeetle',sight:4,team:[['watchbeetle',45],['molecricket',45]],bg:'root',money:900,intro:'',lose:'Four days I\'ve banged my *head* on this wall. She never bangs *back*.',before:'*Knock knock!* ...No, don\'t *answer*. You\'re not *her!*'}},{id:'gladys',sprite:'mini:watchbeetle',x:37,y:50,dir:'left',talk:gladys},
   ],
   triggers:[{x:18,y:21,w:12,h:2,once:'c11_firstT',if:()=>G.quest==='c11'&&!flag('c11_first'),run:async s=>{await firstRoot(s);}},
     {x:12,y:71,w:22,h:2,if:()=>G.quest==='c11_old'&&!flag('c11_oldwon'),run:sneak17},{x:20,y:94,w:6,h:2,if:()=>G.quest==='c11_four',run:galleryEnd}],

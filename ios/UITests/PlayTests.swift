@@ -87,8 +87,12 @@ import XCTest
         Thread.sleep(forTimeInterval: 1.5)
         shot("title-menu")
         try press("new")
+        try until("who you are") { $0.scene == "hero" }
+        Thread.sleep(forTimeInterval: 1.5)   // it does not listen for the first half second
+        shot("who")
+        try press("girl")
         try until("the question about the guide") { $0.scene == "guidance" }
-        Thread.sleep(forTimeInterval: 0.6)
+        Thread.sleep(forTimeInterval: 1.5)   // it does not listen for the first half second
         shot("guide")
         try press("on")
         try until("the name") { $0.scene == "naming" }
