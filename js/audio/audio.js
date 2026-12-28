@@ -400,7 +400,7 @@ class Player{
       if(T.echo&&this.echo)level.connect(rig.G(T.echo,this.echo));if(T.chorus)level.connect(rig.G(T.chorus,chorus()));
       if(T.verb){if(!this.wet)this.wet=rig.G(vol,rig.verb(bus));level.connect(rig.G(T.verb,this.wet));}
       const vib=T.vib||(INST[T.inst]||{}).vib||[5.2,12,.25];this.ch[k]={T,into,level,vib,lfo:T.kit?null:lfo(vib[0],vib[1])};}
-    this.vol=vol;this.glide={v0:1,v1:1,t0:0,t1:0};if(o.soft){this.glide.v0=this.glide.v1=0;this.to(1,this.at,.6);}}
+    this.vol=vol;this.glide={v0:1,v1:1,t0:0,t1:0};if(o.soft){this.glide.v0=this.glide.v1=0;this.to(1,this.at,o.soft);}}
   /** Make every note that starts before `until` (context time). */
   schedule(until){const c=this.c,now=this.ctx.currentTime;
     for(;;){const e=c.ev[this.i];
@@ -428,7 +428,7 @@ class Player{
       if(I.breath){const n=ctx.createBufferSource(),g=rig.G(0,ch.into),q=ctx.createBiquadFilter();n.buffer=rig.buffer('noise',sr=>{const r=seeded(9);return Float32Array.from({length:sr},()=>r()*2-1);});n.loop=true;q.type='bandpass';q.frequency.value=f*2;q.Q.value=1.5;n.connect(q);q.connect(g);g.gain.setValueAtTime(v*I.breath*3,t);g.gain.setTargetAtTime(v*I.breath,t,.05);g.gain.setTargetAtTime(0,t+dur,.03);n.start(t,hash2(this.i)*.5);n.stop(end);}}}
   /** From wherever its loudness is at time t to v (1 = its own) in so many seconds. */
   to(v,t,sec){const q=this.glide,is=q.t1>q.t0?q.v0+(q.v1-q.v0)*clamp((t-q.t0)/(q.t1-q.t0),0,1):q.v1;this.glide={v0:is,v1:v,t0:t,t1:t+sec};
-    for(const g of[this.dry,this.wet])if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(this.vol*is,t);g.gain.linearRampToValueAtTime(this.vol*v,t+sec);}}
+    for(const g of[this.dry,this.wet])if(g){g.gain.cancelScheduledValues(t);if(t>q.t0&&t<q.t1)g.gain.linearRampToValueAtTime(this.vol*is,t);else g.gain.setValueAtTime(this.vol*is,t);g.gain.linearRampToValueAtTime(this.vol*v,t+sec);}}
   fade(t,sec){this.to(0,t,sec);this.gone=t+sec;}
   /** Beats since the song began, never wrapping. */
   beat(t){return this.from+Math.max(0,(t-this.at)/this.c.spb);}
@@ -478,7 +478,7 @@ function prepare(){const r=rig,todo=Object.keys(SFX).filter(k=>SFX[k].l&&!r.buff
   const next=()=>{if(rig!==r||!running())return;if(!g){do k=todo.shift();while(k&&r.buffers['sfx:'+k]);if(!k)return;g=sfxLayers(SFX[k],r.ctx.sampleRate);}
     const q=g.next();if(q.done){const n=k;r.buffer('sfx:'+n,()=>q.value);g=null;setTimeout(()=>{if(rig===r)levelOf(n);next();},25);}else setTimeout(next,8);};setTimeout(next,400);}
 /** Until when there is no music because of a jingle, or of a tune that a scene plays. 0 = there is. */
-const hush=now=>{const t=Math.max(jin?jin.end:0,notesEnd);return t>now?t:0;};
+const hush=now=>{const t=Math.max(jin&&!jin.faint?jin.end:0,notesEnd);return t>now?t:0;};
 /** Is the song we want also the one playing? If not (and sound is awake), see to it. The old one goes first, then the new one starts: at once
  *  if it has `cut` (battles) or `restart`, else after a breath, so that a room somebody only runs through stays quiet. */
 function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))return;
@@ -488,16 +488,20 @@ function begin(o={}){if(!running()||((cur?cur.name:null)===want&&!o.restart))ret
   else if(was){if(was.player)was.player.free();                                        // it never got to play
     if(was.soft)places[was.name]={at:now,from:was.from};else if(!cut)at=now+(run?1:.6);}
   if(song)for(const p of old)if(p.song&&p.gone>now&&p!==(was&&was.player)){if(cut||p.gone>now+.3)p.fade(now,cut?.05:.3);at=Math.max(at,p.gone+(cut?.01:.05));}
-  if(song&&song.cut&&!song.waits&&hush(now)){if(jin)jin.p.fade(now,.07);jin=null;notesEnd=0;}   // a fight begins, whatever was being celebrated
-  cur=song?{name:want,at,from:0,soft:false}:null;if(!song)return;
+  if(song&&song.cut&&!song.waits&&!(jin&&jin.rank>3&&now<jin.p.at+1)){quit(now,.07);jin=null;notesEnd=0;for(const p of old)if(p.own&&p.gone===undefined&&p.at<=now)p.fade(now,.3);}   // a fight begins, whatever was being celebrated (unless somebody asked for both at once: then that comes first)
+  cur=song?{name:want,at,from:0,soft:false,ease:!cut&&run}:null;if(!song)return;   // somebody runs in and out of doors: songs come up slowly, so that a scrap of one is never loud
   // back where we were before the old song had even gone? Then it just stays
   const back=places[want],stay=!cut&&!hush(now)&&old.find(p=>p.song&&p.name===want&&p.gone>now+.02);
   if(stay){old=old.filter(p=>p!==stay);stay.gone=undefined;stay.to(1,now,.2);cur.player=stay;}
   else if(back&&!cut&&now-back.at<180)cur.from=back.from;
   tick();}
 /** The song that is waiting starts as soon as nothing is in its way. */
-function enter(now){const q=cur,h=hush(now);if(h)q.at=Math.max(q.at,h+.45);if(q.bad||q.at>now+.13)return;
-  try{q.player=new Player(rig,q.name,{at:Math.max(q.at,now+.02),from:q.from,soft:q.soft});q.player.song=true;for(const k in q.mix)mix(k,...q.mix[k]);}catch(e){q.bad=true;console.error(e);}}
+function enter(now){const q=cur,h=hush(now);if(q.due===undefined)q.due=q.at;if(h)q.at=Math.max(q.due,h+.45);if(q.bad||q.at>now+.13)return;
+  try{q.player=new Player(rig,q.name,{at:Math.max(q.at,now+.02),from:q.from,soft:q.ease?1.2:q.soft?.6:0});q.player.song=true;for(const k in q.mix)mix(k,...q.mix[k]);}catch(e){q.bad=true;console.error(e);}}
+/** Every jingle that sounds ends, also one that another is waiting behind. */
+const quit=(t,sec)=>{for(const p of old)if(p.jingle&&(p.gone===undefined||p.gone>t+sec))p.fade(t,sec);};
+/** Are the sounds loud enough, next to the music, to take its place? Somebody may have turned them down: then the song plays on and only makes room. */
+const front=()=>gainOf(Opts.sfx)*LOUD.sfx>.25*gainOf(Opts.music)*LOUD.music;
 /** The music stops for a jingle and will go on from the bar it was in. A song whose beat() or mix() somebody uses keeps running, unheard, so that a game stays in time. */
 function hold(now){for(const p of old)if(p.song&&p.gone>now+.06)p.fade(now,.05);
   const q=cur,p=q&&q.player;if(!p)return;if(q.timed){if(!q.mute){q.mute=true;p.to(0,now,.05);}return;}
@@ -524,13 +528,13 @@ const pitchesOf=n=>{const d=SFX[n];if(!d.pc){d.pc=[];for(const L of d.l)if(L.w!=
 function fit(n,now){const pc=pitchesOf(n);let name=null,up=0;if(!pc.length)return 0;if(jin&&now<jin.end)name=jin.p.name;else if(cur&&cur.player){const c=cur.player.c;name=cur.name;up=c.ups[Math.max(0,c.marks.lastIndexOf(cur.player.phrase(now)))]||0;}if(!name)return 0;
   const id=[n,name,up].join('|');if(fits[id]===undefined){const key=parseKey(SONGS[name].key).pcs.map(p=>(p+up+12)%12),bad=s=>pc.filter(p=>!key.includes((p+s+12)%12)).length;fits[id]=[0,-1,1,-2,2].sort((a,b)=>bad(a)-bad(b))[0];}return fits[id];}
 /** A jingle. One at a time: until the last note of the one that plays has begun, only an equal or greater one takes over. A lesser one waits if that is less than .7 seconds away, otherwise it is left out. */
-function jingle(name,d,v,at,sec){const now=rig.ctx.currentTime,rank=d.rank||2,m=shape(d.song);
-  if(jin&&at<jin.end){if(at<jin.said){if(name===jin.name)return;if(rank<jin.rank){if(jin.said-at>.7)return;at=jin.said;}}
-    if(jin.p.at>now)jin.p.free(),old=old.filter(p=>p!==jin.p);else jin.p.fade(at,.07);jin=null;}
-  for(const p of old)if(p.own&&p.gone===undefined&&p.at<at)p.fade(at,.5);
+function jingle(name,d,v,at,sec){const now=rig.ctx.currentTime,rank=d.rank||2,m=shape(d.song);let behind=0;
+  if(jin&&at<jin.end){if(at<jin.said){if(name===jin.name)return;if(rank<jin.rank){if(jin.said-at>.7)return;behind=Math.max(jin.rank,jin.behind);at=jin.said;}else if(rank<jin.behind){behind=jin.behind;at=Math.max(at,jin.p.at);}}
+    if(jin.p.at>now)jin.p.free(),old=old.filter(p=>p!==jin.p);jin=null;}
+  quit(at,.07);for(const p of old)if(p.own&&p.gone===undefined&&p.at<at)p.fade(at,.5);
   for(const q of voices)if(!q.own&&q.tuned&&q.end>at)q.g.gain.setTargetAtTime(q.v*.35,at,.02);
   const p=new Player(rig,d.song,{bus:'sfx',v:v*.75,at});old.push(p);p.schedule(now+.5);if(sec===0)return;
-  jin={name,rank,p,said:at+m.said,end:at+m.end};hold(now);const b=rig.band.gain;b.cancelScheduledValues(at);b.setTargetAtTime(.2,at,.02);b.setTargetAtTime(1,jin.end,.1);}
+  p.jingle=true;jin={name,rank,p,behind,said:at+m.said,end:at+m.end,faint:!front()};if(jin.faint)room(at,m.end);else hold(now);const b=rig.band.gain;b.cancelScheduledValues(at);b.setTargetAtTime(.2,at,.02);b.setTargetAtTime(1,jin.end,.1);}
 /** The song's melody makes room while something else rings. */
 function room(at,sec){if(cur&&cur.player&&!cur.mute){const t=cur.player.top.gain;t.cancelScheduledValues(at);t.setTargetAtTime(.4,at,.012);t.setTargetAtTime(1,at+sec,.08);}}
 /** Sfx(name,{v,r,in,tune,must,duck}): see the head of this file. */
@@ -540,15 +544,15 @@ function sfx(name,o={}){const d=SFX[name];if(!d||!enabled||!running()||!(Opts.sf
   if(gap<(own?.015:.03)&&(!own||last.r===o.r))return;                                  // the same sound twice in one frame would only be louder
   const many=!own&&gap<.45?last.n+1:0,sec=o.duck===undefined?d.duck:o.duck;lastSfx[name]={at,r:o.r,n:many};
   if(d.song){if(!own)return jingle(name,d,v,at+.02,sec);
-    if(sec){if(jin&&at<jin.end){jin.p.fade(at,.1);jin=null;}notesEnd=Math.max(notesEnd,at+sec);hold(now);}else if(!d.band)room(at,shape(d.song).end*.7);
+    if(sec){if(jin&&at<jin.end){quit(at,.1);jin=null;}if(front()){notesEnd=Math.max(notesEnd,at+sec);hold(now);}else room(at,sec);}else if(!d.band)room(at,shape(d.song).end*.7);
     const p=new Player(rig,d.song,{bus:d.band?'band':'sfx',v,at:at+.02});p.own=!d.band;old.push(p);p.schedule(now+.5);return;}
   if(sec&&!hush(now))duck(sec);
   const L=levelOf(name),tiny=TINY.has(name),must=own||o.must||SIGNAL.has(name),tuned=pitchesOf(name).length>1,often=name==='blip'||name==='step'||name==='grass',b=sfxBuffer(rig,name);
   const r=clamp(o.r||(own||must?1:Math.pow(2,fit(name,at)/12)),.25,4)*(often?rnd(.96,1.04):1),len=b.duration/r*.75,under=jin&&at<jin.end&&!must&&!tiny?(tuned?.35:.75):1;
   let w=d.v*v*L.g*under*(must?1:Math.max(tiny?.7:.5,Math.pow(.93,many)));const is=L.is+20*Math.log10(v*under+1e-6),q={at,end:at+len,own,must,tiny,tuned,is};
   // the newest is in front, and of two that come together the louder one; the third oldest and the ones before go
-  voices=voices.filter(p=>p.end>now);if(!own){let n=0;for(let i=voices.length-1;i>=0;i--){const p=voices[i];if(p.own||p.tiny!==tiny||p.at>at+.2)continue;
-    if(++n>=(tiny?2:3)&&!(p.must&&n<5)){p.g.gain.cancelScheduledValues(now);p.g.gain.setTargetAtTime(0,now,.008);p.s.stop(now+.06);p.end=now;}
+  voices=voices.filter(p=>p.end>now);if(!own){let n=0;for(let i=voices.length-1;i>=0;i--){const p=voices[i];if(p.own||p.tiny!==tiny||p.at>at+.2||p.end<=at)continue;
+    if(++n>=(tiny?2:3)&&!(p.must&&n<5)){p.g.gain.cancelScheduledValues(at);p.g.gain.setTargetAtTime(0,at,.008);p.s.stop(at+.06);p.end=at;}
     else if(!tiny&&!p.must&&!p.back&&is>-24){if(at-p.at<.04&&p.is>is){if(!must&&!q.back){q.back=true;w*=.5;}}else{p.back=true;p.g.gain.setTargetAtTime(p.v*.5,at,.012);}}}}
   const s=rig.ctx.createBufferSource(),g=rig.G(w,rig.sfx);s.buffer=b;s.playbackRate.value=r;s.connect(g);s.start(o.in?at:0);s.onended=()=>g.disconnect();voices.push(Object.assign(q,{s,g,v:w}));
   if(!tiny&&(is>-19||tuned))room(at,Math.min(len,tuned?1.5:.8));}

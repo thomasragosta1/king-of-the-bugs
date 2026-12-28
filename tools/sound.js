@@ -4,6 +4,7 @@
 //     · two whole tunes (songs, jingles) are in front for longer than .25 seconds, or two tunes of any kind (an effect with a melody is one too) for longer than .8
 //     · more than three effects are heard at once, or a sound that comes again and again gets louder
 //     · a song comes up and is gone again within half a second, or a fight's song is late
+//     · one of the great jingles isn't heard to its end, or nothing is heard for longer than a breath where a moment says so
 //     · a note of a tune that a scene plays, or a signal, is left out, late, cut off or has another pitch
 // The moments in tools/sound.json are recordings of what the game asked for (seconds, Music or Sfx, name, options) before anybody
 // had manners. They stay as bad as they were; a few more are made up below.
@@ -57,21 +58,23 @@ const db=x=>20*Math.log10(Math.max(1e-6,x));
 /** Plays calls [[seconds,'M'|'S',name,options],…] and gives everything that sounded. */
 function play(E,calls,sec){const{A,I}=E,notes=new Map(),P=I.Player.prototype,was=P.play,players=[],fx=[];let made=[];
   P.play=function(e,t){if(!notes.has(this)){notes.set(this,[]);players.push(this);this.born=now;}notes.get(this).push([t,e.d*this.c.spb,e.tr,e.n]);};
-  const free=P.free;P.free=function(){if(this.freed===undefined)this.freed=now;return free.call(this);};now=.001;A.wake();const mine=()=>{const r=I.rig;for(const s of sources.splice(0)){if(!s.buffer||s.buffer.length<9)continue;const k=Object.keys(r.buffers).find(k=>r.buffers[k]===s.buffer);if(k&&k.startsWith('sfx:'))made.push({n:k.slice(4),t0:s.t0,g:s.to,s,len:s.buffer.duration/s.playbackRate.value,r:s.playbackRate.value,buf:s.buffer});}};
+  const free=P.free;P.free=function(){if(this.freed===undefined)this.freed=now;return free.call(this);};now=.001;A.wake();const bus=.8*Math.pow(.8,1.6);const mine=()=>{const r=I.rig;for(const s of sources.splice(0)){if(!s.buffer||s.buffer.length<9)continue;const k=Object.keys(r.buffers).find(k=>r.buffers[k]===s.buffer);if(k&&k.startsWith('sfx:'))made.push({n:k.slice(4),t0:s.t0,g:s.to,s,len:s.buffer.duration/s.playbackRate.value,r:s.playbackRate.value,buf:s.buffer});}};
   // calls and the engine's own timer, in the order of time
   const ev=calls.map((c,i)=>[c[0]+.02,i,c]);for(let i=1;i*.06<sec;i++)ev.push([i*.06+.001,1e6,null]);ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const asked=[];
   for(const[t,,c]of ev){if(t>sec)break;now=t;E.c.Main.frame=Math.round(t*60);if(!c)E.tick();else if(c[1]==='M')A.music(c[2],c[3]||{});else{const n0=players.length,old=new Set(I.old);A.sfx(c[2],c[3]||{});made=[];mine();fx.push(...made);asked.push({c,t,fx:made[0],pl:I.old.find(p=>!old.has(p)&&I.SFX[c[2]]&&p.name===I.SFX[c[2]].song)});}mine();if(made.length&&!fx.includes(made[0]))fx.push(...made.splice(0));}
   P.play=was;P.free=free;const songs=players.filter(p=>p.name[0]!=='~'),jing=players.filter(p=>p.name[0]==='~');
-  return{sec,notes,songs,jing,fx,asked,rig:I.rig,I};}
+  return{sec,notes,songs,jing,fx,asked,rig:I.rig,I,bus};}
 const FLOOR=-36,FRONT=9;
 /** What is heard at time t: whole tunes and effects with their loudness. */
-function heard(R,t){const{I,rig}=R,tunes=[],fx=[];
+function heard(R,t){const{I,rig}=R,tunes=[],fx=[],bus=db(rig.sfx.gain.at(t)/R.bus);
   for(const p of R.songs.concat(R.jing)){const N=R.notes.get(p),on=N.some(q=>q[3]&&q[0]<=t&&q[0]+Math.min(q[1],1.2)+.05>t);if(!on||t>(p.gone===undefined?1e9:p.gone)||t>=(p.freed===undefined?1e9:p.freed))continue;const jin=p.name[0]==='~',d=jin&&I.SFX[p.name.slice(1)],own=jin&&(d.tune||d.band||!d.duck);
-    const g=p.dry.gain.at(t)/(I.SONGS[p.name].vol||1)*(jin?1:rig.duck.gain.at(t)*(p.top&&p.top!==p.dry?p.top.gain.at(t):1));tunes.push({n:p.name,kind:jin?own?'note':'jingle':'song',L:(jin?-11:-17)+db(g*(jin&&d.band&&rig.band?rig.band.gain.at(t):1))});}
-  for(const f of R.fx){if(f.t0>t||f.s.t1!==undefined&&f.s.t1<=t)continue;const c=curve(f.buf),i=Math.floor((t-f.t0)*f.r/.02);if(i>=c.length)continue;const L=c[i]+db(f.g.gain.at(t));if(L>FLOOR)fx.push({n:f.n,L,f});}
+    const g=p.dry.gain.at(t)/(I.SONGS[p.name].vol||1)*(jin?1:rig.duck.gain.at(t)*(p.top&&p.top!==p.dry?p.top.gain.at(t):1));tunes.push({n:p.name,kind:jin?own?'note':'jingle':'song',L:(jin?-11+bus:-17)+db(g*(jin&&d.band&&rig.band?rig.band.gain.at(t):1))});}
+  for(const f of R.fx){if(f.t0>t||f.s.t1!==undefined&&f.s.t1<=t)continue;const c=curve(f.buf),i=Math.floor((t-f.t0)*f.r/.02);if(i>=c.length)continue;const L=c[i]+bus+db(f.g.gain.at(t));if(L>FLOOR)fx.push({n:f.n,L,f});}
   return{tunes:tunes.filter(q=>q.L>FLOOR),fx};}
 const melodic=new Map();const tuneful=(I,n)=>{if(!melodic.has(n)){let k=0;for(const L of I.SFX[n].l||[])if(L.n&&L.w!=='noise')k=Math.max(k,new Set(L.n.split(/\s+/).filter(p=>p!=='.')).size);melodic.set(n,k>=3);}return melodic.get(n);};
 
+/** The longest time between a and b in which ok(what is heard) is not true: [seconds, from when]. */
+function gap(R,a,b,ok){let best=[0,a],from=null;for(let t=a;t<b;t+=.02){if(ok(heard(R,t)))from=null;else{if(from===null)from=t;if(t-from>best[0])best=[t-from,from];}}return best;}
 /** Everything that is wrong with a moment. */
 function judge(R,o={}){const S={sec:R.sec,whole:0,all:0,three:0,fx4:0,longWhole:0,longAll:0,most:0,mostFx:0,at:0},out=[];let w=0,a=0;const D=.02,said=[];
   for(let t=.5;t<R.sec;t+=D){const h=heard(R,t),I=R.I,top=Math.max(-99,...h.tunes.map(q=>q.L),...h.fx.filter(f=>tuneful(I,f.n)).map(f=>f.L)),whole=h.tunes.filter(q=>q.kind!=='note'&&q.L>top-FRONT),notes=h.tunes.some(q=>q.kind==='note'&&q.L>top-FRONT)?1:0,tuned=new Set(h.fx.filter(f=>tuneful(I,f.n)&&f.L>top-FRONT).map(f=>f.n)),n=whole.length,all=n+notes+tuned.size;
@@ -96,6 +99,15 @@ const some=(n,f)=>Array.from({length:n},(_,i)=>f(i)),EXTRA=E=>({
   gig:{what:'A band that a minigame plays beat by beat, with a catch and a chapter on top',sec:12,calls:[...some(20,i=>[1+i*.5,'S',E.band('gig beat '+i%4,{bpm:120,key:'G',beats:1,tracks:{d:{kit:1,vol:.6},b:{inst:'bass',at:'E1',vol:.5}},A:{bars:1,ch:'G',d:{K:'X...',H:'x.x.'},b:'b b'}})]),...some(38,i=>[1.02+i*.25,'S',E.band('gig lead '+i%5,{bpm:120,key:'G',beats:1,tracks:{l:{inst:'saw',vol:.6}},A:{bars:1,ch:'G',l:['G4','B4','D5','E5','D5'][i%5]+' .'}}),{v:.9}]),[3,'S','caught'],[7,'S','quest'],[7.5,'S','chapter']]},
   bells:{what:'Eight bells, all asked for at once, over a song and a fight',sec:7,calls:[[0,'M','desert'],...some(8,i=>[1.5,'S','bell',{v:.55,r:Math.pow(2,[0,4,7,12,7,4,2,0][i]/12),in:i*.3,tune:1}]),[1.6,'S','fanfare'],[2,'S','explode'],[2.2,'S','hit'],[2.4,'S','crit'],[2.6,'S','slash']]},
   frogs:{what:'Eight frogs, played fast',sec:7,calls:[[0,'M','lilyport'],...some(16,i=>[1+i*.18,'S','fi_frog'+[0,2,4,5,7,5,4,2][i%8]])]},
+  behind:{what:'A heal that waits behind a level-up, and then a fight',sec:4,calls:[[0,'M','woods'],[1,'S','levelup'],[1.84,'S','heal'],[1.87,'M','battle']]},
+  behind2:{what:'Caught, a present that waits, and a chapter',sec:10,calls:[[0,'M','woods'],[1.5,'S','caught'],[4.3,'S','fanfare'],[4.4,'S','chapter']],whole:['chapter']},
+  behind3:{what:'A level-up, a heal that waits, and the next level-up',sec:6,calls:[[0,'M','woods'],[1.5,'S','levelup'],[2.34,'S','heal'],[2.45,'S','levelup']],gap:.7},
+  back:{what:'A note cuts a long jingle short: the song comes back after the note, not after the jingle',sec:7,calls:[[0,'M','woods'],[1,'S','evolve'],[2,'S','ch11_n0']],gap:.7},
+  king:{what:'King lands: his bloom, asked for together with the song of the last fight, and again a moment later',sec:9,calls:[[0,'M',null],[1,'S','bloom'],[1,'M','finalking'],[1.01,'S','bloom'],[2.5,'S','coin']],whole:['bloom'],late:1,gap:.7},
+  winks:{what:'The sound comes back into the world, and with it her song',sec:9,calls:[[0,'M','winks'],[1,'M',null],[2,'S','bloom'],[2.35,'M','winks']],whole:['bloom'],late:1},
+  ahead:{what:'Four of the same, asked for all at once: each has its turn',sec:3,calls:[[0,'M','woods'],...some(4,i=>[1,'S','open',{v:.4,in:i*.07,r:1+i*.12}])],each:4},
+  soft:{what:'The sounds turned down to .2: the song plays on',sec:5,opts:{sfx:.2},calls:[[0,'M','woods'],[1,'S','fanfare'],[3.2,'S','ch11_n0']],gap:.1},
+  inout:{what:'In and out of the same door every 1.3 seconds: no scrap of a song at full loudness',sec:14,calls:some(10,i=>[i*1.3,'M',i%2?'shop':'mosswick'])},
   chimes:{what:'A tune on a chime while things happen',sec:7,calls:[[0,'M','night'],...some(12,i=>[1+i*.27,'S','chime',{r:Math.pow(2,[0,4,7,9,7,5,4,0,2,4,2,0][i]/12),tune:1}]),[2,'S','grass'],[2.1,'S','splash'],[2.3,'S','thud'],[3,'S','door']]}});
 if(require.main===module){
   const SIGNALS=new Set(['spot','alarm','siren','snore','count','go','horn','deny','phone','whistle']),OWN=/^(ch11_n|c13_h|ch14_n|fi_frog|gig |race |muzak|sorting hum)/,log=opt('--log'),v=flag('-v');
@@ -106,11 +118,14 @@ if(require.main===module){
 
   const t0=Date.now(),names=Object.keys(Object.assign({},JSON.parse(fs.readFileSync(path.join(__dirname,'sound.json'),'utf8')),EXTRA({band:x=>x}))).filter(n=>!args.length||args.includes(n));let bad=0;
   const say=(ok,name,what,why)=>{if(!ok)bad++;console.log(`  ${ok?'ok    ':'FAILED'} ${name.padEnd(11)}${what}${why?'\n                      '+why:''}`);};
-  for(const n of names){const E=engine(ENGINE),m=JSON.parse(fs.readFileSync(path.join(__dirname,'sound.json'),'utf8'))[n]||EXTRA(E)[n],R=play(E,m.calls,m.sec),S=judge(R,{own:OWN,signals:SIGNALS}),why=[];
-    if(S.longWhole>.25)why.push(`two whole tunes for ${S.longWhole.toFixed(2)} s: ${S.wNames}`);if(S.longAll>.8)why.push(`two tunes for ${S.longAll.toFixed(2)} s: ${S.aNames}`);
+  for(const n of names){const E=engine(ENGINE),m=JSON.parse(fs.readFileSync(path.join(__dirname,'sound.json'),'utf8'))[n]||EXTRA(E)[n];Object.assign(E.c.Opts,m.opts);const R=play(E,m.calls,m.sec),S=judge(R,{own:OWN,signals:SIGNALS}),why=[];
+    for(const w of m.whole||[]){const p=R.jing.find(p=>p.name==='~'+w),N=p&&R.notes.get(p).filter(q=>q[3]),last=p&&Math.max(...E.I.compile(p.name).ev.map(e=>p.at+e.t*p.c.spb));if(!p)why.push(w+' never came');else if(!(N.length&&(p.gone===undefined||p.gone>last)))why.push(`${w} was cut off after ${(p.gone-p.at).toFixed(2)} of ${(last-p.at).toFixed(2)} s`);}
+    if(m.gap){const t0=m.calls.find(c=>c[1]==='S')[0]+.05,g=gap(R,t0,m.sec,h=>m.opts?h.tunes.some(q=>q.kind==='song'):h.tunes.length);if(g[0]>m.gap)why.push(`${m.opts?'no song':'nothing is heard'} for ${g[0].toFixed(2)} s from ${g[1].toFixed(2)}`);}
+    if(m.each&&R.fx.filter(f=>f.n==='open'&&!(f.s.t1<f.t0+.06)).length!==m.each)why.push('not every one of them is heard');
+    if(!m.opts&&S.longWhole>.25)why.push(`two whole tunes for ${S.longWhole.toFixed(2)} s: ${S.wNames}`);if(!m.opts&&S.longAll>.8)why.push(`two tunes for ${S.longAll.toFixed(2)} s: ${S.aNames}`);
     if(S.fx4>.1)why.push(`${S.mostFx} effects at once, more than three for ${S.fx4.toFixed(2)} s`);if(S.short.length)why.push('came and died: '+S.short.join(', '));
     if(S.lost.length)why.push(`${S.lost.length} notes or signals wrong: ${S.lost.slice(0,3).join(', ')}`);
-    for(const c of m.calls)if(c[1]==='M'&&c[2]&&R.I.SONGS[c[2]].cut&&!R.I.SONGS[c[2]].waits&&!m.calls.some(q=>q[1]==='M'&&q!==c&&q[0]>=c[0]&&q[0]<c[0]+.3)&&c[0]>0){const p=R.songs.find(p=>p.name===c[2]&&p.at>=c[0]);if(!p||p.at>c[0]+.15)why.push(`${c[2]} is late`);}
+    for(const c of m.calls)if(c[1]==='M'&&c[2]&&R.I.SONGS[c[2]].cut&&!R.I.SONGS[c[2]].waits&&!m.late&&!m.calls.some(q=>q[1]==='M'&&q!==c&&q[0]>=c[0]&&q[0]<c[0]+.3)&&c[0]>0){const p=R.songs.find(p=>p.name===c[2]&&p.at>=c[0]);if(!p||p.at>c[0]+.15)why.push(`${c[2]} is late`);}
     if(m.only){const other=R.songs.filter(p=>!m.only.includes(p.name)&&heard(R,p.at+.1).tunes.some(q=>q.n===p.name));if(other.length)why.push('should never have started: '+other.map(p=>p.name).join(', '));}
     if(m.same){const lev=t=>10*Math.log10(heard(R,t).fx.reduce((a,f)=>a+Math.pow(10,f.L/10),1e-9)),top=(a,b)=>{let x=-99;for(let t=a;t<b;t+=.01)x=Math.max(x,lev(t));return x;},one=top(1,1.08),all=top(1.5,3.1);if(all>one)why.push(`gets louder and louder: ${(all-one).toFixed(1)} dB`);}
     say(!why.length,n,m.what,why.join('\n                      '));}
