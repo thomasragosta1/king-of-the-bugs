@@ -936,14 +936,16 @@ const C4_BELOW=(()=>{const W=240,HH=216,CX=122,CY=136,memo={};
     // the clearing, and who's in it
     p.ell(CX,CY,25,10.5,lit?'#c8fff0':'#2a2a68');p.ell(CX,CY,23,9.2,lit?'#58d8b8':'#32347a');if(lit){p.ell(CX,CY,15,6,'#90ffd8');p.ell(CX,CY,9,3.6,'#e8fff4');}
     for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.2,x=CX+Math.cos(a)*20,y=CY+Math.sin(a)*8;p.rect(x-1,y-6,3,5,['#54406c','#6c3c50','#3c4c74'][i%3]);p.rect(x-1,y-8,3,2,'#c89878');p.rect(x+2,y-3,2,2,'#ffe070');}
-    p.rect(CX-7,CY-1,13,3,'#8c3040');p.rect(CX-7,CY-1,13,1,'#d85060');p.rect(CX-11,CY-2,4,4,'#e0b090');p.rect(CX-12,CY-3,4,2,'#c83040');p.rect(CX+8,CY-1,5,4,'#a87038');p.rect(CX+8,CY-1,5,1,'#e0a858');
+    p.rect(CX-7,CY-1,13,3,'#8c3040');p.rect(CX-7,CY-1,13,1,'#d85060');const her=Chars.whoIs()==='girl';p.rect(CX-11,CY-2,4,4,her?'#ecb68c':'#e0b090');p.rect(CX-12,CY-3,4,2,'#c83040');
+    if(her){p.rect(CX-13,CY-1,2,1,'#f8c838');p.rect(CX-15,CY,3,2,'#484c8c');p.rect(CX-16,CY+1,2,3,'#484c8c');p.rect(CX-15,CY,2,1,'#7478c0');p.set(CX-16,CY+1,'#7478c0');}
+    p.rect(CX+8,CY-1,5,4,'#a87038');p.rect(CX+8,CY-1,5,1,'#e0a858');
     // the edge of the hole
     const N=['#241c54','#382c78','#54449c'],E=rimOf();
     for(const[x,y,a]of E)p.ell(x,y+3,a,a*.72,lit?'#4cd8b8':N[0]);for(const[x,y,a]of E)p.ell(x,y+4,a-.6,a*.7,N[1]);for(const[x,y,a]of E)p.ell(x-1,y+6,a*.8,a*.5,N[2]);});}
-  const dark=()=>memo.d||(memo.d=paint(false)),lit=()=>memo.l||(memo.l=paint(true)),pulse=()=>memo.p||(memo.p=pxCanvas(W,HH,p=>{for(const[x,y,w]of roots())if(!rimOf().some(e=>Math.hypot((x-e[0])/(e[2]+4),(y-e[1]-3)/(e[2]*.72+4))<1))p.ell(x,y,w*1.3+.3,w*.8+.2,'#ffffff');}));
+  const kept=k=>memo[k+Chars.whoIs()]||(memo[k+Chars.whoIs()]=paint(k==='l')),dark=()=>kept('d'),lit=()=>kept('l'),pulse=()=>memo.p||(memo.p=pxCanvas(W,HH,p=>{for(const[x,y,w]of roots())if(!rimOf().some(e=>Math.hypot((x-e[0])/(e[2]+4),(y-e[1]-3)/(e[2]*.72+4))<1))p.ell(x,y,w*1.3+.3,w*.8+.2,'#ffffff');}));
   return{W,HH,CX,CY,dark,lit,pulse,view:()=>memo.v||(memo.v=makeCanvas(W,HH))};})();
 Scenes.register('ch04_below',{
-  LINES:['All the woods and ponds and towns, lit up from underneath.','It all leads to one clearing. People are standing around it with lanterns.','Somebody is asleep in the middle. It\'s you.','Then, when everybody thinks it\'s over...','Ting.','From a long way down, somebody hums it back.'],NEED:[130,110,110,60,100,130],
+  LINES:['All the woods and ponds and towns, lit up from underneath.','It all leads to one clearing. People are standing around it with lanterns.','Somebody is asleep in the middle. It\'s you.','Then, when everybody thinks it\'s over...','Ting.','From a long way down, somebody hums it back.'],NEED:[100,60,60,60,100,130],
   enter(){this.f=0;this.i=0;this.k=0;this.rad=0;this.w=[];this.up=0;C4_BELOW.dark();},
   wave(o){this.w.push(Object.assign({r:0,v:2.4},o));},
   next(){this.i++;this.k=0;const i=this.i;if(i>=this.LINES.length){Scenes.pop();return;}if(i===3)Sfx('heartbeat');if(i===4){Sfx('glass');this.wave({x:120,y:-10,v:5,c:'#ffffff'});}if(i===5){Sfx('hum');Fx.shake(1,50);this.up=1;for(let n=0;n<3;n++)this.wave({r:-n*34,v:2.2,c:'#ffffff'});}},

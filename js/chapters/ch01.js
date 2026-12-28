@@ -638,15 +638,19 @@ async function missTalk(s){
   if(!flag('schoolHi')){
     setFlag('schoolHi');await s.say('c1_miss','Class! It\'s our *guest speaker!* What do we say?');
     s.shake(6,26);for(const k of['c1_ned','c1_ottie','c1_fig'])s.jump(k,3);await s.say('c1_all','^GOOD MORNING SLEEPER!^',{pic:null,name:'THREE CHILDREN'});}
-  if(!(await s.yes('c1_miss',flag('schoolPrize')?'*What beats what*, one more time?':'We\'re doing *what beats what*. Three questions, and a prize. Ready?','Ready','Not now')))return;
+  if(!(await s.yes('c1_miss',flag('schoolPrize')?'*What beats what*, one more time?':'We\'re doing *what beats what*. Three right *in a row*, and a prize. Ready?','Ready','Not now')))return;
   await quiz(s);
 }
-/** Three matchups. The class acts out the answers. There is no safety equipment. */
+/** Three right in a row, out of the twelve pairs on the wall. The two wrong answers are always the two that lose. The class acts it all out.
+ *  There is no safety equipment. */
+const c1_Q={BEETLE:'A *BEETLE* is charging at you, head down.',FLYING:'A *FLYING* bug! Up there! No, over *there!*',AQUATIC:'Something *AQUATIC* just looked at you from the sink.',MOLD:'A *MOLD* bug is creeping up on you.',VENOM:'A *VENOM* bug, and it\'s dripping.',COSMIC:'A *COSMIC* bug. It hasn\'t blinked yet.'};
 async function quiz(s){
-  const K=['c1_ned','c1_ottie','c1_fig'],Q=[['BEETLE','A *BEETLE* is charging at you, head down. Who do you send out?',['FLYING','MOLD','AQUATIC'],0,'c1_ottie','c1_fig'],['MOLD','A *MOLD* bug is creeping up on you. Who eats that for breakfast?',['AQUATIC','BEETLE','COSMIC'],1,'c1_ned','c1_fig'],['VENOM','A *VENOM* bug, and it\'s dripping. Who washes that off?',['FLYING','MOLD','AQUATIC'],2,'c1_ned','c1_fig']];
-  for(const[t,q,a,r,hit,down]of Q){for(;;){const c=await s.choose('c1_miss',q,a);
-    if(c===r){s.face(hit,down);s.face(down,hit);s.sfx('dash');s.jump(hit,2.6);s.burst(down,'star',6,{c:TYPES[a[r]].col});s.shake(3,8);s.jump(down,3.4);await s.say(hit,`I'M *${a[r]}!* ${TYPES[a[r]].why[t].toUpperCase()}`);s.sfx('thud');for(const k of K)s.face(k,'up');break;}
-    s.sfx('lose');await s.say(pick(K),pick(['NOOOOO!','THAT ONE GETS *EATEN!*','EVEN THE WORMS KNOW THAT ONE!']));await s.scene('ch01_chart');}}
+  const all=['c1_ned','c1_ottie','c1_fig'],down='c1_fig';let row=0,left=[];
+  while(row<3){if(!left.length)left=c1_types.slice();const t=left.splice(rint(0,left.length-1),1)[0],a=Object.keys(TYPES[t].why);a.splice(rint(0,2),0,pick(c1_types.filter(q=>TYPES[q].why[t])));
+    const r=await s.choose('c1_miss',c1_Q[t]+' Who do you send out?',a,{cancel:-1});if(r===-1)return;const c=a[r],hit=pick(['c1_ned','c1_ottie']);s.face(hit,down);s.face(down,hit);
+    if(TYPES[c].why[t]){row++;s.sfx('dash');s.jump(hit,2.6);s.burst(down,'star',4+row*4,{c:TYPES[c].col});s.shake(3,8);s.jump(down,3.4);await s.say(hit,`I'M *${c}!* ${TYPES[c].why[t].toUpperCase()}`);s.sfx('thud');}
+    else{row=0;s.sfx('dash');s.jump(down,2);await s.wait(8);s.sfx('lose');s.shake(3,10);s.burst(hit,'puff',8);s.jump(hit,3.4);await s.say(hit,`I WAS *${c}!* ${TYPES[t].why[c].toUpperCase()}`);s.sfx('thud');}
+    for(const k of all)s.face(k,'up');}
   await s.say('c1_fig','WHY AM I ALWAYS THE ONE WHO FALLS OVER?');if(flag('schoolPrize'))return;
   setFlag('schoolPrize');await s.say('c1_miss','A young man named *Jesse* comes every spring and has them draw their *dreams*. There\'s always somebody *small* in them.');
   await s.gear('tool','magnifier');await s.give('honey',1);

@@ -182,7 +182,7 @@ defQuest('c5_keepers',{text:'Find the beekeepers by the big compass',map:'hiveme
 defQuest('c5_bees',{
   text:()=>{const n=c5Found(),k=c5Next();if(k==='keith'&&c5Contest())return typeof CONTEST.text==='function'?CONTEST.text():CONTEST.text;return({east:'Find East in the tulips',keith:'Keith is in a cup at the lodge',south:'Find South in the orchard',west:'Find West at the picnic',north:'North is at the giant sunflower'})[k]+` (${n}/5)`;},
   map:()=>c5Next()==='keith'&&c5Contest()?(typeof CONTEST.map==='function'?CONTEST.map():CONTEST.map):'hivemeadow',
-  at:()=>{const k=c5Next();if(k==='keith')return c5Contest()?CONTEST.at():'cup';return k==='east'?'tulip'+(+flag('c5_tulip')||0):k==='south'?'ch05_douglas':k==='west'?'ch05_west':'giant';}});
+  at:()=>{const k=c5Next();if(k==='keith')return c5Contest()?CONTEST.at():'cup';return k==='east'?Test.fast?'tulip'+(+flag('c5_tulip')||0):[53,45]:k==='south'?'ch05_douglas':k==='west'?'ch05_west':'giant';}});
 defQuest('c5_van',{text:'Meet the five at the compass',map:'hivemeadow',at:'vane'});
 defQuest('c5_hive',{text:'Lead the five up to the Hive',map:'hivemeadow',at:[38,10]});
 defQuest('c5_dance',{text:'Get the five to the dance floor',map:'hive',at:[22,28]});
@@ -332,20 +332,26 @@ async function c5Secret(s,w){
 }
 
 // ── EAST: one tulip in a hundred ──
-const C5_HIDE=[[50,43],[57,41],[47,47]];
+// She takes the color of the row she stands in, and every two and a half seconds she can't help herself: first she peeks, then she
+// shifts her feet, and in the end there is only a flower that is half a tile out of line, and blinks.
+const C5_HIDE=[[50,42,'#f8c838'],[58,40,'#f05068'],[48,48,'#a468e0']],c5Seek=()=>c5Bq()&&!flag('c5_f_east');
+/** Every other tulip is a tulip. After half a minute of those, Jesse can't bear it. */
+async function c5Plain(s,x,y,c){
+  s.sfx('grass');s.burst([x,y],'leaf',3,{c});const k=+flag('c5_tulip')||0;if(CH5.seekK!==k){CH5.seekK=k;CH5.seekT=World.t;}
+  if(World.t-CH5.seekT>1800){CH5.seekT=1e9;await s.say('jesse',['I think she likes *yellow*.','She went *east*.','*East* went *west*.'][k]);}
+}
 async function c5Tulip(s,k){
-  c5Beside();const T='ch05_east',[x,y]=C5_HIDE[k];
+  c5Beside();const T='ch05_east',[x,y,c]=C5_HIDE[k];CH5.seekK=k+1;CH5.seekT=World.t;
   if(k<2){
-    setFlag('c5_tulip',k+1);s.refresh();const e=s.spawn({id:'tul',sprite:'tul',bugSprite:'ch05_east',x,y,dir:'right'});e.solid=false;await s.emote('tul','!',20);
+    setFlag('c5_tulip',k+1);s.refresh();const e=s.spawn({id:'tul',sprite:'tul',bugSprite:'ch05_east',x,y,dir:'right'});e.solid=false;s.burst([x,y],'leaf',10,{c});await s.emote('tul','!',20);
     await s.read(k?'A tulip, hiding behind a smaller tulip.':'"*Excuse me*," says a tulip, and leaves.');
-    const[a,b]=C5_HIDE[k+1];s.sfx('whoosh');for(let i=0;i<30;i++){const t=i/29;e.px=lerp(x,a,t)*16;e.py=lerp(y,b,t)*16;e.z=Math.sin(t*Math.PI)*26;e.dir=a>x?'right':'left';e.moving=true;await s.wait(1);}s.despawn('tul');s.burst([a,b],'leaf',10,{c:'#f05c88'});
-    await s.say('jesse',k?'Now she\'s *west*, by the *canal*.':'She went *east*. Go slower. You\'re all elbows.');
+    s.sfx('whoosh');await c5Fly(s,'tul',k?-6:6);if(!k)await s.say('jesse','Go *slower*. You\'re all elbows.');
     return;}
   await s.say(T,'You can\'t see me. My eyes are *shut*.',{name:'A TULIP'});
   await s.wait(20);s.face('jesse','player');await s.wait(16);s.sfx('step');s.face('jesse',World.player.dir);await s.read('Jesse covers his own eyes.');
   await s.say('jesse','Oh no. Where\'d everybody *go?*');await s.wait(36);
   await s.say(T,'...You\'re really bad at this.',{name:'A TULIP'});s.music('memory');
-  setFlag('c5_tulip',3);s.refresh();const e=s.spawn({id:'tul',sprite:'tul',bugSprite:'ch05_east',x,y,dir:'left'});e.solid=false;s.burst([x,y],'leaf',14,{c:'#f05c88'});s.sfx('buzz');await s.wait(20);
+  setFlag('c5_tulip',3);s.refresh();const e=s.spawn({id:'tul',sprite:'tul',bugSprite:'ch05_east',x,y,dir:'left'});e.solid=false;s.burst([x,y],'leaf',14,{c});s.sfx('buzz');await s.wait(20);
   await s.say(T,'It all went gray, so I hid. I was *too good at it*.');
   await c5Fly(s,'tul',-6);s.mapMusic();s.face('jesse','player');s.face('player','jesse');
   await s.say('jesse','It worked on *you*, when you were six.');
@@ -524,7 +530,8 @@ async function c5Up(s){if(!MAPS.ship)return s.fadeIn(20);await s.warp('ship','st
 const c5Gone='c5_bloom';
 const C5_SUNS=[];for(const[x0,x1,y]of[[3,8,21],[3,8,23],[3,7,25],[3,7,27],[13,18,33],[12,18,35],[12,18,37],[3,6,33],[3,6,35],[3,6,37],[3,18,42],[4,18,44]])for(let x=x0;x<=x1;x+=2)C5_SUNS.push([x+(y>>1&1),y]);
 const C5_ROWS=[[40,'#f05068'],[42,'#f8c838'],[44,'#f088c0'],[46,'#f8f4f0'],[48,'#a468e0'],[50,'#f87848']];
-const C5_TULIPS=[];C5_ROWS.forEach(([y,c],r)=>{for(let x=47;x<=59;x++){if(x===53)continue;if(y>=48&&x>=55)continue;C5_TULIPS.push(['tulip',x,y,{color:c}]);}});
+const C5_TULIPS=[];C5_ROWS.forEach(([y,c],r)=>{for(let x=47;x<=59;x++){if(x===53)continue;if(y>=48&&x>=55)continue;const k=C5_HIDE.findIndex(q=>q[0]===x&&q[1]===y),her=()=>c5Seek()&&k===(+flag('c5_tulip')||0);
+  C5_TULIPS.push(['tulip',x,y,{color:c,if:()=>!c5Seek()}],['tulip',x,y,{color:c,if:()=>c5Seek()&&!her(),label:'Look at',talk:s=>c5Plain(s,x,y,c)}]);}});
 const c5Bq=()=>G.quest==='c5_bees';
 const c5Say=(id,f)=>async s=>{const t=f();await s.say(id,t);};
 defMap('hivemeadow',{
@@ -611,7 +618,7 @@ defMap('hivemeadow',{
     ...[[52,8],[56,7],[60,9],[59,13],[55,17],[59,17]].map(q=>['fruittree',q[0],q[1],{}]),['fruittree',52,12,{}],['fruittree',57,12,{}],['ch05_web',54,12,{}],['crate',58,20,{}],['barrel',59,20,{}],
     // tulips, canal, windmill
     ...C5_TULIPS,['windmill',56,48,{id:'mill',text:'*BACK SOON.* He\'s a miller. He goes where the wind is.'}],
-    ...C5_HIDE.map((q,k)=>['tulip',q[0],q[1],{id:'tulip'+k,color:'#f05c88',if:()=>c5Bq()&&!flag('c5_f_east')&&(+flag('c5_tulip')||0)===k,label:'Look at',talk:s=>c5Tulip(s,k)}]),
+    ...C5_HIDE.map((q,k)=>['tulip_shy',q[0],q[1],{id:'tulip'+k,k,color:q[2],if:()=>c5Seek()&&(+flag('c5_tulip')||0)===k,label:'Look at',talk:s=>c5Tulip(s,k)}]),
     ['reeds',44,38,{}],['reeds',41,41,{}],['reeds',44,46,{}],['lilypad',43,40,{}],['lilypad',42,45,{}],['lilypad',56,36,{}],['lilypad',60,37,{}],
     // the picnic and the pond
     ['ch05_picnic',31,44,{if:()=>!flag('c5_f_west')}],['ch05_picnic',31,44,{neat:1,if:'c5_f_west'}],['ch05_oak',26,40,{}],['umbrella_table',36,46,{}],['log',33,49,{}],['reeds',31,49,{}],['reeds',19,47,{}],['reeds',20,50,{}],['lilypad',24,46,{}],['lilypad',27,49,{}],
@@ -637,7 +644,7 @@ defMap('hivemeadow',{
     {id:'ch05_pauline',sprite:'big:hornet',x:33,y:43,dir:'right',noturn:true,if:()=>!flag('c5_f_west'),talk:c5Wasps},{id:'c5sp',name:'SPIKE',sprite:'x',bugSprite:'yellowjacket',x:32,y:45,dir:'right',if:()=>!flag('c5_f_west'),talk:c5Wasps},{id:'c5ne',name:'NEEDLE',sprite:'x',bugSprite:'yellowjacket',x:34,y:46,dir:'right',if:()=>!flag('c5_f_west'),talk:c5Wasps},{id:'ch05_west',sprite:'x',bugSprite:'ch05_west',x:35,y:44,dir:'right',if:()=>!flag('c5_f_west'),talk:c5Wasps},
     {id:'c5_jesse2',sprite:'jesse',x:()=>flag('c5_jx')||35,y:10,dir:'down',noturn:true,if:()=>['c5_dance','c5_job','c5_clean','c5_nurse','c5_guard','c5_queen'].includes(G.quest),talk:c5Jesse2},
     // people
-    {id:'ch05_saffron',x:53,y:40,dir:'down',if:()=>!c5Night(),trainer:{sight:4,bg:'meadow',money:380,if:c5Bq,team:[['ladybug',21],['monarch',22]],before:'You\'re standing in my *picture!* Defend yourself!'},talk:c5Say('ch05_saffron',()=>c5Over()?'I sold the bee one! To a *bee!* She paid in honey.':flag('c5_f_east')?'She posed for me after all! I\'m calling it "Tulip, With *Knees*".':`One of my tulips has *feet*. ${c5Bq()?`It\'s ${['just *southwest* of here','just *east* of here now','over by the *canal* now'][+flag('c5_tulip')||0]}. `:''}I didn\'t want to say anything.`)},
+    {id:'ch05_saffron',x:53,y:40,dir:'down',if:()=>!c5Night(),trainer:{sight:4,bg:'meadow',money:380,if:c5Bq,team:[['ladybug',21],['monarch',22]],before:'You\'re standing in my *picture!* Defend yourself!'},talk:c5Say('ch05_saffron',()=>c5Over()?'I sold the bee one! To a *bee!* She paid in honey.':flag('c5_f_east')?'She posed for me after all! I\'m calling it "Tulip, With *Knees*".':'One of my tulips has *feet*. I didn\'t want to say anything.')},
     {id:'ch05_buzz',x:41,y:35,dir:'up',talkFirst:true,trainer:{sight:4,bg:'meadow',money:300,if:c5Bq,team:[['ladybug',21],['honeybee',21]],before:'I\'m a missing bee *too!* Number *six!* Nobody\'s even *looking* for me! *BZZZ!*'},talk:c5Buzz},
     {id:'ch05_plum',x:()=>flag('c5_f_west')?33:36,y:()=>flag('c5_f_west')?43:42,dir:'left',if:()=>!c5Night(),talk:c5Say('ch05_plum',()=>c5Over()?'The wasps came again on Sunday. They brought a *cake*.':flag('c5_f_west')?'They folded the *napkins*. Into *swans*.':'They took the pie, and chased *Uncle Des* up a tree. One of them keeps *hugging* people.')},
     {id:'ch05_des',x:28,y:42,dir:'right',solid:false,if:()=>!c5Night(),talk:c5Say('ch05_des',()=>c5Over()?'I can see the *sea* from up here. Turns out I\'m a tree person.':flag('c5_f_west')?'Down? What\'s down there? *Dishes*, that\'s what\'s down there.':'I\'m *FINE!* I\'ve got a view, and nobody\'s asking me to cut the pie.')},
@@ -1078,7 +1085,7 @@ Scenes.register('ch05_tale',{
 // ══ MAD HONEY ═════════════════════════════════════════════════
 Scenes.register('ch05_trip',{
   enter(){this.t0=0;Music('dream');Sfx('hum');this.st=Array.from({length:110},(_,i)=>[hash2(i,1)*480,hash2(i,2)*330,hash2(i,3)]);},
-  update(){this.t0++;if(Test.fast&&this.t0>2){Scenes.pop();return;}if(this.t0>60&&Input.pressed('b')){this.t0=Math.max(this.t0,1010);}if(this.t0===620)Sfx('chime');if(this.t0===840)Sfx('open');if(this.t0===250)Sfx('whoosh');if(this.t0>=1130)Scenes.pop();},
+  update(){this.t0++;if(Test.fast&&this.t0>2){Scenes.pop();return;}if(this.t0>60&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.tap=null;this.t0=Math.max(this.t0,810);}if(this.t0===480)Sfx('chime');if(this.t0===630)Sfx('open');if(this.t0===250)Sfx('whoosh');if(this.t0>=920)Scenes.pop();},
   draw(){const t=this.t0,cx=240,cy=196;
     if(t<330){ // down the honeycomb
       const PAL=['#f8b830','#e85888','#8850d0','#38a0d8','#48c090','#f8e8a0','#e87838'],q0=Math.floor(t*.02),HX=(r,rot)=>{X.beginPath();for(let i=0;i<6;i++){const q=i*Math.PI/3+rot;X[i?'lineTo':'moveTo'](Math.cos(q)*r,Math.sin(q)*r);}X.closePath();};X.fillStyle=PAL[q0%7];X.fillRect(0,0,GW,GH);const N=17;
@@ -1087,14 +1094,14 @@ Scenes.register('ch05_trip',{
       for(let i=0;i<30;i++){const u=((t*.007+hash2(i,4))%1),a=hash2(i,5)*7+t*.01,r=u*u*360;X.fillStyle='#fff4c0';X.globalAlpha=u;const s=2+u*8;X.fillRect(cx+Math.cos(a)*r-s/2,cy+Math.sin(a)*r-s/2,s,s);X.globalAlpha=1;}
     }else{ // and then you can see what was always there
       const q=X.createLinearGradient(0,0,0,GH);q.addColorStop(0,'#0c0c34');q.addColorStop(.6,'#2c2468');q.addColorStop(1,'#54307c');X.fillStyle=q;X.fillRect(0,0,GW,GH);
-      const door=clamp((t-620)/150,0,1);for(let i=0;i<this.st.length;i++){const[sx,sy,h]=this.st[i];let x=sx,y=sy;if(i<56){const u=i/56,P=u<.3?[196,300-u/.3*190]:u<.5?[196+(u-.3)/.2*88,110-Math.sin((u-.3)/.2*Math.PI)*30]:u<.8?[284,110+(u-.5)/.3*190]:[284-(u-.8)/.2*88,300],k=ease.inOut(clamp(door*1.6-h*.6,0,1));x=lerp(sx,P[0],k);y=lerp(sy,P[1],k);}const w=h>.8?3:2,tw=.6+.4*Math.sin(t*.1+i);X.globalAlpha=tw;X.fillStyle=i<56&&door>.4?'#ffe890':'#fff';X.fillRect(x,y,w,w);}X.globalAlpha=1;
+      const door=clamp((t-480)/130,0,1);for(let i=0;i<this.st.length;i++){const[sx,sy,h]=this.st[i];let x=sx,y=sy;if(i<56){const u=i/56,P=u<.3?[196,300-u/.3*190]:u<.5?[196+(u-.3)/.2*88,110-Math.sin((u-.3)/.2*Math.PI)*30]:u<.8?[284,110+(u-.5)/.3*190]:[284-(u-.8)/.2*88,300],k=ease.inOut(clamp(door*1.6-h*.6,0,1));x=lerp(sx,P[0],k);y=lerp(sy,P[1],k);}const w=h>.8?3:2,tw=.6+.4*Math.sin(t*.1+i);X.globalAlpha=tw;X.fillStyle=i<56&&door>.4?'#ffe890':'#fff';X.fillRect(x,y,w,w);}X.globalAlpha=1;
       // the threads, and everything that holds one end
       const g0=300;X.fillStyle='#141040';X.beginPath();X.moveTo(0,GH);for(let x=0;x<=480;x+=16)X.lineTo(x,g0+Math.sin(x*.014+1)*16);X.lineTo(480,GH);X.fill();const gr=clamp((t-340)/160,0,1);for(let i=0;i<16;i++){X.strokeStyle=['#ffe890','#a0f8d8','#f8a8d8','#a8c8ff'][i&3];X.lineWidth=2;X.globalAlpha=.75;X.beginPath();for(let k=0;k<=30*gr;k++){const x=i*32+Math.sin(k*.5+i*2)*20+(k-15)*(hash2(i,6)-.5)*9,y=g0+4+k*5+Math.sin(k*.9+i)*5;X[k?'lineTo':'moveTo'](x,y);}X.stroke();const k=(t*.3+i*7)%30;if(k<30*gr){const x=i*32+Math.sin(k*.5+i*2)*20+(k-15)*(hash2(i,6)-.5)*9,y=g0+4+k*5+Math.sin(k*.9+i)*5;X.globalAlpha=1;X.fillStyle='#fff';X.fillRect(x-2,y-2,5,5);}}X.globalAlpha=1;
       // a door that was never locked
-      const op=ease.inOut(clamp((t-840)/110,0,1));if(op>0){X.save();X.beginPath();X.moveTo(196,300);X.lineTo(196,110);X.quadraticCurveTo(240,60,284,110);X.lineTo(284,300);X.closePath();X.clip();X.fillStyle='#fffbe0';X.fillRect(196,60,88*op,250);X.fillStyle='#000';X.globalAlpha=op;X.fillRect(196,60,88*op,250);X.restore();
+      const op=ease.inOut(clamp((t-630)/110,0,1));if(op>0){X.save();X.beginPath();X.moveTo(196,300);X.lineTo(196,110);X.quadraticCurveTo(240,60,284,110);X.lineTo(284,300);X.closePath();X.clip();X.fillStyle='#fffbe0';X.fillRect(196,60,88*op,250);X.fillStyle='#000';X.globalAlpha=op;X.fillRect(196,60,88*op,250);X.restore();
         const s=op*op;X.globalAlpha=1;for(const d of[-1,1]){X.fillStyle='#05050c';X.beginPath();X.ellipse(240+d*20*s,180,15*s,24*s*(t%150<5?.1:1),d*.3,0,7);X.fill();X.strokeStyle='#7ce8c8';X.lineWidth=1.5;X.stroke();X.fillStyle='#fff';X.fillRect(235+d*20*s,168,5*s,7*s);}}
       if(gr>.5)['honeybee','ladybug','monarch','cricket','firefly','pillbug'].forEach((id,i)=>{const x=54+i*74,y=g0-26+Math.sin(x*.014+1)*16+Math.sin(t*.06+i)*3;X.globalAlpha=(gr-.5)*2;X.strokeStyle='#ffe890';X.lineWidth=1.5;X.beginPath();X.arc(x+16,y+16,20+Math.sin(t*.08+i)*4,0,7);X.stroke();X.imageSmoothingEnabled=false;X.drawImage(BugArt.mini(id,i&1?'right':'left',(t>>4)&1),x,y,32,32);X.globalAlpha=1;});
     }
-    const fl=t>300&&t<360?1-Math.abs(t-330)/30:t<30?1-t/30:0;if(fl>0){X.fillStyle=`rgba(255,248,216,${fl})`;X.fillRect(0,0,GW,GH);}if(t>1040){X.fillStyle=`rgba(0,0,0,${clamp((t-1040)/80,0,1)})`;X.fillRect(0,0,GW,GH);}
-    const L=t<150?'':t<300?'Down is a color now.':t<430?'':t<600?'Everything is holding hands with everything.':t<800?'':t<860?'It was never locked.':'';if(L){X.globalAlpha=.95;TO(L,GW/2,398,22,'#fff8d8','center');X.globalAlpha=1;}},
+    const fl=t>300&&t<360?1-Math.abs(t-330)/30:t<30?1-t/30:0;if(fl>0){X.fillStyle=`rgba(255,248,216,${fl})`;X.fillRect(0,0,GW,GH);}if(t>830){X.fillStyle=`rgba(0,0,0,${clamp((t-830)/80,0,1)})`;X.fillRect(0,0,GW,GH);}
+    const L=t<150?'':t<300?'Down is a color now.':t<390?'':t<530?'Everything is holding hands with everything.':t<600?'':t<700?'It was never locked.':'';if(L){X.globalAlpha=.95;TO(L,GW/2,398,22,'#fff8d8','center');X.globalAlpha=1;}},
 });

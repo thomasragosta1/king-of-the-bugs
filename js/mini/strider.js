@@ -34,7 +34,7 @@
     back2:['...b','','.d..d...b','','..d..b'],
     fish:['','...f....d','','.d.......f',''],
     fish2:['........f','.d..d','...f','.......d..d','.....f'],
-    ramps:['..r...DDD','','','.....r...DDD',''],
+    ramps:['..r...DDD','','','.....r...DDD','.l......l'],     // on the home straight, nobody gets through by holding one course
     finale:['..d.d.d','','.r..DDDD','','..d.d.d'],
   };
   const STRETCHES=[
@@ -159,15 +159,15 @@
   const racer=(g,x,y,fr,dir,ripple)=>{if(ripple){ring(g,x,y+4,38,14.5,'#ffd048');ring(g,x,y+4,38*ripple,14.5*ripple,'#fff');}g.save();g.translate(x,y);if(dir==='left'||dir==='up')g.scale(-1,1);g.drawImage(strider('#c04838',fr),-40,-28);g.restore();Chars.draw(g,'player',x-2,y-8,dir,0,{});};
 
   MiniFrame.define('strider',{
-    title:'THE REGATTA',sub:'Row when the ripple touches the ring.',
+    title:'THE REGATTA',strict:true,sub:'Row when the ripple touches the ring.',
     how:[
       {name:'Row',keys:['a'],touch:'tap the lake',pic(g,t){scene(g,0);const n=t%CYCLE;racer(g,48,42,n<4?1:n<20?2:0,'right',n<6?1:n/CYCLE);}},
       {name:'Steer',keys:['up','down'],touch:'tap where to go',pic(g,t){scene(g,1);for(let i=0;i<3;i++)g.drawImage(whirligig(t>>2&1),Math.round(76+Math.cos(t*.12+i*2.1)*11)-9,Math.round(46+Math.sin(t*.12+i*2.1)*5)-8);racer(g,40,Math.round(38+Math.sin(t*.05)*10),2,'right');}},
     ],
     reset(){
-      this.f=-3*CYCLE-20;this.clock=this.clock||0;this.obs=buildCourse(this.easy);this.first=0;this.parts=new MiniFrame.Parts(500);this.pops=[];this.say=null;this.over=null;this.cam=-70;this.shown=0;
+      this.f=-(this.again?2:3)*CYCLE-20;this.clock=this.clock||0;this.obs=buildCourse(this.easy);this.first=0;this.parts=new MiniFrame.Parts(500);this.pops=[];this.say=null;this.over=null;this.cam=-70;this.shown=0;
       const mk=(id,mount,y,v,x)=>({id,mount,x,y,z:0,vz:0,v:0,vy:0,ty:y,base:v,st:0,hurt:0,safe:0,trick:0,off:Math.floor(hash2(y)*CYCLE),talk:0});
-      this.p=mk('player','mine',154,2.1,-4);this.sal=mk('sal','royal',130,3,18);this.riders=[mk('tomi','boatman',106,2.9,40),this.sal,this.p,mk('barb','bug',180,3,-26)];   // staggered, like a proper starting grid
+      this.p=mk('player','mine',154,2.1,-4);this.sal=mk('sal','royal',130,3,18);this.riders=[mk('tomi','boatman',106,3,40),this.sal,this.p,mk('barb','bug',180,3.1,-26)];   // staggered, like a proper starting grid
       this.done=[];this.score=0;this.combo=0;this.best=0;this.perfects=0;this.strokes=0;this.dew=0;this.bumps=0;this.used=-9;this.waste=0;this.wasteAt=-99;this.knots=0;this.tricks=0;this.count=0;this.act=0;this.lead=0;this.steerTo=null;
       this.dewAll=this.obs.filter(o=>o.k==='d'||o.k==='D').length;this.max=this.dewAll*50+78*50+3000;
     },
@@ -193,7 +193,8 @@
 
     input(f){const p=this.p,h=Input.hold;let go=Input.pressed('a')||Input.pressed('left')||Input.pressed('right');
       const d=(Input.held('down')?1:0)-(Input.held('up')?1:0);
-      if(h&&h.y>150){if(!this.finger)go=true;this.finger=true;this.steerTo=clamp(h.y/2-4,TOP-4,BOTTOM+4);}else{if(Input.tap&&!this.finger&&Input.tap.y>150){go=true;this.steerTo=clamp(Input.tap.y/2-4,TOP-4,BOTTOM+4);}this.finger=false;}
+      if(h&&h.y>150){const was=this.finger;if(!was)go=true;else if(!h.back&&Math.hypot(h.x-was.x,h.y-was.y)>110)go=this.other=true;if(h.back)this.other=false;   // one finger can stay down and steer while another one rows
+        this.finger={x:h.x,y:h.y};if(!this.other)this.steerTo=clamp(h.y/2-4,TOP-4,BOTTOM+4);}else{this.other=false;if(Input.tap&&!this.finger&&Input.tap.y>150){go=true;this.steerTo=clamp(Input.tap.y/2-4,TOP-4,BOTTOM+4);}this.finger=false;}
       if(d)this.steerTo=null;
       const want=d||(this.steerTo!==null&&Math.abs(this.steerTo-p.y)>2?clamp((this.steerTo-p.y)/14,-1,1):0);
       p.vy+=((p.hurt?0:want*1.9)-p.vy)*.2;if(go)this.row(f);},
@@ -211,7 +212,7 @@
       if(f>0)this.word(p,perfect?'PERFECT':'GOOD',perfect?'#ffe070':'#a0f8c0');if(perfect)Sfx('timing_perfect',{v:.55,r:1+Math.min(.5,this.combo*.02)});Input.buzz(perfect?10:5);
       this.parts.add(p.x,p.y+4,{k:'ring',s:perfect?44:32,flat:.38,c:'#ffffff',life:18});this.spray(p,perfect?14:7);},
     /** Hammering A: six long legs, one short knot. */
-    knot(){const p=this.p;this.waste=0;this.combo=0;this.knots++;p.hurt=54;p.v*=.45;Sfx('orbit');Input.buzz(40);this.word(p,'LEGS IN A KNOT!','#ff9090');if(this.knots<4)this.pop('One press for each ripple!',GW/2,404,'#fff4c0',2);},
+    knot(){const p=this.p;this.waste=0;this.combo=0;this.knots++;p.hurt=54;p.v*=.45;Sfx('orbit');Input.buzz(40);this.word(p,'LEGS IN A KNOT!','#ff9090');},
     spray(r,n){this.parts.burst(r.x-22,r.y+3,n,1.7,{c:['#ffffff','#d8fff8','#a0e8f0'],vx:-.6,vy:-1.3,g:.11,life:26,k:'drop',flat:.6});},
 
     /** Physics shared by all four */
@@ -265,10 +266,10 @@
     ending(){const o=this.over;o.n++;if(o.win&&o.n>70&&o.n%34===0&&!this.p.z){this.p.vz=1.7;this.p.trick=28;}if(o.win&&o.n%3===0)this.parts.add(this.cam+rnd(W),-4,{vx:rnd(-.5,.5),vy:rnd(.8,1.8),life:120,k:'bit',c:pick(['#f05878','#4aa8f4','#58d070','#f8d048','#ffffff'])});
       if(o.win&&o.n%26===1){const c=pick([['#ffe070','#fff8d0'],['#ff80b0','#ffd0e8'],['#80e0ff','#e0f8ff']]);this.parts.burst(this.cam+rnd(30,W-30),rnd(24,66),30,2,{c,g:.025,drag:.96,life:46,k:'spark'});}
       if(o.n===20)this.talk(this.p.end===1?this.sal:this.done[0],o.win?'I demand a recount!':this.done[0].id==='barb'?'Sandwiches for everyone!':this.done[0].id==='tomi'?'By the book. Every page.':'KING!',170);
-      if(o.n<170)return;const row=this.perfects>=38,dewy=this.dew>=this.dewAll*.55,neat=this.bumps<=2,stars=o.win?Math.min(this.easy?2:3,1+(row?1:0)+(dewy&&neat?1:0)):0,sec=this.f/60; // rowing earns the second star, steering the third
-      this.finish({win:o.win,score:this.score,max:this.max,stars,title:o.win?'YOU WIN THE REGATTA!':'SO CLOSE',
-        quote:o.win?['','"By royal decree, that was very annoying."','"I had a motorboat. A MOTORBOAT."','"Perhaps... you should be king. No! Forget I said that."'][stars]:'"Second is just first with more friends," says Barb.',
-        lines:[['Finished',NTH[o.place]+' in '+sec.toFixed(1)+' s'],['Perfect strokes',this.perfects],['Dewdrops',this.dew+' / '+this.dewAll],...(o.win&&stars<3?[['One more star',!row?'more perfect strokes':!dewy?'more dewdrops':!neat?'fewer bumps':'win at full speed']]:[])]});},
+      if(o.n<(o.win?170:110))return;const row=this.perfects>=38,dewy=this.dew>=this.dewAll*.55,neat=this.bumps<=2,stars=o.win?Math.min(this.easy?2:3,1+(row?1:0)+(dewy&&neat?1:0)):0,sec=this.f/60; // rowing earns the second star, steering the third
+      this.finish({win:o.win,score:this.score,max:this.max,stars,title:['','YOU WIN THE REGATTA!','SO CLOSE','NOT SO CLOSE','DEAD LAST'][o.place],
+        quote:o.win?['','"By royal decree, that was very annoying."','"I had a motorboat. A MOTORBOAT."','"Perhaps... you should be king. No! Forget I said that."'][stars]:['','','"Second is just first with more friends," says Barb.','"Third! On a very small lake, that is a medal," says Barb.','"First, if you count from the back," says Barb.'][o.place],
+        lines:[['Finished',NTH[o.place]+' in '+sec.toFixed(1)+' s'],['Perfect strokes',this.perfects],o.win?['Dewdrops',this.dew+' / '+this.dewAll]:['Bumps',this.bumps],...(o.win&&stars<3?[['One more star',!row?'more perfect strokes':!dewy?'more dewdrops':!neat?'fewer bumps':'win at full speed']]:[])]});},
 
     // ── painting ──
     paint(hud){const g=V,c=this.clock,cam=Math.round(this.cam),u=clamp((this.cam+80)/LENGTH,0,.999)*4,m=Math.floor(u),mix=clamp((u-m-.8)/.2,0,1),two=(fn,y,x=0)=>{g.drawImage(fn(m),x,y);if(mix>0&&m<3){g.globalAlpha=mix;g.drawImage(fn(m+1),x,y);g.globalAlpha=1;}};
@@ -328,7 +329,7 @@
       // the first stroke, and the first jump, are spelled out next to the ring
       if(!this.over&&!p.hurt&&f>-CYCLE*.6){const x=Math.round((p.x-this.cam)*2),n=((f%CYCLE)+CYCLE)%CYCLE,hot=n<7||n>CYCLE-7,touch=Input.mode==='touch';
         if(p.z>4?this.tricks<1:this.strokes<1){const y=p.z>4?Math.round((p.y-p.z)*2)-92:Math.round(p.y*2)+58,up=hot||p.z>4?4:0;if(touch)TO('TAP',x,y+6-up,up?26:22,up?'#ffe070':'#fff','center','bold');else MiniFrame.cap(x-10,y-up,'a');if(up&&!touch)TO(p.z>4?'Trick!':'Row!',x+18,y+6-up,22,'#ffe070','left','bold');}}
-      for(const q of this.pops){const a=q.t<5?ease.back(q.t/5):1;X.globalAlpha=clamp((36-q.t)/10,0,1);TO(q.w,clamp(q.x,70,GW-70),q.y-ease.out(q.t/36)*(q.big?10:24),Math.max(1,Math.round((q.big===1?18:q.big?26:20)*a)),q.c,'center',q.big===1?'head':'bold');X.globalAlpha=1;}
+      for(const q of this.pops){const a=q.t<5?ease.back(q.t/5):1;X.globalAlpha=clamp((36-q.t)/10,0,1);TO(q.w,clamp(q.x,70,GW-70),q.y-ease.out(q.t/36)*(q.big?10:24),Math.max(1,Math.round((q.big?18:20)*a)),q.c,'center',q.big?'head':'bold');X.globalAlpha=1;}
       if(this.say){const r=this.say.r,ls=wrap(this.say.t,220,20),bw=Math.max(...ls.map(l=>textW(l,20)))+24,bh=12+ls.length*22,rx=clamp((r.x-this.cam)*2,24,GW-24),bx=clamp(rx-bw/2,8,GW-8-bw),py=(p.y-p.z)*2,busy=r!==p&&Math.abs(bx+bw/2-(p.x-this.cam)*2)<bw/2+70;let by=clamp((r.y-r.z)*2-86-bh,48,300);if(busy&&by+bh>py-122&&by<py-40)by=Math.max(48,py-122-bh); // leave room for the word over your own head
         UI.panel(bx,by,bw,bh,'card');X.fillStyle=INK;X.fillRect(rx-7,by+bh-2,14,4);X.fillRect(rx-4,by+bh+2,8,3);X.fillStyle=PAPER;X.fillRect(rx-5,by+bh-4,10,5);X.fillRect(rx-2,by+bh+1,4,2);TW_(ls,bx+bw/2,by+22,22,20,INK,'center');}},
   });

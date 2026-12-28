@@ -937,45 +937,85 @@ async function c3Mel(s){
   setFlag('c3_story');await s.give('growjelly');
 }
 // ══ PLATING ═══════════════════════════════════════════════════
-// Drop four things in a neat stack. The last one is alive and has opinions.
-const HOV=140; // how high the food hovers
+// Thirteen things on one plate, all the way up to the moon. The pile leans the way you miss, and the next piece straightens it.
+// Three of the thirteen are alive and crawl to the low side, so waiting costs, and each one more than the last.
+const PLATE={HOV:128,TOP:262,FALL:56,EDGE:52,PULL:.6,CRAWL:[0,.035,.13,.2],SPIN:.022,FASTER:.001,IN:20,h:{toast:18,cheese:20,butter:22,larva:30},art:null};
 Scenes.register('ch03plate',{
-  // drop · catch · bow
-  LAYERS:[['toast','TOAST CRUMBS',46],['cheese','GOLDEN CHEESE',42],['butter',"WITCHES' BUTTER",36],['larva','THE LARVA',26]],
-  enter(){this.i=0;this.t=0;this.state='go';this.x=240;this.y=HOV;this.vy=0;this.stack=[];this.score=0;this.msg='';this.msgT=0;this.wob=0;this.done=0;this.miss=0;this.parts=[];Music('shop');
-    this.bg=pxCanvas(240,216,p=>{const w=ramp('#dcb8a8'),k=ramp('#8c5c58');for(let y=0;y<150;y++)for(let x=0;x<240;x++)p.set(x,y,(x%30===0||y%16===0)&&y<104?w[2]:mix32(w[3],w[4],vnoise(x/9,y/9,2)*.3));
+  // go · fall · tip · heap · end
+  ORDER:['toast','cheese','butter','larva','toast','cheese','butter','larva','toast','cheese','butter','larva','toast'],
+  enter(){this.i=0;this.t=0;this.state='go';this.x=-80;this.y=PLATE.HOV;this.vy=0;this.stack=[];this.side=1;this.way=1;this.lean=0;this.at=0;this.va=0;this.cam=0;this.msg='';this.msgT=0;this.miss=0;this.bits=[];this.lost=[];this.parts=[];this.end=0;this.f=0;Music('shop');
+    if(PLATE.art){this.bg=PLATE.bg;this.art=PLATE.art;return;}
+    this.bg=PLATE.bg=pxCanvas(240,320,p=>{p.at(0,104);const w=ramp('#dcb8a8'),k=ramp('#8c5c58');for(let y=-104;y<150;y++)for(let x=0;x<240;x++)p.set(x,y,(x%30===0||(y+112)%16===0)&&y<104?w[2]:mix32(w[3],w[4],vnoise(x/9,(y+104)/9,2)*.3));
       p.rect(0,104,240,46,k[2]);p.rect(0,104,240,2,k[4]);for(let i=0;i<6;i++){p.rect(4+i*40,110,32,36,k[1]);p.rect(5+i*40,111,30,34,k[2]);p.rect(5+i*40,111,30,1,k[3]);p.ball(20+i*40,128,2.4,2.4,ramp('#f0c048'));}
       const s2=ramp('#a8b0c0');for(const[x,h]of[[62,13],[72,17],[164,15],[176,12]]){p.rect(x,84,1,h-6,s2[1]);p.ball(x,78+h,4,3.4,s2,{spec:true});}p.rect(58,83,24,1,s2[0]);p.rect(158,83,24,1,s2[0]);for(let x=0;x<240;x++)for(let y=150;y<216;y++)p.set(x,y,mix32('#e8d8cc','#c4a898',(y-150)/66*.7+((x+y)&1)*.05));p.rect(0,150,240,2,'#f8f0e8');
       for(const[x,c]of[[14,'#58a868'],[30,'#e87888'],[196,'#7c5ca4'],[214,'#f0c048']]){p.rect(x,60,12,18,ramp(c)[2]);p.rect(x,60,12,2,ramp(c)[4]);p.rect(x+3,56,6,4,'#8c6c60');}p.rect(8,78,38,3,k[1]);p.rect(190,78,38,3,k[1]);
-      const win=ramp('#7c64b0');p.rect(92,18,56,50,k[1]);p.rect(95,21,50,44,win[1]);for(let i=0;i<26;i++)p.set(97+hash2(i,3)*46|0,23+hash2(4,i)*40|0,i%3?'#f8d890':'#90f0d8');p.ell(134,32,6,6,'#f8f0d8');p.rect(119,21,2,44,k[2]);p.rect(95,42,50,2,k[2]);
-      p.ell(120,174,60,9,'#a8887c');p.ell(120,171,58,9,'#e0d0c8');p.ell(120,170,50,7,'#ffffff');p.ell(120,170,38,4.6,'#ece4ec');});
-    this.art={toast:pxCanvas(46,12,p=>{const r=ramp('#d8964c');p.rect(1,3,44,8,r[2]);p.rect(1,3,44,2,r[4]);p.rect(1,9,44,2,r[1]);for(let i=0;i<22;i++)p.set(2+i*2,1+hash2(i,2)*2|0,r[4]);p.outline();}),
+      // higher up: the window with the moon in it, onions on a string, a clock that gave up at bedtime
+      const win=ramp('#7c64b0');p.rect(88,-96,64,62,k[1]);p.rect(91,-93,58,55,win[1]);for(let i=0;i<34;i++)p.set(93+hash2(i,3)*54|0,-91+hash2(4,i)*50|0,i%3?'#f8d890':'#90f0d8');p.ell(134,-79,9,9,'#c8b8e0');p.ell(134,-79,7.6,7.6,'#f8f0d8');p.ell(131,-81,1.6,1.4,'#e0d0b8');p.ell(137,-76,2.2,1.8,'#e0d0b8');p.rect(119,-93,2,55,k[2]);p.rect(91,-66,58,2,k[2]);p.rect(85,-35,70,3,k[3]);p.rect(85,-32,70,1,k[0]);
+      p.rect(30,-104,1,114,'#8c6c40');for(let i=0;i<5;i++){const y=-44+i*12;p.ball(28+(i&1)*5,y,5,4.6,ramp(i%2?'#e0a050':'#c86078'),{spec:true});p.rect(28+(i&1)*5,y-7,1,3,'#a89058');}
+      p.ball(206,-26,13,13,k);p.ell(206,-26,10.4,10.4,'#f8f0e0');for(let i=0;i<12;i++)p.set(206+Math.cos(i*Math.PI/6)*8.6,-26+Math.sin(i*Math.PI/6)*8.6,k[1]);p.line(206,-26,206,-32,k[0]);p.line(206,-26,202,-24,k[0]);});
+    PLATE.dish=pxCanvas(124,22,p=>{p.ell(62,13,60,8,'#a8887c');p.ell(62,10,58,8.4,'#e0d0c8');p.ell(62,9,50,6.6,'#ffffff');p.ell(62,9,38,4.4,'#ece4ec');});
+    const grub=(f,w)=>pxCanvas(56,w?40:24,p=>{const r=['#30181c','#6c4830','#a87c4c','#d8bc88','#f0e4b8'],o=w?16:0,b=f?-2:0,d='#281418';   // tail right, face left. w: up on its back half and waving
+      p.limb([[50,o+8],[53,o+2+(f?1:0)]],1.2,.8,r);for(const[x,y]of[[-3,-1],[-1,-3],[1,-3],[3,-1]])p.line(53,o+3,53+x*.8,o+1+y*.6,'#f8f0e0');
+      if(!w){for(const x of[16,22,29,36,42]){p.line(x,o+15,x-1+(f?2:0),o+21,d);p.set(x-2+(f?2:0),o+21,d);}p.limb([[22,13],[30,13+b],[38,14+b],[46,13],[50,8]],7,3,r);for(const x of[29,34,39,44])p.line(x,6+b+(x-29)*.12,x-1,17+b,r[2]);for(const x of[24,32,40])p.line(x,6+b,x+1,3+b,d);p.ball(19,13,7,6.6,r,{dither:.3});p.line(18,6,17,3,d);p.ball(10,13,7,6.6,r,{dither:.3});p.ell(8,12,3,3.4,'#f8f0e0');p.ell(7,12,2,2.6,'#241830');p.set(7,11,'#fff');p.line(3,17,1,19,'#e0b048');p.line(5,18,4,20,'#e0b048');p.line(11,6,10,3,d);}
+      else{for(const x of[32,38,43]){p.line(x,o+16,x,o+21,d);}p.limb([[23,12],[25,22],[30,28],[38,29],[46,28],[50,24]],7,3,r);for(const[x,y]of[[21,20],[25,26],[33,24],[39,24],[44,24]])p.line(x,y,x+3,y+7,r[2]);for(const s of[-1,1]){const a=f?-1:1;p.line(22+s*5,17,22+s*11,14+a*s*3,d);p.line(22+s*11,14+a*s*3,22+s*13,8+a*s*4,d);}p.ball(22,9,7.6,7.2,r,{dither:.3});for(const x of[19,25]){p.ell(x,8,2.2,2.8,'#f8f0e0');p.ell(x,8.4,1.4,1.9,'#241830');p.set(x,7,'#fff');}p.line(20,13,24,13,d);p.set(19,12,d);p.set(25,12,d);p.line(18,2,16,0,d);p.line(26,2,28,0,d);}
+      p.outline();});
+    this.art=PLATE.art={toast:pxCanvas(46,12,p=>{const r=ramp('#d8964c');p.rect(1,3,44,8,r[2]);p.rect(1,3,44,2,r[4]);p.rect(1,9,44,2,r[1]);for(let i=0;i<22;i++)p.set(2+i*2,1+hash2(i,2)*2|0,r[4]);p.outline();}),
       cheese:pxCanvas(42,13,p=>{const r=ramp('#f0c040');p.rect(0,4,42,5,r[2]);p.rect(0,4,42,2,r[4]);for(let x=0;x<42;x+=5)p.ell(x+2,9+hash2(x,1)*3,2.4,2+hash2(2,x)*2,r[2]);p.ell(12,6,2,1.4,r[1]);p.ell(28,7,2.4,1.4,r[1]);p.outline();}),
-      butter:pxCanvas(38,14,p=>{const r=ramp('#f8a830');for(const[x,y,s]of[[7,9,5],[14,7,6],[22,8,6],[30,9,5],[18,4,4]])p.ball(x,y,s,s*.8,r,{dither:.35,spec:true});p.outline();}),
-      larva:this.grub(0)};this.larva2=this.grub(1);},
-  grub(f){const im=BugArt.get('mosquito',{frame:f}),c=makeCanvas(44,44),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,im.width,im.height,-2,-3,48,48);return c;},
-  top(){return 344-this.stack.reduce((a,l)=>a+l.h,0);},
-  update(){this.t++;this.msgT=Math.max(0,this.msgT-1);if(this.wob>0)this.wob*=.93;for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--;}this.parts=this.parts.filter(p=>p.l>0);
-    const L=this.LAYERS[this.i];
-    if(this.state==='go'){const sp=.028+this.i*.007;this.x=240+Math.sin(this.t*sp)*150;if(L[0]==='larva')this.y=HOV+Math.sin(this.t*.2)*4;
-      const tap=Input.tap&&Input.tap.y>60,auto=Test.fast&&Math.abs(this.x-240)<4;if(Input.pressed('a')||tap||auto){Input.edge={};this.state='fall';this.vy=1;Sfx('whoosh',{v:.6});}}
-    else if(this.state==='fall'){this.vy+=.7;this.y+=this.vy;const h=L[0]==='larva'?this.art.larva.height*2:this.art[L[0]].height*2,cx=this.stack.length?this.stack[this.stack.length-1].x:240,off=Math.abs(this.x-cx);
-      if(this.y>=this.top()-h){this.y=this.top()-h;if(off>44&&!Test.fast){this.miss++;this.say('SPLAT! Try again.');Sfx('drop');Fx.shake(2,8);this.puff('#e8c8b8',10);this.state='go';this.t=0;this.y=HOV;return;}
-        const g=off<9?3:off<22?2:1;this.score+=g;this.wob=g===3?1:5;Sfx(g===3?'star':'drop');this.puff(['#ffe070','#f0c0a0','#c8a898'][3-g]||'#ffe070',g*6);
-        this.stack.push({k:L[0],x:clamp(this.x,cx-34,cx+34),h:h-6,g});this.say(['','WOBBLY.','NEAT.','PERFECT!'][g]);this.i++;this.y=HOV;this.t=0;
-        if(this.i>=4){this.state='end';this.end=0;Sfx('fanfare');}else this.state='go';}}
-    else if(this.state==='end'){this.end++;if(this.end>40&&(Input.pressed('a')||Input.pressed('b')||Input.tap||Test.fast||this.end>420)){Input.edge={};Scenes.pop({win:true,score:this.score,max:12});}}
+      butter:pxCanvas(42,14,p=>{const r=ramp('#f8a830');for(const[x,y,s]of[[7,9,5],[15,7,6],[24,8,6],[33,9,5],[20,4,4]])p.ball(x,y,s,s*.8,r,{dither:.35,spec:true});p.outline();}),
+      larva:grub(0),larva2:grub(1),wave:grub(0,1),wave2:grub(1,1)};},
+  base(){return 344;},tall(){return this.stack.reduce((a,l)=>a+l.h,0);},top(){return this.base()-this.tall();},
+  /** Where the middle of the pile is at height q (0 the plate, 1 the top) */
+  mid(q=1){return 240+this.at*Math.pow(q,1.25);},
+  update(){this.f++;this.msgT=Math.max(0,this.msgT-1);for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--;}this.parts=this.parts.filter(p=>p.l>0);
+    for(const b of this.bits){if(b.still)continue;b.x+=b.vx;b.y+=b.vy;b.vy+=.5;b.a=clamp(b.a+b.va,-.45,.45);if(Math.abs(b.a)>.44)b.va*=-1;if(b.y>b.rest&&b.vy>0){b.y=b.rest;if(b.vy>4){b.vy*=-.3;b.vx*=.5;b.va*=.4;Sfx(b.k==='larva'?'bounce':'drop',{v:.6,r:rnd(.8,1.3)});}else{b.still=true;b.a*=.4;}}}
+    this.cam+=((this.state==='heap'?0:Math.max(0,PLATE.TOP-(344-this.tall())))-this.cam)*(this.state==='heap'?.14:.09);
+    // the pile: it swings after what it is told, and it creaks before it goes
+    this.va+=(this.lean-this.at)*.035;this.va*=.9;this.at+=this.va;
+    const low=this.stack.filter(l=>l.k==='larva').length,bad=Math.abs(this.lean);
+    if((this.state==='go'||this.state==='fall')&&low&&!Test.fast){const d=this.lean<0?-1:1;this.lean+=d*PLATE.CRAWL[low];for(const l of this.stack)if(l.k==='larva'){l.dir=d;l.u=clamp(l.u+d*.12,-22,22);}}
+    if(bad>34&&this.state!=='heap'&&this.state!=='end'&&this.f%26===0){Sfx('squeak',{v:.5,r:.45+bad/160});this.puff('#e8c8b8',2,this.mid(.8)+Math.sign(this.lean)*40,this.top()+20);}
+    if(this.state==='go'){const k=this.ORDER[this.i];this.x=this.swing();this.y=PLATE.HOV-this.cam+(k==='larva'?Math.sin(this.t*.2)*4:0);
+      if(bad>PLATE.FALL)return this.go('tip');
+      const auto=Test.fast&&Math.abs(this.x-240)<5;if(this.t>PLATE.IN&&(Input.pressed('a')||Input.tap)||auto){Input.edge={};Input.tap=null;this.go('fall');this.vy=1;Sfx('whoosh',{v:.6});}}
+    else if(this.state==='fall'){this.vy+=.7;this.y+=this.vy;const k=this.ORDER[this.i],off=Test.fast?0:this.x-this.mid();
+      if(this.y>=this.top()){this.y=this.top();
+        if(Math.abs(off)>PLATE.EDGE){this.miss++;this.say('SPLAT!');Sfx('drop');Sfx('squeak',{v:.4,r:.7});Fx.shake(2,8);this.puff('#e8c8b8',10,this.x,this.top());this.lean-=Math.sign(off)*14;this.bits.push({k,x:this.x,y:this.y,vx:Math.sign(off)*2.4,vy:-3,a:0,va:Math.sign(off)*.06,rest:352+rnd(0,40)});this.go(this.miss<8?'go':'tip');return;}   // eight on the floor: that plate is over too
+        this.lean+=off*PLATE.PULL;this.va+=off*.05;this.stack.push({k,u:off*(1-PLATE.PULL),h:PLATE.h[k],dir:this.lean<0?-1:1});Sfx('drop',{r:1+this.i*.07});if(Math.abs(off)<7)Sfx('star');this.puff(Math.abs(off)<7?'#ffe070':'#f0c0a0',8,this.x,this.top());this.i++;
+        if(this.i===4&&!Test.fast)Sfx('chirp');this.go(this.i<this.ORDER.length?'go':'hold');}}
+    else if(this.state==='hold'){if(bad>PLATE.FALL)return this.go('tip');if(this.t>46||Test.fast){this.go('end');Sfx('fanfare');}}
+    // too far: it thinks about it, and then it goes, all of it
+    else if(this.state==='tip'){const d=Math.sign(this.lean)||1;this.lean+=d*(.4+this.t*.12);if(this.t===1)Sfx('squeak',{r:.4});
+      if(this.t>=24){let y=this.top();const n=this.stack.length;this.stack.slice().reverse().forEach((l,j)=>{const q=(n-j)/n;this.bits.push({k:l.k,x:this.mid(q)+l.u,y,vx:d*(1.2+q*4.4)+rnd(-.6,.6),vy:-2-q*2,a:0,va:d*rnd(.03,.12),rest:366-(n-j)*6+rnd(-4,4),dir:l.dir});y+=l.h;});this.side=d;this.stack=[];this.lean=this.at=this.va=0;Sfx('crash');Fx.shake(5,20);this.go('heap');}}
+    else if(this.state==='heap'){if(this.t===34)Sfx('hop');if(this.t===60)Sfx('chirp');if(this.t>=116||this.t>44&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.edge={};Input.tap=null;Scenes.pop({win:false,score:0,max:12});}}
+    else if(this.state==='end'){this.end++;if(this.end===20)Sfx('chirp');if(this.end>40&&(Input.pressed('a')||Input.pressed('b')||Input.tap||Test.fast||this.end>420)){Input.edge={};Scenes.pop({win:true,score:this.score(),max:12});}}
   },
-  say(m){this.msg=m;this.msgT=50;},puff(c,n){for(let i=0;i<n;i++)this.parts.push({x:this.x+rnd(-20,20),y:this.top()-6,vx:rnd(-2,2),vy:rnd(-3,-1),c,l:30+rnd(0,20)});},
-  drawPiece(k,x,y,f){const im=k==='larva'?((this.t>>3)&1&&f?this.larva2:this.art.larva):this.art[k];X.drawImage(im,Math.round(x-im.width),Math.round(y),im.width*2,im.height*2);},
-  draw(){X.imageSmoothingEnabled=false;X.drawImage(this.bg,0,0,480,432);
-    let y=344;this.stack.forEach((l,j)=>{const im=l.k==='larva'?this.art.larva:this.art[l.k],h=im.height*2;y-=l.h;this.drawPiece(l.k,l.x+Math.sin(this.t*.3+j)*this.wob*(j+1)*.5,y-6+(l.k==='larva'&&this.state==='end'?-Math.abs(Math.sin(this.end*.15))*14:0),true);});
-    if(this.state==='go'||this.state==='fall'){const L=this.LAYERS[this.i];if(L){if(this.state==='fall'){X.globalAlpha=.18;X.fillStyle='#402030';X.beginPath();X.ellipse(this.x,this.top()-2,L[2]*.8,5,0,0,7);X.fill();X.globalAlpha=1;}this.drawPiece(L[0],this.x,this.y,true);}}
-    for(const p of this.parts){X.globalAlpha=Math.min(1,p.l/20);X.fillStyle=p.c;X.fillRect(p.x|0,p.y|0,4,4);}X.globalAlpha=1;
-    UI.panel(10,8,150,104,'card');T('ORDER 001',85,28,11,'#8c5c58','center','head');this.LAYERS.forEach((l,j)=>{const d=j<this.i;T((d?'- ':'  ')+l[1],22,50+j*17,18,d?'#b8a898':INK);if(d){X.fillStyle='#d8483c';X.fillRect(20,45+j*17,textW(l[1],18)+14,2);}});
-    if(this.msgT>0&&this.state!=='end')TO(this.msg,240,210,20,this.msg==='PERFECT!'?'#ffe070':'#fff','center','head');
-    if(this.state==='end'){UI.panel(60,60,360,92,'box');T(this.score>=11?'IT STANDS UP ON ITS OWN!':'IT IS LEANING. IT IS ART.',240,96,12,ACCENT,'center','head');T('Stacked '+this.score+' out of 12. The larva is waving.',240,126,20,INK,'center');}
-    else if(!this.i&&!this.miss&&this.state==='go'){UI.panel(190,384,100,40,'dark');T(`${Input.label('a')}: drop`,240,410,20,'#fff','center');}
+  go(s){this.state=s;this.t=0;if(s==='go'){this.y=PLATE.HOV-this.cam;this.side=-this.side;this.x=this.swing();}},
+  /** From the left, from the right, from the left: each a little quicker than the last */
+  swing(){const a=Math.max(0,this.t-PLATE.IN*.5)*(PLATE.SPIN+this.i*PLATE.FASTER);this.way=this.side*(Math.sin(a)>=0?1:-1);return 240-this.side*(Math.cos(a)*150+Math.pow(Math.max(0,1-this.t/PLATE.IN),2)*170);},
+  /** Twelve points for a pile that stands straight, one for a pile that only just stands */
+  score(){return Math.max(1,12-Math.floor(Math.abs(this.lean)/4));},
+  say(m){this.msg=m;this.msgT=50;},puff(c,n,x,y){for(let i=0;i<n;i++)this.parts.push({x:x+rnd(-20,20),y,vx:rnd(-2,2),vy:rnd(-3,-1),c,l:30+rnd(0,20)});},
+  /** One piece with its foot at y, tipped by dy pixels for every pixel sideways: cut into strips, so the pixels stay square */
+  piece(k,x,y,tip=0,dir=1){let im=this.art[k];if(k==='larva'&&(this.f>>3)&1)im=this.art.larva2;const n=k==='larva',W=im.width*2,H=im.height*2;x=Math.round(x-W/2);y=Math.round(y-H+(n?8:4));
+    for(let i=0;i<im.width;i+=2){const sx=n&&dir>0?im.width-2-i:i,dy=Math.round((i*2+2-W/2)*tip/2)*2;if(n&&dir>0){X.save();X.translate(x+i*2+4,y+dy);X.scale(-1,1);X.drawImage(im,sx,0,2,im.height,0,0,4,H);X.restore();}else X.drawImage(im,sx,0,2,im.height,x+i*2,y+dy,4,H);}},
+  wave(x,y){const im=(this.f>>3)&1?this.art.wave2:this.art.wave;X.drawImage(im,Math.round(x-52),Math.round(y-im.height*2+2),im.width*2,im.height*2);},
+  draw(){X.imageSmoothingEnabled=false;const cam=Math.round(this.cam);X.drawImage(this.bg,0,cam-208,480,640);
+    const slide=this.state==='heap'?0:Math.round(Math.pow(clamp(1-this.f/18,0,1),2)*340),b=this.base(),n=this.stack.length,H=Math.max(1,this.tall());X.save();X.translate(0,cam);X.drawImage(PLATE.dish,116+slide,b-20+Math.round(this.state==='tip'?Math.sin(this.f)*2:0),248,44);
+    const tip=clamp(this.at/PLATE.FALL,-1.6,1.6)*.2,shake=Math.abs(this.lean)>34&&this.state!=='end'?Math.round(Math.sin(this.f*1.3))*(this.state==='tip'?2:1):0;let y=0;
+    this.stack.forEach(l=>{const q=(y+l.h/2)/H;this.piece(l.k,this.mid(q)+l.u+shake,b-y,tip*q,l.dir);y+=l.h;});
+    if(this.state==='end'){const j=Math.abs(Math.sin(this.end*.15))*14,k=clamp(this.end/16,0,1);this.wave(lerp(this.mid(.8)+60,this.mid(),k),b-y+4-(k<1?Math.sin(k*3.1)*50:j));}
+    // tongs, and what they hold
+    if(this.state==='go'||this.state==='fall'){const k=this.ORDER[this.i],o=this.state==='fall'?26:0,x=Math.round(this.x),w=k==='larva'?38:30;for(const[c,d]of[['#5c6478',0],['#c8d0e0',2]]){X.fillStyle=c;for(const s of[-1,1])for(let i=0,h=PLATE.HOV-20;i<h;i+=4){const u=i/h;X.fillRect(Math.round((x+s*(6+(w+o)*u*u))/2)*2+d-3,i-cam-(this.state==='fall'?Math.min(60,this.t*5):0),4-d*.5,4);}}
+      this.piece(k,this.x,this.y,0,this.way);}
+    const heap=this.state==='heap';for(const p of this.bits)if(!(heap&&p.k==='larva'))this.piece(p.k,p.x,p.y,p.a,p.dir);
+    if(heap){const B=this.bits.filter(p=>p.k!=='larva'),x=240+this.side*96,k=clamp((this.t-22)/26,0,1),foot=B.length?Math.min(...B.filter(p=>Math.abs(p.x-x)<70).map(p=>p.y),366)-14:352;if(this.t>=22)this.wave(lerp(240-this.side*300,x,k),foot-Math.sin(k*3.14)*120-(this.t>60?Math.abs(Math.sin(this.t*.15))*6:0));}
+    for(const p of this.parts){X.globalAlpha=Math.min(1,p.l/20);X.fillStyle=p.c;X.fillRect(p.x|0,p.y|0,4,4);}X.globalAlpha=1;X.restore();
+    if(this.state!=='end'){UI.panel(10,8,152,58,'card');T('ORDER 001',86,34,20,'#8c5c58','center','bold');this.ORDER.forEach((k,j)=>{const c={toast:'#d8964c',cheese:'#f0c040',butter:'#f8a830',larva:'#8c6440'}[k];X.fillStyle=INK;X.fillRect(21+j*10,43,10,12);X.fillStyle=j<this.i?c:'#e8e0cc';X.fillRect(23+j*10,45,6,8);});}
+    if(this.msgT>0&&this.state!=='end'&&!heap)TO(this.msg,240,226,20,'#fff','center','head');
+    if(heap&&this.t>30)TO('DECONSTRUCTED.',240,236,20,'#ffe070','center','head');
+    if(this.state==='end'&&this.end>14){UI.panel(40,338,400,84,'box');const s=this.score();T(s>=11?'IT STANDS UP ON ITS OWN!':'IT IS LEANING. IT IS ART.',240,372,12,ACCENT,'center','head');T(`Straight: ${s} out of 12. The larva is waving.`,240,402,20,INK,'center');}
+    else if(!this.i&&!this.miss&&this.state==='go'&&!PLATE.done){UI.panel(190,384,100,40,'dark');T(`${Input.label('a')}: drop`,240,410,20,'#fff','center');}
+    if(this.i)PLATE.done=1;
   },
 });
 // People whose sprite has a different name from their id
