@@ -198,7 +198,7 @@ const BEAM={W:240,FLOOR:184,UP:92,         // the field, the grass, how high the
   ANTS:.08,KICK:2.4,EVERY:62,LEAN:26,     // the ants row for home (the farm!). The pink one leans, then jumps
   ACC:.16,FAST:2.6,LOADED:.9,DRAG:.93,     // the ship: thrust, top speed dark and lit, glide
   FALL:.16,CHUTE:.15,                      // things fall, parcels sail
-  LAMP:16,RUN:1.15,MORE:.18,WALK:1,         // his lamp, his legs (faster with every parcel you have)
+  LAMP:16,RUN:1.15,MORE:.15,WALK:1,         // his lamp, his legs (faster with every parcel you have)
   BED:80,NAP:55,OH:16,LOOK:50,ON:60,HUG:130,PAT:36,BONK:60,CAM:18,LOWER:.33,   // up and out of the house (after the first night he sleeps lighter), "!", looking round, how long he goes on in the dark, hugging a cow (and patting her before he goes), a parcel on the head, raising the camera, and how slowly it sinks again
   NIGHT:2820,DOOR:25,STAY:12};               // when it gets light, his front door, how long a finger stays before the light goes on
 const BEAM_AT={spots:[84,134,207],low:58,big:172};     // where parcels lie: by the house, in the middle, far out. What else stands there goes in between
@@ -255,7 +255,7 @@ function beamStep(w,ax,on){
   else if(m.cam)m.cam=Math.max(0,m.cam-B.LOWER);
   if(!w.calm&&w.t>=B.NIGHT){w.over='dawn';w.shot='';say('dawn');}
 }
-const cowArt=(f=0,chew=0,st=flag('ch06_cow'))=>art('cow'+f+chew+(st?1:0),34,24,p=>{const W=ramp('#f4f0e8');p.limb([[9,10],[24,10]],7,7,W);[8,12,21,25].forEach((x,i)=>{const d=f?((i&1)===(f&1)?1:-1):0,u=f&&d>0?1:0;p.rect(x+d,16,2,7-u,W[1]);p.rect(x+d,21-u,2,2,'#4a3a34');});p.ell(13,8,3.4,3,'#4a3c40');p.ell(22,12,3,2.4,'#4a3c40');p.ell(19,5,2,1.4,'#4a3c40');p.ball(29,8,4,3.6,W);p.rect(30,9,4,3,'#f0a8a0');p.set(29,7,'#201820');p.set(31,10,'#a05858');if(chew)p.rect(29,12,5,2,'#d88880');p.rect(26,4,2,2,'#4a3c40');p.rect(31,4,1,2,'#d8c8a0');p.line(3,8,1,16,W[1]);p.rect(15,17,5,2,'#f0a8a0');p.outline();if(st){p.ring(16,11,4.4,4,'#3880d0',1);p.rect(11,10,11,3,'#f4f0e8');p.rect(12,11,9,1,'#3880d0');}});
+const cowArt=(f=0,chew=0,st=flag('ch06_cow'),on=0)=>art('cow'+f+chew+(st?1:0)+(on?'o':''),34,24,p=>{const W=ramp('#f4f0e8');p.limb([[9,10],[24,10]],7,7,W);[8,12,21,25].forEach((x,i)=>{const d=f?((i&1)===(f&1)?1:-1):0,u=f&&d>0?1:0;p.rect(x+d,16,2,7-u,W[1]);p.rect(x+d,21-u,2,2,'#4a3a34');});p.ell(13,8,3.4,3,'#4a3c40');p.ell(22,12,3,2.4,'#4a3c40');p.ell(19,5,2,1.4,'#4a3c40');p.ball(29,8,4,3.6,W);p.rect(30,9,4,3,'#f0a8a0');p.set(29,7,'#201820');p.set(31,10,'#a05858');if(chew)p.rect(29,12,5,2,'#d88880');p.rect(26,4,2,2,'#4a3c40');p.rect(31,4,1,2,'#d8c8a0');p.line(3,8,1,16,W[1]);if(!on)p.rect(15,17,5,2,'#f8dcc8');p.outline();if(st){p.ring(16,11,4.4,4,'#3880d0',1);p.rect(11,10,11,3,'#f4f0e8');p.rect(12,11,9,1,'#3880d0');}});
 const parcelArt=i=>art('pcl'+i,24,24,p=>{pack(p,3,4,17,6,12,['#c8935a','#88a8dc','#e8a0a8'][i],i);p.outline();});
 /** What else stands in that field. Everything is a little smaller than in the village: we are high up */
 const FARM={
@@ -284,7 +284,7 @@ const farmerArt=(pose,f=0)=>art('farmer'+pose+f,34,34,p=>{
   p.poly([[8.6,9+y],[19,7+y],[15,1+y],[11,2+y]],C[2]);p.limb([[13,2.6+y],[8,3+y],[5,run?4+y+f*2:7+y]],2.2,1.2,C);p.rect(9,7+y,10,2,'#fbf8f0');p.rect(9,8+y,10,1,'#d8d0d0');p.ell(4.6,run?6+y+f*2:9.5+y,1.9,1.9,'#fbf8f0');
   if(run){arm([[14,18+y],[19,18],[23,16+f]]);lamp(24,17+f);}else if(pose==='look'){arm([[14,18],[18,21],[21,20]]);lamp(22,21);}else if(pose==='oh'){arm([[14,18],[20,15],[23,11]]);lamp(24,12);}else if(pose==='yawn'){arm([[14,18],[18,22],[20,21]]);lamp(21,22);}
   else if(pose==='cam'){lamp(28,25);p.rect(18,8,9,6,'#30343c');p.rect(18,8,9,1,'#707888');p.rect(20,6,4,2,'#30343c');p.ell(25.6,11,2,2,'#88c8f0');p.set(25,10,'#ffffff');p.rect(24,5,3,2,'#e8f4ff');arm([[14,18],[18,17],[19,13]]);}
-  else if(pose==='hug'){lamp(3,25);arm([[14,17],[20,15],[25,14]]);arm([[14,20],[20,20],[25,19]]);}else if(pose==='bonk'){lamp(28,25);arm([[11,18+y],[5,18],[3,21]]);arm([[16,18+y],[22,18],[24,21]]);}
+  else if(pose==='hug'){lamp(3,25);arm([[14,17],[20,15],[25,14]]);arm([[14,20],[20,20],[25,19]]);}else if(pose==='pat'){lamp(3,25);arm([[14,20],[20,20],[25,19]]);arm(f?[[14,17],[19,12],[24,9]]:[[14,17],[20,15],[25,14]]);}else if(pose==='bonk'){lamp(28,25);arm([[11,18+y],[5,18],[3,21]]);arm([[16,18+y],[22,18],[24,21]]);}
   p.outline();});
 /** The same picture in one color, for the light around whatever hangs in it */
 const rims=new Map(),rim=(im,c)=>{let m=rims.get(im);if(!m)rims.set(im,m=makeCanvas(im.width,im.height));if(m._c!==c){const g=m.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,im.width,im.height);g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,im.width,im.height);m._c=c;}return m;};
@@ -299,16 +299,18 @@ const landArt=()=>art('bland',240,56,p=>{for(let x=0;x<240;x++){const h=3+Math.s
 // What ENG says over the radio: once each, one line, 38 letters
 const RADIO={start:'Three parcels. And nobody saw us.',cow:['Cow. Again.','Same cow. She does it on purpose.'],gnome:"It's smiling. Put it back.",mail:"That's a colleague. Put it down.",flower:'It was using that field.',hay:"Hay. It's hay.",tent:"There's a man in it. Down.",
   p0:'Slightly dented. Like me.',p1:'The ants had it. Nearly home.',p2:'Why is that one bouncing?',up:"Oh. He's up.",hug:'He missed her.',bonk:'Special delivery.',cock:'Is that a chicken?'};
-/** The front page: what hung in the light when he took the picture */
-const PAGES={cow:'COW FINE, SAYS COW',gnome:'GNOME LEAVES HOME',mail:'MAIL EARLY FOR ONCE',flower:'SUNFLOWER WAS UP LATE',hay:'HAY NOT FROM HERE',tent:'CAMPER MOVES UP IN LIFE',p:'PARCEL GOES WRONG WAY','':'MAN SEES LAMP. AGAIN.',dawn:'SHIP FORGETS THE TIME'};
-const PRESS=['My mother gets that paper.','Good picture. Of the cow.',"That's my bad side.",'We made page one. Again.'];
-const HEAR={on:['beam',{v:.45}],grab:['spot',0,12],again:['get',0,20],slip:['wobble',0,30],lean:['squeak',{v:.6}],kick:['hop',{r:.8},12],got:['coin',0,20],land:['land',{v:.6}],thud:['thud',0,16],up:['door'],see:['emote'],cam:['powerup',{r:1.7,v:.5},20],phew:['whoosh',{v:.5},8],photo:['click',0,70],hug:['heart'],fix:['rustle'],bonk:['knock',0,30],shy:['powerdown',{v:.5}],dawn:['whistle']};
+/** The front page: what hung in the light when he took the picture. In this order, so never the same one twice running */
+const PAGES={cow:['COW FINE, SAYS COW','COW UP AGAIN'],gnome:['GNOME LEAVES HOME','GNOME BACK, SAYS LITTLE'],mail:['MAIL EARLY FOR ONCE','MAILBOX MAILED'],flower:['SUNFLOWER WAS UP LATE','SUNFLOWER FOUND NO SUN'],hay:['HAY NOT FROM HERE','HAY MAKES HEADLINES'],tent:['CAMPER MOVES UP IN LIFE','CAMPER WANTS HIS MONEY'],p:['PARCEL GOES WRONG WAY','PARCEL LEFT NO NOTE'],'':['MAN SEES LAMP','MAN SEES LAMP. AGAIN.','MOON SEEN TWICE'],dawn:['SHIP FORGETS THE TIME','SHIP LATE FOR WORK'],
+  won:['COW SAW NOTHING'],close:['SHIP WAS JUST HERE'],hug:['HUGS COW, MISSES SHIP']},SEEN={},headline=k=>{const l=PAGES[k],n=SEEN[k]||0;SEEN[k]=n+1;return l[n%l.length];};
+/** What ENG says to that. The first one is for the first time, the ones after the colon for the picture they fit */
+const PRESS={any:['My mother gets that paper.',"That's my bad side.",'We made page one. Again.','They never print my name.'],cow:'Good picture. Of the cow.',p:'We still have to deliver that.',dawn:'I told them. Night shift.'};
+const HEAR={on:['beam',{v:.45}],grab:['spot',0,12],again:['get',0,20],slip:['wobble',0,30],lean:['squeak',{v:.6}],kick:['hop',{r:.8},12],got:['coin',0,20],land:['land',{v:.6}],thud:['thud',0,16],up:['door'],see:['emote'],cam:['powerup',{r:1.7,v:.5},20],phew:['whoosh',{v:.5},8],photo:['click',0,70],hug:['heart'],fix:['rustle'],bonk:['knock',0,30],shy:['powerdown',{v:.5}],pat:['rustle',{v:.5}],dawn:['whistle']};
 Scenes.register('ch06_crane',{
   rules:BEAM,
   enter(a){Object.assign(this,{must:!!(a&&a.must),n:0,said:{},line:'',lt:999,lit:flag('ch06_crane')?99:0});Music('night');this.begin();this.say('start');},
   leave(){S.mapMusic();},
   /** A new night */
-  begin(){Object.assign(this,{w:beamNight(!!this.n++||!this.must,Opts.timing===false),mode:'fly',mt:0,fx:[],paper:null,sway:0,sink:0});this.anew();},
+  begin(){Object.assign(this,{w:beamNight(!!this.n++||!this.must,Opts.timing===false),mode:'fly',mt:0,fx:[],paper:null,snap:false,live:false,sway:0,sink:0});this.anew();},
   /** Whatever is down now was meant for something else: it has to come up before it counts */
   anew(){this.w.wait=true;Object.assign(this,{stay:0,finger:false,old:true});},
   async pause(){Sfx('open');const c=await Dialog.choose('eng','Giving up? Then the parcels will have to *walk*.',['Keep going','Stop'],{cancel:0});if(c===1)Scenes.pop({win:false,score:0});else this.anew();},
@@ -321,20 +323,28 @@ Scenes.register('ch06_crane',{
   update(){
     if(Test.fast&&this.t>4){Scenes.pop({win:true,score:100});return;}
     if(Dialog.active)return;this.mt++;this.lt++;const w=this.w;
-    if(this.mode==='page'){if(this.mt>30&&Input.pressed('b'))this.pause();return;}
+    // The buttons come when nothing is held any more: a thumb that was still flying the ship doesn't choose one
+    if(this.mode==='page'){if(this.mt>30&&!this.live&&!Input.hold&&!Input.tap&&!Input.held('a')&&!DIRN.some(d=>Input.held(d)))this.live=true;if(this.mt>30&&Input.pressed('b'))this.pause();return;}
     if(Input.pressed('b')&&this.mode==='fly'){this.pause();return;}
-    if(this.mode==='won'){if(this.mt>110)Scenes.pop({win:true,score:this.pts,pulls:w.pulls});return;}
     for(const q of this.fx){q.t++;q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;}this.fx=this.fx.filter(q=>q.t<q.l);
-    if(this.mode==='lost'){if(w.over==='dawn'&&this.mt===44){Sfx('click');Fx.flash('#ffffff',18);this.snap=true;}if(this.mt===(w.over==='dawn'?70:34)){this.mode='page';this.mt=0;Sfx('paper');Sfx('whoosh');UI.setFocus('again','ch06_crane');}return;}
+    if(this.mode==='won'){this.late();return;}
+    if(this.mode==='lost'){if(w.over==='dawn'&&this.mt===44){Sfx('click');Fx.flash('#ffffff',18);this.snap=true;}if(this.mt===(w.over==='dawn'?70:34)){this.mode='page';this.mt=0;const k=w.over==='dawn'?'dawn':w.shot[0]==='p'?'p':w.shot;this.head=headline(k);this.press=this.quip(k);Sfx('paper');Sfx('whoosh');UI.setFocus('again','ch06_crane');}return;}
     for(const o of w.things)if(o.sq>0)o.sq--;const[ax,on]=this.hands();w.ev=[];beamStep(w,ax,on);if(w.lit)this.lit++;
     const h=w.held||w.had;if(w.held&&h.z>0&&w.t%14===0)Sfx('tick',{r:.8+h.z/BEAM.UP*.9,v:.45});if(w.man.s==='bed'&&w.t%200===60)Sfx('snore',{v:.35});if(!w.calm&&w.t===BEAM.NIGHT-600){Sfx('whistle');this.say('cock');}
     for(const e of w.ev){const q=HEAR[e];if(q){Sfx(q[0],q[1]||{});if(q[2])Input.buzz(q[2]);}
       if(e==='joke')this.say(h?h.k:'');if(e==='joke'&&h&&h.k==='cow'||e==='thud'&&w.things[5].sq===10)Sfx('honk',{r:.6,v:.7});if(e==='up'||e==='hug'||e==='bonk')this.say(e);
       if(e==='got'){this.say('p'+w.last);Sfx('pop');this.puff('star',w.x,82,12,{w:8,v:1.4,u:1.6,g:.05,c:'#ffe880'});}if(h&&(e==='grab'||e==='again'))this.puff('star',h.x,BEAM.FLOOR-h.z-6,7,{w:9,v:.9,u:1,c:'#b0ffe8'});if(e==='slip'||e==='kick')this.puff('star',w.had?w.had.x:w.x,BEAM.FLOOR-(w.had?w.had.z:0)-10,6,{w:8,v:1.2,u:.7,c:'#fff0a0'});
       if(e==='land'||e==='thud')for(const o of w.things)if(o.sq===10)this.puff('dust',o.x,BEAM.FLOOR+3,8,{w:9,v:.9,u:.5,c:'#a8c890',l:22});if(e==='photo'){Fx.flash('#ffffff',18);Fx.shake(3,8);}}
-    if(w.man.s==='hug'&&w.man.at&&w.man.at.k==='cow'&&w.t%14===0)this.puff('heart',w.man.x+w.man.d*8,BEAM.FLOOR-26,1,{w:8,v:.2,u:.7,l:44});
+    if(w.man.s==='hug'&&w.man.at&&w.man.at.k==='cow'&&w.man.t<BEAM.HUG-BEAM.PAT&&w.t%14===0)this.puff('heart',w.man.x+w.man.d*8,BEAM.FLOOR-26,1,{w:8,v:.2,u:.7,l:44});
     if(w.over==='win'){this.mode='won';this.mt=0;this.pts=this.score();Sfx('win');}else if(w.over){this.mode='lost';this.mt=0;this.snap=w.over==='seen';}
   },
+  quip(k){const own=PRESS[k],q=k=>{const n=this.said[k]||0;this.said[k]=n+1;return n;};return own&&this.n>1&&!q('/'+k)?own:PRESS.any[q('/')%PRESS.any.length];},
+  /** Won. He raises his camera, but by the time it clicks there is no ship any more, and tomorrow's front page is what was left. If he is with his cow he misses even that */
+  late(){const w=this.w,m=w.man,t=this.mt,hug=m.s==='hug'&&m.at&&m.at.k==='cow';
+    if(t===1)this.left=hug?'hug':m.cam>0?'close':'won';if(hug&&t%14===0&&t<150)this.puff('heart',m.x+m.d*8,BEAM.FLOOR-26,1,{w:8,v:.2,u:.7,l:44});
+    if(t===20&&!hug){if(m.s==='bed'||m.s==='up')m.x=BEAM.DOOR;if(m.s==='hug')m.x=m.at.x-m.d*14;m.s='look';m.t=0;m.at=null;m.d=Math.sign(w.x-m.x)||1;}if(!hug&&t>34&&t<88)m.cam=Math.max(m.cam,(t-34)/54*(BEAM.CAM-1));
+    if(t===88){m.cam=0;Sfx('click');Fx.flash('#ffffff',14);this.snap=true;}if(t===106){this.head=headline(this.left);Sfx('paper');Sfx('whoosh');}
+    if(t>240||t>136&&(Input.pressed('a')||Input.tap))Scenes.pop({win:true,score:this.pts,pulls:w.pulls});},
   /** Little things that fly: k is the picture, c a color */
   puff(k,x,y,n=1,o={}){for(let i=0;i<n;i++)this.fx.push(Object.assign({k,x:x+rnd(-1,1)*(o.w||3),y,vx:rnd(-1,1)*(o.v||.5),vy:-rnd(.2,1)*(o.u||.6),g:o.g||0,t:0,l:(o.l||30)*rnd(.7,1.2)},o.c?{c:o.c}:{}));},
   sky(){const w=this.w,u=w.calm?.3:w.t/BEAM.NIGHT,a=clamp((u-.5)/.25,0,1),b=clamp((u-.77)/.2,0,1),S0=[['#101844','#30488c','#7088b8'],['#2c2464','#6c5098','#c890b8'],['#6470b8','#f098a0','#ffdc9c']],c=[0,1,2].map(i=>mixHex(mixHex(S0[0][i],S0[1][i],a),S0[2][i],b)),g=X.createLinearGradient(0,0,0,172);
@@ -345,21 +355,21 @@ Scenes.register('ch06_crane',{
     X.drawImage(hillArt(),0,114);if(b){X.globalAlpha=b*.35;X.fillStyle='#ffb0a0';X.fillRect(0,114,240,60);X.globalAlpha=1;}
     X.drawImage(landArt(),0,166);X.globalAlpha=.3*(1-b);X.fillStyle='#142050';X.fillRect(0,166,240,50);X.globalAlpha=1;},
   /** One thing at its place, feet at the grass. What hangs in the light swings, and leans before it jumps */
-  thing(o){const w=this.w,B=BEAM,h=o===w.held,t=this.t,cow=o.k==='cow',f=cow?(h||o.z>4?1+((t>>2)&1):0):0,im=o.p?parcelArt(o.i):cow?cowArt(f,!h&&(t>>5)%3===0):FARM[o.k](),x=o.x,y=B.FLOOR+5-o.z;
+  thing(o){const w=this.w,B=BEAM,h=o===w.held,t=this.t,cow=o.k==='cow',under=cow&&o.z<4?w.things.find(q=>q.p&&!q.gone&&q.z<4&&Math.abs(q.x-o.x)<B.COWR):null,f=cow?(h||o.z>4?1+((t>>2)&1):0):0,im=o.p?parcelArt(o.i):cow?cowArt(f,!h&&(t>>5)%3===0,flag('ch06_cow'),!!under):FARM[o.k](),x=o.x,y=B.FLOOR+5-o.z;
     X.fillStyle='rgba(12,20,48,'+(.38-o.z*.0025)+')';X.beginPath();X.ellipse(x,B.FLOOR+4,im.width*.38*(1-o.z*.004),2.6,0,0,TAU);X.fill();
-    let hop=0;if(o.k==='p2'||cow&&!o.moved&&!w.things[2].gone&&w.things[2].z<=0)hop=o.z>0?0:Math.max(0,Math.sin(t*.16))*Math.max(0,Math.sin(t*.031))*3;                                  // it bounces, even under a cow
+    let hop=0;if(o.k==='p2'||under&&under.k==='p2')hop=o.z>0?0:Math.max(0,Math.sin(t*.16))*Math.max(0,Math.sin(t*.031))*3;                                  // it bounces, even under a cow
     const q=o.sq>0?o.sq/10:0;const lean=o.lean*(.26+Math.sin(t*1.1)*.05),rot=h?clamp((o.x-w.x)*.022+o.vx*.12,-.5,.5)+lean:o.z>0&&o.p&&!o.hat?Math.sin(t*.07)*.12:0;
     X.save();X.translate(Math.round(x),Math.round(y-hop));if(o.z>0&&!h&&o.p&&!(w.man.at===o))X.drawImage(FARM.chute(),-14,-im.height-17);X.translate(0,-im.height/2);X.rotate(rot);X.scale((1+q*.25)*(cow&&o.d<0?-1:1),(1-q*.25)*(o.lean?.86+Math.sin(t*.9)*.05:1));X.translate(-Math.round(im.width/2),-Math.round(im.height/2)+(o.p?1:0));
     if(h){const m=rim(im,o.lean?'#fff0a0':'#90ffe0');for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])X.drawImage(m,a,b);}X.drawImage(im,0,0);
     if(o.k==='p1')for(let i=0;i<4;i++){const a=1+i*6-((t>>3)%2),g=im.height-(h?0:1);X.fillStyle='#7a2c18';X.fillRect(a,g,3,2);X.fillRect(a-1,g-1,1,2);X.fillStyle='#3a1410';X.fillRect(a+((t>>2)+i)%3,g+2,1,1);}                      // the ants are still walking
     if(cow&&w.man.at===o&&w.man.s==='hug'){X.fillStyle='#ff90a8';X.fillRect(26,11,2,1);}X.restore();},
   /** The pool of his lamp is as wide as he can see: where it touches the pool of the light, he takes his picture */
-  farmer(){const m=this.w.man,B=BEAM,t=this.t,y=B.FLOOR+6;if(m.s==='bed'||m.s==='up'&&m.t<this.w.bed-14)return;const cam=m.cam>0,home=m.s==='walk'&&Math.abs(m.x-B.DOOR)<1.5,still=this.w.calm&&!this.w.lit,mv=!cam&&!still&&(m.s==='run'||m.s==='on'||m.s==='walk')&&!home&&this.mode==='fly',pose=m.s==='bonk'||m.s==='hug'?m.s:cam||this.w.over==='seen'?'cam':still?'look':m.s==='see'||m.s==='up'?'oh':mv?'run':home?'yawn':'look',f=mv?(t>>(m.s==='walk'?3:2))&1:0,im=farmerArt(pose,f);
+  farmer(){const m=this.w.man,B=BEAM,t=this.t,y=B.FLOOR+6;if(m.s==='bed'||m.s==='up'&&m.t<this.w.bed-14)return;const cam=m.cam>0,home=m.s==='walk'&&Math.abs(m.x-B.DOOR)<1.5,still=this.w.calm&&!this.w.lit,mv=!cam&&!still&&(m.s==='run'||m.s==='on'||m.s==='walk')&&!home&&this.mode==='fly',pat=m.s==='hug'&&m.t>=B.HUG-B.PAT,pose=pat?'pat':m.s==='bonk'||m.s==='hug'?m.s:cam||this.w.over==='seen'?'cam':still?'look':m.s==='see'||m.s==='up'?'oh':mv?'run':home?'yawn':'look',f=mv?(t>>(m.s==='walk'?3:2))&1:pat?(t>>3)&1:0,im=farmerArt(pose,f);
     const hx=m.s==='hug'&&m.at?m.at.x-m.d*(m.at.k==='cow'?20:14):m.x;
     const G=X.createRadialGradient(hx,y,2,hx,y,B.LAMP);G.addColorStop(0,'rgba(255,232,140,.55)');G.addColorStop(1,'rgba(255,200,90,.30)');X.save();X.translate(0,y*.72);X.scale(1,.28);X.fillStyle=G;X.beginPath();X.arc(hx,y,B.LAMP,0,TAU);X.fill();X.restore();X.strokeStyle='rgba(255,232,150,.75)';X.lineWidth=1;X.beginPath();X.ellipse(hx,y,B.LAMP-.5,B.LAMP*.28,0,0,TAU);X.stroke();
     const d=m.s==='look'&&!cam?((m.t>>4)%3===1?-m.d:m.d):m.d,jump=m.s==='see'?Math.max(0,Math.sin(Math.min(1,m.t/B.OH)*Math.PI))*5:0;X.fillStyle='rgba(12,20,48,.35)';X.beginPath();X.ellipse(hx,y-1,8,2.2,0,0,TAU);X.fill();X.save();X.translate(Math.round(hx),Math.round(y-jump));X.scale(d<0?-1:1,1);X.drawImage(im,-14,-32);
     if(cam&&this.w.over!=='seen'){const k=m.cam/B.CAM,r=1+k*7;X.fillStyle='#ffffff';X.globalAlpha=.5+k*.5;for(let i=0;i<4;i++){X.save();X.translate(11,-26);X.rotate(i*Math.PI/4+t*.1);X.fillRect(-r*(i%2?.5:1),-.7,r*2*(i%2?.5:1),1.4);X.restore();}X.globalAlpha=1;}X.restore();                  // the flash is loading
-    const up=y-41-jump;if(m.s==='see'){X.fillStyle='#ffffff';X.fillRect(m.x-4,up-4,8,13);X.fillStyle='#e04038';X.fillRect(m.x-1,up-2,3,6);X.fillRect(m.x-1,up+5,3,2);}if(m.s==='look'&&!cam&&m.t>6)for(let i=0;i<3;i++){X.fillStyle='#ffffff';if((m.t>>3)%4>i)X.fillRect(m.x-6+i*5,up+5,3,3);}if(m.s==='bonk')for(let i=0;i<3;i++){const a=t*.12+i*TAU/3;X.fillStyle='#ffe060';X.fillRect(m.x+Math.cos(a)*11-1,y-27+Math.sin(a)*3,3,3);}},
+    const up=y-41-jump;if(m.s==='see'){X.fillStyle='#ffffff';X.fillRect(m.x-4,up-4,8,13);X.fillStyle='#e04038';X.fillRect(m.x-1,up-2,3,6);X.fillRect(m.x-1,up+5,3,2);}if(m.s==='look'&&!cam&&m.t>6)for(let i=0;i<3;i++){X.fillStyle='#ffffff';if((m.t>>3)%4>i)X.fillRect(m.x-6+i*5,up+5,3,3);}if(m.s==='bonk')for(let i=0;i<3-Math.floor(m.t/B.BONK*3);i++){const a=t*.12+i*TAU/3;X.fillStyle='#ffe060';X.fillRect(m.x+Math.cos(a)*11-1,y-27+Math.sin(a)*3,3,3);}},
   beam(sy){const w=this.w,B=BEAM,t=this.t;if(!w.lit)return;const k=Math.min(1,w.lit/B.GROW),y0=sy,y1=lerp(y0,B.FLOOR+5,k),h=w.held,side=h?clamp((h.x-w.x)/beamWide(h.z),-1.2,1.2):0,wd=y=>beamWide(B.FLOOR+5-y);
     for(let y=y0;y<y1;y++){const q=wd(y),band=(((y+t*1.4)%16)+16)%16/16;X.fillStyle='rgba(120,255,214,'+(.26+band*.13)+')';X.fillRect(w.x-q,y,q*2,1);X.fillStyle='rgba(200,255,240,'+(.35+Math.max(0,-side-.4))+')';X.fillRect(w.x-q,y,1,1);X.fillStyle='rgba(200,255,240,'+(.35+Math.max(0,side-.4))+')';X.fillRect(w.x+q-1,y,1,1);}
     if(k===1){X.fillStyle='rgba(150,255,224,.42)';X.beginPath();X.ellipse(w.x,B.FLOOR+6,B.GRAB,B.GRAB*.28,0,0,TAU);X.fill();X.strokeStyle='rgba(224,255,246,.9)';X.lineWidth=1;X.stroke();if(t%5===0)this.puff('dot',w.x,B.FLOOR+4,1,{w:9,v:.1,u:1.6,l:50,c:'#c8fff0'});}},
@@ -373,18 +383,23 @@ Scenes.register('ch06_crane',{
     for(const q of this.fx){const u=q.t/q.l;X.globalAlpha=1-u*u;if(q.k==='heart'){X.fillStyle='#ff6888';X.fillRect(q.x-2,q.y,2,2);X.fillRect(q.x+1,q.y,2,2);X.fillRect(q.x-2,q.y+1,5,2);X.fillRect(q.x-1,q.y+3,3,1);X.fillRect(q.x,q.y+4,1,1);}else{X.fillStyle=q.c||'#fff';const z=q.k==='dot'?1:2;X.fillRect(q.x,q.y,z,z);}}X.globalAlpha=1;
     if(!over||go<200){X.save();X.translate(Math.round(sx),Math.round(sy+9));X.rotate(this.sway+(go?.2:0));X.drawImage(craft(),-37,-24);X.restore();}
     if(w.over==='seen'&&this.mt<8&&!this.snap){X.globalAlpha=(8-this.mt)/8;X.fillStyle='#fff';X.beginPath();X.arc(m.x+m.d*11,B.FLOOR-20,30,0,TAU);X.fill();X.globalAlpha=1;}X.restore();
-    if(this.snap&&!this.paper){this.snap=false;const c=makeCanvas(240,150),g=c.getContext('2d'),k=X.canvas.width/GW;g.drawImage(X.canvas,0,84*k,480*k,300*k,0,0,240,150);g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,240,150);g.globalCompositeOperation='multiply';g.fillStyle='#f0e8d4';g.fillRect(0,0,240,150);this.paper=c;if(w.over!=='dawn'){g.globalCompositeOperation='lighter';g.fillStyle='#302c26';g.fillRect(0,0,240,150);const F=g.createRadialGradient(m.x,110,4,m.x,110,90);F.addColorStop(0,'rgba(255,250,230,.24)');F.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=F;g.fillRect(0,0,240,150);}}
+    if(this.snap&&!this.paper){this.snap=false;const won=this.mode==='won',near=this.left==='close',W=won?(near?120:64):240,cx=won?clamp(near?w.x:w.things[5].x+(m.at?m.d*-4:0),W/2,240-W/2):120,H0=W*(won?.55:.625),y=won?(near?14:B.FLOOR+9-H0):42,c=makeCanvas(won?200:240,won?110:150),g=c.getContext('2d'),k=X.canvas.width/240,all=q=>{g.fillStyle=q;g.fillRect(0,0,c.width,c.height);};g.imageSmoothingEnabled=!won;
+      g.drawImage(X.canvas,(cx-W/2)*k,y*k,W*k,H0*k,0,0,c.width,c.height);g.globalCompositeOperation='saturation';all('#808080');g.globalCompositeOperation='multiply';all('#f0e8d4');this.paper=c;if(w.over!=='dawn'){g.globalCompositeOperation='lighter';all('#302c26');if(!won){const F=g.createRadialGradient(m.x,110,4,m.x,110,90);F.addColorStop(0,'rgba(255,250,230,.24)');F.addColorStop(1,'rgba(255,250,230,0)');all(F);}}}
     // ENG, over the radio: one line, above everything that matters
     if(this.lt<130&&this.line){const k=Math.min(1,this.lt/8,(130-this.lt)/8),y=-40+46*k;UI.panel(10,y,GW-20,38,'dark');X.save();X.beginPath();X.rect(16,y+3,40,32);X.clip();X.drawImage(Chars.portrait('alien_eng',{talk:this.lt<50&&(this.lt>>3)%2,mood:'angry'}),12,y+1,46,46);X.restore();T(this.line,66,y+26,20,'#eef4ff');}
     if(this.mode==='fly'&&this.lit<30&&t>24)UI.hint(GW/2-72,222,'a','Hold for light');
-    if(over>30)TO(this.pts+(this.pts===1?' POINT':' POINTS'),GW/2,210,28,'#ffe880','center');
-    UI.footer([['b','Stop']]);for(let i=0;i<3;i++){const g=w.things[i].gone;X.globalAlpha=g?1:.28;lo2(parcelArt(i),GW-104+i*32,GH-26,1);X.globalAlpha=1;}},
+    UI.footer([['b','Stop']]);for(let i=0;i<3;i++){const g=w.things[i].gone;X.globalAlpha=g?1:.28;lo2(parcelArt(i),GW-104+i*32,GH-26,1);X.globalAlpha=1;}
+    if(over>105&&this.paper)this.small();if(over>30)TO(this.pts+' POINTS',GW/2,over>105?298:210,28,'#ffe880','center');},
+  /** Tomorrow's paper when you have won: smaller, there is not much in it */
+  small(){const k=ease.out(Math.min(1,(this.mt-105)/22));X.save();X.translate(GW/2,156);X.rotate(.03+(1-k)*6);X.scale(.15+.85*k,.15+.85*k);X.translate(-162,-110);cutRect(6,8,324,220,'rgba(0,0,0,.45)',3);cutRect(0,0,324,220,'#e8dfc8',2);X.fillStyle='#f6efdc';X.fillRect(3,3,318,214);
+    H('THE DAILY BEET',162,28,14,'#2c2830','center');X.fillStyle='#2c2830';X.fillRect(14,36,296,2);H(this.head,162,60,14,'#2c2830','center');this.photo(62,72,200,110);X.fillStyle='#b8b0a4';for(let c=0;c<2;c++)for(let i=0;i<3;i++)X.fillRect(14+c*152,192+i*8,i===2?90:144,3);X.restore();},
+  photo(x,y,w,h){X.imageSmoothingEnabled=this.mode!=='won';X.drawImage(this.paper,x,y,w,h);X.imageSmoothingEnabled=false;X.fillStyle='rgba(40,34,40,.16)';for(let j=y;j<y+h;j+=4)for(let i=x+(j-y&4?2:0);i<x+w;i+=4)X.fillRect(i,j,2,2);X.strokeStyle='#2c2830';X.lineWidth=2;X.strokeRect(x,y,w,h);},
   /** The front page, thrown on the doormat */
-  front(){const k=ease.out(Math.min(1,this.mt/26)),w=this.w,h=w.over==='dawn'?PAGES.dawn:PAGES[(w.shot||'')[0]==='p'?'p':w.shot||''];UI.backdrop();
+  front(){const k=ease.out(Math.min(1,this.mt/26));UI.backdrop();
     X.save();X.translate(GW/2,180);X.rotate(-.035+(1-k)*7);X.scale(.15+.85*k,.15+.85*k);X.translate(-190,-170);cutRect(6,8,380,340,'rgba(0,0,0,.45)',3);cutRect(0,0,380,340,'#e8dfc8',2);X.fillStyle='#f6efdc';X.fillRect(3,3,374,334);
-    H('THE DAILY BEET',190,34,20,'#2c2830','center');X.fillStyle='#2c2830';X.fillRect(16,44,348,2);X.fillRect(16,48,348,1);H(h,190,72,14,'#2c2830','center');X.imageSmoothingEnabled=true;X.drawImage(this.paper,30,82,320,200);X.imageSmoothingEnabled=false;
-    X.fillStyle='rgba(40,34,40,.16)';for(let y=82;y<282;y+=4)for(let x=30+(y&4?2:0);x<350;x+=4)X.fillRect(x,y,2,2);X.strokeStyle='#2c2830';X.lineWidth=2;X.strokeRect(30,82,320,200);X.fillStyle='#b8b0a4';for(let c=0;c<3;c++)for(let i=0;i<5;i++)X.fillRect(30+c*110,292+i*8,i===4?60:100,3);X.restore();
-    if(this.mt<30)return;const ok=this.must&&this.n>=3,two=!this.must||ok;T(PRESS[(this.n-1)%PRESS.length],GW/2,370,20,'#eef4ff','center');
+    H('THE DAILY BEET',190,34,20,'#2c2830','center');X.fillStyle='#2c2830';X.fillRect(16,44,348,2);X.fillRect(16,48,348,1);H(this.head,190,72,14,'#2c2830','center');this.photo(30,82,320,200);
+    X.fillStyle='#b8b0a4';for(let c=0;c<3;c++)for(let i=0;i<5;i++)X.fillRect(30+c*110,292+i*8,i===4?60:100,3);X.restore();
+    if(this.mt<30)return;T(this.press,GW/2,370,20,'#eef4ff','center');if(!this.live)return;const ok=this.must&&this.n>=3,two=!this.must||ok;
     if(UI.btn('again',two?32:130,380,two?200:220,44,'Again',{color:'#a8e0a0'})){Sfx('beam',{v:.4});this.begin();return;}
     if(two&&UI.btn('enough',248,380,200,44,ok?'Good enough':'Stop'))Scenes.pop(ok?{win:true,skipped:true,score:0,pulls:99}:{win:false,score:0});},
 });
