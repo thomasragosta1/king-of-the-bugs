@@ -516,7 +516,7 @@ function tulipPlant(p,u,w,c){p.poly([[7,u+24],[1,u+15],[2,u+11],[6,u+17],[8,u+24
 defObj('tulip',{w:1,h:1,variants:4,frames:4,fps:2,size:[16,26],art(p,o,v,f){
   tulipPlant(p,0,SWAY[f],ramp(o.color||['#f05068','#f8c838','#f088c0','#a468e0'][v]));done(p,8,23,6,1.8);}});
 /** Somebody hiding as a tulip. For three quarters of a second out of two and a half she gives herself away. k: 0 peeks out of the flower · 1 shifts her feet · 2 only blinks, but stands half a tile out of line. color */
-defObj('tulip_shy',{w:1,h:1,frames:40,fps:4,size:[16,34],art(p,o,v,f){
+defObj('tulip_shy',{w:1,h:1,frames:40,fps:4,size:[16,34],note:'k: 0 peeks, 1 has feet, 2 stands out of line',art(p,o,v,f){
   const k=o.k|0,w=SWAY[(f>>1)%4],now=f%10>(k===2?8:6),up=k===2?0:k===1&&now?5:8,x=7+w,y=up+6;tulipPlant(p,up,w,ramp(o.color));
   if(k===1&&now){const q=f%2;p.rect(5,up+25,1,2+q,'#2a1c18');p.rect(10,up+25,1,3-q,'#2a1c18');p.rect(3,up+26+q,3,1,'#2a1c18');p.rect(10,up+27-q,3,1,'#2a1c18');}
   if(k!==1&&now)for(const d of[-2,1]){p.rect(x+d,y-2,2,3,'#ffffff');p.rect(x+d+(f%10===8?0:1),y-1,1,2,'#201428');}
