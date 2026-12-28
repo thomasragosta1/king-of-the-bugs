@@ -209,10 +209,12 @@ const bigReady=()=>flag('c2_done')&&!G.caught.horseshoe;
 function bigOne(){
   if(!bigReady()||Fish.kinds()<BIG_NEED||Fish.log().casts<(flag('big_next')||0))return null;
   const miss=flag('big_miss')||0;if(!chance(1/3)&&miss<3){setFlag('big_miss',miss+1);return null;}
-  setFlag('big_miss',0);return Fish.bug('horseshoe',clamp(partyLevel()-2,24,50),{big:true,need:12,gold:false,u:rnd(.82,1.08)});
+  setFlag('big_miss',0);return Fish.bug('horseshoe',clamp(partyLevel()-2,24,50),{big:true,need:12,gold:false,u:rnd(.82,1.08),miss:flag('big_met')?1+bigTired:0});
 }
+/** It got away again since the game was opened: it gets tired, too (Pull.begin) */
+let bigTired=0;
 /** It went home. It comes back in a few casts: it has time. */
-const bigGone=()=>{setFlag('big_met');setFlag('big_next',Fish.log().casts+4);};
+const bigGone=()=>{if(flag('big_met'))bigTired++;setFlag('big_met');setFlag('big_next',Fish.log().casts+4);};
 const isBig=w=>!!w&&w.k==='bug'&&w.id==='horseshoe'&&!!w.big;
 {const set=Fish.set,play=Fish.play,landed=Fish.landed;
   // The music stops when the shadow comes, and starts again when you pull

@@ -3,12 +3,12 @@
 // fishing_fights.js — how every animal fights for its crumb, and how it swims before it has seen one. See world/fishfight.js.
 //   way    circle · dive · jet · sleep · row · heavy (WAYS). It swims that way in the open, too, so you can tell them apart before they bite
 //   leap   it jumps right out of the water when it is worn out · float: it can fly, or the wind has it, so the string goes up instead of down
-//   say    what you see on the first run, once for each fight. All of it is what they really do
+//   say    what you see on the first bolt, until you have had one out for the first time. All of it is what they really do
 //   v      how fast it swims about (0.42 if you leave it out)
 // ─────────────────────────────────────────────────────────────
 Object.assign(FIGHTS,{
   // round and round
-  whirligig:{way:'circle',v:.75,say:'Round and round!'},
+  whirligig:{way:'circle',v:.75,say:'Off it spins!'},
   moneyspider:{way:'circle',float:true,say:'The wind has it!'},
   drainfly:{way:'circle',float:true,say:'It\'s trying to fly!'},
   ladybug:{way:'circle',float:true,say:'It\'s taking off!'},
@@ -33,11 +33,11 @@ Object.assign(FIGHTS,{
   scorpion:{way:'sleep',say:'It was waiting!'},
   trapdoor:{way:'sleep',say:'It\'s shutting the door!'},
   // short strokes
-  boatman:{way:'row',say:'Row, row, row!'},
+  boatman:{way:'row',say:'It\'s rowing away!'},
   backswim:{way:'row',say:'Backstroke!'},
   mosquito:{way:'row',v:.35,say:'It\'s wriggling!'},
   glassworm:{way:'row',v:.3,say:'It\'s flicking away!'},
-  fairyshrimp:{way:'row',say:'Twenty-two legs, all rowing!'},
+  fairyshrimp:{way:'row',say:'Off on twenty-two legs!'},
   waterflea:{way:'row',leap:true,say:'Hop! Hop!'},
   // they don't swim off. They hold on to the bottom
   caddis:{way:'heavy',say:'Its house is stuck!'},
@@ -46,7 +46,7 @@ Object.assign(FIGHTS,{
   tardigrade:{way:'heavy',v:.2,say:'Eight feet, all holding on!'},
   rattail:{way:'heavy',say:'Only its snorkel is up!'},
   worm:{way:'heavy',say:'The other end is holding on!'},
-  scarab:{way:'heavy',say:'It won\'t stop rolling!'},
+  scarab:{way:'heavy',say:'It won\'t let go of its ball!'},
   molecricket:{way:'heavy',say:'It\'s digging!'},
   darkbeetle:{way:'heavy',say:'It\'s standing on its head!'},
 });

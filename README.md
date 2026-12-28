@@ -16,7 +16,7 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 | Talk, use, confirm | Tap the thing, or **A** | Z, Space or Enter | A |
 | Back | **B** | X or Escape | B |
 | Run | Hold **B**, or tap somewhere further away | Hold Shift | Hold B or a trigger |
-| Fish | Tap the water. At the big splash, press and hold. Let go while the string is red | Face the water and press Z. At the big splash, hold Z. Let go while the string is red | The same with A |
+| Fish | Tap the water. At the big splash, draw circles with your thumb, on the pad or on the reel in the picture | Face the water and press Z. At the big splash, press the arrows one after the other: up, right, down, left | A, then turn the stick |
 | Menu | **MENU** | M or Tab | Start |
 
 A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
@@ -27,7 +27,7 @@ Not everything is part of the story. There are odd things tucked away all over t
 
 Early on, a very quiet old lady gives you a stick, a string and a cookie crumb. There is no hook: the bugs grab the crumb and won't let go. It works at any water, and at holes in the sand.
 
-The dark shapes in the water are real: throw the crumb right in front of one. Hold the button to choose how far. Ignore the small nibbles and wait for the **big splash**, then press and keep pressing: that pulls. When the string turns **red**, let go until it's white again. When the bug rolls over or leaps, a fresh press is a big heave. Every kind fights in its own way.
+The dark shapes in the water are real: throw the crumb right in front of one. Hold the button to choose which. At the **big splash**, turn the reel: round and round with your thumb. Faster is tighter. **Yellow** is best, and **red** pops a thread of the string, and it has only three. When the bug bolts, stop and lean the other way. When it flops over, wind like mad. Every kind fights in its own way.
 
 Do it well and you get up to three stars. Keep it up and the water starts to bubble. Every place has its own bugs, and some of them never come to anything but a crumb. Now and then it isn't a bug at all.
 
