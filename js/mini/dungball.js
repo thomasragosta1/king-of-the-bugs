@@ -59,7 +59,7 @@ const Rolling=(()=>{
 (()=>{
   const{ROOMS,SLOPE}=Rolling,SCOPE='dungball';
   const Q=20,YARD=[8,8,336,328],SIDE=350,SIDEW=122,LOOK_AWAY=240*60,GAVE_UP=3; // Q: art pixels per tile (shown ×2). The examiner looks away after that long in one room, or that many fresh starts in it. The second time it takes him twice as much of either, and so on
-  let left=null; // {k,stars,nudged (how often)}: where somebody walked out of an exam that has to be passed
+  let left=null; // {k,stars,nudged (how often),of}: where somebody walked out of an exam that has to be passed, and in which game (another save starts at room one)
   const EARTH=ramp('#8c5c3e'),FACE=ramp('#5e3a2a'),DIRT=ramp('#d9b284'),DUNG=ramp('#a06c3c'),SHELL=ramp('#343c62'),ANT=ramp('#b4583a');
   const REMARK={
     push:['Mm.','Good diameter.','It is getting bigger. So is our respect.','(writes something down)','Smooth. Nobody spilled anything.','We are leaning forward. All of us.'],
@@ -127,7 +127,7 @@ const Rolling=(()=>{
 
   Scenes.register('dungball',{
     // mode: 'howto' → 'play' → 'pass' (room finished) → 'play' … → 'licence'
-    enter(a){const l=a.must&&left;this.must=!!a.must;Object.assign(this,{stars:l?l.stars:0,nudged:l?l.nudged:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(l?l.k:clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
+    enter(a){const l=a.must&&left&&left.of===G&&left;this.must=!!a.must;Object.assign(this,{stars:l?l.stars:0,nudged:l?l.nudged:0,cap:null,parts:[],cheer:0,said:{},drag:null,swiped:0});this.load(l?l.k:clamp((a.level||1)-1,0,ROOMS.length-1));this.setMode('howto');UI.setFocus('go',SCOPE);Music('dungball');},
     leave(){if(World.map)S.mapMusic();},
     setMode(m){this.mode=m;this.mt=0;},
     load(k){const L=this.L=Rolling.parse(ROOMS[k].rows);this.k=k;this.ox=Math.floor((YARD[2]/2-L.w*Q)/2);this.oy=Math.floor((YARD[3]/2-L.h*Q)/2);this.clock=0;this.again=0;this.asked=false;this.reset();this.setMode('play');
@@ -174,7 +174,7 @@ const Rolling=(()=>{
     // ── the examiner's desk ──
     async options(){Sfx('open');const o=['Keep rolling',...(this.asked?[]:['Ask the crowd']),'Start this room again','Leave the exam'];if(this.lookingAway)o.splice(1,0,'Nudge it in (he isn\'t looking)');
       const c=o[await Dialog.choose(null,this.lookingAway?'The examiner is studying the ceiling. *Very* politely.':'The examiner lowers the pencil. "Yes?"',o,{cancel:0})];
-      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){const was=this.lookingAway;this.reset();Sfx('back');this.again++;if(this.lookingAway&&!was)this.away();else this.remark('again');}else if(c==='Leave the exam'){if(this.must)left={k:this.k,stars:this.stars,nudged:this.nudged};Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});}else this.nudge();},
+      if(c===o[0])return;if(c==='Ask the crowd')this.askCrowd();else if(c==='Start this room again'){const was=this.lookingAway;this.reset();Sfx('back');this.again++;if(this.lookingAway&&!was)this.away();else this.remark('again');}else if(c==='Leave the exam'){if(this.must)left={k:this.k,stars:this.stars,nudged:this.nudged,of:G};Scenes.pop({win:false,score:this.stars,max:ROOMS.length*3});}else this.nudge();},
     away(){this.say('The examiner looks away. *Politely*.');},
     nudge(){this.nudged++;this.s.full=this.L.holes.map((_,i)=>i);this.fallen=this.L.holes.map(h=>[...h,this.t]);this.s.b=this.s.b.map(()=>null);this.pass(0);},
     /** Once in a room, eleven million ants all look at the ball that has to go next. They don't say where to. If it can't be done any more, they look at their feet. */

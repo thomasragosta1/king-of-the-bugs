@@ -30,6 +30,7 @@ const CH11=(()=>{
 
   // ── the root door ── It sings (three notes, then all five) and wants its tune *back*: from the last note to the first.
   // c11_round 0: three, 1: five, 3: open. got = how many are given back; one more of its roots lets go for each. A wrong one puts all the mushrooms to sleep and ties it up again
+  S.anew=()=>Object.assign(S,{got:0,oops:0,sing:null,nap:0});   // on the way in, and for a save: an older one may be opened after the door was
   S.LEN=[3,5];S.round=()=>Math.min(1,G.flags.c11_round||0);S.next=()=>S.LEN[S.round()]-1-S.got;
   /** Is this mushroom (note n) lit, because it was the right one? */
   S.back=n=>G.quest==='c11_door'&&n<S.LEN[S.round()]&&n>S.next();
@@ -795,8 +796,8 @@ defMap('underroot',{
   triggers:[{x:18,y:21,w:12,h:2,once:'c11_firstT',if:()=>G.quest==='c11'&&!flag('c11_first'),run:async s=>{await firstRoot(s);}},
     {x:12,y:71,w:22,h:2,if:()=>G.quest==='c11_old'&&!flag('c11_oldwon'),run:sneak17},{x:20,y:94,w:6,h:2,if:()=>G.quest==='c11_four',run:galleryEnd}],
   wild:{n:7,terrain:'tall',list:[['glowworm',44,47,3],['watchbeetle',44,46,2],['velvetworm',44,47,3],['molecricket',44,47,2],['springtail',43,46,2],['millipede',44,46,1],['trapdoor',46,47,.5]]},
-  onLoad(){if(!flag('c11_in')&&G.quest==='c11')Script.run(arrive11);},
-  async onEnter(s){CH11.steps=[];CH11.floats=[];Object.assign(CH11,{got:0,oops:0,sing:null,nap:0});if(flag('c11_ant'))setFlag('beat_surveyor');if(flag('c11_knock0')||flag('c11_knock'))setFlag('beat_knocker');if(!flag('c11_four'))CH11.lit={};if(!flag('c11_in')&&G.quest==='c11')await arrive11(s);},
+  onLoad(){CH11.anew();if(!flag('c11_in')&&G.quest==='c11')Script.run(arrive11);},
+  async onEnter(s){CH11.steps=[];CH11.floats=[];CH11.anew();if(flag('c11_ant'))setFlag('beat_surveyor');if(flag('c11_knock0')||flag('c11_knock'))setFlag('beat_knocker');if(!flag('c11_four'))CH11.lit={};if(!flag('c11_in')&&G.quest==='c11')await arrive11(s);},
 });
 
 // ══ THE HEART ═════════════════════════════════════════════════

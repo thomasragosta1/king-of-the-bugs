@@ -930,6 +930,7 @@ const inLight=(p,e)=>{const y=e.py+10,d=p.py+12-y;return d>0&&Math.abs(p.px-e.px
 const parcelling=()=>Q('c12_belt'),TELL=[8,34],BACK=40,TELL2=[8,28],SEES=14;   // frames: the "?" before a look, sometimes hardly any · between two looks, and the "?" in there · before moving counts
 const GAP=[45,130],GAP2=[50,95],AGAIN=.45;   // between looks in the first half and in the second · how often he looks once more there
 const squint=(st,n)=>{SQ.st=st;SQ.t=0;SQ.for=n;SQ.look=st==='look';};
+const onDuty=()=>{squint('walk',90);Object.assign(SQ,{seat:'',sneezed:true,twice:false,said:{}});};   // on the way in, and for a save
 function squinting(e,p){
   const lit=()=>p.y>=26&&inLight(p,e),t=++SQ.t;if(SQ.seat&&byPile(p))SQ.seat='';   // seat: where out in the open he has found a box since the last pile
   if(SQ.st==='walk'){const d=p.x-e.x;if(e.moving)return;if(t===4&&Math.abs(d)<2||t>4&&Math.abs(d)>1&&t<SQ.for-14){World.tryStep(e,(d||(e.x>20?-1:1))>0?'right':'left',11,true);return;}e.dir='up';
@@ -1007,7 +1008,8 @@ defMap('sorting',{
   ],
   triggers:[{x:38,y:24,w:4,h:3,if:parcelling,run:unbox}],
   exits:[{x:2,y:28,w:1,h:1,to:'depot',at:'urn',dir:'left',if:over}],
-  onEnter:async s=>{squint('walk',90);SQ.seat='';SQ.sneezed=true;SQ.twice=false;if(!parcelling())return;s.rest('sorting',3,28,'right');s.place('player',3,28,'right');
+  onLoad(){onDuty();},
+  onEnter:async s=>{onDuty();if(!parcelling())return;s.rest('sorting',3,28,'right');s.place('player',3,28,'right');
     if(!flag('c12_lane')){setFlag('c12_lane');s.bars(true);await s.pan(18,24,50);await s.say('ch12_squint','Not one parcel has ever *walked* past *Squint*.');await s.camBack(30);s.bars(false);}},
 });
 for(const k of['nofollow','norun','walk'])Object.defineProperty(MAPS.sorting,k,{get:()=>Q('c12_belt')&&(k!=='walk'||14),configurable:true});   // a box has short legs
