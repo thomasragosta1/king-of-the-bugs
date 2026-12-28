@@ -1,9 +1,10 @@
 // tools/beam.js — plays the beam game on the spaceship (ch06_crane in js/chapters/ch06.js), hundreds of nights, with the real code and no browser.
-//   node tools/beam.js [--nights 400] [--seed 7] [--one good]     a minute. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
-//   clumsy, normal, good: see 25, 15, 9 frames late and aim 12, 6, 3 pixels off. They know the plan: how long he needs to get here, that he can be sent away, that he stops for a cow.
-//   plain: normal hands, but only looks how near he is and never sends him away. first try: holds the button over a parcel and hopes. hammer: twenty rhythms, standing and flying. no speed: "Timing hits" off, 90 frames late.
+//   node tools/beam.js [--nights 300] [--seed 7] [--one good]     two minutes. Prints what each player does and every goal with ok / WRONG; exit code 1 if one is missed
+//   1st: the first night, which is always the same field. new: holds the light on until he takes his camera out, and lets go 12 to 27 frames later. lets go: puts the light out in time, but has no plan. hopes: holds the button over a parcel and hopes.
+//   Everybody else plays dealt nights (--n 1). clumsy, normal, good: see 25, 15, 9 frames late and aim 12, 6, 3 pixels off. They know the plan: how long he needs to get here, that he can be sent away, that he stops for a cow.
+//   plain: normal hands, but only looks how near he is and never sends him away. careful: drops nothing. hammer: twenty rhythms, standing and flying. no speed: "Timing hits" off, 90 frames late.
 //   Each plays with the pad (left, right, the button) and with one finger on the picture, through Input, like a real thumb. The dice are the same every time; --seed throws them anew.
-//   --who normal,good: only them, and no goals. --one normal prints one night of that player, line by line. --set CAM=14,KICK=2 tries other numbers (BEAM in the chapter).
+//   --who normal,good: only them, and no goals. --one normal --i 3 --n 1 prints one night of that player, line by line (--n 0: the first one). --set CAM=20,KICK=2 tries other numbers (BEAM in the chapter).
 //   The page around it (newspaper, buttons, real fingers) is looked at in a browser: node tools/beam.js --page [--shots dir]
 const vm=require('vm'),fs=require('fs'),path=require('path'),A={};process.argv.slice(2).forEach((a,i,l)=>{if(a.startsWith('--'))A[a.slice(2)]=l[i+1]&&!l[i+1].startsWith('-')?l[i+1]:true;});
 const file=f=>path.join(__dirname,'../js',f+'.js');
@@ -94,7 +95,7 @@ async function page(){
         /** A mini game the way a chapter starts it */
         open(o){const q={r:null};S.mini('ch06_crane',o).then(r=>q.r=r);return q;},get s(){return Scenes.top;},
         /** Hold the light on until he takes his picture, or until the front page is up */
-        async caught(also){for(let i=0;i<900&&this.s.mode!=='page';i++){if(this.s.mode==='fly'){Input.press('a','touch');}else{Input.release('a');if(also)also();}await this.run();if(this.s.snap)Main.draw();}Input.release("a");await this.run(100);Main.draw();await this.run(2);Main.draw();return this.s.mode==='page';},
+        async caught(also){if(this.s.mode==='fly')await this.run(4);for(let i=0;i<900&&this.s.mode!=='page';i++){if(this.s.mode==='fly'){Input.press('a','touch');}else{Input.release('a');if(also)also();}await this.run();if(this.s.snap)Main.draw();}Input.release("a");await this.run(100);Main.draw();await this.run(2);Main.draw();return this.s.mode==='page';},
         /** Plays with real fingers until it has won. Gives back the nights it took */
         async play(i){const P={late:9,off:3,margin:-4,greed:3,slip:.03,lean:.8,ease:.55};for(let n=1;n<9;n++){const s=this.s,w=s.w,r=seeded(i*31+n),think=brain(P,w,s.rules,r);while(!w.over){const[to,on]=think();this.finger(to===null&&!on?null:Math.round((to===null?w.x:to)*2));await this.run();}this.finger(null);if(w.over==='win')return n;await this.run(120);Main.draw();await this.tap(130,400);}return 0;}};
     },'window.reach='+reach.toString()+';window.hides='+hides.toString()+';window.brain='+brain.toString());return p;};
