@@ -196,7 +196,7 @@ async function caught9(s){const id=G.map,n=(flag('c9_woke')||0)+1;setFlag('c9_wo
   await s.say('hush9',World.t-(C9.ran||-999)<150?'(Were you *running?* In *shoes?*)':WOKE[(n-1+id.length)%WOKE.length]);C9.bang=null;
   await home9(s);}
 async function home9(s){await s.fadeOut(12,'#0c0c20','iris');const d=C9.door||World.map.start;s.place('player',d[0],d[1],d[2]||'up');C9.fresh=true;await s.wait(10);await s.fadeIn(12,'iris');}
-/** Three Zs: they climb while the sleeper breathes out, and sink back to the nose while he breathes in. */
+/** Three Zs, on top of the dark (drawLit), because they are all there is to go by: they climb while the sleeper breathes out, and sink back to the nose while he breathes in. */
 function zs9(X,o){const b=breath9(o),x0=o.x*TS+15,y0=o.y*TS-15;for(let i=2;i>=0;i--){const u=b.hold?(i?0:.12):(b.out?b.k*1.35:(1-b.k)*1.2)-i*.3;if(u<=0)continue;const v=Math.min(1,u),n=3+Math.round(v*5),x=Math.round(x0+v*11+Math.sin(v*7)*2+(b.hold?Math.sin(C9.bt)*.9:0)),y=Math.round(y0-v*20);
   const Z=(e,c)=>{X.fillStyle=c;X.fillRect(x-e,y-e,n+e*2,1+e*2);X.fillRect(x-e,y+n-1-e,n+e*2,1+e*2);for(let k=1;k<n-1;k++)X.fillRect(x+n-1-k-e,y+k-e,1+e*2,1+e*2);};Z(1,'#1c2038');Z(0,b.out?'#fffbe0':'#8c9cd0');}
   if(b.hold&&!(C9.who===o&&C9.v>.2))drawBubble(X,o.x*TS+8,o.y*TS-24,'...',C9.bt);}
@@ -356,7 +356,7 @@ defMap('swatlobby',{
     {id:'recep9',x:11,y:19,dir:'down',noturn:true,talk:async s=>{setFlag('c9_recep');await s.say('recep9',G.quest==='c9_lobby'?'Zzz... elevator\'s straight back... all the way north... the *left* one... zzz.':'...please hold... *zzz*.');}},
   ],
   exits:[{x:11,y:26,w:2,h:1,to:'mushicity',at:'tower',dir:'down',fixed:true}],
-  update:update9,onStep:step9,drawOver(X,cx,cy,t){draw9(X,cx,cy,t);if(t%200<130&&!flag('gameDone'))drawBubble(X,11*TS+8,19*TS-20,'zzz',t);},
+  update:update9,onStep:step9,drawLit:draw9,drawOver(X,cx,cy,t){if(t%200<130&&!flag('gameDone'))drawBubble(X,11*TS+8,19*TS-20,'zzz',t);},
   lights(glow){glow(12*TS,23*TS,70,'#b0c4f0',.6);glow(9*TS+8,2*TS,40,'#e0f0ff',.8);},
   onEnter:async s=>{
     if(!flag('gameDone'))setFlag('noTravel');s.rest('swatlobby',11,24,'up');if(flag('c9_in'))return;
@@ -521,7 +521,7 @@ defMap('swatoffice',{
     {id:'polly9',x:13,y:20,dir:'right',talk:s=>polly(s)},
   ],
   triggers:[{x:10,y:9,w:1,h:3,if:'!c9_ride',run:async s=>{setFlag('c9_hall');await s.say('osbert9',L4('*You can\'t WALK down there!* It *squeaks!* Come here!','*NOT ON FOOT!* This machine\'s got a *seat*, you know!'));await s.walk('player','l1');s.face('player','left');}}],
-  update:update9,onStep:step9,drawOver:draw9,
+  update:update9,onStep:step9,drawLit:draw9,
   lights(glow){glow(17*TS,20*TS,54,'#ffe0b0',.8);glow(28*TS,2*TS,44,'#e0f0ff',.8);glow(2*TS,2*TS,44,'#e0f0ff',.8);glow(14*TS,3*TS,56,'#ffe8c0',.7);},
   onEnter:async s=>{s.rest('swatoffice',G.x,G.y,'down');if(flag('c9_27'))return;setFlag('c9_27');await s.read('Everybody\'s asleep at their desks. Somebody has *tucked in* the computers.');
     s.shake(3,12);s.sfx('horn');for(const o of sleepers9())o.hurt=true;await s.say('osbert9','*EVENING!* OVER HERE! BY THE *RED* MACHINE!');for(const o of sleepers9())o.hurt=false;if(G.quest!=='c9_office')await s.quest('c9_office');},
@@ -646,7 +646,7 @@ defMap('swatlabs',{
   ],
   triggers:[{x:30,y:11,w:1,h:2,if:()=>flag('c9_lever')&&!flag('c9_dn'),run:s=>duo9(s)}],
   wild:{n:4,terrain:'tall',list:[['luna',37,38,5],['treehopper',36,38,8],['glowworm',36,38,8],['lacewing',36,38,8],['jewel',37,38,4],['hercules',38,39,1]]},
-  update:update9,onStep:step9,drawOver:draw9,
+  update:update9,onStep:step9,drawLit:draw9,
   lights(glow,t){for(const[id,x,y]of JARS)if(!flag('c9_jar_'+id))glow(x*TS+8,y*TS,60,'#90ffe0',.8);if(flag('c9_lever')){glow(21*TS,9*TS,130+Math.sin(t*.04)*14,'#ffe8a0',.9);}glow(6*TS,19*TS,96,'#c8ffd8',.9);glow(33*TS,8*TS,66,'#ffd8b0',.9);glow(33*TS,2*TS,40,'#e0f0ff',.8);},
   onEnter:async s=>{s.rest('swatlabs',G.x,G.y,'down');if(flag('c9_39'))return;
     s.bars(true);s.music(null);await s.wait(12);C9.read={};C9.put=0;await s.read('Thousands of bugs, and not one *sound*.');setFlag('c9_39');s.mapMusic();s.bars(false);if(G.quest!=='c9_jars')await s.quest('c9_jars');},

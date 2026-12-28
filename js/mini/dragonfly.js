@@ -19,7 +19,7 @@
   const BW=272,BH=250,buf=makeCanvas(BW,BH),bg=buf.getContext('2d');
   const WALL=72,DP=60,FAR=960,SPEED=7.4,TAU=Math.PI*2;
   const CHASE=44,PULL=.65;             // a finger is followed over this many pixels, and with this much of the speed of the pad
-  const GAP=42,TELL=16;               // frames between two nets, and how long before each the drone's eye goes red
+  const GAP=36,TELL=14;               // frames between two nets, and how long before each the drone's eye goes red
   const COL=[-36,-18,0,18,36],ROW=[22,41,60,79],ROOF=310,EDGE=-620;
   // Weather per section: haze the city fades into, sky from top to horizon, neon tubes.
   const SETS=[
@@ -175,7 +175,7 @@
     },
     get safe(){return this.roll>0||this.boost>0;},
     /** hard: something you can't roll out of the way of, because it isn't after you. It just stands there. */
-    struck(x,y,word,hard){if(hard?this.boost>0:this.safe){if(this.roll>0){this.rolls++;this.link();this.gain(60,x,y-24,'#90e8ff','ROLLED IT!');Sfx('timing_perfect');}return;}if(this.hurt(x,y,word)){this.inv=90;Sfx('zap');for(let i=0;i<3&&this.swarm.length>4;i++){const s=this.swarm.pop();this.burst(s.x,s.y,3,{c:[FREED[s.n][0]],v:2,g:0});}}},
+    struck(x,y,word,hard){if(hard?this.boost>0:this.safe){if(this.roll>0){this.rolls++;this.link();this.gain(60,x,y-24,'#90e8ff','ROLLED IT!');Sfx('timing_perfect');}return;}if(this.hurt(x,y,word)){this.inv=150;Sfx('zap');for(let i=0;i<3&&this.swarm.length>4;i++){const s=this.swarm.pop();this.burst(s.x,s.y,3,{c:[FREED[s.n][0]],v:2,g:0});}}},
     close(x,y){if(this.inv>0||this.safe)return;this.gain(20,x,y-24,'#c8d8ff','CLOSE!');Sfx('whoosh',{r:1.4});},
     beamX(o){return Math.sin(this.clk*.026*this.slow+o.ph)*42;},
     /** A SWATCO drone hangs ahead and lobs nets at wherever you were. */

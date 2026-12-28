@@ -8,7 +8,8 @@
 // the second does), and the same page comes out of the printer with the
 // symbols swapped round. Nobody says why it was wrong:
 // the stamp it clashes with trembles, if there is one. After a torn page NAV
-// wanders by and stamps one box; after the third he offers to stamp them all.
+// wanders by and stamps one box; when the same page has torn three times he
+// offers to stamp all of it.
 //   Scenes.push('sudoku',{must:true}) → {win,score,max}
 // Customs (the rules, no drawing) is global so tests can check the pages.
 // ─────────────────────────────────────────────────────────────
@@ -59,7 +60,7 @@ const Customs=(()=>{
 
 (()=>{
   const{SYMS,PAGES}=Customs,SCOPE='sudoku';
-  const SHEET=[8,6,302,310],COL=318,COLW=154,RIP=63,LAST=3; // RIP: where the page rips, a line across it. LAST: torn pages before NAV offers to do the rest
+  const SHEET=[8,6,302,310],COL=318,COLW=154,RIP=63,LAST=3; // RIP: where the page rips, a line across it. LAST: how often the same page tears before NAV offers to do the rest of it
   const HM=[['It *bounced*.','*Hm.*','It didn\'t like that.'],['*Gently.*','It\'s hanging by a *corner*.','Stop. *Breathe.*']]; // ENG, at the first and the second rip
   const VOIDED=[['eng','We have *more*. We have *all* of them.'],['cmd','That page was older than *Saturn*.'],['eng','I liked that one.']];
   const LOST=['I\'m lost. Does this go *here?*','This isn\'t the *bathroom*.'];
@@ -92,7 +93,7 @@ const Customs=(()=>{
       this.load(0);this.setMode('print');Music('sudoku');},
     leave(){if(World.map)S.mapMusic();},
     /** again: the same page once more, after it tore */
-    load(k,again){if(!again)this.mess=0;this.k=k;this.p=Customs.load(k,again?this.torn%(PAGES[k].rows.length-1)+1:0);this.born=this.p.g.map(()=>-99);this.blots={};this.filled=0;this.sel=this.p.g.indexOf(-1);this.wrong=this.rip=0;this.flash=null;},
+    load(k,again){if(!again)this.mess=this.here=0;this.k=k;this.p=Customs.load(k,again?this.torn%(PAGES[k].rows.length-1)+1:0);this.born=this.p.g.map(()=>-99);this.blots={};this.filled=0;this.sel=this.p.g.indexOf(-1);this.wrong=this.rip=0;this.flash=null;},
     setMode(m){this.mode=m;this.mt=0;},
     get lastPage(){return this.k===PAGES.length-1;},
     get playing(){return this.mode==='play'||this.mode==='pick';},
@@ -109,7 +110,7 @@ const Customs=(()=>{
     stamp(v){const p=this.p,i=this.sel;if(p.g[i]>=0){Sfx('deny');return;}
       this.lastStamp=v;this.stamped=true;this.setMode('play');this.select(i);const no=Customs.clash(p,i,v);if(!no){this.place(i,v);return;}
       this.flash={i,v,cells:no,t:0};this.blots[i]=1+(this.wrongs++&1);this.mess+=5;Sfx('bounce',{r:.8});Sfx('paper',{r:.55});Input.buzz(30);Fx.shake(3,8);
-      if(++this.wrong>=this.p.d.rips){this.torn++;this.mess+=10;this.setMode('void');this.queue=[];}else this.say([['eng',HM[this.p.d.rips-this.wrong>1?0:1][this.hm++%3]]]);},
+      if(++this.wrong>=this.p.d.rips){this.torn++;this.here++;this.mess+=10;this.setMode('void');this.queue=[];}else this.say([['eng',HM[this.p.d.rips-this.wrong>1?0:1][this.hm++%3]]]);},
     place(i,v){const p=this.p,at=p.d.at[this.filled+1],nav=this.mode==='nav';p.g[i]=v;this.born[i]=this.t;this.filled++;delete this.blots[i];Sfx('stamp');Input.buzz(18);
       if(this.filled===p.blanks){this.setMode('done');this.hop=70;this.score+=Math.max(10,100-this.mess);this.say(nav?[['eng','He *finished* it. By being *lost*.']]:p.d.done);}
       else if(at&&!nav&&!this.said[at[0][1]]){this.said[at[0][1]]=1;this.say(at);}},
@@ -123,9 +124,9 @@ const Customs=(()=>{
       if(this.playing)this.updatePage(id,back,hintA||Input.held('a'));else this['update_'+this.mode](id==='go'||back,go);
     },
     update_print(){if(this.mt===1){Sfx('paper',{r:.7});if(!this.mess)this.say(this.p.d.open);}if(this.mt<(this.mess?32:44))return;
-      if(!this.mess){this.setMode('play');this.select(this.sel);}else if(this.torn>=LAST)this.ask();else this.letNav(false);},
+      if(!this.mess){this.setMode('play');this.select(this.sel);}else if(this.here>=LAST)this.ask();else this.letNav(false);},
     letNav(all){this.all=all;this.setMode('nav');this.say([['nav',all?'I took a wrong turn. I\'m *inside* the form.':LOST[(this.torn-1)%LOST.length]]]);},
-    /** After the third torn page he offers. Whoever only presses A says no. */
+    /** The third time the same page has torn he offers. Whoever only presses A says no. */
     async ask(){this.setMode('ask');const c=await Dialog.choose('nav','I think I can get out *through the form*. May I?',['I can do this','After you'],{cancel:0});if(Scenes.top===this)this.letNav(c===1);},
     update_ask(){},
     /** NAV wanders over the page. He leaves one stamp behind, or every single one. */

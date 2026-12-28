@@ -151,7 +151,7 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 1. Very solemn aliens. Very solemn prophecy. Then CMD's clipboard slips and it's a **delivery form**. The whole mystical act is a customer service script.
 2. The reveal, played as a sales meeting: 419 million years, one parcel, wrong planet. Crop circles. "Who is in charge down there?" There is a fourth chair, dusty, labelled DOC. "We don't talk about DOC."
 3. Prove you can speak for Earth: fight the **ALIEN TRIO** → **INTERGALACTIC JUMPING BEAN**.
-4. Fill in the customs form (symbol sudoku, three pages). The paper is thin: every wrong stamp rips it further, the third one tears the page in two (on page three the second), and the page starts again with other symbols. NAV stamps a box after each torn page, and after three he asks to finish it. No one has ever completed it. The ship is so surprised it processes it at once: *DELIVERY IN PROGRESS*. It falls out of the sky.
+4. Fill in the customs form (symbol sudoku, three pages). The paper is thin: every wrong stamp rips it further, the third one tears the page in two (on page three the second), and the page starts again with other symbols. NAV stamps a box after each torn page, and when the same page has torn three times he asks to finish it. No one has ever completed it. The ship is so surprised it processes it at once: *DELIVERY IN PROGRESS*. It falls out of the sky.
 
 **Ch 7 · DUST** (29–33) — maps: `wreckage`, `joadsrest`, `antlionpit`
 1. Joad and Steinbeck the camel find you. The camel has already fixed your arm.

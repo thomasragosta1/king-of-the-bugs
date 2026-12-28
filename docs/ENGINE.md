@@ -61,7 +61,8 @@ defMap('mosswick',{
   onLoad(){...},                               // after Continue on the title screen (onEnter does not run then): put back anything that only lives in memory
   quiet:()=>!flag('woodsQuietBeaten'),         // colour and music drained
   backdrop(X,cx,cy,t){...},                    // parallax behind ' ' void tiles, in world px, screen space
-  drawUnder(X,cx,cy,t){}, drawOver(X,cx,cy,t){} // world space
+  drawUnder(X,cx,cy,t){}, drawOver(X,cx,cy,t){}, // world space
+  drawLit(X,cx,cy,t){}                         // the same, but on top of the darkness of a dark map: for something you have to see
 });
 ```
 Terrain characters: `.` ground `,` tall grass (wild bugs) `*` flowers `=` path `s` sand `m` mud `g` moss `i` mycelium `~` water (solid) `:` shallow (you can walk in it: the player gets waders, swimming bugs live here) `%` goo `b` planks (walk over water) `-` paving `r` road `_` floor `"` second floor `c` rug `e` metal `^` cliff/raised rock (solid, gets a front face at its bottom edge) `#` interior wall (solid; the bottom ~26px show as a wall face, so make back walls 2 rows thick) `v` ledge (jump down only) ` ` void. Objects: `T` tree `t` bush `o` rock `f` fence `h` hedge.
