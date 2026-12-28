@@ -55,19 +55,7 @@ jobs:
         run: ios/ci/xcode.sh
 
       - name: Build the app and its tests
-        run: |
-          UDID=$(python3 ios/ci/simulator.py "${{ matrix.size }}")
-          # Without this the simulator thinks it has a real keyboard, and never shows the one on the screen
-          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
-          xcrun simctl boot "$UDID" 2>/dev/null || true
-          set +e
-          xcodebuild build-for-testing \
-            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/build" \
-            KB_SITE="$KB_SITE" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee "$RUNNER_TEMP/build.log" \
-            | grep --line-buffered -E "(error|warning): |TEST BUILD"
-          STATUS=${PIPESTATUS[0]}
-          [ "$STATUS" = 0 ] || tail -80 "$RUNNER_TEMP/build.log"
-          exit $STATUS
+        run: ios/ci/build.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}")"
 
       - name: Wait until the Mac is calm
         run: |
@@ -75,25 +63,7 @@ jobs:
           ios/ci/calm.sh
 
       - name: Tests
-        run: |
-          UDID=$(python3 ios/ci/simulator.py "${{ matrix.size }}")
-          mkdir -p "$RUNNER_TEMP/pictures"
-          set +e
-          TEST_RUNNER_SHOTS="$RUNNER_TEMP/pictures" xcodebuild test-without-building \
-            -project ios/KingOfTheBugs.xcodeproj -scheme KingOfTheBugs -destination "id=$UDID" \
-            -derivedDataPath "$RUNNER_TEMP/build" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" 2>&1 | tee "$RUNNER_TEMP/test.log" \
-            | grep --line-buffered -E "(error|warning): |PROBE|STORY|Test [Cc]ase .*(passed|failed|skipped)|Restarting after|Terminating app|TEST (EXECUTE )?(SUCCEEDED|FAILED)"
-          STATUS=${PIPESTATUS[0]}
-          echo "PROBE the Mac after the tests: $(uptime | sed 's/.*load/load/')"
-          if [ "$STATUS" != 0 ]; then
-            echo "---- crash reports ----"
-            for f in $(ls -t ~/Library/Logs/DiagnosticReports/*{KingOfTheBugs,WebKit}* 2>/dev/null | head -3); do echo "== $f"; head -c 20000 "$f"; done
-            echo "---- what the app wrote ----"
-            xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'subsystem BEGINSWITH "com.kingofthebugs"' 2>/dev/null | grep "\[com.kingofthebugs" | tail -60 | cut -c1-400
-            echo "---- why a page ended ----"; ios/ci/why.sh "$UDID"
-            echo "---- the end of the log ----"; tail -80 "$RUNNER_TEMP/test.log"
-          fi
-          exit $STATUS
+        run: ios/ci/test.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}")"
 
       - name: Film the launch
         run: ios/ci/launch.sh "$(python3 ios/ci/simulator.py "${{ matrix.size }}")" "$RUNNER_TEMP/pictures"

@@ -161,7 +161,7 @@ defObj('ch08b_frame',{w:2,h:1,solid:false,oy:-3,size:[36,32],art(p,o){const g=ra
   if(k==='doctor'){p.rect(4,19,28,7,'#888088');p.gpoly([[9,25],[10,14],[17,14],[18,25]],ramp('#f4f6fa'));p.ball(13.5,10,3.4,4,'#ead0b0');p.rect(10,6,7,2,'#4a4654');p.rect(10,9,7,2,'#16121c');p.limb([[21,24],[29,23]],2.4,2,'#c86050');p.ball(30,22,2.2,2.2,'#d8a078');p.rect(18,18,5,3,'#f4f6fa');p.rect(22,17,3,3,'#f8f8f0');}
   if(k==='many')for(let j=0;j<4;j++)for(let i=0;i<6;i++){const q=(i*7+j*5)%6;p.rect(5+i*4.6,5+j*5.2,4,4.4,['#e8d8b8','#d8c8e0','#c8d8e0'][q%3]);p.ball(6.6+i*4.6,7.4+j*5.2,1,1.2,['#c88858','#8a5638','#f0c8a0'][q%3]);p.set(6+i*4.6,5+j*5.2,['#a83848','#4868b0','#58a058'][(q+j)%3]);}
   if(k==='names'){for(let j=0;j<7;j++){const w=[18,22,14,20,9,24,12][j];p.rect(6,6+j*2.8,w,1,'#584868');if(j%2===0)p.rect(5,6+j*2.8,w+2,1,'#c84858');}}
-  if(k==='you'){for(let i=0;i<8;i++){const a=i*.785;p.poly([[18,15],[18+Math.cos(a)*22,15+Math.sin(a)*22],[18+Math.cos(a+.35)*22,15+Math.sin(a+.35)*22]],'#8c2848');}p.rect(4,4,28,1,g[4]);p.gpoly([[12,25],[13,18],[23,18],[24,25]],ramp('#d84848'));p.ball(18,13,4.4,5,'#f4c49c');p.rect(13,7,10,3,'#e03c30');p.rect(12,10,5,1,'#e03c30');p.set(16,13,'#302030');p.set(20,13,'#302030');p.rect(16,16,4,1,'#a04840');p.limb([[23,19],[28,12]],1.8,1.6,'#d84848');p.limb([[13,19],[8,12]],1.8,1.6,'#d84848');}
+  if(k==='you'){const her=Chars.whoIs()==='girl';for(let i=0;i<8;i++){const a=i*.785;p.poly([[18,15],[18+Math.cos(a)*22,15+Math.sin(a)*22],[18+Math.cos(a+.35)*22,15+Math.sin(a+.35)*22]],'#8c2848');}p.rect(4,4,28,1,g[4]);if(her){p.limb([[24,9],[28,9],[30,14],[29,22]],2.4,1.4,ramp('#383a66'));p.rect(23,8,2,3,'#f8c838');}p.gpoly([[12,25],[13,18],[23,18],[24,25]],ramp('#d84848'));p.ball(18,13,4.4,5,her?'#ecb68c':'#f4c49c');if(her){p.rect(13,10,2,6,'#383a66');p.rect(21,10,2,6,'#383a66');}p.rect(13,7,10,3,'#e03c30');p.rect(12,10,5,1,'#e03c30');p.set(16,13,'#302030');p.set(20,13,'#302030');p.rect(16,16,4,1,'#a04840');p.limb([[23,19],[28,12]],1.8,1.6,'#d84848');p.limb([[13,19],[8,12]],1.8,1.6,'#d84848');}
   if(k==='vacant'){px(p,'KING OF',18,7,'#ffe080',.5);px(p,'ALL BUGS',18,13,'#ffe080',.5);p.rect(8,20,20,4,'#c8bcd8');p.rect(10,21,16,2,'#30244c');}
   p.outline();}});
 /** A vending machine, pinned, with a plaque */
@@ -342,7 +342,7 @@ function tickPose(q){
   p.z=.01;p.vz=3;Sfx('hop');Sfx('crowd',{r:.9+q.used.size*.12});World.burst(X0,Y0-10,'star',9);HYPE.to=1;
   if(d==='up'){RING.flames=50;Sfx('explode',{v:.6});Fx.shake(4,18);wave();}else{HYPE.side={d,t:World.t};for(let i=0;i<5;i++)World.burst((d==='left'?rint(5,11):rint(24,30))*16,rint(12,21)*16,pick(['heart','note','star']),3,{v:1,g:-.01,life:44});}
 }
-async function pose(s){RING.pose={t:0,idle:0,busy:0,used:new Set()};while(RING.pose&&!RING.pose.done)await s.wait(1);RING.pose=null;await s.wait(40);}
+async function pose(s){RING.pose={t:0,idle:0,busy:0,used:new Set()};while(RING.pose&&!RING.pose.done)await s.wait(1);RING.pose=null;await s.wait(20);}
 /** The four arrows round your feet while you do it */
 function poseKeys(g,q){
   const p=World.player,X0=Math.round(p.px+8),Y0=Math.round(p.py+4);if(q.nap||q.busy>20)return;
@@ -376,13 +376,13 @@ async function curtainUp(s,k){
 }
 /** You come out. How is up to you: you did tell Tango. */
 async function yourEntrance(s,k){
-  const st=flag('c8b_ent')||1,p='player';s.place(p,17,9,'down');s.hide(p,false);await s.pan(17,10,20);
-  if(st===1){RING.flames=k===1?120:70;s.sfx('explode');s.shake(3,20);s.flash('#ffb040',10);tron({m:'name',b:'player',t:splitName(),c:'#6c1c1c',d:'#a83828'});RING.spot=p;World.cam.follow=true;await s.walk(p,'d4',{speed:k===1?16:11});}
-  if(st===2){tron({m:'name',b:'player',t:splitName(),c:'#6c4c1c',d:'#a87c30'});s.spawn({id:'ride',sprite:'camel',x:17,y:9,dir:'down'});const e=World.ent(p);RING.hold.player=11;RING.spot=p;World.cam.follow=true;HYPE.to=.6;
-    for(let i=0;i<4;i++){await s.all(s.walk('ride','d1',{speed:k===1?18:12,ghost:true}),s.walk(p,'d1',{speed:k===1?18:12,ghost:true}));s.sfx('hop',{v:.4,r:.6});}if(k===1){await s.emote('ride','...',30);await s.say(MO,'Is that a *camel?*');await s.say(BA,'It\'s the best *day of my LIFE*, Maureen!');}}
-  if(st===3){tron({m:'word',t:'...',k:6});await s.wait(k===1?90:30);s.place(p,15,17,'right');s.hide(p,false);await s.pan(16,17,1);RING.spot=p;s.sfx('click');await s.wait(k===1?60:20);await s.emote(p,'zzz',k===1?60:24);if(k===1){await s.say(BA,'(They were in the ring the *whole time*, Maureen.)');await s.say(MO,'(That\'s the scariest thing I\'ve ever seen.)');}tron({m:'name',b:'player',t:splitName()});World.cam.follow=true;return;}
-  if(st===2){const e=World.ent(p);delete RING.hold.player;await s.all(s.jump(p,3.4),s.walk(p,'d2',{ghost:true,speed:12}));e.z=0;s.sfx('thud');await s.walk('ride','u4',{ghost:true,speed:7});s.despawn('ride');}else{await s.all(s.jump(p,3.4),s.walk(p,'d2',{ghost:true,speed:12}));s.sfx('thud');}
-  await s.walk(p,'l2 d2',{ghost:true});s.face(p,'right');
+  const st=flag('c8b_ent')||1,p='player',n=k===1?4:2;s.place(p,17,13-n,'down');s.hide(p,false);await s.pan(17,k===1?10:12,16);
+  if(st===1){RING.flames=k===1?120:70;s.sfx('explode');s.shake(3,20);s.flash('#ffb040',10);tron({m:'name',b:'player',t:splitName(),c:'#6c1c1c',d:'#a83828'});RING.spot=p;World.cam.follow=true;await s.walk(p,'d'+n,{speed:k===1?14:11});}
+  if(st===2){tron({m:'name',b:'player',t:splitName(),c:'#6c4c1c',d:'#a87c30'});s.spawn({id:'ride',sprite:'camel',x:17,y:13-n,dir:'down'});const e=World.ent(p);RING.hold.player=11;RING.spot=p;World.cam.follow=true;HYPE.to=.6;
+    for(let i=0;i<n;i++){await s.all(s.walk('ride','d1',{speed:k===1?16:12,ghost:true}),s.walk(p,'d1',{speed:k===1?16:12,ghost:true}));s.sfx('hop',{v:.4,r:.6});}if(k===1)await s.say(MO,'Is that a *camel*, Barry?');}
+  if(st===3){tron({m:'word',t:'...',k:6});await s.wait(k===1?50:24);s.place(p,15,17,'right');s.hide(p,false);await s.pan(16,17,1);RING.spot=p;s.sfx('click');await s.emote(p,'zzz',k===1?50:24);if(k===1)await s.say(BA,'(They were in the ring the *whole time*, Maureen.)');tron({m:'name',b:'player',t:splitName()});World.cam.follow=true;return;}
+  if(st===2){const e=World.ent(p);delete RING.hold.player;await s.all(s.jump(p,3.4),s.walk(p,'d2',{ghost:true,speed:12}));e.z=0;s.sfx('thud');await s.walk('ride','u'+n,{ghost:true,speed:7});s.despawn('ride');}else{await s.all(s.jump(p,3.4),s.walk(p,'d2',{ghost:true,speed:12}));s.sfx('thud');}
+  await s.walk(p,'l2 d2',{ghost:true,speed:8});s.face(p,'right');
 }
 const splitName=()=>{const w=ringName().split(' ');return w.length>2?w.slice(0,-1).join(' ')+'|'+w[w.length-1]:w.join('|');};
 const vs=(b,t)=>tron({m:'vs',a:'player',b,t});
@@ -395,125 +395,85 @@ async function quick(s,k,id,sprite,lines){
 async function backstage(s){await s.fadeOut(16);const w=World.player;resetRing();w.z=0;w.vz=0;await s.warp('domelocker','ring',undefined,'down','none');World.banner=null;s.heal();s.bars(false);s.save();await s.fadeIn(16);s.mapMusic();}
 
 // ═══ SIGNING UP ══════════════════════════════════════════════
-const noRing=s=>s.say('d_dolores',tonight()&&!flag('c8b_met')?'That door\'s for *fans*, hon. Want to be a *fighter?* Come sign up at my desk.':tonight()||flag('gameDone')?'That door\'s for *fans*, hon. Fighters use the one on the *top left*.':'Nobody goes in until the bell rings. It\'s a *beautiful* bell. You\'ll know it.');
-const noLocker=s=>s.say('d_dolores',!flag('c8b_met')?'*Fighters* only, hon. Are you a fighter? Come sign up at my *desk*.':'I can\'t let you in without a *name*. Try the *top right* door, the one that says *CHAMPS*.');
-function bracketText(){const n=rounds();if(!flag('c8b_in')&&!flag('c8b_name'))return['*TONIGHT:* Four fighters, one ring, no refunds.','There\'s an empty space at the bottom. Somebody has written *"ANYONE??"* in it.'];return[['*TONIGHT.* Round one: *THE DENTIST*. Then *LA TORMENTA*. Then *THE MANAGEMENT*.','And then, in gold paint, *EL REY*.'],'The Dentist is crossed out. Somebody has drawn a *bandage* on him.','Two down. Next: *THE MANAGEMENT*. His name is in a very *sensible* font.','Three down. Only the gold one is left.','*KING OF ALL BUGS: VACANT.* They had to buy a new pen.'][n];}
+const noRing=s=>s.say('d_dolores',tonight()&&!flag('c8b_met')?'That door\'s for *fans*, hon. *Fighters* sign up at my desk.':tonight()||flag('gameDone')?'That door\'s for *fans*, hon. Fighters use the one on the *top left*.':'Not until the bell rings, hon. It\'s a *beautiful* bell.');
+const noLocker=s=>s.say('d_dolores',!flag('c8b_met')?'*Fighters* only, hon. Sign up at my *desk*.':'No *name*, no door. Try the *top right* one, hon. It says *CHAMPS*.');
+function bracketText(){const n=rounds();if(!flag('c8b_in')&&!flag('c8b_name'))return'*TONIGHT:* Four fighters, no refunds. By the empty space somebody has written *"ANYONE??"*';return['*TONIGHT:* *THE DENTIST*. *LA TORMENTA*. *THE MANAGEMENT*. Then, in gold paint: *EL REY*.','The Dentist is crossed out. Somebody has drawn a *bandage* on him.','Two down. *THE MANAGEMENT* is next, in a very *sensible* font.','Three down. Only the *gold* one is left.','*KING OF ALL BUGS: VACANT.* They had to buy a new pen.'][n];}
 async function doloresTalk(s){
-  if(flag('gameDone'))return champDesk(s);
-  if(!questReached('c8_dome'))return s.say('d_dolores',['Sold out until *Thursday*, hon.','It\'s always Thursday.']);
-  if(!tonight()){await s.say('d_dolores',G.quest==='c8_lab'?'Go tell your friends at the *lab*, hon! *East* end of the street.':L4(['We\'ve never had a night with *no king* before.','We had to order a smaller plaque.'],['It\'s quiet out there tonight. I can hear the *elevator*.','We don\'t *have* an elevator.'],['The phone won\'t stop ringing! They all want to be *king!*','I told them to get in line. Forty of them. All in *capes*.']));return;}
-  if(!flag('c8b_met')){
-    const c=await s.choose('d_dolores','Evening, hon. Fighter or *fan?*',['Fighter','Fan']);
-    if(c===1){await s.say('d_dolores',['The fan seats sold out by *lunchtime*.','I still have one spot for a *fighter*. Nobody ever wants that one. I can\'t imagine why.']);if(!await s.yes('d_dolores','So. Fighter?','Fighter','I\'ll think about it'))return;}
-    s.face('player','up');await s.emote('d_dolores','...',50);await s.say('d_dolores',['*You.*','Okay, hon. I\'ll get the small form.']);
-    await s.say('d_dolores',['Three rounds, then *El Rey*. Win them all and you get the belt, the title and a *parking space*.','What\'s your name? Not your *real* name. A *ring* name.']);
-    await s.say('d_dolores',['It can\'t be one we\'ve had before. Those are all on the wall in the *Hall of Champions*.','*Top right* door, the one that says *CHAMPS*. Take your time. The bell\'s in ten minutes.']);setFlag('c8b_met');s.sfx('ding');return;}
-  if(!flag('c8b_name')){await s.say('d_dolores',['Go to the *Hall of Champions*. *Top right* door. Find a name nobody\'s had.','Not *Steve*. We\'ve had eleven.']);return;}
-  await s.say('d_dolores',R5([`*${ringName()}*. Ooh. I got a shiver. The locker room's *top left*. The *FIGHTERS* door.`],['You *won?* Now I have to fix the board. I only brought one pen.','Back to the locker room, hon. *Top left.*'],['Two! People are asking who you *are!* I said it\'s on the *form*.','Back to the locker room, hon. *Top left.*'],['El Rey\'s next. I put your things in a paper bag, just in case.','Locker room\'s *top left*, hon.']));
+  const D='d_dolores';if(flag('gameDone'))return champDesk(s);
+  if(!questReached('c8_dome'))return s.say(D,'Sold out until *Thursday*, hon. It\'s always Thursday.');
+  if(!tonight())return s.say(D,G.quest==='c8_lab'?'Go tell your friends at the *lab*, hon! *East* end of the street.':L4('We\'ve never had a night with *no king* before. I had to order a smaller plaque.','It\'s quiet tonight. I can hear the *elevator*. We don\'t *have* an elevator.','Forty people called. They all want to be *king*. They\'re all in *capes*.'));
+  if(!flag('c8b_met')){await s.say(D,['A *fighter?* You? ...Okay, hon. I\'ll get the *small* form.','Beat all four for the title: *King of All Bugs*. First you need a *ring name*. *Hall of Champions*, *top right* door.']);setFlag('c8b_met');s.sfx('ding');return;}
+  if(!flag('c8b_name'))return s.say(D,'Get a *ring name*, hon. *Hall of Champions*, *top right* door. Not *Steve*. We\'ve had eleven.');
+  await s.say(D,R5(`*${ringName()}*. Ooh. I got a *shiver*. Locker room\'s *top left*, hon.`,'You *won?* I only brought one *pen*. Locker room\'s *top left*, hon.','*Two!* Now people are asking who you *are*. Locker room\'s *top left*, hon.','*El Rey*\'s next. I put your things in a paper bag, just in case. *Top left*, hon.'));
 }
 async function philTalk(s){
-  const me='d_phil';if(flag('gameDone')||afterTower()){await s.say(me,[`Foam finger? Mask? We do *yours* now. *${ringName()}*. The kids love it.`,'It\'s just a pillow with *eyeholes*.']);return;}
-  if(flag('c8b_won')){await s.say(me,['I\'ve got four thousand dish towels that say *EL REY, UNDEFEATED*.','I\'ve also got a marker, and a *long night*.']);return;}
-  if(flag('c8b_finger')){await s.say(me,R5('Masks, mugs, dish towels. If it holds still, he\'s *on* it.','Heard you won one! I\'ve started a mug. It\'s just a *question mark* so far.','I\'ve sold a mug with *you* on it! To your *opponent!*','If you beat him, I am *ruined*. Good luck, though!'));return;}
-  if(await s.yes(me,'Official EL REY *nectar!* Same stuff he drinks! Twelve coins, or free if you can do the *pose*.','Do the pose','No thanks')){World.player.dir='down';await s.jump('player',2.6);s.sfx('horn');s.burst('player','star',10);await s.wait(20);await s.say(me,['...','I\'ve seen it done *better*, and I\'ve seen it done by a *horse*. But you can have it.']);await s.give('nectar',2);setFlag('c8b_finger');}else await s.say(me,'Nobody wants to do the pose. *I* do the pose. I do it at *home*.');
+  const me='d_phil';if(flag('gameDone')||afterTower())return s.say(me,`We do *${ringName()}* masks now! It's a pillow with *eyeholes*.`);
+  if(flag('c8b_won'))return s.say(me,'I have four thousand dish towels that say *EL REY, UNDEFEATED*. And one *marker*.');
+  if(flag('c8b_finger'))return s.say(me,R5('Masks, mugs, dish towels. If it holds still, El Rey\'s *on* it.','I\'ve started a mug of you. So far it\'s just a *question mark*.','I sold a mug with *you* on it! To your *opponent!*','If you beat him, I\'m *ruined*. Good luck, though!'));
+  if(!await s.yes(me,'EL REY *nectar!* Free if you can do the *pose!*','Do the pose','No thanks'))return s.say(me,'I do the pose at *home*.');
+  World.player.dir='down';await s.jump('player',2.6);s.sfx('horn');s.burst('player','star',10);await s.wait(20);await s.say(me,'I\'ve seen a *horse* do it better. But you can have it.');await s.give('nectar',2);setFlag('c8b_finger');
 }
 /** Be El Rey, for one photograph. */
 async function cutTalk(s){
-  if(!await s.yes(null,'*BE EL REY!* There\'s a painted wrestler with a *hole* where the face goes.','Put your head in','Better not'))return;
-  const p=World.player;await s.walk('player',[21,10]);s.hide('player');RING.cut='player';s.sfx('pop');await s.wait(40);
-  for(;;){for(let i=0;i<3;i++){s.sfx('click');await s.wait(24);}s.flash('#ffffff',14);s.sfx('ding');await s.wait(20);const n=flag('c8b_photo')||0;setFlag('c8b_photo',n+1);
-    await s.read(['A photo slides out of a slot. You look *magnificent*. Your eyes are *closed*.','Your eyes are *closed* again.','You hold them open with your fingers. It\'s a very good photo of your *fingers*.','They\'re *open!* It\'s perfect! There\'s a *thumb* over it.'][n%4]);if(await s.choose(null,'*BE EL REY!*',['One more','That\'s enough'])!==0)break;}
+  const p=World.player;await s.walk('player',[21,10]);s.hide('player');RING.cut='player';s.sfx('pop');await s.wait(30);for(let i=0;i<3;i++){s.sfx('click');await s.wait(20);}s.flash('#ffffff',14);s.sfx('ding');await s.wait(16);const n=flag('c8b_photo')||0;setFlag('c8b_photo',n+1);
+  await s.read(['*BE EL REY!* A photo slides out. You look *magnificent*. Your eyes are *closed*.','Your eyes are *closed* again.','You held them open with your fingers. It\'s a very good photo of your *fingers*.','They\'re *open!* It\'s perfect! There\'s a *thumb* over it.'][n%4]);
   RING.cut=null;p.dir='down';s.hide('player',false);
 }
-async function fanTalk(s,i){
-  const id='d_fan'+(i===5?'x':i),w=i===5?'d_mum':id,A={
-    1:[L4(R5('*I\'m* his biggest fan. I\'ve been here since *Tuesday*.','Who\'s this *'+ringName()+'* everyone keeps talking about?','I\'m still his biggest fan. I just have a *second favorite* now.','I feel sick. I\'ve had nine hot dogs and I feel *sick*.','He got up and he *smiled!* Did you see? He\'s never smiled! It\'s a great *smile!*'),'Is it me, or did it get really *quiet?*','I\'m *your* biggest fan. I\'ve been here since Tuesday.')],
-    2:[L4(R5('No, *I\'m* his biggest fan. I was here on *Monday*.','I don\'t like the look of that new one. They keep *yawning*.','The new one\'s all right. I bought the *mug*.','Whatever happens, I was here on *Monday*.','I cried so hard my mask *shrank*.'),'I keep thinking I can hear singing. Then I *can\'t*.','I got here on *Monday*. Again.')],
-    3:[L4(R5('My sign says *REY*. I ran out of room for *EL*.','My sign says *WHO?* It isn\'t rude. I want to *know*.','I\'ve got a new sign! It says *OOH!*','I need a *bigger sign*.','Mom says I can only keep *one* sign. I\'m keeping *this* one.'),'My sign\'s blank. I couldn\'t *think* of anything.','My sign says *YOU*. That\'s *you!*')],
-    4:[L4(R5(['Is this the *dentist?*','They said a dentist was here tonight. I\'ve had this tooth since *May*.'],['He *was* here! He fixed my tooth, right through the ropes!','I\'ve never felt better. I still don\'t know what\'s *going on*.'],'I\'ve stopped asking. I\'ve got a *hot dog*.','I\'ve decided I *like* it here.','I came in for a filling and I got *hugged by a stranger*.'),'I thought I\'d wait here until it feels less... *quiet*.','I\'ve got a season ticket. And very good *teeth*.')],
-    5:[L4(R5('He wants to be a *wrestler*. Last week he wanted to be a *garbage truck*.','He\'s started *yawning* to be like you. It\'s bedtime. It\'s *perfect*.','He says you\'re his hero. Now he wants your costume. *Please* tell me it doesn\'t have horns.','I can\'t watch. I\'m *going* to watch.','He\'s asleep on his feet. So are you. It must be a *champion* thing.'),'We\'re going straight home tonight. I don\'t like it out there.','Every kid in his class sleeps through *math* now. Thank you for that.')]};
-  for(const l of boxes(A[i][0]))await s.say(w,l);
+async function fanTalk(s,i,e){
+  const id=i===5?'d_mum':'d_fan'+i;if(e&&e.def.trainer&&!flag('beat_'+id)&&cond(e.def.trainer.if))return World.trainerFight(s,e);
+  await s.say(id,[null,
+    L4(R5('*I\'m* his biggest fan. I\'ve been here since *Tuesday*.','I\'m still his biggest fan. I just have a *second favorite* now.','I\'m still his biggest fan. I just have a *second favorite* now.','I\'ve had nine hot dogs and I feel *sick*.','He *smiled!* He\'s never smiled! It\'s a great *smile!*'),'Is it me, or did it get really *quiet?*','I\'m *your* biggest fan. I\'ve been here since Tuesday.'),
+    L4(R5('No, *I\'m* his biggest fan. I was here on *Monday*.','I don\'t like the look of that new one. Always *yawning*.','The new one\'s all right. I bought the *mug*.','Whatever happens, I was here on *Monday*.','I cried so hard my mask *shrank*.'),'I keep thinking I can hear singing. Then I *can\'t*.','I got here on *Monday*. Again.'),
+    L4(R5('My sign says *REY*. I ran out of room for *EL*.','I\'ve got a new sign! It says *OOH!*','I\'ve got a new sign! It says *OOH!*','I need a *bigger* sign.','Mom says I can only keep *one* sign. I\'m keeping *this* one.'),'My sign\'s blank. I couldn\'t *think* of anything.','My sign says *YOU*. That\'s *you!*'),
+    L4(R5('Is this the *dentist?*','The dentist waved at me from the *ring*. Very professional.','I\'ve stopped asking what this is. I\'ve got a *hot dog*.','I\'ve decided I *like* it here.','I came in for a filling and I got *hugged by a stranger*.'),'I\'m waiting here until it feels less... *quiet*.','I\'ve got a season ticket. And very good *teeth*.'),
+    L4(R5('He wants to be a *wrestler*. Last week it was a *garbage truck*.','He\'s started *yawning*, to be like you. It\'s bedtime. It\'s *perfect*.','He wants your costume. *Please* tell me it doesn\'t have horns.','I can\'t watch. I\'m *going* to watch.','He\'s asleep on his feet. It must be a *champion* thing.'),'We\'re going straight home. I don\'t like it out there.','Every kid in his class sleeps through *math* now. Thank you for that.')][i]);
 }
 
 // ═══ THE HALL ════════════════════════════════════════════════
 const NB='d_norbert';
-async function hallTour(s){
-  if(flag('c8b_tour'))return;const n=World.ent(NB);if(!n){setFlag('c8b_tour');return;}
-  s.bars(true);if(flag('c8b_t1')){s.face(NB,'player');await s.say(NB,'It\'s *still* awake. I\'ve been keeping it *talking*.');return vendoFight(s);}
-  s.face(NB,'player');await s.emote(NB,'!',34);const p=World.player;await s.walk(NB,[p.x+1,p.y]);s.face(NB,'player');s.face('player',NB);
-  await s.say(NB,['Are you the new *fighter?* I asked Dolores if *I* could be the new fighter. She said I\'m *eight*.','I\'m *Norbert*. I know everything about this.']);
-  const c=await s.choose(NB,'How much can a rhinoceros beetle lift?',['Eight hundred times its weight','A hundred times its weight','A lot']);
-  if(c===0)await s.say(NB,['*Technically* it\'s a hundred. A man measured it.','He made it walk on a *treadmill* with little weights on its back. That\'s a real *job*.']);
-  if(c===1){await s.emote(NB,'star',40);await s.say(NB,['...*Technically* you\'re right.','Nobody\'s ever *right*. I don\'t know what to say now.']);}
-  if(c===2)await s.say(NB,['*A lot* isn\'t a number.','It\'s a hundred times. A man measured it, on a treadmill.']);
-  await s.say(NB,'Come on. I do *tours*.');
-  await s.all(s.walk(NB,[4,5]),s.walk('player',[3,5]));s.face(NB,'up');s.face('player','up');
-  await s.say(NB,['The *first* champion. 1931. *THE MIGHTY GERALD*.','He fought a *door*. It opened. So he won.']);
-  await s.all(s.walk(NB,[7,5]),s.walk('player',[6,5]));s.face(NB,'up');s.face('player','up');
-  await s.say(NB,'And this is everybody *El Rey* ever beat. Nine years. A hundred and eleven people.');
-  await s.all(s.walk(NB,[10,5]),s.walk('player',[9,5]));s.face(NB,'up');s.face('player','up');
-  await s.say(NB,['And *this* vending machine. It owed him a *sandwich*.','It\'s been lying there ever since. It isn\'t even plugged in.']);
-  setFlag('c8b_t1');await vendoFight(s);
-}
-/** Nine years on its back, and now somebody turns up in boots. Leads straight on to the last photograph. */
+/** Nine years on its back, and now somebody walks past in boots. */
 async function vendoFight(s){
-  const V='vendo',v=World.objs.find(o=>o.type==='ch08b_vend');s.rest('domehall',4,9,'up');s.music(null);
-  if(World.player.y!==5||World.player.x!==9)await s.all(s.walk(NB,[10,5]),s.walk('player',[9,5]));s.face(NB,'up');s.face('player','up');
-  for(let i=0;i<2;i++){if(v)v.hurt=1;s.sfx('squeak');await s.wait(26);if(v)v.hurt=0;await s.wait(24+i*20);}await s.read('*Clunk.* All its lights come *on*.');
-  await s.all(s.walk(NB,'d1',{ghost:true}),s.walk('player','d1',{ghost:true}));s.face(NB,'up');s.face('player','up');await s.wait(20);
-  s.spawn({id:V,sprite:'ch08b_vendo',x:9,y:4,dir:'down'});World.refresh();s.sfx('explode');s.shake(4,20);await s.jump(V,5);s.sfx('thud');s.shake(8,24);s.burst(V,'dust',18);await s.wait(30);
-  await s.say('d_vendo','*PLEASE MAKE A SELECTION.*');await s.emote(NB,'!',30);await s.say(NB,['It wants a *rematch*.','I don\'t think it cares who it\'s *with*.']);
-  if(!flag('c8b_vb')){setFlag('c8b_vb');await s.say(BA,'*IS THAT A FIGHT?!*',{name:'SOMEBODY IN THE HALLWAY'});s.sfx('door');s.spawn({id:BA,sprite:'ch08b_barry',x:3,y:11,dir:'up'});s.spawn({id:MO,sprite:'ch08b_maureen',x:4,y:11,dir:'up'});await s.all(s.walk(BA,'u6 r4',{run:true,ghost:true}),s.walk(MO,'u6 r2',{ghost:true}));s.face(BA,'up');s.face(MO,'right');
-    await s.say(MO,'We\'re not on for *ten minutes*, Barry.');await s.jump(BA,2);await s.say(BA,'*LADIES AND GENTLEMAN!*');await s.say(MO,'He\'s *eight*, Barry.');}
-  s.sfx('bell');await s.battle({name:'THE VENDING MACHINE',sprite:'ch08b_vendo',who:'d_vendo',team:[['silverfish',33,{nick:'A1 CHIPS'}],['housefly',33,{nick:'B2 NUTS'}],['weevil',34,{nick:'C3 CRACKERS'}]],bg:'dome',music:'trainer',money:400,intro:'*EXACT CHANGE ONLY.*',lose:'*THANK YOU. COME AGAIN.*',
-    events:[{when:'start',do:async ui=>{await ui.say(BA,'In the *RED* corner! It\'s *ALL* red! It\'s a *VENDING MACHINE!*');await ui.say(MO,'It\'s been nine years. Things have moved *in*.');}},
-      {when:'faint',index:0,once:true,do:async ui=>{await ui.say(MO,'That was a *silverfish*. They were here before the *dinosaurs*, Barry. They mostly eat *glue*.');await ui.say(BA,'I\'ve had *worse!*');}},
-      {when:'hp',index:2,below:.5,do:async ui=>{ui.sfx('squeak');await ui.say('d_vendo','*PLEASE WAIT.* ... *PLEASE WAIT.*');}}]});
-  setFlag('c8b_vendo');s.sfx('bell');await s.wait(16);s.sfx('drop');await s.wait(30);await s.read(['*Clunk.* Something drops into the tray.','It\'s the *sandwich*.']);await s.say(NB,['Nobody *touch* it.','That\'s *evidence*.']);
-  await s.say('d_vendo','*DON\'T FORGET YOUR CHANGE.*');await s.give('nectar',3,{text:'It gives you *3× nectar*, and hums.'});
-  if(World.ent(BA)){await s.say(BA,'What an *OPENING ACT!*');await s.say(MO,'It was a *hallway*, Barry. Come on. You haven\'t had your cough drop.');await s.all(s.walk(BA,'l4 d6',{ghost:true}),s.walk(MO,'l2 d6',{ghost:true}));s.sfx('door');s.despawn(BA);s.despawn(MO);}
-  await s.jump(V,3);s.despawn(V);World.refresh();s.sfx('click');s.shake(2,8);await s.wait(30);
-  await s.say(NB,['People don\'t usually win on the *tour*.','There\'s one more. It\'s the *strange* one.']);
-  await s.all(s.walk(NB,[13,5]),s.walk('player',[12,5]));s.face(NB,'up');s.face('player','up');await s.wait(30);
-  await s.say(NB,['*THE DOCTOR*. He only came in because it was *raining*.','One fight. *Four seconds.* The bell was still going.']);
-  await s.say(NB,['Then he bought the other man a coffee, put some *soil* in it, and went home.','He didn\'t even take the *belt*.']);
-  await s.wait(20);await s.read('A thin man, very straight, in very dark glasses. Indoors. At *night*.');s.mapMusic();
-  setFlag('c8b_tour');s.bars(false);await s.all(s.walk(NB,[17,5]),s.walk('player',[16,5]));s.face(NB,'up');s.face('player','up');await wallOfNames(s);
+  const V='vendo',p=World.player,v=World.objs.find(o=>o.type==='ch08b_vend');s.bars(true);s.rest('domehall',4,9,'up');s.music(null);s.face('player','up');if(World.ent(NB))s.face(NB,'up');
+  for(let i=0;i<2;i++){if(v)v.hurt=1;s.sfx('squeak');await s.wait(16);if(v)v.hurt=0;await s.wait(14);}await s.read('*Clunk.* The broken vending machine\'s lights come *on*.');if(p.y<6)await s.walk('player','d1',{ghost:true});s.face('player','up');
+  s.spawn({id:V,sprite:'ch08b_vendo',x:9,y:4,dir:'down'});World.refresh();s.sfx('explode');s.shake(4,20);await s.jump(V,5);s.sfx('thud');s.shake(8,24);s.burst(V,'dust',18);await s.wait(20);
+  if(World.ent(NB)){s.face(NB,'player');await s.say(NB,'*El Rey* pinned that nine years ago! It owed him a *sandwich!*');}await s.say('d_vendo','*PLEASE MAKE A SELECTION.*');setFlag('c8b_t1');setFlag('c8b_vb');
+  s.sfx('bell');await s.battle({name:'THE VENDING MACHINE',sprite:'ch08b_vendo',who:'d_vendo',team:[['silverfish',33,{nick:'A1 CHIPS'}],['housefly',33,{nick:'B2 NUTS'}],['weevil',34,{nick:'C3 CRACKERS'}]],bg:'dome',music:'trainer',money:400,lose:'*THANK YOU. COME AGAIN.*',
+    events:[{when:'start',do:async ui=>{await ui.say(BA,'*IS THAT A FIGHT?!*',{name:'SOMEBODY IN THE HALLWAY'});}}]});
+  setFlag('c8b_vendo');setFlag('c8b_tour');s.sfx('drop');await s.give('nectar',3,{desc:false,text:'Out drop *3× nectar* and the *sandwich*.'});if(World.ent(NB))await s.say(NB,'Nobody *touch* that. It\'s *evidence*.');
+  await s.jump(V,3);s.despawn(V);World.refresh();s.sfx('click');s.shake(2,8);s.mapMusic();s.bars(false);
 }
 /** It never says no to another go, once everything else is over. */
 async function vendoAgain(s){
-  await s.read('*THE VENDING MACHINE.* Two fights, two defeats. It\'s never looked *better*.');if(!flag('gameDone')||!await s.yes('d_vendo','*INSERT CHALLENGER.*','Let\'s go','Not now'))return;
+  if(!flag('gameDone'))return s.read('*THE VENDING MACHINE.* Two fights, two defeats. It\'s never looked *better*.');if(!await s.yes('d_vendo','*INSERT CHALLENGER.*','Let\'s go','Not now'))return;
   await s.battle({name:'THE VENDING MACHINE',sprite:'ch08b_vendo',who:'d_vendo',team:[['silverfish',60,{nick:'A1 CHIPS'}],['housefly',60,{nick:'B2 NUTS'}],['cockroach',61,{nick:'C3 CRACKERS'}],['weevil',62,{nick:'D4 PLEASE HELP'}]],bg:'dome',music:'trainer',money:900,intro:'*EXACT CHANGE ONLY.*',lose:'*THANK YOU. COME AGAIN.* *PLEASE.*'});
   await s.give('nectar',3,{text:'It gives you *3× nectar*. It isn\'t even *asking* for the money now.'});
 }
 async function wallOfNames(s){
-  if(!tonight()||!flag('c8b_met')||flag('c8b_name')){await s.read(['*EVERY NAME WE\'VE EVER HAD.* STEVE. STEVE II. THE CRUNCH. MISTER KNEES. BIG STEVE. LITTLE STEVE (NO RELATION).',flag('c8b_name')?`And at the very bottom, in new gold paint: *${ringName()}*.`:'STEVE XI. There\'s a little space left at the bottom.']);return;}
-  if(!flag('c8b_tour'))return hallTour(s);
-  s.face('player','up');await s.read(['*EVERY NAME WE\'VE EVER HAD.* THE CRUNCH. STEVE. STEVE II. MISTER KNEES. THE ACCOUNTANT.','BIG STEVE. LITTLE STEVE (NO RELATION). SAD GARY. STEVE XI.']);
-  if(World.ent(NB)){s.face(NB,'player');await s.say(NB,'You can\'t have any of *those*. You need a *new* one.');const g=await s.choose(NB,'What are you *good* at?',['Sleeping','Wrestling']);if(g===1){s.face(NB,'player');await s.emote(NB,'...',40);await s.read('Norbert looks at your arms. He looks at them for a *long* time.');await s.say(NB,'...What *else?*');}await s.say(NB,'*Sleeping.* That\'s good. Nobody\'s *done* sleeping.');}
-  const c=await s.choose(null,'What will it say on the wall?',NAMES.map(n=>n[0])),nm=NAMES[c][0];setFlag('c8b_name',nm);setFlag('c8b_in');
-  if(World.ent(NB))await s.say(NB,[['*Ten years?* What if you need the *bathroom?*'],['That one\'s from a *fairy tale*. But *technically* no wrestler\'s had it.'],['Is that patient like *hospital*, or patient like *waiting?*','...Both. Oh, that\'s *clever*.'],['You\'re not wearing any pajamas.','...They\'re *under* your clothes. Aren\'t they.']][c]);
-  s.sfx('ding');await s.wait(20);await s.read('*Bing bong.*');await s.say('d_dolores',[`Would *${nm}* please come to the *locker room*.`,'It\'s the *FIGHTERS* door, *top left* of the lobby. Bring your own towel.']);
-  if(World.ent(NB)){await s.jump(NB,2.4);await s.say(NB,['That\'s *YOU!*','I\'ll be at the front. I\'m always at the front. I\'m the one with the *notebook*.']);await s.walk(NB,[4,11],{run:true});s.sfx('door');s.despawn(NB);}
+  if(!tonight()||!flag('c8b_met')||flag('c8b_name'))return s.read(flag('c8b_name')?`*EVERY NAME WE'VE EVER HAD.* STEVE. STEVE II. SAD GARY. STEVE XI. And in new gold paint: *${ringName()}*.`:'*EVERY NAME WE\'VE EVER HAD.* STEVE. STEVE II. SAD GARY. STEVE XI. There\'s a little space at the bottom.');
+  if(!flag('c8b_vendo'))return vendoFight(s);
+  s.face('player','up');const n=World.ent(NB);if(n){s.face(NB,'player');await s.say(NB,['That\'s *THE DOCTOR*. Dark glasses, *indoors*. He came in from the rain and won in *four seconds*.','Then he put *soil* in his coffee and went home.']);}
+  const c=await s.choose(null,'The wall has eleven *STEVES*. What will *yours* say?',NAMES.map(n=>n[0])),nm=NAMES[c][0];setFlag('c8b_name',nm);setFlag('c8b_in');s.sfx('ding');
+  if(n)await s.say(NB,['*Ten years?* What if you need the *bathroom?*','*Technically* that one\'s from a *fairy tale*.','Patient like *hospital*, or patient like *waiting?*','You\'re not wearing pajamas. ...They\'re *under* your clothes.'][c]);
+  await s.say('d_dolores',`*Bing bong.* *${nm}* to the *FIGHTERS* door, please. *Top left* of the lobby.`);
 }
 async function exhibit(s,k){
-  if(k==='first')return s.read(['*THE MIGHTY GERALD, 1931.* He fought a door. It opened.','The door asked for a rematch. It\'s in the *basement*.']);
-  if(k==='many')return s.read(['*THE HUNDRED AND ELEVEN.* Everyone El Rey has ever beaten.','Most of them are waving.',...(flag('c8b_r2')?['There\'s a very small one near the back in a *purple mask*. She isn\'t waving. She\'s *flexing*.']:[])]);
-  if(k==='doctor')return s.read(flag('gameDone')||questReached('c14')?['*THE DOCTOR.* Nine years ago. One win. Four seconds.','You know those glasses. You know that *posture*. He never even mentioned it.']:['*THE DOCTOR.* Nine years ago. One win, no losses. Four seconds.','A thin man, very straight, in very dark glasses. There\'s *soil* on the photograph.']);
-  if(k==='you')return s.read([`*${ringName()}.* One night. Four wins.`,'In the photograph your eyes are *closed*. It\'s the only one they took.']);
-  if(k==='vacant')return s.read(['*KING OF ALL BUGS.* An empty frame.','Under it, very small, in crayon: *it\'s him really*. There\'s a drawing of a pillbug.']);
-  if(flag('c8b_vendo'))return vendoAgain(s);
-  return s.read(['*THE VENDING MACHINE.* Pinned by EL REY HÉRCULES. One, two, *three*.','The sandwich is still in there. It\'s an *exhibit* now.']);
+  if(k==='vend'&&flag('c8b_vendo'))return vendoAgain(s);
+  return s.read({first:'*THE MIGHTY GERALD, 1931.* He fought a *door*. It opened, so he won.',
+    many:'*THE HUNDRED AND ELEVEN.* Everyone El Rey has ever beaten. Most of them are *waving*.',
+    doctor:flag('gameDone')||questReached('c14')?'*THE DOCTOR.* One win. Four seconds. You *know* those glasses. He never even mentioned it.':'*THE DOCTOR.* One win. Four seconds. A thin man in very dark glasses. There\'s *soil* on the photo.',
+    you:`*${ringName()}.* One night. Four wins. In the photo your eyes are *closed*.`,
+    vacant:'*KING OF ALL BUGS.* An empty frame. Under it, in crayon: *it\'s him really*. And a drawing of a pillbug.',
+    vend:'*THE VENDING MACHINE.* Pinned by EL REY HÉRCULES. The *sandwich* is still in there.'}[k]);
 }
 async function norbertHall(s){
-  if(tonight()&&flag('c8b_met')&&!flag('c8b_name'))return flag('c8b_tour')?wallOfNames(s):hallTour(s);
-  await s.say(NB,flag('gameDone')?['I\'m writing a *book* about you. It\'s got *facts* in it.','Did you know you\'re *technically* a king\'s best friend?']:afterTower()?['Everybody\'s awake! I\'ve been awake the whole time. I\'m *eight*.','Is he with you? The round one? Tell him *hello*. Tell him it\'s Norbert.']:['Are you here for a fight or a *tour?*','You need to see *Dolores* first. Big desk. Little glasses.']);
+  if(tonight()&&flag('c8b_met')&&!flag('c8b_name'))return flag('c8b_vendo')?wallOfNames(s):s.say(NB,'The names are on the *far wall*. Don\'t *touch* the vending machine.');
+  await s.say(NB,tonight()&&flag('c8b_name')?'The *FIGHTERS* door is *top left* of the lobby. I\'ll be in the *front row*.':flag('gameDone')?'I\'m writing a *book* about you. It\'s got *facts* in it.':afterTower()?'Is the round one with you? Tell him *hello*. Tell him it\'s Norbert.':'You need to see *Dolores* first. Big desk. Little glasses.');
 }
-async function guardTalk(s){await s.say('d_guard',flag('c8b_jewel')?['It got up and it *walked off*. Eleven years I\'ve been guarding a *beetle*.','I mean a real one. I feel like we should have *talked*.']:L4(['I guard the *solid gold beetle*. Eleven years.','I keep dreaming it *looks* at me.'],'Somebody called and asked us to keep the noise down. This is a *wrestling hall*.',['*Yaaawn.* Best night\'s sleep I ever had. On *duty*.']));}
+async function guardTalk(s){await s.say('d_guard',flag('c8b_jewel')?'It got up and *walked off*. Eleven years. I feel like we should have *talked*.':L4('I guard the *solid gold beetle*. I keep dreaming it *looks* at me.','Somebody asked us to keep the noise down. This is a *wrestling hall*.','*Yaaawn.* Best night\'s sleep I ever had. On *duty*.'));}
 async function jewelTalk(s){
-  await s.read('*SOLID GOLD BEETLE. DO NOT FEED.* Priceless, says the card.');if(!await s.yes(null,'It really is very lifelike. Tap the glass?','Tap','Leave it'))return;
-  s.sfx('click');await s.wait(40);await s.read('...');await s.wait(30);const o=World.objs.find(q=>q.type==='ch08b_goldbug');s.shake(2,14);s.sfx('squeak');s.burst([20,11],'spark',10);await s.wait(20);if(World.ent('d_guard'))await s.emote('d_guard','!',40);await s.read('The solid gold beetle *blinks*.');
-  const r=await s.wild('jewel',36,{gold:true});if(r==='retry')return;setFlag('c8b_jewel');World.refresh();if(r==='caught')await s.say('d_guard',['That was... I\'ve been *dusting* that.']);else await s.say('d_guard',['It\'s *gone*. It just got up. It had *legs* the whole time.']);
+  if(!await s.yes(null,'*SOLID GOLD BEETLE. DO NOT FEED.* It really is very lifelike.','Tap the glass','Leave it'))return;
+  s.sfx('click');await s.wait(50);s.shake(2,14);s.sfx('squeak');s.burst([20,11],'spark',10);await s.wait(20);if(World.ent('d_guard'))await s.emote('d_guard','!',40);await s.read('The solid gold beetle *blinks*.');
+  const r=await s.wild('jewel',36,{gold:true});if(r==='retry')return;setFlag('c8b_jewel');World.refresh();await s.say('d_guard',r==='caught'?'I\'ve been *dusting* that.':'It had *legs* the whole time.');
 }
 
 /** Nobody has ever seen him do this. */
@@ -533,74 +493,60 @@ Scenes.register('ch08b_bow',{
 });
 // ═══ THE LOCKER ROOM ═════════════════════════════════════════
 const DD='d_dentist',NA='d_nan',MG='d_mgmt',TA='d_tango',ER='elrey',DG='d_doug',ST='steinbeck';
-function lockerText(i){return[['*GERALD.* *A. DOOR.* *ACCOUNTANT.* Nobody has cleaned out these lockers in years.','One has a sticker that says *OW*.'],['*TORMENTA.* There\'s a photo of a very large baby stuck to it. He\'s *flexing*.','The baby has a little *cape*.'],['*EL REY (SPARE CAPES).* *EL REY (SPARE SPARE CAPES).*','The last one has been taped shut. *THE DOCTOR. DO NOT OPEN. HE MIGHT COME BACK.*']][i];}
-const chalkText=['It\'s a chalk drawing. A bug with *wings* is knocking over a big beetle with a *horn*.','It was drawn with a *hoof*. It\'s very good.','*WINGS BEAT HORNS.* Underlined twice. Then: *EAT SOMETHING. DRINK WATER.*'];
+function lockerText(i){return['*GERALD. A. DOOR. ACCOUNTANT.* One locker has a sticker that says *OW*.','*TORMENTA.* There\'s a photo of a very large *baby* in a little cape.','*EL REY (SPARE CAPES).* The last one is taped shut. *THE DOCTOR. HE MIGHT COME BACK.*'][i];}
+const chalkText='*WINGS BEAT HORNS.* It was drawn with a *hoof*. It\'s very good.';
 async function corner(s){
-  if(flag('c8b_corner'))return;s.bars(true);const p=World.player;
-  if(Math.abs(p.x-11)>3||p.y>8)await s.walk('player',[11,7]);s.face('player','up');s.face(ST,'player');await s.emote('player','?',40);
-  await s.read(['There\'s a *camel* in the locker room.','He\'s got a towel around his neck, and a *whistle*.']);
-  await s.wait(16);await s.read('There\'s a note tied to him. *"HE WANTED TO COME. PUT HIM ON THE NIGHT BUS AFTER. JOAD."*');
-  s.sfx('whistle');await s.jump(ST,2);await s.pan(19,5,34);await s.read(chalkText);await s.camBack(26);
-  await s.read('Steinbeck looks at you. Then he hands you a bag lunch. The sandwiches are cut into *triangles*.');await s.give('picnic',2,{text:'You got *2× picnic*! You decide not to ask how he did the triangles.'});
-  s.rest('domelocker',11,6,'down');setFlag('c8b_corner');s.sfx('door');s.spawn({id:TA,sprite:'ch08b_tango',x:10,y:3,dir:'down'});await s.walk(TA,[10,5]);s.face(TA,'player');s.face('player',TA);
-  await s.say(TA,[`You're *${ringName()}?* I'm Tango. Lights and smoke.`]);
-  const c=await s.choose(TA,'So. How do you want to *come in?*',['With everything on fire','On the camel','Quietly']);setFlag('c8b_ent',c+1);
-  if(c===0)await s.say(TA,['*Yes.* Oh, thank you. Everybody\'s so *sensible* these days.','Watch your *eyebrows*. Mostly the left one.']);
-  if(c===1){s.face(TA,ST);await s.wait(40);await s.emote(ST,'...',50);await s.say(TA,'He says he wants to see the *contract*.');}
-  if(c===2){await s.emote(TA,'...',50);await s.say(TA,['*Quietly.* Nine years I\'ve done this. Nobody\'s ever said *quietly*.','That\'s... that\'s *horrible*. I love it.']);}
-  await s.say(TA,'First round when you\'re ready. The *ring* is through this door behind me. *Don\'t* lean on it.');await s.walk(TA,[10,3]);s.sfx('door');s.despawn(TA);s.bars(false);
+  if(flag('c8b_corner'))return;s.bars(true);if(World.player.y<6)await s.walk('player',[11,7]);s.face('player',ST);s.face(ST,'player');
+  await s.read('There\'s a *camel* in here, with a towel and a *whistle*. His note says *"HE WANTED TO COME. JOAD."*');
+  s.sfx('whistle');await s.jump(ST,2);await s.pan(19,5,26);await s.read('He has drawn a diagram with his *hoof*. *WINGS BEAT HORNS.*');await s.camBack(20);await s.give('picnic',2,{desc:false,text:'You got *2× picnic*! He cut the sandwiches into *triangles*.'});
+  s.rest('domelocker',11,6,'down');setFlag('c8b_corner');s.sfx('door');s.spawn({id:TA,sprite:'ch08b_tango',x:10,y:3,dir:'down'});s.face('player',TA);
+  const c=await s.choose(TA,`So, *${ringName()}*. How do you want to *come in?*`,['With everything on fire','On the camel','Quietly']);setFlag('c8b_ent',c+1);
+  await s.say(TA,['*Yes!* Watch your *eyebrows*. Out through the *RING* door.','He\'ll want a *contract*. Out through the *RING* door.','*Quietly.* That\'s *horrible*. I love it. Out through the *RING* door.'][c]);s.sfx('door');s.despawn(TA);s.bars(false);
 }
 async function steinTalk(s){
-  if(!flag('c8b_corner'))return corner(s);if(flag('c8b_won'))return s.read('Steinbeck has a *night bus schedule* in his mouth. He has circled one of the times.');
-  s.heal();s.burst('player','heart',8);await s.read(R5('Steinbeck breathes on your bugs. Everybody feels better. *Once* is plenty.','Steinbeck has put a cold *sponge* on your head. It\'s the right thing to do. Everybody feels better.','Steinbeck gives each of your bugs a firm look. They stand up *straighter*. All better.','Steinbeck puts his whole chin on your shoulder and leaves it there. Everybody\'s better.'));
+  if(!flag('c8b_corner'))return corner(s);if(flag('c8b_won'))return s.read('Steinbeck has a *night bus schedule* in his mouth.');
+  const at=flag('c8b_r3')&&!flag('c8b_lunch')?'*La Tormenta*':flag('c8b_r2')&&!flag('c8b_deal')?'the man by the *ice bath*':flag('c8b_r1')&&!flag('c8b_wool')?'the old lady by the *mirrors*':'the *RING* door';
+  s.heal();s.burst('player','heart',8);await s.read(R5('Steinbeck breathes on your bugs. All better.','Steinbeck puts a cold *sponge* on your head. All better.','Steinbeck gives each of your bugs a firm *look*. All better.','Steinbeck rests his chin on your shoulder. All better.')+` He nods at ${at}.`);
 }
 /** The way out to the ring. Whoever has something for you to do first stands in it. */
 async function ringDoor(s){
   s.face('player','up');
-  if(G.quest!=='c8_dome')return s.read('It\'s dark, and there\'s *popcorn* on the floor. It smells like the best night of your life.');
+  if(G.quest!=='c8_dome')return s.read('It\'s dark, and there\'s *popcorn* on the floor.');
   if(!flag('c8b_corner'))return corner(s);
   if(flag('c8b_won'))return theBow(s);
-  if(flag('c8b_r1')&&!flag('c8b_wool')){s.sfx('whistle');await s.read('Steinbeck is standing in the *doorway*. He keeps looking at the old lady *knitting* by the mirrors.');return;}
-  if(flag('c8b_r2')&&!flag('c8b_deal')){s.face('player','down');await s.say(MG,'A *word* first, please. I\'m by the *ice bath*. It won\'t take long. It\'s been *timed*.');return;}
-  if(flag('c8b_r3')&&!flag('c8b_lunch')){s.face('player','down');await s.say(NA,'*Yoo-hoo!* Dear! Not yet! Come over here! I\'ve got something for *him*.');return;}
-  const n=rounds()+1,c=await s.choose(TA,[`Thirty seconds, *${ringName()}*.`,'Round *one*. Ready?','Round *two*. You\'ll want a *chair*. Trust me. Ready?','Round *three*. They asked me to turn the music *down*. ME. Ready?','This is *it*. I\'ve been saving the good fire. *Ready?*'][n],['Go out there','Not yet']);
-  if(c!==0)return s.say(TA,'I\'ll hold the smoke. I\'m *literally* holding it. Be quick.');
-  s.rest('domelocker',11,6,'down');return[round1,round2,round3,final][n-1](s);
+  if(flag('c8b_r1')&&!flag('c8b_wool')){s.sfx('whistle');return s.read('Steinbeck won\'t let you by. He nods at the old lady *knitting* by the mirrors.');}
+  if(flag('c8b_r2')&&!flag('c8b_deal')){s.face('player','down');return s.say(MG,'A *word* first, please. I\'m by the *ice bath*.');}
+  if(flag('c8b_r3')&&!flag('c8b_lunch')){s.face('player','down');return s.say(NA,'*Yoo-hoo!* Dear! Over here, by the *mirrors!*');}
+  s.rest('domelocker',11,6,'down');return[round1,round2,round3,final][rounds()](s);
 }
 async function starDoor(s){
   s.face('player','up');if(flag('c8b_won'))return s.read(flag('gameDone')?'*EL REY.* Somebody\'s added, underneath: *AND MOM*.':'The star\'s a little crooked now. It looks better.');
-  await s.read(R5(['You put your ear to the door.','*"WHO is the king? Who IS the king? Who is THE king?"*','There\'s a pause. *"...Who is the king?"* he asks, very quietly.'],['*"El Rey has done his STRETCHES. El Rey has had his BANANA."*','*"El Rey has NOT had his banana, Hércules,"* says another voice.'],['*"One EL REY. Two EL REY. Three EL REY."* He\'s counting. Something is going up and down.','It\'s the *whole room*.'],['There\'s a note on the door. *EL REY IS IN THE CEILING.*']));
+  await s.read(R5('You put your ear to the door. *"WHO is the king?"* ...*"Who IS the king?"*','*"El Rey has had his BANANA."* *"El Rey has NOT, Hércules,"* says another voice.','*"One EL REY. Two EL REY."* Something is going up and down. It\'s the *whole room*.','There\'s a note on the door. *EL REY IS IN THE CEILING.*'));
 }
 
 // ═══ ROUND ONE: THE DENTIST ══════════════════════════════════
 async function round1(s){
-  if(!await quick(s,1,DD,'ch08b_dentist',[[BA,'They\'re *BACK!*'],[MO,'They were just *resting*, Barry.'],[DD,'Now. Where were we. *Top left*.']])){
-  await curtainUp(s,1);await s.fadeIn(24);tron({m:'word',t:'ROUND|ONE',k:5});s.sfx('bell');await s.wait(40);HYPE.to=.8;s.sfx('crowd');s.music('dome');
-  await talk(s,[[BA,'*GOOD EVENING, MUSHI CITY!*'],[MO,'It\'s *six ten*, Barry.'],[BA,'TONIGHT! Four fighters! One ring! Beetles the size of *BUSES!*'],[MO,'They\'re the size of a *hand*, Barry.'],[BA,'A hand the size of a *BUS!*']]);
-  await talk(s,[[BA,'First! A *NEWCOMER!* Nobody knows where they came from! Nobody knows what they *WANT!*'],[MO,'It says here: a *signature*.'],[BA,`Please go wild! For! *${ringName()}!*`]]);
-  HYPE.to=.05;await yourEntrance(s,1);s.music(null);await s.wait(30);await s.read('Nothing. Six thousand people look at you.');await s.wait(20);RING.spot=NB;await s.pan(14,20,34);for(let i=0;i<4;i++){s.sfx('click');World.burst(14*16+8,21*16+8,'note',1,{v:.8,g:-.01,life:30});await s.wait(24);}await s.read('Somebody\'s clapping. He\'s *eight*.');await s.pan(17,14,30);
-  s.music('trainer');RING.spot=null;HYPE.to=.8;tron({m:'word',t:'VS|?',k:6});await s.pan(17,8,36);await s.say(BA,['And your opponent! He\'s *COLD!* He\'s *CLEAN!* He\'s running *TWENTY MINUTES LATE!*','*THE! DENTIST!*']);
-  s.place('d_doug',17,16,'down');s.spawn({id:DD,sprite:'ch08b_dentist',x:17,y:9,dir:'down'});RING.spot=DD;tron({m:'name',b:'ch08b_dentist',t:'THE|DENTIST',c:'#1c5c58',d:'#2c8078'});s.sfx('crowd');World.cam.follow=false;
-  await s.all(s.walk(DD,'d4',{speed:13}),s.pan(17,14,52));await s.wait(16);await s.say(MO,'He\'s *wiping the ropes*, Barry.');await s.say(BA,'He\'s a *MONSTER!*');await s.all(s.jump(DD,3.2),s.walk(DD,'d2',{ghost:true,speed:12}));await s.walk(DD,'r2 d2',{ghost:true});s.face(DD,'left');await s.pan(17,18,24);RING.spot=null;lights(.2);
-  await talk(s,[[DG,['Rule one. *Bugs only.* Rule two. Watch the *ropes*.']],[DD,'We *know*, Douglas.'],[DG,'Rule three. Nobody says *"we know, Douglas"*.']]);
-  s.music(null);const c=await s.choose(DD,'When did you last see a *dentist?*',['About ten years ago','I\'m looking at one']);
-  if(c===0){await s.wait(30);HYPE.to=.05;await s.emote(DD,'!',40);s.sfx('crowd',{v:.5});await s.read('Six thousand people breathe *in*.');await s.say(BA,'*TEN YEARS!* I\'ve got *CHILLS*, Maureen!');}
-  else{await s.wait(30);s.sfx('crowd');HYPE.to=.6;await s.say(BA,'OH! They\'ve got *JOKES!*');await s.say(MO,'One joke. I\'ll make a note.');await s.say(DD,'...That\'s going on your *file*.');}
-  vs('ch08b_dentist','ROUND ONE');s.sfx('bell');HYPE.to=.6;await s.wait(20);setFlag('c8b_s1');}
-  await s.battle({name:'THE DENTIST',sprite:'ch08b_dentist',who:DD,team:[['trapdoor',34],['antlion',35],['stag',36]],bg:'dome',music:'trainer',money:700,intro:'Now. This may *pinch*.',lose:'I\'d like you to *rinse*.',
-    events:[{when:'start',do:async ui=>{await ui.say(BA,'He only brings bugs with big *JAWS!* He says it\'s a *HOBBY!*');}},{when:'faint',index:1,once:true,do:async ui=>{await ui.say(MO,'That\'s a *stag* beetle, Barry. The big jaws are only for wrestling other stags. He can hardly eat with them.');await ui.say(BA,'He can hardly *WHAT?*');await ui.say(MO,'*Soup*, mostly.');}},{when:'hp',index:2,below:.45,do:async ui=>{ui.sfx('buzz');await ui.say(DD,'You\'re very *brave*. I\'ve got a sticker here for people who are brave.');}}]});
-  setFlag('c8b_r1');s.sfx('bell');tron({m:'word',t:'HUH?',k:8});HYPE.to=.5;await s.wait(20);await s.say(DD,'*Numb.* I\'m completely... *numb*. Oh, that\'s what that\'s *like*.');
-  await talk(s,[[BA,'*WHO IS THIS?!*'],[MO,flag('c8b_vendo')?'It\'s the one from the *hallway*, Barry.':'It\'s on your *card*, Barry.']]);s.sfx('applause',{v:.6});await s.read('A few people clap. One of them looks *surprised*.');
-  await backstage(s);await s.wait(10);const e=World.ent(DD);if(e){await s.walk(DD,[11,6]);s.face(DD,'player');s.face('player',DD);await s.say(DD,'*Sit.* Open.');s.sfx('click');await s.wait(50);await s.say(DD,'...Ten years. Not *one* hole. What have you been *eating?*');await s.choose(null,'You think about it. What *have* you been eating?',['Nothing','Some cheese']);await s.wait(20);await s.say(DD,['That would do it.','No charge. Here. *Floss*. Some of it\'s moving. That\'s how you know it\'s *fresh*.']);await s.give('silkpod',1);await s.walk(DD,[5,10]);s.face(DD,'right');}
-  await s.pan(15,8,24);s.sfx('ding',{v:.5});await s.wait(20);if(World.ent('d_wool'))await s.say('d_wool','*Excuse me*, dear! Over here, by the mirrors! Could you lend me a *hand?* Two would be *better*.',{name:'OLD LADY'});await s.camBack(20);
+  if(!await quick(s,1,DD,'ch08b_dentist',[[DD,'Now. Where were we. *Top left*.']])){
+  await curtainUp(s,1);await s.fadeIn(24);tron({m:'word',t:'ROUND|ONE',k:5});s.sfx('bell');await s.wait(20);HYPE.to=.8;s.sfx('crowd');s.music('dome');
+  await talk(s,[[BA,'*GOOD EVENING, MUSHI CITY!* Tonight! Beetles the size of *BUSES!*'],[MO,'The size of a *hand*, Barry.'],[BA,`First, somebody *NEW!* *${ringName()}!*`]]);
+  HYPE.to=.05;await yourEntrance(s,1);s.music(null);await s.wait(20);RING.spot=NB;await s.pan(14,20,26);for(let i=0;i<3;i++){s.sfx('click');World.burst(14*16+8,21*16+8,'note',1,{v:.8,g:-.01,life:30});await s.wait(18);}await s.read('Six thousand people look at you. One of them *claps*. He\'s *eight*.');
+  s.music('trainer');RING.spot=null;HYPE.to=.8;await s.pan(17,8,30);
+  World.cam.follow=false;s.place('d_doug',17,16,'down');s.spawn({id:DD,sprite:'ch08b_dentist',x:17,y:9,dir:'down'});RING.spot=DD;tron({m:'name',b:'ch08b_dentist',t:'THE|DENTIST',c:'#1c5c58',d:'#2c8078'});s.sfx('crowd');await s.say(BA,'He\'s *COLD!* He\'s *CLEAN!* *THE! DENTIST!*');
+  await s.all(s.walk(DD,'d4',{speed:8}),s.pan(17,14,32));await s.all(s.jump(DD,3.2),s.walk(DD,'d2',{ghost:true,speed:10}));await s.walk(DD,'r2 d2',{ghost:true,speed:8});s.face(DD,'left');await s.pan(17,18,20);RING.spot=null;lights(.2);
+  await talk(s,[[DG,'Rule one. *Bugs only.*'],[DD,'We *know*, Douglas.']]);vs('ch08b_dentist','ROUND ONE');s.sfx('bell');HYPE.to=.6;await s.wait(16);setFlag('c8b_s1');}
+  await s.battle({name:'THE DENTIST',sprite:'ch08b_dentist',who:DD,team:[['trapdoor',34],['antlion',35],['stag',36]],bg:'dome',music:'trainer',money:700,intro:'This may *pinch*.',lose:'I\'d like you to *rinse*.',
+    events:[{when:'faint',index:1,once:true,do:async ui=>{await ui.say(MO,'A *stag* beetle, Barry. With jaws that big, he can hardly *eat*.');await ui.say(BA,'He can hardly *WHAT?!*');}}]});
+  setFlag('c8b_r1');s.sfx('bell');tron({m:'word',t:'HUH?',k:8});HYPE.to=.5;s.sfx('applause',{v:.6});wave();await s.wait(30);
+  await backstage(s);if(World.ent('d_wool')){s.sfx('ding',{v:.5});await s.pan(15,8,20);await s.say('d_wool','*Excuse me*, dear! Would you hold my *yarn?*',{name:'OLD LADY'});await s.camBack(16);}
 }
 async function dentistTalk(s){
-  await s.say(DD,flag('gameDone')?'Everyone\'s sleeping, everyone\'s *smiling*. I\'ve never been so *busy*.':flag('c8b_won')?L4(['He *smiled*. Did you see? *Perfect* teeth. For nine years he kept that to himself.'],['It\'s gone quiet out there. I don\'t like it. I like a little *screaming*.'],['Everybody\'s *yawning*. I can see right to the back. It\'s *wonderful*.']):!flag('c8b_corner')?'I\'m not talking to you. I\'m *visualizing your molars*.':!flag('c8b_r1')?['I don\'t hate you. I just think you\'ve been *lying* about something.','You all do. *"Every night,"* you say. *"Both rows."*']:R5('',!flag('c8b_wool')?'That lady with the *knitting* wants you. Over by the *mirrors*.':'Brush. *Both rows.* Then go through the *RING* door and fight *La Tormenta*.','*La Tormenta\'s* coming in for a cleaning on Friday. She\'s got her own teeth. She\'s got *other people\'s*, too.','*El Rey* won\'t let me look. Nine years. He says his teeth are *fine*. That\'s what worries me.'));
+  if(flag('c8b_r1')&&!flag('c8b_floss')){setFlag('c8b_floss');await s.say(DD,'*Open.* ...Ten years without a dentist, and not *one* hole. Have some *floss*.');return s.give('silkpod',1);}
+  await s.say(DD,flag('gameDone')?'Everyone\'s sleeping, everyone\'s *smiling*. I\'ve never been so *busy*.':flag('c8b_won')?L4('El Rey *smiled!* *Perfect* teeth. For nine years he kept that to himself.','It\'s gone quiet out there. I like a little *screaming*.','Everybody\'s *yawning*. I can see right to the back. It\'s *wonderful*.'):R5('I\'ll see you in the *ring*. *Brush* first.','*La Tormenta* is out in the *ring*. She has *other people\'s* teeth, too.','Ask *The Management* if he flosses. He\'ll say *"going forward"*.','*El Rey* says his teeth are *fine*. That\'s what worries me.'));
 }
 
 // ═══ ROUND TWO: LA TORMENTA ══════════════════════════════════
 /** Hold my wool. Left, right, left, right. She starts at the speed of an old lady and doesn't stay there. */
-const WOOL={n:28,say:[[0,'*Left* hand. Now the *right*. That\'s it, dear.'],[5,'My boy\'s on tonight. He does the *shouting*.'],[10,'He was a very *quiet* baby. I blame the *cape*.'],[15,'Ooh, you\'ve got a nice *rhythm*.'],[19,'...'],[23,'^FASTER, DEAR^']],bg:null,lap:null,cv:null};
+const WOOL={n:28,say:[[0,'*Left* hand. Now the *right*.'],[8,'My boy\'s on tonight. He does the *shouting*.'],[19,'...'],[23,'^FASTER, DEAR^']],bg:null,lap:null,cv:null};
 /** Seconds between pulls, more or less */
 const woolBeat=n=>n<15?34:n<19?22:Math.max(5,14-(n-19));
 Scenes.register('ch08b_wool',{
@@ -613,11 +559,11 @@ Scenes.register('ch08b_wool',{
     if(this.n>=20){Fx.shake(1+(this.n-20)*.6,8);if(this.n===20||this.n===24){Sfx('thunder',{v:.7});this.flash=10;}}
     const k=WOOL.say.findIndex(q=>q[0]===this.n);if(k>=0){this.say=k;this.sayT=0;}if(this.n===WOOL.n){this.end=1;Sfx('thud');Fx.shake(5,16);}},
   draw(){const W=WOOL,c=this.c,mad=clamp((this.n-18)/8,0,1)*(this.end?clamp(1-this.end/30,0,1):1);
-    if(!W.bg){W.bg=pxCanvas(240,216,p=>{const w=ramp('#6c84a0'),l=[ramp('#4c98a8'),ramp('#6c70b8'),ramp('#d06850')],b=ramp('#a8683c'),f=ramp('#a4b4bc');p.rect(0,0,240,216,w[2]);for(let j=0;j<7;j++)for(let i=0;i<13;i++)p.rect(i*20-(j%2)*10,j*18,19,17,(i+j)%5?w[2]:w[3]);
+    if(W.me!==Chars.whoIs()){W.me=Chars.whoIs();W.bg=pxCanvas(240,216,p=>{const w=ramp('#6c84a0'),l=[ramp('#4c98a8'),ramp('#6c70b8'),ramp('#d06850')],b=ramp('#a8683c'),f=ramp('#a4b4bc');p.rect(0,0,240,216,w[2]);for(let j=0;j<7;j++)for(let i=0;i<13;i++)p.rect(i*20-(j%2)*10,j*18,19,17,(i+j)%5?w[2]:w[3]);
         for(let i=0;i<9;i++){const q=l[Math.floor(i/3)%3],x=i*27-1;p.rect(x,-4,26,104,q[1]);p.rect(x+2,-2,22,100,q[2]);p.rect(x+2,-2,1,100,q[3]);for(let k=0;k<4;k++)p.rect(x+7,8+k*3,12,1,q[0]);p.rect(x+6,26,14,8,'#f0e8d0');p.rect(x+8,29,[9,6,8][i%3],1,'#685c70');p.rect(x+20,48,2,8,q[0]);}
         p.rect(0,100,240,116,f[2]);for(let j=0;j<8;j++)for(let i=0;i<9;i++)p.rect(i*30-(j%2)*15,100+j*15,29,14,(i*3+j)%4?f[2]:f[3]);p.rect(0,98,240,3,w[0]);
         p.rect(40,100,160,13,b[2]);p.rect(40,100,160,2,b[4]);p.rect(40,106,160,1,b[1]);p.rect(40,112,160,1,b[0]);for(const x of[52,180]){p.rect(x,113,8,30,b[1]);p.rect(x,113,2,30,b[2]);}p.ell(120,146,74,6,'#1e143240');});
-      W.cv=makeCanvas(240,216);W.hand=[0,1].map(i=>pxCanvas(104,150,p=>{const s=ramp((CHARS.player||{}).skin||'#f6c8a0'),r=ramp('#d8402f');const X=q=>i?63-q:q+40;p.limb([[X(-20),149],[X(24),50]],13,9.5,r);p.limb([[X(20),58],[X(26),47]],10,10,ramp('#f8f0e0'));p.ball(X(31),36,11,11,s);p.limb([[X(28),30],[X(27),14]],4,3.4,s);p.limb([[X(34),28],[X(35),8]],3.6,3,s);p.limb([[X(39),30],[X(42),11]],3.6,2.8,s);p.limb([[X(26),40],[X(16),30]],4,3.2,s);p.rect(Math.min(X(28),X(34)),32,7,1,s[1]);p.outline();}));}
+      W.cv=makeCanvas(240,216);W.hand=[0,1].map(i=>pxCanvas(104,150,p=>{const s=ramp(W.me==='girl'?'#ecb68c':'#f6c8a0'),r=ramp('#d8402f');const X=q=>i?63-q:q+40;p.limb([[X(-20),149],[X(24),50]],13,9.5,r);p.limb([[X(20),58],[X(26),47]],10,10,ramp('#f8f0e0'));p.ball(X(31),36,11,11,s);p.limb([[X(28),30],[X(27),14]],4,3.4,s);p.limb([[X(34),28],[X(35),8]],3.6,3,s);p.limb([[X(39),30],[X(42),11]],3.6,2.8,s);p.limb([[X(26),40],[X(16),30]],4,3.2,s);p.rect(Math.min(X(28),X(34)),32,7,1,s[1]);p.outline();}));}
     const g=W.cv.getContext('2d');g.imageSmoothingEnabled=false;g.globalAlpha=1;g.drawImage(W.bg,0,0);if(mad>0){g.fillStyle='rgba(40,16,80,'+(.6*mad)+')';g.fillRect(0,0,240,216);}
     const PU=['#4c2070','#8c48b8','#b478d8'],GO='#f8d048',cx=120,sh=mad*Math.sin(c*1.7)*1.5;
     // the lady
@@ -632,110 +578,82 @@ Scenes.register('ch08b_wool',{
     if(!this.end){const i=this.zip?this.zip.i:this.n%2,h=H[i];yarn(h.x+(i?-6:6),h.y-26,bx,by-R*.6,this.zip?-10+this.zip.t:-4+Math.sin(c*.1)*2,this.c>>1,2);}
     H.forEach((h,i)=>g.drawImage(W.hand[i],Math.round(h.x-(i?34:70)),Math.round(h.y-34)));
     // which hand
-    if(!this.end&&this.wait<=6){const i=this.n%2,h=H[i],x=Math.round(h.x+(i?-1:-1)),y=Math.round(h.y-50+Math.sin(c*.2)*2),dx=i?1:-1;g.fillStyle='#1c1430';g.fillRect(x-9,y-8,18,17);g.fillRect(x-8,y-9,16,19);g.fillStyle='#ffe068';g.fillRect(x-8,y-8,16,15);g.fillStyle='#d89c28';g.fillRect(x-8,y+6,16,2);g.fillStyle='#1c1430';for(let q=0;q<5;q++)g.fillRect(x+dx*(4-q*2)-1,y-1-q,2,1+q*2);}
+    if(this.n<2&&this.wait<=6){const i=this.n%2,h=H[i],x=Math.round(h.x+(i?-1:-1)),y=Math.round(h.y-50+Math.sin(c*.2)*2),dx=i?1:-1;g.fillStyle='#1c1430';g.fillRect(x-9,y-8,18,17);g.fillRect(x-8,y-9,16,19);g.fillStyle='#ffe068';g.fillRect(x-8,y-8,16,15);g.fillStyle='#d89c28';g.fillRect(x-8,y+6,16,2);g.fillStyle='#1c1430';for(let q=0;q<5;q++)g.fillRect(x+dx*(4-q*2)-1,y-1-q,2,1+q*2);}
     X.imageSmoothingEnabled=false;X.drawImage(W.cv,0,0,480,432);if(this.flash>0){X.globalAlpha=this.flash/14;X.fillStyle='#e8d0ff';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
-    const t=this.say<0?'There. All *done*.':this.end&&this.end<70?'':W.say[this.say][1];if(t){UI.panel(8,324,464,100,'box');const nw=textW('OLD LADY',18,'bold')+24;cutRect(22,311,nw,24,'#262a3c',4);cutRect(24,313,nw-4,20,(FRAMES[Opts.frame]||FRAMES[0])[0],3);T('OLD LADY',22+nw/2,329,18,'#fff','center','bold');Dialog.rich(wrap(t,420,22),30,366,Math.floor(this.sayT*1.2),c);}
+    const t=this.say<0?'There. All *done*, dear.':this.end&&this.end<70?'':W.say[this.say][1];if(t){UI.panel(8,324,464,100,'box');const nw=textW('OLD LADY',18,'bold')+24;cutRect(22,311,nw,24,'#262a3c',4);cutRect(24,313,nw-4,20,(FRAMES[Opts.frame]||FRAMES[0])[0],3);T('OLD LADY',22+nw/2,329,18,'#fff','center','bold');Dialog.rich(wrap(t,420,22),30,366,Math.floor(this.sayT*1.2),c);}
     if(this.c<16){X.globalAlpha=1-this.c/16;X.fillStyle='#0c0818';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}},
 });
 async function grannyTalk(s){
-  const me='d_wool',as={name:'OLD LADY'};if(flag('c8b_wool')){await s.say(me,'You run along, dear. I\'ve got to put my *face* on.',as);return;}
-  s.face('player',me);if(!await s.yes(me,'Oh, *hello*, dear. You\'ve got two good hands. Would you hold my *yarn?*','Of course','In a minute')){await s.say(me,'I\'ve got time, dear. I\'ve got nothing *but* time.',as);return;}
-  s.bars(true);s.sfx('pop');await s.read('You hold out your hands. She *winds*.');await s.scene('ch08b_wool');await s.emote('player','!',40);
-  const c=await s.choose(me,'And who are *you* fighting next, dear?',['La Tormenta','Somebody horrible']);
-  if(c===0)await s.say(me,['Oh, *her*.','They say she once headbutted a *bus*.'],as);else{await s.emote(me,'...',46);await s.say(me,'Do they *say* that, dear.',as);}
-  await s.wait(20);await s.say(me,'You\'ve got very *steady* hands, dear. That\'s a shame.',as);await s.say(me,'Have a candy. It\'s been in my bag since the *war*.',as);await s.give('growjelly',1);
-  setFlag('c8b_wool');await s.say(me,'I have to go put my *face* on.',as);await s.walk(me,[12,4],{speed:24,ghost:true});await s.wait(10);await s.walk(me,'l1',{speed:24,ghost:true});s.face(me,'up');await s.wait(16);s.sfx('door');s.despawn(me);await s.say(TA,'Round *two!* Come to the *RING* door when you\'re ready!');s.bars(false);
+  const me='d_wool',as={name:'OLD LADY'};s.face('player',me);s.bars(true);s.sfx('pop');await s.scene('ch08b_wool');
+  await s.give('growjelly',1);setFlag('c8b_wool');await s.say(me,'Very *steady* hands, dear. That\'s a *shame*. I have to go put my *face* on.',as);
+  await s.walk(me,[11,4],{speed:11,ghost:true});s.face(me,'up');s.sfx('door');s.despawn(me);await s.say(TA,'Round *two!* Out through the *RING* door!');s.bars(false);
 }
 async function round2(s){
-  if(!await quick(s,2,NA,'ch08b_nan',[[NA,'Did you have a nice *rest*, dear?'],[NA,'*GOOD!*',{o:1}],[MO,'She\'s had a *muffin*, Barry. She\'s dangerous.']])){
-  const slow=async(n,d='d')=>{for(let i=0;i<n;i++){s.sfx('click',{r:.5});const y=World.ent(NA).y;await s.all(s.walk(NA,d+'1',{speed:44}),s.pan(17,Math.max(8,y),44));await s.wait(12);}};
-  await curtainUp(s,2);await s.fadeIn(20);tron({m:'word',t:'ROUND|TWO',k:5});s.sfx('bell');HYPE.to=.8;s.music('dome');await s.wait(26);
-  await talk(s,[[BA,'ROUND *TWO!* And the word on everybody\'s lips is...'],[MO,'*"Huh."*'],[BA,`*HUH!* It\'s *${ringName()}!*`]]);await yourEntrance(s,2);RING.spot=null;
-  s.music(null);await s.pan(17,8,30);lights(1);await s.wait(30);s.sfx('thunder');s.flash('#c8b0ff',10);s.shake(3,20);tron({m:'name',b:'ch08b_nan',t:'LA|TORMENTA',c:'#2c1858',d:'#4c2c88'});
-  await s.say(BA,['She\'s headbutted a *BUS!* She\'s bitten through a *CAMPER!* She\'s been banned from *BINGO!*','Hide your children! Hide your *COOKIES!*','*LAAAAA! TORMEEEEENTA!*']);
-  s.music('boss');for(let i=0;i<3;i++){s.sfx('thunder');s.flash('#c8b0ff',8);await s.wait(18);}RING.flames=60;HYPE.to=1;s.sfx('crowd');await s.wait(70);HYPE.to=.3;s.music(null);await s.wait(50);
-  s.spawn({id:NA,sprite:'ch08b_nan',x:17,y:8,dir:'down'});RING.spot=NA;await slow(1);await s.wait(30);await s.read('It\'s a very small old lady with a *cane*.');await slow(1);
-  await s.say(BA,'*HERE SHE COMES!*');await slow(1);await s.say(BA,'...*Here* she comes!');await slow(1);await s.say(BA,'...Still *coming!*');
-  await s.say(MO,'I\'m doing the crossword, Barry. Six letters. *"Without hurrying."*');await slow(1);await s.say(BA,'How\'s your sister?');await s.say(MO,'She\'s good. She bought a *boat*.');
-  await s.fadeOut(20);await s.wait(10);await s.title(['TWENTY MINUTES LATER'],{hold:70});await s.fadeIn(20);await slow(1);await s.pan(16,17,30);await s.emote('player','zzz',70);await s.pan(17,12,30);await s.say(MO,'*Slowly!* It was *slowly*, Barry. It was right in front of me.');
-  s.place(NA,17,13,'down');await s.wait(16);await s.say(NA,'Could somebody hold the *rope*, dear?');await s.walk(DG,'u1',{ghost:true});await s.wait(24);s.sfx('click');await s.walk(NA,'d1',{ghost:true,speed:30});await s.walk(NA,'d1',{ghost:true,speed:30});s.sfx('applause');await s.walk(DG,'d1');await s.fadeOut(8);s.place(NA,19,17,'left');await s.pan(17,18,1);await s.fadeIn(8);
-  await s.say(NA,'Hello again, dear.');await s.wait(50);s.music('champion');lights(.2);RING.spot=null;s.sfx('roar');s.shake(6,30);s.flash('#e0c0ff',12);HYPE.to=1;wave();await s.jump(NA,4.4);s.sfx('explode');await s.say(NA,'*I WILL WEAR YOU AS A HAT!*',{o:1});
-  await s.emote('player','!',30);await s.say(DG,'Rule one. *Bugs only.*');await s.say(NA,'*WE KNOW, DOUGLAS!*');vs('ch08b_nan','ROUND TWO');s.sfx('bell');await s.wait(16);setFlag('c8b_s2');}
-  await s.battle({name:'LA TORMENTA',sprite:'ch08b_nan',who:NA,team:[['silkmoth',35,{nick:'MR. TIDDLES'}],['millipede',36,{nick:'BARBARA'}],['bombardier',37,{nick:'YOUR UNCLE KEN'}]],bg:'dome',music:'champion',money:760,intro:'*THIS WON\'T TAKE LONG, DEAR! I LEFT SOUP ON THE STOVE!*',lose:'*Ooh!* My hip! ...No. No, it\'s fine. It\'s the *other* one.',
-    events:[{when:'start',do:async ui=>{await ui.say(MO,'That\'s a silk moth, Barry. It made the silk for her *cape*. She did the sewing.');}},
-      {when:'faint',index:1,once:true,do:async ui=>{ui.sfx('ding');await ui.wait(16);ui.music(null);await ui.say(NA,'Ooh. Look at the *time*.');await ui.say(DG,'*SNACK BREAK.* Everybody stop.');await ui.wait(24);ui.sfx('splash');await ui.msg('Everyone has milk and cookies.');await ui.heal('mine',1);await ui.say(NA,'Have another one, dear. You look *pale*.');await ui.say(BA,'What a *SPREAD*, Maureen!');await ui.wait(16);ui.sfx('bell');ui.music('champion');ui.shake(6,24);await ui.say(NA,'*WHERE WERE WE!*');}},
-      {when:'hp',index:2,below:.5,do:async ui=>{await ui.say(MO,'That\'s a *bombardier* beetle. It mixes two chemicals in its rear end and they *boil*.');await ui.say(BA,'Who told it it could *DO* that?!');}}]});
-  setFlag('c8b_r2');s.sfx('bell');tron({m:'word',t:'OOH!',k:8});HYPE.to=.9;s.sfx('crowd');wave();await s.wait(20);await s.say(NA,['You didn\'t go *easy* on me.','*Good.* The last one went easy on me. He\'s still in a *cast*.']);await s.say(BA,`They\'re *CHANTING*, Maureen! *${ringName()}! ${ringName()}!*`);await s.say(MO,'It doesn\'t really *fit* the tune. They\'re managing.');
-  await backstage(s);await s.wait(16);const m=World.ent(MG);if(m){await s.pan(15,10,34);await s.emote(MG,'...',40);await s.camBack(24);await s.read('There\'s a man in a gray suit by the *ice bath*. He\'s been there a while. He\'s got a *folder*.');await s.say(MG,'A *word*, please. When it is *convenient*. It is convenient *now*.');}
+  if(!await quick(s,2,NA,'ch08b_nan',[[MO,'She\'s had a *muffin*, Barry. She\'s dangerous.']])){
+  const slow=async()=>{s.sfx('click',{r:.5});const y=World.ent(NA).y;await s.all(s.walk(NA,'d1',{speed:40}),s.pan(17,Math.max(8,y),40));};
+  await curtainUp(s,2);await s.fadeIn(20);tron({m:'word',t:'ROUND|TWO',k:5});s.sfx('bell');HYPE.to=.8;s.music('dome');await yourEntrance(s,2);RING.spot=null;
+  s.music(null);await s.pan(17,8,24);lights(1);s.sfx('thunder');s.flash('#c8b0ff',10);s.shake(3,20);tron({m:'name',b:'ch08b_nan',t:'LA|TORMENTA',c:'#2c1858',d:'#4c2c88'});
+  await s.say(BA,'She headbutted a *BUS!* She\'s banned from *BINGO!* *LAAAA! TORMEEEENTA!*');s.music('boss');for(let i=0;i<3;i++){s.sfx('thunder');s.flash('#c8b0ff',8);await s.wait(10);}RING.flames=60;HYPE.to=1;s.sfx('crowd');await s.wait(16);HYPE.to=.3;s.music(null);await s.wait(16);
+  s.spawn({id:NA,sprite:'ch08b_nan',x:17,y:8,dir:'down'});RING.spot=NA;await slow();await s.read('It\'s a very small old lady with a *cane*.');await slow();await s.say(BA,'*HERE SHE COMES!* ...Still *COMING!*');await slow();
+  await s.fadeOut(16);await s.title(['TWENTY MINUTES LATER'],{hold:60});s.place(NA,19,17,'left');await s.pan(17,18,1);await s.fadeIn(16);await s.wait(24);
+  s.music('champion');lights(.2);RING.spot=null;s.sfx('roar');s.shake(6,30);s.flash('#e0c0ff',12);HYPE.to=1;wave();await s.jump(NA,4.4);s.sfx('explode');await s.say(NA,'*I WILL WEAR YOU AS A HAT!*',{o:1});
+  await s.emote('player','!',24);vs('ch08b_nan','ROUND TWO');s.sfx('bell');await s.wait(16);setFlag('c8b_s2');}
+  await s.battle({name:'LA TORMENTA',sprite:'ch08b_nan',who:NA,team:[['silkmoth',35,{nick:'MR. TIDDLES'}],['millipede',36,{nick:'BARBARA'}],['bombardier',37,{nick:'YOUR UNCLE KEN'}]],bg:'dome',music:'champion',money:760,lose:'*Ooh!* My hip! ...No. It\'s the *other* one.',
+    events:[{when:'faint',index:1,once:true,do:async ui=>{ui.sfx('ding');await ui.wait(16);ui.music(null);await ui.say(DG,'*SNACK BREAK.*');ui.sfx('splash');await ui.msg('Everyone has milk and cookies.');await ui.heal('mine',1);await ui.wait(16);ui.sfx('bell');ui.music('champion');ui.shake(6,24);await ui.say(NA,'*WHERE WERE WE!*');}}]});
+  setFlag('c8b_r2');s.sfx('bell');tron({m:'word',t:'OOH!',k:8});HYPE.to=.9;s.sfx('crowd');wave();await s.wait(16);await s.say(NA,'You didn\'t go *easy* on me, dear. *Good.*');
+  await backstage(s);if(World.ent(MG)){await s.pan(15,10,24);await s.say(MG,'A *word*, please. It\'s been *timed*.');await s.camBack(16);}
 }
 async function nanTalk(s){
   s.face('player',NA);if(flag('c8b_r3')&&!flag('c8b_lunch')&&G.quest==='c8_dome')return lunch(s);
-  await s.say(NA,flag('gameDone')?['He calls me now! Every night! He doesn\'t even *shout*.','He says *"Mamá, I slept eight hours."* I had to sit down.']:flag('c8b_won')?L4(['He *lay down*. He hasn\'t lain down in nine years. I had to sit on my hands so I wouldn\'t put a *blanket* on him.'],['Come in out of that rain, dear. You\'ll catch your *death*, and I\'ll have to knit it a *hat*.'],['The whole building\'s asleep, dear. I went around and tucked them *in*.']):!flag('c8b_deal')?['There you are, dear. I\'ve still got your *footprint* on my cape.','That man by the *ice bath* wants a word. He asked me to fight at a *sensible volume*.']:!flag('c8b_r3')?'Through the *RING* door, dear. Go on. Show him what *loud* is.':'He\'s waiting in the *ring*, dear. Through that door. And don\'t let him skip his *lunch*.');
+  await s.say(NA,flag('gameDone')?'He says *"Mamá, I slept eight hours."* I had to sit down.':flag('c8b_won')?L4('He *lay down*. I had to sit on my hands so I wouldn\'t put a *blanket* on him.','Come in out of that rain, dear, or I\'ll have to knit you a *hat*.','The whole building\'s asleep, dear. I went around and tucked them *in*.'):!flag('c8b_deal')?'That man by the *ice bath* wants a word, dear. He asked me to fight at a *sensible volume*.':!flag('c8b_r3')?'Through the *RING* door, dear. Show him what *loud* is.':'He\'s waiting in the *ring*, dear. See that he *eats*.');
 }
 
 // ═══ ROUND THREE: THE MANAGEMENT ═════════════════════════════
 async function mgmtTalk(s){
-  s.face('player',MG);if(flag('c8b_deal')){await s.say(MG,'I\'ll see you in the *ring*. It\'s through that door. I\'ve been told to say that *calmly*.');return;}
-  s.bars(true);await s.say(MG,['Good evening. I\'m *THE MANAGEMENT*. I am required to wear the mask.','SWATCO is tonight\'s *sponsor*. SWATCO would like tonight to go *smoothly*.']);
-  await s.say(MG,'Nobody shouting. Nobody *upset*. Everybody home by nine and straight to... well. Not to *sleep*. Nobody does that.');
-  const c=await s.choose(MG,'You lose. Quietly. You get *five thousand coins*. Sign here.',['Sign it','No, thank you']);
-  if(c===0){s.sfx('rustle');await s.wait(40);await s.read('You sign it. The pen doesn\'t work.');await s.emote(MG,'...',40);await s.say(MG,['It\'s a *SWATCO* pen. It stops when it thinks you\'ve written *enough*.','It thinks that very *early*.']);await s.wait(20);await s.say(MG,'We\'ll have to do it the *loud* way. The *moderately* loud way.');}
-  else await s.say(MG,['I see. I\'m required to tell you that was a *warm* offer.','I can\'t feel it either.']);
-  await s.wait(20);s.face(MG,'left');await s.wait(16);s.face(MG,'player');await s.say(MG,['(I\'m *Keith*.)','(I applied for *Accounting*. They said there was a mask. I thought it was for the *dust*.)','(Round three is through the *RING* door. Whenever you\'re ready.)']);await s.emote(MG,'sweat',36);s.face(MG,'left');setFlag('c8b_deal');s.bars(false);
+  s.face('player',MG);if(flag('c8b_deal'))return s.say(MG,'I\'ll see you in the *ring*. It\'s through that door.');
+  await s.say(MG,'SWATCO is paying for tonight. SWATCO would like it *quiet*.');const c=await s.choose(MG,'So you lose. *Quietly*. Five thousand coins. Sign here.',['Sign it','No, thank you']);
+  if(c===0){s.sfx('rustle');await s.wait(30);G.money+=500;s.sfx('coin');await s.read('The pen dies after two letters. He pays you for *two letters*: *500 coins*.');}else{s.face(MG,'left');await s.wait(16);s.face(MG,'player');await s.say(MG,'(Oh, *good*.)');}
+  await s.say(MG,'(I\'m *Keith*. I applied for *Accounting*. See you in the *ring*.)');s.face(MG,'left');setFlag('c8b_deal');
 }
 async function round3(s){
-  if(!await quick(s,3,MG,'ch08b_mgmt',[[BA,'(They\'re back, Maureen. *Woo.*)'],[MG,'Your earlier defeat has been *filed*. We\'ll now do it again, for the *copy*.']])){
-  await curtainUp(s,3);HYPE.v=HYPE.to=0;tron({m:'hush'});RING.dim=RING.to=.45;s.spawn({id:MG,sprite:'ch08b_mgmt',x:19,y:17,dir:'left'});await s.fadeIn(40);await s.wait(50);
-  await talk(s,[[BA,'(And welcome to round three.)'],[MO,'(Brought to you by SWATCO. *"Please."*)'],[BA,'(I have to do it like *this*, Maureen. There\'s a man here with a *meter*.)'],[MO,'(This is the best one we\'ve ever done.)']]);
-  s.place('player',17,9,'down');s.hide('player',false);await s.pan(17,10,30);World.cam.follow=true;await s.walk('player','d4',{speed:18});await s.wait(10);await s.read('Somebody coughs. Somebody else says *sorry*.');s.sfx('click');await s.walk('player','d2',{ghost:true,speed:20});await s.walk('player','l2 d2',{ghost:true});s.face('player','right');await s.wait(20);
-  await talk(s,[[MO,'(And there\'s his opponent. He\'s been in the ring since *nine o\'clock this morning*.)'],[BA,'(He brought a *chair*. He brought a *sandwich*. In *foil*.)']]);
-  await s.say(MG,['By continuing to stand there, you agree to be *pinned*.','Please allow three to five *business days* for your pinning.']);await s.say(DG,'(Rule one. *Bugs only.*)');await s.say(MG,'Noted. *Filed*. Thank you, Douglas.');await s.emote(DG,'heart',40);await s.say(DG,'(...He *thanked* me.)');
-  s.sfx('click');await s.read('Nobody\'s allowed to ring the bell. Doug holds up a small card. It says *"BELL"*.');setFlag('c8b_s3');}
-  await s.battle({name:'THE MANAGEMENT',sprite:'ch08b_mgmt',who:MG,team:[['clothesmoth',36],['termite',36],['bedbug',37],['cockroach',37]],bg:'dome',music:'lab',money:900,intro:'Let\'s *circle back* to you losing.',lose:'*AAAAAAH!* I mean... I\'ll take that *offline*. No! I don\'t! *AAAAH!*',
-    events:[{when:'start',do:async ui=>{await ui.say(MO,'(A clothes moth. It isn\'t the moth that eats your sweater. It\'s the *baby*.)');await ui.say(BA,'(What a *terrible* baby.)');}},
-      {when:'faint',index:1,once:true,do:async ui=>{await ui.say(MG,'I\'m going to call that a *learning moment*.');await ui.say(BA,'(I need to shout, Maureen. It\'s coming up. It\'s like a *burp*.)');await ui.say(MO,'(Squeeze my hand.)');}},
-      {when:'hp',index:3,below:.6,do:async ui=>{ui.music(null);await ui.wait(20);await ui.say(BA,'(They\'ve got him. They\'ve actually *got* him. Don\'t shout. Don\'t shout. Don\'t sh)');await ui.wait(30);ui.shake(9,50);ui.flash('#ffe890',16);ui.sfx('roar');ui.sfx('crowd');ui.music('champion');await ui.say(BA,'*GET HIIIIIIIM!!!*');await ui.msg('Six thousand people have been holding that in for *an hour*.');ui.burst('foe',['#f8d048','#f06090','#60d0f0'],40);}}]});
-  setFlag('c8b_r3');HYPE.hush=false;HYPE.v=1;HYPE.to=1;lights(.1);RING.flames=120;RING.conf=240;tron({m:'word',t:'AAAAH!',k:7,c:'#a82848',f:'#fff0a0'});s.sfx('explode');s.sfx('crowd');s.shake(5,40);s.music('dome');wave();await s.wait(40);wave();
-  await s.jump(MG,3);await s.fadeOut(4,'#fff');World.ent(MG).sprite='ch08b_keith';await s.fadeIn(10);s.burst(MG,'star',16);
-  await s.say('d_mgmt2',['*THAT WAS AWESOME!*','I\'ve never *shouted* before! *AAAH!* Listen to that! That\'s *ME!*']);await s.say('d_mgmt2','I\'m going to *quit!* I\'m going to do it *LOUDLY!*');
-  await s.pan(29,8,50);await s.wait(30);await s.read('Up in the private box, somebody closes the *curtain* a little.');await s.pan(17,18,30);await s.say(MO,'(Barry. You can let go of my hand now.)');
-  await backstage(s);await s.wait(10);if(World.ent(NA)){s.sfx('ding',{v:.5});await s.pan(15,8,20);await s.jump(NA,2);await s.say(NA,'*Yoo-hoo!* Dear! Over here, by the *mirrors!*');await s.camBack(20);}
+  if(!await quick(s,3,MG,'ch08b_mgmt',[[MG,'Your earlier defeat has been *filed*. We\'ll now do it again, for the *copy*.']])){
+  await curtainUp(s,3);HYPE.v=HYPE.to=0;tron({m:'hush'});RING.dim=RING.to=.45;s.spawn({id:MG,sprite:'ch08b_mgmt',x:19,y:17,dir:'left'});await s.fadeIn(30);
+  await s.say(BA,'(Round three. I have to *whisper*, Maureen. He has a *meter*.)');
+  s.place('player',17,11,'down');s.hide('player',false);await s.pan(17,12,16);World.cam.follow=true;await s.walk('player','d2',{speed:12});s.sfx('click');await s.walk('player','d2',{ghost:true,speed:12});await s.walk('player','l2 d2',{ghost:true,speed:9});s.face('player','right');await s.wait(16);
+  await s.say(MG,'Please allow three to five *business days* for your *pinning*.');await s.say(DG,'(Rule one. *Bugs only.*)');await s.say(MG,'*Noted.* Thank you, Douglas.');await s.emote(DG,'heart',36);await s.say(DG,'(...He *thanked* me.)');
+  s.sfx('click');await s.read('Doug can\'t ring the bell. He holds up a card that says *"BELL"*.');setFlag('c8b_s3');}
+  await s.battle({name:'THE MANAGEMENT',sprite:'ch08b_mgmt',who:MG,team:[['clothesmoth',36],['termite',36],['bedbug',37],['cockroach',37]],bg:'dome',music:'lab',money:900,lose:'*AAAAAAH!* I mean... No! I *don\'t!* *AAAAH!*',
+    events:[{when:'faint',index:1,once:true,do:async ui=>{await ui.say(BA,'(I need to *shout*, Maureen. It\'s coming up like a *burp*.)');}},
+      {when:'hp',index:3,below:.6,do:async ui=>{ui.music(null);await ui.wait(40);ui.shake(9,50);ui.flash('#ffe890',16);ui.sfx('roar');ui.sfx('crowd');ui.music('champion');await ui.say(BA,'*GET HIIIIIIIM!!!*');ui.burst('foe',['#f8d048','#f06090','#60d0f0'],40);}}]});
+  setFlag('c8b_r3');HYPE.hush=false;HYPE.v=1;HYPE.to=1;lights(.1);RING.flames=120;RING.conf=240;tron({m:'word',t:'AAAAH!',k:7,c:'#a82848',f:'#fff0a0'});s.sfx('explode');s.sfx('crowd');s.shake(5,40);s.music('dome');wave();
+  await s.jump(MG,3);await s.fadeOut(4,'#fff');World.ent(MG).sprite='ch08b_keith';await s.fadeIn(10);s.burst(MG,'star',16);await s.say('d_mgmt2','*THAT WAS AWESOME!* I\'ve never *shouted* before! I *QUIT!*');
+  await backstage(s);if(World.ent(NA)){s.sfx('ding',{v:.5});await s.pan(15,8,20);await s.jump(NA,2);await s.say(NA,'*Yoo-hoo!* Dear! Over here, by the *mirrors!*');await s.camBack(16);}
 }
-async function keithTalk(s){await s.say('d_mgmt2',flag('gameDone')?['I\'m a wrestler now. *THE ACCOUNTANT*. I count *very* fast.','One two three. See? You\'re *pinned*.']:afterTower()?['The whole company\'s taking a *nap*. I got a card from my boss. It just says *"sorry"*.']:lateNight()?['I used to have a phone from work. It started *humming*. Then somebody came and *took* it.','They had a sort of *box*.']:flag('c8b_won')?'I\'ve lost my voice! I\'ve *lost my voice!* Look! It\'s *GONE!*':['I *quit!* I shouted it through the boss\'s *mail slot!*','She said *"please"*. That\'s all she ever says.']);}
+async function keithTalk(s){await s.say('d_mgmt2',flag('gameDone')?'I\'m *THE ACCOUNTANT* now. One two three. See? You\'re *pinned*.':afterTower()?'My old boss sent everybody a card. It just says *"sorry"*.':lateNight()?'My work phone started *humming*. Then somebody came and *took* it.':flag('c8b_won')?'I\'ve lost my voice! Look! It\'s *GONE!*':'I *quit!* I shouted it through the boss\'s *mail slot!*');}
 async function lunch(s){
-  s.bars(true);await s.say(NA,['He\'s up in the *ceiling*, dear. He likes to be *lowered* into the ring.','I can\'t climb that ladder. So you give him *this*.']);
-  await s.read('She gives you a lunchbox. It\'s got a *label* on it, in very neat writing.');await s.wait(20);await s.read('*HÉRCULES.*');await s.wait(30);await s.emote('player','!',40);
-  await s.say(NA,['He was *eleven pounds*, dear. Came out with his fists up.','He didn\'t eat today. He\'ll *say* he did. You make sure he gets that.']);await s.wait(16);await s.say(NA,'And then you *flatten* him. It\'ll be *good* for him.');await s.show('gift_lunchbox','You got *EL REY\'S LUNCHBOX*!');await s.say(NA,'Go on, dear. Through the *RING* door. He\'ll be *starving*.');setFlag('c8b_lunch');s.bars(false);
+  s.bars(true);await s.say(NA,'He\'s up in the *ceiling*, dear. Give my boy his *lunch*.');await s.show('gift_lunchbox','You got *EL REY\'S LUNCHBOX*! The label says *HÉRCULES*.');
+  await s.say(NA,'He was *eleven pounds*, dear. Came out with his fists up. Now go *flatten* him.');setFlag('c8b_lunch');s.bars(false);
 }
 
 // ═══ THE FINAL ═══════════════════════════════════════════════
 async function final(s){
-  if(!await quick(s,4,ER,'elrey',[[BA,'*THEY\'RE BACK! AFTER A NICE REST!*'],[ER,'EL REY WAITED. EL REY DID *NOT* NEED A REST.'],[MO,'He had a rest. And a *yogurt*.'],['d_norbert','(Psst. *Wings* beat *horns*. The camel\'s right. It\'s in my *notes*.)']])){
-  await curtainUp(s,4);HYPE.to=.3;tron({m:'name',b:'elrey',t:'NINE|YEARS',c:'#181828',d:'#242438'});await s.fadeIn(40);await s.wait(40);
-  await talk(s,[[BA,'Nine years ago, a man walked into this building.'],[MO,'He was looking for the *swimming pool*.'],[BA,'He once pinned a *vending machine*.'],[MO,flag('c8b_vendo')?'It owed him a sandwich. That\'s been *settled*.':'It owed him a sandwich.']]);
-  HYPE.to=.8;s.music('dome');s.sfx('crowd');await s.say(BA,`But first! You didn\'t know them at *SIX O\'CLOCK!* You\'d *DIE* for them now! *${ringName()}!*`);HYPE.to=1;wave();await yourEntrance(s,4);
-  await s.wait(20);await s.pan(17,7,30);s.music(null);HYPE.to=.2;RING.spot=null;lights(1);tron({m:'word',t:'WHO IS|THE KING?',k:4});await s.wait(50);
-  s.sfx('thunder');s.shake(4,30);RING.flames=200;s.music('boss');HYPE.to=1;s.sfx('crowd');tron({m:'name',b:'elrey',t:'EL|REY',c:'#5c4408',d:'#a87c10'});
-  await s.say(BA,['*UNDEFEATED!* *UNPINNED!* *UNREASONABLE!*','*EL! REYYYYY! HÉRRRRRCULES!!*']);await s.pan(18,15,30);
+  if(!await quick(s,4,ER,'elrey',[[ER,'EL REY WAITED. EL REY DID *NOT* NEED A REST.'],['d_norbert','(Psst. *Wings* beat *horns*. It\'s in my *notes*.)']])){
+  await curtainUp(s,4);HYPE.to=.3;tron({m:'name',b:'elrey',t:'NINE|YEARS',c:'#181828',d:'#242438'});await s.fadeIn(30);await s.wait(20);
+  await s.say(BA,'Nine years ago, a man walked in here looking for the *swimming pool*. He has never *lost*.');HYPE.to=1;s.music('dome');s.sfx('crowd');wave();await yourEntrance(s,4);
+  await s.pan(17,7,24);s.music(null);HYPE.to=.2;RING.spot=null;lights(1);tron({m:'word',t:'WHO IS|THE KING?',k:4});await s.wait(36);
+  s.sfx('thunder');s.shake(4,30);RING.flames=200;s.music('boss');HYPE.to=1;s.sfx('crowd');tron({m:'name',b:'elrey',t:'EL|REY',c:'#5c4408',d:'#a87c10'});await s.say(BA,'*EL! REYYYYY! HÉRRRRRCULES!!*');await s.pan(18,15,24);
   s.spawn({id:ER,sprite:'elrey',x:19,y:17,dir:'down'});RING.hold[ER]=230;RING.rope=ER;RING.spot=ER;
   const F=typeof Test!=='undefined'&&Test.fast,down=async(a,b,n)=>{for(let i=1;i<=n;i++){RING.hold[ER]=lerp(a,b,i/n);if(i%6===0)World.burst(World.ent(ER).px+8,World.ent(ER).py-RING.hold[ER],'spark',2,{c:'#ffe060'});if(!F||i===n)await s.wait(1);}};
-  await down(230,56,130);s.sfx('drop',{v:.5});s.shake(2,10);await s.wait(20);s.music(null);await s.wait(50);s.sfx('squeak');await s.wait(30);await s.say(ER,['EL REY IS NOT *STUCK*.','EL REY IS *PAUSING*.']);await s.wait(24);await s.say(TA,'(It does this. There are two ropes by your foot. Want to *pull* one?)');
-  await s.choose(null,'Two ropes. Neither of them has a *label*.',['Pull the left one','Pull the right one']);s.sfx('squeak');await down(56,104,40);await s.say(ER,'EL REY IS GOING *UP*.');await s.say(TA,'(...The *other* one.)');
-  s.sfx('squeak');await s.wait(20);RING.rope=null;await down(104,0,12);delete RING.hold[ER];s.sfx('explode');s.shake(12,40);s.burst(ER,'dust',24);RING.flames=60;lights(.2);RING.spot=null;s.music('boss');s.sfx('crowd');wave();await s.pan(17,18,30);s.face(ER,'left');s.face('player','right');
-  const c=await s.choose(ER,'WHO WALKS INTO THE HOUSE OF *EL REY?*',['Could you sign this?','Nice cape']);
-  if(c===0)await s.say(ER,['EL REY SIGNS FOR WHOEVER *BEATS* EL REY.','NOBODY BEATS EL REY. SO EL REY HAS NEVER OWNED A *PEN*.']);else{await s.say(ER,'...EL REY\'S MOTHER *MADE* IT.');await s.emote(ER,'sweat',36);await s.say(ER,'EL REY MEANS IT WAS MADE BY *LIGHTNING*.');}
-  await s.say(ER,'A HÉRCULES BEETLE LIFTS *EIGHT HUNDRED AND FIFTY TIMES ITS OWN WEIGHT!* AND SO DOES *EL REY!*');
-  s.music(null);HYPE.to=.1;lights(1);RING.spot=NB;await s.pan(14,20,24);await s.wait(16);await s.say(NB,'*Technically* it\'s a hundred.');await s.wait(50);RING.spot=ER;await s.pan(17,18,24);await s.say(ER,'...WHO SAID THAT.');await s.say(NB,'A man *measured* it. On a *treadmill*.');await s.wait(40);await s.say(ER,'EL REY DOES NOT DO *CARDIO*.');
-  // the packed lunch
-  await s.wait(30);await s.read('You remember something. You hold out the *lunchbox*.');await s.emote(ER,'!',46);await s.wait(20);await s.say(ER,'...Not in front of *everybody*.');s.sfx('click');await s.wait(50);await s.read('He opens it. Six thousand people lean *forward*.');await s.wait(40);
-  await s.say(ER,'She cut the *crusts* off.');for(let i=0;i<4;i++){s.sfx('chomp');s.burst(ER,'dust',3);await s.wait(46);}await s.read('He eats the whole sandwich. It takes a while. Nobody says anything.');await s.wait(30);s.sfx('chomp');await s.wait(50);
-  await s.say(MO,'(Is that *cheese and pickles?*)');await s.say(BA,'(Not *now*, Maureen.)');await s.wait(20);await s.read('He folds the napkin. He puts it in his *belt*.');await s.wait(40);
-  s.music('champion');lights(.1);HYPE.to=1;s.sfx('roar');s.shake(10,40);RING.flames=140;wave();await s.jump(ER,5);s.sfx('explode');await s.say(ER,'*NOW EL REY IS READY!!*');await s.say(DG,'Rule one. *Bugs*...');await s.say('d_crowd','*WE KNOW, DOUGLAS!*');vs('elrey','THE FINAL');s.sfx('bell');await s.wait(16);setFlag('c8b_s4');}
-  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:ER,team:[['rhino',38,{nick:'EL PRÍNCIPE'}],['stickbug',37,{nick:'EL PALITO'}],['elephant',39,{nick:'EL GORDO'}],['hercules',40,{nick:'CAMPEÓN'}]],bg:'dome',music:'champion',boss:true,money:2000,intro:'EL REY WILL BE GENTLE! *THAT WAS A LIE!*',lose:'El Rey is... El Rey is *lying down*.',
-    events:[{when:'start',do:async ui=>{await ui.say(BA,'He\'s had his *LUNCH*, Maureen! He\'s never fought on a *FULL STOMACH!*');}},
-      {when:'faint',index:1,once:true,do:async ui=>{await ui.say(MO,'That one was a *stick bug*, Barry. They\'re not known for wrestling.');await ui.say(ER,'EL PALITO HAS OTHER *QUALITIES*. HE IS A GOOD *LISTENER*.');}},
-      {when:'faint',index:2,once:true,do:async ui=>{ui.music(null);await ui.wait(24);await ui.say(BA,'Here he comes. Nine years. He\'s never bowed to *anybody*.');ui.shake(8,40);ui.music('champion');await ui.say(ER,'*CAMPEÓN! IT IS TIME!*');}},
-      {when:'hp',index:3,below:.5,do:async ui=>{ui.music(null);await ui.wait(20);await ui.say(NA,'*HÉRCULES! STAND UP STRAIGHT!*',{name:'A VOICE, ROW A'});await ui.wait(30);await ui.say(ER,'...Yes, Mamá.');await ui.heal('foe',.18);ui.music('champion');await ui.msg('They both stand up *very* straight.');}}]});
+  await down(230,56,100);s.sfx('drop',{v:.5});s.shake(2,10);s.music(null);await s.wait(30);s.sfx('squeak');await s.wait(12);await s.say(ER,'EL REY IS NOT *STUCK*. EL REY IS *PAUSING*.');
+  const r=await s.choose(null,'Two ropes hang by your foot. Neither has a *label*.',['Pull the left one','Pull the right one']);s.sfx('squeak');if(r===0){await down(56,104,30);await s.say(ER,'EL REY IS GOING *UP*.');s.sfx('squeak');}
+  RING.rope=null;await down(r===0?104:56,0,12);delete RING.hold[ER];s.sfx('explode');s.shake(12,40);s.burst(ER,'dust',24);RING.flames=60;lights(.2);RING.spot=null;s.music('boss');s.sfx('crowd');wave();await s.pan(17,18,24);s.face(ER,'left');s.face('player','right');
+  await s.say(ER,'A HÉRCULES BEETLE LIFTS *EIGHT HUNDRED* TIMES ITS OWN WEIGHT!');s.music(null);HYPE.to=.1;lights(1);RING.spot=NB;await s.pan(14,20,20);await s.say(NB,'*Technically* it\'s a hundred. A man measured it, on a *treadmill*.');RING.spot=ER;await s.pan(17,18,20);await s.say(ER,'EL REY DOES NOT DO *CARDIO*.');
+  await s.read('You hold out the *lunchbox*.');await s.wait(16);await s.say(ER,'...Not in front of *everybody*.');s.sfx('click');await s.wait(16);
+  await s.say(ER,'She cut the *crusts* off.');for(let i=0;i<3;i++){s.sfx('chomp');s.burst(ER,'dust',3);await s.wait(24);}
+  s.music('champion');lights(.1);HYPE.to=1;s.sfx('roar');s.shake(10,40);RING.flames=140;wave();await s.jump(ER,5);s.sfx('explode');await s.say(ER,'*NOW EL REY IS READY!!*');vs('elrey','THE FINAL');s.sfx('bell');await s.wait(16);setFlag('c8b_s4');}
+  await s.battle({name:'EL REY HÉRCULES',sprite:'elrey',who:ER,team:[['rhino',38,{nick:'EL PRÍNCIPE'}],['jumper',39,{nick:'EL TRAMPOLÍN'}],['stickbug',39,{nick:'EL PALITO'}],['atlas',39,{nick:'LA CAPA'}],['elephant',40,{nick:'EL GORDO'}],['hercules',43,{nick:'CAMPEÓN'}]],bg:'dome',music:'champion',boss:true,money:2000,lose:'El Rey is... *lying down*.',
+    events:[{when:'faint',index:4,once:true,do:async ui=>{ui.music(null);await ui.wait(24);ui.shake(8,40);ui.music('champion');await ui.say(ER,'*CAMPEÓN! IT IS TIME!*');}},
+      {when:'hp',index:5,below:.5,do:async ui=>{ui.music(null);await ui.wait(20);await ui.say(NA,'*HÉRCULES! STAND UP STRAIGHT!*',{name:'A VOICE, ROW A'});await ui.wait(20);await ui.say(ER,'...Yes, Mamá.');await ui.heal('foe',.18);ui.music('champion');}}]});
   setFlag('c8b_won');setFlag('beat_elrey');s.save();await theBow(s,true);
 }
 /** After the last bell. Also where a reload picks it up again. */
@@ -743,63 +661,55 @@ async function theBow(s,live){
   const K='c8bking',CA='d_campeon';
   if(!live){await curtainUp(s,4);await s.fadeIn(10);}
   RING.vip=1;RING.dim=RING.to=.2;HYPE.hush=false;s.bars(true);s.music(null);HYPE.v=HYPE.to=.05;s.place('player',15,17,'right');s.hide('player',false);if(!World.ent(ER))s.spawn({id:ER,sprite:'elrey',x:19,y:17,dir:'left'});s.place(ER,19,17,'left');World.ent(ER).sprite=live?'ch08b_reydown':'elrey';s.place(DG,17,16,'right');await s.pan(17,17,1);
-  if(live){await s.wait(20);for(const n of['ONE','TWO','THREE']){tron({m:'word',t:n,k:8});s.sfx('thud');s.shake(2,8);await s.wait(44);}
-    s.sfx('bell');await s.wait(26);s.sfx('explode');s.sfx('crowd');s.sfx('fanfare');HYPE.v=HYPE.to=1;RING.flames=160;RING.conf=420;s.flash('#fff0b0',20);s.shake(8,50);s.music('victory');tron({m:'name',b:'player',t:splitName(),c:'#8c2848',d:'#d84868'});wave();await s.wait(50);wave();await s.say(BA,'*I DON\'T HAVE ANY WORDS!*');await s.say(MO,'He\'s got *five* and he\'s used them. Ladies and gentlemen: *'+ringName()+'*.');await s.wait(20);
-    await s.say(DG,'(They want a *pose*. Left, right, up, down. Go on. It\'s in the *rules*.)');await pose(s);await s.say(BA,'They had a *NAP!* At a time like *THIS!*');await s.say(MO,'It\'s the best *nap* we\'ve ever had in here, Barry.');await s.wait(24);
-    HYPE.to=.5;await s.say(ER,['Nine years El Rey has worked here.','He\'s never seen the *ceiling* before.']);await s.wait(30);await s.say(ER,'It\'s *nice*.');}
+  if(live){await s.wait(16);for(const n of['ONE','TWO','THREE']){tron({m:'word',t:n,k:8});s.sfx('thud');s.shake(2,8);await s.wait(24);}
+    s.sfx('bell');await s.wait(10);s.sfx('explode');s.sfx('crowd');s.sfx('fanfare');HYPE.v=HYPE.to=1;RING.flames=160;RING.conf=420;s.flash('#fff0b0',20);s.shake(8,50);s.music('victory');tron({m:'name',b:'player',t:splitName(),c:'#8c2848',d:'#d84868'});wave();await s.wait(24);wave();await s.say(BA,'*I DON\'T HAVE ANY WORDS!*');
+    await s.say(DG,'(They want a *pose*.)');await pose(s);HYPE.to=.5;await s.say(ER,'Nine years. El Rey has never seen the *ceiling* before. It\'s *nice*.');}
   // Campeón and somebody small
-  await s.wait(20);s.music(null);HYPE.to=.1;s.sfx('pop');s.spawn({id:K,bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.wait(20);await s.walk(K,'r1',{speed:22});await s.read('The *pillbug* has climbed out of your bag. He rolls into the middle of the ring to see what everybody\'s looking at.');s.spawn({id:CA,bugSprite:'hercules',sprite:'bug:hercules',x:20,y:18,dir:'left'});await s.wait(20);await s.emote(CA,'...',50);await s.walk(CA,'l1',{speed:30});await s.wait(20);await s.walk(CA,'l1',{speed:40});await s.wait(40);
-  await s.scene('ch08b_bow');await s.read('*CAMPEÓN* has put his horn flat on the floor.');await s.wait(40);if(live){World.ent(ER).sprite='elrey';s.sfx('hop');await s.jump(ER,2);await s.wait(20);}
-  await s.say(ER,['...He doesn\'t *do* that.','He wouldn\'t bow to the *mayor*. He wouldn\'t bow to *Mamá*.']);await s.wait(40);await s.emote(K,'?',46);
-  s.sfx('hum');await s.read('Somebody in the crowd is humming. Just one *note*.');HYPE.phones=true;await s.hum(110);await s.read('Then it\'s the whole row. Then it\'s *everybody*. Nobody seems to notice they\'re doing it.');
-  await s.pan(29,8,60);RING.vip=2;await s.wait(70);await s.read('Up in the private box, somebody has both *hands* over their ears.');await s.wait(20);s.sfx('door',{v:.5});RING.vip=0;await s.wait(50);await s.read('Then the seat is empty. There\'s just a *coffee cup*.');await s.pan(17,17,40);HYPE.phones=false;
-  if(World.ent(NB)){s.place(NB,17,21,'up');await s.walk(NB,'u2',{ghost:true});}await s.say(NB,'*Technically* he isn\'t a bug. He\'s a *crustacean*.');await s.wait(16);await s.emote(DG,'!',40);
-  await s.say(DG,['*Rule one.*','Everybody.']);HYPE.to=.6;await s.say('d_crowd','*BUGS ONLY!*');await s.say(DG,['A pillbug is not a bug. So he can\'t be king. You\'re a *person*. And El Rey *lost*.','So nobody is *King of All Bugs*. The title is *vacant*. That means *empty*.']);tron({m:'word',t:'KING OF ALL BUGS|VACANT',k:2});s.sfx('buzz');await s.wait(40);
-  await s.read('You look at CMD\'s form. *SIGNATURE OF A KING.* The line\'s still empty.');s.face(ER,'left');await s.say(ER,['El Rey would sign it. But tonight El Rey is not a *king*.','He\'s a man with a very good *mother*.']);await s.wait(20);await s.say(ER,['But you *beat* El Rey. So take this. It was in the *shower*.','Nine years El Rey thought it was the *drain cover*.']);
-  if(!hasCrest('neon'))await s.crest('neon');await s.say(ER,'And one of *these*. El Rey has forty.');if(!G.gearOwned.luchador)await s.gear('hat','luchador',true);
-  await s.walk(NB,'l1',{ghost:true});s.face(NB,'up');await s.wait(20);await s.say(NB,['(I looked in all the books. There isn\'t a rule about what *I* think.)','(I think it\'s *you*.)']);await s.emote(K,'heart',60);
-  s.music('dome');HYPE.to=1;RING.conf=300;RING.flames=80;wave();s.sfx('crowd');await s.say(BA,'*GOODNIGHT, MUSHI CITY! DRIVE HOME! DRIVE HOME CAREFULLY!*');await s.say(MO,'And get some *sleep*, everybody.');await s.wait(20);await s.say(BA,'...*Sleep*. When did we last do *that?*');
+  s.music(null);HYPE.to=.1;s.sfx('pop');s.spawn({id:K,bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.walk(K,'r1',{speed:20});await s.read('The *pillbug* wants to see what everybody\'s looking at.');s.spawn({id:CA,bugSprite:'hercules',sprite:'bug:hercules',x:20,y:18,dir:'left'});await s.emote(CA,'...',30);await s.walk(CA,'l1',{speed:26});await s.wait(10);await s.walk(CA,'l1',{speed:32});await s.wait(16);
+  await s.scene('ch08b_bow');if(live){World.ent(ER).sprite='elrey';s.sfx('hop');await s.jump(ER,2);}
+  await s.say(ER,'*Campeón* wouldn\'t bow to the *mayor*. He wouldn\'t bow to *Mamá*.');
+  s.sfx('hum');HYPE.phones=true;await s.hum(70);await s.read('The whole crowd is humming one *note*. They don\'t seem to *know*.');
+  await s.pan(29,8,50);RING.vip=2;await s.wait(24);await s.read('Up in the private box, somebody has both *hands* over both *ears*.');s.sfx('door',{v:.5});RING.vip=0;await s.wait(24);await s.pan(17,17,30);HYPE.phones=false;
+  if(World.ent(NB)){s.place(NB,17,21,'up');await s.walk(NB,'u2',{ghost:true});}await s.say(NB,'*Technically* he isn\'t a bug. He\'s a *crustacean*.');
+  await s.say(DG,'Rule one. *Bugs only.* So he can\'t be king. And El Rey *lost*. The title is *vacant*.');tron({m:'word',t:'KING OF ALL BUGS|VACANT',k:2});s.sfx('buzz');s.face(ER,'left');
+  await s.say(ER,['Then El Rey can\'t sign your *form*. He isn\'t a *king*.','But you *beat* him. Take this. Nine years El Rey thought it was the *drain cover*.']);
+  if(!hasCrest('neon'))await s.crest('neon');if(!G.gearOwned.luchador)await s.gear('hat','luchador',true,{text:'You got the *LUCHADOR MASK*! Wear it for *more critical hits*.'});
+  await s.walk(NB,'l1',{ghost:true});s.face(NB,'up');await s.say(NB,'(There\'s no rule about what *I* think. I think it\'s *him*.)');await s.emote(K,'heart',40);
+  s.music('dome');HYPE.to=1;RING.conf=300;RING.flames=80;wave();s.sfx('crowd');await s.wait(24);
   await s.fadeOut(30);resetRing();s.quest('c8_lab');await s.warp('bugdome',13,12,'down','none');World.banner=null;s.spawn({id:'c8bcamel',sprite:'camel',x:15,y:13,dir:'left'});s.bars(true);await s.fadeIn(24);
-  await s.read('Steinbeck has his towel folded over one arm. He looks at you, and he nods. *Once.*');await s.wait(20);s.sfx('whistle',{v:.4});await s.walk('c8bcamel','l1 d3',{ghost:true});s.sfx('door');s.despawn('c8bcamel');s.face('player','down');
-  await s.say('d_dolores',['There you go, hon. One belt. We\'ve never had *no king* before, so where the name goes, I just wrote *"see desk"*.','Now go tell your friends at the *lab!* *East* end of the street. One of them owes me a *pen*.']);s.bars(false);s.save();
+  s.sfx('whistle',{v:.4});await s.jump('c8bcamel',2);await s.walk('c8bcamel','l1 d3',{ghost:true});s.sfx('door');s.despawn('c8bcamel');s.face('player','down');
+  await s.say('d_dolores','*Bing bong.* Go tell your friends at the *lab*, hon! *East* end of the street.');s.bars(false);s.save();
 }
 async function elreyTalk(s){
-  const end=flag('gameDone');s.face('player',ER);
-  if(end){await s.say(ER,['EL REY sleeps *eight hours* now! EL REY has *DREAMS!*','Last night El Rey dreamed he was a *door*. It was very *restful*.']);return;}
-  await s.say(ER,lateNight()?['El Rey heard. They took your *little one*.','El Rey is no good with *towers*. But he can lift a *van*. *Say the word*, and El Rey will lift a van.']:afterTower()?['El Rey slept. In the *ring*. With his boots on.','Mamá put a blanket on him in front of *six thousand people*. El Rey did not mind.']:['Everybody asks, is El Rey sad? El Rey is not sad.','El Rey is going to take a *bath*. With the *duck*.']);
+  s.face('player',ER);await s.say(ER,flag('gameDone')?'EL REY has *DREAMS* now! Last night El Rey was a *door*. It was very *restful*.':lateNight()?'They took your *little one?* El Rey can lift a *van*. *Say the word*.':afterTower()?'El Rey slept. In the *ring*. In his boots. Mamá put a *blanket* on him.':'Is El Rey sad? No. El Rey is going to take a *bath*. With the *duck*.');
 }
-async function unseenTalk(s){await s.say('d_unseen',flag('gameDone')?'I took up *photography*. Nobody ever knows I\'m *there*. It\'s all just people being *nice*.':['I\'ve signed up for this for nine years. Nobody\'s ever *called my name*.','They said I never *showed up*.']);}
+async function unseenTalk(s){await s.say('d_unseen',flag('gameDone')?'I took up *photography*. Nobody ever knows I\'m *there*.':'Nine years I signed up. They said I never *showed up*.');}
 async function plantTalk(s){
-  if(!flag('c8b_corner')||!tonight()&&!flag('c8b_won')||lateNight()){await s.read('A potted plant. It looks a little *tense*.');return;}
-  const n=flag('c8b_plant')||0;setFlag('c8b_plant',n+1);if(n===0){await s.read('A potted plant. It\'s wearing *boots*.');return;}if(n===1){await s.read(['A potted plant. It definitely *breathed*.','You look at it. It looks at the *floor*.']);return;}
-  s.music(null);s.face('player','down');const i=await s.choose(null,'You and the potted plant look at each other.',['Say hello','Water it']);if(i===1){s.sfx('splash');await s.wait(30);}
-  await s.say('d_unseen',i===1?'...That\'s *cold*.':'...*Hello*.',{name:'POTTED PLANT'});await s.wait(30);await s.say('d_unseen',['You can *see* me? Which *part?* ...Nine *years* I\'ve been waiting for my match.','*THE UNSEEN!* It was on the *poster!* They thought it was a *printing mistake!*']);
-  if(!await s.yes('d_unseen','Would you... would you *fight* me?','I\'d love to','Maybe later')){await s.say('d_unseen','I\'ll be here. I\'m *always* here. That\'s the problem.');return;}
-  await s.battle({name:'THE UNSEEN',sprite:'ch08b_unseen',who:'plant',team:[['stickbug',36],['orchid',36],['ambush',36],['treehopper',37]],bg:'dome',music:'trainer',money:900,intro:'You won\'t see me *COMING!* ...Sorry. That was me. I\'m over *here*.',lose:'That\'s the best night of my *life*.',
+  if(!flag('c8b_corner')||!tonight()&&!flag('c8b_won')||lateNight())return s.read('A potted plant. It looks a little *tense*.');
+  const n=flag('c8b_plant')||0;setFlag('c8b_plant',n+1);if(n===0)return s.read('A potted plant. It\'s wearing *boots*.');
+  s.music(null);s.face('player','down');await s.wait(20);await s.say('d_unseen',['...You can *see* me? Which *part?*','I\'m *THE UNSEEN*. I\'ve waited nine years for my match. *Fight me!*'],{name:'POTTED PLANT'});
+  await s.battle({name:'THE UNSEEN',sprite:'ch08b_unseen',who:'plant',team:[['stickbug',36],['orchid',36],['ambush',36],['treehopper',37]],bg:'dome',music:'trainer',money:900,lose:'That\'s the best night of my *life*.',
     events:[{when:'start',do:async ui=>{await ui.msg('Something might be there. It might be a *twig*.');}}]});
-  setFlag('c8b_unseen');World.refresh();s.sfx('fanfare');await s.say('d_unseen',['Somebody *clapped*. Did you hear? It was the *camel*, but it still *counts*.','Here. I grew it myself. I\'ve been standing in *very* good soil.']);await s.give('growjelly',1);await s.give('leafwrap',3);
+  setFlag('c8b_unseen');World.refresh();s.sfx('fanfare');await s.say('d_unseen','Somebody *clapped!* It was the *camel*, but it counts. Here. I grew it myself.');await s.give('growjelly',1);await s.give('leafwrap',3);
 }
 
 // ═══ RINGSIDE, ON OTHER NIGHTS ═══════════════════════════════
 async function commTalk(s){
-  if(flag('gameDone')){await talk(s,[[BA,'I had a *NAP*, Maureen! In the *AFTERNOON!*'],[MO,'I know, Barry. You commentated on it.']]);return;}
-  if(afterTower()){await talk(s,[[BA,'I slept for *ELEVEN HOURS!* It was a *MASTERCLASS!*'],[MO,'He told me all about it. Snore by snore.']]);return;}
-  if(lateNight()){await talk(s,[[BA,'(Does it feel quiet to you?)'],[MO,'(You\'re *whispering*, Barry.)'],[BA,'(I\'m not doing it on *purpose*.)']]);return;}
-  await talk(s,[[BA,'Somebody has to stay and announce the *CLEANUP!*'],[MO,'The janitor missed a spot. By the *ropes*.'],[BA,'*HE MISSED A SPOT!!*']]);
+  await talk(s,flag('gameDone')?[[BA,'I had a *NAP*, Maureen! In the *AFTERNOON!*'],[MO,'I know, Barry. You commentated on it.']]:afterTower()?[[BA,'I slept for *ELEVEN HOURS!*'],[MO,'He told me all about it. *Snore by snore*.']]:lateNight()?[[BA,'(Does it feel quiet to you?)'],[MO,'(You\'re *whispering*, Barry.)']]:[[MO,'The janitor missed a spot. By the *ropes*.'],[BA,'*HE MISSED A SPOT!!*']]);
 }
-async function dougTalk(s){await s.say(DG,flag('gameDone')?['I\'ve added a rule. *Rule nine.* "Or crustaceans."','It took me four months. There was a *committee*. I was the committee.']:afterTower()?'I\'ve been looking at rule one. I lie there and I look at it. *Then I fall asleep.* It\'s marvelous.':['Rules are rules. I don\'t *like* rule one. I just *have* it.','Between you and me, I\'d have *given* it to him.']);}
-async function norbertRing(s){await s.say(NB,flag('gameDone')?'I\'ve got a *season ticket*. It\'s got my *photo* on it. I\'m blinking.':afterTower()?'Is he back? Is he *all right?* Tell him *technically* I never worried.':lateNight()?['Where\'s the little one? He\'s always *with* you.','...I\'ll keep his *seat*.']:'I\'ve written it all down. Four pages. Two of them are about the *sandwich*.');}
+async function dougTalk(s){await s.say(DG,flag('gameDone')?'I added *rule nine*. "Or crustaceans." There was a *committee*. I was the committee.':afterTower()?'I lie in bed and I look at rule one. *Then I fall asleep.* It\'s marvelous.':'I don\'t *like* rule one. Between you and me, I\'d have *given* it to him.');}
+async function norbertRing(s){await s.say(NB,flag('gameDone')?'I\'ve got a *season ticket*. In the photo I\'m *blinking*.':afterTower()?'Is he back? Is he *all right?* *Technically* I never worried.':lateNight()?'Where\'s the little one? He\'s always *with* you. ...I\'ll keep his *seat*.':'I wrote it all down. Four pages. Two are about the *sandwich*.');}
 
 // ═══ WHERE NEXT ══════════════════════════════════════════════
 const INDOME={bugdome:1,domelocker:1,domearena:1,domehall:1};
 function domeStep(){
   if(!flag('c8b_met'))return['Sign up at the Bug Dome','bugdome','d_dolores'];
-  if(!flag('c8b_name'))return['Find a ring name in the Hall of Champions','domehall',flag('c8b_tour')?'names':NB];
+  if(!flag('c8b_name'))return['Find a ring name in the Hall of Champions','domehall',flag('c8b_vendo')?'names':'vend'];
   if(!flag('c8b_corner'))return['Go to the locker room','domelocker','steinbeck'];
   if(!flag('c8b_r1'))return['Round one: The Dentist','domelocker','ringdoor'];
   if(!flag('c8b_wool'))return['Hold the old lady\'s yarn','domelocker','d_wool'];
   if(!flag('c8b_r2'))return['Round two: La Tormenta','domelocker','ringdoor'];
-  if(!flag('c8b_deal'))return['See the man with the folder','domelocker','d_mgmt'];
+  if(!flag('c8b_deal'))return['See The Management by the ice bath','domelocker','d_mgmt'];
   if(!flag('c8b_r3'))return['Round three: The Management','domelocker','ringdoor'];
   if(!flag('c8b_lunch'))return['See La Tormenta in the locker room','domelocker','d_nan'];
   if(!flag('c8b_won'))return['The final: El Rey Hércules','domelocker','ringdoor'];
@@ -831,13 +741,13 @@ Scenes.register('ch08b_scores',{
 });
 async function play(s,k){
   const g=GAMES[k];s.face('player','up');
-  if(!g.on()){await s.read(flag('c8b_sheet')?'*COMING SOON.* Something under the sheet goes *bloop*.':['There\'s a sheet over this one. *COMING SOON*, says the sign.','You lift a corner. It goes *bloop*. You put the corner back.']);setFlag('c8b_sheet');return;}
+  if(!g.on())return s.read('*COMING SOON.* Something under the sheet goes *bloop*.');
   await s.scene('ch08b_scores',{k});
-  if(best(k)>g.doc&&!flag('c8b_top_'+k)){setFlag('c8b_top_'+k);await s.read(['Your name\'s already at the *top*. You\'ve never touched this machine.','Word gets *around*.']);tix(40);s.sfx('coin');await s.read('It gives you *40 tickets*, very quickly, as if it wants you to *go away*.');}
+  if(best(k)>g.doc&&!flag('c8b_top_'+k)){setFlag('c8b_top_'+k);tix(40);s.sfx('coin');await s.read('Your name\'s already at the *top*. It gives you *40 tickets* to go away.');}
   const i=await s.choose(null,`*${g.t}*`,['Play','Leave it']);if(i!==0)return;
   const was=best(k),r=await s.mini(g.scene||k,{})||{},n=best(k),won=r.win?12+Math.round(18*clamp((r.score||0)/g.max,0,1)):4,t=tix(won);s.mapMusic();s.sfx('coin');
-  await s.read(`The machine sticks its tongue out. *${won} tickets*. You've got *${t}*.`);
-  if(n>g.doc&&!flag('c8b_top_'+k)){setFlag('c8b_top_'+k);s.sfx('fanfare');s.burst('player','star',20);await s.read(['*NEW HIGH SCORE.*','DOC has been at the top for ten years. The machine plays a tune it\'s never had to play before.']);tix(40);await s.read('It gives you *40 more tickets* and makes a small noise like a *sob*.');}
+  await s.read(`It sticks its tongue out. *${won} tickets*. You've got *${t}*.`);
+  if(n>g.doc&&!flag('c8b_top_'+k)){setFlag('c8b_top_'+k);s.sfx('fanfare');s.burst('player','star',20);tix(40);await s.read('*NEW HIGH SCORE.* You beat *DOC*. It gives you *40 more tickets* and makes a noise like a *sob*.');}
   else if(n>was&&was)await s.read('Your best *ever* on this one.');
 }
 /** A mirror ball over the dance floor. The dots go round the whole room. */
@@ -850,95 +760,89 @@ function mirrorBall(g,cx,cy,t){
 const cab=(k,x,y)=>[['ch08b_cab',x,y,{g:k,if:()=>GAMES[k].on(),label:'Play',talk:s=>play(s,k)}],['ch08b_cab',x,y,{g:k,off:true,light:{y:-20,r:1,c:'#000000'},if:()=>!GAMES[k].on(),label:'Look',talk:s=>play(s,k)}]];
 async function moTalk(s){
   const M='d_mo';
-  if(!flag('c8b_mo')){setFlag('c8b_mo');await s.say(M,['Free play tonight. The coin slots are *full*.','You win tickets, I give you *things*. It\'s the only honest business in this city.']);await s.say(M,[beaten()?'See the name under *yours?* *DOC*. Every machine. Ten years he was top.':'See the name at the top? *DOC*. Every machine. Ten years.','I was six. He was a thin man in *dark glasses*. Never smiled. He put *soil* in his coffee.']);await s.say(M,'He cried, once. At the one with the little *ship*.');}
-  if(beaten()>=4&&!flag('c8b_bed')){await s.say(M,['You\'ve knocked *DOC* off four machines. I didn\'t think I\'d ever see that.','Then you should know what he did with his *tickets*.']);s.music(null);await s.wait(20);await s.say(M,['Eleven thousand. He could\'ve had the *moose*. He pointed at a *dollhouse bed*. This big.','He said it was for a *very small patient*.']);await s.wait(40);s.mapMusic();await s.say(M,'He left the change. I\'ve been holding on to it. You take it.');await s.give('shinyrock',3);setFlag('c8b_bed');return;}
+  if(!flag('c8b_mo')){setFlag('c8b_mo');await s.say(M,['Free play tonight. You win tickets, I give you *things*.',(beaten()?'See *DOC*, under *you?*':'See *DOC*, at the top?')+' Ten years. Thin man, *dark glasses*. He cried at the one with the *ship*.']);}
+  if(beaten()>=4&&!flag('c8b_bed')){s.music(null);await s.say(M,['You knocked *DOC* off *four* machines. Then you should know what he *bought*.','He had eleven thousand tickets. He wanted a *dollhouse bed*. For a *very small patient*, he said.','He left his change. You take it.']);s.mapMusic();await s.give('shinyrock',3);setFlag('c8b_bed');return;}
   const L=()=>[['Nectar',15,'nectar',1],['2 honey nets',20,'honeynet',2],['Grow jelly',45,'growjelly',1],['Shiny rock',35,'shinyrock',1],...(G.gearOwned.magnifier?[]:[['Magnifying glass',60,'gear']]),...(flag('c8b_moose')?[]:[['The moose',5000,'moose']])];
-  for(;;){const t=flag('c8b_tix')||0,l=L(),i=await s.choose(M,`You've got *${t} ticket${t===1?'':'s'}*. What do you want?`,[...l.map(q=>`${q[0]} (${q[1]})`),'Nothing, thanks'],{cancel:l.length});if(i>=l.length||i<0){await s.say(M,L4('Come back with *tickets*.','I\'m closing early. It\'s too quiet. I can hear the *carpet*.','Everyone\'s asleep! I\'ve got the whole place to *myself!*',beaten()?'Top of the board still says *you*. I dust it.':'Nobody\'s touched *DOC* yet. You saved the *world*. How hard can it be?'));return;}
-    const q=l[i];if(t<q[1]){await s.say(M,q[2]==='moose'?['Five *thousand*. I\'ve dusted it more than I\'ve *sold* it.','It\'s been up there since we opened. Between you and me, it *blinks*.']:'You\'re a little *short*. Go hit some buttons.');continue;}
-    tix(-q[1]);if(q[2]==='gear')await s.gear('tool','magnifier',false);else if(q[2]==='moose'){setFlag('c8b_moose');s.sfx('fanfare');await s.say(M,'You... *what?* All right. All right! Stand back.');s.shake(4,30);s.sfx('thud');await s.read('The moose takes *its own head* off the wall, stretches, and says it\'ll walk home from here.');World.refresh();await s.say(M,'...That\'s been *Uncle Pete* this whole *TIME?*');await s.give('growjelly',5);}else await s.give(q[2],q[3]);}
+  for(;;){const t=flag('c8b_tix')||0,l=L(),i=await s.choose(M,`You've got *${t} ticket${t===1?'':'s'}*. What do you want?`,[...l.map(q=>`${q[0]} (${q[1]})`),'Nothing, thanks'],{cancel:l.length});if(i>=l.length||i<0){await s.say(M,L4('Come back with *tickets*.','It\'s too quiet. I can hear the *carpet*.','Everyone\'s asleep! I\'ve got the whole place to *myself!*',beaten()?'The top still says *you*. I dust it.':'You saved the *world*, and *DOC*\'s still on top.'));return;}
+    const q=l[i];if(t<q[1]){await s.say(M,q[2]==='moose'?'Five *thousand*. Between you and me, it *blinks*.':'You\'re a little *short*. Go hit some buttons.');continue;}
+    tix(-q[1]);if(q[2]==='gear')await s.gear('tool','magnifier',false);else if(q[2]==='moose'){setFlag('c8b_moose');s.sfx('fanfare');await s.say(M,'You... *what?* Stand back.');s.shake(4,30);s.sfx('thud');await s.read('The moose takes *its own head* off the wall, stretches, and walks home.');World.refresh();await s.say(M,'...That\'s been *Uncle Pete* this whole *TIME?*');await s.give('growjelly',5);}else await s.give(q[2],q[3]);}
 }
 async function arcTalk(s,i){
-  if(i===1){s.face('player','d_zap');await s.say('d_zap',L4(['Don\'t *talk* to me. I\'m on level *nine hundred*.','(The screen says *INSERT COIN*.)'],['The screen went dark. I\'m still *winning*.'],['I took a nap and I came back and I was *still winning*.'],['I put a *coin* in it. It\'s much harder. I liked it *before*.']));return;}
-  if(i===2){await s.say('d_dancer',L4(['My doctor said to keep *moving*. She didn\'t say to what.','I\'ve been married sixty-one years. She\'s at home. She *knows*.'],'I can\'t find the *beat*. It was here a minute ago.',['I slept like a *baby*. I was up at five. *Dancing*.'],'We\'re in the *finals*, me and my wife. Tuesday. Wear something you can *cry* in.'));return;}
-  if(i===3){await s.say('d_teen',L4(['Whoever *DOC* is, I hope he\'s *happy*.','I bet he isn\'t, though. Nobody\'s that good at *Regatta* and happy.'],['My mom said to come home before dark. It\'s been dark since *lunch*.'],flag('c8b_top_strider')||beaten()?'It\'s *you!* You knocked off DOC! What\'s he *like?*':'I had a *dream* about this place. It was exactly the same but I was *good*.'));return;}
-  await s.say('d_teen2',L4('She won\'t leave until she beats DOC. I brought a *sleeping bag*.','Can we go *home?*',['She fell asleep on the *buttons*. She came *third*.'],beaten()?'She\'s *second* now. Second to you. I don\'t think she\'s going to let that *go*.':'She\'s *fourth* now. She called our *grandma*.'));
+  if(i===1){s.face('player','d_zap');return s.say('d_zap',L4('Don\'t *talk* to me. I\'m on level *nine hundred*. (The screen says *INSERT COIN*.)','The screen went dark. I\'m still *winning*.','I took a nap, and I was *still winning*.','I put a *coin* in it. I liked it *before*.'));}
+  if(i===2)return s.say('d_dancer',L4('My doctor said to keep *moving*. She didn\'t say to what.','I can\'t find the *beat*. It was here a minute ago.','I slept like a *baby*. I was up at five. *Dancing*.','My wife and I are in the *finals*. Wear something you can *cry* in.'));
+  if(i===3)return s.say('d_teen',L4('Whoever *DOC* is, I hope he\'s *happy*. I bet he isn\'t.','Mom said to come home before dark. It\'s been dark since *lunch*.',beaten()?'It\'s *you!* You knocked off DOC! What\'s he *like?*':'I *dreamed* about this place. It was exactly the same, but I was *good*.'));
+  await s.say('d_teen2',L4('She won\'t leave until she beats DOC. I brought a *sleeping bag*.','Can we go *home?*','She fell asleep on the *buttons*. She came *third*.',beaten()?'She\'s *second* now. To you. She won\'t let that *go*.':'She\'s *fourth* now. She called our *grandma*.'));
 }
 // ═══ THE CAFE ════════════════════════════════════════════════
 const OT='d_otto',IN='d_ines',WA='d_walt',WR='d_writer';
 async function ottoTalk(s){
-  if(!flag('c8b_cup')){await s.say(OT,'You look like somebody who *slept* once. Sit. First one\'s on the house.');s.sfx('drip');await s.wait(24);await s.read('It\'s hot, and it\'s got a little *moth* drawn in the foam. Everybody feels better.');s.heal();s.burst('player','heart',8);await s.give('coffee',1);setFlag('c8b_cup');
-    await s.say(OT,['Forty of those go up to the *top floor* of that tower. Every day. Black. For *one* lady.','...I shouldn\'t tell you this. Since the spring I\'ve been sending her *decaf*.']);await s.wait(20);await s.say(OT,'She came in, once. She looked so *tired*. I didn\'t know what else to do.');return;}
-  const c=await s.choose(OT,L4('Back again! What\'ll it be?','Come in, come in. Close the door. It\'s a strange kind of *night*.','Look at them! Nobody\'s ordered in an *hour!* They\'re all *asleep!*','For *you?* Anything. Sit. *Sit.*'),['Something to take with me','Just a chat','Nothing, thanks']);
-  if(c===0){await s.shop(['coffee','honey','nectar','picnic','leafwrap'],{name:'OTTO\'S'});return;}
-  if(c===1){const n=(flag('c8b_ot')||0);setFlag('c8b_ot',n+1);await s.say(OT,L4([['A fella came in here nine years ago. Soaking wet. *Dark glasses*.','He put *soil* in his coffee. Then he bought one for a man in a neck brace. He left a very good tip.'],['The cat\'s named *Croissant*. The croissants are named *Maureen*. She was very nice about it.'],['I open at five. There\'s always somebody already *up*. That\'s not a good thing, is it?']][n%3],[['She sent them back. All forty. With a note. *"I can tell."*','I\'ve never been so frightened of a *note*.'],['Two men came in with a *box*. I turned the grinder off. I don\'t know why. I just didn\'t want them to *hear* it.']][n%2],[['The tower only ordered *one* cup today. Herbal tea.','I drew a moth on it.'],['I closed at nine last night. At nine! And I went to *bed!* I\'ve still got my *pajamas* on!']][n%2],[['There\'s a lady who comes in on Thursdays now. Very tired eyes. They\'re getting better.','She orders a small milk. She *hums*.'],['I named a bun after you. It\'s got a *red hat*. It\'s our second best seller.']][n%2]));}
+  if(!flag('c8b_cup')){await s.say(OT,'You look like somebody who *slept* once. First one\'s on the house.');s.sfx('drip');await s.wait(16);s.heal();s.burst('player','heart',8);await s.give('coffee',1);setFlag('c8b_cup');
+    return s.say(OT,'Forty of those go up that *tower* every day, for one lady. She looks so *tired*. I\'ve been sending her *decaf*.');}
+  const n=flag('c8b_ot')||0;setFlag('c8b_ot',n+1);
+  await s.say(OT,L4(['A fella in *dark glasses* put *soil* in his coffee once. He left a very good tip.','The cat\'s named *Croissant*. The croissants are named *Maureen*.','I open at five. There\'s always somebody already *up*. That\'s not good, is it?'][n%3],['The lady in the tower sent all forty back. With a note. *"I can tell."*','Two men came in with a *box*. I turned the grinder off. I don\'t know why.'][n%2],['The tower only ordered *one* cup today. Herbal tea. I drew a moth on it.','I closed at nine last night, and I went to *bed!* I\'ve still got my *pajamas* on!'][n%2],['A lady comes in on Thursdays. Very tired eyes. They\'re getting better.','I named a bun after you. It\'s got a *red hat*. It\'s our second best seller.'][n%2]));
+  await s.shop(['coffee','honey','nectar','picnic','leafwrap'],{name:'OTTO\'S'});
 }
 /** Two people who haven't spoken for ten years, and the piece that went missing. Flag c8b_chess counts the messages. */
 async function chessTalk(s,who){
   const n=flag('c8b_chess')||0,w=who===IN;s.face('player',who);
-  if(n>=5){await s.say(who,w?L4('Oh, he *cheats*. I\'ve missed it *terribly*.',['So our king\'s gone, too. We put the salt shaker back.','It isn\'t the *same*. It doesn\'t *think* about it.'],'He fell asleep on his own bishop. I moved it. He\'ll *never know*.',['*Checkmate.* Ten years, eleven weeks and a Tuesday.','He asked me to marry him. I said, *"your move"*.']):L4('That\'s *check*. She\'ll tell you it isn\'t. It *is*.','You bring that little fella home, you hear? We\'re *mid-game*.','I let her win a pawn. Don\'t *tell* her. She\'ll never sleep.',['I\'ve asked for a rematch. She\'s thinking.','She\'s been thinking since *Sunday*.']));return;}
-  if(lateNight()){await s.say(who,'...');return;}
-  const say=(t)=>s.say(who,t);
-  if(n===0){if(w)await say(['Don\'t look at *him*. I don\'t. I haven\'t looked in ten years.']);else await say(['We don\'t speak. Ten years. She *knows* what she did.']);if(!await s.yes(who,w?'You could tell him it\'s *his move*.':'You could tell her it\'s *her move*.','I\'ll tell them','I\'m staying out of it')){await say('Very *wise*.');return;}setFlag('c8b_chess',1);setFlag('c8b_from',w?1:2);return;}
+  if(n>=5)return s.say(who,w?L4('Oh, he *cheats*. I\'ve missed it *terribly*.','We put the salt shaker back. It doesn\'t *think* about it.','He fell asleep on his own bishop. I moved it. He\'ll *never know*.','He asked me to marry him. I said, *"your move"*.'):L4('That\'s *check*. She\'ll tell you it isn\'t.','You bring that little fella home, you hear? We\'re *mid-game*.','I let her win a pawn. Don\'t *tell* her.','I asked for a rematch. She\'s been thinking since *Sunday*.'));
+  if(lateNight())return s.say(who,'...');
+  const say=t=>s.say(who,t);
+  if(n===0){setFlag('c8b_chess',1);setFlag('c8b_from',w?1:2);return say(w?'We haven\'t spoken in ten years. You tell him it\'s *his move*.':'We haven\'t spoken in ten years. You tell her it\'s *her move*.');}
   const from=flag('c8b_from')===1;// true if Ines started it
-  if((n%2===1)===(from===w)){await say(n===1?'Well? Go on. It\'s only the other side of the *table*.':'What did they *say?* No, don\'t tell me. Tell *them* I said that.');return;}
-  if(n===1){await say(from?['*My* move? It can\'t be my move. She\'s taken my *king*.','You tell her I want it *back*.']:['*My* move? How can I move? He\'s lost my *king*.','You tell him I\'ve been waiting ten *years* for an apology.']);setFlag('c8b_chess',2);return;}
-  if(n===2){await say(from?['*I* took it? *I* did? He *dropped* it!','Tell him I\'d *remember* taking a king.']:['*I* lost it? She *hid* it! She was winning and she got *nervous!*','Tell her that. Say it with the *eyebrows*.']);setFlag('c8b_chess',3);return;}
-  if(n===3){await say('*Dropped* it! Under *what?* We looked. We pulled up the *floor*. There\'s no king. So there\'s no *game*.');setFlag('c8b_chess',4);await s.pan(4,5,24);await s.read('You look at the board. There\'s a *salt shaker* standing where the white king should be.');await s.camBack(20);return;}
-  await say('Never mind. Chess is no good without a *king*. Go look at the board, if you don\'t believe me.');
+  if(n<4&&(n%2===1)===(from===w))return say(n===1?`Well? Go tell *${w?'him':'her'}*. It's only the other side of the *table*.`:`I'm not *speaking* to ${w?'him':'her'}. You do it.`);
+  if(n===1){setFlag('c8b_chess',2);return say(from?'*My* move? She took my *king!* You tell her I want it *back*.':'*My* move? He lost my *king!* You tell him I want an *apology*.');}
+  setFlag('c8b_chess',4);await say('*I* never touched it! There\'s a *salt shaker* where the king should be. Go *look*.');
 }
 async function chessBoard(s){
-  const n=flag('c8b_chess')||0;if(n>=5){await s.read(lateNight()?'The salt shaker\'s back on the white king\'s square. Somebody has put a tiny *scarf* on it.':L4('A small round pillbug-shaped dent in the felt. They\'re keeping the square *free* for him.','','There\'s a little brass plate on the white king\'s square now. *RESERVED*.','It says *RESERVED* on the white king\'s square. There\'s a crumb of cheese on it.'));return;}
-  if(n<4||lateNight()){await s.read(['A chess game, half finished. The dust on it is about ten years *thick*.','There\'s a *salt shaker* where the white king should be.']);return;}
-  const K=[...G.party,...G.box].find(b=>b.key==='king'||b.id==='pillbug');s.bars(true);await s.read('There\'s a salt shaker where the white *king* should be.');s.music(null);await s.wait(30);await s.pan(4,5,24);s.sfx('pop');s.spawn({id:'cking',bugSprite:'pillbug',sprite:'bug:pillbug',x:4,y:5,dir:'left'});await s.wait(30);
-  await s.read(K?'The *pillbug* climbs out of your bag, walks across the board, and nudges the salt away.':'A *pillbug* walks out from behind the sugar, crosses the board, and nudges the salt away.');s.sfx('click');await s.walk('cking','l1',{speed:50,ghost:true});await s.wait(30);await s.read('He sits down on the king\'s square. He\'s exactly the right *size*.');
-  s.face(WA,IN);s.face(IN,WA);await s.wait(70);await s.emote(WA,'...',50);await s.emote(IN,'...',50);await s.say(IN,'...That\'s *check*.');await s.wait(40);await s.say(WA,'That\'s *never* check.');await s.wait(30);await s.say(IN,'It *is* check, you silly old goat, look at the *bishop!*');await s.say(WA,'I\'ve been *looking* at that bishop for *TEN YEARS!*');
-  s.sfx('applause');s.mapMusic();for(const w of[OT,WR])if(World.ent(w))World.ent(w).emote={k:'heart',t:60};await s.say(OT,'(They\'re *talking*.)');await s.wait(20);await s.read('The whole cafe goes very quiet. Nobody wants to *interrupt*.');s.despawn('cking');setFlag('c8b_chess',5);s.face(WA,'right');s.face(IN,'left');await s.say(WA,'You. *Matchmaker*. Take this. It was the *prize*. Neither of us will need it for a while.');await s.give('growjelly',2);await s.camBack(20);s.bars(false);
+  const n=flag('c8b_chess')||0;if(n>=5)return s.read(lateNight()?'The salt shaker\'s back on the king\'s square. Somebody has put a tiny *scarf* on it.':L4('There\'s a pillbug-shaped dent on the king\'s square. They\'re keeping it *free* for him.','','There\'s a little brass plate on the king\'s square now. *RESERVED*.','The king\'s square says *RESERVED*. There\'s a crumb of cheese on it.'));
+  if(n<4||lateNight())return s.read('Half a chess game, under ten years of dust. A *salt shaker* is standing in for the king.');
+  const K=[...G.party,...G.box].find(b=>b.key==='king'||b.id==='pillbug');s.bars(true);s.music(null);await s.pan(4,5,24);s.sfx('pop');s.spawn({id:'cking',bugSprite:'pillbug',sprite:'bug:pillbug',x:4,y:5,dir:'left'});await s.wait(20);
+  s.sfx('click');await s.walk('cking','l1',{speed:50,ghost:true});await s.wait(20);await s.read((K?'The *pillbug* climbs out of your bag':'A *pillbug* walks out from behind the sugar')+', nudges the salt away, and sits down. He\'s exactly the right *size*.');
+  s.face(WA,IN);s.face(IN,WA);await s.wait(50);await s.say(IN,'...That\'s *check*.');await s.wait(30);await s.say(WA,'That\'s *never* check.');await s.say(IN,'It *is* check, you silly old goat!');await s.say(WA,'I\'ve been looking at that bishop for *TEN YEARS!*');
+  s.sfx('applause');s.mapMusic();for(const w of[OT,WR])if(World.ent(w))World.ent(w).emote={k:'heart',t:60};await s.say(OT,'(They\'re *talking*.)');s.despawn('cking');setFlag('c8b_chess',5);s.face(WA,'right');s.face(IN,'left');await s.say(WA,'You. *Matchmaker*. This was the *prize*. We won\'t need it for a while.');await s.give('growjelly',2);await s.camBack(20);s.bars(false);
 }
 async function writerTalk(s){
   const met=flag('c8b_wr');setFlag('c8b_wr');
-  if(flag('gameDone')){await s.say(WR,['It\'s *finished*. It\'s got a title and everything. *"KING OF THE BUGS."*','You\'re in it. You sleep through the first *four chapters*.']);if(!flag('c8b_book')){setFlag('c8b_book');await s.say(WR,'I had the ending all wrong. I had everybody *shouting*. Then I thought, no. Somebody *hums*.');await s.give('shinyrock',2,{text:'You got *2× shiny rock*! "Bookmarks," says the novelist. "I ran out of *bus tickets*."'});}return;}
-  if(afterTower()){await s.say(WR,['I\'ve got it! *"They slept for ten years, and then they had some cheese."*','My editor says nobody will *believe* it.']);return;}
-  if(lateNight()){await s.say(WR,['I\'ve written nine pages. They all just say *please*.','I don\'t remember *writing* them.']);return;}
-  if(flag('c8b_won')||rounds()>1){await s.say(WR,['*"Nobody knew where the stranger had come from, only that they needed a nap."*','That\'s you. Is that okay? I made you *taller*.']);return;}
-  await s.say(WR,met?['*"It was a DAMP and stormy night."*','It\'s getting *worse*, isn\'t it.']:['I\'ve been writing a novel for eleven years. I\'ve got the first line.','*"It was a dark and stormy night."* ...Has anyone *done* that?']);
+  if(flag('gameDone')){await s.say(WR,'It\'s *finished!* *"KING OF THE BUGS."* You sleep through the first *four chapters*.');if(!flag('c8b_book')){setFlag('c8b_book');await s.give('shinyrock',2,{text:'You got *2× shiny rock*! They\'re *bookmarks*.'});}return;}
+  await s.say(WR,afterTower()?'I\'ve got it! *"Ten years of sleep, and then some cheese."*':lateNight()?'I wrote nine pages tonight. They all just say *please*. I don\'t remember *writing* them.':flag('c8b_won')||rounds()>1?'*"Nobody knew where the stranger had come from, only that a nap was needed."* I made you *taller*.':met?'*"It was a DAMP and stormy night."* It\'s getting *worse*, isn\'t it.':'Eleven years, and I have a first line. *"It was a dark and stormy night."* ...Has anyone *done* that?');
 }
 async function dateTalk(s,w){
-  await s.say(w?'d_lulu':'d_tom',w?L4(['He\'s been looking at the menu for an hour. It\'s *upside down*.','I like him. I don\'t want to *say* anything.'],['He\'s holding my hand. He thinks I haven\'t *noticed*.'],['*Shhh.* He\'s asleep on my shoulder. My arm fell asleep, too. I\'m *never* moving it.'],['We got *married!* In a taxi! It went to the wrong *country!*','There were *ducks*.']):L4(['Is she still *there?* Don\'t look. What\'s she *doing?*','I\'ve been reading this menu for an hour. I think it\'s in *Dutch*.'],['I\'m holding her hand and I don\'t know how to *stop*.'],['*Zzz.* ...the soup\'s in *Dutch*...'],['I know what I want now. *Two teas.* Easy.']));
+  await s.say(w?'d_lulu':'d_tom',w?L4('He\'s been reading that menu for an hour. It\'s *upside down*.','He\'s holding my hand. He thinks I haven\'t *noticed*.','*Shhh.* He\'s asleep on my shoulder. I\'m *never* moving it.','We got *married!* In a taxi! It went to the wrong *country!*'):L4('Is she still *there?* Don\'t look. I think this menu\'s in *Dutch*.','I\'m holding her hand and I don\'t know how to *stop*.','*Zzz.* ...the soup\'s in *Dutch*...','I know what I want now. *Two teas.* Easy.'));
 }
 async function pianoTalk(s){
-  if(lateNight())return s.read('You press the worn key. It goes *down*. Nothing comes out.');
-  if(!await s.yes(null,L4('An old piano. One key\'s much more *worn* than the others.','','The stool\'s still *warm*.','There\'s a cup of *milk* on the lid. Somebody comes in on Thursdays.'),'Press it','Leave it'))return;
-  s.music(null);await s.wait(16);await s.hum(60);if(World.map.id==='cafe')await s.read(flag('c8b_piano')?'*Hmmmm.* The cat sits up and looks at the *door*. Every time.':['*Hmmmm.* It\'s only the one note.','Croissant sits up. He\'s looking at your *bag*.']);setFlag('c8b_piano');s.mapMusic();
+  if(lateNight())return s.read('You press the most *worn* key. It goes *down*. Nothing comes out.');
+  s.music(null);await s.wait(16);await s.hum(60);if(World.map.id==='cafe')await s.read('You press the most *worn* key. *Hmmmm.* The cat sits up and looks at your *bag*.');setFlag('c8b_piano');s.mapMusic();
 }
-async function catTalk(s){s.sfx('snore');s.burst([15,3],'heart',3);await s.read(L4(['*CROISSANT.* It\'s written on the bowl.','He opens one eye. You have been *judged*.'],'Croissant is under the blanket. Only the *ears* are out. They\'re pointing at the tower.','Croissant is asleep. But he was always asleep. He\'d like that *noted*.','Croissant has caught a *toy mouse*. He brings it to you. It\'s one of *ENG\'s*. It\'s still trying to file a report.'));}
+async function catTalk(s){s.sfx('snore');s.burst([15,3],'heart',3);await s.read(L4('*CROISSANT*, says the bowl. He opens one eye. You have been *judged*.','Croissant is under the blanket. Only the *ears* are out. They\'re pointing at the *tower*.','Croissant is asleep. But he was *always* asleep.','Croissant brings you a *toy mouse*. It\'s one of *ENG\'s*. It\'s still trying to file a report.'));}
 // ═══ AFTER EVERYTHING: THE CHAMPIONSHIP ══════════════════════
 /** Eighteen matches, levels 60 to 75. [who, ring name, second sprite, colours, species, before, intro, lose, prize] */
 const LADDER=[
-  {w:'pip',n:'PIP THE PULVERIZER',t:['ladybug','jumper','stag'],pre:[['pip',['I\'ve got a *cape!* It\'s a *towel!*','I\'ve been awake since *four* because of how excited I am!']]],i:'*RAAAAR!* Was that good? Was that a good one?',l:'I\'m telling *everybody* I nearly won. I\'m starting with your *mom*.',p:['honeynet',5]},
-  {w:'tomi',n:'THE REGULATION',t:['mantis','hornet','ladybug'],pre:[['tomi',['There\'s a badge for this. I *checked*.','There\'s also one for *checking*.']]],i:'Handshake. Bow. *Begin*.',l:'There\'s a badge for losing, too. It\'s *bigger*. That\'s so *unfair*.',p:['coffee',3]},
-  {w:'clyde',n:'THE ANNIVERSARY',s2:'barb',t:['waterbug','backswim','diver','waterbug'],pre:[['clyde','It\'s our *anniversary*.'],['barb','It\'s always our anniversary.'],['clyde','I keep *forgetting*, so I say it every day.']],i:'This one\'s for *Barb*. So\'s this one. So are the *others*.',l:'Worth it. Look at her *face*. She\'s got *pond* on it.',p:['jelly',3]},
-  {w:'sal',n:'THE KING, RETIRED',t:['raft','whirligig','strider','dragonfly'],pre:[['sal',['I\'m not a king anymore. I\'m just a man with a very good *hat*.','People *visit* now! I\'ve run out of *cookies!*']]],i:'By royal... By *me!* Have at you!',l:'Beaten by a friend! I\'ve never been able to *say* that before.',p:['shinyrock',3]},
-  {w:'margo',n:'THE WARDEN',t:['atlas','rhino','elephant','stag'],pre:[['margo',['I wrestled a *bear* once. It was a mix-up. We still write.','Don\'t hold back, kid. He *didn\'t*.']]],i:'*HA!* Boots on? Good. Mine are *bigger*.',l:'That\'s the whole *forest* flattened! Oh, I\'m proud enough to *burst*.',p:['growjelly',2]},
-  {w:'iris',n:'SPORE AND SNORE',s2:'pig',t:['velvetworm','tentcat','leafcutter','slug'],pre:[['iris','(Hello. It\'s very *loud* in here, isn\'t it. I like it.)'],['pig','I am in her *corner*. I have brought a *picnic basket*. There is nothing left in it.']],i:'(They\'re all *excited*. The *mold* especially.)',l:'(Oh, *good job*. The slug says good job, too. It\'s taking him a while.)',p:['sugarwater',4]},
-  {w:'nora',n:'THE SWARM',s2:'august',t:['honeybee','velvetant','hornet','queenbee'],pre:[['nora','We\'ve been working on our'],['august','*entrance*. We couldn\'t agree who should go'],['nora','*first*.'],['august','...*First*. Yes.']],i:'Watch your',l:'*fingers*. Sorry. We were supposed to say that at the *start*.',p:['honey',10]},
-  {w:'rax',n:'DUST AND TROUBLE',s2:'zara',t:['camelspider','dlocust','desertant','yellowjacket','scorpion'],pre:[['rax','Nobody beats *Rax*.'],['zara','*Everybody* beats Rax.'],['rax','Nobody beats Rax *twice*. In one *day*. Usually.']],i:'Eat my *dust!*',l:'He\'s eaten his *own* dust. He does this. Good fight.',p:['thornoil',4]},
-  {w:'steinbeck',n:'STEINBECK',s2:'joad',t:['trapdoor','antlionfly','watchbeetle','camelspider','scarab'],pre:[['joad',['I\'m just the *cornerman*. It\'s his match.','He filled out the form *himself*.']]],i:'He looks at you. He puts down his *towel*.',l:'He picks the towel back up. He folds it. He *nods*.',p:['picnic',5]},
-  {w:'deet',n:'OUT OF OFFICE',s2:'nella',t:['radiocockroach','bombardier','jumper','mosquitoad','cyberant'],pre:[['deet','We *quit!* We\'re our own bosses now!'],['nella','He means *I\'m* his boss.'],['deet','It\'s the best job I\'ve ever *had!*']],i:'Prepare to be... Nella, what are they prepared to be?',l:'*Beaten*, Deet. The word was *beaten*. And it was *us*.',p:['citronella',5]},
-  {w:'seventeen',n:'OLD SEVENTEEN',t:['luna','tentcat','orchid','elephant','cicada'],pre:[['seventeen',['I\'m supposed to be *asleep* for another sixteen years.','I set an alarm. Don\'t tell the *others*.']]],i:'From the *TOP!* Again!',l:'*HA!* Okay. Back to bed. Wake me for the *rematch*.',p:['nectar',5]},
-  {w:'cmd',n:'THE SPECIAL DELIVERY',s2:'nav',t:['stamptick','mimic','holebeetle','cometfly','redtape'],pre:[['nav','We\'re back for the *weekend!* Which way\'s the ring?'],['eng','We\'re *in* the ring.'],['nav','*Nailed* it.'],['cmd','By the power vested in this *hat*.']],i:'Sign *here* for your beating. And here. And initial *there*.',l:'Your beating has been *returned to sender*.',p:['chrysalis',1]},
-  {w:'felix',n:'THE UNCERTAINTY',t:['firefly','lacewing','glowworm','beanmoth','fruitfly'],pre:[['felix',['Until somebody *looks*, I am winning AND losing!','Everybody shut your *EYES!*']]],i:'Oh, this is *WONDERFUL!* Is it always this *WONDERFUL?!*',l:'They *looked!* Ha! Beautiful! *Again!* No? Beautiful!',p:['shinyrock',5]},
-  {w:'d_nan',n:'LA TORMENTA',t:['silkmoth','millipede','bee','velvetant','bombardier'],pre:[['d_nan',['I got new hips, dear. *Both* of them.','I\'m *quick* now.']]],i:'*THIS TIME I\'M NOT STOPPING FOR COOKIES!*',l:'*Ooh.* ...I should\'ve stopped for *cookies*.',p:['growjelly',3]},
-  {w:'winks',n:'FORTY WINKS',t:['clothesmoth','hawkmoth','bedbug','silkmoth','luna','atlas'],pre:[['winks',['...Mm? Is it *nine* already?','I brought my own *pillow*. I hope that\'s allowed. I don\'t really go anywhere without it now.']]],i:'I\'ll try to stay *up* for this.',l:'I\'ll *sleep* on it. ...I really will, you know. All *night*.',p:['jelly',5]},
-  {w:'elrey',n:'EL REY HÉRCULES',t:['rhino','elephant','scarab','stickbug','stag','hercules'],pre:[['elrey',['EL REY HAS HAD *EIGHT HOURS!* EL REY HAS HAD HIS *BANANA!*','EL REY HAS HAD A *HUG FROM MAMÁ!* ...DO NOT WRITE THAT *DOWN*, NORBERT.']]],i:'*CAMPEÓN! AGAIN! BUT FASTER!*',l:'El Rey is on the *floor* again. El Rey has put a *cushion* here.',p:['growjelly',4]},
-  {w:'marshall',n:'THE DOCTOR',t:['isopod','watchbeetle','atlas','bullet','mantis','tardigrade'],pre:[['marshall',['It\'s *raining*.','...I was passing by.']],['d_barry','*IT\'S HIM! NINE YEARS, MAUREEN! HE\'S BACK FOR THE BELT!*'],['marshall','No, thank you. I only came in to get *dry*.']],i:'You\'ll feel a little *pinch*.',l:'Undefeated for *nine years*. Well. That\'s one down, and seven *letters*. *"Beaten."* No. Six.',p:['growjelly',5]},
-  {w:'jesse',n:'THE BEST FRIEND',t:['scorpion','monarch','cicada','dragonfly','mantis','isopod'],pre:[['jesse',['They asked for a ring name. I couldn\'t think of one. So I just put what I *am*.']]],i:'Don\'t go easy on me. I\'ll *know*.',l:'...Yeah. *There* you are.',p:['growjelly',6]},
+  {w:'pip',n:'PIP THE PULVERIZER',t:['ladybug','jumper','stag'],pre:[['pip','I\'ve got a *cape!* It\'s a *towel!*']],i:'*RAAAAR!* Was that good? Was that a good one?',l:'I\'m telling *everybody* I nearly won. I\'m starting with your *mom*.',p:['honeynet',5]},
+  {w:'tomi',n:'THE REGULATION',t:['mantis','hornet','ladybug'],pre:[['tomi','There\'s a badge for this. I *checked*. There\'s a badge for *checking*.']],i:'Handshake. Bow. *Begin*.',l:'There\'s a badge for losing, too. It\'s *bigger*. That\'s so *unfair*.',p:['coffee',3]},
+  {w:'clyde',n:'THE ANNIVERSARY',s2:'barb',t:['waterbug','backswim','diver','waterbug'],pre:[['clyde','It\'s our *anniversary*.'],['barb','He keeps *forgetting*, so he says it every day.']],i:'This one\'s for *Barb*. So\'s this one. So are the *others*.',l:'Worth it. Look at her *face*. She\'s got *pond* on it.',p:['jelly',3]},
+  {w:'sal',n:'THE KING, RETIRED',t:['raft','whirligig','strider','dragonfly','waterbug'],pre:[['sal','I\'m not a king anymore. I\'m just a man with a very good *hat*.']],i:'By royal... By *me!* Have at you!',l:'Beaten by a friend! I\'ve never been able to *say* that before.',p:['shinyrock',3]},
+  {w:'margo',n:'THE WARDEN',t:['atlas','rhino','elephant','stag'],pre:[['margo','I wrestled a *bear* once. It was a mix-up. We still write.']],i:'*HA!* Boots on? Good. Mine are *bigger*.',l:'That\'s the whole *forest* flattened! Oh, I\'m proud enough to *burst*.',p:['growjelly',2]},
+  {w:'iris',n:'SPORE AND SNORE',s2:'pig',t:['velvetworm','tentcat','leafcutter','slug','fungus'],pre:[['iris','(It\'s very *loud* in here. I like it.)'],['pig','I am in her *corner*. I brought a *picnic basket*. There is nothing left in it.']],i:'(They\'re all *excited*. The *mold* especially.)',l:'(Oh, *good job*. The slug says good job, too. It\'s taking him a while.)',p:['sugarwater',4]},
+  {w:'nora',n:'THE SWARM',s2:'august',t:['honeybee','velvetant','hornet','queenbee'],pre:[['nora','We\'ve been working on our'],['august','*entrance*.']],i:'Watch your',l:'*fingers*. Sorry. We were supposed to say that at the *start*.',p:['honey',10]},
+  {w:'rax',n:'DUST AND TROUBLE',s2:'zara',t:['camelspider','dlocust','desertant','yellowjacket','scorpion'],pre:[['rax','Nobody beats *Rax*.'],['zara','*Everybody* beats Rax.']],i:'Eat my *dust!*',l:'He\'s eaten his *own* dust. He does this. Good fight.',p:['thornoil',4]},
+  {w:'steinbeck',n:'STEINBECK',s2:'joad',t:['trapdoor','antlionfly','watchbeetle','camelspider','scarab'],pre:[['joad','I\'m just the *cornerman*. He filled out the form *himself*.']],i:'He looks at you. He puts down his *towel*.',l:'He picks the towel back up. He folds it. He *nods*.',p:['picnic',5]},
+  {w:'deet',n:'OUT OF OFFICE',s2:'nella',t:['radiocockroach','bombardier','jumper','mosquitoad','cyberant'],pre:[['deet','We *quit!* We\'re our own bosses now!'],['nella','He means *I\'m* his boss.']],i:'Prepare to be... Nella, what are they prepared to be?',l:'*Beaten*, Deet. The word was *beaten*. And it was *us*.',p:['citronella',5]},
+  {w:'seventeen',n:'OLD SEVENTEEN',t:['luna','tentcat','orchid','elephant','cicada'],pre:[['seventeen','I\'m supposed to be *asleep* for another sixteen years. I set an *alarm*.']],i:'From the *TOP!* Again!',l:'*HA!* Okay. Back to bed. Wake me for the *rematch*.',p:['nectar',5]},
+  {w:'cmd',n:'THE SPECIAL DELIVERY',s2:'nav',t:['stamptick','mimic','holebeetle','cometfly','redtape'],pre:[['nav','We\'re back for the *weekend!* Which way\'s the ring?'],['eng','We\'re *in* the ring.']],i:'Sign *here* for your beating. And here. And initial *there*.',l:'Your beating has been *returned to sender*.',p:['chrysalis',1]},
+  {w:'felix',n:'THE UNCERTAINTY',t:['firefly','lacewing','glowworm','beanmoth','fruitfly'],pre:[['felix','Until somebody *looks*, I am winning AND losing! Everybody shut your *EYES!*']],i:'Oh, this is *WONDERFUL!* Is it always this *WONDERFUL?!*',l:'They *looked!* Ha! Beautiful! *Again!* No? Beautiful!',p:['shinyrock',5]},
+  {w:'d_nan',n:'LA TORMENTA',t:['silkmoth','millipede','bee','velvetant','bombardier'],pre:[['d_nan','I got new hips, dear. *Both* of them. I\'m *quick* now.']],i:'*THIS TIME I\'M NOT STOPPING FOR COOKIES!*',l:'*Ooh.* ...I should\'ve stopped for *cookies*.',p:['growjelly',3]},
+  {w:'winks',n:'FORTY WINKS',t:['clothesmoth','hawkmoth','bedbug','silkmoth','luna','atlas'],pre:[['winks','...Mm? Is it *nine* already? I brought my own *pillow*.']],i:'I\'ll try to stay *up* for this.',l:'I\'ll *sleep* on it. ...I really will, you know. All *night*.',p:['jelly',5]},
+  {w:'elrey',n:'EL REY HÉRCULES',t:['rhino','elephant','scarab','stickbug','stag','hercules'],pre:[['elrey','EL REY HAS HAD A *HUG FROM MAMÁ!* ...DO NOT WRITE THAT *DOWN*, NORBERT.']],i:'*CAMPEÓN! AGAIN! BUT FASTER!*',l:'El Rey is on the *floor* again. El Rey has put a *cushion* here.',p:['growjelly',4]},
+  {w:'marshall',n:'THE DOCTOR',t:['isopod','watchbeetle','atlas','bullet','mantis','tardigrade'],pre:[['d_barry','*IT\'S HIM! NINE YEARS, MAUREEN! HE\'S BACK FOR THE BELT!*'],['marshall','No, thank you. I only came in to get *dry*.']],i:'You\'ll feel a little *pinch*.',l:'Undefeated for *nine years*. ...Would you like a *coffee?*',p:['growjelly',5]},
+  {w:'jesse',n:'THE BEST FRIEND',t:['scorpion','monarch','cicada','dragonfly','mantis','isopod'],pre:[['jesse','They asked for a ring name. So I just put what I *am*.']],i:'Don\'t go easy on me. I\'ll *know*.',l:'...Yeah. *There* you are.',p:['growjelly',6]},
 ];
 const LV=i=>60+Math.round(i*15/(LADDER.length-1));
 async function champMatch(s,i,again){
   const L=LADDER[i],lv=LV(i),C=CAST[L.w],spr=C.sprite,n=L.t.length;s.rest('bugdome',4,8,'up');
   await curtainUp(s,5);for(const id of['elrey','ch08b_campeon'])if(World.ent(id))s.despawn(id);RING.vip=0;tron({m:'word',t:again?'BY POPULAR|DEMAND':'MATCH|'+(i+1),k:again?3:5});s.music('dome');HYPE.to=1;await s.fadeIn(16);await s.wait(36);
   s.place('player',15,17,'right');s.hide('player',false);const bug=spr.startsWith('bug:');s.spawn(Object.assign({id:'foe',sprite:spr,x:19,y:17,dir:'left'},bug?{bugSprite:spr.slice(4)}:{}));if(L.s2)s.spawn({id:'foe2',sprite:CAST[L.s2].sprite,x:19,y:18,dir:'left'});
-  RING.flames=90;s.sfx('crowd');wave();tron({m:'vs',a:'player',b:spr,t:L.n});lights(.2);await s.wait(30);await s.pan(17,17,40);await s.say(BA,again?`They're *BACK!* It's *${L.n}!*`:`*${ringName()}!* Against! *${L.n}!*`);if(!again)await talk(s,L.pre);else await s.wait(10);s.sfx('bell');
+  RING.flames=90;s.sfx('crowd');wave();tron({m:'vs',a:'player',b:spr,t:L.n});lights(.2);await s.wait(30);await s.pan(17,17,40);await s.say(BA,again?`*BACK AGAIN!* It's *${L.n}!*`:`*${ringName()}!* Against! *${L.n}!*`);if(!again)await talk(s,L.pre);else await s.wait(10);s.sfx('bell');
   await s.battle({name:L.n,sprite:spr,sprite2:L.s2&&CAST[L.s2].sprite,who:L.w,team:L.t.map((id,j)=>[id,Math.min(75,lv-(j<2?1:0))]),bg:'dome',music:i>14?'champion':i%3===2?'boss':'trainer',boss:i>13,money:1500+i*150,intro:L.i,lose:L.l});
   s.sfx('bell');HYPE.to=1;wave();RING.conf=200;tron({m:'name',b:'player',t:splitName(),c:'#8c2848',d:'#d84868'});await s.wait(40);
   if(!again){setFlag('c8b_ladder',i+1);}
@@ -948,23 +852,23 @@ async function champMatch(s,i,again){
 }
 /** Doug's new rule */
 async function kingAtLast(s){
-  s.despawn('foe2');s.music(null);HYPE.to=.1;RING.conf=0;await s.wait(20);s.place(DG,17,16,'down');await s.say(DG,['*Order*, please. I\'ve got the book.','*Rule nine.*']);await s.wait(30);await s.say(DG,'*"Or crustaceans."*');await s.wait(20);
-  s.sfx('pop');s.spawn({id:'kk',bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.walk('kk','r2',{speed:20});s.face('foe','kk');await s.say('jesse','...They\'re doing it. They\'re actually *doing* it.');
+  s.despawn('foe2');s.music(null);HYPE.to=.1;RING.conf=0;await s.wait(20);s.place(DG,17,16,'down');await s.say(DG,'*Order*, please. I\'ve added a rule. *Rule nine.* *"Or crustaceans."*');
+  s.sfx('pop');s.spawn({id:'kk',bugSprite:'pillbug',sprite:'bug:pillbug',x:15,y:18,dir:'right'});await s.walk('kk','r2',{speed:20});s.face('foe','kk');
   tron({m:'name',b:'bug:pillbug',t:'KING OF|ALL BUGS',c:'#8c6010',d:'#d8a020'});s.sfx('fanfare');HYPE.to=1;RING.flames=240;RING.conf=600;s.flash('#fff0a0',20);s.music('victory');wave();await s.wait(50);await s.say(BA,'*THE NEW! UNDISPUTED! KING! OF! ALL! BUUUUUGS!!!*');
-  if(World.ent(NB)){s.place(NB,17,21,'up');await s.walk(NB,'u2',{ghost:true});await s.say(NB,'*Technically*...');await s.wait(40);await s.say(NB,'No. That\'s just *right*.');}
-  await s.emote('kk','heart',60);wave();await s.hum(100);await s.say('jesse','All hail King.');await s.wait(30);await s.say('jesse','*King of the bugs.*');await s.wait(50);
+  if(World.ent(NB)){s.place(NB,17,21,'up');await s.walk(NB,'u2',{ghost:true});await s.say(NB,'*Technically*... No. That\'s just *right*.');}
+  await s.emote('kk','heart',60);wave();await s.hum(100);await s.say('jesse','All hail King. *King of the bugs.*');await s.wait(50);
   await s.fadeOut(40);resetRing();await s.warp('bugdome',4,8,'up','none');s.heal();s.bars(false);await s.fadeIn(20);s.mapMusic();
   await crownPrize(s);
 }
 /** Its own step, so a reload in the middle can't lose her */
 async function crownPrize(s){
-  await s.say('d_dolores',['There. Filled in. No more *"see desk"*.','And this came to the back door for you. From *him*. It\'s in a *cape*.']);await s.say('elrey','CAMPEÓN HAS A *DAUGHTER*. SHE BOWS TO *NOBODY* EITHER. EL REY TRUSTS YOU WITH HER *BANANAS*.');await s.bug('grub',20,{gold:true});setFlag('c8b_crowned');await s.give('growjelly',10);
+  await s.say('d_dolores','There. *King of All Bugs*. And El Rey left this at the back door. It\'s in a *cape*.');await s.say('elrey','CAMPEÓN HAS A *DAUGHTER*. SHE BOWS TO *NOBODY* EITHER. EL REY TRUSTS YOU WITH HER *BANANAS*.');await s.bug('grub',20,{gold:true});setFlag('c8b_crowned');await s.give('growjelly',10);
 }
 async function champDesk(s){
   const n=flag('c8b_ladder')||0;
   if(!flag('c8b_name'))setFlag('c8b_name',NAMES[2][0]);
-  if(!flag('c8b_champ0')){setFlag('c8b_champ0');await s.say('d_dolores',['There you are! They\'ve all *signed up*, hon. Every one of them.','The *BUG DOME CHAMPIONSHIP*. Eighteen matches. Everybody you\'ve ever *met*, by the looks of it.','The title\'s still *vacant*. I\'ve been dusting it.']);}
-  if(n<LADDER.length){const L=LADDER[n],c=await s.choose('d_dolores',`Match *${n+1}* of ${LADDER.length}. It's *${L.n}*. Level ${LV(n)}.`,['Ring the bell','Not tonight']);if(c===0)return champMatch(s,n);await s.say('d_dolores','I\'ll keep them *warm*. There\'s soup.');return;}
+  if(!flag('c8b_champ0')){setFlag('c8b_champ0');await s.say('d_dolores','The *BUG DOME CHAMPIONSHIP*, hon. Eighteen matches. Everybody you\'ve ever *met* signed up.');}
+  if(n<LADDER.length){const L=LADDER[n],c=await s.choose('d_dolores',`Match *${n+1}* of ${LADDER.length}. It's *${L.n}*. Level ${LV(n)}.`,['Ring the bell','Not tonight']);if(c===0)return champMatch(s,n);await s.say('d_dolores','I\'ll keep them *warm*, hon.');return;}
   if(!flag('c8b_crowned'))return crownPrize(s);
   const k=(flag('c8b_exh')||0)%LADDER.length,c=await s.choose('d_dolores',`Champion's back! *${LADDER[k].n}* wants a *rematch*.`,['Ring the bell','Somebody else','Not tonight']);
   if(c===2||c<0)return s.say('d_dolores','Give my *love* to the little round one.');setFlag('c8b_exh',k+1);if(c===1){return champDesk(s);}return champMatch(s,k,true);
@@ -981,22 +885,22 @@ defMap('bugdome',{
     ['ch08b_door',12,2,{big:true,w:3,glass:true,t:'THE RING',c:'#5c3c9c',door:{to:'domearena',at:'stands',dx:1,need:()=>flag('c8b_won')||flag('gameDone'),no:noRing}}],
     ['ch08b_door',3,2,{t:'FIGHTERS',c:'#3c7c80',door:{to:'domelocker',at:'door',dx:0,need:()=>flag('c8b_name'),no:noLocker}}],
     ['ch08b_door',23,2,{t:'CHAMPS',c:'#a8783c',door:{to:'domehall',at:'door',dx:0}}],
-    ['ch08b_statue',12,8,{text:['*EL REY HÉRCULES.* Nine years. No defeats. No days off.','Somebody has been polishing one of the toes. It\'s worn *flat*.']}],
-    ['ch08b_kingstat',16,10,{if:()=>flag('c8b_ladder')>=LADDER.length,text:['*KING.* No defeats. No fights, either.','Somebody has left him a *potato peel*.']}],
+    ['ch08b_statue',12,8,{text:'*EL REY HÉRCULES.* Nine years. No defeats. No days off.'}],
+    ['ch08b_kingstat',16,10,{if:()=>flag('c8b_ladder')>=LADDER.length,text:'*KING.* No defeats. No fights, either.'}],
     ['ch08b_bracket',6,2,{text:bracketText}],['ch08b_poster',17,2,{}],
     ['desk_reception',3,7,{label:'Talk',talk:doloresTalk}],['velvet_rope',2,9,{}],['ch08b_merch',20,7,{label:'Talk',talk:philTalk}],
-    ['vending',25,10,{text:['*Out of order.* It was *pinned*. It has asked for some time off.']}],['vending',25,12,{color:'#58b078',text:'Beetle Juice. *Contains no beetle. Contains no juice.*'}],
+    ['vending',25,10,{text:['*Out of order.* It saw what happened to the other one.']}],['vending',25,12,{color:'#58b078',text:'Beetle Juice. *Contains no beetle. Contains no juice.*'}],
     ['trophy',11,4,{v:0}],['trophy',15,4,{v:1}],['plant_pot',1,3,{}],['plant_pot',25,3,{}],['plant_pot',10,16,{}],['plant_pot',16,16,{}],
-    ['ch08b_cutout',21,11,{label:'Look',talk:cutTalk}],['ch08b_popcorn',6,11,{text:['The popcorn man has gone in to *watch*. There\'s a note. *"HELP YOURSELF. ONE."*','You help yourself. *One.*']}],
+    ['ch08b_cutout',21,11,{label:'Look',talk:cutTalk}],['ch08b_popcorn',6,11,{text:'There\'s a note on the popcorn. *"HELP YOURSELF. ONE."* You help yourself. *One.*'}],
     ['velvet_rope',11,5,{h:2,w:1}],['velvet_rope',15,5,{h:2,w:1}],['bench',2,14,{}],['bench',5,14,{}],['bench',20,14,{}],['bench',23,14,{}],
   ],
   npcs:[
     {id:'d_dolores',x:4,y:6,dir:'down',noturn:true,talk:doloresTalk},
     {id:'d_phil',sprite:'man3',name:'PHIL, SOUVENIRS',x:21,y:6,dir:'down',noturn:true,talk:philTalk},
-    {id:'d_fan1',sprite:'punk',name:'BIGGEST FAN',x:9,y:6,dir:'right',move:'look',talk:s=>fanTalk(s,1)},
-    {id:'d_fan2',sprite:'woman4',name:'ALSO BIGGEST FAN',x:9,y:8,dir:'up',talk:s=>fanTalk(s,2)},
-    {id:'d_fan3',sprite:'ch08b_boy',name:'BOY WITH A SIGN',x:18,y:11,dir:'down',move:'wander',range:2,talk:s=>fanTalk(s,3)},
-    {id:'d_fan4',sprite:'man5',name:'MAN WHO GOT LOST',x:6,y:13,dir:'down',talk:s=>fanTalk(s,4)},
+    {id:'d_fan1',sprite:'punk',name:'BIGGEST FAN',x:9,y:9,dir:'up',noturn:true,talkFirst:true,talk:(s,e)=>fanTalk(s,1,e),trainer:{sight:6,if:()=>tonight()&&flag('c8b_met'),team:[['rhino',33],['stag',34]],bg:'dome',money:480,before:'You want *EL REY?* First you get past his *biggest fan!*',won:'I might be *your* biggest fan.'}},
+    {id:'d_fan2',sprite:'woman4',name:'ALSO BIGGEST FAN',x:8,y:9,dir:'right',talk:s=>fanTalk(s,2)},
+    {id:'d_fan3',sprite:'ch08b_boy',name:'BOY WITH A SIGN',x:18,y:7,dir:'up',noturn:true,talkFirst:true,talk:(s,e)=>fanTalk(s,3,e),trainer:{sight:4,if:()=>tonight()&&flag('c8b_name'),team:[['ladybug',33],['jumper',34]],bg:'dome',money:120,before:'My sign says *WHO?* I want to *know!* Fight me!',won:'I need a *bigger* sign.'}},
+    {id:'d_fan4',sprite:'man5',name:'MAN WHO GOT LOST',x:9,y:12,dir:'right',noturn:true,talkFirst:true,talk:(s,e)=>fanTalk(s,4,e),trainer:{sight:5,if:tonight,team:[['housefly',33],['weevil',34]],bg:'dome',money:400,before:'Is this the *dentist?* They said to bring a *bug*.',won:'My tooth came out! *Thank* you!'}},
     {id:'d_mum',sprite:'woman1',name:'BOY\'S MOTHER',x:21,y:13,dir:'left',talk:s=>fanTalk(s,5)},
   ],
   exits:[{x:12,y:17,w:3,h:1,to:'mushicity',at:'dome',dir:'down',fixed:true}],
@@ -1011,9 +915,9 @@ defMap('domelocker',{
     ['ch08b_door',18,2,{t:'EL REY',c:'#c89030',star:true,label:'Listen',talk:starDoor,door:{to:'domelocker',at:'star',dx:0,need:()=>false,no:starDoor}}],
     ['ch08b_lockers',1,3,{v:0,text:lockerText(0)}],['ch08b_lockers',4,3,{v:1,text:lockerText(1)}],['ch08b_lockers',7,3,{v:2,text:lockerText(2)}],
     ['ch08b_mirror',13,2,{}],['ch08b_mirror',15,2,{}],['ch08b_chalk',20,5,{text:chalkText}],
-    ['bench',9,8,{}],['bench',12,8,{}],['ch08b_table',2,8,{text:'A massage table. The towel has been folded into a *swan*. The other towel has been folded into a towel.'}],
-    ['ch08b_mat',6,11,{}],['ch08b_towels',20,11,{text:'Clean towels. The top one says *REY*. The others say *ALSO REY*.'}],['ch08b_shower',20,7,{if:'!c8b_won',text:'The shower. The *drain cover* is very fancy. It\'s got a little beetle on it, and it *glows*.'}],['ch08b_shower',20,7,{gone:true,if:'c8b_won',text:'There\'s a hole where the drain cover was. It\'s just a *hole* now.'}],['ch08b_bath',18,11,{text:['An ice bath. There\'s a *duck* in it.','The duck is wearing a tiny towel around its neck. It looks *ready*.']}],['ch08b_bag',7,12,{text:'A punching bag. Somebody has drawn a sad face on it, and written *SORRY* underneath.'}],['ch08b_weights',9,12,{}],
-    ['plant_pot',21,13,{if:'!c8b_unseen',label:'Look',talk:plantTalk}],['ch08b_rail',1,11,{text:'Spare capes. *All* of them have his name sewn in, in very neat letters.'}],['ch08b_boots',13,12,{text:'Boots, size *enormous*. Boots, size *enormous*. A tiny pair of pink slippers.'}],
+    ['bench',9,8,{}],['bench',12,8,{}],['ch08b_table',2,8,{text:'One towel has been folded into a *swan*. The other has been folded into a *towel*.'}],
+    ['ch08b_mat',6,11,{}],['ch08b_towels',20,11,{text:'Clean towels. The top one says *REY*. The others say *ALSO REY*.'}],['ch08b_shower',20,7,{if:'!c8b_won',text:'The shower. The *drain cover* has a little beetle on it, and it *glows*.'}],['ch08b_shower',20,7,{gone:true,if:'c8b_won',text:'The drain is just a *hole* now.'}],['ch08b_bath',18,11,{text:'An ice bath, with a *duck* in it. The duck has a tiny towel around its neck.'}],['ch08b_bag',7,12,{text:'A punching bag. Somebody has written *SORRY* on it.'}],['ch08b_weights',9,12,{}],
+    ['plant_pot',21,13,{if:'!c8b_unseen',label:'Look',talk:plantTalk}],['ch08b_rail',1,11,{text:'Spare capes. They *all* have his name sewn in, very neatly.'}],['ch08b_boots',13,12,{text:'Boots, size *enormous*. Boots, size *enormous*. A tiny pair of pink slippers.'}],
   ],
   npcs:[
     {id:'steinbeck',x:12,y:5,dir:'down',noturn:true,if:()=>flag('c8b_name')&&(!flag('c8b_won')||G.quest==='c8_dome'),talk:steinTalk},
@@ -1025,7 +929,7 @@ defMap('domelocker',{
     {id:'d_unseen',x:20,y:13,dir:'left',if:'c8b_unseen',talk:unseenTalk},
     {id:'elrey',x:19,y:6,dir:'left',if:()=>flag('c8b_won')&&G.quest!=='c8_dome'&&!afterTower(),talk:elreyTalk},
   ],
-  triggers:[{x:3,y:10,w:3,h:3,if:()=>tonight()&&flag('c8b_name')&&!flag('c8b_corner'),run:corner}],
+  triggers:[{x:8,y:5,w:7,h:5,if:()=>tonight()&&flag('c8b_name')&&!flag('c8b_corner'),run:corner}],
   exits:[{x:3,y:14,w:2,h:1,to:'bugdome',at:'fighters',dir:'down',fixed:true}],
 });
 
@@ -1035,21 +939,21 @@ defMap('domehall',{
   rows:room(25,13,3,'_',[[1,3,23,1,'"'],[1,11,23,1,'"'],[1,3,1,9,'"'],[23,3,1,9,'"'],[2,5,21,6,'c'],[5,7,15,2,'"'],[3,11,2,2,'c']],3),
   objects:[
     ['ch08b_frame',2,2,{k:'first',label:'Look',talk:s=>exhibit(s,'first')}],['ch08b_frame',5,2,{k:'many',label:'Look',talk:s=>exhibit(s,'many')}],['ch08b_frame',12,2,{k:'doctor',dull:true,label:'Look',talk:s=>exhibit(s,'doctor')}],['ch08b_frame',15,2,{k:'names'}],['ch08b_frame',17,2,{k:'names'}],['ch08b_blank',15,3,{w:4,id:'names',label:'Read',talk:wallOfNames}],
-    ['ch08b_hook',19,2,{if:()=>!flag('c8b_won'),text:'An empty hook. The card says *RESERVED FOR EL REY\'S NEXT ONE*. They\'ve dusted it.'}],['ch08b_hook',21,2,{if:()=>!flag('c8b_won'),text:'Another empty hook. *RESERVED FOR THE ONE AFTER THAT.*'}],
+    ['ch08b_hook',19,2,{if:()=>!flag('c8b_won'),text:'An empty hook. *RESERVED FOR EL REY\'S NEXT ONE.*'}],['ch08b_hook',21,2,{if:()=>!flag('c8b_won'),text:'*RESERVED FOR THE ONE AFTER THAT.*'}],
     ['ch08b_frame',19,2,{k:'you',if:()=>flag('c8b_won'),label:'Look',talk:s=>exhibit(s,'you')}],['ch08b_frame',21,2,{k:'vacant',if:()=>flag('c8b_won'),label:'Look',talk:s=>exhibit(s,'vacant')}],
     ['ch08b_pennant',4,2,{}],['ch08b_pennant',14,2,{c:'#3c7c80'}],['ch08b_pennant',7,2,{c:'#5c3c9c'}],['ch08b_pennant',11,2,{c:'#5c3c9c'}],
     ['ch08b_vend',8,3,{id:'vend',if:()=>!World.ent('vendo')&&!flag('c8b_vendo'),label:'Look',talk:s=>exhibit(s,'vend')}],['ch08b_vendup',8,3,{if:()=>!World.ent('vendo')&&flag('c8b_vendo'),label:'Look',talk:s=>exhibit(s,'vend')}],['velvet_rope',7,3,{h:2,w:1}],['velvet_rope',11,3,{h:2,w:1}],
-    ['ch08b_bust',6,8,{v:0,t:'II',text:'*STEVE II.* Champion for a *day*. It was a Tuesday.'}],['ch08b_bust',8,8,{v:1,t:'BIG',wide:true,text:['*BIG STEVE.* He retired to open a *shop*.','It sells very large *hats*.']}],['ch08b_bust',10,8,{v:2,t:'AW',text:'*SAD GARY.* Undefeated. Nobody wanted to be the one to *do* it.'}],
-    ['ch08b_bust',14,8,{v:3,t:'1+1',text:['*THE ACCOUNTANT.* He counted everybody out. *Including himself.*','That\'s how he lost.']}],['ch08b_bust',16,8,{v:4,t:'CAT',text:'*MISS WHISKERS.* She always landed on her feet. They\'ve kept the *feet*.'}],['ch08b_bust',18,8,{v:5,t:'NEE',wide:true,text:'*MISTER KNEES.* The sculptor stopped too *high up*. People have *complained*.'}],
-    ['trophy',12,8,{v:0}],['trophy',1,5,{v:0}],['trophy',1,8,{v:1,color:'silver'}],['trophy',23,5,{v:2}],['trophy',23,8,{v:0,color:'bronze'}],['champion_belt',23,3,{if:()=>flag('c8b_won'),text:'The belt. It\'s heavier than it looks, and it already looked *heavy*.'}],
+    ['ch08b_bust',6,8,{v:0,t:'II',text:'*STEVE II.* Champion for a *day*. It was a Tuesday.'}],['ch08b_bust',8,8,{v:1,t:'BIG',wide:true,text:'*BIG STEVE.* He retired to sell very large *hats*.'}],['ch08b_bust',10,8,{v:2,t:'AW',text:'*SAD GARY.* Undefeated. Nobody wanted to be the one to *do* it.'}],
+    ['ch08b_bust',14,8,{v:3,t:'1+1',text:'*THE ACCOUNTANT.* He counted everybody out. *Including himself.*'}],['ch08b_bust',16,8,{v:4,t:'CAT',text:'*MISS WHISKERS.* She always landed on her *feet*.'}],['ch08b_bust',18,8,{v:5,t:'NEE',wide:true,text:'*MISTER KNEES.* The sculptor stopped too *high up*. People have *complained*.'}],
+    ['trophy',12,8,{v:0}],['trophy',1,5,{v:0}],['trophy',1,8,{v:1,color:'silver'}],['trophy',23,5,{v:2}],['trophy',23,8,{v:0,color:'bronze'}],['champion_belt',23,3,{if:()=>flag('c8b_won'),text:'The belt. Where the name goes, it says *"SEE DESK"*.'}],
     ['ch08b_goldbug',20,11,{id:'goldbug',if:()=>!flag('c8b_jewel'),label:'Look',talk:jewelTalk}],['ch08b_plinth',20,11,{if:'c8b_jewel',text:'An empty stand. *"SOLID GOLD BEETLE. DO NOT FEED."*'}],
     ['bench',8,11,{}],['bench',15,11,{}],['plant_pot',6,11,{}],['plant_pot',18,11,{}],['plant_pot',1,3,{}],['plant_pot',1,11,{}],['plant_pot',12,11,{}],
   ],
   npcs:[
-    {id:'d_norbert',x:6,y:9,dir:'down',if:()=>!flag('c8b_name'),talk:norbertHall},
+    {id:'d_norbert',x:13,y:6,dir:'up',if:()=>!flag('c8b_name')||tonight()&&!flag('c8b_corner'),talk:norbertHall},
     {id:'d_guard',sprite:'postman',name:'GUARD, ON A CHAIR',x:22,y:11,dir:'left',talk:guardTalk},
   ],
-  triggers:[{x:2,y:8,w:3,h:3,if:()=>tonight()&&flag('c8b_met')&&!flag('c8b_tour'),run:hallTour}],
+  triggers:[{x:8,y:5,w:3,h:7,if:()=>tonight()&&flag('c8b_met')&&!flag('c8b_vendo')&&!flag('c8b_name'),run:vendoFight}],
   exits:[{x:3,y:12,w:2,h:1,to:'bugdome',at:'hall',dir:'down',fixed:true}],
 });
 
@@ -1084,8 +988,8 @@ defMap('arcade',{
     ['ch08b_neon',2,1,{t:'GAME ON',c:'#ff70c8'}],['ch08b_neon',7,1,{t:'HI-SCORE',c:'#60e0ff',seed:3}],['ch08b_neon',12,1,{t:'LOUD',c:'#ffe060',seed:1}],['ch08b_neon',18,1,{t:'WIN STUFF',c:'#80ffa0',seed:2}],
     ...cab('strider',2,4),...cab('runner',4,4),...cab('cicada',6,4),...cab('sudoku',8,4),...cab('crane',10,4),['ch08b_cab',13,4,{g:'demo',text:'The screen says *INSERT COIN*. Nobody has.'}],
     ...cab('dungball',5,8),...cab('dragonfly',7,8),...cab('flight',9,8),...cab('sorting',11,8),
-    ['ch08b_prizes',18,4,{if:'!c8b_moose',label:'Talk',talk:moTalk}],['ch08b_prizes',18,4,{sold:true,if:'c8b_moose',label:'Talk',talk:moTalk}],['ch08b_tickets',23,4,{text:'The ticket counter. It counts them, burps, and *forgets*. Mo keeps the real number on her arm.'}],
-    ['ch08b_dance',17,8,{}],['vending',1,7,{color:'#5c60d0',text:'*FIZZ.* It only comes in one flavor. The flavor is *fizz*.'}],['vending',1,9,{color:'#e860a0'}],['plant_pot',1,12,{}],['plant_pot',23,12,{}],['ch08b_sleepbag',2,11,{text:'A sleeping bag. It says *DAY TWO* on a piece of tape.'}],['ch08b_hockey',7,10,{text:['Air hockey. Nobody\'s playing. The puck\'s still *going*.','It\'s *zero to zero*. It\'s been zero to zero for a week.']}],
+    ['ch08b_prizes',18,4,{if:'!c8b_moose',label:'Talk',talk:moTalk}],['ch08b_prizes',18,4,{sold:true,if:'c8b_moose',label:'Talk',talk:moTalk}],['ch08b_tickets',23,4,{text:'The ticket counter. It counts them, burps, and *forgets*.'}],
+    ['ch08b_dance',17,8,{}],['vending',1,7,{color:'#5c60d0',text:'*FIZZ.* It only comes in one flavor. The flavor is *fizz*.'}],['vending',1,9,{color:'#e860a0'}],['plant_pot',1,12,{}],['plant_pot',23,12,{}],['ch08b_sleepbag',2,11,{text:'A sleeping bag. It says *DAY TWO* on a piece of tape.'}],['ch08b_hockey',7,10,{text:'Air hockey. Nobody\'s playing. The puck\'s still *going*.'}],
   ],
   drawOver:mirrorBall,
   npcs:[
@@ -1102,7 +1006,7 @@ defMap('cafe',{
   name:'OTTO\'S',theme:'ch08b_cafe',music:()=>lateNight()?'sad':'shop',light:()=>lateNight()?'dusk':'day',update(){const e=World.ent('cking');if(e){e.z=10;e.vz=0;e.zoff=4;}},start:[10,12],startDir:'up',gates:{door:[10,12]},
   rows:room(21,14,2,'_',[[1,2,19,1,'"'],[1,12,19,1,'"'],[1,2,1,11,'"'],[19,2,1,11,'"'],[9,13,2,1,'c'],[9,11,2,2,'c']],3),
   objects:[
-    ['ch08b_window',2,1,{k:'day',if:()=>!lateNight()&&G.quest!=='c8_dome'}],['ch08b_window',2,1,{k:'dusk',if:()=>!lateNight()&&G.quest==='c8_dome'}],['ch08b_window',2,1,{k:'night',if:lateNight}],['ch08b_menu',8,1,{text:['*TODAY.* Soup. Bun. Other soup.','*NOT TODAY.* Fish.']}],['clock_wall',12,1,{}],['painting',14,1,{}],
+    ['ch08b_window',2,1,{k:'day',if:()=>!lateNight()&&G.quest!=='c8_dome'}],['ch08b_window',2,1,{k:'dusk',if:()=>!lateNight()&&G.quest==='c8_dome'}],['ch08b_window',2,1,{k:'night',if:lateNight}],['ch08b_menu',8,1,{text:'*TODAY.* Soup. Bun. Other soup. *NOT TODAY.* Fish.'}],['clock_wall',12,1,{}],['painting',14,1,{}],
     ['espresso_bar',7,4,{label:'Talk',talk:ottoTalk}],['pastry_case',11,4,{label:'Talk',talk:ottoTalk}],['cash_register',13,4,{label:'Talk',talk:ottoTalk}],
     ['ch08b_chess',3,5,{id:'board',label:'Look',talk:chessBoard}],['fireplace',17,2,{}],['cat_bed',15,3,{label:'Pet',talk:catTalk}],['bookcase',18,6,{}],['rug_round',8,7,{}],
     ['ch08b_bistro',14,8,{k:'write',label:'Talk',talk:writerTalk}],['ch08b_bistro',4,10,{k:'date',label:'Talk',talk:s=>dateTalk(s,rint(0,1))}],['cafe_table',9,8,{set:2}],['ch08b_piano',14,11,{label:'Look',talk:pianoTalk}],['ch08b_brolly',11,12,{text:'Two umbrellas. They\'re both *wet*. It hasn\'t rained since Sunday.'}],['plant_pot',1,12,{}],['plant_pot',19,12,{}],['plant_pot',1,3,{}],['lamp_floor',19,10,{}],
@@ -1116,6 +1020,6 @@ defMap('cafe',{
   exits:[{x:9,y:13,w:2,h:1,to:'mushicity',at:'cafe',dir:'down',fixed:true}],
 });
 {const st=MAPS.joadsrest&&MAPS.joadsrest.npcs.find(n=>n.id==='steinbeck'),away=()=>flag('c8b_name')&&!flag('c8b_won');
-  if(st){const was=st.if;st.if=()=>cond(was)&&!away();extendMap('joadsrest',{objects:[['ch08b_dent',st.x,st.y,{if:away,label:'Look',text:['A *camel-shaped* dent in the sand. It\'s still warm.','There\'s a bus schedule in it. He\'s circled *MUSHI CITY*.']}]]});}}
+  if(st){const was=st.if;st.if=()=>cond(was)&&!away();extendMap('joadsrest',{objects:[['ch08b_dent',st.x,st.y,{if:away,label:'Look',text:'A *camel-shaped* dent, still warm. There\'s a bus schedule in it, with *MUSHI CITY* circled.'}]]});}}
 return{text:domeText,map:()=>World.map&&INDOME[World.map.id]?domeStep()[1]:'bugdome',at:()=>{const d=domeStep();return World.map&&INDOME[World.map.id]||d[1]==='bugdome'?d[2]:MAPS.bugdome.gates.door;}};
 })();

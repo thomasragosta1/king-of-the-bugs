@@ -10,9 +10,9 @@
 // ─────────────────────────────────────────────────────────────
 
 /** MiniFrame.define(name,game) registers a scene. `game` provides:
- *   title,sub,easyNote   strings for the how-to page
+ *   title,sub            strings for the how-to page. sub is the one line that says what to do; the rest is for finding out
  *   music                song while playing (null = silence, the game makes its own)
- *   how                  up to 3 rows {pic(g,t),name,note,keys:[..],touch}; pic paints a 50×32 pixel box
+ *   how                  the buttons, up to 3 rows {pic(g,t),name,keys:[..],touch}; pic paints a 50×32 pixel box
  *   reset(args)          fresh state on `this`; this.easy is already set
  *   tick()               one 1/60 s of play. Call this.finish({win,score,max,stars,title,lines,quote}) when over
  *   paint(hud)           draw everything except pause and results; hud is false behind the how-to page and the results
@@ -79,11 +79,10 @@ const MiniFrame=(()=>{
       draw(){this.go.paint(this.st==='play'||this.st==='pause');
         if(this.st==='play'){UI.panel(438,6,34,32,'glass');X.fillStyle='#f8f6e8';X.fillRect(448,14,5,16);X.fillRect(457,14,5,16);if(UI.hit('pause',434,0,46,44,{nofocus:true,sfx:'open'}))this.to('pause');return;}
         X.fillStyle='rgba(12,10,28,.58)';X.fillRect(0,0,GW,GH);this[this.st+'Page']();},
-      howPage(){const rows=game.how,rh=78,top=70;H(game.title,GW/2,34,16,'#12101f','center');H(game.title,GW/2,32,16,'#fff','center');T(this.best?'Best '+this.best:game.sub,GW/2,56,20,'#f8e8b0','center');
+      howPage(){const rows=game.how,rh=78,top=70+Math.max(0,3-rows.length)*32;H(game.title,GW/2,34,16,'#12101f','center');H(game.title,GW/2,32,16,'#fff','center');T(this.best?'Best '+this.best:game.sub,GW/2,56,20,'#f8e8b0','center');
         UI.panel(20,top,440,rows.length*rh+18,'box');
         rows.forEach((r,i)=>{const y=top+12+i*rh;cutRect(34,y,104,68,'#262a3c',3);X.save();X.beginPath();X.rect(36,y+2,100,64);X.clip();X.translate(36,y+2);X.scale(2,2);r.pic.call(this.go,X,this.n);X.restore();
-          T(r.name,152,y+20,24,INK,'left','bold');if(r.note)T(r.note,152,y+42,20,'#6a6e80');controls(r,152,y+(r.note?64:52));});
-        if(this.go.easy)TO(game.easyNote,GW/2,GH-86,20,'#a8f0a0','center');
+          T(r.name,152,y+24,26,INK,'left','bold');controls(r,152,y+52);});
         if(UI.btn('go',150,GH-72,180,48,'Start',{color:'#a8e0a0',size:24}))this.fresh('play');
         if(UI.hit('back',8,GH-64,110,40,{nofocus:true}))this.quit();else UI.hint(20,GH-44,'b','Back');},
       pausePage(){UI.panel(110,86,260,250,'box');H('PAUSED',GW/2,122,16,INK,'center');
@@ -333,11 +332,10 @@ const MiniFrame=(()=>{
   const PADY=372;                                       // touch pads start here (screen units)
   const EMO={PERFECT:'#ffe070',GOOD:'#90f0a0',EARLY:'#80d8ff',LATE:'#ffb070',MISS:'#a8a8c0'};
   MiniFrame.define('cicada',{
-    title:'THE GIG',sub:'The Seventeen. Live, for the first time in seventeen years.',easyNote:'Easy mode: fewer notes, more time, and a very kind crowd.',
+    title:'THE GIG',sub:'Hit every note as it lands on its ring.',
     how:[
-      {name:'Play the notes',note:'Hit each one as it lands on its ring.',keys:LANES,touch:'tap the lanes',pic(g,t){g.drawImage(sky(1),-60,-50);g.drawImage(road(0),-95,-158);const k=(t%50)/50;for(const[l,o]of[[1,0],[2,.5]]){const z=(k+o)%1;g.drawImage(target(l,z>.84?2:0),4+(l-1)*20-10,14);if(z<.84)g.drawImage(gem(l,Math.round(4+z*9),''),4+(l-1)*20-8+(1-z)*(l===1?8:-6),-14+z*32);}}},
-      {name:'Hold the long ones',note:'Free points for as long as they ring.',keys:[],touch:'Keep holding while it glows.',pic(g,t){g.fillStyle='#241a44';g.fillRect(0,0,50,32);const w=6+Math.round(Math.sin(t*.3));g.fillStyle='#8a5a10';g.fillRect(20,0,12,20);g.fillStyle='#f8c038';g.fillRect(26-w/2,0,w,20);g.fillStyle='#fff';g.fillRect(25,0,2,20);g.drawImage(target(3,2),4,10);}},
-      {name:'Star power',note:'Full bar? Use it for double points.',keys:['a'],touch:'tap the star',pic(g,t){g.drawImage(sky(2),-20,-40);g.drawImage(seventeen(t%40<20?2:1),-5,-4+(t%40<20?-2:0));}},
+      {name:'Play',keys:LANES,touch:'tap the lanes',pic(g,t){g.drawImage(sky(1),-60,-50);g.drawImage(road(0),-95,-158);const k=(t%50)/50;for(const[l,o]of[[1,0],[2,.5]]){const z=(k+o)%1;g.drawImage(target(l,z>.84?2:0),4+(l-1)*20-10,14);if(z<.84)g.drawImage(gem(l,Math.round(4+z*9),''),4+(l-1)*20-8+(1-z)*(l===1?8:-6),-14+z*32);}}},
+      {name:'Star power',keys:['a'],touch:'tap the star',pic(g,t){g.drawImage(sky(2),-20,-40);g.drawImage(seventeen(t%40<20?2:1),-5,-4+(t%40<20?-2:0));}},
     ],
     reset(){
       this.f=-70;this.clock=this.clock||0;this.notes=buildNotes(this.easy);this.next=0;this.pops=[];this.parts=new MiniFrame.Parts();

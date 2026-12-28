@@ -98,7 +98,7 @@ const MOVES=Object.create(null),LEARN={};
     ['Fungal Bloom',75,100,'spores',maybe('poison',.25),'Pretty, then not. May poison.'],
     ['Glue Cannon',80,95,'web',maybe('sticky',.4),'Two nozzles, one very stuck foe.'],
     ['Flower Trap',85,95,'slash',{crit:.2},'Smells lovely. Has arms. Often critical.'],
-    ['Zombie Spores',90,95,'spores',maybe('dizzy',.25),'You feel like climbing something. May make the foe dizzy.'],
+    ['Zombie Spores',90,95,'spores',maybe('dizzy',.25),'You feel like climbing. May make the foe dizzy.'],
     ['Landslide',100,85,'quake',null,'Mostly soil. Some opinions.'],
   ]);
   def('VENOM',[
@@ -118,7 +118,7 @@ const MOVES=Object.create(null),LEARN={};
     ['Trapdoor',65,100,'dig',{first:true},'Goes first. Nobody home. Then somebody home.'],
     ['Fang Rush',80,95,'bite',null,'All fangs, no brakes.'],
     ['Deep Sting',85,90,'sting',maybe('poison',.2),'All the way in. May poison.'],
-    ['Boiling Spray',90,90,'spray',down({def:-1},.3),'A hundred degrees, from the back. May lower Defense.'],
+    ['Boiling Spray',90,90,'spray',down({def:-1},.3),'A hundred degrees, out the back. May lower Defense.'],
     ['Cow Killer',95,90,'sting',null,'The cow is fine. The name stuck.'],
     ['Last Nerve',100,85,'sting',null,'You are getting on it.'],
     ['Twenty-Four Hours',125,95,'sting',{recharge:true},'The worst sting on Earth. Then it needs a rest.'],

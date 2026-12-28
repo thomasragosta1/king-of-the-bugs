@@ -29,6 +29,10 @@ A box is three short lines. Aim for one or two. One box, one thought.
 
 What isn't needed for the road may move to people and things you can choose to talk to, at one or two boxes each. Don't move it into notes on the screen, cards or pop-ups: that is reading too.
 
+## He and she
+- People talk about the hero (you) as he or she with `{he|she}`, `{him|her}`, `{sir|ma'am}`: first the guy, then the girl. Never "they", never a "boy" without a `{boy|girl}`.
+- Jesse is **he**. Everybody else is he or she by how they are drawn: the list is in [CAST.md](CAST.md). "They" is only for more than one, or for somebody nobody has seen.
+
 ## What a cut looks like
 Before, 12 boxes and a question:
 > NURSE FERN: Doctor? The pupa in bed one is moving. / DR. MARSHALL: *Patient*, Nurse Fern. We say "patient". / FERN: You say "pupa". You say it every day. / MARSHALL: Good morning! Do not be alarmed. How many fingers do you have? / FERN: You ask how many *you're* holding up, Doctor. / MARSHALL: Of course. How many am *I* holding up? I have lost count. / MARSHALL: You will have questions. People like us always do. *(three answers)* / MARSHALL: You have been asleep for... a little while. / FERN: Ten years. / MARSHALL: Ten years! Yes. Perfectly normal. For a cicada. / MARSHALL: When they carried you out of *Mushroom Hollow* you were holding a bug. Very tightly. / We kept it with your things. We kept it alive, naturally. This is a very good department. / But there has been... a small *mix-up* with the bug.

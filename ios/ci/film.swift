@@ -37,7 +37,8 @@ while let s = out.copyNextSampleBuffer() {
     // the launch picture is #0c0d16 with the icon in the middle. The game has its red buttons in the lower half
     if Double(now.filter { abs($0.r - 12) < 16 && abs($0.g - 13) < 16 && abs($0.b - 22) < 18 }.count) / n > 0.85 { dark.append(t) }
     if shell < 0, Double(now[1600...].filter { $0.r > 130 && $0.g < 90 && $0.b < 80 }.count) / n > 0.25 { shell = t }
-    let change = last.isEmpty ? 999 : zip(now, last).map { abs($0.r - $1.r) + abs($0.g - $1.g) + abs($0.b - $1.b) }.reduce(0, +) / now.count
+    var change = 999
+    if !last.isEmpty { change = 0; for (a, b) in zip(now, last) { change += abs(a.r - b.r); change += abs(a.g - b.g); change += abs(a.b - b.b) }; change /= now.count }
     if change > 24 || bright > 0.5, kept < 14 { kept += 1; last = now; save(b, String(format: "launch-%02d-at-%.2f", kept, t)) }
 }
 print(String(format: "PROBE the launch: %d pictures in %.1f s. Launch picture from %.2f to %.2f s, the game from %.2f s. The whitest picture was %.0f%% white", count, end, dark.first ?? -1, dark.last ?? -1, shell, whitest * 100))

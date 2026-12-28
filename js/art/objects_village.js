@@ -1057,7 +1057,7 @@ prop('fountain',{w:3,h:3,variants:1,size:[58,68],frames:6,fps:8,paint(p,o){const
     for(const x of[15,18,39,42])for(let y=27;y<46;y++){const k=(y-f*2+x*2+60)%12;if(k<7)p.set(x,y,W[k<2?2:k<5?1:0]);}
     for(const[x,y,k]of[[16,48,0],[41,48,3]]){const r=(f+k)%6;p.ring(x,y,3+r,1+r*.35,r<4?'#e0f6ff':'#a0d4f8');}p.rect(23+f,53,5,1,'#c0e8ff');p.rect(36-f,51,4,1,'#c0e8ff');}});
 
-/** Bronze of the town's most famous sleeper: a child curled round a bug net. */
+/** Bronze of the town's most famous sleeper: a child curled round a bug net. Who it is depends on who you are. */
 prop('statue_kid',{w:2,h:2,label:'Read',variants:1,size:[46,60],paint(p){const b=ramp('#b07c44'),g='#70b098',s=soft('#c8c0c8',.9),yb=57;
   // plinth
   p.rect(3,yb-6,38,6,s[2]);p.rect(3,yb-6,38,1,s[4]);p.rect(38,yb-5,3,5,s[1]);p.rect(6,yb-20,32,14,s[2]);p.rect(6,yb-20,3,14,s[3]);p.rect(35,yb-20,3,14,s[1]);p.rect(4,yb-23,36,4,s[3]);p.rect(4,yb-23,36,1,s[4]);p.rect(4,yb-20,36,1,s[0]);p.rect(12,yb-17,20,8,'#7c5828');p.rect(13,yb-16,18,6,'#e8b848');for(const[x,n]of[[14,5],[21,4],[27,3]]){const y=yb-11-n;p.rect(x,y,n,1,'#6c3c18');p.rect(x,y+n-1,n,1,'#6c3c18');for(let i=1;i<n-1;i++)p.set(x+n-1-i,y+i,'#6c3c18');}
@@ -1067,7 +1067,9 @@ prop('statue_kid',{w:2,h:2,label:'Read',variants:1,size:[46,60],paint(p){const b
   p.limb([[27,T-5],[35,T-8],[37,T-3]],3.6,3,b);p.limb([[36,T-2],[31,T-1.5]],2.2,2,b);p.ball(24,T-6,8,6,b);p.limb([[19,T-7],[17,T-3],[12,T-1.5]],2.4,1.8,b);
   p.ball(12,T-7,7,6.4,b);
   p.sprite(5,T-15,['.....34422......','...3344332211...','..334443332221..','.33444333222111.','.33443332222111.','.33333322221111.','444433333322221.','033333322222111.'],{0:b[0],1:b[1],2:b[2],3:b[3],4:b[4]}); // the famous cap
-  p.rect(6,T-7,11,6,b[3]);p.rect(7,T-1,8,1,b[2]);p.rect(15,T-6,2,5,b[2]);for(const x of[7,12]){p.rect(x,T-4,3,1,b[0]);p.set(x-1,T-5,b[0]);p.set(x+3,T-5,b[0]);}p.set(11,T-3,b[2]);p.rect(10,T-2,2,1,b[0]);p.line(18,T-10,19,T-2,b[0]);p.line(24,T-11,25,T-6,b[1]);p.rect(34,T-3,6,3,b[3]);p.rect(34,T-1,7,1,b[0]);p.rect(38,T-3,2,2,b[4]);
+  p.rect(6,T-7,11,6,b[3]);p.rect(7,T-1,8,1,b[2]);p.rect(15,T-6,2,5,b[2]);for(const x of[7,12]){p.rect(x,T-4,3,1,b[0]);p.set(x-1,T-5,b[0]);p.set(x+3,T-5,b[0]);}p.set(11,T-3,b[2]);p.rect(10,T-2,2,1,b[0]);p.line(18,T-10,19,T-2,b[0]);p.line(24,T-11,25,T-6,b[1]);
+  if(Chars.whoIs()==='girl')p.sprite(17,T-12,['...0000...','044033320.','0440343320','0440034320','.00.034320','....034320','....034320','...0343210','...0343210','...034320.','...034320.','..0343210.','..034320..','..034320..','..03320...','.03320....','.0320.....','.00.......'],{0:b[0],1:b[1],2:b[2],3:b[3],4:b[4]});   // her ponytail, from behind the cap and over the edge
+  p.rect(34,T-3,6,3,b[3]);p.rect(34,T-1,7,1,b[0]);p.rect(38,T-3,2,2,b[4]);
   // verdigris in the folds
   p.clip();for(const[x,y,w]of[[20,T-10,5],[29,T-9,4],[9,T-14,3],[22,T-1,7],[34,3,3],[17,T-9,2]])p.rect(x,y,w,1,g);p.unclip();
   // somebody leaves flowers

@@ -11,8 +11,8 @@ const FINDS={},HAPPENINGS={};
 function defFind(id,d){FINDS[id]=Object.assign({id},d);}
 /** defHappening('snailrace',{maps:['mosswick']|map=>bool,if,weight:10,again:false,name,note,pic,run:h=>{...}}) with name and note it is a find too */
 function defHappening(id,d){HAPPENINGS[id]=Object.assign({id,weight:10},d);if(d.name)defFind(id,{map:null,name:d.name,note:d.note,pic:d.pic,happening:true});}
-/** A little picture painted once and kept: const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` (any size, it stands on its tiles) or `pic` */
-const findArt=(k,w,h,paint)=>{let c;return p=>{if(p instanceof Px){p.w=w;p.h=h;p.d=new Uint32Array(w*h);paint(p);return;}return c||(c=pxCanvas(w,h,paint));};};
+/** A little picture painted once and kept (once for each of the two you can be, because you may be in it): const bottle=findArt('bottle',16,16,p=>{p.rect(..)}); use bottle as `art` (any size, it stands on its tiles) or `pic` */
+const findArt=(k,w,h,paint)=>{const c={};return p=>{if(p instanceof Px){p.w=w;p.h=h;p.d=new Uint32Array(w*h);paint(p);return;}const me=Chars.whoIs();return c[me]||(c[me]=pxCanvas(w,h,paint));};};
 const foundIt=id=>G.finds.some(f=>f.id===id),foundAll=()=>G.finds.filter(f=>FINDS[f.id]);
 /** What was written in the notebook since you last looked: 'odd' things (world/finds.js) and the 'fish'ing pages (world/fishing.js) */
 const Notebook={
@@ -21,7 +21,7 @@ const Notebook={
   seen(k){const r=G.read||(G.read={});r[k]=this.count(k);delete r.old;},   // old: from before the notebook kept count, see Save.load
 };
 /** await s.found('picnic') writes it in the notebook. True the first time. */
-S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('New in your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});if(!(G.read||{}).odd||G.read.old)UI.toast('To read it: open the menu, then Notebook.',{life:260,color:'#6a4a2c'});return true;};
+S.found=async function(id){if(!FINDS[id]){console.warn('unknown find',id);return false;}if(foundIt(id))return false;G.finds.push({id,map:World.map.id});Sfx('chime');UI.toast('New in your notebook: '+FINDS[id].name,{life:190,color:'#6a4a2c'});return true;};
 
 const Happen={
   sky:null,things:[],guests:[],now:null,since:0,old:[],

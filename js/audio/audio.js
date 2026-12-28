@@ -428,9 +428,13 @@ function wake(){if(!enabled||document.hidden)return;if(stuck())drop();
     session();const s=system(AC);if(!s)return;
     rig=makeRig(s);volumes();timer=setInterval(tick,60);
     const c=rig.ctx,b=c.createBufferSource();b.buffer=c.createBuffer(1,1,c.sampleRate);b.connect(c.destination);b.start();   // the silent sample older iPhones insist on
-    c.onstatechange=()=>{clock.at=performance.now();if(running()){begin();prepare();}};}
+    // Asked once more when it runs: WebKit only notes that it holds the iPhone's sound for a context that plays already. Without the note it doesn't hand the
+    // sound back the next time the game is left, and music from another app never hears that it may go on.
+    c.onstatechange=()=>{clock.at=performance.now();if(!running())return;if(document.hidden)return sleep();c.resume().catch(()=>{});begin();prepare();};}
   if(!running()&&rig.ctx.state!=='closed')rig.ctx.resume().catch(()=>{});
   begin();}
+/** The game was left: silent at once. Left while the sound was still waking up, it hears of that when it runs (onstatechange). Back before it is asleep: wake it again. */
+const sleep=()=>{if(running())rig.ctx.suspend().then(()=>{if(!document.hidden&&rig)wake();},()=>{});};
 const sfxBuffer=(r,k)=>r.buffer('sfx:'+k,sr=>sfxSamples(SFX[k],sr));
 /** Work out the effects in the background, a layer at a time, so neither the first hit nor the working out stutters. */
 function prepare(){const r=rig,todo=Object.keys(SFX).filter(k=>SFX[k].l&&!r.buffers['sfx:'+k]);let k,g=null;
@@ -467,7 +471,6 @@ if(!inTest){
   // Phones only count some events as a real gesture, and which ones differ, so listen to them all. Kept for good:
   // a phone call or another app can put the sound back to sleep at any time.
   for(const ev of['pointerdown','pointerup','touchend','mousedown','click','keydown'])window.addEventListener(ev,()=>{if(!running()||stuck())wake();},{capture:true,passive:true});
-  const sleep=()=>{if(running())rig.ctx.suspend().then(()=>{if(!document.hidden&&rig)wake();},()=>{});};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep();else if(rig)wake();});
   window.addEventListener('pagehide',sleep);window.addEventListener('pageshow',()=>{if(rig)wake();});
 }
