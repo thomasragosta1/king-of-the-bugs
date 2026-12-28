@@ -137,7 +137,7 @@ const Fish={
     const hit=!!Input.eat('a')||!!pt,held=Input.held('a'),b=Input.eat('b');if(o.derby)o.derby.tick();
     if(o.rush){if(!o.rush.calm)o.rush.left--;if(n.st!=='cast'&&n.st!=='reel')Pull.spin(n,hit,held,C);if(n.st!=='done'&&(b||pt&&this.onStop(pt))){o.rush.quit=true;Sfx('tick');World.player.emote=null;if(n.st==='cast'||n.st==='pull')this.reel();return;}}   // it asks first (frenzy)
     /** Before the splash: B or a tap on the ground (not in the first lesson, and not in a contest) takes the line out, a tap on other water puts it there. True if that happened */
-    const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!((o.derby||o.teach)&&w==='ground')){const q=this.goTo=W.tileAt(pt);q.sh=o.derby?o.derby.who(q):this.under(q);if(q.sh)q.sh.hail=40;this.reel();return true;}}if(b||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
+    const off=()=>{if(pt&&!o.still&&!o.rush){const w=this.where(pt);if(w!=='here'&&!((o.derby||o.teach)&&w==='ground')){const q=this.goTo=W.tileAt(pt);q.sh=o.derby?o.derby.who(q):this.under(q);if(q.sh)q.sh.hail=o.derby?16:40;this.reel();return true;}}if(b||o.still&&hit&&n.t>8){this.reel();return true;}return false;};
     /** How many quarter turns went by. Each one pulls the crumb a little closer */
     const quarters=()=>{n.wq+=C.q;let k=0;while(n.wq>=.25){n.wq-=.25;k++;}return k;};
     switch(n.st){
