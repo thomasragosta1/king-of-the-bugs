@@ -174,7 +174,7 @@ Each chapter ends on a hook. Nothing required may depend on luck: rolls are for 
 3. DEET & NELLA, final double battle. They quit.
 4. The penthouse. Rain, neon, no bed. **CORDELIA WINKS.** "Ten years. You had all of it. You had *mine*." Battle.
 5. The Quiet she bought turns on her tower. King rolls out of his box and hums, very small. She falls asleep mid-sentence, for the first time in ten years. Nobody has the heart to wake her.
-6. Escape: ride a **GREEN DARNER** off the roof through the night city (`dragonfly`). Three hearts for the whole flight: signs and trains have to be flown around, only nets and searchlights can be rolled away from, and a drone's eye goes red just before it throws at where you are. After two lost goes she flies slower and there's a fourth heart.
+6. Escape: ride a **GREEN DARNER** off the roof through the night city (`dragonfly`). Three hearts for the whole flight: signs and trains have to be flown around, only nets and searchlights can be rolled away from, and a drone's eye goes red just before it throws at where you are. A faint is a lost go, and it starts again at the part you got to. After two lost goes she flies slower and there's a fourth heart; after four you may call it good enough.
 
 ### ACT FOUR — THE SMALL
 **Ch 10 · SMALL** (42–46) — maps: `undergrass`, `formica`, `fungusfarm`, `armycamp`; minigame `dungball`

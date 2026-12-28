@@ -17,7 +17,7 @@
 (()=>{
   const{PW,PH,art,glyphs}=Arcade;
   const BW=272,BH=250,buf=makeCanvas(BW,BH),bg=buf.getContext('2d');
-  const WALL=72,DP=60,FAR=960,SPEED=7.4,TAU=Math.PI*2;
+  const WALL=72,DP=60,FAR=960,SPEED=7.6,TAU=Math.PI*2;
   const CHASE=44,PULL=.65;             // a finger is followed over this many pixels, and with this much of the speed of the pad
   const GAP=36,TELL=14;               // frames between two nets, and how long before each the drone's eye goes red
   const COL=[-36,-18,0,18,36],ROW=[22,41,60,79],ROOF=310,EDGE=-620;

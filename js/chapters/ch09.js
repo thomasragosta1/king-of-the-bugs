@@ -157,7 +157,7 @@ defObj('ch09_duchess',{w:2,h:1,frames:2,fps:10,size:[44,46],light:{x:30,y:-12,r:
 // The guard by the elevator holds every third breath (HOLD9) and mutters.
 // One loud tile stirs them, two in a row wake them. Quiet steps and standing
 // still calm them down. A walk started with a tap stops at a loud tile. Being caught costs one walk back to the last door.
-const OUT9=65,IN9=85,HOLD9=60;
+const OUT9=80,IN9=77,HOLD9=60;
 /** How sleeper g is breathing now: {out, k: 0..1 how far through it, hold} */
 function breath9(g){const L=OUT9+IN9,c=(C9.bt||0)+(g.o.beat||0),t=g.o.hold?c%(L*3+HOLD9):c%L;if(t>=L*3)return{out:false,k:1,hold:true};const u=t%L;return u<OUT9?{out:true,k:u/OUT9}:{out:false,k:(u-OUT9)/IN9};}
 const held9=()=>!!(Input.down.run||Input.down.b);
@@ -344,7 +344,7 @@ defMap('swatlobby',{
     ['sofa_corp',3,22],['sofa_corp',6,22,{color:'#48587c'}],['sofa_corp',16,22],['sofa_corp',19,22],['vending_coffee',1,24,{text:'*SWATCO DECAF.* There is a button for sugar, and a button for *less*.'}],['vending',22,24,{text:'Every snack is *soft*. Bananas. Marshmallows. A bowl of cold soup.'}],
     ['velvet_rope',2,6],['velvet_rope',19,6],['statue_beetle',3,3,{text:'A beetle in bronze. The label has been changed from *"THE WORKER"* to *"PEST, LARGE"*.'}],['telescope',19,4,{text:'It\'s pointed at a noisy party, three blocks away.'}],
     sg(3,16,'He\'s asleep. His badge says *ALERT*.',{beat:93}),sg(20,16,'He is asleep with his eyes open. That\'s *training*.',{color:'#4c6cb0',skin:'#a86c48',beat:76}),sg(8,10,'She\'s asleep. *"9 p.m. to 7 a.m. All quiet."* She filled it out *before* her shift.',{skin:'#e0a878',beat:100,hold:true}),
-    // a line of loose tiles across each aisle, two deep in the gap in the ropes behind each guard, three deep in the doorway to the elevator (whoever doesn't look gets by one in ten times). From the place where you wait, the Zs have to be in the picture, and not behind the plate with the goal (top left)
+    // a line of loose tiles across each aisle, two deep in the gap in the ropes behind each guard, three deep in the doorway to the elevator (so that walking on without looking doesn't pay). From the place where you wait, the Zs have to be in the picture, and not behind the plate with the goal (top left)
     bd(2,17),bd(3,18),bd(4,17),bd(5,17),bd(6,18),bd(7,17),['velvet_rope',1,13,{w:3}],['velvet_rope',6,13],bd(4,13),bd(5,13),bd(4,12),bd(5,12),
     bd(16,17),bd(17,18),bd(18,17),bd(19,17),bd(20,18),bd(21,17),['velvet_rope',16,13,{w:3}],['velvet_rope',21,13],bd(19,13),bd(20,13),bd(19,12),bd(20,12),
     ['plant_corp',10,9],['plant_corp',13,9],bd(11,9),bd(12,9),bd(11,8),bd(12,8),bd(11,7),bd(12,7),
