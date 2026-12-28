@@ -134,7 +134,7 @@ const MiniFrame=(()=>{
   const PARTS=[['intro',0,null,'Em Em Em','EVENING, WAY UP HIGH!'],['verse',3,VERSE,CH_VERSE,'Nice and easy, kid.'],
     ['chorus',11,CHORUS,CH_CHORUS,'CHORUS! EVERYBODY JUMP!'],['solo',19,null,CH_SOLO,''],
     ['hum',27,null,'',''],['finale',31,FINALE,CH_CHORUS+' G','ONE MORE! ALL OF IT!'],['end',40,null,'','']];
-  const LAST=41*BAR+30,CAN_FAIL=11*BAR;      // the crowd is polite until the first chorus, and not a beat longer
+  let boos=0;const LAST=41*BAR+30,CAN_FAIL=11*BAR;      // the crowd is polite until the first chorus, and not a beat longer
   /** The solo: he plays a bar, you play it back. Four times, a note longer each time. When the notes fall, in eighths. */
   const CALLS=[[0,2,4],[0,2,4,6],[0,2,4,5,6],[0,1,2,4,5,6]],TUNE=['E4','G4','B4','D5'],SOLO=19*BAR;
   /** A phrase nobody can know beforehand: never the same ring three times, and rarely the same one twice */
@@ -338,8 +338,8 @@ const MiniFrame=(()=>{
       {name:'Star power',keys:['a'],touch:'tap the star',pic(g,t){g.drawImage(sky(2),-20,-40);g.drawImage(seventeen(t%40<20?2:1),-5,-4+(t%40<20?-2:0));}},
     ],
     /** What the crowd makes of it from the first chorus on: a share of every gain, more than every loss; a phrase of the solo right, or wrong
-     *  (for every note of it: the long ones hurt); and how full the place is when a lost gig picks up again at the chorus */
-    TOUGH:{hit:.2,miss:1.5,right:10,wrong:16,again:78},
+     *  (for every note that was still to come, and one more: five right and one wrong is not the end); and how full the place is when a lost gig picks up again at the chorus */
+    TOUGH:{hit:.2,miss:1.5,right:10,wrong:19,again:78},
     reset(){
       this.f=-70;this.clock=this.clock||0;this.notes=buildNotes(this.easy);this.next=0;this.pops=[];this.parts=new MiniFrame.Parts();
       this.score=0;this.combo=0;this.best=0;this.crowd=55;this.star=0;this.starT=0;this.hits=0;this.perfects=0;
@@ -380,7 +380,7 @@ const MiniFrame=(()=>{
       if(o.n<(o.win?70:110))return;
       const acc=Math.round(this.hits/this.total*100),stars=o.win?acc>=90?3:acc>=70?2:1:0;
       this.finish({win:o.win,score:this.score,max:this.max,stars,title:o.win?['','THEY CLAPPED!','WHAT A SHOW!','LEGENDARY!'][stars]:'TOUGH CROWD',
-        quote:o.win?['','"Not bad for somebody who was asleep."','"Kid. The moon was nodding along."','"Seventeen years\' sleep. Worth it."'][stars]:'"Even I need a second go. Mine takes seventeen years."',
+        quote:o.win?['','"Not bad for somebody who was asleep."','"Kid. The moon was nodding along."','"Seventeen years\' sleep. Worth it."'][stars]:['"Even I need a second go. Mine takes seventeen years."','"Kid. I have been booed by moss. You get up again."','"Listen with the knees. Then play with the knees."'][boos++%3],
         lines:[['Notes hit',acc+'%'],['Perfect',this.perfects],['Longest combo',this.best]]});},
 
     // ── playing ──
@@ -397,7 +397,7 @@ const MiniFrame=(()=>{
       if(c.n===c.seq.length)this.judge(c,true);},
     judge(c,ok){c.st=ok?1:2;this.turn=null;this.say=null;this.pops=[];
       if(ok){this.crowd=Math.min(100,this.crowd+this.TOUGH.right);this.sing=26;Sfx('crowd',{v:.7});this.pops.push({w:'YEAH!',x:240,y:250,c:'#ffe070',t:0,big:1});for(let i=0;i<30;i++)this.confetti();}
-      else{this.crowd=Math.max(0,this.crowd-(this.easy?10:this.TOUGH.wrong*c.seq.length));this.combo=0;this.boo=44;Sfx('deny');Fx.shake(3,10);this.pops.push({w:'NOPE.',x:240,y:250,c:EMO.MISS,t:0,big:1});}},
+      else{this.crowd=Math.max(0,this.crowd-(this.easy?10:this.TOUGH.wrong*Math.min(c.seq.length,c.seq.length-c.n+1)));this.combo=0;this.boo=44;Sfx('deny');Fx.shake(3,10);this.pops.push({w:'NOPE.',x:240,y:250,c:EMO.MISS,t:0,big:1});}},
     get mult(){return Math.min(4,1+Math.floor(this.combo/10));},
     laneAt(x,y){return y>=PADY?clamp(Math.floor(x/120),0,3):clamp(Math.floor((x/2-120)/(half(Math.max(y/2,140))/2)+2),0,3);},
     /** Buttons, pads and up to two thumbs all become "lane l was struck". */

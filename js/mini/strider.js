@@ -193,7 +193,8 @@
 
     input(f){const p=this.p,h=Input.hold;let go=Input.pressed('a')||Input.pressed('left')||Input.pressed('right');
       const d=(Input.held('down')?1:0)-(Input.held('up')?1:0);
-      if(h&&h.y>150){if(!this.finger)go=true;this.finger=true;this.steerTo=clamp(h.y/2-4,TOP-4,BOTTOM+4);}else{if(Input.tap&&!this.finger&&Input.tap.y>150){go=true;this.steerTo=clamp(Input.tap.y/2-4,TOP-4,BOTTOM+4);}this.finger=false;}
+      if(h&&h.y>150){const was=this.finger;if(!was)go=true;else if(!h.back&&Math.hypot(h.x-was.x,h.y-was.y)>110)go=this.other=true;if(h.back)this.other=false;   // one finger can stay down and steer while another one rows
+        this.finger={x:h.x,y:h.y};if(!this.other)this.steerTo=clamp(h.y/2-4,TOP-4,BOTTOM+4);}else{this.other=false;if(Input.tap&&!this.finger&&Input.tap.y>150){go=true;this.steerTo=clamp(Input.tap.y/2-4,TOP-4,BOTTOM+4);}this.finger=false;}
       if(d)this.steerTo=null;
       const want=d||(this.steerTo!==null&&Math.abs(this.steerTo-p.y)>2?clamp((this.steerTo-p.y)/14,-1,1):0);
       p.vy+=((p.hurt?0:want*1.9)-p.vy)*.2;if(go)this.row(f);},
@@ -266,8 +267,8 @@
       if(o.win&&o.n%26===1){const c=pick([['#ffe070','#fff8d0'],['#ff80b0','#ffd0e8'],['#80e0ff','#e0f8ff']]);this.parts.burst(this.cam+rnd(30,W-30),rnd(24,66),30,2,{c,g:.025,drag:.96,life:46,k:'spark'});}
       if(o.n===20)this.talk(this.p.end===1?this.sal:this.done[0],o.win?'I demand a recount!':this.done[0].id==='barb'?'Sandwiches for everyone!':this.done[0].id==='tomi'?'By the book. Every page.':'KING!',170);
       if(o.n<(o.win?170:110))return;const row=this.perfects>=38,dewy=this.dew>=this.dewAll*.55,neat=this.bumps<=2,stars=o.win?Math.min(this.easy?2:3,1+(row?1:0)+(dewy&&neat?1:0)):0,sec=this.f/60; // rowing earns the second star, steering the third
-      this.finish({win:o.win,score:this.score,max:this.max,stars,title:o.win?'YOU WIN THE REGATTA!':'SO CLOSE',
-        quote:o.win?['','"By royal decree, that was very annoying."','"I had a motorboat. A MOTORBOAT."','"Perhaps... you should be king. No! Forget I said that."'][stars]:'"Second is just first with more friends," says Barb.',
+      this.finish({win:o.win,score:this.score,max:this.max,stars,title:['','YOU WIN THE REGATTA!','SO CLOSE','NOT SO CLOSE','DEAD LAST'][o.place],
+        quote:o.win?['','"By royal decree, that was very annoying."','"I had a motorboat. A MOTORBOAT."','"Perhaps... you should be king. No! Forget I said that."'][stars]:['','','"Second is just first with more friends," says Barb.','"Third! On a very small lake, that is a medal," says Barb.','"First, if you count from the back," says Barb.'][o.place],
         lines:[['Finished',NTH[o.place]+' in '+sec.toFixed(1)+' s'],['Perfect strokes',this.perfects],o.win?['Dewdrops',this.dew+' / '+this.dewAll]:['Bumps',this.bumps],...(o.win&&stars<3?[['One more star',!row?'more perfect strokes':!dewy?'more dewdrops':!neat?'fewer bumps':'win at full speed']]:[])]});},
 
     // ── painting ──

@@ -979,12 +979,12 @@ Scenes.register('ch03plate',{
       const auto=Test.fast&&Math.abs(this.x-240)<5;if(this.t>PLATE.IN&&(Input.pressed('a')||Input.tap)||auto){Input.edge={};Input.tap=null;this.go('fall');this.vy=1;Sfx('whoosh',{v:.6});}}
     else if(this.state==='fall'){this.vy+=.7;this.y+=this.vy;const k=this.ORDER[this.i],off=Test.fast?0:this.x-this.mid();
       if(this.y>=this.top()){this.y=this.top();
-        if(Math.abs(off)>PLATE.EDGE){this.miss++;this.say('SPLAT!');Sfx('drop');Sfx('squeak',{v:.4,r:.7});Fx.shake(2,8);this.puff('#e8c8b8',10,this.x,this.top());this.lean-=Math.sign(off)*14;this.bits.push({k,x:this.x,y:this.y,vx:Math.sign(off)*2.4,vy:-3,a:0,va:Math.sign(off)*.06,rest:352+rnd(0,40)});this.go('go');return;}
+        if(Math.abs(off)>PLATE.EDGE){this.miss++;this.say('SPLAT!');Sfx('drop');Sfx('squeak',{v:.4,r:.7});Fx.shake(2,8);this.puff('#e8c8b8',10,this.x,this.top());this.lean-=Math.sign(off)*14;this.bits.push({k,x:this.x,y:this.y,vx:Math.sign(off)*2.4,vy:-3,a:0,va:Math.sign(off)*.06,rest:352+rnd(0,40)});this.go(this.miss<8?'go':'tip');return;}   // eight on the floor: that plate is over too
         this.lean+=off*PLATE.PULL;this.va+=off*.05;this.stack.push({k,u:off*(1-PLATE.PULL),h:PLATE.h[k],dir:this.lean<0?-1:1});Sfx('drop',{r:1+this.i*.07});if(Math.abs(off)<7)Sfx('star');this.puff(Math.abs(off)<7?'#ffe070':'#f0c0a0',8,this.x,this.top());this.i++;
         if(this.i===4&&!Test.fast)Sfx('chirp');this.go(this.i<this.ORDER.length?'go':'hold');}}
     else if(this.state==='hold'){if(bad>PLATE.FALL)return this.go('tip');if(this.t>46||Test.fast){this.go('end');Sfx('fanfare');}}
     // too far: it thinks about it, and then it goes, all of it
-    else if(this.state==='tip'){const d=Math.sign(this.lean);this.lean+=d*(.4+this.t*.12);if(this.t===1)Sfx('squeak',{r:.4});
+    else if(this.state==='tip'){const d=Math.sign(this.lean)||1;this.lean+=d*(.4+this.t*.12);if(this.t===1)Sfx('squeak',{r:.4});
       if(this.t>=24){let y=this.top();const n=this.stack.length;this.stack.slice().reverse().forEach((l,j)=>{const q=(n-j)/n;this.bits.push({k:l.k,x:this.mid(q)+l.u,y,vx:d*(1.2+q*4.4)+rnd(-.6,.6),vy:-2-q*2,a:0,va:d*rnd(.03,.12),rest:366-(n-j)*6+rnd(-4,4),dir:l.dir});y+=l.h;});this.side=d;this.stack=[];this.lean=this.at=this.va=0;Sfx('crash');Fx.shake(5,20);this.go('heap');}}
     else if(this.state==='heap'){if(this.t===34)Sfx('hop');if(this.t===60)Sfx('chirp');if(this.t>=116||this.t>44&&(Input.pressed('a')||Input.pressed('b')||Input.tap)){Input.edge={};Input.tap=null;Scenes.pop({win:false,score:0,max:12});}}
     else if(this.state==='end'){this.end++;if(this.end===20)Sfx('chirp');if(this.end>40&&(Input.pressed('a')||Input.pressed('b')||Input.tap||Test.fast||this.end>420)){Input.edge={};Scenes.pop({win:true,score:this.score(),max:12});}}
