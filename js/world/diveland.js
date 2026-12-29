@@ -46,10 +46,12 @@ const DiveLand={
   leap(d){const u=ease.out(clamp(this.T/this.LEAP,0,1))*(this.low+90),f=this.over;for(const q of this.rows){const c=q.c,y=q.sy-d.cam-u;q.y=y;if(c.wave)continue;X.save();X.translate(Math.round(c.X),Math.round(f?GH-y:y));X.rotate((c.rot||0)+Math.sin(this.T*.5+c.n)*.14);if(c.flip)X.scale(-1,1);X.scale(c.s,c.s);X.drawImage(DivePic.rim(c.w,(d.t>>1)+c.n),-c.ax-2,-c.ay-2);X.restore();}},
   /** The same place, but now you are in the middle of it */
   land(d){const L=d.L,A=DiveArt,k=this.over?1:ease.inOut(clamp((this.T-this.LEAP)/16,0,1)),px=Math.round(152*k),dy=this.FEET-(-this.LAND-15),py=Math.round(dy*k),t=d.t,y=-this.LAND;X.save();X.translate(px,py);
-    X.fillStyle=L.sky[0];X.fillRect(-px,-py,GW,y+py);X.drawImage(A.sky(L),0,y-A.UP,GW,A.UP);const im=A.back(L);X.drawImage(im,0,0,240,150,0,y,GW,300);X.save();X.scale(-1,1);X.drawImage(A.sky(L),0,y-A.UP,GW,A.UP);X.drawImage(im,0,0,240,150,0,y,GW,300);X.restore();
+    const im=A.back(L);
+    if(A.air)A.air(L,X,y,-py);else{X.fillStyle=L.sky[0];X.fillRect(-px,-py,GW,y+py);X.drawImage(A.sky(L),0,y-A.UP,GW,A.UP);X.save();X.scale(-1,1);X.drawImage(A.sky(L),0,y-A.UP,GW,A.UP);X.restore();}
+    X.drawImage(im,0,0,240,150,0,y,GW,300);
     X.fillStyle=mixHex(L.tones[0],'#ffffff',.55);for(let x=184;x<GW-px+8;x+=8)X.fillRect(x,Math.round(y-3+Math.sin(x*.045+t*.05)*2.4),8,3);
-    const b=A.bank(L);for(let x=-240;x<0;x+=120){X.drawImage(b,0,0,60,34,x,y-34,120,68);X.drawImage(b,0,33,60,1,x,y+34,120,GH);}X.drawImage(b,0,y-34,192,68);X.drawImage(b,0,33,96,1,0,y+34,192,GH);   // its lowest row goes on down: earth stays earth, and a dock stands on posts, with water behind them
-    this.drops(d,y,L);
+    const b=A.bank(L);if(A.under)A.under(L,X,-px,y,px+184);else{X.fillStyle=ramp(L.bank)[2];X.fillRect(-px,y+30,px+184,GH);}   // a dock has water under it
+    for(let x=-240;x<0;x+=120)X.drawImage(b,0,0,60,34,x,y-34,120,68);X.drawImage(b,0,y-34,192,68);this.drops(d,y,L);
     this.h.x=88;this.h.y=y-15;if(this.best&&this.best.c.w.giant)this.h.z=lerp(3,1.9,k);   // next to a giant you are small
 if(this.T<this.LEAP+4&&!this.over){this.h.glad=false;DivePic.hero(this.h);DivePic.stick(this.h);this.h.glad=true;}else{const w=this.best&&this.best.c.w.giant&&this.best.t>=this.FLY;this.h.sq=Math.max(this.h.sq||0,w?.5:0);DivePic.hero(this.h);}
     X.restore();this.crew(d,k,px,py);
