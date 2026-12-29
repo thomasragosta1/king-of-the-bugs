@@ -13,13 +13,13 @@ Object.assign(Dive,{
   TUG:46,
   /** The giant changes its mind: how often, frames of warning, how long it lasts at most, frames without winding until it gives up, winding until a rider falls off, and until the giant is gone (all of it together) */
   PULL:{times:2,warn:20,most:84,calm:20,rider:34,gone:104},
-  below(d,g){g.t++;const boss=g.boss,set=st=>{g.st=st;g.t=0;};if(d.st!=='dive'&&g.st!=='on'&&g.st!=='gone'){d.down=0;set(g.st==='pull'?'on':'gone');}
+  below(d,g){g.t++;const boss=g.boss,set=st=>{g.st=st;g.t=0;};if(d.st!=='dive'&&g.st!=='on'&&g.st!=='gone'){d.down=0;set(g.st==='pull'||g.st==='drag'?'on':'gone');}
     d.dim+=((g.st==='eyes'||g.st==='come'||g.st==='drag'?1:g.st==='on'||g.st==='pull'?.35*clamp((d.y-60)/240,0,1):0)-d.dim)*.06;d.hush=g.st==='eyes'||g.st==='come'||g.st==='drag';
     switch(g.st){
-      case'wait':if(d.plunged&&(boss?d.t>70:d.chain.length&&d.turns>.7&&d.y>d.deep*.42&&d.y<d.deep*.72)){if(++g.n>12){set('eyes');g.k=0;g.x=GW/2+(chance(.5)?-1:1)*60;g.y=Math.min(d.deep-44,Math.max(d.T.y,d.y)+190);g.open=0;Sfx('rumble',{v:.6});Input.buzz(30);for(const b of d.bugs)if(b.st!=='lie'){if(b.st==='see'||b.st==='go')this.rest(b);b.mind=0;}}}else if(!boss&&d.plunged&&d.y<d.deep*.4)set('gone');break;
-      case'eyes':{g.open=Math.min(1,g.open+.05);const ready=g.t>24;if(boss)g.k=ready?g.k+.012:0;else if(ready)g.k=clamp(g.k+(d.still>this.K.hang?this.K.brave:-this.K.flee*(d.slow>5?.4:1)),0,1);
+      case'wait':if(d.plunged&&(boss?d.t>70:d.chain.length&&d.turns>.7&&d.y>d.deep*.42&&d.y<d.deep*.72)){if(++g.n>12){set('eyes');g.k=0;g.x=GW/2+(chance(.5)?-1:1)*60;g.y=Math.min(d.deep-44,Math.max(d.y+190,d.T.y+80));g.open=0;Sfx('rumble',{v:.6});Input.buzz(30);for(const b of d.bugs)if(b.st!=='lie'){if(b.st==='see'||b.st==='go')this.rest(b);b.mind=0;}}}else if(!boss&&d.plunged&&d.y<d.deep*.4)set('gone');break;
+      case'eyes':{g.open=Math.min(1,g.open+.05);const ready=g.t>24;if(boss)g.k=ready?g.k+.012:0;else if(ready)g.k=clamp(g.k+(d.still>this.K.hang?this.K.brave:-this.K.flee),0,1);
         const to=Math.min(d.deep-36,d.y+Math.max(150,Math.min(210,d.T.y-d.y+90))-g.k*70);g.y+=clamp((to-g.y)*.05,-1.7,3);g.x+=(GW/2+Math.sin(g.t*.03)*46*(1-g.k)-g.x)*.05;if(g.t%30===0&&g.k>.1)Sfx('heartbeat',{v:.4+g.k*.5,r:.8+g.k*.3});
-        if(g.k>=1){set('come');Sfx('rumble');Fx.shake(4,26);}else if(!boss&&(g.y-d.y>330||d.y<d.deep*.2||g.t>300||(g.run=clamp((g.run||0)+(d.still>this.K.hang?-.5:1),0,99))>(d.slow>5?95:62))){set('gone');Sfx('bubble',{r:.6});}}break;
+        if(g.k>=1){set('come');Sfx('rumble');Fx.shake(4,26);}else if(!boss&&(g.y-d.y>330||d.y<d.deep*.2||g.t>300||(g.run=clamp((g.run||0)+(d.still>this.K.hang?-.5:1),0,99))>62)){set('gone');Sfx('bubble',{r:.6});}}break;
       case'come':g.y+=(d.y+30-g.y)*.13;g.x+=(d.x-g.x)*.15;if(g.t%2===0)d.puff(g.x+rnd(-46,46),g.y+rnd(0,40),2);if(g.t>=20)this.gulp(d,g,set);break;
       case'drag':if(g.t>this.TUG+4){set('on');if(!boss)this.riders(d);}break;
       case'on':if(d.st!=='dive')break;if(boss){if(g.pulls>0&&d.y<d.deep*(.13+g.pulls*.15)){g.pulls--;this.tugs(d);}break;}

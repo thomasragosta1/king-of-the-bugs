@@ -22,6 +22,7 @@
 //   sun     color of the sunbeams, null: none            lamp: two colors for SHADE[4] and SHADE[5]: things that glow
 //   murk    how dark it gets at the edges down there      specks: color of what floats about, null: none
 //   guard   who doesn't want you there, top: who sits on the surface (GUARDS in js/world/divelife.js), or null
+//   feel    what you notice in your thumb: more or less of one number of the dive than elsewhere. gap: how far apart they swim, need: how long the big ones think about it, life: how long a crumb lasts, sink: how fast it goes down when it hangs
 //   dry     no water at all: a hole in the sand, or the edge of a cloud. No waves, no bubbles, no sunbeams, no duck
 // New place = new entry. Look at it with a sheet, top, middle and bottom.
 // ─────────────────────────────────────────────────────────────
