@@ -1,0 +1,28 @@
+'use strict';
+// ─────────────────────────────────────────────────────────────
+// divebig.js — the giant (Dive.make({giant})) and the horseshoe crab (Dive.make({must,boss:true})), as a part of js/world/dive.js.
+//   It gets dark, everybody else is suddenly somewhere else, and far below you two eyes open. They come after the crumb.
+//   Whoever keeps rolling leaves them behind. Whoever slows down sees them come closer, and closer, and then it has the crumb in its mouth, with everybody who hangs on it.
+//   It pulls everything down once, hard. After that it comes along, and the small ones ride on its back.
+//   d.big.st   wait   not yet          eyes  they follow the crumb (big.k: 0 far away … 1 here)      come  up out of the dark
+//              drag   it pulls down    on    it's on the string                                       gone  another time
+//   The crab has ten eyes, is there for sure, and pulls three times.
+// ─────────────────────────────────────────────────────────────
+Object.assign(Dive,{
+  TUG:46,
+  below(d,g){g.t++;const boss=g.boss,set=st=>{g.st=st;g.t=0;};if(d.st!=='dive'&&g.st!=='on'){if(g.st!=='gone')set('gone');}
+    d.dim+=((g.st==='eyes'||g.st==='come'||g.st==='drag'?1:g.st==='on'?.35:0)-d.dim)*.06;d.hush=g.st==='eyes'||g.st==='come'||g.st==='drag';
+    switch(g.st){
+      case'wait':if(d.plunged&&(boss?d.t>70:d.chain.length&&d.turns>.7&&d.y>d.deep*.42&&d.y<d.deep*.72)){if(++g.n>12){set('eyes');g.k=0;g.x=GW/2+(chance(.5)?-1:1)*60;g.y=Math.min(d.deep-44,Math.max(d.T.y,d.y)+190);g.open=0;Sfx('rumble',{v:.6});Input.buzz(30);for(const b of d.bugs)if(b.st!=='lie'){b.st=b.st==='fall'?'fall':'live';b.mind=0;}}}else if(!boss&&d.plunged&&d.y<d.deep*.4)set('gone');break;
+      case'eyes':{g.open=Math.min(1,g.open+.05);const ready=g.t>24;if(boss)g.k=ready?g.k+.012:0;else if(ready)g.k=clamp(g.k+(d.slow>5?.0145:-.012),0,1);
+        const to=Math.min(d.deep-36,d.y+Math.max(150,Math.min(210,d.T.y-d.y+90))-g.k*70);g.y+=clamp((to-g.y)*.05,-1.7,3);g.x+=(GW/2+Math.sin(g.t*.03)*46*(1-g.k)-g.x)*.05;if(g.t%30===0&&g.k>.1)Sfx('heartbeat',{v:.4+g.k*.5,r:.8+g.k*.3});
+        if(g.k>=1){set('come');Sfx('rumble');Fx.shake(4,26);}else if(!boss&&(g.y-d.y>330||d.y<d.deep*.2||g.t>330)){set('gone');Sfx('bubble',{r:.6});}}break;
+      case'come':g.y+=(d.y+30-g.y)*.13;g.x+=(d.x-g.x)*.15;if(g.t%2===0)d.puff(g.x+rnd(-46,46),g.y+rnd(0,40),2);if(g.t>=20)this.gulp(d,g,set);break;
+      case'drag':if(g.t>this.TUG+4){set('on');if(!boss)this.riders(d);}break;
+      case'on':if(boss&&g.pulls>0&&d.st==='dive'&&d.y<d.deep*(.13+g.pulls*.15)){g.pulls--;this.tugs(d);}break;}},
+  tugs(d){d.tug=this.TUG;d.owe=0;Sfx('rumble');Sfx('zing',{r:.8});Sfx('creak',{r:.7,must:1});Input.buzz(60);Fx.shake(8,30);d.sv+=.05;},
+  /** It has the crumb, and whoever was hanging on that sits on its back now */
+  gulp(d,g,set){const old=d.chain,b=this.one(g.w,d.x,d.y+40,{first:true,must:true});d.chain=[];d.eaten=true;d.hang=0;const slow=!g.boss;this.join(d,b);b.no=old.length?old.length+1:1;b.clean=slow;b.jx*=.5;d.pops=[];old.forEach((c,i)=>{c.ride=i;c.jx=c.X-d.x;c.jy=c.Y-d.y-60;c.j=c.jn=18;d.chain.push(c);});this.pose(d);d.stop=12;Sfx('chomp');Sfx('roar',{v:.6});Sfx('gotcha');this.tugs(d);set('drag');for(let i=0;i<9;i++)d.parts.push({k:'c',x:d.x+rnd(-24,24),y:d.y+rnd(-8,8),t:0});},
+  /** Two or three small ones have never had such a big friend */
+  riders(d){const n=rint(2,3),near=d.bugs.filter(b=>b.w.k==='bug'&&b.st!=='fall'&&!b.shy).sort((a,b)=>Math.abs(a.y-d.y)-Math.abs(b.y-d.y)).slice(0,n);near.forEach((b,i)=>{b.x=d.x+(i&1?1:-1)*(150+i*20);b.y=d.y+rint(-30,60);b.ride=d.chain.filter(c=>c.ride!==undefined).length+i;b.st='go';b.g=0;b.first=true;b.late=6+i*16;});},
+});
