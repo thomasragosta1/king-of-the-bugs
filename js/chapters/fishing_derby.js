@@ -18,7 +18,7 @@ const DERBY_CALM=[8,11];
 /** How long a line is, in mm, for somebody careful who takes whoever is closest: with the clock, and without it. `node tools/fishing.js --only derbyodds` measures it. Everybody else's lines are parts of this (DERBY_WHO) */
 const DERBY_PAR=[860,650];
 /** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in. shadow: the ones you see from the bank. More of them are long, so it pays to look before you throw */
-const DERBY_WATER={open:{small:26,caddis:5,larva:1.6,dry:14},duel:{small:13,caddis:8.5,larva:5.4,dry:6},shadow:{small:16,caddis:6,larva:5,dry:4}};
+const DERBY_WATER={open:{small:26,caddis:5,larva:1.6,dry:14},duel:{small:12,caddis:9,larva:6.6,dry:5},shadow:{small:16,caddis:6,larva:5,dry:4}};
 /** What changes in the last `left` frames: how many times as many long ones, and after how many without one the next is one */
 const DERBY_LATE={left:1800,caddis:1.8,larva:2.5,dry:6};
 /** Who comes. tot: how long their line gets, as a part of DERBY_PAR (docs/ENGINE.md says how often you should win). loud: everybody else says shh. one: a single string. dot: everybody on it is half a millimeter long */
