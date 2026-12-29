@@ -25,7 +25,7 @@ const Dive={
   /** plunge: how deep it goes by itself, as a share of the water · turn: pixels for one turn with nobody on it · drag: less of that for each unit of weight · top: the fastest it ever comes up · wait: frames it hangs before it sinks, sink: how fast then
    *  calm: turns a second. Slower than this, and a careful one trusts it · bold: pixels a frame. Faster than this, and even a small one misses it · fresh: how far you have to turn before the next one comes · zone: how far up or down they see it · scare: how far a grab is felt
    *  life: frames that a crumb lasts · press: what an A is worth, in turns · notch: clicks a turn · auto: how fast the string comes in by itself · max: nobody has a longer string */
-  K:{plunge:.75,turn:130,drag:.045,top:4.5,wait:80,sink:1,calm:.72,bold:4.7,fresh:.22,zone:62,scare:92,life:620,press:.22,notch:8,auto:8,max:13,still:9,gap:74,need:13,brave:.0105,flee:.016,shook:70,
+  K:{plunge:.75,turn:130,drag:.045,top:4.5,wait:80,sink:1,calm:.72,bold:4.7,fresh:.22,zone:62,scare:92,life:620,press:.22,notch:8,auto:8,max:13,still:9,gap:74,need:13,brave:.0115,flee:.016,shook:70,
     /** The ring at the top, in frames: when it begins to count, when it fits, and how far off is still gold, or still good */
     ring:{from:14,at:44,gold:7,good:13}},
   ID:0,
@@ -43,12 +43,12 @@ const Dive={
       q=wpick((fits.length?fits:B.length?B:all).map(q=>{const big=Fish.range(q[0])[1]>mid,rare=q[1]<3;return[q,Math.sqrt(q[1])*(rare?1+row*.09:1)*(G.caught[q[0]]?1:1.5)*(shy?big||rare?3:1:big||rare?.35:1.6)];})),lv=q[3]||W.lv;
     had[q[0]]=(had[q[0]]||0)+(shy?2:1);return Fish.bug(q[0],rint(lv[0],lv[1]),{gold:false,u:shy?clamp(.46+f*.3+(Math.random()+Math.random()-1)*.22+row*.012+(chance(.06)?.2:0),.35,1.1):rnd(0,.42)});},
   make(o){const W=o.water,L=this.look(W),log=Fish.log(),D=L.deep,calm=!Opts.timing,n0=log.dives||0,K=this.K,boss=o.boss&&o.must||null,quiet=!!(o.alone||o.easy||boss);
-    const d={W,L,o,deep:D,calm,boil:!!o.boil,t:0,st:'dive',x:GW/2,y:-26,py:-26,v:6,vy:0,plunged:false,plunge:D*K.plunge,rest:0,hang:0,slow:0,fresh:9,pull:0,cam:-150,chain:[],bugs:[],parts:[],pops:[],weeds:[],shelves:[],T:{x:GW/2,y:0},eye:{x:GW/2,y:0},sw:0,sv:0,hist:new Float32Array(64),life:K.life,all:K.life,owe:0,notch:0,turns:0,idle:0,ha:0,stop:0,quiet:0,lost:0,left:0,power:0,spd:0,wt:0,ring:null,yank:null,help:'',ghost:false,dull:0,big:null,guard:null,top:null,dim:0,hush:false,on:null,
+    const d={W,L,o,deep:D,calm,boil:!!o.boil,t:0,st:'dive',x:GW/2,y:-26,py:-26,v:6,vy:0,plunged:false,plunge:D*K.plunge,rest:0,hang:0,slow:0,fresh:9,pull:0,cam:-150,most:K.max,chain:[],bugs:[],parts:[],pops:[],weeds:[],shelves:[],T:{x:GW/2,y:0},eye:{x:GW/2,y:0},sw:0,sv:0,hist:new Float32Array(64),life:K.life,all:K.life,owe:0,notch:0,turns:0,idle:0,ha:0,stop:0,quiet:0,lost:0,left:0,power:0,spd:0,wt:0,ring:null,yank:null,help:'',ghost:false,dull:0,big:null,guard:null,top:null,dim:0,hush:false,on:null,
       floor:x=>D-3-Math.max(0,x-380)*.3-Math.max(0,120-x)*.24,floorAt:x=>d.on&&d.on.shelf?d.on.shelf.y:d.floor(x),
       puff:(x,y,n)=>{for(let i=0;i<n;i++)if(d.parts.length<70)d.parts.push({k:'b',x:x+rnd(-5,5),y:y+rnd(-4,4),v:rnd(.7,1.8),r:pick([1,2,2,3,4]),a:rnd(6),t:0});},ringAt:x=>{d.parts.push({k:'r',x,y:0,t:0});},bump:(x,y,rx,ry)=>this.bump(d,x,y,rx,ry)};
     const sx=chance(.5)?-1:1,first=o.must||o.first;
     // what you threw at, if it was a glint and not somebody: it stands on a shelf, right where the crumb comes down
-    if(boss)d.big={w:Object.assign({giant:true},boss),boss:true,st:'wait',t:0,n:0,pulls:3};
+    if(boss)d.big={w:Object.assign({},boss,{giant:true,of:boss}),boss:true,st:'wait',t:0,n:0,pulls:3};
     else if(first&&first.k!=='bug')d.bugs.push(this.one(first,GW/2+sx*8,d.plunge+34,{st:'lie',sure:true,must:!!o.must}));
     else{const w=first||(o.who?o.who():this.any(W,.62,0));d.bugs.push(this.one(w,GW/2+sx*rint(120,165),d.plunge-rint(20,60),{first:true,must:!!o.must,shy:first&&this.isBig(W,first)?.4:0,big:W.big}));if(o.must&&o.first)d.bugs.push(this.one(o.first,GW/2-sx*150,d.plunge-90,{next:true}));}
     if(!o.alone&&!boss)this.fill(d,o,n0,sx);
@@ -74,12 +74,12 @@ const Dive={
       if(!o.first||o.first.k==='bug')if(n0>0&&!o.easy&&chance(.5)){const L_=Fish.log(),th=W.things.filter(q=>THINGS[q[0]]&&cond(q[2])&&!(THINGS[q[0]].once&&L_.things[q[0]])).map(q=>[{k:'thing',id:q[0]},q[1]*(L_.things[q[0]]?.5:1)]),it=W.items.map(q=>[{k:'item',id:q[0],n:q[2]||1},q[1]*.7]);
         if(th.length+it.length){const low=chance(.45),b=this.one(wpick(th.concat(it)),GW/2+(low?rint(-14,14):(chance(.5)?1:-1)*rint(30,52)),low?D-26:D*rnd(.3,.58),{st:'lie',rot:rnd(-.6,.6),drift:!low});if(chance(.3))b.guest=this.any(W,.5,0);d.bugs.push(b);}}}
     // the pond boils: twice as many, nobody is shy
-    if(o.boil){d.life=d.all=this.K.life*1.2;for(let i=0;i<14;i++){const f=.08+i*.05,w=this.any(W,f,0);put(w,f,0,{side:i&1?1:-1});}for(const b of d.bugs)b.boil=true;}},
+    if(o.boil){d.most=15;d.life=d.all=this.K.life*1.2;for(let i=0;i<14;i++){const f=.08+i*.05,w=this.any(W,f,0);put(w,f,0,{side:i&1?1:-1});}for(const b of d.bugs)b.boil=true;}},
   plant(d){const L=d.L,R=seeded(3+(this.ID%7)),spots=[[44,1],[92,.7],[140,.5],[352,.55],[398,.8],[442,1],[18,.6],[466,.7]];let i=0;for(const[k,n]of L.weeds||[])for(let j=0;j<n;j++){if(k==='lily'){const x=[70,150,352,424][(j*2+this.ID)%4]+R()*20-10;d.weeds.push({im:()=>DiveArt.plant('lily',Math.round(d.deep/2),1+j%2),x,y:d.deep+2,lily:1,t:R()*200});continue;}const[x,z]=spots[i++%spots.length],h=Math.round((60+R()*110)*(.6+z*.5)),s=1+j%3;d.weeds.push({im:()=>DiveArt.plant(k,h,s),x:x+R()*16-8,y:d.deep-4,t:R()*200});}
     for(const b of d.bugs){const v=b.k.live;if(v==='climb'||v==='leaf'||v==='home'){const s=b.n%3+1,h=Math.round((d.deep-b.k.at[0]*d.deep*(v==='climb'?.5:1)+30)/2)&~7;b.stem=()=>DiveArt.plant('ribbon',Math.min(400,h),s);}}},
-  /** One picture at a time, while the crumb is still in the air, so that nothing stutters later. False when there is nothing left to paint */
-  warm(d){if(!d.todo){const L=d.L,A=DiveArt;d.todo=[()=>A.back(L),()=>A.sky(L),()=>A.far(L),()=>A.floor(L),()=>A.murk(L),()=>A.bank(L),...d.weeds.map(w=>w.im),...d.bugs.map(b=>b.stem).filter(Boolean)];if(d.shelves.length||d.guard)d.todo.push(()=>A.ledge(L));
-      const all=d.bugs.map(b=>b.w).concat(d.big?[d.big.w]:[]);for(const w of all)if(w.k==='bug')for(const frame of[0,1])d.todo.push(()=>BugArt.get(w.id,{frame,gold:w.gold}),()=>DivePic.dim(w,frame,L),()=>DivePic.rim(w,frame));if(d.guard)for(let i=0;i<4;i++)d.todo.push(()=>GUARDS[L.guard].pic(i));}const f=d.todo.shift();if(f)f();return!!f;},
+  /** A few pictures at a time, for 3 milliseconds, while the crumb is still in the air, so that nothing stutters later. False when there is nothing left to paint */
+  warm(d){if(!d.todo){const L=d.L,A=DiveArt;d.todo=[()=>A.back(L),()=>A.sky(L),()=>A.far(L),()=>DivePic.edges(A.floor(L)),()=>A.murk(L),()=>A.bank(L),...d.weeds.map(w=>w.im),...d.bugs.map(b=>b.stem).filter(Boolean)];if(d.shelves.length||d.guard)d.todo.push(()=>A.ledge(L));
+      const all=d.bugs.map(b=>b.w).concat(d.big?[d.big.w]:[]);for(const w of all)if(w.k==='bug')for(const frame of[0,1])d.todo.push(()=>BugArt.get(w.id,{frame,gold:w.gold}),()=>DivePic.dim(w,frame,L),()=>DivePic.rim(w,frame));if(d.guard)for(let i=0;i<4;i++)d.todo.push(()=>GUARDS[L.guard].pic(i));}if(!d.todo.length)return false;const t=performance.now();do d.todo.shift()();while(d.todo.length&&performance.now()-t<3);return true;},
 
   // ═════════════ ONE FRAME ═════════════
   step(d,C,hit,stop){const K=this.K;d.t++;if(d.stop>0){d.stop--;d.owe=Math.min(.8,d.owe+C.q+(hit&&d.st==='dive'?K.press:0));return;}
@@ -128,7 +128,8 @@ const Dive={
     d.sv+=clamp((at.x-d.x)/60,-1,1)*-.06*Math.min(1.6,b.wt/(1+(d.wt-b.wt)*.2));d.v*=.6;d.stop=b.w.giant?10:b.shy?6:4;d.slow=Math.min(d.slow,6);
     const step=[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,n)],r=Math.pow(2,step/12);Sfx('pop',{r:r*.9,must:1,tune:1});Sfx(b.w.k!=='bug'?'clang':clean?'chime':'timing_good',{r:r*.75,v:.8,tune:1});Input.buzz(b.shy?36:24);d.puff(at.x,at.y,b.w.giant?16:6);
     d.pops=[{x:d.x+(at.x>d.x?-1:1)*58,y:d.y-6,t:0,s:n+1,c:clean||b.w.gold?'#ffe050':'#fff',z:clean?44:36,clean}];
-    if(!d.hush)for(const q of d.bugs)if(q.st!=='lie'&&q.st!=='fall'&&!q.first&&!q.next&&!q.boil&&Math.abs(q.y-at.y)<this.K.scare){q.cool=q.swarm?16:q.shy?26:this.K.shook;q.mind=Math.max(0,q.mind)*.45;q.fl=12;if(q.st!=='live'){q.st='live';}}
+    if(!d.hush)for(const q of d.bugs)if(q.st!=='lie'&&q.st!=='fall'&&!q.first&&!q.next&&!q.boil&&Math.abs(q.y-at.y)<this.K.scare){if(q.shy&&q.mind>.25&&d.turns>.3){q.due=true;q.fl=6;continue;}   // it had nearly made up its mind: a flinch, no more
+        q.cool=q.swarm?16:q.shy?26:this.K.shook;q.mind=Math.max(0,q.mind)*.45;q.fl=12;if(q.st!=='live'){q.st='live';}}
     if(b.guest){const g=this.one(b.guest,b.x,b.y,{});g.st='go';g.g=0;g.first=true;g.late=26;d.bugs.push(g);b.guest=null;}},
   /** Something bumps into it, and everything swings. Only the last one can be shaken off, and only if it was hit. The one on the crumb never is. True if it touched */
   bump(d,x,y,rx,ry){if(d.st!=='dive')return false;const n=d.chain.length,at=c=>[.25,.6,.95].some(k=>Math.abs(lerp(c.X,c.tx,k)-x)<rx&&Math.abs(lerp(c.Y,c.ty,k)-y)<ry);if(!d.chain.some(at))return false;
@@ -138,17 +139,17 @@ const Dive={
   // ═════════════ EVERYBODY WHO ISN'T ON IT YET ═════════════
   /** Goes about its day, sees the crumb, makes up its mind, comes for it */
   live(d,b){const k=b.k,K=this.K,dx=d.x-b.x,dy=d.y-b.y,ax=Math.abs(dx),ay=Math.abs(dy);b.t++;if(b.cool>0)b.cool--;if(b.fl>0)b.fl--;
-    if(b.st==='lie'){if(b.drift){b.y+=.22;b.x+=Math.sin(b.t*.02+b.a)*.3;b.rot+=Math.sin(b.t*.013)*.004;if(b.y>d.deep-26){b.y=d.deep-26;b.drift=false;}}if(!d.plunged||d.st!=='dive'||d.chain.length>=K.max)return;b.near=ay<44&&ax<62&&d.slow>3?(b.near||0)+1:0;if(b.near>8||b.sure&&ay<70)this.join(d,b);return;}
+    if(b.st==='lie'){if(b.drift){b.y+=.22;b.x+=Math.sin(b.t*.02+b.a)*.3;b.rot+=Math.sin(b.t*.013)*.004;if(b.y>d.deep-26){b.y=d.deep-26;b.drift=false;}}if(!d.plunged||d.st!=='dive'||d.chain.length>=d.most)return;b.near=ay<44&&ax<62&&d.slow>3?(b.near||0)+1:0;if(b.near>8||b.sure&&ay<70)this.join(d,b);return;}
     if(b.st==='fall'){b.y+=b.v;b.v=Math.max(.45,b.v*.94);b.x+=b.vx;b.vx*=.95;b.rot+=b.vr;b.vr*=.97;b.fr=b.t>>2&1;b.f--;const u=d.T.x-b.x,v=d.T.y-b.y;if(b.f<120&&d.st==='dive'&&(Math.abs(u)<46&&Math.abs(v)<42||ax<46&&ay<42)){this.join(d,b);return;}if(b.w.k!=='bug'){if(b.y>d.deep-26){b.st='lie';b.drift=false;}return;}if(b.f<=0||b.y>d.deep-30){b.st='live';b.hx=clamp(b.x,80,GW-80);b.hy=b.y;b.rot=0;b.cool=60;b.lostOnce=true;}return;}
     if(b.st==='go'){this.goes(d,b);return;}
     if(b.st==='see'){b.g++;b.left=dx<0;b.rot*=.8;b.fr=1;if(b.g>=(b.shy?11:6)||b.first){b.st='go';b.g=0;Sfx('swing',{r:b.shy?1.05:1.5,v:.45});}return;}
     if(b.first||b.next){if(b.late>0){b.late--;return;}if(d.plunged&&(d.st==='dive')&&(!b.next||d.chain.length&&d.fresh>K.fresh)){b.st='go';b.g=0;return;}}
-    const play=d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.chain.length||b.first)&&d.chain.length<K.max;
+    const fresh=K.fresh*(d.boil?1.5:1),play=d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.chain.length||b.first)&&d.chain.length<d.most;
     // it has looked at the crumb for a while, or it was in such a hurry that this one turns away: shrugs, and off it goes
     if(b.mind<0){b.mind=Math.min(0,b.mind+.022);this.think(d,b,b.mind);return;}
-    if(!b.shy){if(play&&!d.busy&&d.fresh>=K.fresh&&Math.abs(d.vy)<K.bold&&dy<34+Math.max(0,-d.vy)*16&&dy>-46){b.st='see';b.g=0;b.left=dx<0;Sfx('blip',{r:1.5,v:.35});return;}}
-    else{const z=K.zone,on=play&&ay<z;if(on)b.saw=true;if(on&&d.slow>3){const more=(d.hang>8?1.2:1)/b.need*(d.boil?3:1);b.mind=Math.min(d.fresh>=K.fresh?1:.86,b.mind+more);if(b.mind>=1){b.st='see';b.g=0;b.mind=0;b.left=dx<0;Sfx('blip',{r:1.15,v:.6});return;}}
-      else if(b.saw&&!b.cool&&dy<-z&&d.st==='dive'){b.saw=false;b.mind=b.mind>.08||d.vy<-1.4?-1:0;return;}
+    if(!b.shy){if(play&&!d.busy&&d.fresh>=fresh&&Math.abs(d.vy)<K.bold&&dy<34+Math.max(0,-d.vy)*16&&dy>-46){b.st='see';b.g=0;b.left=dx<0;Sfx('blip',{r:1.5,v:.35});return;}}
+    else{const z=K.zone,on=play&&ay<z;if(on)b.saw=true;if(on&&d.slow>3){const more=(d.hang>8?1.2:1)/b.need*(d.boil?3:1);b.mind=Math.min(d.fresh>=K.fresh||b.due?1:.86,b.mind+more);if(b.mind>=1){b.due=false;b.st='see';b.g=0;b.mind=0;b.left=dx<0;Sfx('blip',{r:1.15,v:.6});return;}}
+      else if(b.saw&&!b.cool&&dy<-z&&d.st==='dive'){b.saw=b.due=false;b.mind=b.mind>.08||d.vy<-1.4?-1:0;return;}
       else if(b.mind>0)b.mind=Math.max(0,b.mind-(on?.016:.03));
       if(b.mind>.1){this.think(d,b,b.mind);return;}}
     this.day(d,b);},
@@ -165,7 +166,7 @@ const Dive={
   goes(d,b){b.g++;if(b.late>0){b.late--;b.y-=.6;return;}const c=d.chain,x=d.x,y=c.length?clamp(b.y,d.y,Math.max(d.y,d.T.y-10)):d.y,dx=x-b.x,dy=y-b.y,r=Math.hypot(dx,dy)||1,jet=b.k.live==='jet',v=jet?8:Math.min(7.5,Math.max(b.k.go||3,b.first?3.4:b.shy?5:3.8)*Math.min(1.3,.3+b.g*.09)+Math.max(0,b.g-26)*.1);
     b.x+=dx/r*Math.min(r,v);b.y+=dy/r*Math.min(r,v)+(c.length?0:Math.min(0,d.vy)*.8);if(b.k.live==='spin'){b.x+=Math.cos(b.t*.4)*2.4;b.y+=Math.sin(b.t*.4)*2.4;}if(Math.abs(dx)>6)b.left=dx<0;b.rot+=(clamp(dy/r,-1,1)*(b.left?-.4:.4)-b.rot)*.2;b.fr=b.t>>2&1;if(jet||b.shy&&b.g%3===0)d.puff(b.x-Math.sign(dx)*24,b.y,1);
     if(d.st!=='dive'&&d.st!=='yank'){if(d.st!=='up'||b.g>60)b.st='live';}
-    if(r<22+b.s*6&&(d.st==='dive'||d.st==='yank'&&!d.ring.done||d.st==='up'&&b.first)){if(d.chain.length>=this.K.max){b.st='live';b.cool=99;return;}this.join(d,b);return;}
+    if(r<22+b.s*6&&(d.st==='dive'||d.st==='yank'&&!d.ring.done||d.st==='up'&&b.first)){if(d.chain.length>=d.most){b.st='live';b.cool=99;return;}this.join(d,b);return;}
     if(!b.first&&b.g>75){b.st='live';b.cool=60;b.mind=b.shy?-1:0;}},
 
   // ═════════════ TROUBLE: ONE THING IN A DIVE, YOU SEE IT COMING, AND ONLY THE LAST ONE IS EVER IN DANGER ═════════════
@@ -184,10 +185,10 @@ const Dive={
     const off=Math.abs(r.t-R.at);r.on=off<=R.gold;if(hit&&r.t>=R.from){r.done=1;d.yank=off<=R.gold?'gold':off<=R.good?'good':null;d.stop=d.yank==='gold'?8:3;if(d.yank==='gold'){Sfx('timing_perfect');Input.buzz(45);}else if(d.yank)Sfx('timing_good');return;}
     if(r.t>R.at+R.good)this.fly(d);},
   /** Out! With a good yank whoever is near the top jumps on as well */
-  fly(d){const n=d.o.alone||d.big&&d.big.boss?0:d.yank==='gold'?chance(.5)?2:1:d.yank?1:0;d.st='out';d.ot=0;d.power=d.yank==='gold'?4:d.yank?2.4:1.2;d.left=d.life;if(n){const near=d.bugs.filter(b=>b.w.k==='bug'&&b.st!=='fall'&&!b.w.giant&&!b.gone).sort((a,b)=>a.y-b.y).slice(0,Math.min(n,this.K.max+2-d.chain.length));for(const b of near){b.X=b.x;b.Y=b.y;b.rot=0;b.wave=true;b.clean=false;b.no=d.joined=(d.joined||0)+1;d.chain.push(b);}d.bugs=d.bugs.filter(b=>!b.wave);}
+  fly(d){const n=d.o.alone||d.big&&d.big.boss?0:d.yank==='gold'?chance(.5)?2:1:d.yank?1:0;d.st='out';d.ot=0;d.power=d.yank==='gold'?4:d.yank?2.4:1.2;d.left=d.life;if(n){const near=d.bugs.filter(b=>b.w.k==='bug'&&b.st!=='fall'&&!b.w.giant&&!b.gone).sort((a,b)=>a.y-b.y).slice(0,Math.min(n,d.most+2-d.chain.length));for(const b of near){b.X=b.x;b.Y=b.y;b.rot=0;b.wave=true;b.clean=false;b.no=d.joined=(d.joined||0)+1;d.chain.push(b);}d.bugs=d.bugs.filter(b=>!b.wave);}
     d.camOut=d.cam;Sfx('splash');Sfx('gotcha');Input.buzz(45);Fx.shake(d.yank==='gold'?7:4,14);if(d.top&&d.top.st!=='gone'){d.top.st='gone';d.top.g=0;Sfx('honk',{r:1.7});}},
   /** What came up: the first one first. A star for coming along, one for a clean grab, one for a golden yank */
-  haul:d=>d.chain.slice().sort((a,b)=>a.no-b.no).map(c=>({w:c.w,mm:c.mm,stars:1+(c.clean?1:0)+(d.yank==='gold'?1:0),clean:!!c.clean})),
+  haul:d=>d.chain.slice().sort((a,b)=>a.no-b.no).map(c=>({w:c.w.of||c.w,mm:c.mm,stars:1+(c.clean?1:0)+(d.yank==='gold'?1:0),clean:!!c.clean})),
 
   // ═════════════ A PALE THUMB, UNTIL YOU HAVE DONE IT ONCE ═════════════
   /** 'roll' right after the plunge, and in some later dive the other half: 'stop', when somebody big is just above. Not a word about either */

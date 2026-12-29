@@ -3,7 +3,7 @@
 // divescene.js — the picture of a dive (js/world/dive.js), from the splash to the ring at the top. What happens on land after that: js/world/diveland.js
 //   Scenes.push('dive',{d,at:[x,y]})   at: where the crumb touched the water, on the screen. Water opens up from there, and closes there again.
 //   Gives back {list:Dive.haul(d),pick,yank:'gold'|'good'|null,lost,t}, pick: the one that comes along, or -1. null when you took the line out before anybody was on it.
-//   d.o.each() once a frame · hud() on top of everything · cut() true: time is up · over: the whole picture is the other way up, and only you and the words aren't · tell, teller: words over it while the pale thumb shows · card:false: no card
+//   d.o.each() once a frame · hud() on top of everything · cut() true: time is up · over: the whole picture is the other way up, and only you and the words aren't · tell, teller: words over it while the pale thumb shows ([for rolling, for stopping] or just one) · card:false: no card
 // ─────────────────────────────────────────────────────────────
 Scenes.register('dive',Object.assign({
   /** Where the picture is while you stand in it: how far above the water its upper edge is */
@@ -19,20 +19,21 @@ Scenes.register('dive',Object.assign({
     Input.crank.grab();const C=Input.crank.read();Input.crank.mid={x:GW/2,y:this.reelAt()};C.press=Input.held('a');
     if(d.st==='out'){this.flying();return;}
     if(o.cut&&!d.cutting&&o.cut())Dive.cut(d);
-    const stop=b||pt&&d.st==='dive'&&Fish.onStop(pt);if(d.st==='dive'||d.st==='up'||d.st==='yank')Dive.step(d,C,(a||!!pt)&&!stop,stop);if(n)n.ha=d.ha;
+    const stop=b||pt&&d.st==='dive'&&!this.telling&&Fish.onStop(pt);if(d.st==='dive'||d.st==='up'||d.st==='yank')Dive.step(d,C,(a||!!pt)&&!stop,stop);if(n)n.ha=d.ha;
     if(!this.wet&&d.y>-4){this.wet=true;Sfx('splash',{v:.8});this.spray(d.x,14,3);Input.buzz(12);}
     if(d.st==='out'){if(d.chain.length)this.burst();else this.done(-1);return;}
-    this.follow(d);this.air(d);
+    this.telling=this.tells();this.follow(d);this.air(d);
     if(d.t%(d.boil?5:23)===0&&d.parts.length<(d.boil?50:30))d.puff(rnd(20,GW-20),d.cam+GH+10,rint(1,2));if(d.chain.length>2&&d.t%31===0)Sfx('bubble',{v:.3,r:rnd(.9,1.4)});},
   /** The picture follows: the crumb a little above the middle, and the last one of the string never hangs out of it. Nearly home, you see where you stand */
-  follow(d){const L=d.T.y-d.y,tell=this.tells()?46:0,home=clamp((150-d.y)/110,0,1),want=clamp(Math.max(d.y-172-tell+Math.min(62,L*.22),d.chain.length?d.T.y+34-GH:-999),this.LAND,d.deep+40-GH);let to=lerp(want,this.LAND,d.st==='yank'?1:d.plunged?home*home:d.y<-4?1:0);if(d.y>150)to=Math.min(to,d.y-120-tell);if(d.big&&d.big.st==='eyes')to=Math.min(d.deep+40-GH,Math.max(to,d.big.y-GH+70));d.cam+=(to-d.cam)*(d.t<14?.03:!d.plunged?.1:d.st==='yank'?.16:.1);
+  follow(d){const L=d.T.y-d.y,tell=this.telling?46:0,home=clamp((150-d.y)/110,0,1),want=clamp(Math.max(d.y-172-tell+Math.min(62,L*.22),d.chain.length?d.T.y+34-GH:-999),this.LAND,d.deep+40-GH);let to=lerp(want,this.LAND,d.st==='yank'?1:d.plunged?home*home:d.y<-4?1:0);if(d.y>150)to=Math.min(to,d.y-120-tell);if(d.big&&d.big.st==='eyes')to=Math.min(d.deep+40-GH,Math.max(to,d.big.y-GH+70));d.cam+=(to-d.cam)*(d.t<14?.03:!d.plunged?.1:d.st==='yank'?.16:.1);
     const h=this.h,w=d.wt;h.lean+=((d.st==='yank'?.55+Math.sin(d.t*.3)*.1:clamp(d.pull,0,1)*clamp(.25+w*.06,0,1))-h.lean)*.12;h.taut+=(clamp((d.st==='yank'?.5:Math.max(0,d.pull)*.5)+w*.04,0,1)-h.taut)*.15;h.ha=d.ha;},
   /** Bubbles, drops, mud and numbers */
   air(d){for(const p of d.parts){p.t++;if(p.k==='b'){p.y-=p.v;p.x+=Math.sin(p.t*.12+p.a)*.6;if(p.y<3)p.t=999;}else if(p.k==='d'){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;if(p.y>4&&p.vy>0)p.t=999;}}d.parts=d.parts.filter(p=>p.t<(p.k==='r'?40:p.k==='m'?70:p.k==='h'?16:p.k==='c'?80:220));for(const p of d.pops)p.t++;d.pops=d.pops.filter(p=>p.t<44);if(d.bite>0)d.bite--;},
   spray(x,n,v){for(let i=0;i<n;i++)this.d.parts.push({k:'d',x:x+rnd(-14,14),y:-2,vx:rnd(-v,v),vy:-rnd(2,4+v),r:rint(2,5),t:0});},
-  tells(){return !!this.o.tell&&this.d.help!=='';},
+  /** What somebody has to say about it (o.tell), for as long as the pale thumb shows, and long enough to read it. Two of them: the second one is for the other half */
+  tells(){const t=this.o.tell,d=this.d;if(!t||d.st!=='dive'||!d.plunged||d.y<110)return'';const h=d.help||(this.told===undefined?'roll':''),s=Array.isArray(t)?t[h==='stop'?1:0]:h==='stop'?'':t;if(h&&s&&this.said!==s){this.said=s;this.told=60+s.length*2.4;}else if(this.told>0&&!d.help)this.told--;return this.told>0?this.said:'';},
   /** The reel hangs over the picture where the string comes in. It goes up and away when you come into view: then it's in your hands */
-  reelAt(){return (this.tells()?112:44)-this.hy;},
+  reelAt(){return (this.telling?112:44)-this.hy;},
 
   // ═════════════ DRAWING ═════════════
   draw(){const d=this.d;if(!d)return;X.save();
@@ -45,25 +46,28 @@ Scenes.register('dive',Object.assign({
   say(t,x,y,z,c='#fff',w=3){if(!this.over){TO(t,x,y,z,c,'center','bold','#12203a',w);return;}X.save();X.translate(x,y-z*.35);X.scale(1,-1);TO(t,0,z*.35,z,c,'center','bold','#12203a',w);X.restore();},
   /** A tall picture at double size, only the part that is in view. y: where its top is on the screen */
   tall(im,y,x=0){const a=Math.max(0,Math.floor(-y/2)),b=Math.min(im.height,Math.ceil((GH-y)/2));if(b>a)X.drawImage(im,0,a,im.width,b-a,x,Math.round(y+a*2),im.width*2,(b-a)*2);},
+  /** The same for a picture that is empty in the middle: only its edges, and all of it at the bottom */
+  sides(im,y){const e=DivePic.edges(im),a=Math.max(0,Math.floor(-y/2)),b=Math.min(im.height,Math.ceil((GH-y)/2)),c=clamp(e.cut,a,b);if(c>a){if(e.l)X.drawImage(im,0,a,e.l,c-a,0,Math.round(y+a*2),e.l*2,(c-a)*2);if(e.r)X.drawImage(im,im.width-e.r,a,e.r,c-a,(im.width-e.r)*2,Math.round(y+a*2),e.r*2,(c-a)*2);}if(b>c)X.drawImage(im,0,c,im.width,b-c,0,Math.round(y+c*2),im.width*2,(b-c)*2);},
   water(d){const L=d.L,A=DiveArt,cam=Math.round(d.cam),t=d.t,deep=d.deep,play=d.st!=='out';
     if(cam<4){X.drawImage(A.sky(L),0,-cam-A.UP,GW,A.UP);if(-cam>A.UP){X.fillStyle=L.sky[0];X.fillRect(0,0,GW,-cam-A.UP+1);}}
     this.tall(A.back(L),-cam);const mx=deep+46-GH;this.tall(A.far(L),-cam*.8-mx*.2);
     // the sun, down to where it doesn't reach
     if(cam<430&&!L.dry){X.fillStyle='#e8fff4';for(let i=0;i<5;i++){const x=40+i*104+Math.sin(t*.008+i*2)*24,w=26+i%3*16,l=430+i%2*120,a=.1*clamp(1-cam/430,0,1)*(.7+Math.sin(t*.02+i*1.7)*.3);X.globalAlpha=Math.max(0,a);X.beginPath();X.moveTo(x,-cam);X.lineTo(x+w,-cam);X.lineTo(x+w*1.7-80,-cam+l);X.lineTo(x-w*.6-80,-cam+l);X.fill();}X.globalAlpha=1;}
-    this.tall(A.floor(L),-cam);
+    this.sides(A.floor(L),-cam);
     for(const w of d.weeds)this.weed(w.im(),w.x,w.y-cam,t+w.t,w.lily?0:7);
     for(const b of d.bugs)if(b.stem)this.weed(b.stem(),b.hx,deep-cam,t+b.n*30,3);
     for(const s of d.shelves)this.shelf(L,s.side,s.y-16-cam);if(d.guard){const g=d.guard,y=g.hy+40-cam;this.shelf(L,g.home,y,true);}
     const dark=clamp((d.y-60)/(deep*.8),0,1)*L.murk;if(dark>.03){X.globalAlpha=dark;X.drawImage(A.murk(L),0,0,GW,GH);X.globalAlpha=1;}
     if(d.dim>.02){X.globalAlpha=d.dim*.62;X.fillStyle='#030814';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
-    for(const b of d.bugs)if(b.k.live==='home'&&b.st!=='fall'){const im=A.bell(),y=b.hy-cam;if(y>-80&&y<GH+80){if(b.st!=='live'||b.mind>.1){X.strokeStyle='#e8f8ff';X.lineWidth=1.5;X.beginPath();X.moveTo(b.hx,y);X.lineTo(b.x,b.y-cam);X.stroke();}X.drawImage(im,Math.round(b.hx-im.width*.9),Math.round(y-im.height*.95),im.width*2*.9,im.height*2*.9);}}
+    for(const b of d.bugs)if(b.k.live==='home'&&b.st!=='fall'){const im=A.bell(),y=b.hy-cam;if(y>-80&&y<GH+80){if(b.st!=='live'||b.mind>.1){X.strokeStyle='#e8f8ff';X.lineWidth=1.5;X.beginPath();X.moveTo(b.hx,y);X.lineTo(b.x,b.y-cam);X.stroke();}X.globalAlpha=d.hush?1-d.dim*.85:1;X.drawImage(im,Math.round(b.hx-im.width*.9),Math.round(y-im.height*.95),im.width*2*.9,im.height*2*.9);X.globalAlpha=1;}}
     this.bubbles(d,cam,L);for(const b of d.bugs)if(b.st!=='go'&&b.st!=='see')this.one(b,cam,d);if(d.guard)this.guard(d.guard,cam);if(d.big)this.big(d,d.big,cam);
     if(d.top)this.duck(d,d.top,cam);this.surface(d,cam);if(play)this.rig(d,cam);for(const b of d.bugs)if(b.st==='go'||b.st==='see')this.one(b,cam,d);
     if(play)for(const p of d.pops){const y=p.y-cam-p.t*.9,k=p.t<8?1.7-p.t*.0875:1;X.globalAlpha=clamp((44-p.t)/12,0,1);if(p.clean&&p.t<26)Fish.star(clamp(p.x,30,GW-30),clamp(y,40,GH-20)-10,30*k,'#fff6c0','#c88a10');this.say(String(p.s),clamp(p.x,30,GW-30),clamp(y,40,GH-20),Math.round(p.z*k),p.c);X.globalAlpha=1;}},
   bubbles(d,cam,L){for(const p of d.parts)if(p.k==='b'){const y=p.y-cam;if(y>-10&&y<GH+10){if(L.dry){X.fillStyle='#e8cf98';X.globalAlpha=.5;X.fillRect(Math.round(p.x),Math.round(y),p.r+1,p.r+1);X.globalAlpha=1;continue;}const im=DiveArt.bubble(p.r);X.drawImage(im,Math.round(p.x-p.r*2),Math.round(y-p.r*2),im.width*2,im.height*2);}}
     for(const p of d.parts)if(p.k==='m'){X.globalAlpha=.55*(1-p.t/70);X.fillStyle=mixHex(L.mud,L.tones[5],.3);X.beginPath();X.ellipse(p.x+p.vx*p.t,p.y-cam-p.t*.3,p.r+p.t*.4,p.r*.6+p.t*.2,0,0,7);X.fill();}X.globalAlpha=1;},
   shelf(L,side,y,nest){if(y>GH+60||y<-70)return;const im=DiveArt.ledge(L);X.save();if(side>0){X.translate(GW,0);X.scale(-1,1);}X.drawImage(im,0,Math.round(y),im.width*2,im.height*2);if(nest){const n=DiveArt.nest();X.drawImage(n,26,Math.round(y-34),n.width*2,n.height*2);}X.restore();},
-  weed(im,x,y,t,amp){const n=Math.ceil(im.height/14),w=im.width*2;for(let i=0;i<n;i++){const v=i*14,h=Math.min(14,im.height-v),k=1-v/im.height,Y=Math.round(y-(im.height-v)*2);if(Y>GH||Y+h*2<0)continue;X.drawImage(im,0,v,im.width,h,Math.round((x-w/2+Math.sin(t*.022+v*.03)*amp*k*k)/2)*2,Y,w,h*2);}},
+  weed(im,x,y,t,amp){const n=Math.ceil(im.height/14),w=im.width*2,at=i=>{const k=1-i*14/im.height;return Math.round((x-w/2+Math.sin(t*.022+i*.42)*amp*k*k)/2)*2;};let i=Math.max(0,Math.floor((im.height-y/2-7)/14)),q=at(i);   // in slices, and slices that stand the same way are one
+    while(i<n){let e=i+1,z=q;while(e<n&&(z=at(e))===q)e++;const v=i*14,h=Math.min(e*14,im.height)-v,Y=Math.round(y-(im.height-v)*2);if(Y>GH)return;if(Y+h*2>0)X.drawImage(im,0,v,im.width,h,q,Y,w,h*2);i=e;q=z;}},
   /** Waves, foam, and where you stand */
   surface(d,cam){const y=-cam;if(y<-12)return;const t=d.t,L=d.L;if(!L.dry){X.fillStyle=mixHex(L.tones[0],'#ffffff',.55);for(let x=0;x<GW;x+=8)X.fillRect(x,Math.round(y-3+Math.sin(x*.045+t*.05)*2.4+Math.sin(x*.11-t*.031)*1.4),8,3);X.globalAlpha=.5;X.fillStyle='#ffffff';for(let x=0;x<GW;x+=8)if((x*7+t>>4)%5<2)X.fillRect(x,Math.round(y+4+Math.sin(x*.045+t*.05)*2.4),8,2);X.globalAlpha=1;}
     for(const p of d.parts)if(p.k==='r'&&!L.dry){X.strokeStyle='#ffffff';X.globalAlpha=1-p.t/40;X.lineWidth=2;X.beginPath();X.ellipse(p.x,y,6+p.t*1.4,2+p.t*.2,0,0,7);X.stroke();X.globalAlpha=1;}
@@ -100,9 +104,9 @@ Scenes.register('dive',Object.assign({
     const bob=Math.round(Math.sin(u.t*.06)*3),ft=Math.sin(u.t*.12)>0?1:0;if(y>0)X.drawImage(A.back_(u.k>.1?0:1),Math.round(u.x-112),y-118+bob,224,120);for(const[x,q]of[[-22,ft],[20,1-ft]]){const f=A.foot(q);X.drawImage(f,Math.round(u.x+x),y+58+bob,48,48);}X.drawImage(A.duck(),Math.round(u.x-104),y-2+bob,208,92);
     if(u.k>.02&&u.hy!==undefined){const im=A.head(u.f),k=ease.out(clamp(u.k,0,1)),hx=lerp(u.x-66,u.hx,k),hy=lerp(-50,u.hy,k),n=u.saw>8&&u.st==='look'&&Opts.shake?Math.sin(u.t*.9)*1.5:0;X.save();X.beginPath();X.rect(0,y-4,GW,GH+400);X.clip();X.lineCap='round';for(const[c,w]of[['#12301c',32],['#208860',26]]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();X.moveTo(u.x-66,y);X.quadraticCurveTo(u.x-64,y+hy*.6,hx+8,y+hy-24);X.stroke();}X.lineCap='butt';X.drawImage(im,Math.round(hx-52+n),Math.round(y+hy-44),92,88);X.restore();if(u.st==='look'&&u.saw>6)this.say('!',hx+44,y+hy-26,44,'#ff7058');}},
   /** The button to stop, the reel, and whatever the thumb should know */
-  hud(d){if(this.open>14&&d.st==='dive'&&(d.plunged||d.t>30))Fish.stopButton(false,0,'Up');const away=-d.cam>-40||d.st==='yank';this.hy+=((away?150:0)-this.hy)*.14;const tell=this.tells(),x=GW/2,y=this.reelAt(),z=tell||d.help?1:.74;this.rz=(this.rz||.74)+(z-(this.rz||.74))*.12;
+  hud(d){if(this.open>14&&d.st==='dive'&&!this.telling&&(d.plunged||d.t>30))Fish.stopButton(false,0,'Up');const away=-d.cam>-40||d.st==='yank';this.hy+=((away?150:0)-this.hy)*.14;const tell=this.telling,x=GW/2,y=this.reelAt(),z=tell||d.help?1:.74;this.rz=(this.rz||.74)+(z-(this.rz||.74))*.12;
     if(this.hy<120){const kick=d.tug>0&&Opts.shake?Math.sin(d.t*1.7)*3:0;DivePic.reel(x+kick,y,this.rz,d.ha);}
-    if(tell)this.words(this.o.tell,this.o.teller);
+    if(tell)this.words(tell,this.o.teller);
     if(d.help==='roll'){const a=d.t/52%1*Math.PI*2*(d.dir||1)-Math.PI/2,R=58,im=DiveArt.thumb();X.strokeStyle='#fff';for(let i=1;i<9;i++){X.globalAlpha=.5-i*.05;X.lineWidth=9-i*.8;X.beginPath();X.arc(x,y,R,a-i*.17*(d.dir||1)-.1,a-i*.17*(d.dir||1)+.1);X.stroke();}X.globalAlpha=.95;X.drawImage(im,Math.round(x+Math.cos(a)*R-26),Math.round(y+Math.sin(a)*R-18),52,62);X.globalAlpha=1;}
     // the other half: the thumb comes off
     else if(d.help==='stop'){const k=d.helpT%80,a=-.7,R=46,off=ease.out(clamp((k-14)/22,0,1)),im=DiveArt.thumb(),s=1+off*.25;X.globalAlpha=k>58?clamp((80-k)/22,0,1)*.95:.95;X.drawImage(im,Math.round(x+Math.cos(a)*R-24+off*62),Math.round(y+Math.sin(a)*R-16-off*20),52*s,62*s);if(off>.1&&k<58)for(let i=0;i<3;i++){const b=-.9+i*.55;X.fillStyle='#fff';X.fillRect(Math.round(x+Math.cos(a)*R+Math.cos(b)*22-2),Math.round(y+Math.sin(a)*R+Math.sin(b)*22-2),5,5);}X.globalAlpha=1;}},

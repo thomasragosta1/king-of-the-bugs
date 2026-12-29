@@ -16,6 +16,8 @@ const DivePic={
   dim(w,fr,L){const n='d'+this.key(w,fr)+L.id;return this._c[n]||(this._c[n]=this.tint(this.of(w,fr),mixHex(L.tones[5],'#000000',.2),w.gold?.15:.4));},
   /** Only its shape */
   dark(w){const n='k'+this.key(w,0);return this._c[n]||(this._c[n]=this.tint(this.of(w,0),'#081226',1));},
+  /** How far a picture with an empty middle reaches in from the left and the right (l, r), down to where it's full (cut) */
+  edges(im){if(im._e)return im._e;const w=im.width,h=im.height,cut=Math.max(0,h-90),D=im.getContext('2d').getImageData(0,0,w,h).data,m=w>>1;let l=0,r=0;for(let y=0;y<cut;y+=2)for(let x=0;x<m;x++){if(D[(y*w+x)*4+3]&&x>=l)l=x+1;if(D[(y*w+w-1-x)*4+3]&&x>=r)r=x+1;}return im._e={l,r,cut};},
   // ── the reel ──
   plate(){return this._c.plate||(this._c.plate=pxCanvas(46,46,p=>{const c=23;p.ell(c,c+1,22,22,'#101420');p.ell(c,c,22,22,'#2c1810');p.ell(c,c,20.6,20.6,'#c88a34');p.ell(c-.6,c-.8,19.4,19.2,'#f0c060');p.ell(c,c,17,17,'#8a5a24');p.ell(c,c,15.8,15.8,'#2a1c18');p.ell(c,c,13.6,13.6,'#8c7448');p.ell(c,c,12.8,12.8,'#f4e8c8');for(let r=11;r>4;r-=2)p.ring(c,c,r,r,r%4<2?'#d0bc8c':'#e4d4a8');p.ell(c,c,4.6,4.6,'#7c4c1c');p.ell(c,c,3.6,3.6,'#e0a848');for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;p.rect(Math.round(c+Math.cos(a)*18.4)-1,Math.round(c+Math.sin(a)*18.4)-1,2,2,'#7c4c1c');}}));},
   /** z: 1 is 92 pixels across. a: where the handle is */
