@@ -190,7 +190,7 @@ const World={
   burst(x,y,kind='spark',n=10,o={}){for(let i=0;i<n;i++){const a=rnd(Math.PI*2),v=rnd(.4,1.6)*(o.v||1);this.parts.push(Object.assign({k:kind,x:x+rnd(-3,3),y:y+rnd(-3,3),vx:Math.cos(a)*v,vy:Math.sin(a)*v-.5,t:0,life:rint(18,36),c:o.c||pick(['#fff8c0','#f8d048','#f8f8f8'])},o));}},
   // ── drawing ──
   draw(){
-    const m=this.map,c=this.cam,t=this.t;if(!m)return;X.fillStyle=m.voidColor||'#12121c';X.fillRect(0,0,GW,GH);X.save();X.scale(2,2);const[nx,ny]=Fish.nudge(),cx=Math.round((c.x+nx)*2)/2,cy=Math.round((c.y+ny)*2)/2;if(m.backdrop)m.backdrop(X,cx,cy,t);X.translate(-cx,-cy);
+    const m=this.map,c=this.cam,t=this.t;if(!m)return;X.fillStyle=m.voidColor||'#12121c';X.fillRect(0,0,GW,GH);X.save();X.scale(2,2);const cx=Math.round(c.x*2)/2,cy=Math.round(c.y*2)/2;if(m.backdrop)m.backdrop(X,cx,cy,t);X.translate(-cx,-cy);
     const P=Terrain.CT*TS,ax=Math.floor(cx/P),bx=Math.floor((cx+VW)/P),ay=Math.floor(cy/P),by=Math.floor((cy+VH)/P),mxx=Math.ceil(m.w/Terrain.CT)-1,mxy=Math.ceil(m.h/Terrain.CT)-1;let made=0;
     const ff=Math.floor(t/16)%4,fi=[0,1,2,1][ff];
     for(let j=Math.max(0,ay);j<=Math.min(mxy,by);j++)for(let i=Math.max(0,ax);i<=Math.min(mxx,bx);i++){if(!Terrain.has(m,i,j))made++;const k=Terrain.chunk(m,i,j);X.drawImage(k.c,i*P,j*P);if(k.foam){X.globalAlpha=.75;X.drawImage(k.foam[fi],i*P,j*P);X.globalAlpha=1;}}

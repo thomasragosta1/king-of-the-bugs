@@ -25,8 +25,8 @@ const FishLog={
     const out=[...new Set(Object.values(best).sort((a,b)=>b[1]-a[1]).map(l=>l[0]))];if(more||!out.length)out.push('???');return out;},
   /** As many of those as fit on one line */
   tryLine(id,w){const L=this.where(id);let n=L.length;const s=()=>L.slice(0,n).join(' · ')+(n<L.length?` · ${L.length-n} more`:'');while(n>1&&textW(s(),18)>w)n--;return s();},
-  /** What you thought of a thing, as it was the first time */
-  text(id){const t=THINGS[id].text;let v='';try{v=typeof t==='function'?t(1):t;}catch(e){}return plain([].concat(v||'').join(' ')).replace(/\{name\}/g,G.name);},
+  /** What you thought of a thing, as it was the first time. Once you have two, there may be more to say */
+  text(id){const t=THINGS[id],n=Fish.log().things[id],of=(q,n)=>typeof q==='function'?q(n):q;let v='';try{v=[].concat(of(t.text,1)||'',n>1&&of(t.again,n)||[]);}catch(e){}return plain([].concat(v||'').join(' ')).replace(/\{name\}/g,G.name);},
   /** Ruler from the smallest to the biggest they get, filled up to yours */
   ruler(id,best,x,y,w){const[a,b]=Fish.range(id),mm=v=>Fish.mm(v),A=mm(a),B=mm(b),unit=A.slice(A.indexOf(' '))===B.slice(B.indexOf(' ')),lo=(unit?A.slice(0,A.indexOf(' ')):A).replace('.0',''),hi=B.replace('.0',''),hw=textW(hi,18),lw=textW(lo,18),rw=w-hw-lw-12,k=clamp((best-a)/Math.max(.1,b-a),0,1),rx=x+lw+6;
     T(lo,x,y+12,18,Page.PEN);T(hi,x+w,y+12,18,Page.PEN,'right');cutRect(rx,y,rw,13,'#3b3040',2);X.fillStyle='#fff6d0';X.fillRect(rx+2,y+2,rw-4,9);const f=Math.round((rw-4)*k);X.fillStyle='#58b0dc';X.fillRect(rx+2,y+2,f,9);X.fillStyle='#a8e0f4';X.fillRect(rx+2,y+2,f,2);

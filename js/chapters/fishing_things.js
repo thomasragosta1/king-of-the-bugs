@@ -8,7 +8,7 @@
 //   key_rusty + chest        the chest you and Jesse sank when you were eight. It opens without the key, too
 //   spoon                    your real one. The one in the museum is somebody else's
 //   coin_wish 1 to 6         wishes of people you know. Some of them have come true
-// One box each, and the name comes first by itself: '*A LEFT BOOT!* It's full of …' (Fish.landed). A second page only if it is the joke.
+// One box each, and the name comes first by itself: '*A LEFT BOOT!* It's full of …' (Fish.found). A second page only if it is the joke.
 // Things marked `once` never come up twice. Text that is a function gets how often you have had it (the log always asks for the first time).
 // ─────────────────────────────────────────────────────────────
 (()=>{
@@ -146,7 +146,7 @@ const LETTERS=[
   ['"Please *don\'t* feed the goose. - Percy"   "Please *do*. - Ida"'],
   ['"Dear Percy, please pass the *salt*. - Ida"   "Dear Ida, here it comes. - Percy"'],
 ],SHORT=['Ida: "Is it raining there, too?"','Percy: "It is! I lost my teeth."','Ida: "A goose took my sandwich."','Percy: "A goose brought me one."','Ida: "It\'s not a sea. It\'s a pond!"'];
-defThing('bottle_letter',{name:'A LETTER IN A BOTTLE',
+defThing('bottle_letter',{name:'A LETTER IN A BOTTLE',tales:8,
   text:n=>{if(inLog()){const k=got('bottle_letter');return['Letters between *Ida* and *Percy*:',...SHORT.slice(0,k),...(k>4?['They have lunch at Murky Pond now, on the east side.']:[])].join('\n');}return LETTERS[n-1]||MORE[(n-LETTERS.length-1)%MORE.length];},
   then:async(s,n)=>{if(n!==LETTERS.length)return;s.sfx('splash');const p=World.player;s.burst('player','drop',8,{c:'#a8e0ff'});await s.wait(20);if(World.map.id!=='murkypond'||Math.abs(p.x-TABLE[0])>11||Math.abs(p.y-TABLE[1])>10)setFlag('fish_lunch');}});
 defThing('glasses',{name:'A PAIR OF GLASSES',once:true,text:()=>[`It says *IDA* on the frame. ${flag('fish_specs')?'You gave them back to her.':flag('fish_lunch')?'She\'s having lunch at *Murky Pond*, on the *east* side.':got('bottle_letter')>2?'So *that\'s* why she thinks the pond is a sea.':'Ida can\'t be seeing very much right now.'}`]});
@@ -198,7 +198,7 @@ const WISHES=[
   {w:'"I wish for *badge number forty-two*. - Scout Tomi"',s:'Badge number forty-two. (Tomi)'},
   {w:'"I wish I knew who keeps *taking my coins*."',s:'To know who takes the coins.',keep:'You put it in your pocket, very *quietly*.'},
 ],LAST={w:'"I wish for *more wishes*."',s:'More wishes.'},wish=n=>WISHES[n-1]||LAST;
-defThing('coin_wish',{name:'A WISHING COIN',
+defThing('coin_wish',{name:'A WISHING COIN',tales:7,keeps:say=>{G.money+=20;Sfx('coin');say('+20 coins');},
   text:n=>{if(inLog()){const k=got('coin_wish');return['Wishes so far:',...[...WISHES,LAST].slice(0,k).map(q=>q.s+(q.yes&&q.yes()?' It came true!':''))].join('\n');}return`${n===1?'The *wish* is taped to it, so there\'s no mistake: ':''}${wish(n).w}`;},
   then:async(s,n)=>{const q=wish(n),yes=q.yes&&q.yes();
     if(yes){await s.read(`${yes} So you can keep the *coin*.`);await s.money(50);return;}
@@ -206,9 +206,9 @@ defThing('coin_wish',{name:'A WISHING COIN',
     s.sfx('drip');s.burst('player','drop',5,{c:'#e0f8ff'});await s.wait(20);await s.give('berry',2,{text:'*Plop.* Something floats *up*. It\'s a thank-you! You got 2× *WILD BERRY*!'});}});
 
 // ── and the rest ────────────────────────────────────────────
-defThing('crown_paper',{name:'A PAPER CROWN',text:n=>`It says inside: "Practice crown *number ${n}*. ${['Too small.','Too big. It\'s a *boat* now.','The frog says it\'s *better*.','Almost!','The *wind* took it.','Too *pointy*. Ow.'][n<4?n-1:3+(n-4)%3]}"`});
+defThing('crown_paper',{name:'A PAPER CROWN',tales:6,text:n=>`It says inside: "Practice crown *number ${n}*. ${['Too small.','Too big. It\'s a *boat* now.','The frog says it\'s *better*.','Almost!','The *wind* took it.','Too *pointy*. Ow.'][n<4?n-1:3+(n-4)%3]}"`});
 defThing('phone_old',{name:'AN OLD PHONE',once:true,text:()=>['There\'s a reminder on it: *"TUESDAY: ANNIVERSARY! Do NOT drop this phone in the water."*',...(flag('c2_dinnerDone')?['So *that\'s* why Clyde forgot.']:[])]});
-defThing('can',{name:'AN EMPTY CAN',text:'It used to be *soup*. Now it\'s *scrap metal*.',again:'Somebody didn\'t clean up after lunch. *You* do.',then:s=>s.give('scrap',1)});
+defThing('can',{name:'AN EMPTY CAN',text:'It used to be *soup*. Now it\'s *scrap metal*.',again:'Somebody didn\'t clean up after lunch. *You* do.',then:s=>s.give('scrap',1),keeps:say=>{addItem('scrap',1);say('+1 '+ITEMS.scrap.name);}});
 defThing('swatter',{name:'A BENT FLYSWATTER',text:'The handle says *SWATCO. A QUIETER TOMORROW.* Somebody tried to swat something down there. The something *won*.',again:'It\'s from *SWATCO*, too. Something took a *bite* out of it.'});
 defThing('hook',{name:'A FISHING HOOK',text:'It\'s rusty. Nobody has ever caught *anything* with it.',again:n=>`That's *${n} hooks*, and nobody has caught anything.${Fish.kinds()>1?` One *cookie crumb*: *${Fish.kinds()} kinds* of bug.`:''}`});
 defThing('umbrella',{name:'AN UMBRELLA',text:'It\'s soaking wet. On the *inside*. It only had *one* job.',again:'This one is wet on the *inside*, too.'});
