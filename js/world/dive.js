@@ -1,30 +1,30 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
 // dive.js — under water. The crumb goes down on its string, and everybody down there would like it.
-//   Big ones didn't get big by being careless: they want to look at it longer, from closer by (shy).
+//   Big ones didn't get big by being careless: they want to look at it longer, from closer by (shy). A long chain makes them curious.
 //   One thing to do: roll the reel, and the crumb goes up, notch by notch. Rest, and it sinks.
 //   The first one grabs the crumb. The next one grabs the first one's leg. And so on. At the top they all come flying out.
-//   Dive.make({water,first,…})   a dive, as one plain object (d). Nobody needs a picture to play it: tools/divehands.js
+//   Dive.make({water,first,…})   a dive, as one plain object (d). Nobody needs a picture to play it
 //   Dive.step(d,C,hit,stop)      one frame. C: Input.crank.read(), hit: a press or a tap, stop: B
 //   Scenes.push('dive',{d})      the same with a picture. Gives back {list:[{w,mm}…],pick: which one to catch, or -1}
 // Who lives there and how: js/world/divelife.js. What it looks like: js/art/dive_art.js. What comes of it: Fish.brought() in js/world/fishing.js.
 //   st  dive   you are playing          up   the string comes in by itself: the crumb is all gone, or you said so
 //       out    they fly                 card  who it was
-// The crumb is the only clock. It gets smaller, and when it's gone the string comes in, with everybody on it.
+// The crumb is the only clock. It gets smaller, slower in the cold below than up here, and when it's gone the string comes in, with everybody on it.
 // ─────────────────────────────────────────────────────────────
 const Dive={
   /** turn: how many pixels one turn is worth with nobody on it · drag: how much less for each unit of weight · sink, heavy: how fast it goes down, and how much faster with weight · wait: frames before it starts to sink · calm: nobody takes a crumb that comes by faster than this · skin: turns that it takes to get out of the water · life: frames that a crumb lasts · press: what an A is worth, in turns */
-  K:{turn:150,drag:.12,sink:3,heavy:.07,fast:3.8,wait:7,pick:.16,calm:1.9,life:560,press:.22,notch:8,auto:6.4,reach:20,skin:.7},
+  K:{turn:150,drag:.12,sink:3,heavy:.07,fast:3.8,wait:7,pick:.16,calm:1.9,life:520,press:.22,notch:8,auto:6.4,reach:20,skin:.7},
   ID:0,
   look(w){const L=w.look||{hollow:'dark',lilyport:'salt',lily_boats:'salt',mossywoods:'clear',mosswick:'clear'}[w.id];return LOOKS[L]||LOOKS.pond;},
   /** Weight: a whirligig is .8, a giant water bug 3.5, a big one 8 */
   weigh:(w,mm)=>w.k!=='bug'?(THINGS[w.id]&&THINGS[w.id].heavy?3:1.4):w.giant?7:clamp(.5+mm/18,.6,4),
   scale:(w,mm)=>w.k!=='bug'?2.6:Math.round((w.giant?3:clamp(1+mm/42,1,2.3))*8)/8,
   one(w,x,y,o={}){const bug=w.k==='bug',mm=bug?Fish.size(w.id,w.u):0,k=bug?lifeOf(w.id):{see:[60,60],go:0,live:'lie'},s=this.scale(w,mm),z=bug&&!w.giant?clamp((mm-9)/30,0,1):0,h=bug?HOLD[w.id]||[8,42,56,36]:[12,2,12,22];
-    return Object.assign({n:++this.ID,w,k,mm,s,wt:this.weigh(w,mm),x,y,hx:x,hy:y,a:rnd(6),t:rint(0,99),st:'live',shy:z,ry:k.see[1]*(1.25-.6*z),need:(k.need||15)+z*24,left:x>GW/2,rot:0,fr:0,near:0,cool:0,ax:h[0],ay:h[1],len:Math.hypot(h[2]-h[0],h[3]-h[1])*s,ang:Math.atan2(h[3]-h[1],h[2]-h[0])},o);},
+    return Object.assign({n:++this.ID,w,k,mm,s,wt:this.weigh(w,mm),x,y,hx:x,hy:y,a:rnd(6),t:rint(0,99),st:'live',shy:z,need:(k.need||15)+z*24,left:x>GW/2,rot:0,fr:0,near:0,cool:0,ax:h[0],ay:h[1],len:Math.hypot(h[2]-h[0],h[3]-h[1])*s,ang:Math.atan2(h[3]-h[1],h[2]-h[0])},o);},
   /** Somebody for a depth between 0 and 1, out of the list of this water */
   any(W,f,had={}){const L=Fish.log(),B=W.bugs.filter(q=>BUGS[q[0]]&&cond(q[2])&&(had[q[0]]||0)<2),fits=B.filter(q=>{const[a,b]=lifeOf(q[0]).at;return f>=a-.03&&f<=b+.03;}),q=wpick((fits.length?fits:B.length?B:W.bugs).map(q=>[q,Math.sqrt(q[1])*(q[1]<3?1+Fish.row()*.09:1)*(G.caught[q[0]]?1:1.5)])),lv=q[3]||W.lv;
-    had[q[0]]=(had[q[0]]||0)+1;return Fish.bug(q[0],rint(lv[0],lv[1]),{gold:false,u:clamp((Math.random()+Math.random())*.3+f*.46+(chance(.06)?.3:0),0,1.1)});},
+    had[q[0]]=(had[q[0]]||0)+1;return Fish.bug(q[0],rint(lv[0],lv[1]),{gold:false,u:clamp((Math.random()+Math.random())*.24+f*.62+(chance(.06)?.3:0),0,1.1)});},
   /** o: {water, first: who it is for, giant: the big one that waits below, what: more things lying there, easy: nobody chases you} */
   make(o){const W=o.water,L=this.look(W),log=Fish.log(),D=L.deep,calm=!Opts.timing,had={},n0=log.dives||0;
     const d={W,L,o,deep:D,calm,t:0,st:'dive',x:GW/2,y:-26,mud:0,dull:0,skin:0,run:0,v:7,rest:0,sunk:0,pull:0,cam:-150,chain:[],bugs:[],parts:[],pops:[],weeds:[],T:{x:GW/2,y:0},sw:0,sv:0,hist:new Float32Array(64),life:this.K.life,all:this.K.life,owe:0,notch:0,turns:0,ha:0,stop:0,quiet:0,lost:0,left:0,power:0,spd:0,ghost:false,seen:0,big:null,guard:null,top:null,floorAt:x=>D-3-Math.max(0,x-380)*.3-Math.max(0,120-x)*.24,
@@ -53,11 +53,11 @@ const Dive={
   // ═════════════ ONE FRAME ═════════════
   step(d,C,hit,stop){const K=this.K;d.t++;if(d.stop>0){d.stop--;d.owe+=C.q+(hit?K.press:0);return;}
     // the reel. An A is worth a part of a turn, spread over a few frames so that it looks like one
-    d.owe=Math.min(.8,d.owe+(hit?K.press:0));const a=Math.min(d.owe,.045);d.owe-=a;let q=C.q+a;if(d.calm&&!q&&(C.held||C.press))q=.03;d.ha+=C.s*q*Math.PI*2;d.turns+=q;if(d.turns>.7&&d.ghost){d.ghost=false;Pull.knows.turn=true;}
+    d.owe=Math.min(.8,d.owe+(hit?K.press:0));const a=Math.min(d.owe,.045);d.owe-=a;let q=C.q+a;if(d.calm&&!q&&(C.held||C.press))q=.03;d.ha+=C.s*q*Math.PI*2;d.turns+=q;if(d.turns>.45&&d.ghost){d.ghost=false;Pull.knows.turn=true;}
     const W=d.chain.reduce((s,c)=>s+c.wt,0),px=K.turn/(1+W*K.drag);d.wt=W;d.spd+=(q*60-d.spd)*.08;let up=q*px;
     if(d.st==='dive'){if(stop&&d.t>10){this.hup(d,true);}else{
         if(q>.002){d.rest=0;d.v=Math.min(d.v,.4)*.8;}else d.rest++;{const top=Math.min(K.fast,K.sink+W*K.heavy)*(d.calm?.55:1);if(d.v>top)d.v=Math.max(top,d.v*.965);else if(d.rest>(d.calm?16:K.wait))d.v=Math.min(top,d.v+K.pick);}if(d.tug>0){d.tug--;up-=2.6*Math.sin(d.tug/26*Math.PI);if(d.tug%3===0)d.puff(d.T.x,d.T.y+30,2);}
-        if(!d.calm)d.life-=d.mud>12?4:d.vy<-.8?.4:1;if(d.life===Math.round(d.all*.12)){Sfx('crunch');}if(d.life<=0)this.hup(d);}}
+        if(!d.calm)d.life-=d.mud>12?4:d.vy<-.8?.4:d.y>d.deep*.5?.55:1;if(d.life<d.all*.12&&!d.last){d.last=true;Sfx('crunch');}if(d.life<=0)this.hup(d);}}
     else if(d.st==='up'){d.v=-Math.min(K.auto,.6+d.ut*.35)/(1+W*.012);d.ut++;if(d.ut%6===0)Sfx('reel',{r:1.1+d.ut*.006,v:.6});}
     d.pull+=(clamp((up-d.v)/7,-.3,1)-d.pull)*.16;
     d.vy=(d.vy||0)+(d.v-up-(d.vy||0))*.3;d.y+=d.v-up;const lo=d.deep-16-(d.chain.length?d.T.y-d.y+8:0);if(d.y>lo-7&&d.v>=up){if(d.y>lo){d.y=Math.max(lo,d.y-4);d.v=0;}d.mud=Math.min(40,d.mud+1);if(!d.land){d.land=true;Sfx('thud',{r:1.3,v:.5});}if(d.mud%5===1&&d.parts.length<60)d.parts.push({k:'m',x:d.T.x+rnd(-26,26),y:d.deep-10,r:rint(8,18),vx:rnd(-.5,.5),t:0});}else{d.mud=Math.max(0,d.mud-4);if(d.y<lo-40)d.land=false;}
@@ -89,10 +89,10 @@ const Dive={
     if(b.y<90&&b.x<210&&k.live!=='climb'&&k.live!=='leaf'){b.x+=2;b.hx=Math.max(b.hx,210);b.left=false;}   // not into the bank you stand on
     if(b.first){if(d.y>60||d.t>40){b.st='go';b.g=0;b.near=0;}return;}
     if(b.cool||d.st!=='dive'||d.mud>12||!d.chain.length&&d.t<200)return;
-    const rx=k.see[0],ry=b.ry,m=d.calm?1.3:1,on=Math.abs(d.vy)<this.K.calm*m&&ax<rx*m&&ay<ry*m&&(ax<64||dx<0===!!b.left||k.need);b.near=on?b.near+(ay<18?3:1):Math.max(0,b.near-2);if(b.near>b.need){b.st='see';b.g=0;b.near=0;if(ax>4)b.left=dx<0;Sfx('blip',{r:1.3,v:.5});}},
+    const rx=k.see[0],shy=b.shy*(1-Math.min(.75,d.chain.length*.15)),ry=k.see[1]*(1.25-.6*shy),need=b.need-(b.shy-shy)*24,m=d.calm?1.3:1,on=Math.abs(d.vy)<this.K.calm*m&&ax<rx*m&&ay<ry*m&&(ax<64||dx<0===!!b.left||k.need);b.near=on?b.near+(ay<18?3:1):Math.max(0,b.near-2);if(b.near>need){b.st='see';b.g=0;b.near=0;if(ax>4)b.left=dx<0;Sfx('blip',{r:1.3,v:.5});}},
   /** One more. It holds on to the last one, and everything swings */
   join(d,b){d.bugs=d.bugs.filter(q=>q!==b);const i=d.chain.length,T=d.T;b.jx=b.x-T.x;b.jy=b.y-T.y;b.j=10;b.st='on';b.first=false;d.dull=0;b.a=rnd(6);d.chain.push(b);d.sv+=clamp(b.jx/60,-1,1)*-.06*Math.min(1.6,b.wt/(1+(d.wt||0)*.2));d.v*=.6;d.stop=4;this.pose(d);
-    const step=[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,i)];Sfx('pop',{r:Math.pow(2,step/12)*.9,must:1});Sfx(b.w.k==='bug'?'timing_good':'clang',{r:Math.pow(2,step/12)*.75,v:.8,tune:1});Input.buzz(28);d.puff(T.x,T.y,b.w.giant?16:6);
+    const step=[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,i)];Sfx('pop',{r:Math.pow(2,step/12)*.9,must:1,tune:1});Sfx(b.w.k==='bug'?'timing_good':'clang',{r:Math.pow(2,step/12)*.75,v:.8,tune:1});Input.buzz(28);d.puff(T.x,T.y,b.w.giant?16:6);
     d.pops.push({x:b.X,y:b.Y+20,t:0,s:i+1,c:b.w.gold?'#ffe050':b.w.giant?'#ff9048':'#fff',z:b.w.giant?52:34});
     if(b.w.giant){d.life=Math.max(d.life,d.all*.55);Fx.shake(7,26);Sfx('rumble');Sfx('gotcha');d.big_=true;d.tugT=130;d.stop=10;}},
   /** Something bumps into it, and everything swings. If it was the last one, that one lets go and tumbles down. The one on the crumb never does. True if it touched */
