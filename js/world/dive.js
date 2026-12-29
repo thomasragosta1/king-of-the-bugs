@@ -4,6 +4,7 @@
 //   Big ones didn't get big by being careless: they want to look at it longer, from closer by (shy). A long chain makes them curious.
 //   One thing to do: roll the reel, and the crumb goes up, notch by notch. Rest, and it sinks.
 //   The first one grabs the crumb. The next one grabs the first one's leg. And so on. At the top they all come flying out.
+//   When the pond has been boiling (the frenzy), there are twice as many down there: o.boil
 //   Dive.make({water,first,…})   a dive, as one plain object (d). Nobody needs a picture to play it
 //   Dive.step(d,C,hit,stop)      one frame. C: Input.crank.read(), hit: a press or a tap, stop: B
 //   Scenes.push('dive',{d})      the same with a picture. Gives back {list:[{w,mm}…],pick: which one to catch, or -1}
@@ -26,7 +27,7 @@ const Dive={
   any(W,f,had={}){const L=Fish.log(),B=W.bugs.filter(q=>BUGS[q[0]]&&cond(q[2])&&(had[q[0]]||0)<2),fits=B.filter(q=>{const[a,b]=lifeOf(q[0]).at;return f>=a-.03&&f<=b+.03;}),q=wpick((fits.length?fits:B.length?B:W.bugs).map(q=>[q,Math.sqrt(q[1])*(q[1]<3?1+Fish.row()*.09:1)*(G.caught[q[0]]?1:1.5)])),lv=q[3]||W.lv;
     had[q[0]]=(had[q[0]]||0)+1;return Fish.bug(q[0],rint(lv[0],lv[1]),{gold:false,u:clamp((Math.random()+Math.random())*.24+f*.62+(chance(.06)?.3:0),0,1.1)});},
   /** o: {water, first: who it is for, giant: the big one that waits below, what: more things lying there, easy: nobody chases you} */
-  make(o){const W=o.water,L=this.look(W),log=Fish.log(),D=L.deep,calm=!Opts.timing,had={},n0=log.dives||0;
+  make(o){const W=o.water,L=this.look(W),log=Fish.log(),D=L.deep,calm=!Opts.timing,had={},n0=log.dives||0,K_=this.K.life;
     const d={W,L,o,deep:D,calm,t:0,st:'dive',x:GW/2,y:-26,mud:0,dull:0,skin:0,run:0,v:7,rest:0,sunk:0,pull:0,cam:-150,chain:[],bugs:[],parts:[],pops:[],weeds:[],T:{x:GW/2,y:0},sw:0,sv:0,hist:new Float32Array(64),life:this.K.life,all:this.K.life,owe:0,notch:0,turns:0,ha:0,stop:0,quiet:0,lost:0,left:0,power:0,spd:0,ghost:false,seen:0,big:null,guard:null,top:null,floorAt:x=>D-3-Math.max(0,x-380)*.3-Math.max(0,120-x)*.24,
       puff:(x,y,n)=>{for(let i=0;i<n;i++)if(d.parts.length<70)d.parts.push({k:'b',x:x+rnd(-5,5),y:y+rnd(-4,4),v:rnd(.7,1.8),r:pick([1,2,2,3,4]),a:rnd(6),t:0});},ringAt:x=>{d.parts.push({k:'r',x,y:0,t:0});},bump:(x,y,rx,ry)=>this.bump(d,x,y,rx,ry)};
     // who you aimed at comes first. If that was a glint, it lies down there, right under you
@@ -35,13 +36,15 @@ const Dive={
     for(const q of[.03,.1,.3,.39,.48,.57,.66,.75,.84,.92,.99]){const w=this.any(W,q,had),k=lifeOf(w.id),y=clamp(q+rnd(-.03,.03),k.at[0],k.at[1])*D,side=turn=q<.2?1:-turn,at=k.live==='climb'||k.live==='leaf'||k.live==='home'?GW/2+side*rint(76,112):GW/2+side*(k.live==='jet'?rint(120,170):rint(60,170));
       for(let i=0;i<(k.n||1);i++){const b=this.one(i?Object.assign({},w,{u:Math.random()}):w,at+(i?rint(-60,60):0),y+(i?rint(-40,40):0));if(k.at[0]===1)b.hx=b.x=GW/2+side*rint(20,60);d.bugs.push(b);}}
     // now and then a whole cloud of the smallest ones, all at one depth
-    if(o.swarm||!o.giant&&n0>1&&chance(.13)){const q=W.bugs.filter(q=>BUGS[q[0]]&&cond(q[2])).sort((a,b)=>Fish.range(a[0])[1]-Fish.range(b[0])[1])[0],y=D*rnd(.36,.66);if(q){d.swarm=true;d.bugs=d.bugs.filter(b=>b.first||Math.abs(b.y-y)>70);for(let i=0;i<9;i++)d.bugs.push(this.one(Fish.bug(q[0],q[3]?q[3][0]:W.lv[0],{gold:false,u:Math.random()}),GW/2+(i&1?1:-1)*rint(46,130),y+rint(-46,46),{need:8}));}}
+    if(o.swarm||!o.giant&&!o.boil&&n0>1&&chance(.13)){const q=W.bugs.filter(q=>BUGS[q[0]]&&cond(q[2])).sort((a,b)=>Fish.range(a[0])[1]-Fish.range(b[0])[1])[0],y=D*rnd(.36,.66);if(q){d.swarm=true;d.bugs=d.bugs.filter(b=>b.first||Math.abs(b.y-y)>70);for(let i=0;i<9;i++)d.bugs.push(this.one(Fish.bug(q[0],q[3]?q[3][0]:W.lv[0],{gold:false,u:Math.random()}),GW/2+(i&1?1:-1)*rint(46,130),y+rint(-46,46),{need:8}));}}
+    // the pond boils: twice as many, nobody is shy, and nobody guards anything
+    if(o.boil){d.boil=true;d.life=d.all=K_*1.25;for(let i=0;i<13;i++){const f=.12+i*.066,w=this.any(W,f);d.bugs.push(this.one(w,GW/2+(i&1?1:-1)*rint(50,150),f*D+rint(-16,16)));}for(const b of d.bugs){b.shy=0;b.need=8;}}
     if(chance(Math.min(.2,Fish.goldOdds()*1.6))){const b=pick(d.bugs.filter(b=>!b.first&&b.y>D*.3));if(b)b.w.gold=true;}
     // what lies at the bottom. One thing, right in the middle, where a crumb comes down
     if(!lies.length&&n0>0&&chance(.6)){const L_=log,th=W.things.filter(q=>THINGS[q[0]]&&cond(q[2])&&!(THINGS[q[0]].once&&L_.things[q[0]])).map(q=>[{k:'thing',id:q[0]},q[1]*(L_.things[q[0]]?.5:1)]),it=W.items.map(q=>[{k:'item',id:q[0],n:q[2]||1},q[1]*.7]);if(th.length+it.length)lies.push(wpick(th.concat(it)));}
     for(const w of lies)d.bugs.push(this.one(w,GW/2+rint(-14,14),D-26,{st:'lie',sure:o.first===w,rot:rnd(-.6,.6)}));   // sure: that's what you threw at, and the crumb finds it by itself
     if(o.giant)d.big={w:o.giant,st:'lurk',t:0,b:null};
-    if(!o.easy&&n0>0&&L.guard)d.guard={st:'home',x:0,y:0,hy:D*rnd(.44,.54),side:chance(.5)?-1:1,t:0,f:0,cool:0,proud:0,shake:0};if(d.guard){const g=d.guard;g.home=g.side;g.x=g.side<0?110:370;g.y=g.hy;g.left=g.side>0;}
+    if(!o.easy&&!o.boil&&n0>0&&L.guard)d.guard={st:'home',x:0,y:0,hy:D*rnd(.44,.54),side:chance(.5)?-1:1,t:0,f:0,cool:0,proud:0,shake:0};if(d.guard){const g=d.guard;g.home=g.side;g.x=g.side<0?110:370;g.y=g.hy;g.left=g.side>0;}
     if(!o.easy&&n0>1&&L.top&&chance(o.duck===undefined?.5:o.duck))d.top={x:GW/2+rint(70,96),t:rint(0,99),k:0,st:'swim',fed:0};
     d.ghost=(n0<1||!Pull.knows.turn)&&Opts.help!==false;
     this.plant(d);return d;},

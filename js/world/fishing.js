@@ -99,7 +99,7 @@ const Fish={
   leave(){const n=this.now;this.now=this.float=null;if(n){n.res(null);if(n.cres)n.cres(0);}},
   cast(at=this.spot(),o={}){const W=World,p=W.player,m=W.map;if(!at||this.now||!at.tap&&W.t-this.last<6)return false;const[x,y]=[p.x,p.y];this.goTo=null;
     if(at.sh&&School.list.includes(at.sh))for(const d of[at.d,...DIRN]){const b=this.line(x,y,d).length&&this.beside(at.sh,x,y,d);if(b){at=Object.assign({},at,b,{d});break;}}   // it swam on while you walked
-    p.dir=at.d;Script.run(async s=>{let r=null;try{r=await(this.boils(at)?this.frenzy(s,at):this.go(s,at,Object.assign({tap:at.tap,mine:true},o)));}finally{this.now=null;this.last=W.t;if(W.map===m&&p.x===x&&p.y===y){p.dir=at.d;if(!r&&this.goTo)W.tapTo(this.goTo);}}});return true;},   // back to the water afterwards, so the next cast is one press away
+    p.dir=at.d;Script.run(async s=>{let r=null;try{const hot=this.boils(at),deep=hot&&this.deep(this.here(),o||{});if(deep){const L=this.log();L.fz=0;L.fzn++;}r=await(hot&&!deep?this.frenzy(s,at):this.go(s,at,Object.assign({tap:at.tap,mine:true,boil:deep},o)));}finally{this.now=null;this.last=W.t;if(W.map===m&&p.x===x&&p.y===y){p.dir=at.d;if(!r&&this.goTo)W.tapTo(this.goTo);}}});return true;},   // back to the water afterwards, so the next cast is one press away
   last:-99,goTo:null,   // where you tapped while the line was in (sh: on whom, and it waits): you reel in, and go there
   /** What A does while the line is in the water, for the word under the button on a phone */
   label(){const n=this.now;return!n?'':n.st==='aim'?'Throw':this.cue()==='hit'?'NOW!':n.st==='card'?n.what.k!=='bug'?'OK':n.sel?'Catch it':'Put it back':'';},
@@ -118,7 +118,7 @@ const Fish={
     const n=this.now;n.ring=!o.what&&!o.rush&&!o.tap&&!n.dry&&!o.still&&this.line(p.x,p.y,at.d,4).length>1;p.moving=false;World.path=null;
     if(n.open)this.want(at.sh);
     if(stay){Object.assign(n,stay);this.bite(n);}   // the frenzy: the crumb is still in the water
-    if(Test.fast){if(!n.what)n.what=o.still?null:this.any();this.set('done');res('ok');}else if(o.dive){n.dive=Dive.make({water:o.dive,first:(n.want=n.want||School.at(n.x,n.y,34)||null)?n.want.w:null,giant:this.giant(o.dive)});}});},
+    if(Test.fast){if(!n.what)n.what=o.still?null:this.any();this.set('done');res('ok');}else if(o.dive){n.dive=Dive.make({water:o.dive,first:(n.want=n.want||School.at(n.x,n.y,34)||null)?n.want.w:null,giant:o.boil?null:this.giant(o.dive),boil:o.boil});}});},
   /** This crumb is for somebody. It gets the first chance: only if it's gone, or can't get there, does anybody else take it */
   want(s){const n=this.now;n.want=s&&!s.held&&!s.gone&&School.list.includes(s)&&(s.st!=='lie'||Math.hypot(s.x-n.x,s.y-n.y)<20)?s:null;if(n.want&&s.st!=='lie')s.call=n;},
   /** 1: it can come now, 0: it's there, but too far off or something is in the way, -1: gone */

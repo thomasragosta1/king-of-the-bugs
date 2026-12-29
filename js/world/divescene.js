@@ -22,7 +22,7 @@ Scenes.register('dive',{
     // the picture follows: more room below while it sinks, more above while it climbs, and the last one of the chain never hangs out of it
     const L=d.chain.length?d.T.y-d.y:0,lead=clamp((d.pull>.12?26:-14),-20,30),want=clamp(Math.max(d.y-168+Math.min(60,L*.3)-lead,d.T.y+(d.chain.length?46:0)-GH+58),-150,d.deep+46-GH);d.cam+=(want-d.cam)*(d.t<30?.05:.11);
     for(const p of d.parts){p.t++;if(p.k==='b'){p.y-=p.v;p.x+=Math.sin(p.t*.12+p.a)*.6;if(p.y<3)p.t=999;}else if(p.k==='d'){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;if(p.y>4&&p.vy>0)p.t=999;}}d.parts=d.parts.filter(p=>p.t<(p.k==='r'?40:p.k==='m'?70:p.k==='h'?16:220));for(const p of d.pops)p.t++;d.pops=d.pops.filter(p=>p.t<44);
-    if(d.t%23===0&&d.parts.length<30)d.puff(rnd(20,GW-20),d.cam+GH+10,rint(1,2));if(d.chain.length>2&&d.t%31===0)Sfx('bubble',{v:.3,r:rnd(.9,1.4)});},
+    if(d.t%(d.boil?5:23)===0&&d.parts.length<(d.boil?50:30))d.puff(rnd(20,GW-20),d.cam+GH+10,rint(1,2));if(d.chain.length>2&&d.t%31===0)Sfx('bubble',{v:.3,r:rnd(.9,1.4)});},
   spray(x,n,v){for(let i=0;i<n;i++)this.d.parts.push({k:'d',x:x+rnd(-14,14),y:-2,vx:rnd(-v,v),vy:-rnd(2,4+v),r:rint(2,5),t:0});},
 
   // ── out of the water, and onto the card ──
