@@ -111,7 +111,7 @@ const Fish={
   async go(s,at,o={}){const w=o.water||this.here()||WATERS[World.map.id]||{bg:'pond',bugs:[],things:[],items:[]},L=this.log();
     const still=!o.what&&(!w.bugs.length&&w.still||World.quietTo>.5&&'Nothing bites. There isn\'t one bug in here. There isn\'t one *sound*.');
     if(still){await this.play(at,Object.assign({},o,{still:true}));this.now=null;await s.read(still);return null;}
-    const boil=!o.what&&this.boils(at),gold=at.sh&&at.sh.w.gold,what=o.what||!boil&&!gold&&w.special&&w.special()||null;L.casts++;if(!o.what)World.spend('lure',10);   // it counts steps, and nobody walks while fishing
+    const boil=!o.what&&!o.dry&&this.boils(at),gold=at.sh&&at.sh.w.gold,what=o.what||!boil&&!gold&&w.special&&w.special()||null;L.casts++;if(!o.what)World.spend('lure',10);   // it counts steps, and nobody walks while fishing
     if(what&&what.meet)return what.meet(s,at,what,w);
     const H=await this.down(at,Object.assign({},o,{water:w,what,dive:boil?{boil:true}:{giant:this.giant(w)}}));if(!H)return null;
     if(boil){L.fz=0;L.fzn++;L.fzb=Math.max(L.fzb,H.list.filter(q=>q.w.k==='bug').length);}
@@ -127,7 +127,7 @@ const Fish={
   want(s){const n=this.now;n.want=s&&!s.gone&&School.list.includes(s)&&(s.st!=='lie'||Math.hypot(s.x-n.x,s.y-n.y)<20)?s:null;if(n.want&&s.st!=='lie')s.call=n;},
   /** It leaves your hand. From here on it is known who is down there, and their pictures are painted while it flies (Dive.warm) */
   fling(n){const o=n.o;this.set('cast');n.t0=0;Sfx('swing',{r:1.25,v:.7});if(o.still)return;if(!n.want&&!o.what&&!n.dry)n.want=School.at(n.x,n.y,34);
-    const d=n.dive=Dive.make(Object.assign({water:o.water,first:o.what||n.want&&n.want.w||null,over:this.over()},o.dive));if(hasPerk('bite'))for(const b of d.bugs)if(b.need)b.need*=.6;},   // the bucket hat: they make up their minds sooner
+    const d=n.dive=Dive.make(Object.assign({water:o.water,first:o.dive&&o.dive.must?null:o.what||n.want&&n.want.w||null,over:this.over()},o.dive));if(hasPerk('bite'))for(const b of d.bugs)if(b.need)b.need*=.6;},   // the bucket hat: they make up their minds sooner
   set(st){this.now.st=st;this.now.t=0;},
   end(v){const n=this.now;this.set('done');n.res(v);},
   ring(x=this.now.bx,y=this.now.by,life=26){if(this.now.dry)World.burst(x,y,'dust',4,{c:this.now.o.dust||'#e8cf98',v:.7});else World.parts.push({k:'ring',low:1,x,y,t:0,life});},   // low: it lies on the water, so whoever sits in front of it covers it

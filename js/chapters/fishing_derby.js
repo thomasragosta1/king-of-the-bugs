@@ -72,7 +72,7 @@ const Derby={
       const R={k,D,e,hull:S_.hull,d:S_.d,st:'idle',t:-rint(0,30),n:0,k_:0,x:S_.to[0]*TS+8,y:S_.to[1]*TS+9,bx:0,by:0,line:false,low:false,dip:0,up:null,all:[],tot:0,plan:this.plan(k,this.long_(k))};e.derby=R;return R;});
     if(!duel)prop('banner_bunting',26.25,37,5);
     School.clear();School.most=0;School.near=([x,y])=>!!this.can({x:x*TS+8,y:y*TS+9,st:'lie'});School.map=m;School.look();this.dryBig=0;for(let i=0;i<6;i++){const s=this.stock();if(s)s.a=rnd(.3,.9);}
-    Fish.now={st:'done',t:99,d:'right',k:0,x:p.px+8,y:p.py+9,bx:p.px+8,by:p.py+9,o:{derby:this},res(){}};Fish.float=null;},
+    Fish.now={st:'done',t:99,d:'right',k:0,hn:Input.hold?Input.hold.n||0:-1,x:p.px+8,y:p.py+9,bx:p.px+8,by:p.py+9,o:{derby:this},res(){}};Fish.float=null;},
   seat(k,q){const D=DERBY_WHO[k],e=S.spawn({id:'derby_'+k,sprite:D.sprite,x:q.x,y:q.y,dir:q.d,solid:true})||World.ent('derby_'+k);e.px+=q.px||0;e.py-=q.up||0;e.zoff=(q.up||0)+(q.up?3:0);e.tall=q.tall||0;return e;},
   /** How long somebody's line is going to be, in mm. Everybody is out of practice the first time. Later June and Rod are in good form when you are */
   long_(k){const D=DERBY_WHO[k],d=derbyLog(),par=DERBY_PAR[this.calm?1:0],reg=k==='june'||k==='rod',luck=reg&&d.n?1-Math.pow(1-Math.random(),1+2*clamp((d.mean/par-1)*4,0,1)):Math.random();return D.mm||par*lerp(D.tot[0],D.tot[1],luck)*(d.n?1:.76);},
