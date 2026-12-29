@@ -16,8 +16,11 @@ const DiveLand={
   spots(R){const F=this.FEET,n=R.length,giant=R[0]&&R[0].c.w.giant,out=[],G_=giant?[[154,0],[326,0],[92,0],[388,0],[34,0],[446,0],[122,1],[358,1],[62,1],[418,1],[154,2],[326,2]]:[[118,0],[362,0],[54,0],[426,0],[86,1],[394,1],[30,1],[450,1],[118,2],[362,2],[58,2],[422,2]],hands=giant||n<5?[]:[[166,F-176],[314,F-176]];
     R.forEach((q,i)=>{const bug=q.bug,s=!bug?2.3:q.c.w.giant?3.1:clamp(q.c.s*1.05,1.05,giant?1.3:i?1.55:1.7)*(n>9&&i?.86:1);if(!i){out.push(giant?[240,F-183,s]:bug?[240,F-190-s*13,s]:[240,F-206,s]);return;}const h=n-i;if(hands.length&&h<=2&&bug){out.push([hands[h-1][0],hands[h-1][1],Math.min(s,1.15)]);return;}const g=G_[(i-1)%G_.length];out.push([g[0],F-(bug?18*s:14)-g[1]*46+(g[1]?0:6),s]);});return out;},
   /** Everybody out: who is it, and is it news? */
-  burst(){const d=this.d,L=this.log,big={},R=d.chain.map(c=>{const g=L.got[c.w.id]||{n:0,best:0},bug=c.w.k==='bug',best=Math.max(g.best||0,big[c.w.id]||0),q={c,bug,sx:c.X,sy:c.Y,tag:'',isNew:bug&&!G.caught[c.w.id]};if(bug){q.tag=c.w.giant&&!c.w.of?'A GIANT!':q.isNew&&!big[c.w.id]?'NEW!':g.n&&c.mm>best?'YOUR BIGGEST':'';big[c.w.id]=Math.max(best,c.mm);}else if(c.w.k==='thing'&&!L.things[c.w.id])q.tag='NEW!';q.worth=!bug?-1e6-(c.w.k==='item'?1:0):(c.must?2e6:0)+(c.w.gold?1e6:0)+(c.w.giant?5e5:0)+(q.isNew?2e5:0)+c.mm;return q;});
-    this.rows=R;const S=R.slice().sort((a,b)=>b.worth-a.worth);this.spots(S).forEach((p,i)=>{S[i].p=p;});this.best=S[0];const gap=this.gap=R.length>8?4:R.length>5?5:7;R.forEach((q,i)=>{q.t=-(i*gap);});this.T=0;this.low=Math.max(0,...R.map(q=>q.sy))-d.cam;this.stars=[];this.count=0;this.spray(GW/2,34,6);},
+  burst(){const d=this.d,L=this.log,R=d.chain.map(c=>{const bug=c.w.k==='bug',q={c,bug,sx:c.X,sy:c.Y,tag:'',isNew:bug&&!G.caught[c.w.id]};if(c.w.k==='thing'&&!L.things[c.w.id])q.tag='NEW!';q.worth=!bug?-1e6-(c.w.k==='item'?1:0):(c.must?2e6:0)+(c.w.gold?1e6:0)+(c.w.giant?5e5:0)+(q.isNew?2e5:0)+c.mm;return q;});
+    this.rows=R;const S=R.slice().sort((a,b)=>b.worth-a.worth),had={};
+    // a new kind gets its sign once, and that is on the one you would keep. A record is on the biggest
+    for(const q of S)if(q.bug){const id=q.c.w.id,g=L.got[id],top=Math.max(...R.filter(r=>r.bug&&r.c.w.id===id).map(r=>r.c.mm));q.tag=q.c.w.giant&&!q.c.w.of?'A GIANT!':q.isNew&&!had[id]?'NEW!':g&&g.n&&q.c.mm===top&&top>g.best?'YOUR BIGGEST':'';had[id]=true;}
+    this.spots(S).forEach((p,i)=>{S[i].p=p;});this.best=S[0];const gap=this.gap=R.length>8?4:R.length>5?5:7;R.forEach((q,i)=>{q.t=-(i*gap);});this.T=0;this.low=Math.max(0,...R.map(q=>q.sy))-d.cam;this.stars=[];this.count=0;this.spray(GW/2,34,6);},
   flying(){const d=this.d,h=this.h;this.T++;d.t++;d.ot++;this.air(d);d.pops.length=0;h.yank=Math.min(1,(h.yank||0)+.16);h.lean*=.8;h.taut*=.8;if(this.T<this.LEAP){d.cam+=(this.LAND-d.cam)*.2;if(this.T%2)this.spray(GW/2,6,5);return;}h.glad=true;if(this.T===this.LEAP)h.hop0=10;this.jumps();
     let all=true;for(const q of this.rows){q.t++;if(q.t===1)Sfx('whoosh',{r:1.2,v:.4});if(q.t<this.FLY){all=false;continue;}if(q.t===this.FLY){const i=this.rows.indexOf(q),w=q.c.w;if(q.bug)this.count++;Sfx('pop',{r:.9+i*.07,must:1});if(q.tag)Sfx('star',{r:1+i*.05,tune:1});Input.buzz(w.giant?50:16);this.bits(q.p[0],q.p[1],q.tag||w.gold?'star':'dot',w.giant?22:q.tag?10:6);if(w.giant){Fx.shake(8,20);Sfx('thud');h.sq=1.6;}else if(q===this.best)h.sq=.8;}}
     h.sq=(h.sq||0)*.86;this.twinkle();const last=this.rows[this.rows.length-1];if(!all||last.t<this.FLY+(this.o.card===false?34:8))return;
@@ -47,10 +50,10 @@ const DiveLand={
   /** The same place, but now you are in the middle of it */
   land(d){const L=d.L,A=DiveArt,k=this.over?1:ease.inOut(clamp((this.T-this.LEAP)/16,0,1)),px=Math.round(152*k),dy=this.FEET-(-this.LAND-15),py=Math.round(dy*k),t=d.t,y=-this.LAND;X.save();X.translate(px,py);
     const im=A.back(L);
-    if(A.air)A.air(L,X,y,-py);else{X.fillStyle=L.sky[0];X.fillRect(-px,-py,GW,y+py);X.drawImage(A.sky(L),0,y-A.UP,GW,A.UP);X.save();X.scale(-1,1);X.drawImage(A.sky(L),0,y-A.UP,GW,A.UP);X.restore();}
+    A.air(L,X,y,-py);
     X.drawImage(im,0,0,240,150,0,y,GW,300);
     X.fillStyle=mixHex(L.tones[0],'#ffffff',.55);for(let x=184;x<GW-px+8;x+=8)X.fillRect(x,Math.round(y-3+Math.sin(x*.045+t*.05)*2.4),8,3);
-    const b=A.bank(L);if(A.under)A.under(L,X,-px,y,px+184);else{X.fillStyle=ramp(L.bank)[2];X.fillRect(-px,y+30,px+184,GH);}   // a dock has water under it
+    const b=A.bank(L);A.under(L,X,-px,y,px+184);   // a dock has water under it
     for(let x=-240;x<0;x+=120)X.drawImage(b,0,0,60,34,x,y-34,120,68);X.drawImage(b,0,y-34,192,68);this.drops(d,y,L);
     this.h.x=88;this.h.y=y-15;if(this.best&&this.best.c.w.giant)this.h.z=lerp(3,1.9,k);   // next to a giant you are small
 if(this.T<this.LEAP+4&&!this.over){this.h.glad=false;DivePic.hero(this.h);DivePic.stick(this.h);this.h.glad=true;}else{const w=this.best&&this.best.c.w.giant&&this.best.t>=this.FLY;this.h.sq=Math.max(this.h.sq||0,w?.5:0);DivePic.hero(this.h);}

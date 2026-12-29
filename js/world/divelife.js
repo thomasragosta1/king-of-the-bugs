@@ -290,7 +290,7 @@ const GUARDS={
   /** ! */
   bang(x,y,t,z=44){const k=t<8?1.6-t*.075:1;signs('!',clamp(x,30,GW-30),y,Math.round(z*k),'#ff7058');},
   /** Where it's going to be */
-  band(y,h,t){X.globalAlpha=.16+.08*Math.sin(t*.5);X.fillStyle='#ff6048';X.fillRect(0,Math.round(y-h/2),GW,h);X.globalAlpha=1;},
+  band(y,h,t){X.globalAlpha=.16+(Opts.flash?.08*Math.sin(t*.5):0);X.fillStyle='#ff6048';X.fillRect(0,Math.round(y-h/2),GW,h);X.globalAlpha=1;},
   dots(q,n,t){for(let i=0;i<n;i++){const k=(i+t*.06%1)/n,[x,y]=q(k);X.globalAlpha=.85*(1-Math.abs(k-.5)*.8);X.fillStyle='#12203a';X.fillRect(Math.round(x)-5,Math.round(y)-5,10,10);X.fillStyle='#ff7058';X.fillRect(Math.round(x)-3,Math.round(y)-3,6,6);}X.globalAlpha=1;},
   put(im,x,y,left,rot,s=2){X.save();X.translate(Math.round(x),Math.round(y));if(!left)X.scale(-1,1);if(rot)X.rotate(rot);X.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);X.restore();},
   /** Something that sticks out of the wall on its side */
@@ -370,7 +370,7 @@ guard('robot',{w:56,h:52,pic:f=>DiveArt.robot(f),make(d){return GUARDS.base(d,{h
     if(g.st==='home'){g.out=0;const lo=d.deep*.24,hi=d.deep*.8;if(g.dir===undefined)g.dir=1;g.y+=g.dir*1.1;if(g.y>hi)g.dir=-1;if(g.y<lo)g.dir=1;g.f=g.t>>2&1;if(Math.abs(T.y-g.y)<46&&G_.rule(g,d))G_.on(g,d,'tell');}
     else if(g.st==='tell'){g.f=2+(g.t>>2&1);if(g.t<24)g.y+=clamp(T.y-g.y,-2,2);if(g.t%12===1)Sfx('blip',{r:.8,v:.4});if(d.st!=='dive'){G_.on(g,d,'home');}else if(g.t>=54){G_.on(g,d,'rush');g.hit=false;Sfx('reel',{r:.6});}}
     else{g.f=2+(g.t>>1&1);const far=GW/2+20;g.out+=g.t<48?4.4:g.t<70?0:-5;g.out=clamp(g.out,0,far-50);const x=g.home<0?g.x+30+g.out:g.x-30-g.out;if(g.t<72&&g.t%4===0)d.puff(x,g.y+rnd(-36,36),2);if(!g.hit&&g.t<72&&G_.last(d,x,g.y,30,42))g.hit=d.bump(x,g.y,30,42);if(g.t>70&&g.out<=0){G_.on(g,d,'home');g.cool=g.hit?300:190;}}},
-  draw(g,d,cam){const y=g.y-cam,s=g.home<0?1:-1;if(y<-100||y>GH+100)return;if(g.st==='tell'){const k=clamp(g.t/14,0,1);X.globalAlpha=.24+.08*Math.sin(g.t*.5);X.fillStyle='#ff6858';X.beginPath();X.moveTo(g.x+s*10,y-6);X.lineTo(g.x+s*(20+240*k),y-44*k);X.lineTo(g.x+s*(20+240*k),y+44*k);X.fill();X.globalAlpha=1;}
+  draw(g,d,cam){const y=g.y-cam,s=g.home<0?1:-1;if(y<-100||y>GH+100)return;if(g.st==='tell'){const k=clamp(g.t/14,0,1);X.globalAlpha=.24+(Opts.flash?.08*Math.sin(g.t*.5):0);X.fillStyle='#ff6858';X.beginPath();X.moveTo(g.x+s*10,y-6);X.lineTo(g.x+s*(20+240*k),y-44*k);X.lineTo(g.x+s*(20+240*k),y+44*k);X.fill();X.globalAlpha=1;}
     if(g.out>0){const x=g.x+s*(30+g.out);X.fillStyle='#12203a';X.fillRect(Math.min(g.x,x),Math.round(y-6),Math.abs(x-g.x),12);X.fillStyle='#a8b8c8';X.fillRect(Math.min(g.x,x),Math.round(y-4),Math.abs(x-g.x),8);X.fillStyle='#e8f0f4';X.fillRect(Math.min(g.x,x),Math.round(y-4),Math.abs(x-g.x),2);const im=DiveArt.brush(g.t>>1&1);X.save();X.translate(Math.round(x),Math.round(y));X.scale(-s,1);X.drawImage(im,-34,-46,52,92);X.restore();}
     GUARDS.put(this.pic(g.f),g.x,y,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-54,g.t);},
   warm(){return[0,1,2,3].map(i=>()=>this.pic(i)).concat(()=>DiveArt.brush(0),()=>DiveArt.brush(1));}});

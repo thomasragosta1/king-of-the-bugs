@@ -32,7 +32,7 @@ const Dive={
   ID:0,
   /** What you have found out since the game was opened */
   knows:{turn:false,stop:false},
-  look(w){if(typeof diveLook==='function'){const L=diveLook(w);if(L)return L;}const L=w.look||{hollow:'dark',lilyport:'salt',lily_boats:'salt',mossywoods:'clear',mosswick:'clear'}[w.id];return LOOKS[L]||LOOKS.pond;},
+  look:w=>diveLook(w),
 
   // ═════════════ WHO IS DOWN THERE ═════════════
   /** One swimmer. shy: 0 grabs at anything, up to 1 thinks about it for a long time */
@@ -45,7 +45,7 @@ const Dive={
       q=wpick((others.length?others:all).map(q=>{const big=Fish.range(q[0])[1]>mid,rare=q[1]<3;return[q,Math.sqrt(q[1])*(rare?1+row*.09:1)*(G.caught[q[0]]?1:1.5)*(shy?big||rare?3:1:big||rare?.35:1.6)*(lives(q)?1:.02)/Math.pow(1+(had[q[0]]||0)*1.5,2)];})),lv=q[3]||W.lv;
     had[q[0]]=(had[q[0]]||0)+(shy?2:1);return Fish.bug(q[0],rint(lv[0],lv[1]),{gold:false,u:shy?clamp(.46+f*.3+(Math.random()+Math.random()-1)*.22+row*.012+(chance(.06)?.2:0),.35,1.1):rnd(0,.42)});},
   make(o){const W=o.water,L=this.look(W),log=Fish.log(),D=L.deep,calm=!Opts.timing,n0=log.dives||0,K=this.K,boss=o.boss&&o.must||null,quiet=!!(o.alone||o.easy||boss);
-    const d={W,L,o,deep:D,calm,boil:!!o.boil,t:0,st:'dive',x:GW/2,y:-26,py:-26,v:6,vy:0,plunged:false,plunge:D*K.plunge,rest:0,hang:0,slow:0,fresh:9,pull:0,cam:-150,most:K.max,chain:[],bugs:[],parts:[],pops:[],weeds:[],shelves:[],T:{x:GW/2,y:0},eye:{x:GW/2,y:0},sw:0,sv:0,hist:new Float32Array(64),life:K.life,all:K.life,owe:0,notch:0,turns:0,idle:0,ha:0,stop:0,quiet:0,lost:0,left:0,power:0,spd:0,wt:0,ring:null,yank:null,help:'',ghost:false,dull:0,big:null,guard:null,top:null,dim:0,hush:false,on:null,
+    const d={W,L,o,deep:D,calm,boil:!!o.boil,t:0,st:'dive',x:GW/2,y:-26,py:-26,v:6,vy:0,plunged:false,plunge:D*K.plunge,rest:0,hang:0,slow:0,fresh:9,pull:0,cam:-150,most:K.max,chain:[],bugs:[],parts:[],pops:[],weeds:[],shelves:[],homes:[],T:{x:GW/2,y:0},eye:{x:GW/2,y:0},sw:0,sv:0,hist:new Float32Array(64),life:K.life,all:K.life,owe:0,notch:0,turns:0,idle:0,ha:0,stop:0,quiet:0,lost:0,left:0,power:0,spd:0,wt:0,ring:null,yank:null,help:'',ghost:false,dull:0,big:null,guard:null,top:null,dim:0,hush:false,on:null,
       floor:x=>D-3-Math.max(0,x-380)*.3-Math.max(0,120-x)*.24,floorAt:x=>d.on&&d.on.shelf?d.on.shelf.y:d.floor(x),
       puff:(x,y,n)=>{for(let i=0;i<n;i++)if(d.parts.length<70)d.parts.push({k:'b',x:x+rnd(-5,5),y:y+rnd(-4,4),v:rnd(.7,1.8),r:pick([1,2,2,3,4]),a:rnd(6),t:0});},ringAt:x=>{d.parts.push({k:'r',x,y:0,t:0});},bump:(x,y,rx,ry)=>this.bump(d,x,y,rx,ry)};
     const sx=chance(.5)?-1:1,first=o.must||o.first;
@@ -55,13 +55,14 @@ const Dive={
     else{const w=first||(o.who?o.who():this.any(W,.62,0));d.bugs.push(this.one(w,GW/2+sx*rint(120,165),d.plunge-rint(20,60),{first:true,must:!!o.must,shy:first&&this.isBig(W,first)?.4:0,big:W.big}));if(o.must&&o.first)d.bugs.push(this.one(o.first,GW/2-sx*150,d.plunge-90,{next:true}));}
     if(!o.alone&&!boss)this.fill(d,o,n0,sx);
     if(o.giant&&!boss)d.big={w:o.giant,st:'wait',t:0,n:0};
-    if(!quiet&&!o.boil&&!o.giant&&!calm&&n0>2){const r=Math.random();if(L.top&&r<(o.duck===undefined?.22:o.duck))d.top={x:GW/2+rint(150,166),t:rint(0,99),k:0,st:'swim',f:0,saw:0};
-      else if(L.guard&&GUARDS[L.guard]&&r<(o.guard===undefined?.6:o.guard)){const g=d.guard={st:'home',x:0,y:0,hy:D*rnd(.4,.5),side:chance(.5)?-1:1,t:0,f:0,cool:0,proud:0,shake:0,told:0};g.home=g.side;g.x=g.side<0?110:370;g.y=g.hy;g.left=g.side>0;}}
-    this.plant(d);this.pose(d);return d;},
+    if(!quiet&&!o.boil&&!o.giant&&!calm&&n0>2){const r=Math.random();if(L.top&&r<(o.duck===undefined?.22:o.duck))d.top=GUARDS[L.top].make(d);else if(L.guard&&r<(o.guard===undefined?.6:o.guard))d.guard=GUARDS[L.guard].make(d);}
+    this.plant(d);d.homes=d.bugs.filter(b=>b.stem||b.k.back).map(b=>({b,k:b.k,stem:b.stem,hx:b.hx,hy:b.hy,x:b.hx,y:b.hy,s:b.s,a:b.a,n:b.n,t:b.t}));this.pose(d);return d;},
+  /** Somebody with a stem, a ledge or a door of its own */
+  settled:b=>!!(b.stem||b.k.back||b.shelf),
   /** Is this one of the big ones of this water, as a shadow you aimed at? */
   isBig(W,w){const m=W.bugs.filter(q=>BUGS[q[0]]).map(q=>Fish.range(q[0])[1]).sort((a,b)=>a-b);return Fish.size(w.id,w.u)>(m[m.length>>1]||0)*.8;},
   /** Small, big, small, big, all the way up: never two big ones close together, nobody right above his own kind */
-  fill(d,o,n0,sx){const W=d.W,D=d.deep,had={},put=(w,f,shy,q={})=>{const k=lifeOf(w.id),still=k.live==='climb'||k.live==='leaf'||k.live==='home',b=this.one(w,GW/2+q.side*(still?rint(82,112):k.live==='jet'?rint(130,170):shy?rint(104,150):rint(76,150)),clamp(f,k.at[0]-.06,k.at[1]+.06)*D,Object.assign({shy,big:W.big},q));
+  fill(d,o,n0,sx){const W=d.W,D=d.deep,had={},put=(w,f,shy,q={})=>{const k=lifeOf(w.id),still=k.live==='climb'||k.live==='leaf'||k.live==='home'||!!k.back,b=this.one(w,GW/2+q.side*(still?rint(82,112):k.live==='jet'?rint(130,170):shy?rint(104,150):rint(76,150)),clamp(f,k.at[0]-.06,k.at[1]+.06)*D,Object.assign({shy,big:W.big},q));if(k.back&&b.y<110&&b.x<GW/2)b.x=b.hx=GW-b.x;
         if(this.WALKS[k.live]){b.y=b.hy=f*D;if(f<.9){const y=Math.round(f*D+14);b.shelf={y,side:q.side,l:q.side<0?0:GW-116,r:q.side<0?116:GW};b.x=b.hx=q.side<0?70:GW-70;d.shelves.push(b.shelf);}else b.x=b.hx=GW/2+q.side*rint(40,80);}
         d.bugs.push(b);return b;};
     if(d.bugs[0]&&d.bugs[0].w.k==='bug')had[d.bugs[0].w.id]=1;if(o.giant)had[o.giant.id]=2;
@@ -77,16 +78,16 @@ const Dive={
         if(th.length+it.length){const low=chance(.45),b=this.one(wpick(th.concat(it)),GW/2+(low?rint(-14,14):(chance(.5)?1:-1)*rint(30,52)),low?D-26:D*rnd(.3,.58),{st:'lie',rot:rnd(-.6,.6),drift:!low});if(chance(.3))b.guest=this.any(W,.5,0);d.bugs.push(b);}}}
     // the pond boils: twice as many, nobody is shy
     if(o.boil){d.most=15;d.life=d.all=this.K.life*1.2;for(let i=0;i<14;i++){const f=.08+i*.05,w=this.any(W,f,0);put(w,f,0,{side:i&1?1:-1});}for(const b of d.bugs)b.boil=true;}},
-  plant(d){const L=d.L,R=seeded(3+(this.ID%7)),spots=[[44,1],[92,.7],[140,.5],[352,.55],[398,.8],[442,1],[18,.6],[466,.7]];let i=0;for(const[k,n]of L.weeds||[])for(let j=0;j<n;j++){if(k==='lily'){const x=[70,150,352,424][(j*2+this.ID)%4]+R()*20-10;d.weeds.push({im:()=>DiveArt.plant('lily',Math.round(d.deep/2),1+j%2),x,y:d.deep+2,lily:1,t:R()*200});continue;}const[x,z]=spots[i++%spots.length],h=Math.round((60+R()*110)*(.6+z*.5)),s=1+j%3;d.weeds.push({im:()=>DiveArt.plant(k,h,s),x:x+R()*16-8,y:d.deep-4,t:R()*200});}
+  plant(d){const L=d.L,R=seeded(3+(this.ID%7)),spots=(L.spots||[44,92,140,352,398,442,18,466]).map(x=>[x,.45+.55*Math.abs(x-240)/240]);let i=0;for(const[k,n]of L.weeds||[])for(let j=0;j<n;j++){if(k==='lily'){const x=[70,150,352,424][(j*2+this.ID)%4]+R()*20-10;d.weeds.push({im:()=>DiveArt.plant('lily',Math.round(d.deep/2),1+j%2),x,y:d.deep+2,lily:1,t:R()*200});continue;}const[x,z]=spots[i++%spots.length],h=Math.round((60+R()*110)*(.6+z*.5)),s=1+j%3;d.weeds.push({im:()=>DiveArt.plant(k,h,s),x:x+R()*16-8,y:d.deep-4,t:R()*200});}
     for(const b of d.bugs){const v=b.k.live;if(v==='climb'||v==='leaf'||v==='home'){const s=b.n%3+1,h=Math.round((d.deep-b.k.at[0]*d.deep*(v==='climb'?.5:1)+30)/2)&~7;b.stem=()=>DiveArt.plant('ribbon',Math.min(400,h),s);}}},
   /** A few pictures at a time, for 3 milliseconds, while the crumb is still in the air, so that nothing stutters later. False when there is nothing left to paint */
-  warm(d){if(!d.todo){const L=d.L,A=DiveArt;d.todo=[()=>A.back(L),()=>A.sky(L),()=>A.far(L),()=>DivePic.edges(A.floor(L)),()=>A.murk(L),()=>A.bank(L),...d.weeds.map(w=>w.im),...d.bugs.map(b=>b.stem).filter(Boolean)];if(d.shelves.length||d.guard)d.todo.push(()=>A.ledge(L));
-      const all=d.bugs.map(b=>b.w).concat(d.big?[d.big.w]:[]);for(const w of all)if(w.k==='bug')for(const frame of[0,1])d.todo.push(()=>BugArt.get(w.id,{frame,gold:w.gold}),()=>DivePic.dim(w,frame,L),()=>DivePic.rim(w,frame));if(d.guard)for(let i=0;i<4;i++)d.todo.push(()=>GUARDS[L.guard].pic(i));}if(!d.todo.length)return false;const t=performance.now();do d.todo.shift()();while(d.todo.length&&performance.now()-t<3);return true;},
+  warm(d){if(!d.todo){const L=d.L,A=DiveArt;d.todo=[...A.warm(L),()=>DivePic.edges(A.floor(L)),...d.weeds.map(w=>w.im),...d.bugs.map(b=>b.stem).filter(Boolean)];if(d.shelves.length)d.todo.push(()=>A.ledge(L));
+      const all=d.bugs.map(b=>b.w).concat(d.big?[d.big.w]:[]);for(const w of all)if(w.k==='bug')for(const frame of[0,1])d.todo.push(()=>BugArt.get(w.id,{frame,gold:w.gold}),()=>DivePic.dim(w,frame,L),()=>DivePic.rim(w,frame));for(const g of[d.guard&&L.guard,d.top&&L.top])if(g)d.todo.push(...GUARDS[g].warm(L));}if(!d.todo.length)return false;const t=performance.now();do d.todo.shift()();while(d.todo.length&&performance.now()-t<3);return true;},
 
   // ═════════════ ONE FRAME ═════════════
-  step(d,C,hit,stop){const K=this.K;d.t++;if(d.stop>0){d.stop--;d.owe=Math.min(.8,d.owe+C.q+(hit&&d.st==='dive'?K.press:0));return;}
+  step(d,C,hit,stop){const K=this.K;d.t++;if(stop)d.wish=true;if(d.stop>0){d.stop--;d.owe=Math.min(.8,d.owe+C.q+(hit&&d.st==='dive'?K.press:0));return;}
     const q=this.wind(d,C,hit);let up=0;
-    if(d.st==='dive'){if(stop&&d.t>10)this.hup(d,true);else if(!d.plunged)this.down(d);else{up=Math.min(K.top,q*K.turn*clamp(d.deep/760,.85,1.2)/(1+d.wt*K.drag));this.hangs(d,q);this.clock(d,q);}}
+    if(d.st==='dive'){if(d.wish&&d.t>10){d.wish=false;this.hup(d,true);}else if(!d.plunged)this.down(d);else{up=Math.min(K.top,q*K.turn*clamp(d.deep/760,.85,1.2)/(1+d.wt*K.drag));this.hangs(d,q);this.clock(d,q);}}
     else if(d.st==='up'){d.v=-Math.min(K.auto,1+d.ut*.4);d.ut++;if(d.ut%6===0)Sfx('reel',{r:1.1+d.ut*.006,v:.6});}
     else if(d.st==='yank'){this.yanks(d,hit);if(d.st!=='yank')return;}
     if(d.tug>0){d.tug--;up-=3.4*Math.sin(d.tug/this.TUG*Math.PI);if(d.tug%3===0)d.puff(d.T.x,d.T.y+20,2);}
@@ -94,7 +95,7 @@ const Dive={
     if(!d.chain.length&&d.y<14&&d.plunged&&d.st==='dive')d.y=14+Math.sin(d.t*.1)*2;   // nobody on it yet: it bobs until the first one is there
     d.py=d.y;d.eye.x=d.x;d.eye.y=d.y;this.notches(d,q);this.pose(d);
     d.busy=d.slow>3&&d.bugs.some(b=>b.st==='live'&&b.mind>.12);for(const b of d.bugs)this.live(d,b);d.bugs=d.bugs.filter(b=>!b.gone);this.apart(d);
-    if(d.guard)this.guards(d,d.guard);if(d.top)this.duck(d,d.top);if(d.big)this.below(d,d.big);this.helps(d);
+    if(d.guard)GUARDS[d.L.guard].step(d.guard,d);if(d.top)GUARDS[d.L.top].step(d.top,d);if(d.big)this.below(d,d.big);this.helps(d);
     // whoever it was meant for is there within a second or two. If there is no such one, somebody small takes heart
     if(d.plunged&&d.st==='dive'&&!d.chain.length&&!d.bugs.some(b=>b.first||b.sure)&&!(d.big&&d.big.boss)&&++d.dull>40){d.dull=0;const b=d.bugs.filter(b=>b.w.k==='bug'&&b.st==='live').sort((a,b)=>a.shy-b.shy||Math.abs(a.y-d.y)-Math.abs(b.y-d.y))[0];if(b){b.first=true;b.st='live';}}
     if(d.st==='up'&&!d.chain.length&&d.y<=14){d.st='out';return;}   // you changed your mind
@@ -131,7 +132,7 @@ const Dive={
     const step=[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,n)],r=Math.pow(2,step/12);Sfx('pop',{r:r*.9,must:1,tune:1});Sfx(b.w.k!=='bug'?'clang':clean?'chime':'timing_good',{r:r*.75,v:.8,tune:1});Input.buzz(b.shy?36:24);d.puff(at.x,at.y,b.w.giant?16:6);
     d.pops=[{x:d.x+(at.x>d.x?-1:1)*58,y:d.y-6,t:0,s:n+1,c:clean||b.w.gold?'#ffe050':'#fff',z:clean?44:36,clean}];
     if(!d.hush)for(const q of d.bugs)if(q.st!=='lie'&&q.st!=='fall'&&!q.first&&!q.next&&!q.boil&&Math.abs(q.y-at.y)<this.K.scare){if(q.shy&&q.mind>.25&&d.turns>.3){q.due=true;q.fl=6;continue;}   // it had nearly made up its mind: a flinch, no more
-        q.cool=q.swarm?16:q.shy?26:this.K.shook;q.mind=Math.max(0,q.mind)*.45;q.fl=12;if(q.st!=='live'){q.st='live';}}
+        q.cool=q.swarm?16:q.shy?26:this.K.shook;q.mind=Math.max(0,q.mind)*.45;q.fl=12;if(q.st!=='live')this.rest(q);}
     if(b.guest){const g=this.one(b.guest,b.x,b.y,{});g.st='go';g.g=0;g.first=true;g.late=26;d.bugs.push(g);b.guest=null;}},
   /** Something bumps into it, and everything swings. Only the last one can be shaken off, and only if it was hit. The one on the crumb never is. True if it touched */
   bump(d,x,y,rx,ry){if(d.st!=='dive')return false;const n=d.chain.length,at=c=>[.25,.6,.95].some(k=>Math.abs(lerp(c.X,c.tx,k)-x)<rx&&Math.abs(lerp(c.Y,c.ty,k)-y)<ry);if(!d.chain.some(at))return false;
@@ -142,8 +143,10 @@ const Dive={
   /** Goes about its day, sees the crumb, makes up its mind, comes for it */
   live(d,b){const k=b.k,K=this.K,dx=d.x-b.x,dy=d.y-b.y,ax=Math.abs(dx),ay=Math.abs(dy);b.t++;if(b.cool>0)b.cool--;if(b.fl>0)b.fl--;
     if(b.st==='lie'){if(b.drift){b.y+=.22;b.x+=Math.sin(b.t*.02+b.a)*.3;b.rot+=Math.sin(b.t*.013)*.004;if(b.y>d.deep-26){b.y=d.deep-26;b.drift=false;}}if(!d.plunged||d.st!=='dive'||d.chain.length>=d.most)return;b.near=ay<44&&ax<62&&d.slow>3?(b.near||0)+1:0;if(b.near>8||b.sure&&ay<70)this.join(d,b);return;}
-    if(b.st==='fall'){b.y+=b.v;b.v=Math.max(.45,b.v*.94);b.x+=b.vx;b.vx*=.95;b.rot+=b.vr;b.vr*=.97;b.fr=b.t>>2&1;b.f--;const u=d.T.x-b.x,v=d.T.y-b.y;if(b.f<120&&d.st==='dive'&&(Math.abs(u)<46&&Math.abs(v)<42||ax<46&&ay<42)){this.join(d,b);return;}if(b.w.k!=='bug'){if(b.y>d.deep-26){b.st='lie';b.drift=false;}return;}if(b.f<=0||b.y>d.deep-30){b.st='live';b.hx=clamp(b.x,80,GW-80);b.hy=b.y;b.rot=0;b.cool=60;b.lostOnce=true;}return;}
+    if(b.st==='fall'){b.y+=b.v;b.v=Math.max(.45,b.v*.94);b.x+=b.vx;b.vx*=.95;b.rot+=b.vr;b.vr*=.97;b.fr=b.t>>2&1;b.f--;const u=d.T.x-b.x,v=d.T.y-b.y;if(b.f<120&&d.st==='dive'&&(Math.abs(u)<46&&Math.abs(v)<42||ax<46&&ay<42)){this.join(d,b);return;}if(b.w.k!=='bug'){if(b.y>d.deep-26){b.st='lie';b.drift=false;}return;}if(this.settled(b)){if(b.y>Math.min(d.deep-20,d.cam+GH+70))b.gone=true;return;}   // its house is a long way up
+      if(b.f<=0||b.y>d.deep-30){b.st='live';b.hx=clamp(b.x,80,GW-80);b.hy=b.y;b.rot=0;b.cool=60;b.lostOnce=true;}return;}
     if(b.st==='go'){this.goes(d,b);return;}
+    if(b.st==='back'){const y=b.shelf?b.shelf.y-19*b.s:b.hy,u=b.hx-b.x,v=y-b.y,r=Math.hypot(u,v);b.left=u<0;b.fr=b.t>>2&1;b.rot*=.8;if(r<5||b.t-b.b0>120){b.st='live';b.rot=0;}else{b.x+=u/r*Math.min(r,5);b.y+=v/r*Math.min(r,5);}return;}
     if(b.st==='see'){if(!b.g++)b.calm=d.slow>=K.still;b.left=dx<0;b.rot*=.8;b.fr=1;if(b.g>=(b.shy?11:6)||b.first){b.st='go';b.g=0;Sfx('swing',{r:b.shy?1.05:1.5,v:.45});}return;}
     if(b.first||b.next){if(b.late>0){b.late--;return;}if(d.plunged&&(d.st==='dive')&&(!b.next||d.chain.length&&d.fresh>K.fresh)){b.st='go';b.g=0;return;}}
     const fresh=K.fresh*(d.boil?1.5:1),play=d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.chain.length||b.first)&&d.chain.length<d.most;
@@ -156,32 +159,23 @@ const Dive={
       if(b.mind>.1){this.think(d,b,b.mind);return;}}
     this.day(d,b);},
   /** Two big ones never end up on top of each other: you couldn't tell who is who */
-  apart(d){const B=d.bugs;for(let i=0;i<B.length;i++){const a=B[i];if(!a.shy||a.st!=='live')continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(!b.shy||b.st!=='live')continue;const x=b.x-a.x,y=b.y-a.y,w=(a.s+b.s)*25;if(Math.abs(x)>w||Math.abs(y)>w*.9)continue;const s=y>0||!y&&a.n<b.n?1:-1,v=1.5*(1-Math.abs(y)/(w*.9))+.4;for(const[q,k]of[[a,-s],[b,s]])if(!q.shelf&&!this.WALKS[q.k.live]&&!(q.mind>.3)){q.y+=k*v;if(!q.stem||q.k.live!=='climb')q.hy=clamp(q.hy+k*v,30,d.deep-40);}}}},
+  apart(d){const B=d.bugs;for(let i=0;i<B.length;i++){const a=B[i];if(!a.shy||a.st!=='live')continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(!b.shy||b.st!=='live')continue;const x=b.x-a.x,y=b.y-a.y,w=(a.s+b.s)*25;if(Math.abs(x)>w||Math.abs(y)>w*.9)continue;const s=y>0||!y&&a.n<b.n?1:-1,v=1.5*(1-Math.abs(y)/(w*.9))+.4;for(const[q,k]of[[a,-s],[b,s]])if(!q.shelf&&!q.k.back&&!this.WALKS[q.k.live]&&!(q.mind>.3)){q.y+=k*v;if(!q.stem||q.k.live!=='climb')q.hy=clamp(q.hy+k*v,30,d.deep-40);}}}},
   /** What they do all day (LIVE): for them the crumb is what they look at, and whoever lives on a shelf stays on it */
   day(d,b){const T=d.T;d.T=d.eye;d.on=b;(LIVE[b.k.live]||LIVE.row).call(LIVE,b,d);d.T=T;d.on=null;if(b.shelf){if(b.x<b.shelf.l+34)b.left=false;if(b.x>b.shelf.r-34)b.left=true;b.x=clamp(b.x,b.shelf.l+20,b.shelf.r-20);return;}
-    if(b.y<90&&b.x<210&&b.k.live!=='climb'&&b.k.live!=='leaf'){b.x+=2;b.hx=Math.max(b.hx,210);b.left=false;}   // not into the bank you stand on
-    if(b.fl>0)b.x+=(b.x>d.x?1:-1)*b.fl*.22;else if(b.shy&&!b.stem&&Math.abs(b.x-d.x)<86&&b.k.live!=='fetch')b.x+=(b.x>d.x?1:-1)*.7;},   // big ones keep to the side, so that you see your string
+    if(b.y<90&&b.x<210&&!this.settled(b)){b.x+=2;b.hx=Math.max(b.hx,210);b.left=false;}   // not into the bank you stand on
+    if(b.fl>0)b.x+=(b.x>d.x?1:-1)*b.fl*.22;else if(b.shy&&!this.settled(b)&&Math.abs(b.x-d.x)<86&&b.k.live!=='fetch')b.x+=(b.x>d.x?1:-1)*.7;},   // big ones keep to the side, so that you see your string
   /** Making up its mind, k from 0 to 1: turns to the crumb, comes a little closer, stretches, trembles. Below 0: no. It turns away */
-  think(d,b,k){b.t++;const s=b.x>d.x?1:-1;if(b.k.think){b.k.think(b,d,k);}
-    else if(k<0){b.left=s<0;b.x=clamp(b.x+s*(1+k)*1.6,60,GW-60);b.rot=Math.sin(k*9)*.16;b.fr=b.t>>3&1;if(!b.stem&&!b.shelf)b.y+=.5;}
-    else{b.left=s>0;const to=d.x+s*(108-k*34+b.s*8);if(!b.shelf)b.x+=(to-b.x)*.05;else b.x+=clamp(to-b.x,-1.2,1.2)*k;if(!b.shelf)b.y+=clamp((d.y-b.y)*.03*k,-1.3,1.3);b.rot+=(clamp(d.y-b.y,-30,30)/-60*k*(b.left?1:-1)*(b.left?1:-1)-b.rot)*.1;b.fr=k>.55?b.t>>2&1:b.t>>4&1;if(k>.7)b.x+=Math.sin(b.t*1.5)*1.3;}
-    b.hx=b.stem?b.hx:clamp(b.x,90,GW-90);if(!b.stem&&!b.shelf&&b.k.live!=='hang')b.hy=clamp(b.y,d.deep*b.k.at[0],d.deep*b.k.at[1]);},
+  think(d,b,k){b.t++;const s=b.x>d.x?1:-1;b.k.think(b,d,k);
+    if(this.settled(b))return;b.hx=clamp(b.x,90,GW-90);if(b.k.live!=='hang')b.hy=clamp(b.y,d.deep*b.k.at[0],d.deep*b.k.at[1]);},
   /** Off it goes. It swims for the crumb, and whatever part of the string it gets hold of first will do: from there it climbs down to the last one */
   goes(d,b){b.g++;if(b.late>0){b.late--;b.y-=.6;return;}const c=d.chain,x=d.x,y=c.length?clamp(b.y,d.y,Math.max(d.y,d.T.y-10)):d.y,dx=x-b.x,dy=y-b.y,r=Math.hypot(dx,dy)||1,jet=b.k.live==='jet',v=jet?8:Math.min(7.5,Math.max(b.k.go||3,b.first?3.4:b.shy?5:3.8)*Math.min(1.3,.3+b.g*.09)+Math.max(0,b.g-26)*.1);
     b.x+=dx/r*Math.min(r,v);b.y+=dy/r*Math.min(r,v)+(c.length?0:Math.min(0,d.vy)*.8);if(b.k.live==='spin'){b.x+=Math.cos(b.t*.4)*2.4;b.y+=Math.sin(b.t*.4)*2.4;}if(Math.abs(dx)>6)b.left=dx<0;b.rot+=(clamp(dy/r,-1,1)*(b.left?-.4:.4)-b.rot)*.2;b.fr=b.t>>2&1;if(jet||b.shy&&b.g%3===0)d.puff(b.x-Math.sign(dx)*24,b.y,1);
-    if(d.st!=='dive'&&d.st!=='yank'){if(d.st!=='up'||b.g>60)b.st='live';}
-    if(r<22+b.s*6&&(d.st==='dive'||d.st==='yank'&&!d.ring.done||d.st==='up'&&b.first)){if(d.chain.length>=d.most){b.st='live';b.cool=99;return;}this.join(d,b);return;}
-    if(!b.first&&b.g>75){b.st='live';b.cool=60;b.mind=b.shy?-1:0;}},
+    if(d.st!=='dive'&&d.st!=='yank'){if(d.st!=='up'||b.g>60)this.rest(b);}
+    if(r<22+b.s*6&&(d.st==='dive'||d.st==='yank'&&!d.ring.done||d.st==='up'&&b.first)){if(d.chain.length>=d.most){this.rest(b);b.cool=99;return;}this.join(d,b);return;}
+    if(!b.first&&b.g>75){this.rest(b);b.cool=60;b.mind=b.shy?-1:0;}},
+  /** Never mind. Whoever has a place of its own goes back there, everybody else just goes on */
+  rest(b){b.st=this.settled(b)?'back':'live';b.b0=b.t;},
 
-  // ═════════════ TROUBLE: ONE THING IN A DIVE, YOU SEE IT COMING, AND ONLY THE LAST ONE IS EVER IN DANGER ═════════════
-  /** Whoever is at home here (GUARDS). He takes his time to say so: at least 48 frames, and he looks where he will go from the 20th on */
-  guards(d,g){const G_=GUARDS[d.L.guard],need=48;if(g.done&&g.st==='home'&&g.t>400)g.cool=99;if(d.y<150||d.hush||d.chain.length<2)g.cool=Math.max(g.cool,8);if(g.st==='tell'){if(++g.told<need)g.t=Math.min(g.t,(G_.tell||30)-3);}else if(g.st==='home')g.told=0;if(g.st==='rush')g.done=true;else if(g.done)g.cool=99;G_.step(g,d);},
-  /** A duck: a belly, two feet, and off to the side now and then the other end, which looks at your last one for almost a second before it does anything about it. Come up, or stay down: it has only that much neck. Once in a dive, and never when you are nearly home */
-  duck(d,u){u.t++;if(u.st==='gone')return;u.x+=Math.sin(u.t*.017)*.25;const play=d.st==='dive'&&d.plunged&&d.y>78&&d.chain.length>1&&!d.hush,T=d.T;u.hx=u.hx||u.x-88;let k=0;
-    if(u.st==='swim'){if(play&&T.y<330&&T.y>120&&d.y<300){u.st='look';u.saw=0;Sfx('drip',{r:.7});}}
-    else if(u.st==='look'){k=1;u.f=u.saw>34?1:0;if(!play||T.y>350){u.st='done';}else if(T.y<300&&u.k>.8&&++u.saw===8)Sfx('honk',{r:1.6,v:.5});else if(u.saw>=52){u.st='snap';u.s=0;Sfx('swing',{r:.8});}}
-    else if(u.st==='snap'){k=1;u.s++;const c=d.chain[d.chain.length-1];if(u.s===9){if(play&&c&&T.y<310){Sfx('chomp');Fx.shake(3,10);d.stop=5;d.puff(T.x,T.y,8);d.sv+=.07;this.drop(d,-1);}u.f=2;}if(u.s>34){u.st='done';u.f=0;}}
-    u.k+=clamp(k-u.k,-.05,.06);const want=u.st==='snap'&&u.s<16?[T.x+34,Math.min(290,T.y-6)]:[u.x-92,u.st==='look'?clamp(T.y-60,70,170):90],e=u.st==='snap'?.32:.08;u.hx+=(want[0]-u.hx)*e;u.hy=(u.hy===undefined?80:u.hy)+(want[1]-(u.hy===undefined?80:u.hy))*e;},
 
   // ═════════════ THE TOP ═════════════
   /** The ring closes around everybody, once. With "Timing hits" off it waits for you */
