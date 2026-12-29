@@ -28,7 +28,7 @@ Scenes.register('dive',{
   // ── out of the water, and onto the card ──
   /** Where everybody is going to sit: [x,y,w,h] on the screen */
   tiles(n){const c=n<=3?n:n<=8?Math.ceil(n/2):Math.ceil(n/3),r=Math.ceil(n/c),w=Math.floor(Math.min(n===1?260:196,(456-(c-1)*8)/c)),h=Math.floor(Math.min(n===1?250:226,(302-(r-1)*8)/r)),y0=60+(302-(h*r+8*(r-1)))/2,out=[];for(let i=0;i<n;i++){const q=i/c|0,k=q===r-1?n-c*q:c;out.push([Math.round(GW/2-(k*w+(k-1)*8)/2+(i-q*c)*(w+8)),Math.round(y0+q*(h+8)),w,h]);}return out;},
-  burst(){const d=this.d,L=this.log,N=d.chain.length,T_=this.tiles(N);d.camOut=d.cam;this.spray(GW/2,34,6);this.gap=N>8?6:N>5?8:10;let big={};
+  burst(){const d=this.d,L=this.log,N=d.chain.length,T_=this.tiles(N);d.camOut=d.cam;this.spray(GW/2,34,6);this.gap=N>8?5:N>5?7:9;let big={};
     this.rows=d.chain.map((c,i)=>{const g=L.got[c.w.id]||{n:0,best:0},bug=c.w.k==='bug',seen=!!big[c.w.id],best=Math.max(g.best||0,big[c.w.id]||0),q={c,t:-(8+i*this.gap),r:T_[i],bug,sx:c.X,sy:c.Y,rot:c.rot,flip:c.flip,tag:''};if(bug){if(!g.n&&!seen)q.tag='NEW';else if(c.mm>best&&(g.n>2||c.w.giant))q.tag='BIGGEST';big[c.w.id]=Math.max(best,c.mm);}else if(c.w.k==='thing'&&!L.things[c.w.id])q.tag='NEW';return q;});this.T=0;this.low=Math.max(...d.chain.map(c=>c.ty||c.Y));this.most=Math.max(1,...this.rows.map(q=>q.c.mm||0));},
   flying(){const d=this.d;d.ot++;this.T++;d.t++;if(this.T%3===0&&this.T<this.rows.length*this.gap+8)this.spray(GW/2,6,4);
     d.cam+=(-268-d.cam)*.16;for(const p of d.parts){p.t++;if(p.k==='b')p.y-=p.v;else if(p.k==='d'){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;if(p.y>4&&p.vy>0)p.t=999;}}d.parts=d.parts.filter(p=>p.t<160);d.pops.length=0;
