@@ -22,9 +22,9 @@ function page(){const R=(a,b)=>a+Math.random()*(b-a),P=p=>Math.random()<p,G=()=>
       if(d.st!=='dive'||!d.plunged||d.t<s.re)return{v:0};const v=s.v*wob(d);
       if(!d.chain.length&&d.t<150)return{v:name==='clumsy'?v:0};     // it waits for the first one
       if(m.g==='tell'){if(see.g===undefined)see.g=P(s.tell);if(see.g)return{v};}
-      if(m.big==='eyes'){if(see.e===undefined)see.e=P(s.eyes)?R(...s.hold):0;if(see.e-->0)return{v:0};}
+      if(m.big==='eyes'){if(see.e===undefined)see.e=P(s.eyes)?R(...s.hold):0;return{v:see.e-->0?0:v};}
       if(dig&&d.life<d.all*.72)dig=false;if(dig){const t=m.b.find(b=>b.lie&&b.y>y-30);if(!t)dig=false;else return{v:0};}
-      if(goal){const b=m.b.find(b=>b.n===goal);if(!b||b.st==='on'||b.no||d.t-t0>s.pat+(name==='good'&&d.fresh<.14?20:0)&&b.st==='live'||b.y>y+70)goal=null;else{const to=b.y+off,e=y-to;if(e>8)t0=d.t;if(d.fresh<.2&&e>-40)return{v:s.v*.5};return{v:e>8?Math.min(v,.5+e*.035):0};}}
+      if(goal){const b=m.b.find(b=>b.n===goal);if(!b||b.st==='on'||b.no||d.t-t0>s.pat+(name==='good'&&d.fresh<.3?20:0)&&b.st==='live'||b.y>y+70)goal=null;else{const to=b.y+off,e=y-to;if(e>8)t0=d.t;if(d.fresh<.2&&e>-40)return{v:s.v*.5};return{v:e>8?Math.min(v,.5+e*.035):0};}}
       const next=m.b.filter(b=>!b.lie&&b.st==='live'&&!b.no&&!mind[b.n]&&b.y<y+14&&b.y>y-105).sort((a,b)=>b.y-a.y);for(const b of next){mind[b.n]=1;if(P(b.shy?s.will:s.wrong)){goal=b.n;t0=d.t;off=G()*s.off+6;break;}}
       return{v};};}};}
 module.exports={page,NAMES};
