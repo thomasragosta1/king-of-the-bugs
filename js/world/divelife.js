@@ -50,7 +50,7 @@ const LIVES={
   bellspider:{at:[.28,.86],live:'home',see:[118,56],go:2.7,need:18,back:'bell',yes:'tap',no:'home',hang:'silver'},   // comes out of its bubble on a thread
   diver:{at:[.22,.95],live:'fetch',see:[140,62],go:3.7,yes:'nose',no:'air',hang:'tank'},                       // up for a bubble of air, down with it, up for a bubble of air
   drainfly:{at:[.02,.4],live:'flutter',see:[105,54],go:2.4,yes:'preen',no:'shake',hang:'flap'},                // so hairy that it can't get wet
-  cockroach:{at:[.1,.9],live:'scurry',see:[130,50],go:3.9,yes:'feel',no:'bolt',hang:'run'},                    // half an hour without a breath. It isn't in a hurry, it just looks like it
+  cockroach:{at:[.1,.9],live:'scurry',see:[130,50],go:3.9,yes:'feel',no:'bolt',hang:'run'},                    // up to half an hour without a breath. It isn't in a hurry, it just looks like it
   // ── further down ──
   larva:{at:[.4,.98],live:'jet',see:[190,40],go:7,need:12,yes:'aim',no:'settle',hang:'puffs'},                 // sits, aims, and shoots straight across. Be there when it comes by
   waterbug:{at:[.56,.97],live:'lurk',see:[120,76],go:1.9,yes:'open',no:'dead',hang:'dead'},                    // big, slow, and very interested. Wait for it
@@ -180,14 +180,14 @@ const ACT={
   spot(p,k,b,d,t){const w=t%30;p.x=w<6?-w*(1+k):-6*(1+k)*(1-(w-6)/24);p.fr=w<6?t&1:0;p.y=w<6?-1:0;p.sy=w>8?1.04:1;},
   blur(p,k,b,d,t){p.sx=-1.25;p.x=b.no<5?0:ease.in(k)*70;p.a=b.no<5?1:1-k*.8;p.fr=t&1;if(b.no%3===0)d.puff(b.x+(b.left?k*60:-k*60),b.y+16,1);},
   /** It turns around once, all the way, and remembers what everything looks like from here */
-  turnabout(p,k,b,d,t){const w=t%36;p.sx=Math.cos(w/36*Math.PI*2);if(Math.abs(p.sx)<.34)p.sx=.34;p.fr=t>>1&1;p.y=-k*2;},
+  turnabout(p,k,b,d,t){const w=t%36;const c=Math.cos(w/36*Math.PI*2);p.sx=Math.sign(c||1)*Math.max(.55,Math.min(1,Math.abs(c)*1.5));p.fr=t>>1&1;p.y=-k*2;},
   homeward(p,k,b,d,t){p.sx=-1;p.x=ease.in(k)*60;p.fr=t&1;p.a=1-Math.max(0,k-.7)*2;},
   load2(p,k,b,d,t){const w=t%24;p.r=w<7?k*.3:-k*.1;p.y=w<7?-3*k:2*k;p.fr=w<7?1:0;if(w===6)d.puff(b.x+(b.left?-16:16),b.y-10,2);},
   bury(p,k,b,d,t){p.x=ease.inOut(k)*12;p.y=k*17;p.a=1-k*.65;p.r=wave(t,.9,.08);p.fr=t>>1&1;p.sx=.96;if(b.no%4===0)d.puff(b.x,b.y+12,2);},
   backward(p,k,b,d,t){p.x=t%20*.35;p.r=wave(t,.25,.1);p.fr=t%20<10?1:0;},
   bow(p,k,b,d,t){p.r=-k*.3;p.y=k*2;p.fr=t%26<8?1:0;},
   /** Head down, behind up, and a smell comes out of it. Nobody comes closer */
-  headstand(p,k,b,d,t){const q=p.on?clamp(Math.sin(t*.04)*3,0,1):ease.out(k);p.r=-q*(p.on?.35:1.05);p.y=p.on?0:-q*11;p.fr=0;if(q>.8&&t%12===0)d.puff((p.on?b.tx:b.x+(b.left?14:-14))||b.x,(p.on?b.ty:b.y-26)||b.y,1);},
+  headstand(p,k,b,d,t){const q=p.on?clamp(Math.sin(t*.04)*3,0,1):ease.out(k);p.r=-q*(p.on?.35:1.05);p.y=p.on?0:-q*6;p.fr=0;if(q>.8&&t%12===0)d.puff((p.on?b.tx:b.x+(b.left?14:-14))||b.x,(p.on?b.ty:b.y-26)||b.y,1);},
   /** On top of the ball it turns around and looks at the sky, to know where straight ahead is */
   atop(p,k,b,d,t){p.y=-k*8;p.r=wave(t,.16,.22);p.fr=t>>3&1;p.sx=k>.5&&t%48<24?-1:1;},
   push(p,k,b,d,t){p.x=k*26;p.r=k*.35;p.y=t%8<4?0:-1;p.fr=t>>2&1;},
@@ -195,8 +195,8 @@ const ACT={
   ajar(p,k,b,d,t){p.sy=.5+k*.5;p.y=(1-k)*14;p.fr=k>.7&&t%20<5?1:0;p.a=.6+k*.4;},
   slam(p,k,b,d,t){p.sy=b.no<4?1-b.no*.2:.22;p.y=b.no<4?b.no*5:21;p.x=b.no<12?wave(b.no,2.4,1.6):0;p.fr=0;p.a=b.no<4?1:.9;if(b.no===4){Sfx('thud',{r:1.8,v:.5});d.puff(b.x,b.y+12,3);}},
   ajar2(p,k,b,d,t){const w=t%90;p.sy=w<12?.72:1;p.fr=w>40&&w<52?1:0;p.r=wave(t,.09,.08);},
-  tail(p,k,b,d,t){const w=t%Math.max(14,34-k*18|0);p.r=w<5?-.16:0;p.y=w<5?-2:0;p.fr=w<9?1:0;p.x=p.on?0:-k*3;},
-  pinch(p,k,b,d,t){p.x=k*14;p.fr=b.no<20&&b.no%8<4?1:0;p.r=k*.16;p.sy=1+k*.06;},
+  tail(p,k,b,d,t){const w=t%Math.max(14,34-k*18|0);p.r=(w<5?-.24:0)-(p.on?0:k*.12);p.y=w<5?-3:0;p.fr=w<9?1:0;p.x=(p.on?0:-k*5)-(w<5?5:0);},
+  pinch(p,k,b,d,t){p.x=k*22;p.fr=b.no%8<4?1:0;p.r=k*.22;p.sy=1+k*.06;},
   raise(p,k,b,d,t){p.r=k*.3;p.x=t&2?-1:1;p.y=-k*4;p.fr=t>>1&1;},
   shade(p,k,b,d,t){p.sx=-1;p.x=ease.in(k)*52;p.y=t&1;p.fr=t&1;p.a=1-Math.max(0,k-.5)*1.5;},
   shovel(p,k,b,d,t){const w=t%14;p.x=w<6?-w*.9:-5.4+(w-6)*.7;p.fr=w<6?1:0;p.r=wave(t,.45,.06);if(!p.on&&w===5)d.puff(b.x+(b.left?-22:22),b.y+4,1);},
@@ -275,16 +275,16 @@ const BACKS={
 //   .warm(L)                 a list of functions. Each paints one picture for later
 // They need from d: st, t, y, deep, chain (each with X,Y,tx,ty), T, calm, bump(x,y,rx,ry), puff(x,y,n), ringAt(x), L. They leave d.trouble=g while something is going on.
 // The rule is the same for all of them (rule):
-//   · only while you play, never when timing is off, never with less than two on the chain, never when the crumb is close to the surface (110)
+//   · only while you play, never when timing is off, never with less than two on the chain, never when the crumb is close to the surface (110, for a duck 78)
 //   · never two at a time · you see it for at least 45 frames before anything can touch you · where it's going to be doesn't change after half of that
-//   · it only ever takes the last one, and that one tumbles down and can be caught again
+//   · it only ever takes the last one, and that one tumbles down and can be caught again. Then it's happy for the rest of the dive. It tries twice at most
 //   · up is a way out, and so is down
 const GUARDS={
-  rule:(g,d)=>d.st==='dive'&&!d.calm&&Opts.timing&&d.chain.length>1&&d.y>110&&!(g.cool>0)&&d.t>90&&(!d.trouble||d.trouble===g),
-  on(g,d,st){g.st=st;g.t=0;if(st==='home'){if(d.trouble===g)d.trouble=null;}else d.trouble=g;if(st==='tell'){Sfx('deny',{r:1.3});d.guardSaw=true;}},
+  rule:(g,d)=>d.st==='dive'&&!d.calm&&Opts.timing&&d.chain.length>1&&d.y>(g.near||110)&&!(g.cool>0)&&d.t>90&&!g.had&&(g.tries||0)<2&&(!d.trouble||d.trouble===g),
+  on(g,d,st){g.st=st;g.t=0;if(st==='home'){if(d.trouble===g)d.trouble=null;}else d.trouble=g;if(st==='tell'){g.tries=(g.tries||0)+1;Sfx('deny',{r:1.3});d.guardSaw=true;}},
   /** Is the end of the last one here? */
   last(d,x,y,rx,ry){const c=d.chain[d.chain.length-1];return !!c&&d.st==='dive'&&[.6,.95].some(k=>Math.abs(lerp(c.X,c.tx,k)-x)<rx&&Math.abs(lerp(c.Y,c.ty,k)-y)<ry);},
-  base:(d,o)=>{const s=chance(.5)?-1:1;return Object.assign({st:'home',side:s,home:s,x:s<0?84:GW-84,y:0,hy:d.deep*rnd(.44,.54),t:rint(0,99),f:0,cool:0,proud:0,shake:0,left:s>0},o);},
+  base:(d,o)=>{const s=chance(.5)?-1:1;return Object.assign({mk:true,st:'home',side:s,home:s,x:s<0?84:GW-84,y:0,hy:d.deep*rnd(.44,.54),t:rint(0,99),f:0,cool:0,proud:0,shake:0,left:s>0},o);},
   /** ! */
   bang(x,y,t,z=44){const k=t<8?1.6-t*.075:1;TO('!',clamp(x,30,GW-30),y,Math.round(z*k),'#ff7058','center','bold','#12203a',3);},
   /** Where it's going to be */
@@ -294,8 +294,8 @@ const GUARDS={
   /** Something that sticks out of the wall on its side */
   wall(im,side,y,x=0){X.save();if(side>0){X.translate(GW,0);X.scale(-1,1);}X.drawImage(im,x,Math.round(y),im.width*2,im.height*2);X.restore();},
 };
-const GUARD={w:64,h:44,make(d){return GUARDS.base(d,{y:0});},born(g,d){if(!g.mk){const h=this.make(d);for(const k in h)if(g[k]===undefined||k==='x'||k==='y'||k==='hy'&&!g.hy)g[k]=h[k];if(!g.y)g.y=g.hy;g.mk=true;}},back(){},draw(g,d,cam){const y=g.y-cam;if(y<-80||y>GH+80)return;GUARDS.put(this.pic(g.f),g.x+(g.shake||0),y,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-46,g.t);},warm(){return[0,1,2,3].map(i=>()=>this.pic(i));}};
-const guard=(id,o)=>{GUARDS[id]=Object.assign({},GUARD,o);const s=o.step;GUARDS[id].step=function(g,d){this.born(g,d);g.t++;if(g.cool>0)g.cool--;s.call(this,g,d);};};
+const GUARD={w:64,h:44,make(d){return GUARDS.base(d,{y:0});},born(g,d){if(!g.mk){const hy=g.hy;Object.assign(g,this.make(d),hy?{hy}:null);}if(!g.y)g.y=g.hy;},back(){},draw(g,d,cam){const y=g.y-cam;if(y<-80||y>GH+80)return;GUARDS.put(this.pic(g.f),g.x+(g.shake||0),y,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-46,g.t);},warm(){return[0,1,2,3].map(i=>()=>this.pic(i));}};
+const guard=(id,o)=>{GUARDS[id]=Object.assign({},GUARD,o);const s=o.step;GUARDS[id].step=function(g,d){this.born(g,d);g.t++;if(g.cool>0)g.cool--;const n=d.chain.length;s.call(this,g,d);if(d.chain.length<n)g.had=true;};};
 
 /** The stickleback. The father builds the nest, and guards it, and would take on a duck. He comes straight across, at the height where the last one hung. Roll up, or go on down: he can't turn */
 guard('stickle',{pic:f=>DiveArt.stickle(f),tell:52,v:8.2,make(d){return GUARDS.base(d);},
@@ -313,7 +313,7 @@ const newt=ax=>({w:76,h:44,pic:f=>DiveArt.newt(f,ax),tell:54,make(d){return GUAR
   step(g,d){const T=d.T,G_=GUARDS,out=g.home<0?1:-1,at=g.home<0?84:GW-84;
     if(g.st==='home'){g.x+=(at+Math.sin(g.t*.013)*18-g.x)*.05;g.left=g.home>0;if(g.back_>0){g.back_--;g.left=!g.left;}g.y+=(g.hy-g.y)*.06;g.f=g.t%90<40?g.t>>3&1:0;const near=Math.abs(T.y-g.y)<84&&G_.rule(g,d);g.n=near?(g.n||0)+1:Math.max(0,(g.n||0)-2);if(g.n>26){g.n=0;G_.on(g,d,'tell');}}
     else if(g.st==='tell'){g.left=g.home>0;g.f=2;if(g.t<26)g.y+=clamp(T.y-g.y,-2.6,2.6);g.x+=out*.5;if(d.st!=='dive'||g.t<26&&Math.abs(T.y-g.y)>110){G_.on(g,d,'home');g.cool=50;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('swing',{r:.7});}}
-    else{g.f=g.t<20?3:g.t>>3&1;g.x+=g.t<16?out*8.6*(1-g.t/22):g.t<30?0:-out*3;const x=g.x+out*46;if(!g.hit&&g.t<20&&G_.last(d,x,g.y,40,26))g.hit=d.bump(x,g.y,40,26);if(g.t===30)g.back_=30;if(g.t>30)g.left=g.home<0;if(g.t>54){G_.on(g,d,'home');g.cool=g.hit?320:170;}}},
+    else{g.f=g.t<20?3:g.t>>3&1;g.x+=g.t<16?out*8.6*(1-g.t/22):g.t<30?0:-out*3;const x=g.x+out*46;if(!g.hit&&g.t<20&&G_.last(d,x,g.y,40,19))g.hit=d.bump(x,g.y,40,19);if(g.t===30)g.back_=30;if(g.t>30)g.left=g.home<0;if(g.t>54){G_.on(g,d,'home');g.cool=g.hit?320:170;}}},
   draw(g,d,cam){const y=g.y-cam,s=g.home<0?1:-1;if(y<-80||y>GH+80)return;if(g.st==='tell'&&g.t>16)GUARDS.dots(k=>[g.x+s*(60+k*110),y],5,g.t);GUARDS.put(this.pic(g.f),g.x,y,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-46,g.t);}});
 guard('newt',newt(false));guard('axolotl',newt(true));
 
@@ -323,9 +323,9 @@ guard('crayfish',{w:84,h:48,pic(f){return DiveArt.crayfish(f,DiveArt.now&&DiveAr
   path(g,k){return[lerp(g.x0,g.home<0?GW+90:-90,k),g.y0-Math.sin(k*Math.PI*.8)*g.up];},
   step(g,d){const T=d.T,G_=GUARDS,at=g.home<0?108:GW-108;
     if(g.st==='home'){g.x+=(at+Math.sin(g.t*.02)*14-g.x)*.06;g.y+=(g.hy-g.y)*.1;g.left=g.home>0;g.f=g.t%100<60?g.t>>3&1:0;if(Math.abs(T.y-g.y)<120&&T.y<g.y+50&&G_.rule(g,d))G_.on(g,d,'tell');}
-    else if(g.st==='tell'){g.f=2;g.left=g.t<20?g.home>0:g.home<0;if(g.t<=26){g.x0=g.x;g.y0=g.y;g.up=clamp(g.y-T.y,0,110)/.94;}if(d.st!=='dive'||g.t<26&&Math.abs(T.y-g.y)>170){G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('whoosh',{r:.9});}}
+    else if(g.st==='tell'){g.f=2;g.left=g.t<20?g.home>0:g.home<0;if(g.t<=26){g.x0=g.x;g.y0=g.y;g.up=clamp(g.y-T.y,-50,110)/.94;}if(d.st!=='dive'||g.t<26&&Math.abs(T.y-g.y)>170){G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('whoosh',{r:.9});}}
     else if(g.back_){g.f=g.t>>2&1;g.x+=g.home<0?1.6:-1.6;g.left=g.home>0;if(g.home<0?g.x>=at:g.x<=at){g.back_=false;G_.on(g,d,'home');g.cool=g.hit?260:120;}}
-    else{g.f=3;const k=g.t/44;[g.x,g.y]=this.path(g,k);if(g.t%3===0)d.puff(g.x,g.y,2);if(!g.hit&&G_.last(d,g.x,g.y,44,28))g.hit=d.bump(g.x,g.y,44,28);if(k>=1){g.back_=true;g.x=g.home<0?-70:GW+70;g.y=g.hy;if(d.trouble===g)d.trouble=null;}}},
+    else{g.f=3;const k=g.t/44;[g.x,g.y]=this.path(g,k);if(g.t%3===0)d.puff(g.x,g.y,2);if(!g.hit&&G_.last(d,g.x,g.y,44,20))g.hit=d.bump(g.x,g.y,44,20);if(k>=1){g.back_=true;g.x=g.home<0?-70:GW+70;g.y=g.hy;if(d.trouble===g)d.trouble=null;}}},
   draw(g,d,cam){const y=g.y-cam;if(g.st==='tell'&&g.t>14)GUARDS.dots(k=>{const[a,b]=this.path(g,.12+k*.7);return[a,b-cam];},8,g.t);if(y<-90||y>GH+90)return;GUARDS.put(this.pic(g.f),g.x,y,g.left,g.st==='rush'&&!g.back_?(g.home<0?-.3:.3):0);if(g.st==='tell')GUARDS.bang(g.x,y-48,g.t);}});
 
 /** Tadpoles, a whole school class of them. They come through slowly, and nibble at everything. It tickles. Whoever hangs there while they pass lets go */
@@ -358,7 +358,7 @@ guard('flinger',{w:60,h:46,pic:f=>DiveArt.flinger(f),tell:52,make(d){return GUAR
   step(g,d){const T=d.T,G_=GUARDS;g.x=g.home<0?74:GW-74;g.y=g.hy;g.left=g.home>0;
     if(g.st==='home'){g.f=g.t%110<20?g.t>>2&1:0;if(g.clod)g.clod=null;if(Math.abs(T.y-g.y)<150&&G_.rule(g,d))G_.on(g,d,'tell');}
     else if(g.st==='tell'){g.f=2;if(g.t<=24){g.tx=T.x;g.ty=T.y-8;}if(g.t%6===0)d.puff(g.x,g.y-34,1);if(d.st!=='dive'||g.t<24&&Math.abs(T.y-g.y)>210){G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('swing',{r:.9});}}
-    else{g.f=g.t<14?3:0;const k=g.t/26;g.clod=k<1.3?this.path(g,k):null;if(g.clod){const[x,y]=g.clod;if(!g.hit&&k>.75&&G_.last(d,x,y,30,28)){g.hit=d.bump(x,y,30,28);g.clod=null;d.puff(x,y,12);g.t=40;}}if(g.t>60){G_.on(g,d,'home');g.cool=g.hit?280:150;}}},
+    else{g.f=g.t<14?3:0;const k=g.t/26;g.clod=k<1.12?this.path(g,k):null;if(g.clod){const[x,y]=g.clod;if(!g.hit&&k>.98&&k<1.05&&G_.last(d,x,y,30,24)){g.hit=d.bump(x,y,30,24);g.clod=null;d.puff(x,y,12);g.t=40;}}if(g.t>60){G_.on(g,d,'home');g.cool=g.hit?280:150;}}},
   draw(g,d,cam){const y=g.y-cam;if(y>-90&&y<GH+90){GUARDS.put(this.pic(g.f),g.x,y-8,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-70,g.t);}if(g.st==='tell'&&g.t>14){GUARDS.dots(k=>{const[a,b]=this.path(g,k);return[a,b-cam];},7,g.t);X.strokeStyle='#ff7058';X.lineWidth=3;X.globalAlpha=.8;X.beginPath();X.arc(g.tx,g.ty-cam,24-Math.sin(g.t*.4)*3,0,7);X.stroke();X.globalAlpha=1;}if(g.st==='rush'&&g.clod)GUARDS.put(DiveArt.clod(),g.clod[0],g.clod[1]-cam,g.left,g.t*.3);},
   warm(){return[0,1,2,3].map(i=>()=>this.pic(i)).concat(()=>DiveArt.clod());}});
 
@@ -377,29 +377,29 @@ guard('robot',{w:56,h:52,pic:f=>DiveArt.robot(f),make(d){return GUARDS.base(d,{h
 const falling=(art,v,wide,rx,ry)=>({w:30,h:30,pic:f=>DiveArt[art](f*2),make(d){return GUARDS.base(d,{cool:70,x:-200});},
   path(g,y){return GW/2+g.side*Math.sin((y-g.cy)/g.w)*wide*clamp(y/70,0,1);},
   step(g,d){const G_=GUARDS;if(g.st==='home'){g.x=-200;if(g.cool<=0&&G_.rule(g,d)&&d.T.y>190){g.side=chance(.5)?1:-1;g.w=52;g.cy=d.T.y;g.y=Math.max(-20,Math.min(d.T.y-v*56-60,d.y-150));g.y0=g.y;G_.on(g,d,'tell');Sfx(art==='penny'?'coin':'drip',{r:.8});if(g.y<0)d.ringAt(this.path(g,0));}}
-    else{g.y+=v;g.x=this.path(g,g.y);if(g.st==='tell'&&g.t>=46)g.st='rush';if(!g.hit&&g.st==='rush'&&G_.last(d,g.x,g.y,rx,ry)){g.hit=d.bump(g.x,g.y,rx,ry);if(g.hit)g.side=-g.side*.4;}if(g.y>d.deep-14||g.y>g.cy+300){if(g.y>d.deep-20)Sfx(art==='penny'?'clang':'thud',{r:1.4,v:.3});G_.on(g,d,'home');g.cool=g.hit?280:200;g.hit=false;}}},
+    else{g.y+=v;g.x=this.path(g,g.y);if(g.st==='tell'&&g.t>=46)g.st='rush';if(!g.hit&&g.st==='rush'&&Math.abs(g.y-g.cy)<44&&G_.last(d,g.x,g.y,rx,ry)){g.hit=d.bump(g.x,g.y,rx,ry);if(g.hit)g.side=-g.side*.4;}if(g.y>d.deep-14||g.y>g.cy+300){if(g.y>d.deep-20)Sfx(art==='penny'?'clang':'thud',{r:1.4,v:.3});G_.on(g,d,'home');g.cool=g.hit?280:200;g.hit=false;}}},
   draw(g,d,cam){if(g.st==='home')return;const y=g.y-cam;if(g.t<150&&!g.hit)GUARDS.dots(k=>{const q=g.y+30+k*230;return[this.path(g,q),q-cam];},9,-g.t);if(y>-50&&y<GH+50)GUARDS.put(DiveArt[art](g.t>>2&7),g.x,y,true,Math.cos((g.y-g.cy)/g.w)*.5*g.side,art==='penny'?1.8:2);if(g.st==='tell')GUARDS.bang(clamp(g.x+44,30,GW-30),clamp(y,70,GH),g.t);},
   warm(){return[0,1,2,3,4,5,6,7].map(i=>()=>DiveArt[art](i));}});
 guard('coin',falling('penny',3.5,96,34,30));guard('leaf',falling('bit',2.6,104,42,28));
 
 /** A duck. Mostly you see its feet. Now and then it tips over, and then you see the other end, and its neck is longer than you'd think. It stays on its side, and only takes what comes close to its bill */
-guard('duck',{w:46,h:44,pic:f=>DiveArt.head(Math.min(2,f)),make(d){const x=GW/2+rint(150,168);return{mk:true,st:'home',x,y:0,hy:0,side:1,home:1,t:rint(0,99),k:0,f:0,cool:60,left:true,mx:x-44,my:150};},
+guard('duck',{w:46,h:44,pic:f=>DiveArt.head(Math.min(2,f)),make(d){const x=GW/2+rint(150,168);return{mk:true,st:'home',x,y:0,hy:0,side:1,home:1,t:rint(0,99),k:0,f:0,cool:60,left:true,near:78,mx:x-44,my:150};},
   step(g,d){const G_=GUARDS,T=d.T;g.x+=Math.sin(g.t*.017)*.2;g.k=clamp(g.k+(g.st==='home'?-.05:.045),0,1);
-    if(g.st==='home'){g.f=0;if(g.fed>0){g.fed--;g.f=2;}if(!(g.cool>0)&&T.y>120&&T.y<330&&G_.rule(g,d)){G_.on(g,d,'tell');Sfx('drip',{r:.7});}}
-    else if(g.st==='tell'){g.f=g.t>30?1:0;if(g.t<28)g.my=clamp(T.y,110,250);g.mx+=(GW/2+104-g.mx)*.2;if(d.st!=='dive'){G_.on(g,d,'home');g.cool=40;}else if(g.t>=56){G_.on(g,d,'rush');g.hit=false;}}
-    else{g.f=g.t<12?1:2;g.mx=GW/2+104-Math.sin(clamp(g.t/18,0,1)*Math.PI)*58;if(!g.hit&&g.t<16&&G_.last(d,g.mx-34,g.my,26,26)){g.hit=d.bump(g.mx-34,g.my,26,26);if(g.hit)Sfx('honk',{r:1.5});}if(g.t>20){G_.on(g,d,'home');g.cool=g.hit?300:190;g.fed=g.hit?60:0;}}},
+    if(g.st==='home'){g.f=0;if(g.fed>0){g.fed--;g.f=2;}if(!(g.cool>0)&&T.y>120&&T.y<300&&G_.rule(g,d)){G_.on(g,d,'tell');Sfx('drip',{r:.7});}}
+    else if(g.st==='tell'){g.f=g.t>30?1:0;if(g.t<28)g.my=clamp(T.y,110,290);g.mx+=(GW/2+104-g.mx)*.2;if(d.st!=='dive'){G_.on(g,d,'home');g.cool=40;}else if(g.t>=56){G_.on(g,d,'rush');g.hit=false;}}
+    else{g.f=g.t<12?1:2;g.mx=GW/2+104-Math.sin(clamp(g.t/18,0,1)*Math.PI)*58;if(!g.hit&&g.t<16&&G_.last(d,g.mx-34,g.my,26,20)){g.hit=d.bump(g.mx-34,g.my,26,20);if(g.hit)Sfx('honk',{r:1.5});}if(g.t>20){G_.on(g,d,'home');g.cool=g.hit?300:190;g.fed=g.hit?60:0;}}},
   draw(g,d,cam){const y=-cam;if(y<-330)return;const A=DiveArt,L=d.L,w=L.id==='safari'?['#a8a8a4','#ecece8']:['#12301c','#208860'];
     if(g.st==='gone'){g.g=(g.g||0)+1;const k=g.g;if(k<90){const im=A.back_(1,L);X.save();X.translate(Math.round(g.x+k*4.4),Math.round(y-70-k*k*.05-k*2.2));X.scale(-1,1);X.rotate(.32+Math.sin(k*.9)*.08);X.drawImage(im,-112,-60,224,120);X.restore();}return;}
     const bob=Math.round(Math.sin(g.t*.06)*3),ft=Math.sin(g.t*(g.k>.2?.5:.12))>0?1:0;if(y>0)X.drawImage(A.back_(g.k>.1?0:1,L),Math.round(g.x-112),y-118+bob,224,120);for(const[x,q]of[[-22,ft],[20,1-ft]])X.drawImage(A.foot(q),Math.round(g.x+x),y+58+bob,48,48);X.drawImage(A.duck(L),Math.round(g.x-104),y-2+bob,208,92);
     if(g.k>0){const hx=lerp(g.x-40,g.mx,g.k),hy=y+lerp(-60,g.my,ease.inOut(g.k)),im=A.head(g.f,L);X.save();X.beginPath();X.rect(0,y-2,GW,GH+400);X.clip();for(const[c,z]of[[w[0],34],[w[1],27]]){X.strokeStyle=c;X.lineWidth=z;X.lineCap='round';X.beginPath();X.moveTo(g.x-30,y+20);X.quadraticCurveTo(g.x+18,(y+hy)/2,hx+14,hy+4);X.stroke();}X.drawImage(im,Math.round(hx-46),Math.round(hy-34),92,88);X.restore();if(g.st==='tell'){GUARDS.bang(hx+34,hy-34,g.t);}}},
   warm(L){return[()=>DiveArt.duck(L),()=>DiveArt.back_(0,L),()=>DiveArt.back_(1,L),()=>DiveArt.foot(0),()=>DiveArt.foot(1),()=>DiveArt.head(0,L),()=>DiveArt.head(1,L),()=>DiveArt.head(2,L)];}});
 
-/** A pigeon at the edge of the fountain. It has no teeth to bite off a piece of bun, so it shakes the bun until there are pieces. They land in the water. The last one on your chain likes bun, too, and lets go when one sinks past right in front of it */
+/** A pigeon at the edge of the fountain. It has no teeth to bite off a piece of bun, so it shakes the bun until there are pieces. They land in the water. The last one on your chain likes bun, too, and lets go when one sinks along right in front of it. Here only up helps */
 guard('pigeon',{w:72,h:64,pic:f=>DiveArt.pigeon(f),make(d){return{mk:true,st:'home',x:GW-76,y:0,hy:0,side:1,home:1,t:rint(0,99),f:0,cool:90,left:true,bits:[]};},
   step(g,d){const G_=GUARDS;if(!g.bits)g.bits=[];
     if(g.st==='home'){g.f=g.t%70<20?1:0;if(!(g.cool>0)&&d.T.y>150&&G_.rule(g,d)){G_.on(g,d,'tell');Sfx('blip',{r:.6});}}
     else if(g.st==='tell'){g.f=2+(g.t>>2&1);if(g.t===30||g.t===38||g.t===46){const n=g.bits.length;g.bits.push({x:GW/2+[62,-58,96][n%3]+rnd(-8,8),y:Math.max(-6,d.cam-20-n*30),k:n&1,a:rnd(6)});Sfx('drip',{r:1.2,v:.5});d.ringAt(g.bits[n].x);}if(g.t>=54){G_.on(g,d,'rush');g.n=0;}}
-    else{g.f=0;const c=d.chain[d.chain.length-1];let on=false;for(const q of g.bits){q.y+=2.1;q.x+=Math.sin(q.y*.03+q.a)*.9;if(c&&d.st==='dive'&&Math.abs(q.y-c.ty)<30&&Math.abs(q.x-c.tx)<96)on=q;}g.n=on?g.n+1:Math.max(0,g.n-1);g.eye=on;if(g.n>13&&d.chain.length>1){d.bump(c.tx,c.ty,50,40);on.y=9999;g.n=0;for(const q of g.bits)q.done=true;}g.bits=g.bits.filter(q=>q.y<d.deep-20&&q.y<d.cam+GH+120);if(!g.bits.length){G_.on(g,d,'home');g.cool=240;}}},
+    else{g.f=0;const c=d.chain[d.chain.length-1];let on=false;for(const q of g.bits){q.y+=2.1;q.x+=Math.sin(q.y*.03+q.a)*.9;if(c&&d.st==='dive'&&Math.abs(q.y-c.ty)<30&&Math.abs(q.x-c.tx)<96)on=q;}g.n=on?g.n+1:Math.max(0,g.n-1);g.eye=on;if(g.n>13&&!g.had&&d.chain.length>1){d.bump(c.tx,c.ty,50,40);on.y=9999;g.n=0;for(const q of g.bits)q.done=true;}g.bits=g.bits.filter(q=>q.y<d.deep-20&&q.y<d.cam+GH+120);if(!g.bits.length){G_.on(g,d,'home');g.cool=240;}}},
   draw(g,d,cam){const y=-cam;if(y>-20){const s=DiveArt.sill(d.L);X.drawImage(s,GW-148,Math.round(y-22),148,44);GUARDS.put(this.pic(g.f),g.x,y-80+(g.f===1?2:0),true);}if(g.st==='tell')GUARDS.bang(GW-150,Math.max(60,y-90),g.t);for(const q of g.bits||[]){const v=q.y-cam;if(v>-30&&v<GH+30){GUARDS.put(DiveArt.crumbs(q.k),q.x,v,true,q.y*.02,2);if(g.st==='tell'||g.t<60)GUARDS.dots(k=>[q.x+Math.sin((q.y+k*150)*.03+q.a)*20,v+20+k*150],5,-g.t);}}
     if(g.eye){const c=d.chain[d.chain.length-1];if(c)GUARDS.bang(c.tx+30,c.ty-cam,g.n,34);}},
   warm(L){return[0,1,2,3].map(i=>()=>this.pic(i)).concat(()=>DiveArt.crumbs(0),()=>DiveArt.crumbs(1),()=>DiveArt.sill(L));}});
