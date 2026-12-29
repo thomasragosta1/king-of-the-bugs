@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────
 const Dive={
   /** turn: how many pixels one turn is worth with nobody on it · drag: how much less for each unit of weight · sink, heavy: how fast it goes down, and how much faster with weight · wait: frames before it starts to sink · calm: nobody takes a crumb that comes by faster than this · skin: turns that it takes to get out of the water · life: frames that a crumb lasts · press: what an A is worth, in turns */
-  K:{turn:150,drag:.12,sink:3,heavy:.07,fast:3.8,wait:7,pick:.16,calm:1.9,life:620,press:.22,notch:8,auto:6.4,reach:20,skin:.7},
+  K:{turn:150,drag:.12,sink:3,heavy:.07,fast:3.8,wait:7,pick:.16,calm:1.9,life:560,press:.22,notch:8,auto:6.4,reach:20,skin:.7},
   ID:0,
   look(w){const L=w.look||{hollow:'dark',lilyport:'salt',lily_boats:'salt',mossywoods:'clear',mosswick:'clear'}[w.id];return LOOKS[L]||LOOKS.pond;},
   /** Weight: a whirligig is .8, a giant water bug 3.5, a big one 8 */

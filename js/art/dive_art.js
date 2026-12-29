@@ -8,10 +8,10 @@
 // ─────────────────────────────────────────────────────────────
 /** deep: pixels from the surface to the bottom · tones: top to bottom · murk: how dark the edges get down there · weeds: [kind, how many] · mud: ramp of the bottom · bank: ramp of the earth on your side · guard, boss of the surface: who lives there (js/world/divelife.js) */
 const LOOKS={
-  pond:{deep:860,sky:['#6cc4ec','#9cdcf4','#ccf0f4'],hills:['#5ca890','#3c8868','#2c6c50'],tones:['#a4ecd8','#5cc8c0','#38a4a8','#2a8490','#206678','#184c62','#123850','#0c2640','#081830'],murk:.62,weeds:[['ribbon',5],['feather',4],['lily',3]],mud:'#6a5a44',bank:'#8a6040',grass:'#5cb050',guard:'stickle',top:'duck'},
-  dark:{deep:860,sky:['#443470','#684c8c','#b088b8'],hills:['#584078','#3c2c60','#281c48'],tones:['#a894d0','#7864b0','#584894','#443878','#342c62','#28224e','#1e1a3e','#16122e','#0e0a20'],murk:.7,weeds:[['feather',5],['lily',3],['ribbon',2]],mud:'#584868',bank:'#5c4468',grass:'#7c6890',guard:'stickle',top:null},
-  salt:{deep:980,sky:['#5cb8f0','#94d8f8','#d0f4f8'],hills:['#78b4c8','#4c90b0','#3c7898'],tones:['#98f0f0','#48c8e8','#2ca0dc','#247cc4','#1e5ea4','#184684','#123264','#0c2048','#081430'],murk:.6,weeds:[['kelp',5],['feather',2]],mud:'#a08c60',bank:'#a07850',grass:'#68b468',guard:'stickle',top:'duck'},
-  clear:{deep:820,sky:['#6cc4ec','#9cdcf4','#ccf0f4'],hills:['#6cb898','#489868','#307850'],tones:['#b4f4ec','#70dce0','#48bcd0','#349cbc','#287ca4','#206088','#18486c','#123450','#0c2238'],murk:.5,weeds:[['ribbon',7],['lily',2]],mud:'#8c7c5c',bank:'#8a6040',grass:'#5cb050',guard:'stickle',top:'duck'},
+  pond:{deep:760,sky:['#6cc4ec','#9cdcf4','#ccf0f4'],hills:['#5ca890','#3c8868','#2c6c50'],tones:['#a4ecd8','#5cc8c0','#38a4a8','#2a8490','#206678','#184c62','#123850','#0c2640','#081830'],murk:.62,weeds:[['ribbon',5],['feather',4],['lily',3]],mud:'#6a5a44',bank:'#8a6040',grass:'#5cb050',guard:'stickle',top:'duck'},
+  dark:{deep:780,sky:['#443470','#684c8c','#b088b8'],hills:['#584078','#3c2c60','#281c48'],tones:['#a894d0','#7864b0','#584894','#443878','#342c62','#28224e','#1e1a3e','#16122e','#0e0a20'],murk:.7,weeds:[['feather',5],['lily',3],['ribbon',2]],mud:'#584868',bank:'#5c4468',grass:'#7c6890',guard:'stickle',top:null},
+  salt:{deep:880,sky:['#5cb8f0','#94d8f8','#d0f4f8'],hills:['#78b4c8','#4c90b0','#3c7898'],tones:['#98f0f0','#48c8e8','#2ca0dc','#247cc4','#1e5ea4','#184684','#123264','#0c2048','#081430'],murk:.6,weeds:[['kelp',5],['feather',2]],mud:'#a08c60',bank:'#a07850',grass:'#68b468',guard:'stickle',top:'duck'},
+  clear:{deep:760,sky:['#6cc4ec','#9cdcf4','#ccf0f4'],hills:['#6cb898','#489868','#307850'],tones:['#b4f4ec','#70dce0','#48bcd0','#349cbc','#287ca4','#206088','#18486c','#123450','#0c2238'],murk:.5,weeds:[['ribbon',7],['lily',2]],mud:'#8c7c5c',bank:'#8a6040',grass:'#5cb050',guard:'stickle',top:'duck'},
 };
 for(const k in LOOKS)LOOKS[k].id=k;
 const DiveArt={
