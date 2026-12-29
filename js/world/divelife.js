@@ -16,7 +16,7 @@ const LIVES={
   whirligig:{at:[.03,.16],live:'spin',see:[110,54],go:3.2},                 // round and round, and never straight at anything
   mosquito:{at:[.03,.2],live:'hang',see:[80,60],go:2.1,n:2},                // hangs from the surface by its snorkel, wriggles off when something comes by
   backswim:{at:[.05,.34],live:'row',see:[125,50],go:2.9,flip:true},         // on its back, always
-  waterflea:{at:[.08,.6],live:'hop',see:[80,60],go:2.2,n:3},                // hop, and sink. Hop, and sink
+  waterflea:{at:[.08,.6],live:'hop',see:[80,60],go:2.2,n:2},                // hop, and sink. Hop, and sink
   boatman:{at:[.12,.55],live:'row',see:[125,48],go:2.8},
   raft:{at:[.08,.42],live:'climb',see:[150,34],go:4.6,need:16},             // runs up and down a stem, keeps level with you, and jumps
   waterscorpion:{at:[.2,.6],live:'leaf',see:[112,40],go:4.4,need:26},       // a dead leaf. Until something has been hanging right in front of it for a while
@@ -47,7 +47,7 @@ const LIVE={
   hop(b,d){const k=(b.t+b.a*20|0)%46;b.y+=k<9?-3.1*(1-k/9):.42;if(k===0){b.vx=rnd(-1.4,1.4);if(b.y<b.hy-30)b.y+=.1;}b.x+=(b.vx||0)*(k<14?1:.2);if(Math.abs(b.y-b.hy)>50)b.y+=(b.hy-b.y)*.02;b.x=clamp(b.x,60,GW-60);b.left=(b.vx||0)<0;b.fr=k<9?1:0;},
   /** On a stem, level with you: it runs, waits, runs. When you stay, it jumps */
   climb(b,d){const y=clamp(d.T.y,d.deep*b.k.at[0]-30,d.deep*(b.k.at[1]+.08)),e=y-b.y;b.x=b.hx+Math.sin(b.y*.015)*4;b.left=b.hx>GW/2;if(Math.abs(e)>16&&b.t%34<20&&Math.abs(e)<330){b.y+=clamp(e*.1,-2.7,2.7);b.fr=b.t>>2&1;}b.rot=b.left?-.5:.5;},
-  leaf(b,d){b.x=b.hx+Math.sin(b.t*.025+b.a)*3;b.y=b.hy+Math.sin(b.t*.018+b.a)*2;b.left=b.hx>GW/2;b.rot=(b.left?-1:1)*(.55-Math.min(1,(b.near||0)/26)*.5)+Math.sin(b.t*.025)*.05;b.fr=b.near>8?b.t>>2&1:0;},
+  leaf(b,d){b.x=b.hx+Math.sin(b.t*.025+b.a)*3;b.y=b.hy+Math.sin(b.t*.018+b.a)*2;b.left=b.hx>GW/2;b.rot=(b.left?-1:1)*(.55-Math.min(1,(b.near||0)/b.need)*.5)+Math.sin(b.t*.025)*.05;b.fr=b.near>8?b.t>>2&1:0;},
   /** Hangs there, level, and now and then it flicks itself somewhere else */
   float(b,d){if(b.t%110===Math.floor(b.a*15)){b.to=[clamp(b.x+rnd(-110,110),90,390),clamp(b.hy+rnd(-50,50),30,d.deep-60)];b.left=b.to[0]<b.x;}if(b.to){b.x+=(b.to[0]-b.x)*.12;b.y+=(b.to[1]-b.y)*.12;b.fr=Math.abs(b.to[0]-b.x)>4?b.t>>1&1:0;}b.y+=Math.sin(b.t*.05+b.a)*.2;},
   home(b,d){b.x=b.hx+Math.sin(b.t*.03)*2;b.y=b.hy+Math.sin(b.t*.045)*3;b.left=b.hx>GW/2;b.fr=b.t%80<8?1:0;},

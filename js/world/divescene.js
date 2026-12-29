@@ -21,7 +21,7 @@ Scenes.register('dive',{
     if(d.st==='out'){this.burst();return;}
     // the picture follows: more room below while it sinks, more above while it climbs, and the last one of the chain never hangs out of it
     const L=d.chain.length?d.T.y-d.y:0,lead=clamp((d.pull>.12?26:-14),-20,30),want=clamp(Math.max(d.y-168+Math.min(60,L*.3)-lead,d.T.y+(d.chain.length?46:0)-GH+58),-150,d.deep+46-GH);d.cam+=(want-d.cam)*(d.t<30?.05:.11);
-    for(const p of d.parts){p.t++;if(p.k==='b'){p.y-=p.v;p.x+=Math.sin(p.t*.12+p.a)*.6;if(p.y<3)p.t=999;}else if(p.k==='d'){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;if(p.y>4&&p.vy>0)p.t=999;}}d.parts=d.parts.filter(p=>p.t<(p.k==='r'?40:220));for(const p of d.pops)p.t++;d.pops=d.pops.filter(p=>p.t<44);
+    for(const p of d.parts){p.t++;if(p.k==='b'){p.y-=p.v;p.x+=Math.sin(p.t*.12+p.a)*.6;if(p.y<3)p.t=999;}else if(p.k==='d'){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;if(p.y>4&&p.vy>0)p.t=999;}}d.parts=d.parts.filter(p=>p.t<(p.k==='r'?40:p.k==='m'?70:220));for(const p of d.pops)p.t++;d.pops=d.pops.filter(p=>p.t<44);
     if(d.t%23===0&&d.parts.length<30)d.puff(rnd(20,GW-20),d.cam+GH+10,rint(1,2));if(d.chain.length>2&&d.t%31===0)Sfx('bubble',{v:.3,r:rnd(.9,1.4)});},
   spray(x,n,v){for(let i=0;i<n;i++)this.d.parts.push({k:'d',x:x+rnd(-14,14),y:-2,vx:rnd(-v,v),vy:-rnd(2,4+v),r:rint(2,5),t:0});},
 
@@ -68,6 +68,7 @@ Scenes.register('dive',{
     if(d.big&&d.big.st==='lurk'&&d.big.x)this.eyes(d,d.big.x,d.big.y-cam);if(d.big&&d.big.st==='rise')this.eyes(d,d.big.x,d.big.y-cam,1);
     for(const b of d.bugs)if(b.k.live==='home'&&b.st!=='fall'){const im=A.bell(),y=b.hy-cam;if(y>-80&&y<GH+80){if(b.st!=='live'){X.strokeStyle='#e8f8ff';X.lineWidth=1.5;X.beginPath();X.moveTo(b.hx,y);X.lineTo(b.x,b.y-cam);X.stroke();}X.drawImage(im,Math.round(b.hx-im.width*.9),Math.round(y-im.height*.95),im.width*2*.9,im.height*2*.9);}}
     for(const p of d.parts)if(p.k==='b'){const y=p.y-cam;if(y>-10&&y<GH+10){const im=A.bubble(p.r);X.drawImage(im,Math.round(p.x-p.r*2),Math.round(y-p.r*2),im.width*2,im.height*2);}}
+    for(const p of d.parts)if(p.k==='m'){X.globalAlpha=.55*(1-p.t/70);X.fillStyle=mixHex(L.mud,L.tones[5],.3);X.beginPath();X.ellipse(p.x+p.vx*p.t,p.y-cam-p.t*.3,p.r+p.t*.4,p.r*.6+p.t*.2,0,0,7);X.fill();}X.globalAlpha=1;
     for(const b of d.bugs)this.one(b,cam);if(d.guard)this.guard(d.guard,cam);
     if(d.top)this.duck(d,d.top,cam);
     if(d.st!=='out'&&d.st!=='card'){this.rig(d,cam);}
