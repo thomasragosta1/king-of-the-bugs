@@ -136,12 +136,14 @@ const canCast=()=>Fish.has()&&!World.player.hidden,castLabel={get:()=>canCast()?
 function sandHole(id,w,h,pw,ph,c,text){const cx=pw/2,cy=ph/2+.5,rx=pw/2-1.5,ry=ph/2-1.5,z=pw/22,S=ramp(c[1]);
   defObj(id,Object.defineProperty({w,h,flat:true,solid:false,size:[pw,ph],frames:14,fps:3,
     art(p,o,seed,f){const in_=(a,b,q,l)=>p.ell(cx+a*z,cy+b*z,Math.max(1.4,rx-q*z),Math.max(.9,ry-q*.74*z),l);
-      in_(0,.4,0,S[1]);in_(0,-.2,.2,c[0]);in_(.5,.5,1.8,S[3]);in_(.4,.9,3.4,S[2]);in_(.2,1.2,5,S[1]);in_(0,1.6,6.6,'#43261a');
+      in_(0,.4,0,S[1]);in_(0,-.2,.2,c[0]);in_(.4,.5,1.5,S[2]);in_(.3,.9,2.8,S[1]);in_(.1,1.1,3.9,S[0]);in_(0,1.4,5,'#2c1614');
+      if(f>8&&f!==11)for(const a of[-1.7,1.7]){p.rect(Math.round(cx+a*z-z*.5),Math.round(cy+z*.9),Math.ceil(z),Math.ceil(z*1.4),'#fff8e0');}   // and somebody down there is looking up
+
       for(const[a,b]of[[-1,.45],[.92,-.7],[1.02,.4],[-.72,-.84]])p.rect(Math.round(cx+a*rx),Math.round(cy+b*ry),Math.ceil(z),1,c[0]);   // crumbs of sand on the rim
       const k=f-2;if(k>=0&&k<4)for(const[i,v]of[[0,1.1],[1,.7]]){const u=(k+1)/4;p.rect(Math.round(cx+(2+i*2.4)*z*u*2),Math.round(cy-Math.sin(u*Math.PI)*ry*v),Math.ceil(z),Math.ceil(z),i?S[2]:'#fff4d0');}},   // somebody down there is throwing sand out
     talk:async(s,o)=>canCast()?castInto(s,o,{dry:true,water:WATERS[o.o.water]}):s.read(text)},'label',castLabel));}
-sandHole('fi_hole',1,1,22,17,['#fbeabc','#d89c58'],'A neat little funnel in the sand. Somebody is waiting at the *bottom* of it.');
-sandHole('fi_hole2',2,2,40,31,['#e0b88c','#b47c50'],'A funnel in the sand, as big as a *bathtub*. The ants all walk around it.');
+sandHole('fi_hole',1,1,27,21,['#fff2cc','#c8844c'],'A neat little funnel in the sand. Somebody is waiting at the *bottom* of it.');
+sandHole('fi_hole2',2,2,40,31,['#ecc89c','#a87048'],'A funnel in the sand, as big as a *bathtub*. The ants all walk around it.');
 /** Silver threads going up past the edge of a cloud, each with a very small passenger */
 defObj('fi_threads',Object.defineProperty({w:1,h:1,solid:true,
   draw(g,x,y,t){g.save();g.lineCap='round';for(let i=0;i<6;i++){const T_=330,q=((t+i*143)%T_)/T_,bx=x-24+i*5.4+Math.sin(q*5+i*2)*4,by=y+12-q*66,a=Math.min(1,q*6,(1-q)*4),L=15+i%3*4;

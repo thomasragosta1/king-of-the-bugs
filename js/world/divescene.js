@@ -32,7 +32,7 @@ Scenes.register('dive',Object.assign({
   /** What somebody has to say about it (o.tell), for as long as the pale thumb shows, and long enough to read it. Two of them: the second one is for the other half */
   tells(){const t=this.o.tell,d=this.d;if(!t||d.st!=='dive'||!d.plunged||d.y<110)return'';const h=d.help||(this.told===undefined?'roll':''),s=Array.isArray(t)?t[h==='stop'?1:0]:h==='stop'?'':t;if(h&&s&&this.said!==s){this.said=s;this.told=60+s.length*2.4;}else if(this.told>0&&!d.help)this.told--;return this.told>0?this.said:'';},
   /** The reel hangs over the picture where the string comes in, and lower while a pale thumb shows something on it: all of the thumb has to be in the picture. It goes up and away when you come into view: then it's in your hands */
-  reelAt(){return (this.telling?116:44+this.low*54)-this.hy;},
+  reelAt(){return (this.telling?116:(this.o.hud?68:44)+this.low*(this.o.hud?36:54))-this.hy;},
 
   // ═════════════ DRAWING ═════════════
   draw(){const d=this.d;if(!d)return;X.save();

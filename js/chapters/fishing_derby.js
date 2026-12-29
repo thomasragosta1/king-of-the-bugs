@@ -16,7 +16,7 @@ const DERBY_BANK=[30,40],DERBY_TIME=5400;
 /** Throws without a clock: in a derby, and against her */
 const DERBY_CALM=[8,11];
 /** How long a line is, in mm, for somebody careful who takes whoever is closest: with the clock, and without it. `node tools/fishing.js --only derbyodds` measures it. Everybody else's lines are parts of this (DERBY_WHO) */
-const DERBY_PAR=[780,630];
+const DERBY_PAR=[760,645];
 /** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in. shadow: the ones you see from the bank, and one of those you can reach is always a long one (stock), so it pays to look before you throw */
 const DERBY_WATER={open:{small:26,caddis:5,larva:1.6,dry:14},duel:{small:15,caddis:7,larva:4.2,dry:7},shadow:{small:24,caddis:5,larva:1}};
 /** What changes in the last `left` frames: how many times as many long ones, and after how many without one the next is one */
@@ -30,7 +30,7 @@ const DERBY_WHO={
   noll:{nm:'Noll',f:'crumb_noll',sprite:'derby_noll',tot:[.03,.03],dot:true,c:'#a888d8',seat:['reeds','log','boat'],say:['They waved!','Hello, dots!','Another one!','Eight feet each!','Tiny! Perfect!']},
   pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[.38,1.42],c:'#e05890',seat:['boat','log','reeds'],say:['They like it!','Nice snack!','Good morning!','Facing front!']},
   hugo:{nm:'Hugo',sprite:'kid1',tot:[.24,.62],c:'#e8c030',loud:true,seat:['reeds','log','boat'],say:['MINE!','It licked me!','I\'M SEVEN!','BIG ONE!']},
-  plunk:{nm:'Miss Plunk',sprite:'plunk',mm:[870,1030],c:'#f0c030',seat:['bank'],say:['Hello, dears.','There you are.','Shh. Welcome.','Oh, a long one.']},
+  plunk:{nm:'Miss Plunk',sprite:'plunk',mm:[840,1000],c:'#f0c030',seat:['bank'],say:['Hello, dears.','There you are.','Shh. Welcome.','Oh, a long one.']},
 };
 /** Where they sit, which way they look, and where the string goes in (tiles). tall: how much higher the ! goes. The reeds are right under the clock, so there it stays low. None of it is in your water, and none of it is on a path. hull: below this line (world pixels) the side of the boat is in front of them */
 const DERBY_SEATS={reeds:{x:32,y:36,d:'right',tall:-9,to:[35.7,36.1]},log:{x:34,y:38,d:'right',up:5,to:[37,36.9]},boat:{x:36,y:41,d:'right',px:6,up:7,hull:657,to:[37.3,38.5]},bank:{x:31,y:41,d:'right',to:[36,41]}};
