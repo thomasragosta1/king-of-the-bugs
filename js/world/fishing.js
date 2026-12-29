@@ -118,7 +118,7 @@ const Fish={
     const n=this.now;n.ring=!o.what&&!o.rush&&!o.tap&&!n.dry&&!o.still&&this.line(p.x,p.y,at.d,4).length>1;p.moving=false;World.path=null;
     if(n.open)this.want(at.sh);
     if(stay){Object.assign(n,stay);this.bite(n);}   // the frenzy: the crumb is still in the water
-    if(Test.fast){if(!n.what)n.what=o.still?null:this.any();this.set('done');res('ok');}else if(o.dive){n.dive=Dive.make({water:o.dive,first:n.want?n.want.w:null,giant:this.giant(o.dive)});}});},
+    if(Test.fast){if(!n.what)n.what=o.still?null:this.any();this.set('done');res('ok');}else if(o.dive){n.dive=Dive.make({water:o.dive,first:(n.want=n.want||School.at(n.x,n.y,34)||null)?n.want.w:null,giant:this.giant(o.dive)});}});},
   /** This crumb is for somebody. It gets the first chance: only if it's gone, or can't get there, does anybody else take it */
   want(s){const n=this.now;n.want=s&&!s.held&&!s.gone&&School.list.includes(s)&&(s.st!=='lie'||Math.hypot(s.x-n.x,s.y-n.y)<20)?s:null;if(n.want&&s.st!=='lie')s.call=n;},
   /** 1: it can come now, 0: it's there, but too far off or something is in the way, -1: gone */

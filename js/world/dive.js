@@ -40,7 +40,7 @@ const Dive={
     for(const w of lies)d.bugs.push(this.one(w,GW/2+rint(-14,14),D-26,{st:'lie',rot:rnd(-.6,.6)}));
     if(o.giant)d.big={w:o.giant,st:'lurk',t:0,b:null};
     if(!o.easy&&n0>0&&L.guard)d.guard={st:'home',x:0,y:0,hy:D*rnd(.44,.54),side:chance(.5)?-1:1,t:0,f:0,cool:0,proud:0,shake:0};if(d.guard){const g=d.guard;g.home=g.side;g.x=g.side<0?110:370;g.y=g.hy;g.left=g.side>0;}
-    if(!o.easy&&n0>1&&L.top&&chance(o.duck===undefined?.5:o.duck))d.top={x:GW/2+rint(-26,26),t:rint(0,99),k:0,st:'swim',fed:0};
+    if(!o.easy&&n0>1&&L.top&&chance(o.duck===undefined?.5:o.duck))d.top={x:GW/2+rint(70,96),t:rint(0,99),k:0,st:'swim',fed:0};
     d.ghost=(n0<1||!Pull.knows.turn)&&Opts.help!==false;
     this.plant(d);return d;},
   plant(d){const L=d.L,R=seeded(3+(this.ID%7)),spots=[[44,1],[92,.7],[140,.5],[352,.55],[398,.8],[442,1],[18,.6],[466,.7]];let i=0;for(const[k,n]of L.weeds)for(let j=0;j<n;j++){if(k==='lily'){const x=[70,150,352,424][(j*2+this.ID)%4]+R()*20-10;d.weeds.push({im:()=>DiveArt.plant('lily',Math.round(d.deep/2),1+j%2),x,y:d.deep+2,lily:1,t:R()*200});continue;}const[x,z]=spots[i++%spots.length],h=Math.round((60+R()*110)*(.6+z*.5)),s=1+j%3;d.weeds.push({im:()=>DiveArt.plant(k,h,s),x:x+R()*16-8,y:d.deep-4,t:R()*200});}
@@ -71,8 +71,8 @@ const Dive={
   /** The string comes in by itself. own: you said so */
   hup(d,own){if(d.st!=='dive')return;if(!d.chain.length){const b=d.bugs.find(b=>b.first);if(b&&!own){d.life=60;return;}}d.st='up';d.ut=0;d.own=own;Sfx('whoosh',{r:1.2});Sfx('zing');d.puff(d.x,d.y,8);d.sv+=.05;},
   /** Where everybody hangs. It zigzags, one to the left, one to the right, and a swing runs down it from the top */
-  pose(d){d.sv+=-d.sw*.014-d.sv*.035;d.sw=clamp(d.sw+d.sv,-.9,.9);d.hist[d.t&63]=d.sw+Math.sin(d.t*.033)*.05;let x=d.x,y=d.y+15;const open=.88-d.pull*.34;
-    d.chain.forEach((c,i)=>{const h=d.hist[(d.t-4*i-2)&63],phi=(i&1?-1:1)*open*(c.w.k==='bug'?1:.35)+h*(1+i*.12)+Math.sin(d.t*(.13+c.n%5*.012)+c.a)*.09;c.flip=!!(i&1);c.t++;if(c.j>0)c.j--;const k=c.j/10;c.X=x+k*k*c.jx;c.Y=y+k*k*c.jy;c.rot=Math.PI/2-phi-(c.flip?Math.PI-c.ang:c.ang);c.tx=c.X+Math.sin(phi)*c.len;c.ty=c.Y+Math.cos(phi)*c.len;x=lerp(x,x+Math.sin(phi)*c.len,.8);y=y+Math.cos(phi)*c.len*.8;});d.T.x=x;d.T.y=y;},
+  pose(d){d.sv+=-d.sw*.014-d.sv*.035;d.sw=clamp(d.sw+d.sv,-.9,.9);d.hist[d.t&63]=d.sw+Math.sin(d.t*.033)*.05;let x=d.x,y=d.y+15;const open=.98-d.pull*.36;
+    d.chain.forEach((c,i)=>{const h=d.hist[(d.t-4*i-2)&63],phi=(i&1?-1:1)*open*(c.w.k==='bug'?1:.35)+h*(1+i*.12)+Math.sin(d.t*(.13+c.n%5*.012)+c.a)*.09;c.flip=!!(i&1);c.t++;if(c.j>0)c.j--;const k=c.j/10;c.X=x+k*k*c.jx;c.Y=y+k*k*c.jy;c.rot=Math.PI/2-phi-(c.flip?Math.PI-c.ang:c.ang);c.tx=c.X+Math.sin(phi)*c.len;c.ty=c.Y+Math.cos(phi)*c.len;x=x+Math.sin(phi)*c.len*.92;y=y+Math.cos(phi)*c.len*.92;});d.T.x=x;d.T.y=y;},
   /** Everybody who isn't on it yet: goes about its day, sees the crumb, comes for it, and holds on */
   live(d,b){const T=d.T,k=b.k;b.t++;if(b.cool>0)b.cool--;if(b.q>0)b.q--;const dx=T.x-b.x,dy=T.y-b.y,ax=Math.abs(dx),ay=Math.abs(dy);
     if(b.st==='lie'){b.near=ay<64&&ax<60&&d.st==='dive'&&d.mud<12&&Math.abs(d.vy)<this.K.calm?b.near+1:0;if(b.near>12)this.join(d,b);return;}
@@ -97,7 +97,7 @@ const Dive={
   drop(d,s){const c=d.chain[d.chain.length-1];if(c.w.giant)return;d.chain.pop();d.lost++;Object.assign(c,{st:'fall',x:lerp(c.X,c.tx,.5),y:lerp(c.Y,c.ty,.5),v:2.2,vx:s*2.4,vr:s*.16,f:130,rot:0,q:0,cool:0});d.bugs.push(c);this.pose(d);Sfx('escape',{v:.6});d.pops.push({x:c.x,y:c.y-30,t:0,s:'!',c:'#ffd0c0',z:28});},
   /** A duck, and all you see of it is its belly. Every now and then the other end comes down, looks around, and would like a cookie */
   duck(d,u){u.t++;const T=150,m=u.t%T,near=d.y<330;if(u.st==='gone')return;u.x+=Math.sin(u.t*.017)*.35;const want=u.fed>0||!near&&u.k<=0?0:m>84&&m<136?1:m>66&&m<=84?-.06:0;u.k+=clamp(want-u.k,-.07,.085);if(m===85&&near)Sfx('drip',{r:.7});u.f=u.fed>0?2:m>98&&m<126&&u.k>.7?1:0;if(u.fed>0)u.fed--;
-    if(u.k>.6&&!u.fed&&d.st==='dive'&&d.y<112&&d.y>6&&Math.abs(d.x-u.x)<60&&Opts.timing){u.fed=150;Sfx('chomp');Sfx('honk',{r:1.5});d.life=Math.max(60,d.life-90);Fx.shake(4,12);d.puff(d.x,d.y,8);d.sv+=.08;if(d.chain.length>1)this.drop(d,chance(.5)?1:-1);}},
+    if(u.k>.6&&!u.fed&&d.st==='dive'&&d.y<112&&d.y>6&&Math.abs(d.x-u.x+78)<46&&Opts.timing){u.fed=150;Sfx('chomp');Sfx('honk',{r:1.5});d.life=Math.max(60,d.life-90);Fx.shake(4,12);d.puff(d.x,d.y,8);d.sv+=.08;if(d.chain.length>1)this.drop(d,chance(.5)?1:-1);}},
   /** The big one. It waits in the dark with its eyes open. If a crumb hangs down there for a while, it comes */
   below(d,g){g.t++;if(d.st!=='dive'){if(g.st==='rise'&&g.b){g.b.st='live';g.b.cool=9;}g.st='gone';return;}
     if(g.st==='lurk'){if(g.x===undefined){g.x=GW/2+(chance(.5)?-1:1)*110;g.y=d.deep*.84;}if(d.chain.length&&d.T.y>d.deep*.55&&Math.abs(d.vy)<2&&!d.mud)g.n=(g.n||0)+1;else g.n=Math.max(0,(g.n||0)-2);if(g.n>40){g.st='rise';g.t=0;Sfx('rumble');Fx.shake(3,40);}}
