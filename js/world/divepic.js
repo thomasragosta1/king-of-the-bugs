@@ -12,8 +12,10 @@ const DivePic={
   tint(im,c,a){const k=makeCanvas(im.width,im.height),g=k.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,k.width,k.height);return k;},
   /** With a light edge, two pixels larger on each side. Whoever has this one is with you */
   rim(w,fr){const n='r'+this.key(w,fr);if(this._c[n])return this._c[n];const im=this.of(w,fr),k=makeCanvas(im.width+4,im.height+4),g=k.getContext('2d'),s=this.tint(im,w.gold?'#ffe050':'#f0ffe8',1);for(const[x,y]of[[1,2],[3,2],[2,1],[2,3],[1,1],[3,3],[1,3],[3,1]])g.drawImage(s,x,y);g.drawImage(im,2,2);return this._c[n]=k;},
+  /** Only the light edge: around the big ones that you aren't going to get by accident, so they're seen in water of any color */
+  edge(w,fr){const n='e'+this.key(w,fr);if(this._c[n])return this._c[n];const im=this.of(w,fr),k=makeCanvas(im.width+4,im.height+4),g=k.getContext('2d'),s=this.tint(im,'#f4fff0',1);for(const[x,y]of[[1,2],[3,2],[2,1],[2,3]])g.drawImage(s,x,y);g.globalCompositeOperation='destination-out';g.drawImage(im,2,2);return this._c[n]=k;},
   /** Somebody who is only passing by: darker, with some of the water over it */
-  dim(w,fr,L){const n='d'+this.key(w,fr)+L.id;return this._c[n]||(this._c[n]=this.tint(this.of(w,fr),mixHex(L.tones[5],'#000000',.2),w.gold?.15:.4));},
+  dim(w,fr,L){const n='d'+this.key(w,fr)+L.id;return this._c[n]||(this._c[n]=this.tint(this.of(w,fr),mixHex(L.tones[5],'#000000',.2),w.gold?.12:.27));},
   /** Only its shape */
   dark(w){const n='k'+this.key(w,0);return this._c[n]||(this._c[n]=this.tint(this.of(w,0),'#081226',1));},
   /** How far a picture with an empty middle reaches in from the left and the right (l, r), down to where it's full (cut) */

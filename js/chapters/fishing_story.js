@@ -25,7 +25,7 @@ const plunkBefore=s=>{setFlag('plunk_met');return plunkSay(s,c1_ask({
   c1_signs:'Margo\'s *signs?* I heard them fall. *Thump*. Very rude.',
 },'Shh. I\'m listening to the *pond*. It\'s a very good pond.'));};
 
-/** The story step: get the rod, one throw. The rest you find out with the reel under your thumb: a pale one shows how it goes around until yours does. It can't go wrong, and nobody has to fight for it. */
+/** The story step: get the rod, one throw. The rest you find out with the reel under your thumb: a pale one shows how it goes around until yours does, and shows the other half when the glassworm sits right there and looks: stop. It can't go wrong, and nobody has to fight for it. */
 async function plunkLesson(s){
   const again=hasItem('crumbrod');setFlag('plunk_met');
   await s.walk('player',PLUNK_BANK,{face:'right'});s.face('plunk','left');
@@ -33,7 +33,7 @@ async function plunkLesson(s){
   else{await plunkSay(s,'Shh. A *stick*, a *string* and a *cookie crumb*. There\'s no hook. Hooks are *rude*.');await s.give('crumbrod',1,{desc:false});}
   s.face('plunk','right');
   let miss=0;const KIND=['You took it out again. That\'s all right. I have a *whole cookie*.','Let it *sink*, dear. They all live *downstairs*.','No hurry, dear. I once sat here for a *week*. It was a lovely week.'];
-  await s.fish({d:'right',must:true,what:Fish.bug('glassworm',5,{gold:false}),dive:{tell:'Round and round, dear.',teller:'MISS PLUNK'},
+  await s.fish({d:'right',must:true,what:Fish.bug('glassworm',5,{gold:false}),dive:{lesson:['boatman',4],tell:['Round and round, dear.','And stop, dear.'],teller:'MISS PLUNK'},
     again:async s=>{s.face('plunk','left');await plunkSay(s,KIND[Math.min(miss++,2)]);s.face('plunk','right');}});
   s.face('plunk','left');await plunkSay(s,'You caught some *water*, dear. No, wait. It has *eyes*.');
   await s.bug('glassworm',5,{met:World.map.name,text:'It\'s a *GLASSWORM!* You can see right *through* it. It joined you!'});G.stats.catches++;

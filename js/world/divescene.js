@@ -8,11 +8,11 @@
 Scenes.register('dive',Object.assign({
   /** Where the picture is while you stand in it: how far above the water its upper edge is */
   LAND:-216,
-  enter(a){const d=this.d=a.d;this.at=a.at||[GW/2,GH/2];this.o=d.o||{};this.over=!!this.o.over;this.open=0;this.shut=0;this.hn=Input.hold?Input.hold.n||0:-1;this.stars=[];this.sel=-1;this.free=0;this.lull=0;this.rows=[];this.T=0;this.bye=0;this.best=null;this.log=Fish.log();this.wet=false;this.k=5;this.hy=0;d.cam=this.LAND;this.h={x:84,y:0,z:3,lean:0,taut:0,yank:0,ha:0};this.start=d.t;},
+  enter(a){const d=this.d=a.d;this.at=a.at||[GW/2,GH/2];this.o=d.o||{};this.over=!!this.o.over;this.open=0;this.shut=0;this.hn=Input.hold?Input.hold.n||0:-1;this.stars=[];this.sel=-1;this.free=0;this.lull=0;this.rows=[];this.T=0;this.bye=0;this.low=0;this.best=null;this.log=Fish.log();this.wet=false;this.k=5;this.hy=0;d.cam=this.LAND;this.h={x:84,y:0,z:3,lean:0,taut:0,yank:0,ha:0};this.start=d.t;},
   leave(){Input.crank.mid=null;},
   /** While the water opens and closes you still see where you are standing */
   get modal(){return this.open<16||this.shut>0;},
-  update(){const d=this.d,n=Fish.now,o=this.o;Dive.warm(d);if(o.each)o.each();if(this.bye){this.leaves();return;}if(this.shut){if(++this.shut>this.SHUT)Scenes.pop(this.res);return;}if(this.open<16)this.open++;
+  update(){const d=this.d,n=Fish.now,o=this.o;Dive.warm(d,this.open<16?7:3);if(o.each)o.each();if(this.bye){this.leaves();return;}if(this.shut){if(++this.shut>this.SHUT)Scenes.pop(this.res);return;}if(this.open<16)this.open++;
     // a finger counts when it comes down, and only once: after that it turns
     const h=Input.hold,k=h?h.n||0:-1,down=k>this.hn;let pt=null;if(down){this.hn=k;pt=h;}if(Input.tap){if(Input.tap.n===undefined)pt=Input.tap;Input.tap=null;}
     const a=Input.eat('a'),b=Input.eat('b');this.lull=a||pt?0:Math.min(99,this.lull+1);if(d.st==='card'){this.keys(a,b,pt);return;}
@@ -22,7 +22,7 @@ Scenes.register('dive',Object.assign({
     const stop=b||pt&&d.st==='dive'&&!this.telling&&Fish.onStop(pt);if(d.st==='dive'||d.st==='up'||d.st==='yank')Dive.step(d,C,(a||!!pt)&&!stop,stop);if(n)n.ha=d.ha;
     if(!this.wet&&d.y>-4){this.wet=true;Sfx('splash',{v:.8});this.spray(d.x,14,3);Input.buzz(12);}
     if(d.st==='out'){if(d.chain.length)this.burst();else this.done(-1);return;}
-    this.telling=this.tells();this.follow(d);this.air(d);
+    this.telling=this.tells();this.low+=((d.help?1:0)-this.low)*.16;this.follow(d);this.air(d);
     if(d.t%(d.boil?5:23)===0&&d.parts.length<(d.boil?50:30))d.puff(rnd(20,GW-20),d.L.dry&&d.L.side!=='cloud'?Math.max(10,d.cam-10):d.cam+GH+10,rint(1,2));if(d.chain.length>2&&d.t%31===0)Sfx('bubble',{v:.3,r:rnd(.9,1.4)});},
   /** The picture follows: the crumb a little above the middle, and the last one of the string never hangs out of it. Nearly home, you see where you stand */
   follow(d){const L=d.T.y-d.y,tell=this.telling?46:0,home=clamp((150-d.y)/110,0,1),want=clamp(Math.max(d.y-172-tell+Math.min(62,L*.22),d.chain.length?d.T.y+34-GH:-999),this.LAND,d.deep+40-GH);let to=lerp(want,this.LAND,d.st==='yank'?1:d.plunged?home*home:d.y<-4?1:0);if(d.y>150)to=Math.min(to,d.y-120-tell);if(d.big&&d.big.st==='eyes')to=Math.min(d.deep+40-GH,Math.max(to,d.big.y-GH+70));d.cam+=(to-d.cam)*(d.t<14?.03:!d.plunged?.1:d.st==='yank'?.16:.1);
@@ -32,8 +32,8 @@ Scenes.register('dive',Object.assign({
   spray(x,n,v){for(let i=0;i<n;i++)this.d.parts.push({k:'d',x:x+rnd(-14,14),y:-2,vx:rnd(-v,v),vy:-rnd(2,4+v),r:rint(2,5),t:0});},
   /** What somebody has to say about it (o.tell), for as long as the pale thumb shows, and long enough to read it. Two of them: the second one is for the other half */
   tells(){const t=this.o.tell,d=this.d;if(!t||d.st!=='dive'||!d.plunged||d.y<110)return'';const h=d.help||(this.told===undefined?'roll':''),s=Array.isArray(t)?t[h==='stop'?1:0]:h==='stop'?'':t;if(h&&s&&this.said!==s){this.said=s;this.told=60+s.length*2.4;}else if(this.told>0&&!d.help)this.told--;return this.told>0?this.said:'';},
-  /** The reel hangs over the picture where the string comes in. It goes up and away when you come into view: then it's in your hands */
-  reelAt(){return (this.telling?112:44)-this.hy;},
+  /** The reel hangs over the picture where the string comes in, and lower while a pale thumb shows something on it: all of the thumb has to be in the picture. It goes up and away when you come into view: then it's in your hands */
+  reelAt(){return (this.telling?116:44+this.low*54)-this.hy;},
 
   // ═════════════ DRAWING ═════════════
   draw(){const d=this.d;if(!d)return;X.save();
@@ -62,7 +62,7 @@ Scenes.register('dive',Object.assign({
     if(d.dim>.02){X.globalAlpha=d.dim*.62;X.fillStyle='#030814';X.fillRect(0,0,GW,GH);X.globalAlpha=1;}
     this.bubbles(d,cam,L);for(const b of d.bugs)if(b.st!=='go'&&b.st!=='see')this.one(b,cam,d);if(d.guard)GUARDS[L.guard].draw(d.guard,d,cam);if(d.big)this.big(d,d.big,cam);
     if(d.top)GUARDS[L.top].draw(d.top,d,cam);this.surface(d,cam);if(play)this.rig(d,cam);for(const b of d.bugs)if(b.st==='go'||b.st==='see')this.one(b,cam,d);
-    if(play)for(const p of d.pops){const y=p.y-cam-p.t*.9,k=p.t<8?1.7-p.t*.0875:1;X.globalAlpha=clamp((44-p.t)/12,0,1);if(p.clean&&p.t<26)Fish.star(clamp(p.x,30,GW-30),clamp(y,40,GH-20)-10,30*k,'#fff6c0','#c88a10');this.say(String(p.s),clamp(p.x,30,GW-30),clamp(y,40,GH-20),Math.round(p.z*k),p.c);X.globalAlpha=1;}},
+    if(play)for(const p of d.pops){const y=p.y-cam-p.t*.9,k=p.t<8?1.7-p.t*.0875:1;X.globalAlpha=clamp((44-p.t)/12,0,1);if(p.clean&&p.t<30)for(let i=0;i<p.clean;i++){const o=i-(p.clean-1)/2;Fish.star(clamp(p.x,30,GW-30)+o*34,clamp(y,40,GH-20)-10+Math.abs(o)*8,(30-p.clean*3)*k,'#fff6c0','#c88a10');}this.say(String(p.s),clamp(p.x,30,GW-30),clamp(y,40,GH-20),Math.round(p.z*k),p.c);X.globalAlpha=1;}},
   bubbles(d,cam,L){for(const p of d.parts)if(p.k==='b'){const y=p.y-cam;if(y>-10&&y<GH+10){const im=DiveArt.bubble(p.r);X.drawImage(im,Math.round(p.x-p.r*2),Math.round(y-p.r*2),im.width*2,im.height*2);}}
     for(const p of d.parts)if(p.k==='m'){X.globalAlpha=.55*(1-p.t/70);X.fillStyle=mixHex(L.mud,L.tones[5],.3);X.beginPath();X.ellipse(p.x+p.vx*p.t,p.y-cam-p.t*.3,p.r+p.t*.4,p.r*.6+p.t*.2,0,0,7);X.fill();}X.globalAlpha=1;},
   shelf(L,side,y){if(y<GH+60&&y>-70)GUARDS.wall(DiveArt.ledge(L),side,y);},
@@ -74,7 +74,7 @@ Scenes.register('dive',Object.assign({
     if(y>0&&!this.over){X.drawImage(DiveArt.bank(L),0,y-34,192,68);this.you(d);}this.drops(d,y,L);},
   drops(d,y,L){for(const p of d.parts)if(p.k==='d'){X.fillStyle=L.dry?(p.r&1?'#f4e4b8':'#d8b878'):p.r&1?'#ffffff':'#a8ecf4';X.fillRect(Math.round(p.x),Math.round(p.y+y),p.r,p.r);}},
   /** You, large, with the rod. In Way Up High you stand below the water, the right way up */
-  you(d){const h=this.h,y=-Math.round(d.cam);if(y<20)return;h.y=this.over?GH-8+(216-y):y-15;if(this.over){const g=ramp(d.L.grass);X.fillStyle=g[2];X.fillRect(0,h.y-6,GW,40);X.fillStyle=g[3];X.fillRect(0,h.y-6,GW,3);}DivePic.hero(h);const R=DivePic.stick(h);if(d.st==='out')return;
+  you(d){const h=this.h,y=-Math.round(d.cam);if(y<20)return;h.y=this.over?GH-8+(216-y):y-15;if(this.over){const g=ramp(d.L.grass||d.L.bank||'#b4b0e4');X.fillStyle=g[2];X.fillRect(0,h.y-6,GW,40);X.fillStyle=g[3];X.fillRect(0,h.y-6,GW,3);}DivePic.hero(h);const R=DivePic.stick(h);if(d.st==='out')return;
     const cx=d.x,cy=this.over?GH-(d.y-d.cam):d.y-d.cam;if(!this.over)return;this.string(R.tx,R.ty,cx,cy,0);},
   string(x0,y0,x1,y1,sag,j=0){for(const[c,w]of[['#12304a',5],['#fff4d8',2.5]]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();X.moveTo(x0,y0);X.quadraticCurveTo((x0+x1)/2+sag+j,(y0+y1)/2,x1,y1);X.stroke();}},
   /** The string, the crumb, and everybody who hangs on it. The crumb lies on top of whoever holds it: it's what you look for */
@@ -90,17 +90,17 @@ Scenes.register('dive',Object.assign({
   glint(x,y,t){if(t%14>8)return;X.fillStyle='#fff2a0';X.fillRect(Math.round(x)-6,Math.round(y)-1,12,2);X.fillRect(Math.round(x)-1,Math.round(y)-6,2,12);},
   /** Somebody who isn't on it yet. Dim while it doesn't care. ? it's thinking about it: stay! ! here it comes. … no, too hasty for me */
   one(b,cam,d){const y=b.y-cam;if(y<-90||y>GH+90)return;const bug=b.w.k==='bug',near=b.st==='see'||b.st==='go'||b.st==='fall'||b.st==='lie'||b.mind>.1&&b.st==='live'||b.first&&d.plunged,s=b.s*(b.mind>0&&b.st==='live'?1+b.mind*.1:1),u=b.fl>0&&b.st==='live'?Math.sin(b.fl*2)*3:0;b.lit=clamp((b.lit||0)+(near?.12:-.06),0,1);
-    X.save();X.translate(Math.round(b.x+u),Math.round(y));if(!b.left&&bug)X.scale(-1,1);X.rotate(b.left?b.rot:-b.rot*(bug?1:-1));if(bug&&b.k.live==='hang'&&b.st==='live')X.rotate(Math.PI*.5);X.scale(s,s);const k=bug?32:12,q=bug?6:0,fr=bug?poseFr(b,b.fr):0;X.globalAlpha=d.hush?1-d.dim*.85:1;if(bug)posed(b);const a=X.globalAlpha;if(b.lit<1){X.globalAlpha=a;X.drawImage(DivePic.dim(b.w,fr,d.L),-k,-k-q);}if(b.lit>0){X.globalAlpha=a*b.lit;X.drawImage(DivePic.of(b.w,fr),-k,-k-q);}X.restore();X.globalAlpha=1;if(d.hush)return;
+    X.save();X.translate(Math.round(b.x+u),Math.round(y));if(!b.left&&bug)X.scale(-1,1);X.rotate(b.left?b.rot:-b.rot*(bug?1:-1));if(bug&&b.k.live==='hang'&&b.st==='live')X.rotate(Math.PI*.5);X.scale(s,s);const k=bug?32:12,q=bug?6:0,fr=bug?poseFr(b,b.fr):0;X.globalAlpha=d.hush?1-d.dim*.85:1;if(bug)posed(b);const a=X.globalAlpha;if(b.lit<1){if(bug&&b.shy){X.globalAlpha=a*.5*(1-b.lit);X.drawImage(DivePic.edge(b.w,fr),-k-2,-k-q-2);}X.globalAlpha=a;X.drawImage(DivePic.dim(b.w,fr,d.L),-k,-k-q);}if(b.lit>0){X.globalAlpha=a*b.lit;X.drawImage(DivePic.of(b.w,fr),-k,-k-q);}X.restore();X.globalAlpha=1;if(d.hush)return;
     if(b.st==='lie'&&(b.t>>3)%7<2)this.glint(b.x+14,y-14,0);if(b.w.gold){const a=b.t*.2;this.glint(b.x+Math.cos(a)*26,y+Math.sin(a)*18,b.t);}
     if(b.st==='fall')for(let i=0;i<3;i++){const a=b.t*.16+i*2.1;Fish.star(b.x+Math.cos(a)*26,y-24*s+Math.sin(a)*8,7,'#ffe050','#804008');}
     if(b.st==='see'||b.st==='go'&&b.g<14)this.say('!',b.x,y-20*s-8-(b.st==='see'?Math.min(6,b.g):0),b.shy?44:32,'#ffe050');
     else if(b.st==='live'&&b.shy){if(b.mind>.06)this.say('?',b.x,y-22*s-b.mind*6,Math.round(24+b.mind*20),b.mind>.7?'#ffe050':'#fff');else if(b.mind<-.2)this.say('…',b.x,y-20*s-6,30,'#c8dce8');}},
   /** The giant: two eyes in the dark, and more and more of it behind them. The crab has ten */
-  big(d,g,cam){if(g.st==='wait'||g.st==='on'||g.st==='drag'||g.st==='gone'&&g.t>30)return;const y=g.y-cam,k=g.k||0,w=g.w,a=g.st==='gone'?1-g.t/30:1,o=g.st==='gone'?Math.max(0,1-g.t/14):g.open;if(g.k===undefined)return;const come=g.st==='come'?Math.min(1,g.t/20):0,z=lerp(2.5,3.1,k),flip=g.x<d.x;
+  big(d,g,cam){if(g.st==='wait'||g.st==='on'||g.st==='drag'||g.st==='pull'||g.st==='gone'&&g.t>30)return;const y=g.y-cam,k=g.k||0,w=g.w,a=g.st==='gone'?1-g.t/30:1,o=g.st==='gone'?Math.max(0,1-g.t/14):g.open;if(g.k===undefined)return;const come=g.st==='come'?Math.min(1,g.t/20):0,z=lerp(2.5,3.1,k),flip=g.x<d.x;
     X.save();X.translate(Math.round(g.x),Math.round(y+34));if(flip)X.scale(-1,1);X.rotate(come*.7*1);X.scale(z,z);X.globalAlpha=a*(.35+k*.4);X.drawImage(DivePic.dark(w),-32,-38);if(come){X.globalAlpha=come;X.drawImage(DivePic.of(w,g.t>>2),-32,-38);}else if(k>.35){X.globalAlpha=(k-.35)*.55;X.drawImage(DivePic.of(w,g.t>>4),-32,-38);}X.restore();X.globalAlpha=1;if(come>.6)return;
     const r=9+k*7,L=g.boss?[[-1,0,1],[1,0,1],[-2.3,-.7,.7],[2.3,-.7,.7],[-3.4,.2,.6],[3.4,.2,.6],[-.6,-1.6,.55],[.6,-1.6,.55],[-1.9,1.2,.5],[1.9,1.2,.5]]:[[-1.15,0,1],[1.15,0,1]],bl=g.t%110>103;L.forEach(([u,v,q],i)=>{const e=clamp(o*(1+L.length*.1)-(i>>1)*.12,0,1);if(e<=0)return;const R=r*q,x=g.x+u*r*1.25,Y=y+v*r*1.4,h=bl?.12:e;X.globalAlpha=a;X.fillStyle='#0a1020';X.beginPath();X.ellipse(x,Y,R+3,R*h+3,0,0,7);X.fill();X.fillStyle='#fff0a0';X.beginPath();X.ellipse(x,Y,R,R*h,0,0,7);X.fill();if(h>.5){const an=Math.atan2(d.y-g.y,d.x-g.x);X.fillStyle='#200c10';X.beginPath();X.ellipse(x+Math.cos(an)*R*.42,Y+Math.sin(an)*R*.42,R*.5,R*.55,0,0,7);X.fill();X.fillStyle='#fff';X.fillRect(Math.round(x+Math.cos(an)*R*.42-R*.3),Math.round(Y+Math.sin(an)*R*.42-R*.35),3,3);}X.globalAlpha=1;});},
   /** The button to stop, the reel, and whatever the thumb should know */
-  hud(d){if(this.open>14&&d.st==='dive'&&!this.telling&&(d.plunged||d.t>30))Fish.stopButton(false,0,'Up');const away=-d.cam>-40||d.st==='yank';this.hy+=((away?150:0)-this.hy)*.14;const tell=this.telling,x=GW/2,y=this.reelAt(),z=tell||d.help?1:.74;this.rz=(this.rz||.74)+(z-(this.rz||.74))*.12;
+  hud(d){if(this.open>14&&d.st==='dive'&&!this.telling&&(d.plunged||d.t>30)){X.globalAlpha=.62;Fish.stopButton(false,0,'Up');X.globalAlpha=1;}const away=-d.cam>-40||d.st==='yank';this.hy+=((away?150:0)-this.hy)*.14;const tell=this.telling,x=GW/2,y=this.reelAt(),z=tell||d.help?1:.74;this.rz=(this.rz||.74)+(z-(this.rz||.74))*.12;
     if(this.hy<120){const kick=d.tug>0&&Opts.shake?Math.sin(d.t*1.7)*3:0;DivePic.reel(x+kick,y,this.rz,d.ha);}
     if(tell)this.words(tell,this.o.teller);
     if(d.help==='roll'){const a=d.t/52%1*Math.PI*2*(d.dir||1)-Math.PI/2,R=58,im=DiveArt.thumb();X.strokeStyle='#fff';for(let i=1;i<9;i++){X.globalAlpha=.5-i*.05;X.lineWidth=9-i*.8;X.beginPath();X.arc(x,y,R,a-i*.17*(d.dir||1)-.1,a-i*.17*(d.dir||1)+.1);X.stroke();}X.globalAlpha=.95;X.drawImage(im,Math.round(x+Math.cos(a)*R-26),Math.round(y+Math.sin(a)*R-18),52,62);X.globalAlpha=1;}

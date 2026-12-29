@@ -121,7 +121,7 @@ const Fish={
     if(Test.fast||!n.dive){const q=o.what||this.any(o.water);return q?{list:[{w:q,mm:q.k==='bug'?this.size(q.id,q.u):0,stars:1,clean:false}],pick:q.k==='bug'&&!G.caught[q.id]?0:-1,yank:'good',lost:0,t:0}:null;}
     const x=(n.x-c.x)*2,y=(n.y-c.y)*2,H=await Scenes.push('dive',{d:n.dive,at:this.over()?[GW-x,GH-y]:[x,y]});if(!H||!H.list.length)return null;if(n.want&&School.list.includes(n.want))School.drop(n.want);return H;},
   /** The crumb flies. Resolves to true when it is in the water (or down the hole), and to null when it isn't going to be */
-  play(at,o={}){return new Promise(res=>{const p=World.player,x=at.x*TS+8,y=at.y*TS+9;this.now={st:'cast',t:0,d:at.d,x,y,bx:x,by:y,o,res,dry:!!o.dry,k:0,dip:0,hn:Input.hold?Input.hold.n||0:-1,ha:-.6,want:null,dive:null};const n=this.now;p.moving=false;World.path=null;
+  play(at,o={}){return new Promise(res=>{const p=World.player,x=at.x*TS+8,y=at.y*TS+9;this.now={st:'cast',t:0,d:at.d,x,y,bx:x,by:y,o,res,dry:!!o.dry,k:0,dip:0,hn:Input.hold?Input.hold.n||0:-1,ha:-.6,want:null,dive:null};const n=this.now;p.moving=false;World.path=null;UI.toasts=UI.toasts.filter(t=>t.in!=='world');   // what there was to say about the last one is old news now
     n.ring=!o.what&&!o.tap&&!n.dry&&!o.still&&!o.derby&&this.line(p.x,p.y,at.d,4).length>1;if(!n.dry&&!o.still)this.want(at.sh);if(Test.fast){this.set('done');res(true);}});},
   /** This crumb is for somebody: that one comes first */
   want(s){const n=this.now;n.want=s&&!s.gone&&School.list.includes(s)&&(s.st!=='lie'||Math.hypot(s.x-n.x,s.y-n.y)<20)?s:null;if(n.want&&s.st!=='lie')s.call=n;},
@@ -134,7 +134,7 @@ const Fish={
   end(v){const n=this.now;this.set('done');n.res(v);},
   ring(x=this.now.bx,y=this.now.by,life=26){if(this.now.dry)World.burst(x,y,'dust',4,{c:this.now.o.dust||'#e8cf98',v:.7});else World.parts.push({k:'ring',low:1,x,y,t:0,life});},   // low: it lies on the water, so whoever sits in front of it covers it
   drops(n,v=1){const q=this.now;if(q.dry)World.burst(q.bx,q.by,'dust',n,{c:q.o.dust||'#e8cf98',v});else World.burst(q.bx,q.by,'drop',n,{c:pick(['#e0f8ff','#a8e0ff']),v});},
-  update(){const n=this.now,o=n.o;n.t++;n.dip*=.86;if(n.dive)Dive.warm(n.dive);
+  update(){const n=this.now,o=n.o;n.t++;n.dip*=.86;if(n.dive)Dive.warm(n.dive,7);
     // a finger counts when it comes down, and it belongs to the line until it comes up (_press), or the tap that threw would walk as well
     const h=Input.hold,k=h?h.n||0:-1;let pt=null;if(h){World._press=-1e9;if(k>n.hn){n.hn=k;pt=h;}}if(Input.tap){if(Input.tap.n===undefined)pt=Input.tap;Input.tap=null;}
     const hit=!!Input.eat('a')||!!pt,held=Input.held('a'),b=!!Input.eat('b');if(o.derby)o.derby.tick();
@@ -172,22 +172,19 @@ const Fish={
   /** Everybody who came up goes into the book: how many, how big, how well. Every kind can have three stars: one for coming up, one for a clean grab (the crumb hung still, right in front of it), one for a yank in the gold */
   book(H){const L=this.log();L.dives++;L.maps[World.map.id]=(L.maps[World.map.id]||0)+1;if(H.yank==='gold'){L.row++;if(L.row===5||L.row%10===0)this.wish=true;}else if(!H.yank)L.row>>=1;   // a yank in the gold makes the row longer, any other yank keeps it. If the string had to come in by itself, half of it is gone
     for(const q of H.list){const w=q.w;if(w.k!=='bug')continue;const g=L.got[w.id]||(L.got[w.id]={n:0,best:0});g.n++;g.best=Math.max(g.best||0,q.mm);g.s=Math.max(g.s||0,q.stars||1);markSeen(w.id);}dexSync();},
-  /** And after an ordinary cast: one of them goes home with you, the others go back in. What you found goes into the bag. Something you never had before gets a box of its own, everything else was on the card */
-  async brought(s,H){const L=this.log(),W=World,p=W.player,none=!this.kinds()&&!Object.keys(L.things).length,B=H.list.filter(q=>q.w.k==='bug'),q=H.list[H.pick],f=H.list[0];this.book(H);this.now=null;
-    L.fz+=Math.min(3,Math.ceil(B.length/2));L.jar+=B.length-(q?1:0);W.burst(p.px+8,p.py+4,'drop',8,{c:'#e0f8ff'});if(q)await this.keep(s,q.w);
+  /** And after an ordinary cast: one of them goes home with you, the others go back in. What you found goes into the bag. A thing you never had before gets a page of its own, everything else was on the card */
+  async brought(s,H){const L=this.log(),W=World,p=W.player,B=H.list.filter(q=>q.w.k==='bug'),q=H.list[H.pick],f=H.list[0];this.book(H);this.now=null;
+    L.fz+=Math.min(3,Math.ceil(B.length/2));L.jar+=B.length-(q?1:0);W.burst(p.px+8,p.py+4,'drop',8,{c:'#e0f8ff'});if(q)await this.keep(s,q.w,q.mm);
     for(const{w}of H.list)if(w.k==='item'){if(Reveal.isNew(w.id))await s.give(w.id,w.n,{text:`Something was down there! You got ${w.n>1?w.n+'× ':''}*${ITEMS[w.id].name}*!`});else addItem(w.id,w.n);}
       else if(w.k==='thing')await this.found(s,w.id);
-    if(none)this.noted(f.w.k==='bug'?BUGS[f.w.id].name:f.w.k==='thing'?THINGS[f.w.id].name:ITEMS[f.w.id].name);
     return{k:f.w.k,id:f.w.id,mm:f.mm,n:H.list.length,r:q?'kept':'back'};},
-  /** This one comes along, the way a present does: no fight, and no net. The first of its kind gets a few words */
-  async keep(s,w){const nw=!G.caught[w.id],b=newBug(w.id,w.lv,{gold:w.gold,met:World.map.name}),nm=BUGS[w.id].name;G.stats.catches++;const box=gainBug(b)==='box';if(!World.follower)World.spawnFollower();Sfx('caught');
-    if(nw||w.gold)await Dialog.say(null,[`*${w.gold?'GOLDEN ':''}${nm}* joined you! It ${GRABS[w.id]||'won\'t let go of the crumb'}.`,...(box?[S.FULL]:[])],{pic:'bug:'+w.id+(w.gold?':gold':'')});
+  /** This one comes along, the way a present does: no fight, and no net. What it has to say was on the card. A giant stays one (b.giant: how large it was, in mm). The first time there is no room left, there is a box about the hotel */
+  async keep(s,w,mm){const b=newBug(w.id,w.lv,{gold:w.gold,met:World.map.name}),nm=(w.gold?'GOLDEN ':'')+BUGS[w.id].name;if(w.giant)b.giant=mm||this.size(w.id,w.u);G.stats.catches++;const box=gainBug(b)==='box';if(!World.follower)World.spawnFollower();Sfx('caught');
+    if(box&&!flag('fi_full')){setFlag('fi_full');await Dialog.say(null,[`*${nm}* joined you!`,S.FULL],{pic:'bug:'+w.id+(w.gold?':gold':'')});}
     else UI.toast(`${nm} ${box?'took a room at the BUG HOTEL.':'joined your team.'}`,{in:'world',life:110,color:'#2c5a7a'});return b;},
   async found(s,id){const L=this.log(),t=THINGS[id],m=L.things[id]=(L.things[id]||0)+1;
     if(m>(t.tales||1)){if(t.keeps)t.keeps(t=>UI.toast(t,{in:'world',life:110,color:'#2c5a7a'}));return;}
     const P=[].concat((typeof t.text==='function'?t.text(m):t.text)||'');P[0]=`*${t.name}!* ${P[0]}`;await Dialog.say(null,P,{big:{item:'thing_'+id,nw:m===1}});if(t.money)await s.money(t.money);if(t.item&&m===1)await s.give(...[].concat(t.item));if(t.then)await t.then(s,m);},
-  /** Where to read about it: for the first one ever, and never again. It waits while the next cast is on */
-  noted(name){UI.toast('New in your notebook: '+name,{in:'world',life:150,color:'#2c5a7a'});},
   star(x,y,r,c,e){X.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r;X.lineTo(Math.round(x+Math.cos(a)*q),Math.round(y+Math.sin(a)*q));}X.closePath();X.fillStyle=c;X.fill();X.lineWidth=2;X.strokeStyle=e;X.stroke();},
 
   // ── drawing, in world pixels ──
@@ -201,15 +198,16 @@ const Fish={
   /** On top of everything: the words over your head, and how well it is going */
   hud(){this.turn(GW/2,GH/2,()=>{this.words();const n=this.now;if(!n||Dialog.active)return;if(n.o.derby)n.o.derby.hud();else if(n.st==='cast'||n.st==='aim')this.rowHud();});},
   /** What just happened, over your head: above the weather and the night, and never off the edge of the picture */
-  words(){const f=this.float;if(!f)return;if(++f.t>76){this.float=null;return;}const p=f.e||World.player,c=World.cam,o=this.over(),x=(p.px+8-c.x)*2,y=(p.py+6-c.y)*2+(f.e?112:0),w=textW(f.text,22,'bold')/2+10,u=o?GW-x:x,v=Math.max(26,(o?GH-y:y)-56-Math.min(20,f.t));
+  words(){const f=this.float;if(!f)return;if(++f.t>76){this.float=null;return;}const p=f.e||World.player,c=World.cam,o=this.over(),x=(p.px+8-c.x)*2,y=(p.py+6-c.y)*2+(f.e?112:0),w=textW(f.text,22,'bold')/2+10,u=o?GW-x:x,v=Math.max(Opts.help&&QUESTS[G.quest]&&!World.banner?60:26,(o?GH-y:y)-56-Math.min(20,f.t));   // not over the goal
     X.save();X.globalAlpha=clamp((76-f.t)/16,0,1);TO(f.text,clamp(u,w,GW-w),v,22,f.c,'center','bold');X.restore();},
   /** Three yanks in the gold in a row, or more */
   rowHud(){const r=this.log().row;if(r<3||World.banner||UI.toasts.length)return;const t='×'+r,w=50+textW(t,22,'bold');cutRect(8,8,w,34,'#12141f',6);cutRect(10,10,w-4,30,'#1d3a56',5);this.star(27,25,10,'#f8c830','#7a4a08');T(t,42,33,22,'#ffe890','left','bold');},
 };
-/** The reel on the pad of a phone: it turns with the thumb, it glows while there is a line in the water, and a pale thumb goes around until yours does (once, for everybody who wants to be shown things). knows.turn: yours did */
-const Pull={knows:{turn:false},
+/** The reel on the pad of a phone: it turns with the thumb, it glows while there is a line in the water, and a pale thumb goes around until yours does (Dive.helps) */
+const Pull={
   pad(el){const n=Fish.now,d=n&&n.st==='dive'&&n.dive,s=Input.crank.on&&d?'w':'';if(el.dataset.s!==s)el.dataset.s=s;if(n&&n.ha!==this._ha){this._ha=n.ha;el.style.setProperty('--a',n.ha.toFixed(2)+'rad');}const g=!!(s&&d.ghost);if(g)el.style.setProperty('--g',(d.t/50%1).toFixed(3)+'turn');if(g!==this._g){this._g=g;el.classList.toggle('ghost',g);}}};
 /** A cast inside a story: one bug, nobody else, and nothing can go wrong. The player must be standing at the water. Returns what Fish.down gives back, already in the log, or null. What happens to the bug is up to the story: nobody has it yet.
  *  o:{what:Fish.bug('diver',9), d:'left' (default: where they look), must:true (cast again until it works), again:async s=>{} (what somebody says before that), dive:{…} (more for Dive.make: tell, teller), dry, dust, water, at:{x,y,d}} */
 S.fish=async function(o={}){const p=World.player,m=World.map,d=o.d||(o.at&&o.at.d)||p.dir;p.dir=d;const l=o.at?[[o.at.x,o.at.y]]:Fish.line(p.x,p.y,d);if(!l.length){console.warn('no water to fish in at',World.map.id,p.x,p.y,d);return null;}const[x,y]=l[l.length-1],w=o.water||Fish.here()||WATERS[m.id];
-  for(;;){let H=null;try{H=await Fish.down({x,y,d},{what:o.what,water:w,dry:o.dry,dust:o.dust,dive:Object.assign({must:o.what,alone:true,easy:true,card:false},o.dive)});}finally{Fish.now=null;}if(H)Fish.book(H);if(H||!o.must||World.map!==m)return H;await S.wait(12);if(o.again)await o.again(S);p.dir=d;}};
+  for(;;){let H=null;try{H=await Fish.down({x,y,d},{what:o.what,water:w,dry:o.dry,dust:o.dust,dive:Object.assign({must:o.what,alone:true,easy:true,card:false},o.dive)});}finally{Fish.now=null;}if(H&&o.must&&o.what&&!H.list.some(q=>q.w===o.what))H=null;   // somebody else came up, but not this one
+    if(H)Fish.book(H);if(H||!o.must||World.map!==m)return H;await S.wait(12);if(o.again)await o.again(S);p.dir=d;}};

@@ -287,6 +287,8 @@ const GUARDS={
   /** Is the end of the last one here? */
   last(d,x,y,rx,ry){const c=d.chain[d.chain.length-1];return !!c&&d.st==='dive'&&[.6,.95].some(k=>Math.abs(lerp(c.X,c.tx,k)-x)<rx&&Math.abs(lerp(c.Y,c.ty,k)-y)<ry);},
   base:(d,o)=>{const s=chance(.5)?-1:1;return Object.assign({mk:true,st:'home',side:s,home:s,x:s<0?84:GW-84,y:0,hy:d.deep*rnd(.44,.54),t:rint(0,99),f:0,cool:0,proud:0,shake:0,left:s>0},o);},
+  /** Where the end of the string is going to be if it goes on like this, k: for about that many times 50 frames. That's where they aim, so somebody who only goes on winding winds right into it. They make up their mind at the ! and stay with it, and you see it (band, dots): stop, or race */
+  aim(g,d,k=1){if(g.st!=='tell'||g.t<3||g.aim===undefined)g.aim=d.T.y+clamp((d.glide||0)*50*k,-150,20);return g.aim;},
   /** ! */
   bang(x,y,t,z=44){const k=t<8?1.6-t*.075:1;signs('!',clamp(x,30,GW-30),y,Math.round(z*k),'#ff7058');},
   /** Where it's going to be */
@@ -297,14 +299,14 @@ const GUARDS={
   wall(im,side,y,x=0){X.save();if(side>0){X.translate(GW,0);X.scale(-1,1);}X.drawImage(im,x,Math.round(y),im.width*2,im.height*2);X.restore();},
 };
 const GUARD={w:64,h:44,make(d){return GUARDS.base(d,{y:0});},born(g,d){if(!g.mk){const hy=g.hy;Object.assign(g,this.make(d),hy?{hy}:null);}if(!g.y)g.y=g.hy;},back(){},draw(g,d,cam){const y=g.y-cam;if(y<-80||y>GH+80)return;GUARDS.put(this.pic(g.f),g.x+(g.shake||0),y,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-46,g.t);},warm(){return[0,1,2,3].map(i=>()=>this.pic(i));}};
-const guard=(id,o)=>{GUARDS[id]=Object.assign({},GUARD,o);const s=o.step;GUARDS[id].step=function(g,d){this.born(g,d);g.t++;if(g.cool>0)g.cool--;if(g.st==='gone')return;if(g.st==='tell'&&(d.hush||d.y<(g.near||110)-24)){GUARDS.on(g,d,'home');g.cool=60;}const n=d.chain.length;s.call(this,g,d);if(d.chain.length<n)g.had=true;};};
+const guard=(id,o)=>{GUARDS[id]=Object.assign({},GUARD,o);const s=o.step;GUARDS[id].step=function(g,d){this.born(g,d);g.t++;if(g.cool>0)g.cool--;if(g.st==='gone')return;if(g.st==='tell'&&(d.hush||d.y<(g.near||110)-24)){GUARDS.on(g,d,'home');g.cool=60;}if(g===d.guard||!d.guard)d.glide=(d.glide||0)+((d.vy||0)-(d.glide||0))*.06;const n=d.chain.length;s.call(this,g,d);if(d.chain.length<n)g.had=true;};};
 
 /** The stickleback. The father builds the nest, and guards it, and would take on a duck. He comes straight across, at the height where the last one hung. Roll up, or go on down: he can't turn */
 guard('stickle',{pic:f=>DiveArt.stickle(f),tell:52,v:8.2,make(d){return GUARDS.base(d);},
   back(g,d,cam){const y=g.hy+40-cam;if(y<GH+60&&y>-90){const im=DiveArt.ledge(d.L),n=DiveArt.nest();GUARDS.wall(im,g.home,y);GUARDS.wall(n,g.home,y-34,26);}},
   step(g,d){const T=d.T,G_=GUARDS;
     if(g.st==='home'){g.x+=(g.left?-1:1)*(g.proud>0?.4:1);const[a,b]=g.home<0?[64,168]:[312,416];if(g.x<a)g.left=false;if(g.x>b)g.left=true;g.y+=(g.hy+Math.sin(g.t*.05)*9-g.y)*.08;g.f=g.t>>3&1;if(g.proud>0)g.proud--;if(Math.abs(T.y-g.y)<104&&G_.rule(g,d))G_.on(g,d,'tell');}
-    else if(g.st==='tell'){g.left=g.home>0;g.f=2;if(g.t<24)g.y+=clamp(T.y-g.y,-4,4)*.8;g.x+=(g.home<0?62:GW-62)*.08-g.x*.08;g.shake=g.t>20?Math.sin(g.t*1.6)*2:0;if(d.st!=='dive'||Math.abs(T.y-g.hy)>230&&g.t<24){g.shake=0;G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('dash',{r:.8});}}
+    else if(g.st==='tell'){g.left=g.home>0;g.f=2;if(g.t<24)g.y+=clamp(G_.aim(g,d)-g.y,-7,7)*.8;g.x+=(g.home<0?62:GW-62)*.08-g.x*.08;g.shake=g.t>20?Math.sin(g.t*1.6)*2:0;if(d.st!=='dive'||Math.abs(T.y-g.hy)>230&&g.t<24){g.shake=0;G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('dash',{r:.8});}}
     else{g.shake=0;g.f=3;g.x+=(g.left?-1:1)*this.v*Math.min(1,.35+g.t*.09);if(g.t%2===0)d.puff(g.x+(g.left?50:-50),g.y+rnd(-14,14),1);const x=g.x+(g.left?-34:34);if(!g.hit&&G_.last(d,x,g.y,38,26)){g.hit=d.bump(x,g.y,38,26);}
       if(g.x<-90||g.x>GW+90){G_.on(g,d,'home');g.x=g.home<0?-70:GW+70;g.left=g.home>0;g.cool=g.hit?300:150;g.proud=g.hit?200:0;}}},
   draw(g,d,cam){const y=g.y-cam;if(y<-80||y>GH+80)return;if(g.st==='tell'&&g.t>16)GUARDS.band(y,52,g.t);GUARDS.put(this.pic(g.f),g.x+g.shake,y,g.left,g.proud>0&&g.st==='home'?Math.sin(g.t*.4)*.15:0);if(g.st==='tell')GUARDS.bang(g.x,y-46,g.t);}});
@@ -325,14 +327,14 @@ guard('crayfish',{w:84,h:48,pic(f){return DiveArt.crayfish(f,DiveArt.now&&DiveAr
   path(g,k){return[lerp(g.x0,g.home<0?GW+90:-90,k),g.y0-Math.sin(k*Math.PI*.8)*g.up];},
   step(g,d){const T=d.T,G_=GUARDS,at=g.home<0?108:GW-108;
     if(g.st==='home'){g.x+=(at+Math.sin(g.t*.02)*14-g.x)*.06;g.y+=(g.hy-g.y)*.1;g.left=g.home>0;g.f=g.t%100<60?g.t>>3&1:0;if(Math.abs(T.y-g.y)<120&&T.y<g.y+50&&G_.rule(g,d))G_.on(g,d,'tell');}
-    else if(g.st==='tell'){g.f=2;g.left=g.t<20?g.home>0:g.home<0;if(g.t<=26){g.x0=g.x;g.y0=g.y;g.up=clamp(g.y-T.y,-50,110)/.94;}if(d.st!=='dive'||g.t<26&&Math.abs(T.y-g.y)>170){G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('whoosh',{r:.9});}}
+    else if(g.st==='tell'){g.f=2;g.left=g.t<20?g.home>0:g.home<0;if(g.t<=26){g.x0=g.x;g.y0=g.y;g.up=clamp(g.y-G_.aim(g,d),-50,150)/.94;}if(d.st!=='dive'||g.t<26&&Math.abs(T.y-g.y)>170){G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('whoosh',{r:.9});}}
     else if(g.back_){g.f=g.t>>2&1;g.x+=g.home<0?1.6:-1.6;g.left=g.home>0;if(g.home<0?g.x>=at:g.x<=at){g.back_=false;G_.on(g,d,'home');g.cool=g.hit?260:120;}}
     else{g.f=3;const k=g.t/44;[g.x,g.y]=this.path(g,k);if(g.t%3===0)d.puff(g.x,g.y,2);if(!g.hit&&G_.last(d,g.x,g.y,44,20))g.hit=d.bump(g.x,g.y,44,20);if(k>=1){g.back_=true;g.x=g.home<0?-70:GW+70;g.y=g.hy;if(d.trouble===g)d.trouble=null;}}},
   draw(g,d,cam){const y=g.y-cam;if(g.st==='tell'&&g.t>14)GUARDS.dots(k=>{const[a,b]=this.path(g,.12+k*.7);return[a,b-cam];},8,g.t);if(y<-90||y>GH+90)return;GUARDS.put(this.pic(g.f),g.x,y,g.left,g.st==='rush'&&!g.back_?(g.home<0?-.3:.3):0);if(g.st==='tell')GUARDS.bang(g.x,y-48,g.t);}});
 
 /** Tadpoles, a whole school class of them. They come through slowly, and nibble at everything. It tickles. Whoever hangs there while they pass lets go */
 guard('tads',{w:24,h:14,pic:f=>DiveArt.tad(f&1),make(d){const g=GUARDS.base(d,{hy:d.deep*rnd(.4,.6)});g.x=g.side<0?-150:GW+150;g.left=g.side>0;g.all=[];for(let i=0;i<13;i++)g.all.push([rnd(-74,74),rnd(-26,26),rnd(6)]);g.cool=80;return g;},
-  step(g,d){const G_=GUARDS;if(!g.all)Object.assign(g,{all:this.make(d).all});if(g.st==='home'){g.x=g.left?GW+150:-150;if(g.cool<=0&&Math.abs(d.T.y-g.hy)<200&&G_.rule(g,d)){g.y=clamp(d.T.y-10,d.deep*.3,d.deep*.8);g.hy=g.y;G_.on(g,d,'tell');}}
+  step(g,d){const G_=GUARDS;if(!g.all)Object.assign(g,{all:this.make(d).all});if(g.st==='home'){g.x=g.left?GW+150:-150;if(g.cool<=0&&Math.abs(d.T.y-g.hy)<200&&G_.rule(g,d)){g.y=clamp(G_.aim(g,d,1.6)-10,d.deep*.2,d.deep*.8);g.hy=g.aim=g.y;G_.on(g,d,'tell');}}
     else{const v=g.st==='tell'?1.5:g.gone?4:2;g.x+=(g.left?-1:1)*v;g.y+=Math.sin(g.t*.05)*.3;if(g.st==='tell'){if(g.t>=48){G_.on(g,d,'rush');g.hit=0;}}else if(!g.gone){const on=G_.last(d,g.x,g.y,70,26);g.hit=on?g.hit+1:Math.max(0,g.hit-1);if(on&&g.t%9===0){d.sv+=(chance(.5)?1:-1)*.02;Sfx('blip',{r:1.8,v:.3});}if(g.hit>16){d.bump(g.x,g.y,80,34);g.gone=true;}}
       if(g.left?g.x<-160:g.x>GW+160){G_.on(g,d,'home');g.left=!g.left;g.cool=g.gone?360:240;g.gone=false;}}},
   draw(g,d,cam){if(g.st==='home'||!g.all)return;const y=g.y-cam;if(y>-80&&y<GH+80)for(const[i,q]of g.all.entries()){const im=this.pic((g.t>>2)+i),x=g.x+q[0]+Math.sin(g.t*.06+q[2])*9,v=y+q[1]+Math.sin(g.t*.09+q[2]*2)*6;GUARDS.put(im,x,v,g.left,0,2);}if(g.st==='tell'){GUARDS.band(y,66,g.t);GUARDS.bang(g.left?GW-36:36,clamp(y,70,GH-40)-40,g.t);}},
@@ -340,7 +342,7 @@ guard('tads',{w:24,h:14,pic:f=>DiveArt.tad(f&1),make(d){const g=GUARDS.base(d,{h
 
 /** One tadpole. But you are as big as an ant. It doesn't want anything from you, it just doesn't look where it's going */
 guard('bigtad',{w:92,h:52,pic:f=>DiveArt.bigtad(f),make(d){const g=GUARDS.base(d,{hy:d.deep*rnd(.4,.6),cool:80});g.x=g.side<0?-120:GW+120;g.left=g.side>0;return g;},
-  step(g,d){const G_=GUARDS;if(g.st==='home'){g.x=g.left?GW+120:-120;if(g.cool<=0&&Math.abs(d.T.y-g.hy)<220&&G_.rule(g,d)){g.y=g.hy=clamp(d.T.y,d.deep*.3,d.deep*.82);G_.on(g,d,'tell');Sfx('rumble',{v:.5});}}
+  step(g,d){const G_=GUARDS;if(g.st==='home'){g.x=g.left?GW+120:-120;if(g.cool<=0&&Math.abs(d.T.y-g.hy)<220&&G_.rule(g,d)){g.y=g.hy=g.aim=clamp(G_.aim(g,d,1.6),d.deep*.2,d.deep*.82);G_.on(g,d,'tell');Sfx('rumble',{v:.5});}}
     else if(g.st==='tell'){const x=g.left?GW-8:8;if(g.t%3===0)d.puff(x,g.y+rnd(-36,36),2);if(g.t>=50){G_.on(g,d,'rush');g.hit=false;}}
     else{g.x+=(g.left?-1:1)*(3.4+Math.sin(g.t*.16)*1.2);g.y+=Math.sin(g.t*.04)*.3;g.f=(g.t>>2&1)+(Math.abs(g.x-GW/2)<130?2:0);if(g.t%10===0)d.puff(g.x+(g.left?80:-80),g.y,1);if(!g.hit&&G_.last(d,g.x+(g.left?-30:30),g.y,56,40))g.hit=d.bump(g.x+(g.left?-30:30),g.y,56,40);if(g.left?g.x<-130:g.x>GW+130){G_.on(g,d,'home');g.left=!g.left;g.cool=300;}}},
   draw(g,d,cam){const y=g.y-cam;if(g.st==='home'||y<-90||y>GH+90)return;if(g.st==='tell'){GUARDS.band(y,84,g.t);GUARDS.bang(g.left?GW-36:36,y-20,g.t,54);}else GUARDS.put(this.pic(g.f),g.x,y,g.left,Math.sin(g.t*.12)*.05,2.4);}});
@@ -348,7 +350,7 @@ guard('bigtad',{w:92,h:52,pic:f=>DiveArt.bigtad(f),make(d){const g=GUARDS.base(d
 /** A swift lives in the air, and off everything that floats in it: little spiders on their threads, for one. First you see it far away */
 guard('swift',{w:80,h:56,pic:f=>DiveArt.swift(f),make(d){return GUARDS.base(d,{cool:60,x:-200});},
   step(g,d){const G_=GUARDS;if(g.st==='home'){g.x=-200;if(g.cool<=0&&G_.rule(g,d)&&d.T.y>150&&d.T.y<d.deep-60){g.side=-g.side;G_.on(g,d,'tell');Sfx('swing',{r:1.9,v:.5});}}
-    else if(g.st==='tell'){if(g.t<28)g.y=d.T.y-4;g.far=g.t/56;if(g.t>=56){G_.on(g,d,'rush');g.hit=false;g.left=g.side>0;g.x=g.left?GW+90:-90;Sfx('whoosh',{r:1.3});}}
+    else if(g.st==='tell'){if(g.t<28)g.y=G_.aim(g,d,1.3)-4;g.far=g.t/56;if(g.t>=56){G_.on(g,d,'rush');g.hit=false;g.left=g.side>0;g.x=g.left?GW+90:-90;Sfx('whoosh',{r:1.3});}}
     else{g.x+=(g.left?-1:1)*12;const u=(g.x-GW/2)/300;g.by=g.y-u*u*70;g.f=g.t<8?3:g.t>>2&1?3:2;const x=g.x+(g.left?-30:30);if(!g.hit&&G_.last(d,x,g.by,36,28))g.hit=d.bump(x,g.by,36,28);if(g.x<-110||g.x>GW+110){G_.on(g,d,'home');g.cool=g.hit?320:200;}}},
   back(g,d,cam){if(g.st!=='tell')return;const k=g.far,y=g.y-cam-60+Math.sin(k*3.1)*50,x=g.side>0?lerp(-20,GW+30,k):lerp(GW+20,-30,k);X.globalAlpha=.5;GUARDS.put(this.pic(g.t>>2&1),x,y,g.side<0,0,.7);X.globalAlpha=1;},
   draw(g,d,cam){if(g.st==='home')return;const y=(g.st==='rush'?g.by:g.y)-cam;if(y<-140||y>GH+90)return;if(g.st==='tell'){if(g.t>14)GUARDS.dots(k=>[g.side>0?GW-k*GW:k*GW,y-Math.pow(k*2-1,2)*46],9,g.t);GUARDS.bang(g.side>0?GW-34:34,y-60,g.t);}else GUARDS.put(this.pic(g.f),g.x,y,g.left,(g.left?-1:1)*(g.x-GW/2)/300*.3);}});
@@ -359,7 +361,7 @@ guard('flinger',{w:60,h:46,pic:f=>DiveArt.flinger(f),tell:52,make(d){return GUAR
   path(g,k){return[lerp(g.x,g.tx,k),lerp(g.y-50,g.ty,k)-Math.sin(k*Math.PI)*70];},
   step(g,d){const T=d.T,G_=GUARDS;g.x=g.home<0?74:GW-74;g.y=g.hy;g.left=g.home>0;
     if(g.st==='home'){g.f=g.t%110<20?g.t>>2&1:0;if(g.clod)g.clod=null;if(Math.abs(T.y-g.y)<150&&G_.rule(g,d))G_.on(g,d,'tell');}
-    else if(g.st==='tell'){g.f=2;if(g.t<=24){g.tx=T.x;g.ty=T.y-8;}if(g.t%6===0)d.puff(g.x,g.y-34,1);if(d.st!=='dive'||g.t<24&&Math.abs(T.y-g.y)>210){G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('swing',{r:.9});}}
+    else if(g.st==='tell'){g.f=2;if(g.t<=24){g.tx=T.x;g.ty=G_.aim(g,d,1.3)-8;}if(g.t%6===0)d.puff(g.x,g.y-34,1);if(d.st!=='dive'||g.t<24&&Math.abs(T.y-g.y)>210){G_.on(g,d,'home');g.cool=40;}else if(g.t>=this.tell){G_.on(g,d,'rush');g.hit=false;Sfx('swing',{r:.9});}}
     else{g.f=g.t<14?3:0;const k=g.t/26;g.clod=k<1.12?this.path(g,k):null;if(g.clod){const[x,y]=g.clod;if(!g.hit&&k>.98&&k<1.05&&G_.last(d,x,y,30,24)){g.hit=d.bump(x,y,30,24);g.clod=null;d.puff(x,y,12);g.t=40;}}if(g.t>60){G_.on(g,d,'home');g.cool=g.hit?280:150;}}},
   draw(g,d,cam){const y=g.y-cam;if(y>-90&&y<GH+90){GUARDS.put(this.pic(g.f),g.x,y-8,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-70,g.t);}if(g.st==='tell'&&g.t>14){GUARDS.dots(k=>{const[a,b]=this.path(g,k);return[a,b-cam];},7,g.t);X.strokeStyle='#ff7058';X.lineWidth=3;X.globalAlpha=.8;X.beginPath();X.arc(g.tx,g.ty-cam,24-Math.sin(g.t*.4)*3,0,7);X.stroke();X.globalAlpha=1;}if(g.st==='rush'&&g.clod)GUARDS.put(DiveArt.clod(),g.clod[0],g.clod[1]-cam,g.left,g.t*.3);},
   warm(){return[0,1,2,3].map(i=>()=>this.pic(i)).concat(()=>DiveArt.clod());}});
@@ -368,7 +370,7 @@ guard('flinger',{w:60,h:46,pic:f=>DiveArt.flinger(f),tell:52,make(d){return GUAR
 guard('robot',{w:56,h:52,pic:f=>DiveArt.robot(f),make(d){return GUARDS.base(d,{hy:d.deep*.35});},
   step(g,d){const T=d.T,G_=GUARDS;g.x=g.home<0?46:GW-46;g.left=g.home>0;
     if(g.st==='home'){g.out=0;const lo=d.deep*.24,hi=d.deep*.8;if(g.dir===undefined)g.dir=1;g.y+=g.dir*1.1;if(g.y>hi)g.dir=-1;if(g.y<lo)g.dir=1;g.f=g.t>>2&1;if(Math.abs(T.y-g.y)<46&&G_.rule(g,d))G_.on(g,d,'tell');}
-    else if(g.st==='tell'){g.f=2+(g.t>>2&1);if(g.t<24)g.y+=clamp(T.y-g.y,-2,2);if(g.t%12===1)Sfx('blip',{r:.8,v:.4});if(d.st!=='dive'){G_.on(g,d,'home');}else if(g.t>=54){G_.on(g,d,'rush');g.hit=false;Sfx('reel',{r:.6});}}
+    else if(g.st==='tell'){g.f=2+(g.t>>2&1);if(g.t<24)g.y+=clamp(G_.aim(g,d,1.3)-g.y,-5,5);if(g.t%12===1)Sfx('blip',{r:.8,v:.4});if(d.st!=='dive'){G_.on(g,d,'home');}else if(g.t>=54){G_.on(g,d,'rush');g.hit=false;Sfx('reel',{r:.6});}}
     else{g.f=2+(g.t>>1&1);const far=GW/2+20;g.out+=g.t<48?4.4:g.t<70?0:-5;g.out=clamp(g.out,0,far-50);const x=g.home<0?g.x+30+g.out:g.x-30-g.out;if(g.t<72&&g.t%4===0)d.puff(x,g.y+rnd(-36,36),2);if(!g.hit&&g.t<72&&G_.last(d,x,g.y,30,42))g.hit=d.bump(x,g.y,30,42);if(g.t>70&&g.out<=0){G_.on(g,d,'home');g.cool=g.hit?300:190;}}},
   draw(g,d,cam){const y=g.y-cam,s=g.home<0?1:-1;if(y<-100||y>GH+100)return;if(g.st==='tell'){const k=clamp(g.t/14,0,1);X.globalAlpha=.24+(Opts.flash?.08*Math.sin(g.t*.5):0);X.fillStyle='#ff6858';X.beginPath();X.moveTo(g.x+s*10,y-6);X.lineTo(g.x+s*(20+240*k),y-44*k);X.lineTo(g.x+s*(20+240*k),y+44*k);X.fill();X.globalAlpha=1;}
     if(g.out>0){const x=g.x+s*(30+g.out);X.fillStyle='#12203a';X.fillRect(Math.min(g.x,x),Math.round(y-6),Math.abs(x-g.x),12);X.fillStyle='#a8b8c8';X.fillRect(Math.min(g.x,x),Math.round(y-4),Math.abs(x-g.x),8);X.fillStyle='#e8f0f4';X.fillRect(Math.min(g.x,x),Math.round(y-4),Math.abs(x-g.x),2);const im=DiveArt.brush(g.t>>1&1);X.save();X.translate(Math.round(x),Math.round(y));X.scale(-s,1);X.drawImage(im,-34,-46,52,92);X.restore();}
@@ -378,7 +380,7 @@ guard('robot',{w:56,h:52,pic:f=>DiveArt.robot(f),make(d){return GUARDS.base(d,{h
 /** Something falls into the water, and flutters down, left and right and left. A penny in a wishing well does that, and so does a leaf. You see where it's going to be */
 const falling=(art,v,wide,rx,ry)=>({w:30,h:30,pic:f=>DiveArt[art](f*2),make(d){return GUARDS.base(d,{cool:70,x:-200});},
   path(g,y){return GW/2+g.side*Math.sin((y-g.cy)/g.w)*wide*clamp(y/70,0,1);},
-  step(g,d){const G_=GUARDS;if(g.st==='home'){g.x=-200;if(g.cool<=0&&G_.rule(g,d)&&d.T.y>190){g.side=chance(.5)?1:-1;g.w=52;g.cy=d.T.y;g.y=Math.max(-20,Math.min(d.T.y-v*56-60,d.y-150));g.y0=g.y;G_.on(g,d,'tell');Sfx(art==='penny'?'coin':'drip',{r:.8});if(g.y<0)d.ringAt(this.path(g,0));}}
+  step(g,d){const G_=GUARDS;if(g.st==='home'){g.x=-200;if(g.cool<=0&&G_.rule(g,d)&&d.T.y>190){g.side=chance(.5)?1:-1;g.w=52;g.cy=G_.aim(g,d,1.5);g.y=Math.max(-20,Math.min(g.cy-v*56-60,d.y-150));g.y0=g.y;G_.on(g,d,'tell');Sfx(art==='penny'?'coin':'drip',{r:.8});if(g.y<0)d.ringAt(this.path(g,0));}}
     else{g.y+=v;g.x=this.path(g,g.y);if(g.st==='tell'&&g.t>=46)g.st='rush';if(!g.hit&&g.st==='rush'&&Math.abs(g.y-g.cy)<44&&G_.last(d,g.x,g.y,rx,ry)){g.hit=d.bump(g.x,g.y,rx,ry);if(g.hit)g.side=-g.side*.4;}if(g.y>d.deep-14||g.y>g.cy+300){if(g.y>d.deep-20)Sfx(art==='penny'?'clang':'thud',{r:1.4,v:.3});G_.on(g,d,'home');g.cool=g.hit?280:200;g.hit=false;}}},
   draw(g,d,cam){if(g.st==='home')return;const y=g.y-cam;if(g.t<150&&!g.hit)GUARDS.dots(k=>{const q=g.y+30+k*230;return[this.path(g,q),q-cam];},9,-g.t);if(y>-50&&y<GH+50)GUARDS.put(DiveArt[art](g.t>>2&7),g.x,y,true,Math.cos((g.y-g.cy)/g.w)*.5*g.side,art==='penny'?1.8:2);if(g.st==='tell')GUARDS.bang(clamp(g.x+44,30,GW-30),clamp(y,70,GH),g.t);},
   warm(){return[0,1,2,3,4,5,6,7].map(i=>()=>DiveArt[art](i));}});
@@ -388,7 +390,7 @@ guard('coin',falling('penny',3.5,96,34,30));guard('leaf',falling('bit',2.6,104,4
 guard('duck',{w:46,h:44,pic:f=>DiveArt.head(Math.min(2,f)),make(d){const x=GW/2+rint(150,168);return{mk:true,st:'home',x,y:0,hy:0,side:1,home:1,t:rint(0,99),k:0,f:0,cool:60,left:true,near:78,mx:x-44,my:150};},
   step(g,d){const G_=GUARDS,T=d.T;g.x+=Math.sin(g.t*.017)*.2;g.k=clamp(g.k+(g.st==='home'?-.05:.045),0,1);
     if(g.st==='home'){g.f=0;if(g.fed>0){g.fed--;g.f=2;}if(!(g.cool>0)&&T.y>120&&T.y<300&&G_.rule(g,d)){G_.on(g,d,'tell');Sfx('drip',{r:.7});}}
-    else if(g.st==='tell'){g.f=g.t>30?1:0;if(g.t<28)g.my=clamp(T.y,110,290);g.mx+=(GW/2+104-g.mx)*.2;if(d.st!=='dive'){G_.on(g,d,'home');g.cool=40;}else if(g.t>=56){G_.on(g,d,'rush');g.hit=false;}}
+    else if(g.st==='tell'){g.f=g.t>30?1:0;if(g.t<28)g.my=clamp(G_.aim(g,d),110,290);g.mx+=(GW/2+104-g.mx)*.2;if(d.st!=='dive'){G_.on(g,d,'home');g.cool=40;}else if(g.t>=56){G_.on(g,d,'rush');g.hit=false;}}
     else{g.f=g.t<12?1:2;g.mx=GW/2+104-Math.sin(clamp(g.t/18,0,1)*Math.PI)*58;if(!g.hit&&g.t<16&&G_.last(d,g.mx-34,g.my,26,20)){g.hit=d.bump(g.mx-34,g.my,26,20);if(g.hit)Sfx('honk',{r:1.5});}if(g.t>20){G_.on(g,d,'home');g.cool=g.hit?300:190;g.fed=g.hit?60:0;}}},
   draw(g,d,cam){const y=-cam;if(y<-330)return;const A=DiveArt,L=d.L,w=L.id==='safari'?['#a8a8a4','#ecece8']:['#12301c','#208860'];
     if(g.st==='gone'){g.g=(g.g||0)+1;const k=g.g;if(k<90){const im=A.back_(1,L);X.save();X.translate(Math.round(g.x+k*4.4),Math.round(y-70-k*k*.05-k*2.2));X.scale(-1,1);X.rotate(.32+Math.sin(k*.9)*.08);X.drawImage(im,-112,-60,224,120);X.restore();}return;}

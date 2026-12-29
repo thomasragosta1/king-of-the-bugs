@@ -1,7 +1,7 @@
 'use strict';
 // ─────────────────────────────────────────────────────────────
 // fishing_derby.js — the Quiet Derby. Ninety seconds at Miss Plunk's pond, and everybody whispers.
-//   Everybody you bring up counts, laid end to end on a ruler. The longest line wins. It's time for about nine dives.
+//   Everybody you bring up counts, laid end to end on a ruler. The longest line wins. It's time for about ten dives.
 //   Opens with five kinds on the string, Margo's crest, and a crumb for June, Rod or Pike (fishing_folk.js). Miss Plunk tells you about it.
 //   Derby.on       true from the countdown until somebody wins
 //   Derby.tick()   once a frame, on the bank (world/fishing.js calls it, and pick() between two casts) and under water (the dive does)
@@ -16,21 +16,21 @@ const DERBY_BANK=[30,40],DERBY_TIME=5400;
 /** Throws without a clock: in a derby, and against her */
 const DERBY_CALM=[8,11];
 /** How long a line is, in mm, for somebody careful who takes whoever is closest: with the clock, and without it. `node tools/fishing.js --only derbyodds` measures it. Everybody else's lines are parts of this (DERBY_WHO) */
-const DERBY_PAR=[800,590];
+const DERBY_PAR=[780,630];
 /** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in. shadow: the ones you see from the bank, and one of those you can reach is always a long one (stock), so it pays to look before you throw */
 const DERBY_WATER={open:{small:26,caddis:5,larva:1.6,dry:14},duel:{small:15,caddis:7,larva:4.2,dry:7},shadow:{small:24,caddis:5,larva:1}};
 /** What changes in the last `left` frames: how many times as many long ones, and after how many without one the next is one */
 const DERBY_LATE={left:1800,caddis:1.8,larva:2.5,dry:6};
-/** Who comes. tot: how long their line gets, as a part of DERBY_PAR (docs/ENGINE.md says how often you should win). loud: everybody else says shh. one: a single string. dot: everybody on it is half a millimeter long */
+/** Who comes. tot: how long their line gets, as a part of DERBY_PAR (docs/ENGINE.md says how often you should win). loud: everybody else says shh. one: a single string. dot: everybody on it is half a millimeter long. mm: from … to, whatever anybody else does */
 const DERBY_WHO={
-  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[.46,1.18],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
-  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[.42,1.16],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
-  pike:{nm:'Pike',f:'crumb_pike',sprite:'derby_pike',tot:[.26,.52],one:true,c:'#48b0a0',seat:['boat','reeds','log'],say:['Hm? Oh. Hello.','Was I asleep?']},
-  margo:{nm:'Margo',sprite:'margo',tot:[.42,1.12],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT THEM!','HA! YES!','WHAT A STRING!']},
+  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[.28,1.3],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
+  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[.26,1.27],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
+  pike:{nm:'Pike',f:'crumb_pike',sprite:'derby_pike',tot:[.24,.5],one:true,c:'#48b0a0',seat:['boat','reeds','log'],say:['Hm? Oh. Hello.','Was I asleep?']},
+  margo:{nm:'Margo',sprite:'margo',tot:[.26,1.22],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT THEM!','HA! YES!','WHAT A STRING!']},
   noll:{nm:'Noll',f:'crumb_noll',sprite:'derby_noll',tot:[.03,.03],dot:true,c:'#a888d8',seat:['reeds','log','boat'],say:['They waved!','Hello, dots!','Another one!','Eight feet each!','Tiny! Perfect!']},
-  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[.65,1.39],c:'#e05890',seat:['boat','log','reeds'],say:['They like it!','Nice snack!','Good morning!','Facing front!']},
-  hugo:{nm:'Hugo',sprite:'kid1',tot:[.32,.63],c:'#e8c030',loud:true,seat:['reeds','log','boat'],say:['MINE!','It licked me!','I\'M SEVEN!','BIG ONE!']},
-  plunk:{nm:'Miss Plunk',sprite:'plunk',mm:1000,c:'#f0c030',seat:['bank'],say:['Hello, dears.','There you are.','Shh. Welcome.','Oh, a long one.']},
+  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[.38,1.42],c:'#e05890',seat:['boat','log','reeds'],say:['They like it!','Nice snack!','Good morning!','Facing front!']},
+  hugo:{nm:'Hugo',sprite:'kid1',tot:[.24,.62],c:'#e8c030',loud:true,seat:['reeds','log','boat'],say:['MINE!','It licked me!','I\'M SEVEN!','BIG ONE!']},
+  plunk:{nm:'Miss Plunk',sprite:'plunk',mm:[870,1030],c:'#f0c030',seat:['bank'],say:['Hello, dears.','There you are.','Shh. Welcome.','Oh, a long one.']},
 };
 /** Where they sit, which way they look, and where the string goes in (tiles). tall: how much higher the ! goes. The reeds are right under the clock, so there it stays low. None of it is in your water, and none of it is on a path. hull: below this line (world pixels) the side of the boat is in front of them */
 const DERBY_SEATS={reeds:{x:32,y:36,d:'right',tall:-9,to:[35.7,36.1]},log:{x:34,y:38,d:'right',up:5,to:[37,36.9]},boat:{x:36,y:41,d:'right',px:6,up:7,hull:657,to:[37.3,38.5]},bank:{x:31,y:41,d:'right',to:[36,41]}};
@@ -60,7 +60,7 @@ const Derby={
   /** Everybody on their places. Whatever is changed here, close() puts back */
   open(ids,duel){const W=World,p=W.player,m=W.map,n=derbyLog().n;
     if(!this.was)this.was={m,x:p.x,y:p.y,dir:p.dir,plunk:(W.ent('plunk')||{}).dir,most:School.most};
-    this.clean();Object.assign(this,{on:true,duel:!!duel,calm:!Opts.timing,throws:DERBY_CALM[duel?1:0],t:0,cd:200,left:DERBY_TIME,el:0,tries:DERBY_CALM[duel?1:0],line:[],tot:0,long:null,most:0,talk:[],shout:null,quit:false,hq:Input.hold,sel:null,chosen:false,picking:false,dry:0,rung:false,done:false,flash:null,said:null,n});
+    this.clean();Object.assign(this,{on:true,duel:!!duel,calm:!Opts.timing,throws:DERBY_CALM[duel?1:0],t:0,cd:200,left:DERBY_TIME,el:0,tries:DERBY_CALM[duel?1:0],line:[],tot:0,long:null,most:0,talk:[],shout:null,quit:false,hq:Input.hold,day:Math.random(),sel:null,chosen:false,picking:false,dry:0,rung:false,done:false,flash:null,said:null,n});
     W.place(p,DERBY_BANK[0],DERBY_BANK[1]);p.dir='right';p.emote=null;for(const f of W.tail||[])f.hidden=true;
     const c=W.cam;c.pan=null;c.follow=false;c.x=424;c.y=528;W.clampCam();
     this.hid=W.ents.filter(e=>!e.hidden&&(e.kind==='bug'||e.id==='hugo'&&ids.includes('hugo')));for(const e of this.hid)e.hidden=true;
@@ -74,8 +74,8 @@ const Derby={
     School.clear();School.most=0;School.near=([x,y])=>!!this.can({x:x*TS+8,y:y*TS+9,st:'lie'});School.map=m;School.look();this.dryBig=0;this.fill();
     Fish.now={st:'done',t:99,d:'right',k:0,hn:Input.hold?Input.hold.n||0:-1,x:p.px+8,y:p.py+9,bx:p.px+8,by:p.py+9,o:{derby:this},res(){}};Fish.float=null;},
   seat(k,q){const D=DERBY_WHO[k],e=S.spawn({id:'derby_'+k,sprite:D.sprite,x:q.x,y:q.y,dir:q.d,solid:true})||World.ent('derby_'+k);e.px+=q.px||0;e.py-=q.up||0;e.zoff=(q.up||0)+(q.up?3:0);e.tall=q.tall||0;return e;},
-  /** How long somebody's line is going to be, in mm. Everybody is out of practice the first time. Later June and Rod are in good form when you are */
-  long_(k){const D=DERBY_WHO[k],d=derbyLog(),par=DERBY_PAR[this.calm?1:0],reg=k==='june'||k==='rod',luck=reg&&d.n?1-Math.pow(1-Math.random(),1+2*clamp((d.mean/par-1)*4,0,1)):Math.random();return D.mm||par*lerp(D.tot[0],D.tot[1],luck)*(d.n?1:.7);},
+  /** How long somebody's line is going to be, in mm. Some days the pond is slow for all of them (day), so somebody slow can win one, too. Everybody is out of practice the first time. Later June and Rod are in good form when you are */
+  long_(k){const D=DERBY_WHO[k],d=derbyLog(),par=DERBY_PAR[this.calm?1:0],reg=k==='june'||k==='rod',u=clamp((this.day===undefined?Math.random():this.day)+rnd(-.13,.13),0,1),luck=reg&&d.n?1-Math.pow(1-u,1+.7*clamp((d.mean/par-1)*4,0,1)):u;return D.mm?rnd(...D.mm):par*lerp(D.tot[0],D.tot[1],luck)*(d.n?1:.6);},
   /** What comes out for somebody, and when (in frames from the start). They fish the way you do, a string every ten seconds, so their line is about as far along as yours at any moment, and "1st!" means something. T: how long it will be in the end */
   plan(k,T){const D=DERBY_WHO[k];if(D.one)return[{t:rint(3700,4900),L:derbyString(T)}];
     const n=D.dot?6:rint(8,9),w=Array.from({length:n},()=>rnd(.6,1.5)),all=w.reduce((a,b)=>a+b,0),L=w.map((q,i)=>({t:Math.round(560+i*4560/(n-1)+rnd(-110,110)),L:D.dot?Array.from({length:Math.max(1,Math.round(T*q/all/.5))},()=>({id:'tardigrade',mm:.5})):derbyString(T*q/all)}));
@@ -216,7 +216,7 @@ const Derby={
   /** What somebody says, over their head. Miss Plunk sits right in front of you, so hers is below her, or it would look like yours */
   bubble(q){const c=World.cam,w=textW(q.text,18,'bold')/2+8,up=q.e.derby&&q.e.derby.up,low=q.e.id==='plunk',x=clamp((q.e.px+8-c.x)*2,w,472-w),y=clamp((q.e.py-c.y)*2+(low?52:up?-66:q.e.emote?-50:-30),64,326);TO(q.text,x,y,18,q.c,'center','bold');},
   /** Everybody you had, end to end, and a flag for everybody else. A color for each string */
-  ruler(){const y0=340,x0=16,w=448,top=Math.max(DERBY_PAR[0]*.6,this.duel?DERBY_WHO.plunk.mm*1.05:0,this.tot*1.06,...this.riv.map(R=>R.tot*1.04)),k=w/top;cutRect(4,y0-6,472,96,'#12141f',7);cutRect(6,y0-4,468,92,'#1d3a56',6);
+  ruler(){const y0=340,x0=16,w=448,top=Math.max(DERBY_PAR[0]*.6,this.duel?DERBY_WHO.plunk.mm[1]*1.05:0,this.tot*1.06,...this.riv.map(R=>R.tot*1.04)),k=w/top;cutRect(4,y0-6,472,96,'#12141f',7);cutRect(6,y0-4,468,92,'#1d3a56',6);
     const fl=this.flash;if(fl&&--fl.t<=0)this.flash=null;T(this.cd>0?this.calm?`You have ${numw(this.throws)} throws, and no clock.`:'Everybody on your string counts.':this.status(),x0,y0+18,20,fl&&(!Opts.flash||fl.t%10<6)?fl.c:'#fff','left','bold');
     const y=y0+48,h=28;cutRect(x0-4,y-2,w+8,h+10,'#5a3c18',4);cutRect(x0-2,y,w+4,h+6,'#e8c470',3);for(let mm=100;mm<top-20;mm+=100)T(String(mm/10),Math.round(x0+mm*k)-3,y+20,18,'#b08838','right','bold');X.fillStyle='#8a5a20';for(let mm=0;mm<=top;mm+=10){const a=x0+mm*k;X.fillRect(Math.round(a),y+h+6-(mm%100?mm%50?4:6:10),mm%100?1:2,mm%100?mm%50?4:6:10);}
     X.imageSmoothingEnabled=false;let x=x0;this.line.forEach((L,i)=>L.forEach((b,j)=>{if(++b.t<0)return;const q=b.mm*k,g=b.t<14?1+Math.sin(b.t/14*Math.PI)*.5:1,iw=Math.max(11,Math.min(q*1.15,30))*g,ih=iw*.875;X.fillStyle=['#a8dcf0','#c0ecb8','#f8d8a0','#e8c8f0','#f8c0b8'][i%5];X.fillRect(Math.round(x),y+2,Math.ceil(q),h-3);if(!j){X.fillStyle='#5a3c18';X.fillRect(Math.round(x),y+2,1,h-3);}X.drawImage(BugArt.mini(b.id,'right',(World.t+j*3>>4)&1),Math.round(x+q/2-iw/2),Math.round(y+h/2+(j&1?4:-4)-ih/2),iw,ih);x+=q;}));
@@ -257,14 +257,14 @@ Scenes.register('derby_card',{
 const derbySay=(s,t)=>s.say('plunk',t),derbyList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
 /** [what for, how long, how long it had to be when only five bugs counted, what she says, giving it] */
 const DERBY_LINES=[
-  ['m80',500,80,'is *half a meter* long. That\'s longer than my *arm*.',s=>s.give('silknet',5)],
-  ['m105',750,105,'is *75 centimeters* long. I ran out of *ruler*. I had to use my *bucket*.',s=>s.money(300)],
-  ['m130',900,130,'is *90 centimeters* long. The end of it is in the *bushes*.',s=>s.give('growjelly',1)],
+  ['m80',600,80,'is longer than my *arm*. I measured my arm *twice*.',s=>s.give('silknet',5)],
+  ['m105',850,105,'is longer than my *ruler*. I had to use my *bucket*.',s=>s.money(300)],
+  ['m130',1000,130,'is so long that the end of it is in the *bushes*.',s=>s.give('growjelly',1)],
 ];
 /** Autosave waits while a script runs, and this one can go on for half an hour. So: after every contest, and after every present */
 const derbySave=()=>{if(currentSlot!==null)Save.write();};
-/** Presents for a long line, each of them once. A line from the old days still counts */
-async function derbyGifts(s,l){const d=derbyLog();for(const[f,mm,old,t,give]of DERBY_LINES)if((d.line>=mm||d.best>=old)&&!d.got[f]){d.got[f]=1;await derbySay(s,d.line>=mm?l+' '+t:'This is for your *five longest*. I hadn\'t *forgotten*.');await give(s);derbySave();}}
+/** Presents for a long line, each of them once, and never two on one day: there is still something to come back for. A line from the old days still counts */
+async function derbyGifts(s,l){const d=derbyLog();for(const[f,mm,old,t,give]of DERBY_LINES)if((d.line>=mm||d.best>=old)&&!d.got[f]){d.got[f]=1;await derbySay(s,d.line>=mm?l+' '+t:'This is for your *five longest*. I hadn\'t *forgotten*.');await give(s);derbySave();return;}}
 /** Her hat, for a line that's longer than hers */
 async function derbyHat(s){await derbySay(s,'You *won*. I could almost *speak up*. This is my *good* hat. Bugs don\'t hear you coming in it.');await s.gear('hat','fi_quiethat',false);const g=derbyLog().got;g.duel=1;delete g.duelwon;derbySave();}
 /** Whatever she still has for you, because the game was closed before she could give it to you */
@@ -294,7 +294,7 @@ async function derbyAsk(s,old){await derbyOwed(s);const d=derbyLog();
   if(!flag('derby_new')){setFlag('derby_new');if(d.n)await derbySay(s,`I used to measure only your *five longest*. The short ones were *sad*. Now *everybody* counts.`);}
   if(derbyDuel()&&!flag('derby_duel')){setFlag('derby_duel');
     await derbySay(s,'You won *three times*. Nobody does *that*. I only hold the *ruler*. But I\'d like to try it, *once*.');
-    if(await s.choose('plunk','Just *you and me*. I should tell you: my line is always *one meter*.',['You and me','Not now'],{cancel:1})===0)return derbyDay(s,true);return;}
+    if(await s.choose('plunk','Just *you and me*. I should tell you: my line is always about *one meter*.',['You and me','Not now'],{cancel:1})===0)return derbyDay(s,true);return;}
   const L=derbyGuests(d.n).map(k=>DERBY_WHO[k].nm),C=[['The derby',()=>derbyDay(s)],...(derbyDuel()?[['You and me',()=>derbyDay(s,true)]]:[]),['About my bugs',old],['Not now',null]];
   const i=await s.choose('plunk',`A *derby?* ${derbyCap(derbyList(L))} are here.${d.line?` Your longest line is *${derbyCm(d.line)}*.`:''}`,C.map(c=>c[0]),{cancel:C.length-1});return C[i]&&C[i][1]?C[i][1]():undefined;
 }
