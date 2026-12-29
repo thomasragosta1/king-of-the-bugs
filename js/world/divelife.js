@@ -13,7 +13,7 @@
 //     .think(b,d,k)   k from 0 to 1: it's making up its mind. k<0: no, thanks         .chain(b,d)   one frame of hanging there
 //     .back(b,cam)    or undefined: what belongs to it and stays where it is (a bell, a ledge, a door, a thread). Behind all the bugs
 //   Both only touch b.po, the pose: {x,y,r,sx,sy,a,up,fr,say}. It lasts for one frame. When drawing: posed(b) after the bug has been turned
-//   and scaled, and saying(b,x,y) for the little sign over its head.
+//   and scaled (it sees to the ones you can see through, too), and saying(b,x,y) for the little sign over its head.
 //   GUARDS     who doesn't want you down there. How to talk to them is written down there
 // Everybody has b.x, b.y, b.left and b.t (its own frames). T is where the next one would hold on: {x,y}.
 // ─────────────────────────────────────────────────────────────
@@ -38,20 +38,20 @@ const LIVES={
   ladybug:{at:[0,.5],live:'upward',see:[110,56],go:2.6,yes:'wings',no:'dead',hang:'wings',dry:{at:[.06,.8]}},   // up. Always up. That's where a ladybug takes off
   // ── on the way down ──
   backswim:{at:[.05,.34],live:'row',see:[125,50],go:2.9,flip:true,yes:'stroke',no:'over',hang:'stroke'},       // on its back, always
-  waterflea:{at:[.08,.6],live:'hop',see:[80,60],go:2.2,n:2,yes:'hop',no:'sink',hang:'hop'},                    // hop, and sink. Hop, and sink
-  fairyshrimp:{at:[.05,.7],live:'row',see:[125,50],go:2.6,flip:true,yes:'wave',no:'sink',hang:'wave'},         // on its back, eleven pairs of legs, one wave after the other
+  waterflea:{at:[.03,.82],live:'hop',see:[80,60],go:2.2,n:2,yes:'hop',no:'sink',hang:'hop'},                    // hop, and sink. Hop, and sink
+  fairyshrimp:{at:[.05,.92],live:'row',see:[125,50],go:2.6,flip:true,yes:'wave',no:'sink',hang:'wave'},         // on its back, eleven pairs of legs, one wave after the other
   mayfly:{at:[.06,.6],live:'dance',see:[120,56],go:2.6,yes:'dance',no:'late',hang:'dance',dry:{at:[.1,1]}},    // it has one day. It dances through it
-  boatman:{at:[.12,.55],live:'row',see:[125,48],go:2.8,yes:'sing',no:'float',hang:'sing'},                     // it sings. With its front legs, and louder than anything else its size
-  raft:{at:[.08,.42],live:'climb',see:[150,34],go:4.6,need:16,yes:'feel',no:'hide',hang:'feel'},               // runs up and down a stem, keeps level with you, and jumps
-  waterscorpion:{at:[.2,.6],live:'leaf',see:[112,40],go:4.4,need:26,yes:'arms',no:'leaf',hang:'leaf'},         // a dead leaf. Until something has been hanging right in front of it for a while
-  glassworm:{at:[.24,.7],live:'float',see:[105,46],go:3.4,ghost:true,yes:'appear',no:'vanish',hang:'flick'},   // you can see right through it
-  bellspider:{at:[.28,.66],live:'home',see:[118,56],go:2.7,need:18,back:'bell',yes:'tap',no:'home',hang:'silver'},   // comes out of its bubble on a thread
-  diver:{at:[.22,.88],live:'fetch',see:[140,62],go:3.7,yes:'nose',no:'air',hang:'tank'},                       // up for a bubble of air, down with it, up for a bubble of air
+  boatman:{at:[.12,.95],live:'row',see:[125,48],go:2.8,yes:'sing',no:'float',hang:'sing'},                     // it sings. And it eats down at the bottom, so it's everywhere
+  raft:{at:[.06,.6],live:'climb',see:[150,34],go:4.6,need:16,yes:'feel',no:'hide',hang:'feel'},               // runs up and down a stem, keeps level with you, and jumps
+  waterscorpion:{at:[.2,.78],live:'leaf',see:[112,40],go:4.4,need:26,yes:'arms',no:'leaf',hang:'leaf'},         // a dead leaf. Until something has been hanging right in front of it for a while
+  glassworm:{at:[.16,.97],live:'float',see:[105,46],go:3.4,ghost:true,yes:'appear',no:'vanish',hang:'flick'},   // you can see right through it. By day it stays down in the dark
+  bellspider:{at:[.28,.86],live:'home',see:[118,56],go:2.7,need:18,back:'bell',yes:'tap',no:'home',hang:'silver'},   // comes out of its bubble on a thread
+  diver:{at:[.22,.95],live:'fetch',see:[140,62],go:3.7,yes:'nose',no:'air',hang:'tank'},                       // up for a bubble of air, down with it, up for a bubble of air
   drainfly:{at:[.02,.4],live:'flutter',see:[105,54],go:2.4,yes:'preen',no:'shake',hang:'flap'},                // so hairy that it can't get wet
-  cockroach:{at:[.1,.8],live:'scurry',see:[130,50],go:3.9,yes:'feel',no:'bolt',hang:'run'},                    // half an hour without a breath. It isn't in a hurry, it just looks like it
+  cockroach:{at:[.1,.9],live:'scurry',see:[130,50],go:3.9,yes:'feel',no:'bolt',hang:'run'},                    // half an hour without a breath. It isn't in a hurry, it just looks like it
   // ── further down ──
-  larva:{at:[.4,.94],live:'jet',see:[190,40],go:7,need:12,yes:'aim',no:'settle',hang:'puffs'},                 // sits, aims, and shoots straight across. Be there when it comes by
-  waterbug:{at:[.56,.96],live:'lurk',see:[120,76],go:1.9,yes:'open',no:'dead',hang:'dead'},                    // big, slow, and very interested. Wait for it
+  larva:{at:[.4,.98],live:'jet',see:[190,40],go:7,need:12,yes:'aim',no:'settle',hang:'puffs'},                 // sits, aims, and shoots straight across. Be there when it comes by
+  waterbug:{at:[.56,.97],live:'lurk',see:[120,76],go:1.9,yes:'open',no:'dead',hang:'dead'},                    // big, slow, and very interested. Wait for it
   tardigrade:{at:[.3,1],live:'float',see:[90,60],go:1.2,yes:'paddle',no:'tun',hang:'tun'},
   hellgrammite:{at:[.95,1],live:'walk',see:[170,70],go:1.5,yes:'jaws',no:'reverse',hang:'clamp'},
   caddis:{at:[.97,1],live:'walk',see:[190,70],go:1.3,yes:'peek',no:'shut',hang:'house'},                       // the whole house comes along
@@ -60,7 +60,7 @@ const LIVES={
   horseshoe:{at:[.9,1],live:'glide',see:[220,120],go:1.6,size:'large',yes:'eyes',no:'lid',hang:'steer'},       // it swims on its back, like a boat with legs
   // ── in the sand ──
   tigerbeetle:{at:[0,.5],live:'dash',see:[150,46],go:5,back:'ledge',yes:'spot',no:'blur',hang:'run'},          // so fast that it can't see where it's going. So it stops, looks, and runs again
-  desertant:{at:[0,.95],live:'zigzag',see:[150,50],go:4.4,back:'ledge',yes:'turnabout',no:'homeward',hang:'run'},   // looks for something in loops and curls, and then goes home in one straight line
+  desertant:{at:[0,1],live:'zigzag',see:[150,50],go:4.4,back:'ledge',yes:'turnabout',no:'homeward',hang:'run'},   // looks for something in loops and curls, and then goes home in one straight line
   antlion:{at:[.06,.66],live:'backward',see:[120,54],go:2.2,back:'funnel',yes:'load2',no:'bury',hang:'backward'},   // it only knows one gear, and that's reverse
   darkbeetle:{at:[.2,.9],live:'stroll',see:[130,56],go:1.9,back:'ledge',yes:'bow',no:'headstand',hang:'headstand'},
   scarab:{at:[.05,.8],live:'roll',see:[130,56],go:2.1,back:'ledge',yes:'atop',no:'push',hang:'ball'},
@@ -77,7 +77,7 @@ function lifeOf(id){const dry=isDry(),key=id+(dry?'|':''),q=LIFE[key];if(q)retur
   k.think=(b,d,v)=>{if(b.no===undefined||v>=0)b.no=0;else b.no++;const p=b.po={t:b.t,x:0,y:0,r:0,sx:1,sy:1,a:1};if(v<0)no(p,Math.min(1,b.no/26),b,d,b.no);else yes(p,Math.min(1,v),b,d,b.t);};
   k.chain=(b,d)=>{const p=b.po={t:b.t,x:0,y:0,r:0,sx:1,sy:1,a:1,on:true};hang(p,.5+.5*Math.sin(b.t*.09+b.a),b,d,b.t+(b.a*20|0));};return LIFE[key]=k;}
 /** The pose of this frame, onto the drawing. Call it after the bug has been moved, turned and scaled: one unit is one pixel of its 64×64 picture */
-function posed(b){const p=b.po;if(!p||b.t-p.t>1)return;X.translate(p.x,p.y);if(p.r)X.rotate(p.r);if(p.up)X.scale(1,-1);if(p.sx!==1||p.sy!==1)X.scale(p.sx,p.sy);if(p.a!==1)X.globalAlpha*=p.a;}
+function posed(b){const p=b.po;if(!p||b.t-p.t>1){if(b.k&&b.k.ghost)X.globalAlpha*=.62;return null;}X.translate(p.x,p.y);if(p.r)X.rotate(p.r);if(p.up)X.scale(1,-1);if(p.sx!==1||p.sy!==1)X.scale(p.sx,p.sy);X.globalAlpha=Math.min(1,X.globalAlpha*p.a*(b.k.ghost?.62:1));return p;}
 /** Which of its two pictures: fr, unless the pose knows better */
 const poseFr=(b,fr)=>{const p=b.po;return p&&b.t-p.t<=1&&p.fr!==undefined?p.fr:fr;};
 /** What a bug has to say, over its head. No words */
@@ -95,9 +95,9 @@ const ACT={
   turn(p,k,b,d,t){p.sx=Math.max(.15,Math.abs(1-k*2))*(k>.5?-1:1);p.y=k*3;p.fr=t>>2&1;},
   kick(p,k,b,d,t){p.r=wave(t,.16,.1);p.fr=t>>2&1;},
   /** It lies there, legs in the air, and has been dead for years. One leg twitches */
-  dead(p,k,b,d,t){const on=p.on;p.up=on?t%150>14:k>.25;p.r=on?0:(1-k)*.5;p.y=p.up?10:0;p.fr=t%64<4?1:0;if(on&&t%150<14)p.say='dots';else if(!on)p.y+=k*5;},
+  dead(p,k,b,d,t){const on=p.on;if(!on)p.r=-Math.abs(b.rot)*k;p.up=on?t%150>14:k>.25;p.r=on?0:p.r+(1-k)*.5;p.y=p.up?10:0;p.fr=t%64<4?1:0;if(on&&t%150<14)p.say='dots';else if(!on)p.y+=k*5;},
   sink(p,k,b,d,t){p.y=k*18;p.r=k*.7;p.fr=0;p.a=1-k*.25;},
-  feel(p,k,b,d,t){p.x=t%22<4?-3-k*4:0;p.r=wave(t,.5,.05*k);p.fr=t%22<11?1:0;},
+  feel(p,k,b,d,t){const w=t%22;p.x=w<5?-4-k*7:0;p.y=w<5?-1-k*2:0;p.r=wave(t,.5,.05*k)-k*.1;p.fr=w<11?1:0;},
   run(p,k,b,d,t){p.fr=t>>1&1;p.y=t&2?-1:0;p.r=p.on?wave(t,.2,.07):0;},
   // on the skin of the water: it feels every little wave with its feet, and answers with them
   drum(p,k,b,d,t){const w=Math.max(4,12-k*7)|0;p.y=t%w<2?-3-k*2:0;p.fr=t%w<3?1:0;if(t%(w*2)===0)d.ringAt(b.x+(b.left?-20:20));},
@@ -140,7 +140,7 @@ const ACT={
   air(p,k,b,d,t){p.r=k*1.05;p.y=-ease.inOut(k)*24;p.fr=t>>1&1;if(b.no%5===0)d.puff(b.x,b.y,1);},
   tank(p,k,b,d,t){p.fr=t>>2&1;p.r=wave(t,.14,.1);p.bubble=true;if(t%54===0)d.puff(b.tx||b.X,b.ty||b.Y,2);},
   preen(p,k,b,d,t){p.r=wave(t,.8,.05);p.sy=1-Math.abs(wave(t,.4))*.06;p.fr=t>>2&1;p.y=-k*3;},
-  shake(p,k,b,d,t){p.x=wave(t,2.2,4*(1-k*.6));p.sx=1+wave(t,2.2,.08);p.fr=t&1;if(b.no%5===0&&b.no<16)d.puff(b.x+rnd(-16,16),b.y,1);},
+  shake(p,k,b,d,t){const q=Math.max(0,k*2-1);p.x=wave(t,2.2,6*(1-q))+q*q*34;p.y=-q*20;p.sx=(1+wave(t,2.2,.12))*(q>0?-1:1);p.fr=t&1;if(b.no%5===0&&b.no<16)d.puff(b.x+rnd(-16,16),b.y,1);},
   flap(p,k,b,d,t){const w=t%50<30;p.sy=w?1+wave(t,1.5,.16):1;p.y=w?wave(t,.5,2):0;p.fr=w?t&1:0;},
   bolt(p,k,b,d,t){p.sx=-1;p.x=b.no<4?0:ease.in(k)*46;p.y=t&1;p.fr=t&1;p.a=1-Math.max(0,k-.6)*1.6;},
   // hunters, and heavy ones
@@ -161,21 +161,21 @@ const ACT={
   telescope(p,k,b,d,t){const q=p.on?.5+wave(t,.05,.5):k;p.sx=1-q*.24;p.x=q*5;p.fr=0;p.y=p.on?0:q*4;},
   wake(p,k,b,d,t){p.say=k<.4?'z':undefined;p.y=k<.4?wave(t,.06,1):-2;p.fr=k<.4?0:t>>3&1;p.x=-k*5;},
   nap(p,k,b,d,t){p.say='z';p.sy=1+wave(t,.06,.04);p.fr=0;p.y=p.on?0:k*4;},
-  eyes(p,k,b,d,t){p.r=wave(t,.05,.06)-k*.12;p.x=-k*4;p.fr=t>>4&1;},
+  eyes(p,k,b,d,t){p.up=true;p.r=wave(t,.05,.06)-k*.12;p.x=-k*4;p.fr=t>>4&1;},
   lid(p,k,b,d,t){p.up=k<.5;p.y=k*14;p.r=(1-k)*.4;p.fr=0;if(b.no===24)d.puff(b.x,b.y+14,6);},
   steer(p,k,b,d,t){p.r=wave(t,.045,.16);p.fr=t>>3&1;},
   // in the sand
   spot(p,k,b,d,t){const w=t%30;p.x=w<6?-w*(1+k):-6*(1+k)*(1-(w-6)/24);p.fr=w<6?t&1:0;p.y=w<6?-1:0;p.sy=w>8?1.04:1;},
   blur(p,k,b,d,t){p.sx=-1.25;p.x=b.no<5?0:ease.in(k)*70;p.a=b.no<5?1:1-k*.8;p.fr=t&1;if(b.no%3===0)d.puff(b.x+(b.left?k*60:-k*60),b.y+16,1);},
   /** It turns around once, all the way, and remembers what everything looks like from here */
-  turnabout(p,k,b,d,t){const w=t%36;p.sx=Math.cos(w/36*Math.PI*2);if(Math.abs(p.sx)<.2)p.sx=.2;p.fr=t>>1&1;p.y=-k*2;},
+  turnabout(p,k,b,d,t){const w=t%36;p.sx=Math.cos(w/36*Math.PI*2);if(Math.abs(p.sx)<.34)p.sx=.34;p.fr=t>>1&1;p.y=-k*2;},
   homeward(p,k,b,d,t){p.sx=-1;p.x=ease.in(k)*60;p.fr=t&1;p.a=1-Math.max(0,k-.7)*2;},
   load2(p,k,b,d,t){const w=t%24;p.r=w<7?k*.3:-k*.1;p.y=w<7?-3*k:2*k;p.fr=w<7?1:0;if(w===6)d.puff(b.x+(b.left?-16:16),b.y-10,2);},
   bury(p,k,b,d,t){p.x=ease.inOut(k)*12;p.y=k*17;p.a=1-k*.65;p.r=wave(t,.9,.08);p.fr=t>>1&1;p.sx=.96;if(b.no%4===0)d.puff(b.x,b.y+12,2);},
   backward(p,k,b,d,t){p.x=t%20*.35;p.r=wave(t,.25,.1);p.fr=t%20<10?1:0;},
   bow(p,k,b,d,t){p.r=-k*.3;p.y=k*2;p.fr=t%26<8?1:0;},
   /** Head down, behind up, and a smell comes out of it. Nobody comes closer */
-  headstand(p,k,b,d,t){const q=p.on?clamp(Math.sin(t*.04)*3,0,1):ease.out(k);p.r=-q*(p.on?.35:1.05);p.y=p.on?0:q*4;p.fr=0;if(q>.8&&t%12===0)d.puff((p.on?b.tx:b.x+(b.left?14:-14))||b.x,(p.on?b.ty:b.y-26)||b.y,1);},
+  headstand(p,k,b,d,t){const q=p.on?clamp(Math.sin(t*.04)*3,0,1):ease.out(k);p.r=-q*(p.on?.35:1.05);p.y=p.on?0:-q*11;p.fr=0;if(q>.8&&t%12===0)d.puff((p.on?b.tx:b.x+(b.left?14:-14))||b.x,(p.on?b.ty:b.y-26)||b.y,1);},
   /** On top of the ball it turns around and looks at the sky, to know where straight ahead is */
   atop(p,k,b,d,t){p.y=-k*8;p.r=wave(t,.16,.22);p.fr=t>>3&1;p.sx=k>.5&&t%48<24?-1:1;},
   push(p,k,b,d,t){p.x=k*26;p.r=k*.35;p.y=t%8<4?0:-1;p.fr=t>>2&1;},
@@ -222,7 +222,7 @@ const LIVE={
   sail(b,d){const w=(b.t+b.a*40)%200;if(w<120){b.x+=(b.left?-1:1)*1.5*Math.min(1,w/20);if(b.t%26===0)d.ringAt(b.x);}this.turn(b,d,60);b.y=-9*b.s+Math.sin(b.t*.05)*2;b.rot=w<120?-.12:0;b.fr=w<120?0:b.t>>3&1;},
   /** On a thread, somewhere between up and down, and the wind decides about left and right */
   thread(b,d){const w=Math.sin(b.t*.012+b.a);b.y=b.hy+w*30+(b.t%90<20?-Math.sin(b.t%90/20*Math.PI)*6:0);b.x=b.hx+Math.sin(b.t*.017+b.a*2)*22;b.left=Math.cos(b.t*.017+b.a*2)<0;b.rot=Math.sin(b.t*.03)*.2;b.fr=b.t%90<20?b.t>>2&1:0;},
-  boing(b,d){const w=(b.t+b.a*22|0)%96;if(w===0){b.vy=-6.4;b.vx=rnd(-2.4,2.4)+(b.hx-b.x)*.03;}if(w<44){b.x+=b.vx;b.vy+=.29;b.y+=b.vy;b.rot=(b.left?-1:1)*w/44*Math.PI*4;b.fr=1;if(w===43){b.rot=0;b.y=b.hy;if(b.hy<30)d.ringAt(b.x);}}else{b.y+=(b.hy+(b.hy<30?-8*b.s:0)-b.y)*.2;b.rot=0;b.fr=b.t>>4&1;}b.x=clamp(b.x,60,GW-60);b.left=(b.vx||0)<0;},
+  boing(b,d){const w=(b.t+b.a*22|0)%96;if(w===0||b.vy===undefined){b.vy=-6.4;b.vx=rnd(-2.4,2.4)+(b.hx-b.x)*.03;}if(w<44){b.x+=b.vx;b.vy+=.29;b.y+=b.vy;b.rot=(b.left?-1:1)*w/44*Math.PI*4;b.fr=1;if(w===43){b.rot=0;b.y=b.hy;if(b.hy<30)d.ringAt(b.x);}}else{b.y+=(b.hy+(b.hy<30?-8*b.s:0)-b.y)*.2;b.rot=0;b.fr=b.t>>4&1;}b.x=clamp(b.x,60,GW-60);b.left=(b.vx||0)<0;},
   /** Up. When there is no more up, it takes off and starts again further down */
   upward(b,d){b.x=b.hx+Math.sin(b.t*.05+b.a)*5;b.y-=.9;b.rot=(b.left?1:-1)*1.1;b.fr=b.t>>2&1;const top=d.deep*b.k.at[0]-10;if(b.y<Math.max(top,b.hy-120)){b.y+=2.6;b.fly=70;}if(b.fly>0){b.fly--;b.y+=3.4;b.x+=Math.sin(b.fly*.2)*3;b.rot=0;b.fr=b.t&1;}},
   /** A whole swarm of them does this over the water in the evening: straight up, and slowly down again */
@@ -371,7 +371,7 @@ const falling=(art,v,wide,rx,ry)=>({w:30,h:30,pic:f=>DiveArt[art](f*2),make(d){r
 guard('coin',falling('penny',3.5,96,34,30));guard('leaf',falling('bit',2.6,104,42,28));
 
 /** A duck. Mostly you see its feet. Now and then it tips over, and then you see the other end, and its neck is longer than you'd think. It stays on its side, and only takes what comes close to its bill */
-guard('duck',{w:46,h:44,pic:f=>DiveArt.head(Math.min(2,f)),make(d){const x=GW/2+rint(112,132);return{mk:true,st:'home',x,y:0,hy:0,side:1,home:1,t:rint(0,99),k:0,f:0,cool:60,left:true,mx:x-40,my:150};},
+guard('duck',{w:46,h:44,pic:f=>DiveArt.head(Math.min(2,f)),make(d){const x=GW/2+rint(150,168);return{mk:true,st:'home',x,y:0,hy:0,side:1,home:1,t:rint(0,99),k:0,f:0,cool:60,left:true,mx:x-44,my:150};},
   step(g,d){const G_=GUARDS,T=d.T;g.x+=Math.sin(g.t*.017)*.2;g.k=clamp(g.k+(g.st==='home'?-.05:.045),0,1);
     if(g.st==='home'){g.f=0;if(g.fed>0){g.fed--;g.f=2;}if(!(g.cool>0)&&T.y>120&&T.y<330&&G_.rule(g,d)){G_.on(g,d,'tell');Sfx('drip',{r:.7});}}
     else if(g.st==='tell'){g.f=g.t>30?1:0;if(g.t<28)g.my=clamp(T.y,110,250);g.mx+=(GW/2+104-g.mx)*.2;if(d.st!=='dive'){G_.on(g,d,'home');g.cool=40;}else if(g.t>=56){G_.on(g,d,'rush');g.hit=false;}}

@@ -38,9 +38,9 @@ Object.assign(DiveArt,{
   // ── a newt, or an axolotl: the same animal, except that one of them never grew up ──
   newt(f,ax){return this.im('newt'+f+(ax?'a':''),76,44,p=>{const b=ramp(ax?'#f0b8c8':'#5c6448'),u=ramp(ax?'#fce0e0':'#f08c30'),w=f===1||f===3?1:-1,y=24,k=f===2?-3:0,fin=ax?'#f8d0dcc0':'#88905cd0';
       const X_=t=>16+t*52,Y=t=>y+(f===3?Math.sin(t*5+1)*2:Math.sin(t*6.4+(w>0?0:2.4))*(2+t*4))*(t>.12?1:.2)+(t<.2?k:0);
-      for(let i=0;i<=44;i++){const t=.42+i/44*.58,h=(ax?5:7)*Math.sin((t-.42)/.58*Math.PI)+2;p.line(X_(t),Y(t)-h,X_(t),Y(t)+h*.8,fin);}   // the tail is a fin
+      for(let i=0;i<=30;i++){const t=.42+i/30*.58,h=(ax?5:7)*Math.sin((t-.42)/.58*Math.PI)+2;p.line(X_(t),Y(t)-h,X_(t),Y(t)+h*.8,fin);}   // the tail is a fin
       const leg=(x,s)=>{const a=Y((x-16)/52);p.limb([[x,a+3],[x-4*s*w+1,a+9],[x-7*s*w,a+12+(f===3?-4:0)]],2.2,1.4,b);for(const q of[-2,0,2])p.line(x-7*s*w,a+12+(f===3?-4:0),x-7*s*w-2,a+14+q*.6+(f===3?-4:0),b[3]);};leg(26,-1);leg(44,1);
-      const P=[];for(let i=0;i<=11;i++)P.push([X_(i/11),Y(i/11)]);p.limb(P.slice(1),7.4,1.2,b);leg(23,1);leg(41,-1);
+      const P=[];for(let i=1;i<=6;i++)P.push([X_(i/6.2),Y(i/6.2)]);p.limb([[X_(.09),Y(.09)],...P],7.4,1.4,b);leg(23,1);leg(41,-1);
       p.ball(14,y+k-.6,10.4,7.6,b,{dither:.4});p.clip();for(let i=0;i<=26;i++){const t=.06+i/30;p.ell(X_(t),Y(t)+5.4-t*2.6,3,2.4,u[2]);}p.ell(12,y+k+5.4,9,3,u[3]);if(!ax)for(const[a,o]of[[.2,1],[.3,-2],[.38,1.4],[.5,-1],[.6,1],[.28,4.6],[.42,4.4],[.72,0]])p.ell(X_(a),Y(a)+o,1.6,1.3,b[0]);p.unclip();
       if(ax){const g=ramp('#e85880');for(const[a,o,l]of[[21,-5,9],[24,-2,10],[23,3,8]]){const e=f>1?-3:0,x1=a+l,y1=y+k+o*2.1-5+e;p.line(a,y+k+o,x1,y1,g[2],2);for(let i=2;i<l;i+=2){const q=i/l;p.line(lerp(a,x1,q),lerp(y+k+o,y1,q),lerp(a,x1,q)+1,lerp(y+k+o,y1,q)-3.4,g[3]);p.line(lerp(a,x1,q),lerp(y+k+o,y1,q),lerp(a,x1,q)+3,lerp(y+k+o,y1,q)+2,g[1]);}}}
       else for(let i=0;i<9;i++){const t=.16+i*.045,h=(f>1?7:5)-Math.abs(i-4)*.6;p.poly([[X_(t)-1.6,Y(t)-6],[X_(t)+.8,Y(t)-6-h],[X_(t)+2.6,Y(t)-6]],b[i&1?2:1]);}   // a crest, for best
@@ -108,7 +108,7 @@ Object.assign(DiveArt,{
   sill(L){return this.of(L,'sill',74,22,p=>{const b=ramp(L.bank);p.rect(0,2,74,14,b[2]);p.rect(0,2,74,2,b[4]);p.rect(0,4,74,1,b[3]);p.rect(0,14,74,2,b[1]);p.rect(6,16,68,5,b[1]);p.rect(6,20,68,1,b[0]);for(let x=22;x<74;x+=26)p.rect(x,4,1,11,b[1]);p.outline();});},
 
   /** What somebody lives on, or in, in a dry hole: from the wall to under its feet, which are 23 pixels from the right end. flat, a funnel, a hole with a door, a tunnel */
-  ledgeOf(L,kind){const T=kind==='tunnel',W=120,H=T?46:kind==='flat'?16:34;return this.of(L,'ledge_'+kind,W,H,p=>{const b=ramp(L.bank),k=(c,q=.2)=>mixHex(c,L.tones[4],q),dk=mixHex(L.tones[8],'#000000',.2),F=this.F;
+  ledgeOf(L,kind){const T=kind==='tunnel',W=120,H=T?46:kind==='flat'?16:34;return this.of(L,'ledge_'+kind,W,H,p=>{const b=this.earth(L),k=(c,q=.2)=>mixHex(c,L.tones[4],q),dk=mixHex(L.tones[8],'#000000',.2),F=this.F;
       if(T){for(let x=0;x<W;x++){const e=x>W-14?Math.sqrt(1-Math.pow((x-W+14)/14,2)):1,h=(17+vnoise(x*.09,3,5)*3)*e;F.rect(p,x,22-h,1,h*2,dk);if(e>.4){F.rect(p,x,22+h-2,1,4,k(b[2]));F.rect(p,x,22+h-2,1,1,k(b[3]));F.rect(p,x,22-h-1,1,2,k(b[0],.3));}}for(let i=0;i<6;i++)F.ell(p,8+i*17,40+hash2(i,2)*2,3,2,k(b[3]));return;}
       const top=x=>{const e=W-23;if(kind==='funnel'){const q=Math.abs(x-e)/21;return q<1?Math.round((1-q)*13):0;}return Math.round(vnoise(x*.12,1,9)*1.6);};
       for(let x=0;x<W;x++){const y=top(x),e=x>W-7?Math.sqrt(1-Math.pow((x-W+7)/7,2)):1,h=(kind==='flat'?11:kind==='funnel'?24-y*.5:26)*e+Math.sin(x*.3)*1.2-(1-x/W)*-3;F.rect(p,x,y+1,1,Math.max(2,Math.min(H-y-2,h)),k(b[1]));F.rect(p,x,y+1,1,3,k(b[2]));F.rect(p,x,y+1,1,1,k(b[4]));if(kind==='funnel'&&y>0)F.rect(p,x,y+2,1,2,k(b[x<W-23?3:1]));}

@@ -14,7 +14,8 @@
 //   side    the wall on your side ('earth' if there is nothing), both:true: on the other side, too. bank: its color
 //   lie     (p,L,H,k) what is lying on the bottom. k(color,q) mixes it into the water     mud: color of the bottom
 //   stand   what you stand on: 'grass' if there is nothing (STANDS)
-//   weeds   [kind, how many]          leaf: colors for them, if they aren't the usual green
+//   weeds   [kind, how many]          spots: where they stand, 0 to 480, from the first on: never in front of what lies there
+//   leaf     colors for them, if they aren't the usual green
 //   sun     color of the sunbeams, null: none            lamp: two colors for SHADE[4] and SHADE[5]: things that glow
 //   murk    how dark it gets at the edges down there      specks: color of what floats about, null: none
 //   guard   who doesn't want you there, top: who sits on the surface (GUARDS in js/world/divelife.js), or null
@@ -55,24 +56,40 @@ const DiveArt={
   tone(L,y,h){const n=L.tones.length-1,t=Math.pow(clamp(y/h,0,1),.82)*n,i=Math.min(n-1,t|0);return mixHex(L.tones[i],L.tones[i+1],t-i);},
 
   // ── the pictures of a place ──
-  /** One big sheet of water: bands of color with a dithered seam, darker and darker, and what hangs down into it */
-  back(L){return this.of(L,'back',240,L.deep/2+40,p=>{const C=L.tones.map(c32),n=C.length-1,h=p.h,d=p.d,N=[];for(let y=0;y<h;y++){const t=Math.pow(y/h,.82)*n,i=Math.min(n-1,t|0),a=C[i],b=C[i+1],q=t-i;let k=(y&3)<<2,o=y*240;for(let x=0;x<=30;x++)N[x]=(vnoise(x*8/34,y/12,3)-.5)*.5;
-        if(q<.08){d.fill(a,o,o+240);continue;}if(q>.92&&i<n-1){d.fill(b,o,o+240);continue;}
-        for(let x=0;x<240;x++){const u=x>>3,v=N[u]+(N[u+1]-N[u])*(x&7)/8;d[o+x]=(q+v-.5)/.34+.5>BAYER[k|(x&3)]?b:a;}}
-      if(L.hang){L.hang(p,L,L.deep/2);this.F.ink(p,L);}});},
-  /** The air, and what stands in it. The surface is its lower edge */
-  sky(L){return this.of(L,'sky',240,this.UP/2,p=>{const h=p.h,F=this.F;L.sky.forEach((c,i)=>F.rect(p,0,Math.round(h*i/3.4),240,h,c));(L.above||PLACES.hills)(p,L,h);
-      if(!L.dry){F.rect(p,0,h-4,240,4,mixHex(L.tones[1],'#ffffff',.35));for(let i=0;i<26;i++)F.rect(p,hash2(i,3)*240,h-4+(i%3),6+hash2(i,4)*12,1,i&1?mixHex(L.tones[0],'#ffffff',.7):L.tones[1]);}});},
-  /** What stands in the distance: only shapes. Nothing in the first fifty rows, because this picture is slower than the water and would stick out of it */
-  far(L){return this.of(L,'far',240,L.deep/2+40,p=>{(L.far||PLACES.stalks)(p,L,p.h);this.F.ink(p,L);p.d.fill(0,0,50*240);for(let y=50;y<66;y++)for(let x=0;x<240;x++)if((y-50)/16<BAYER[((y&3)<<2)|(x&3)])p.d[y*240+x]=0;});},
+  // The big ones are painted in steps. back(L) and so on give you the picture, however much of it is still missing. warm(L) is the list of steps, for one per frame
+  back(L){return this.big(L,'back');},sky(L){return this.big(L,'sky');},far(L){return this.big(L,'far');},floor(L){return this.big(L,'floor');},murk(L){return this.big(L,'murk');},
+  big(L,k){const c=this._l[L.id]||(this._l[L.id]={});while(!c[k])this.step(L,k);return c[k];},
+  step(L,k){const c=this._l[L.id]||(this._l[L.id]={});if(c[k])return;const B=this.BIG[k],j=c['_'+k]||(c['_'+k]={i:0,p:new Px(B.w,B.h(L))});B.steps[j.i++].call(this,j.p,L,L.deep/2,this.F);if(j.i===B.steps.length){c[k]=j.p.canvas();delete c['_'+k];}},
+  warm(L){const out=[];for(const k of['back','sky','floor','far','murk'])this.BIG[k].steps.forEach(()=>out.push(()=>this.step(L,k)));out.push(()=>this.bank(L));return out;},
+  BIG:{
+    /** One big sheet of water: bands of color with a dithered seam, darker and darker. Then what hangs down into it */
+    back:{w:240,h:L=>L.deep/2+40,steps:[
+      function(p,L){this.water(p,L,0,p.h>>1);},function(p,L){this.water(p,L,p.h>>1,p.h);},
+      (p,L,H)=>{if(L.hang)L.hang(p,L,H);},(p,L,H,F)=>{if(L.hang)F.ink(p,L);}]},
+    /** The air, and what stands in it. The surface is its lower edge */
+    sky:{w:240,h:()=>DiveArt.UP/2,steps:[(p,L,H,F)=>{const h=p.h;L.sky.forEach((c,i)=>F.rect(p,0,Math.round(h*i/3.4),240,h,c));(L.above||PLACES.hills)(p,L,h);
+      if(!L.dry){F.rect(p,0,h-4,240,4,mixHex(L.tones[1],'#ffffff',.35));for(let i=0;i<26;i++)F.rect(p,hash2(i,3)*240,h-4+(i%3),6+hash2(i,4)*12,1,i&1?mixHex(L.tones[0],'#ffffff',.7):L.tones[1]);}}]},
+    /** What stands in the distance: only shapes. Nothing in the first fifty rows, because this picture is slower than the water and would stick out of it */
+    far:{w:240,h:L=>L.deep/2+40,steps:[(p,L)=>(L.far||PLACES.stalks)(p,L,p.h),(p,L,H,F)=>{F.ink(p,L);p.d.fill(0,0,50*240);for(let y=50;y<66;y++)for(let x=0;x<240;x++)if((y-50)/16<BAYER[((y&3)<<2)|(x&3)])p.d[y*240+x]=0;}]},
+    /** The walls, the bottom, and what lies on it. Transparent everywhere else */
+    floor:{w:240,h:L=>L.deep/2+40,steps:[
+      function(p,L,H){if(L.side!==null)(WALLS[L.side||'earth'])(p,L,H,this.dim(L),0);},
+      function(p,L,H){if(!L.both)return;const q=new Px(90,p.h);(WALLS[L.side||'earth'])(q,L,H,this.dim(L),1);for(let y=0;y<p.h;y++)for(let x=0;x<90;x++){const v=q.d[y*90+x];if(v>>>24)p.d[y*240+239-x]=v;}},
+      function(p,L,H,F){const k=this.dim(L),c=ramp(L.mud).map(q=>k(q));if(L.bed)L.bed(p,L,H,k);else for(let x=0;x<240;x++){const a=Math.round(this.bed(x,H));F.rect(p,x,a,1,60,c[2]);F.rect(p,x,a,1,2,c[4]);F.rect(p,x,a+2,1,2,c[3]);if(x%7===3)F.rect(p,x,a+7+x%5,3,1,c[1]);}},
+      function(p,L){if(L.stones===null)return;const k=this.dim(L),R=seeded(L.deep+L.murk*100),n=(L.stones||['#8a8c98','#7c7868']).map(c=>ramp(k(c))),H=L.deep/2;for(let i=0;i<11;i++){const x=8+i*22+R()*8,r=2.4+R()*4.6;p.ball(x,H+8-vnoise(x/30,1,2)*4+R()*7,r*1.5,r,n[i&1],{dither:.3});}},
+      function(p,L,H){if(L.lie)L.lie(p,L,H,this.dim(L));}]},
+    /** Darker toward the edges, for down there. One picture, 120×108, blown up */
+    murk:{w:120,h:()=>108,steps:[(p,L)=>{const[r,g,b]=hexRGB(L.tones[8]),c=((b<<16)|(g<<8)|r)>>>0;for(let y=0;y<108;y++)for(let x=0;x<120;x++){const u=(x-60)/74,v=(y-50)/64,a=(Math.sqrt(u*u+v*v)-.42)*1.5;if(a<=0)continue;const q=Math.floor(a*9+BAYER[((y&3)<<2)|(x&3)]*.9)/9;p.d[y*120+x]=((Math.min(1,q)*255<<24)|c)>>>0;}}]},
+  },
+  water(p,L,y0,y1){const C=L.tones.map(c32),n=C.length-1,h=p.h,d=p.d,N=new Float64Array(32),B=BAYER;for(let y=y0;y<y1;y++){const t=Math.pow(y/h,.82)*n,i=Math.min(n-1,t|0),a=C[i],b=C[i+1],q=t-i,k=(y&3)<<2,o=y*240;
+      if(q<.08){d.fill(a,o,o+240);continue;}if(q>.92&&i<n-1){d.fill(b,o,o+240);continue;}
+      for(let x=0;x<=30;x++)N[x]=(vnoise(x*8/34,y/12,3)-.5)*.5;for(let x=0;x<240;x++){const u=x>>3,v=N[u]+(N[u+1]-N[u])*(x&7)/8;d[o+x]=(q+v-.5)/.34+.5>B[k|(x&3)]?b:a;}}},
+  /** Colors down there: (c,q) mixes c with the dark of the bottom */
+  dim:L=>(c,q=.42)=>mixHex(c,L.tones[8],q*(L.haze===undefined?1:L.haze)),
+  /** Five tones of the ground you stand on, for the walls: ramp() makes sand orange in the dark */
+  earth:L=>[mixHex(mixHex(L.bank,L.tones[7],.62),'#000000',.16),mixHex(L.bank,L.tones[5],.52),mixHex(L.bank,L.tones[4],.3),mixHex(L.bank,L.tones[3],.08),mixHex(L.bank,'#ffffff',.3)],
   /** How high the bottom is at one column of the picture. d.floorAt in dive.js says the same */
   bed:(x,H)=>H-3-vnoise(x/30,1,2)*9-(x<60?(60-x)*.24:0)-(x>190?(x-190)*.3:0),
-  /** The bottom, what lies on it, and the walls. Transparent everywhere else */
-  floor(L){return this.of(L,'floor',240,L.deep/2+40,p=>{const H=L.deep/2,F=this.F,m=ramp(L.mud),k=(c,q=.42)=>mixHex(c,L.tones[8],q*(L.haze===undefined?1:L.haze)),c=m.map(q=>k(q));
-      if(L.side!==null)(WALLS[L.side||'earth'])(p,L,H,k,0);if(L.both){const q=new Px(240,p.h);(WALLS[L.side||'earth'])(q,L,H,k,1);for(let y=0;y<H;y++)for(let x=0;x<90;x++){const v=q.d[y*240+x];if(v>>>24)p.d[y*240+239-x]=v;}}
-      if(L.bed)L.bed(p,L,H,k);else for(let x=0;x<240;x++){const a=Math.round(this.bed(x,H));F.rect(p,x,a,1,60,c[2]);F.rect(p,x,a,1,2,c[4]);F.rect(p,x,a+2,1,2,c[3]);if(x%7===3)F.rect(p,x,a+7+x%5,3,1,c[1]);}
-      if(L.stones!==null){const R=seeded(9),n=L.stones||['#8a8c98','#7c7868'];for(let i=0;i<9;i++){const x=12+i*27+R()*8,r=3+R()*7;p.ball(x,H-1-vnoise(x/30,1,2)*4+R()*5,r*1.4,r,ramp(k(n[i&1])),{dither:.3});}}
-      if(L.lie)L.lie(p,L,H,k);});},
   /** What you stand on: 96 wide, its ground line at y=8 */
   bank(L){return this.of(L,'bank',96,34,p=>(STANDS[L.stand||'grass'])(p,L));},
   /** Darker toward the edges, for down there. One picture, 120×108, blown up */
@@ -86,7 +103,8 @@ const DiveArt={
   // ── the crumb: 5 a whole one … 1 the last bite ──
   crumb(k){return this.im('crumb'+k,24,24,p=>{p.ball(12,12,9.6,9,ramp('#d8944c'),{dither:.4});p.ell(9.4,8.6,5,3.4,'#f0bc7c');for(const[x,y,r]of[[8,9,1.7],[15,8,1.5],[11,15,1.8],[17,14,1.5],[6.5,14,1.2],[13,11,1]]){p.ell(x,y,r,r,'#5a3018');p.set(x-.5,y-.6,'#8c5430');}
       for(const[x,y,r]of[[21,6,5],[20,18,6],[4,20,6],[3,7,5]].slice(0,5-k))p.ell(x,y,r,r,null);if(k<2)p.ell(18,12,3.6,5,null);p.outline();});},
-  bubble(r){return this.im('bub'+r,r*2+2,r*2+2,p=>{p.ring(r+.5,r+.5,r,r,'#d8f8ffd0');p.ell(r-.6,r-.6,r*.3,r*.26,'#ffffff');});},
+  /** Air in the water. In a dry hole it's sand, and at the edge of a cloud a bit of cloud */
+  bubble(r){const L=this.now;if(L&&L.dry)return this.of(L,'dust'+r,r*2+2,r*2+2,p=>{const b=L.side==='cloud'?['#d8d4f8','#ffffff']:[mixHex(L.bank,L.tones[4],.45),L.bank];p.ell(r+.8,r+1,r*.8,r*.7,b[0]);p.ell(r+.4,r+.4,r*.6,r*.5,b[1]);});return this.im('bub'+r,r*2+2,r*2+2,p=>{p.ring(r+.5,r+.5,r,r,'#d8f8ffd0');p.ell(r-.6,r-.6,r*.3,r*.26,'#ffffff');});},
   /** The bubble that a diving bell spider lives in */
   bell(){return this.im('bell',56,50,p=>{p.ell(28,26,26,23,'#c8f0f840');p.ring(28,26,26,23,'#e8fcffc0',1.6);p.ring(28,26,24,21,'#a0dcf080',1.4);p.ell(16,14,6,4,'#ffffffd0');p.ell(12,22,2,2.6,'#ffffffa0');p.curve(38,43,48,38,50,26,'#ffffff90',1.6);for(let i=0;i<5;i++)p.line(8+i*10,3+Math.abs(i-2)*3,28+(i-2)*2,-4,'#f0f8f880');});},
   /** The thumb that shows how, until you have done it once */
