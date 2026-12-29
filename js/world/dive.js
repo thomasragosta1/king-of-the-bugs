@@ -182,8 +182,8 @@ const Dive={
     // it had a look at the crumb, and then you wound it away: it shrugs, and goes about its day
     if(b.mind<0){b.mind=Math.min(0,b.mind+.022);this.think(d,b,b.mind);return;}
     if(!b.shy){if(play&&(!d.busy||d.boil)&&d.fresh>=fresh&&Math.abs(d.vy)<K.bold&&dy<(b.hy>=60?34+Math.max(0,-d.vy)*16:hung?K.skin:34+Math.max(0,-d.vy)*6)&&dy>-46){b.st='see';b.g=0;d.last=d.t;b.left=dx<0;Sfx('blip',{r:1.5,v:.35});return;}}
-    else{const on=play&&ay<(dy>0?K.early:K.zone);if(on)b.saw=true;
-      if(on&&hung){b.mind+=clamp(1-(ay-K.near)/K.wide,K.far,1)/b.need*(d.calm?1.4:1);if(b.mind>=1){b.st='see';b.g=0;b.mind=0;b.left=dx<0;Sfx('blip',{r:1.15,v:.6});return;}}
+    else{const top=b.hy<60,far=top?Math.max(0,dy-60):ay,on=play&&far<(top?50:dy>0?K.early:K.zone);if(on)b.saw=true;   // nobody can stop next to somebody on the surface: a little below is close enough
+      if(on&&hung){b.mind+=clamp(1-(far-K.near)/K.wide,K.far,1)/b.need*(d.calm?1.4:1);if(b.mind>=1){b.st='see';b.g=0;b.mind=0;b.left=dx<0;Sfx('blip',{r:1.15,v:.6});return;}}
       else if(on){b.mind=b.mind<K.look?Math.min(K.look,b.mind+.05):Math.max(K.look,b.mind-K.lose);}
       else if(b.saw&&!b.cool&&dy<-K.zone&&d.st==='dive'){b.saw=false;b.mind=b.w.gold?0:-1;return;}
       else if(b.mind>0)b.mind=Math.max(0,b.mind-.03);
