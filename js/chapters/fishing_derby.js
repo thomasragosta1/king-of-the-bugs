@@ -16,19 +16,19 @@ const DERBY_BANK=[30,40],DERBY_TIME=5400;
 /** Throws without a clock: in a derby, and against her */
 const DERBY_CALM=[8,11];
 /** How long a line is, in mm, for somebody careful who takes whoever is closest: with the clock, and without it. `node tools/fishing.js --only derbyodds` measures it. Everybody else's lines are parts of this (DERBY_WHO) */
-const DERBY_PAR=[760,645];
+const DERBY_PAR=[780,680];
 /** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in. shadow: the ones you see from the bank, and one of those you can reach is always a long one (stock), so it pays to look before you throw */
-const DERBY_WATER={open:{small:26,caddis:5,larva:1.6,dry:14},duel:{small:15,caddis:7,larva:4.2,dry:7},shadow:{small:24,caddis:5,larva:1}};
+const DERBY_WATER={open:{small:20,caddis:8,larva:3,dry:9},duel:{small:11,caddis:9,larva:6.5,dry:5},shadow:{small:24,caddis:5,larva:1}};
 /** What changes in the last `left` frames: how many times as many long ones, and after how many without one the next is one */
 const DERBY_LATE={left:1800,caddis:1.8,larva:2.5,dry:6};
 /** Who comes. tot: how long their line gets, as a part of DERBY_PAR (docs/ENGINE.md says how often you should win). loud: everybody else says shh. one: a single string. dot: everybody on it is half a millimeter long. mm: from … to, whatever anybody else does */
 const DERBY_WHO={
-  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[.28,1.3],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
-  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[.26,1.27],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
+  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[.36,1.23],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
+  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[.34,1.2],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
   pike:{nm:'Pike',f:'crumb_pike',sprite:'derby_pike',tot:[.24,.5],one:true,c:'#48b0a0',seat:['boat','reeds','log'],say:['Hm? Oh. Hello.','Was I asleep?']},
-  margo:{nm:'Margo',sprite:'margo',tot:[.26,1.22],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT THEM!','HA! YES!','WHAT A STRING!']},
+  margo:{nm:'Margo',sprite:'margo',tot:[.34,1.16],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT THEM!','HA! YES!','WHAT A STRING!']},
   noll:{nm:'Noll',f:'crumb_noll',sprite:'derby_noll',tot:[.03,.03],dot:true,c:'#a888d8',seat:['reeds','log','boat'],say:['They waved!','Hello, dots!','Another one!','Eight feet each!','Tiny! Perfect!']},
-  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[.38,1.42],c:'#e05890',seat:['boat','log','reeds'],say:['They like it!','Nice snack!','Good morning!','Facing front!']},
+  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[.44,1.3],c:'#e05890',seat:['boat','log','reeds'],say:['They like it!','Nice snack!','Good morning!','Facing front!']},
   hugo:{nm:'Hugo',sprite:'kid1',tot:[.24,.62],c:'#e8c030',loud:true,seat:['reeds','log','boat'],say:['MINE!','It licked me!','I\'M SEVEN!','BIG ONE!']},
   plunk:{nm:'Miss Plunk',sprite:'plunk',mm:[840,1000],c:'#f0c030',seat:['bank'],say:['Hello, dears.','There you are.','Shh. Welcome.','Oh, a long one.']},
 };

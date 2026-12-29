@@ -178,7 +178,7 @@ const Dive={
     // somebody big that you threw at is there first, but it wants to see the crumb hang, too. If you wind it away, it's one like the others
     if(b.first&&b.shy&&!b.must&&!d.o.easy&&d.plunged&&d.st==='dive'){if(d.turns>.5){b.first=false;b.mind=K.look;b.cool=0;return;}if(d.still<22){this.think(d,b,clamp(d.still/22,.12,1));return;}}
     if(b.first||b.next){if(b.late>0){b.late--;return;}if(d.plunged&&(d.st==='dive')&&(!b.next||d.chain.length&&d.fresh>K.fresh)){b.st='go';b.g=0;return;}}
-    const hung=d.still>K.hang,fresh=d.boil?0:K.fresh,play=(!d.boil||b.first||d.t-(d.last||0)>=K.rush)&&d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.chain.length||b.first||b.shy&&!d.o.lesson)&&d.chain.length<d.most;
+    const hung=d.still>K.hang,fresh=d.boil?0:K.fresh,play=(!d.boil||b.first||d.t-(d.last||0)>=K.rush)&&d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.chain.length||b.first||b.shy&&!d.o.lesson&&!d.bugs.some(q=>q.first&&(q.st==='live'||q.st==='see'||q.st==='go')))&&d.chain.length<d.most;
     // it had a look at the crumb, and then you wound it away: it shrugs, and goes about its day
     if(b.mind<0){b.mind=Math.min(0,b.mind+.022);this.think(d,b,b.mind);return;}
     if(!b.shy){if(play&&(!d.busy||d.boil)&&d.fresh>=fresh&&Math.abs(d.vy)<K.bold&&dy<(b.hy>=60?34+Math.max(0,-d.vy)*16:hung?K.skin:34+Math.max(0,-d.vy)*6)&&dy>-46){b.st='see';b.g=0;d.last=d.t;b.left=dx<0;Sfx('blip',{r:1.5,v:.35});return;}}

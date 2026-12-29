@@ -7,8 +7,8 @@
 // Other tools take the hands from here: require('./fishhands.js').page is a function that runs in the page and leaves window.Hands there: Hands.make('good') gives f(d) → {v: turns a second, hit, held} for this frame.
 // What a hand knows is what was on the screen a moment ago (re). It stops a little too high or too low, and its speed wobbles.
 const path=require('path');
-const NAMES=['rolls1','rolls2','clumsy','normal','good','hangs','nothing','held','taps','crawls','creeps','slowtaps','rhythm','rhythm2'];
-// The last five don't look at the picture at all: they only wind slowly, press slowly, or stop every so often. None of them may be better than somebody who looks.
+const NAMES=['rolls1','rolls2','clumsy','normal','good','hangs','nothing','held','taps','crawls','creeps','slowtaps','rhythm','rhythm2','rhythm3'];
+// The last six don't look at the picture at all: they only wind slowly, press slowly, or stop every so often. None of them may be better than somebody who looks.
 function page(){const R=(a,b)=>a+Math.random()*(b-a),P=p=>Math.random()<p,G=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)*1.41;};
   /** v: turns a second · re: frames until it knows · will: how often it stops for a big one, wrong: and for somebody who would have come anyway · off: how far above or below it stops · pat: how long it waits there, once it's there · eyes, tell: how often it understands the eyes (and holds still for that long), and the one who wants to chase it · yank: how often it tries the ring, sd: by how many frames it misses */
   const S={clumsy:{v:1,re:30,will:.4,wrong:.3,off:44,pat:40,eyes:.3,hold:[20,100],tell:.15,yank:.5,sd:17},normal:{v:2,re:18,will:.55,wrong:.06,off:26,pat:62,eyes:.55,hold:[50,150],tell:.6,yank:.8,sd:9},good:{v:2.3,re:11,will:.94,wrong:.2,off:11,pat:105,eyes:.8,hold:[90,260],tell:.95,yank:.95,sd:4}};
@@ -16,8 +16,8 @@ function page(){const R=(a,b)=>a+Math.random()*(b-a),P=p=>Math.random()<p,G=()=>
     if(name==='nothing')return()=>({v:0});if(name==='held')return()=>({v:0,held:true});
     if(name==='rolls1'||name==='rolls2'){const v=name==='rolls1'?R(.95,1.35):R(1.6,2.2);return d=>({v:d.t<14?0:v*wob(d)});}
     if(name==='crawls'||name==='creeps'){const v=name==='crawls'?R(.42,.62):R(.2,.36);return d=>({v:d.t<14?0:v*wob(d)});}
-    // a second and a half of winding, a second and a half of nothing · one second and one second. Whoever is there or isn't
-    if(name==='rhythm'||name==='rhythm2'){const on=name==='rhythm'?R(70,110):R(45,65),off=name==='rhythm'?R(80,110):R(50,70),v=R(1.7,2.3);let n=0;return d=>{if(!d.plunged)return{v:0};n++;return{v:n%(on+off)<on?v*wob(d):0};};}
+    // a second and a half of winding, a second and a half of nothing · one second and one second · half a second and a second and a half. Whoever is there or isn't
+    if(name.startsWith('rhythm')){const k=+name[6]||1,on=R(...[[70,110],[45,65],[24,40]][k-1]),off=R(...[[80,110],[50,70],[75,100]][k-1]),v=R(1.7,2.3);let n=0;return d=>{if(!d.plunged)return{v:0};n++;return{v:n%(on+off)<on?v*wob(d):0};};}
     if(name==='taps'||name==='slowtaps'){let n=0;const p=name==='taps'?R(7.5,10):R(34,48);return d=>{n++;const hit=n>=p;if(hit)n-=p;return{v:0,hit};};}
     if(name==='hangs'){const stay=R(200,330);let n=0;return d=>{if(d.plunged!==false&&d.t>70)n++;return{v:n>stay?1.7*wob(d):0};};}
     const s=S[name],mem=[],mind={};let goal=null,t0=0,g0=0,off=0,at=null,see={},pull=null,dig=name==='good'&&P(.3);
@@ -29,7 +29,7 @@ function page(){const R=(a,b)=>a+Math.random()*(b-a),P=p=>Math.random()<p,G=()=>
       if(m.big==='pull'){if(see.p!==d.big.pulls){see.p=d.big.pulls;see.q=P(s.tell);}if(see.q)return{v:0};}
       if(m.big==='eyes'){if(see.e===undefined)see.e=P(s.eyes)?R(...s.hold):0;return{v:see.e-->0?0:v};}
       if(dig&&d.life<d.all*.72)dig=false;if(dig){const t=m.b.find(b=>b.lie&&b.y>y-30);if(!t)dig=false;else return{v:0};}
-      if(goal){const b=m.b.find(b=>b.n===goal);if(!b||b.st==='on'||b.no||d.t-t0>s.pat+(name==='good'&&d.fresh<.3?20:0)&&b.st==='live'||b.y>y+70||d.t-g0>400)goal=null;else{const to=b.y+off,e=y-to;if(e>8)t0=d.t;if(d.fresh<.2&&e>-40)return{v:s.v*.5};return{v:e>8?Math.min(v,.5+e*.035):0};}}
+      if(goal){const b=m.b.find(b=>b.n===goal);if(!b||b.st==='on'||b.no||d.t-t0>s.pat&&b.st==='live'||b.y>y+70||d.t-g0>400)goal=null;else{const to=b.y+off,e=y-to;if(e>8)t0=d.t;return{v:e>8?Math.min(v,.5+e*.035):0};}}
       const next=m.b.filter(b=>!b.lie&&b.st==='live'&&!b.no&&!mind[b.n]&&b.y<y+14&&b.y>y-105).sort((a,b)=>b.y-a.y);for(const b of next){mind[b.n]=1;if(P(b.shy?s.will:s.wrong)){goal=b.n;t0=g0=d.t;off=G()*s.off+6;break;}}
       return{v};};}};}
 module.exports={page,NAMES};
