@@ -16,7 +16,7 @@ function page(){const R=(a,b)=>a+Math.random()*(b-a),P=p=>Math.random()<p,G=()=>
     if(name==='rolls1'||name==='rolls2'){const v=name==='rolls1'?R(.95,1.35):R(1.6,2.2);return d=>({v:d.t<14?0:v*wob(d)});}
     if(name==='taps'){let n=0;const p=R(7.5,10);return d=>{n++;const hit=n>=p;if(hit)n-=p;return{v:0,hit};};}
     if(name==='hangs'){const stay=R(200,330);let n=0;return d=>{if(d.plunged!==false&&d.t>70)n++;return{v:n>stay?1.7*wob(d):0};};}
-    const s=S[name],mem=[],mind={};let goal=null,t0=0,off=0,at=null,see={},pull=null,dig=name==='good'&&P(.3);
+    const s=S[name],mem=[],mind={};let goal=null,t0=0,g0=0,off=0,at=null,see={},pull=null,dig=name==='good'&&P(.3);
     return d=>{mem.push({y:d.y,n:d.chain.length,b:d.bugs.map(b=>({n:b.n,y:b.y,x:b.x,st:b.st,shy:b.shy,no:b.mind<0,lie:b.st==='lie'})),g:d.guard&&d.guard.st,big:d.big&&d.big.st,u:d.top&&d.top.st});if(mem.length>s.re)mem.shift();const m=mem[0],y=d.y;
       if(d.st==='yank'){if(pull===null)pull=P(s.yank)?44+G()*s.sd:999;const t=d.ring.t;const h=t>=pull;if(h)pull=999;return{v:t<20?s.v*.5:0,hit:h};}
       if(d.st!=='dive'||!d.plunged||d.t<s.re)return{v:0};const v=s.v*wob(d);
@@ -24,8 +24,8 @@ function page(){const R=(a,b)=>a+Math.random()*(b-a),P=p=>Math.random()<p,G=()=>
       if(m.g==='tell'){if(see.g===undefined)see.g=P(s.tell);if(see.g)return{v};}
       if(m.big==='eyes'){if(see.e===undefined)see.e=P(s.eyes)?R(...s.hold):0;return{v:see.e-->0?0:v};}
       if(dig&&d.life<d.all*.72)dig=false;if(dig){const t=m.b.find(b=>b.lie&&b.y>y-30);if(!t)dig=false;else return{v:0};}
-      if(goal){const b=m.b.find(b=>b.n===goal);if(!b||b.st==='on'||b.no||d.t-t0>s.pat+(name==='good'&&d.fresh<.3?20:0)&&b.st==='live'||b.y>y+70)goal=null;else{const to=b.y+off,e=y-to;if(e>8)t0=d.t;if(d.fresh<.2&&e>-40)return{v:s.v*.5};return{v:e>8?Math.min(v,.5+e*.035):0};}}
-      const next=m.b.filter(b=>!b.lie&&b.st==='live'&&!b.no&&!mind[b.n]&&b.y<y+14&&b.y>y-105).sort((a,b)=>b.y-a.y);for(const b of next){mind[b.n]=1;if(P(b.shy?s.will:s.wrong)){goal=b.n;t0=d.t;off=G()*s.off+6;break;}}
+      if(goal){const b=m.b.find(b=>b.n===goal);if(!b||b.st==='on'||b.no||d.t-t0>s.pat+(name==='good'&&d.fresh<.3?20:0)&&b.st==='live'||b.y>y+70||d.t-g0>400)goal=null;else{const to=b.y+off,e=y-to;if(e>8)t0=d.t;if(d.fresh<.2&&e>-40)return{v:s.v*.5};return{v:e>8?Math.min(v,.5+e*.035):0};}}
+      const next=m.b.filter(b=>!b.lie&&b.st==='live'&&!b.no&&!mind[b.n]&&b.y<y+14&&b.y>y-105).sort((a,b)=>b.y-a.y);for(const b of next){mind[b.n]=1;if(P(b.shy?s.will:s.wrong)){goal=b.n;t0=g0=d.t;off=G()*s.off+6;break;}}
       return{v};};}};}
 module.exports={page,NAMES};
 if(require.main===module){const{chromium}=require('playwright');const A={};process.argv.slice(2).forEach((a,i,l)=>{if(a.startsWith('--'))A[a.slice(2)]=l[i+1]&&!l[i+1].startsWith('--')?l[i+1]:true;});

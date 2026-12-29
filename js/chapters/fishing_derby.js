@@ -16,19 +16,19 @@ const DERBY_BANK=[30,40],DERBY_TIME=5400;
 /** Throws without a clock: in a derby, and against her */
 const DERBY_CALM=[8,11];
 /** How long a line is, in mm, for somebody careful who takes whoever is closest: with the clock, and without it. `node tools/fishing.js --only derbyodds` measures it. Everybody else's lines are parts of this (DERBY_WHO) */
-const DERBY_PAR=[860,650];
-/** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in. shadow: the ones you see from the bank. More of them are long, so it pays to look before you throw */
-const DERBY_WATER={open:{small:26,caddis:5,larva:1.6,dry:14},duel:{small:12,caddis:9,larva:6.6,dry:5},shadow:{small:16,caddis:6,larva:5,dry:4}};
+const DERBY_PAR=[800,600];
+/** What swims in the pond on derby day: how many of each, and after how many without a big one the next one is big. duel: she put a whole cookie in. shadow: the ones you see from the bank, and one of those you can reach is always a long one (stock), so it pays to look before you throw */
+const DERBY_WATER={open:{small:26,caddis:5,larva:1.6,dry:14},duel:{small:13,caddis:8,larva:5,dry:6},shadow:{small:24,caddis:5,larva:1}};
 /** What changes in the last `left` frames: how many times as many long ones, and after how many without one the next is one */
 const DERBY_LATE={left:1800,caddis:1.8,larva:2.5,dry:6};
 /** Who comes. tot: how long their line gets, as a part of DERBY_PAR (docs/ENGINE.md says how often you should win). loud: everybody else says shh. one: a single string. dot: everybody on it is half a millimeter long */
 const DERBY_WHO={
-  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[.5,1.12],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
-  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[.45,1.1],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
+  june:{nm:'June',f:'crumb_june',sprite:'c2_june',tot:[.42,1.25],c:'#e89040',seat:['reeds','log','boat'],say:['Hello, you!','Not a weed!','You\'re no leaf!','Good morning!'],leaf:['Hello, leaf.','Sorry, leaf.']},
+  rod:{nm:'Rod',f:'crumb_rod',sprite:'man5',tot:[.38,1.23],c:'#7888e8',seat:['log','reeds','boat'],say:['Same spot.','Didn\'t move.','Right here.','Not one step.']},
   pike:{nm:'Pike',f:'crumb_pike',sprite:'derby_pike',tot:[.26,.52],one:true,c:'#48b0a0',seat:['boat','reeds','log'],say:['Hm? Oh. Hello.','Was I asleep?']},
-  margo:{nm:'Margo',sprite:'margo',tot:[.45,1.06],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT THEM!','HA! YES!','WHAT A STRING!']},
+  margo:{nm:'Margo',sprite:'margo',tot:[.38,1.18],c:'#d85848',loud:true,seat:['log','reeds','boat'],say:['GOT ONE!','LOOK AT THEM!','HA! YES!','WHAT A STRING!']},
   noll:{nm:'Noll',f:'crumb_noll',sprite:'derby_noll',tot:[.03,.03],dot:true,c:'#a888d8',seat:['reeds','log','boat'],say:['They waved!','Hello, dots!','Another one!','Eight feet each!','Tiny! Perfect!']},
-  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[.7,1.34],c:'#e05890',seat:['boat','log','reeds'],say:['They like it!','Nice snack!','Good morning!','Facing front!']},
+  pier:{nm:'the pier man',f:'crumb_pier',sprite:'derby_pier',tot:[.6,1.44],c:'#e05890',seat:['boat','log','reeds'],say:['They like it!','Nice snack!','Good morning!','Facing front!']},
   hugo:{nm:'Hugo',sprite:'kid1',tot:[.32,.63],c:'#e8c030',loud:true,seat:['reeds','log','boat'],say:['MINE!','It licked me!','I\'M SEVEN!','BIG ONE!']},
   plunk:{nm:'Miss Plunk',sprite:'plunk',mm:1000,c:'#f0c030',seat:['bank'],say:['Hello, dears.','There you are.','Shh. Welcome.','Oh, a long one.']},
 };
@@ -71,7 +71,7 @@ const Derby={
       if(at==='boat')prop('rowboat',36,41,2);
       const R={k,D,e,hull:S_.hull,d:S_.d,st:'idle',t:-rint(0,30),n:0,k_:0,x:S_.to[0]*TS+8,y:S_.to[1]*TS+9,bx:0,by:0,line:false,low:false,dip:0,up:null,all:[],tot:0,plan:this.plan(k,this.long_(k))};e.derby=R;return R;});
     if(!duel)prop('banner_bunting',26.25,37,5);
-    School.clear();School.most=0;School.near=([x,y])=>!!this.can({x:x*TS+8,y:y*TS+9,st:'lie'});School.map=m;School.look();this.dryBig=0;for(let i=0;i<6;i++){const s=this.stock();if(s)s.a=rnd(.3,.9);}
+    School.clear();School.most=0;School.near=([x,y])=>!!this.can({x:x*TS+8,y:y*TS+9,st:'lie'});School.map=m;School.look();this.dryBig=0;this.fill();
     Fish.now={st:'done',t:99,d:'right',k:0,hn:Input.hold?Input.hold.n||0:-1,x:p.px+8,y:p.py+9,bx:p.px+8,by:p.py+9,o:{derby:this},res(){}};Fish.float=null;},
   seat(k,q){const D=DERBY_WHO[k],e=S.spawn({id:'derby_'+k,sprite:D.sprite,x:q.x,y:q.y,dir:q.d,solid:true})||World.ent('derby_'+k);e.px+=q.px||0;e.py-=q.up||0;e.zoff=(q.up||0)+(q.up?3:0);e.tall=q.tall||0;return e;},
   /** How long somebody's line is going to be, in mm. Everybody is out of practice the first time. Later June and Rod are in good form when you are */
@@ -92,13 +92,16 @@ const Derby={
   /** In reach, and where you can see it: not under the tree by the bank, and not behind Miss Plunk's hat. The same goes for the crumb: if it would land on somebody's clothes, it goes past the bug instead, or to one side of it */
   can(s){if(s.y>=41*TS+2||s.x<32*TS&&s.y>40*TS)return null;const[x,y]=DERBY_BANK,b=Fish.beside(s,x,y,'right');if(!b)return null;const see=(u,v)=>u>=x*TS+25&&!(u<x*TS+40&&v>y*TS-14);
     if(see(b.x*TS+8,b.y*TS+9))return b;for(const[i,j]of[[13,0],[9,-10],[9,10]]){const u=s.x+i,v=s.y+j;if(see(u,v)&&v<41*TS+2&&School.wet(u,v)&&School.open(s.x,s.y,u,v))return{x:(u-8)/TS,y:(v-9)/TS};}return null;},
-  /** Somebody new, in the water you see and in the water you don't. If there was no big one for a while, this is one: luck shouldn't decide it */
-  any(shadow){const Q=DERBY_WATER[shadow?'shadow':this.duel?'duel':'open'],fin=this.late();let id=wpick([['small',Q.small],['caddis',Q.caddis*(fin?DERBY_LATE.caddis:1)],['larva',Q.larva*(fin?DERBY_LATE.larva:1)]]);
-    if(id==='larva')this.dryBig=0;else if(++this.dryBig>(fin?DERBY_LATE.dry:Q.dry)){id='larva';this.dryBig=0;}if(id==='small')id=wpick([['strider',8],['backswim',6],['boatman',6],['glassworm',6]]);
-    const u=id==='larva'?shadow?rnd(.35,1):Math.random()*(this.duel?1:Math.random()):rnd(.05,.9),mm=Fish.size(id,u);return{k:'bug',id,lv:5,u,gold:false,z:.42+mm*.0385};},
+  /** Somebody new, in the water you see (shadow) and in the water you don't. If there was no big one for a while, this is one: luck shouldn't decide it */
+  any(shadow,big){const Q=DERBY_WATER[shadow?'shadow':this.duel?'duel':'open'],fin=this.late();let id=wpick([['small',Q.small],['caddis',Q.caddis*(fin?DERBY_LATE.caddis:1)],['larva',Q.larva*(fin?DERBY_LATE.larva:1)]]);
+    if(shadow){if(big)id='larva';}else if(id==='larva')this.dryBig=0;else if(++this.dryBig>(fin?DERBY_LATE.dry:Q.dry)){id='larva';this.dryBig=0;}if(id==='small')id=wpick([['strider',8],['backswim',6],['boatman',6],['glassworm',6]]);
+    const u=id==='larva'?shadow?rnd(.6,1.1):Math.random()*(this.duel?1:Math.random()):rnd(.05,.9),mm=Fish.size(id,u);return{k:'bug',id,lv:5,u,gold:false,z:.42+mm*.0385};},
   /** The last half minute: now the long ones come, so it isn't over before it's over */
   late(){return!this.calm&&this.on&&this.left<=DERBY_LATE.left;},
-  stock(){const p=World.player,F=School.tiles.filter(([x,y])=>!School.list.some(s=>Math.hypot(s.x-x*TS-8,s.y-y*TS-9)<20)&&Math.hypot(x-p.x,y-p.y)>1.6);if(!F.length)return null;const[x,y]=pick(F),s=School.make(this.any(true),x*TS+8+rnd(-3,3),y*TS+9+rnd(-3,3),{till:rint(800,1500)});School.list.push(s);return s;},
+  /** One more shadow. If you can't reach any long one right now, it is one, and you can */
+  stock(){const p=World.player,near=q=>!!this.can(q),big=!School.list.some(s=>s.w.id==='larva'&&!s.gone&&!s.out&&near(s)),A=School.tiles.filter(([x,y])=>!School.list.some(s=>Math.hypot(s.x-x*TS-8,s.y-y*TS-9)<20)&&Math.hypot(x-p.x,y-p.y)>1.6),B=big?A.filter(([x,y])=>near({x:x*TS+8,y:y*TS+9})):A,F=B.length?B:A;if(!F.length)return null;const[x,y]=pick(F),s=School.make(this.any(true,big&&F===B),x*TS+8+rnd(-3,3),y*TS+9+rnd(-3,3),{till:rint(800,1500)});School.list.push(s);return s;},
+  /** You come back from under water: the pond is full again, with a long one in it, and you can see all of them */
+  fill(){const L=School.list;for(const s of L)if(!this.can(s)&&s.w.id==='larva')s.gone=true;School.list=L.filter(s=>!s.gone);for(let i=School.list.filter(s=>!s.out&&this.can(s)).length;i<6;i++){const s=this.stock();if(s)s.a=rnd(.4,.9);}},
   /** They stay where you can reach them, and they don't stay forever */
   fish(){let n=0;const L=School.list;for(const s of L)if(!s.gone&&!(s.hail>0))for(const o of L){const dx=s.x-o.x,dy=s.y-o.y;if(s!==o&&Math.abs(dx)<13&&Math.abs(dy)<10){const u=s.x+(Math.sign(dx)||(L.indexOf(s)<L.indexOf(o)?1:-1))*.25,v=s.y+(Math.sign(dy)||1)*.12;if(School.wet(u,v)&&School.open(s.x,s.y,u,v)){s.x=u;s.y=v;}}}   // side by side and never on top of each other, or you couldn't tell who the marks are on
     for(const s of L){if(s.gone||s.out)continue;if(!this.calm&&!s.call&&--s.till<0){s.out=true;s.life=0;continue;}s.life=900;if(this.can(s)){n++;s.off=0;}else if(++s.off>40&&(s.off%50===0||!s.to))School.home(s);}
@@ -170,7 +173,7 @@ const Derby={
     for(;;){const at=await this.next();if(W.map!==m||!Fish.now)return null;
       if(at==='stop'){if(await s.choose('plunk','Do you want to *stop?* That\'s *all right*.',['Keep going','Stop here'],{cancel:0})===1)return null;this.hq=Input.hold;this.quit=false;continue;}
       if(!at)break;const H=await Fish.down(at,{derby:this,tap:at.tap,water:WATERS.mossywoods,dive:{who:()=>this.any(),each:()=>this.tick(),hud:()=>this.strip(),cut:()=>!this.calm&&this.left<=0,card:false}});if(W.map!==m||!Fish.now)return null;
-      Fish.set('done');Fish.log().dives++;if(H){this.mine(H.list);if(this.calm)this.tries--;}}
+      Fish.set('done');Fish.log().dives++;this.fill();if(H){this.mine(H.list);if(this.calm)this.tries--;}}
     return this.end();},
   end(){this.done=true;this.flush();const d=derbyLog(),you={you:true,nm:G.name,all:this.line,tot:this.tot,c:'#58b0f0'},rows=[you,...this.riv.map(R=>({nm:derbyCap(R.D.nm),sprite:R.D.sprite,all:R.all,tot:R.tot,c:R.D.c}))].map((r,i)=>[r,i]).sort((a,b)=>b[0].tot-a[0].tot||a[1]-b[1]).map(q=>q[0]),place=rows.indexOf(you)+1;
     const r={rows,place,duel:this.duel,coins:0,tot:this.tot,long:this.long,most:this.most,was:d.line};
@@ -226,7 +229,7 @@ const Derby={
     const draw=Chars.draw;if(R)Chars.draw=(g,id,x,y)=>Chars.rod(g,id,x,y,R.d,R.k_||0,{});try{return ent.call(this,e);}finally{Chars.draw=draw;if(hull)X.restore();}};
   Fish.drawUnder=function(){under.call(this);if(Derby.on)Derby.drawUnder();};
   Fish.drawOver=function(){over.call(this);if(Derby.on)Derby.drawOver();};
-  Fish.label=function(){return Derby.on&&Derby.picking&&!Dialog.active?Derby.cd>0?'':'Throw':label.call(this);};}
+  Fish.label=function(){return Derby.on&&Derby.picking&&!Dialog.active?Derby.cd>0||Derby.over()?'':'Throw':label.call(this);};}
 
 // ═════════════ THE CARD ═════════════
 const DERBY_SAYS=['','You win! Everybody claps with two fingers.','Second! Nobody breathed at the end.','Third! Somebody whispers "well done".','Fourth. The bugs liked you best.'];
