@@ -199,13 +199,13 @@ const Derby={
     if(!late)Fish.stopButton(this.quit,0,'Stop');   // the way out
     if(this.cd>0&&this.cd<=180){const k=Math.ceil(this.cd/60),q=1-(this.cd%60)/60;TO(String(k),W/2+8,268-q*6,64,'#fff','center','bold');}
     this.ruler();},
-  /** On top of a dive: the clock, and everybody's line as a race to the right. Yours is the gold one. Under it, now and then, what somebody up there just said */
-  strip(){const y=6,hot=this.hot(),x0=this.calm?14:104,w=(this.calm?368:278)-46,all=Math.max(DERBY_PAR[0],this.tot,...this.riv.map(R=>R.tot))*1.04,k=w/all,fl=this.flash;if(fl&&--fl.t<=0)this.flash=null;
+  /** On top of a dive (below, while everybody flies out of the water): the clock, and everybody's line as a race to the right. Yours is the gold one. Under it, now and then, what somebody up there just said */
+  strip(){const land=Scenes.is('dive')&&Scenes.top.d.st==='out',y=land?374:6,hot=this.hot(),x0=this.calm?14:104,w=(this.calm?368:278)-46,all=Math.max(DERBY_PAR[0],this.tot,...this.riv.map(R=>R.tot))*1.04,k=w/all,fl=this.flash;if(fl&&--fl.t<=0)this.flash=null;
     cutRect(6,y,384,46,'#12141f',7);cutRect(8,y+2,380,42,'#1d3a56',6);if(!this.calm){cutRect(8,y+2,88,42,hot?this.left%60>30||this.over()?'#b83028':'#8a2420':'#28506e',6);T(this.clock(),52,y+33,28,hot?'#ffe8c0':'#fff','center','bold');}
     const b=y+26;cutRect(x0,b,w,14,'#12141f',4);cutRect(x0+2,b+2,w-4,10,'#0c2234',3);if(this.tot)cutRect(x0+2,b+2,Math.max(6,this.tot*k-2),10,fl&&(!Opts.flash||fl.t%10<6)?fl.c:'#f8c838',3);
-    this.flags(x0,k,b,b+14,w,18);T(derbyTh(this.place()),384,y+34,22,this.place()===1?'#ffe050':'#fff','right','bold');
-    const q=this.shout;if(q&&!this.over()){const a=clamp(q.t/12,0,1)*clamp((96-q.t)/8,0,1);X.globalAlpha=a;TO(`${derbyCap(q.R.D.nm)}: ${q.text} +${derbyCm(q.mm)}`,14,y+70,20,q.R.D.c==='#d85848'?'#ff9a88':mixHex(q.R.D.c,'#ffffff',.45),'left','bold');X.globalAlpha=1;}
-    if(this.over())TO('Time!',GW/2,120,44,'#ffe890','center','bold');},
+    this.flags(x0,k,b,b+14,w,18);if(this.tot||this.riv.some(R=>R.tot))T(derbyTh(this.place()),384,y+34,22,this.place()===1?'#ffe050':'#fff','right','bold');
+    const q=this.shout;if(q&&!this.over()){const a=clamp(q.t/12,0,1)*clamp((96-q.t)/8,0,1);X.globalAlpha=a;TO(`${derbyCap(q.R.D.nm)}: ${q.text} +${derbyCm(q.mm)}`,14,land?y-14:y+70,20,q.R.D.c==='#d85848'?'#ff9a88':mixHex(q.R.D.c,'#ffffff',.45),'left','bold');X.globalAlpha=1;}
+    if(this.over())TO('Time!',GW/2,land?y-16:120,44,'#ffe890','center','bold');},
   /** A little flag for everybody else, standing where their line ends. side by side, never on top of each other */
   flags(x0,k,top,foot,w,z){const L=[...this.riv].filter(R=>R.tot>0).sort((a,b)=>a.tot-b.tot);let last=-99;for(const R of L){R.fu=Math.round(Math.max(x0+R.tot*k-z/2,last+z+1));last=R.fu;}for(let i=L.length-1,u=x0+w-z+1;i>=0;i--,u-=z+1)L[i].fu=Math.min(L[i].fu,Math.round(u));
     for(const[c,q]of[['#12141f',3],[0,1]])for(const R of L){const a=Math.round(x0+R.tot*k)+.5;X.strokeStyle=c||R.D.c;X.lineWidth=q;X.beginPath();X.moveTo(a,foot);X.lineTo(a,top);X.lineTo(R.fu+z/2,top-3);X.stroke();}   // all the poles first
