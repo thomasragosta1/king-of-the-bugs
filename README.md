@@ -16,7 +16,7 @@ It runs on phones, tablets and computers. There is nothing to install and no acc
 | Talk, use, confirm | Tap the thing, or **A** | Z, Space or Enter | A |
 | Back | **B** | X or Escape | B |
 | Run | Hold **B**, or tap somewhere further away | Hold Shift | Hold B or a trigger |
-| Fish | Tap a dark shape in the water, or the water right in front of you. At the big splash, draw circles with your thumb, on the pad or on the reel in the picture | Face the water and press Z. At the big splash, press the arrows one after the other: up, right, down, left | A, then turn the stick |
+| Fish | Tap a dark shape in the water, or the water right in front of you. Then draw circles with your thumb, on the pad or on the picture | Face the water and press Z. Then press the arrows one after the other: up, right, down, left | A, then turn the stick |
 | Menu | **MENU** | M or Tab | Start |
 
 A new game asks whether you want the **guide**: an arrow to follow and your next goal at the top of the screen. Without it, the people you meet tell you where to go. You can switch it at any time.
@@ -27,9 +27,9 @@ Not everything is part of the story. There are odd things tucked away all over t
 
 Early on, a very quiet old lady gives you a stick, a string and a cookie crumb. There is no hook: the bugs grab the crumb and won't let go. It works at any water, and at holes in the sand.
 
-The dark shapes in the water are real: throw the crumb right in front of one. Hold the button to choose which. At the **big splash**, turn the reel: round and round with your thumb. Faster is tighter. **Yellow** is best, and **red** pops a thread of the string, and it has only three. When the bug bolts, stop and lean the other way. When it flops over, wind like mad. Every kind fights in its own way.
+The dark shapes in the water are real: throw the crumb right in front of one. Hold the button to choose which. Then you go down with it. It sinks to the bottom, and you wind it up again, round and round. Whoever grabs hold on the way comes along, and the next one grabs hold of *that* one. The small ones aren't picky. The big ones only want a crumb that hangs **still**, and the crumb doesn't last forever. At the top there is a ring: one good yank, and all of them fly out of the water.
 
-Do it well and you get up to three stars. Keep it up and the water starts to bubble. Every place has its own bugs, and some of them never come to anything but a crumb. Now and then it isn't a bug at all.
+There is no battle. One of them may come along with you, and the rest go home. Do it well and you get up to three stars. Keep it up and the water starts to bubble. Every place has its own bugs, and some of them never come to anything but a crumb. Now and then it isn't a bug at all.
 
 What you pull out, how big it was and how many stars you got goes in your fishing log: **MENU → Notebook → Fishing log**, or the crumb rod in your bag.
 
@@ -65,7 +65,7 @@ node tools/lint.js                        # names that don't exist, things defin
 THUMBS=1 node tools/app.js                # double taps, swipes and hurry with a real thumb
 node tools/sound.js                       # one tune in front: the worst moments for music and sounds, with a pretend clock
 node tools/logic.js                       # what beats what, levels, catching, money
-node tools/fishing.js                     # casts at every water in the game, in every way
+node tools/fishing.js                     # casts at every water in the game, in every way (--only murkypond,card,derby…)
 node tools/minis_u1.js --check             # made-up players try the minigames (u1: chapters 1-5, u2: 6-9, u3: 10 on)
 node tools/pit.js                         # the antlion pit: always a way, and how hard it is
 node tools/beam.js                        # the light beam game, played by all kinds of hands

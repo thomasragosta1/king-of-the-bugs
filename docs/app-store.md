@@ -240,7 +240,7 @@ Seven pictures, ready to use, in the folder `docs/store/`: 1206 × 2622, .png. T
 | 2 | Mosswick in the morning, with your bug walking behind you | Somebody has your bug |
 | 3 | Up in the clouds: an enormous beetle hides behind a small tulip | Meet some very odd characters |
 | 4 | The Bugdex, open at the green darner, a dragonfly | Get to know every one |
-| 5 | Fishing in Lilyport: a raft spider flops over on the string, and the reel is spinning | A stick, a string, a cookie crumb |
+| 5 | Fishing in Lilyport, under water: five bugs on the string, one holding on to the other, and a sixth is coming | A stick, a string, a cookie crumb |
 | 6 | A gig: you and the band on the stage, and the notes come down the road | Play a gig with a band of bugs |
 | 7 | Mushi City at night, in the rain, in front of the Bug Dome | It goes somewhere else entirely |
 
@@ -314,7 +314,7 @@ Say only what the build really does. Before you paste this, try numbers 4 and 5 
 King of the Bugs is a complete single-player adventure game. There is no account, no sign-in, no purchase, no ad and no demo mode: nothing is held back.
 
 HOW TO PLAY
-Tap New Game, choose the guy or the girl, choose to play with the guide, and type a name. Then follow the arrow. Tap where you want to walk, tap people to talk, or use the buttons on the screen. Your first bug, battle and catch all come in the first chapter, and so does fishing: when a bug grabs the string, turn the pad round and round with your thumb, like a reel. The bug safari opens in chapter 5.
+Tap New Game, choose the guy or the girl, choose to play with the guide, and type a name. Then follow the arrow. Tap where you want to walk, tap people to talk, or use the buttons on the screen. Your first bug, battle and catch all come in the first chapter, and so does fishing: turn the pad round and round with your thumb, like a reel, and the bugs hold on to the string. The bug safari opens in chapter 5.
 
 WHAT MAKES IT AN APP
 1. It is fully offline. All of the game is inside the app. It makes no network requests at all. To check: turn on Airplane Mode, open the app and play.
