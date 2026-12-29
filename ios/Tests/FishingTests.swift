@@ -32,6 +32,7 @@ import WebKit
                 XCTAssertGreaterThan(r["bugs"] as? Int ?? 0, 0, "nobody comes home empty")
                 XCTAssertGreaterThan(r["colors"] as? Int ?? 0, 40, "there is a picture")
                 XCTAssertEqual(r["top"] as? String, "world")
+                XCTAssertEqual(r["once"] as? Bool, true, "one press on the card is enough")
             }
         } catch { if !last, game.drawer != drawer { return false } else { throw error } }
         let errors = try await game.js("return Main.errs") as? Int
@@ -63,7 +64,7 @@ import WebKit
         if(d.st!=='dive'||!d.plunged)continue;if(!this.c&&this.n)this.c=colors();
         const b=d.bugs.find(b=>b.shy&&b.mind>.06&&b.st==='live'&&Math.abs(b.y-d.y)<70);if(b&&shy<40||d.big&&d.big.st==='pull'){shy++;continue;}
         await press(['up','right','down','left'][k++%4],40);}})();},
-      async home(){const d=this.dive,t=performance.now()-this.t0,bugs=d.chain.filter(c=>c.w.k==='bug').length;await press('a');for(let i=0;i<150&&(top()!=='world'||Fish.now||Script.running||Dialog.active);i++){await nap(100);if(Dialog.active||top()!=='world'&&top()!=='dive')await press('a');}this.id=null;
-        return{bugs,colors:this.c,top:top(),say:bugs+' bugs in '+(t/1000).toFixed(1)+' s, '+d.t+' frames, '+this.c+' colors, '+kept()};}};
+      async home(){const d=this.dive,t=performance.now()-this.t0,bugs=d.chain.filter(c=>c.w.k==='bug').length;await press('a');await nap(120);const once=!!(Scenes.top.bye||Scenes.top.shut||top()!=='dive');for(let i=0;i<150&&(top()!=='world'||Fish.now||Script.running||Dialog.active);i++){if(i%12===11&&top()==='dive'&&!Scenes.top.bye&&!Scenes.top.shut)await press('a');await nap(100);if(Dialog.active||top()!=='world'&&top()!=='dive')await press('a');}this.id=null;
+        return{bugs,once,colors:this.c,top:top(),say:bugs+' bugs in '+(t/1000).toFixed(1)+' s, '+d.t+' frames, '+this.c+' colors, '+kept()};}};
     """
 }

@@ -41,7 +41,7 @@ const DiveLand={
   // ── the card ──
   BTN:i=>({x:26+i*218,y:372,w:210,h:44}),
   /** Whoever is still turning the reel or hammering A looks first. After that: left and right for somebody else, up and down for the other button, A, or a tap on anything */
-  keys(a,b,pt){this.ct++;this.jumps();this.twinkle();this.h.sq*=.86;for(const q of this.rows)q.t++;const d=this.d,R=this.rows,q=R[this.sel],bugs=R.map((q,i)=>q.bug?i:-1).filter(i=>i>=0);if(Input.crank.on&&(Input.held('a')||this.ct<8))this.free=0;const quiet=!Input.hold&&!Input.held('a')&&this.lull>8;if(this.free<1){if(this.ct>10&&(quiet||this.ct>66))this.free=1;return;}
+  keys(a,b,pt){this.ct++;this.jumps();this.twinkle();this.h.sq*=.86;for(const q of this.rows)q.t++;const d=this.d,R=this.rows,q=R[this.sel],bugs=R.map((q,i)=>q.bug?i:-1).filter(i=>i>=0);const quiet=!Input.hold&&!Input.held('a')&&this.lull>8;if(this.free<1){if(this.ct>10&&(quiet||this.ct>66))this.free=1;return;}
     const end=i=>{if(!bugs.length)Sfx('select');else Sfx(i>=0?'select':'drip');this.done(i);},on=(r,p)=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+10,to=i=>{if(i===undefined||i===this.sel)return;this.sel=i;this.btn=1;R[i].t=this.FLY;Sfx('tick');};
     if(!bugs.length){if(a||b||pt&&pt.y>this.box().y)end(-1);return;}
     if(pt){if(on(this.BTN(0),pt))return end(-1);if(on(this.BTN(1),pt))return end(this.sel);const near=bugs.map(i=>[Math.hypot(R[i].p[0]-pt.x,R[i].p[1]-pt.y)-R[i].p[2]*(R[i].c.w.giant?24:14),i]).sort((a,b)=>a[0]-b[0])[0];if(near&&near[0]<22)to(near[1]);d.keep=!!this.btn;return;}
