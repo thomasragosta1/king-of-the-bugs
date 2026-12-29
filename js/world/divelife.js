@@ -26,8 +26,8 @@ function diveLook(w){const L=LOOKS[w.look]||LOOKS[LOOK_OF[w.id]]||(w.dry?LOOKS[w
 const isDry=()=>!!(DiveArt.now&&DiveArt.now.dry);
 /** Where a bug holds on and where the next one holds on to it, on its 64×64 picture (it faces left): [x, y of its claws, x, y of its end] */
 const HOLD={
-  strider:[6,40,57,38],backswim:[10,42,60,42],boatman:[10,40,58,44],glassworm:[6,40,58,38],caddis:[8,46,54,16],larva:[8,44,54,18],whirligig:[8,44,57,40],mosquito:[10,50,48,12],waterscorpion:[8,50,56,12],waterbug:[8,50,57,46],
-  diver:[8,48,54,14],bellspider:[8,50,58,36],hellgrammite:[8,26,58,40],raft:[10,50,58,40],isopod:[8,48,58,44],waterflea:[14,30,54,54],rattail:[8,46,52,42],tardigrade:[8,40,58,44],fairyshrimp:[8,44,58,40],mayfly:[4,28,58,30],
+  strider:[6,40,57,38],backswim:[10,42,60,39],boatman:[10,40,58,44],glassworm:[6,40,58,38],caddis:[8,46,54,16],larva:[8,44,54,18],whirligig:[8,44,57,40],mosquito:[10,50,48,12],waterscorpion:[8,50,56,12],waterbug:[8,50,57,46],
+  diver:[8,48,54,14],bellspider:[8,50,58,36],hellgrammite:[8,26,58,40],raft:[10,50,58,40],isopod:[8,48,58,44],waterflea:[14,30,54,54],rattail:[8,46,50,47],tardigrade:[8,40,58,44],fairyshrimp:[8,44,58,40],mayfly:[4,28,58,30],
   moneyspider:[4,46,36,12],springtail:[8,36,56,44],ladybug:[6,42,60,40],antlion:[6,38,62,34],tigerbeetle:[4,40,60,14],darkbeetle:[6,48,46,6],scorpion:[6,34,60,30],trapdoor:[6,44,62,30],desertant:[6,44,52,12],camelspider:[6,42,62,34],
   scarab:[6,20,56,50],drainfly:[6,40,62,44],cockroach:[8,36,62,54],molecricket:[6,46,60,36],worm:[10,12,58,46],horseshoe:[4,44,60,6]};
 const LIVES={
@@ -44,10 +44,10 @@ const LIVES={
   fairyshrimp:{at:[.05,.92],live:'row',see:[125,50],go:2.6,flip:true,yes:'wave',no:'sink',hang:'wave'},         // on its back, eleven pairs of legs, one wave after the other
   mayfly:{at:[.06,.6],live:'dance',see:[120,56],go:2.6,yes:'dance',no:'late',hang:'dance',dry:{at:[.1,1]}},    // it has one day. It dances through it
   boatman:{at:[.12,.95],live:'row',see:[125,48],go:2.8,yes:'sing',no:'float',hang:'sing'},                     // it sings. And it eats down at the bottom, so it's everywhere
-  raft:{at:[.06,.6],live:'climb',see:[150,34],go:4.6,need:16,yes:'feel',no:'hide',hang:'feel'},               // runs up and down a stem, keeps level with you, and jumps
-  waterscorpion:{at:[.2,.78],live:'leaf',see:[112,40],go:4.4,need:26,yes:'arms',no:'leaf',hang:'leaf'},         // a dead leaf. Until something has been hanging right in front of it for a while
+  raft:{at:[.05,.74],live:'climb',see:[150,34],go:4.6,need:16,yes:'feel',no:'hide',hang:'feel'},               // runs up and down a stem, keeps level with you, and jumps
+  waterscorpion:{at:[.2,.9],live:'leaf',see:[112,40],go:4.4,need:26,yes:'arms',no:'leaf',hang:'leaf'},         // a dead leaf. Until something has been hanging right in front of it for a while
   glassworm:{at:[.16,.97],live:'float',see:[105,46],go:3.4,ghost:true,yes:'appear',no:'vanish',hang:'flick'},   // you can see right through it. By day it stays down in the dark
-  bellspider:{at:[.28,.86],live:'home',see:[118,56],go:2.7,need:18,back:'bell',yes:'tap',no:'home',hang:'silver'},   // comes out of its bubble on a thread
+  bellspider:{at:[.2,.92],live:'home',see:[118,56],go:2.7,need:18,back:'bell',yes:'tap',no:'home',hang:'silver'},   // comes out of its bubble on a thread
   diver:{at:[.22,.95],live:'fetch',see:[140,62],go:3.7,yes:'nose',no:'air',hang:'tank'},                       // up for a bubble of air, down with it, up for a bubble of air
   drainfly:{at:[.02,.4],live:'flutter',see:[105,54],go:2.4,yes:'preen',no:'shake',hang:'flap'},                // so hairy that it can't get wet
   cockroach:{at:[.1,.9],live:'scurry',see:[130,50],go:3.9,yes:'feel',no:'bolt',hang:'run'},                    // up to half an hour without a breath. It isn't in a hurry, it just looks like it
@@ -171,10 +171,10 @@ const ACT={
   peek(p,k,b,d,t){p.x=-k*6;p.sx=1+k*.08;p.fr=k>.3?t>>3&1:0;p.y=k>.3&&t%16<8?-1:0;},
   shut(p,k,b,d,t){p.sx=1-k*.16;p.y=b.no<8?b.no*.6:4.8;p.x=k*5;p.fr=0;p.r=b.no<14?wave(b.no,.9,.06):0;},
   house(p,k,b,d,t){const w=t%100;p.x=w<50?-3:3;p.fr=w<50?t>>3&1:0;p.r=wave(t,.1,.05);},
-  snorkel(p,k,b,d,t){p.sx=1+k*.12;p.x=-k*5;p.r=wave(t,.12,.06);p.fr=t>>3&1;if(t%40===0)d.puff(b.x+(b.left?26:-26),b.y-20,1);},
+  snorkel(p,k,b,d,t){p.sx=1+k*.16;p.sy=1+k*.22;p.y=-k*6;p.x=-k*9;p.r=wave(t,.12,.06)+k*.1;p.fr=t>>3&1;if(t%40===0)d.puff(b.x+(b.left?26:-26),b.y-20,1);},
   telescope(p,k,b,d,t){const q=p.on?.5+wave(t,.05,.5):k;p.sx=1-q*.24;p.x=q*5;p.fr=0;p.y=p.on?0:q*4;},
-  wake(p,k,b,d,t){p.say=k<.4?'z':undefined;p.y=k<.4?wave(t,.06,1):-2;p.fr=k<.4?0:t>>3&1;p.x=-k*5;},
-  nap(p,k,b,d,t){p.say='z';p.sy=1+wave(t,.06,.04);p.fr=0;p.y=p.on?0:k*4;},
+  wake(p,k,b,d,t){p.say=k<.4?'z':undefined;p.y=k<.4?wave(t,.06,1):-3;p.fr=k<.4?0:t>>3&1;p.x=-k*8;p.r=k<.4?0:(k-.4)*.42;},
+  nap(p,k,b,d,t){p.say='z';p.sy=1+wave(t,.06,.04)-(p.on?0:k*.2);p.sx=p.on?1:1+k*.08;p.fr=0;p.y=p.on?0:k*11;p.r=p.on?0:-k*.1;},
   eyes(p,k,b,d,t){p.up=true;p.r=wave(t,.05,.06)-k*.12;p.x=-k*4;p.fr=t>>4&1;},
   lid(p,k,b,d,t){p.up=k<.5;p.y=k*14;p.r=(1-k)*.4;p.fr=0;if(b.no===24)d.puff(b.x,b.y+14,6);},
   steer(p,k,b,d,t){p.r=wave(t,.045,.16);p.fr=t>>3&1;},
