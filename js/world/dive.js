@@ -32,7 +32,7 @@ const Dive={
     // who you aimed at comes first. If that was a glint, it lies down there, right under you
     let f=o.first;const lies=[];if(f&&f.k!=='bug'){lies.push(f);f=null;}if(!f)f=this.any(W,.1,had);else had[f.id]=1;if(o.giant)had[o.giant.id]=2;let turn=chance(.5)?1:-1;
     const sx=chance(.5)?-1:1;d.bugs.push(this.one(f,GW/2+sx*rint(150,190),rint(150,190),{first:true,cool:0}));
-    for(const q of[.03,.1,.3,.39,.48,.57,.66,.75,.84,.92,.99]){const w=this.any(W,q,had),k=lifeOf(w.id),y=clamp(q+rnd(-.03,.03),k.at[0],k.at[1])*D,side=turn=-turn,at=k.live==='climb'||k.live==='leaf'||k.live==='home'?GW/2+side*rint(76,112):GW/2+side*(k.live==='jet'?rint(120,170):rint(60,170));
+    for(const q of[.03,.1,.3,.39,.48,.57,.66,.75,.84,.92,.99]){const w=this.any(W,q,had),k=lifeOf(w.id),y=clamp(q+rnd(-.03,.03),k.at[0],k.at[1])*D,side=turn=q<.2?1:-turn,at=k.live==='climb'||k.live==='leaf'||k.live==='home'?GW/2+side*rint(76,112):GW/2+side*(k.live==='jet'?rint(120,170):rint(60,170));
       for(let i=0;i<(k.n||1);i++){const b=this.one(i?Object.assign({},w,{u:Math.random()}):w,at+(i?rint(-60,60):0),y+(i?rint(-40,40):0));if(k.at[0]===1)b.hx=b.x=GW/2+side*rint(20,60);d.bugs.push(b);}}
     // now and then a whole cloud of the smallest ones, all at one depth
     if(o.swarm||!o.giant&&n0>1&&chance(.13)){const q=W.bugs.filter(q=>BUGS[q[0]]&&cond(q[2])).sort((a,b)=>Fish.range(a[0])[1]-Fish.range(b[0])[1])[0],y=D*rnd(.36,.66);if(q){d.swarm=true;d.bugs=d.bugs.filter(b=>b.first||Math.abs(b.y-y)>70);for(let i=0;i<9;i++)d.bugs.push(this.one(Fish.bug(q[0],q[3]?q[3][0]:W.lv[0],{gold:false,u:Math.random()}),GW/2+(i&1?1:-1)*rint(46,130),y+rint(-46,46),{need:8}));}}
@@ -53,7 +53,7 @@ const Dive={
   // ═════════════ ONE FRAME ═════════════
   step(d,C,hit,stop){const K=this.K;d.t++;if(d.stop>0){d.stop--;d.owe+=C.q+(hit?K.press:0);return;}
     // the reel. An A is worth a part of a turn, spread over a few frames so that it looks like one
-    d.owe=Math.min(.8,d.owe+(hit?K.press:0));const a=Math.min(d.owe,.045);d.owe-=a;let q=C.q+a;if(d.calm&&!q&&(C.held||C.press))q=.014;d.ha+=C.s*q*Math.PI*2;d.turns+=q;if(d.turns>.7&&d.ghost){d.ghost=false;Pull.knows.turn=true;}
+    d.owe=Math.min(.8,d.owe+(hit?K.press:0));const a=Math.min(d.owe,.045);d.owe-=a;let q=C.q+a;if(d.calm&&!q&&(C.held||C.press))q=.03;d.ha+=C.s*q*Math.PI*2;d.turns+=q;if(d.turns>.7&&d.ghost){d.ghost=false;Pull.knows.turn=true;}
     const W=d.chain.reduce((s,c)=>s+c.wt,0),px=K.turn/(1+W*K.drag);d.wt=W;d.spd+=(q*60-d.spd)*.08;let up=q*px;
     if(d.st==='dive'){if(stop&&d.t>10){this.hup(d,true);}else{
         if(q>.002){d.rest=0;d.v=Math.min(d.v,.4)*.8;}else d.rest++;{const top=Math.min(K.fast,K.sink+W*K.heavy)*(d.calm?.55:1);if(d.v>top)d.v=Math.max(top,d.v*.965);else if(d.rest>(d.calm?16:K.wait))d.v=Math.min(top,d.v+K.pick);}if(d.tug>0){d.tug--;up-=2.6*Math.sin(d.tug/26*Math.PI);if(d.tug%3===0)d.puff(d.T.x,d.T.y+30,2);}
@@ -86,6 +86,7 @@ const Dive={
       if(!b.first&&(b.g>(k.go<2?190:95)||ay>105-b.shy*40||k.live==='jet'&&(b.x<40&&b.gx<0||b.x>GW-40&&b.gx>0))){b.st='live';b.cool=70;b.near=0;b.q=ay>60?40:0;b.hx=k.live==='jet'?b.x:clamp(b.x,90,390);b.hy=clamp(b.y,k.at[0]*d.deep,k.at[1]*d.deep);}return;}
     if(b.st==='see'){b.g++;if(b.g>9||b.first){b.st='go';b.g=0;if(k.live==='jet'){b.gx=Math.sign(dx)*k.go;Sfx('swing',{r:1.4,v:.5});}}return;}
     (LIVE[k.live]||LIVE.row).call(LIVE,b,d);
+    if(b.y<90&&b.x<210&&k.live!=='climb'&&k.live!=='leaf'){b.x+=2;b.hx=Math.max(b.hx,210);b.left=false;}   // not into the bank you stand on
     if(b.first){if(d.y>60||d.t>40){b.st='go';b.g=0;b.near=0;}return;}
     if(b.cool||d.st!=='dive'||d.mud>12||!d.chain.length&&d.t<200)return;
     const rx=k.see[0],ry=b.ry,m=d.calm?1.3:1,on=Math.abs(d.vy)<this.K.calm*m&&ax<rx*m&&ay<ry*m&&(ax<64||dx<0===!!b.left||k.need);b.near=on?b.near+(ay<18?3:1):Math.max(0,b.near-2);if(b.near>b.need){b.st='see';b.g=0;b.near=0;if(ax>4)b.left=dx<0;Sfx('blip',{r:1.3,v:.5});}},
