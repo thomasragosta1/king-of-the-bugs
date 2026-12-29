@@ -76,7 +76,7 @@ const Rules={
 
   /** Turn a bug into its next form: keeps how hurt it was, marks the dex. */
   evolve(bug,into){
-    const k=bug.hp/statsOf(bug).hp;bug.id=into;bug.hp=Math.max(1,Math.round(statsOf(bug).hp*k));
+    const k=bug.hp/statsOf(bug).hp;bug.id=into;bug.hp=Math.max(1,Math.round(statsOf(bug).hp*k));if(bug.giant)bug.giant=Math.max(bug.giant,Fish.size(into,1.1));   // a giant grows up to be a giant
     markSeen(into);G.caught[into]=(G.caught[into]||0)+1;
   },
   /** Moves the new form should be offered straight after evolving. */

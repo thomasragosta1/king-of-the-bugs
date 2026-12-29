@@ -97,7 +97,7 @@ async function plunkOnce(s){
 async function plunkLog(s){let gave=false;
   if(flag('plunk_parcel')&&!flag('plunk_met')){setFlag('plunk_met');await plunkSay(s,'You got my *parcel*. I threw it as *quietly* as I could.');gave=true;}
   const L=Fish.log(),jar=Math.min(300,L.jar);
-  if(jar>=15){L.jar=0;const first=!flag('plunk_jar');setFlag('plunk_jar');await plunkSay(s,first?'Every time you put one *back*, I hear the *plip*, and I put a coin in a jar. It\'s *your* jar.':'You put some more of them *back*. I heard every *plip*.');await s.money(jar);gave=true;}
+  if(jar>=15){L.jar=0;const first=!flag('plunk_jar');setFlag('plunk_jar');await plunkSay(s,first?'You put one *back*, I hear a *plip*, and coins go in a jar. A *long* one goes *plop*. It\'s *your* jar.':'You put some more of them *back*. I heard every *plip*.');await s.money(jar);gave=true;}
   for(const[n,L]of[[plunkBugs(),PLUNK_BUGS],[plunkThings(),PLUNK_THINGS]])for(const[f,k,,give]of L)if(n>=k&&!flag(f)){setFlag(f);await give(s);gave=true;}
   if(gave||await plunkOnce(s))return;
   // one box: how many, what is waiting, and who to look for

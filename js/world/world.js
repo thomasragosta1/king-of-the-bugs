@@ -133,7 +133,7 @@ const World={
   earlyA(p){const[dx,dy]=DIRS[p.dir],t=this.targetAt(p.x+dx*2,p.y+dy*2);if(!t||t.counter||t.ent&&t.ent.kind==='bug'||!this.free(p.x+dx,p.y+dy,p,p.dir)||this.exitAt(p.x+dx,p.y+dy))return false;this.tapTo({x:t.x,y:t.y});this.aim=p.dir;return true;},
   /** What A would do now: faced tile first, then across counters, then any neighbour. */
   findTarget(){const p=this.player;let low=null;const at=d=>{let t=this.targetAt(p.x+DIRS[d][0],p.y+DIRS[d][1]);if(t&&t.counter)t=this.targetAt(p.x+DIRS[d][0]*2,p.y+DIRS[d][1]*2);return t&&!t.counter?t:null;},use=t=>{if(!t||t.counter)return false;if(!this.floor(t))return true;low=low||t;return false;};
-    let t=at(p.dir);if(use(t))return t;t=this.targetAt(p.x,p.y);if(use(t))return t;for(const d of DIRN){t=at(d);if(t)t.turn=d;if(use(t))return t;}return low;},
+    let t=at(p.dir);if(use(t))return t;t=this.targetAt(p.x,p.y);if(use(t))return t;for(const d of DIRN){t=at(d);if(t)t.turn=d;if(t&&t.ent&&t.ent.kind==='bug'&&d!==p.dir&&Fish.spot())continue;if(use(t))return t;}return low;},   // whoever looks at the water throws a crumb, not a net at somebody behind them
   findPrompt(){const t=this.findTarget();if(!t&&!this.player.moving){const c=Fish.spot();if(c){this.promptAt=Object.assign(c,{cast:true});return Fish.boils(c)?'Frenzy!':'Cast';}}this.promptAt=t;return t?t.label:'';},
   interact(){const t=this.findTarget(),p=this.player;if(!t||this.floor(t)){const f=this.petAt(p.x+DIRS[p.dir][0],p.y+DIRS[p.dir][1]);if(f){this.ask(f);return true;}}if(!t)return Happen.press()||Fish.cast();if(t.turn)p.dir=t.turn;if(t.ent){const e=t.ent;if(e.kind==='bug'){this.netSwing(e);return true;}e.dir=OPP[p.dir];if(e.def.noturn)e.dir=e.def.dir||e.dir;this.talkTo(e);return true;}
     const o=t.obj,ob=o.o;if(ob.item&&typeof ob.item==='object'){Script.run(async s=>{await s.pickup(ob.item);});return true;}const tk=ob.talk||o.def.talk;if(typeof tk==='function')Script.run(s=>tk(s,o));else{const w=typeof ob.text==='function'?ob.text():ob.text;if(w)Script.run(s=>s.read(w));}return true;},
@@ -241,14 +241,14 @@ const World={
     if(z.k!==k){z.k=k;const g=z.c.getContext('2d');g.clearRect(0,0,w+1,h+1);let l=w,u=h,r=0,b=0;z.box=null;for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){const q=m.quietZone(x0+x,y0+y);if(q>0){l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);b=Math.max(b,y);z.box=1;g.fillStyle=`rgba(128,128,128,${q})`;g.fillRect(x,y,1,1);}}if(z.box){l=Math.max(0,l-1);u=Math.max(0,u-1);z.box=[l,u,Math.min(w,r+1)-l+1,Math.min(h,b+1)-u+1];}}
     if(!z.box)return;X.save();X.imageSmoothingEnabled=true;X.globalAlpha=1-this.quiet;X.globalCompositeOperation='saturation';const T2=TS*2,[l,u,n,k2]=z.box,A=[z.c,l,u,n,k2,(x0*TS-cx)*2+l*T2,(y0*TS-cy)*2+u*T2,n*T2,k2*T2];X.drawImage(...A);X.globalCompositeOperation='multiply';X.globalAlpha=.3*(1-this.quiet);X.drawImage(...A);X.restore();},
   // ── heads-up display ──
-  hud(cx,cy){const q=Opts.help&&QUESTS[G.quest];
+  hud(cx,cy){const still=Fish.stays()&&this._goal===G.quest,q=Opts.help&&!still&&QUESTS[G.quest];
     if(this.banner&&this.banner.t>110)this.banner=null;if(this.banner){const b=this.banner,k=b.t<14?ease.out(b.t/14):b.t>90?1-ease.in((b.t-90)/20):1,w=textW(b.text,16,'head')+44,y=Math.round(-40+k*50+Fx.barsNow()*34);UI.panel(14,y,w,36,'dark');H(b.text,14+w/2,y+25,14,'#fff','center');}
     if(Script.running||Dialog.active)return;const show=!this.banner&&!UI.toasts.length;if(q&&show){let txt=plain(typeof q.text==='function'?q.text():q.text);const far=this.farAway(),fit=(t,z)=>textW(t,z)<=GW-96;if(far)txt+=' (use the MAP)';const z=fit(txt,18)?18:16,w=Math.min(GW-56,textW(txt,z)+40);
       // a new goal drops in, bright at first. Nothing else announces it
       if(this._goal!==G.quest){this._goal=G.quest;this._goalT=UI.t;}const n=UI.t-this._goalT+1,y=Math.round(8-(1-ease.back(Math.min(1,n/16)))*40),lit=n<90&&(n>>3)%4<3;if(n<90)UI.panel(8,y,w,28,'plain',{bg:lit?'#3a4a80':'#5a70b8'});else UI.panel(8,y,w,28,'glass');
       X.fillStyle='#f8d048';X.fillRect(18,y+8,4,8);X.fillRect(18,y+18,4,3);T(txt,30,y+20,z,'#fff');}
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
-    this.guide(cx,cy);this.lasts(q);},
+    if(!still)this.guide(cx,cy);this.lasts(q);},
   /** What you smell of, in the corner, and for how many more steps. The last twenty are red, and they blink */
   lasts(q){let y=q||Input.mode!=='touch'||!Touch.on?42:8;for(const k in LASTS){const L=LASTS[k],n=G[k];if(!(n>0)){L.up=0;continue;}if(this.banner)continue;L.up=Math.min(16,(L.up||0)+1);const low=n<=20,on=low&&(!Opts.flash||UI.t%30<18),w=78,x=GW-8-w+Math.round((1-ease.back(L.up/16))*(w+12)),star=L.star&&G.flags[L.star];
       if(low&&L.low!==n&&(n===20||n<=5))Sfx('tick',{r:n===20?1:1.3});L.low=n;UI.panel(x,y,w,32,'dark',on?{bg:'#a83830'}:{});X.imageSmoothingEnabled=false;if(star){X.fillStyle='#ffe068';for(const[a,b,c,d]of[[-2,-9,4,18],[-9,-2,18,4],[-5,-5,10,10]])X.fillRect(x+19+a,y+16+b,c,d);}else X.drawImage(ItemArt.get(L.id),x+7,y+4,24,24);T(String(n),x+w-9,y+23,20,low?'#ffe068':'#fff','right','bold');y+=36;}},

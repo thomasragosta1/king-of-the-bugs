@@ -173,7 +173,7 @@ const Derby={
     for(;;){const at=await this.next();if(W.map!==m||!Fish.now)return null;
       if(at==='stop'){if(await s.choose('plunk','Do you want to *stop?* That\'s *all right*.',['Keep going','Stop here'],{cancel:0})===1)return null;this.hq=Input.hold;this.quit=false;continue;}
       if(!at)break;const H=await Fish.down(at,{derby:this,tap:at.tap,water:WATERS.mossywoods,dive:{who:()=>this.any(),each:()=>this.tick(),hud:()=>this.strip(),cut:()=>!this.calm&&this.left<=0,card:false}});if(W.map!==m||!Fish.now)return null;
-      Fish.set('done');Fish.log().dives++;this.fill();if(H){this.mine(H.list);if(this.calm)this.tries--;}}
+      Fish.set('done');this.fill();if(H){this.mine(H.list);if(this.calm)this.tries--;}}
     return this.end();},
   end(){this.done=true;this.flush();const d=derbyLog(),you={you:true,nm:G.name,all:this.line,tot:this.tot,c:'#58b0f0'},rows=[you,...this.riv.map(R=>({nm:derbyCap(R.D.nm),sprite:R.D.sprite,all:R.all,tot:R.tot,c:R.D.c}))].map((r,i)=>[r,i]).sort((a,b)=>b[0].tot-a[0].tot||a[1]-b[1]).map(q=>q[0]),place=rows.indexOf(you)+1;
     const r={rows,place,duel:this.duel,coins:0,tot:this.tot,long:this.long,most:this.most,was:d.line};

@@ -136,7 +136,7 @@ extendMap('margocabin',{objects:[['fish_boots',1,8,{if:'fish_bootsHome',label:'L
 
 // ── Ida and Percy ───────────────────────────────────────────
 const LETTERS=[
-  ['"Hello, stranger across the *sea!* Is it raining there, *too?* - Ida"','Somebody has already read this, and then thrown it *back in*. So you do that, too.'],
+  ['"Hello, stranger across the *sea!* Is it raining there, *too?* - Ida"'],
   ['"Dear Ida, it *is!* I\'d shout hello, but I dropped my *teeth* in the sea. - Percy"'],
   ['"Dear Percy, I dropped my *glasses* in the sea. And a *goose* flew off with my cheese sandwich. - Ida"'],
   ['"Dear Ida, a *goose* just dropped a sandwich on my porch. How *big* is your sea, exactly? - Percy"'],

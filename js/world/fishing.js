@@ -26,7 +26,9 @@ const Fish={
   has:()=>hasItem('crumbrod'),
   /** casts, dives · row: how many times in a row you pulled them out at the right moment · fz: the frenzy meter, fzn: how many there were, fzb: the most bugs out of one · jar: coins at Miss Plunk's · small: dives since the last giant · chain: the longest string of bugs, in mm.
    *  got: species → {n, best (mm), s (stars)}. Older saves also have pulls and line: nobody asks for them any more, and nobody minds */
-  log(){const f=G.fish||(G.fish=freshState().fish);for(const k of['got','things','maps'])if(!f[k]||typeof f[k]!=='object')f[k]={};for(const k of['casts','dives','row','fz','fzn','fzb','jar','small','chain'])f[k]=Math.max(0,+f[k]||0);return f;},
+  log(){const f=G.fish||(G.fish=freshState().fish);for(const k of['got','things','maps'])if(!f[k]||typeof f[k]!=='object')f[k]={};
+    if(this._ok!==f){this._ok=f;for(const id in f.got){const g=f.got[id],q=g&&typeof g==='object'?g:{n:+g||0};if(+q.n>0||+q.best>0)f.got[id]=Object.assign(q,{n:Math.max(1,+q.n||0),best:+q.best||0,s:clamp(+q.s||0,0,3)});else delete f.got[id];}}   // once for each save
+    for(const k of['casts','dives','row','fz','fzn','fzb','jar','small','chain'])f[k]=Math.max(0,+f[k]||0);return f;},
   /** Different bugs you have had on the line */
   kinds(){return Object.keys(this.log().got).length;},
   /** Stars, three at most for each kind */
@@ -94,7 +96,7 @@ const Fish={
   /** Everybody who comes up fills the meter, and it never goes down. When it's full, the water boils, and the next dive is a frenzy: twice as many down there, and nobody is shy */
   need(){return this.log().fzn?30:10;},
   /** at: where this cast goes. If it's for a golden one, that comes first, and the frenzy waits for the next cast */
-  boils(at){const L=this.log(),q=at&&at.sh;return L.fz>=this.need()&&!World.map.nofrenzy&&!(q&&q.w.gold&&School.list.includes(q))&&!!School.on();},
+  boils(at){const L=this.log(),q=at&&at.sh;return L.dives>2&&L.fz>=this.need()&&!World.map.nofrenzy&&!(q&&q.w.gold&&School.list.includes(q))&&!!School.on();},
 
   // ── one cast ──
   /** Somewhere else all of a sudden: the line is gone, and whoever is waiting for this cast gets null (or the script would wait forever) */
@@ -102,7 +104,9 @@ const Fish={
   last:-99,
   cast(at=this.spot(),o={}){const W=World,p=W.player,m=W.map;if(!at||this.now||!at.tap&&W.t-this.last<6)return false;const[x,y]=[p.x,p.y];
     if(at.sh&&School.list.includes(at.sh))for(const d of[at.d,...DIRN]){const b=this.line(x,y,d).length&&this.beside(at.sh,x,y,d);if(b){at=Object.assign({},at,b,{d});break;}}   // it swam on while you walked
-    p.dir=at.d;Script.run(async s=>{try{await this.go(s,at,Object.assign({tap:at.tap},o));}finally{this.now=null;this.last=W.t;if(W.map===m&&p.x===x&&p.y===y)p.dir=at.d;}});return true;},   // you still look at the water afterwards, so the next cast is one press away
+    p.dir=at.d;Script.run(async s=>{try{await this.go(s,at,Object.assign({tap:at.tap},o));}finally{this.now=null;this.last=W.t;this.at={m,x:p.x,y:p.y};if(W.map===m&&p.x===x&&p.y===y)p.dir=at.d;}});return true;},   // you still look at the water afterwards, so the next cast is one press away
+  /** You stand where you stood when the last crumb came up. As long as you do, nobody has to tell you where the story goes on (World.hud) */
+  stays(){const a=this.at,p=World.player;return!!a&&!!p&&a.m===World.map&&a.x===p.x&&a.y===p.y&&!p.moving;},
   /** What A does, for the word under the button on a phone */
   label(){const n=this.now,d=n&&n.dive;return !n?'':n.st==='aim'?'Throw':n.st==='dive'&&d&&Dive.label?Dive.label(d):'';},
   /** 'hit' while a press would be the right thing: the A button blinks */
@@ -140,7 +144,7 @@ const Fish={
     const hit=!!Input.eat('a')||!!pt,held=Input.held('a'),b=!!Input.eat('b');if(o.derby)o.derby.tick();
     switch(n.st){
       case'cast':{if(b){if(n.t0===undefined)this.end(null);else this.reel();break;}if(n.t0===undefined){n.k=0;if(n.t<8)break;if(n.ring&&held){if(n.t>=10)this.set('aim');break;}this.fling(n);break;}
-        n.k=1;const q=clamp(n.t/14,0,1),[ax,ay]=this.tip();n.bx=lerp(ax,n.x,q);n.by=lerp(ay,n.y,q)-Math.sin(q*Math.PI)*(this.over()?-16:16);if(q>=1)this.land();break;}
+        n.k=1;const q=clamp(n.t/14,0,1),[ax,ay]=this.tip();n.bx=lerp(ax,n.x,q);n.by=lerp(ay,n.y,q)-Math.sin(q*Math.PI)*(this.over()?-16:16);if(q>=1&&(n.t>44||!n.dive||!n.dive.todo||!n.dive.todo.length))this.land();break;}   // a slow phone may paint a little longer, and the float waits for it
       case'aim':this.aiming(n,held,pt,b);break;
       case'wait':if(n.t%46===0)this.ring(n.bx,n.by,34);if(n.t>150||b||hit&&n.t>8)this.reel();break;   // still water: you can see that nobody comes
       case'reel':{n.k=2;const q=clamp(n.t/12,0,1),[ax,ay]=this.tip();n.bx=lerp(n.x,ax,q);n.by=lerp(n.y,ay+5,q)-Math.sin(q*Math.PI)*6;if(q>=1)this.end(null);break;}
@@ -174,13 +178,15 @@ const Fish={
     for(const q of H.list){const w=q.w;if(w.k!=='bug')continue;const g=L.got[w.id]||(L.got[w.id]={n:0,best:0});g.n++;g.best=Math.max(g.best||0,q.mm);g.s=Math.max(g.s||0,q.stars||1);markSeen(w.id);}dexSync();},
   /** And after an ordinary cast: one of them goes home with you, the others go back in. What you found goes into the bag. A thing you never had before gets a page of its own, everything else was on the card */
   async brought(s,H){const L=this.log(),W=World,p=W.player,B=H.list.filter(q=>q.w.k==='bug'),q=H.list[H.pick],f=H.list[0];this.book(H);this.now=null;
-    L.fz+=Math.min(3,Math.ceil(B.length/2));L.jar+=B.length-(q?1:0);W.burst(p.px+8,p.py+4,'drop',8,{c:'#e0f8ff'});if(q)await this.keep(s,q.w,q.mm);
+    L.fz+=Math.min(3,Math.ceil(B.length/2));L.jar+=this.pay(B.filter(b=>b!==q));W.burst(p.px+8,p.py+4,'drop',8,{c:'#e0f8ff'});if(q)await this.keep(s,q.w,q.mm);
     for(const{w}of H.list)if(w.k==='item'){if(Reveal.isNew(w.id))await s.give(w.id,w.n,{text:`Something was down there! You got ${w.n>1?w.n+'× ':''}*${ITEMS[w.id].name}*!`});else addItem(w.id,w.n);}
       else if(w.k==='thing')await this.found(s,w.id);
     return{k:f.w.k,id:f.w.id,mm:f.mm,n:H.list.length,r:q?'kept':'back'};},
-  /** This one comes along, the way a present does: no fight, and no net. What it has to say was on the card. A giant stays one (b.giant: how large it was, in mm). The first time there is no room left, there is a box about the hotel */
+  /** Coins for everybody who goes back in: two for every centimeter, 40 at most. So a long one is worth the wait */
+  pay:L=>Math.min(40,Math.ceil(L.reduce((n,q)=>n+q.mm,0)/5)),
+  /** This one comes along, the way a present does: no fight, and no net. What it has to say was on the card. A giant stays one (b.giant: how large it was, in mm). The first time there is no room left, there is a box about the hotel, but not for somebody who already keeps bugs there */
   async keep(s,w,mm){const b=newBug(w.id,w.lv,{gold:w.gold,met:World.map.name}),nm=(w.gold?'GOLDEN ':'')+BUGS[w.id].name;if(w.giant)b.giant=mm||this.size(w.id,w.u);G.stats.catches++;const box=gainBug(b)==='box';if(!World.follower)World.spawnFollower();Sfx('caught');
-    if(box&&!flag('fi_full')){setFlag('fi_full');await Dialog.say(null,[`*${nm}* joined you!`,S.FULL],{pic:'bug:'+w.id+(w.gold?':gold':'')});}
+    const first=box&&!flag('fi_full');if(box)setFlag('fi_full');if(first&&G.box.length<2){await Dialog.say(null,[`*${nm}* joined you!`,S.FULL],{pic:'bug:'+w.id+(w.gold?':gold':'')});}
     else UI.toast(`${nm} ${box?'took a room at the BUG HOTEL.':'joined your team.'}`,{in:'world',life:110,color:'#2c5a7a'});return b;},
   async found(s,id){const L=this.log(),t=THINGS[id],m=L.things[id]=(L.things[id]||0)+1;
     if(m>(t.tales||1)){if(t.keeps)t.keeps(t=>UI.toast(t,{in:'world',life:110,color:'#2c5a7a'}));return;}
