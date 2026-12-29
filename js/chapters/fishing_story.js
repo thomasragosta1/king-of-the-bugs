@@ -33,7 +33,7 @@ async function plunkLesson(s){
   else{await plunkSay(s,'Shh. A *stick*, a *string* and a *cookie crumb*. There\'s no hook. Hooks are *rude*.');await s.give('crumbrod',1,{desc:false});}
   s.face('plunk','right');
   let miss=0;const KIND=['You took it out again. That\'s all right. I have a *whole cookie*.','Let it *sink*, dear. They all live *downstairs*.','No hurry, dear. I once sat here for a *week*. It was a lovely week.'];
-  await s.fish({d:'right',must:true,what:Fish.bug('glassworm',5,{gold:false}),dive:{tell:'Round and round, dear.',teller:'plunk'},
+  await s.fish({d:'right',must:true,what:Fish.bug('glassworm',5,{gold:false}),dive:{tell:'Round and round, dear.',teller:'MISS PLUNK'},
     again:async s=>{s.face('plunk','left');await plunkSay(s,KIND[Math.min(miss++,2)]);s.face('plunk','right');}});
   s.face('plunk','left');await plunkSay(s,'You caught some *water*, dear. No, wait. It has *eyes*.');
   await s.bug('glassworm',5,{met:World.map.name,text:'It\'s a *GLASSWORM!* You can see right *through* it. It joined you!'});G.stats.catches++;
