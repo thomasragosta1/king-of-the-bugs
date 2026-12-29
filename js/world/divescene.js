@@ -8,7 +8,7 @@
 Scenes.register('dive',Object.assign({
   /** Where the picture is while you stand in it: how far above the water its upper edge is */
   LAND:-216,
-  enter(a){const d=this.d=a.d;this.at=a.at||[GW/2,GH/2];this.o=d.o||{};this.over=!!this.o.over;this.open=0;this.shut=0;this.hn=Input.hold?Input.hold.n||0:-1;this.stars=[];this.sel=-1;this.free=0;this.lull=0;this.log=Fish.log();this.wet=false;this.k=5;this.hy=0;d.cam=this.LAND;this.h={x:84,y:0,z:3,lean:0,taut:0,yank:0,ha:0};this.start=d.t;},
+  enter(a){const d=this.d=a.d;this.at=a.at||[GW/2,GH/2];this.o=d.o||{};this.over=!!this.o.over;this.open=0;this.shut=0;this.hn=Input.hold?Input.hold.n||0:-1;this.stars=[];this.sel=-1;this.free=0;this.lull=0;this.rows=[];this.T=0;this.bye=0;this.best=null;this.log=Fish.log();this.wet=false;this.k=5;this.hy=0;d.cam=this.LAND;this.h={x:84,y:0,z:3,lean:0,taut:0,yank:0,ha:0};this.start=d.t;},
   leave(){Input.crank.mid=null;},
   /** While the water opens and closes you still see where you are standing */
   get modal(){return this.open<16||this.shut>0;},
