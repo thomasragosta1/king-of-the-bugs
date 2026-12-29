@@ -176,7 +176,7 @@ Scenes.register('party',{
     X.globalAlpha=.35;cutRect(x+2,y+(held?9:4),w,h,'#0c0e18',5);X.globalAlpha=1;
     cutRect(x,y,w,h,'#2a2030',5);if(on||held)cutRect(x+1,y+1,w-2,h-2,held?'#ffffff':'#f8c838',5);cutRect(x+4,y+4,w-8,h-8,out?'#d9d3c6':Page.SHEET,3);
     cutRect(x+4,y+4,96,h-8,mixHex(c,'#ffffff',.6),3);X.fillStyle=mixHex(c,'#ffffff',.42);X.fillRect(x+4,y+84,96,20);
-    Page.bug(b,x+52,y+96,1.5,{hop:Math.abs(Math.sin((this.hop[b.uid]||0)*.26))*12+(on&&!out?Math.max(0,Math.sin(UI.t*.13))*3:0)});if(b.gold)Page.star(x+80,y+10);if(!i){cutRect(x+4,y+4,34,20,'#2a2030',3);T('1st',x+21,y+20,18,'#ffe89c','center');}
+    Page.bug(b,x+52,y+96,b.giant?1.72:1.5,{hop:Math.abs(Math.sin((this.hop[b.uid]||0)*.26))*12+(on&&!out?Math.max(0,Math.sin(UI.t*.13))*3:0)});if(b.gold)Page.star(x+80,y+10);if(b.giant){cutRect(x+4,y+h-24,48,20,'#2a2030',3);T('Giant',x+28,y+h-8,18,'#ffe89c','center');}if(!i){cutRect(x+4,y+4,34,20,'#2a2030',3);T('1st',x+21,y+20,18,'#ffe89c','center');}
     Page.fit(bugName(b),tx2,y+24,bw,20);Page.type(BUGS[b.id].type,tx2,y+30);T('Lv '+b.lv,x+w-8,y+45,20,INK,'right');
     if(ok&&this.item&&ITEMS[this.item].level)T(`Lv ${b.lv+1}?`,x+w-8,y+69,22,Page.GREEN,'right','bold');else Page.status(b,tx2,y+52);
     const hp=this.hp[b.uid]===undefined?b.hp:this.hp[b.uid],to=this.item&&ok?ItemUse.preview(this.item,b):b.hp;UI.hp(tx2+2,y+76,bw-4,hp/s.hp,7);
@@ -225,7 +225,7 @@ Scenes.register('summary',{
     if(n>1){if(Page.arrow('prev',2,104,'left',{h:72,s:8,reach:[2,5,10,30]}))this.go(-1);if(Page.arrow('next',GW-36,104,'right',{h:72,s:8,reach:[10,5,2,30]}))this.go(1);}
     UI.footer([['a',UI.isFocus('nick')?'Give a nickname':'Turn over'],['b','Back']]);Page.end(this);},
   front(b){const s=statsOf(b),sp=BUGS[b.id],x=232,f=/^m\d$/.test(UI.focus.summary)?+UI.focus.summary[1]:0;
-    cutRect(44,56,176,174,'#3b3040',3);cutRect(46,58,172,170,'#fff',2);Page.view(b.id,50,62,164,162,200);X.save();X.beginPath();X.rect(50,62,164,162);X.clip();Page.bug(b,132,202,2.5);X.restore();Page.tape(112,50,40);
+    cutRect(44,56,176,174,'#3b3040',3);cutRect(46,58,172,170,'#fff',2);Page.view(b.id,50,62,164,162,200);X.save();X.beginPath();X.rect(50,62,164,162);X.clip();Page.bug(b,132,202,b.giant?2.9:2.5);X.restore();if(b.giant){const t='Giant, '+Fish.mm(b.giant).replace('.0 ',' ');cutRect(50,204,textW(t,18)+16,20,'#2a2030',3);T(t,58,220,18,'#ffe89c');}Page.tape(112,50,40);
     Page.fit(bugName(b),x,78,182,24,INK,'left','bold');const pen=UI.isFocus('nick');cutRect(424,60,30,28,pen?'#2b3044':'#c8bc9c',4);cutRect(425,61,28,26,pen?'#f8c838':'#fffaea',4);Page.glyph('pencil',431,67,INK);if(b.gold)Page.star(56,68);
     const w=Page.type(sp.type,x,86);T('Lv '+b.lv,x+w+10,102,22,INK,'left','bold');if(!Page.status(b,x,110)&&b.nick)T(sp.name.toLowerCase(),x,124,20,Page.PEN);
     // each bar is measured against the strongest bug alive at this level, so a full bar always means "wow"

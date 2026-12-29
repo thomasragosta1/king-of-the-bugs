@@ -12,6 +12,7 @@
 //   deep    pixels from the surface to the bottom, 640 to 900         tones  nine colors, top to bottom
 //   sky     three colors of the air, above(p,L,h) paints what stands in it (without it: hills)
 //   hang    (p,L,H) what goes down from the surface: posts, boats, roots. It moves with the water, so it can touch the surface
+//   mid     (p,L,H,k,F) the one thing you know this water by, halfway down, a little in the distance and in its own colors. k(color,y): that color with some of the water at row y in it
 //   far     (p,L,H) shapes in the distance. Both paint with SHADE, and SHADE turns into the color of the water at that depth: a little darker than what is behind it
 //   side    the wall on your side ('earth' if there is nothing), both:true: on the other side, too. bank: its color
 //   lie     (p,L,H,k) what is lying on the bottom. k(color,q) mixes it into the water     mud: color of the bottom
@@ -72,7 +73,7 @@ const DiveArt={
     sky:{w:240,h:()=>DiveArt.UP/2,steps:[(p,L,H,F)=>{const h=p.h;L.sky.forEach((c,i)=>F.rect(p,0,Math.round(h*i/3.4),240,h,c));(L.above||PLACES.hills)(p,L,h);
       if(!L.dry){F.rect(p,0,h-4,240,4,mixHex(L.tones[1],'#ffffff',.35));for(let i=0;i<26;i++)F.rect(p,hash2(i,3)*240,h-4+(i%3),6+hash2(i,4)*12,1,i&1?mixHex(L.tones[0],'#ffffff',.7):L.tones[1]);}}]},
     /** What stands in the distance: only shapes. Nothing in the first fifty rows, because this picture is slower than the water and would stick out of it */
-    far:{w:240,h:L=>L.deep/2+40,steps:[(p,L)=>(L.far||PLACES.stalks)(p,L,p.h),(p,L,H,F)=>F.ink(p,L,0,.5),(p,L,H,F)=>{F.ink(p,L,.5,1);p.d.fill(0,0,50*240);for(let y=50;y<66;y++)for(let x=0;x<240;x++)if((y-50)/16<BAYER[((y&3)<<2)|(x&3)])p.d[y*240+x]=0;}]},
+    far:{w:240,h:L=>L.deep/2+40,steps:[(p,L)=>(L.far||PLACES.stalks)(p,L,p.h),(p,L,H,F)=>F.ink(p,L,0,.5),(p,L,H,F)=>F.ink(p,L,.5,1),(p,L,H,F)=>{if(L.mid)L.mid(p,L,H,(c,y,a=.34)=>mixHex(c,DiveArt.tone(L,y,p.h),a),F);p.d.fill(0,0,50*240);for(let y=50;y<66;y++)for(let x=0;x<240;x++)if((y-50)/16<BAYER[((y&3)<<2)|(x&3)])p.d[y*240+x]=0;}]},
     /** The walls, the bottom, and what lies on it. Transparent everywhere else */
     floor:{w:240,h:L=>L.deep/2+40,steps:[
       function(p,L,H){if(L.side!==null)(WALLS[L.side||'earth'])(p,L,H,this.dim(L),0);},

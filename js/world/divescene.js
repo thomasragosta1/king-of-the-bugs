@@ -9,14 +9,13 @@ Scenes.register('dive',Object.assign({
   /** Where the picture is while you stand in it: how far above the water its upper edge is */
   LAND:-216,
   enter(a){const d=this.d=a.d;this.at=a.at||[GW/2,GH/2];this.o=d.o||{};this.over=!!this.o.over;this.open=0;this.shut=0;this.hn=Input.hold?Input.hold.n||0:-1;this.stars=[];this.sel=-1;this.free=0;this.lull=0;this.rows=[];this.T=0;this.bye=0;this.low=0;this.best=null;this.log=Fish.log();this.wet=false;this.k=5;this.hy=0;d.cam=this.LAND;this.h={x:84,y:0,z:3,lean:0,taut:0,yank:0,ha:0};this.start=d.t;},
-  leave(){Input.crank.mid=null;},
   /** While the water opens and closes you still see where you are standing */
   get modal(){return this.open<16||this.shut>0;},
   update(){const d=this.d,n=Fish.now,o=this.o;Dive.warm(d,this.open<16?7:3);if(o.each)o.each();if(this.bye){this.leaves();return;}if(this.shut){if(++this.shut>this.SHUT)Scenes.pop(this.res);return;}if(this.open<16)this.open++;
     // a finger counts when it comes down, and only once: after that it turns
     const h=Input.hold,k=h?h.n||0:-1,down=k>this.hn;let pt=null;if(down){this.hn=k;pt=h;}if(Input.tap){if(Input.tap.n===undefined)pt=Input.tap;Input.tap=null;}
     const a=Input.eat('a'),b=Input.eat('b');this.lull=a||pt?0:Math.min(99,this.lull+1);if(d.st==='card'){this.keys(a,b,pt);return;}
-    Input.crank.grab();const C=Input.crank.read();Input.crank.mid={x:GW/2,y:this.reelAt()};C.press=Input.held('a');
+    Input.crank.grab();const C=Input.crank.read();C.press=Input.held('a');
     if(d.st==='out'){this.flying();return;}
     if(o.cut&&!d.cutting&&o.cut())Dive.cut(d);
     const stop=b||pt&&d.st==='dive'&&!this.telling&&Fish.onStop(pt);if(d.st==='dive'||d.st==='up'||d.st==='yank')Dive.step(d,C,(a||!!pt)&&!stop,stop);if(n)n.ha=d.ha;

@@ -420,11 +420,11 @@
     },
     drawPerson(p){const w=p.img.width*p.s,h=p.img.height*p.s;X.drawImage(p.img,Math.round(p.x-w/2),Math.round(p.y-h),w,h);},
     drawBug(s){
-      if(!s.on||!s.f||s.a<=0)return;const b=s.f.bug,W=64*s.s*Math.abs(s.sx),Hh=64*s.s*s.sy,feet=s.y0+4;
+      if(!s.on||!s.f||s.a<=0)return;const b=s.f.bug,z=s.s*(b.giant?1.2:1),W=64*z*Math.abs(s.sx),Hh=64*z*s.sy,feet=s.y0+4;   // a giant from the bottom of a pond stays one
       // a soft shadow keeps feet on the ground while the body jumps about
-      const r=Math.round(24*s.s*Math.min(1,Math.abs(s.sx))*(1-s.sink));X.globalAlpha=s.a;X.fillStyle='rgba(16,20,40,.26)';for(let j=-3;j<=3;j++){const w=Math.round(r*Math.sqrt(1-j*j/12));X.fillRect(Math.round(s.x0+s.x-w),Math.round(s.y0+j*2-2),w*2,2);}X.globalAlpha=1;
+      const r=Math.round(24*z*Math.min(1,Math.abs(s.sx))*(1-s.sink));X.globalAlpha=s.a;X.fillStyle='rgba(16,20,40,.26)';for(let j=-3;j<=3;j++){const w=Math.round(r*Math.sqrt(1-j*j/12));X.fillRect(Math.round(s.x0+s.x-w),Math.round(s.y0+j*2-2),w*2,2);}X.globalAlpha=1;
       X.save();if(s.sink){X.beginPath();X.rect(0,0,GW,feet);X.clip();}X.globalAlpha=s.a;
-      const x=Math.round(s.x0+s.x-W/2),y=Math.round(s.y0+s.y-58*s.s*s.sy+s.sink*56*s.s),put=o=>X.drawImage(bugImg(b,Object.assign({flip:s.flip!==s.sx<0},o)),x,y,W,Hh);
+      const x=Math.round(s.x0+s.x-W/2),y=Math.round(s.y0+s.y-58*z*s.sy+s.sink*56*z),put=o=>X.drawImage(bugImg(b,Object.assign({flip:s.flip!==s.sx<0},o)),x,y,W,Hh);
       if(s.white>0&&(s.white>8||s.white%4>1))put({sil:'#ffffff'});else if(s.dark)put({sil:'#182038'});else{put({});if(s.f.silent){X.globalAlpha=.75;put({sil:'#8c909c'});}}
       X.restore();
       if(s.f.shield){const p=this.mid(s),k=.5+Math.sin(UI.t*.1)*.15;X.globalAlpha=k;for(const[d,c]of[[0,'#fff'],[4,'#88d0ff']]){X.strokeStyle=c;X.lineWidth=2;X.beginPath();X.ellipse(p.x+s.x,p.y+s.y,30*s.s-d,30*s.s-d,0,0,Math.PI*2);X.stroke();}X.globalAlpha=1;}
