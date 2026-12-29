@@ -49,8 +49,8 @@ const DiveArt={
     /** A line that hangs through in the middle */
     sag(p,x0,y0,x1,y1,s,c,w=1){let a=x0,b=y0;for(let i=1;i<=12;i++){const t=i/12,x=lerp(x0,x1,t),y=lerp(y0,y1,t)+Math.sin(t*Math.PI)*s;this.line(p,a,b,x,y,c,w);a=x;b=y;}},
     /** All of these inks become water: see SHADE */
-    ink(p,L){const f=L._ink||(L._ink=[]);if(f.h!==p.h){f.h=p.h;f.d=new Uint32Array(p.h*6);for(let y=0;y<p.h;y++){const t=DiveArt.tone(L,y,p.h),g=L.lamp||['#ffffff','#ffffff'],q=y/p.h;[mixHex(t,'#000814',.13),mixHex(t,'#000814',.24),mixHex(t,'#000814',.36),mixHex(t,'#ffffff',.14),mixHex(g[0],t,.12+q*.1),mixHex(g[1],t,.12+q*.1)].forEach((c,i)=>f.d[y*6+i]=c32(c));}}
-      const d=p.d,w=p.w;for(let y=0;y<p.h;y++)for(let i=y*w,e=i+w,o=y*6-1;i<e;i++){const v=d[i]&0xffffff;if(v&&v<7)d[i]=f.d[o+v];}},
+    ink(p,L,from=0,to=1){const d=p.d,w=p.w,H=p.h,g=L.lamp||['#ffffff','#ffffff'],C=new Uint32Array(7);for(let y=Math.round(H*from);y<Math.round(H*to);y++){let t=null;for(let i=y*w,e=i+w;i<e;i++){const v=d[i]&0xffffff;if(!v||v>6)continue;
+      if(t===null){t=DiveArt.tone(L,y,H);const q=y/H*.1+.12;[mixHex(t,'#000814',.13),mixHex(t,'#000814',.24),mixHex(t,'#000814',.36),mixHex(t,'#ffffff',.14),mixHex(g[0],t,q),mixHex(g[1],t,q)].forEach((c,n)=>C[n+1]=c32(c));}d[i]=C[v];}}},
   },
   /** The color of the water at one row of a picture h high */
   tone(L,y,h){const n=L.tones.length-1,t=Math.pow(clamp(y/h,0,1),.82)*n,i=Math.min(n-1,t|0);return mixHex(L.tones[i],L.tones[i+1],t-i);},
@@ -65,12 +65,12 @@ const DiveArt={
     /** One big sheet of water: bands of color with a dithered seam, darker and darker. Then what hangs down into it */
     back:{w:240,h:L=>L.deep/2+40,steps:[
       ...[0,1,2,3].map(i=>function(p,L){this.water(p,L,p.h*i>>2,p.h*(i+1)>>2);}),
-      (p,L,H)=>{if(L.hang)L.hang(p,L,H);},(p,L,H,F)=>{if(L.hang)F.ink(p,L);}]},
+      (p,L,H)=>{if(L.hang)L.hang(p,L,H);},(p,L,H,F)=>{if(L.hang)F.ink(p,L,0,.5);},(p,L,H,F)=>{if(L.hang)F.ink(p,L,.5,1);}]},
     /** The air, and what stands in it. The surface is its lower edge */
     sky:{w:240,h:()=>DiveArt.UP/2,steps:[(p,L,H,F)=>{const h=p.h;L.sky.forEach((c,i)=>F.rect(p,0,Math.round(h*i/3.4),240,h,c));(L.above||PLACES.hills)(p,L,h);
       if(!L.dry){F.rect(p,0,h-4,240,4,mixHex(L.tones[1],'#ffffff',.35));for(let i=0;i<26;i++)F.rect(p,hash2(i,3)*240,h-4+(i%3),6+hash2(i,4)*12,1,i&1?mixHex(L.tones[0],'#ffffff',.7):L.tones[1]);}}]},
     /** What stands in the distance: only shapes. Nothing in the first fifty rows, because this picture is slower than the water and would stick out of it */
-    far:{w:240,h:L=>L.deep/2+40,steps:[(p,L)=>(L.far||PLACES.stalks)(p,L,p.h),(p,L,H,F)=>{F.ink(p,L);p.d.fill(0,0,50*240);for(let y=50;y<66;y++)for(let x=0;x<240;x++)if((y-50)/16<BAYER[((y&3)<<2)|(x&3)])p.d[y*240+x]=0;}]},
+    far:{w:240,h:L=>L.deep/2+40,steps:[(p,L)=>(L.far||PLACES.stalks)(p,L,p.h),(p,L,H,F)=>F.ink(p,L,0,.5),(p,L,H,F)=>{F.ink(p,L,.5,1);p.d.fill(0,0,50*240);for(let y=50;y<66;y++)for(let x=0;x<240;x++)if((y-50)/16<BAYER[((y&3)<<2)|(x&3)])p.d[y*240+x]=0;}]},
     /** The walls, the bottom, and what lies on it. Transparent everywhere else */
     floor:{w:240,h:L=>L.deep/2+40,steps:[
       function(p,L,H){if(L.side!==null)(WALLS[L.side||'earth'])(p,L,H,this.dim(L),0);},
