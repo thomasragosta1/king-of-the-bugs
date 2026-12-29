@@ -24,8 +24,9 @@
 const Dive={
   /** plunge: how deep it goes by itself, as a share of the water · turn: pixels for one turn with nobody on it · drag: less of that for each unit of weight · top: the fastest it ever comes up · wait: frames it hangs before it sinks, sink: how fast then
    *  calm: turns a second. Slower than this, and a careful one trusts it · bold: pixels a frame. Faster than this, and even a small one misses it · fresh: how far you have to turn before the next one comes · zone: how far up or down they see it · scare: how far a grab is felt
+   *  still: frames of slow before a grab counts as a clean one · gap: pixels from one swimmer to the next · need: frames the crumb has to be slow and near before a careful one dares, twice that for the most careful · shook: how long somebody small stays away after a grab next to it · brave, flee: how fast the giant comes closer while you are slow, and how fast it goes while you aren't
    *  life: frames that a crumb lasts · press: what an A is worth, in turns · notch: clicks a turn · auto: how fast the string comes in by itself · max: nobody has a longer string */
-  K:{plunge:.75,turn:130,drag:.045,top:4.5,wait:80,sink:1,calm:.72,bold:4.7,fresh:.22,zone:62,scare:92,life:620,press:.22,notch:8,auto:8,max:13,still:9,gap:74,need:13,brave:.0115,flee:.016,shook:70,
+  K:{plunge:.75,turn:130,drag:.045,top:4.5,wait:80,sink:1,calm:.72,bold:4.7,fresh:.22,zone:62,scare:130,life:620,press:.22,notch:8,auto:8,max:13,still:9,gap:74,need:13,brave:.0115,flee:.016,shook:70,
     /** The ring at the top, in frames: when it begins to count, when it fits, and how far off is still gold, or still good */
     ring:{from:14,at:44,gold:7,good:13}},
   ID:0,
@@ -65,7 +66,7 @@ const Dive={
     if(d.bugs[0]&&d.bugs[0].w.k==='bug')had[d.bugs[0].w.id]=1;if(o.giant)had[o.giant.id]=2;
     const gap=this.K.gap/D,F=[];for(let f=.95;f>.09;f-=gap)F.push(f);if(!o.boil&&chance(.6))F.push(.03);let side=-sx,was='',cast=null;
     if(o.who){cast=F.map(()=>o.who()).sort((a,b)=>Fish.size(a.id,a.u)-Fish.size(b.id,b.u));}
-    F.forEach((f,i)=>{const big=i%2===1&&f>.08,shy=o.boil?0:big?rnd(.35,1):0,w=cast?big?cast.pop():cast.shift():this.any(W,f,shy,had,was);side=chance(.8)?-side:side;was=w.id;put(w,f+rnd(-.012,.012),shy,{side});});
+    F.forEach((f,i)=>{const big=i%2===1&&f>.08,shy=o.boil?0:big?rnd(.35,1):0,w=cast?big?cast.pop():cast.shift():this.any(W,f,shy,had,was);if(big)side=chance(.9)?-side:side;was=w.id;put(w,f+rnd(-.012,.012),shy,{side:big||chance(.7)?side:-side});});   // the big ones take turns, left and right. A small one sits over the big one below it, so the next big one has its side to itself
     // mosquitoes and the like come in pairs, and now and then there is a whole cloud of the smallest ones
     if(!o.who){for(const b of d.bugs.slice())if(!b.shy&&!b.first&&b.k.n>1&&chance(.5))d.bugs.push(this.one(Object.assign({},b.w,{u:Math.random()*.4}),clamp(b.x+rint(-46,46),70,GW-70),b.y+rint(-30,30),{big:W.big}));
       if(o.swarm||!o.giant&&!o.boil&&!o.easy&&n0>1&&chance(.1)){const q=W.bugs.filter(q=>BUGS[q[0]]&&cond(q[2])&&!this.WALKS[lifeOf(q[0]).live]).sort((a,b)=>Fish.range(a[0])[1]-Fish.range(b[0])[1])[0],y=D*rnd(.3,.55);if(q){d.bugs=d.bugs.filter(b=>b.first||b.st==='lie'||Math.abs(b.y-y)>60);for(let i=0;i<8;i++)d.bugs.push(this.one(Fish.bug(q[0],q[3]?q[3][0]:W.lv[0],{gold:false,u:Math.random()*.5}),GW/2+(i&1?1:-1)*rint(60,140),y+rint(-50,50),{swarm:true}));}}
