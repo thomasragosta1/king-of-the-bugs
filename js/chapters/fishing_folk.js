@@ -205,34 +205,33 @@ async function plunkPostcards(s){
 // A horseshoe crab, in the lake under Lilyport. It was here when the lake was still the sea.
 const BIG_NEED=8;
 const bigReady=()=>flag('c2_done')&&!G.caught.horseshoe;
-/** Called by the water in Lilyport for every cast: what bites, or null for the ordinary ones. About every third cast, and never more than three in a row without. */
+/** Called by the water in Lilyport for every cast: who takes it, or null for the ordinary ones. About every third cast, and never more than three in a row without. */
 function bigOne(){
   if(!bigReady()||Fish.kinds()<BIG_NEED||Fish.log().casts<(flag('big_next')||0))return null;
   const miss=flag('big_miss')||0;if(!chance(1/3)&&miss<3){setFlag('big_miss',miss+1);return null;}
-  setFlag('big_miss',0);return Fish.bug('horseshoe',clamp(partyLevel()-2,24,50),{big:true,need:12,gold:false,u:rnd(.82,1.08),miss:flag('big_met')?1+bigTired:0});
+  setFlag('big_miss',0);return Fish.bug('horseshoe',clamp(partyLevel()-2,24,50),{big:true,gold:false,u:flag('big_u')||rnd(.82,1.08),meet:meetBig});
 }
-/** It got away again since the game was opened: it gets tired, too (Pull.begin) */
-let bigTired=0;
 /** It went home. It comes back in a few casts: it has time. */
-const bigGone=()=>{if(flag('big_met'))bigTired++;setFlag('big_met');setFlag('big_next',Fish.log().casts+4);};
+const bigGone=()=>{setFlag('big_met');setFlag('big_next',Fish.log().casts+4);};
 const isBig=w=>!!w&&w.k==='bug'&&w.id==='horseshoe'&&!!w.big;
-{const set=Fish.set,play=Fish.play,landed=Fish.landed;
-  // The music stops when the shadow comes, and starts again when you pull
-  Fish.set=function(st){const n=this.now,big=isBig(n.what);if(big&&st==='come'&&!n.early){n.saw=true;Music(null);this.say('The water goes dark.','#b8d0ff');Fx.shake(1,40);}if(big&&st==='bite')Fx.shake(3,22);if(big&&st==='pull')Music('boss');return set.call(this,st);};
-  Fish.play=async function(at,w,o){const q=play.call(this,at,w,o),n=this.now,ok=await q;if(isBig(w)&&!ok&&n.saw){bigGone();S.mapMusic();}return ok;};   // you took the line out before it came: then you haven't met it
-  Fish.landed=async function(s,w,d,o){if(!isBig(w))return landed.call(this,s,w,d,o);
-    if(flag('big_u'))w.u=flag('big_u');else setFlag('big_u',w.u);   // there is only one of it, so it is the same size every time
-    const mm=this.mm(this.size(w.id,w.u)),again=flag('big_met');let r;s.shake(3,30);
-    try{r=await landed.call(this,s,w,d,Object.assign({must:true},o,{
-      line:again?`It\'s *back*. The old *HORSESHOE CRAB*, ${mm}. It isn\'t in a *hurry*.`:['It\'s as big as a *table*. It has legs, too. It has quite a *lot* of legs.',`It\'s a *HORSESHOE CRAB*, ${mm}. It was here when this lake was still the *sea*. It\'s older than *hands*.`],
-      fight:Object.assign({music:'boss',hello:'The horseshoe crab looks at you with all ten eyes.'},o.fight)}));}catch(e){bigGone();throw e;}   // you lost, and somebody carried you home: it still remembers you
-    s.mapMusic();
-    if(r.r==='caught'){setFlag('big_met');await s.read('The lake goes *flat*. For the first time in a very long time, there\'s *nobody* down there.');}
-    else{bigGone();await s.read(r.r==='ran'?'It sinks, without a *splash*. It isn\'t angry. It has *time*.':'It sinks, to have a *rest*. Maybe for a day. Maybe for a *million years*.');}
-    return r;};}
+/** The whole cast. The music stops when the shadow comes, and starts again when it has hold of the crumb. Then the only fight that is left in fishing */
+async function meetBig(s,at,w,water){
+  setFlag('big_u',w.u);   // there is only one of it, so it is the same size every time
+  const mm=Fish.mm(Fish.size(w.id,w.u)),again=flag('big_met');let on=false;
+  const H=await Fish.down(at,{water,what:w,tap:at.tap,wet:async()=>{Music(null);Fish.say('The water goes dark.','#b8d0ff');Fx.shake(1,40);await s.wait(56);},
+    dive:{must:w,boss:true,alone:true,card:false,each:()=>{const n=Fish.now,d=n&&n.dive;if(!on&&d&&d.chain.length){on=true;Music('boss');Fx.shake(3,22);}}}});
+  Fish.now=null;if(!H){setFlag('big_next',Fish.log().casts+4);s.mapMusic();return null;}   // you took the line out before it came: then you haven't met it
+  Fish.book(H);s.shake(3,30);const st=H.list[0].stars,p=World.player;let r;
+  try{await Dialog.say(null,again?`It\'s *back*. The old *HORSESHOE CRAB*, ${mm}. It isn\'t in a *hurry*.`:['It\'s as big as a *table*. It has legs, too. It has quite a *lot* of legs.',`It\'s a *HORSESHOE CRAB*, ${mm}. It was here when this lake was still the *sea*. It\'s older than *hands*.`],{pic:'bug:'+w.id});
+    r=await s.wild(w.id,w.lv,{hp:st===3?.5:st===2?.7:.85,first:true,wade:World.kind(p.x,p.y)==='shallow',bg:water.bg||World.map.bg,music:'boss',hello:'The horseshoe crab looks at you with all ten eyes.'});}catch(e){bigGone();throw e;}   // you lost, and somebody carried you home: it still remembers you
+  s.mapMusic();
+  if(r==='caught'){setFlag('big_met');await s.read('The lake goes *flat*. For the first time in a very long time, there\'s *nobody* down there.');}
+  else{bigGone();await s.read(r==='ran'?'It sinks, without a *splash*. It isn\'t angry. It has *time*.':'It sinks, to have a *rest*. Maybe for a day. Maybe for a *million years*.');}
+  return{k:'bug',id:w.id,mm:H.list[0].mm,n:H.list.length,r};
+}
 /** Two lanes of open water in Lilyport where a shadow goes by once in a while: north of the arch, and south of the last pier */
 function tableShadow(){
-  const W=World,m=W.map;if(!m||m.id!=='lilyport'||!bigReady()||!Fish.has()||Fish.now&&isBig(Fish.now.what)||G.quest==='c2_race')return;
+  const W=World,m=W.map;if(!m||m.id!=='lilyport'||!bigReady()||!Fish.has()||Fish.now&&isBig(Fish.now.o.what)||G.quest==='c2_race')return;
   const k=W.t%2400/1500;if(k>=1)return;const n=(W.t/2400|0)%2,x=lerp(-3,42,k)*TS,y=(n?58.6:5.2)*TS+Math.sin(k*9)*6,z=3.4,im=BugArt.mini('horseshoe','right',(W.t>>4)&1,{sil:'#0c2440'});
   X.save();X.globalAlpha=.26*Math.min(1,k*8,(1-k)*8);X.imageSmoothingEnabled=false;X.drawImage(im,x-8*z,y-7*z,16*z,14*z);X.restore();
 }

@@ -61,7 +61,7 @@ const GEAR={
     capcap:{name:'MUSHROOM CAP',perk:'hum',perkText:'HUM meter fills faster'},antennae:{name:'DEELY BOPPERS',perk:'golden',perkText:'More golden bugs'},
     beeveil:{name:'BEEKEEPER VEIL',perk:'def',perkText:'Tougher against VENOM'},luchador:{name:'LUCHADOR MASK',perk:'crit',perkText:'More critical hits'},
     swathelm:{name:'SWATCO HELMET',perk:'quiet',perkText:'Wild bugs notice you less'},antcap:{name:'FORMICA HARD HAT',perk:'xp',perkText:'More XP'},
-    bucket:{name:'BUCKET HAT',perk:'bite',perkText:'Bugs bite sooner'},
+    bucket:{name:'BUCKET HAT',perk:'bite',perkText:'Big bugs trust you sooner'},
     alien:{name:'COURIER CAP',perk:'speed',perkText:'You run faster'},crown:{name:'THE BOTTLECAP',perk:'all',perkText:'A bit of everything'},
   },
   jacket:{red:{name:'YELLOW JACKET'},vest:{name:'POCKET VEST',price:300},raincoat:{name:'RAINCOAT',price:300},field:{name:'FIELD COAT',price:350},
