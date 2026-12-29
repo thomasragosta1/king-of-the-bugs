@@ -109,7 +109,7 @@ const Fish={
   async go(s,at,o={}){const w=o.water||this.here()||WATERS[World.map.id]||{bg:'pond',bugs:[],things:[],items:[]},L=this.log();
     const still=!o.what&&(!w.bugs.length&&w.still||World.quietTo>.5&&'Nothing bites. There isn\'t one bug in here. There isn\'t one *sound*.');
     if(still){await this.play(at,null,Object.assign({still:true},o));await s.read(still);return null;}
-    const open=!o.what&&!o.water&&!!School.on(),what=o.what||w.special&&w.special()||(open?null:this.any(w));if(!o.derby)L.casts++;if(!o.what&&!o.derby&&G.lure>0&&!(G.lure=Math.max(0,G.lure-10)))UI.toast('The sugar water is all gone.');   // it counts steps, and nobody walks while fishing
+    const open=!o.what&&!o.water&&!!School.on(),what=o.what||w.special&&w.special()||(open?null:this.any(w));if(!o.derby)L.casts++;if(!o.what&&!o.derby)World.spend('lure',10);   // it counts steps, and nobody walks while fishing
     if(!await this.play(at,what,o))return null;const got=this.now.what;L.maps[World.map.id]=(L.maps[World.map.id]||0)+1;return this.landed(s,got,w,o);},
   play(at,what,o){return new Promise(res=>{const p=World.player,[tx,ty]=[at.x*TS+8,at.y*TS+9],slow=hasPerk('bite')?.5:1,new_=this.kinds()<1,q=o.quick||new_,h=Input.hold?Input.hold.n||0:-1,stay=o.rush&&o.rush.in;
     this.now={st:'cast',t:0,d:at.d,x:tx,y:ty,bx:tx,by:ty,what,o,res,dry:!!o.dry,k:0,dip:0,open:!what&&!o.still&&!!School.on(),sh:null,a:rnd(Math.PI*2),early:0,wig:0,wt:-99,wq:0,fast:0,hn:h,td:h,hd:0,want:null,ha:-.6,

@@ -58,7 +58,7 @@ const World={
     this.t++;const p=this.player;if(!p)return;School.update();if(Fish.now)Fish.update();const free=!Script.running&&this.lock<=0;
     // a finger that stays down leads the way, moving or not. Letting go of it after a while isn't another tap, and one that was fishing (below zero) does neither. Only one that came down on a shadow in the water is a tap on it, however long it stays (_fish), and the shadow waits.
     if(Input.hold){this._press=(this._press||0)+1;if(this._press===1){this._fish=Fish.meant(Input.hold);if(this._fish)this.path=null;}else if(Input.drag||this._press<0)this._fish=null;if(this._fish)this._fish.hail=Math.max(this._fish.hail||0,30);}else{if(this._press>32&&!this._fish||this._press<0)Input.tap=null;this._press=0;this._fish=null;}if(this.lock>0)this.lock--;
-    this._ask=false;if(!free){this.path=null;this.later={};this._idle=0;}else if(p.moving){this._idle=0;this.remember();}else this.control();
+    this._ask=false;if(!free){this.path=null;this.later={};this._idle=0;}else if(p.moving){this._idle=0;this.remember();}else if(this.wore.length&&!Fish.now)this.wearOff();else this.control();
     if(this.moveEnt(p))this.arrived(p);this.updFollower();
     for(const e of this.ents){if(this.moveEnt(e)){if(e.onArrive)e.onArrive();}else if(!e.moving&&free)this.think(e);if(e.emote&&--e.emote.t<=0)e.emote=null;}
     if(p.emote&&--p.emote.t<=0)p.emote=null;this.ents=this.ents.filter(e=>!e.gone);
@@ -152,8 +152,15 @@ const World={
     const k=this.kind(p.x,p.y);if(k==='tall'){Sfx('grass');for(let i=0;i<3;i++)this.parts.push({k:'leaf',x:p.px+4+rnd(8),y:p.py+12,vx:rnd(-.6,.6),vy:rnd(-1,-.4),t:0,life:22,c:THEMES[this.map.theme].tall});}else if(p.run&&(k==='path'||k==='sand'||k==='mud'))this.parts.push({k:'puff',x:p.px+8,y:p.py+14,t:0,life:14});else if(k==='shallow'){const u=Fish.over()?-1:1;Sfx('splash',{v:.4});this.parts.push({k:'ring',low:1,x:p.px+8,y:p.py+6+7*u,t:0,life:20});for(let i=0;i<(p.run?5:2);i++)this.parts.push({k:'drop',x:p.px+4+rnd(8),y:p.py+6+5*u,vx:rnd(-.7,.7),vy:rnd(-1.1,-.5)*u,g:.09*u,t:0,life:16,s:1,c:'#e8fbff'});}
     if(!Script.running){if(this.stepHooks())return;const e=this.exitAt(p.x,p.y);if(e){this.useExit(e);return;}for(const t of this.map.triggers){if(t.once&&G.flags[t.once])continue;const w=t.w||1,h=t.h||1;if(p.x<t.x||p.y<t.y||p.x>=t.x+w||p.y>=t.y+h||!cond(t.if))continue;this.path=null;Script.run(async s=>{await t.run(s);if(t.once)setFlag(t.once);});return;}
       const b=this.ents.find(e=>e.kind==='bug'&&e.x===p.x&&e.y===p.y);if(b){this.wildFight(b,false);return;}if(!this.checkSight())Happen.step();}},
-  /** Things that count steps: repel, hatching */
-  stepHooks(){if(G.repel>0&&--G.repel===0)UI.toast('The citronella wore off.');if(G.lure>0&&--G.lure===0)UI.toast('The sugar water is gone.');for(const h of G.hatching){h.steps++;if(h.steps>=h.need&&!this.map.nohatch){G.hatching=G.hatching.filter(x=>x!==h);Script.run(s=>s.hatch(h));return true;}}return false;},
+  /** Citronella and sugar water (LASTS) count steps. The last one stops you and says so, as soon as you are free: not on the way through a door, not with a line in the water */
+  wore:[],
+  spend(k,n=1){if(G[k]>0&&!(G[k]=Math.max(0,G[k]-n)))this.wore.push({k,g:G});},
+  wearOff(){const q=this.wore.shift();if(q.g!==G||G[q.k]>0)return;const L=LASTS[q.k],star=L.star&&G.flags[L.star];if(star)delete G.flags[L.star];this.path=null;
+    Script.run(async s=>{Sfx('powerdown');this.player.emote={k:'!',t:40};await s.wait(14);if(star){await s.read('Your *wish* wore off.');return;}
+      const it=ITEMS[L.id],n=G.bag[L.id]||0,t=`The *${it.name.toLowerCase()}* wore off.`,o={pic:'item:'+L.id};if(!n){await s.say(null,t,o);return;}
+      if(await s.choose(null,t,[`Use another (${n} left)`,'No'],Object.assign({cancel:1},o))===0){ItemUse.apply(L.id);Sfx('item');}});},
+  /** Things that count steps: what you smell of, and what is about to hatch */
+  stepHooks(){for(const k in LASTS)this.spend(k);for(const h of G.hatching){h.steps++;if(h.steps>=h.need&&!this.map.nohatch){G.hatching=G.hatching.filter(x=>x!==h);Script.run(s=>s.hatch(h));return true;}}return false;},
   checkSight(){const p=this.player;for(const e of this.ents){const t=e.def&&e.def.trainer;if(!t||!t.sight||G.flags['beat_'+e.id]||e.moving||!cond(t.if))continue;const[dx,dy]=DIRS[e.dir];for(let i=1;i<=t.sight;i++){const x=e.x+dx*i,y=e.y+dy*i;if(p.x===x&&p.y===y){this.path=null;Script.run(async s=>{Sfx('spot');Music('spotted');await s.emote(e.id,'!',28);for(let j=1;j<i;j++){this.tryStep(e,e.dir,8,true);await s.wait(9);}p.dir=OPP[e.dir];await this.trainerFight(s,e);});return true;}if(!this.ground(x,y))break;}}return false;},
   // ── NPC and wild bug behaviour ──
   think(e){if(e.brain)return e.brain(e);if(e.kind==='bug')return this.thinkBug(e);if(!e.mv||--e.wait>0)return;if(Math.abs(e.x-this.player.x)+Math.abs(e.y-this.player.y)===1&&this.promptAt&&this.promptAt.ent===e){e.wait=20;return;}e.wait=50+rint(0,110);const d=pick(DIRN);if(e.mv==='look'){e.dir=d;return;}const r=e.def.range||2,[dx,dy]=DIRS[d];if(Math.abs(e.x+dx-e.hx)>r||Math.abs(e.y+dy-e.hy)>r||this.exitAt(e.x+dx,e.y+dy)){e.dir=d;return;}this.tryStep(e,d,18);},
@@ -241,7 +248,10 @@ const World={
       if(this._goal!==G.quest){this._goal=G.quest;this._goalT=UI.t;}const n=UI.t-this._goalT+1,y=Math.round(8-(1-ease.back(Math.min(1,n/16)))*40),lit=n<90&&(n>>3)%4<3;if(n<90)UI.panel(8,y,w,28,'plain',{bg:lit?'#3a4a80':'#5a70b8'});else UI.panel(8,y,w,28,'glass');
       X.fillStyle='#f8d048';X.fillRect(18,y+8,4,8);X.fillRect(18,y+18,4,3);T(txt,30,y+20,z,'#fff');}
     if(Input.mode!=='touch'||!Touch.on){cutRect(GW-40,8,32,28,'#12141f',4);cutRect(GW-38,10,28,24,'#2c3a5c',3);X.fillStyle='#fff';for(let i=0;i<3;i++)X.fillRect(GW-31,16+i*5,14,2);}
-    this.guide(cx,cy);},
+    this.guide(cx,cy);this.lasts(q);},
+  /** What you smell of, in the corner, and for how many more steps. The last twenty are red, and they blink */
+  lasts(q){let y=q||Input.mode!=='touch'||!Touch.on?42:8;for(const k in LASTS){const L=LASTS[k],n=G[k];if(!(n>0)){L.up=0;continue;}if(this.banner)continue;L.up=Math.min(16,(L.up||0)+1);const low=n<=20,on=low&&(!Opts.flash||UI.t%30<18),w=78,x=GW-8-w+Math.round((1-ease.back(L.up/16))*(w+12)),star=L.star&&G.flags[L.star];
+      if(low&&L.low!==n&&(n===20||n<=5))Sfx('tick',{r:n===20?1:1.3});L.low=n;UI.panel(x,y,w,32,'dark',on?{bg:'#a83830'}:{});X.imageSmoothingEnabled=false;if(star){X.fillStyle='#ffe068';for(const[a,b,c,d]of[[-2,-9,4,18],[-9,-2,18,4],[-5,-5,10,10]])X.fillRect(x+19+a,y+16+b,c,d);}else X.drawImage(ItemArt.get(L.id),x+7,y+4,24,24);T(String(n),x+w-9,y+23,20,low?'#ffe068':'#fff','right','bold');y+=36;}},
   hudTap(p){if(Input.mode==='touch'&&Touch.on)return false; // no menu button in the picture then, there is one below it
     if(p.x>GW-48&&p.y<44){Input.tap=null;Sfx('open');Scenes.push('menu').then(()=>{this.refresh();this.spawnFollower(true);Save.auto();});return true;}return false;},
   /** Where the current quest wants you: {x,y} on this map (target, or the exit that leads there). */
@@ -254,6 +264,8 @@ const World={
     const px=(this.player.px+8-cx)*2,py=(this.player.py+4-cy)*2,a=Math.atan2(sy-py,sx-px),R=62+b;X.save();X.globalAlpha=.9;X.translate(px+Math.cos(a)*R,py+Math.sin(a)*R);X.rotate(a);X.fillStyle='#1c2030';X.beginPath();X.moveTo(-14,-13);X.lineTo(19,0);X.lineTo(-14,13);X.lineTo(-6,0);X.fill();X.fillStyle='#f8d048';X.beginPath();X.moveTo(-9,-8);X.lineTo(13,0);X.lineTo(-9,8);X.lineTo(-2,0);X.fill();X.restore();},
 };
 const dirTo=(ax,ay,bx,by)=>Math.abs(bx-ax)>Math.abs(by-ay)?(bx>ax?'right':'left'):(by>ay?'down':'up');
+/** What wears off after a number of steps, by the name of its counter in G. star: this flag says it came from a falling star, not out of a jar */
+const LASTS={repel:{id:'citronella'},lure:{id:'sugarwater',star:'lure_star'}};
 const markSeenOnce=id=>{if(!G.seen[id])G.seen[id]=1;};
 /** Cached art for an object instance */
 function objArt(d,o,t){const n=d.frames||1,f=n>1?Math.floor(t/(60/(d.fps||4))+o.seed)%n:0,v=d.variants?o.seed%d.variants:0;const key=Chars.whoIs()+v+'|'+f+'|'+(o._ok||(o._ok=JSON.stringify(o.o,(k,x)=>typeof x==='function'?undefined:(k==='door'||k==='text'||k==='if'||k==='talk')?undefined:x)))+(d.byTheme?World.map.theme:'');const C=d._c||(d._c=new Map());let im=C.get(key);if(!im){const s=typeof d.size==='function'?d.size(o.o):d.size||[d.w*TS,d.h*TS];const p=new Px(s[0],s[1]);if(d.art)d.art(p,o.o,d.variants?v:o.seed,f);im=p.canvas();C.set(key,im);Shelf.all.add(C);}im.at=Shelf.n;return im;}
