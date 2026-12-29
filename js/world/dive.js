@@ -155,7 +155,7 @@ const Dive={
     const step=[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,n)],r=Math.pow(2,step/12);Sfx('pop',{r:r*.9,must:1,tune:1});Sfx(b.w.k!=='bug'?'clang':clean?'chime':'timing_good',{r:r*.75,v:.8,tune:1});Input.buzz(b.shy?36:24);d.puff(at.x,at.y,b.w.giant?16:6);
     if(b.w.k==='bug')d.pops=[{x:d.x+(at.x>d.x?-1:1)*58,y:d.y-6,t:0,s:d.chain.filter(c=>c.w.k==='bug').length,c:clean||b.w.gold?'#ffe050':'#fff',z:clean?44:36,clean:clean?Math.min(3,d.combo):0}];
     if(clean&&d.combo===this.K.combo)this.visit(d);
-    if(!d.hush)for(const q of d.bugs)if(q.st!=='lie'&&q.st!=='fall'&&!q.first&&!q.next&&!q.boil&&Math.abs(q.y-at.y)<this.K.scare){if(q.shy&&q.mind>.25&&d.turns>.3){q.fl=6;continue;}   // it had nearly made up its mind: a flinch, no more
+    if(!d.hush)for(const q of d.bugs)if(q.st!=='lie'&&q.st!=='fall'&&!q.first&&!q.next&&!q.boil&&Math.abs(q.y-at.y)<this.K.scare){if(q.shy&&(q.st==='see'||q.st==='go'||q.mind>.25&&d.turns>.3)){q.fl=6;continue;}   // it's on its way, or had nearly made up its mind: a flinch, no more
         q.cool=q.swarm?16:q.shy?this.K.flinch:this.K.shook;q.mind=Math.max(0,q.mind)*.45;q.fl=12;if(q.st!=='live')this.rest(q);}
     if(b.guest){const g=this.one(b.guest,b.x,b.y,{});g.st='go';g.g=0;g.first=true;g.late=26;d.bugs.push(g);b.guest=null;}},
   /** Three clean ones in one dive, and somebody comes to see who does that: one of this water that you don't have yet, the rarest one before the others, or else a really big one, and now and then a golden one. It still wants to see the crumb hang */
@@ -191,7 +191,8 @@ const Dive={
       if(b.mind>.1){this.think(d,b,b.mind);return;}}
     this.day(d,b);},
   /** Two big ones never end up on top of each other: you couldn't tell who is who */
-  apart(d){const B=d.bugs;for(let i=0;i<B.length;i++){const a=B[i];if(!a.shy||a.st!=='live')continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(!b.shy||b.st!=='live')continue;const x=b.x-a.x,y=b.y-a.y,w=(a.s+b.s)*25;if(Math.abs(x)>w||Math.abs(y)>w*.9)continue;const s=y>0||!y&&a.n<b.n?1:-1,v=1.5*(1-Math.abs(y)/(w*.9))+.4;for(const[q,k]of[[a,-s],[b,s]])if(!q.shelf&&!q.k.back&&!this.WALKS[q.k.live]&&!(q.mind>.3)){q.y+=k*v;if(!q.stem||q.k.live!=='climb')q.hy=clamp(q.hy+k*v,30,d.deep-40);}}}},
+  apart(d){const B=d.bugs;for(let i=0;i<B.length;i++){const a=B[i];if(!a.shy||a.st!=='live')continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(!b.shy||b.st!=='live')continue;const x=b.x-a.x,y=b.y-a.y,w=(a.s+b.s)*25;if(Math.abs(x)>w||Math.abs(y)>w*.9)continue;const s=y>0||!y&&a.n<b.n?1:-1,v=1.5*(1-Math.abs(y)/(w*.9))+.4;for(const[q,k]of[[a,-s],[b,s]])if(!q.shelf&&!q.k.back&&!this.WALKS[q.k.live]&&!(q.mind>.3)){if(q.hy<60){q.x=clamp(q.x+(q.x<(q===a?b:a).x?-v:v),80,GW-80);continue;}   // nobody gets pushed out of the water
+        q.y+=k*v;if(!q.stem||q.k.live!=='climb')q.hy=clamp(q.hy+k*v,30,d.deep-40);}}}},
   /** What they do all day (LIVE): for them the crumb is what they look at, and whoever lives on a shelf stays on it */
   day(d,b){const T=d.T;d.T=d.eye;d.on=b;(LIVE[b.k.live]||LIVE.row).call(LIVE,b,d);d.T=T;d.on=null;if(b.shelf){if(b.x<b.shelf.l+34)b.left=false;if(b.x>b.shelf.r-34)b.left=true;b.x=clamp(b.x,b.shelf.l+20,b.shelf.r-20);return;}
     if(b.y<90&&b.x<210&&!this.settled(b)){b.x+=2;b.hx=Math.max(b.hx,210);b.left=false;}   // not into the bank you stand on
