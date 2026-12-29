@@ -7,10 +7,10 @@ const VERSION='2.7.0';
 const FILES=[
   'core/app','core/util','core/px','core/pack','core/state','core/input','core/ui','core/scenes','core/fx',
   'data/bugs','data/moves','data/items',
-  'art/bugart','art/bugs_a','art/bugs_b','art/bugs_c','art/bugs_d','art/bugs_e','art/bugs_f','art/bugs_g','art/chars','art/items_art','art/gifts_art',
+  'art/bugart','art/bugs_a','art/bugs_b','art/bugs_c','art/bugs_d','art/bugs_e','art/bugs_f','art/bugs_g','art/chars','art/items_art','art/gifts_art','art/dive_art',
   'world/terrain','world/maps','world/weather','world/world',
   'art/objects_nature','art/objects_village','art/objects_city','art/objects_weird','art/objects_hive_ant','art/objects_cosmos','art/objects_interior',
-  'story/dialog','story/reveal','story/script','story/credits','world/finds','world/fishschool','world/fishfight','world/fishing','core/test','core/legacy',
+  'story/dialog','story/reveal','story/script','story/credits','world/finds','world/fishschool','world/fishfight','world/fishing','world/divelife','world/dive','world/divescene','core/test','core/legacy',
   'audio/audio','audio/songs_a','audio/songs_b',
   'battle/rules','battle/movefx','battle/backdrops','battle/scene','battle/ceremony',
   'menus/title','menus/menu','menus/crests','menus/bag','menus/dex','menus/wardrobe','menus/shop','menus/options','menus/fishlog',

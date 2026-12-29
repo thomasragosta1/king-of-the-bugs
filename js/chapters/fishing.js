@@ -59,7 +59,7 @@ defWater('mossywoods',{lv:[4,7],bugs:[['strider',9],['backswim',6],['boatman',6]
 // The brook and the pond in the middle of the village. The ship parks in it later. Nobody in the water minds
 defWater('mosswick',{lv:[5,7],bugs:[['strider',8],['boatman',8],['whirligig',5],['caddis',4],['mosquito',3],['waterscorpion',1.5,null,[6,8]]],
   things:[['spoon',4],['coin_wish',3],['sock',3],['boot_left',2],['can',2],['key_rusty',2],['umbrella',2],['chest',.7]],items:[['berry',9],['silknet',2],['leafwrap',2],['shinyrock',.3]]});
-defWater('murkypond',{if:noRace,lv:[9,12],bugs:[['waterscorpion',8],['backswim',7],['boatman',7],['mosquito',5],['whirligig',4],['waterbug',4,null,[10,12]],['larva',4,null,[10,12]],['diver',2.5,'c2_raced',[12,14]],['bellspider',1.5,null,[11,13]]],
+defWater('murkypond',{if:noRace,lv:[9,12],bugs:[['waterscorpion',8],['backswim',7],['boatman',7],['mosquito',5],['whirligig',4],['waterbug',4,null,[10,12]],['larva',4,null,[10,12]],['diver',2.5,'c2_raced',[12,14]],['bellspider',1.5,null,[11,13]],['strider',5],['waterflea',4],['glassworm',3,null,[10,12]],['raft',3,null,[10,13]],['caddis',4,null,[10,12]],['rattail',2.5]],
   things:[['crown_paper',5],['bottle_letter',5],['hook',3],['glasses',2],['tooth_mug',2],['phone_old',2],['boot_right',2],['boot_left',1.5],['can',1.5],['chest',.7]],items:[['berry',8],['silknet',3],['leafwrap',3],['scrap',1],['shinyrock',.3]]});
 // Salt on one side, river on the other. The spiders' bells hang under the piers. Once in a long while: the Big One
 defWater('lilyport',{if:noRace,lv:[10,13],bugs:[['hellgrammite',8],['caddis',7],['raft',6],['whirligig',5],['bellspider',2.8],['moneyspider',2,null,[12,14]],['diver',2,'c2_raced',[12,14]],['isopod',1,()=>flag('gameDone')&&flag('po_pc_done'),[40,44]]],
