@@ -10,10 +10,12 @@
 //     yes, no, hang     how it makes up its mind, how it shrugs, and what it does while it hangs on the chain (ACT)
 //     dry     what is different in a hole in the sand, or in the air
 //   lifeOf(id)   the same with everything filled in, for the place you are in, and with
-//     .think(b,d,k)   k from 0 to 1: it's making up its mind. k<0: no, thanks         .chain(b,d)   one frame of hanging there
+//     .think(b,d,k)   one frame. k from 0 to 1: it's making up its mind, turns to you, comes a little closer. k from -1 up to 0, in about 45 frames: no, thanks.
+//                     The last one of these is a 0: then it's wherever it went      .chain(b,d)   one frame of hanging there
 //     .back(b,cam)    or undefined: what belongs to it and stays where it is (a bell, a ledge, a door, a thread). Behind all the bugs
-//   Both only touch b.po, the pose: {x,y,r,sx,sy,a,up,fr,say}. It lasts for one frame. When drawing: posed(b) after the bug has been turned
-//   and scaled (it sees to the ones you can see through, too), and saying(b,x,y) for the little sign over its head.
+//   What it does goes into b.po, the pose: {x,y,r,sx,sy,a,up,fr,say}. It lasts for one frame. When drawing: posed(b) after the bug has been turned and scaled,
+//   posed(b,true) when it hangs on the chain. That one also sees to how much of it you can see (X.globalAlpha). poseFr(b,fr) knows which of its two pictures,
+//   and saying(b,x,y) draws the little sign over its head.
 //   GUARDS     who doesn't want you down there. How to talk to them is written down there
 // Everybody has b.x, b.y, b.left and b.t (its own frames). T is where the next one would hold on: {x,y}.
 // ─────────────────────────────────────────────────────────────
@@ -74,10 +76,20 @@ const LIFE_WAY={circle:'spin',dive:'fetch',jet:'jet',sleep:'leaf',row:'row',heav
 const LIFE={};
 function lifeOf(id){const dry=isDry(),key=id+(dry?'|':''),q=LIFE[key];if(q)return q;const w=()=>Fish.way(id).way,L=LIVES[id]||{at:w()==='heavy'?[.8,1]:[.1,.9],live:LIFE_WAY[w()]||'row',see:[125,50],go:2.7},k=Object.assign({},L,dry?L.dry:null),yes=ACT[k.yes||'nod'],no=ACT[k.no||'turn'],hang=ACT[k.hang||'kick'];
   if(dry&&!k.back&&k.live!=='boing'&&k.live!=='upward'&&k.live!=='dance')k.back=k.live==='thread'?'thread':'ledge';k.back=BACKS[k.back];
-  k.think=(b,d,v)=>{if(b.no===undefined||v>=0)b.no=0;else b.no++;const p=b.po={t:b.t,x:0,y:0,r:0,sx:1,sy:1,a:1};if(v<0)no(p,Math.min(1,b.no/26),b,d,b.no);else yes(p,Math.min(1,v),b,d,b.t);};
-  k.chain=(b,d)=>{const p=b.po={t:b.t,x:0,y:0,r:0,sx:1,sy:1,a:1,on:true};hang(p,.5+.5*Math.sin(b.t*.09+b.a),b,d,b.t+(b.a*20|0));};return LIFE[key]=k;}
-/** The pose of this frame, onto the drawing. Call it after the bug has been moved, turned and scaled: one unit is one pixel of its 64×64 picture */
-function posed(b){const p=b.po;if(!p||b.t-p.t>1){if(b.k&&b.k.ghost)X.globalAlpha*=.62;return null;}X.translate(p.x,p.y);if(p.r)X.rotate(p.r);if(p.up)X.scale(1,-1);if(p.sx!==1||p.sy!==1)X.scale(p.sx,p.sy);X.globalAlpha=Math.min(1,X.globalAlpha*p.a*(b.k.ghost?.62:1));return p;}
+  // who sits on something stays there. Everybody else really goes away when it doesn't want to
+  const sits=b=>b.stem||b.shelf||k.back,low=k.live==='walk'||k.live==='snorkel',top=k.at[1]===0;
+  k.think=(b,d,v)=>{const p={t:b.t,x:0,y:0,r:0,sx:1,sy:1,a:1};
+    if(v<0){b.no=(b.no||0)+1;b.po=p;no(p,Math.min(1,b.no/26),b,d,b.no);if(AWAY[k.no])return;const q=clamp(-v*4,0,1);p.r*=q;p.sx=lerp(Math.sign(p.sx),p.sx,q);p.sy=lerp(1,p.sy,q);if(q<.5&&p.up){p.up=false;p.y=0;}if(sits(b))p.x*=q;if(sits(b)||low||top)p.y*=q;return;}
+    if(b.no){b.no=0;const o=b.po;if(o&&b.t-o.t<3){if(!sits(b)){b.x=clamp(b.x+o.x*b.s*(b.left?1:-1),64,GW-64);if(!low&&!top)b.y=clamp(b.y+o.y*b.s,12,d.deep-24);if(o.sx<0)b.left=!b.left;}b.fade=o.a;}}
+    const s=b.x>d.x?1:-1;b.left=s>0;if(v>0&&!sits(b)){b.x+=clamp((d.x+s*(108-v*34+b.s*8)-b.x)*.05,-2,2);if(!low&&!top&&(b.y>24||d.y>b.y))b.y+=clamp((d.y-b.y)*.03*v,-1.3,1.3);b.rot*=.9;}b.po=p;yes(p,Math.min(1,v),b,d,b.t);};
+  k.chain=(b,d)=>{const p=b.po={t:b.t,x:0,y:0,r:0,sx:1,sy:1,a:1,on:true};hang(p,.5+.5*Math.sin(b.t*.09+b.a),b,d,b.t+(b.a*20|0));if(!p.full){p.x*=.4;p.y*=.4;p.r*=.6;}};return LIFE[key]=k;}
+/** They are gone when they have said no, and come back a little later, from somewhere else */
+const AWAY={bolt:1,vanish:1,blur:1,homeward:1,bury:1,digin:1,shade:1,late:1};
+/** The pose of this frame, onto the drawing. Call it after the bug has been moved, turned and scaled: one unit is one pixel of its 64×64 picture.
+ *  on: it hangs on the chain, 0,0 is where its claws are, and the picture gets drawn at -b.ax,-b.ay */
+function posed(b,on){let p=b.po,a=b.k&&b.k.ghost?on?.8:.62:1;if(p&&b.t-p.t>1)p=null;if(b.fade<1){b.fade=Math.min(1,b.fade+.05);a*=b.fade;}
+  if(p){const mx=on?32-b.ax:0,my=on?32-b.ay:0;X.translate(p.x,p.y);if(p.r&&!p.full)X.rotate(p.r);if(on)X.translate(mx,my);if(p.r&&p.full)X.rotate(p.r);if(p.up)X.scale(1,-1);if(p.sx!==1||p.sy!==1)X.scale(p.sx,p.sy);if(on)X.translate(-mx,-my);a*=p.a;}
+  X.globalAlpha=clamp(X.globalAlpha*a,0,1);return p;}
 /** Which of its two pictures: fr, unless the pose knows better */
 const poseFr=(b,fr)=>{const p=b.po;return p&&b.t-p.t<=1&&p.fr!==undefined?p.fr:fr;};
 /** What a bug has to say, over its head. No words */
@@ -105,7 +117,7 @@ const ACT={
   skate(p,k,b,d,t){const w=t%44;p.x=w<12?-w*.7:-8.4+(w-12)*.26;p.fr=w<8?1:0;},
   narrow(p,k,b,d,t){const r=14*(1-k)+2,a=t*(.24+k*.4);p.x=Math.cos(a)*r;p.y=Math.sin(a)*r*.6;p.r=Math.sin(a)*.3;p.fr=t>>1&1;},
   wide(p,k,b,d,t){const a=t*.3,r=6+k*26;p.x=Math.cos(a)*r;p.y=Math.sin(a)*r*.6;p.r=a%6.28;p.fr=t>>1&1;p.a=1-k*.2;},
-  spin(p,k,b,d,t){const w=t%96;p.r=w<34?ease.inOut(w/34)*Math.PI*2:0;p.fr=t>>1&1;if(w<34&&w%8===0)d.puff(b.X,b.Y,1);},
+  spin(p,k,b,d,t){const w=t%96;p.full=true;p.r=w<34?ease.inOut(w/34)*Math.PI*2:wave(t,.2,.06);p.fr=t>>1&1;if(w<34&&w%8===0)d.puff(b.X,b.Y,1);},
   wriggle(p,k,b,d,t){const q=p.on?1:.35+k*.65;p.sx=1-Math.abs(wave(t,.34))*.3*q;p.r=wave(t,.34,.3*q);p.fr=t>>2&1;},
   dip(p,k,b,d,t){p.x=-ease.out(k)*26;p.r=wave(t,.8,.5);p.fr=t>>1&1;},
   /** Up on eight toes, the behind in the air: that's how a little spider lets out a thread and waits for wind */
@@ -113,7 +125,7 @@ const ACT={
   abseil(p,k,b,d,t){p.y=p.on?wave(t,.06,5):ease.out(k)*22;p.r=wave(t,.09,.25);p.fr=p.on?t>>3&1:t>>2&1;p.line=true;},
   load(p,k,b,d,t){p.sy=1-k*.34;p.sx=1+k*.18;p.y=k*9;p.x=t&2?k:-k;p.fr=0;},
   /** Boing. A springtail folds its spring under its belly, lets go, and turns over and over in the air */
-  boing(p,k,b,d,t){const w=p.on?t%110:b.no,u=clamp(w/26,0,1);if(w<26){p.y=-Math.sin(u*Math.PI)*(p.on?16:34);p.r=u*Math.PI*(p.on?2:4);p.fr=1;if(!p.on)p.x=u*16;}else if(p.on&&w>98){p.sy=.8;p.y=5;}if(w===1)Sfx('jump',{r:1.8,v:.35});},
+  boing(p,k,b,d,t){p.full=p.on;const w=p.on?t%110:b.no,u=clamp(w/26,0,1);if(w<26){p.y=-Math.sin(u*Math.PI)*(p.on?16:34);p.r=u*Math.PI*(p.on?2:4);p.fr=1;if(!p.on)p.x=u*16;}else if(p.on&&w>98){p.sy=.8;p.y=5;}if(w===1)Sfx('bounce',{r:1.9,v:.3});},
   wings(p,k,b,d,t){const w=p.on?t%80<26:k>.4;p.sy=w?1.08+Math.abs(wave(t,1.3))*.1:1;p.y=w?-3+wave(t,1.1,1.4):0;p.r=w?.1:0;p.fr=t>>(w?1:3)&1;},
   // swimmers
   stroke(p,k,b,d,t){const w=t%26,s=w<8?w/8:1-(w-8)/18;p.x=-s*(5+k*5);p.fr=w<8?1:0;p.r=p.on?wave(t,.12,.1):-k*.12;if(w===7)d.puff(p.on?b.X:b.x,p.on?b.Y:b.y,1);},
@@ -128,7 +140,7 @@ const ACT={
   float(p,k,b,d,t){p.y=-ease.inOut(k)*30;p.r=wave(t,.15,.16);p.fr=0;},   // let go of the bottom, and up it goes, like a cork
   hide(p,k,b,d,t){p.sx=1-k*.35;p.sy=1-k*.2;p.y=k*12;p.a=1-k*.45;p.fr=t>>1&1;if(b.no%7===3)d.puff(b.x,b.y,1);},
   arms(p,k,b,d,t){p.r=k*.42;p.x=-k*6;p.fr=k>.6?t>>3&1:0;},
-  leaf(p,k,b,d,t){p.r=wave(t,.045,p.on?.22:.3);p.y=p.on?0:k*10;p.fr=0;},
+  leaf(p,k,b,d,t){p.r=p.on?wave(t,.045,.22):wave(t,.12,.2*k)-k*.62;p.y=p.on?0:k*10;p.fr=0;},
   appear(p,k,b,d,t){p.a=.55+k*1.1;p.r=k*-.1;p.fr=k>.8?t>>1&1:0;},
   vanish(p,k,b,d,t){p.a=1-k*.86;p.x=k*4;p.fr=0;},
   flick(p,k,b,d,t){const w=t%62;p.r=w<10?Math.sin(w/10*Math.PI)*.9:0;p.sx=w<10?1-Math.sin(w/10*Math.PI)*.35:1;p.a=w<16?1:.72;p.fr=w<10?1:0;},
