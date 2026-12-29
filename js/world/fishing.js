@@ -117,7 +117,7 @@ const Fish={
     if(boil){L.fz=0;L.fzn++;L.fzb=Math.max(L.fzb,H.list.filter(q=>q.w.k==='bug').length);}
     return this.brought(s,H);},
   /** Throws it in and goes down after it. o: {water, what: who comes first, dry, dust, wet: async()=>{} (something that happens on the bank before it sinks), dive: the rest of what Dive.make takes}. Returns {list:[{w,mm,stars,clean}…],pick,yank,lost,t}, or null if nobody was on it */
-  async down(at,o){if(!await this.play(at,o))return null;const n=this.now,c=World.cam;if(o.wet&&!Test.fast)await o.wet();if(this.now!==n)return null;
+  async down(at,o){if(!await this.play(at,o))return null;const n=this.now,c=World.cam;if(o.wet&&!Test.fast)await o.wet();if(this.now!==n)return null;this.float=null;
     if(Test.fast||!n.dive){const q=o.what||this.any(o.water);return q?{list:[{w:q,mm:q.k==='bug'?this.size(q.id,q.u):0,stars:1,clean:false}],pick:q.k==='bug'&&!G.caught[q.id]?0:-1,yank:'good',lost:0,t:0}:null;}
     const x=(n.x-c.x)*2,y=(n.y-c.y)*2,H=await Scenes.push('dive',{d:n.dive,at:this.over()?[GW-x,GH-y]:[x,y]});if(!H||!H.list.length)return null;if(n.want&&School.list.includes(n.want))School.drop(n.want);return H;},
   /** The crumb flies. Resolves to true when it is in the water (or down the hole), and to null when it isn't going to be */

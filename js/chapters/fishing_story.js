@@ -35,10 +35,11 @@ async function plunkLesson(s){
   let miss=0;const KIND=['You took it out again. That\'s all right. I have a *whole cookie*.','Let it *sink*, dear. They all live *downstairs*.','No hurry, dear. I once sat here for a *week*. It was a lovely week.'];
   await s.fish({d:'right',must:true,what:Fish.bug('glassworm',5,{gold:false}),dive:{tell:'Round and round, dear.',teller:'plunk'},
     again:async s=>{s.face('plunk','left');await plunkSay(s,KIND[Math.min(miss++,2)]);s.face('plunk','right');}});
-  await s.read('The string comes up. There\'s *nothing* on it.');s.face('plunk','left');await plunkSay(s,'Look *again*.');
+  s.face('plunk','left');await plunkSay(s,'You caught some *water*, dear. No, wait. It has *eyes*.');
   await s.bug('glassworm',5,{met:World.map.name,text:'It\'s a *GLASSWORM!* You can see right *through* it. It joined you!'});G.stats.catches++;
   setFlag('plunk_done');
-  await plunkSay(s,'Nobody got *poked*, and somebody got a *cookie*. Tell me when you\'ve met *five* different bugs.');
+  s.face('plunk','right');Fish.say('Come back when you know five.','#fff',World.ent('plunk'));   // a whisper, nothing to press. Talk to her again, and she says what for
+  await s.wait(50);
   await afterPlunk(s);
 }
 
