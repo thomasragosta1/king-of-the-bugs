@@ -92,8 +92,10 @@ function posed(b,on){let p=b.po,a=b.k&&b.k.ghost?on?.8:.62:1;if(p&&b.t-p.t>1)p=n
   X.globalAlpha=clamp(X.globalAlpha*a,0,1);return p;}
 /** Which of its two pictures: fr, unless the pose knows better */
 const poseFr=(b,fr)=>{const p=b.po;return p&&b.t-p.t<=1&&p.fr!==undefined?p.fr:fr;};
+/** A sign in the water. In Way Up High the whole picture stands on its head, but signs don't */
+const signs=(s,x,y,z,c)=>{if(X.getTransform().d>0){TO(s,x,y,z,c,'center','bold','#12203a',3);return;}X.save();X.translate(x,y-z*.35);X.scale(1,-1);TO(s,0,z*.35,z,c,'center','bold','#12203a',3);X.restore();};
 /** What a bug has to say, over its head. No words */
-function saying(b,x,y){const p=b.po;if(!p||b.t-p.t>1||!p.say)return;const t=b.t,o=(s,c,z,dx=0,dy=0)=>TO(s,x+dx,y+dy,z,c,'center','bold','#12203a',3);
+function saying(b,x,y){const p=b.po;if(!p||b.t-p.t>1||!p.say)return;const t=b.t,o=(s,c,z,dx=0,dy=0)=>signs(s,x+dx,y+dy,z,c);
   if(p.say==='z')o(t%60<30?'z':'zz','#d8f0ff',26,8,-Math.sin(t*.1)*3);else if(p.say==='note'){const i=(t/14|0)%3,k=t%14/14;o('♪','#ffe88c',26+i*2,(i-1)*18,-k*14);}
   else if(p.say==='sweat'){X.fillStyle='#12203a';X.beginPath();X.arc(x+16,y+8+t%20*.5,7,0,7);X.fill();X.fillStyle='#a8e8ff';X.beginPath();X.arc(x+16,y+8+t%20*.5,4.4,0,7);X.fill();}
   else if(p.say==='no')o('✕','#ffd0c0',26,Math.sin(t*.7)*3);else if(p.say==='dots')o('...'.slice(0,1+(t/12|0)%3),'#ffffff',30,0,-6);}
@@ -269,7 +271,7 @@ const BACKS={
 
 // ═════════════ WHO DOESN'T WANT YOU DOWN THERE ═════════════
 // L.guard (somebody who lives halfway down) and L.top (somebody at the surface) are names in here, or null.
-//   g=GUARDS[name].make(d)   somebody new, for this dive. Who isn't made gets made at the first step
+//   g=GUARDS[name].make(d)   somebody new, for this dive (it needs d.deep and d.L). Who isn't made gets made at the first step. g.st='gone' sends a duck home
 //   GUARDS[name].step(g,d)   one frame. g.st: 'home' it minds its own business · 'tell' it has seen you, and everybody can see that · 'rush' here it comes
 //   .back(g,d,cam), .draw(g,d,cam)   the picture: what is behind the bugs (its nest, its pipe), and itself with its warning sign, in front of them
 //   .warm(L)                 a list of functions. Each paints one picture for later
@@ -280,13 +282,13 @@ const BACKS={
 //   · it only ever takes the last one, and that one tumbles down and can be caught again. Then it's happy for the rest of the dive. It tries twice at most
 //   · up is a way out, and so is down
 const GUARDS={
-  rule:(g,d)=>d.st==='dive'&&!d.calm&&Opts.timing&&d.chain.length>1&&d.y>(g.near||110)&&!(g.cool>0)&&d.t>90&&!g.had&&(g.tries||0)<2&&(!d.trouble||d.trouble===g),
+  rule:(g,d)=>d.st==='dive'&&!d.calm&&!d.hush&&!d.eaten&&Opts.timing&&d.chain.length>1&&d.y>(g.near||110)&&!(g.cool>0)&&d.t>90&&!g.had&&(g.tries||0)<2&&(!d.trouble||d.trouble===g),
   on(g,d,st){g.st=st;g.t=0;if(st==='home'){if(d.trouble===g)d.trouble=null;}else d.trouble=g;if(st==='tell'){g.tries=(g.tries||0)+1;Sfx('deny',{r:1.3});d.guardSaw=true;}},
   /** Is the end of the last one here? */
   last(d,x,y,rx,ry){const c=d.chain[d.chain.length-1];return !!c&&d.st==='dive'&&[.6,.95].some(k=>Math.abs(lerp(c.X,c.tx,k)-x)<rx&&Math.abs(lerp(c.Y,c.ty,k)-y)<ry);},
   base:(d,o)=>{const s=chance(.5)?-1:1;return Object.assign({mk:true,st:'home',side:s,home:s,x:s<0?84:GW-84,y:0,hy:d.deep*rnd(.44,.54),t:rint(0,99),f:0,cool:0,proud:0,shake:0,left:s>0},o);},
   /** ! */
-  bang(x,y,t,z=44){const k=t<8?1.6-t*.075:1;TO('!',clamp(x,30,GW-30),y,Math.round(z*k),'#ff7058','center','bold','#12203a',3);},
+  bang(x,y,t,z=44){const k=t<8?1.6-t*.075:1;signs('!',clamp(x,30,GW-30),y,Math.round(z*k),'#ff7058');},
   /** Where it's going to be */
   band(y,h,t){X.globalAlpha=.16+.08*Math.sin(t*.5);X.fillStyle='#ff6048';X.fillRect(0,Math.round(y-h/2),GW,h);X.globalAlpha=1;},
   dots(q,n,t){for(let i=0;i<n;i++){const k=(i+t*.06%1)/n,[x,y]=q(k);X.globalAlpha=.85*(1-Math.abs(k-.5)*.8);X.fillStyle='#12203a';X.fillRect(Math.round(x)-5,Math.round(y)-5,10,10);X.fillStyle='#ff7058';X.fillRect(Math.round(x)-3,Math.round(y)-3,6,6);}X.globalAlpha=1;},
@@ -295,7 +297,7 @@ const GUARDS={
   wall(im,side,y,x=0){X.save();if(side>0){X.translate(GW,0);X.scale(-1,1);}X.drawImage(im,x,Math.round(y),im.width*2,im.height*2);X.restore();},
 };
 const GUARD={w:64,h:44,make(d){return GUARDS.base(d,{y:0});},born(g,d){if(!g.mk){const hy=g.hy;Object.assign(g,this.make(d),hy?{hy}:null);}if(!g.y)g.y=g.hy;},back(){},draw(g,d,cam){const y=g.y-cam;if(y<-80||y>GH+80)return;GUARDS.put(this.pic(g.f),g.x+(g.shake||0),y,g.left);if(g.st==='tell')GUARDS.bang(g.x,y-46,g.t);},warm(){return[0,1,2,3].map(i=>()=>this.pic(i));}};
-const guard=(id,o)=>{GUARDS[id]=Object.assign({},GUARD,o);const s=o.step;GUARDS[id].step=function(g,d){this.born(g,d);g.t++;if(g.cool>0)g.cool--;const n=d.chain.length;s.call(this,g,d);if(d.chain.length<n)g.had=true;};};
+const guard=(id,o)=>{GUARDS[id]=Object.assign({},GUARD,o);const s=o.step;GUARDS[id].step=function(g,d){this.born(g,d);g.t++;if(g.cool>0)g.cool--;if(g.st==='gone')return;if(g.st==='tell'&&(d.hush||d.y<(g.near||110)-24)){GUARDS.on(g,d,'home');g.cool=60;}const n=d.chain.length;s.call(this,g,d);if(d.chain.length<n)g.had=true;};};
 
 /** The stickleback. The father builds the nest, and guards it, and would take on a duck. He comes straight across, at the height where the last one hung. Roll up, or go on down: he can't turn */
 guard('stickle',{pic:f=>DiveArt.stickle(f),tell:52,v:8.2,make(d){return GUARDS.base(d);},

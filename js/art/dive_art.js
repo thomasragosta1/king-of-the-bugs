@@ -64,7 +64,7 @@ const DiveArt={
   BIG:{
     /** One big sheet of water: bands of color with a dithered seam, darker and darker. Then what hangs down into it */
     back:{w:240,h:L=>L.deep/2+40,steps:[
-      function(p,L){this.water(p,L,0,p.h>>1);},function(p,L){this.water(p,L,p.h>>1,p.h);},
+      ...[0,1,2,3].map(i=>function(p,L){this.water(p,L,p.h*i>>2,p.h*(i+1)>>2);}),
       (p,L,H)=>{if(L.hang)L.hang(p,L,H);},(p,L,H,F)=>{if(L.hang)F.ink(p,L);}]},
     /** The air, and what stands in it. The surface is its lower edge */
     sky:{w:240,h:()=>DiveArt.UP/2,steps:[(p,L,H,F)=>{const h=p.h;L.sky.forEach((c,i)=>F.rect(p,0,Math.round(h*i/3.4),240,h,c));(L.above||PLACES.hills)(p,L,h);
@@ -92,8 +92,6 @@ const DiveArt={
   bed:(x,H)=>H-3-vnoise(x/30,1,2)*9-(x<60?(60-x)*.24:0)-(x>190?(x-190)*.3:0),
   /** What you stand on: 96 wide, its ground line at y=8 */
   bank(L){return this.of(L,'bank',96,34,p=>(STANDS[L.stand||'grass'])(p,L));},
-  /** Darker toward the edges, for down there. One picture, 120×108, blown up */
-  murk(L){return this.of(L,'murk',120,108,p=>{const[r,g,b]=hexRGB(L.tones[8]),c=((b<<16)|(g<<8)|r)>>>0;for(let y=0;y<108;y++)for(let x=0;x<120;x++){const u=(x-60)/74,v=(y-50)/64,a=(Math.sqrt(u*u+v*v)-.42)*1.5;if(a<=0)continue;const q=Math.floor(a*9+BAYER[((y&3)<<2)|(x&3)]*.9)/9;p.d[y*120+x]=((Math.min(1,q)*255<<24)|c)>>>0;}});},
 
   // ── what grows ──
   plant(kind,h,s,L=this.now||LOOKS.pond){return this.of(L,kind+h+'.'+s,kind==='lily'?56:kind==='blade'?44:30,h,p=>(PLANTS[kind]||PLANTS.ribbon)(p,h,s,L.leaf||PLANTS.green,L));},
