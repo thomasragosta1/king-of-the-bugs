@@ -240,7 +240,7 @@ Seven pictures, ready to use, in the folder `docs/store/`: 1206 × 2622, .png. T
 | 2 | Mosswick in the morning, with your bug walking behind you | Somebody has your bug |
 | 3 | Up in the clouds: an enormous beetle hides behind a small tulip | Meet some very odd characters |
 | 4 | The Bugdex, open at the green darner, a dragonfly | Get to know every one |
-| 5 | Fishing in Lilyport, under water: five bugs on the string, one holding on to the other, and a sixth is coming | A stick, a string, a cookie crumb |
+| 5 | Fishing in Lilyport, under water: a string of bugs, each holding on to the one before it, and a diving bell spider and a whirligig that want to come, too | A stick, a string, a cookie crumb |
 | 6 | A gig: you and the band on the stage, and the notes come down the road | Play a gig with a band of bugs |
 | 7 | Mushi City at night, in the rain, in front of the Bug Dome | It goes somewhere else entirely |
 
