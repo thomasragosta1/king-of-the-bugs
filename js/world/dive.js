@@ -96,6 +96,7 @@ const Dive={
     for(const b of d.bugs){const v=b.k.live;if(v==='climb'||v==='leaf'||v==='home'){const s=b.n%3+1,h=Math.round((d.deep-b.k.at[0]*d.deep*(v==='climb'?.5:1)+30)/2)&~7;b.stem=()=>DiveArt.plant('ribbon',Math.min(400,h),s);}}},
   /** A few pictures at a time, for 3 milliseconds, while the crumb is still in the air, so that nothing stutters later. False when there is nothing left to paint */
   warm(d,ms=3){if(!d.todo){const L=d.L,A=DiveArt;d.todo=[...A.warm(L),()=>DivePic.edges(A.floor(L)),...d.weeds.map(w=>w.im),...d.bugs.map(b=>b.stem).filter(Boolean)];if(d.shelves.length)d.todo.push(()=>A.ledge(L));
+      for(const[pose,face]of[['reel',''],['heave','glad'],['joy','glad']])d.todo.push(()=>Chars.standing({pose,face}));d.todo.push(()=>DivePic.plate(),()=>A.crumb(5));   // you, too
       const all=d.bugs.map(b=>b.w).concat(d.big?[d.big.w]:[]);for(const w of all)if(w.k==='bug')for(const frame of[0,1])d.todo.push(()=>BugArt.get(w.id,{frame,gold:w.gold}),()=>DivePic.dim(w,frame,L),()=>DivePic.edge(w,frame),()=>DivePic.rim(w,frame));for(const g of[d.guard&&L.guard,d.top&&L.top])if(g)d.todo.push(...GUARDS[g].warm(L));}if(!d.todo.length)return false;const t=performance.now();do d.todo.shift()();while(d.todo.length&&performance.now()-t<ms);return true;},
 
   // ═════════════ ONE FRAME ═════════════

@@ -27,10 +27,11 @@ const FishLog={
   tryLine(id,w){const L=this.where(id);let n=L.length;const s=()=>L.slice(0,n).join(' · ')+(n<L.length?` · ${L.length-n} more`:'');while(n>1&&textW(s(),18)>w)n--;return s();},
   /** What you thought of a thing, as it was the first time. Once you have two, there may be more to say */
   text(id){const t=THINGS[id],n=Fish.log().things[id],of=(q,n)=>typeof q==='function'?q(n):q;let v='';try{v=[].concat(of(t.text,1)||'',n>1&&of(t.again,n)||[]);}catch(e){}return plain([].concat(v||'').join(' ')).replace(/\{name\}/g,G.name);},
-  /** Ruler from the smallest to the biggest they get, filled up to yours */
+  /** Ruler from the smallest to the biggest they get, filled up to yours. Gold, with a crown on it, for one that doesn't get any bigger (or a giant) */
   ruler(id,best,x,y,w){const[a,b]=Fish.range(id),mm=v=>Fish.mm(v),A=mm(a),B=mm(b),unit=A.slice(A.indexOf(' '))===B.slice(B.indexOf(' ')),lo=(unit?A.slice(0,A.indexOf(' ')):A).replace('.0',''),hi=B.replace('.0',''),hw=textW(hi,18),lw=textW(lo,18),rw=w-hw-lw-12,k=clamp((best-a)/Math.max(.1,b-a),0,1),rx=x+lw+6;
-    T(lo,x,y+12,18,Page.PEN);T(hi,x+w,y+12,18,Page.PEN,'right');cutRect(rx,y,rw,13,'#3b3040',2);X.fillStyle='#fff6d0';X.fillRect(rx+2,y+2,rw-4,9);const f=Math.round((rw-4)*k);X.fillStyle='#58b0dc';X.fillRect(rx+2,y+2,f,9);X.fillStyle='#a8e0f4';X.fillRect(rx+2,y+2,f,2);
-    X.fillStyle='rgba(59,48,64,.55)';for(let i=1;i<10;i++)X.fillRect(Math.round(rx+2+(rw-4)*i/10),y+(i===5?6:8),1,i===5?5:3);const mx=clamp(rx+1+f,rx+2,rx+rw-4);X.fillStyle='#fff';X.fillRect(mx-2,y-3,6,19);X.fillStyle='#d8402c';X.fillRect(mx-1,y-2,4,17);},
+    T(lo,x,y+12,18,Page.PEN);T(hi,x+w,y+12,18,Page.PEN,'right');cutRect(rx,y,rw,13,'#3b3040',2);X.fillStyle='#fff6d0';X.fillRect(rx+2,y+2,rw-4,9);const f=Math.round((rw-4)*k);const top=k>=.97;X.fillStyle=top?'#f8c030':'#58b0dc';X.fillRect(rx+2,y+2,f,9);X.fillStyle=top?'#fff0a0':'#a8e0f4';X.fillRect(rx+2,y+2,f,2);
+    X.fillStyle='rgba(59,48,64,.55)';for(let i=1;i<10;i++)X.fillRect(Math.round(rx+2+(rw-4)*i/10),y+(i===5?6:8),1,i===5?5:3);const mx=clamp(rx+1+f,rx+2,rx+rw-4);if(top){const cx=rx+rw-18,c=[[0,8,18,8],[0,3,4,6],[7,0,4,9],[14,3,4,6]];X.fillStyle='#7a4a08';for(const[a,b,w,h]of c)X.fillRect(cx+a-2,y-4+b-2,w+4,h+4);X.fillStyle='#f8c030';for(const[a,b,w,h]of c)X.fillRect(cx+a,y-4+b,w,h);X.fillStyle='#fff0a0';X.fillRect(cx,y+5,18,2);X.fillStyle='#d8402c';X.fillRect(cx+7,y+8,4,3);return;}
+    X.fillStyle='#fff';X.fillRect(mx-2,y-3,6,19);X.fillStyle='#d8402c';X.fillRect(mx-1,y-2,4,17);},
   _art:{},
   /** Something in the water that nobody has pulled out yet */
   splash(){return this._art.splash||(this._art.splash=pxCanvas(24,24,p=>{const a='#8fb4c8',b='#b4d0dc',c='#d8e8ec';p.ring(12,18,10,4,b,1);p.ell(12,18,7,2.6,a);p.ell(12,17.4,5.4,1.6,c);
