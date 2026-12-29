@@ -2,6 +2,8 @@
 // ─────────────────────────────────────────────────────────────
 // dive_art.js — how the places under water are painted (js/world/dive.js). Every picture is painted once and kept.
 //   DiveArt.sky(L) back(L) far(L) floor(L) murk(L) bank(L)   the pictures of one place, 240 pixels wide, drawn at double size
+//   DiveArt.air(L,g,y,top)                                   everything above the surface y, for a picture that shows more of it
+//   DiveArt.under(L,g,x0,y,w)                                what is below bank, when the picture shows you from further away (diveland.js)
 //   DiveArt.plant(kind,h,seed)                               one plant, swayed in slices by the scene
 //   DiveArt.F                                                a fast brush for big shapes: rows of pixels, no shading
 // The places themselves (LOOKS) are in dive_places.js, the neighbors in dive_guests.js. diveLook(water) in js/world/divelife.js says which place it is.
@@ -13,7 +15,7 @@
 //   far     (p,L,H) shapes in the distance. Both paint with SHADE, and SHADE turns into the color of the water at that depth: a little darker than what is behind it
 //   side    the wall on your side ('earth' if there is nothing), both:true: on the other side, too. bank: its color
 //   lie     (p,L,H,k) what is lying on the bottom. k(color,q) mixes it into the water     mud: color of the bottom
-//   stand   what you stand on: 'grass' if there is nothing (STANDS)
+//   stand   what you stand on: 'grass' if there is nothing (STANDS)      open: there is water under it, not earth
 //   weeds   [kind, how many]          spots: where they stand, 0 to 480, from the first on: never in front of what lies there
 //   leaf     colors for them, if they aren't the usual green
 //   sun     color of the sunbeams, null: none            lamp: two colors for SHADE[4] and SHADE[5]: things that glow
@@ -90,6 +92,11 @@ const DiveArt={
   earth:L=>[mixHex(mixHex(L.bank,L.tones[7],.62),'#000000',.16),mixHex(L.bank,L.tones[5],.52),mixHex(L.bank,L.tones[4],.3),mixHex(L.bank,L.tones[3],.08),mixHex(L.bank,'#ffffff',.3)],
   /** How high the bottom is at one column of the picture. d.floorAt in dive.js says the same */
   bed:(x,H)=>H-3-vnoise(x/30,1,2)*9-(x<60?(60-x)*.24:0)-(x>190?(x-190)*.3:0),
+  /** The air from top down to the surface y, twice as wide: from -480 to 480. Trunks, blades and walls go on straight up where the picture ends */
+  air(L,g,y,top){const im=this.sky(L),h=y-this.UP-top;for(const s of[1,-1]){g.save();g.scale(s,1);if(h>0)g.drawImage(im,0,0,240,1,0,top,GW,h+2);g.drawImage(im,0,y-this.UP,GW,this.UP);g.restore();}},
+  /** What is under your feet when you stand at the surface y and the picture shows more of your side: earth from x0 on, w wide. Under a dock or a pencil (open) there is water, and posts. Before bank */
+  under(L,g,x0,y,w){if(!L.open){g.fillStyle=ramp(L.bank)[2];g.fillRect(x0,y+30,w,GH);return;}g.drawImage(this.back(L),0,0,240,110,-GW,y,GW,220);if(L.stand!=='dock')return;
+    const c=ramp(L.dock||'#a86c44');for(const x of[-212,-92,28,140])[[0,16,1],[0,4,2],[12,4,0]].forEach(([a,b,i])=>{g.fillStyle=c[i];g.fillRect(x+a,y+20,b,GH);});},
   /** What you stand on: 96 wide, its ground line at y=8 */
   bank(L){return this.of(L,'bank',96,34,p=>(STANDS[L.stand||'grass'])(p,L));},
 
