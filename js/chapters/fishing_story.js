@@ -38,9 +38,8 @@ async function plunkLesson(s){
   s.face('plunk','left');await plunkSay(s,'You caught some *water*, dear. No, wait. It has *eyes*.');
   await s.bug('glassworm',5,{met:World.map.name,text:'It\'s a *GLASSWORM!* You can see right *through* it. It joined you!'});G.stats.catches++;
   setFlag('plunk_done');
-  s.face('plunk','right');Fish.say('Come back when you know five.','#fff',World.ent('plunk'));   // a whisper, nothing to press. Talk to her again, and she says what for
-  await s.wait(50);
-  await afterPlunk(s);
+  s.face('plunk','right');await afterPlunk(s);
+  Fish.say('Come back when you know five.','#fff',World.ent('plunk'));   // a whisper, nothing to press, and nothing on top of it. Talk to her again, and she says what for
 }
 
 /** Somebody who was already past all this when she moved in */
