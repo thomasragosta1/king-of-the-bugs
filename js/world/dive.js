@@ -33,7 +33,7 @@ const Dive={
     zone:62,early:80,look:.3,lose:.1,hang:5,need:22,near:8,wide:24,far:.15,slow:12,flinch:8,
     bold:4.7,fresh:.22,shook:70,scare:130,
     still:6,level:30,skin:90,combo:3,gap:77,brave:.0105,flee:.045,
-    life:500,press:.22,notch:8,auto:8,max:13,lots:28,rush:12,
+    life:500,press:.22,notch:8,auto:8,max:13,lots:28,rush:9,
     /** The ring at the top, in frames: from when on a press counts, when it fits (at: a short string … a heavy one, so you have to look), how far off is still gold, or still good. halt: with a giant in it, it stops for a moment on the way */
     ring:{from:14,at:[52,35],gold:7,good:13,halt:14,call:16}},
   ID:0,HOLD:96,
@@ -90,7 +90,7 @@ const Dive={
       // things: on the bottom, right where a crumb would come down, or on their way there. Now and then somebody lives in it
       if(!o.first||o.first.k==='bug')if(n0>0&&!o.easy&&chance(.5)){const L_=Fish.log(),th=W.things.filter(q=>THINGS[q[0]]&&cond(q[2])&&!(THINGS[q[0]].once&&L_.things[q[0]])).map(q=>[{k:'thing',id:q[0]},q[1]*(L_.things[q[0]]?.5:1)]),it=W.items.map(q=>[{k:'item',id:q[0],n:q[2]||1},q[1]*.7]);
         if(th.length+it.length){const low=chance(.45),b=this.one(wpick(th.concat(it)),GW/2+(low?rint(-14,14):(chance(.5)?1:-1)*rint(30,52)),low?D-26:D*rnd(.3,.58),{st:'lie',rot:rnd(-.6,.6),drift:!low});if(chance(.3))b.guest=this.any(W,.5,0);d.bugs.push(b);}}}
-    // the pond boils: three times as many. The big ones still want to see it hang, but they are quick about it. One every fifth of a second (K.rush), so a crumb that races home has fewer
+    // the pond boils: three times as many. The big ones still want to see it hang, but they are quick about it. Whoever is nearest has the first bite, and then one every seventh of a second (K.rush)
     if(o.boil){d.most=this.K.lots;d.life=d.all=d.all*1.2;for(let i=0;i<20;i++){const f=.08+i*.035,w=this.any(W,f,0);put(w,f,0,{side:i&1?1:-1});}for(const b of d.bugs){b.boil=true;b.need*=.6;}}},
   plant(d){const L=d.L,R=seeded(3+(this.ID%7)),spots=(L.spots||[44,92,140,352,398,442,18,466]).map(x=>[x,.45+.55*Math.abs(x-240)/240]);let i=0;for(const[k,n]of L.weeds||[])for(let j=0;j<n;j++){if(k==='lily'){const x=[70,150,352,424][(j*2+this.ID)%4]+R()*20-10;d.weeds.push({im:()=>DiveArt.plant('lily',Math.round(d.deep/2),1+j%2),x,y:d.deep+2,lily:1,t:R()*200});continue;}const[x,z]=spots[i++%spots.length],h=Math.round((60+R()*110)*(.6+z*.5)),s=1+j%3;d.weeds.push({im:()=>DiveArt.plant(k,h,s),x:x+R()*16-8,y:d.deep-4,t:R()*200});}
     for(const b of d.bugs){const v=b.k.live;if(v==='climb'||v==='leaf'||v==='home'){const s=b.n%3+1,h=Math.round((d.deep-b.k.at[0]*d.deep*(v==='climb'?.5:1)+30)/2)&~7;b.stem=()=>DiveArt.plant('ribbon',Math.min(400,h),s);}}},
@@ -180,7 +180,7 @@ const Dive={
     // somebody big that you threw at is there first, but it wants to see the crumb hang, too. If you wind it away, it's one like the others
     if(b.first&&b.shy&&!b.must&&!d.o.easy&&d.plunged&&d.st==='dive'){if(d.turns>.5){b.first=false;b.mind=ay<K.early?K.look:0;b.cool=0;return;}if(d.still<22){this.think(d,b,clamp(d.still/22,.12,1));return;}}
     if(b.first||b.next){if(b.late>0){b.late--;return;}if(d.plunged&&(d.st==='dive')&&(!b.next||d.chain.length&&d.fresh>K.fresh)){b.st='go';b.g=0;return;}}
-    const hung=d.still>K.hang,fresh=d.boil?0:K.fresh,play=(!d.boil||b.first||d.t-(d.last||0)>=K.rush)&&d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.chain.length||b.first||b.shy&&!d.o.lesson)&&d.chain.length<d.most;
+    const hung=d.still>K.hang,fresh=d.boil?0:K.fresh,play=(!d.boil||b.first||d.t-(d.last||0)>=K.rush)&&d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.boil||d.chain.length||b.first||b.shy&&!d.o.lesson)&&d.chain.length<d.most;
     // it had a look at the crumb, and then you wound it away: it shrugs, and goes about its day
     if(b.mind<0){b.mind=Math.min(0,b.mind+.022);this.think(d,b,b.mind);return;}
     if(!b.shy){if(play&&(!d.ask||d.boil)&&d.fresh>=fresh&&Math.abs(d.vy)<K.bold&&dy<(b.hy>=60?34+Math.max(0,-d.vy)*16:hung?K.skin:34+Math.max(0,-d.vy)*6)&&dy>-46){b.st='see';b.g=0;d.last=d.t;b.left=dx<0;Sfx('blip',{r:1.5,v:.35});return;}}
