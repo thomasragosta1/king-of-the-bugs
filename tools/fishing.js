@@ -229,8 +229,13 @@ function helpers(STAGES){
       // whoever stops next to a large one gets it, and nobody stands in the air above the water
       let stop=0,got=0,air='';F.next=null;F.plainDive=true;for(let i=0;i<50;i++){const d=Dive.make({water:w}),no={},at={};let cur=null,t=0;for(let k=0;k<3500&&d.st!=='out'&&d.chain.length<d.most-1;k++){let v=0;if(d.st==='dive'&&d.plunged&&d.t>60){const c=d.bugs.find(b=>b.shy&&b.w.k==='bug'&&!no[b.n]&&!(b.mind<0)&&['live','see','go'].includes(b.st)&&(b.n===cur&&b.st!=='live'||Math.abs(Math.max(b.y,48)+7-d.y)<14));v=c?0:2;if(c){if(cur!==c.n){cur=c.n;t=0;at[cur]=1;}if(++t>200)no[cur]=1;}}
           Dive.step(d,{q:v/60,v,s:1,lean:null,held:!!v,still:99},false,false);d.life=Math.max(d.life,200);d.parts.length=0;for(const b of d.bugs)if(b.st==='live'&&b.hy<60&&b.y<-30&&b.k.live!=='boing')air=b.w.id;}for(const k in at){stop++;if(d.chain.some(c=>c.n===+k))got++;}}
+      // the same for somebody slow, who stops at once where the "?" is, and not where it would be best: one turn a second, a third of a second late
+      let asked=0,came=0;for(let i=0;i<30;i++){const d=Dive.make({water:w}),no={},seen=[];let cur=null,t=0;for(let k=0;k<3500&&d.st!=='out';k++){let v=0;seen.push(d.plunged&&d.st==='dive'?d.bugs.filter(b=>b.shy&&b.st==='live'&&b.mind>.06).map(b=>b.n):[]);if(seen.length>18)seen.shift();
+          if(d.st==='dive'&&d.plunged){if(cur&&(cur.st!=='live'||!d.bugs.includes(cur)||++t>150||cur.mind<=.02&&t>30)){if(cur.st!=='live')came++;no[cur.n]=1;cur=null;}if(!cur){const c=d.bugs.find(b=>seen[0].includes(b.n)&&!no[b.n]&&b.st==='live');if(c){cur=c;t=0;asked++;}}v=cur?0:1+.15*Math.sin(k*.1+i);}
+          Dive.step(d,{q:v/60,v,s:1,lean:null,held:!!v,still:99},false,false);d.parts.length=0;if(d.st!=='dive')cur=null;}}
+      if(asked>9&&came<asked*.85)say('the large ones',`somebody slow stopped at once for ${asked} of them, and only ${came} came`);
       if(stop>9&&got<stop*.95)say('the large ones',`stopped next to ${stop}, and only ${got} came`);if(air)say('the large ones',air+' stands in the air above the water');
-      return{n,bad,ok:id+': '+n+' casts, '+up+' of 7 as they come, up to '+most+' on a string. Stopped next to '+stop+' large ones, '+got+' came'};};
+      return{n,bad,ok:id+': '+n+' casts, '+up+' of 7 as they come, up to '+most+' on a string. Stopped next to '+stop+' large ones, '+got+' came. Somebody slow: '+asked+', '+came+' came'};};
 
   // ── a way out, at every moment ──
   const stops=async([s])=>{const bad=[],F=F_,W=World;let n=0;const say=(k,t)=>bad.push(['a way out',k+': '+t]),L=()=>Fish.log(),w=WATERS.murkypond;let q=null,R_=null;const now=()=>Fish.now;

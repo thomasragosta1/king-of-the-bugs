@@ -24,13 +24,13 @@
 // ─────────────────────────────────────────────────────────────
 const Dive={
   /** plunge: how deep it goes by itself, as a share of the water · turn: pixels for one turn with nobody on it · drag: less of that for each unit of weight, heavy: and nobody feels heavier than this · top: the fastest it ever comes up · wait: frames it hangs before it sinks, sink: how fast then
-   *  The big ones: zone, early: how far above it, and below it, one sees the crumb · look: how far it makes up its mind about one that moves (1: it comes), lose: what it forgets again in a frame of that · hang: frames without turning until the crumb hangs still · need: frames it has to hang there until one of them dares, twice that for the most careful · near: that close is as good as it gets, wide: and so many pixels farther off nothing much happens any more (far) · flinch: how long a grab next to it puts it off
+   *  The big ones: zone, early: how far above it, and below it, one sees the crumb · look: how far it makes up its mind about one that moves (1: it comes), lose: what it forgets again in a frame of that · hang: frames without turning until the crumb hangs still · need: frames it has to hang there until one of them dares, twice that for the most careful · near: that close is as good as it gets, wide: and so many pixels farther off nothing much happens any more (far) · slow: a crumb that comes up slowly is noticed later, from this close on and the way of 16 frames more, so whoever stops at the ? ends up next to it, at any speed · flinch: how long a grab next to it puts it off
    *  The small ones: bold: pixels a frame. Faster than this, and they miss it · fresh: how far you have to turn before the next one comes · shook: how long one stays away after a grab next to it, scare: how far a grab is felt
    *  still: frames of hanging before a grab counts as a clean one, level: and how far above or below you it may be then (skin: for whoever lives right under the surface, where nobody can stop next to them) · combo: so many clean ones in one dive, and somebody rare comes to see who does that · gap: pixels from one swimmer to the next · brave, flee: how fast the giant comes closer while the crumb hangs still, and how fast it goes while it doesn't
    *  life: frames that a crumb lasts · press: what an A is worth, in turns · notch: clicks a turn · auto: how fast the string comes in by itself · max: nobody has a longer string. lots, rush: in a frenzy, that many, and one in that many frames
    *  A place can have more or less of one of these (`feel` in js/art/dive_places.js): gap, need, life, sink */
   K:{plunge:.75,turn:130,drag:.045,heavy:8,top:4.5,wait:80,sink:1,
-    zone:62,early:80,look:.3,lose:.1,hang:5,need:22,near:8,wide:24,far:.12,flinch:8,
+    zone:62,early:80,look:.3,lose:.1,hang:5,need:22,near:8,wide:24,far:.15,slow:12,flinch:8,
     bold:4.7,fresh:.22,shook:70,scare:130,
     still:6,level:30,skin:90,combo:3,gap:77,brave:.0105,flee:.045,
     life:500,press:.22,notch:8,auto:8,max:13,lots:28,rush:12,
@@ -114,7 +114,7 @@ const Dive={
     const W_=d.o.lesson&&d.bugs.find(b=>b.waits);if(W_&&d.plunged&&d.y<W_.y-54&&!W_.first){W_.first=true;W_.cool=0;}
     if((!d.chain.length||W_)&&d.y<14&&d.plunged&&d.st==='dive')d.y=14+Math.sin(d.t*.1)*2;   // nobody on it yet: it bobs until the first one is there
     d.py=d.y;d.eye.x=d.x;d.eye.y=d.y;this.notches(d,q);this.pose(d);
-    d.busy=d.still>K.hang&&d.bugs.some(b=>b.st==='live'&&b.mind>.12);for(const b of d.bugs)this.live(d,b);d.bugs=d.bugs.filter(b=>!b.gone);this.apart(d);
+    d.ask=d.still>K.hang&&d.bugs.find(b=>b.st==='live'&&b.mind>.12);for(const b of d.bugs)this.live(d,b);d.bugs=d.bugs.filter(b=>!b.gone);this.apart(d);
     if(d.guard)GUARDS[d.L.guard].step(d.guard,d);if(d.top)GUARDS[d.L.top].step(d.top,d);if(d.big)this.below(d,d.big);this.helps(d);
     // whoever it was meant for is there within a second or two. If there is no such one, somebody small takes heart
     if(d.plunged&&d.st==='dive'&&!d.chain.length&&!d.bugs.some(b=>b.first||b.sure)&&!(d.big&&d.big.boss)&&++d.dull>40){d.dull=0;const b=d.bugs.filter(b=>b.w.k==='bug'&&b.st==='live').sort((a,b)=>a.shy-b.shy||Math.abs(a.y-d.y)-Math.abs(b.y-d.y))[0];if(b){b.first=true;b.st='live';}}
@@ -129,11 +129,13 @@ const Dive={
     if(d.turns>.7)this.knows.turn=true;d.fresh+=q;return q;},
   /** Down it goes. The last bit is slower, and then the string is tight */
   down(d){const left=d.plunge-d.y;d.v=Math.min(d.v+1,14*(d.calm?.7:1),2.2+left*.13);if(d.t%3===0)d.puff(d.x,d.y-10,1);if(left<4){d.plunged=true;d.still=1;d.v=1.4;d.sv+=(chance(.5)?1:-1)*.05;Sfx('bounce',{r:1.3,v:.5});Input.buzz(14);d.puff(d.x,d.y,7);d.ghost=true;}},
-  /** Somebody turns: up. Nobody turns: it hangs still for a moment, and then it sinks, slowly */
-  hangs(d,q){const K=this.K;if(q>.002){d.rest=0;d.hang=0;d.v*=.7;}else{d.rest++;const s=K.sink*d.feel.sink*(d.calm?.5:1)*(1+Math.min(.5,d.wt*.02));if(d.rest>K.wait)d.v=Math.min(s,d.v+.05);else d.v*=.82;d.hang=Math.abs(d.vy)<.5?d.hang+1:0;}},
+  /** Somebody turns: up. Nobody turns: it hangs still for a moment, and then it sinks, slowly, but never away from somebody who is making up its mind */
+  hangs(d,q){const K=this.K;if(q>.002){d.rest=0;d.hang=0;d.v*=.7;}else{if(!d.ask||d.ask.y>d.y)d.rest++;const s=K.sink*d.feel.sink*(d.calm?.5:1)*(1+Math.min(.5,d.wt*.02));if(d.rest>K.wait)d.v=Math.min(s,d.v+.05);else d.v*=.82;d.hang=Math.abs(d.vy)<.5?d.hang+1:0;}},
   /** The crumb is the only clock (without one, the string comes in after 20 seconds in which nobody touched it). A crumb that nobody turns is eaten sooner. Once a giant has it, there is none */
   clock(d){if(d.eaten&&d.st==='dive'&&!d.tug&&(d.idle>200||!d.big.boss&&++d.had>1200)){this.hup(d);return;}if((d.calm||d.o.easy)&&d.idle>1200&&d.chain.length&&!(d.o.lesson&&d.turns<.7)){this.hup(d,true);d.own=false;return;}if(d.calm||d.o.easy||d.eaten||d.big&&(d.big.boss||d.big.st!=='wait'&&d.big.st!=='gone'))return;const k0=this.bites(d);d.life-=d.idle>200&&d.turns<.5?2.6:1;const k=this.bites(d);if(k<k0&&k>0){Sfx('crunch',{r:1+(5-k)*.06,v:.7});d.bite=10;}
-    if(d.life<=0)this.hup(d);},
+    if(d.life<=0){if(this.asks(d))d.life=1;else this.hup(d);}},
+  /** Somebody big is making up its mind about a crumb that you hold still, or on its way already: nobody eats the last bit now, and nobody has to tell you to turn */
+  asks:d=>d.bugs.some(b=>b.shy&&(b.st==='see'||b.st==='go'||d.still&&b.st==='live'&&b.mind>.12)),
   /** 5 a whole one, 4, 3, 2, 1 the last bit, 0 gone */
   bites:d=>d.eaten?0:d.calm||d.o.easy?5:clamp(Math.ceil(d.life/d.all*5),0,5),
   notches(d,q){const W=d.wt;if(d.quiet>0)d.quiet--;d.notch+=q*this.K.notch;if(d.notch>=1&&!d.quiet){d.notch=Math.min(1,d.notch-1);d.quiet=3;d.nk=(d.nk||0)+1;Sfx('reel',{r:clamp(1.3-W*.05,.55,1.3)+(d.nk%2)*.05,v:clamp(.6+W*.03,.6,1)});Input.buzz(W>8?16:W>4?11:6);d.sv+=(d.nk&1?1:-1)*(.005+Math.min(.01,W*.0006));if(W>5&&d.nk%4===0)Sfx('creak',{r:1.2-Math.min(.5,W*.025),v:.35,must:1});if(d.nk%2===0)d.puff(d.x,d.y+8,1);}},
@@ -176,13 +178,13 @@ const Dive={
     if(b.st==='back'){const y=b.shelf?b.shelf.y-19*b.s:b.hy,u=b.hx-b.x,v=y-b.y,r=Math.hypot(u,v);b.left=u<0;b.fr=b.t>>2&1;b.rot*=.8;if(r<5||b.t-b.b0>120){b.st='live';b.rot=0;}else{b.x+=u/r*Math.min(r,5);b.y+=v/r*Math.min(r,5);}return;}
     if(b.st==='see'){if(!b.g++){b.calm=d.still>=K.still;b.lvl=ay;}b.left=dx<0;b.rot*=.8;b.fr=1;if(b.g>=(b.shy?11:6)||b.first){b.st='go';b.g=0;Sfx('swing',{r:b.shy?1.05:1.5,v:.45});}return;}
     // somebody big that you threw at is there first, but it wants to see the crumb hang, too. If you wind it away, it's one like the others
-    if(b.first&&b.shy&&!b.must&&!d.o.easy&&d.plunged&&d.st==='dive'){if(d.turns>.5){b.first=false;b.mind=K.look;b.cool=0;return;}if(d.still<22){this.think(d,b,clamp(d.still/22,.12,1));return;}}
+    if(b.first&&b.shy&&!b.must&&!d.o.easy&&d.plunged&&d.st==='dive'){if(d.turns>.5){b.first=false;b.mind=ay<K.early?K.look:0;b.cool=0;return;}if(d.still<22){this.think(d,b,clamp(d.still/22,.12,1));return;}}
     if(b.first||b.next){if(b.late>0){b.late--;return;}if(d.plunged&&(d.st==='dive')&&(!b.next||d.chain.length&&d.fresh>K.fresh)){b.st='go';b.g=0;return;}}
     const hung=d.still>K.hang,fresh=d.boil?0:K.fresh,play=(!d.boil||b.first||d.t-(d.last||0)>=K.rush)&&d.st==='dive'&&d.plunged&&!d.hush&&!b.cool&&(d.chain.length||b.first||b.shy&&!d.o.lesson)&&d.chain.length<d.most;
     // it had a look at the crumb, and then you wound it away: it shrugs, and goes about its day
     if(b.mind<0){b.mind=Math.min(0,b.mind+.022);this.think(d,b,b.mind);return;}
-    if(!b.shy){if(play&&(!d.busy||d.boil)&&d.fresh>=fresh&&Math.abs(d.vy)<K.bold&&dy<(b.hy>=60?34+Math.max(0,-d.vy)*16:hung?K.skin:34+Math.max(0,-d.vy)*6)&&dy>-46){b.st='see';b.g=0;d.last=d.t;b.left=dx<0;Sfx('blip',{r:1.5,v:.35});return;}}
-    else{const top=b.hy<60,far=top?Math.max(0,dy-60):ay,on=play&&far<(top?50:dy>0?K.early:K.zone);if(on)b.saw=true;   // nobody can stop next to somebody on the surface: a little below is close enough
+    if(!b.shy){if(play&&(!d.ask||d.boil)&&d.fresh>=fresh&&Math.abs(d.vy)<K.bold&&dy<(b.hy>=60?34+Math.max(0,-d.vy)*16:hung?K.skin:34+Math.max(0,-d.vy)*6)&&dy>-46){b.st='see';b.g=0;d.last=d.t;b.left=dx<0;Sfx('blip',{r:1.5,v:.35});return;}}
+    else{const top=b.hy<60,far=top?Math.max(0,dy-60):ay,lim=dy<0?K.zone:top?50:K.early,on=play&&far<(b.mind>0?lim:hung||dy>0?Math.min(lim,K.slow-Math.min(0,d.vy)*16):0);if(on)b.saw=true;   // nobody can stop next to somebody on the surface: a little below is close enough
       if(on&&hung){b.mind+=clamp(1-(far-K.near)/K.wide,K.far,1)/b.need*(d.calm?1.4:1);if(b.mind>=1&&!d.chain.length&&d.bugs.some(q=>q.first&&(q.st==='live'||q.st==='see'||q.st==='go')))b.mind=.99;   // whoever you threw at comes first
         if(b.mind>=1){b.st='see';b.g=0;b.mind=0;b.left=dx<0;Sfx('blip',{r:1.15,v:.6});return;}}
       else if(on){b.mind=b.mind<K.look?Math.min(K.look,b.mind+.05):Math.max(K.look,b.mind-K.lose);}
@@ -226,7 +228,7 @@ const Dive={
   // ═════════════ A PALE THUMB, UNTIL YOU HAVE DONE IT ONCE ═════════════
   /** 'roll' right after the plunge, and then the other half: 'stop', when somebody big is right there. For that one the string stops by itself (d.held), so everybody sees once what comes of it. 'stop' again when a giant pulls. Not a word about any of it. In a lesson, and in the first three dives there ever were */
   helps(d){const o=d.o,may=Opts.help!==false||o.tell,n=Fish.log().dives||0,green=o.tell||n<3;d.ghost=false;if(!may||d.st!=='dive'||!d.plunged){d.help='';return;}
-    if(d.turns<.7&&(o.tell||green&&!this.knows.turn)&&(d.idle>4||d.help==='roll')){d.help='roll';d.ghost=true;return;}if(d.help==='roll')d.help='';
+    if(d.turns<.7&&(o.tell||green&&!this.knows.turn)&&(d.idle>4||d.help==='roll')&&!this.asks(d)){d.help='roll';d.ghost=true;return;}if(d.help==='roll')d.help='';
     if(d.big&&d.big.st==='pull'){if(!this.knows.pull&&d.big.t>12){if(d.help!=='stop')d.helpT=this.HOLD;d.help='stop';d.helpT++;}else d.help='';return;}
     if(d.help==='stop'){if(++d.helpT>150||!d.bugs.some(b=>b.n===d.helpN&&(b.st==='live'||b.st==='see'||b.st==='go')&&d.y-b.y>-90))d.help='';return;}
     if((o.tell||n<8&&!this.knows.stop)&&!d.helped&&d.chain.length&&d.turns>1&&d.y>130){const b=d.bugs.find(b=>b.shy&&!b.cool&&b.st==='live'&&d.y-b.y>-20&&d.y-b.y<(o.tell?30:42));if(b){d.help='stop';d.helped=true;d.helpN=b.n;d.helpT=0;b.mind=Math.max(b.mind,.2);}}},
