@@ -40,10 +40,10 @@ const PICTURES={
   // Lilyport in the evening, chapter 2: under water, with half the harbor on the string, and somebody else is just about to grab hold
   '5-fishing':`await place({map:'lilyport',x:39,y:27,dir:'left',quest:'c2_ropes',party:[['ladybug',12]],flags:{chapter:2},frames:33});(${hands})();
     School.list=[['raft',36,27,.9],['bellspider',35,29,.7],['whirligig',34,26,.6]].map(([id,x,y,u])=>School.make({k:'bug',id,lv:9,u},x*TS+8,y*TS+8,{a:1,rest:1e9,life:1e9}));School._look=1e9;
-    Object.assign(Fish.log(),{casts:9,dives:2});setFlag('big_next',99);Fish.cast();await until(()=>Scenes.is('dive')&&Scenes.top.open>=16);
+    Object.assign(Fish.log(),{casts:9,dives:2});setFlag('big_next',99);for(let i=0;i<22;i++)Math.random();Fish.cast();await until(()=>Scenes.is('dive')&&Scenes.top.open>=16);
     // a thumb on the pad: round and round, and still when somebody has to make up its mind
     const pad=document.getElementById('pad'),r=pad.getBoundingClientRect(),d=Scenes.top.d,mind=Hands.make('good');let a=0,k='pointerdown';pad.setPointerCapture=()=>{};
-    await until(()=>{const v=mind(d).v||0;a+=v/60*Math.PI*2;pad.dispatchEvent(new PointerEvent(k,{clientX:r.left+r.width*(.5+Math.cos(a)*.3),clientY:r.top+r.height*(.5+Math.sin(a)*.3),pointerId:5,pointerType:'touch',cancelable:true}));k='pointermove';if(d.st!=='dive')throw new Error('only '+d.chain.length+' on the string');return d.chain.length>4&&d.bugs.some(b=>b.st==='go'&&Math.abs(b.y-d.y)<70);});`,
+    await until(()=>{const v=mind(d).v||0;a+=v/60*Math.PI*2;pad.dispatchEvent(new PointerEvent(k,{clientX:r.left+r.width*(.5+Math.cos(a)*.3),clientY:r.top+r.height*(.5+Math.sin(a)*.3),pointerId:5,pointerType:'touch',cancelable:true}));k='pointermove';if(d.st!=='dive')throw new Error('only '+d.chain.length+' on the string');return d.chain.length>3&&d.y>200&&d.t-d.last>30&&d.bugs.some(b=>(b.st==='go'||b.st==='see'||b.mind>.3)&&Math.abs(b.y-d.y)<80);});`,
   // the gig, chapter 4. Somebody plays it, and hits every note
   '6-gig':`await place({map:'high',x:11,y:36,party:[['ladybug',18]]});Scenes.push('cicada',{});await Test.run(30);await Test.tap(240,384);const g=Scenes.top.go,L=['left','down','up','right'];
     await until(()=>{const n=g.notes.find(n=>!n.st&&!n.auto&&n.f===g.f+1),e=g.notes.find(n=>n.st===1&&n.f+n.len+3===g.f);if(n)Input.press(L[n.lane],'touch');if(e)Input.release(L[e.lane]);return g.f>=11*112+60;});`,
