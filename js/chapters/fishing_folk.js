@@ -211,8 +211,8 @@ function bigOne(){
   const miss=flag('big_miss')||0;if(!chance(1/3)&&miss<3){setFlag('big_miss',miss+1);return null;}
   setFlag('big_miss',0);return Fish.bug('horseshoe',clamp(partyLevel()-2,24,50),{big:true,gold:false,u:flag('big_u')||rnd(.82,1.08),meet:meetBig});
 }
-/** It went home. It comes back in a few casts: it has time. */
-const bigGone=()=>{setFlag('big_met');setFlag('big_next',Fish.log().casts+4);};
+/** It went home. It comes back, but not in the same evening: it has time. */
+const bigGone=()=>{setFlag('big_met');setFlag('big_next',Fish.log().casts+8);};
 const isBig=w=>!!w&&w.k==='bug'&&w.id==='horseshoe'&&!!w.big;
 /** The whole cast. The music stops when the shadow comes, and starts again when it has hold of the crumb. Then the only fight that is left in fishing */
 async function meetBig(s,at,w,water){

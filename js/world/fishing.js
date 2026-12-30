@@ -186,7 +186,7 @@ const Fish={
   pay:L=>Math.min(40,Math.ceil(L.reduce((n,q)=>n+q.mm,0)/5)),
   /** This one comes along, the way a present does: no fight, and no net. What it has to say was on the card. A giant stays one (b.giant: how large it was, in mm). The first time there is no room left, there is a box about the hotel, but not for somebody who already keeps bugs there */
   async keep(s,w,mm){const b=newBug(w.id,w.lv,{gold:w.gold,met:World.map.name}),nm=(w.gold?'GOLDEN ':'')+BUGS[w.id].name;if(w.giant)b.giant=mm||this.size(w.id,w.u);G.stats.catches++;const box=gainBug(b)==='box';if(!World.follower)World.spawnFollower();Sfx('caught');
-    const first=box&&!flag('fi_full');if(box)setFlag('fi_full');if(first&&G.box.length<2){await Dialog.say(null,[`*${nm}* joined you!`,S.FULL],{pic:'bug:'+w.id+(w.gold?':gold':'')});}
+    const first=box&&!flag('fi_full');if(box)setFlag('fi_full');if(first&&G.box.length<2){await Dialog.say(null,S.FULL.replace('It ',`*${nm}* `),{pic:'bug:'+w.id+(w.gold?':gold':'')});}
     else UI.toast(`${nm} ${box?'took a room at the BUG HOTEL.':'joined your team.'}`,{in:'world',life:110,color:'#2c5a7a'});return b;},
   async found(s,id){const L=this.log(),t=THINGS[id],m=L.things[id]=(L.things[id]||0)+1;
     if(m>(t.tales||1)){if(t.keeps)t.keeps(t=>UI.toast(t,{in:'world',life:110,color:'#2c5a7a'}));return;}
